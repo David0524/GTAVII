@@ -377,8 +377,14 @@ export class Animator {
   /** up off the ground the way people were filmed doing it: over a knee with a hand on the thigh when heavy or old, the hands walked back, or straight up over all fours */
   private rise(old: string) { const p = this.p, n = p.age > 50 || (p.girth ?? 0) > 0.06 ? 'b' : p.sex === 'f' ? 'c' : 'a'; return this.lib.byName.get(`rise_prone_${n}`) ?? this.lib.get(old); }
   stop(layer?: 'full' | 'upper') { for (const a of this.actions) if (!layer || a.layer === layer) { a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; } }
+  /** stands plainly, hands at the sides, from now on for a while */
+  plain() { const s = this.st, i = this.calm.find((c) => !/^rest_(?!plain)/.test(this.lib.clips[c].info.name)); if (i !== undefined && this.lib.clips[s.cur].info.name !== this.lib.clips[i].info.name) { s.cur = i; s.t = 0; s.prev = -1; } this.clasped = this.pocketed = this.atBack = this.behindW = this.restHeld = 0; }
+  /** an action gone at once, without fading (what it held is now held by something else) */
+  cut(name: string) { this.actions = this.actions.filter((a) => a.name !== name); }
   /** the action currently playing (fading in or held) on a layer, or null */
   playing(layer: 'full' | 'upper') { for (let i = this.actions.length - 1; i >= 0; i--) { const a = this.actions[i]; if (a.layer === layer && a.target > 0) return a.name; } return null; }
+  /** the standing body as it is before any action, kept while somebody sits down or gets up (Character.sitDown) */
+  readonly upright = new Pose(); keepStand = false;
   /** the hips of the standing or walking body, before any action */
   readonly ownPelvis = [0, 0, 0];
   /** glances while walking (off for whoever is told where to look) */
@@ -573,6 +579,7 @@ export class Animator {
     rotLocal(out, JI.neck_01, -back, 0, 0); rotLocal(out, JI.Head, back, 0, 0);
 
     // --- actions --------------------------------------------------------------------------------
+    if (this.keepStand) this.upright.copy(out);
     this.marksW += ((this.marks ? 1 : 0) - this.marksW) * Math.min(1, dt * 10);
     for (let k = 0; k < 3; k++) this.ownPelvis[k] = out.pelvis[k];
     let follow: { from: Action; name: string } | null = null;

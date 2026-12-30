@@ -440,3 +440,12 @@ Trained boxers hit harder than street brawlers. Scale the motion down for ordina
 | Atha 1985 | Atha, Yeadon, Sandover, Parsons, British Medical Journal. <https://doi.org/10.1136/bmj.291.6511.1756> | Abstract |
 | Huang 2023 | Huang, Mulkey, Garnett and others, *Knockouts are Accompanied by an Immediate Loss of Muscle Tone*, Medical Research Archives 11(6). <https://esmed.org/MRA/mra/article/view/4007> | Free |
 | Lean test | 10-minute lean test instructions. <https://www.healthrising.org/forums/resources/a-simple-test-for-orthostatic-intolerance-in-chronic-fatigue-syndrome-and-fibromyalgia-the-nasa-way.388> | Search summary only |
+
+## 9. Sitting down and getting up
+
+No filmed take of either is among the sources we may ship, so `Character.sitDown` / `standUp` are written from measurements (looked up on 30 December 2026; the search result texts were read, not the full papers):
+
+- Getting up has four phases: the trunk swings forward, the seat is left, the body straightens, it settles (Schenkman et al., as described in [PMC5948784](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5948784/) and similar papers; an early description: [Whole-body movements during rising to standing from sitting](https://pubmed.ncbi.nlm.nih.gov/2217543/)).
+- How long: healthy young adults 1.51 to 2.42 s on average in one review, 3.3 s in another study that counts from the first sign of movement to standing quite still. Ours: 1.7 s and up to 0.9 s more for the old and the very heavy, plus the time the feet need.
+- When the seat is left and how far the trunk leans then: about 27 to 33% of the time; 59 degrees of trunk flexion (plus or minus 18) in one study. Ours: the hips leave at about a third, the trunk leans 38 to 48 degrees on top of how the person sits.
+- Sitting down is not the same film backward: the thighs brake the fall ([PMC11112120](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11112120/)). Ours leans a little less, the hips go back before they go down, and the feet find their place only once the seat has the weight.
