@@ -256,7 +256,7 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 | Municipal Archives, https://80snyc.bdon.org/photos/1/00831/0042.jpg | c. 1982-87 | study only | The tower near our year: gray, not white |
 | Vertical Access, https://vertical-access.com/wp-content/uploads/2016/06/Marble-Collegiate.pdf | 2010s | study only | Tuckahoe marble, spire 205 ft, stained glass from inside |
 
-Guessed: colors and pictures of the glass, west end, annex, that the fence of 1908 still stood in 1974, door color, the clock's time (it does not run). The city data's stages (28, 35, 46, 65 m) fit the print of 1900 within about 2 m.
+Guessed: colors and pictures of the glass, west end, annex, that the fence of 1908 still stood in 1974, door color. The city data's stages (28, 35, 46, 65 m) fit the print of 1900 within about 2 m.
 
 ### 392 to 398 Fifth Avenue, west side from W 36th St (block 838, lots 42, 45, 46; all gone since 2006)
 
