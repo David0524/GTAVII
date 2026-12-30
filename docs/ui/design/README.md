@@ -1,7 +1,9 @@
 # The interface of Tenderloin '74: The Line
 
 **Chosen by the owner on December 30, 2026:** "Let's go with the line." With two wishes: consider textures on some pages, and really consider fonts and colors.
-The current state is [line4_board.jpg](line4_board.jpg), with the decisions of the comparison below: [materials](line5_texture.jpg), [letters](line5_letters.jpg), [colors](line5_color.jpg), [Delphine's color](line5_coral.jpg). Everything below the rule at the end of this section is the way there.
+The current state is [line4_board.jpg](line4_board.jpg), with the decisions of the comparison below: [materials](line5_texture.jpg), [letters](line5_letters.jpg), [colors](line5_color.jpg), [Delphine's color](line5_coral.jpg). **In motion:** [line_film.mp4](line_film.mp4), 20 seconds: title, map, lunch counter, street. The street is the real game, filmed frame by frame, with the line as paint on its road. The interface is the prototype in `prototype/`, laid over it;
+it is not in the game yet. Teddy walks alone there although the words name Mayhew.
+Everything below the rule at the end of this section is the way there.
 
 ## Letters ([line4_type.jpg](line4_type.jpg))
 - **Headlines: our own alphabet**, "T74 Line" (`tools/ui/design/type/build.py`). It is drawn with one stroke, like the line: wide bends, flat cuts, set tight, and the dots on the
