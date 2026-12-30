@@ -17,7 +17,7 @@ const ARM = 8.55, REACH = 2.3, RISE = 0.42, FOOT = 0.17;
 export const squareLampsOwn = (x: number, z: number) => x > -624 && x < -617 && z > -1866 && z < -1818 || Math.hypot(x - 6.3, z + 21.5) < 4;
 export const squarePosts = () => SQUARE_LAMPS.map((q) => ({ x: q.x, z: q.z, r: 0.33, h: ARM }));
 /** the two lamps of each post, `up` above the sidewalk; ax, az away from the post */
-export const squareBulbs = () => SQUARE_LAMPS.flatMap((q) => [-1, 1].map((s) => { const ax = Math.cos(q.turn) * s, az = -Math.sin(q.turn) * s; return { x: q.x + ax * (REACH + 0.38), z: q.z + az * (REACH + 0.38), up: ARM + RISE - 0.08, ax, az }; }));
+export const squareBulbs = () => SQUARE_LAMPS.flatMap((q) => [-1, 1].map((s) => { const ax = Math.cos(q.turn) * s, az = -Math.sin(q.turn) * s; return { x: q.x + ax * (REACH + 0.42), z: q.z + az * (REACH + 0.42), up: ARM + RISE - 0.09, ax, az }; }));
 
 export function squareLamp(k: Kit, q: SquareLamp, ground: (x: number, z: number) => number, near: boolean) {
   const y0 = ground(q.x, q.z), c = Math.cos(q.turn), s = Math.sin(q.turn), at = (a: number, h: number, d = 0): V3 => [q.x + c * a + s * d, y0 + h, q.z - s * a + c * d];
