@@ -137,6 +137,26 @@ def paste_leaf(canvas_rgb, canvas_a, canvas_n, leaf, at, angle, scale, shade, rn
     canvas_a.paste(al_r, pos, al_r)
 
 
+def weather(col, al, rnd):
+    """A June leaf in a city park is not a new one: no two the same green, one in twenty yellowing, some spotted or eaten, a film of dust."""
+    c = np.asarray(col).astype(np.float32); a = np.asarray(al).astype(np.float32); h, w = a.shape; yy, xx = np.mgrid[0:h, 0:w]
+    v = 1 + rnd.gauss(0, 0.13); c = c * np.array([v * (1 + rnd.gauss(0, 0.07)), v, v * (1 + rnd.gauss(0, 0.1))])
+    u = rnd.random()
+    if u < 0.05: c = c * np.array([1.62, 1.16, 0.7])  # yellowing
+    elif u < 0.14:  # yellow from the edge inward
+        r = np.clip((np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2)) - 0.35) / 0.5, 0, 1)[..., None]; c = c * (1 - r) + c * np.array([1.5, 1.12, 0.7]) * r
+    if rnd.random() < 0.2:
+        for _ in range(rnd.randint(1, 5)):
+            x, y, r = rnd.random() * w, rnd.random() * h, (0.03 + rnd.random() * 0.06) * w
+            m = np.clip(1.4 - np.hypot(xx - x, yy - y) / r, 0, 1)[..., None]; c = c * (1 - m * 0.85) + np.array([92, 66, 36]) * m * 0.85
+    if rnd.random() < 0.2:
+        for _ in range(rnd.randint(1, 4)):
+            x, y, r = rnd.random() * w, rnd.random() * h * 0.8, (0.035 + rnd.random() * 0.08) * w
+            a = a * np.clip((np.hypot(xx - x, (yy - y) * (0.7 + rnd.random() * 0.6)) - r) / 2 + 0.5, 0, 1)
+    d = rnd.random() * 0.14; g = c.mean(axis=2, keepdims=True); c = c * (1 - d) + (g * 0.75 + 30) * d
+    return Image.fromarray(np.clip(c, 0, 255).astype(np.uint8), 'RGB'), Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'L')
+
+
 def spray(leaves, count, scale_frac, tile, rnd):
     rnd2 = random.Random(count[0] * 31 + tile)  # its own stream: the layout stays as it was
     """A branching end spray (close-up pass 2026-12-23): a stem with side twigs carrying ~43 leaves of 15-24 cm on a 1.1 m
@@ -171,7 +191,8 @@ def spray(leaves, count, scale_frac, tile, rnd):
         # keep the leaf within the tile (paste clips silently at the edge: a straight cut)
         x, y = at; r = s * 0.98; t = math.radians(ang); ex, ey = x - math.sin(t) * r, y - math.cos(t) * r
         if not (s * 0.45 < ex < tile - s * 0.45 and s * 0.3 < ey < tile - s * 0.3): s *= 0.6
-        paste_leaf(rgb, alpha, nrm, (col.resize(sz), al.resize(sz), pose(nm.resize(sz), al, rnd2)), at, ang, s, 0.55 + 0.45 * (k + 1) / len(order), rnd)
+        cw, aw = weather(col.resize(sz), al.resize(sz), rnd2)
+        paste_leaf(rgb, alpha, nrm, (cw, aw, pose(nm.resize(sz), al, rnd2)), at, ang, s, 0.55 + 0.45 * (k + 1) / len(order), rnd)
     return rgb, alpha, nrm
 
 

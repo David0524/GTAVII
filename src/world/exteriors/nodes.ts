@@ -234,7 +234,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     mm.emissiveNode = alb.mul(ctx.lampE);
     return mm;
   }
-  const m = new THREE.MeshStandardNodeMaterial({ side });
+  // (paint and enamel on a shop front are filmed with street dust: at a flat angle they throw back a third of what clean gloss would, or a low sun turns every sign band to brass)
+  const dull = def.kind === 'trim' || def.enamel && !!def.weather, m = dull ? new THREE.MeshPhysicalNodeMaterial({ side }) : new THREE.MeshStandardNodeMaterial({ side }); if (dull) (m as any).specularIntensityNode = K(0.35);
   // the double-hung sash where no geometry draws it (High, Medium, Low: pane height packed, 0 on Ultra): stiles, rails and the meeting
   // rail, a pixel-wide soft edge; painted once for the whole house, so few colours
   /** how far a lower sash is pushed up (m): one window in four stands open a hand's width or a foot */
@@ -280,10 +281,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const isShopS = def.kind === 'shop', hrsS = shopHours(T, seed, step(0.5, fract(vc.b).sub(0.5).mul(64)).mul(step(fract(vc.b).sub(0.5).mul(64), 1.5)), ctx.minutes ?? uniform(1230));
 // a shop as one sees it from across the street, one hash a pixel: a dark sill, goods in patches of color up to a shelf's height, a pale wall, the lit ceiling behind a transom bar, an upright in the middle (its even shelf stripes
     // read as a pulled-down shutter: integration, 25 Dec)
-    const gq: N = floor(vec2(uv().x.mul(2.6), uv().y.mul(3.1))), gh: N = fract(sin(gq.x.mul(12.99).add(gq.y.mul(78.23)).add(seed.mul(311))).mul(4375.85)), sy1: N = uv().y;
-    const goods: N = mix(vec3(0.55, 0.2, 0.14), mix(vec3(0.2, 0.34, 0.42), vec3(0.75, 0.68, 0.5), step(0.66, gh)), step(0.33, gh)).mul(fract(gh.mul(7.7)).mul(0.9).add(0.35));
+    const seedQ: N = floor(seed.mul(256).add(0.5)).div(256), gx: N = uv().x.mul(2.6).add(sin(uv().x.mul(3.7).add(seedQ.mul(60))).mul(0.42)), gt: N = fract(sin(floor(gx).mul(41.3).add(seedQ.mul(177))).mul(1375.7)), gq: N = floor(vec2(gx, uv().y.mul(gt.mul(3).add(1.6)))), /* (stacks of their own width, each its own height and grain) */ gh: N = fract(sin(gq.x.mul(12.99).add(gq.y.mul(78.23)).add(seedQ.mul(311))).mul(4375.85)), sy1: N = uv().y;
+    const goods: N = mix(vec3(0.42, 0.2, 0.15), mix(vec3(0.2, 0.28, 0.32), vec3(0.75, 0.68, 0.5), step(0.66, gh)), step(0.33, gh)).mul(fract(gh.mul(7.7)).mul(0.9).add(0.35));
     const barsS: N = float(1).sub(max(smoothstep(0.07, 0.04, abs(uv().x)), smoothstep(0.08, 0.04, abs(sy1.sub(2.0)))).mul(0.85));
-    const bands: N = isShopS ? mix(mix(goods, vec3(0.6, 0.57, 0.5), step(fract(seed.mul(9.3)).mul(0.5).add(0.95), sy1)), vec3(1.5, 1.45, 1.35), step(2.25, sy1)).mul(step(0.02, sy1).mul(0.95).add(0.05)).mul(barsS) : vec3(1, 1, 1);
+    const bands: N = isShopS ? mix(mix(goods, vec3(0.6, 0.57, 0.5), step(fract(seed.mul(9.3)).mul(0.35).add(gt.mul(0.75)).add(0.4), sy1)), vec3(1.5, 1.45, 1.35), step(2.25, sy1)).mul(step(0.02, sy1).mul(0.95).add(0.05)).mul(barsS) : vec3(1, 1, 1);
     // per-window variety with no extra draws (oversight: a flat lit/unlit grid is the most procedural read on iPhone):
     // a colour temperature per window (incandescent / warm / cool fluorescent), the pane's own reflectance, and a
     // holland or venetian blind band from the packed blind height, backlit when the room is lit
@@ -291,12 +292,17 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const temp0: N = mix(mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.78, 0.5), step(0.45, tk)), vec3(0.8, 0.9, 1.0), step(0.85, tk)), temp: N = wk ? mix(temp0, mix(vec3(0.7, 0.45, 0.22), vec3(0.72, 0.82, 0.86), wk.tubes), wk.at) : temp0;
     const paneDay: N = vec3(0.02, 0.02, 0.022).mul(dayLevel).mul(fract(seed.mul(13.7)).mul(0.8).add(0.6));
     let pane: N = temp.mul(lit).mul(ctx.lightsOn).mul(isShopS ? 0.12 : 0.22).mul(bands).mul(isShopS ? hrsS.tint.mul(hrsS.open) : seed.mul(0.5).add(0.75)).add(paneDay);
+    if (isShopS) { // by day: what stands in the window catches the street's light, less the higher and deeper; over it the glass holds the roofs opposite and a strip of sky, each pane hung a little differently
+      const w: N = positionWorld.x.add(positionWorld.z), hs: N = fract(sin(floor(w.div(5.3)).mul(12.99).add(3.1)).mul(4375.85)), roof: N = hs.mul(0.75).add(1.55).add(fract(seed.mul(17.3)).mul(0.35));
+      const front: N = bands.mul(mix(float(0.085), float(0.022), smoothstep(0.5, 2.1, sy1))), glare: N = mix(vec3(0.012, 0.011, 0.01), vec3(...SKY_DAY).mul(0.17), smoothstep(roof, roof.add(0.05), sy1));
+      pane = pane.add(front.add(glare).mul(dayLevel).mul(float(1).sub(ctx.lightsOn)));
+    }
     if (!isShopS) {
       const L = readLife(), blindY: N = fract(vc.b).mul(6), opaque: N = step(6.5, L.cover).mul(L.on), hangs: N = max(is(L.cover, 1), is(L.cover, 2)), full: N = max(is(L.cover, 5), is(L.cover, 6)).mul(0.8), side: N = is(L.cover, 3).mul(step(L.halfW.mul(0.6), abs(uv().x))), inBlind: N = mix(step(blindY, uv().y), max(max(step(blindY, uv().y).mul(hangs), full), max(side, opaque.mul(max(is(L.cover, 8), max(step(uv().y, L.H.mul(0.52)), step(blindY, 0.2)))))), L.on);
       const bk: N = fract(seed.mul(3.1));
       const blindC: N = mix(mix(mix(vec3(0.72, 0.66, 0.52), vec3(0.25, 0.34, 0.22), step(0.4, bk)), mix(vec3(0.8, 0.79, 0.74), vec3(0.42, 0.3, 0.19), step(0.85, bk)), step(0.65, bk)), mix(pick(FABRIC, L.color), vec3(0.3, 0.24, 0.16), is(L.cover, 8)), L.on);
       const blindE: N = blindC.mul(lit.mul(ctx.lightsOn).mul(temp).mul(0.1).add(vec3(0.035, 0.035, 0.035).mul(float(1).sub(ctx.lightsOn.mul(0.85)))));
-      pane = mix(pane, blindE, inBlind);
+      pane = mix(pane, blindE, inBlind); m.colorNode = mix(m.colorNode, mix(vec3(dot(blindC, vec3(0.3, 0.59, 0.11))), blindC, 0.55).mul(0.62), inBlind.mul(L.on)); // (lit by the street like the frame: by day a shade was as dark as the glass; muted, for no reflection lies over it here)
     }
     if (!isShopS) { const L = readLife(), hN: N = mix(floor(vc.b).div(20), L.H, L.on), sm: N = max(sashMask(uv().x, uv().y, L.halfW, hN, L.raise.mul(hN).mul(L.on), railOf(L)), bars(L, uv().x, uv().y, hN)), sc: N = mix(sashColour(seed), pick(SASHES, L.paint), L.on); m.colorNode = mix(m.colorNode, sc, sm); pane = pane.mul(float(1).sub(sm)); }
     m.emissiveNode = mix(pane, sky, F);
@@ -539,8 +545,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // 8000: the Met Life tower's lantern, which flashes the quarters and the hours
     const beacon: N = ctx.tower ? mix(float(1), ctx.tower, step(8000, hi).mul(step(hi, 9000))) : float(1);
     // 9000: a light box, milk plastic with tubes behind it: pale by day, soft by night
-    const boxed: N = step(9000, hi); g.colorNode = mix(g.colorNode as N, vc.mul(1.05), boxed); g.roughnessNode = mix(g.roughnessNode as N, float(0.45), boxed);
-    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(boxed.mul(-0.06).add(1)).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+    // it burns from an hour before sunset; its plastic is one color by day whatever the tubes do behind it, dirt lies thin along the lower edge (uv.x: 0 there, 1 on top)
+    const boxed: N = step(9000, hi), hue: N = vc.div(max(vc.r, max(vc.g, vc.b)).max(0.001)), dust: N = float(1).sub(smoothstep(0.14, 0, uv().x).mul(0.3)), mB: N = ctx.minutes ?? uniform(1230), early: N = max(step(1165, mB), step(mB, 360)).mul(boxed).mul(float(1).sub(ctx.lightsOn));
+    g.colorNode = mix(g.colorNode as N, hue.mul(0.74).mul(dust), boxed); g.roughnessNode = mix(g.roughnessNode as N, float(0.45), boxed);
+    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(mix(float(1), dust.mul(1.12), boxed)).add(vc.mul(dust).mul(early).mul(dayLevel).mul(0.32)).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'nosing') {

@@ -119,3 +119,14 @@ export function domeTower(k: Kit, x: number, y: number, z: number, lod: 0 | 1 | 
   if (lod < 2) for (let i = 0; i < 8; i++) for (let p = 0; p < 5; p++) { const [q0, y0] = prof[p], [q1, y1] = prof[p + 1], [a, b] = at(q0 * 1.005, i), [c, d] = at(q1 * 1.005, i); k.col = [0.42, 0.3, 0.11]; k.bar('paint', [a, 13.2 + y0, b], [c, 13.2 + y1, d], 0.13); }
   k.col = null; if (shadow) { k.box('shadow', -A + 0.2, A - 0.2, 0, 6.6, -A + 0.2, A - 0.2, ['bottom']); k.cyl('shadow', 0, 0, 6.6, 17, R * 0.9, R * 0.9, 8, [false, false]); k.cyl('shadow', 0, 0, 17, 19.5, R * 0.8, 0.2, 8, [false, false]); } k.resetState();
 }
+
+/** sloping hoods of red barrel tile across a front (18 W 23rd St), one at each height of `at`, and the low peak of the parapet over the last. `L` is the front's width */
+export function tileHoods(k: Kit, f: Kit['f'], L: number, at: number[], top: number, wall: [number, number, number]) {
+  k.f = f; k.resetState(); const red: [number, number, number] = [0.36, 0.12, 0.065], N = Math.round(L / 0.24);
+  for (const y of at) { const y1 = y + 0.42, out = 0.55;
+    // each tile a ridge: two slopes, light and dark by turns
+    k.col = red; for (let i = 0; i < N; i++) { const a = 0.05 + ((L - 0.1) * i) / N, b = 0.05 + ((L - 0.1) * (i + 1)) / N, c = (a + b) / 2, g = 0.8 + ((i * 7) % 5) * 0.06; for (const [p, q, hp, hq] of [[a, c, 0, 0.07], [c, b, 0.07, 0]]) k.poly('paint', [[p, y + hp, out], [q, y + hq, out], [q, y1 + hq, 0.02], [p, y1 + hp, 0.02]], [p === a ? -0.4 : 0.4, 0.7, 0.55], g); }
+    k.col = [0.1, 0.07, 0.05]; k.poly('paint', [[0.05, y, 0.02], [L - 0.05, y, 0.02], [L - 0.05, y, out], [0.05, y, out]], [0, -1, 0], 0.5); for (let s = 0.3; s < L - 0.2; s += (L - 0.6) / 5) k.box('paint', s - 0.05, s + 0.05, y - 0.22, y, 0, 0.38, ['back', 'top'], 0.8, 0.6); }
+  k.col = null; k.resetState(); k.tint = { ...k.tint, brick_paint: wall }; const m = L / 2; k.poly('brick_paint', [[m - 1.7, top - 0.02, 0.05], [m + 1.7, top - 0.02, 0.05], [m, top + 0.75, 0.05]], [0, 0, 1], 0.9); k.poly('brick_paint', [[m + 1.7, top - 0.02, -0.25], [m - 1.7, top - 0.02, -0.25], [m, top + 0.75, -0.25]], [0, 0, -1], 0.8);
+  k.poly('brick_paint', [[m - 1.7, top - 0.02, 0.05], [m, top + 0.75, 0.05], [m, top + 0.75, -0.25], [m - 1.7, top - 0.02, -0.25]], [-0.4, 0.9, 0], 0.9); k.poly('brick_paint', [[m, top + 0.75, 0.05], [m + 1.7, top - 0.02, 0.05], [m + 1.7, top - 0.02, -0.25], [m, top + 0.75, -0.25]], [0.4, 0.9, 0], 0.9);
+}

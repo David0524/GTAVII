@@ -20,7 +20,9 @@ test('every landing carries the player, every opening lets them through', () => 
       }
       assert.equal(p.ladders.filter((l) => l.kind === 'drop_ladder').length, 1); }
   }
-  assert.ok(n > 80, `${n} escapes`);
+  // a guard against testing nothing: 66 on Dec 30. It was 80 while Tenderloin's houses had the kit's guesses; now 23 carry one where a photograph shows it, the described rest none, and a guess never stands three in a row
+  // (59 since 174 and 182 Fifth are drawn in the wall their record names: a guessed escape is left off such a front)
+  assert.ok(n > 50, `${n} escapes`);
 });
 test('they come within 60 m and go past 75', () => {
   const live = new Set<EscapeBox[]>(), N = new NearEscapes(HERO_BUILDINGS, HERO_GROUPS, (b) => { live.add(b); return () => live.delete(b); }, () => 0), at = (x: number, st = [{ id: 'wu186', oy: 0 }]) => N.update(x, -12, 1, () => st);

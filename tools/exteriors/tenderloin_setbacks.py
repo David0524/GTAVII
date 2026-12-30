@@ -6,6 +6,7 @@ from shapely.ops import unary_union
 ALL = json.load(open(sys.argv[1])); FR = {}
 for m in re.finditer(r'\{ id: (\d+),.*?faces: (\[.*?\]), lots:', open('src/world/exteriors/tenderloin/fronts.ts').read()): FR[int(m[1])] = json.loads(m[2])
 TOWERS = {5163: range(5160, 5176), 5603: range(5602, 5617), 5155: range(5152, 5160)}
+if len(sys.argv) > 2: TOWERS = {int(q.split(':')[0]): [int(i) for i in q.split(':')[1].split(',')] for q in sys.argv[2:]} # (one tower from other blocks: tenderloin_clinton.py)
 def ring(w): return [(w[i], w[i + 1]) for i in range(0, len(w), 2)]
 def area(r): return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1])) / 2
 r2 = lambda v: round(v, 2)

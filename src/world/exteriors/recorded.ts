@@ -1,7 +1,7 @@
 /** Row houses whose 1974 front is on record (docs/exteriors, building research): what the record says goes over what the kit drew by lot. Keyed by the map's id. */
 import type { BuildingSpec, FloorSpec } from './facade';
-import { domeTower, roofLife } from './crown';
-import type { MatKey } from './kit';
+import { domeTower, roofLife, tileHoods } from './crown';
+import { frame, type MatKey } from './kit';
 const LIME: MatKey = 'limestone_smooth', PAINTED: MatKey = 'brick_paint';
 type V3 = [number, number, number];
 /** a paint's own reflectance as the tint of the painted brick */
@@ -102,8 +102,10 @@ export const RECORDED: Record<number, (s: BuildingSpec) => BuildingSpec> = {
   1458: (s) => ({ ...s, heads: 'hood', crown: 'bracket', tint: { ...s.tint, brownstone: [0.72, 0.7, 0.7], stone: [0.42, 0.36, 0.31], paint: [0.08, 0.07, 0.065] }, faces: faces(s, 2.4), ...stack(s, 4.1, [0, 1, 2, 3].map((i) => ({ kind: 'arched' as const, w: 1.05, q: i === 3 ? 0.88 : 1, top: 0.65 })), { h: 1.0, proj: 0.6 }, 'brownstone') }),
   /** 11 1/2 West 26th: red brick, two bays, one wide window on the second floor */
   3307: (s) => ({ ...s, heads: 'lintel', crown: 'bracket', tint: { ...s.tint, brick: [0.92, 0.86, 0.88], paint: [0.12, 0.09, 0.07] }, faces: faces(s, 2.7), ...stack(s, 4.0, [{ w: 2.1, surround: false, sill: 0.8, top: 0.55 }, {}, {}, { q: 0.88 }], { h: 0.95, proj: 0.5 }, 'brick') }),
-  /** 18 West 23rd: white stucco, a wide three-part window on each upper floor, a dark banded metal front on the second, a low parapet (five storeys; C) */
-  3587: (s) => ({ ...s, heads: 'lintel', crown: 'parapet', tint: { ...s.tint, brick_paint: coat([0.46, 0.45, 0.41]), paint: [0.075, 0.075, 0.08] }, faces: faces(s, 5.6), ...stack(s, 3.7, [{ mat: 'paint', trim: 'paint', kind: 'triple', w: 1.45, surround: false, sill: 0.6, top: 0.5 }, ...[0, 1, 2].map(() => ({ kind: 'triple' as const, w: 1.25, surround: false }))], { h: 0.8, proj: 0.1 }, PAINTED) }),
+  /** 18 West 23rd: white stucco, one wide three-part window on each of three upper floors, a show window between narrow arched ones on the second, hoods of red Mediterranean tile over it and
+   *  at the top, a low peaked parapet (city report and photograph of the 1980s, building research 1) */
+  3587: (s) => ({ ...s, heads: 'lintel', crown: 'parapet', tint: { ...s.tint, brick_paint: coat([0.58, 0.57, 0.53]), paint: [0.075, 0.075, 0.08] }, faces: faces(s, 5.6, 0.3), ...stack(s, 3.9, [{ q: 1.1, kind: 'triple', w: 1.5, surround: false, sill: 0.55, top: 0.95 }, ...[0, 1, 2].map(() => ({ kind: 'triple' as const, w: 1.5, surround: false, sill: 0.7, top: 0.6 }))], { h: 0.7, proj: 0.1 }, PAINTED),
+    onRoof: (k, oy, lod) => { if (lod === 2) return; const f = s.faces[0], L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t: [number, number] = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L]; tileHoods(k, frame(f.a[0], oy, f.a[1], t[0], t[1], -t[1], t[0]), L, [3.9 + (s.roofH - 4.6) * 1.1 / 4.1 - 0.05, s.roofH - 0.75], s.roofH, coat([0.58, 0.57, 0.53])); } }),
 };
 /** a front of painted cast iron: tall windows between slim columns, a belt over every floor. Its paint is `c`, its columns' `col` */
 const iron = (s: BuildingSpec, c: V3, col: V3, bay: number, up: number[], more: Partial<BuildingSpec> = {}, arched = -1): BuildingSpec => ({ ...s, heads: 'lintel', crown: 'bracket', reveal: 0.32, lit: [0, 0.04, 0.03, 0.05, 0.03, 0.02, 0.02], tint: { ...s.tint, paint: c, limestone_smooth: col }, faces: faces(s, bay, 0.4),
@@ -126,12 +128,12 @@ Object.assign(RECORDED, {
 } satisfies Record<number, (s: BuildingSpec) => BuildingSpec>);
 /** West 23rd Street from Fifth to Sixth, both sides: every front its own (docs/research 824 and 825; mostly confidence C, colors of the 1980s photographs) */
 Object.assign(RECORDED, {
-  1197: (s) => iron(s, [0.6, 0.59, 0.55], [0.66, 0.65, 0.6], 1.6, [1.25, 1, 0.95, 0.85], { cornice: { h: 1.25, proj: 0.75, cap: 'slate' } }), // No. 14: white iron, five narrow windows a floor
-  2442: (s) => ({ ...s, heads: 'lintel', crown: 'parapet', lit: [0, 0, 0.06, 0, 0], tint: { ...s.tint, brick_paint: coat([0.43, 0.41, 0.36]), paint: [0.36, 0.35, 0.31], stone: [0.95, 0.92, 0.85] }, faces: faces(s, 5.4, 0.35), // No. 16: light and weathered, three windows in a band, flat top; old iron on the second floor
-    ...stack(s, 4.3, [{ q: 1.15, mat: 'paint', trim: 'paint', kind: 'arched', w: 2.0, sill: 0.5, top: 0.45, courseAbove: 0.35, frame: { mat: 'paint', band: 0.25, bars: 1 } }, ...[0, 1, 2].map(() => ({ kind: 'triple' as const, w: 1.3, surround: false }))], { h: 0.8, proj: 0.1 }, PAINTED) }),
+  1197: (s) => iron(s, [0.66, 0.65, 0.61], [0.72, 0.71, 0.66], 1.6, [1.25, 1, 0.95, 0.85], { cornice: { h: 1.25, proj: 0.75, paint: [0.055, 0.052, 0.048] } }), // No. 14: white iron, five narrow windows a floor, under a nearly black cornice
+  2442: (s) => ({ ...s, heads: 'lintel', crown: 'parapet', lit: [0, 0, 0.06, 0, 0], tint: { ...s.tint, brick_paint: coat([0.34, 0.32, 0.28]), paint: [0.31, 0.3, 0.265], stone: [0.85, 0.82, 0.76] }, faces: faces(s, 5.6, 0.3), // No. 16: the dirtiest of the row, windows nearly from side to side, flat top; the second floor all glass between old iron pilasters
+    ...stack(s, 4.3, [{ q: 1.15, mat: 'paint', trim: 'paint', kind: 'triple', w: 1.6, sill: 0.45, top: 0.5, surround: false, courseAbove: 0.35 }, ...[0, 1, 2].map(() => ({ kind: 'triple' as const, w: 1.5, surround: false }))], { h: 0.8, proj: 0.1 }, PAINTED) }),
   1923: (s) => ({ ...s, heads: 'hood', crown: 'bracket', lit: [0, 0.1, 0.06, 0.04, 0], tint: { ...s.tint, limestone_smooth: [0.93, 0.91, 0.84], stone: [1.35, 1.3, 1.2], paint: [0.44, 0.42, 0.36] }, faces: faces(s, 2.7), // No. 20: light painted stone, hoods, a bracketed cornice over a modern front of two storeys
     ...stack(s, 4.2, [{ mat: 'paint', trim: 'paint', w: 2.2, surround: false, sill: 0.7, top: 0.55, courseAbove: 0.3 }, { q: 1.1 }, {}, { q: 0.8, top: 0.6 }], { h: 1.1, proj: 0.6 }, LIME) }),
-  3409: (s) => iron(s, [0.56, 0.5, 0.38], [0.6, 0.55, 0.43], 1.6, [1.2, 1, 1, 0.8], {}, 3), // No. 22: cream iron, five bays, small arches on top
+  3409: (s) => iron(s, [0.58, 0.51, 0.41], [0.62, 0.55, 0.45], 1.6, [1.2, 1, 1, 0.8], {}, 3), // No. 22: cream iron, five bays, small arches on top
   3651: (s) => ({ ...s, heads: 'frame', crown: 'bracket', lit: [0, 0.2, 0, 0.08], tint: { ...s.tint, limestone_smooth: [0.86, 0.83, 0.75], paint: [0.1, 0.095, 0.085], stone: [1.2, 1.15, 1.05] }, faces: faces(s, 2.7), // No. 24: one wide dark show window in ornamented iron fills the second floor
     ...stack(s, 4.4, [{ q: 1.3, mat: 'paint', trim: 'paint', kind: 'triple', w: 2.2, surround: false, sill: 0.4, top: 0.5, courseAbove: 0.4 }, { frame: { mat: LIME, band: 0.2 } }, { q: 0.95, frame: { mat: LIME, band: 0.2 } }], { h: 1.2, proj: 0.65 }, LIME) }),
   3242: (s) => ({ ...s, heads: 'lintel', crown: 'parapet', reveal: 0.22, lit: [0, 0, 0.1, 0, 0.1, 0, 0], tint: { ...s.tint, terracotta_buff: [0.96, 0.98, 1.0], paint: [0.09, 0.09, 0.09] }, faces: faces(s, 7.2, 0.5), // No. 26: white terracotta, one wide bay, dark strips of windows
