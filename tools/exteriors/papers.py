@@ -96,9 +96,9 @@ def truck(im): d = ImageDraw.Draw(im); d.rectangle([0, 520, 512, 680], fill=(120
 def shoe(im): d = ImageDraw.Draw(im); d.arc([116, 180, 396, 560], 140, 400, fill=(196, 190, 176), width=58); [d.ellipse([256 + 112 * np.cos(t) - 8, 370 + 162 * np.sin(t) - 8, 256 + 112 * np.cos(t) + 8, 370 + 162 * np.sin(t) + 8], fill=(40, 28, 20)) for t in (2.75, 3.3, 3.9, 5.5, 6.1, 6.7)]
 N = (22, 40, 74); T = lambda s, c=WHITE, y=560, z=52: [(24, y, s, z, c)]
 covers = [
-    cover('SNAPSHOT', 'sans', (120, 30, 28), WHITE, pic(*STREETS[2], bright=1.5, sat=1.4), T('HOT TOWN'), '40c', (170, 34, 30)),
+    cover('SAY CHEDDAR', 'sans', (120, 30, 28), WHITE, pic(*STREETS[2], bright=1.5, sat=1.4), T('HOT TOWN'), '40c', (170, 34, 30)),
     cover('SCREEN GOSSIP', 'black', (130, 26, 54), YEL, curtain, T('WHO LEFT EARLY?', WHITE, 590, 44)),
-    cover('BALLPARK', 'slant', (30, 100, 56), WHITE, ball, T('LONG SEASON', YEL, 580), '60c'),
+    cover('BALLPARK/FIGURE', 'slant', (30, 100, 56), WHITE, ball, T('LONG SEASON', YEL, 580), '60c'),
     cover('HOME & HEARTH', 'serif', (222, 212, 186), (150, 40, 34), pie, T('PIE FOR THE 4TH', WHITE, 596, 48), '35c', (226, 216, 190)),
     cover('CAR & ROAD', 'slant', (54, 54, 58), YEL, pic('vehicles/turntable_bancroft.jpg', (930, 470, 1470, 880), bright=1.35), T('9 MILES/A GALLON'), '75c'),
     cover('TV GLUED', 'black', (176, 56, 100), WHITE, tv, T('RERUNS!', YEL, 590, 60), '15c'),
@@ -107,9 +107,9 @@ covers = [
     cover('TRUCK & HAUL', 'slant', (206, 170, 96), (40, 60, 44), truck, T('55 IS SLOW', (40, 60, 44), 590), '75c'),
     cover('KICKSTAND/WEEKLY', 'slant', (190, 80, 30), WHITE, pic('vehicles/bikes.jpg', (20, 0, 440, 290), bright=1.25, sat=1.3), T('RIDE EAST', YEL), '50c', (150, 58, 26)),
     cover('PADDOCK', 'serif', (90, 60, 36), WHITE, shoe, T('SURE THINGS', YEL, 600), '75c'),
-    cover('FIRE & RESCUE', 'sans', (150, 30, 24), WHITE, pic('vehicles/turntable_ladder.jpg', (0, 0, 800, 450), bright=1.3, sat=1.3), T('LADDER 200', YEL)),
+    cover('BELLS & LADDERS', 'sans', (150, 30, 24), WHITE, pic('vehicles/turntable_ladder.jpg', (0, 0, 800, 450), bright=1.3, sat=1.3), T('LADDER 200', YEL), '50c', (128, 24, 20)),
     cover('CROSSWORDS', 'sans', (224, 180, 60), (30, 30, 34), grid, T('100 NEW', (30, 30, 34), 604), '25c'),
-    cover('STARGAZER', 'serif', (52, 30, 84), YEL, saturn, T('BLAME SATURN', WHITE, 580, 48)),
+    cover('SATURN DID IT', 'serif', (52, 30, 84), YEL, saturn, T('THIS MONTH TOO', WHITE, 580, 48)),
     cover('ROD & CREEL', 'serif', (44, 98, 96), WHITE, fish, T('THIS BIG', YEL, 560, 64), '60c'),
     cover('THIMBLE/MONTHLY', 'black', (232, 222, 200), (120, 50, 34), knit, [], '35c', (232, 222, 200)),
     cover('CITY LIVING', 'sans', N, WHITE, pic(*STREETS[3], bright=1.7, sat=1.5), T('LOFTS: $90', YEL), '75c'),
@@ -152,8 +152,13 @@ def front(name):
                     if last and x > x0 + (x1 - x0) * 0.55: indent = 10; break
                 y += 10.6
     return inks(im.resize((512, 512), Image.LANCZOS), paper=(213, 203, 178), black=(48, 46, 44), keep=0.8)
+def renamed(name, im): # titles changed by narrative on 30 December: the old lettering covered in the picture's own ground, the new set in ours
+    d = ImageDraw.Draw(im)
+    if name == 'stargazer': g = im.getpixel((6, 300)); d.rectangle([0, 0, 640, 234], fill=g); word(im, 'SATURN DID IT', 'black', 14, 14, 612, 142, (252, 243, 190)); word(im, 'THIS MONTH TOO', 'sans', 14, 176, 612, 46, (255, 205, 0))
+    if name == 'ballpark': d.rectangle([0, 0, 640, 156], fill=(254, 254, 254)); word(im, 'BALLPARK', 'black', 10, 10, 620, 88, (0, 80, 28)); word(im, 'FIGURE', 'black', 170, 106, 300, 44, (0, 80, 28))
+    return im
 def own(name):
-    im = inks(Image.open(os.path.join(OWN, f'cover_{name}.jpg'))).resize((512, 680), Image.LANCZOS); a = np.asarray(im, float); y, x = np.mgrid[0:680, 0:512]; a *= (1 - 0.2 * np.exp(-x / 9.0) - 0.10 * (np.abs(x - 26) < 2))[..., None]
+    im = inks(renamed(name, Image.open(os.path.join(OWN, f'cover_{name}.jpg')).convert('RGB'))).resize((512, 680), Image.LANCZOS); a = np.asarray(im, float); y, x = np.mgrid[0:680, 0:512]; a *= (1 - 0.2 * np.exp(-x / 9.0) - 0.10 * (np.abs(x - 26) < 2))[..., None]
     return Image.fromarray(np.clip(a, 0, 255).astype('uint8')).resize((256, 340), Image.LANCZOS)
 for i, n in {1: 'manhattan_now', 2: 'ballpark', 3: 'good_hearth', 4: 'speed_spark', 5: 'tele_week', 6: 'casebook_detective', 7: 'shop_bench', 13: 'stargazer', 14: 'rod_creel', 16: 'prize_fight', 19: 'nest_egg', 21: 'gloss'}.items(): covers[i] = own(n)
 pages = [front('front_ticker_egg'), front('front_tomes_debt'), front('front_ticker_pigeon'), front('front_dispatch_heat')]
