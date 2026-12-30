@@ -31,7 +31,7 @@ def plate(id,size,color,out,line=None,lamp=(300,60,620),amb=.42,rel=1.,var=.35,w
     mx=c.max(2,keepdims=True); c=np.where(mx>1,c/mx,c)
     im=(np.clip(c,0,1)**(1/2.2)*255).astype('uint8'); Image.fromarray(im).save(out)
 if __name__=='__main__':
-    plate('Asphalt025C',1500,'#16253e','out/sc_settings.png',path([(130,-60),(130,1140)]),rel=2.6,var=.7,wear=1.0,gloss=.15)
+    plate('Asphalt025C',1500,'#16253e','out/sc_settings.png',path([(130,-60),(130,1140)]),rel=4.2,var=1.0,wear=1.2,gloss=.22)
     plate('Bricks097',980,'#13393f','out/sc_saves.png',path(corner(150,1000)),rel=1.1,var=.2,wear=.8,gloss=.35)
     plate('Concrete031',900,'#5e1c25','out/sc_garage.png',rel=1.2,var=.3,lamp=(1950,120,560))
     # the map as a folded sheet: tried, for the comparison

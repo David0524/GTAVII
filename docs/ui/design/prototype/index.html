@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><title>Tenderloin '74 · The Line, moving prototype</title>
 <style>
-@font-face{font-family:L;src:url(a/line.ttf)}@font-face{font-family:He;src:url(a/Franklin-400.woff2)}@font-face{font-family:He;src:url(a/Franklin-700.woff2);font-weight:700}
+@font-face{font-family:L;src:url(a/line.ttf)}@font-face{font-family:He;src:url(a/Franklin-500.woff2)}@font-face{font-family:He;src:url(a/Franklin-700.woff2);font-weight:700}
 *{box-sizing:border-box;margin:0}html,body{height:100%;background:#000;overflow:hidden}
 #s{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;overflow:hidden;background:#05070c;color:#fff1d8;font-family:He}
 .f{position:absolute;inset:0;width:1920px;height:1080px;will-change:transform,opacity}.a{position:absolute;white-space:nowrap;will-change:transform,opacity;transform-origin:0 50%}
@@ -10,7 +10,7 @@
 .roll{display:inline-block;height:1em;overflow:hidden;vertical-align:top}.roll i{display:block;font-style:normal;height:1em;will-change:transform}
 </style><div id=s>
 <img class=f id=b_title src=a/title.jpg><div class=f id=sh_title style="background:linear-gradient(90deg,#0a0e1700 1130px,#0a0e17c4 1330px,#0a0e17d9 1700px,#0a0e17c0);-webkit-mask:linear-gradient(#000 0 640px,#0000 830px)"></div>
-<img class=f id=b_map src=a/map.jpg><div class=f id=sh_map style="background:radial-gradient(900px 330px at 32% 26%,#0c1730b0,#0c173000 75%),linear-gradient(0deg,#0a1326e6 0,#0a1326b0 130px,#0a132600 215px),radial-gradient(620px 300px at 100% 0,#0a1326cc,#0a132600 75%)"></div>
+<img class=f id=b_map src=a/map.jpg><div class=f id=sh_map style="background:linear-gradient(0deg,#0a1326e6 0,#0a1326b0 130px,#0a132600 215px),radial-gradient(620px 300px at 100% 0,#0a1326cc,#0a132600 75%)"></div>
 <img class=f id=b_shop src=a/shop.jpg>
 <img class=f id=b_play src=a/w/000.jpg><div class=f id=sh_play style=""></div>
 <div class=a id=mini style="left:86px;top:710px;width:256px;height:256px;border-radius:50%;background:url(a/mini.jpg) center/296px;transform-origin:50% 50%"></div>
@@ -44,7 +44,7 @@ const IT=['Continue','New game','Profiles & saves','Settings','Credits'].map((n,
 const SUB=word('title','Friday, June 21, 8:41 PM &nbsp;·&nbsp; Broadway &amp; W 23rd St',1290,458,25,{c:'b',at:.3});
 const TABS=[['Map',118],['Pockets',300],['Paper',500],['Business',690],['Cars',900],['Record',1050],['System',1220]];TABS.forEach(([n,x],i)=>word('map',n,x,i?966:996,i?34:58,{at:.22+i*.03,st:'transform-origin:50% 50%',mid:1}));
 [['Kafeneio Kastoria','Coffee, cards, opinions',269.7,395],['The Daily Ticker','Pays for pictures',509.7,550],['Marty Glass','Behind the radio repair',226,40],['Telegraph office','Telegrams',366.6,192],['The Leaning Slice','Pizza by the slice',1145.9,268]].forEach(([n,t,x,y],i)=>word('map',`<b>${n}</b><br>${t}`,x+20,y+2,25,{c:'sh',at:.34+i*.05,dot:[x,y],st:'line-height:1.15'}));
-const PL=[word('map','The Corwin',0,292,104,{right:1028,at:.3,on:()=>S.place===0,st:'transform-origin:100% 50%'}),word('map','W 31st St &nbsp;·&nbsp; 8 blocks up Broadway',0,360,28,{c:'b sh',right:1032,at:.34,on:()=>S.place===0}),word('map','The Fifth Avenue<br>Luncheonette',1042,112,60,{at:0,on:()=>S.place===1,st:'line-height:.9'}),word('map','W 36th St &nbsp;·&nbsp; 13 blocks up',1046,206,28,{c:'b sh',at:.04,on:()=>S.place===1})];
+const PL=[word('map','The Corwin',0,292,104,{right:1028,at:.3,on:()=>S.place===0,st:'transform-origin:100% 50%'}),word('map','W 31st St<br>8 blocks up Broadway',0,362,28,{c:'b sh',st:'text-align:right;line-height:1.2',right:1032,at:.34,on:()=>S.place===0}),word('map','The Fifth Avenue<br>Luncheonette',1042,112,60,{at:0,on:()=>S.place===1,st:'line-height:.9'}),word('map','W 36th St &nbsp;·&nbsp; 13 blocks up',1046,206,28,{c:'b sh',at:.04,on:()=>S.place===1})];
 word('map','8:43',0,100,92,{right:84,at:.2});word('map','Friday, June 21',0,166,26,{c:'b sh',right:88,at:.24});
 const D=[['Tuna on rye',85,-.44],['Egg cream',35,0],['Blue-plate special',175,.4]],usd=c=>c<100?c+'¢':'$'+(c/100).toFixed(2);
 D.forEach(([n,c],i)=>{word('shop',n,84,914,i===2?124:176,{at:0,on:()=>S.dish===i});word('shop',usd(c),i===2?1190:i?1000:1150,914,i===2?124:176,{c:'h y',at:.04,on:()=>S.dish===i})});

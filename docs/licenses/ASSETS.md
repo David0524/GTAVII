@@ -343,5 +343,5 @@ Poly Haven HDRI preview images, CC0 1.0 (https://polyhaven.com/license), cropped
 | Asset | Source | Licence | Checked | Use |
 |---|---|---|---|---|
 | Asphalt025C, Bricks097, Concrete031, Paper001 | https://ambientcg.com (1K-JPG sets) | CC0 1.0 | 2026-12-30 | page materials in `line5_texture.jpg`, lit by `tools/ui/design/plates.py` |
-| Libre Franklin 400, 700 | github.com/googlefonts/Libre-Franklin | SIL OFL 1.1 | 2026-12-30 | reading text in the study and the prototype |
+| Libre Franklin 500, 700 | github.com/googlefonts/Libre-Franklin | SIL OFL 1.1 | 2026-12-30 | reading text in the study and the prototype |
 | Atkinson Hyperlegible Next, Barlow | github.com/googlefonts/atkinson-hyperlegible-next, github.com/jpt/barlow | SIL OFL 1.1 | 2026-12-30 | comparison picture only |

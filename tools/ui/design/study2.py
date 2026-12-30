@@ -11,9 +11,9 @@ w('m_settings',sub(S2,'bg_settings','sc_settings')); w('m_saves',sub(V,'bg_saves
 w('m_garage',sub(G,'V-20H1940V1100H-20Z" fill="#571a22"/>','V-20H1940V1100H-20Z" fill="url(#gp)"/>').replace('<path d="M-20 985','<defs><pattern id="gp" patternUnits="userSpaceOnUse" width="1920" height="1080"><image href="../out/sc_garage.png" width="1920" height="1080"/></pattern></defs><path d="M-20 985',1))
 w('p_map','<body style="margin:0"><img src="../out/ui_map1.png" width=1920>'); w('m_map','<body style="margin:0"><img src="../out/sc_map.png" width=1920>')
 N='../fonts/n/fontsource-'
-FA={'heros':None,'franklin':('libre-franklin-6.0.2','libre-franklin',1),'atkinson':('atkinson-hyperlegible-next-6.0.1','atkinson-hyperlegible-next',1),'barlow':('barlow-6.0.2','barlow',1.06)}
+FA={'heros':None,'franklin':('libre-franklin-6.0.2','libre-franklin',1,500),'atkinson':('atkinson-hyperlegible-next-6.0.1','atkinson-hyperlegible-next',1),'barlow':('barlow-6.0.2','barlow',1.06)}
 base=open('ui/m_settings.html').read()
 for k,f in FA.items():
-    st='' if not f else '<style>'+''.join(f"@font-face{{font-family:Rd;font-weight:{q};size-adjust:{f[2]*100}%;src:url({N}{f[0]}/package/files/{f[1]}-latin-{q}-normal.woff2)}}" for q in (400,700))+'body{font-family:Rd,He}[style*="font-family:He"]{font-family:Rd!important}</style>'
+    st='' if not f else '<style>'+''.join(f"@font-face{{font-family:Rd;font-weight:{q};size-adjust:{f[2]*100}%;src:url({N}{f[0]}/package/files/{f[1]}-latin-{f[3] if len(f)>3 and q==400 else q}-normal.woff2)}}" for q in (400,700))+'body{font-family:Rd,He}[style*="font-family:He"]{font-family:Rd!important}</style>'
     w('r_'+k,base.replace('</style>','</style>'+st,1))
     w('rh_'+k,open('ui/hud1.html').read().replace('</style>','</style>'+st,1))

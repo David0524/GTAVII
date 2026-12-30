@@ -6,7 +6,7 @@ T=lambda x,y,s,c='#fff1d8':f'<div class=t style="left:{x}px;top:{y}px;color:{c}"
 N=lambda x,y,s,w=1200:f'<div class=n style="left:{x}px;top:{y}px;width:{w}px">{s}</div>'
 # materials
 b=T(40,44,'Plain')+T(1330,44,'Painted on something real')
-v=[('settings','Yes, quietly. Road asphalt'),('saves','Yes. Painted brick'),('garage','Yes, only on the color side. Painted concrete'),('map','No. Folds cut through the names')]
+v=[('settings','Yes. Road asphalt'),('saves','Yes. Painted brick'),('garage','Yes, only on the color side. Painted concrete'),('map','No. Folds cut through the names')]
 for i,(k,t) in enumerate(v):
     y=120+i*800; b+=P(40,y,1250,703,'p_'+k,1250)+P(1330,y,1250,703,'m_'+k,1250)+N(1330,y+718,t,1250)
 open('ui/b_mat.html','w').write(B%(2620,3340)+b)
@@ -19,6 +19,6 @@ open('ui/b_let.html','w').write(B%(2620,2480)+b)
 b=T(40,44,'Noon')+T(1330,44,'Evening')
 for i,k in enumerate(('teddy','delphine','nick')):
     y=120+i*735; b+=P(40,y,1250,703,f'c_{k}_noon',1250)+P(1330,y,1250,703,f'c_{k}_night',1250)
-b+=T(40,2350,'Coral line against the police line, as color-blind players see it')
+b+=T(40,2350,'Salmon line against the police line, as color-blind players see it')
 for i,(k,t) in enumerate((('deutan','No green'),('protan','No red'),('tritan','No blue'))): b+=P(40+i*860,2430,820,461,'cv_'+k,820)+N(40+i*860,2900,t)
 open('ui/b_col.html','w').write(B%(2620,2970)+b)
