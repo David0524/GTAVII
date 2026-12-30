@@ -136,7 +136,8 @@ export const DESCRIBED: Record<number, Described> = {
   3815: { up: 1, n: 1, wall: 'metal', k: 'triple', p: 0.8, crown: 'bracket', trim: 'dark' },
   1495: { up: 2, n: 1, wall: 'graypaint', k: 'triple', p: 0.9, crown: 'parapet' },
   2956: { up: 2, n: 3, wall: 'metal', k: 'triple', p: 0.4, crown: 'parapet', at: { [-1]: { sill: 1.6, head: 0.9 } } },
-  2808: LOFT(11, 11, 'creamstone', { k: 'single', p: 1.8, piers: undefined, at: { 2: { belt: 0.42 } } }),
+  /* Wilson Building (research 1, four color pictures of 1950 to 1969): sooty gray stone, close pairs between flat piers, a ledge on every floor, tall arches through the top storeys, a deep cornice */
+  2808: LOFT(9, 11, 'granite', { k: 'paired', p: 1.05, belt: 0.3, crown: 'corbel', at: { 2: { belt: 0.46 }, [-4]: { belt: 0.5 }, [-3]: { belt: undefined, p: 0.9, head: 0.12 }, [-2]: { belt: undefined, p: 0.9, sill: 0.12, head: 0.12 }, [-1]: { k: 'arched', p: 1.5, sill: 0.12, belt: 0.3 } } }),
   // W 27th to W 28th, Sixth to Seventh (block 803; from here on building research west, docs/research/buildings on claude/building-research-74-west)
   942: { up: 3, n: 3, wall: 'dark', crown: 'corbel', heads: 'lintel', at: { 1: { k: 'triple', p: 0.4 } } },
   3200: { up: 3, n: 3, wall: 'darkpaint', crown: 'bracket', trim: 'dark', heads: 'lintel', at: { 1: { k: 'triple', p: 0.5 } } },
