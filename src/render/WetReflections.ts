@@ -132,7 +132,7 @@ export class WetReflectionNode extends Base {
         // a lit shop is some 100 cd/m2 and the wet sidewalk before it about 1; the picture holds them at a few to one, so the
         // mirror gives back what is missing there (not to lamps and neon, which are drawn as bright as they are)
         const lc: any = dot(c, vec3(0.2126, 0.7152, 0.0722)); c.mulAssign(smoothstep(0.04, 0.25, lc).mul(smoothstep(2, 0.8, lc)).mul(hit).mul(lampUniforms.on).mul(2).add(1));
-        out.assign(vec4(min(c, vec3(12)), 1));
+        out.assign(vec4(min(c, vec3(mix(float(2.2), float(12), lampUniforms.on))), 1)); // (by day a signal's lens is drawn far brighter than it stands against the sky: a red pool on the road from a lens the eye sees white)
       });
       return out;
     })().context(builder.getSharedContext());

@@ -123,7 +123,7 @@ import { RainShelter } from './render/RainShelter';
 import { StreetGlow } from './render/streetGlow';
 import { Steam } from './render/Steam';
 import { Spray } from './render/Spray';
-import { attachCloudShade, blockShade, slide as cloudSlide, updateCloudShade } from './render/cloudShade';
+import { attachCloudShade, blockShade, slide as cloudSlide, updateCloudShade, updateStreetShade } from './render/cloudShade';
 import { STAND_OUT_CIRCLES } from './world/exteriors/fifth/standOut';
 import { cloudCover, cloudsFor, dawnFogAt, hazeAt, heatAt, hotDay, mistAt, type Clouds } from './world/air';
 import { attachHaze, updateGroundFog, updateHaze } from './render/haze';
@@ -2276,6 +2276,7 @@ async function main() {
       { const e = Math.min(1, Math.max(0, (1.5 - atmosphere.state.sunElevation) / 5)); streetLightUniforms.dark.value = 0.12 + 0.88 * Math.max(e, atmosphere.overcast); }
       grazeGloss.value = 1 - 0.15 * grazing(atmosphere.state.sunElevation) * (1 - atmosphere.overcast);
       if (atmosphere.hdri) atmosphere.hdri.clouds = clouds;
+      updateStreetShade(camera, atmosphere.lightDir, atmosphere.state.sunElevation > -0.6 ? atmosphere.sun.intensity : 0, heightAt, sunBlocked, dt);
       updateCloudShade(atmosphere.sun, atmosphere.lightDir, clouds, 1 - atmosphere.overcast, dt, rain.wind.value as THREE.Vector2, camera.position); { const c = cloudCover(clouds, atmosphere.overcast); atmosphere.cloudCover = worldClock.scale === 0 ? c : atmosphere.cloudCover + (c - atmosphere.cloudCover) * Math.min(1, dt / 12); } // baked lighting reads it
     });
     weatherMs.sum += performance.now() - wt0; weatherMs.frames++; // tools/weather/cpu.ts

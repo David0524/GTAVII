@@ -1,3 +1,4 @@
+import { groundLightLevel } from './lighting';
 import * as THREE from 'three/webgpu';
 import { additiveLight } from '../render/additive';
 
@@ -26,7 +27,8 @@ export class Emitter {
   private acc = 0;
   darkness = 0;
 
-  constructor(parent: THREE.Object3D, readonly kind: 'smoke' | 'fire' | 'spark', max = 28) {
+  /** `wisps`: the thin steam of a street cart, gone within an arm's length (weather, 2026-12-30: the engine's smoke stood over the hot dog cart as a ball the height of a man) */
+  constructor(parent: THREE.Object3D, readonly kind: 'smoke' | 'fire' | 'spark', max = 28, private wisps = false) {
     this.group.name = `vehicle-${kind}`;
     parent.add(this.group);
     for (let i = 0; i < max; i++) {
@@ -54,6 +56,7 @@ export class Emitter {
         p.life = this.kind === 'fire' ? 0.5 + Math.random() * 0.4 : 2.2 + Math.random() * 1.5;
         p.size = this.kind === 'fire' ? 0.6 + Math.random() * 0.5 : 0.3 + Math.random() * 0.25;
         p.grow = this.kind === 'fire' ? -0.4 : 0.55;
+        if (this.wisps) { p.size = 0.05 + Math.random() * 0.05; p.grow = 0.16; p.life = 0.9 + Math.random() * 0.8; p.s.position.x = pos.x + (Math.random() - 0.5) * 0.12; p.s.position.z = pos.z + (Math.random() - 0.5) * 0.12; p.v.set((Math.random() - 0.5) * 0.12, 0.45 + Math.random() * 0.25, (Math.random() - 0.5) * 0.12); }
         if (this.kind === 'spark') {
           // thrown back and up off the road, fast, tiny, gone in a fraction of a second
           p.v.set((Math.random() - 0.5) * 3, 0.8 + Math.random() * 2.2, (Math.random() - 0.5) * 3);
@@ -64,7 +67,7 @@ export class Emitter {
         if (this.kind === 'smoke') {
           const d = this.darkness;
           const c = THREE.MathUtils.lerp(0.85, 0.12, d) * (0.85 + Math.random() * 0.15);
-          p.m.color.setRGB(c, c * 0.98, c * 0.95);
+          p.m.color.setRGB(c, c * 0.98, c * 0.95); if (this.wisps) p.m.color.multiplyScalar(1 - 0.75 * groundLightLevel()); // (lit by the evening like everything round it)
         } else p.m.color.setHSL(0.06 + Math.random() * 0.04, 1, 0.55);
       }
     } else this.acc = 0;
@@ -77,7 +80,7 @@ export class Emitter {
       if (this.kind === 'spark') p.v.y -= 9.81 * dt; else p.v.multiplyScalar(1 - dt * 0.6);
       const sz = Math.max(0.05, p.size + p.grow * p.age);
       p.s.scale.setScalar(sz);
-      p.m.opacity = (this.kind === 'spark' ? 1 : this.kind === 'fire' ? 0.9 : 0.4) * Math.sin(Math.PI * Math.min(1, t * 1.2)) * (this.kind === 'fire' ? 1 : 1 - t * 0.5);
+      p.m.opacity = (this.kind === 'spark' ? 1 : this.kind === 'fire' ? 0.9 : 0.4) * Math.sin(Math.PI * Math.min(1, t * 1.2)) * (this.kind === 'fire' ? 1 : 1 - t * 0.5) * (this.wisps ? 0.5 * (1 - t) : 1);
     }
   }
 

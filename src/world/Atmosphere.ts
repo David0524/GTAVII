@@ -285,7 +285,7 @@ export class Atmosphere {
       // the twilight dome makes up what the analytic sky lacks of the evening's level, no more (skyModel.duskSky)
       if (dusk.hold > 0 && this.domeMean > 0) this.twilight.amount.value += (Math.max(0, dusk.level / seen - this.bareMean) / this.domeMean - this.twilight.amount.value) * dusk.hold;
       this.hdri.sunDir.value.copy(this.sunDir);
-      this.hdri.moonDir.value.copy(this.moonDir); this.hdri.moonK.value = this.moon.elevation > -1 && this.moon.lit > 0.01 ? 0.9 / seen * (1 - this.overcast) * Math.min(1, 0.25 + Math.max(0, this.moon.elevation) / 12) : 0;
+      this.hdri.moonDir.value.copy(this.moonDir); this.hdri.moonLit.value = Math.pow(this.moon.lit, 2.5) * (1 - smooth(-9, -2, el)); this.hdri.moonK.value = this.moon.elevation > -1 && this.moon.lit > 0.01 ? 0.9 / seen * (1 - this.overcast) * Math.min(1, 0.25 + Math.max(0, this.moon.elevation) / 12) : 0;
       // by day the photograph alone (the analytic noon is bleached); at twilight and night 45% of the analytic sky's
       // colour (its violet dusk, the twilight dome's blue) shows through the photograph's structure
       this.hdri.maxAmount = 0.55 + 0.45 * Math.max(smooth(-1, 10, el), this.overcast); // (a cloud deck hides the open evening behind it)

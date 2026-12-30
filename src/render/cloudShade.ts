@@ -39,10 +39,28 @@ export const cloudAtSun = (d: any): any => Fn(() => {
 /** 0..1 how much of the direct sun the clouds take over the block round the camera, averaged over some seconds: for the baked bounce */
 export const blockShade = { value: 0 };
 let whole = false;
+/** Low has no sun shadows, and at 19:40 every street lay in gold to the curb. This is the height (m, world) up to which the houses keep the sun out of the street
+ *  round the camera; far below the ground where they don't. ?streetshade=0 */
+const roofShade = frameUniform(-1e3), STREET = typeof location === 'undefined' || !/[?&]streetshade=0/.test(location.search);
+const heights = [1.5, 8, 16, 26, 40], spots = new Float64Array(8).fill(-1); let spot = 0, shadeT = 0, primed = 0;
+/** Low, per frame: looks at one of eight places in the street ahead at a time. `blocked`: does a house stand between this point and the sun? */
+export function updateStreetShade(cam: THREE.Camera, dir: THREE.Vector3, sun: number, groundAt: (x: number, z: number) => number, blocked: (x: number, y: number, z: number) => boolean, dt: number): void {
+  if (!whole || !STREET) return;
+  if (sun <= 0.02 || dir.y > 0.75) { spots.fill(-1); primed = 0; roofShade.value = -1e3; return; }
+  shadeT -= dt; if (shadeT <= 0 || primed < 16) {
+    shadeT = 0.1; const e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, fx = -e[8] / l, fz = -e[10] / l, i = spot = (spot + 1) % 8, along = [3, 12, 24, 40][i >> 1], side = i & 1 ? 5 : -5;
+    const x = cam.position.x + fx * along - fz * side, z = cam.position.z + fz * along + fx * side, g = groundAt(x, z); let h = 60; for (const y of heights) if (!blocked(x, g + y, z)) { h = y === 1.5 ? -1 : y; break; }
+    spots[i] = h; primed++;
+  }
+  // most of the street must lie in shade before all of it does: a street half in the sun stays as it was
+  const shaded = [...spots].filter((h) => h > 0), share = Math.min(1, Math.max(0, (shaded.length / 8 - 0.5) / 0.35)), ground = groundAt(cam.position.x, cam.position.z);
+  const want = share <= 0 ? -30 : -30 + (30 + shaded.reduce((a, b) => a + b, 0) / shaded.length) * share, now = roofShade.value as number;
+  roofShade.value = now < -500 || primed < 16 ? ground + want : now + (ground + want - now) * Math.min(1, dt / 0.8);
+}
 /** call once, before anything is compiled. `perBlock` (Low): the whole street darkens as a cloud passes over it, all worked out here on the
  *  CPU, and the materials read one uniform as they did before there were clouds */
 export function attachCloudShade(sun: THREE.DirectionalLight, perBlock = false): void {
-  if (whole = perBlock) { (sun as any).colorNode = vec3(light as any); return; }
+  if (whole = perBlock) { (sun as any).colorNode = STREET ? vec3(light as any).mul(smoothstep((roofShade as any).sub(6), (roofShade as any).add(6), positionWorld.y)) : vec3(light as any); return; }
   (sun as any).colorNode = Fn(() => {
     const c: any = vec3(light as any).toVar();
     If(depth.greaterThan(0.001), () => {

@@ -55,7 +55,7 @@ export class HdriSky {
   /** 1: a sun is up (or just down), and round it the photograph covers the analytic sky altogether */
   readonly ownSun = uniform(0);
   /** the moon: where, and how bright its lit part stands on the screen (0: none) */
-  readonly moonDir = uniform(new THREE.Vector3(0, -1, 0)); readonly moonK = uniform(0);
+  readonly moonDir = uniform(new THREE.Vector3(0, -1, 0)); readonly moonK = uniform(0); /** its light against the full moon's: the glare goes with it */ readonly moonLit = uniform(0);
   /** the light the air round it scatters, added to the photograph */
   readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 4; discK = 14;
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
@@ -134,9 +134,11 @@ export class HdriSky {
     // the moon's disc, a quarter of a degree in radius, lit from where the sun really is
     const moon: any = Fn(() => {
       const k: any = float(0).toVar(), m: any = vec3(this.moonDir as any), c: any = dot(d, m);
+      // round it the glare every eye sees, tight, and wide in the summer haze
+      If((this.moonK as any).greaterThan(0).and(c.greaterThan(0.985)), () => { const deg: any = c.oneMinus().mul(2).sqrt().mul(57.3); k.addAssign(deg.div(-0.45).exp().mul(0.2).add(deg.div(-2.6).exp().mul(0.035)).mul(this.moonLit as any).mul(this.moonK as any)); });
       If((this.moonK as any).greaterThan(0).and(c.greaterThan(0.99998)), () => {
         const o: any = d.sub(m.mul(c)).div(0.00465), r2: any = dot(o, o), n: any = o.sub(m.mul(max(float(1).sub(r2), 0).sqrt()));
-        k.assign(smoothstep(1, 0.85, r2).mul(smoothstep(-0.03, 0.12, dot(n, normalize(vec3(this.sunDir))))).mul(this.moonK as any));
+        k.addAssign(smoothstep(1, 0.85, r2).mul(smoothstep(-0.03, 0.12, dot(n, normalize(vec3(this.sunDir))))).mul(this.moonK as any));
       });
       return k;
     })();
