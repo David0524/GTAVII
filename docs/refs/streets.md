@@ -233,5 +233,6 @@ More on wet surfaces:
 ### Block corners (25 December 2026)
 
 - **Seen, today's rule:** New York City DOT, [Street Design Manual, geometry](https://www.nycstreetdesign.info/geometry/roadway-design-vehicle-swept-path-analysis-emergency-access) and [instructions for filing plans](https://www.nyc.gov/html/dot/downloads/pdf/instfilingplan.pdf), read as search extracts, not page by page: 12 feet (3.66 m) is the usual corner radius; other radii need a reason.
+- **Seen in a search extract, 30 December 2026:** the city's [Standard Details of Construction, 2010](https://www.nyc.gov/assets/ddc/downloads/publications/infrastructure/hwy_std_constr_details_100701.pdf) also turn corner curbs at 12'-0". No Department of Highways sheet from the 1960s or 1970s was found.
 - **Guessed:** that it was the same in 1974, on avenues and side streets alike. No dated drawing or photograph measured yet. No dropped curbs are built.
 - `tools/streets/corners.ts` rounds any stretch, or the whole map, by one rule. Laid so far: Fifth Avenue and W 23rd only.
