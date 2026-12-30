@@ -5,8 +5,8 @@ For our own renderer. Plain data, one light per line, made by `tools/gi/lights.m
 | File | Area | Lights | Made from |
 |---|---|---|---|
 | `content/lights/fifth_w23.json` | Fifth Avenue and W 23rd, x -300..60, z -130..40 | 285 | this branch |
-| `content/lights/w42nd.json` | W 42nd, x -1004..-560, z -1600..-1480 | 718 | exteriors-42nd-74 533f4673e |
-| `content/lights/times_square.json` | Times Square, x -720..-520, z -2052..-1600 | 920 | exteriors-timessq-74 17de0faf5 |
+| `content/lights/w42nd.json` | W 42nd, x -1004..-560, z -1600..-1480 | 511 | exteriors-42nd-74 533f4673e |
+| `content/lights/times_square.json` | Times Square, x -720..-520, z -2052..-1600 | 731 | exteriors-timessq-74 17de0faf5 |
 
 The last two come from branches that are not in integration yet. Make them again when they are:
 `npx tsx tools/gi/lights.mts --name w42nd --box -1004,-560,-1600,-1480`
