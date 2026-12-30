@@ -141,7 +141,7 @@ export class MapScreen {
       const p = s.place, e = this.model.discovery.entry(p.id);
       c.innerHTML = `<div class="cat"><img alt="" src="${pictogramURL(p.cat, 18, 'print')}">${esc(CATEGORIES[p.cat].label)}</div>
         <h3>${esc(p.name)}</h3><div class="addr">${esc(p.address)}${p.hours ? ` · ${esc(p.hours)}` : ''}</div>
-        ${p.blurb ? `<div style="margin-top:6px">${esc(p.blurb)}</div>` : ''}
+        ${p.blurb ? `<div style="margin-top:6px">${esc(p.blurb)}${p.front ? ' · seen from the street' : ''}</div>` : ''}
         ${e ? `<div class="found">${VIA[e.via]}${e.via === 'start' || !e.at ? '' : ` · ${gameTime(e.at)}`}.</div>` : ''}
         <div class="acts"></div>`;
       wp(p.x, p.z, p.name);

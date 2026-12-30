@@ -25,6 +25,8 @@ export interface Place {
   source: 'narrative' | 'chunks' | 'generated';
   /** the shop, room, business or sign it stands for (narrative's id) */
   stands?: string;
+  /** a front without a door that works yet: a hollow dot, so that nobody walks there to buy (narrative) */
+  front?: true;
   /** 'toast' = worth coming back to (a story contact, side-quest giver, seller): one "Added to map" note.
    *  Everything else appears on the map silently (narrative: places.json discovery.notify). */
   notify?: 'toast';

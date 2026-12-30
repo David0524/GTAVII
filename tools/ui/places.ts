@@ -82,7 +82,7 @@ if (np) {
 
 // ------------------------------------------------------------ 2. subway entrances from chunks
 const world = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/world.json'), 'utf8'));
-const ents: [number, number][] = [];
+const ents: [number, number][] = [], doorsOf = new Map<number, [number, number][]>();
 for (const c of world.chunks as { i: number; j: number }[]) {
   const f = path.join(ROOT, 'public/data/chunks', `${c.i}_${c.j}.bin`);
   if (!fs.existsSync(f)) continue;
@@ -90,6 +90,7 @@ for (const c of world.chunks as { i: number; j: number }[]) {
   const d = readChunk(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
   const ox = (c.i + 0.5) * world.chunkSize, oz = (c.j + 0.5) * world.chunkSize; // POIs are local to the chunk's centre (they were 100 m out both ways)
   for (const p of d.pois) if (p.kind === 2) ents.push([ox + p.x, oz + p.z]);
+  for (const q of d.doors) doorsOf.set(q.buildingId, [...(doorsOf.get(q.buildingId) ?? []), [ox + q.x, oz + q.z]]);
 }
 // cluster entrances within 140 m into stations
 const stations: { pts: [number, number][] }[] = [];
@@ -111,13 +112,13 @@ stations.forEach((st, si) => {
 
 // ------------------------------------------------------------ 3. narrative's everyday places (content/ui/map_shops.json): true shops, rooms and signs, no stand-ins
 const clock = (h: string) => { const [a, b] = h.split(':').map(Number); return a % 24 === 0 && !b ? 'midnight' : `${a % 12 || 12}${b ? `:${String(b).padStart(2, '0')}` : ''} ${a % 24 < 12 ? 'AM' : 'PM'}`; };
-const shops = JSON.parse(content('ui/map_shops.json') ?? '{"places":[],"notes":{}}') as { places: { id: string; source: string; cat: Category; name: string; at: string; note?: string; reveal?: Place['reveal']; hours?: [string, string]; shady?: boolean }[]; notes: Record<string, string> };
+const shops = JSON.parse(content('ui/map_shops.json') ?? '{"places":[],"notes":{}}') as { places: { id: string; source: string; cat: Category; name: string; at: string; note?: string; reveal?: Place['reveal']; hours?: [string, string]; shady?: boolean; mapIds?: number[] }[]; notes: Record<string, string> };
 if (!shops.places.length) warn.push('content/ui/map_shops.json not found');
 for (const p of places) if (shops.notes[p.id] && !p.lead) p.blurb = shops.notes[p.id];
 for (const q of shops.places) {
-  const at = idx.resolve(q.at); if (!at) { warn.push(`unresolved shop ${q.id} "${q.at}"`); continue; }
+  const corner = idx.resolve(q.at), at = corner && ((q.mapIds ?? []).flatMap((id) => doorsOf.get(id) ?? []).sort((a, b) => Math.hypot(a[0] - corner[0], a[1] - corner[1]) - Math.hypot(b[0] - corner[0], b[1] - corner[1]))[0] ?? corner); if (!at) { warn.push(`unresolved shop ${q.id} "${q.at}"`); continue; }
   places.push({ id: q.id, name: q.name, cat: q.cat, x: +at[0].toFixed(1), z: +at[1].toFixed(1), address: q.at.split('&').map((t) => shortStreet(normaliseStreet(t.trim()))).join(' & '), blurb: q.note, reveal: q.shady ? (q.reveal ?? ['tip']) : [...new Set([...(q.reveal ?? ['sight']), 'enter' as const])],
-    sightM: q.shady ? 0 : 35, shady: q.shady, hours: q.hours ? (q.hours[0] === '00:00' && q.hours[1] === '24:00' ? '24 hours' : `${clock(q.hours[0])} – ${clock(q.hours[1])}`) : undefined, stands: q.source, source: 'narrative' });
+    sightM: q.shady ? 0 : 35, shady: q.shady, hours: q.hours ? (q.hours[0] === '00:00' && q.hours[1] === '24:00' ? '24 hours' : `${clock(q.hours[0])} – ${clock(q.hours[1])}`) : undefined, stands: q.source, ...(/^(biz|shopsign)\./.test(q.source) ? { front: true as const } : {}), source: 'narrative' });
 }
 // ------------------------------------------------------------ 4. payphones and call boxes where they stand on the street (public/data/furniture.json), one within 90 m of the next
 const items = (JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/furniture.json'), 'utf8')) as { items: [string, number, number, number][] }).items;
