@@ -7,7 +7,7 @@
  * storefront glass.
  */
 import { groundCeiling } from '../interiors/facade';
-import { GONE } from '../interiors/indexFormat';
+import { GONE, unitId } from '../interiors/indexFormat';
 
 /** 0 painted board (unlit), 1 neon letters on a dark backing (letters glow at night), 2 lightbox (panel glows, dark letters) */
 export type SignMode = 0 | 1 | 2;
@@ -42,7 +42,7 @@ export const KIND_SIGNS: Record<string, KindSign> = {
 };
 
 /** common surnames and first names on 1970s storefronts (generic; no real business) */
-/** at most this many distinct sign texts (atlas cells) */
+/** this many distinct sign texts at once, the nearest ones: a layer each, and 256 layers is what every WebGL2 device has */
 export const MAX_SIGN_TEXTS = 256;
 export const OWNERS = ["SAL'S", "TONY'S", 'MORRIS', 'KAPLAN', "ROSA'S", "LEE'S", "DUFFY'S", "NICK'S", 'ESPOSITO', 'SANTOS', "O'NEILL'S",
   'FINKEL', "MARTY'S", "CARMEN'S", 'WONG', 'VITALE', "HERMAN'S", "GUS'S", 'RIVERA', 'KOVACS', "MAX'S", 'DIAMOND', "LOU'S", 'PAPPAS'];
@@ -64,14 +64,35 @@ function hash(seed: number, k: number) { let x = Math.imul(seed ^ (k * 0x9e3779b
 function strHash(t: string) { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; }
 const pick = <T,>(a: T[], r: number) => a[Math.min(a.length - 1, Math.floor(r * a.length))];
 
+/** Which text lies in which layer of the lettering: the texts wanted now keep theirs, a new one takes a free layer or the one unused longest. */
+export class TextCells {
+  private readonly at = new Map<string, number>(); private readonly held: (string | undefined)[]; private readonly used: number[]; private tick = 0;
+  constructor(readonly size: number) { this.held = new Array(size).fill(undefined); this.used = new Array(size).fill(-1); }
+  get(text: string) { return this.at.get(text); }
+  /** `texts` nearest first; at most `most` new ones a call. Returns the layers to write */
+  want(texts: Iterable<string>, most = Infinity): { text: string; layer: number }[] {
+    this.tick++; const fresh: string[] = [], out: { text: string; layer: number }[] = []; let n = 0;
+    for (const t of new Set(texts)) { if (n++ >= this.size) break; const i = this.at.get(t); if (i === undefined) fresh.push(t); else this.used[i] = this.tick; }
+    for (const t of fresh) {
+      if (out.length >= most) break;
+      let i = 0; for (let k = 1; k < this.size; k++) if (this.used[k] < this.used[i]) i = k;
+      if (this.used[i] === this.tick) break;
+      const old = this.held[i]; if (old !== undefined) this.at.delete(old); this.held[i] = t; this.at.set(t, i); this.used[i] = this.tick; out.push({ text: t, layer: i });
+    }
+    return out;
+  }
+}
+
 /** the wire index (indexFormat.ts: b = [id, i, j, use, style, year, floors, fh, top, gAvg, district, roof, address, frontage, units]) */
 export interface WireIndexLike { kinds: string[]; b: unknown[][] }
 
-export function planStorefrontSigns(idx: WireIndexLike): PlannedSign[] {
+/** `named`: the board's text for a room (interiors' shop list: board, room and prompt agree); without it, or for a room it does not know, trade words */
+export function planStorefrontSigns(idx: WireIndexLike, named?: (unit: string) => string | undefined): PlannedSign[] {
   const out: PlannedSign[] = [];
   for (const b of idx.b) {
     const fh = b[7] as number, units = b[14] as number[][];
-    for (const u of units) {
+    for (let n = 0; n < units.length; n++) {
+      const u = units[n];
       const kind = idx.kinds[u[0]], spec = KIND_SIGNS[kind];
       if (!spec) continue;            // homes, offices, lofts, churches, heroes: no shop sign
       const [, ox, oz, ang, w, , , , , y, , flags, seed] = u as number[];
@@ -85,7 +106,7 @@ export function planStorefrontSigns(idx: WireIndexLike): PlannedSign[] {
       // two owner names per wording (fixed by the wording): enough variety on a block, and the atlas stays ≤ 256 cells
       const oi = (strHash(word) + (hash(seed, 13) < 0.5 ? 0 : 7)) % OWNERS.length;
       const owner = hash(seed, 12) < spec.owner ? OWNERS[oi] : '';
-      const text = owner && (owner + ' ' + word).length <= 24 ? `${owner} ${word}` : word;
+      const text = named?.(unitId(b[0] as number, u, idx.kinds, n)) || (owner && (owner + ' ' + word).length <= 24 ? `${owner} ${word}` : word);
       const [board, letters] = pick(SCHEMES[mode], hash(seed, 14));
       // above the storefront glass (interiors' window top) on the fascia band, below the second-floor sills
       const H = groundCeiling(fh), winTop = Math.min(H - 0.35, 2.9);
