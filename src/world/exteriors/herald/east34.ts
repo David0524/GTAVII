@@ -106,10 +106,10 @@ const n11: Real = { out: 0.5, far: () => ({ c: [0.38, 0.355, 0.3], rows: 1, cols
     k.box(LS, 0, L, y2 - 0.1, y2 + 0.18, 0, 0.2, ['back'], 1, 0.4); }
   bracketed(c, 0.9, 0.5, [0.38, 0.355, 0.3], 0.7); streaks(c, y2 - 1.5, 3, 0.012);
 } };
-/** No. 7 (lot 26, 1910): a wide gray-tan block (likely, building research 1), a close grid of windows with a thin band at every floor, a deep cornice; a long blank gray facing over the shops: GUESS */
-const n7: Real = { out: 1.0, far: (i) => ({ c: [0.33, 0.3, 0.25], rows: 9, cols: i === 1 ? 17 : 21, y0: 7.5, y1: 40 }), draw: (c) => {
-  const { k, L, H } = c, W = onBuff(0.36, 0.33, 0.275), F = onBuff(0.41, 0.375, 0.315), y0 = 7.6, top = H - 1.7; facing(c, 0, 7.0, [0.2, 0.19, 0.17], 1.5, 1.4, 0.12); paint(W, 1); k.wall(BU, 0, L, 7.0, y0);
-  grid(c, { y0, h: (top - y0) / 9, rows: 9, n: Math.max(2, Math.round(L / 2.65)), fill: 0.52, lights: 1, e: 0.6, sill: 0.8, head: 0.6, M: BU, W, F, band: true }); bracketed(c, 1.7, 1.0, [0.31, 0.28, 0.235], 1.0); streaks(c, top, 6, 0.012);
+/** No. 7 (lot 26, 1910): a wide block of light stone, sooted (building research 1, grade B: pictures of 1930 and the 1980s, dark there only from shade), about seventeen windows wide, a close grid of windows with a thin band at every floor, a deep cornice; a long blank gray facing over the shops: GUESS */
+const n7: Real = { out: 1.0, far: (i) => ({ c: [0.4, 0.37, 0.31], rows: 9, cols: i === 1 ? 17 : 21, y0: 7.5, y1: 40 }), draw: (c) => {
+  const { k, L, H } = c, W = onBuff(0.44, 0.405, 0.34), F = onBuff(0.49, 0.455, 0.385), y0 = 7.6, top = H - 1.7; facing(c, 0, 7.0, [0.2, 0.19, 0.17], 1.5, 1.4, 0.12); paint(W, 1); k.wall(BU, 0, L, 7.0, y0);
+  grid(c, { y0, h: (top - y0) / 9, rows: 9, n: Math.max(2, Math.round(L / 2.65)), fill: 0.52, lights: 1, e: 0.6, sill: 0.8, head: 0.6, M: BU, W, F, band: true }); bracketed(c, 1.7, 1.0, [0.38, 0.35, 0.295], 1.0); streaks(c, top, 6, 0.012);
 } };
 
 /** Nos. 22-26, south side (lot 56, 1937): dark brick, wide dark strips of windows, plain spandrels, a flat top */
