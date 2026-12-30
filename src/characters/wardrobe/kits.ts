@@ -10,32 +10,21 @@ import { lin } from '../build/garments';
 
 export interface KitChoice { id: string; keep: number[]; style: GarmentStyle }
 /** every kit the crowd may use (the factory preloads their geometry) */
-export const CROWD_KITS = ['mh_uniform_patrol', 'mh_women_top_slacks', 'mh_women_top_skirt', 'mh_women_knit_slacks',
+export const CROWD_KITS = ['mh_women_top_slacks', 'mh_women_top_skirt', 'mh_women_knit_slacks',
   // draped (hungKit)
   'mh_teddy_khaki', 'mh_nick_navy', ...['longshirt', 'longshirt_tie', 'rolled', 'shirt_tie', 'shirt_out', 'bowtie', 'polo', 'tee', 'sportcoat', 'blouson', 'cardigan', 'smock', 'overcoat',
     'blouse_slacks', 'blouse_skirt', 'shift', 'shirtwaist', 'cardigan_dress', 'cardigan_skirt', 'wsuit', 'wsuit_slacks', 'wcoat', 'wcoat_slacks', 'wsmock', 'wsmock_slacks'].map((k) => `mh_h_${k}`)];
 
 /**
- * Uniform kits (docs/plans/characters_uniform_kits.md, police and guard first): the shirt-and-trousers kits (CC0 Toigo /
- * Namuhekam pieces, already the leads' and the crowd's), tinted from the uniform's fabrics: light-blue shirt and navy
- * trousers and tie for the police, grey for guards. Cap, badge plate and nightstick stay ours (accessories). Straight
- * legs (the uniform cap, outfit.ts). Other uniforms keep our pieces until their kits are built. ?nouniformkit to compare.
+ * Uniform kits: police and guards wear our own draped shirt with a tie (short sleeves or long, as the outfit says), tinted from the uniform's fabrics:
+ * light-blue shirt, navy trousers and tie for the police, grey for guards. Cap, shield, belt and nightstick are ours too (dutyBelt.ts, accessories.ts).
+ * (Until 30 Dec 2026 a shirt from the MakeHuman repository whose licence named no version: not for a game that is sold.)
+ * Other uniforms keep our pieces until their kits are built. ?nouniformkit to compare, ?uniformkit=<id> tries one.
  */
-export function uniformKit(o: Outfit, sex: number): KitChoice | null {
-  if (typeof location !== 'undefined' && location.search.includes('nouniformkit')) return null;
+export function uniformKit(o: Outfit, _sex: number): KitChoice | null {
+  const q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null; if (q?.has('nouniformkit')) return null;
   if ((o.uniform !== 'police' && o.uniform !== 'guard') || o.outer) return null;
-  // women keep our pieces: the women's top kit is a collarless tee (no collar, no tie: the uniform read went), and it
-  // clung to the bust; a collared blouse kit is still to find
-  // (the kits we have are wrong for a uniform: the men's shirtsleeves kit is a short-sleeved henley, no collar or tie, so
-  // the uniform read went; tried on the guard and desk sergeant, 2026-12-10). None until a collared shirt-and-tie kit passes
-  // the licence gate; ?uniformkit=<id> tries one
-  // the patrol kit (mh_uniform_patrol: Elvaerwyn's shirt with tie, CC-BY, + Toigo's suit trousers, CC0): collar, breast
-  // pockets, tie, tucked; tinted per slot (shirt, trousers, tie). Women keep our pieces until a collared blouse kit exists
-  const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('uniformkit') : null;
-  // women take the same patrol kit (MakeHuman clothes follow the body's shape targets), with the front drape so the shirt
-  // bridges from the bust down instead of clinging (the reason women kept our boxy pieces; board 123). ?nouniformkitw
-  if (sex < 0.5) return typeof location !== 'undefined' && location.search.includes('nouniformkitw') ? null : { id: want ?? 'mh_uniform_patrol', keep: [], style: { flare: 0.003, drape: 1 } };
-  return { id: want ?? 'mh_uniform_patrol', keep: [], style: { flare: 0.003 } };
+  return { id: q?.get('uniformkit') ?? (o.top.sleeve < 1.2 ? 'mh_h_shirt_tie' : 'mh_h_longshirt_tie'), keep: [], style: { flare: o.bottom.flare } };
 }
 
 /** Kits draped as cloth (tools/characters/drape): one hanging fits every build (the kit is bound to the body it is worn on). Null: none for this outfit yet. ?olddrape */
