@@ -15,6 +15,7 @@ import * as THREE from 'three/webgpu';
 import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, reflectVector, renderGroup, smoothstep, texture3D, uniform, vec3, vec4 } from 'three/tsl';
 import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
+import { hasShopLight, shopIrradiance } from '../own/shopLight';
 import { hasLampField, lampIrradiance, lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
 import { heightAt } from '../../shared/terrain';
@@ -62,6 +63,7 @@ class GiLightNode extends THREE.AnalyticLightNode<GiLightSource> {
       c.irradiance.addAssign(E.xyz); scale(c.iblIrradiance, (float(1) as N).sub(gi.weight(viewWorld()))); scale(c.radiance, E.w); scale(c.lightingModel?.clearcoatRadiance, E.w);
     } else c.irradiance.addAssign(gi.irradiance());
     if (gi.lampPeople && hasLampField() && (underLamps(builder.object) || builder.material?.name === 'streetPoles')) c.irradiance.addAssign(gi.lampsOnPeople());
+    if (hasShopLight()) c.irradiance.addAssign(shopIrradiance(viewWorld(), normalWorld)); // our own renderer's step 2: windows and signs as real lights
     return undefined;
   }
 }

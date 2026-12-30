@@ -1,5 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { RECT_CELL, RECT_SLOTS, buildRectGrid, gridLux, luminance, rectLux, type Rect, type V3 } from '../src/render/own/areaLight';
+import { packShopGrid, readShopFile } from '../src/render/own/shopFile';
 const near = (a: number, b: number, share: number, what = '') => assert.ok(Math.abs(a - b) <= share * Math.max(Math.abs(b), 1e-3), `${what} ${a} against ${b}`);
 /** the same by counting small pieces: L cos cos dA / d2 */
 function counted(r: Rect, p: V3, n: V3, N = 400) { let e = 0; const area = 4 * Math.hypot(...r.u) * Math.hypot(...r.v) / (N * N); for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = (2 * (i + 0.5)) / N - 1, b = (2 * (j + 0.5)) / N - 1, d = [0, 1, 2].map((k) => r.p[k] + a * r.u[k] + b * r.v[k] - p[k]), l2 = d[0] ** 2 + d[1] ** 2 + d[2] ** 2, l = Math.sqrt(l2), c1 = (d[0] * n[0] + d[1] * n[1] + d[2] * n[2]) / l, c2 = -(d[0] * r.n[0] + d[1] * r.n[1] + d[2] * r.n[2]) / l; if (c1 > 0 && c2 > 0) e += (c1 * c2 * area) / l2; } return e; }
@@ -20,3 +21,4 @@ test('no seam between cells: under 2% along the axes; on a diagonal face the six
   const g = buildRectGrid(row); for (let k = 1; k < 18; k++) for (const n of [UP, [0, 0, -1], [1, 0, 0], [0.6, 0, -0.8]] as V3[]) for (const z of [2, 6, 11]) { const x = g.ox + (10 + k) * RECT_CELL, y = n === UP ? 0.02 : 1.6, a = luminance(gridLux(g, row, [x - 1e-4, y, z], n)), b = luminance(gridLux(g, row, [x + 1e-4, y, z], n)); assert.ok(Math.abs(a - b) < (n[0] && n[2] ? 0.1 : 0.02) * Math.max(a, b) + 0.1, `${x} ${z} ${n}: ${a} ${b}`); }
 });
 test('a window behind a house is not in the list', () => { const g = buildRectGrid([shop], { sees: (_, to) => to[2] < 10 }), at = (z: number) => luminance(gridLux(g, [shop], [1, 0.02, z], UP)); assert.ok(at(5) > 0); assert.equal(at(20), 0); });
+test('the file gives back what went in', () => { const g = buildRectGrid(row), f = readShopFile(packShopGrid(g, row, (v) => Math.round(v * 100))); assert.equal(f.nx * f.nz * 7, f.cells.length); const c = [...Array(g.nx * g.nz).keys()].find((k) => f.cells[k * 7 + 6] > 3)!, b = f.cells[c * 7 + 6]; assert.deepEqual([...f.cells.slice(c * 7, c * 7 + 6)], [...g.cells.slice(c * 6, c * 6 + 6)]); for (let k = 0; k < 72; k++) assert.equal(f.rest[b * 72 + k], Math.round(g.rest[c * 72 + k] * 100)); near(f.table[16], 3.5, 1e-6); });
