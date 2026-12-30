@@ -145,8 +145,11 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
     return seen;
   }
 
+  const named = new Map<string, string>();
   return {
     object: group,
+    /** this character of the cast is in the picture as a fighter */
+    fights(who: string) { for (const [id, h] of named) if (h === who && bodies.has(id)) return true; return false; },
     get count() { return bodies.size; },
     update(dt: number) {
       const seen = new Set<string>();
@@ -159,7 +162,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
           if (bodies.size >= MAX) continue;
           const c = acquire(a.id, descFor(a));
           if (!c) continue;
-          b = { c, weapon: null, downed: null }; bodies.set(a.id, b);
+          b = { c, weapon: null, downed: null }; bodies.set(a.id, b); { const h = (descFor(a) as { hero?: string }).hero; if (h) named.set(a.id, h); }
         }
         const c = b.c;
         c.object.position.set(a.pos[0], Math.max(a.pos[1], o.ground(a.pos[0], a.pos[2])), a.pos[2]);

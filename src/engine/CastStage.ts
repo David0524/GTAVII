@@ -39,6 +39,8 @@ export interface CastStageDeps {
   phone?(x: number, z: number): { x: number; z: number } | null;
   /** a fight of the story is on: who stands about in the scene gets down */
   fight?(): boolean;
+  /** he is there as a fighter by now: his standing copy goes */
+  fights?(who: string): boolean;
   /** a point is in a built room, not out on the street before its open door */
   indoors?(x: number, y: number, z: number): boolean;
   /** nothing solid between two points a person could stand at */
@@ -293,6 +295,7 @@ export function createCastStage(d0: CastStageDeps) {
       const pl = d.player(), scenes = new Set([...actors].map((a) => a.scene));
       for (const s of scenes) if (s.actors.some((a) => !a.at) && place(s)) for (const a of s.actors) if (!a.ac) enter(a);
       for (const a of [...actors]) {
+        if (a.ch && d.fights?.(a.who)) { leave(a); continue; } // (two Lonnies in one fist fight, M8)
         if (a.until) { if (a.until.ch || !actors.has(a.until)) leave(a); else a.ch?.update(dt); continue; }
         if (!a.ch) continue;
         const p = a.ch.object.position, far = Math.hypot(p.x - pl.x, p.z - pl.z);

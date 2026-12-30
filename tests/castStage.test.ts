@@ -265,3 +265,11 @@ test('whoever comes to somebody behind a bar stands on the guests\' side of it, 
   const keep = { x: 0, y: 0, z: 0, yaw: Math.PI / 2 }, stools = [-1, 0, 1].map((z) => ({ x: 1.2, y: 0.3, z })), q = beforeBar({ ground: (x) => (x > 0.5 && x < 1 ? 1.1 : 0), clear: () => true }, keep, stools, 2);
   assert.equal(q.length, 2); for (const p of q) assert.ok(p.x > 1.6 && stools.every((s) => Math.hypot(s.x - p.x, s.z - p.z) >= 0.8), JSON.stringify(p));
 });
+
+test('he who was talking fights now: his standing copy is gone as soon as the fighter is there, the other one stays (M8, two Lonnies)', async () => {
+  const here = new Set<string>(); let fights = false; const s = createCastStage({ ready: () => true, player: () => ({ x: 0, y: 0, z: 4 }), road: () => 0, ground: (x) => ground(x), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, bind: () => ({ down: false, release: () => {} }), fights: (w) => fights && w === 'char.lonnie_gage',
+    spawn: async (who) => { const o = new THREE.Object3D(); here.add(who); return { object: o, setDowned() {}, ...turns(o), dispose() { here.delete(who); }, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
+  const tick = async () => { for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  const go = s.stage([{ who: 'char.lonnie_gage' }, { who: 'char.jimmy_brannock' }], { x: 0, z: 0 }, null); await tick(); assert.equal(here.size, 2);
+  fights = true; go(); await tick(); assert.deepEqual([...here], ['char.jimmy_brannock']); fights = false; await tick(); assert.equal(here.has('char.lonnie_gage'), false, 'nor does he come back beside the one on the ground');
+});
