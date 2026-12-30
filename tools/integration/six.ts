@@ -142,6 +142,8 @@ try {
         ps[1] = +(y0 + S.at[1]).toFixed(2); ps[4] = +(Math.atan2(S.to[1] - S.at[1], Math.hypot(S.to[0] - S.at[0], S.to[2] - S.at[2])) * 180 / Math.PI).toFixed(1);
       }
       if (S.cam) { ps.splice(0, 5, ...S.cam); await page.evaluate(([x, y, z, yaw]) => { const T = (window as any).__T74; T.player.teleport(x, y - 1.6, z, yaw * Math.PI / 180); T.scene.traverse((o: any) => { if (/^character:char\.teddy_arce/.test(o.name)) o.traverse((m: any) => m.layers.disableAll()); }); }, S.cam); } // (the lead stands where the camera is: without his body, or it looks out of his head)
+      // the lead goes along (unseen): houses are solid only round him, and the eye by day asks them whether it stands in the sun (baked light, 12-30)
+      if (!S.cam && !S.room) await page.evaluate(([x, , z, yaw]) => { const T = (window as any).__T74, y = T.surfaceAt?.(x, z); if (y == null || !T.player?.teleport) return; T.player.teleport(x, y, z, yaw * Math.PI / 180); T.scene.traverse((o: any) => { if (/^character:char\.teddy_arce/.test(o.name)) o.traverse((m: any) => m.layers.disableAll()); }); }, ps);
       const arrived = await page.evaluate('__T74.drawnFrames') as number; await page.evaluate((p) => (window as any).__T74.setCamera(...p), ps);
       if (S.cam) await frames(120); // the room streams in
       // small picture while the sky eases over, streaming catches up and shadows refresh
