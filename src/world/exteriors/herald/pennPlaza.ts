@@ -4,12 +4,13 @@
  * recessed band and dense shrubs; square lanterns on dark posts on the sidewalk. Step and planter heights are read off the man in the picture; how many flights there were and
  * how wide is a GUESS (the picture shows one). Whether 1974 looked the same is not proven, only by its style.
  */
+import { FORECOURT } from '../../frontSolids';
 import type { FacadeTools } from '../facade';
 import type { Kit } from '../kit';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 /** true in the merge in which engine has raised the walkable ground (docs/exteriors/raised_ground.json): without that the player and everybody else would wade through the platform */
-export const PLAZA_LIVE = false;
+export const PLAZA_LIVE = FORECOURT.live;
 
 export const RISE = 0.15, TREAD = 0.36, LINE = 18.15 /* the sidewalk's inner edge, m from the slab's face */, LAND = 3.3 /* the landing's depth */, UP = 6 * RISE;
 const D1 = LINE - 3 * TREAD, D2 = D1 - LAND, D3 = D2 - 3 * TREAD;
