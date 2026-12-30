@@ -9,7 +9,7 @@ export function storySpots(root = 'content'): Spot[] {
     if (num(r.x) && num(r.z) && !(num(r.y) && Math.abs(r.y) > 12)) out.push({ x: r.x, z: r.z, at });
     for (const [k, v] of Object.entries(r)) walk(v, `${at}.${k}`);
   };
-  const dir = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = `${d}/${e.name}`; if (e.isDirectory()) dir(f); else if (f.endsWith('.json')) walk(JSON.parse(fs.readFileSync(f, 'utf8')), f); } };
+  const dir = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = `${d}/${e.name}`; if (e.isDirectory()) { if (f !== `${root}/lights`) dir(f); /* lamp lists for the new renderer, taken from the drawn fronts: no places of the story */ } else if (f.endsWith('.json')) walk(JSON.parse(fs.readFileSync(f, 'utf8')), f); } };
   dir(root); return out;
 }
 type P = [number, number];
