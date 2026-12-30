@@ -45,9 +45,11 @@ async function main() {
   // --skip: people already in --out stay as they are (a stopped run goes on)
   // --ids 3,17,25: these people only
   const ids = arg('ids', '') ? arg('ids', '').split(',').map(Number) : Array.from({ length: +arg('n', '4') }, (_, k) => (role ? roleAt : 0) + +arg('from', '0') + k);
+  // --heads file.json: { i: head or null }: who keeps the face they have (another skin tone would choose another)
+  const heads = arg('heads', '') ? (JSON.parse(fs.readFileSync(arg('heads', ''), 'utf8')) as Record<string, string | null>) : {};
   for (const i of ids) {
     const seed = hash2(i * 7 + 1, 0xc0ffee); if (args.includes('--skip') && fs.existsSync(path.join(out, `${i}.json`))) continue; const who = generateAppearance(seed); if (EXCLUDE.has(seed) || who.age < MIN_AGE || (args.includes('--kept') && rejected[seed]) || (args.includes('--women') && who.sex >= 0.5) || (args.includes('--men') && who.sex < 0.5) || who.age < +arg('min', '0')) { console.log(i, 'excluded'); continue; }
-    const r = await p.evaluate(([s, a, d]) => (window as any).bake(s, a, d), [seed, jobOf(i), arg('preview', '').split(',').filter(Boolean).map(Number)] as const) as any;
+    const r = await p.evaluate(([s, a, d, h]) => (window as any).bake(s, a, d, h === '' ? undefined : h), [seed, jobOf(i), arg('preview', '').split(',').filter(Boolean).map(Number), String(i) in heads ? heads[i] : ''] as const) as any;
     if (pool) { fs.writeFileSync(path.join(pool, `${i}.bin`), Buffer.from(r.game.bin, 'base64')); fs.writeFileSync(path.join(pool, `${i}.webp`), Buffer.from(r.game.rgb, 'base64')); fs.writeFileSync(path.join(pool, `${i}_m.webp`), Buffer.from(r.game.mask, 'base64')); }
     delete r.game;
     fs.writeFileSync(path.join(out, `${i}.png`), Buffer.from(r.png, 'base64')); r.shots.forEach((q: string, k: number) => fs.writeFileSync(path.join(out, `${i}_s${k}.png`), Buffer.from(q, 'base64'))); (r.heads as string[]).forEach((q, k) => fs.writeFileSync(path.join(out, `${i}_h${k}.png`), Buffer.from(q, 'base64'))); delete r.heads; fs.writeFileSync(path.join(out, `${i}_mask.png`), Buffer.from(r.mask, 'base64')); delete r.mask; delete r.png; delete r.shots; fs.writeFileSync(path.join(out, `${i}.idx.json`), JSON.stringify({ idx: r.idx })); delete r.idx;
