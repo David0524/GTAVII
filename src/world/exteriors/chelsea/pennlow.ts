@@ -2,7 +2,7 @@
  *  Ninth and W 24th, and the cinema on W 23rd. */
 import type { BuildingSpec, FaceSpec, FacadeTools } from '../facade';
 import type { Kit } from '../kit';
-import { begin, fit, paint, plain, rnd, soot, sub, win, type Lod, type P2, type V3, type Win } from './parts';
+import { BATCH3, begin, fit, paint, plain, rnd, soot, sub, win, type Lod, type P2, type V3, type Win } from './parts';
 import { house, onBrick, up } from './w23south';
 
 /** 315 W 23rd, 1926: a long block of buff brick with thirteen even rows of windows, a floor of dark arches over the shops, fire escapes in stacks */
@@ -47,7 +47,7 @@ const BANK9 = outlined(2576, '311 West 24th Street', 4.2, PAV, { brick_paint: YE
 
 /** The map's outline of the cinema takes in its canopy, up to the curb: a block of 10.8 m would stand on the sidewalk. This front is drawn to the wall behind it (z -47) and stays off until
  *  the outline is corrected (asked for 12-25) */
-export const CINEMA_IN = false;
+export const CINEMA_IN = BATCH3;
 const TILE: V3 = [0.98, 1.05, 1.18], FIN: V3 = [0.56, 0.55, 0.52], RED: V3 = [0.09, 0.02, 0.022], CX0 = -1012.6;
 const CIN: P2[] = [[-1000.77, -47.03], [-1000.77, -66.2], [-1046.81, -66.42], [-1046.84, -47.94], [CX0, -47.77], [CX0, -47.03]];
 const CINEMA = outlined(3171, 'West 23rd Street, cinema', 10.8, CIN, { limestone_smooth: TILE }, (k, l, t, L, i) => {

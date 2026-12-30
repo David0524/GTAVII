@@ -68,6 +68,10 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   sev21: { at: [-614, 1.7, 136], to: [-588, 8, 106] },             // Seventh at W 21st: 189 to 209
   sev22w: { at: [-592, 1.7, 56], to: [-618, 9, 36] },              // Seventh at W 22nd, west side
   chelseawest: { at: [-752, 1.7, -40], to: [-716, 9, -16] },       // the hotel's western half: La Quijada, the tackle shop
+  columba: { at: [-1054, 1.7, -181], to: [-1019, 8.5, -203] },      // St. Columba's church and school, W 25th (engine's third batch)
+  columbaeast: { at: [-984, 1.7, -183], to: [-1012, 9, -203] },    // the school's front, the church behind it
+  pennylantern: { at: [-1141, 1.7, -36], to: [-1168, 8, -8] },     // the diner's corner, Ninth and W 23rd
+  eighth23: { at: [-868, 1.7, -23], to: [-903, 6, -62] },          // Penn South's shops at Eighth and W 23rd
   penn23: { at: [-1012, 1.7, -22], to: [-1090, 17, -60] },         // and from W 23rd, as the city's photograph of block 747
   chelseanorth: { at: [-690, 1.7, -19.5], to: [-662, 10, -47] },   // the library and the YMCA opposite the hotel
   chw23w: { at: [-628, 1.7, -43], to: [-760, 12, -22] },           // W 23rd west from Seventh, south side

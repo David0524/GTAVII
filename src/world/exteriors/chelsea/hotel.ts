@@ -243,6 +243,8 @@ function glow(k: Kit, c: V3, power: number, at: (x: number, y: number) => V3, n:
   k.uvMap = null; k.col = null;
 }
 const WHITE_GAS: V3 = [1.0, 0.82, 0.6], RED_GAS: V3 = [1.0, 0.1, 0.035];
+/** the same light once the brick has thrown it back */
+const ONBRICK_WHITE: V3 = [1.0, 0.5, 0.3], ONBRICK_RED: V3 = [1.0, 0.06, 0.02];
 /** the neon sign of 1949: a dark box edge-on to the street, HOTEL stacked in white, CHELSEA in red across a wider foot; painted letters with bent tubes standing on them */
 function sign(k: Kit, l: Lod) {
   const s = MC + 1.95, t = 0.2, d0 = 1.55, d1 = 2.85, y0 = 13.2, y1 = 25.2, f0 = k.f, dark: V3 = [0.022, 0.026, 0.032]; paint(dark, 1);
@@ -254,7 +256,7 @@ function sign(k: Kit, l: Lod) {
       k.f = { ...fr, tx: fr.tx * narrow, tz: fr.tz * narrow }; const mid = len / 2 / narrow, q = h / 1000; paint(body, 1); letters(k, plain(), text, mid, y, 0.004, h, 0.03, 2, track);
       const wide = [...text].reduce((n, ch) => n + GLYPHS[ch][0] * q + track * h, 0) - track * h; let x = mid - wide / 2;
       for (const ch of text) {
-        if (l < 2) { const cx = x + (GLYPHS[ch][0] * q) / 2; glow(k, gas, foot ? 0.1 : 0.12, (a, b) => [cx + (a * h * (foot ? 0.95 : 0.72)) , y + h / 2 + b * h * (foot ? 0.62 : 0.74), 0.037], OUT, 8); }
+        if (l < 2) { const cx = x + (GLYPHS[ch][0] * q) / 2; glow(k, gas, foot ? 0.045 : 0.032, (a, b) => [cx + (a * h * (foot ? 0.95 : 0.72)) , y + h / 2 + b * h * (foot ? 0.62 : 0.74), 0.037], OUT, 8); }
         k.rgb = null; k.col = tube; k.grime = 1; k.uvMap = () => [0, 2500];
         for (const run of TUBES[ch]) for (const off of twin ? [-twin, twin] : [0]) {
           // each point moves along the mean normal of its two pieces, so the pair stays parallel round the bends
@@ -270,9 +272,9 @@ function sign(k: Kit, l: Lod) {
   k.f = f0;
   // the light on the brick beside it: white the height of the shaft, red low down by the foot, on both sides of the bay and on the bay itself
   if (l < 2) {
-    for (const [c, p, sm, ym, w, h] of [[WHITE_GAS, 0.15, M1 + 1.5, 19.4, 4.2, 7.4], [RED_GAS, 0.17, M1 + 1.1, 12.7, 3.6, 3.2]] as [V3, number, number, number, number, number][]) { glow(k, c, p, (a, b) => [Math.max(M1 + 0.02, sm + a * w), ym + b * h, D + 0.03], OUT, 14); glow(k, c, p, (a, b) => [Math.min(M1 - 0.02, Math.max(BAY[3][0] + 0.02, BAY[3][0] + 0.4 + a * 3)), ym + b * h, 0.03], OUT, 14); }
-    const { fr, len } = sub(f0, BAY[2], BAY[3]); k.f = fr; for (const [c, p, ym, h] of [[WHITE_GAS, 0.2, 19.4, 7.2], [RED_GAS, 0.2, 12.8, 2.8]] as [V3, number, number, number][]) glow(k, c, p, (a, b) => [Math.min(len, Math.max(0, len / 2 + a * 1.6)), ym + b * h, 0.035], OUT, 14); k.f = f0;
-    const g = sub(f0, BAY[1], BAY[2]); k.f = g.fr; for (const [c, p, ym, h] of [[WHITE_GAS, 0.16, 19.4, 7.2], [RED_GAS, 0.18, 12.8, 2.8]] as [V3, number, number, number][]) glow(k, c, p, (a, b) => [Math.min(g.len, Math.max(0, g.len - 0.3 + a * 2.6)), ym + b * h, 0.035], OUT, 14); k.f = f0;
+    for (const [c, p, sm, ym, w, h] of [[ONBRICK_WHITE, 0.055, M1 + 1.5, 19.4, 4.2, 7.4], [ONBRICK_RED, 0.075, M1 + 1.1, 12.7, 3.6, 3.2]] as [V3, number, number, number, number, number][]) { glow(k, c, p, (a, b) => [Math.max(M1 + 0.02, sm + a * w), ym + b * h, D + 0.03], OUT, 14); glow(k, c, p, (a, b) => [Math.min(M1 - 0.02, Math.max(BAY[3][0] + 0.02, BAY[3][0] + 0.4 + a * 3)), ym + b * h, 0.03], OUT, 14); }
+    const { fr, len } = sub(f0, BAY[2], BAY[3]); k.f = fr; for (const [c, p, ym, h] of [[ONBRICK_WHITE, 0.085, 19.4, 7.2], [ONBRICK_RED, 0.09, 12.8, 2.8]] as [V3, number, number, number][]) glow(k, c, p, (a, b) => [Math.min(len, Math.max(0, len / 2 + a * 1.6)), ym + b * h, 0.075], OUT, 14); k.f = f0;
+    const g = sub(f0, BAY[1], BAY[2]); k.f = g.fr; for (const [c, p, ym, h] of [[ONBRICK_WHITE, 0.05, 19.4, 7.2], [ONBRICK_RED, 0.06, 12.8, 2.8]] as [V3, number, number, number][]) glow(k, c, p, (a, b) => [Math.min(g.len, Math.max(0, g.len - 0.3 + a * 2.6)), ym + b * h, 0.075], OUT, 14); k.f = f0;
   }
   k.resetState();
 }

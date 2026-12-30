@@ -6,6 +6,8 @@ import type { Frame, Kit, MatKey } from '../kit';
 import { letters } from '../props';
 
 export type P2 = [number, number]; export type V3 = [number, number, number]; export type Lod = 0 | 1 | 2;
+/** set to true when engine's third batch of masses (9.4.7: 1629, 3171, 5617 as in 1974, 6377, 6379, 920174, 920175) is in the city data this branch holds */
+export const BATCH3 = false as boolean;
 export const OUT: V3 = [0, 0, 1];
 let K: Kit, L: Lod, T: FacadeTools, seedN = 1;
 export const begin = (k: Kit, lod: Lod, t: FacadeTools, seed: number) => { K = k; L = lod; T = t; seedN = seed; k.resetState(); };

@@ -1,11 +1,11 @@
 /** Ninth Avenue. 400-402 W 23rd, the southwest corner: six plain storeys of brown brick by the city's 1980s photograph (record 720 of building research 2, confidence C), and
  *  narrative's Penny Lantern Diner on its ground floor; what shop was there in 1974 is not known. */
 import type { BuildingSpec } from '../facade';
-import { begin, fit, paint, plain, type P2, type V3 } from './parts';
+import { BATCH3, begin, fit, paint, plain, type P2, type V3 } from './parts';
 import { house, up } from './w23south';
 
 /** the map has 27 m; engine 9.4.7 brings the 22 m of six storeys. Until then this front would stand lower than its shell */
-export const NINTH_IN = false;
+export const NINTH_IN = BATCH3;
 const A: P2 = [-1165.37, 3.69], B: P2 = [-1165.53, -14.75], C: P2 = [-1182.52, -14.75], S = 4.2;
 const DINER_HOUSE = house({ id: 5617, name: '400-402 West 23rd Street', h: 22, cornice: { h: 0.9, proj: 0.06, frieze: 'brick', corbel: 'brick', cap: 'stone' }, crown: 'parapet', heads: 'brick',
   tint: { brick: [0.68, 0.74, 0.8], stone: [1.2, 1.2, 1.15], brick_paint: [0.3, 0.3, 0.34], shopfront: [0.55, 0.62, 1.25] },
