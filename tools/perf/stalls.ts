@@ -2,7 +2,7 @@
  * What is the work in the long frames of a walk? Real-time walk at 1.5 m/s on tools/timing/pair.ts's stretches (GL draws dropped), one page, a CPU profile
  * and the GC events of each stretch. A frame callback over --over ms (100) is a stall. For each function: its time (with all it calls) in an average stall
  * and in an average ordinary callback of the same stretch; the difference is what makes the stall. Every stall also gets its own largest differences.
- *   npx tsx tools/perf/stalls.ts --dist=<unminified dist> --out=perf-out/<name> [--quality=high] [--stretches=0,1,3] [--rounds=2] [--sec=20] [--qs=]
+ *   npx tsx tools/perf/stalls.ts --dist=<unminified dist> --out=perf-out/<name> [--quality=high] [--stretches=0,1,3] [--rounds=2] [--sec=20] [--qs=] [--webgpu]
  * It also logs every shader build (three's getNodeBuilderState: graph to source, main thread) with the material, the object and whether the very same source or key was built
  * before: `again` is work done twice. Round 2 walks the same streets again. Software rendering: shares, not real-hardware times.
  */
@@ -23,10 +23,12 @@ const t0 = Date.now(), say = (m: string) => console.log(`[${String(Math.round((D
 const ROUTE: [number, number][] = [[-140, -42], [-60, -42], [-29, -42], [11, -48], [28, -60], [62, -92], [40, -110], [-8, -67], [-29, -70], [-29, -140]], LEN = ROUTE.slice(1).reduce((a, b, i) => a + Math.hypot(b[0] - ROUTE[i][0], b[1] - ROUTE[i][1]), 0);
 const along = (m: number) => { let i = 0, left = Math.max(0, Math.min(m, LEN - 0.01)); for (;;) { const a = ROUTE[i], b = ROUTE[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (left < d) { const f = left / d, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f; return [x, +(1.85 + heightAt(x, z)).toFixed(2), z, +(-Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI).toFixed(1), 2]; } left -= d; i++; } };
 
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const GPU = process.argv.includes('--webgpu');
+const browser = await chromium.launch({ args: [...(GPU ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader'] : []), '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } }); page.setDefaultTimeout(900_000);
 await page.addInitScript(() => { const g = globalThis as any; g.__name = (f: unknown) => f; Element.prototype.requestPointerLock = function () { return Promise.resolve(); };
   g.__cb = []; const raf = g.requestAnimationFrame.bind(g); g.requestAnimationFrame = (f: FrameRequestCallback) => raf((t: number) => { const a = performance.now(); try { f(t); } finally { const b = performance.now(); if (g.__rec) g.__cb.push([a, b]); } });
+  if (g.GPUQueue) { const o = g.GPUQueue.prototype.submit; g.GPUQueue.prototype.submit = function (c: unknown) { return g.__drop ? undefined : o.call(this, c); }; }
   const G = WebGL2RenderingContext.prototype as any; for (const m of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) { const o = G[m]; G[m] = function (...a: unknown[]) { return g.__drop ? undefined : o.apply(this, a); }; } });
 type TE = { name: string; ph: string; ts: number; dur?: number; pid: number; tid: number; id?: string; args?: any };
 const B = await browser.newBrowserCDPSession();
@@ -53,7 +55,7 @@ const reduce = (T: TE[], cbs: [number, number][], markNow: number): Cb[] => {
 const mean = (L: Cb[], k: 'f' | 'self') => { const m = new Map<string, number>(); for (const c of L) for (const [n, v] of c[k]) m.set(n, (m.get(n) ?? 0) + v / L.length); return m; };
 const res: unknown[] = [];
 const [x, y, z, yaw, p] = along(LEN * 0.3 / 4);
-await page.goto(`${base}/?webgl=1&quality=${Q}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0${process.argv.includes('--nowarm') ? '&warm=0' : ''}&timescale=0&time=13:00&cam=${[x, y, z, yaw, p].join(',')}${arg('qs', '') ? '&' + arg('qs', '') : ''}`);
+await page.goto(`${base}/?${GPU ? '' : 'webgl=1&'}quality=${Q}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0${process.argv.includes('--nowarm') ? '&warm=0' : ''}&timescale=0&time=13:00&cam=${[x, y, z, yaw, p].join(',')}${arg('qs', '') ? '&' + arg('qs', '') : ''}`);
 await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0');
 await page.evaluate(() => { const g = window as any, T = g.__T74, N = T.renderer._nodes, orig = N.getForRender, codes = new Map<string, any>(), keys = new Set<unknown>(), log: any[] = (g.__builds = []); for (const [k, v] of N.nodeBuilderCache) { keys.add(k); codes.set(`${v.vertexShader}\u0000${v.fragmentShader}`, 'built before the log began'); }
   N.getForRender = function (ro: any, y?: unknown) { const had = N.get(ro).nodeBuilderState !== undefined, key = had ? 0 : N.getForRenderCacheKey(ro), cached = had || N.nodeBuilderCache.has(key); if (cached) return orig.call(this, ro, y);
@@ -63,7 +65,7 @@ await page.evaluate(() => { const g = window as any, T = g.__T74, N = T.renderer
 await page.evaluate('window.__drop = true'); { // until nothing new was built for 10 s (the game's own preparation, on unless --nowarm), 4 minutes at most
   let n = -1, still = Date.now(); const end = Date.now() + 240_000; await new Promise((r) => setTimeout(r, 45_000)); while (Date.now() < end && Date.now() - still < 10_000) { const k = await page.evaluate('window.__builds.length') as number; if (k !== n) { n = k; still = Date.now(); } await new Promise((r) => setTimeout(r, 1000)); }
   const b = await page.evaluate(() => { const l = (window as any).__builds.splice(0); return [l.length, l.filter((x: any) => !x.sameCode).length]; }); say(`before the walk: ${b[0]} builds logged, ${b[1]} of them first ones; settled ${Date.now() < end}`); }
-say('loaded, interiors ' + await page.evaluate('!!window.__T74.interiors'));
+say('loaded, interiors ' + await page.evaluate('!!window.__T74.interiors') + ', backend ' + await page.evaluate('String(window.__T74.backend)'));
 for (let round = 1; round <= ROUNDS; round++) for (const st of ST) {
   const from = LEN * (st + 0.3) / 4, P = Array.from({ length: Math.ceil(PACE * SEC / 0.1) + 1 }, (_, i) => along(from + i * 0.1));
   await page.evaluate((q) => (window as any).__T74.setCamera(...q), P[0]); for (let n = 0, end = Date.now() + 180_000; n < 3 && Date.now() < end;) { n = (await page.evaluate(FRONTS) as { ready: boolean }).ready ? n + 1 : 0; await new Promise((r) => setTimeout(r, 700)); }
