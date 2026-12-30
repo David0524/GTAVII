@@ -70,6 +70,12 @@
    "speed": 150,
    "gap": 2
   },
+  "char.mr_lefkowitz": {
+   "variant": "m1",
+   "pitch": 30,
+   "speed": 150,
+   "gap": 2
+  },
   "char.delroy_tate": {
    "variant": "m4"
   },

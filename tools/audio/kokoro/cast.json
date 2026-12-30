@@ -155,7 +155,8 @@
    "pitch": -1,
    "why": "38; apart from Delphine"
   },
-  "char.nora_finch": {
+  "char.mr_lefkowitz": { "voice": "am_puck", "speed": 0.9, "pitch": 1, "why": "an old resident of the Corwin; one voice for all he says; apart from Teddy, Mayhew and Odessa" },
+    "char.nora_finch": {
    "voice": "af_heart",
    "speed": 1.0,
    "pitch": 1,
