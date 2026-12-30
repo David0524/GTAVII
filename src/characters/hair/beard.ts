@@ -8,7 +8,7 @@ import { PART, type Fields } from '../build/fields';
 import type { Groom } from './groom';
 import { smooth, norm, mad, cross, sub, dot, lerp, type V3 } from './scalp';
 
-export interface BeardOn { /** the body's own arrays, bind pose */ pos: ArrayLike<number>; nrm: ArrayLike<number>; idx: ArrayLike<number>; /** skin of the head or neck */ skin: (v: number) => boolean; face: FaceFrame; /** where the front of the ear meets the cheek, z (measured by `earFront`); without it, a usual place from the head's middle */ ear?: number; /** half the mouth's width: no hair grows on the lips */ lips?: number; /** the body stands this much higher than its face frame, m */ lift: number }
+export interface BeardOn { /** the body's own arrays, bind pose */ pos: ArrayLike<number>; nrm: ArrayLike<number>; idx: ArrayLike<number>; /** skin of the head or neck */ skin: (v: number) => boolean; face: FaceFrame; /** where the front of the ear meets the cheek, z (measured by `earFront`); without it, a usual place from the head's middle */ ear?: number; /** a heavy moustache: more and longer hairs */ thick?: boolean; /** half the mouth's width: no hair grows on the lips */ lips?: number; /** the body stands this much higher than its face frame, m */ lift: number }
 export const BEARDS = /^(beard|goatee|horseshoe|moustache|moustacheSideburns|sideburns)$/;
 
 /** a groom whose hairs move with the skin they grow from: `on`, the body's vertex under each of its vertices */
@@ -37,7 +37,7 @@ export function* beardSteps(o: BeardOn, kind: string, coily: boolean, seed: numb
     // (shaved skin: nothing above the line from the mouth's corner up to the front of the ear)
     const line = stub ? smooth(0.010, -0.020, (y - lerp(ff.mouth[1] + 0.012 * s, ff.eyeL[1] - 0.012 * s, smooth(0.02, -0.022, front))) / s) * Math.max(smooth(-0.022, -0.014, front), smooth(ff.mouth[1] - 0.002 * s, ff.mouth[1] - 0.014 * s, y)) : 1, w = Math.min(1, Math.max(mous, side * 0.9 * line, beard * line)); if (w < 0.02) continue; W[v] = w; any = true;
     if (o.lips && ((one[0] - ff.mouth[0]) / (o.lips + 0.002 * s)) ** 2 + ((y - ff.mouth[1]) / (0.0095 * s)) ** 2 < 1) { W[v] = 0; continue; }
-    D[v] = w === mous && !stub ? 2.1 : 1; Lm[v] = stub ? 2 : w === mous ? 8.5 : w === beard ? lerp(8, 17, chin) : 9;
+    D[v] = w === mous && !stub ? (o.thick ? 5.5 : o.ear !== undefined ? 3.2 : 2.1) : 1; Lm[v] = stub ? 2 : w === mous ? (o.thick ? 11.5 : 8.5) : w === beard ? lerp(8, 17, chin) : 9;
   }
   if (!any) return null;
   const pos: number[] = [], nor: number[] = [], tan: number[] = [], uv: number[] = [], hA: number[] = [], ix: number[] = [], on: number[] = [];
