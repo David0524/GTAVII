@@ -78,3 +78,4 @@ A pass: one full run without help, all answers, a failure with Retry, quit and C
 | M8 | waits for the solid roof and the ladders | | | | |
 
 To place once a set stands on the new city (food-74, 30 December): Ma's dinner in M7 o2b and o3, `interior.carmen_apartment`, table top y 11.586: `pernil` (-0.27, 6.43, yaw 1.75), `pernil_plate` at (-0.88, 6.43, yaw -1.57), (-0.60, 6.68, yaw 0), (-0.60, 6.18, yaw 3.14); `pernil_plate_end` after the talk. The room's own plates and blue pot must be off the table then (interiors 2).
+Food, 30 December 22:00 (54c0f3edb on claude/food-74): place them under the name `'#table'`, `roomFood.place('interior.carmen_apartment', '#table', [...])`. Three clean plates lie there when no scene is on; under that name the dinner replaces them, and `null` brings them back. Positions unchanged; the room's gray plates are gone in interiors 2's newest. Food saw it on the room page, not in the mission.
