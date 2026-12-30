@@ -6,7 +6,7 @@
  *       render target (no MSAA, no tone map, no sRGB: exact metres), read back and saved as uint16.
  * The tiles are stitched and graded by tools/ui/mapComposite.py, which also cuts the tile pyramid.
  *
- *   npx tsx tools/ui/mapAerial.ts --bounds -1412,-1794,333,212 --mpp 0.5 --engine /tmp/eng-bake --port 5201 \
+ *   npx tsx tools/ui/mapAerial.ts --bounds -1412,-1875,590,212 --mpp 0.5 --engine /tmp/eng-bake --port 5201 \
  *       [--time 13:30] [--out shots/map/v2] [--exposure 2.4] [--only j,i;j,i] [--force]
  * Output (OUT = shots/map/v2): col_{j}_{i}.png, hgt_{j}_{i}.u16 (little-endian uint16, row 0 = north),
  * bake.json {x0,z0,mPerPx,tileM,tilePx,nx,nz,hMin,hRange,time}. Height decode: metres = q / 65535 * hRange + hMin.
@@ -25,7 +25,7 @@ const args = process.argv.slice(2);
 const arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const flag = (k: string) => args.includes(`--${k}`);
 
-const [X0, Z0, X1, Z1] = arg('bounds', '-1412,-1794,333,212').split(',').map(Number);
+const [X0, Z0, X1, Z1] = arg('bounds', '-1412,-1875,590,212').split(',').map(Number);
 const MPP = Number(arg('mpp', '0.5'));
 const ENGINE = path.resolve(arg('engine', '/tmp/eng-bake'));
 const PORT = Number(arg('port', '5201'));
@@ -51,7 +51,7 @@ async function openPage(base: string, cx: number, cz: number) {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await (await browser.newContext({ viewport: { width: TILE_PX, height: TILE_PX }, deviceScaleFactor: 1 })).newPage();
   page.on('pageerror', (e) => console.log('pageerror', String(e)));
-  await page.goto(`${base}/?title=0&quality=high&post=0&time=${TIME}&timescale=0&cam=${cx},90,${cz},0,-89`);
+  await page.goto(`${base}/?title=0&quality=high&post=0&clouds=clear&cloudshade=0&time=${TIME}&timescale=0&cam=${cx},90,${cz},0,-89`);
   await page.waitForFunction(() => (window as any).__T74?.whenIdle, null, { timeout: 300_000 });
   await page.evaluate(() => { const s = document.createElement('style'); s.textContent = 'body > *:not(#app) { display: none !important; }'; document.head.appendChild(s); });
   // one-off setup: the sun's shadow map only follows a 160 m window, so it would stamp a square of shadow into each tile. Off.
