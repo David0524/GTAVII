@@ -15,6 +15,8 @@ Pictures: [1](spots_d07ce9d4f_1.jpg), [2](spots_d07ce9d4f_2.jpg). What moved ins
 **Rooms on crowd's branch, 36cc40aeb (30 December):** [before above, now below](rooms_seats.jpg). Guests sit on the stools, forearm on the counter; people take the room's light; both rooms are lower, furnished and used (coats, plant, bottles with labels, menus). diner_day and bar_night go from fail to
 **partly** there. Seats: closed, once this branch is joined. Left: the wall over the booths is one bare yellow plane, white-tiled part too even; a guest's sweater without seams; bar tables empty.
 
+**Is noon flat because of the tone curve? No (30 December).** Raised the contrast of two finished noon pictures by 15 and 30%: a touch crisper, not less flat. What is missing is in the surfaces: asphalt without anything between half a meter and three meters in size, glass without the street in it. No global change.
+
 ## The set before
 
 **Build: `claude/integration-74` at 044040817 plus `patches/low-cloud`, `dark-values`, `medium-shadows` and `headlight-pools`**, High, WebGL2, all 24 spots, 25 December 2026.
