@@ -81,7 +81,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
     nor.push(nor[nor.length - 1]);
     const stand = L.stand ?? 0, M = pts.length, base = P.length / 3, roll = (rnd() - 0.5) * 0.7, col = tile % 8, row = tile >> 3, flip = rnd() < 0.5;
     // the cropped tiles are short strands all over: a short card takes a piece in proportion, not the whole length squeezed
-    const span = tile >= 14 ? clamp(len * mm / w / 4, 0.05, 1) : 1, v0 = (1 - span) * rnd();
+    const prop = tile >= 14 || tile === 7, span = prop ? clamp(len * mm / w / 4, 0.05, 1) : 1, v0 = (1 - span) * rnd();
     const R0 = L.ring ? rg(L.ring.r) * mm : 0, turns = L.ring ? len / rg(L.ring.pitch) : 0, ph0 = L.ring ? rnd() * 6.283 : 0, hand = rnd() < 0.5 ? -1 : 1;
     const wph = L.wave ? field(d0, 5, 23) * 3 : 0, cs: V3[] = [], ns: V3[] = [];
     for (let i = 0; i < M; i++) {
