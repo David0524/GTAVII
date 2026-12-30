@@ -89,7 +89,7 @@ export function createTalkCuts() {
       if (!speaker || !listener || speaker === listener) { off(); return null; }
       const s = place(speaker), l = place(listener); if (!s || !l) { off(); return null; }
       const moved = !!from && (Math.hypot(s.x - from.x, s.z - from.z) > 0.4 || (listener === '@ahead' && age > 1.2 && !!was && Math.hypot(l.x - s.x - was.x, l.z - s.z - was.z) > 1.2) /* he has turned round meanwhile, to who called him: round with him, once */); // a truck has rolled up before the lens, or somebody opened a door there: hidden for half a second, he is looked for anew (M26: the tail of a truck for all of Prentiss' talk)
-      if (shot && speaker === who && !moved && (look += dt) >= 0.25) { hid = lineClear(ray, shot.eye, s) ? 0 : hid + look; look = 0; }
+      if (shot && speaker === who && !moved && (look += dt) >= 0.25) { hid = lineClear(ray, shot.eye, s) && (shot.over || !inTheWay(l, shot.eye, s, 0.3)) ? 0 : hid + look; look = 0; } // (or the listener himself: Teddy sat down before his mother's face, M7)
       if (speaker === who && !moved && hid < 0.5) return shot; if (shot && age < HOLD) return shot;
       const swapped = speaker === to && listener === who; const next = talkShot(ray, s, l, (swapped ? -side : side) as 1 | -1, crowd());
       who = speaker; to = listener; age = 0; look = hid = 0; from = { x: s.x, y: s.y, z: s.z }; was = { x: l.x - s.x, y: 0, z: l.z - s.z }; shot = next; if (next) side = next.side; else if (swapped) side = -side as 1 | -1; return shot;

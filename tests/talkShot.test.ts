@@ -69,6 +69,13 @@ test('a truck rolls up before the lens while he speaks: he is shown from elsewhe
   truck = { x: (first.eye.x + s.x) / 2, z: (first.eye.z + s.z) / 2 }; let next = first; for (let i = 0; i < 12; i++) next = go()!; assert.notEqual(next, first); const dx = s.x - next.eye.x, dz = s.z - next.eye.z, L = Math.hypot(dx, dz); assert.equal(ray(next.eye.x, 0, next.eye.z, dx / L, 0, dz / L, L - 0.35), null);
 });
 
+test('who listens sits down before the face of the one who speaks: she is shown from elsewhere (M7, Ma and Teddy)', async () => {
+  const { inTheWay } = await import('../src/engine/talkShot'); const ma: Talker = { x: 0, y: 0, z: 0, head: 1.15, yaw: 0 }, c = createTalkCuts(); let he: Talker = { x: 0, y: 0, z: 6, head: 1.6 };
+  const go = () => c.update(0.1, 9, 'ma', 'teddy', (w) => (w === 'ma' ? ma : he), open, () => []); const first = go()!; assert.equal(first.over, false, 'he is far off: her alone'); for (let i = 0; i < 20; i++) assert.equal(go(), first);
+  he = { x: first.eye.x * 0.5, y: 0, z: first.eye.z * 0.5, head: 1.15 }; assert.ok(inTheWay(he, first.eye, ma, 0.3), 'his chair is in the line'); let next = first; for (let i = 0; i < 12; i++) next = go()!;
+  assert.notEqual(next, first); assert.ok(next.over || !inTheWay(he, next.eye, ma, 0.3));
+});
+
 test('he turns round to who called him from afar: the lens goes round to his face once he stands (M9, Teddy in the ambush)', async () => {
   const { ahead, createTalkCuts } = await import('../src/engine/talkShot'); const c = createTalkCuts(), far = { x: 0, y: 0, z: -14, head: 1.6 }; let yaw = 0, cuts = 0, last: unknown = null; const he = { x: 0, y: 0, z: 0, head: 1.6 };
   for (let t = 0; t < 5; t += 0.1) { if (t > 0.3) yaw = Math.min(Math.PI, yaw + 0.25); const shot = c.update(0.1, 9, 'teddy', '@ahead', (w) => (w === '@ahead' ? ahead({ ...he, yaw }, far) : he), () => null, () => []); if (shot !== last) { cuts++; last = shot; } }
