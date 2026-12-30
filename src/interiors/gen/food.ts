@@ -288,6 +288,13 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     else if (q < 0.6 && !k.low) { k.cyl(px - sx * 0.05, topY, z, 0.11, 0.012, CUP, 14); k.box(px - sx * 0.08 - 0.008, topY + 0.012, z - 0.09, px - sx * 0.08 + 0.008, topY + 0.016, z + 0.06, CHROME, { occlude: false }); }   // a plate, a fork
     else if (q < 0.72) k.cyl(px, topY, z, 0.055, 0.02, tint(M.glass, '#5a4a3a'), 10, { glass: true });   // glass ashtray
   }
+  // what the last hour left (oversight, food: "the counter is very even"): crumbs, a tip, the check face down, a balled napkin, a wiped arc that dried in streaks
+  if (!k.low) for (let z = zStart + 0.5, i = 0; z < zEnd - 0.35; z += 0.6, i++) { const X = (d: number) => cfx + sx * (0.13 - d), y = topY, free = !foodHere(c.unit.id, X(0.2), z, 0.05);
+    if (h(i, 40) < 0.55) for (let q = 0, n = 5 + Math.floor(h(i, 41) * 12); q < n; q++) { const a = h(i * 17 + q, 42) * 6.28, r = Math.sqrt(h(i * 17 + q, 43)) * 0.13; k.cyl(X(0.16) + Math.cos(a) * r * 0.7, y, z + 0.16 + Math.sin(a) * r, 0.0018 + (q % 4) * 0.001, 0.0022, tint(M.paper, q % 3 ? '#a87a40' : '#5a3418'), 5); }
+    if (h(i, 44) < 0.34) for (let q = 0; q < 2 + Math.floor(h(i, 45) * 2); q++) k.cyl(X(0.09) + q * 0.013 * sx, y + (q === 2 ? 0.0017 : 0), z - 0.2 + q * 0.024 * (h(i, 46) - 0.3), q % 2 ? 0.0122 : 0.0089, 0.0017, tint(M.chrome, '#b0aca0'), 14);
+    if (free && h(i, 47) < 0.24) { const a = (h(i, 48) - 0.5) * 0.9; k.obox(X(0.3), y + 0.001, z + 0.24, 0.045, 0.0006, 0.075, a, tint(M.paper, '#c9d6bc'), { occlude: false }); LC.footShade(k, { x: X(0.3), z: z + 0.24, yaw: 0 }, 0, 0, 0.11, 0.17, y - 0.0009); }
+    if (free && h(i, 49) < 0.26) { const nx = X(0.24), nz = z - 0.17; LC.footShade(k, { x: nx, z: nz, yaw: 0 }, 0, 0, 0.11, 0.1, y); k.loft([0, 1, 2, 3].map((e) => Array.from({ length: 9 }, (_, j): [number, number, number] => { const a = -(j / 9) * Math.PI * 2, r = [0.024, 0.034, 0.027, 0.007][e] * (0.7 + h(j + e * 9, i + 50) * 0.65); return [nx + Math.cos(a) * r, y + 0.001 + [0, 0.012, 0.025, 0.031][e], nz + Math.sin(a) * r]; })), tint(M.paper, '#e6e0d0'), { capEnd: true }); }
+    if (h(i, 51) < 0.3) k.quad([X(0.1) - (sx > 0 ? 0.34 : 0), y + 0.0011, z - 0.3], [0.34, 0, 0], [0, 0, 0.62], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: 0.31, wear: 1, e: 0.34 } as never, { glass: true, tess: 99, uv0: [0, -0.31] }); }
   // elbows: worn, dulled patches on the counter top in front of each stool
   for (let z = zStart + 0.45, i = 0; z < zEnd - 0.3; z += 0.6, i++) k.quad([cfx + sx * 0.18 - (sx > 0 ? 0.32 : 0), topY + 0.0015, z - 0.18], [0.32, 0, 0], [0, 0, 0.36], [0, 1, 0], { c: [1, 1, 1], pat: 30, p: 0.16, wear: 0, e: 0.32 } as never, { glass: true, tess: 99, uv0: [0, -0.18] });
   // a folded newspaper left on a stool

@@ -144,7 +144,7 @@ export function genZelnicks(c: GenCtx) {
       if (first && side === 1 && dx > 0) k.slot('royce_tackett', x, 0, z, face, { pose: 'sit', seat: 0.46 }); else if (!(first && side === 1) ) k.slot('public_guest', x, 0, z, face, { pose: 'sit', seat: 0.46, tag: 'eating' }); } });
   // ------------------------------------------------------------------ the walls
   { const w = wallFrame(s, 'x0', 0, 0.02), len = s.z1 - s.z0, FR = tint(M.woodDark, '#4a3020');   // (runs from the back to the street)
-    for (const a of [len - 3.4, len - 7.0]) { bb(k, w, a, 1.52, -0.02, a + 2.2, 2.4, 0.02, FR, 0.01); P.pbox(k, w, a + 0.05, 1.57, -0.024, a + 2.15, 2.35, -0.02, tint(M.mirror, '#8a8a80'), { occlude: false }); }
+    for (const a of [len - 3.4, len - 7.0]) { bb(k, w, a, 1.52, -0.02, a + 2.2, 2.4, 0.02, FR, 0.01); P.pbox(k, w, a + 0.05, 1.57, -0.024, a + 2.15, 2.35, -0.02, { ...tint(M.mirror, '#8a8a80'), p: 5 }, { occlude: false }); }
     D.wallFrames(k, wallFrame(s, 'x0', len - 4.7, 0.02), 1.1, 1.75, 4); D.wallFrames(k, wallFrame(s, 'x0', len - 9.4, 0.02), 2.1, 1.75, 6); }
   const say = (z: number, y: number, t: string, w = 0.34, h = 0.42) => sheet(k, s.x0 + 0.004, y, z, 1, 0, t, w, h);
   say(4.12, 1.72, 'SHARE A|SANDWICH|EXTRA PLATE .35'); say(8.35, 2.5, 'WE HAVE|MUSTARD', 0.5, 0.3);

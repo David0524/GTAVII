@@ -22,8 +22,19 @@ const SPECIALS = ['TODAY|LAMB STEW|WITH ROLL|1.85', 'SOUP|SPLIT PEA|CUP .35|BOWL
 const LOST = ['LOST CAT|GRAY, ONE EAR|ASK AT COUNTER', 'ROOM FOR RENT|W 28 ST|28.00 WK', 'PIANO|UPRIGHT 60.00|YOU HAUL', 'DAY WORK|MOVERS WANTED|SEE EDDIE', 'BLOCK MEETING|THURSDAY 8 PM|CHURCH HALL', 'FOUND KEYS|DESCRIBE THEM'];
 /** a coat on a hook against a wall: hx, hz the hook, facing (nx, nz) */
 function coat(k: Kit, x: number, y: number, z: number, nx: number, nz: number, col: string, len = 0.95) {
-  const tx = -nz, tz = nx, ring = (w: number, d: number, yy: number, off: number): V3[] => Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2, r = 1 + 0.12 * Math.cos(a * 5 + yy * 9); return [x + nx * (off + d) + tx * Math.cos(a) * w * r + nx * Math.sin(a) * d, yy, z + nz * (off + d) + tz * Math.cos(a) * w * r + nz * Math.sin(a) * d]; });
-  const g = [ring(0.012, 0.012, y, 0.03), ring(0.1, 0.035, y - 0.05, 0.012), ring(0.17, 0.05, y - 0.16, 0.008), ring(0.17, 0.06, y - len * 0.6, 0.008), ring(0.21, 0.065, y - len, 0.008)], up = nx * tz - nz * tx > 0; k.loft(up ? g : g.map((r) => r.slice().reverse()), tint(M.fabricBrown, col)); k.loft(up ? g.map((r) => r.slice().reverse()) : g, tint(M.fabricBrown, col));
+  const tx = -nz, tz = nx, up = nx * tz - nz * tx > 0, h = (a: number) => { const v = Math.sin(a * 91.7 + x * 7.3 + z * 13.1) * 43758.5453; return v - Math.floor(v); }, m: Mat = { ...tint(M.fabricBrown, col), pat: Pat.Fabric }, DK = tint(M.fabricBrown, '#191512'), lean = (h(1) - 0.5) * 0.05;
+  /** across the wall, down from the hook, out from the wall */
+  const P = (a: number, d: number, o: number): V3 => [x + tx * (a + lean * d) + nx * o, y - d, z + tz * (a + lean * d) + nz * o], S = 26;
+  // hung by its loop: the shoulders fall in on both sides of the hook, the cloth hangs in deep folds from there and spreads at the hem
+  const body = ([[0, 0.02, 0.014, 0], [0.035, 0.06, 0.028, 0.05], [0.09, 0.115, 0.046, 0.08], [0.17, 0.158, 0.062, 0.12], [0.3, 0.166, 0.07, 0.17], [len * 0.5, 0.166, 0.074, 0.22], [len * 0.78, 0.182, 0.08, 0.27], [len, 0.205, 0.085, 0.3], [len + 0.002, 0.196, 0.077, 0.3], [len * 0.93, 0.188, 0.07, 0.28]] as [number, number, number, number][]).map(([d, w, t, f]) => Array.from({ length: S }, (_, i): V3 => { const a = (i / S) * Math.PI * 2, s = Math.sin(a), r = 1 + f * (0.55 * Math.sin(a * 7 + h(2) * 6 + d * 1.1) + 0.45 * Math.sin(a * 4 + h(3) * 6)) * (s > -0.2 ? 1 : 0.25); return P(Math.cos(a) * w * (0.86 + 0.14 * r), d + (i % 2) * 0.004 * (d > 0.8 ? 1 : 0), 0.012 + t + s * t * r); }));
+  k.loft(body, m, { flip: up });
+  // the sleeves, each its own bend, a cuff at the end
+  for (const q of [-1, 1]) { const L = 0.56 + h(4 + q) * 0.03, out = 0.05 + h(6 + q) * 0.03, R = ([[0.1, 0.105, 0.05], [0.17, 0.15, 0.054], [0.3, 0.172, 0.05], [0.42, 0.176, 0.047], [L, 0.165, 0.045], [L + 0.05, 0.16, 0.043], [L + 0.052, 0.16, 0.034], [L + 0.02, 0.16, 0.03]] as [number, number, number][]).map(([d, a, r], i) => Array.from({ length: 12 }, (_, j): V3 => { const g = (j / 12) * Math.PI * 2, w = 1 + 0.1 * Math.sin(g * 3 + i * 1.3 + q); return P(q * a + Math.cos(g) * r * 0.86 * w, d + Math.cos(g) * q * 0.012, 0.075 + out * Math.min(1, d * 2.4) + Math.sin(g) * r * 0.8 * w); })); k.loft(R, m, { flip: up }); }
+  // the front edges, turned-back lapels and buttons; the lining at the neck
+  const F = (a: number, d: number) => P(a, d, 0.03 + (d < 0.17 ? 0.028 + d * 0.42 : 0.1) * 1.06 + (d < 0.1 ? 0.006 : 0.012));
+  k.rod([F(0.006, 0.09), F(0.012, 0.2), F(0.008, 0.36), F(0.016, len * 0.62), F(0.012, len * 0.82), F(0.022, len - 0.03)], 0.0042, DK, 5);
+  for (const q of [-1, 1]) { const L = [F(q * 0.012, 0.055), F(q * 0.075, 0.085), F(q * 0.088, 0.15), F(q * 0.058, 0.165), F(q * 0.012, 0.31)], B = L.map((p) => [p[0] + nx * 0.007, p[1], p[2] + nz * 0.007] as V3); k.loft((q > 0) === up ? [L, B] : [L.slice().reverse(), B.slice().reverse()], tint(m, col), { capEnd: true, capStart: true }); }
+  for (let q = 0; q < 3; q++) { const p = F(0.034, 0.36 + q * 0.13); k.tube([p[0] - nx * 0.004, p[1], p[2] - nz * 0.004], [p[0] + nx * 0.005, p[1], p[2] + nz * 0.005], 0.0095, DK, 8); }
 }
 /** hooks on a rail, coats and hats on some */
 export function hooks(k: Kit, f: Frame, len: number, y: number, h: (a: number, b?: number) => number, id: number) {
@@ -52,7 +63,7 @@ export function dinerLife(k: Kit, s: ShopShell, p: LunchPlan) {
   // the booth wall: a coin box for the jukebox at every table, over it by turns pictures, a mirror, coats and paper
   p.booths.forEach((z, i) => { const c = z + 0.925, v = h(i, 1), f: Frame = { x: wx, z: c, yaw };
     bb(k, f, -0.15, 0.84, -0.11, 0.15, 1.1, 0, tint(M.chrome, '#b4b0a6'), 0.02); bb(k, f, -0.125, 0.95, -0.116, 0.125, 1.08, -0.109, tint(M.paper, '#e8d8a8', { e: 0.35 }), 0.002); for (let q = 0; q < 8; q++) { const [ax, az] = toWorld(f, -0.1 + q * 0.0285, -0.115); k.box(ax - 0.007, 0.88, az - 0.007, ax + 0.007, 0.897, az + 0.007, tint(M.enamelWhite, q % 4 ? '#e8e2d2' : '#a8201a'), { occlude: false }); }
-    if (v < 0.3) { bb(k, f, -0.5, 1.4, -0.03, 0.5, 1.98, 0, tint(M.woodDark, '#4a3020'), 0.012); bb(k, f, -0.45, 1.45, -0.034, 0.45, 1.93, -0.028, M.mirror, 0.002); }
+    if (v < 0.3) { bb(k, f, -0.5, 1.4, -0.03, 0.5, 1.98, 0, tint(M.woodDark, '#4a3020'), 0.012); bb(k, f, -0.45, 1.45, -0.034, 0.45, 1.93, -0.028, { ...M.mirror, p: 4 }, 0.002); }
     else if (v < 0.62) { const w = 0.44 + h(i, 2) * 0.2, t = 0.36 + h(i, 3) * 0.12; bb(k, f, -w / 2, 1.42, -0.028, w / 2, 1.42 + t, 0, h(i, 4) < 0.5 ? tint(M.woodDark, '#3a2616') : M.black, 0.006); const [ax, az] = toWorld(f, 0, -0.031); k.artSlot('photo', ax, 1.42 + t / 2, az, w - 0.08, t - 0.08, nx, 0); if (h(i, 5) < 0.6) sheet(k, wx, 1.5, c + 0.52, nx, 0, LOST[Math.floor(h(i, 6) * LOST.length)], 0.18, 0.23); }
     else hooks(k, { x: wx, z: c + (nx > 0 ? -0.55 : 0.55), yaw }, 1.1, 1.62, h, i);
     lunchLeft(k, { x: p.boothX, z: c, yaw: 0 }, 0.75, h(i, 9), p.unit);

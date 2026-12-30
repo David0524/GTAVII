@@ -125,6 +125,8 @@ export interface ShopShell {
  * Storefront: room shell, facade wall with the street door (recessed alcove or flush), display
  * windows with a raised display bed, transom; a back room behind a partition if deep enough.
  */
+/** shops behind a front whose windows are clear glass on the real room (exteriors' ShopDress.open) */
+export const OPEN_FRONTS = new Set(['b1896u7', 'interior.zelnicks']);
 export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | false; noWindows?: boolean; wall?: Mat; floor?: Mat; ceil?: Mat; /** a bar on High: bare brick is smoked brown or painted over */ smoky?: boolean } = {}): ShopShell {
   const { k, unit: u, r } = c, top = Math.max(0, ...facadeOpenings(u, c.b.year, c.b.fh).map((q) => q.y1));
   // lunch counters and bars hang their tin low, just clear of the show windows (look critic: "as high and wide as a hall"); what is above it is nobody's business
@@ -162,8 +164,13 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // facade inner wall, at z = WALL_T, visible from inside (side=1 for +x travel faces +z)
   k.wall(0, WALL_T, W, WALL_T, 0, H, wall, 1, ops.map((q) => ({ ...q, depth: 0 })));
   // reveals: through-wall jambs between z=0 and z=WALL_T (visible from the street and inside)
-  if (!sliceUnit(u)) for (const q of ops) revealBox(k, q.s0, q.s1, q.y0, q.y1, frame, q.y0 > 0.01);   // (exteriors' fronts bring their own reveals)
+  if (!sliceUnit(u) && !OPEN_FRONTS.has(u.id)) for (const q of ops) revealBox(k, q.s0, q.s1, q.y0, q.y1, frame, q.y0 > 0.01);   // (exteriors' fronts bring their own reveals)
   // above-ceiling spandrel cap so you can't see into the wall from the street
+  if (OPEN_FRONTS.has(u.id)) {   // exteriors 5's clear window is taller and wider than the room: what it shows round the room's own openings is a dark board, not the street behind
+    const DARK = tint(M.woodDark, '#2b2520', { wear: 0.6 }), E = 0.45, q = (a: number, b: number, y0: number, y1: number) => { if (b - a > 0.01 && y1 - y0 > 0.01) k.quad([a, y0, 0.05], [b - a, 0, 0], [0, y1 - y0, 0], [0, 0, -1], DARK, { tess: 99 }); };
+    const os = ops.slice().sort((a, b) => a.s0 - b.s0); let at = -E; for (const o of os) { q(at, o.s0, -0.05, 4.7); q(o.s0, o.s1, o.y1, 4.7); if (o.y0 > 0.02) q(o.s0, o.s1, -0.05, o.y0); at = o.s1; } q(at, W + E, -0.05, 4.7);
+    for (const o of os) { for (const x of [o.s0, o.s1]) k.quad([x, Math.max(0, o.y0), 0.05], [0, 0, WALL_T - 0.05], [0, o.y1 - Math.max(0, o.y0), 0], [x === o.s0 ? 1 : -1, 0, 0], DARK, { tess: 99 }); k.quad([o.s0, o.y1, 0.05], [o.s1 - o.s0, 0, 0], [0, 0, WALL_T - 0.05], [0, -1, 0], DARK, { tess: 99 }); if (o.y0 > 0.02) k.quad([o.s0, o.y0, 0.05], [o.s1 - o.s0, 0, 0], [0, 0, WALL_T - 0.05], [0, 1, 0], DARK, { tess: 99 }); }
+  }
   // glass + street portals
   const boarded = k.grade === 0 && k.wr.chance(0.55); // derelict storefronts: plywood over the display glass (DOCUMERICA street refs)
   const theirs = !!sliceUnit(u);   // Madison Square fronts are exteriors' (slice.ts): the glass, mullions and transom bar are theirs, 0.35 m farther out

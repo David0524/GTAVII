@@ -58,7 +58,7 @@ export function genMcAlpinLobby(c: GenCtx) {
 
   // ------------------------------------------------ sixteen columns, the gallery on them, the arcade above
   const cols: [number, number][] = []; for (let i = 0; i < 6; i++) for (const x of [nx0, nx1]) cols.push([x, nz0 + i * 4]); for (const z of [nz0, nz1]) for (const q of [1, 2]) cols.push([nx0 + q * (nx1 - nx0) / 3, z]);
-  for (const [i, [x, z]] of cols.entries()) column(k, x, z, i % 5 === 3 ? tint(FAMOSA, '#a89c84') : FAMOSA, N);
+  for (const [i, [x, z]] of cols.entries()) column(k, x, z, { ...(i % 5 === 3 ? tint(FAMOSA, '#a89c84') : FAMOSA), p: 4 }, N);
   const T = 4.62;   // the entablature carries the gallery floor
   k.asArch(() => {
     // the gallery's slab as four strips round the opening, coffered underneath with a lamp in each bay

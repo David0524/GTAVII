@@ -265,6 +265,16 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
         // shade apart, with dark seams: structure that survives the distance fade the veins don't
         If(bold, () => { const sq = uvv.div(vec2(1.2, 0.75)), seam = lines(fract(sq), float(0.012)), tone = h21(floor(sq)).mul(0.14).add(0.92); col.assign(mix(c.mul(0.55), col.mul(tone), seam)); });
         If(bold, () => { const rv = reflect(normalize(positionWorld.sub(cameraPosition)), normalize(normalWorld)); col.addAssign(vec3(1.0, 0.72, 0.42).mul(smoothstep(0.15, 0.7, rv.y)).mul(0.09)); });
+      }).ElseIf(variant.greaterThan(3.5), () => {
+        // variant 4: a polished column of golden veined marble (oversight: "smooth orange wax"): clouds of cream, honey and rose-gray, rust veins that
+        // branch and thin out, white calcite threads; tall soft lights of the room standing in the polish, brighter at the edges
+        const w1 = vec2(fbm(uvv.mul(vec2(1.7, 1.1))), fbm(uvv.mul(vec2(1.3, 1.9)).add(5.2))), wq = uvv.mul(vec2(1.15, 0.8)).add(w1.mul(1.35)), near = float(1).sub(smoothstep(0.004, 0.02, length(fwidth(uvv))));
+        const r1 = float(1).sub(abs(fbm(wq).mul(2).sub(1))), r2 = float(1).sub(abs(fbm(wq.mul(2.7).add(3.1)).mul(2).sub(1))), r3 = float(1).sub(abs(fbm(wq.mul(1.8).add(11.7)).mul(2).sub(1))), thick = fbm(uvv.mul(0.7).add(9.1));
+        const v1 = smoothstep(mix(float(0.985), float(0.86), thick), float(1), r1).mul(smoothstep(0.3, 0.6, thick.add(w1.x.mul(0.3)))), v2 = smoothstep(0.95, 1.0, r2).mul(0.6).mul(near.mul(0.7).add(0.3)), v3 = smoothstep(0.965, 1.0, r3).mul(near.mul(0.7).add(0.3));
+        const cl = fbm(wq.mul(0.9).add(2.2)), lumC = dot(c, vec3(0.3, 0.59, 0.11)), body = mix(mix(c.mul(vec3(0.86, 0.8, 0.74)), vec3(lumC).mul(vec3(1.22, 1.12, 0.95)), smoothstep(0.35, 0.62, cl)), vec3(lumC).mul(vec3(0.92, 0.78, 0.7)), smoothstep(0.55, 0.75, w1.y).mul(0.6));
+        const stone = mix(mix(body, vec3(0.2, 0.085, 0.035), v1.mul(0.78).add(v2.mul(0.45)).clamp(0, 0.85)), vec3(0.62, 0.57, 0.46), v3.mul(0.6));
+        const nw = normalize(normalWorld), vv = normalize(cameraPosition.sub(positionWorld)), rr = reflect(vv.negate(), nw), az = atan(rr.x, rr.z), ed = float(1).sub(abs(dot(nw, vv))), bars = smoothstep(0.34, 0.06, abs(sin(az.mul(1.5).add(0.6)))).mul(smoothstep(0.9, 0.3, abs(rr.y))), lampV = noise2(vec2(az.mul(3), positionWorld.y.mul(0.8))).mul(0.6).add(0.5);
+        col.assign(stone.mul(0.94).add(vec3(0.62, 0.48, 0.3).mul(bars.mul(lampV).mul(ed.mul(0.22).add(0.055)).add(ed.pow(4).mul(0.12)))));
       }).Else(() => {
         const chip = step(0.72, noise2(uvv.mul(55))); const chip2 = step(0.8, noise2(uvv.mul(35).add(7)));
         const strips = lines(fract(uvv.div(1.2)), float(0.006));
@@ -504,14 +514,22 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const lampB = smoothstep(0.16, 0.03, length(vec2(fract(al.mul(0.42)).sub(0.5).mul(2.4), hy.sub(1.02)))).mul(1.3);
       const dado = mix(wall0, wall0.mul(vec3(0.5, 0.44, 0.38)), step(hy, float(-0.42))), wallC = mix(mix(mix(dado, vec3(0.13, 0.08, 0.05), door), vec3(0.09, 0.065, 0.045), inF(0)), vec3(0.36, 0.33, 0.27).mul(pw.mul(0.8).add(0.5)), inF(0.035));
       const room = mix(mix(wallC, vec3(0.66, 0.68, 0.66), winB), mix(vec3(0.1, 0.075, 0.055), vec3(0.2, 0.13, 0.09), noise2(vec2(al.mul(2.3), 4.4))), stuff).mul(select(hy.lessThan(-0.36).and(hy.greaterThan(-0.42)), float(0.55), float(1)));
-      const below = mix(room, vec3(0.13, 0.105, 0.085), smoothstep(-1.2, -1.45, hy)), pic = mix(below, vec3(0.47, 0.44, 0.37), smoothstep(1.15, 1.3, hy)).add(vec3(1.0, 0.84, 0.6).mul(lampB));
+      // variants 4 and 5: what stands across a lunch room: letter boards over a steel back counter with cups; a deli's shelves of cans under hanging salamis
+      // seen across the room in old silver: soft edges, half its contrast gone, people-height shadows before it
+      const sb = (v: N, a: number, b: number, w: number) => smoothstep(a - w, a + w, v).mul(float(1).sub(smoothstep(b - w, b + w, v))), lb = fract(al.div(1.9)), inLB = sb(lb, 0.06, 0.9, 0.012).mul(sb(hy, 0.02, 0.72, 0.02)), row4 = floor(hy.mul(13)), let4 = sb(fract(hy.mul(13)), 0.3, 0.7, 0.16).mul(smoothstep(0.35, 0.6, noise2(vec2(al.mul(17), row4.mul(3.7))))).mul(step(fract(lb.mul(2.2)), noise2(vec2(row4, floor(lb.mul(2.2)).add(floor(al.div(1.9)).mul(3)))).mul(0.45).add(0.4)));
+      const cupsR = sb(hy, -0.145, -0.055, 0.015).mul(sb(fract(al.mul(9)), 0.14, 0.86, 0.1)), steelR = mix(vec3(0.16, 0.16, 0.155), vec3(0.34, 0.34, 0.32), noise2(vec2(al.mul(3), 1.7))), room4 = mix(mix(mix(wall0.mul(0.8), steelR, sb(hy, -0.62, -0.16, 0.02)), vec3(0.42, 0.39, 0.32), cupsR), mix(vec3(0.045, 0.042, 0.038), vec3(0.36, 0.33, 0.26), let4.mul(0.6)), inLB);
+      const sr = floor(hy.mul(3.1)), sf = fract(hy.mul(3.1)), cu = al.mul(8.5).add(noise2(vec2(al.mul(1.3), sr)).mul(0.8)), cn = floor(cu), hc = h21(vec2(floor(cn.div(3)), sr.add(9))), shelfZ = sb(hy, -0.45, 0.62, 0.02), can = float(1).sub(smoothstep(hc.mul(0.25).add(0.46), hc.mul(0.25).add(0.54), sf)).mul(sb(fract(cu), 0.08, 0.92, 0.07)).mul(shelfZ).mul(step(float(0.12), h21(vec2(cn, sr)))), canC = select(hc.lessThan(0.25), vec3(0.24, 0.07, 0.05), select(hc.lessThan(0.5), vec3(0.09, 0.13, 0.07), select(hc.lessThan(0.75), vec3(0.32, 0.26, 0.15), vec3(0.1, 0.12, 0.19)))).mul(smoothstep(0.5, 0.0, abs(fract(cu).sub(0.4))).mul(0.6).add(0.6));
+      const sal = sb(hy, 0.66, 1.05, 0.03).mul(sb(fract(al.mul(6)), 0.24, 0.76, 0.08)).mul(step(float(0.35), h21(vec2(floor(al.mul(6).div(4)), 3)))), room5 = mix(mix(mix(wall0.mul(0.8), vec3(0.2, 0.13, 0.075), sb(sf, 0.91, 1.05, 0.03).mul(shelfZ)), canC, can), vec3(0.17, 0.065, 0.045), sal);
+      const shadeP = smoothstep(0.45, 0.62, noise2(vec2(al.mul(1.6).add(3), 0.4))).mul(float(1).sub(smoothstep(-0.25, 0.25, hy.sub(noise2(vec2(al.mul(1.6), 8.1)).mul(0.5))))).mul(0.6), soft = (v: N) => mix(v, vec3(0.2, 0.175, 0.135), 0.3).mul(float(1).sub(shadeP));
+      const seen = select(variant.greaterThan(4.5), soft(room5), select(variant.greaterThan(3.5), soft(room4), room));
+      const below = mix(seen, vec3(0.13, 0.105, 0.085), smoothstep(-1.2, -1.45, hy)), pic = mix(below, vec3(0.47, 0.44, 0.37), smoothstep(1.15, 1.3, hy)).add(vec3(1.0, 0.84, 0.6).mul(lampB));
       // variant 2: behind a bar. The bottles stand a hand's breadth in front of it, so their backs show in it, sliding against the fronts as one moves
       const dn = float(0.13).div(max(abs(dot(rw, normalWorld)), float(0.2))), bu = uvv.x.add(rw.x.mul(normalWorld.z).add(rw.z.mul(normalWorld.x)).mul(dn)), by = uvv.y.add(rw.y.mul(dn));
       const row = select(variant.greaterThan(2.5), select(by.greaterThan(1.82), float(1.82), select(by.greaterThan(1.46), float(1.46), float(1.1))) /* 3: the hotel bar's shelves */, select(by.greaterThan(1.565), float(1.565), float(1.265))), bc = floor(bu.div(0.108)), h1 = h21(vec2(bc, row)), h2 = h21(vec2(bc.add(3.7), row.mul(5))), bh = h1.mul(0.1).add(0.2), hy2 = by.sub(row), bx = abs(fract(bu.div(0.108)).sub(0.5).add(h2.sub(0.5).mul(0.2))).mul(0.108);
       const rad = mix(float(0.034), float(0.012), smoothstep(bh.mul(0.6), bh.mul(0.78), hy2)), glassy = smoothstep(rad.add(0.003), rad.sub(0.003), bx).mul(step(float(0), hy2)).mul(step(hy2, bh)).mul(step(float(0.1), h2)).mul(step(by, select(variant.greaterThan(2.5), float(2.2), float(1.9))));
       const tone = select(h1.lessThan(0.3), vec3(0.16, 0.075, 0.03), select(h1.lessThan(0.55), vec3(0.05, 0.1, 0.045), select(h1.lessThan(0.75), vec3(0.3, 0.18, 0.06), vec3(0.24, 0.25, 0.23)))).mul(smoothstep(0, 0.034, bx).mul(0.8).add(0.55)), tag = step(hy2, bh.mul(0.5)).mul(step(bh.mul(0.18), hy2)).mul(step(float(0.25), h2)), shelfB = step(abs(by.sub(row).add(0.012)), float(0.013));
       const bar = mix(mix(pic, mix(tone, vec3(0.42, 0.37, 0.28).mul(h2.mul(0.5).add(0.5)), tag), glassy), vec3(0.07, 0.045, 0.03), shelfB);
-      col.assign(select(variant.greaterThan(1.5), bar, pic).mul(1.3).mul(float(1).sub(fox.mul(0.16))).mul(tintK));
+      col.assign(select(variant.greaterThan(1.5).and(variant.lessThan(3.5)), bar, pic).mul(1.3).mul(float(1).sub(fox.mul(0.16))).mul(tintK));
     });
     // 18 baize felt
     If(id.equal(18), () => { col.assign(c.mul(noise2(uvv.mul(90)).mul(0.12).add(0.9))); });
