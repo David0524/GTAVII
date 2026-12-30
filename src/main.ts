@@ -2285,7 +2285,7 @@ async function main() {
     if (furniture.setTime(worldClock.minutes)) tellWalkers(); // the flower market comes and goes
     furniture.update(dt, camera.position);
     storefronts.update(dt, camera.position, lightsOnLevel);
-    setStreetLightsOn(light.lightsOn);
+    { const t = Math.min(1, Math.max(0, (1.5 - light.sunElevation) / 4)); setStreetLightsOn(light.lightsOn * t * t * (3 - 2 * t)); } // the street's own lamps come on one after another as the sun goes, not three quarters of an hour before
     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
     updateStreetLightShadows(streetLights, camera.position, dt);
     // in a street without power the eyes open slowly, by a stop and a half at the most (PowerGrid.adapted)
