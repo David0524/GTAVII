@@ -95,21 +95,28 @@ export function canopyDress(k: Kit, c: number, lod: 0 | 1 | 2) {
 
 const walkAt = (k: Kit, s: number, d: number) => { if (!terrainLoaded()) return 0; const p = k.w(s, 0, d); return Math.max(-0.9, Math.min(0.9, heightAt(p[0], p[2]) + 0.15 - p[1])); };
 
+/** the carpet's mat: half its width, and how far out it reaches */
+export const RUN_W = 1.025, RUN_D = 3.425;
 /** the hotel's carpet from the doors to the canopy's edge: heavy cloth a finger thick, maroon gone brown and threadbare where people walk, a gold line along each side; it follows
- *  the sloping sidewalk, buckles a little, its edges wander, one corner is kicked up */
+ *  the sloping sidewalk, buckles a little, its edges wander; it lies on a black rubber mat a hand wider, on the axis of the doors */
 export function runner(k: Kit, c: number, lod: 0 | 1 | 2) {
-  const w = 0.95, n = lod === 2 ? 4 : lod ? 16 : 28, a = 0.06, b = 3.35, T = 0.034; k.resetState();
+  const w = 0.95, n = lod === 2 ? 4 : lod ? 16 : 28, a = 0.06, b = 3.35, T = 0.05; k.resetState();
   const wob = (d: number, e: number) => 0.014 * Math.sin(d * 2.1 + e * 1.7) + 0.007 * Math.sin(d * 5.3 + e * 4.1), hs = (i: number, j: number) => Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1;
   const edge = (u: number) => b + 0.02 * Math.sin(u * 3.1 + 0.6) + 0.012 * Math.sin(u * 9.7);
-  const p = (u: number, v: number): V3 => { const e = edge(u), d = a + v * (e - a), s = c + u * w + wob(d, Math.sign(u)) * Math.abs(u), kick = Math.max(0, u - 0.72) * Math.max(0, v - 0.88) * 1.7;
-    const buckle = 0.013 * Math.exp(-(((d - 1.55 - u * 0.22) / 0.09) ** 2)) + 0.009 * Math.exp(-(((d - 2.5 + u * 0.3) / 0.07) ** 2)) + 0.003 * Math.sin(d * 11 + u * 2); return [s, walkAt(k, s, d) + T + (lod === 2 ? 0 : buckle + kick), d]; };
+  const p = (u: number, v: number): V3 => { const e = edge(u), d = a + v * (e - a), s = c + u * w + wob(d, Math.sign(u)) * Math.abs(u);
+    const buckle = 0.013 * Math.exp(-(((d - 1.55 - u * 0.22) / 0.09) ** 2)) + 0.009 * Math.exp(-(((d - 2.5 + u * 0.3) / 0.07) ** 2)) + 0.003 * Math.sin(d * 11 + u * 2); return [s, walkAt(k, s, d) + T + (lod === 2 ? 0 : buckle), d]; };
   const U: [number, number][] = [[-1, 0], [-0.9, 1], [-0.855, 0], [-0.62, 0], [-0.4, 2], [-0.12, 3], [0.18, 3], [0.42, 2], [0.64, 0], [0.855, 1], [0.9, 0], [1, 0]], C: V3[] = [[0.135, 0.021, 0.019], [0.33, 0.225, 0.075], [0.115, 0.036, 0.029], [0.105, 0.052, 0.04]];
   const N = (u: number, v: number): V3 => { const h = 0.01, x = p(Math.min(1, u + h), v), y = p(Math.max(-1, u - h), v), z = p(u, Math.min(1, v + h)), q = p(u, Math.max(0, v - h)), sx = (x[1] - y[1]) / (x[0] - y[0]), sd = (z[1] - q[1]) / (z[2] - q[2]), l = Math.hypot(sx, 1, sd); return [-sx / l, 1 / l, -sd / l]; };
   for (let i = 0; i < n; i++) for (let j = 0; j + 1 < U.length; j++) { const [u0, q] = U[j], u1 = U[j + 1][0], v0 = i / n, v1 = (i + 1) / n, col = (u: number, v: number, m: number): V3 => { const t = 0.78 + hs(Math.round(u * 50), Math.round(v * n)) * 0.34 - (q === 3 ? 0.1 : 0) - (v > 0.93 ? 0.16 : 0); void m; return [C[q][0] * t, C[q][1] * t, C[q][2] * t]; };
     k.lit('roofkit', [p(u0, v1), p(u1, v1), p(u1, v0), p(u0, v0)], [N(u0, v1), N(u1, v1), N(u1, v0), N(u0, v0)], [col(u0, v1, 0), col(u1, v1, 0), col(u1, v0, 0), col(u0, v0, 0)]); }
+  { const o = 0.075, m = lod === 2 ? 2 : 8, h = 0.016, R = (s: number, d: number, up: number): V3 => [c + s, walkAt(k, c + s, d) + up, d], z = (i: number) => a + (i / m) * (b + o - a); k.col = [0.014, 0.013, 0.012]; // the mat
+    for (let i = 0; i < m; i++) { const p0 = z(i), p1 = z(i + 1); k.poly('roofkit', [R(-w - o, p1, h), R(w + o, p1, h), R(w + o, p0, h), R(-w - o, p0, h)], [0, 1, 0]); k.poly('roofkit', [R(-w - o, p0, -0.03), R(-w - o, p1, -0.03), R(-w - o, p1, h), R(-w - o, p0, h)], [-1, 0, 0]); k.poly('roofkit', [R(w + o, p1, -0.03), R(w + o, p0, -0.03), R(w + o, p0, h), R(w + o, p1, h)], [1, 0, 0]); }
+    k.poly('roofkit', [R(-w - o, b + o, -0.03), R(w + o, b + o, -0.03), R(w + o, b + o, h), R(-w - o, b + o, h)], [0, 0, 1]); k.col = null; }
   const D: V3 = [0.05, 0.012, 0.011], down = (q: V3): V3 => [q[0], q[1] - T - 0.03, q[2]]; k.col = D;
   for (let j = 0; j + 1 < U.length; j++) { const x = p(U[j][0], 1), y = p(U[j + 1][0], 1); k.poly('roofkit', [down(x), down(y), y, x], [0, 0, 1]); }
   for (const e of [-1, 1]) for (let i = 0; i < n; i++) { const x = p(e, i / n), y = p(e, (i + 1) / n), q = [down(x), down(y), y, x]; k.poly('roofkit', e > 0 ? [q[1], q[0], q[3], q[2]] : q, [e, 0, 0]); }
+  // the canopy's lamps on it: the light is added, so dark cloth gets a fifth of what the pale sidewalk does
+  if (lod < 2) { k.rgb = [0.3, 3.9, 0]; k.uvMap = (q, _y, d) => [Math.abs(q - c), 0.8 + Math.abs(d - 2.2) * 0.55]; const up = (q: V3): V3 => [q[0], q[1] + 0.005, q[2]]; for (let i = 0; i < n; i++) for (let j = 0; j + 1 < U.length; j++) k.poly('pavespill', [up(p(U[j][0], (i + 1) / n)), up(p(U[j + 1][0], (i + 1) / n)), up(p(U[j + 1][0], i / n)), up(p(U[j][0], i / n))], [0, 1, 0]); k.rgb = null; k.uvMap = null; }
   k.resetState();
 }
 
