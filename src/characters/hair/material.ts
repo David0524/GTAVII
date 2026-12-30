@@ -114,7 +114,7 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   // which threw away every part-covered edge. A mask drops the empty texels; shadows keep the solid part
   m.alphaTest = 0; m.alphaToCoverage = true; (m as N).maskNode = a0.greaterThan(0.02); (m as N).maskShadowNode = a0.greaterThan(0.4);
   // ---- colour: strand tone, locks a shade apart, darker at the root and deep inside, single grey strands
-  const id = t.b.add(streak.mul(0.42)).clamp(0, 1), w = mip.mul(0.14).add(0.05), temple = smoothstep(0.045, 0.062, P.x.mul(POS_SCALE).abs()).mul(smoothstep(0.05, 0.012, P.y.mul(POS_SCALE))).mul(smoothstep(-0.035, 0.015, P.z.mul(POS_SCALE))), g = uL.x.add(uL.w.mul(temple)).clamp(0, 1) as N, gk = smoothstep(g.oneMinus().sub(w), g.oneMinus().add(w), id.mul(0.98)).mul(smoothstep(0, 0.03, g));
+  const id = t.b.add(streak.mul(0.42)).clamp(0, 1), w = mip.mul(0.14).add(0.05), temple = smoothstep(0.045, 0.062, P.x.mul(POS_SCALE).abs()).mul(smoothstep(0.05, 0.012, P.y.mul(POS_SCALE))).mul(smoothstep(-0.035, 0.015, P.z.mul(POS_SCALE))), g = uL.x.add(uL.w.mul(temple)).clamp(0, 1) as N, wg = w.mul(g.mul(7).clamp(0.1, 1)), /* (a few gray hairs are a few: a wide step made one in ten of them) */ gk = smoothstep(g.oneMinus().sub(wg), g.oneMinus().add(wg), id.mul(0.98)).mul(smoothstep(0, 0.03, g));
   const grey = select(cap, g, gk) as N, 
     // blond, sandy and red hair is never one colour: darker, browner strands between the light ones, and darker toward the root
     mean = mix(uC, uG, uL.x) as N, top_ = max(mean.x, max(mean.y, mean.z)) as N, chroma = top_.sub(min(mean.x, min(mean.y, mean.z))).div(top_.add(0.001)) as N, fair = chroma.mul(smoothstep(0.045, 0.13, mean.dot(vec3(0.3, 0.6, 0.1)))).clamp(0, 1) as N,
@@ -134,15 +134,16 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   (m as any).aoNode = select(cap, pale.mul(0.45).add(0.5), mix(pale.mul(0.45).add(0.4), float(1), dep).mul(underP.mul(0.6).add(0.4)));
   // ---- the light's inputs
   const Tv = normalize(modelViewMatrix.mul(vec4(tangentLocal as N, 0)).xyz), side = normalize((normalView as N).cross(Tv));
-  m.coilNode = uL.z; m.shineNode = select(cap, float(0), uL.y.add(wet.mul(uL.z.mul(-0.75).add(1)).mul(0.45)));
+  m.coilNode = uL.z; m.shineNode = select(cap, float(0), uL.y.mul(fine.mul(-0.75).add(1)).add(wet.mul(uL.z.mul(-0.75).add(1)).mul(0.45)));
   // each strand's highlight sits a little off its neighbour's; coils point every way at once
   m.strandNode = normalize(Tv.add(side.mul(id.sub(0.5).mul(mix(0.22, 1.5, uL.z)))).add((normalView as N).mul(tone.sub(0.5).mul(mix(0.1, 0.9, uL.z)))));
   m.shiftNode = id.sub(0.5).mul(0.16);
   m.widthNode = mix(mix(float(0.19), float(0.125), uL.y), float(0.42), uL.z).add(g.mul(0.03)).mul(wet.mul(-0.4).add(1));
   m.depthNode2 = select(cap, pale.mul(0.7).add(0.05), dep.mul(0.75).add(along.mul(0.2)).add(under.mul(0.12)).clamp(0, 1));
-  m.fibreNode = select(cap, float(0.12), under.mul(1.1).add(tone.sub(0.5).mul(0.6)).clamp(0.05, 1.3));
+  // (single hairs over the locks: a third of their gloss, or each one was a white fleck on dark hair)
+  m.fibreNode = select(cap, float(0.12), under.mul(1.1).add(tone.sub(0.5).mul(0.6)).clamp(0.05, 1.3).mul(fine.mul(-0.62).add(1)));
   // (the scalp's tone takes the sky as the hair over it does: with none, every gap between locks was a black chip under an overcast sky)
-  m.skyNode = select(cap, mix(float(0.5), float(0.12), uL.z), (m.fibreNode as N).mul(0.5).add(0.35).mul((m.depthNode2 as N).mul(0.8).add(0.2))); void pow;
+  m.skyNode = select(cap, mix(float(0.5), float(0.12), uL.z), (m.fibreNode as N).mul(0.5).add(0.35).mul((m.depthNode2 as N).mul(0.8).add(0.2)).mul(fine.mul(-0.65).add(1))); void pow;
   return (mat = m);
 }
 /** Ultra draws without samples under a temporal AA: noise that changes each frame resolves there, coverage can't */

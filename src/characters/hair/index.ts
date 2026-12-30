@@ -9,7 +9,7 @@ import { gustAt } from '../../world/gusts';
 import { SHADOW_ONLY_LAYER } from '../../render/warmup';
 export { loadHairAtlas, setHairAtlasBase, setHairHashed } from './material';
 
-export interface HairSheet { style: StyleId; color: string; /** share of grey strands, 0..1 */ grey?: number; greyColor?: string; /** more grey at the temples, 0..1 */ temples?: number; front?: number; /** the whole line this much lower, mm: a borrowed head whose own short hair is modelled on */ low?: number; shine?: number }
+export interface HairSheet { style: StyleId; color: string; /** share of grey strands, 0..1 */ grey?: number; greyColor?: string; /** more grey at the temples, 0..1 */ temples?: number; front?: number; /** the whole line this much lower, mm: a borrowed head whose own short hair is modelled on */ low?: number; /** the scalp's tone stands this much higher, mm: over a borrowed head's own modelled hair */ up?: number; shine?: number }
 /** the written cast, from their sheets; ?oldhair draws the hair as it was. (Wurtz (crew), Teague, Poole and Vane (side) wait for heads of their own: the borrowed ones have dark hair painted on the skin) */
 const CAST: Record<string, HairSheet> = {
   'char.mi_sook_baek': { style: 'perm', color: '#211713', grey: 0.03 },
@@ -17,7 +17,7 @@ const CAST: Record<string, HairSheet> = {
   'char.delroy_tate': { style: 'cropman', color: '#1c1612', grey: 0.04, temples: 0.3, greyColor: '#8f8a84' },
   // ---- men
   'char.howard_lisle': { style: 'side', color: '#6e6c6a', grey: 0.8, greyColor: '#c9c7c4' },
-  'char.vic_prentiss': { style: 'pomp', color: '#2e2420', grey: 0.03 },
+  'char.vic_prentiss': { style: 'pomp', color: '#2e2420' },
   'char.jimmy_brannock': { style: 'collar', color: '#4a3323', grey: 0 },
   'char.jung_ho_baek': { style: 'side', color: '#141212', grey: 0.02 },
   'char.ray_bauer': { style: 'pomp', color: '#121111', grey: 0.02, temples: 0.25, shine: 0.55 },
@@ -47,7 +47,7 @@ const CAST: Record<string, HairSheet> = {
   'char.augustus_kitt': { style: 'fringe', color: '#4e4a46', grey: 0.68, greyColor: '#9d9892' },
   // ---- women
   'char.ruth_calloway': { style: 'chignon', color: '#1a1412', shine: 0.42 },
-  'char.tina_mercado': { style: 'tail', color: '#3a2418' },
+  'char.tina_mercado': { style: 'tail', color: '#3a2418', up: 1.8 },
   'char.claudette_bijou': { style: 'cornrows', color: '#1a120e' },
   'char.rita_haines': { style: 'wig', color: '#120e0c', grey: 0 },
   'char.eleni_varelas': { style: 'chignon', color: '#2b2421', grey: 0.1, greyColor: '#8f8a84' },
@@ -129,7 +129,7 @@ function mesh2(m: THREE.SkinnedMesh, o: HairOpts): THREE.SkinnedMesh {
 /** builds in slices (slice.ts): the caller drives it a few ms a frame. One of the meshes shows at a time (`view`, before each draw) */
 export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts): Generator<void, { meshes: THREE.SkinnedMesh[]; view: (renderer: unknown, camera: THREE.Camera) => void }> {
   wantHairAtlas(); const sc = new Scalp(); yield* sc.measure(head); yield;
-  const st = STYLES[sheet.style](); if (sheet.front) st.front = (st.front ?? 0) + sheet.front; if (sheet.low) st.line = st.line.map(([a, h]) => [a, h - sheet.low!]);
+  const st = STYLES[sheet.style](); if (sheet.front) st.front = (st.front ?? 0) + sheet.front; if (sheet.up) st.capH = (st.capH ?? 0.9) + sheet.up; if (sheet.low) st.line = st.line.map(([a, h]) => [a, h - sheet.low!]);
   const look: HairLook = { color: lin(sheet.color), greyColor: lin(sheet.greyColor ?? '#b4b0aa'), look: new THREE.Vector4(sheet.grey ?? 0, sheet.shine ?? st.shine, st.coil, sheet.temples ?? 0), sway: new THREE.Vector3(), turn: new THREE.Vector3(), pivot: new THREE.Vector3() };
   const only = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hairlod') : null, meshes: THREE.SkinnedMesh[] = [];
   for (const detail of o.lite ? DETAIL.slice(1) : low ? DETAIL_LOW : o.ped ? DETAIL_PED : DETAIL) { const g: Groom = yield* groomSteps(sc, st, { seed: o.seed, detail }); yield; const m = mesh(g, sc, look, o); m.visible = !meshes.length; m.name += meshes.length || ''; meshes.push(m); yield; }
