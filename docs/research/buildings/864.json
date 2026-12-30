@@ -199,7 +199,7 @@
    }
   ],
   "use": "shops, floors above",
-  "front": "Cream masonry, 3 bays: three upper floors of rectangular windows with small round or swag ornaments under the top-floor sills, a plain flat cornice; below a tall dark two-storey base with three windows on the second floor and the shop under them.",
+  "front": "Cream masonry, 3 bays: three upper floors of rectangular windows with small round or swag ornaments under the top-floor sills, a plain flat cornice; below a tall dark two-storey base with three windows on the second floor and the shop under them. 1925: pale stone front; small iron balconets at the top-floor windows; base had a tall central window, two flanking doors and two lanterns.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -211,12 +211,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712145f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1925",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The footprint record gives 9.1 m for this lot (gone 2006), but the 1980s photograph captioned lot 29 shows 5 storeys, a little taller than No. 51 (17.4 m). 18 m here is scaled from the photograph.",
-   "The filing for the demolition of 49 East 34th Street gives no storeys or height."
+   "The filing for the demolition of 49 East 34th Street gives no storeys or height.",
+   "Grade B above the shop: same upper floors in 1925 and the 1980s (swags under the top windows, flat cornice). The stone base of 1925 had become a dark shop front by the 1980s, year not known."
   ],
   "verdict": "wrong building",
   "why": "The game has one invented 6-storey tenement of 22 m over lots 28 and 29. The photograph shows a 5-storey cream building with 3 bays over a dark two-storey shop base."
@@ -239,7 +247,7 @@
   "storeys": 5,
   "footprint": "as in the game",
   "use": "shops, floors above",
-  "front": "Gray-tan masonry, 3 bays of single double-hung windows on three upper floors between flat vertical piers, two small vents in the plain parapet; a band above the second floor; shop front below, partly behind a tree, with a white dome-shaped awning at the right.",
+  "front": "Gray-tan masonry, 3 bays of single double-hung windows on three upper floors between flat vertical piers, two small vents in the plain parapet; a band above the second floor; shop front below, partly behind a tree, with a white dome-shaped awning at the right. Before alteration it was a row house with hooded arched windows and a stoop.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -251,11 +259,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712145f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "1925",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "Second floor and shop front are mostly behind the tree."
+   "Second floor and shop front are mostly behind the tree.",
+   "TRAP: the front changed between the old picture (1925) and the 1980s photograph, year not known: which state stood in 1974 is not proven. In 1925 the house right of No. 49 was a dark row house with arched window hoods, a bracketed cornice and a stoop; in the 1980s it has flat piers, plain rectangular windows and a plain parapet."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -394,7 +410,7 @@
   "storeys": "16 (tax record; 15 or 16 counted)",
   "footprint": "as in the game",
   "use": "apartments",
-  "front": "Brown brick shaft with single and paired windows in about 5 columns on Park Avenue, a white stone base of two storeys under a floor of framed windows, and a shaped gable parapet over a top group of 3 windows with a small ledge below.",
+  "front": "Brown brick shaft with single and paired windows in about 5 columns on Park Avenue, a white stone base of two storeys under a floor of framed windows, and a shaped gable parapet over a top group of 3 windows with a small ledge below. South side wall has four window columns (single, two wide, single), a thin light band two floors below the top and an arched window at the upper corner; a water tank stood on the roof.",
   "sides": "E 35th St face in shadow, brick with regular windows.",
   "shops1974": [],
   "changes": null,
@@ -406,11 +422,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#722040f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "February 22, 1931",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The game has 12 floors in the same 49.6 m: the photograph shows about 16."
+   "The game has 12 floors in the same 49.6 m: the photograph shows about 16.",
+   "Grade B: same front in the picture (February 22, 1931) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

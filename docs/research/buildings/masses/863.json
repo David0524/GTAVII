@@ -152,7 +152,7 @@
    "address": "172 Madison Avenue, NW corner of E 33rd St",
    "built": null,
    "storeys": 7,
-   "confidence": "C",
+   "confidence": "B",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
    "heightCertain": true,

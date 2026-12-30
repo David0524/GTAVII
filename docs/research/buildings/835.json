@@ -167,13 +167,21 @@
     "date": "\"1978\" added by hand to the labels; the views themselves may be older",
     "shows": "the whole building from the NW, a steep view, two views at night with the top lit white",
     "rights": "US government file; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712142f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "April 15, 1931",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The photograph shows only the base and the lower tower from the corner of W 33rd St; the 102 storeys are the record's.",
    "1980s flags on poles by the entrance.",
-   "The night views show the top floodlit in white; whether that was so in summer 1974 is not proven by them, their year is doubtful."
+   "The night views show the top floodlit in white; whether that was so in summer 1974 is not proven by them, their year is doubtful.",
+   "Grade B: same front in the picture (April 15, 1931) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

@@ -92,9 +92,21 @@
    "storeys": 7,
    "use": "shops, offices above",
    "front": "Light stone corner block: shops with awnings, a floor of large windows under a band course, 4 floors of single wide windows (3 bays on Madison, many along E 33rd) and a top floor of paired windows; flat top.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "missing",
-   "why": "The game has nothing here. A 7-storey (70 ft) light stone corner building stood here."
+   "why": "The game has nothing here. A 7-storey (70 ft) light stone corner building stood here.",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712042f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "June 15, 1930",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
+   ],
+   "open": [
+    "Grade B: same front in the picture (June 15, 1930) and in the 1980s photograph. No picture of 1974 itself."
+   ]
   },
   "21": {
    "address": "176 Madison Avenue",
@@ -117,10 +129,22 @@
    "address": "169 Madison Avenue, NE corner of E 33rd St",
    "storeys": "16 (records); about 16 counted",
    "use": "offices, shops below",
-   "front": "Light tan masonry tower: a base of about three storeys with large openings and band courses, a shaft of narrow windows close together, and a top storey under a projecting cornice.",
-   "confidence": "C",
+   "front": "Light tan masonry tower: a base of about three storeys with large openings and band courses, a shaft of narrow windows close together, and a top storey under a projecting cornice. Base had large piers and two deep projecting ledges.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
-   "name": "Lewittes Building"
+   "name": "Lewittes Building",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712042f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "June 15, 1930",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
+   ],
+   "open": [
+    "Grade B: same front in the picture (June 15, 1930) and in the 1980s photograph. No picture of 1974 itself."
+   ]
   },
   "29": {
    "address": "33 East 33rd Street",
@@ -193,11 +217,21 @@
    "address": "66 East 34th Street, on Park Avenue",
    "storeys": "21 (records); not countable",
    "use": "hotel or offices, shops below",
-   "front": "Very tall dark masonry tower over a base with a strong cornice; upper part steps back in places and ends in a two-storey lighter ornamented crown.",
-   "confidence": "C",
+   "front": "Very tall dark masonry tower over a base with a strong cornice; upper part steps back in places and ends in a two-storey lighter ornamented crown. Crown had tall arched windows between piers; the Park Avenue side is divided into three narrow wings with deep courts; large arched openings in the base.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "Very dark picture: color and window pattern not readable."
+    "Very dark picture: color and window pattern not readable.",
+    "Grade B: same front in the picture (February 27, 1931) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#722036f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "February 27, 1931",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "48": {
@@ -320,23 +354,43 @@
    "address": "8 East 34th Street",
    "storeys": "10 (records); about 10 counted",
    "use": "loft, shop below",
-   "front": "Narrow loft front: each floor a band of closely set windows with a projecting light sill line, a tall dark base and a cornice at the top.",
-   "confidence": "C",
+   "front": "Narrow loft front: each floor a band of closely set windows with a projecting light sill line, a tall dark base and a cornice at the top. Heavy projecting balcony-like cornices on the lower floors in 1929.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "Dark, tilted picture: windows per floor not certain."
+    "Dark, tilted picture: windows per floor not certain.",
+    "Grade B: same front in the picture (May 12, 1929) and in the 1980s photograph. No picture of 1974 itself."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712157f-b",
+     "archive": "OldNYC, New York Public Library",
+     "date": "May 12, 1929",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "80": {
    "address": "4 East 34th Street",
    "storeys": "5 in the photograph; records 6",
    "use": "offices, shops below",
-   "front": "Red-brown brick front with flat darker piers, at least 3 bays of wide windows with light spandrel panels on 4 upper floors; dark ground floor.",
+   "front": "Red-brown brick front with flat darker piers, at least 3 bays of wide windows with light spandrel panels on 4 upper floors; dark ground floor. Earlier front had a deep projecting cornice.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "open": [
     "Storeys: 5 counted, records 6 (23.8 m).",
-    "Record says altered 1974: was this brick front there in summer 1974?"
+    "Record says altered 1974: was this brick front there in summer 1974?",
+    "TRAP: the front changed between the old picture (May 12, 1929) and the 1980s photograph, year not known: which state stood in 1974 is not proven. In 1929 the house next to No. 8 had a deep overhanging cornice, a second cornice below the top floor and ornamented slender piers; in the 1980s it has plain flat brick piers, light spandrels and no heavy cornice."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712157f-b",
+     "archive": "OldNYC, New York Public Library",
+     "date": "May 12, 1929",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
    ]
   },
   "81": {

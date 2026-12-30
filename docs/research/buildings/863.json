@@ -381,10 +381,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712042f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "June 15, 1930",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: same front in the picture (June 15, 1930) and in the 1980s photograph. No picture of 1974 itself."
+  ],
   "verdict": "missing",
   "why": "The game has nothing here. A 7-storey (70 ft) light stone corner building stood here."
  },
@@ -521,7 +530,7 @@
   "storeys": "16 (records); about 16 counted",
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "Light tan masonry tower: a base of about three storeys with large openings and band courses, a shaft of narrow windows close together, and a top storey under a projecting cornice.",
+  "front": "Light tan masonry tower: a base of about three storeys with large openings and band courses, a shaft of narrow windows close together, and a top storey under a projecting cornice. Base had large piers and two deep projecting ledges.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -533,10 +542,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712042f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "June 15, 1930",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Grade B: same front in the picture (June 15, 1930) and in the 1980s photograph. No picture of 1974 itself."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
@@ -669,7 +687,7 @@
   "storeys": "21 (records); not countable",
   "footprint": "as in the game",
   "use": "hotel or offices, shops below",
-  "front": "Very tall dark masonry tower over a base with a strong cornice; upper part steps back in places and ends in a two-storey lighter ornamented crown.",
+  "front": "Very tall dark masonry tower over a base with a strong cornice; upper part steps back in places and ends in a two-storey lighter ornamented crown. Crown had tall arched windows between piers; the Park Avenue side is divided into three narrow wings with deep courts; large arched openings in the base.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -681,11 +699,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#722036f-a",
+    "archive": "OldNYC, New York Public Library",
+    "date": "February 27, 1931",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Very dark picture: color and window pattern not readable."
+   "Very dark picture: color and window pattern not readable.",
+   "Grade B: same front in the picture (February 27, 1931) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1116,7 +1142,7 @@
   "storeys": "10 (records); about 10 counted",
   "footprint": "as in the game",
   "use": "loft, shop below",
-  "front": "Narrow loft front: each floor a band of closely set windows with a projecting light sill line, a tall dark base and a cornice at the top.",
+  "front": "Narrow loft front: each floor a band of closely set windows with a projecting light sill line, a tall dark base and a cornice at the top. Heavy projecting balcony-like cornices on the lower floors in 1929.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1128,11 +1154,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712157f-b",
+    "archive": "OldNYC, New York Public Library",
+    "date": "May 12, 1929",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Dark, tilted picture: windows per floor not certain."
+   "Dark, tilted picture: windows per floor not certain.",
+   "Grade B: same front in the picture (May 12, 1929) and in the 1980s photograph. No picture of 1974 itself."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1155,7 +1189,7 @@
   "storeys": "5 in the photograph; records 6",
   "footprint": "as in the game",
   "use": "offices, shops below",
-  "front": "Red-brown brick front with flat darker piers, at least 3 bays of wide windows with light spandrel panels on 4 upper floors; dark ground floor.",
+  "front": "Red-brown brick front with flat darker piers, at least 3 bays of wide windows with light spandrel panels on 4 upper floors; dark ground floor. Earlier front had a deep projecting cornice.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1167,12 +1201,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712157f-b",
+    "archive": "OldNYC, New York Public Library",
+    "date": "May 12, 1929",
+    "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
    "Storeys: 5 counted, records 6 (23.8 m).",
-   "Record says altered 1974: was this brick front there in summer 1974?"
+   "Record says altered 1974: was this brick front there in summer 1974?",
+   "TRAP: the front changed between the old picture (May 12, 1929) and the 1980s photograph, year not known: which state stood in 1974 is not proven. In 1929 the house next to No. 8 had a deep overhanging cornice, a second cornice below the top floor and ornamented slender piers; in the 1980s it has plain flat brick piers, light spandrels and no heavy cornice."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

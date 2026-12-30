@@ -222,9 +222,21 @@
    "address": "135 Madison Avenue, NE corner of E 31st St",
    "storeys": "12 (records); about 12 counted",
    "use": "offices or showrooms, shops below",
-   "front": "Light stone base of three storeys: tall shop openings between broad piers, a floor of wide windows, a floor of small windows under a band course. Above, a dark shaft banded by light sill lines with closely set windows, and a light stone top of two storeys with larger windows under a flat cornice.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "front": "Light stone base of three storeys: tall shop openings between broad piers, a floor of wide windows, a floor of small windows under a band course. Above, a dark shaft banded by light sill lines with closely set windows, and a light stone top of two storeys with larger windows under a flat cornice. Carved shields between the dark shaft and the light top; ornamented cresting along the cornice; the corner pavilion had a low hipped roof.",
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712001f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "August 2, 1930",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
+   ],
+   "open": [
+    "Grade B: same front in the picture (August 2, 1930) and in the 1980s photograph. No picture of 1974 itself."
+   ]
   },
   "26": {
    "address": "29 East 31st Street",
@@ -441,9 +453,21 @@
    "address": "148 Madison Avenue, SW corner of E 32nd St",
    "storeys": "about 16 (records 16)",
    "use": "offices",
-   "front": "Tower with a light stone base of about five storeys, 3 bays with large windows, a gray-brown shaft of grouped windows, and a lighter ornamented top under a cornice.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "front": "Tower with a light stone base of about five storeys, 3 bays with large windows, a gray-brown shaft of grouped windows, and a lighter ornamented top under a cornice. Top carries decorated bands and bracketed ledges across the centre bays.",
+   "confidence": "B",
+   "verdict": "mass ok, front not compared",
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#721263f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "1916",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    }
+   ],
+   "open": [
+    "Grade B: same front in the picture (1916) and in the 1980s photograph. No picture of 1974 itself."
+   ]
   },
   "66": {
    "address": "14 East 32nd Street",

@@ -53,7 +53,7 @@
    "storeys": 102,
    "use": "offices, shops at street level",
    "front": "Light gray limestone and metal Art Deco: a five-storey base with a regular grid of windows between flat piers, a plain parapet, shop fronts under a dark sign band, and a tall narrow recessed entrance with a dark window strip in the middle of the Fifth Avenue front. The tower rises set back behind the base, with continuous vertical piers and window strips.",
-   "confidence": "C",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Empire State Building",
    "built": "1929-1931",
@@ -61,7 +61,8 @@
    "open": [
     "The photograph shows only the base and the lower tower from the corner of W 33rd St; the 102 storeys are the record's.",
     "1980s flags on poles by the entrance.",
-    "The night views show the top floodlit in white; whether that was so in summer 1974 is not proven by them, their year is doubtful."
+    "The night views show the top floodlit in white; whether that was so in summer 1974 is not proven by them, their year is doubtful.",
+    "Grade B: same front in the picture (April 15, 1931) and in the 1980s photograph. No picture of 1974 itself."
    ],
    "extraPhotos": [
     {
@@ -71,6 +72,13 @@
      "date": "\"1978\" added by hand to the labels; the views themselves may be older",
      "shows": "the whole building from the NW, a steep view, two views at night with the top lit white",
      "rights": "US government file; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#712142f-a",
+     "archive": "OldNYC, New York Public Library",
+     "date": "April 15, 1931",
+     "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
     }
    ]
   },
