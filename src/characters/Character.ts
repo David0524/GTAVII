@@ -992,6 +992,26 @@ export class Character {
     if (this.seat) this.seatLast = { p: b.p.clone(), yaw: b.yaw };
     const x = a.p.x + (b.p.x - a.p.x) * w + S[0] - N[0], y = a.p.y + (b.p.y - a.p.y) * w, z = a.p.z + (b.p.z - a.p.z) * w + S[1] - N[1]; this.object.position.set(x, y, z); this.object.rotation.set(0, yaw, 0); if (!this.seat) { this.seatPut0 = a.p; this.seatPut = this.object.position.clone(); }
   }
+  /**
+   * A hand on a thing that moves by itself (a car's door: its handle, its inside pull): `at` is the grip in the world, told every frame; null lets go.
+   * The hand gets there in a fifth of a second and leaves in a third, and only as far as the arm goes; `what` names the grip: from one to another it goes over in 0.28 s.
+   */
+  setGrip(side: 'l' | 'r', at: THREE.Vector3 | null, what = '') { const g = this.grips[side]; if (!at) { if (g.on) { g.on = false; worldPos(this.bones[JI.spine_03], g.off); g.off.subVectors(g.at, g.off); } return; } if (!g.on && g.w > 0.001) g.what = '?'; g.on = true; if (g.w < 0.001) { g.off.set(0, 0, 0); g.t = 1; } else if (what !== g.what) { g.off.copy(g.at).sub(at); g.t = 0; } g.what = what; g.goal.copy(at); }
+  private grips = { l: { on: false, w: 0, t: 1, lean: 0, what: '', at: new THREE.Vector3(), goal: new THREE.Vector3(), off: new THREE.Vector3() }, r: { on: false, w: 0, t: 1, lean: 0, what: '', at: new THREE.Vector3(), goal: new THREE.Vector3(), off: new THREE.Vector3() } };
+  private gripHand(dt: number) {
+    for (const s of ['l', 'r'] as const) {
+      const g = this.grips[s]; g.w = Math.min(1, Math.max(0, g.w + (g.on ? dt / 0.25 : -dt / 0.34))); if (g.w <= 0) { g.lean = 0; continue; }
+      if (!g.on) worldPos(this.bones[JI.spine_03], g.at).add(g.off); /* (let go: it goes along with him) */ else g.t = Math.min(1, g.t + dt / 0.28), g.at.copy(g.goal).addScaledVector(g.off, 1 - g.t * g.t * (3 - 2 * g.t));
+      const up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], ha = this.bones[JI[`hand_${s}`]], sh = worldPos(up, new THREE.Vector3()), el = worldPos(lo, new THREE.Vector3()), arm = sh.distanceTo(el) + el.distanceTo(worldPos(ha, new THREE.Vector3())), palm = 0.085 * this.object.scale.y;
+      // what the arm lacks the trunk gives: he leans to it, up to 35 degrees
+      { const low = this.bones[JI.spine_01], turn = sh.clone().sub(worldPos(low, new THREE.Vector3())).cross(g.at.clone().sub(sh).normalize()), lever = turn.length(), lack = sh.distanceTo(g.at) - palm - arm * 0.97, want = lever > 0.08 ? Math.min(0.62, Math.max(0, lack / lever)) * g.w : 0; g.lean += (want - g.lean) * Math.min(1, dt * 12);
+        if (g.lean > 0.002 && lever > 0.08) { turn.divideScalar(lever); for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) { const b = this.bones[j], pq = b.parent!.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(turn.clone().applyQuaternion(pq.invert()), g.lean / 2.3)); b.updateMatrixWorld(true); } worldPos(up, sh); worldPos(lo, el); } }
+      const dir = g.at.clone().sub(sh), far = dir.length() - palm; dir.normalize(); const e = g.w * g.w * (3 - 2 * g.w) * Math.min(1, Math.max(0, 1 - (far - arm) / 0.4)); if (e <= 0) continue; // out of reach: let go
+      const q = ha.getWorldQuaternion(new THREE.Quaternion()), down = new THREE.Vector3(0, -0.35, 0).add(el);
+      twoBoneIK(up, lo, ha, g.at.clone().addScaledVector(dir, -palm), down, e);
+      ha.quaternion.copy(ha.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); ha.updateMatrixWorld(true); this.turnHand(s, dir, new THREE.Vector3(0, -1, 0), e * 0.7);
+    }
+  }
   private seatHip = false; private seatFloor: number | null = null; private floorW = 0;
   private floorFeet(dt: number) {
     const on = this.seat && this.seatFloor !== null && !/^(car|cab)_/.test(this.seatClip); if (!on) { this.floorW = 0; return; }
@@ -1256,7 +1276,7 @@ export class Character {
       }
     }
     if (this.prop?.kind === 'broom') aimBroom(this.prop.mesh, this.bones, this.object);
-    this.wheelHands();
+    this.wheelHands(); this.gripHand(dt);
     this.pairIK(dt);
     this.handIK();
     this.lookAtLayer(dt); this.levelHead();
