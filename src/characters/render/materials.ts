@@ -347,7 +347,10 @@ export function characterMaterial(): SkinNodeMaterial {
   if ((globalThis as { __oldBump?: boolean }).__oldBump) m.normalNode = bumpMap(h, kind.equal(KIND.skin).select(float(0.0006), float(0.0007)));
   else {
     const hs = h.mul(kind.equal(KIND.skin).select(float(0.0006), float(0.00035)));
-    const dpx = dFdx(positionView), dpy = dFdy(positionView), N = normalView;
+    const dpx = dFdx(positionView), dpy = dFdy(positionView);
+    // skin has no inside: where an elbow or a knee folds a triangle over, it is lit as the skin around it. Turned to the viewer like a collar's lining it was a dark
+    // wedge in the crook of every bent arm (oversight, 30 Dec, Low; small ones on High)
+    const N = normalView.mul(float(1).sub(backSkin.mul(2)));
     const r1 = cross(dpy, N), r2 = cross(N, dpx), det = dot(dpx, r1);
     const grad = sign(det).mul(r1.mul(dFdx(hs)).add(r2.mul(dFdy(hs))));
     m.normalNode = normalize(abs(det).mul(N).sub(grad));

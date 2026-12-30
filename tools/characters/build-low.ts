@@ -1,6 +1,6 @@
 /**
  * Mobile/Low download: derives public/characters/body_low.bin from body.bin by keeping only the
- * vertices the Low LODs use (body LOD 3–4, helpers LOD 2–3, eye helpers for sizing, regressors),
+ * vertices the Low LODs use (body LOD 2–4: 2 for the few people nearest, whose elbows folded into dark triangles on LOD 3; helpers LOD 1–3, eye helpers for sizing, regressors),
  * the first 32 macro components, and the local targets restricted to that subset.
  *   npx tsx tools/characters/build-low.ts
  */
@@ -15,7 +15,7 @@ const buf = fs.readFileSync(path.join(DIR, 'body.bin'));
 const c = readContainer(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
 const meta = c.meta, B = (n: string) => c.blobs.get(n) as any;
 const groups: string[] = meta.groups;
-const KEEP: Record<string, number[]> = { body: [3, 4], 'helper-tights': [2, 3], 'helper-skirt': [2, 3], 'helper-hair': [2, 3], 'helper-l-eye': [0, 2], 'helper-r-eye': [0, 2], 'helper-upper-teeth': [], 'helper-lower-teeth': [], lashes: [] };
+const KEEP: Record<string, number[]> = { body: [2, 3, 4], 'helper-tights': [1, 2, 3], 'helper-skirt': [2, 3], 'helper-hair': [2, 3], 'helper-l-eye': [0, 2], 'helper-r-eye': [0, 2], 'helper-upper-teeth': [], 'helper-lower-teeth': [], lashes: [] };
 const splitSrc: Uint16Array = B('splitSrc');
 const NK = meta.numSrc as number;
 const keepSplit = new Uint8Array(splitSrc.length), keepSrc = new Uint8Array(NK);
