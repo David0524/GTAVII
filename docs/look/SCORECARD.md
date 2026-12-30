@@ -12,6 +12,9 @@ Pictures: [1](spots_d07ce9d4f_1.jpg), [2](spots_d07ce9d4f_2.jpg). What moved ins
 - **Then light and surface.** (5) People in the diner are black cutouts in a bright white room (diner_day): they do not get the room's light. (6) Seated guests sink into the stools; crowd's fix is on claude/crowd-74 and in no joined build yet. (7) Shop paint in full blue and red without wear or fading
   (avenue_noon, shops_noon). (8) Limestone joints are as dark at noon as in shade: a drawn grid (street_noon, props_close). (9) Sidewalk slabs in sun nearly all one white with evenly scattered dots.
 
+**Rooms on crowd's branch, 36cc40aeb (30 December):** [before above, now below](rooms_seats.jpg). Guests sit on the stools, forearm on the counter; people take the room's light; both rooms are lower, furnished and used (coats, plant, bottles with labels, menus). diner_day and bar_night go from fail to
+**partly** there. Seats: closed, once this branch is joined. Left: the wall over the booths is one bare yellow plane, white-tiled part too even; a guest's sweater without seams; bar tables empty.
+
 ## The set before
 
 **Build: `claude/integration-74` at 044040817 plus `patches/low-cloud`, `dark-values`, `medium-shadows` and `headlight-pools`**, High, WebGL2, all 24 spots, 25 December 2026.
