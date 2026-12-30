@@ -3,6 +3,10 @@
 `tools/perf/stalls.ts`: one page on High, real-time walk at 1.5 m/s, three stretches of 20 s round Madison Square, the same three times over; draws dropped; a CPU profile, garbage collection
 and every shader build. A stall is a frame callback over 100 ms on the main thread. Software rendering and the profiler running: shares and counts carry over, milliseconds do not.
 
+**Set-up that differs from a player's: the page was opened with `warm=0`, which turns off the game's own shader preparation at the start** (copied from the timing tool, noticed at 22:15 when loading asked).
+So first-time builds, and the stalls of round 1, are too many here. The repeats of rounds 2 and 3 do not come from that. A run with the preparation on follows. WebGL2, seed 1974, 13:00, clock stopped.
+Every build: `runs/stalls-kit-ec4861d42/builds.json`.
+
 ## What the work is
 
 161 stalls, by their largest part:
