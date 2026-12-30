@@ -272,19 +272,20 @@ export function genArden(c: GenCtx) {
   const bcx = (bx0 + bx1) / 2 + 0.25, bL = Math.min(2.4, rz1 - rz0 - 1.6), bcz = (rz0 + rz1) / 2 + 0.2;
   D.boiler(k, { x: bcx, z: bcz, yaw: -Math.PI / 2 }, bL, 0.62, 0);
   D.coalBunker(k, { x: bx1 - 0.15, z: rz1 - 1.25, yaw: Math.PI }, 1.0, 1.1);
+  // (the bench stands past the door: until 30 Dec it stood across the doorway)
   k.at(0, () => {
-    G.bb(k, { x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, -0.7, 0.85, -0.3, 0.7, 0.9, 0.3, M.woodDark, 0.01, { collide: 'cover' });
-    G.bb(k, { x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, -0.65, 0.3, -0.28, 0.65, 0.33, 0.28, M.woodDark, 0.006);      // the shelf below
-    for (const [lx, lz] of [[-0.66, -0.26], [0.66, -0.26], [-0.66, 0.26], [0.66, 0.26]]) { const [wx, wz] = P.toWorld({ x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, lx, lz); k.box(wx - 0.03, 0, wz - 0.03, wx + 0.03, 0.85, wz + 0.03, M.woodDark, { occlude: false }); }   // the bench's legs (it stood on nothing)
-    P.chair(k, { x: bx0 + 1.1, z: rz0 + 1.2, yaw: Math.PI / 2 });   // at the bench (it had its back to it)
-    D.paperStacks(k, bx0 + 0.45, 0.9, rz0 + 0.8, 2);
+    G.bb(k, { x: bx0 + 0.45, z: rz0 + 2.55, yaw: Math.PI / 2 }, -0.7, 0.85, -0.3, 0.7, 0.9, 0.3, M.woodDark, 0.01, { collide: 'cover' });
+    G.bb(k, { x: bx0 + 0.45, z: rz0 + 2.55, yaw: Math.PI / 2 }, -0.65, 0.3, -0.28, 0.65, 0.33, 0.28, M.woodDark, 0.006);      // the shelf below
+    for (const [lx, lz] of [[-0.66, -0.26], [0.66, -0.26], [-0.66, 0.26], [0.66, 0.26]]) { const [wx, wz] = P.toWorld({ x: bx0 + 0.45, z: rz0 + 2.55, yaw: Math.PI / 2 }, lx, lz); k.box(wx - 0.03, 0, wz - 0.03, wx + 0.03, 0.85, wz + 0.03, M.woodDark, { occlude: false }); }   // the bench's legs (it stood on nothing)
+    P.chair(k, { x: bx0 + 0.45, z: rz0 + 1.5, yaw: Math.PI });   // at the bench's end
+    D.paperStacks(k, bx0 + 0.45, 0.9, rz0 + 2.9, 2);
   });
-  k.box(bx0 + 0.3, 0.33, rz0 + 1.3, bx0 + 0.6, 0.48, rz0 + 1.65, tint(M.steel, '#3a4a3a'), { occlude: false });               // the cash box
-  FS.fsIOUs(k, bx0 + 0.45, 0.48, rz0 + 1.45);   // foreshadow: the rubber-banded IOUs in the cash box
-  k.marker('stash', bx0 + 0.45, 0.4, rz0 + 1.45, 'club cash box under the bench (Marcus keeps it here)');
-  k.slot('marcus', bx0 + 1.1, 0, rz0 + 1.2, -Math.PI / 2, { pose: 'sit', seat: 0.46 });
+  k.box(bx0 + 0.3, 0.33, rz0 + 1.95, bx0 + 0.6, 0.48, rz0 + 2.3, tint(M.steel, '#3a4a3a'), { occlude: false });               // the cash box
+  FS.fsIOUs(k, bx0 + 0.45, 0.48, rz0 + 2.1);   // foreshadow: the rubber-banded IOUs in the cash box
+  k.marker('stash', bx0 + 0.45, 0.4, rz0 + 2.1, 'club cash box under the bench (Marcus keeps it here)');
+  k.slot('marcus', bx0 + 0.45, 0, rz0 + 1.5, 0, { pose: 'sit', seat: 0.46 });
   k.marker('hide', bx1 - 0.6, 0, rz1 - 1.9, 'behind the coal bunker');
-  D.workLight(k, bx0 + 0.6, rz0 + 1.0, H, 1.6, 2.0);
+  D.workLight(k, bx0 + 0.6, rz0 + 2.2, H, 1.6, 2.0);
   P.bareBulb(k, bcx + 0.4, bcz - bL / 2 - 0.3, H, 0.7); // a dim caged bulb over the gauge end: the boiler reads, the bench corner stays in shadow
   D.litter(k, bx0 + 0.2, rz0 + 0.2, bx1 - 0.2, rz1 - 0.2, 0, 14);
   k.use(lobby);

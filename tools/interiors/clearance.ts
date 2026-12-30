@@ -13,7 +13,7 @@ import { ringOf } from '../gameplay/ringOf';
 
 export type P3 = [number, number, number];
 export interface Pinch { unit: string; kind: string; what: 'door' | 'flight' | 'landing' | 'way'; name: string; /** clear width, m */ width: number; at: P3; cell: string; /** the walk that shows it */ path: P3[]; /** what stands on either side */ by: string }
-const G = 0.1, CAP = 0.6, HS = [0.5, 0.8, 1.1, 1.4, 1.7];
+const G = 0.1, CAP = 0.6, HS = [0.6, 0.8, 1.1, 1.4, 1.6];
 
 class Field {
   private grid = new Map<number, number[]>(); private c: (ColliderOut & { cy: number; sy: number; cp: number; sp: number })[]; private clr = new Map<number, number>();
@@ -28,7 +28,7 @@ class Field {
     if (q.pitch) { // local (z', y') of the plane at dy: z = z' cp - y' sp, dy = z' sp + y' cp
       const { cp, sp } = q, lim = (u: number, v: number, h: number): [number, number] => { if (Math.abs(v) < 1e-9) return Math.abs(u) <= h ? [-1e9, 1e9] : [1, -1]; const p = (-h - u) / v, r = (h - u) / v; return p < r ? [p, r] : [r, p]; };
       const A = lim(dy * sp, cp, q.h[2]), B = lim(dy * cp, -sp, q.h[1]); a = Math.max(A[0], B[0]); b = Math.min(A[1], B[1]); if (a > b) return Infinity;
-    } else if (Math.abs(dy) > q.h[1]) return Infinity;
+    } else if (Math.abs(dy) > Math.max(q.h[1], 0.16)) return Infinity;   // (a thin table top lies between two of the heights looked at)
     return Math.hypot(Math.max(0, Math.abs(lx) - q.h[0]), Math.max(0, a - lz, lz - b));
   }
   /** what he stands on near height y */
