@@ -20,7 +20,8 @@ export const LAMP_MAPS = { medium: { maps: 12, size: 512, live: 2, redraw: 1 }, 
 /**
  * Share of a lamp's light that arrives, 0..1. `code`: lampPick.mapCode. `at`: the point from the head (y negative below it), `n` its normal.
  * The offsets that keep a surface from shading itself are counted in the map's own texels at that distance: 2 along the normal, 1 toward the lamp.
- * First a look at how far before the point the blockers stand: the bowl is some 0.5 m wide, so an edge is sharp at a post's foot and soft far from it.
+ * First a look at how far before the point the blockers stand: the bowl is some 0.7 m long, so an edge is as sharp as the map allows at a shoe
+ * and about 10 cm soft at the end of a person's shadow.
  */
 const seen = wgslFn(`
 fn lampSeen(t: texture_depth_2d_array, s: sampler_comparison, code: f32, at0: vec3f, n: vec3f, size: f32) -> f32 {
@@ -32,7 +33,7 @@ fn lampSeen(t: texture_depth_2d_array, s: sampler_comparison, code: f32, at0: ve
   let d = max(max(abs(at.x), abs(at.z)) / ${(SPREAD * 0.985).toFixed(4)}, max(-at.y, ${(NEAR * 1.02).toFixed(4)}));
   let uv = vec2f(0.5) + at.xz / (d * ${(2 * SPREAD).toFixed(1)});
   let z = ${(FAR / (FAR - NEAR)).toFixed(7)} - ${((FAR * NEAR) / (FAR - NEAR)).toFixed(7)} / d;
-  let look = 0.25 * (d - ${NEAR.toFixed(2)}) / (d * d * ${SPREAD.toFixed(1)});
+  let look = 0.35 * (d - ${NEAR.toFixed(2)}) / (d * d * ${SPREAD.toFixed(1)});
   var sum = 0.0; var hits = 0.0;
   for (var i = 0; i < 8; i++) {
     let a = 2.39996 * f32(i) + 0.6; let q = uv + vec2f(cos(a), sin(a)) * sqrt((f32(i) + 0.5) / 8.0) * look;
@@ -41,7 +42,7 @@ fn lampSeen(t: texture_depth_2d_array, s: sampler_comparison, code: f32, at0: ve
   }
   if (hits == 0.0) { return mix(1.0, textureSampleCompareLevel(t, s, uv, layer, z), fade); }
   let before = sum / hits;
-  let wide = clamp(0.25 * (d - before) / (max(before, 0.3) * d * ${(2 * SPREAD).toFixed(1)}), 1.2 / size, 0.03);
+  let wide = clamp(0.35 * (d - before) / (max(before, 0.3) * d * ${(2 * SPREAD).toFixed(1)}), 0.6 / size, 0.03);
   var lit = 0.0;
   for (var i = 0; i < 12; i++) {
     let a = 2.39996 * f32(i); lit += textureSampleCompareLevel(t, s, uv + vec2f(cos(a), sin(a)) * sqrt((f32(i) + 0.5) / 12.0) * wide, layer, z);
