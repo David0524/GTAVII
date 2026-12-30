@@ -27,7 +27,7 @@ export interface HeadTag { sex: 0 | 1; age: [number, number]; anc: [number, numb
 export interface HeadIndexEntry { id: string; source: string; bytes: number; tag: HeadTag | null; skinRGB: number[]; lead: string | null; ownHair?: boolean; /** maps also shipped as KTX2 (tools/characters/ktx2.ts) */ ktx2?: string[]; /** lighter LOD of another head: textures are that head's */ tex?: string; lodOf?: string; /** maps shipped as KTX2 quality tiers (<tex>_<m>.{512,1024,2048}.ktx2 + .json, tools/characters/head-ktx2.ts) */ tiers?: string[] }
 export interface HeadAsset {
   id: string;
-  meta: { bbox: { min: number[]; max: number[] }; skinIdx: number; cardIdx: number; skinRGB: number[]; neckRGB: number[]; neckMinY: number; neckRing?: number[]; face?: { browZ: number; hx: number; zmin: number; zmax: number; /** crown to chin (m, head space): pool heads only, for fitHead's size */ tall?: number }; landmarks: Record<string, number[]>; tag: HeadTag | null; lead: string | null };
+  meta: { bbox: { min: number[]; max: number[] }; skinIdx: number; cardIdx: number; skinRGB: number[]; neckRGB: number[]; neckMinY: number; neckRing?: number[]; face?: { /** where the arms of glasses run, right and left: head-space points from beside the eye to the top of the ear */ arms?: number[][][]; browZ: number; hx: number; zmin: number; zmax: number; /** crown to chin (m, head space): pool heads only, for fitHead's size */ tall?: number }; landmarks: Record<string, number[]>; tag: HeadTag | null; lead: string | null };
   pos: Float32Array; nrm: Float32Array; uv: Float32Array; sj: Uint16Array; sw: Float32Array; kind: Float32Array; idx: Uint16Array | Uint32Array;
   /** ICT heads: per-vertex scalp-hair weight (0..255) for the runtime coil shells. */
   hair?: Uint8Array;
@@ -246,6 +246,7 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
   const [color, normal, opacity] = await Promise.all([load(`${tex}_c.webp`, true), load(`${tex}_n.webp`, false), meta.cardIdx > 0 ? load(`${tex}_o.webp`, true).catch(() => null) : Promise.resolve(null)]); // a missing card map (Nick ships none) must not take down the head
   if (SKIN_AS_IS[id] && !(typeof location !== 'undefined' && location.search.includes('sheettone'))) meta.skinRGB = SKIN_AS_IS[id];
   meta.face = faceOf(pos, kind, meta.landmarks);
+  if (meta.face) meta.face.arms = armsOf(pos, kind, meta.landmarks);
   if (!meta.lead) { // (the leads and the cast's own heads are sized by their sheets: body.head)
     const L = meta.landmarks.LEye, R = meta.landmarks.REye, ey = (L[1] + R[1]) / 2, ez = (L[2] + R[2]) / 2, cx = (L[0] + R[0]) / 2; let top = -Infinity, chin = Infinity;
     for (let v = 0; v < n; v++) { if (kind[v]) continue; const y = pos[v * 3 + 1]; if (y > top) top = y; if (Math.abs(pos[v * 3] - cx) < 0.012 && pos[v * 3 + 2] > ez - 0.012 && y > ey - 0.17 && y < chin) chin = y; }
@@ -255,6 +256,17 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
   const asset: HeadAsset = { id, meta, pos, nrm, uv: uvs, sj, sw, kind, idx: B('idx'), color, normal, opacity, bytes: buf.byteLength, hair: c.blobs.get('hair') as Uint8Array | undefined, brow: c.blobs.get('brow') as Uint8Array | undefined };
   owned.add(asset);
   return asset;
+}
+
+/** The arms of glasses lie on the head's own temples (they ran straight to a guess and sank into the skin half way: Marjorie, cast board of 30 December). */
+function armsOf(pos: Float32Array, kind: ArrayLike<number>, lm: Record<string, number[]>): number[][][] | undefined {
+  const L = lm.LEye, R = lm.REye; if (!L || !R) return undefined; const mx = (L[0] + R[0]) / 2, ey = (L[1] + R[1]) / 2, ez = (L[2] + R[2]) / 2, STEP = 0.01, N = 11;
+  return [1, -1].map((s) => {
+    const hi = new Float32Array(N), lo = new Float32Array(N); // widest skin by depth: just over the ear, and across its top
+    for (let v = 0; v < pos.length / 3; v++) { if (kind[v]) continue; const x = (pos[v * 3] - mx) * s, y = pos[v * 3 + 1] - ey, i = Math.round((ez - pos[v * 3 + 2]) / STEP); if (x <= 0 || i < 0 || i >= N) continue; if (Math.abs(y - 0.012) < 0.007) hi[i] = Math.max(hi[i], x); if (Math.abs(y) < 0.008) lo[i] = Math.max(lo[i], x); }
+    let ear = 7; for (let i = 5; i < N; i++) if (hi[i] && lo[i] > hi[i] + 0.005) { ear = i; break; }
+    const out: number[][] = []; let w = 0; for (let i = 2; i <= ear + 1 && i < N; i++) { if (!hi[i]) continue; w = Math.max(w, Math.min(hi[i], (hi[i - 1] || hi[i]) + 0.008)); out.push([mx + s * (w + 0.0022), ey + 0.01, ez - i * STEP]); } return out;
+  });
 }
 
 const RING = 16;
@@ -418,7 +430,7 @@ export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Par
   const z = (v: number) => fit.map(0, 0, v)[2];
   // the head's own eyes (glasses sit on them: placed on our hidden head's eyes they rode low on Carmen's face, board 84)
   const lm = h.meta.landmarks, eye = (k: string) => (lm?.[k] ? fit.map(lm[k][0], lm[k][1], lm[k][2]) as [number, number, number] : undefined);
-  return { browZ: z(f.browZ), hx: f.hx * fit.s, hz: ((f.zmax - f.zmin) / 2) * fit.s, cz: z((f.zmax + f.zmin) / 2), eyeL: eye('LEye'), eyeR: eye('REye') };
+  return { browZ: z(f.browZ), hx: f.hx * fit.s, hz: ((f.zmax - f.zmin) / 2) * fit.s, cz: z((f.zmax + f.zmin) / 2), eyeL: eye('LEye'), eyeR: eye('REye'), arms: f.arms?.map((a) => a.map((p) => fit.map(p[0], p[1], p[2]) as [number, number, number])) };
 }
 export type HeadFace = NonNullable<ReturnType<typeof headFaceExtents>>;
 

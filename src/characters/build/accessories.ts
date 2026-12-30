@@ -289,8 +289,10 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
     const tm: V3 = [mx, cy + h * 0.25, zf - 0.03];
     const t1: V3 = [ff.headCenter[0] + side * Math.min(e.hx + 0.003, eh * 2.25), cy + 0.004, e.cz - e.hz * 0.15];
     const tb = mb.count, ti0 = mb.indexCount;
-    for (const p of [t0, tm, t1]) { mb.vertex(p, null, sj, sw, frameM); mb.vertex([p[0], p[1] - 0.004, p[2]], null, sj, sw, frameM); }
-    for (const o of [0, 2]) { const a = tb + o; mb.tri(a, a + 2, a + 1); mb.tri(a + 1, a + 2, a + 3); mb.tri(a, a + 1, a + 2); mb.tri(a + 1, a + 3, a + 2); }
+    // on a head of its own the arm lies along the temple as measured, and over the ear
+    const own = (sh as { arms?: V3[][] } | undefined)?.arms?.find((a) => a.length > 2 && Math.sign(a[0][0] - ff.headCenter[0]) === side), run: V3[] = own ? [t0, ...own.filter((p) => p[2] < t0[2] - 0.012).map((p): V3 => [side * Math.max(side * p[0], side * t0[0] - 0.001), p[1], p[2]])] : [t0, tm, t1], tall = thick > 0.002 ? 0.0045 : 0.0022;
+    for (const p of run) { mb.vertex(p, null, sj, sw, frameM); mb.vertex([p[0], p[1] - tall, p[2]], null, sj, sw, frameM); }
+    for (let o = 0; o < (run.length - 1) * 2; o += 2) { const a = tb + o; mb.tri(a, a + 2, a + 1); mb.tri(a + 1, a + 2, a + 3); mb.tri(a, a + 1, a + 2); mb.tri(a + 1, a + 3, a + 2); }
     mb.computeNormals(tb, mb.count, ti0);
   }
   // bridge
