@@ -51,7 +51,7 @@ A later set reruns these. Each with the build it was passed on.
 
 | Mission | Date | Build | Run |
 |---|---|---|---|
-| M3 Hack | 25 December 2026 | f2a5dc091 (set 9 and this branch) | `docs/bot_runs/m03_v10` |
+| M3 Hack | 25 December 2026 | f2a5dc091 (set 9 and this branch) | `docs/bot_runs/m03_v10`; again on the new city (KIT ec4861d42 with this branch, a test copy that is not pushed), whole on Low, 30 December: `m03_k1` |
 | M9 Independence Day | 25 December 2026 | 0969630e4 (set 8, whole run); ee070e18a (set 9, the ambush alone); 39afb3603, whole on Low, no Retry | `docs/bot_runs/m09_v4`, `m09_s4`, `m09_r5` |
 | M6 The Club | 25 December 2026 | ee070e18a (set 9 and this branch), whole on Medium; 39afb3603, whole on Low | `docs/bot_runs/m06_v10`, `m06_r11`; o1's film again with its changed line, Medium, 30 December: `m06_s1` |
 | M5 Contact Sheet | 25 December 2026 (played), 30 December (looked at) | dddc986a, whole on Low | `docs/bot_runs/m05_r17` |
