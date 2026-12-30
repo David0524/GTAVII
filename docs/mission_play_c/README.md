@@ -27,8 +27,8 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 | M28 | runs 7 and 9 (Low): every step in one run, a mixed march of 40, the fight won at the first try. Second choice, quit in o2b and Continue: run 8; Retry: runs 2, 3, 5, 6. Mrs. Pruitt never dies (c58). Open: the bedsheet free in her shot (c60, playing), listeners and hands (asked of movement) |
 | M29 | "keep it" (run b3), "the paper" (b2), "Calloway" (b1) right. "Burn it" (d4): won after one Retry, the talk at the boiler; the bot lost its way down there, playing again (d5). Quit and Continue: run 2; Retry: run 1 |
 | M30 | run 3, "sell": every step, pictures right. "Keep", the council and a quit are playing |
-| M31 | runs 1 (shop) and 2 (keep the club moving): every step. The talks in Hanyang House went through the wall; in the back room now, playing (run 5) |
-| M32 | run 1: film and all steps but o4. Run 3: Delphine fought on the subway platform under the concourse (c62). Four endings are playing |
+| M31 | run 5 (Low): "keep the club moving", quit before Hanyang House and Continue, every step played, the talks at the table in the back room (`img/m31_o5_back_room.jpg`), twelve women in the film. Run 1: the shop. "Merge with the kye" is playing |
+| M32 | run b2 (Low), ledger burned: every step played, the concourse fight won at the first try, all seven shots of the film with their people (`img/m32_o4_concourse.jpg`, `img/m32_prow_burned.jpg`). Three more endings and a quit are playing. Nick took the call in the doorway, in the dark; he goes in to the desk now, not seen yet |
 
 ## Found so far (24 Dec)
 - M23 runs 1 and 2: the job did not begin, and the fault was in my save: M23 had begun by itself while the save was being made, so it was saved as "active" with
@@ -169,6 +169,7 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
 - M29 d4: "Burn it" played in the basement; the bot circled in the lobby over the boiler, because its way down turns back under the floor it stood on (legs.cjs).
 - M31 2: Delphine in the dining room, Mi-sook in the back room behind the wall. o4, o5 and M23 o10 name the room (`room: "back"`); a locked door to it opens for the job.
 - M32 3: the lead switched to was put on the first free place of the whole station, a dark subway platform; she fell on the tracks and could not get out (c62). The bot paced the cutting floor, 71 m up, for seven minutes before it learned to leave a building for the car.
+- The brown-orange of M28's pictures is the old build. The same moment on KIT (ec4861d42), 10 in the morning: blue sky, gray stone (`img/m28_walk_old_build_and_kit.jpg`). KIT has no march yet.
 - An M31 run was started twice over the same folder and is void (mine).
 
 ## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each; before set 5, whose rules changed them)
