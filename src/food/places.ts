@@ -27,6 +27,9 @@ export const FOOD_PLACES: Record<string, Placed[]> = {
   'interior.zelnicks#bread': [{ dish: 'deli_bagels', x: 11.63, y: 1.28, z: 4.31, yaw: -E }, { dish: 'deli_rolls', x: 11.63, y: 1.28, z: 3.86, yaw: -E }, { dish: 'deli_loaves', x: 11.64, y: 1.28, z: 3.21, yaw: -E }, { dish: 'deli_sausages', x: 11.62, y: 1.28, z: 2.48, yaw: -E }],
   // and at two of its tables
   'interior.zelnicks#tables': [{ dish: 'pastrami', x: 3.7, y: 0.755, z: 4.93, yaw: 0 }, { dish: 'pastrami_half', x: 5.45, y: 0.755, z: 6.12, yaw: Math.PI }],
+  // Ma's flat: three clean plates laid (a scene puts its own dinner under the same name, '#table'), and in her kitchen what stands on the range, by the sink and in it
+  'interior.carmen_apartment#table': [{ dish: 'ma_plate', x: -0.88, y: 11.585, z: 6.43, yaw: -E }, { dish: 'ma_plate', x: -0.6, y: 11.585, z: 6.68, yaw: 0 }, { dish: 'ma_plate', x: -0.6, y: 11.585, z: 6.18, yaw: Math.PI }],
+  'interior.carmen_apartment#kitchen': [{ dish: 'found_pan', x: 2.235, y: 11.753, z: 9.793, yaw: -1.25 }, { dish: 'found_pot', x: 1.92, y: 11.753, z: 10.21, yaw: 0.6 }, { dish: 'found_shaker', x: 0.48, y: 11.742, z: 9.93, yaw: 0.4 }, { dish: 'found_colander', x: 0.9, y: 11.565, z: 10.05, yaw: 0.5 }],
   'interior.penn_station_concourse': [{ dish: 'frank', x: 26.74, y: -3.95, z: 23.45, yaw: -E + 0.12 }, { dish: 'frank', x: 26.76, y: -3.95, z: 24.5, yaw: -E - 0.25 }],   // Nadine's counter
 };
 /** triangles a group may draw at once, where it is not FoodSet's own limit: at Zelnick's case two groups are seen together, 30,000 in all; Mercy's long counter may have 28,000, glass and steam with it */

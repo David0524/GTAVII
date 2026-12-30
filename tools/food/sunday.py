@@ -88,7 +88,7 @@ def tostones(k):
     r = [dish(k, 'plate', .82, .82)]; q = np.random.default_rng(1350)
     for m, (x, y, l) in enumerate(((-.030, -.024, 0), (.018, -.034, 0), (.040, .006, 0), (.012, .036, 0), (-.034, .022, 0), (0, 0, 0), (-.012, -.018, 1), (.022, -.008, 1), (.006, .022, 1), (.002, .002, 2))[:pk(k, 10, 10, 6)]): r += mv(toston(k, 1351 + m), (x * .95, y * .95, Z + .001 + .0088 * l), q.uniform(0, 6), q.uniform(-.22, .22) if l else 0)
     return r
-for name, fn in (('pernil', pernil), ('pernil_plate', served), ('pernil_plate_end', scraps), ('tostones', tostones)):
+for name, fn in (('ma_plate', lambda k: [dish(k, 'plate')]), ('pernil', pernil), ('pernil_plate', served), ('pernil_plate_end', scraps), ('tostones', tostones)):
     res = []
     for k in range(3): it = fn(k); t = bvh([q[0] for q in it if not q[0].name.startswith(('salt', 'plate'))]); res.append(join([arrays(o, tl, t, w, s, (lambda P, N_: np.maximum(openness(t, P, N_), .08))) for o, tl, w, s in it]))
     write_dish(f'{out}/{name}.bin', name, res, 'sunday', None)

@@ -352,6 +352,7 @@ placed on one sheet, a printed maker's name removed from the coffee pot, two pin
 | Rye loaf | huggingface.co/datasets/nvidia/simready-assets, package `grocery_bakery_bread_a01` | CC-BY 4.0 | public/food/deli_loaves.bin, bakery.webp | yes | NVIDIA, docs/CREDITS.md |
 | Half a pumpernickel | huggingface.co/datasets/nvidia/simready-assets, package `grocery_bakery_bread_cutted_b01` | CC-BY 4.0 | public/food/deli_loaves.bin, bakery.webp | yes | NVIDIA, docs/CREDITS.md |
 | Dried sausages | huggingface.co/datasets/nvidia/simready-assets, package `food_sausage_cured_a01` | CC-BY 4.0 | public/food/deli_sausages.bin, bakery.webp | yes | NVIDIA, docs/CREDITS.md |
-| Salt shaker | huggingface.co/datasets/nvidia/simready-assets, package `kitchenware_shaker_c01` | CC-BY 4.0 | public/food/found_shaker.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
-| Steel coffee pot | huggingface.co/datasets/nvidia/simready-assets, package `kitchenware_kettle_v01` | CC-BY 4.0 | public/food/found_pot.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
-| Worn frying pan | huggingface.co/datasets/nvidia/simready-assets, package `cookware_pan_aged_a01` | CC-BY 4.0 | public/food/found_pan.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
+| Salt shaker | huggingface.co/datasets/nvidia/simready-assets, package `kitchenware_shaker_c01` | CC-BY 4.0 | public/food/found_shaker.bin, found.webp | yes | NVIDIA, docs/CREDITS.md |
+| Steel coffee pot | huggingface.co/datasets/nvidia/simready-assets, package `kitchenware_kettle_v01` | CC-BY 4.0 | public/food/found_pot.bin, found.webp | yes | NVIDIA, docs/CREDITS.md |
+| Worn frying pan | huggingface.co/datasets/nvidia/simready-assets, package `cookware_pan_aged_a01` | CC-BY 4.0 | public/food/found_pan.bin, found.webp | yes | NVIDIA, docs/CREDITS.md |
+| Enamel colander | huggingface.co/datasets/nvidia/simready-assets, package `cookware_colander_enamel_old_a02` | CC-BY 4.0 | public/food/found_colander.bin, found.webp | yes | NVIDIA, docs/CREDITS.md |

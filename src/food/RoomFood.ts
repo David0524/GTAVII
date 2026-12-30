@@ -22,11 +22,12 @@ export class RoomFood {
   /**
    * For a scene: puts dishes on a table of a room (metres in the room's own frame, yaw 0 = the eater is at +z), under a name of the caller's.
    * Call again with the next stage's dish ('pie', 'pie_half', 'pie_end') to change the plate; null clears it. May be called before the room exists.
+   * A name that begins with # takes the place of the room's own group of that name in places.ts ('#table' at Ma's: her clean plates) until it is cleared.
    * All dishes of one call share a picture sheet (cups and cutlery go with any); use two names for two sheets.
    */
   place(id: string, name: string, places: readonly Placed[] | null) {
     if (!name) throw new Error('food: a scene needs a name'); const m = this.staged.get(id) ?? new Map<string, readonly Placed[]>(); this.staged.set(id, m); const r = this.rooms.get(id), old = r?.batches.get(name);
-    if (!places?.length) { m.delete(name); old?.set?.dispose(); r?.batches.delete(name); return; }
+    if (!places?.length) { m.delete(name); old?.set?.dispose(); r?.batches.delete(name); const own = FOOD_PLACES[id + name]; if (own && r) r.batches.set(name, { places: own, set: null, pause: 0 }); return; }
     m.set(name, places); if (!r) return; r.batches.set(name, { places, set: null, pause: 0 }); if (old?.set) this.fading.push({ set: old.set, room: id, name, left: 5 });   // the old plate stays until the new one is there, 5 s at most
   }
   private fading: { set: FoodSet; room: string; name: string; left: number }[] = [];

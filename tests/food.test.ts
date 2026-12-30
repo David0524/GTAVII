@@ -21,6 +21,7 @@ test('a scene can put a plate down before its room exists, change its stage, and
   const warn = console.warn; console.warn = () => undefined; const parent = new THREE.Group(), f = new RoomFood(parent, () => false, () => ({ fillUp: [], fillDown: [], key: [], dir: [0, 1, 0] })), eye = new THREE.Vector3(1, 1.5, 1), at = { x: 1, y: 0.75, z: 1, yaw: 0 };
   f.place('interior.none', 'm9', [{ dish: 'pie', ...at }]); assert.equal(f.stats.length, 0); f.shown('interior.none', { ox: 0, oy: 0, oz: 0, ux: 1, uz: 0, nx: 0, nz: 1 }); assert.deepEqual(f.stats.map((s) => s.name), ['m9']);
   f.update(0.016, eye); assert.equal(parent.children.length, 1); f.place('interior.none', 'm9', [{ dish: 'pie_end', ...at }]); f.update(0.016, eye); assert.equal(parent.children.length, 2, 'the old plate waits for the new one'); f.update(6, eye); assert.equal(parent.children.length, 1);
+  const ma = 'interior.carmen_apartment', fr = { ox: 0, oy: 0, oz: 0, ux: 1, uz: 0, nx: 0, nz: 1 }; f.shown(ma, fr); const own = f.stats.length; f.place(ma, '#table', [{ dish: 'pernil', ...at }]); assert.equal(f.stats.length, own, 'the dinner takes the place of the clean plates'); f.place(ma, '#table', null); assert.equal(f.stats.length, own, 'and they come back'); f.hidden(ma);
   f.place('interior.none', 'm9', null); assert.equal(f.stats.length, 0); f.hidden('interior.none'); assert.equal(parent.children.length, 0); setTimeout(() => { console.warn = warn; }, 50);
 });
 test('one picture sheet per place', () => {

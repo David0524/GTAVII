@@ -72,5 +72,6 @@ Made from scans of real food, changed by us (plates removed, recolored, thinned,
 | Salt shaker | "kitchenware_shaker_c01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Steel coffee pot | "kitchenware_kettle_v01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Worn frying pan | "cookware_pan_aged_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Enamel colander (floor redrawn) | "cookware_colander_enamel_old_a02", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 
 Eggs, home fries and all plates are our own.

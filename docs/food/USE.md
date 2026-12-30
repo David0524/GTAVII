@@ -68,11 +68,11 @@ Outdoors a piece from `hold` takes the sky's light, given `sky` and `shut` when 
 
 Steam rises by itself over `coffee`, `cup_held`, `coffee_paper`, `beef_soup`, `steam_meats` and `well_franks` (the table HOT in FoodSet.ts), one draw a set; half-drunk cups have gone cold.
 
-`found_shaker`, `found_pot`, `found_pan`: NVIDIA's models on the `found` sheet, a trial (board 39), not placed anywhere yet.
+`found_pan`, `found_pot`, `found_shaker`, `found_colander`: NVIDIA's models on the `found` sheet; they stand in Ma's kitchen (`interior.carmen_apartment#kitchen`).
 
 ## Dinner at Ma's (M7)
 
-`pernil` (the burnt shoulder on its platter, 0.40 x 0.27 m, carved at one end), `pernil_plate` (served: pork, crackling, rice with pigeon peas, three tostones), `pernil_plate_end` (eaten), `tostones` (a dish of ten, 0.20 m). All on the `sunday` sheet: one call. The table in `interior.carmen_apartment`: top y 11.586, x -1.02 to -0.02, z 6.05 to 6.80.
+`pernil` (the burnt shoulder on its platter, 0.40 x 0.27 m, carved at one end), `pernil_plate` (served: pork, crackling, rice with pigeon peas, three tostones), `pernil_plate_end` (eaten), `tostones` (a dish of ten, 0.20 m). All on the `sunday` sheet: one call. `ma_plate` is her clean plate; three lie on the table when no scene is on. Place the dinner under the name `'#table'` and it takes their place; cleared with null, they come back. The table in `interior.carmen_apartment`: top y 11.586, x -1.02 to -0.02, z 6.05 to 6.80.
 
 ## Bakery and cake
 
