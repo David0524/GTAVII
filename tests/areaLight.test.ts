@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { RECT_CELL, RECT_SLOTS, buildRectGrid, buildRectLists, cellFiller, gridLux, luminance, rectLux, type Rect, type V3 } from '../src/render/own/areaLight';
+import { RECT_CELL, RECT_SLOTS, REST_SIZE, buildRectGrid, buildRectLists, cellFiller, gridLux, luminance, rectLux, type Rect, type V3 } from '../src/render/own/areaLight';
 import { SHOP_H, SHOP_W, ShopFiller, fromRgb9e5, levelsAt, packShops, readShops, rgb9e5 } from '../src/render/own/shopFile';
 const near = (a: number, b: number, share: number, what = '') => assert.ok(Math.abs(a - b) <= share * Math.max(Math.abs(b), 1e-3), `${what} ${a} against ${b}`);
 /** the same by counting small pieces: L cos cos dA / d2 */
@@ -22,14 +22,19 @@ test('no seam between cells: under 2% along the axes; on a diagonal face the six
 });
 test('a window behind a house is not in the list', () => { const g = buildRectGrid([shop], { sees: (_, to) => to[2] < 10 }), at = (z: number) => luminance(gridLux(g, [shop], [1, 0.02, z], UP)); assert.ok(at(5) > 0); assert.equal(at(20), 0); });
 test('the file gives back what went in, and the texture holds the same cells, filled in pieces or at once', () => {
-  const L = buildRectLists(row), f = readShops(packShops(L, row)), on = new Float32Array(row.length).fill(1), n = L.nx * L.nz, g = { nx: L.nx, nz: L.nz, cells: new Int16Array(n * 6), rest: new Float32Array(n * 72) }, one = cellFiller(f.lists, f.rects, () => 0);
-  assert.deepEqual(f.lists.ids, L.ids); assert.deepEqual(f.lists.start, L.start); L.most.forEach((v, k) => near(f.lists.most[k], v, 1e-3)); for (let c = 0; c < n; c++) one(c, on, g.cells.subarray(c * 6, c * 6 + 6), g.rest.subarray(c * 72, c * 72 + 72)); assert.equal(f.rects.length, 24); near(f.rects[1].p[0], 3.5, 1e-6); assert.equal(f.rects[0].closes, undefined);
+  const L = buildRectLists(row), f = readShops(packShops(L, row)), on = new Float32Array(row.length).fill(1), n = L.nx * L.nz, g = { nx: L.nx, nz: L.nz, cells: new Int16Array(n * 6), rest: new Float32Array(n * REST_SIZE) }, one = cellFiller(f.lists, f.rects, () => 0);
+  assert.deepEqual(f.lists.ids, L.ids); assert.deepEqual(f.lists.start, L.start); L.most.forEach((v, k) => near(f.lists.most[k], v, 1e-3)); for (let c = 0; c < n; c++) one(c, on, g.cells.subarray(c * 6, c * 6 + 6), g.rest.subarray(c * REST_SIZE, (c + 1) * REST_SIZE)); assert.equal(f.rects.length, 24); near(f.rects[1].p[0], 3.5, 1e-6); assert.equal(f.rects[0].closes, undefined);
   const a = new Uint32Array(SHOP_W * SHOP_H * 4), b = new Uint32Array(SHOP_W * SHOP_H * 4), A = new ShopFiller(f, () => 0, on, a), B = new ShopFiller(f, () => 0, on, b); assert.ok(A.step()); let turns = 0; while (!B.step(() => true)) turns++; assert.ok(turns > 10); assert.deepEqual(a, b);
   for (let c = 0; c < g.nx * g.nz; c++) { const o = (A.cells + c) * 4; for (let k = 0; k < 6; k++) assert.equal((a[o + (k >> 1)] >>> (16 * (k & 1))) & 0xffff, g.cells[c * 6 + k] & 0xffff);
-    if (a[o + 3] !== 0xffffffff) for (let k = 0; k < 4; k++) for (let d = 0; d < 6; d++) { const s = c * 72 + k * 18 + d * 3, got = fromRgb9e5(a[(A.rest + a[o + 3] * 6 + d) * 4 + k]), m = Math.max(g.rest[s], g.rest[s + 1], g.rest[s + 2]); for (let e = 0; e < 3; e++) assert.ok(Math.abs(got[e] - g.rest[s + e]) <= m / 500 + 1e-5); } }
+    if (f.lists.start[c + 1] > f.lists.start[c]) assert.equal(a[o + 3] >>> 16, 5000);
+    if ((a[o + 3] & 0xffff) !== 0xffff) for (let k = 0; k < 4; k++) for (let d = 0; d < 12; d++) { const s = c * REST_SIZE + (d > 5 ? 72 : 0) + k * 18 + (d % 6) * 3, got = fromRgb9e5(a[(A.rest + (a[o + 3] & 0xffff) * 12 + d) * 4 + k]), m = Math.max(g.rest[s], g.rest[s + 1], g.rest[s + 2]); for (let e = 0; e < 3; e++) assert.ok(Math.abs(got[e] - g.rest[s + e]) <= m / 500 + 1e-5); } }
 });
 test('a shop goes dark when it closes, and stays dark past midnight', () => {
   const at = (h: number, m: number) => levelsAt([{ ...shop, closes: 10 * 60 + 31, after: 0.03 }, shop, { ...shop, closes: 14 * 60, after: 0 }], h * 60 + m, new Float32Array(3)); assert.deepEqual([...at(22, 30)], [1, 1, 1]); near(at(22, 31)[0], 0.03, 1e-6); near(at(1, 0)[0], 0.03, 1e-6); assert.equal(at(1, 0)[2], 1); assert.equal(at(2, 0)[2], 0); assert.equal(at(18, 0)[0], 1);
   const f = readShops(packShops(buildRectLists([shop]), [shop])), d = new Uint32Array(SHOP_W * SHOP_H * 4), F = new ShopFiller(f, () => 0, new Float32Array([0]), d); F.step(); for (let c = F.cells; c < F.rest; c++) assert.equal(d[c * 4], 0xffffffff);
 });
 test('three colors in one number', () => { for (const c of [[0, 0, 0], [1, 0.5, 0.25], [511.6, 3, 0], [0.013, 0.02, 0.001], [1023, 1023, 1023], [60000, 1, 1]] as V3[]) { const g = fromRgb9e5(rgb9e5(...c)), m = Math.max(...c); c.forEach((v, k) => assert.ok(Math.abs(g[k] - v) <= m / 500, `${c} ${g}`)); } });
+test('upper floors get less: a wall across the street, against adding up every window', () => {
+  const g = buildRectGrid(row), n: V3 = [0, 0, -1]; for (const h of [1.6, 6, 12, 20, 30, 45]) { const a = luminance(gridLux(g, row, [40, h, 18], n)), b = all([40, h, 18], n); near(a, b, h < 25 ? 0.15 : 0.6, `${h} m`); }
+  assert.ok(luminance(gridLux(g, row, [40, 40, 18], n)) < 0.15 * luminance(gridLux(g, row, [40, 1.6, 18], n)));
+});

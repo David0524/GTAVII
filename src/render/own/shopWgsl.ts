@@ -1,4 +1,5 @@
 /** The shader text of shopLight.ts, apart so that tools/engine/shopCheck.mts can run the very same against areaLight.ts */
+import { HEAD, REST_HIGH } from './areaLight';
 import { SHOP_W as W } from './shopFile';
 export const SHOP_LIT = `
 fn shopLit(t: texture_2d<u32>, P: vec3f, n: vec3f, grid: vec4f, more: vec4f) -> vec3f {
@@ -21,9 +22,13 @@ fn shopLit(t: texture_2d<u32>, P: vec3f, n: vec3f, grid: vec4f, more: vec4f) -> 
     if (cut) { sum += shopEdge(gone, back, n); }
     E += rgb * abs(sum) * 0.5;
   }
-  if (a.w != 0xffffffffu) { // the others: three of six directions, blended between the cell's corners
-    let m = i32(more.z) + i32(a.w) * 6; let g = f - c; let w = vec4f((1.0 - g.x) * (1.0 - g.y), g.x * (1.0 - g.y), (1.0 - g.x) * g.y, g.x * g.y); let e = n * n;
-    E += e.x * shopRest(shopAt(t, m + select(0, 1, n.x < 0.0)), w) + e.y * shopRest(shopAt(t, m + select(2, 3, n.y < 0.0)), w) + e.z * shopRest(shopAt(t, m + select(4, 5, n.z < 0.0)), w);
+  let block = a.w & 0xffffu;
+  if (block != 0xffffu) { // the others: three of six directions, blended between the cell's corners, kept at two heights
+    let m = i32(more.z) + i32(block) * 12; let g = f - c; let w = vec4f((1.0 - g.x) * (1.0 - g.y), g.x * (1.0 - g.y), (1.0 - g.x) * g.y, g.x * g.y); let e = n * n;
+    let rise = max(0.0, log((max(P.y - (f32(a.w >> 16u) * 0.02 - 100.0), 0.0) + 4.0) / ${(HEAD + 4).toFixed(1)}) / ${Math.log((REST_HIGH + 4) / (HEAD + 4)).toFixed(6)});
+    E += e.x * shopTall(shopAt(t, m + select(0, 1, n.x < 0.0)), shopAt(t, m + select(6, 7, n.x < 0.0)), w, rise);
+    E += e.y * shopTall(shopAt(t, m + select(2, 3, n.y < 0.0)), shopAt(t, m + select(8, 9, n.y < 0.0)), w, rise);
+    E += e.z * shopTall(shopAt(t, m + select(4, 5, n.z < 0.0)), shopAt(t, m + select(10, 11, n.z < 0.0)), w, rise);
   }
   return E * more.x;
 }`;
@@ -38,4 +43,8 @@ fn shopAt(t: texture_2d<u32>, i: i32) -> vec4u { return textureLoad(t, vec2i(i %
 fn shopRest(q: vec4u, w: vec4f) -> vec3f {
   let s = exp2(vec4f(q >> vec4u(27u)) - 24.0) * w;
   return vec3f(dot(vec4f(q & vec4u(511u)), s), dot(vec4f((q >> vec4u(9u)) & vec4u(511u)), s), dot(vec4f((q >> vec4u(18u)) & vec4u(511u)), s));
+}`, `
+fn shopTall(low: vec4u, high: vec4u, w: vec4f, rise: f32) -> vec3f {
+  let a = shopRest(low, w); let b = shopRest(high, w); if (rise < 1.0) { return mix(a, b, rise); }
+  return b * pow(min(vec3f(1.0), b / max(a, vec3f(1e-6))), vec3f(rise - 1.0));
 }`];

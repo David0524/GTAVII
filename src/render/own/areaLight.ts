@@ -31,12 +31,15 @@ function quickLux(r: Rect, area: number, size2: number, p: V3, n: V3): number {
 export const RECT_CELL = 4, RECT_SLOTS = 6;
 /** The rest's directions: a surface takes from the three it faces, weighted by the square of its normal */
 export const REST_AXES: readonly V3[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
-const HEAD = 1.6;
+export const HEAD = 1.6;
+/** the rest is kept at two heights over the ground, and falls off between and above them: with one, the twelfth floor was as bright as the first */
+export const REST_HIGH = 24, REST_SIZE = 144;
 export interface RectGrid {
   ox: number; oz: number; nx: number; nz: number;
   /** RECT_SLOTS indices a cell, strongest first, -1 empty */ cells: Int16Array;
-  /** rgb lux of what found no slot: a cell, one of its four corners (x then z), one of six directions. Every cell keeps its own corners: its slots differ from its neighbor's, so its rest does too, and only the sum is the same on the border */
+  /** rgb lux of what found no slot: a cell, low then high, one of its four corners (x then z), one of six directions. Every cell keeps its own corners: its slots differ from its neighbor's, so its rest does too, and only the sum is the same on the border */
   rest: Float32Array;
+  /** height of the ground in the cell's middle */ y: Float32Array;
 }
 /** Per cell every rectangle that reaches it and can be seen there, with the most it gives (lux, as bright as it gets). Worked out beforehand: this is where the houses come in */
 export interface RectLists { ox: number; oz: number; nx: number; nz: number; /** nx x nz + 1 places in the two below */ start: Uint32Array; ids: Uint16Array; most: Float32Array }
@@ -67,7 +70,7 @@ export function buildRectLists(rects: readonly Rect[], { ground = () => 0, reach
   return { ox, oz, nx, nz, start, ids: Uint16Array.from(all, (q) => q.i), most: Float32Array.from(all, (q) => q.s) };
 }
 
-/** Fills one cell for the lights as they burn now: `level` 0..1 a rectangle, `rects` at full. `slots`: RECT_SLOTS ids, -1 none; `rest`: 72 numbers. False when nothing is left over for `rest` */
+/** Fills one cell for the lights as they burn now: `level` 0..1 a rectangle, `rects` at full. `slots`: RECT_SLOTS ids, -1 none; `rest`: REST_SIZE numbers. False when nothing is left over for `rest` */
 export function cellFiller(L: RectLists, rects: readonly Rect[], ground: (x: number, z: number) => number) {
   const areas = rects.map((r) => 4 * len(r.u) * len(r.v)), sizes = rects.map((r) => dot(r.u, r.u) + dot(r.v, r.v)), C = RECT_CELL, ids: number[] = [], s: number[] = [];
   return (c: number, level: ArrayLike<number>, slots: Int16Array, rest: Float32Array): boolean => {
@@ -75,8 +78,8 @@ export function cellFiller(L: RectLists, rects: readonly Rect[], ground: (x: num
     for (let k = L.start[c]; k < L.start[c + 1]; k++) { const v = L.most[k] * level[L.ids[k]]; if (v > 1e-3) { let at = ids.length; while (at > 0 && s[at - 1] < v) at--; ids.splice(at, 0, L.ids[k]); s.splice(at, 0, v); } }
     for (let k = 0; k < Math.min(RECT_SLOTS, ids.length); k++) slots[k] = ids[k];
     if (ids.length <= RECT_SLOTS) return false; rest.fill(0); let any = false;
-    for (let corner = 0; corner < 4; corner++) { const x = L.ox + ((c % L.nx) + (corner & 1)) * C, z = L.oz + (Math.floor(c / L.nx) + (corner >> 1)) * C, y = ground(x, z);
-      for (let d = 0; d < 6; d++) { const at: V3 = [x, y + (d === 2 ? 0.02 : HEAD), z], o = corner * 18 + d * 3;
+    for (let high = 0; high < 2; high++) for (let corner = 0; corner < 4; corner++) { const x = L.ox + ((c % L.nx) + (corner & 1)) * C, z = L.oz + (Math.floor(c / L.nx) + (corner >> 1)) * C, y = ground(x, z);
+      for (let d = 0; d < 6; d++) { const at: V3 = [x, y + (high ? REST_HIGH : d === 2 ? 0.02 : HEAD), z], o = high * 72 + corner * 18 + d * 3;
         for (let k = RECT_SLOTS; k < ids.length; k++) { const q = ids[k], r = rects[q], f = quickLux(r, areas[q], sizes[q], at, REST_AXES[d]) * level[q]; if (f > 0) { any = true; for (let e = 0; e < 3; e++) rest[o + e] += f * r.rgb[e]; } } } }
     return any;
   };
@@ -84,16 +87,20 @@ export function cellFiller(L: RectLists, rects: readonly Rect[], ground: (x: num
 
 /** all cells at once, everything lit: for tests and tools */
 export function buildRectGrid(rects: readonly Rect[], o: GridOptions = {}): RectGrid {
-  const L = buildRectLists(rects, o), n = L.nx * L.nz, cells = new Int16Array(n * RECT_SLOTS), rest = new Float32Array(n * 72), fill = cellFiller(L, rects, o.ground ?? (() => 0)), on = new Float32Array(rects.length).fill(1);
-  for (let c = 0; c < n; c++) fill(c, on, cells.subarray(c * RECT_SLOTS, (c + 1) * RECT_SLOTS), rest.subarray(c * 72, (c + 1) * 72));
-  return { ox: L.ox, oz: L.oz, nx: L.nx, nz: L.nz, cells, rest };
+  const L = buildRectLists(rects, o), n = L.nx * L.nz, cells = new Int16Array(n * RECT_SLOTS), rest = new Float32Array(n * REST_SIZE), y = new Float32Array(n), G = o.ground ?? (() => 0), fill = cellFiller(L, rects, o.ground ?? (() => 0)), on = new Float32Array(rects.length).fill(1);
+  for (let c = 0; c < n; c++) fill(c, on, cells.subarray(c * RECT_SLOTS, (c + 1) * RECT_SLOTS), rest.subarray(c * REST_SIZE, (c + 1) * REST_SIZE)); for (let c = 0; c < n; c++) y[c] = G(L.ox + ((c % L.nx) + 0.5) * RECT_CELL, L.oz + (Math.floor(c / L.nx) + 0.5) * RECT_CELL);
+  return { ox: L.ox, oz: L.oz, nx: L.nx, nz: L.nz, cells, rest, y };
 }
 
+/** where a height stands between the two the rest is kept at: 0 low, 1 high, more above */
+export const restRise = (h: number) => Math.max(0, Math.log((Math.max(h, 0) + 4) / (HEAD + 4)) / Math.log((REST_HIGH + 4) / (HEAD + 4)));
 /** rgb lux at a point, the way the shader adds it up */
 export function gridLux(g: RectGrid, rects: readonly Rect[], p: V3, n: V3): [number, number, number] {
   const out: [number, number, number] = [0, 0, 0], fx = (p[0] - g.ox) / RECT_CELL, fz = (p[2] - g.oz) / RECT_CELL, i = Math.floor(fx), j = Math.floor(fz); if (i < 0 || j < 0 || i >= g.nx || j >= g.nz) return out;
   const c = j * g.nx + i, a = fx - i, b = fz - j;
   for (let k = 0; k < RECT_SLOTS; k++) { const q = g.cells[c * RECT_SLOTS + k]; if (q < 0) break; const f = rectLux(rects[q], p, n); for (let e = 0; e < 3; e++) out[e] += f * rects[q].rgb[e]; }
-  for (let corner = 0; corner < 4; corner++) { const w = (corner & 1 ? a : 1 - a) * (corner >> 1 ? b : 1 - b); for (let axis = 0; axis < 3; axis++) { const o = (c * 4 + corner) * 18 + (axis * 2 + (n[axis] < 0 ? 1 : 0)) * 3; for (let e = 0; e < 3; e++) out[e] += w * n[axis] * n[axis] * g.rest[o + e]; } }
+  const rise = restRise(p[1] - g.y[c]);
+  for (let axis = 0; axis < 3; axis++) for (let e = 0; e < 3; e++) { const v = [0, 0]; for (let high = 0; high < 2; high++) for (let corner = 0; corner < 4; corner++) v[high] += (corner & 1 ? a : 1 - a) * (corner >> 1 ? b : 1 - b) * g.rest[c * REST_SIZE + high * 72 + corner * 18 + (axis * 2 + (n[axis] < 0 ? 1 : 0)) * 3 + e];
+    out[e] += n[axis] * n[axis] * (rise < 1 ? v[0] + (v[1] - v[0]) * rise : v[1] * Math.min(1, v[1] / Math.max(v[0], 1e-6)) ** (rise - 1)); }
   return out;
 }

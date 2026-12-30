@@ -15,7 +15,7 @@ type N = any;
 /** lux of one unit of the game's light: its street lamps give 170 / 69 under the head, the light list says 30 lux */
 export const LUX = 30 / (170 / 69);
 /** One texture of whole numbers for all of it: car paint has 15 textures already, and 16 is what every card can. Fixed size, so that a new area only fills it again:
- *  4 texels a rectangle, then one a cell (six numbers of 16 bits, and its block), then 6 a block (a direction each, its four corners as rgb9e5) */
+ *  4 texels a rectangle, then one a cell (six numbers of 16 bits, its block and the ground's height), then 12 a block (a direction each at two heights, its four corners as rgb9e5) */
 const W = SHOP_W, H = SHOP_H;
 /** areas with a light list: x0, x1, z0, z1 */
 const AREAS: Record<string, [number, number, number, number]> = { fifth_w23: [-300, 60, -130, 40], w42nd: [-1004, -560, -1600, -1480], times_square: [-720, -520, -2052, -1600] };
