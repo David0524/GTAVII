@@ -287,7 +287,10 @@ function calm(o: Outfit, seed: number, age: number, male: boolean) {
   // belts: a third of the men's dress trousers and most women's slacks have none (tab or elastic waists)
   if (!o.dress && o.bottom.belt && o.bottom.kind === 'trousers' && rng.chance(male ? 0.33 : 0.5)) o.bottom.belt = null;
   // shoes the colour of the skin over them look like bare feet from across the street (oversight, 30 Dec): such a pair is black. (The body's seed is this one's: every caller mixes it so)
-  { const t = hexToLab(generateAppearance((seed ^ 0x5bd1e995) >>> 0).skin.tone), q = hexToLab(s.color); if (Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]) < 18) s.color = LEATHER.black; }
+  const who = generateAppearance((seed ^ 0x5bd1e995) >>> 0);
+  // a skirt ends below the knee on whoever has no gray hair: a woman of fifty, 1.75 m, in a short dress on a hotel's sofa could be taken for a girl from the side (integration, 30 Dec)
+  if (!male && o.bottom.kind === 'skirt' && who.hair.grey < 0.5 && o.bottom.length < 0.11) o.bottom = { ...o.bottom, length: 0.11 + ((seed >>> 9) % 64) / 1000 };
+  { const t = hexToLab(who.skin.tone), q = hexToLab(s.color); if (Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]) < 18) s.color = LEATHER.black; }
 }
 
 function shoesMen(rng: Rng, age: number, formal: boolean): ShoesDesc {
