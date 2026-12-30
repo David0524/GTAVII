@@ -189,7 +189,7 @@ export function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
     } else {
       const sw = onSidewalk(S, p.x + mx, p.z + mz), x = sw[0], z = sw[1];
       if (Number.isNaN(x)) return;
-      if (p.state === 'free' && hyp(x - p.x, z - p.z) > hyp(mx, mz) + 0.3) { if (!inSolid(S, p.x + mx, p.z + mz) && (p.onRoad || !roadway(S, p.x + mx, p.z + mz))) { p.x += mx; p.z += mz; } return; } // (out behind a car or in a doorway, on their way back: a brush doesn't set them down on the sidewalk)
+      if (p.state === 'free' && hyp(x - p.x, z - p.z) > hyp(mx, mz) + 0.3) { if (!inSolid(S, p.x + mx, p.z + mz) && (p.onRoad || kerbside(S, p.x + mx, p.z + mz))) { p.x += mx; p.z += mz; } return; } // (out behind a car or in a doorway, on their way back: a brush doesn't set them down on the sidewalk)
       p.x = x; p.z = z;
       if (p.state === 'free' && !p.jaywalking && p.rk !== 'gather') { const sw = onSidewalk(S, p.tx + mx, p.tz + mz), tx = sw[0], tz = sw[1]; if (!Number.isNaN(tx)) { p.tx = tx; p.tz = tz; } } // two stepping to one point: give them two (a place in a ring stays: pushed along, it ended on the one lying there)
     }

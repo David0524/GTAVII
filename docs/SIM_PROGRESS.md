@@ -3052,3 +3052,18 @@ Fifth Avenue has ten fixed carts now: coffee and rolls 6:00-11:00 at W 28th, 30t
 Test: `npx tsx tools/sim/strip.ts` (seven places and hours, four minutes each).
 
 **vs GTA V / VI / RDR2** (from memory): RDR2's Saint-Denis has people with a post and an hour; now this street does too. Still missing beside it: they don't yet talk back when the player speaks to one of them.
+
+## The new ground, reactions again, and the Hotel McAlpin's door (30 Dec)
+
+On integration's d4fec54a6 (streets' new corners): lanes, bus stops and signs rebuilt.
+- **Two block tips on Broadway were dead ends.** The sidewalks that meet there ended 1.2 m and 2.5 m apart. After a shot at Herald Square people went to and fro in the tip, 10 m from the shooter. Now joined. 30 crosswalk ends that reached into the road are on the sidewalk.
+- **After shots**: nobody runs toward them or past the shooter (0 of 77 to 135 people on seeds 7, 1974, 23, 3, 5, 11), nobody runs on the spot against a packed corner, and nobody waits out a red light a few steps from them: they cross between cars that can still stop. A card game packs up and leaves.
+- **A car on the sidewalk**: people at a corner jumped along the car's path when it came from the other street. Now they jump out of it. Seed 3, the worst: 9 of 21 in its way went under before, 1 of 21 after.
+- **Carts face the sidewalk**: the seller stands at the curb, the line on the sidewalk. Where the curb comes in too far for that (172 of 3,355 places) they stay as they were. The newsstand's man sits on his stool behind the counter.
+- **Hotel McAlpin, W 34th** (`src/sim/hotel.ts`): a doorman 7:00-15:30 and another until 23:59, a cab at the curb now and then, guests with suitcases who come out to it or walk off, others who arrive by cab or on foot. More leave in the morning, more arrive in the afternoon. These hours are ours, not from a source. Not filmed yet.
+- `collision` events carry `own`, the car's own speed, and a man on foot is hit only when touched (mission play's fix).
+- **Police escape**: `tools/sim/escape.ts` plays escapes against gameplay's police; it needs gameplay's branch and `docs/patches/police_escape_gameplay.patch`. With the patch, 12 runs each: on foot at one star 6 to 7 get away, at three stars 2 to 5 (6 to 9 before). By car: 8 at one star, 2 at three; nobody was caught in a car, the rest were still hunted after five minutes.
+
+Tests: `npx tsx tools/sim/hotel.ts`, `reactions.ts`, `newsstands.ts`, `strip.ts`, `march.ts`.
+
+**vs GTA V / VI / RDR2** (from memory, not looked up): GTA V's hotel fronts have a valet or a doorman who stands there. Ours works the door, and the guests go somewhere. Still missing: he doesn't carry a bag or open the cab's door.

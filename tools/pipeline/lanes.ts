@@ -706,7 +706,7 @@ walkEdges = walkEdges.map((e) => {
       if (d >= STEP) continue;
       const x = A.x - ux * (STEP - d), z = A.z - uz * (STEP - d); if (road(x, z) || inBuilding.has(x, z)) { if (process.env.DBG) console.log('END NOT MOVED', A.x.toFixed(1), A.z.toFixed(1), 'd', d.toFixed(2), 'half', e.half, 'to', x.toFixed(1), z.toFixed(1), road(x, z), inBuilding.has(x, z)); continue; }
       A.x = x; A.z = z; moved.add(n);
-      for (const q of walkEdges) { const P = q.pts, k = P.length; if (q.a === n) { P[0] = x; P[1] = z; } if (q.b === n) { P[k - 2] = x; P[k - 1] = z; } }
+      for (const q of walkEdges) { if (q.a !== n && q.b !== n) continue; const P = q.pts, k = P.length; if (q.kind === WalkKind.Crosswalk) { if (q.a === n) { P[0] = x; P[1] = z; } if (q.b === n) { P[k - 2] = x; P[k - 1] = z; } } else q.pts = q.a === n ? new Float32Array([x, z, ...P]) : new Float32Array([...P, x, z]); } // (a sidewalk gets a short last leg: its long straight line stays where it was measured)
     }
   }
   log(`crosswalk ends moved onto the sidewalk: ${moved.size}`);

@@ -133,7 +133,7 @@ export class Scenes {
     for (const a of L.cast) {
       if (a.k >= a.part.beats.length) continue; left = true; if (t < (a.part.after ?? 0)) continue;
       if (a.ped < 0) { const p = this.passer(L); if (p) { a.ped = p.id; p.latGoalT = -1; } else if (t > (a.part.after ?? 0) + 20) a.k = 99; continue; }
-      const p = S.pedById.get(a.ped); if (!p || !p.alive || p.rk || p.state === 'flee' || p.state === 'dead') { this.end(L, true); return; } // (frightened, hit, or gone: that's the end of it)
+      const p = S.pedById.get(a.ped); if ((!p || !p.alive) && a.part.who === 'passerby' && L.cast.length > 2) { a.k = 99; continue; } /* (one of many who looked has gone: the others look on) */ if (!p || !p.alive || p.rk || p.state === 'flee' || p.state === 'dead') { this.end(L, true); return; } // (frightened, hit, or gone: that's the end of it)
       const b = a.part.beats[a.k];
       if ('cue' in b) { this.cue(L, b.cue, p.id, b.line); a.k++; a.begun = false; continue; }
       if (!a.begun) {
