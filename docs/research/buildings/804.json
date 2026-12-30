@@ -1554,7 +1554,8 @@
   "footprint": null,
   "use": "Offices and lofts",
   "front": {
-   "all": "Tan-gray brick setback tower over a base with light stone piers."
+   "all": "Tan-gray brick setback tower over a base with light stone piers.",
+   "about 1923": "Same shaft: windows in threes between pale brick piers, corner piers with rough stone edges, belts under the upper floors, steps at the top. About 19 window rows over the base."
   },
   "sides": null,
   "shops1974": [],
@@ -1567,6 +1568,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709735f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709735f-a",
+    "date": "about 1923",
+    "shows": "Whole building from the southwest",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -1576,8 +1585,11 @@
     "page": "flower district section"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.",
+   "The base had plain flat stone piers about 1923; in the 1980s it has tall light piers and a cornice. When it was changed is not found"
+  ],
   "verdict": "wrong front",
   "verdictWhy": "Small faults: base without its tall light stone piers and cornice, windows in pairs where the photo shows threes, no setbacks at the top (picture of the running game, 2026-12-25, see IN_GAME.md)",
   "grade": 2,

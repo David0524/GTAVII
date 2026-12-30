@@ -57,7 +57,8 @@
   "footprint": null,
   "use": "Tenements over shops",
   "front": {
-   "eighthAvenue": "Five stories of cream painted brick, regular single windows, two iron fire escapes, shops below."
+   "eighthAvenue": "Five stories of cream painted brick, regular single windows, two iron fire escapes, shops below.",
+   "1925": "Same five floors and window rows, bracketed cornice; the bare south wall over the low corner carried painted advertising."
   },
   "sides": null,
   "shops1974": [],
@@ -70,12 +71,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710131f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710131f-a",
+    "date": "June 1925",
+    "shows": "East side of Eighth Avenue, W 26th to 27th, from above",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The records have a second, three-story part of 10.9 m (game 814) at the south end; it was not identified in the photo"
+   "The records have a second, three-story part of 10.9 m (game 814) at the south end; it was not identified in the photo",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 19.0 m here, without a front of its own yet. The 1980s photo shows 5 stories, which fits.",

@@ -194,7 +194,6 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 804 | 154 West 29th Street |  | 1985 | C | wrong front |
 | 804 | 156 West 29th Street |  | 1985 | C | wrong front |
 | 804 | 158-160 West 29th Street |  | 1981 | C | not compared |
-| 804 | 319 Seventh Avenue (319-333), W 28th to W 29th |  | 1980 | C | wrong front |
 | 805 | 112 West 30th Street |  | 1975 | C | not compared |
 | 811 | 140 West 36th Street |  | 1985 | C | not compared |
 | 811 | 150 West 36th Street |  | 1985 | C | wrong front |

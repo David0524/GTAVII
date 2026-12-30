@@ -116,3 +116,32 @@ Text only, no old picture: 158 (seven floors, 1911): two stone shop floors, four
 - What stood on 137-153 in summer 1974. Until about 1937 a wide old theater stood there, east of it a loft of six floors with arched top windows, west of it four-story houses. After that nothing is known. Cheapest honest answer: a fenced, cleared lot or a parking lot.
 - 116-120 (3076; today's building is of 1987 or 1988) and 344 (1447): nothing found.
 - 124-128 (469): one high blank story in the 1980s. Whether already in 1974 is not known; not the 13 floors of the map.
+
+## 9. Seventh and Eighth Avenue, W 24th to W 33rd
+
+Judged from the records and the builders' code of December 30, not from pictures. Seventh from W 27th to W 31st (exteriors 3) agrees with the records in its list of floors, colors and cornices.
+
+### Must change
+
+| Place | On the map | Should be | How sure |
+|---|---|---|---|
+| **Eighth, W 25th to 26th, north part (775)** | no houses | 306: two floors, pale panels; an open lot; 318 and 320: three floors, dark paint, 320 at the corner with a tan brick ground floor on W 26th | C; 320 B |
+| **Seventh, northwest corner of W 25th (262-264)** | nothing | one-story corner shop, cut corner entrance | C |
+| **Seventh, southwest corner of W 26th (2409)** | 39.7 m | gas station: open forecourt, pumps, low sheds, a big billboard on the next wall | C: 1980s |
+| W 26th by Eighth (301), W 25th by Eighth (228) | 18.7 m; 8.2 m | two houses of four floors; three older houses of three, five or six, and six floors | C |
+| 404 and 412 Eighth (1735, 1452), 414 (2380) | 4 and 7 floors; 2 | five and five; one | B, B, C |
+| escalator towers of the round arena (4190 to 4198) | gray concrete | bays of dark glass | C |
+
+### Proven (B), new today
+
+402, 404, 410 and 412 Eighth; 300 and 320 Eighth; 328-334 Eighth; 283-285, 291-293, 301-305 and 319-333 Seventh. With the rows proven earlier (286 to 294, 362 to 378, 403 to 413 Eighth) most of Eighth from W 24th to W 31st is proven.
+
+**412 Eighth, from a sharp picture of 1923:** shop; a broad glass front on floor 2; two pairs of tall windows on floor 3 and on floor 4; two wide round arches on floor 5; a parapet with small finials. **410 beside it:** three windows under heavy arched hoods on floors 3 and 4, a toothed cornice, floor 2 one dark band of glass.
+**300 Eighth:** the windows of floor 2 are nearly twice as high as those of floor 3, with flat hoods; toothed cornice round both sides.
+
+### Guess
+
+- 406 Eighth: an old house of about three floors stood there in 1927, the building of today is of 1986. Three floors, narrow, plain, is the best guess for 1974.
+- 308-316 Eighth: a theater until some time after 1938, an open parking lot in the 1980s. When it went is not found.
+- 252 Seventh (W 24th to 25th): nineteen floors by the record, no picture.
+- The parking lots at 382-390, 415 Eighth: seen in the 1980s only.

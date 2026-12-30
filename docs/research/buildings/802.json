@@ -14,7 +14,8 @@
   "footprint": null,
   "use": "Tenement over shops",
   "front": {
-   "all": "Corner tenement of dark brick and stone, six stories, arched window heads on the upper floors, bracketed cornice, iron fire escapes on the front."
+   "all": "Corner tenement of dark brick and stone, six stories, arched window heads on the upper floors, bracketed cornice, iron fire escapes on the front.",
+   "about 1921": "Same corner house of six floors: rows of round-headed and square windows in turn, stone bands, toothed cornice."
   },
   "sides": null,
   "shops1974": [],
@@ -27,11 +28,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709727f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709727f-a",
+    "date": "about 1921",
+    "shows": "North along Seventh Avenue from W 26th",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 22.2 m here, without a front of its own yet. The 1980s photo shows 6 stories, which fits the height.",
   "grade": null,
@@ -138,7 +149,8 @@
   "footprint": null,
   "use": "Loft building over shops",
   "front": {
-   "seventhAvenue": "Narrow dark ten-story tower, four bays, banded brickwork, two-story top section with pale piers, deep projecting cornice with a small central gable."
+   "seventhAvenue": "Narrow dark ten-story tower, four bays, banded brickwork, two-story top section with pale piers, deep projecting cornice with a small central gable.",
+   "about 1921": "Same tall narrow loft with its heavy cornice; the bare side wall to the south carried a large white painted sign."
   },
   "sides": null,
   "shops1974": [],
@@ -151,11 +163,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709727f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709727f-a",
+    "date": "about 1921",
+    "shows": "North along Seventh Avenue from W 26th",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 41.1 m here, without a front of its own yet. The 1980s photo shows about 10 stories and a heavy cornice.",
   "grade": null,

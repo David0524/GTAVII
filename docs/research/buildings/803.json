@@ -666,7 +666,8 @@
   "footprint": null,
   "use": "Offices and lofts over shops",
   "front": {
-   "all": "Pale masonry corner tower with window bands between piers over a base with white stone piers."
+   "all": "Pale masonry corner tower with window bands between piers over a base with white stone piers.",
+   "about 1921 to 1923": "Same pale corner tower: even grid of window groups between flat piers, two set-back tiers on top."
   },
   "sides": null,
   "shops1974": [],
@@ -679,11 +680,29 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709727f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709727f-a",
+    "date": "about 1921",
+    "shows": "North along Seventh Avenue from W 26th",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709729f",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709729f",
+    "date": "about 1923",
+    "shows": "Corner tower from the southwest",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "Stories and bays cannot be counted in the photo; game draws 22 stories.",
   "grade": null,

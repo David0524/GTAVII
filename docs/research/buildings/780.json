@@ -71,7 +71,8 @@
   "footprint": null,
   "use": "Flats or lofts over shops",
   "front": {
-   "eighthAvenue": "Dark brick tenement, four windows per floor, flat cornice, shops below."
+   "eighthAvenue": "Dark brick tenement, four windows per floor, flat cornice, shops below.",
+   "1927": "Same: a dark narrow house of five floors, a full floor or more above the houses beside it."
   },
   "sides": null,
   "shops1974": [],
@@ -84,11 +85,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710144f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710144f-a",
+    "date": "22 October 1927",
+    "shows": "East side of Eighth Avenue from W 31st to W 30th",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws four floors with a fire escape; the photo shows five.",
   "grade": 2,
@@ -941,7 +952,8 @@
   "footprint": null,
   "use": "Lofts over shops",
   "front": {
-   "eighthAvenue": "Tan brick loft, two bays of paired windows, round arches on the top floor, a parapet with small finials, shop floors dark."
+   "eighthAvenue": "Tan brick loft, two bays of paired windows, round arches on the top floor, a parapet with small finials, shop floors dark.",
+   "1923 and 1927": "Same front to the detail: two round arches on top under a parapet with small finials, pairs of tall windows on floors 3 and 4, a broad glass front on floor 2, shop. Bare side wall to the north, high over its neighbor."
   },
   "sides": null,
   "shops1974": [],
@@ -954,12 +966,29 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710145f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710145f-a",
+    "date": "about 1923",
+    "shows": "418 to 410 Eighth Avenue, from across the avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710144f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710144f-a",
+    "date": "22 October 1927",
+    "shows": "East side of Eighth Avenue from W 31st to W 30th",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "The tax record says 7 stories and the map 29.9 m"
+   "The tax record says 7 stories and the map 29.9 m",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws seven floors; the photo shows five.",
@@ -983,7 +1012,8 @@
   "footprint": null,
   "use": "Bar with lofts above",
   "front": {
-   "eighthAvenue": "Old house front, three bays: arched windows with hoods on floors 3 and 4, a wide band of dark windows on floor 2, cornice. Striped awning and Blarney Stone bar sign."
+   "eighthAvenue": "Old house front, three bays: arched windows with hoods on floors 3 and 4, a wide band of dark windows on floor 2, cornice. Striped awning and Blarney Stone bar sign.",
+   "1923 and 1927": "Same upper floors: three windows under arched hoods on floors 3 and 4, toothed cornice; floor 2 already one wide dark window band."
   },
   "sides": null,
   "shops1974": [],
@@ -996,13 +1026,30 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710145f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710145f-a",
+    "date": "about 1923",
+    "shows": "418 to 410 Eighth Avenue, from across the avenue",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710144f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710144f-a",
+    "date": "22 October 1927",
+    "shows": "East side of Eighth Avenue from W 31st to W 30th",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "The tax record says 6 stories and the map 23.6 m",
-   "Bar in 1974"
+   "Bar in 1974",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws six floors with a fire escape; the photo shows four and no fire escape on the front.",
@@ -1025,7 +1072,8 @@
   "footprint": null,
   "use": "not found",
   "front": {
-   "eighthAvenue": "Not photographed."
+   "eighthAvenue": "Not photographed.",
+   "1927": "An old narrow house of about three floors with single windows stood between 410 and 404 (picture 710144f-a, 22 October 1927)."
   },
   "sides": null,
   "shops1974": [],
@@ -1034,7 +1082,8 @@
   "records": [],
   "confidence": "E",
   "openQuestions": [
-   "No 1980s photo under lots 3, 4 or 7501"
+   "No 1980s photo under lots 3, 4 or 7501",
+   "Whether the old house of 1927 still stood in summer 1974; the building of today is of 1986"
   ],
   "verdict": "not compared",
   "verdictWhy": "The game has one floor here. No photo of what stood in 1974 was found; the present building is of 1986.",
