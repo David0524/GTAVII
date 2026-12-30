@@ -16,8 +16,8 @@ export const YOUNG_HEADS = ['Female_Adult_01', 'Female_Adult_03', 'Female_Adult_
 export const SMOOTH_HEADS = new Set(['ict_f_asn_36', 'ict_f_cau_38', 'ict_f_afr_57', 'ict_f_lat_54', 'ict_m_afr_33']);
 export const smoothFace = (p: { sex: number; age: number; headId?: string | null }) => (p.headId ? SMOOTH_HEADS.has(p.headId) : p.headId === null && p.sex < 0.5 && p.age < 62);
 /** Seen from behind there is no face to go by: the height, the hair and the clothes say it (oversight, 30 Dec: a short person in a white T-shirt outside a movie house, another in a
- *  yellow top and red trousers by a signal, could be taken for children). Under SHORT nobody is on the street or in a room, but women of fifty-five up with gray hair, bare-headed, in a
- *  skirt or with a handbag, not in jeans. Round adult theaters, bars and the trade nobody at all under TALL, and nobody with a smooth face (crowd/casting.ts) */
+ *  yellow top and red trousers by a signal, could be taken for children). Under SHORT nobody is on the street or in a room, but women of fifty-five up with gray hair, bare-headed, with a
+ *  handbag, not in jeans. Round adult theaters, bars and the trade nobody at all under TALL, and nobody with a smooth face (crowd/casting.ts) */
 export const SHORT = 1.62, TALL = 1.68;
 /** From 20 m the eye takes the hair for the head: a round head of hair over thin arms and legs reads as a girl (oversight, 30 Dec: a woman in a short red dress in the rain, Fifth Avenue).
  *  The baked bodies are measured with their hair on (tools/crowd/bake/silhouette.ts); for somebody made up it goes by the haircut */
@@ -25,7 +25,10 @@ export const BIG_HAIR = /^(setCurls|afro|pressedCurl|curlyMid|flip|shag)$/;
 export const slightUnderHair = (a: { sex: number; stature: number; body: { macro: unknown }; hair: { grey: number } }) => { const w = (a.body.macro as { weight?: number }).weight ?? 0.5; return a.sex < 0.5 && a.hair.grey < 0.5 && a.stature < 1.7 && (w < 0.51 || a.stature < 1.64); };
 export const SEEN_MIN = 5.9;
 export const grayFromBehind = (a: { sex: number; age: number; hair: { grey: number } }) => a.sex < 0.5 && a.age >= 55 && a.hair.grey >= 0.4;
-export const grownClothes = (w: { hat: boolean; skirt: boolean; carried: boolean; jeans: boolean }) => !w.hat && !w.jeans && (w.skirt || w.carried);
+/** A short dress or skirt, no bag, coat or cardigan and hair without gray on a woman of under 1.70 m reads as a girl from behind, whatever her age (a woman of 54, 1.64 m, by the hotel
+ *  on Herald Square: oversight, 30 Dec) */
+export const girlishFromBehind = (a: { sex: number; stature: number; hair: { grey: number } }, o: { bottom: { kind: string; length: number }; outer?: unknown; props: readonly string[] }) => a.sex < 0.5 && a.stature < 1.7 && a.hair.grey < 0.5 && !o.outer && o.bottom.kind === 'skirt' && o.bottom.length < 0.09 && !o.props.some((p) => /bag|tote|envelope|briefcase/i.test(p));
+export const grownClothes = (w: { hat: boolean; skirt: boolean; carried: boolean; jeans: boolean }) => !w.hat && !w.jeans && w.carried;
 /** cuts that read young on a small or slight person */
 export const YOUNG_HAIR = /^(bob|pageboy|pixie|longStraight|centerPart|ponytail|braid|shag|earLength|curlyMid|feathered|flip)$/;
 /** why not, or null: clearly an adult at a glance */

@@ -48,6 +48,7 @@ import { Character, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { mergeHair } from './lodPrep';
+import { grownSeed } from './behind';
 import { CLOTHS, SHAPES, umbrellaMesh } from './umbrella';
 import { JOINT_INDEX as JI } from '../rig';
 import { BakedPool, CROWD_BAKE, JOBS_MAX, onSkirtBones, type BakedMesh, type PictureLoader } from './bakedPool';
@@ -622,7 +623,7 @@ export class CrowdRenderer {
     const street = this.registry?.all.filter((d) => !d.scripted && (d.density?.day ?? 0) + (d.density?.night ?? 0) > 0) ?? [];
     if (fam.kind === 'general' && street.length && !fam.archetype) arch = street[i % street.length].id;
     const ctx = (this.registry?.outfitContext(arch) ?? { archetype: arch }) as Record<string, unknown>;
-    return { i, seed: arch && KIND[arch.replace(/^npc\./, '')] ? personSeed(arch, seed) : seed, kind: fam.kind, ctx, police: fam.kind === 'police', actions: this.q.actions, kits: this.kits, arch: arch ?? fam.kind };
+    return { i, seed: grownSeed(seed, arch), kind: fam.kind, ctx, police: fam.kind === 'police', actions: this.q.actions, kits: this.kits, arch: arch ?? fam.kind };
   }
 
   /**
@@ -792,9 +793,8 @@ export class CrowdRenderer {
     let seed = who ? who.seed : personSeed(a.archetype, own), sig = CrowdRenderer.outfitSig(seed, who?.archetype ?? a.archetype);
     if (!who && !fixed) for (let k = 1; k < 6 && sig && taken.has(sig); k++) { seed = hash2(a.variant, 0xc0ffee + k * 7919); sig = CrowdRenderer.outfitSig(seed, a.archetype); }
     // the kinds (muggers, movers...) keep a body each, of the right sex and age: after the re-roll, which could undo it
-    if (!who && !fixed) { const k = personSeed(a.archetype, seed); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
-    // nobody anyone would take for under 25 (body/adult.ts): the next person of the same sex who isn't
-    if (!who && !fixed && !KIND[a.archetype.replace(/^npc\./, '')]) { const k = adultSeed(seed, this.adultPlace(a) ? (this.heads ? 'scan' : 'own') : undefined); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
+    // and nobody anyone would take for under 25, or for a girl from behind (body/adult.ts, behind.ts): the next person of the same sex who isn't
+    if (!who && !fixed) { const k = grownSeed(seed, a.archetype, this.adultPlace(a) ? (this.heads ? 'scan' : 'own') : undefined); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
     if (sig && who && st.dyeK) sig += `|${st.dyeK}`;
     if (!this.cutHere(who, st)) { st.pending = false; st.retryAt = performance.now() + 250; return; }
     st.outfitSig = sig; st.seed = seed; this.stats.nearAsked++;

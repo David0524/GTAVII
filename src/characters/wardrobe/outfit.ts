@@ -4,6 +4,7 @@
  * Everything is generic: no brands, no logos, no real insignia.
  */
 import { hexToLab, labToHex } from '../face/skinTone';
+import { generateAppearance } from '../body/appearance';
 import { Rng } from '../util/rng';
 import { writtenPerson } from '../persons';
 import { outfitFromText } from '../cast';
@@ -285,6 +286,8 @@ function calm(o: Outfit, seed: number, age: number, male: boolean) {
   if (loudness(s.color) > 0.12) s.color = s.kind === 'sneaker' ? rng.pick([CLOTH.navy, LEATHER.white, '#2c2a2a']) : rng.pick([LEATHER.oxblood, LEATHER.brown]);
   // belts: a third of the men's dress trousers and most women's slacks have none (tab or elastic waists)
   if (!o.dress && o.bottom.belt && o.bottom.kind === 'trousers' && rng.chance(male ? 0.33 : 0.5)) o.bottom.belt = null;
+  // shoes the colour of the skin over them look like bare feet from across the street (oversight, 30 Dec): such a pair is black. (The body's seed is this one's: every caller mixes it so)
+  { const t = hexToLab(generateAppearance((seed ^ 0x5bd1e995) >>> 0).skin.tone), q = hexToLab(s.color); if (Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]) < 18) s.color = LEATHER.black; }
 }
 
 function shoesMen(rng: Rng, age: number, formal: boolean): ShoesDesc {

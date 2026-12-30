@@ -160,7 +160,7 @@ async function main() {
     });
     console.log(quality, 'shade', JSON.stringify(said));
     const round = args.includes('--round'), rows: [string, number[], number, number, number?][] = []; // (--round: five a picture at 4.6 m, from behind, from the side and from the front)
-    if (round) for (const [n, turn] of [['back', Math.PI], ['side', Math.PI / 2], ['front', 0.001]] as const) for (let k = 0; k < ids.length; k += 5) rows.push([`${n}_${k / 5}`, ids.slice(k, k + 5), 4.6, 0.8, turn]);
+    if (round) for (const [n, turn] of [['back', Math.PI], ['side', Math.PI / 2], ['front', 0.001]] as const) { const ref = arg('ref', ''), w = ref ? 4 : 5; for (let k = 0; k < ids.length; k += w) rows.push([`${n}_${k / w}`, [...ids.slice(k, k + w), ...(ref ? [+ref] : [])], 4.6, 0.8, turn]); } // (--ref i: that person stands last in every row, to measure by)
     else for (let k = 0; k < ids.length; k += 4) rows.push([`3m_${k / 4}`, ids.slice(k, k + 4), 3, 0.8]); if (!round) for (let k = 0; k < ids.length; k += 2) rows.push([`1m5_${k / 2}`, ids.slice(k, k + 2), 1.5, 0.62]);
     let id0 = 910000; for (const [name, some, d, wide, turn = 0] of rows) {
       await page.evaluate(([s, dd, ww, i, t]) => (window as any).__set(s, dd, ww, i, t), [some, d, wide, id0, turn] as const); id0 += 10; let st: any = null;
