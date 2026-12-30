@@ -76,3 +76,5 @@ A pass: one full run without help, all answers, a failure with Retry, quit and C
 | M11 | runs 4 and 5 | none to choose | run 2 | run 4 | open |
 | M12 | runs 3, 5 and v9 | runs 2 and 3 | run 2 | run 5 | v9, all but o3b |
 | M8 | waits for the solid roof and the ladders | | | | |
+
+To place once a set stands on the new city (food-74, 30 December): Ma's dinner in M7 o2b and o3, `interior.carmen_apartment`, table top y 11.586: `pernil` (-0.27, 6.43, yaw 1.75), `pernil_plate` at (-0.88, 6.43, yaw -1.57), (-0.60, 6.68, yaw 0), (-0.60, 6.18, yaw 3.14); `pernil_plate_end` after the talk. The room's own plates and blue pot must be off the table then (interiors 2).
