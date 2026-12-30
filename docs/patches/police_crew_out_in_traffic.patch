@@ -1,0 +1,33 @@
+diff --git a/src/gameplay/police/police.ts b/src/gameplay/police/police.ts
+index 49955116e..da52365a2 100644
+--- a/src/gameplay/police/police.ts
++++ b/src/gameplay/police/police.ts
+@@ -51,7 +51,7 @@ export interface Unit {
+   /** when he set out for the point he searches (s of his search) */
+   ptAt?: number;
+   /** an officer who has got out of this car (unit id) */
+-  crewOf?: string;
++  crewOf?: string; /** s its car has stood in traffic */ stuck?: number;
+   /** the last steps up to a man who stands off the sidewalks (a plaza, the roadway): the sim has no path there and leaves him at the curb, so he walks here on his own */
+   byHand?: boolean; /** since when he is held up (police time) */ heldT?: number;
+   /** a beat cop of the street (ped id) who has been called to duty, and goes back to his beat after */
+@@ -204,6 +204,8 @@ export function needs(tier: number, officerDown = false): Partial<Record<UnitKin
+ /** Cents a corrupt cop expects to look the other way at a given heat. */
+ export const expectedBribe = (heat: number) => Math.round(1000 * Math.max(1, heat) ** 2);
+ 
++/** s a car on a call stands in traffic before its men get out and go on foot */
++export const STUCK = 6;
+ export class Police extends Emitter<PoliceEvents> {
+   readonly reports: Report[] = [];
+   readonly units = new Map<string, Unit>();
+@@ -521,6 +523,10 @@ export class Police extends Emitter<PoliceEvents> {
+       return;
+     }
+     // a man on foot is not arrested through a car window
++    if (r && u.kind.endsWith('car') && !u.crewOf && (u.state === 'enroute' || u.state === 'search' || u.state === 'pursuit')) { // held up in traffic: on foot from here, if it isn't far; and up to a car that is itself stuck ahead of them
++      const at = u.state === 'pursuit' && suspects[0] ? [suspects[0].pos[0], suspects[0].pos[2]] : r.lastKnown, d = Math.hypot(at[0] - u.x, at[1] - u.z), he = u.state !== 'pursuit' || !suspects[0]?.inVehicle || suspects[0].speed < 1;
++      u.stuck = u.speed < 1 && he ? (u.stuck ?? 0) + dt : Math.max(0, (u.stuck ?? 0) - dt); if (u.stuck > STUCK && d < (u.state === 'pursuit' ? 40 : 200)) { u.stuck = 0; this.crewOut(u.id); return; }
++    }
+     if ((u.state === 'approach' || u.state === 'encounter') && u.kind !== 'foot' && u.kind !== 'roadblock' && !u.crewOf && r && suspects[0] && !suspects[0].inVehicle && suspects[0].speed < 3) { const d = Math.hypot(suspects[0].pos[0] - u.x, suspects[0].pos[2] - u.z); if (d < 30 || (d < 60 && u.speed < 3)) { this.crewOut(u.id); return; } }
+     // a drawn gun in plain sight needs no description
+     for (const s of suspects) {
