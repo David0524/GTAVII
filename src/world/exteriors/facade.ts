@@ -690,7 +690,7 @@ function shopPorch(k: Kit, e: number, dir: 1 | -1, w: number, d: number, deep: n
   // the inner side: the show window goes round the corner
   const wx = inBack - inner, wd = back - d, L = Math.hypot(wx, wd), ax = dir > 0 ? inBack : inner, ad = dir > 0 ? back : d, ts = (dir > 0 ? -wx : wx) / L, td = (dir > 0 ? -wd : wd) / L; // (seen from the porch, left to right)
   const T: [number, number] = [F.tx * ts + F.nx * td, F.tz * ts + F.nz * td]; k.f = { ...F, ox: F.ox + F.tx * ax + F.nx * ad, oz: F.oz + F.tz * ax + F.nz * ad, tx: T[0], tz: T[1], nx: -T[1], nz: T[0] };
-  k.grime = 0.6; facing(k, S.base, (m) => k.wall(m, 0, L, yu, sill, 0.01)); k.rgb = [room[0], L / 2, room[2]]; k.uvMap = (s, y) => [s - L / 2, y - 0.55]; k.wall('shopglass', 0, L, sill, top, 0); k.rgb = null; k.uvMap = null;
+  k.grime = 0.6; facing(k, S.base, (m) => k.wall(m, 0, L, yu, sill + 0.04, 0.01)); k.rgb = [room[0], L / 2, room[2]]; k.uvMap = (s, y) => [s - L / 2, y - 0.55]; k.wall('shopglass', 0, L, sill, top, 0); k.rgb = null; k.uvMap = null;
   k.f = F; k.grime = 0.6;
 }
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0, phase = 0, floors: (number | null)[] | null = null) {
