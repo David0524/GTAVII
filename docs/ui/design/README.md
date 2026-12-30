@@ -5,6 +5,11 @@ The current state is [line4_board.jpg](line4_board.jpg), with the decisions of t
 it is not in the game yet. Teddy walks alone there although the words name Mayhew.
 Everything below the rule at the end of this section is the way there.
 
+## Screen shapes ([line6_sizes.jpg](line6_sizes.jpg))
+The prototype fills every shape without bars: Steam Deck (16:10), 21:9 and 4:3. One unit is a 1920th of the width or a 1080th of the height, whichever is less. Words and the line hang on the edges and corners;
+names on the map and prices at the counter hang on their thing in the picture. The map and the counter are rendered with a margin (2560x1440). The smallest words are 25 px at 1080p and 16.7 px on a Deck
+(checked at that size on a normal screen, not on a Deck). At the counter one name is out before the next comes in. The film was cut before this change.
+
 ## Letters ([line4_type.jpg](line4_type.jpg))
 - **Headlines: our own alphabet**, "T74 Line" (`tools/ui/design/type/build.py`). It is drawn with one stroke, like the line: wide bends, flat cuts, set tight, and the dots on the
   i's are the line's stops. All figures share one width, so money and time do not jump. We compared it with League Spartan, Caprasimo, Anton and Gloock.
