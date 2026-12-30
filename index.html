@@ -28,12 +28,12 @@
       /* a version's first start (src/engine/firstStart.ts), plain, in UI design's measures at 1920 x 1080 (The Line, 30 Dec): one stroke grows from the left edge of the
          screen; the number above it is exact, the stroke runs on toward the next step so that it never stands. All of the look is in this block */
       @font-face { font-family: 'T74 Heros'; font-weight: 700; font-display: swap; src: url('%BASE_URL%fonts/T74Heros-700.woff2') format('woff2'); }
-      #loading.first { place-content: center start; justify-items: start; gap: 0; padding-left: 7.8vh; font: 700 max(16px, 2.78vh)/1.45 'T74 Heros', 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #f4ecd8; }
+      #loading.first { place-content: center start; justify-items: start; gap: 0; padding-left: 7.8vh; font: 700 max(16px, 2.78vh)/1.45 'T74 Heros', 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #fff1d8; }
       #loading.first img { width: 56vh; margin: 0 0 5vh -1.08vh; } /* (the drawing's own margin taken off: its edge stands over the text's) */
       #loading.first i { display: none; }
       #loading.first span { color: inherit; min-height: 2.9em; }
       #loading b, #loading em { display: none; }
-      #loading.first em { display: block; font-style: normal; font-variant-numeric: tabular-nums; margin: 3vh 0 1.2vh; }
+      #loading.first em { display: block; font-style: normal; font-variant-numeric: tabular-nums; margin: 3vh 0 1.8vh; }
       #loading.first b { display: block; width: 100vw; height: 3.7vh; margin-left: -7.8vh; background: #ffbe14; transform: scaleX(0); transform-origin: left; transition: transform 2s linear; }
       @media (prefers-reduced-motion: reduce) { #loading.first b { transition: none; } }
       #loading span { color: rgba(224,214,192,.6); }
