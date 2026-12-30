@@ -23,7 +23,7 @@ co_ = L(flat_(176, 84, 78), C(136, 56, 54), smooth(.3, .7, ns(6, 865))); co_ = L
 save_png(f'{out}/case_b.png', np.vstack([np.hstack([sl_, po_]), np.hstack([li_, co_])]))
 A, SAL, KNI, B = (0, 0, .5), (.5, 0, .25), (.75, 0, .25), (.5, .25, .25); q4 = lambda i, j: box(i / 2, j / 2, .5, .5); FULL = box(0, 0, 1, 1)
 # kind: tile, its corner, half sizes of a slice, squareness, ruffle, columns, wet
-KIND = {'corned': (A, q4(0, 0), .068, .047, 2.6, .0032, 2, .80), 'beef': (A, q4(1, 0), .070, .052, 2.3, .0050, 2, .78), 'turkey': (A, q4(0, 1), .072, .050, 2.3, .0026, 2, .60), 'tongue': (A, q4(1, 1), .046, .052, 2.2, .0016, 3, .82), 'salami': (SAL, FULL, .0455, .0455, 2.0, .0010, 3, .74)}
+KIND = {'corned': (A, q4(0, 0), .068, .047, 2.6, .0032, 2, .44), 'beef': (A, q4(1, 0), .070, .052, 2.3, .0050, 2, .46), 'turkey': (A, q4(0, 1), .072, .050, 2.3, .0026, 2, .34), 'tongue': (A, q4(1, 1), .046, .052, 2.2, .0016, 3, .42), 'salami': (SAL, FULL, .0455, .0455, 2.0, .0010, 3, .38)}
 def sliced(kind, deep):
     """rows of slices, each lying on the one before it"""
     tile, uv, rx, ry, sq, ruf, cols, wet = KIND[kind]; seed = sum(map(ord, kind))
