@@ -13,7 +13,7 @@ import type { QualityName } from '../render/textureTiers';
 import { beastGeometry, PLANS, type Species } from './beastMesh';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export interface BeastView { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number; /** radians, nose up: on a trunk */ climb?: number }
+export interface BeastView { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number; /** radians, nose up: on a trunk */ climb?: number; /** and turned about on it: pi, head down */ spin?: number }
 export const SPECIES: Species[] = ['squirrel', 'rat', 'cat', 'dog'];
 const REACH: Record<QualityName, [number, number, number]> = { ultra: [10, 35, 110], high: [8, 28, 90], medium: [6, 20, 65], low: [4, 14, 45] }, CAP = 48;
 /** small ones vanish sooner */
@@ -39,10 +39,10 @@ export class Beasts {
   constructor(private quality: QualityName) {
     this.root.name = 'wildlife:beasts'; if (this.off) return; const furred = quality === 'ultra' || quality === 'high', plain = material(false), hairy = furred ? material(true) : plain;
     for (const s of SPECIES) for (const lv of [0, 1, 2] as const) {
-      const g = new THREE.InstancedBufferGeometry().copy(beastGeometry(s, quality === 'low' && lv === 0 ? 1 : lv, lv ? 0 : { ultra: 12, high: 8, medium: 0, low: 0 }[quality]) as never) as THREE.InstancedBufferGeometry, ib = new THREE.InstancedInterleavedBuffer(new Float32Array(CAP * 24), 24);
+      const g = new THREE.InstancedBufferGeometry().copy(beastGeometry(s, quality === 'low' && lv === 0 ? 1 : lv, lv ? 0 : { ultra: 12, high: 8, medium: 0, low: 0 }[quality]) as never) as THREE.InstancedBufferGeometry, ib = new THREE.InstancedInterleavedBuffer(new Float32Array(CAP * 28), 28);
       const hip = PLANS[s].back.pts[0], neck = PLANS[s].body.find((r) => r[4] > 0) ?? PLANS[s].body[0]; // what the shader turns about, the same for the whole species
       const n = g.attributes.position.count, pivot = new Float32Array(n * 4); for (let k = 0; k < n; k++) pivot.set([hip[0], hip[1], neck[0], neck[1]], k * 4); g.setAttribute('aPivot', new THREE.BufferAttribute(pivot, 4));
-      for (let k = 0; k < 6; k++) g.setAttribute(`iBeast${k}`, new THREE.InterleavedBufferAttribute(ib, 4, k * 4)); g.instanceCount = 0;
+      for (let k = 0; k < 7; k++) g.setAttribute(`iBeast${k}`, new THREE.InterleavedBufferAttribute(ib, 4, k * 4)); g.instanceCount = 0;
       const m = new THREE.Mesh(g, lv ? plain : hairy); m.visible = false; m.frustumCulled = false; m.castShadow = lv < 2 && quality !== 'low'; m.receiveShadow = true; m.name = `wildlife:${s}:${lv}`; this.meshes.push(m); this.bufs.push(ib); this.root.add(m);
     }
   }
@@ -52,9 +52,9 @@ export class Beasts {
     for (const v of views) {
       const s = SPECIES.indexOf(v.species as Species); if (s < 0) continue; const sp = SPECIES[s], d = Math.hypot(v.x - cam.x, v.y - cam.y, v.z - cam.z) / SIZE[sp], lv = d < R[0] ? 0 : d < R[1] ? 1 : d < R[2] ? 2 : 3, k = s * 3 + lv; if (lv === 3 || n[k] >= CAP) continue;
       const m = this.think(v, sp, dt), [coat, under, pattern] = COATS[sp][(v.variant >>> 0) % COATS[sp].length], z = sizeOf(v.species, v.variant);
-      (this.bufs[k].array as Float32Array).set([v.x, v.y, v.z, m.yaw, m.phase % 1, m.amp, m.gait, m.head, m.look, m.tail, m.sit, m.climb, ...coat, pattern, ...under, m.seed, z, m.t % 1000, m.drop, SPECIES.indexOf(sp)], n[k]++ * 24);
+      (this.bufs[k].array as Float32Array).set([v.x, v.y, v.z, m.yaw, m.phase % 1, m.amp, m.gait, m.head, m.look, m.tail, m.sit, m.climb, ...coat, pattern, ...under, m.seed, z, m.t % 1000, m.drop, SPECIES.indexOf(sp), v.spin ?? 0, 0, 0, 0], n[k]++ * 28);
     }
-    this.meshes.forEach((m, k) => { m.geometry.instanceCount = n[k]; m.visible = n[k] > 0; if (n[k]) { const ib = this.bufs[k]; ib.clearUpdateRanges(); ib.addUpdateRange(0, n[k] * 24); ib.needsUpdate = true; } });
+    this.meshes.forEach((m, k) => { m.geometry.instanceCount = n[k]; m.visible = n[k] > 0; if (n[k]) { const ib = this.bufs[k]; ib.clearUpdateRanges(); ib.addUpdateRange(0, n[k] * 28); ib.needsUpdate = true; } });
     if (this.frame % 240 === 0) for (const [id, m] of this.minds) if (this.frame - m.seen > 240) this.minds.delete(id);
   }
   private think(v: BeastView, sp: Species, dt: number): Mind {
@@ -78,7 +78,7 @@ function material(shells: boolean) {
   const rx = (p: any, y: any, z: any, a: any) => { const c = cos(a), s = sin(a), Y = p.y.sub(y), Z = p.z.sub(z); return vec3(p.x, y.add(Y.mul(c).sub(Z.mul(s))), z.add(Y.mul(s).add(Z.mul(c)))); };
   const ry = (p: any, z: any, a: any) => { const c = cos(a), s = sin(a), Z = p.z.sub(z); return vec3(p.x.mul(c).add(Z.mul(s)), p.y, z.add(Z.mul(c).sub(p.x.mul(s)))); };
   m.positionNode = Fn(() => {
-    const A = attribute('iBeast0', 'vec4') as any, G = attribute('iBeast1', 'vec4') as any, H = attribute('iBeast2', 'vec4') as any, C = attribute('iBeast3', 'vec4') as any, U = attribute('iBeast4', 'vec4') as any, E = attribute('iBeast5', 'vec4') as any;
+    const A = attribute('iBeast0', 'vec4') as any, G = attribute('iBeast1', 'vec4') as any, H = attribute('iBeast2', 'vec4') as any, C = attribute('iBeast3', 'vec4') as any, U = attribute('iBeast4', 'vec4') as any, E = attribute('iBeast5', 'vec4') as any, spin = (attribute('iBeast6', 'vec4') as any).x;
     const leg = attribute('aLeg', 'vec4') as any, part = attribute('aPart', 'vec4') as any, pv = attribute('aPivot', 'vec4') as any, p0 = attribute('position', 'vec3') as any, n0 = attribute('normal', 'vec3') as any, O = float(0), TAU = 6.2832;
     const fur = attribute('aFur', 'vec2') as any, comb = normalize(vec3(0, -0.45, 1)); // hair lies back and down, and lifts less toward its tip
     const p = p0.add(n0.mul(fur.x).mul(fur.y).mul(float(1).sub(fur.x.mul(0.35)))).add(comb.mul(fur.x.mul(fur.x)).mul(fur.y).mul(0.75)).toVar(), n = n0.toVar(), isLeg = step(0.00005, leg.x), hind = step(0, leg.z).mul(isLeg), down = leg.w, amp = G.y, bound = G.z;
@@ -97,7 +97,7 @@ function material(shells: boolean) {
     const up = H.z.mul(float(1).sub(hind)).mul(float(1).sub(step(0.001, tl))), fore = isLeg.mul(float(1).sub(hind)).mul(H.z); p.assign(mix(p, rx(p, leg.y, leg.z, fore.mul(-0.9)), fore)); const lift = up.mul(1.02); p.assign(rx(p, pv.x.mul(0.55), pv.y, lift)); n.assign(rx(n, O, O, lift)); const back = nk.mul(H.z).mul(-0.85); p.assign(mix(p, rx(p, pv.x.mul(0.55).add(pv.w.sub(pv.y).abs().mul(0.86)), pv.y.sub(pv.x.mul(0.5)), back), nk.mul(H.z))); n.assign(rx(n, O, O, back));
     p.y.subAssign(H.z.mul(pv.x).mul(0.38).mul(float(1).sub(down))); // haunches down
     vP.assign(p0); vF.assign(vec3(fur, E.w)); vS.assign(part); vC.assign(C); vU.assign(U);
-    const world = (q: any) => ry(rx(q, O, O, H.w), O, A.w); normalLocal.assign(normalize(world(n))); return world(p.mul(E.x)).add(A.xyz);
+    const world = (q: any) => ry(rx(ry(q, O, spin), O, O, H.w), O, A.w); normalLocal.assign(normalize(world(n))); return world(p.mul(E.x)).add(A.xyz);
   })();
   // coat: clumps and hairs laid along the body, a pale underside that blends in, then the markings. fine = hairs to the meter: a squirrel's are finer than a dog's
   const seed = vU.w, kind = vC.w, near = (v: any, k: number) => step(abs(v.sub(k)), 0.5), is = (k: number) => near(kind, k), sk = (k: number) => near(vS.z, k), q = vP, fine = mix(float(1500), float(1050), smoothstep(0, 3, vF.z)), big = mx_noise_float(q.mul(9).add(seed.mul(31)));
