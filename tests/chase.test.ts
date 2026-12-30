@@ -174,3 +174,15 @@ test('where the roofs stand the street door round the corner is no way out, and 
     Object.assign(r.p, { x: q.x, y: 0, z: q.z }); r.run(3); assert.equal(r.cur(), 'o5', 'over the roofs and in');
   }
 });
+
+test('a drive behind a truck ends with the dark, and he stands where it goes on; the next step waits for it (M15 o7)', async () => {
+  const def = read('content/missions/brownout.json') as MissionDef, k = def.objectives.findIndex((o) => o.id === 'o7'), end = at('W 33rd St & 9th Ave')!, r = rig(def, () => st({ x: end.x, z: end.z, distance: 12, state: 'arrived', visible: true })), host = (r.rt as unknown as { host: MissionHost }).host, to: number[][] = []; let go = () => {};
+  host.carryTo = (x, z) => { to.push([x, z]); return new Promise((y) => { go = () => y(true); }); }; Object.assign(r.p, end, { inCar: true }); r.rt.begin(def, k); r.run(6);
+  const w = at('loc.varelas_loft')!; assert.deepEqual(to, [[w.x, w.z]], 'once, to the dock'); assert.equal(r.cur(), 'o7', 'still dark'); go(); await new Promise((y) => setImmediate(y)); assert.equal(r.cur(), 'o8');
+});
+
+test('the dark waits till he has said his say on the drive (M15 o7, the ice is there before the last line)', async () => {
+  const def = read('content/missions/brownout.json') as MissionDef, k = def.objectives.findIndex((o) => o.id === 'o7'), end = at('W 33rd St & 9th Ave')!, from = { x: end.x, z: end.z - 345 }; const r = rig(def, () => st({ ...from, distance: 12, visible: true })), host = (r.rt as unknown as { host: MissionHost }).host; let dark = 0, asked = 0;
+  host.carryTo = () => { dark++; return new Promise(() => {}); }; host.loadDialogue = (q: string) => { if (q === 'dlg.m15_ice_drive') asked++; return new Promise(() => {}); }; Object.assign(r.p, from, { inCar: true }); r.rt.begin(def, k); r.run(4); assert.equal(asked, 0);
+  r.set(st({ x: end.x, z: end.z - 200, distance: 12, visible: true })); Object.assign(r.p, { z: end.z - 212 }); r.run(2); assert.equal(asked, 1, 'on the way'); r.set(st({ ...end, distance: 12, visible: true, state: 'arrived' })); Object.assign(r.p, { z: end.z - 12 }); r.run(10); assert.equal(dark, 0, 'he is still speaking'); r.run(30); assert.equal(dark, 1, 'but not for ever');
+});

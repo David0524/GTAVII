@@ -5424,6 +5424,14 @@
     "l3": "char.delphine_moore"
    }
   },
+  "dlg.m15_ice_drive": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self",
+    "l4": "self"
+   }
+  },
   "dlg.sys_lawyer_n": {
    "to": {
     "l1": "char.nick_varelas",
