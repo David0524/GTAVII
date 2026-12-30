@@ -40,7 +40,10 @@ The style guide says "avenues are sodium orange"; the game shows blue-green. Wha
 - **W 42nd, spring 1975: not orange.** Lamps have white cores and the road under them is gray to blue-green (0.67 : 0.97 : 1). Their pink rim is no proof of sodium: the headlights in the same picture have it too, it comes from the film. So **mercury there, likely.**
 - **Times Square, winter 1972-73** ([a film of December 1972 is playing](https://cinematreasures.org/theaters/2945/photos/463307)): lamps white.
 
-**Advice:** W 42nd and Times Square mercury. Sixth Avenue sodium. Fifth, Eighth, Seventh, W 23rd, W 34th: open, leave mercury until something better is found. **Never mix both kinds along one block;** change at a corner. The style guide's line should not be followed as it stands; whose decision that is, I leave to oversight.
+**Decided by oversight, December 30, 2026:** mercury everywhere, **only Sixth Avenue sodium, marked probable,** and the style guide's line is corrected.
+- **Which blocks:** the source speaks of the whole Avenue of the Americas and names no block. So: Sixth Avenue's own lamps along its whole length on our map, both sides, corner lamps that stand on the avenue included. Lamps on the side streets, on Broadway and on the squares it crosses (Herald, Greeley) stay mercury. The square is my reading, not a find.
+- **Never both kinds inside one block;** change at the corner.
+- Fifth, Seventh, Eighth, Ninth, W 23rd, W 34th: no evidence either way; mercury by decision, not by proof.
 
 ## For the renderer
 

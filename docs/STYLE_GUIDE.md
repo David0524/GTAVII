@@ -65,8 +65,8 @@ and UI. Code mirror (Phase 3): `src/style/palette1974.ts`.
 | `marquee.cream` | `#efe3c4` | Backlit changeable-letter panels `[554297]` |
 | `neon.red` | `#ff3b2f` | **(verify)** night pass |
 | `neon.pink` | `#ff6fa8` | **(verify)** night pass |
-| `sodium` | `#ff9a3c` | Avenue streetlights, about 2000 K **(verify)** |
-| `mercury` | `#bfe6d8` | Older side-street fixtures, about 4000 K blue-green **(verify)** |
+| `sodium` | `#ff9a3c` | Street lamps on Sixth Avenue only (probable), about 2100 K |
+| `mercury` | `#bfe6d8` | Street lamps everywhere else, blue-green white, 4000 K (coated) to 5900 K (clear) |
 | `car.brown` | `#5a3326` | `[549851]` |
 | `car.maroon` | `#4a1f22` | `[549882]` |
 | `car.cream` | `#d8cdb4` | `[549863]` |
@@ -164,8 +164,9 @@ For pedestrian archetypes (sim) and wardrobe briefs (narrative).
   orange piece. Denim is dark and faded.
 
 ## 8. Night, neon and rain **(verify: night reference pass pending)**
-- Avenues are sodium orange; some side streets are mercury blue-green. The mix of the two is
-  the signature look.
+- Street lamps are mercury, blue-green white. Only Sixth Avenue is sodium orange, probably since
+  1968; the change happens at the corner, never inside a block. Sources and what is open:
+  `docs/research/buildings/NIGHT_WHITES.md` (oversight's decision of December 30, 2026).
 - Neon and marquee bulbs bloom into haze (halation, §1), and wet asphalt mirrors them in long
   vertical streaks.
 - Windows at night are mostly warm incandescent; some flicker blue from TVs; offices are cool

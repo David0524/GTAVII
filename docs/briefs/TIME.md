@@ -11,7 +11,7 @@ time will change when you start the mission. You can sleep in your bed to turn n
   offset already in Atmosphere), dawn haze, the hard midday glare of a heatwave, golden hour down the
   crosstown streets, dusk, and night.
 - **Night is a showcase:**
-  - sodium-vapour streetlights (orange) beside older mercury lamps (blue-green);
+  - mercury street lamps (blue-green white); sodium (orange) on Sixth Avenue only, probable;
   - neon on the Deuce and in bar windows; lit rooms behind windows (Interiors Tier C) switching
     on and off on schedules;
   - headlights and tail-lights, the glow from subway gratings, wet streets reflecting it all after
