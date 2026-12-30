@@ -3,6 +3,7 @@
  *   npx tsx tools/load/pipelines.ts --dist=dist --out=a.json [--quality=high] [--seconds=20] [--compare=b.json]
  * --into=<build>: the list goes into that build, data/pipelines/<quality>.json.gz, for src/engine/firstStart.ts (recorded with ?prepare=0).
  * --twice: times of a first start with that list and of the next one, same player, beside one without.
+ * --shots=<path>: a picture every 6 s until the menu.
  * --compare: how many of these another run has word for word (only those can be prepared at first start and found again).
  */
 import crypto from 'node:crypto';
@@ -27,25 +28,25 @@ export function listOf(r: Record_) {
 }
 async function main() {
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'pipes-'));
+  const srv = await startServer(path.resolve(arg('dist', 'dist')), { mbit: 0, rttMs: 0 }); // one address for all runs: what the player's browser keeps hangs on it
   const run = async (qs: string, prof: string) => {
-    const srv = await startServer(path.resolve(arg('dist', 'dist')), { mbit: 0, rttMs: 0 });
     const b = await chromium.launchPersistentContext(prof, { viewport: { width: 640, height: 360 }, args: [`--ignore-certificate-errors-spki-list=${srv.spki}`, '--autoplay-policy=no-user-gesture-required', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist'] });
     const p = await b.newPage(); p.setDefaultTimeout(900_000); await p.addInitScript('globalThis.__name = (f) => f;');
     await p.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') }); await p.addInitScript({ path: path.join(import.meta.dirname, 'pipelinesProbe.js') });
     await p.addInitScript(() => { const P = (globalThis as any).GPURenderPassEncoder?.prototype; if (P) for (const m of ['draw', 'drawIndexed']) P[m] = () => {}; });
     await p.goto(`${srv.url}?quality=${arg('quality', 'high')}&seed=1974&autoq=0&adaptive=0${qs}`, { waitUntil: 'commit' });
     const has = (k: string) => p.evaluate((n) => !!(window as any).__T74?.load?.marks?.some(([m]: [string]) => m === n), k);
-    while (!(await has('title-ready'))) await p.waitForTimeout(250);
+    let shot = 0; while (!(await has('title-ready'))) { await p.waitForTimeout(250); if (arg('shots', '') && ++shot % 24 === 0) await p.screenshot({ path: `${arg('shots', '')}-${shot / 24}.png` }).catch(() => undefined); }
     await p.waitForTimeout(+arg('menu', '0') * 1000);
     await p.getByRole('button', { name: /^New game/ }).first().click();
     while (!(await has('playable'))) { if (await has('cutscene')) { await p.keyboard.down('Enter'); await p.waitForTimeout(3000); await p.keyboard.up('Enter'); } await p.waitForTimeout(300); }
     await p.waitForTimeout(+arg('seconds', '20') * 1000);
-    const r = await p.evaluate(() => { const W = (window as any).__pipes; return { pipes: W.list, texts: [...W.texts.keys()], drew: String((window as any).__T74.backend), ...((m: [string, number][], f) => { const at = (k: string) => m.find(([n]) => n === k)?.[1] ?? NaN; return { menu: at('title-ready') / 1000, play: (at('playable') - at('new-game')) / 1000, prepared: f ? `${f.done} of ${f.all}${f.first ? ', first start' : ''}` : '-' }; })((window as any).__T74.load.marks, (window as any).__T74.firstStart) }; }) as Record_ & { drew: string; menu: number; play: number; prepared: string }; await b.close(); srv.stop();
+    const r = await p.evaluate(() => { const W = (window as any).__pipes; return { pipes: W.list, texts: [...W.texts.keys()], drew: String((window as any).__T74.backend), ...((m: [string, number][], f) => { const at = (k: string) => m.find(([n]) => n === k)?.[1] ?? NaN; return { menu: at('title-ready') / 1000, play: (at('playable') - at('new-game')) / 1000, prepared: f ? `${f.done} of ${f.all}${f.first ? ', first start' : ''}` : '-' }; })((window as any).__T74.load.marks, (window as any).__T74.firstStart) }; }) as Record_ & { drew: string; menu: number; play: number; prepared: string }; await b.close();
     return r;
   };
   const say = (n: string, r: Awaited<ReturnType<typeof run>>) => console.log(`${n}: menu after ${r.menu.toFixed(1)} s, click to play ${r.play.toFixed(1)} s, prepared ${r.prepared}`);
-  if (process.argv.includes('--twice')) { say('without', await run('&prepare=0', prof)); fs.rmSync(prof, { recursive: true, force: true }); say('first start', await run('', prof)); say('next start', await run('', prof)); process.exit(0); }
-  const r = await run('&prepare=0', prof); fs.rmSync(prof, { recursive: true, force: true }); say('recorded', r);
+  if (process.argv.includes('--twice')) { say('without', await run('&prepare=0', prof)); fs.rmSync(prof, { recursive: true, force: true }); say('first start', await run('', prof)); say('next start', await run('', prof)); srv.stop(); process.exit(0); }
+  const r = await run('&prepare=0', prof); fs.rmSync(prof, { recursive: true, force: true }); srv.stop(); say('recorded', r);
   if (!/webgpu/i.test(r.drew)) { console.log('FAIL drawn with', r.drew); process.exit(2); }
   if (arg('into', '')) { const l = listOf(r), d = path.join(arg('into', ''), 'data/pipelines'); fs.mkdirSync(d, { recursive: true }); const z = zlib.gzipSync(JSON.stringify(l), { level: 9 }); fs.writeFileSync(path.join(d, `${arg('quality', 'high')}.json.gz`), z); console.log(`list ${l.id}: ${l.pipes.length} pipelines, ${(z.length / 1e6).toFixed(1)} MB`); }
   if (arg('out', '')) fs.writeFileSync(arg('out', ''), JSON.stringify(r));
