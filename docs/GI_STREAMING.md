@@ -108,12 +108,8 @@ lie in the folder before that: what is not listed is never fetched.
 need 42nd's buildings. Engine 9.4.6 changes houses in every block: bake again after it is merged, `npx tsx tools/gi/rebake.mts --since <the commit before it>`.
 
 | block | entry for blocks.json | baked with | full / coarse |
-|---|---|---|---|
-| corwin | `{"id":"corwin","box":[-440,-808,-120,-552]}` | same tree | 1.87 / 0.17 MB |
-| w23 | `{"id":"w23","box":[-440,-284,-136,80]}` | same tree | 2.34 / 0.23 MB |
 | times42 | `{"id":"times42","box":[-712,-1676,-424,-1328]}` | same tree | 2.50 / 0.22 MB |
 | timesnorth | `{"id":"timesnorth","box":[-720,-1868,-488,-1676]}` | same tree | 1.25 / 0.12 MB |
-| w28 | `{"id":"w28","box":[-440,-552,-136,-284]}` | same tree | 2.19 / 0.20 MB |
 | madison | `{"id":"madison","box":[-136,-284,184,80]}` | integration 82b801d8c, 12-25 | 3.18 / 0.25 MB |
 | corwin | `{"id":"corwin","box":[-440,-808,-120,-552]}` | integration 82b801d8c, 12-25 | 1.87 / 0.17 MB |
 | w23 | `{"id":"w23","box":[-440,-284,-136,80]}` | integration 82b801d8c, 12-25 | 2.34 / 0.23 MB |

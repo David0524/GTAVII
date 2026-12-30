@@ -700,7 +700,7 @@ export function setVehicleEnvironmentIntensity(k: number, sky = 1) {
   // the street lights' panorama once they are mostly on (engine: k = 1 - 0.88 lightsOn), with some hysteresis
   if (k < 0.5) setVehicleEnvironmentNight(true); else if (k > 0.62) setVehicleEnvironmentNight(false);
   if (k < 0.9 && k >= 0.5) prepareVehicleEnvironment(1); // dusk: the night floats (8 MB, freed on upload) at idle
-  dayK.value = k; vehEnvK = k * sky; lacquerK.value = vehEnvK;
+  dayK.value = k; vehEnvK = k * sky; lacquerK.value = vehEnvK; (cabinCloud as unknown as { value: number }).value = sky;
   for (const [m, base] of envMats) m.envMapIntensity = base * vehEnvK;
 }
 /** Register a material for the car reflection panorama (the instanced traffic and parked proxies use it too). */
@@ -816,6 +816,8 @@ function vinylBuild(col: N, scanned: boolean) {
  * Replace with the engine's probes when they land (setCabinDaylight(0) disables it).
  */
 const cabinDay = frameUniform(1);
+// the fill is set for a clear noon: under cloud the eye opens up to eight times further, and the seats glowed (setVehicleEnvironmentIntensity)
+const cabinCloud = frameUniform(1);
 /** The cabin daylight level (1 by day … 0.15 at night) as a node, for cabins lit their own way (the coach's interior). */
 export function cabinDaylightNode() { return cabinDay; }
 export function setCabinDaylight(day: number) { (cabinDay as unknown as { value: number }).value = day; }
@@ -840,7 +842,7 @@ function cabinOcc(floorY: N, k: N): N {
 function cabinFillE(fill: N, strength: number): N {
   const y: N = positionLocal.y;
   const window: N = float(0.35).add(smoothstep(float(0.25), float(1.15), y).mul(0.65)); // brighter near the glass
-  return fill.mul(cabinDay as N).mul(window).mul(strength);
+  return fill.mul(cabinDay as N).mul(cabinCloud as N).mul(window).mul(strength);
 }
 
 let NEUTRAL_CAV: THREE.Data3DTexture | undefined;

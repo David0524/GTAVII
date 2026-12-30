@@ -20,7 +20,7 @@ const P = postUniforms;
 const FILM = { grade: P.gradeAmount.value, bloom: P.bloomStrength.value, vignette: P.vignette.value, halation: P.halation.value, grain: P.grain.value };
 const NEUTRAL = { grade: 0, bloom: 0.05 /* what the eye itself scatters round neon and lamps: more lays a veil over the whole front, none looks painted (docs/look/bloom.jpg) */, vignette: 0, halation: 0, grain: 0 };
 const MERCURY_FILM = MERCURY_RGB.clone();
-const MERCURY_TRUE = new THREE.Color(0.66, 0.9, 0.84); // coated mercury vapour, same luminance as the pre-cooled one
+const MERCURY_TRUE = new THREE.Color(0.75, 0.88, 0.82); // coated mercury vapour as an eye half adapted to it sees it, same luminance as the pre-cooled one (0.66, 0.9, 0.84 left the asphalt green)
 const LOOKS = {
   film: { post: FILM, tone: THREE.ACESFilmicToneMapping, punch: null },
   hdr: { post: NEUTRAL, tone: THREE.AgXToneMapping, punch: { pow: 1.2, sat: 1.25 } },
