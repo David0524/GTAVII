@@ -36,7 +36,7 @@ function dropSheet(key: string) { const e = sheets.get(key); if (e && --e.users 
 /** clear glasses: radius at the foot and the rim, height, and where the wall above the foot begins (tools/food/more.py) */
 const GLASSES: Record<string, readonly [number, number, number, number]> = { highball: [0.0275, 0.0315, 0.138, 0.01], beer_short: [0.0265, 0.0335, 0.098, 0.01] };
 /** what steams: where the steam leaves the dish (its own frame), how wide, how high it is seen (m) */
-const HOT: Record<string, readonly [number, number, number, number, number]> = { coffee: [0, 0.075, 0, 0.034, 0.17], cup_held: [0, 0.02, 0.05, 0.034, 0.15], beef_soup: [0.048, 0.060, -0.006, 0.060, 0.26], coffee_paper: [0, 0.078, 0, 0.032, 0.16], steam_meats: [0, 0.10, 0, 0.30, 0.34], well_franks: [0, 0.02, 0, 0.11, 0.24] };
+const HOT: Record<string, readonly [number, number, number, number, number]> = { coffee: [0, 0.072, 0, 0.046, 0.125], cup_held: [0, 0.018, 0.05, 0.046, 0.115], beef_soup: [0.048, 0.058, -0.006, 0.075, 0.17], coffee_paper: [0, 0.076, 0, 0.042, 0.12], steam_meats: [0, 0.10, 0, 0.30, 0.30], well_franks: [0, 0.02, 0, 0.13, 0.20] };
 export class FoodSet {
   readonly object = new THREE.Group();
   private mesh: THREE.Mesh | null = null; private shade: THREE.Mesh | null = null; private steps: number[]; private table = lightTable(); private dish: Dish[] = []; private sheet = ''; private gone = false; private lightAge = 1; private eye = new THREE.Vector3(); private tmp = new THREE.Vector3();

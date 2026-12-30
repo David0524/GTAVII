@@ -150,4 +150,5 @@ for name in sys.argv[3:] or D_:
     for k in range(3): it, on = D_[name](k); own = [q[0] for q in it if not q[0].name.startswith(skip)]; t = bvh(own); res.append(join([arrays(o, tl, t, w, s, (lambda P, N_, q=o.name.split('.')[0]: np.maximum(openness(t, P, N_), .45 if q in ('water', 'yolk') else .06))) for o, tl, w, s in it]))
     ft = None
     if on == 'paper': pv = co(D_[name](2)[0][0][0]); hx, hz = abs(pv[:, 0]).max(), abs(pv[:, 1]).max(); e_ = .27 * (min(hx, hz) + .003) / 1.27; ft = [[0, 0, hx + .003 - e_, hz + .003 - e_]]
+    if name == 'beef_soup': ft = [[.048, -.006, .0600, .0600], [-.080, -.010, .0400, .0400]]          # two bowls, two shades, each as wide as it looks from a chair
     write_dish(f'{out}/{name}.bin', name, res, 'more', dict(feet=ft) if ft else {})

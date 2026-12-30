@@ -35,10 +35,12 @@ export function steamMaterial(light: { value: THREE.Color }): THREE.MeshBasicNod
   const foot: N = modelWorldMatrix.mul(vec4(positionLocal, 1)).xyz, to: N = cameraPosition.sub(foot), flat: N = normalize(vec3(to.x, 0, to.z)), right = vec3(flat.z, 0, flat.x.negate());
   const off: N = right.mul(v.x.mul(v.z).mul(v.y.mul(0.9).add(1))).add(vec3(0, v.y.mul(v.w), 0));
   m.positionNode = positionLocal.add(vec4(off, 0).mul(modelWorldMatrix).xyz);   // (the set is only turned, never scaled: its inverse is the matrix read the other way)
-  const x: N = varying(v.x), y: N = varying(v.y), up: N = y.mul(5.2).sub(t.mul(0.85)).add(s), sway: N = up.sin().mul(0.20).add(up.mul(2.3).add(s.mul(1.7)).sin().mul(0.11)).mul(y.mul(1.5).add(0.15));
-  const thread = (at: number, w: number, ph: number): N => { const d: N = x.sub(at).sub(sway.mul(1 + ph * 0.3)).div(y.mul(0.30).add(w)), tear: N = y.mul(7.5 + ph).sub(t.mul(1.25 + ph * 0.1)).add(s.mul(2.1)).add(ph * 2).sin().mul(0.42).add(0.58); return d.mul(d).negate().exp().mul(tear); };
-  const a: N = thread(-0.34, 0.13, 0).add(thread(0.30, 0.16, 1)).add(thread(0.02, 0.24, 2).mul(0.6));
-  m.colorNode = uniform(light.value).mul(0.95); m.opacityNode = clamp(a, 0, 1).mul(smoothstep(0.0, 0.14, y)).mul(float(1).sub(y).pow(1.4)).mul(smoothstep(1.0, 0.7, x.abs())).mul(0.28); m.name = 'food_steam'; return m;
+  const x: N = varying(v.x), y: N = varying(v.y), u: N = y.mul(6.4).sub(t.mul(0.75)).add(s);
+  // a thin sheet: it leaves the cup narrow, bends within a hand's breadth, curls, splits into threads and is gone
+  const bend: N = u.sin().mul(0.42).add(u.mul(2.2).add(s.mul(1.7)).sin().mul(0.20)).mul(y.pow(0.8)), d: N = x.sub(bend).div(y.mul(0.34).add(0.10));
+  const curl: N = d.mul(3.1).add(u.mul(1.9)).add(d.mul(d).mul(0.9)).add(s.mul(3)).sin(), threads: N = curl.mul(0.5).add(0.5).pow(1.6).mul(0.85).add(0.15), hole: N = y.mul(11).sub(t.mul(1.5)).add(x.mul(2.6)).add(s.mul(2.3)).sin().add(y.mul(19).sub(t.mul(2.1)).sub(x.mul(4.3)).add(s).sin().mul(0.6));
+  const torn: N = mix(float(1), smoothstep(-0.7, 0.8, hole), smoothstep(0.05, 0.55, y));
+  m.colorNode = uniform(light.value).mul(0.95); m.opacityNode = d.mul(d).negate().exp().mul(threads).mul(torn).mul(smoothstep(0.0, 0.10, y)).mul(float(1).sub(y).pow(1.5)).mul(smoothstep(1.0, 0.75, x.abs())).mul(0.46); m.name = 'food_steam'; return m;
 }
 
 /** the wall of a bar glass: nothing seen straight on, a pale edge where it turns away. `light`: a white card in this place */
@@ -75,9 +77,9 @@ export function foodMaterial(sheet: THREE.Texture, table: THREE.DataTexture, o: 
   // bare steel shows the room itself: bright ceiling, a dark line where the walls meet the counter, the lamp as a hard spot
   const plain: N = mix(down.mul(0.45), up.mul(1.75), smoothstep(0.02, 0.42, R.y)).mul(float(1).sub(smoothstep(0.16, 0.02, R.y.sub(0.52).abs()).mul(0.38))).add(key.mul(smoothstep(0.955, 0.995, dot(R, L)).mul(5)).mul(open));
   // the ceiling's lamps, found by following the mirrored ray up 2.6 m: a spot that moves with you on coffee, glaze, yolk and steel
-  const up_ = positionWorld.xz.add(R.xz.mul(float(2.6).div(max(R.y, 0.1)))), cell: N = fract(up_.div(2.3).add(vec2(0.31, 0.12))).sub(0.5).mul(2.3), globe: N = o.low ? float(0) : smoothstep(0.17, 0.10, cell.length()).mul(smoothstep(0.34, 0.55, R.y)).mul(smoothstep(0.16, 0.05, max(dFdx(up_).length(), dFdy(up_).length()))).mul(max(steel, smoothstep(0.80, 0.93, wet).mul(smoothstep(0.08, 0.25, thin))))   /* not on a plate: its rings break the lamp into strokes */.mul(a.x).mul(mix(float(8), float(2.2), steel));
+  const up_ = positionWorld.xz.add(R.xz.mul(float(2.6).div(max(R.y, 0.1)))), cell: N = fract(up_.div(2.3).add(vec2(0.31, 0.12))).sub(0.5).mul(2.3), globe: N = o.low ? float(0) : smoothstep(0.17, 0.10, cell.length()).mul(smoothstep(0.34, 0.55, R.y)).mul(smoothstep(0.16, 0.05, max(dFdx(up_).length(), dFdy(up_).length()))).mul(max(max(steel, smoothstep(0.80, 0.93, wet).mul(smoothstep(0.08, 0.25, thin))), smoothstep(0.955, 0.966, wet).mul(smoothstep(0.90, 0.97, Ng.y)).mul(0.7)))   /* not on a plate: its rings break the lamp into strokes */.mul(a.x).mul(mix(float(8), float(2.2), steel));
   // a still liquid mirrors the lit ceiling with its tile joints, and below its edge the darker wall
-  const tile = fract(up_.div(0.62)).sub(0.5).abs(), joint: N = smoothstep(0.455, 0.485, max(tile.x, tile.y)), still: N = o.low ? float(0) : smoothstep(0.955, 0.966, wet).mul(float(1).sub(steel)).mul(smoothstep(0.90, 0.97, Ng.y)), sky: N = up.add(key).mul(smoothstep(0.36, 0.40, R.y)).mul(float(1).sub(joint.mul(0.55))).mul(still).mul(1.35);
+  const tile = fract(up_.div(0.62)).sub(0.5).abs(), joint: N = smoothstep(0.455, 0.485, max(tile.x, tile.y)), still: N = o.low ? float(0) : smoothstep(0.955, 0.966, wet).mul(float(1).sub(steel)).mul(smoothstep(0.90, 0.97, Ng.y)), sky: N = up.add(key).mul(smoothstep(0.36, 0.40, R.y)).mul(float(1).sub(joint.mul(0.55))).mul(still).mul(0.42);
   const mirror = mix(room, plain, steel).add(key.mul(globe)).add(sky).mul(FE).mul(clamp(ao.mul(ao).add(ao).mul(0.5), 0, 1)).mul(wet.mul(0.8).add(0.35));
   mat.colorNode = alb.mul(soft.add(key.mul(lit).mul(1.48))).mul(steel.mul(-0.92).add(1)).add(through).add(spec).add(mirror);
   void positionLocal; void normalLocal; void vec2;

@@ -44,7 +44,7 @@ def spoon(m, n):
 N = 1024; g = (np.arange(N) + .5) / N; U, V_ = np.meshgrid(g, g); n1, n2, n3 = noise(N, 6, 1), noise(N, 40, 2), noise(N, 150, 3, 2); pic = np.ones((N, N, 3)) * [.87, .86, .825]; pic *= (.985 + .03 * n1)[..., None]
 line = lambda a, b: smooth(a - .0012, a + .0012, V_) * (1 - smooth(b - .0012, b + .0012, V_)); m = np.maximum(line(.066, .082), line(.092, .0955)) * (V_ < .3) * (.9 + .1 * n2); pic = pic * (1 - m[..., None]) + C(38, 82, 58) * m[..., None]
 drip = smooth(.40, .455, V_) * smooth(.475, .458, V_) * .30 * smooth(.35, .6, n1) + np.exp(-((V_ - .452) / .003) ** 2) * .35 * (n2 > .4); pic = L(pic, C(150, 104, 62), np.clip(drip, 0, .8))
-q = np.hypot(U - .25, V_ - .75) / .24; cof = L(np.ones((N, N, 3)) * C(36, 18, 9), C(74, 40, 18), smooth(.90, 1.0, q)); film = smooth(.5, .75, noise(N, 22, 7)) * smooth(.2, .9, q) * .12; cof = L(cof, C(120, 84, 52), film); rng = np.random.default_rng(4)
+q = np.hypot(U - .25, V_ - .75) / .24; cof = L(np.ones((N, N, 3)) * C(54, 25, 11), C(142, 66, 28), smooth(.84, 1.0, q)); film = smooth(.5, .75, noise(N, 22, 7)) * smooth(.2, .9, q) * .12; cof = L(cof, C(120, 84, 52), film); rng = np.random.default_rng(4)
 fm = smooth(.885, .945, q + .03 * (noise(N, 26, 13) - .5)); cof = L(cof, C(150, 104, 64), fm * .85)          # a thin brown foam where it meets the cup
 for _ in range(110):
     a = rng.normal(2.2, .5) if rng.random() < .7 else rng.uniform(0, 6.28); r = rng.uniform(.90, .975); s = rng.uniform(.0025, .0075); d = np.hypot(U - .25 - .24 * r * math.cos(a), V_ - .75 - .24 * r * math.sin(a)); cof = L(cof, C(158, 112, 70), np.exp(-((d - s) / .0011) ** 2) * .8)
@@ -52,7 +52,7 @@ pic = np.where(((U < .5) & (V_ > .5))[..., None], cof, pic); st = (U > .5) & (V_
 sq = np.hypot(U - .75, V_ - .8) / .185; sp = np.ones((N, N, 3)) * [.87, .86, .825]; ln = (abs(sq - .90) < .022) | (abs(sq - .955) < .006); sp = np.where(ln[..., None], C(38, 82, 58), sp); slop = smooth(.60, .66, noise(N, 9, 12)) * smooth(.62, .50, sq); sp = L(sp, C(120, 72, 34), slop * .8); pic = np.where(((U > .5) & (V_ > .6))[..., None], sp, pic)
 def saucer(seg, idx=None):
     P = SAU if idx is None else [SAU[k] for k in idx]; o = plate(P, seg, .0762); l = o.data.uv_layers[0]; u = uvs(o); l.data.foreach_set('uv', ((u - .5) * 2 * .185 + [.75, .8]).ravel()); return o
-def scene(k): o_, i_ = cup([44, 18, 9][k], k > 0); return [o_, i_, handle([14, 7, 4][k], [9, 5, 3][k]), coffee([5, 2, 1][k], [44, 18, 9][k]), spoon([22, 9, 4][k], [5, 3, 2][k]), saucer([44, 18, 9][k], None if k == 0 else [0, 1, 4, 5, 6, 8, 11, 14] if k == 1 else [0, 4, 6, 11])]
+def scene(k): o_, i_ = cup([64, 28, 9][k], k > 1); return [o_, i_, handle([14, 7, 4][k], [9, 5, 3][k]), coffee([5, 1, 1][k], [64, 28, 9][k]), spoon([22, 9, 4][k], [5, 3, 2][k]), saucer([64, 20, 9][k], None if k == 0 else [0, 1, 4, 5, 6, 8, 11, 14] if k == 1 else [0, 4, 6, 11])]
 def right(o, inside=False):
     V = co(o); vn = np.array([v.normal[:] for v in o.data.vertices]); d = (vn[:, :2] * V[:, :2]).sum()
     if (d < 0) != inside: o.data.flip_normals()
