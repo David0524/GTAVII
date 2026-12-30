@@ -514,7 +514,8 @@
    "floor": 0,
    "building": "498 7 AVENUE",
    "open": true,
-   "clear": 4
+   "clear": 2.2,
+   "blockedBy": "meter"
   },
   {
    "id": "bay_1896_2",
@@ -2242,7 +2243,8 @@
    "width": 2.97,
    "floor": 0,
    "building": "310 WEST 39 STREET",
-   "clear": 4
+   "clear": 3.9,
+   "blockedBy": "meter"
   },
   {
    "id": "bay_711_1",
