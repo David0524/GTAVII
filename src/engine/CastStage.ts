@@ -18,7 +18,7 @@ const eyeL = new THREE.Vector3(), eyeR = new THREE.Vector3();
 /** where a body's eyes are now, above the place it stands on */
 export function talkerOf(ch: { object: THREE.Object3D; jointWorld?(n: string, out?: THREE.Vector3): THREE.Vector3 }, yaw?: number): Talker {
   const o = ch.object.position; if (!ch.jointWorld) return { x: o.x, y: o.y, z: o.z, head: 1.6, yaw }; const l = ch.jointWorld('eye_l', eyeL), r = ch.jointWorld('eye_r', eyeR), y = (l.y + r.y) / 2;
-  return { x: (l.x + r.x) / 2, y: o.y, z: (l.z + r.z) / 2, head: y - o.y > 0.2 && y - o.y < 2.2 ? y - o.y : 1.6, yaw };
+  return { x: (l.x + r.x) / 2, y: o.y, z: (l.z + r.z) / 2, head: y - o.y > 0.2 && y - o.y < 2.2 ? y - o.y : 1.6, yaw, /* (his left is where his left eye is) */ now: Math.atan2(r.z - l.z, l.x - r.x) };
 }
 /** how high his eyes are over the floor he is on, now: next to nothing for one who lies on it, and he hides nobody then */
 export function eyesOver(ch: { object: THREE.Object3D; jointWorld?(n: string, out?: THREE.Vector3): THREE.Vector3 }): number { const y = ch.jointWorld ? ch.jointWorld('eye_l', eyeL).y - ch.object.position.y : 1.6; return y > -0.5 && y < 2.2 ? Math.max(0.1, y) : 1.6; }
