@@ -16,7 +16,7 @@ import { startServer } from './server';
 
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 export interface Pipe { label: string; t: number; layout: unknown; vertex?: { text: number }; fragment?: { text: number }; compute?: { text: number } }
-export interface Record_ { pipes: Pipe[]; texts: string[] }
+export interface Record_ { pipes: Pipe[]; texts: string[]; /** by material id (the number at the end of a label): its name and what wears it */ who?: Record<string, string>; /** materials worn by meshes that take shadows and by some that do not: compiled twice */ mixed?: string[] }
 /** a pipeline by what it is, its shader by its words */
 export const keyOf = (p: Pipe, texts: string[]) => { const { label, t, ...rest } = p; void label; void t; return crypto.createHash('sha1').update(JSON.stringify(rest, (k, v) => (k === 'text' && typeof v === 'number' ? texts[v] : v))).digest('hex'); };
 /** each pipeline once, its texts renumbered: what the game reads */
@@ -41,7 +41,10 @@ async function main() {
     await p.getByRole('button', { name: /^New game/ }).first().click();
     while (!(await has('playable'))) { if (await has('cutscene')) { await p.keyboard.down('Enter'); await p.waitForTimeout(3000); await p.keyboard.up('Enter'); } await p.waitForTimeout(300); }
     await p.waitForTimeout(+arg('seconds', '20') * 1000);
-    const r = await p.evaluate(() => { const W = (window as any).__pipes; return { pipes: W.list, texts: [...W.texts.keys()], drew: String((window as any).__T74.backend), ...((m: [string, number][], f) => { const at = (k: string) => m.find(([n]) => n === k)?.[1] ?? NaN; return { menu: at('title-ready') / 1000, play: (at('playable') - at('new-game')) / 1000, prepared: f ? `${f.done} of ${f.all}${f.first ? ', first start' : ''}` : '-' }; })((window as any).__T74.load.marks, (window as any).__T74.firstStart) }; }) as Record_ & { drew: string; menu: number; play: number; prepared: string }; await b.close();
+    const r = await p.evaluate(() => { const W = (window as any).__pipes; const who: Record<string, string> = {}, T0 = (window as any).__T74; T0.scene.traverse((o: any) => { for (const m of [o.material].flat()) if (m && !who[m.id]) { const n: string[] = []; for (let q = o; q && n.length < 4; q = q.parent) if (q.name) n.push(q.name); who[m.id] = `${m.name || m.type} on ${n.join(' < ') || '?'}`; } });
+      const wear = new Map<number, Map<string, string>>(); T0.scene.traverse((o: any) => { if (o.isMesh) for (const m of [o.material].flat()) { if (!m?.lights) continue; if (!wear.has(m.id)) wear.set(m.id, new Map()); const k = o.receiveShadow ? 'takes shadows' : 'takes none'; if (!wear.get(m.id)!.has(k)) wear.get(m.id)!.set(k, `${o.name || '?'} < ${o.parent?.name || '?'}`); } });
+      const mixed = [...wear].filter(([, k]) => k.size > 1).map(([id, k]) => `${who[id]}: ${[...k].map(([a, b]) => `${a}: ${b}`).join('; ')}`);
+      return { who, mixed, pipes: W.list, texts: [...W.texts.keys()], drew: String((window as any).__T74.backend), ...((m: [string, number][], f) => { const at = (k: string) => m.find(([n]) => n === k)?.[1] ?? NaN; return { menu: at('title-ready') / 1000, play: (at('playable') - at('new-game')) / 1000, prepared: f ? `${f.done} of ${f.all}${f.first ? ', first start' : ''}` : '-' }; })((window as any).__T74.load.marks, (window as any).__T74.firstStart) }; }) as Record_ & { drew: string; menu: number; play: number; prepared: string }; await b.close();
     return r;
   };
   const say = (n: string, r: Awaited<ReturnType<typeof run>>) => console.log(`${n}: menu after ${r.menu.toFixed(1)} s, click to play ${r.play.toFixed(1)} s, prepared ${r.prepared}`);
@@ -51,6 +54,7 @@ async function main() {
   if (arg('into', '')) { const l = listOf(r), d = path.join(arg('into', ''), 'data/pipelines'); fs.mkdirSync(d, { recursive: true }); const z = zlib.gzipSync(JSON.stringify(l), { level: 9 }); fs.writeFileSync(path.join(d, `${arg('quality', 'high')}.json.gz`), z); console.log(`list ${l.id}: ${l.pipes.length} pipelines, ${(z.length / 1e6).toFixed(1)} MB`); }
   if (arg('out', '')) fs.writeFileSync(arg('out', ''), JSON.stringify(r));
   const keys = new Set(r.pipes.map((q) => keyOf(q, r.texts))); console.log(`${r.pipes.length} pipelines made, ${keys.size} different; ${r.texts.length} shader texts, ${(r.texts.reduce((s, t) => s + t.length, 0) / 1e6).toFixed(1)} MB`);
+  for (const m of r.mixed ?? []) console.log('twice, with and without shadows:', m.slice(0, 260));
   if (arg('compare', '')) { const o = JSON.parse(fs.readFileSync(arg('compare', ''), 'utf8')) as Record_, k2 = new Set(o.pipes.map((q) => keyOf(q, o.texts))), t2 = new Set(o.texts); console.log(`the other run has ${[...keys].filter((k) => k2.has(k)).length} of these ${keys.size} pipelines, ${r.texts.filter((t) => t2.has(t)).length} of ${r.texts.length} texts, word for word`); }
 }
 if (import.meta.url.endsWith(path.basename(process.argv[1] ?? ''))) void main();
