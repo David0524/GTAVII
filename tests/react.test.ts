@@ -47,3 +47,18 @@ test('nothing played on the upper body tips a standing person over: the trunk st
   }
   assert.deepEqual(bad, []);
 });
+test('whoever leaps aside lands: the feet leave the ground once, are down within 0.6 s, and stay under the body', async () => {
+  const { make } = await setup(), DT = 1 / 30, bad: string[] = [];
+  for (const act of ['dive_l', 'dive_r']) for (const seed of [3, 41]) {
+    const c = make(seed), dir = act === 'dive_l' ? 1 : -1; let x = 0;
+    for (let i = 0; i < 75; i++) {
+      const t = i * DT - 1; if (i === 30) void c.play(act, { loop: false, blendIn: 0.08 });
+      const v = t > 0.12 && t < 0.52 ? 3.75 : t >= 0.52 && t < 0.72 ? 0.5 : 0; x += v * dir * DT; c.object.position.set(x, 0, 0);
+      c.setLocomotion({ velocity: [v * dir, 0, 0], grounded: true, heading: 0, mode: 'walk' }); c.update(DT); c.object.updateMatrixWorld(true); if (t < 0) continue;
+      const l = c.jointWorld('foot_l').clone(), r = c.jointWorld('foot_r').clone(), p = c.jointWorld('pelvis'), low = Math.min(l.y, r.y), far = Math.max(Math.abs(l.x - p.x), Math.abs(r.x - p.x));
+      if (t > 0.6 && low > 0.165) bad.push(`${act}, seed ${seed}: both feet up at ${t.toFixed(2)} s (${(low * 100).toFixed(0)} cm)`); if (far > 0.5) bad.push(`${act}, seed ${seed}: a foot ${(far * 100).toFixed(0)} cm out at ${t.toFixed(2)} s`);
+    }
+    c.dispose();
+  }
+  assert.deepEqual(bad, []);
+});

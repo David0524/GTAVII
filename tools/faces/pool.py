@@ -49,11 +49,12 @@ for n, (s, a, age) in enumerate(WANT):
     skin = [first, base[(n + 1) % len(base)], int(r.integers(2))] if age < 42 else [first, o[n % len(o)], int(r.integers(2))] if age < 58 or a in ('afr', 'asn') else [o[n % len(o)], first, int(r.integers(2))]
     e = np.clip((age - 25) / 40, 0, 1.2); sc = {'naso': round(float(.2 + 1.4 * e), 2), 'undereye': round(float(.2 + 1.3 * e), 2)}
     sc['old'] = round(float(max(.45 if s == 'f' else .25, (age - 28) / 32)), 2)                              # (nobody without a line: a smooth face reads far too young)
+    sc['asym'] = round(float(r.uniform(.4, 1.1)), 2)
     if a == 'asn': q = r.uniform(.6, 1.2, 5); sc.update(lid=round(q[0], 2), fold=round(q[1], 2), bridge=round(q[2] * .8, 2), midface=round(q[3] * .7, 2), cheek=round(q[4] * .8, 2))
     hair = {'f': ['short', 'curly', 'long', 'tied'], 'm': ['short', 'short', 'bald', 'curly']}[s][n % 4]; hair = 'curly' if a == 'afr' else hair
     e = dict(made=1, c=[round(float(x), 2) for x in c], tone=TONE[a][n % len(TONE[a])], iris=IRIS[a][n % len(IRIS[a])], brow='#1a1410' if a != 'cau' else ['#5a4030', '#3a2a20', '#7a6a58'][n % 3], tag=dict(sex=int(s == 'm'), age=[max(25, age - 9), min(82, age + 9)], anc=ANC[a], hair=hair), seed=1000 + n * 37,
              skin=skin, lipSat=.75 if s == 'f' else .5, flush={'cau': .5, 'lat': .3, 'asn': .3, 'afr': .2}[a], sculpt=sc, stubble=round(float(r.uniform(.1, .7)), 2) if s == 'm' else 0)
     if hair == 'bald': e['pattern'] = 'horseshoe'
     P['heads'][f'{s}_{a}_{age}'] = e; print(f'{s}_{a}_{age}', '%.1f mm from the nearest' % d, 'largest %.1f' % np.abs(c).max(), ' '.join(f'{k} {v:.0f}' for k, v in zip(K, I.vec(I.face(c))) if k in ('lower', 'noseW', 'jaw', 'lips', 'eyes')))
-for k in ('f_lat_42', 'f_afr_42', 'f_afr_37', 'f_asn_44'): P['heads'].pop(k, None)     # looked at, and could be taken for under 25 at a glance: out
+for k in ('f_lat_42', 'f_afr_42', 'f_afr_37', 'f_asn_44', 'm_cau_34', 'f_lat_35'): P['heads'].pop(k, None)     # looked at, and could be taken for under 25 at a glance: out
 out = json.dumps(P, indent=1, ensure_ascii=False); open(F + '.new', 'w').write(out); os.replace(F + '.new', F)
