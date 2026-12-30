@@ -25,11 +25,16 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 
 ## Nick in a talk (25 December)
 
-- `nick_talk.mp4` (20.5 s, 30 frames a second, High, WebGL2, 15:00, no clouds) and `nick_talk_sheet.jpg`: Nick talks, listens, talks with Delphine (their lines from "Two bankers"; no sound, the lips are estimated from the text), camera 1.5 m from him. From 55c297812. What came after it, a foot moved now and then, is not in the picture.
+- `nick_talk.mp4` (21 s, 30 frames a second, High, WebGL2, 15:00, no clouds) and `nick_talk_sheet.jpg`: take two, with his own figure (characters). Nick talks, tugs his cuffs while Delphine makes her case, waits a breath before he answers (their lines from "Two bankers"; no sound, the lips are estimated from the text). Filmed from 998f01323. One fault in it, mended since: about 8 s in, his folded forearms sink into his belly.
 - In numbers: `npx tsx tools/characters/presence.ts`: 90 seconds, five weight shifts, feet slide under 1 cm, no two seconds alike but quiet standing. His hands move 60% of the time while he talks and 7% while he listens; filmed people 48% and 17% (`docs/refs/movement-footage.md`).
 - Sources: standing 100STYLE (CC BY 4.0), talking, listening and nods Rocketbox (MIT); the folded hands are written by hand over a filmed trunk.
 
 ## Waiting, and from the front (25 December)
 
-- `teddy_waits.mp4` (18 s): Teddy waits on the corner, for the opening (`wait_corner`): hands to the pockets, his weight from one leg to the other, a look up the avenue, his medal between two fingers.
+- `teddy_waits.mp4` (18 s): Teddy waits on the corner, for the opening (`wait_corner`): hands in the pockets, his weight from one leg to the other, a look up the avenue, his medal between his fingers. From 998f01323.
 - `front.mp4` (8 s): Nick, Teddy, Delphine and passers-by 24 and 3, one after the other, walking toward the camera.
+
+## After a shot, and up a fire escape (25 December)
+
+- `reactions.mp4` (5 s): three people in the second after a shot: one starts and crouches down, one covers her head and then points, one leaps aside and lands. From 998f01323.
+- `fire_escape.mp4` (44 s, twice as fast as life): W 23rd No. 669 with the game's own keys and colliders: the jump for the hanging ladder, over the rail, along the platforms and up to the fourth floor. It stops there because the time for filming ran out. From 998f01323 with exteriors 1's fire escapes (9b1403e7b).

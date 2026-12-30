@@ -1457,8 +1457,8 @@ export class Character {
   private bellyOut = -1;
   private belly(y: number) {
     if (this.bellyOut >= 0) return this.bellyOut; const J = this.asm.joints, pz = J[JI.pelvis * 3 + 2]; let m = 0.1;
-    for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P) continue; for (let i = 0; i < P.count; i += 3) if (Math.abs(P.getY(i) - y) < 0.05 && Math.abs(P.getX(i)) < 0.09) m = Math.max(m, P.getZ(i) - pz); }
-    return (this.bellyOut = Math.min(0.32, m));
+    for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P) continue; for (let i = 0; i < P.count; i += 3) { const up = P.getY(i) - y, x = Math.abs(P.getX(i)); if (up > -0.05 && up < 0.2 && x < 0.2) m = Math.max(m, P.getZ(i) - pz - Math.max(0, up - 0.05) * 0.35 - Math.max(0, x - 0.09) * 0.4); } } // (the forearms come down over the belly's widest part, a hand's breadth higher than the hands)
+    return (this.bellyOut = Math.min(0.42, m));
   }
   /** hands folded in front: brought together over this body's own belly, one across the other's wrist */
   private foldHands() {
