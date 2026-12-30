@@ -479,8 +479,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // 6000: a tube whose transformer is going, out a third of every 3.7 s (on the wave of interiors' red wash in Teddy's room); 7000: the painted letter behind it, which keeps its paint by day
     const fail: N = mix(float(1), mix(float(0.1), float(1), smoothstep(-0.55, -0.45, sin(T.time.mul(1.7)))), step(6000, hi).mul(step(hi, 8000)));
     // 8000: the Met Life tower's lantern, which flashes the quarters and the hours
-    const beacon: N = ctx.tower ? mix(float(1), ctx.tower, step(8000, hi)) : float(1);
-    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+    const beacon: N = ctx.tower ? mix(float(1), ctx.tower, rng(8000)) : float(1);
+    // 9000: a script that writes itself, stroke after stroke, stands a while and goes dark (uv.x: where in the eight seconds a point lights up); 9500: burns without moving. Both
+    // burn by day too, as dated pictures of 1974 show (timessq/signs.ts)
+    const wt: N = fract(T.time.div(8)).mul(1.5), writes: N = mix(float(1), step(uv().x.mul(0.8).add(0.03), wt).mul(step(wt, 1.42)).mul(0.96).add(0.04), step(9000, hi).mul(step(hi, 9400))), byDay: N = step(9000, hi).mul(0.62);
+    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), max(ctx.lightsOn, byDay))).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(writes).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'nosing') {

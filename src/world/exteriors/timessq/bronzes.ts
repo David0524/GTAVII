@@ -1,8 +1,8 @@
 /**
  * The two bronzes on Duffy Square, both looking down the square to the south: the chaplain of 1937, near eight feet tall, in uniform, his helmet at his feet
  * and a book in his hands, before a Celtic cross of polished green granite more than seventeen feet high (the city's press office, 2001; the parks
- * department's own words as other pages quote them); and nearer W 46th Street the song-and-dance man of 1959, 8 ft 7 in. Sizes of figures and cross are on
- * record; the pedestals and the exact spots are by eye. The figures are sculpted fresh, no likeness (tools/exteriors/duffy.py).
+ * department's own words as other pages quote them); and nearer W 46th Street the song-and-dance man of 1959, 8 ft 7 in. Sizes of figures, pedestals and
+ * cross are the city's (research 2, TIMES_SQUARE_SIGNS_1972_1976.md); the steps and the exact spots are by eye. The figures are sculpted fresh, no likeness (tools/exteriors/duffy.py).
  */
 import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
@@ -22,6 +22,6 @@ const statue = (id: string, name: string, gameId: number, x: number, z: number, 
   return { id, name, address: 'Duffy Square', gameId, bbox: [x - 2, x + 2, z - 1.5, z + 1.5], collapse: 'bbox', floors: [{ kind: 'single', h: top }], cornice: { h: 0, proj: 0 }, roofH: top, reveal: 0.1, tint: {}, ownSigns: true, seat: [[x, z]], host: [-605, -1850], faces: W.map(([a, b]) => ({ a, b, kind: 'street' as const })),
     build: (k, oy, lod, t: FacadeTools) => { begin(k, lod, t, gameId); const { fr } = t.frameFor([x - 2, z], [x + 2, z], oy); k.f = fr; build(k, lod); paint(null, 1); k.resetState(); },
     proxy: (k, oy, t) => { const { fr } = t.frameFor([x - 2, z], [x + 2, z], oy); k.f = fr; for (const d of [-0.3, 0.3]) { k.wall('shadow', 1.55, 2.45, 0, top, d); k.wall('shadow', 1.2, 2.8, 0, 1.4, d); } } }; };
-const chaplain = statue('duffy_statue', 'The chaplain of the Fighting 69th', 920221, -626, -1908, 5.3, (k, lod) => { block(k, 2, 4, -0.3, 0.18, -1.5, 1.5, GRAY); block(k, 2, 3.2, 0.18, 0.36, -1.15, 1.15, GRAY); cross(k, 2, -0.55, lod); block(k, 2, 1.5, 0.36, 0.62, -0.2, 0.95, GREEN); block(k, 2, 1.24, 0.62, 1.5, -0.1, 0.84, GREEN); block(k, 2, 1.36, 1.5, 1.62, -0.16, 0.9, GREEN); set(k, [CHAPLAIN_NEAR, CHAPLAIN, CHAPLAIN_FAR][lod], 2, 1.63, 0.28, 1.28, 1, BRONZE); });
-const showman = statue('cohan_statue', 'The song-and-dance man', 920222, -621.5, -1889.5, 4.5, (k, lod) => { block(k, 2, 2.6, -0.3, 0.2, -1.3, 1.3, GRAY); block(k, 2, 1.5, 0.2, 0.55, -0.72, 0.78, GRAY); block(k, 2, 1.2, 0.55, 1.72, -0.55, 0.62, GRAY); block(k, 2, 1.36, 1.72, 1.86, -0.63, 0.7, GRAY); set(k, [SHOWMAN_NEAR, SHOWMAN, SHOWMAN_FAR][lod], 2, 1.865, -0.05, 1.38, 1, BRONZE); if (lod < 2) { paint(BRONZE, 1); k.box(R, 1.6, 2.4, 0.9, 1.4, 0.62, 0.645, ['back']); } });
+const chaplain = statue('duffy_statue', 'The chaplain of the Fighting 69th', 920221, -626, -1908, 5.3, (k, lod) => { block(k, 2, 4, -0.3, 0.18, -1.5, 1.5, GRAY); block(k, 2, 3.2, 0.18, 0.36, -1.15, 1.15, GRAY); cross(k, 2, -0.55, lod); block(k, 2, 1.61, 0.36, 1.0, -0.3, 1.31, GREEN); block(k, 2, 1.48, 1.0, 2.09, -0.23, 1.25, GREEN); set(k, [CHAPLAIN_NEAR, CHAPLAIN, CHAPLAIN_FAR][lod], 2, 2.1, 0.45, 1.2, 1, BRONZE); });
+const showman = statue('cohan_statue', 'The song-and-dance man', 920222, -621.5, -1889.5, 4.9, (k, lod) => { block(k, 2, 2.21, -0.3, 0.14, -1.1, 1.11, [0.13, 0.13, 0.135]); block(k, 2, 1.09, 0.14, 2.26, -0.92, 0.93, GRAY); set(k, [SHOWMAN_NEAR, SHOWMAN, SHOWMAN_FAR][lod], 2, 2.27, 0.05, 1.38, 1, BRONZE); if (lod < 2) { paint(BRONZE, 1); k.box(R, 1.62, 2.38, 1.1, 1.65, 0.93, 0.955, ['back']); } });
 export const BRONZES: Record<string, BuildingSpec> = { duffy_statue: chaplain, cohan_statue: showman };

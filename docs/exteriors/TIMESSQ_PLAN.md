@@ -47,8 +47,9 @@ Share of the picture, eye 1.65 m, three views at each street, sky and street are
 
 ## Known faults
 - Duffy Square has no island yet: flat asphalt under the bronzes and the booth (streets builds it). No roadway, lamps or walkers of the real city past z = -1874.
-- Pedestals of the bronzes, the size of the ticket booth's frame and the spots on Duffy Square are by eye.
+- The size of the ticket booth's frame and the spots on Duffy Square are by eye.
 - The police trailer before the clothier's block is missing until the island there is settled with streets.
-- Whether the signs switched off in the oil crisis of late 1973 were lit again by July 1974 was not found. We light them. Whether half the clothier's script was dark in July is not known; we show it so.
+- Signs lit in summer 1974: well supported for the whisky script, the Palace marquee and the clock at W 46th, all burning by day in dated pictures (research 2, TIMES_SQUARE_SIGNS_1972_1976.md). The day they came back, and whether the television sign burned, are not known.
+- The cigarette board blew rings of steam about 1,000 times a day around 1974; ours does not yet.
 - North of W 46th outlines and heights are by eye where the records say so.
 - The light bake does not hold these signs yet: glow on street and sidewalk is missing until baked light runs with tools/gi/glows/timessq.json.
