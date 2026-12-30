@@ -19,3 +19,11 @@ page 47 (2025, from the east), page 46 (2022, from the west), page 63 (Wurts Bro
 `sixth_w23rd.jpg`: 711 Sixth, https://80snyc.bdon.org/photos/1/00798/0049.jpg
 `sixth_w24th.jpg`: from the left 101-111 W 23rd, 725, 727 and 729 Sixth, https://80snyc.bdon.org/photos/1/00799/0035.jpg, 0040, 0041, 0042
 All 1980s photographs, confidence C (727: B). Signs are the kit's stock boards.
+
+# Seventh Avenue, W 21st to W 27th
+Each house by the city's 1980s photograph (study only, not copied here; confidence C, 210 and 189 to 199 B). Signs are the kit's stock boards.
+`seventh_w21st.jpg`, `seventh_w21st_2150.jpg`: 189 https://80snyc.bdon.org/photos/1/00797/0001.jpg, 191-199 https://80snyc.bdon.org/photos/1/00797/0002.jpg
+`seventh_w22nd.jpg`: 210 https://80snyc.bdon.org/photos/1/00772/0044.jpg, 214-216 https://80snyc.bdon.org/photos/1/00772/0045.jpg
+`seventh_w23rd.jpg`: 245-251 stands behind on the left, https://80snyc.bdon.org/photos/1/00800/0001.jpg
+`seventh_w24th.jpg`: 257, 259, 261 https://80snyc.bdon.org/photos/1/00800/0079.jpg, 0078, 0077
+`seventh_w26th.jpg`: 283-285 https://80snyc.bdon.org/photos/1/00802/0001.jpg, 291-293 https://80snyc.bdon.org/photos/1/00802/0005.jpg, 297 and 299 https://80snyc.bdon.org/photos/1/00802/0078.jpg, 0077
