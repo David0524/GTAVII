@@ -3,6 +3,7 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { leafRay } from './leaf';
 import { OPEN_COUNTERS } from '../facade';
 import { doorSides } from './doorSides';
 import { isTraced, windowLight } from './daylight';
@@ -442,6 +443,16 @@ export class Interiors {
     return (L.built.traversal ?? []).map((t) => ({ ...t, a: w(t.a), b: w(t.b), n: t.n ? [f.ux * t.n[0] + f.nx * t.n[1], f.uz * t.n[0] + f.nz * t.n[1]] as [number, number] : undefined }));
   }
   /** Ensure an interior is built (missions, previews); resolves when resident. */
+  private leafO = new THREE.Vector3(); private leafD = new THREE.Vector3();
+  /** how far along a ray (world) an open door leaf stands before it, null: none within `len`. Shut ones have their collider */
+  leafAt(x: number, y: number, z: number, dx: number, dy: number, dz: number, len: number): number | null {
+    let best: number | null = null;
+    for (const L of this.live.values()) { let o: THREE.Vector3 | null = null;
+      for (const d of L.doors) { if (d.collider || d.out.glazed || d.open < 0.08) continue;
+        if (!o) { o = this.leafO.set(x, y, z).applyMatrix4(L.inv); this.leafD.set(dx, dy, dz).transformDirection(L.inv); }
+        const t = leafRay(d.out.hinge, d.out.w, d.out.h, d.obj.rotation.y, o, this.leafD, best ?? len); if (t !== null) best = t; } }
+    return best;
+  }
   /** Build (or return) an interior by unit id; a child id (HERO_CHILDREN: the IND platform, the Corwin basement) builds its
    *  parent and resolves with it; the child is the parent's cell named with the child id. */
   /** Debug (gameplay M1.3, 10 Dec): a door's live state: open 0..1, target, locked, whether its leaf collider exists, and

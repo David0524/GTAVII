@@ -2013,7 +2013,8 @@ async function main() {
   /** poles count too, though the lens may pass them: Tina stood behind the signal post for her whole scene (M17) */
   const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => {
     if (Math.hypot(player.pos.x - nearPoles.x, player.pos.z - nearPoles.z) > 2) Object.assign(nearPoles, { x: player.pos.x, z: player.pos.z, list: thingsOnSidewalk().filter((q) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 14) });
-    return firstPole(nearPoles.list, x, z, ax, az, physics.look(x, y, z, ax, ay, az, len, player.collider), len);
+    const solid = physics.look(x, y, z, ax, ay, az, len, player.collider); // and a door leaf that stands open, which has no collider (Ma's dinner behind the kitchen door, M7)
+    return firstPole(nearPoles.list, x, z, ax, az, interiors?.leafAt(x, y, z, ax, ay, az, solid ?? len) ?? solid, len);
   };
   /** A scene on a fixed telephone ("Answer the desk phone"): he steps up to it, takes the receiver, and has it at his ear until the scene is over. */
   type Caller = { act?(n: string): void; stopAct?(n: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown };
