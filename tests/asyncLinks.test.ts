@@ -45,3 +45,19 @@ test('asyncLinks: a link is given up only after 15 s AND 40 pictures', () => {
     t += 20_000; assert.equal(l2.pending(), 1, '20 s, but one picture'); for (let i = 0; i < 41; i++) l2.run(() => undefined); assert.equal(l2.pending(), 0); assert.equal(l2.stats.stale, 1);
   } finally { performance.now = real; }
 });
+
+test('asyncLinks: all that was built from what a refused pipeline was built from is taken down together, twice a material at most; sound objects stay', async () => {
+  const gone: string[] = [], data = new Map<object, { pipeline?: object; error?: boolean }>(), all = new Set<any>(), cache = new Map<string, object>(), bad = {}, good = {}, refusedPl = {}, soundPl = {}, material = { name: 'letters' };
+  const add = (name: string, pipeline: object, state: object) => { const ro = { object: { name }, material, pipeline, _nodeBuilderState: state, dispose() { gone.push(name); all.delete(ro); } }; all.add(ro); return ro; };
+  const backend = { isWebGPUBackend: true, get: (o: object) => { let d = data.get(o); if (!d) data.set(o, (d = {})); return d; }, createRenderPipeline(ro: any, ps: Promise<unknown>[] | null) { const d = backend.get(ro.pipeline); d.pipeline = {}; if (ro.pipeline === refusedPl) d.error = true; ps?.push(Promise.resolve()); } };
+  const links = installAsyncLinks({ backend, _objects: { _renderObjects: all }, _nodes: { nodeBuilderCache: cache } } as unknown as THREE.WebGPURenderer, 'scoped'), warn = console.warn; console.warn = () => undefined;
+  try {
+    for (let i = 0; i < 3; i++) {
+      cache.set('a', bad); cache.set('b', good); data.delete(refusedPl); backend.get(soundPl).pipeline = {};
+      const a = add(`a${i}`, refusedPl, bad); add(`twin${i}`, refusedPl, bad); if (!i) { add('unlinked', {}, bad); add('sound', soundPl, bad); add('other', {}, good); }
+      links.run(() => { backend.createRenderPipeline.call(backend, a, null); }); links.run(() => undefined); await new Promise((r) => setTimeout(r, 5));
+      if (i < 2) assert.deepEqual([...cache.keys()], ['b']);
+    }
+  } finally { console.warn = warn; }
+  assert.deepEqual(gone, ['a0', 'twin0', 'unlinked', 'a1', 'twin1']); assert.equal(links.stats.rebuilt, 2);
+});
