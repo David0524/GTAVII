@@ -2,7 +2,7 @@
 
 **Chosen by the owner on December 30, 2026:** "Let's go with the line." With two wishes: consider textures on some pages, and really consider fonts and colors.
 The current state is [line4_board.jpg](line4_board.jpg), with the decisions of the comparison below: [materials](line5_texture.jpg), [letters](line5_letters.jpg), [colors](line5_color.jpg), [Delphine's color](line5_coral.jpg). **In motion:** [line_film.mp4](line_film.mp4), 20 seconds: title, map, lunch counter, street. The street is the real game, filmed frame by frame, with the line as paint on its road. The interface is the prototype in `prototype/`, laid over it;
-it is not in the game yet. Teddy walks alone there although the words name Mayhew.
+it is not in the game yet. The plates are the food team's models of December 30 (1902e857). Teddy walks alone there although the words name Mayhew.
 Everything below the rule at the end of this section is the way there.
 
 ## The title picture
@@ -12,7 +12,7 @@ The picture can be changed: a view is a file and the four points where the line 
 ## Screen shapes ([line6_sizes.jpg](line6_sizes.jpg))
 The prototype fills every shape without bars: Steam Deck (16:10), 21:9 and 4:3. One unit is a 1920th of the width or a 1080th of the height, whichever is less. Words and the line hang on the edges and corners;
 names on the map and prices at the counter hang on their thing in the picture. The map and the counter are rendered with a margin (2560x1440). The smallest words are 25 px at 1080p and 16.7 px on a Deck
-(checked at that size on a normal screen, not on a Deck). At the counter one name is out before the next comes in. The film was cut before this change.
+(checked at that size on a normal screen, not on a Deck). At the counter one name is out before the next comes in. The film is cut from this version.
 
 ## Pages added ([line6_pages.jpg](line6_pages.jpg), [line6_police.jpg](line6_police.jpg))
 - **Record:** the groups are stops; the share of the city is the one large number. **Custody:** the yellow line runs into the police's sawhorse. **Hospital:** the line is the heartbeat. **Cut** and **phone** in the final letters.
