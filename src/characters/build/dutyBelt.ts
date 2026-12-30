@@ -2,10 +2,10 @@ import { MeshBuilder, KIND, type MatData, type GeoArrays } from './MeshBuilder';
 import { JOINT_INDEX as JI } from '../rig';
 import { lin } from './garments';
 import { box } from './accessories';
+import { buckle, cuffCase, figures, holster, metalOf } from './beltGear';
 
 type V3 = [number, number, number];
 const leather = (hex: string, gloss = 0.3): MatData => ({ cA: lin(hex), cB: lin(hex), m0: [0, 0, 0.45, gloss], m1: [KIND.leather, 0.1, 0.2, 0] });
-const brass: MatData = { cA: lin('#a8946a'), cB: lin('#a8946a'), m0: [0, 0, 0.3, 0.8], m1: [KIND.metal, 0, 0, 0] };
 
 /** a patrolman's shield, 4.6 x 5.4 cm: shouldered top, round flanks, a point below, a raised boss in the middle; generic, no crest or lettering. o: its back's middle; ex, ey, nz: across, up, out */
 function shield(mb: MeshBuilder, o: V3, ex: V3, ey: V3, nz: V3, m: MatData, joint: number) {
@@ -70,14 +70,14 @@ export function dutyBelt(pos: Float32Array, slot: ArrayLike<number>, lift: numbe
   // the frame at an angle: out (radial), up, along
   const frame = (a: number): [V3, V3, V3, V3] => { const p = at(a, 0, yc), t = (a / NA) * 2 * Math.PI - Math.PI, o: V3 = [Math.sin(t), 0, Math.cos(t)]; return [p, o, [0, 1, 0], [o[2], 0, -o[0]]]; };
   const front = NA / 2; // angle 0 (+z) sits at index NA/2
-  { const [p, o, u, s] = frame(front); box(mb, [p[0] + o[0] * 0.004, p[1], p[2] + o[2] * 0.004], s, u, o, 0.019, 0.024, 0.003, brass, JI.pelvis); }
+  { const [p, o, u, s] = frame(front); buckle(mb, { o: [p[0] + o[0] * 0.001, p[1], p[2] + o[2] * 0.001], s, u, n: o }, 0.026, 0.0295, JI.pelvis); }
   for (const k of [-9, 9, -20, 20]) { const [p, o, u, s] = frame(front + k); box(mb, [p[0] + o[0] * 0.003, p[1], p[2] + o[2] * 0.003], s, u, o, 0.006, H + 0.003, 0.002, L, JI.pelvis); }
   if (police) {
     // right hip (the character's right: -x when facing +z): a closed holster hanging from the belt, a cuff case at the left back
     const hr = Math.round(NA / 4); // angle -pi/2: -x
-    { const [p, o, u, s] = frame(hr); box(mb, [p[0] + o[0] * 0.022, p[1] - 0.07, p[2] + o[2] * 0.022], s, u, o, 0.03, 0.085, 0.018, leather('#141210', 0.5), JI.pelvis); }
+    { const [p, o, u, s] = frame(hr); holster(mb, { o: [p[0], p[1] - 0.012, p[2]], s, u, n: o }, JI.pelvis); }
     const cr = Math.round(NA * 0.85); // left, toward the back
-    { const [p, o, u, s] = frame(cr); box(mb, [p[0] + o[0] * 0.014, p[1] - 0.012, p[2] + o[2] * 0.014], s, u, o, 0.032, 0.034, 0.012, leather('#141210', 0.5), JI.pelvis); }
+    { const [p, o, u, s] = frame(cr); cuffCase(mb, { o: p, s, u, n: o }, JI.pelvis); }
   }
   // the shirt tucks in: below the band its torso vertices sit just inside the trousers (a sliver of shirt showed under the
   // buckle: board 120). Front and back sectors only (the sleeves hang at the sides); trousers radius per angle at that height
@@ -158,7 +158,8 @@ export function dutyBelt(pos: Float32Array, slot: ArrayLike<number>, lift: numbe
         const mx = S((p) => p[0]) / k, my = S((p) => p[1]) / k, mz = S((p) => p[2]) / k, xx = S((p) => (p[0] - mx) ** 2) + 1e-6, yy = S((p) => (p[1] - my) ** 2) + 1e-6, xy = S((p) => (p[0] - mx) * (p[1] - my)), xz = S((p) => (p[0] - mx) * (p[2] - mz)), yz = S((p) => (p[1] - my) * (p[2] - mz)), det = xx * yy - xy * xy;
         const bx = (xz * yy - yz * xy) / det, by = (yz * xx - xz * xy) / det, out = Math.max(...Q.filter((p) => Math.hypot(p[0], p[1]) < 0.045).map((p) => p[2] - mz - bx * (p[0] - mx) - by * (p[1] - my)), 0), l = Math.hypot(bx, by, 1), nz: V3 = [-bx / l, -by / l, 1 / l];
         const lx = Math.hypot(nz[2], nz[0]), ex: V3 = [nz[2] / lx, 0, -nz[0] / lx], ey: V3 = [nz[1] * ex[2], nz[2] * ex[0] - nz[0] * ex[2], -nz[1] * ex[0]];
-        shield(mb, [X, Y + lift, mz - bx * mx - by * my + Math.min(out, 0.012) + 0.005], ex, ey, nz, nickel, JI.spine_03);
+        shield(mb, [X, Y + lift, mz - bx * mx - by * my + Math.min(out, 0.012) + 0.005], ex, ey, nz, metalOf('#cfc6b0', 0.34), JI.spine_03);
+        const o: V3 = [X, Y + lift, mz - bx * mx - by * my + Math.min(out, 0.012) + 0.005]; figures(mb, { o: [0, 1, 2].map((k) => o[k] - ey[k] * 0.0135 + nz[k] * 0.0031) as V3, s: ex, u: ey, n: nz }, String(1000 + Math.abs(Math.round(X * 1e6 + Y * 7e6)) % 9000), 0.0055, JI.spine_03);
       }
     } else if (b >= 0) box(mb, [pos[b * 3], pos[b * 3 + 1] + lift, pos[b * 3 + 2] + 0.004], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.019, 0.023, 0.0018, nickel, JI.spine_03);
     // the patch: on the outside of the left upper arm, a quarter of the way from the shoulder to the elbow (the joints: in the

@@ -7,6 +7,7 @@ import type { HatDesc } from '../wardrobe/outfit';
 import { JOINT_INDEX as JI } from '../rig';
 import { PART } from './fields';
 import type { FaceFrame } from './face';
+import { nightstick } from './beltGear';
 import { fabricMat, lin, torsoRadius, torsoSkin, type GarmentCtx } from './garments';
 import { KIND, MeshBuilder, type MatData } from './MeshBuilder';
 
@@ -487,7 +488,7 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
     }
     case 'nightstick': {
       const h = jp('pelvis');
-      box(mb, [h[0] + 0.17, h[1] - 0.12, h[2] - 0.02], [0, 1, 0], [1, 0, 0], [0, 0, 1], 0.3, 0.017, 0.017, leather('#2a1e16'), JI.pelvis);
+      nightstick(mb, [h[0] + 0.185, h[1] + 0.045, h[2] - 0.02], JI.pelvis, ctx.lod >= 2 ? 6 : 12);
       break;
     }
     default: break; // handcart, shoppingCart, lunch pail: separate world objects (Character props)
