@@ -418,18 +418,27 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712346f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712346f-a",
+    "date": "catalog: 1920; the cars look later in the 1920s",
+    "shows": "The low house at the left edge",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Whether this front dates from before 1974"
+   "Whether this front dates from before 1974",
+   "In the 1920s a low loft: shop, three floors of very wide windows in a pale brick frame, a tall blank parapet. In the 1980s four floors of windows over the shop and a darker look; the city records an alteration in 1985. So the glass front of the 1980s photo may be later than 1974; wide windows in a brick frame are safe."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Five floors in both, but the game draws painted brick with 2 small windows a floor. Real: windows the full width.",
   "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later.",
   "builtOrAltered1974to1985": {
    "altered": "1985"
   }
@@ -450,7 +459,8 @@
   "use": "Lofts over shops",
   "front": {
    "west36th": "Pale stone or cream masonry: two-story base with a cornice, then pairs and threes of windows in three bays to the top.",
-   "note": "Seven or eight floors can be counted; the city record says 8."
+   "note": "Seven or eight floors can be counted; the city record says 8.",
+   "1920s": "The same form: base of two stories under a ledge, six floors of paired and triple windows in three bays, bracketed cornice, corner stones at the edge. The brick is DARK with paler trim."
   },
   "sides": null,
   "shops1974": [],
@@ -463,11 +473,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712346f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712346f-a",
+    "date": "catalog: 1920; the cars look later in the 1920s",
+    "shows": "Whole front and bare east wall, by the Board of Education",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.",
+   "Dark brick in the 1920s, all pale in the 1980s: painted at an unknown date, so the color of 1974 is open."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "Eight floors in both; the game draws buff terracotta in 4 bays. Real: 3 bays on a two-story stone base.",
   "grade": 2,

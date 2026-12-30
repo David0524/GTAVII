@@ -13,7 +13,7 @@ Records with photo links, sources and open questions: `761.json`.
 | 325 West 37th Street | 1147 | built 1927 (city tax record, not checked), 12 (city tax record; not countable in the photo) stories, Loft building | C | 2 | **wrong front** |
 | 313-321 West 37th Street | 2657 | built 1922 (city tax record, not checked), 9 (city tax record; about that many in the photo) stories, Loft building | C |  | ok |
 | 301-311 West 37th Street | 521 | 6 or more (not countable in the photo; city tax record gives the 2012 building) stories, Loft building | C | 2 | **wrong front** |
-| 539-541 Eighth Avenue, corner of W 37th | 2492 | built 1915 (city tax record, not checked), 6 stories, Loft building with shops | C | 2 | **wrong front** |
+| 539-541 Eighth Avenue, corner of W 37th | 2492 | built 1915 (city tax record, not checked), 6 stories, Loft building with shops | B | 2 | **wrong front** |
 | 543 Eighth Avenue | - | built 1925 (city tax record, not checked), 4 stories, Small commercial building | C |  | not compared |
 | 545-551 Eighth Avenue | 2351 | built 1927 (city tax record, not checked), 23 (city tax record; not countable in the photo) stories, Loft and office building | C |  | ok |
 | 553-555 Eighth Avenue and 304 West 38th Street | 1822 | Shampan Eighth Avenue Building, built 1926-27 (Shampan and Shampan, per the 2004 environmental study), 23 (2004 environmental study; not countable in the photo) stories, Garment loft building, L shaped, around the small corner building | C |  | ok |
@@ -57,6 +57,8 @@ Grade: 1 wrong building or gap, 2 wrong height, width or material, 3 wrong detai
 - 331-339 West 37th Street: Whether the lot was already cleared in summer 1974: the photo is from the 1980s
 - 325 West 37th Street: The photo is dominated by the low neighbor; the tall building behind it is taken to be this lot, which still has its 12 story building today
 - 301-311 West 37th Street: Lot limits and story count; the view is very oblique
+- 539-541 Eighth Avenue, corner of W 37th: 1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.
+- 539-541 Eighth Avenue, corner of W 37th: Dark brick with pale trim in 1927, gray all over in the 1980s: painted at an unknown date.
 - 543 Eighth Avenue: Check the game at this spot
 - 310-328 West 38th Street: Which game rows fall inside the lot
 - 310-328 West 38th Street: Whether the Gulf station was there in 1974

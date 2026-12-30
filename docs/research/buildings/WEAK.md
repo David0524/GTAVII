@@ -188,7 +188,6 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 787 | 512 Seventh Avenue, corner of W 38th |  | 1985 | C | ok |
 | 788 | 209-219 West 38th Street |  | 1974 | C | ok |
 | 788 | 520-526 Seventh Avenue, corner of W 38th |  | 1984 | C | ok |
-| 789 | 552-554 Seventh Avenue |  | 1983 | C | wrong front |
 | 789 | 556 Seventh Avenue |  | 1976 | D | not compared |
 | 796 | 143 West 20th Street |  | 1979 | C | not compared |
 | 797 | 133 West 21st Street |  | 1985 | C | not compared |
@@ -201,7 +200,6 @@ These rest on a photo from after 1974 (or on none), and the city tax record give
 | 800 | 127-129 West 24th Street |  | 1982 | C | not compared |
 | 800 | 124 West 25th Street |  | 1978 | C | not compared |
 | 800 | 150 West 25th Street |  | 1983 | C | not compared |
-| 801 | 275 Seventh Avenue (263-281), corner of W 25th Street |  | 1985 | C | not compared |
 | 801 | 133-135 West 25th Street |  | 1985 | C | not compared |
 | 801 | 107-113 West 25th Street |  | 1980 | C | not compared |
 | 801 | 130 West 26th Street |  | 1985 | C | not compared |

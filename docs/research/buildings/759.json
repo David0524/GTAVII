@@ -785,7 +785,8 @@
   "footprint": null,
   "use": "Loft building",
   "front": {
-   "all": "Tall dark brown brick loft with windows in close groups between piers, a wide shop and showroom base of two floors, setbacks near the top."
+   "all": "Tall dark brown brick loft with windows in close groups between piers, a wide shop and showroom base of two floors, setbacks near the top.",
+   "about 1930": "The same: two pale base stories with wide openings and a door frame at the right, brick shaft with narrow window groups in threes."
   },
   "sides": null,
   "shops1974": [],
@@ -798,11 +799,21 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712251f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712251f-a",
+    "date": "catalog: 1920; the cars look like about 1930",
+    "shows": "Lower half, beside the old Public School 132",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "Game has 13 stories, 7 bays; a brick loft of about that height. The wall is darker brown than the game's buff terra cotta.",
   "grade": 2,
@@ -943,7 +954,8 @@
   "footprint": null,
   "use": "Apartment house (old-law tenement)",
   "front": {
-   "all": "East house of the three matching pale fronts: arched ground floor with the doorway at the right, three floors of square windows, arched top floor, fire escape on the left."
+   "all": "East house of the three matching pale fronts: arched ground floor with the doorway at the right, three floors of square windows, arched top floor, fire escape on the left.",
+   "about 1920": "The same: rusticated ground floor with round-arched windows, doorway with a porch frame at the right, stoop, flat ledges over the windows, small iron balconies at the left. Then with a stoop of about seven steps."
   },
   "sides": null,
   "shops1974": [],
@@ -956,11 +968,21 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712249f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712249f-a",
+    "date": "about 1920",
+    "shows": "327, 325-321 and 319 from across the street",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "Real: 5 stories, pale, fire escape. Game: 4 red brick stories, 2 bays, no fire escape.",
   "grade": 2,
@@ -1023,7 +1045,8 @@
   "footprint": null,
   "use": "Old apartment house with a shop at street level",
   "front": {
-   "all": "White painted brick front with dark window hoods on floors 2 to 5, a dark green bracketed cornice, iron fire escape on the left bays. Shop with a striped red and yellow awning. The house at the right is a similar, slightly taller one."
+   "all": "White painted brick front with dark window hoods on floors 2 to 5, a dark green bracketed cornice, iron fire escape on the left bays. Shop with a striped red and yellow awning. The house at the right is a similar, slightly taller one.",
+   "about 1920": "Dark brick with the same curved hoods over the windows, door up a stoop, bare side wall with a chimney. No fire escape on the part that shows."
   },
   "sides": null,
   "shops1974": [],
@@ -1036,12 +1059,22 @@
     "date": "1983-88",
     "shows": "Front, with the neighbor",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712249f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712249f-a",
+    "date": "about 1920",
+    "shows": "At the right edge: front and bare west wall",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Whether lot 29 covers both of the white houses in the photo (the lot is 50 feet wide)"
+   "Whether lot 29 covers both of the white houses in the photo (the lot is 50 feet wide)",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.",
+   "White paint, fire escape and shop came after about 1920; year not known."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game draws the present 25 story hotel as a 19 story terra cotta tower. In the 1980s the lot held a 5 story white tenement with a fire escape and cornice.",

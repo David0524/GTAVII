@@ -56,7 +56,8 @@
   "footprint": null,
   "use": "Church",
   "front": {
-   "west33rd": "Red brick church with stone trim. Two square corner towers with tall narrow arched windows, a round window above and pointed curved caps; between them a gabled front with one very large arched window and three arched doors. A neon cross hangs at the east tower (seen in 2004; its age is not known)."
+   "west33rd": "Red brick church with stone trim. Two square corner towers with tall narrow arched windows, a round window above and pointed curved caps; between them a gabled front with one very large arched window and three arched doors. A neon cross hangs at the east tower (seen in 2004; its age is not known).",
+   "1927": "The same: two towers with a round window and one tall narrow arch each, gable between them with one great window, three arched doors."
   },
   "sides": null,
   "shops1974": [],
@@ -77,6 +78,14 @@
     "date": "1927-10-22",
     "shows": "The church by its caption; not opened",
     "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712059f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712059f-a",
+    "date": "2 May 1927",
+    "shows": "Whole front from the west, with an upright cross-shaped sign on the right tower",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -86,9 +95,10 @@
     "page": "9-45 to 9-46"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Neon cross in 1974"
+   "Neon cross in 1974",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has a 7-story limestone loft here. A red brick church stood on the lot from the 1850s until this century.",

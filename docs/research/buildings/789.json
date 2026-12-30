@@ -425,7 +425,8 @@
   "footprint": null,
   "use": "Lofts over shops",
   "front": {
-   "seventhAvenue": "Plain pale masonry loft, five windows across on each upper floor, a belt course over the second floor, shallow cornice, two shop fronts. No fire escape."
+   "seventhAvenue": "Plain pale masonry loft, five windows across on each upper floor, a belt course over the second floor, shallow cornice, two shop fronts. No fire escape.",
+   "1929": "The same pale front with single windows in even rows over a banded base; three of the bays can be seen."
   },
   "sides": null,
   "shops1974": [],
@@ -438,11 +439,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709780f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709780f-a",
+    "date": "10 March 1929",
+    "shows": "From across the cleared theater site at W 40th: north part of the front",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "Real: 6 floors, pale, 5 windows a floor, no fire escape. The game draws 5 floors of dark brick with a fire escape.",
   "grade": 2,
@@ -480,12 +491,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709780f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709780f-a",
+    "date": "10 March 1929",
+    "shows": "Low pale old house beside the corner house",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
   "confidence": "D",
   "openQuestions": [
-   "Front in summer 1974"
+   "Front in summer 1974",
+   "In 1929 an old pale house of about four low stories with single windows. The white panels are later; the city records an alteration in 1976, so for summer 1974 the old front or an earlier change is as likely."
   ],
   "verdict": "not compared",
   "verdictWhy": "The city record shows the front altered in 1976, so the 1980s photo is not evidence for 1974. The game draws 3 floors of brick.",
@@ -524,12 +544,21 @@
     "date": "1983-88",
     "shows": "Corner",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709780f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709780f-a",
+    "date": "10 March 1929",
+    "shows": "Corner of W 40th: pale old house of three windows, bare dark side wall on W 40th with two framed sign boards",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Signs and front in 1974"
+   "Signs and front in 1974",
+   "The long strip windows of the 1980s are later than 1929; year not found, so the state of 1974 is open."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Three floors in both. The game draws separate windows in plain terracotta; the real block has continuous window bands in a pale frame and large signs.",
@@ -650,7 +679,8 @@
   "footprint": null,
   "use": "Old commercial house",
   "front": {
-   "west40th": "Pale brick, a fine old front: three tall round-arched windows on the second floor, six small arched windows on the third, a heavy bracketed cornice; dark shop front."
+   "west40th": "Pale brick, a fine old front: three tall round-arched windows on the second floor, six small arched windows on the third, a heavy bracketed cornice; dark shop front.",
+   "about 1930": "The same: three tall round arches on the second floor, six small arched windows above, heavy bracketed cornice. The brick is then very DARK beside pale neighbors."
   },
   "sides": null,
   "shops1974": [],
@@ -663,11 +693,22 @@
     "date": "1983-88",
     "shows": "Whole front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712683f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712683f-a",
+    "date": "catalog: about 1920; the cars look like about 1930",
+    "shows": "South side of W 40th from the east, this house in the middle",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.",
+   "Brick dark with soot about 1930, pale and clean in the 1980s: when it was cleaned or painted is not known, so its color in 1974 is open."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "Three floors in both. The game draws 4 plain windows a floor under a parapet; the real front has arched windows and a bracketed cornice.",
   "grade": 2,

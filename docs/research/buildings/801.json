@@ -14,7 +14,8 @@
   "footprint": null,
   "use": "Garment center loft and office tower (Lefcourt Clothing Center)",
   "front": {
-   "all": "Tall setback loft tower of buff brick and terra cotta, Art Deco; it reads very dark in the 1980s photo."
+   "all": "Tall setback loft tower of buff brick and terra cotta, Art Deco; it reads very dark in the 1980s photo.",
+   "report 2025": "Base of four stories: shops, then three floors of eleven bays in cast-iron frames between brick and terracotta piers; terracotta cornice over the fifth floor line; 13 plain stories with brick piers and patterned panels; three tiers of setbacks from the 18th story. Corner bays with three windows a floor. Doors on W 25th and W 26th with bronze frames."
   },
   "sides": null,
   "shops1974": [],
@@ -29,9 +30,17 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, LP-2691, Lefcourt Clothing Center, August 12, 2025, pages 6-7",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2691.pdf",
+    "page": "6-7"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The report says the whole ground floor was replaced and the six-over-six sashes were changed, without a year. For 1974 take six-over-six sashes as likely; the shop floor is open."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 104.8 m here, without a front of its own yet. The 1980s photo shows a very tall setback tower. The game's parts were not compared setback by setback.",
   "grade": null,

@@ -292,7 +292,8 @@
   "use": "Shops and offices",
   "front": {
    "eighthAvenue": "White glazed terracotta corner building, narrow bay of windows at the corner, low ornamented parapet.",
-   "west36th": "Long white front with groups of windows on two upper floors."
+   "west36th": "Long white front with groups of windows on two upper floors.",
+   "1930": "The same pale two upper stories: one window at the corner, then three narrow tall ones on the avenue between white piers; wide window groups on W 36th. Then a sign board all along the parapet."
   },
   "sides": null,
   "shops1974": [],
@@ -305,11 +306,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1558083",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "1558083",
+    "date": "1930",
+    "shows": "From above, corner of W 36th: both fronts and the roof",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws 4 stories of painted brick. Real: 3 stories of white terracotta.",
   "grade": 2,
@@ -702,9 +713,11 @@
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Whether the Betty Wales Building of the 1922 caption is this lot"
+   "Whether the Betty Wales Building of the 1922 caption is this lot",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.",
+   "The 1922 picture (712347f) is captioned Nos. 256 to 226. The dark building at its right is the telephone company at 206-240, so the pale tall one next to it is this lot; base, window rows and the gabled top agree with the 1980s."
   ],
   "verdict": "ok",
   "verdictWhy": "Game: 13 stories on a pale base with a cornice. Matches.",

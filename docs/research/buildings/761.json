@@ -876,7 +876,8 @@
   "footprint": null,
   "use": "Loft building with shops",
   "front": {
-   "eighthAvenue": "Ornate white corner building, three bays on the avenue and a long side on W 37th: shops, a second floor of angled bay windows, then floors alternating square windows and groups of three round arches, a deep dark cornice."
+   "eighthAvenue": "Ornate white corner building, three bays on the avenue and a long side on W 37th: shops, a second floor of angled bay windows, then floors alternating square windows and groups of three round arches, a deep dark cornice.",
+   "about 1927": "The same rhythm from the top down: straight windows under a pale cornice, straight, arched with pale bands, straight. The brick is DARK with pale trim."
   },
   "sides": null,
   "shops1974": [],
@@ -889,11 +890,22 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710166f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710166f-a",
+    "date": "about 1927",
+    "shows": "From the roof of W 34th: long W 37th side, cornice, corner sign FURNITURE",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s.",
+   "Dark brick with pale trim in 1927, gray all over in the 1980s: painted at an unknown date."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "Real: 6 stories, white, arched windows, heavy cornice. Game: 5 stories of limestone and brick with a corbel cornice.",
   "grade": 2,

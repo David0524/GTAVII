@@ -454,7 +454,8 @@
   "footprint": null,
   "use": "Lofts over a shop",
   "front": {
-   "seventhAvenue": "Narrow dark front with slim pale piers, two wide window bays a floor, a Gothic crenellated parapet with small pinnacles."
+   "seventhAvenue": "Narrow dark front with slim pale piers, two wide window bays a floor, a Gothic crenellated parapet with small pinnacles.",
+   "1929": "The same: three wide window bays between upright piers, six rows of windows seen over the neighbors, a crown of pointed battlements."
   },
   "sides": null,
   "shops1974": [],
@@ -467,11 +468,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709786f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709786f-a",
+    "date": "5 February 1929",
+    "shows": "Whole front over the roofs, from the east side of Seventh",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "wrong front",
   "verdictWhy": "Real: 8 floors with a Gothic parapet, 2 wide bays. The game draws a 5-floor painted brick house.",
   "grade": 2,
@@ -494,7 +505,8 @@
   "use": "Lofts and offices over shops",
   "front": {
    "seventhAvenue": "Tall brown brick setback tower; base of about three to four floors with tall pale piers and large openings, then small windows in regular rows to a stepped top.",
-   "west41st": "Same design."
+   "west41st": "Same design.",
+   "1929": "The same: base of tall narrow openings between pale piers, plain brick shaft with single windows in even rows, a band of upright fins high up, a set-back top with more fins, wooden tank on the roof."
   },
   "sides": null,
   "shops1974": [],
@@ -507,11 +519,29 @@
     "date": "1983-88",
     "shows": "Corner, whole tower",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709786f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709786f-a",
+    "date": "5 February 1929",
+    "shows": "Whole front to the roof",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712738f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712738f-a",
+    "date": "September 1935",
+    "shows": "W 41st side at the left edge: base with tall piers",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "ok",
   "verdictWhy": "A tall loft tower on a pale 3-floor base in both; game height about 78 m.",
   "grade": null,

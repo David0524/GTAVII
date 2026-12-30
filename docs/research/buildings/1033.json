@@ -55,7 +55,7 @@
   "gameId": 72,
   "address": "669 Eighth Avenue / 303 West 42nd Street",
   "name": null,
-  "built": "12 stories of 1928 (city tax record for 303 W 42nd) or a new building of 1972 (city footprint record): see openQuestions",
+  "built": "1926-28, twelve stories, for the Corn Exchange Bank (caption and picture of 1926, picture of 1933; city tax record 1928)",
   "demolished": null,
   "heightM": 56.7,
   "heightSource": "city footprint record",
@@ -63,7 +63,9 @@
   "footprint": null,
   "use": "Offices and bank sign",
   "front": {
-   "all": "L-shaped slab wrapping the corner bank, one wing on 42nd and one on Eighth Avenue: alternating broad red and white horizontal bands, one band to a floor, a white end wall with thin vertical red stripes, and FRANKLIN SAVINGS BANK in dark letters on a white band at the top."
+   "form, 1933 and later": "L-shaped tower of 1928 round the low corner house, one wing to W 42nd and one to Eighth. Narrow street fronts (about 7 to 8 m) of pale stone or terracotta: upright piers with one wide window group a floor, a crown of small points. The long walls that look over the corner house are plain pale brick with one single row of windows each; a square stair tower stands above the roof on the W 42nd wing.",
+   "paint, 1975 and 1980s": "The same long plain walls PAINTED: broad red-brown and white bands, one of each to a floor, the inner white wall with thin upright red stripes, the bank name in dark letters on a white band at the roof edge. The narrow street fronts were not painted.",
+   "paint, source": "New York Magazine of January 12, 1976, as quoted by Daytonian in Manhattan, calls it a \"trompe l'oeil mural\" on top of the new branch."
   },
   "sides": null,
   "shops1974": [],
@@ -84,6 +86,22 @@
     "date": "1983-88",
     "shows": "Both wings and the sign from the corner",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710187f-b",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710187f-b",
+    "date": "4 June 1933",
+    "shows": "Whole tower over the old corner house",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710181f",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710181f",
+    "date": "3 December 1926",
+    "shows": "The cleared lot of 669 between its neighbors",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -95,11 +113,10 @@
   ],
   "confidence": "A",
   "openQuestions": [
-   "Whether the banded tower is the 1928 12-story building reclad, or newer: the records disagree",
-   "The 1973 photo p42/ct_481188.jpg does not show it clearly (the pale tower in it is farther off)"
+   "Was the mural there in summer 1974? The new branch below was finished by August 5, 1974, and the bands stand in a picture of spring 1975. Likely for late summer 1974, not proven for June."
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws a cream terracotta loft with arched windows (56.7 m). Real: red and white banded slabs with the bank's name at the top, standing in the 1975 photo.",
+  "verdictWhy": "Form right: the game draws the stepped 1920s tower with plain side walls and narrow pale fronts. Missing: the painted red and white bands and the bank name on the plain walls. (Corrected December 30, 2026: earlier read as a banded new building.)",
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": null
@@ -347,7 +364,8 @@
   "footprint": null,
   "use": "Tenement over shops",
   "front": {
-   "all": "Red brick tenement over a shop, round-arched windows on the top floor, iron balconies and fire escape, a tall stepped pediment over the cornice."
+   "all": "Red brick tenement over a shop, round-arched windows on the top floor, iron balconies and fire escape, a tall stepped pediment over the cornice.",
+   "1927": "The same: round-arched windows on the top floor, iron balconies on brackets, pointed gable over the cornice. The ground floor then had one wide round arch."
   },
   "sides": null,
   "shops1974": [],
@@ -360,11 +378,21 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713102f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "713102f-a",
+    "date": "September 1927",
+    "shows": "Front in full sun beside the rectory",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. The photo shows 5 stories, which fits.",
   "grade": null,
@@ -400,6 +428,14 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713102f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "713102f-a",
+    "date": "September 1927",
+    "shows": "Between the church tower and No. 327",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [
@@ -409,8 +445,10 @@
     "page": "9-12 to 9-15"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 17.7 m here, without a front of its own yet. Five levels are seen, which fits.",
   "grade": null,
@@ -433,12 +471,30 @@
   "footprint": null,
   "use": "Catholic church",
   "front": {
-   "all": "Brick and stone church: a central peaked-roof nave front with a big arched window and a gabled stone porch, between corner towers set off by recessed side entrances; a dome over the crossing farther back."
+   "all": "Brick and stone church: a central peaked-roof nave front with a big arched window and a gabled stone porch, between corner towers set off by recessed side entrances; a dome over the crossing farther back.",
+   "1927": "Brick front with two square towers under pointed roofs, a steep gable with a round window and one tall arched window between them, a gabled stone porch, an iron fence and wide steps; domed octagon behind."
   },
   "sides": null,
   "shops1974": [],
   "changes": "",
-  "photos": [],
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#713102f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "713102f-a",
+    "date": "September 1927",
+    "shows": "Whole front from the southwest",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713103f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "713103f-a",
+    "date": "10 January 1931",
+    "shows": "West tower, and the old school at No. 343",
+    "rights": "New York Public Library; link only, for study"
+   }
+  ],
   "records": [
    {
     "what": "No. 7 Subway Extension, Hudson Yards Rezoning, Final Generic EIS, chapter 9 (historic resources)",
@@ -451,9 +507,10 @@
     "page": null
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "No photograph of the church front was checked; stories are not counted"
+   "No photograph of the church front was checked; stories are not counted",
+   "No. 343, the four-story brick school with eleven bays of arched windows beside the church in 1931: whether it still stood in 1974 is not found."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws a six-floor house front with plain single windows in three parts. Real: a red brick church with a peaked nave, one large arched window and two towers.",
@@ -519,7 +576,8 @@
   "footprint": null,
   "use": "Hotel (today's owner name is Holland Hotel; 1974 use not checked)",
   "front": {
-   "all": "Tall dark brown brick tower with narrow windows in many bays and setbacks near the top."
+   "all": "Tall dark brown brick tower with narrow windows in many bays and setbacks near the top.",
+   "1931": "Brown brick, upright rows of single and paired windows with patterned brick panels between, pale ground floor."
   },
   "sides": null,
   "shops1974": [],
@@ -532,13 +590,30 @@
     "date": "1983-88",
     "shows": "The front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713103f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "713103f-a",
+    "date": "10 January 1931",
+    "shows": "Lower and middle part, beside the Holy Cross school",
+    "rights": "New York Public Library; link only, for study"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713099f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "713099f-a",
+    "date": "20 May 1927",
+    "shows": "Whole tower with setbacks from the east",
+    "rights": "New York Public Library; link only, for study"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Stories not countable in the photo: 20 is the city record",
-   "Name and use in 1974"
+   "Name and use in 1974",
+   "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
   "verdict": "not compared",
   "verdictWhy": "Height 65.5 m and about 20 stories fit. The game's limestone base could not be checked: the photo does not show the lower floors clearly.",

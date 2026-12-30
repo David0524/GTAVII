@@ -15,7 +15,7 @@ The **day** pictures are the oldest: every color note rests on them, and both br
 
 | # | House | In the game | Record | How sure |
 |---|---|---|---|---|
-| 1 | **669 Eighth / 303 W 42nd (72)**, behind the corner of Eighth and W 42nd, 57 m | plain red-brown brick walls the full height, two narrow gray fronts with single windows; code: stepped tower of the 1920s kind over three pale floors | an L-shaped slab in **broad red and white horizontal bands, one to a floor**, a white end wall with thin upright red stripes, a white band with dark letters on top. It closes the view up Eighth from the bus terminal and west along 42nd | A: seen in a picture of 1975 and in the 1980s. Not seen in one of 1974 or earlier |
+| 1 | **669 Eighth / 303 W 42nd (72)**, 57 m. **Corrected the same day** | stepped tower of the 1920s kind, plain red-brown side walls, narrow pale fronts | **the form is right** (picture of June 4, 1933: pale brick). Missing is a **painted mural** on the plain side walls: broad red and white bands, one of each to a floor, bank name on a white band at the top. See [FRONTS_AFTER_1974.md](FRONTS_AFTER_1974.md) | bands: seen in spring 1975 and the 1980s; summer 1974 likely, not proven |
 | 2 | **Broadway, west side, W 46th to W 47th (920209, 920210, 920211, 920216, 920212)** | five houses in one beige stone with the same plain windows; they read as one long house | five that have nothing in common: a white-painted corner house nearly covered by signs; a narrow one behind boards from shop to roof; the Automat, smooth pale terracotta with a tall arch and one huge pane; a narrow one with a red-brown board; a marquee and a dark shoe shop | A for the first four |
 | 3 | the burlesque sign there | on the second house (920210) | on the **corner** house (920209): a huge yellow board with bulbs over the second floor, and a tall narrow yellow board above the little marquee at its north end | A, 1973 and 1975 |
 | 4 | signs missing there (code of today) | none at 920216 and 920212; no sale board | 920210: white board with a red disc over an open shop. 920216: one name three times in outlined letters on red-brown. 920212: wide white marquee with two name boxes, a shoe shop with two dark bands, very large boards above | A |
@@ -46,4 +46,4 @@ Greenish walls come up three times in that set. If the light or the soot does it
 
 - Duffy Square, the island and its trees, the ticket booth's cloth: changed today in the code, no new picture.
 - Everything south of W 41st on Seventh, and W 42nd west of Eighth: no picture.
-- Whether the red and white slab stood banded in summer 1974 already. Records disagree on when the house of 1928 was covered.
+- Whether the painted bands on 669 Eighth were there in June 1974 already.
