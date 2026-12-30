@@ -59,7 +59,7 @@
    "address": "49 East 34th Street",
    "built": null,
    "storeys": 5,
-   "confidence": "C",
+   "confidence": "B",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
    "heightCertain": true,

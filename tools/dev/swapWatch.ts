@@ -17,7 +17,7 @@ await p.evaluate(() => {
     return draw.call(this, ro, info);
   };
   /** every group that stands for fronts, with the ids in it: single ones, and merged sets */
-  const groups = () => { const g: [any, Iterable<string>][] = []; for (const h of H.heroes.values()) if (h.group) g.push([h.group, [h.id]]); if (H.next?.set) g.push([H.next.set.group, H.next.ids]); if (H.merged?.group) g.push([H.merged.group, [...H.heroIds]]); return g; };
+  const groups = () => { const g: [any, Iterable<string>][] = []; for (const h of H.heroes.values()) if (h.group) g.push([h.group, [h.id]]); const up = (id: string) => { const h = H.heroes.get(id); return h?.group?.visible && !h.behind && !h.mileShown; }; if (H.next?.set) g.push([H.next.set.group, [...H.next.ids].filter((id: any) => H.heroes.get(id)?.pending !== undefined && up(id)) as string[]]); if (H.merged?.group) g.push([H.merged.group, [...H.heroIds].filter(up as any) as string[]]); return g; };
   const judge = () => {
     S.frames++;
     const on = new Set<string>(); for (const [g, ids] of groups()) if (drawn.has(g)) for (const id of ids) on.add(id);

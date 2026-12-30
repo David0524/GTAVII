@@ -955,6 +955,8 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 
 - Greeley Square's south end: the two brick houses 3821 and 3875 are gone; an open subway stair stands at (-311.3, -757.6) as in a slide of 1965 (research 1, grade C). `src/world/subwayStairs.ts` is now the one list of stairs for the holes in the ground, the base under them, the colliders, the kept-clear circles and the city data. The stair's thin roof comes with exteriors 2's 416ec6c19; without it a plain stair is drawn.
 - 410 Eighth Avenue (1454): 15.7 m, four floors with two tall ones (research 2, an estimate from a photograph of the 1980s; was 12.2 m).
+- Heights corrected after research 1 and 2: 18 W 23rd 20.6 m, 41 E 21st 26.4, 220 W 28th 46.6, 295 Fifth 70.7, 180 Madison as measured, 485 Seventh 54, 214 W 39th 49.7 (map's, open). They had been lowered by owners' figures in filings that were wrong, or although the city measured before the storey was added. `asked.json` "hold" now works for single heights too.
+- Broadway, west side, W 29th to W 30th (mission 1's way): three houses of 3, 9 and 4 floors instead of one invented block; borders good to 3 m. 4-6 W 40th (900123) new, its size an estimate; the Knox Building's outline runs into it.
 - `graft.ts` merges wall shadows also when the other tree has houses of its own in the tile.
 - A modelled front and the plain house it replaces are no longer drawn in the same picture (look critic). Unit test only so far; `tools/dev/swapWatch.ts` counts it in the running game.
 - Not looked at in the game yet: the new stair and the changed house.
