@@ -42,7 +42,7 @@ Meters, the game's axes: x east along the cross streets, y up, z along the avenu
 | Mercury color | linear 0.66 : 0.90 : 0.84, listed as 4000 K | Look critic's judgment. Lamp sheets: a clear 400 W mercury lamp 5900 K, a coated one about 4000 K [1] |
 | Neon | lumens per meter of 15 mm tube at 30 mA: red 128, orange 151, gold 177, pink 259, purple 295, blue 361, turquoise 558, white 590, green 689 | Looked up: makers' initial figures [2]. Which row stands for which of our colors is my choice |
 | Neon tube length | letters 2.6 x their width each; a window sign 3.3 x its width | Estimate |
-| Lightbox, lit sign band | 90 cd/m² | Estimate, inside the 40 to 190 cd/m² that people found best for one sign alone [3] |
+| Lightbox, lit sign band | 250 cd/m² | Chosen by eye to match the look critic's picture of Fifth and W 23rd, inside the 100 to 450 cd/m² measured on real signs [3] |
 | Shop windows and all drawn signs | 65 cd/m² for strength 1 in today's game | Estimate: some 500 lux on goods that give back 40%. Everything else in this group keeps its ratio to the shop windows as the exteriors chats set it |
 | Marquee underside | average of the bulbs and the panel between them | As above. Check: one 11 W sign bulb gives 60 to 80 lm at about 2700 K [4] |
 | Park globe | 2850 lm, 2800 K | Estimate: one 150 W bulb |
@@ -50,7 +50,7 @@ Meters, the game's axes: x east along the cross streets, y up, z along the avenu
 
 1. [Sylvania H33CD-400 data](https://www.1000bulbs.com/product/6505/MV0400-69449.html): 20,000 lm at first, 18,700 lm on average, 5900 K
 2. [Flagstaff zoning code, appendix 4](https://www.codepublishing.com/AZ/Flagstaff/html/Flagstaff10/Flagstaff1099040.html), read as lumens per foot
-3. [Lighting Research Center, commercial signs](https://www.lrc.rpi.edu/programs/solidstate/cr_commercialSigns.asp); the same page measured 100 to 450 cd/m² on red channel letters
+3. [Lighting Research Center, commercial signs](https://www.lrc.rpi.edu/programs/solidstate/cr_commercialSigns.asp): 100 to 450 cd/m² measured on red channel letters; people liked 40 to 190 best for one sign alone
 4. [Bulbs.com, 11S14 clear](https://www.bulbs.com/product/11S14C-CLEAR) and other makers' listings
 
 ## What to know before using them

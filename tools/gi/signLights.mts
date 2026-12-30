@@ -13,8 +13,8 @@ export function tubeLumens(c: number[]): number {
   const h = 60 * (m === c[0] ? ((c[1] - c[2]) / d + 6) % 6 : m === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4), i = Math.max(1, TUBE.findIndex(([a]) => a >= h)), [a, p] = TUBE[i - 1], [b, q] = TUBE[i], k = Math.min(1, (d / m) * 2);
   return TUBE_WHITE + (p + ((q - p) * (h - a)) / (b - a) - TUBE_WHITE) * k; // (a pale colour goes over to white tube)
 }
-/** a plastic sign face lit from behind: within the 40 to 190 cd/m² people liked in the Lighting Research Center's study */
-export const PANEL_NIT = 90;
+/** cd/m² of a plastic sign face lit from behind: the Lighting Research Center measured 100 to 450 on real ones; at 250 the corner of Fifth and W 23rd looks as the look critic's picture (2026-12-30) */
+export const PANEL_NIT = 250;
 export const lin = (hex: number) => [16, 8, 0].map((s) => { const v = ((hex >> s) & 255) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
 /** a name board's flux in lumens; 0 for a painted one */
 export function boardFlux(s: PlannedSign): { lm: number; rgb: number[]; tube: number } {
