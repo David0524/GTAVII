@@ -13,18 +13,23 @@ Shared by PERF (measures, claude/perf-74) and 15X (builds, claude/fifteen-x-74).
 | graphics work (software figure) | about 1.7x (M, one unpaired run each: 1,672 -> 986 ms) | U, no real card | U |
 | download to first play | 1.06x (M: 131 -> 124 MB) | U | no |
 
-## Where we stand, 12-25: start against today (M)
-6d3aa28f against 7784d54da plus the shared-value savings, in turn on one machine, WebGL2, four standing places. **About 1.0x on Low and 0.7x for High's main thread: 15x is not near.** The city grew a lot in between, so this is not the value of the savings.
+## Where we stand, 12-30: start against today (M)
+6d3aa28f against integration c96fa64fc as shipped, in turn on one machine, WebGL2 in software, 960x540, four standing places, day and night, 3 rounds; at every place the detailed fronts were checked to be in. In brackets: 95% range. **15x is not near: level on Low, heavier than at the start on High.** The city grew in between (detailed fronts: 4 then, 122 on Low and 226 on High now), so this is not the worth of the savings.
 
-| | Low, start -> today | High, start -> today |
+| start -> today | Low | High |
 |---|---|---|
-| frame (software drawing) | -1.5% (-3.8 to +2.4) | +5.1% (-1.6 to +20.8) |
-| main thread | 5.9 -> 5.8 ms | 13.5 -> 20.3 ms (+46%) |
-| processor time of the drawing process | +3% | +5% |
-| draws | 354 -> 251 | 694 -> 517 |
-| triangles | 1.79M -> 0.93M | 5.26M -> 3.05M |
+| frame | +1.2% (-1.4 to +3.7); second page of the same build -0.6% (-2.9 to +3.0) | **+12.6%** (+6.8 to +17.9) |
+| frame, day / night | +0.5% / +5% | +1.7% / **+21.8%** |
+| main thread | 14.3 -> 13.7 ms, -3.4% (-5.2 to -0.3) | 30.3 -> 41.1 ms, **+35%** (+31 to +39) |
+| processor time of the drawing process | +0.6% (-2.5 to +11.3) | +7.2% (-1.1 to +40.6) |
+| draws | 356 -> 245 | 733 -> 492 |
+| triangles | 1.79M -> 0.88M | 5.32M -> 3.06M |
+| **"15 times lighter", so far** | **about 1.0x** | **about 0.9x the frame, 0.74x the main thread** |
 
-**Provisional:** neither build has 92ea0336e, without which a detailed front can be drawn over its plain building. To be redone on a build that has it.
+- **One place makes High's picture heavier:** near (17, -52), W 23rd looking over Madison Square. There the frame grew by 58% by day (1,853 -> 2,936 ms) and 71% at night (1,903 -> 3,248 ms); the other three places by day are level or lighter. Low shows it too: +30% at night there.
+- **The main thread on High is heavier at all four places,** with a third fewer draws: the cost per draw and the work beside the draws grew.
+- **Limits:** milliseconds are this machine's, use ratios. Fewer cars stood near today (23 against 40 on High), which flatters today. 16% of the machine was still busy while both High pages were frozen (background workers), 4% on Low. No statement about a real graphics card.
+- An older table (12-25, builds without 92ea0336e) said -1.5% on Low, +5.1% and +46% main thread on High. It is replaced by this one.
 
 **Tried and dropped:** sharing the texture flip flags cut the values sent per object from 11,528 to 2,419 on High, but time moved only -1 to -3% there and +1 to +2% on Low. Noise in shaders: at most -5% on Low and -3% on High (`NOISE.md`).
 
