@@ -43,6 +43,7 @@ const PARRY_STAGGER = 0.85, KNOCKDOWN = 1.3, POISE_MAX = 100, POISE_REGEN = 30, 
 export const SLAM = 16, SLAM_LEAD = 1 / 3;
 export interface FighterProfile { damage: number; speed: number; parryWindow: number; dodgeIframes: number; npc: boolean }
 export interface Fighter {
+  /** a blow neither rocks him nor stops the one he is throwing (lesson.ts) */ steady?: boolean;
   id: string; pos: V3; yaw: number; radius: number;
   weapon: WeaponDef; profile: FighterProfile;
   state: FighterState; t: number; attack: AttackKind | null; hitDone: boolean;
@@ -275,6 +276,7 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
     }
     if (t.state === 'grappled' || t.state === 'grappling') return;
     // a hit interrupts the target's windup (trading blows rewards the faster attack)
+    if (t.steady) return;
     if (!blocked && t.state === 'windup') { t.state = 'idle'; t.attack = null; this.emit('broken', { id: t.id, by: f.id }); }
     const wasStaggered = t.state === 'stagger';
     t.poise -= spec.poise * (blocked ? 0.5 : 1) * (counter ? 1.5 : 1) * poiseMul;

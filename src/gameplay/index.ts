@@ -39,6 +39,7 @@ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
 import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor } from './combat/aim';
+import { Lesson, LESSON_HURT, roundsFor } from './combat/lesson';
 import { CombatAI, PATIENCE, PATIENCE_LEARN, LEARN_WARN, PATIENCE_MISS, type Faction, type CombatTarget, type Agent } from './combat/ai';
 import { Gun, NEUTRAL_MODS, type ShooterMods, type ShotRay } from './combat/weapons';
 import { humanoidHitbox, resolveShots, type ActorHitbox, type ShotResult, type TyreShape } from './combat/ballistics';
@@ -1095,6 +1096,7 @@ export class Gameplay {
       C.waveIds!++;
       this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
       a.level = C.o.level; if (C.o.mode === 'takedown' && a.gun) { a.holdUp = true; a.patience = (C.o as { tutorial?: unknown }).tutorial ? PATIENCE_LEARN : PATIENCE; if ((C.o as { tutorial?: unknown }).tutorial) a.warnAt = LEARN_WARN; }
+      if ((C.o as { tutorial?: unknown }).tutorial && C.o.level === 'easy' && (C.o.mode === 'takedown' || C.o.mode === 'melee')) { a.lesson = new Lesson(roundsFor(w.length)); const mf = this.melee.fighters.get(id); if (mf) mf.profile = { ...mf.profile, speed: mf.profile.speed * 0.62 }; } // (blows that can be read)
       // they have come for him: they face him and know he is there (M2's movers stood with their backs to him, and let him stand)
       { const p = this.player!.position(), dx = p[0] - a.pos[0], dz = p[2] - a.pos[2]; if (Math.hypot(dx, dz) < (marked || C.wave ? 30 : 9) && Math.abs(a.pos[1] - p[1]) < 3) { a.yaw = Math.atan2(-dx, -dz); a.lastKnown = [p[0], p[2]]; if (a.state === 'idle') a.state = 'alert'; } }
       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
@@ -1594,6 +1596,8 @@ export class Gameplay {
   /** for characters' setCover: low cover crouches and rises over; high cover leans out at its edge (or the side you slid to) */
   coverState() { const c = this.pc.cover; if (!c) return null; return { height: c.height === 'high' ? 'high' as const : 'low' as const, side: c.edge === -1 ? 'left' as const : 'right' as const, peek: this.pc.peek, blind: this.pc.blind, point: c.id, normal: [c.nx, c.nz] as [number, number] }; }
   setBlindFire(on: boolean) { this.pc.blind = on; }
+  /** the first jobs of the story: out of danger he comes back to his whole health by himself, twice as fast; later to 60 of 100, and the rest is food and rest */
+  startingOut(on: boolean) { const s = this.player && this.healthSys.state(this.player.id); if (!s || !this.player) return; const c = this.reg.lead(this.player.lead).regenCeiling; s.regenCeiling = on ? 1 : c; s.regenRate = on ? 2 : 1; }
   surrender(on: boolean) { this.pc.surrendered = on; }
   /** A job's load in his hands (engine/Burden.ts): a rack counts as a crate, no sprint and no fence. False: he has let go of it, for a fight or a body. */
   storyLoad(kind: 'bag' | 'crate' | null): boolean {
@@ -2998,12 +3002,14 @@ export class Gameplay {
     this.melee.spares = (a, t) => { const C = this.combatObj; return !!C && this.cast.has(t) && !C.ids.includes(t) && (a === this.player?.id || C.o.protect !== t); };
     this.melee.on('hit', (h) => {
       const t = this.actors.get(h.target);
+      const pupil = h.attacker === this.player?.id ? this.ai.agents.get(h.target) : undefined, pf = pupil?.lesson ? this.melee.fighters.get(h.target)?.state : undefined, lesson = pupil?.lesson?.blow(h.kind === 'heavy' || h.kind === 'kick' || h.counter, h.blocked, pf === 'windup' || pf === 'active');
       // a blow on a gunman who has you held up rocks him: the tutorial's 'stagger, then a heavy knocks the gun out'
       // (first-hour bot: a light hit only broke the hold-up, and he put three rounds into Teddy at arm's length)
       const heldUp = !!this.ai.agents.get(h.target)?.holdUp; // read before the damage clears it
       const lv = h.target === this.player?.id && this.ai.agents.has(h.attacker) ? this.ai.agents.get(h.attacker)!.level ?? 'normal' : undefined;
       const w0 = h.attacker === this.player?.id ? this.pc.weapon : this.ai.agents.get(h.attacker)?.melee ?? 'weapon.fists', bare = (typeof w0 === 'string' ? w0 : w0.id) === 'weapon.fists', foe = h.attacker === this.player?.id ? this.ai.agents.get(h.target) : undefined;
-      const res = this.applyDamage(h.target, { amount: h.damage * (lv ? FIGHT[lv].damage * (bare ? FIGHT[lv].fists : (typeof w0 === 'string' ? this.reg.weapon(w0) : w0).family === 'blade' ? BLADE : 1) : 1) * (bare && foe && foe.faction !== 'police' ? FIGHT[foe.level ?? 'normal'].fists : 1), region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed, fists: bare });
+      const res = this.applyDamage(h.target, { amount: h.damage * (lv && this.ai.agents.get(h.attacker)?.lesson?.patient ? LESSON_HURT : 1) * (lv ? FIGHT[lv].damage * (bare ? FIGHT[lv].fists : (typeof w0 === 'string' ? this.reg.weapon(w0) : w0).family === 'blade' ? BLADE : 1) : 1) * (bare && foe && foe.faction !== 'police' ? FIGHT[foe.level ?? 'normal'].fists : 1), region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed, fists: bare, ...(lesson && pupil ? { amount: lesson.out ? 999 : lesson.share * (this.healthSys.state(h.target)?.maxHp ?? 100), region: 'torso' as Region, bleed: 0, fists: true } : {}) });
+      if (lesson?.turned && !lesson.out && pupil?.gun) this.disarm(pupil, h.push);
       { const ag = this.ai.agents.get(h.target), tf = this.melee.fighters.get(h.target); if (heldUp && ag?.gun && tf && h.attacker === this.player?.id && !h.blocked && tf.state !== 'down') this.melee.stagger(tf, HOLDUP_STAGGER); }
       this.emit('hit', { target: h.target, region: h.region, damage: res?.dealt ?? 0, melee: h.kind, blocked: h.blocked, counter: h.counter, shooter: h.attacker, from: this.actors.get(h.attacker)?.pos() ?? null, killed: res?.killed,
         // the blow's direction (the push it gives) and whether it's heavy (a heavy, a kick, or a counter) for characters' hit()
@@ -3040,6 +3046,7 @@ export class Gameplay {
       this.emit('shot', { shooter: e.id, weapon: e.gun.def.id, origin: e.origin, dir: e.dir, player: false });
     });
     this.ai.on('bark', (e) => this.emit('bark', e));
+    this.ai.on('lessonSwing', () => this.teach.need('guard'));
     this.ai.on('surrendered', (e) => this.emit('notice', { kind: 'surrendered', id: e.id }));
     this.ai.on('fled', (e) => this.emit('notice', { kind: 'fled', id: e.id }));
     this.props.on('broken', (e) => {
@@ -3435,7 +3442,9 @@ export class Gameplay {
     // e.ped: a pedestrian struck at relative speed e.speed; e.occupant: someone inside a car that changed velocity by e.dv
     if (e.ped && e.speed && (this.struck.get(e.ped) ?? -1) <= this.time) {
       this.struck.set(e.ped, this.time + Gameplay.RUN_OVER.cooldown);
-      const res = this.applyDamage(e.ped, { amount: pedestrianImpactDamage(e.speed), type: 'impact', source: e.driver });
+      const hurt = pedestrianImpactDamage(e.speed); if (hurt <= 0) return; const res = this.applyDamage(e.ped, { amount: hurt, type: 'impact', source: e.driver });
+      // seen, felt and heard like any other blow
+      if (res && res.dealt > 0 && e.ped === this.player?.id) { const p = this.player.position(); this.emit('hit', { target: e.ped, region: 'torso', damage: res.dealt, melee: 'car', blocked: false, heavy: true, from: null, killed: res.killed }); this.emit('notice', { kind: 'carKnock', speed: e.speed, point: [p[0], p[1] + 0.9, p[2]] }); }
       if (e.driver && e.driver === this.player?.id && res && res.dealt > 0) this.crime(res.killed ? 'homicide' : 'hit_and_run', { victim: e.ped });
     }
     if (e.occupant && e.dv && e.vehicleId && !e.vehicleId.startsWith('sim:')) this.lastCarImpactAt = this.time;

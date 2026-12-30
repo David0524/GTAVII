@@ -46,7 +46,7 @@ export interface HealthOpts { maxHp: number; regenCeiling?: number; isPlayer?: b
 
 interface Bleed { rate: number; age: number; minor: boolean }
 export interface HealthState {
-  id: string; maxHp: number; hp: number; armor: number; isPlayer: boolean; regenCeiling: number;
+  id: string; maxHp: number; hp: number; armor: number; isPlayer: boolean; regenCeiling: number; regenRate?: number;
   wear: Record<Region, number>; bleeds: Bleed[]; sinceDamage: number; dead: boolean; burning: number; lastSource: string | null;
   /** temporary max-health penalty after hospital discharge: fraction and seconds left */
   penalty: number; penaltyT: number;
@@ -175,7 +175,7 @@ export class HealthSystem extends Emitter<HealthEvents> {
       if (s.hp > this.effMax(s)) s.hp = this.effMax(s);
       // regeneration (partial)
       const ceil = this.effMax(s) * s.regenCeiling;
-      if (s.sinceDamage > REGEN_DELAY && s.bleeds.length === 0 && s.hp < ceil) s.hp = Math.min(ceil, s.hp + REGEN_RATE * dt);
+      if (s.sinceDamage > REGEN_DELAY && s.bleeds.length === 0 && s.hp < ceil) s.hp = Math.min(ceil, s.hp + REGEN_RATE * (s.regenRate ?? 1) * dt);
       // natural recovery of injuries
       for (const r of REGIONS) if (s.wear[r] > 0) s.wear[r] = Math.max(0, s.wear[r] - NATURAL_RECOVERY * dt);
     }
@@ -241,6 +241,7 @@ export function fallDamage(dropM: number): number {
   return Math.max(0, v - 7.5) * 11;
 }
 /** Pedestrian struck by a vehicle at relative speed v (m/s). 30 mph (13.4 m/s) is lethal. */
-export function pedestrianImpactDamage(v: number): number { return Math.pow(Math.max(0, v - 2.5), 1.5) * 4; }
+export const KNOCK_MS = 4.2; // (15 km/h: slower, a car only pushes him aside. 3.4 of health went every two seconds of walking along the traffic, without a sound: playtest B37)
+export function pedestrianImpactDamage(v: number): number { return v < KNOCK_MS ? 0 : Math.pow(Math.max(0, v - 2.5), 1.5) * 4; }
 /** Occupant of a vehicle that changes velocity by dv (m/s) in a crash (1974: no airbags, lap belts at best). */
 export function occupantImpactDamage(dv: number): number { return Math.max(0, dv - 6) * 5; }

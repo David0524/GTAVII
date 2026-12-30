@@ -2795,7 +2795,7 @@ async function main() {
       if (gp && playing && !frozen) {
         gp.g.setUnseen(ui.covered || elevators.busy || isBlack() || !!cutSet || !!meal.at);
         guard.run('gameplay', () => gp!.update(dt, { minutes: worldClock.minutes, raining: worldClock.weather === 'rain', sprinting: player.mode === 'sprint', device: input.isTouch ? 'touch' : input.activeDevice === 'kbm' ? 'mouse' : 'pad', inCar }));
-        if ((ctxT -= dt) <= 0) { ctxT = 0.2; gpContext = guard.run('gameplay context', () => gp!.context()) ?? null; carPrompt = driving && !driving.driving && !missions?.scenePartner && !gp!.g.atGrips && performance.now() - outAt > 1200 ? driving.nearestCar()?.label ?? null : null; }
+        if ((ctxT -= dt) <= 0) { ctxT = 0.2; gp!.g.startingOut(!!missions?.beginner()); gpContext = guard.run('gameplay context', () => gp!.context()) ?? null; carPrompt = driving && !driving.driving && !missions?.scenePartner && !gp!.g.atGrips && performance.now() - outAt > 1200 ? driving.nearestCar()?.label ?? null : null; }
       }
     } else if (ui.state === 'title') {
       physics.update(dt, () => { jumpLatch = false; });

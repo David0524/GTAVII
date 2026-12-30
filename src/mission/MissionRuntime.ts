@@ -647,6 +647,8 @@ export class MissionRuntime {
     }
     return best;
   }
+  /** the third job of the story is not done yet */
+  beginner(): boolean { for (const m of this.missions.values()) if (isMain(m) && m.number === 3) return this.status(m.id) !== 'done'; return false; }
   /** a story job begins: the side job that is open steps back, says so, and can be taken up again */
   private sideLater() { if (this.active && !isMain(this.active.def)) { this.host.notify(`${this.active.def.title}: later`); this.abandon(); } }
   talk(missionId: string) {
