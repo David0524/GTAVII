@@ -9,7 +9,7 @@ import { cameraViewMatrix, cross, float, mix, normalize, normalWorldGeometry, st
 import { loadTexture, type QualityName } from '../../render/Textures';
 import type { Kit, MatKey } from '../exteriors/kit';
 import { HEAPS, HEAP_D, HEAP_W } from './produceHeap';
-import { CELLS, girth, heaped, leaf, loose, skin, touch, touchLine, type Piece } from './fruitPile';
+import { CELLS, FINE, girth, type Grain, heaped, leaf, loose, PLAIN, skin, touch, touchLine, type Piece } from './fruitPile';
 
 /** the drawn heaps' own material */
 export const HEAP = 'produceheap' as MatKey;
@@ -72,8 +72,13 @@ export async function heapMaterial(renderer: THREE.Renderer, quality: QualityNam
   m.normalNode = normalize(transformDirection(X.mul(r.x).add(Y.mul(r.y)).add(N.mul(z)), cameraViewMatrix)); return m;
 }
 
+/** half the inside of a crate, and how high it is filled */
+export const BOX = { w: (0.485 - 0.02) / 2 - 0.009, d: (L - 0.016) / 2 - 0.009, h: 0.078 };
+/** the step between 0 and 1, for the stand and its litter only: still single fruit, of a third of the triangles (StreetFurniture.ts shows it from PLAIN_FROM meters on, and from HEAP_FROM on step 1, whose heaps are one mesh each, baked from the same piles) */
+export const PLAIN_STEP = 3, PLAIN_FROM = 4.5, HEAP_FROM = 8;
 /** 1.96 m of the stand: twelve crates in three rows */
-export function produce(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+export function produce(k: Kit, at: 0 | 1 | 2, seed = 0) {
+  const plain = (at as number) === PLAIN_STEP, lod = plain ? 0 : at, grain: Grain = plain ? PLAIN : FINE;
   const W = 0.485, x0 = -W * 2, wood = (v: number): V3 => [0.33 * v, 0.24 * v, 0.14 * v];
   // the bed: empty crates on their sides, their ends to the street, some with what is left of a label
   for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) {
@@ -103,44 +108,44 @@ export function produce(k: Kit, lod: 0 | 1 | 2, seed = 0) {
     if (lod < 2) {
       face([on(a, s0, H), on(b, s0, H), on(b, s0 + t, H), on(a, s0 + t, H)], UP); face([on(a, s1 - t, H), on(b, s1 - t, H), on(b, s1, H), on(a, s1, H)], UP);
       face([on(a, s1 - t, 0), on(b, s1 - t, 0), on(b, s1 - t, H), on(a, s1 - t, H)], [0, -ALONG[1], -ALONG[2]]); face([on(b, s0, H), on(b, s1, H), on(b - t, s1, H), on(b - t, s0, H)], UP); face([on(a + t, s0, H), on(a + t, s1, H), on(a, s1, H), on(a, s0, H)], UP);
-      face([on(a + t, s0, 0), on(a + t, s0, H), on(a + t, s1, H), on(a + t, s1, 0)], [1, 0, 0]); face([on(b - t, s1, 0), on(b - t, s1, H), on(b - t, s0, H), on(b - t, s0, 0)], [-1, 0, 0]);
+      face([on(a + t, s1, 0), on(a + t, s1, H), on(a + t, s0, H), on(a + t, s0, 0)], [1, 0, 0]); face([on(b - t, s0, 0), on(b - t, s0, H), on(b - t, s1, H), on(b - t, s1, 0)], [-1, 0, 0]);
     }
     if (lod < 2 && card) { k.col = [[0.3, 0.04, 0.03], [0.05, 0.16, 0.07], [0.05, 0.09, 0.24]][q % 3] as V3; const n: V3 = [0, -ALONG[1], -ALONG[2]], u = (y: number, x: number): V3 => { const p = on(x, s0, y); return [p[0], p[1] + n[1] * 0.001, p[2] + n[2] * 0.001]; }; face([u(0.012, a + 0.03), u(0.012, b - 0.03), u(0.022, b - 0.03), u(0.022, a + 0.03)], n); face([u(0.036, a + 0.11), u(0.036, b - 0.11), u(0.07, b - 0.11), u(0.07, a + 0.11)], n); }
-    if (lod < 2 && !card && rnd(q, 19) < 0.35) { k.col = rnd(q, 20) < 0.5 ? [0.16, 0.12, 0.3] : [0.3, 0.38, 0.2]; for (let m = 0; m < 9; m++) { const x = a + 0.01 + ((b - a - 0.02) * m) / 9, w = (b - a - 0.02) / 9, l = 0.012 + rnd(q, m + 21) * 0.03; face([on(x, s0 + 0.004, H - 0.004), on(x + w, s0 + 0.004, H - 0.004), on(x + w * 0.7, s0 - 0.006 - l * 0.4, H + l), on(x + w * 0.3, s0 - 0.004, H + l * 0.7)], [0, 0.55, 0.83]); } } // tissue the fruit was packed in, sticking out over the edge
+    if (lod < 2 && !card && rnd(q, 19) < 0.35) { k.col = rnd(q, 20) < 0.5 ? [0.16, 0.12, 0.3] : [0.3, 0.38, 0.2]; for (let m = 0; m < 9; m++) { const x = a + 0.01 + ((b - a - 0.02) * m) / 9, w = (b - a - 0.02) / 9, l = 0.012 + rnd(q, m + 21) * 0.03; const F: V3[] = [on(x, s0 + 0.004, H - 0.004), on(x + w, s0 + 0.004, H - 0.004), on(x + w * 0.7, s0 - 0.006 - l * 0.4, H + l), on(x + w * 0.3, s0 - 0.004, H + l * 0.7)], e: V3 = [F[3][0] - F[0][0], F[3][1] - F[0][1], F[3][2] - F[0][2]], g = Math.hypot(e[1], e[2]) || 1, N: V3 = [0, -e[2] / g, e[1] / g]; const soft = (n: V3): V3 => { const y = n[1] + 0.85, l = Math.hypot(y, n[2]); return [0, y / l, n[2] / l]; }; /* thin paper: the light comes through from above on both sides */ face(F, soft(N)); face([...F].reverse(), soft([0, -N[1], -N[2]])); } } // tissue the fruit was packed in, sticking out over the edge
     if (lod === 2) { k.col = G.c; face([on(a, s0, H + 0.03), on(b, s0, H + 0.03), on(b, s1, H + 0.03), on(a, s1, H + 0.03)], UP); price(k, G.pic, (a + b) / 2, s1 - 0.03, lod, q); continue; }
-    if (lod === 0) { // single pieces, on a floor that no light reaches
+    if (lod === 0 || (lod < 2 && half)) { // single pieces, on a floor that no light reaches
       const X = (a + b) / 2, s = (s0 + s1) / 2;
       if (half) for (let e = 0; e < 3; e++) { const z0 = s0 + t + (e * (s1 - s0 - 2 * t)) / 3, z1 = z0 + (s1 - s0 - 2 * t) / 3 - 0.004; art(k, 'board', Math.floor(rnd(q, e + 70) * 16), [on(a + t, z0, 0.003), on(b - t, z0, 0.003), on(b - t, z1, 0.003), on(a + t, z1, 0.003)], UP, 0.42); }
       k.col = [0.012, 0.009, 0.006]; face([on(a + t, s0 + t, 0.001), on(b - t, s0 + t, 0.001), on(b - t, s1 - t, 0.001), on(a + t, s1 - t, 0.001)], UP);
-      heaped(k, G.pic, half ? 2 : sold > 0.012 ? 1 : 0, rnd(q, 24) < 0.5, (b - a) / 2 - t, (s1 - s0) / 2 - t, 0.078, (p) => on(X + p[0], s - p[2], p[1]), (d) => [d[0], d[1] * UP[1] - d[2] * ALONG[1], d[1] * UP[2] - d[2] * ALONG[2]]);
-    } else heap(k, G.pic, a + t, b - t, s0 + t, s1 - t, 3, sold);
+      heaped(k, G.pic, half ? 2 : sold > 0.012 ? 1 : 0, lod ? PLAIN : grain, true, BOX.w, BOX.d, BOX.h, (p) => on(X + p[0], s - p[2], p[1]), (d) => [d[0], d[1] * UP[1] - d[2] * ALONG[1], d[1] * UP[2] - d[2] * ALONG[2]]);
+    } else heap(k, G.pic, a + t, b - t, s0 + t, s1 - t, 4, sold);
     if (refill) { // being filled again: the full one it comes from stands on the sidewalk before it
       const z = Z0 + 0.35, X = (a + b) / 2, A = 0.232, D = 0.172, F = 0.055, top = F + 0.078; k.grime = 1;
       for (const [sx, sz] of [[0, 1], [0, -1], [1, 0], [-1, 0]] as const) for (const e of sx ? [0] : [0, 1]) { const y0 = 0.004 + (e * top) / 2, y1 = sx ? top : y0 + top / 2 - 0.01, l = sx ? D : A, w3 = (u: number, y: number, back: number): V3 => (sx ? [X + sx * (A - back), y, z - sx * u] : [X + sz * u, y, z + sz * (D - back)]), n: V3 = [sx, 0, sz]; art(k, 'board', Math.floor(rnd(q, 80 + e + sx * 2 + sz * 5 + 10) * 16), [w3(-l, y0, 0), w3(l, y0, 0), w3(l, y1, 0), w3(-l, y1, 0)], n, 0.95); k.col = wood(0.5); k.poly('roofkit', [w3(l, y0, 0.008), w3(-l, y0, 0.008), w3(-l, y1, 0.008), w3(l, y1, 0.008)], [-sx, 0, -sz], 1); k.col = wood(1.1); k.poly('roofkit', [w3(-l, y1, 0), w3(l, y1, 0), w3(l, y1, 0.008), w3(-l, y1, 0.008)], [0, 1, 0], 1); }
       const lid = (y: number, c: V3) => { k.col = c; k.poly('roofkit', [[X - A, y, z + D], [X + A, y, z + D], [X + A, y, z - D], [X - A, y, z - D]], [0, 1, 0], 1); };
-      if (lod === 0) { lid(F, [0.012, 0.009, 0.006]); heaped(k, G.pic, 0, true, (b - a) / 2 - t, (s1 - s0) / 2 - t, 0.078, (p) => [X + p[0], F + p[1], z + p[2]], (d) => d); } else lid(top - 0.01, G.c);
+      if (lod < 2) { lid(F, [0.012, 0.009, 0.006]); heaped(k, G.pic, 0, lod ? PLAIN : grain, false, BOX.w, BOX.d, BOX.h, (p) => [X + p[0], F + p[1], z + p[2]], (d) => d); } else lid(top - 0.01, G.c);
       touchLine(k, [X - A, z + D - 0.03], [X + A, z + D - 0.03], [0, 0.17], 0.005, 0.9); touchLine(k, [X + A - 0.03, z - D], [X + A - 0.03, z + D], [0.15, 0], 0.0055, 0.85); touchLine(k, [X - A + 0.03, z + D], [X - A + 0.03, z - D], [-0.15, 0], 0.0055, 0.85);
     }
     if (rnd(q, 12) < 0.72) price(k, G.pic, (a + b) / 2 + (rnd(q, 13) - 0.5) * 0.16, s1 - 0.03, lod, q);
   }
   if (lod < 2) { // it gathers where it was kicked: at one or two spots against the crates, a piece or so astray
-    const g = (n: number) => rnd(seed * 23 + 5, n), A = -0.75 + g(1) * 1.5, B = g(2) < 0.4 ? -0.8 + g(3) * 1.6 : A; spill(k, lod as 0 | 1, seed, (n) => { const u = g(n * 3 + 10), a = g(n * 3 + 11) * 6.28, r = g(n * 3 + 12) ** 1.4; if (u > 0.88) return [-0.88 + g(n + 90) * 1.76, Z0 + 0.1 + g(n + 120) * 0.42]; return [Math.max(-0.9, Math.min(0.9, (u < 0.62 ? A : B) + Math.cos(a) * r * 0.27)), Z0 + 0.04 + Math.abs(Math.sin(a)) * r * 0.17]; });
+    const g = (n: number) => rnd(seed * 23 + 5, n), A = -0.75 + g(1) * 1.5, B = g(2) < 0.4 ? -0.8 + g(3) * 1.6 : A; spill(k, lod as 0 | 1, seed, (n) => { const u = g(n * 3 + 10), a = g(n * 3 + 11) * 6.28, r = g(n * 3 + 12) ** 1.4; if (u > 0.88) return [-0.88 + g(n + 90) * 1.76, Z0 + 0.1 + g(n + 120) * 0.42]; return [Math.max(-0.9, Math.min(0.9, (u < 0.62 ? A : B) + Math.cos(a) * r * 0.27)), Z0 + 0.04 + Math.abs(Math.sin(a)) * r * 0.17]; }, grain);
   }
   k.col = null; k.grime = 1;
 }
 
 /** what falls off a stand and is walked on: fruit, leaves, tissue; `spot` says where the nth piece lies, from its own middle */
-function spill(k: Kit, lod: 0 | 1, seed: number, spot: (n: number) => [number, number], slat = true) {
+function spill(k: Kit, lod: 0 | 1, seed: number, spot: (n: number) => [number, number], grain: Grain, slat = true) {
   const f = (n: number) => rnd(seed * 17 + 3, n), ROUND: Record<number, [number, V3]> = { 0: [0.037, [0.5, 0.19, 0.026]], 1: [0.036, [0.26, 0.05, 0.03]], 2: [0.036, [0.36, 0.045, 0.02]], 5: [0.035, [0.42, 0.19, 0.08]], 7: [0.028, [0.52, 0.4, 0.05]], 8: [0.034, [0.36, 0.18, 0.07]] }, kinds = Object.keys(ROUND).map(Number);
-    if (lod === 0) { const m: Piece[] = []; for (let i = 0; i < 2 + Math.floor(f(1) * 4); i++) { let e = i * 9; const dice = () => f(400 + e++), kind = kinds[Math.floor(f(i + 2) * kinds.length)], cell = CELLS[kind][Math.floor(dice() * CELLS[kind].length)], a = dice() * 6.28, [x, z] = spot(i), R = girth(cell) * 0.95; m.push({ cell, k: 0.95, at: [x, R + 0.001, z], axis: [Math.cos(a) * 0.95, 0.31, Math.sin(a) * 0.95], spin: dice() * 6.28, tint: skin(kind, dice) }); touch(k, x, 0.004, z, R * 2.1, 0.94); }
-      loose(k, m); }
+    if (lod === 0) { const m: Piece[] = []; for (let i = 0; i < 2 + Math.floor(f(1) * 4); i++) { let e = i * 9; const dice = () => f(400 + e++), kind = kinds[Math.floor(f(i + 2) * kinds.length)], cell = CELLS[kind][Math.floor(dice() * CELLS[kind].length)], a = dice() * 6.28, [x, z] = spot(i), R = girth(cell) * 0.95; m.push({ cell, k: 0.95, at: [x, R + 0.004, z], axis: [Math.cos(a) * 0.95, 0.31, Math.sin(a) * 0.95], spin: dice() * 6.28, tint: skin(kind, dice) }); touch(k, x, 0.004, z, R * 2.1, 0.94); }
+      loose(k, m, grain); }
     else for (let i = 0; i < 2 + Math.floor(f(1) * 4); i++) { const [rr, c] = ROUND[kinds[Math.floor(f(i + 2) * kinds.length)]], [x, z] = spot(i), v = 0.75 + f(i + 42) * 0.3, sg = 8; k.grime = 1; k.col = c.map((q) => q * v) as V3; const ax = [f(i + 160) * 0.8 - 0.4, 0.86, f(i + 170) * 0.8 - 0.4].map((q, _, a) => q / Math.hypot(...a)) as V3; k.lathe('roofkit', [x - ax[0] * rr, 0.003 + rr - ax[1] * rr, z - ax[2] * rr], ax, [0.02, 0.8, 1.5, 2.2, 3.1].map((a): [number, number] => [rr * Math.sin(a), rr * (1 - Math.cos(a))]), sg, [false, false]); }
     const k_ = (i: number, rim: V3[], mid: V3, c: V3, n: number) => { const a = rim[i], b = rim[(i + 1) % n], u = [a[0] - mid[0], a[1] - mid[1], a[2] - mid[2]], w = [b[0] - mid[0], b[1] - mid[1], b[2] - mid[2]], N: V3 = [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]], l = Math.hypot(...N) || 1; k.col = c; k.grime = 1; k.poly('roofkit', [mid, b, a], N.map((q) => q / l) as V3, 1); };
     // tissue the fruit came in, a carton's lid, a slat that came off
     // leaves: the skin of a head from the sheet, cupped, torn at the rim, some on their backs and gone brown
     for (let i = 0; i < 3 + Math.floor(f(49) * 4); i++) {
       const [x, z] = spot(i + 8), a0 = f(i + 70) * 6.28, s = 0.05 + f(i + 80) * 0.045, pic = f(i + 95) < 0.55 ? 10 : 6, m = lod === 0 ? 16 : 8, rows = lod === 0 ? 4 : 2, seat = Math.floor(f(i + 88) * 6), u0 = ((pic % 4) + (seat % 3) / 3 + 1 / 6) / 4, v0 = 1 - ((Math.floor(pic / 4) + (seat > 2 ? 0.75 : 0.25)) * 341) / SHEET, old = 0.5 + f(i + 85) * 0.4, tan = f(i + 86) * 0.5, B = k.buf(HEAP), o = B.vc, n = k.wd(0, 0.98, 0.199), cup = 0.012 + f(i + 87) * 0.02;
-      if (lod === 0) { let e = i * 11; const g = 0.75 + f(i + 85) * 0.4, dry = f(i + 86) ** 2; leaf(k, x, z, a0, s * 2.1, pic === 6, [g * (1 + dry * 1.1), g * (1 + dry * 0.25), g * (1 - dry * 0.3)], () => f(600 + e++)); continue; }
+      if (lod === 0) { let e = i * 11; const g = 0.75 + f(i + 85) * 0.4, dry = f(i + 86) ** 2; leaf(k, x, z, a0, s * 2.1, pic === 6, [g * (1 + dry * 1.1), g * (1 + dry * 0.25), g * (1 - dry * 0.3)], () => f(600 + e++), grain === FINE); continue; }
       for (let r = 0; r <= rows; r++) for (let q = 0; q < m; q++) { const a = (q / m) * 6.283, t = r / rows, torn = 1 - 0.32 * t * f(i * 17 + q + 110), long = 1 + 0.35 * Math.cos(a), R = s * t * torn * long, fold = Math.sin(a * 3 + i * 2.1), y = 0.007 + cup * t * t * (0.8 + 0.7 * fold) + 0.004 * Math.abs(Math.sin(a)) * t; B.p.push(...k.w(x + Math.cos(a + a0) * R, y, z - Math.sin(a + a0) * R)); B.n.push(...n); B.uv.push(u0 + (Math.cos(a) * t * torn * 0.056) / 0.465 / 4, v0 + (Math.sin(a) * t * torn * 0.056 * 341) / 0.3 / SHEET); B.c.push(old * (1 + tan * 0.7), old * (1 - tan * 0.12), old * (1 - tan * 0.5)); }
       for (let r = 0; r < rows; r++) for (let q = 0; q < m; q++) { const b = o + r * m, e = (q + 1) % m; if (r) B.idx.push(b + q, b + m + q, b + e); B.idx.push(b + e, b + m + q, b + m + e); }
     }
@@ -155,9 +160,10 @@ function spill(k: Kit, lod: 0 | 1, seed: number, spot: (n: number) => [number, n
     if (slat && f(99) < 0.5) { const x = -0.7 + f(100) * 1.2, z = Z0 + 0.2, a = f(101) * 0.7 - 0.35, C = Math.cos(a), D = Math.sin(a); art(k, 'board', Math.floor(f(102) * 16), [[x, 0.014, z + 0.035], [x + C * 0.44, 0.014, z + 0.035 + D * 0.44], [x + C * 0.44 + D * 0.07, 0.03, z - 0.035 + D * 0.44], [x + D * 0.07, 0.03, z - 0.035]], [0, 1, 0.02], 0.7); }
 }
 /** the same swept toward the curb, a heap of it */
-export function stalllitter(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+export function stalllitter(k: Kit, at: 0 | 1 | 2, seed = 0) {
+  const plain = (at as number) === PLAIN_STEP, lod = plain ? 0 : at;
   if (lod === 2) { k.col = [0.2, 0.22, 0.12]; k.poly('roofkit', [[-0.2, 0.012, 0.1], [0.2, 0.012, 0.1], [0.2, 0.012, -0.1], [-0.2, 0.012, -0.1]], [0, 1, 0], 1); k.col = null; return; }
-  for (const e of [0, 1]) spill(k, lod, seed * 2 + 31 + e, (n) => { const a = rnd(seed * 5 + e, n + 10) * 6.28, r = rnd(seed * 5 + e, n + 60) ** 1.3; return [Math.cos(a) * r * 0.36 + (e - 0.5) * 0.25, Math.sin(a) * r * 0.16]; }, false);
+  for (const e of [0, 1]) spill(k, lod, seed * 2 + 31 + e, (n) => { const a = rnd(seed * 5 + e, n + 10) * 6.28, r = rnd(seed * 5 + e, n + 60) ** 1.3; return [Math.cos(a) * r * 0.36 + (e - 0.5) * 0.25, Math.sin(a) * r * 0.16]; }, plain ? PLAIN : FINE, false);
   k.col = null; k.grime = 1;
 }
 /** 5.9 m of striped canvas over a run, on two iron arms: faded on top, patched, sagging between its rods */

@@ -31,7 +31,7 @@ export class NearPool {
       g.setIndex(new THREE.BufferAttribute(m.index, 1)); this.ids.push(b.addGeometry(g));
     }
     // culling and sorting each piece would cost the main thread every pass; the list is chosen by distance twice a second
-    b.perObjectFrustumCulled = false; b.sortObjects = false; b.frustumCulled = false; b.name = name; b.visible = false;
+    b.perObjectFrustumCulled = name.endsWith('fruitskin'); /* few and heavy: whole pieces out of view are dropped; everything else is many and light */ b.sortObjects = false; b.frustumCulled = false; b.name = name; b.visible = false;
     for (let i = 0; i < cap; i++) { b.addInstance(this.ids[0]); b.setVisibleAt(i, false); this.held.push(-1); }
   }
   begin() { this.n = 0; }

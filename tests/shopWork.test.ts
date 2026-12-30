@@ -5,7 +5,7 @@ import { readChunk } from '../src/shared/chunkFormat';
 import { Kit, frame } from '../src/world/exteriors/kit';
 import { WORK, WORK_BUILDERS, workPosts } from '../src/world/streets/workKit';
 import { FLORA, FLOWERS, FLOWER_BUILDERS, marketOpen } from '../src/world/streets/flowerKit';
-import { HEAP, PRODUCE, PRODUCE_BUILDERS, produce, STAND, stallOpen } from '../src/world/streets/produceKit';
+import { HEAP, PRODUCE, PRODUCE_BUILDERS, produce, STAND, stallOpen, GEAR, HEAP_FROM, PLAIN_FROM, PLAIN_STEP } from '../src/world/streets/produceKit';
 import { litter } from '../src/world/streets/litterKit';
 import { HEAPS, HEAP_D, HEAP_W } from '../src/world/streets/produceHeap';
 import { foldFar } from '../src/world/StreetFurniture';
@@ -75,7 +75,7 @@ test('fruit stand: inside its footprint, lighter with distance, every heap insid
         if (key === HEAP) for (let i = 0; i < I.length; i += 3) { const v = [0, 1, 2].map((e) => I[i + e]), cell = new Set(v.map((j) => { const y = (1 - U[j * 2 + 1]) * 2048; return y < 1024 ? `${Math.floor(U[j * 2] * 4)},${Math.floor(y / 341)}` : y < 1344 ? `board ${Math.floor((y - 1024) / 80)}` : y < 1744 ? `label ${Math.floor(U[j * 2] * 2048 / 292)},${Math.floor((y - 1344) / 200)}` : `card ${Math.floor(U[j * 2] * 2048 / 204)},${Math.floor((y - 1744) / 140)}`; })); assert.equal(cell.size, 1);
           const e = (j: number, c: number) => P[v[j] * 3 + c] - P[v[0] * 3 + c], up = [0, 1, 2].reduce((t, c) => t + (e(1, (c + 1) % 3) * e(2, (c + 2) % 3) - e(1, (c + 2) % 3) * e(2, (c + 1) % 3)) * N[v[0] * 3 + c], 0); assert.ok(up > 0); } }
       if (lod === 2) assert.deepEqual(Object.keys(foldFar('produce', a)), ['paint']); return tris; });
-    assert.ok(n[0] < 70000 /* single fruits, only within twelve steps and never on Low */ && n[1] < 4600 && n[2] < 300, String(n));
+    assert.ok(n[0] < 33000 && n[1] < 4600 && n[2] < 300, String(n));
   }
   const z = STAND.map((p) => p[1]).sort((a, b) => a - b), gaps = z.slice(1).map((v, i) => v - z[i] - 2 * PRODUCE.produce.half).filter((g) => g > 0.05); assert.equal(gaps.length, 2); assert.ok(gaps.every((g) => g > 1.5));
   assert.ok(!stallOpen(419) && stallOpen(420) && stallOpen(1169) && !stallOpen(1170));
@@ -99,5 +99,14 @@ test('street crates: every kind stands on the ground inside its footprint, faces
         for (let i = 0; i < I.length; i += 3) { const v = [I[i], I[i + 1], I[i + 2]], e = (j: number, c: number) => P[v[j] * 3 + c] - P[v[0] * 3 + c], up = [0, 1, 2].reduce((t, c) => t + (e(1, (c + 1) % 3) * e(2, (c + 2) % 3) - e(1, (c + 2) % 3) * e(2, (c + 1) % 3)) * N[v[0] * 3 + c], 0); assert.ok(up > 0, `seed ${seed} lod ${lod} ${key}: a face looks the wrong way`); } }
       assert.ok(low > -0.012 && low < 0.012, `seed ${seed} lod ${lod}: lowest ${low}`); return tris; });
     assert.ok(n[0] < 900 && n[1] < 400 && n[2] < 60, `${seed}: ${n}`);
+  }
+});
+
+test("fruit stand: the whole of it within the triangles it was given on High: 150,000 from 3 m, 80,000 from 10 m", () => {
+  const all = [...STAND.map(([x, z], i): [string, number, number, number] => ['produce', x, z, i]), ...GEAR.map(([t, x, z]): [string, number, number, number] => [t, x, z, 0])], memo = new Map<string, number>();
+  const cost = (t: string, lod: number, seed: number) => { const key = `${t}.${lod}.${seed}`; if (!memo.has(key)) { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); PRODUCE_BUILDERS[t](k, lod as 0, seed); memo.set(key, Object.values(k.finish()).reduce((n, a) => n + a!.index.length / 3, 0)); } return memo.get(key)!; };
+  for (const [x, z, most] of [[-1167.6, -1406.3, 150000], [-1167.6, -1398.6, 150000], [-1160.2, -1406.3, 80000]]) {
+    const n = all.reduce((sum, [t, X, Z, seed]) => { const d = Math.hypot(X - x, Z - z), many = t === 'produce' || t === 'stalllitter'; return sum + cost(t, many ? (d < PLAIN_FROM ? 0 : d < HEAP_FROM ? PLAIN_STEP : 1) : d < 12 ? 0 : 1, seed); }, 0);
+    assert.ok(n <= most, `${n} of ${most} from ${x}, ${z}`);
   }
 });

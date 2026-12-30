@@ -20,7 +20,7 @@ import { WORK, WORK_BUILDERS, workPosts } from './streets/workKit';
 import { FLOWERS, FLOWER_BUILDERS, marketOpen } from './streets/flowerKit';
 import { HALF as STALLS_HALF, isStalls, phoneStalls } from './streets/phoneStalls';
 import { LITTER, LITTER_BUILDERS } from './streets/litterKit';
-import { PRODUCE, PRODUCE_BUILDERS, stallOpen } from './streets/produceKit';
+import { HEAP_FROM, PLAIN_FROM, PLAIN_STEP, PRODUCE, PRODUCE_BUILDERS, stallOpen } from './streets/produceKit';
 import { instancedBufferAttribute } from 'three/tsl';
 import { twoColourMask } from './twoColourMask';
 import { casterMaterial, mergeCasters } from '../render/shadowCaster';
@@ -98,6 +98,8 @@ const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => v
 const KIT_NEAR = 24, KIT_MID = 70, /** High draws the full model too, but only this close (m); Ultra to KIT_NEAR, Low never */ KIT_CLOSE = 12, /** pieces one material's pool holds */ NEAR_CAP = 384;
 /** what one sees of the BMT stairs only from their edge */
 const DOWN_THE_STAIRS: string[] = ['well', 'nosing', 'subwaygraf', 'vault', 'halo'];
+/** kinds with one more step between the full model and the plain one */
+const MORE_STEPS = new Set(['produce', 'stalllitter']);
 /** goods and rubbish that stand flat on the sidewalk and follow its slope; built things (stands, boxes, awnings) are level */
 const SLOPED = new Set(['produce', 'stalllitter', 'crates', 'cartons', 'stack', 'bags', 'cardboard', 'handtruck', 'flowerpails', 'flowercurb', 'flowerbench']);
 const seedOf = (type: string, i: number) => { const s = SEEDS[type]; return s ? s[(type === 'produce' ? i /* the stand's nine pieces, no two alike */ : (i * 2654435761) >>> 0) % s.length] : 0; };
@@ -189,7 +191,7 @@ export class StreetFurniture {
     this.data.items.forEach(([type, x, z, yaw], i) => { if (PROP_BUILDERS[type]) (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]); });
     const build = (type: string, lod: number, seed: number) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); PROP_BUILDERS[type](k, lod as 0 | 1 | 2, seed); return k.finish(); };
     const kits = new Map<string, KitArrays>(), keys = new Set<MatKey>(); let tris = 0;
-    for (const type of byType.keys()) if (type !== 'subway') for (const lod of near) for (const seed of SEEDS[type] ?? [0]) { const a = build(type, lod, seed); kits.set(`${type}.${lod}.${seed}`, a); for (const k of Object.keys(a) as MatKey[]) if (k !== 'globe') keys.add(k); }
+    for (const type of byType.keys()) if (type !== 'subway') for (const lod of near[0] === 0 && MORE_STEPS.has(type) ? [...near, PLAIN_STEP] : near) for (const seed of SEEDS[type] ?? [0]) { const a = build(type, lod, seed); kits.set(`${type}.${lod}.${seed}`, a); for (const k of Object.keys(a) as MatKey[]) if (k !== 'globe') keys.add(k); }
     const got = new Map<MatKey, THREE.Material>(); await Promise.all([...keys].map((k) => mats.material(k).then((m) => got.set(k, m)).catch((e) => console.warn(`[furniture] material ${k}`, e))));
     const models = new Map<MatKey, Model[]>(), far: Model[] = [], cast: Model[] = [];
     for (const [type, pts] of byType) {
@@ -447,7 +449,7 @@ export class StreetFurniture {
         const d2 = dx * dx + dz * dz, seed = type === 'payphone' ? (isStalls(x, z) ? 1 : 0) : seedOf(type, i); at.x = x; at.y = heightAt(x, z) + CURB_HEIGHT; at.z = z; at.yaw = yaw;
         const lies = SLOPED.has(type) && d2 < mid * mid; at.rx = lies ? (heightAt(x + 0.7, z) - heightAt(x - 0.7, z)) / 1.4 : 0; at.rz = lies ? (heightAt(x, z + 0.7) - heightAt(x, z - 0.7)) / 1.4 : 0;
         if (d2 < shade * shade) { const c = this.castOf.get(`${type}.${seed}`); if (c !== undefined) this.caster?.put(c, i, at); }
-        if (d2 < mid * mid) { const parts = this.nearParts.get(`${type}.${base === 2 ? 2 : d2 < close * close ? 0 : 1}.${seed}`)!; if (parts.every(([k]) => !this.pools.get(k)!.full)) { for (const [k, m] of parts) this.pools.get(k)!.put(m, i, at); continue; } }
+        if (d2 < mid * mid) { const parts = this.nearParts.get(`${type}.${base === 2 ? 2 : MORE_STEPS.has(type) ? (d2 < Math.min(close, PLAIN_FROM) ** 2 ? 0 : d2 < Math.min(close, HEAP_FROM) ** 2 ? PLAIN_STEP : 1) : d2 < close * close ? 0 : 1}.${seed}`)!; if (parts.every(([k]) => !this.pools.get(k)!.full)) { for (const [k, m] of parts) this.pools.get(k)!.put(m, i, at); continue; } }
         this.farSet.put(seed && type === 'payphone' ? this.farOf.get('payphone.1') ?? far : far, at);
       }
     }
