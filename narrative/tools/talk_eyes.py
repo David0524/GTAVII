@@ -18,7 +18,7 @@ m04_brawl_after: teddy teddy jung teddy teddy
 m04_feld: teddy sam teddy teddy sam teddy dwayne teddy
 m06_payout_table: delphine all all delphine tina delphine tina
 m06_the_tax: delphine delphine delphine jimmy jimmy delphine delphine delphine
-m07_dinner_sideways: teddy teddy carmen all teddy carmen all
+m07_dinner_sideways: teddy teddy carmen all teddy carmen all carmen all
 m07_notices: teddy teddy teddy vic teddy
 m08_rita: delphine delphine rita rita jimmy delphine jimmy delphine rita delphine delphine
 m08_spotted: delphine jimmy self delphine lonnie

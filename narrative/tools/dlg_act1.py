@@ -190,7 +190,10 @@ S("dlg.m07_dinner_sideways", "M7 o2b. Comedy beat (variety pass, 2 Dec). Carmen'
   (CAR, "alarmed", "The pernil! Ay, the pernil! Open a window! Open all the windows!"),
   ("npc.penn_south_neighbor", "amused", "I'll get the fire escape. You get the smoke alarm. Oh, you don't have one."),
   (T, "deadpan", "Ma, the cousins are at the door. With a fur coat. In July."),
-  (CAR, "triumphant", "Rafi got it wholesale! Sit, everybody sit! We eat it burnt, it's crispy!"))
+  (CAR, "triumphant", "Rafi got it wholesale! Sit, everybody sit! We eat it burnt, it's crispy!"),
+  # she and the cousins leave: the talk about Carl's money (o3) is for Teddy and Ma alone
+  ("npc.penn_south_neighbor", "warm", "I'm on nights, Mrs. Arce. He's tall. Wrap me a crispy piece."),
+  (CAR, "bossy", "Rafi! Walk the nurse to the elevator! And take that coat, it's sweating!"))
 S("dlg.m07_carmen", "M7 o3. Carmen's table, Penn South. Rice, beans, the fan on high. She sees everything.",
   (CAR, "warm", "Mijo, you look like a man who hasn't eaten since the Korean War. Sit."),
   (T, "tired", "Notices under the doors, Ma. Thirty days. To viejitos."),
