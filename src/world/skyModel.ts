@@ -107,3 +107,4 @@ export function clearSkyFill(el: number): { rgb: [number, number, number]; level
   if (el < top && el > end) { const t = (top - el) / (top - end); E = Math.exp(Math.log(old(top).was) * (1 - t) + Math.log(old(end).was) * t); } // an even fall in stops from late sun to full night: ending it at blue hour's level (-8) kept walls as bright at 21:00 as at 20:28, the exposure opening as fast (weather, 2026-12-24)
   return { rgb: o.c as [number, number, number], level: E / o.y };
 }
+export const moonLight = (date: string): number => { const age = ((Date.parse(date + 'T03:00:00Z') + 864e5 - Date.UTC(1974, 5, 20, 4, 56)) / 864e5 / 29.530588 % 1 + 1) % 1; return Math.pow((1 - Math.cos(2 * Math.PI * age)) / 2, 3); };
