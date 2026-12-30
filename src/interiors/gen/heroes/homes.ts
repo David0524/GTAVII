@@ -71,10 +71,11 @@ function kitchenExtras(k: Kit, p: HomePlan, cal: string, dishes: Mat) {
   const rx = K[2] - K[0] > 5.4 ? K[2] - 4.6 : K[0] + 0.05;   // where the counter run starts (long kitchens start it 4.6 m from the right)
   if (cal) DM.wallCalendar(k, K[0] + 0.02, y0 + 1.55, (K[1] + K[3]) / 2 - 0.3, 1, 0, cal);
   P.wallClock(k, (K[0] + K[2]) / 2, y0 + 2.2, K[1] + 0.02, 0, 1);
-  P.tableRadio(k, rx + 0.45, y0 + 0.92, K[3] - 0.3, Math.PI);
+  const tight = !k.low && K[2] - K[0] <= 5.4;   // (in a short run the sink and the rack stand there)
+  if (!tight) P.tableRadio(k, rx + 0.45, y0 + 0.92, K[3] - 0.3, Math.PI);
   // dishes drying and stacked by the sink, cereal and a coffee can on top of the fridge, the mail
-  for (let q = 0; q < 5; q++) k.cyl(rx + 1.15 + (q % 2) * 0.02, y0 + 0.92 + q * 0.018, K[3] - 0.35, 0.11, 0.016, dishes, 14);
-  for (let q = 0; q < 3; q++) k.cyl(rx + 1.4 + q * 0.09, y0 + 0.92, K[3] - 0.45, 0.035, 0.1, tint(M.glass, '#d8e0e0'), 8);
+  if (!tight) for (let q = 0; q < 5; q++) k.cyl(rx + 1.15 + (q % 2) * 0.02, y0 + 0.92 + q * 0.018, K[3] - 0.35, 0.11, 0.016, dishes, 14);
+  if (!tight) for (let q = 0; q < 3; q++) k.cyl(rx + 1.4 + q * 0.09, y0 + 0.92, K[3] - 0.45, 0.035, 0.1, tint(M.glass, '#d8e0e0'), 8);
   { const fx = K[2] - 0.83; k.box(fx - 0.12, y0 + 1.6, K[3] - 0.45, fx + 0.06, y0 + 1.88, K[3] - 0.38, tint(M.paper, '#e8c040'), { occlude: false }); k.cyl(fx + 0.17, y0 + 1.6, K[3] - 0.4, 0.06, 0.15, tint(M.paintRed, '#c83a2a'), 10); }
   if (K[3] - K[1] > 3.2 && K[2] - K[0] > 2.4) { const tx = (K[0] + K[2]) / 2, tz = K[1] + (K[3] - K[1] - 0.62) / 2; k.cyl(tx, y0 + 0.76, tz, 0.13, 0.05, tint(M.enamelWhite, '#e8e0d0'), 12, { r1: 0.09 }); for (let q = 0; q < 5; q++) k.cyl(tx - 0.06 + (q % 3) * 0.06, y0 + 0.8 + Math.floor(q / 3) * 0.04, tz - 0.03 + (q % 2) * 0.06, 0.035, 0.05, tint(M.paintRed, ['#c83a2a', '#e8c040', '#d86a2a'][q % 3]), 8); for (let q = 0; q < 3; q++) k.box(tx + 0.18 + q * 0.01, y0 + 0.76 + q * 0.004, tz - 0.12 + q * 0.02, tx + 0.36 + q * 0.01, y0 + 0.763 + q * 0.004, tz + 0.02 + q * 0.02, tint(M.paper, '#f0ece0'), { occlude: false }); }
   // long kitchens: the left of the counter wall becomes a pantry corner: a tall cupboard, open shelves of jars, a radiator,
@@ -295,7 +296,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   const foyerX0 = dining ? [{ s0: foyer[3] - fdD![1], s1: foyer[3] - fdD![0], y0, y1: y0 + 2.2 }, { s0: foyer[3] - fdK![1], s1: foyer[3] - fdK![0], y0, y1: y0 + 2.05 }] : [];
   k.use(cf); k.room(foyer[0], foyer[1], foyer[2], foyer[3], y0, y0 + H, { floor: fin.floor, wall: fin.wall, ceiling: fin.ceiling }, { z1: [{ s0: foyer[2] - (doorX + 0.45), s1: foyer[2] - (doorX - 0.45), y0, y1: y0 + 2.05 }], z0: hasArch ? [{ s0: arch.x0 - foyer[0], s1: arch.x1 - foyer[0], y0, y1: y0 + 2.2 }] : [], x0: foyerX0 }, { skip: dining ? [] : ['x0'] });
   const kDoorX = (kitchen[0] + kitchen[2]) / 2;
-  k.use(ck); k.room(kitchen[0], kitchen[1], kitchen[2], kitchen[3], y0, y0 + H, { floor: M.lino, wall: tint(M.enamelWhite, '#e0d8c4'), ceiling: fin.ceiling },
+  k.use(ck); k.room(kitchen[0], kitchen[1], kitchen[2], kitchen[3], y0, y0 + H, { floor: fin.floor.pat === Pat.LinoPrint ? fin.floor : M.lino, wall: tint(M.enamelWhite, '#e0d8c4'), ceiling: fin.ceiling },
     { x0: [{ s0: kitchen[3] - bz1, s1: kitchen[3] - bz0, y0, y1: y0 + 2.05 }], ...(dining ? { x1: [{ s0: fdK![0] - kitchen[1], s1: fdK![1] - kitchen[1], y0, y1: y0 + 2.05 }], z0: [{ s0: kDoorX - 0.45 - kitchen[0], s1: kDoorX + 0.45 - kitchen[0], y0, y1: y0 + 2.05 }] } : passOp ? { z0: [{ s0: passOp.x0 - kitchen[0], s1: passOp.x1 - kitchen[0], y0, y1: passOp.y1 }] } : {}) },
     { skip: dining ? [] : ['x1'] });
   if (dining) {
@@ -797,12 +798,10 @@ export function genCarmen(c: GenCtx) {
         k.cyl(T[2] - 0.22, y0 + 0.85, T[1] + 0.14, 0.03, 0.1, tint(M.glass, '#c8d8d8'), 8); for (const dx of [-0.01, 0.012]) k.cyl(T[2] - 0.22 + dx, y0 + 0.95, T[1] + 0.14, 0.004, 0.08, tint(M.paintRed, dx > 0 ? '#3a6ac8' : '#c83a3a'), 4);   // toothbrush glass
         k.at(y0, () => { k.bbox(T[2] - 0.4, 0.03, T[3] - 1.2, 0.15, 0.03, 0.18, 0, tint(M.enamelWhite, '#e8e4dc'), 0.02, { occlude: false }); });   // bathroom scale
       }
-      // the kitchen: a calendar from the bodega, the clock, a radio on the counter, a fruit bowl on the oilcloth
+      // the kitchen: the clock, a fruit bowl where there is a table (her calendar comes with the lived-in pass, the radio stands on the hutch)
       k.use(cell('home_kitchen'));
       { const K2 = p.kitchen;
-        DM.wallCalendar(k, K2[0] + 0.02, y0 + 1.55, (K2[1] + K2[3]) / 2 - 0.3, 1, 0, '#3a8a5a');
         P.wallClock(k, (K2[0] + K2[2]) / 2, y0 + 2.2, K2[1] + 0.02, 0, 1);
-        P.tableRadio(k, K2[0] + 0.5, y0 + 0.92, K2[3] - 0.3, Math.PI);
         if (K2[3] - K2[1] > 3.2 && K2[2] - K2[0] > 2.4) { const tx = (K2[0] + K2[2]) / 2, tz = K2[1] + (K2[3] - K2[1] - 0.62) / 2; k.cyl(tx, y0 + 0.76, tz, 0.13, 0.05, tint(M.enamelWhite, '#e8e0d0'), 12, { r1: 0.09 }); for (let q = 0; q < 5; q++) k.cyl(tx - 0.06 + (q % 3) * 0.06, y0 + 0.8 + Math.floor(q / 3) * 0.04, tz - 0.03 + (q % 2) * 0.06, 0.035, 0.05, tint(M.paintRed, ['#c83a2a', '#e8c040', '#d86a2a'][q % 3]), 8); }
         DM.railRound(k, K2, y0 + 2.2, tint(M.enamelWhite, '#d8d0bc'));
       }
