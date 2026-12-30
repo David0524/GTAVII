@@ -63,6 +63,9 @@ No shop: 424-434 Fifth Avenue (1850): LORDLING & TAILOR, already named; 5 East 4
 | 900036 | 296 Fifth Avenue | china figures | **THE CHINA SPANIEL** | HE SITS. HE STAYS. $6 | 09:00-17:30, mon-sat |
 | 900038 | 314 Fifth Avenue | pizza *(later)* | **THE LEANING SLICE** | SLICE 40¢ · EAT IT STANDING | 10:00-21:00, daily |
 | 2835 | 321 Fifth Avenue | umbrellas | **THE DRY SPELL** | BUY IT BEFORE IT RAINS | 09:30-18:00, mon-sat |
+| free | 323-325 Fifth Avenue, first of three fronts | sweaters | **MOTH DIVIDENDS** | WOOL IN AUGUST / YOU'LL SEE | 09:30-18:00, mon-sat |
+| free | 323-325 Fifth Avenue, second of three fronts | shoes | **HALF SIZE OFF** | THEY STRETCH / SO DO WE | 09:30-18:00, mon-sat |
+| free | 323-325 Fifth Avenue, third of three fronts | notions | **NO BIG IDEAS** | BUTTONS · PINS / SMALL THINGS | 09:00-17:30, mon-sat |
 | 900068 | 329 Fifth Avenue | Oriental rugs | **THE COMBED FRINGE** | WE COMB THEM. EVERY MORNING | 09:30-18:00, mon-sat |
 | 4130 | 335-339 Fifth Avenue, E 33rd St | souvenirs | **LOOK UP GIFTS** | THE BUILDING, IN EIGHT SIZES | 09:00-21:00, daily |
 | 190 | 1-3 East 35th Street | buttons and trimmings | **POPPED OFF BUTTONS** | ONE MISSING? WE HAVE IT | 09:00-17:30, mon-sat |

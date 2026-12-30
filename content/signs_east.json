@@ -711,6 +711,51 @@
    "days": "mon-sat"
   },
   {
+   "id": "shopsign.east_moth_dividends",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "323-325 Fifth Avenue, first of three fronts",
+   "trade": "sweaters",
+   "sure": "assumed",
+   "sign": "MOTH DIVIDENDS",
+   "window": "WOOL IN AUGUST / YOU'LL SEE",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_half_size_off",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "323-325 Fifth Avenue, second of three fronts",
+   "trade": "shoes",
+   "sure": "assumed",
+   "sign": "HALF SIZE OFF",
+   "window": "THEY STRETCH / SO DO WE",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_no_big_ideas",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "323-325 Fifth Avenue, third of three fronts",
+   "trade": "notions",
+   "sure": "assumed",
+   "sign": "NO BIG IDEAS",
+   "window": "BUTTONS · PINS / SMALL THINGS",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-sat"
+  },
+  {
    "id": "shopsign.east_the_combed_fringe",
    "builder": "exteriors 6",
    "mapIds": [
