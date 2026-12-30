@@ -1,17 +1,13 @@
 # Performance work: state (2026-12-25)
 
-The plan is our own engine, grown from this game, for Steam (docs/PLAN.md on claude/awesome-keller-i9tmmu; Unreal is off). Open now: prove or drop the
-wall patch. After that measuring pauses until the new renderer's design is approved.
+The plan is our own engine, grown from this game, for Steam (docs/PLAN.md on claude/awesome-keller-i9tmmu; Unreal is off). Next: stalls when walking into
+new streets on High, with the next KIT step.
 
-## Unfinished: cheaper walls
-`patches/wall-weather-on-9bcaf1b92.patch`: the 1974 weathering as one tiling 1024 x 256 texture (1 read in place of 20 of 21 hashes a pixel, 2 in place
-of 28 on enamel), the far average colour read once a corner, and on Low the average ORM for plain masonry. Off switches: `?wallnoise=old`,
-`?wallavg=old`, `?wallorm=old`.
-- It builds and type-checks. Street views on Low, noon and 22:30, old left and new right: `img/corwin-walls-13h-old-new.jpg`, `img/corwin-walls-22h-old-new.jpg`.
-- NOT proven faster: the one valid timing run was stopped before it wrote a result. No look critic's verdict, no close-ups, not seen on High or Ultra.
+## Closed: cheaper walls, dropped
+`patches/wall-weather-on-9bcaf1b92.patch` saves 1.8% on Low and nothing on High (-0.1%, -0.7 to +0.5). See the end of low-pixels.md. Kept only for its masks.
 
 ## Never measured, or withdrawn
-- What the Tenderloin fronts cost on Low is not known. All Corwin figures are withdrawn (low-pixels.md, "Correction").
+- The old Corwin figures are withdrawn (low-pixels.md, "Correction"). Valid: all fronts together cost about 2% of the frame on Low.
 - Not timed: 15X's daytime lamp fix, weather's cheaper haze and rain, vehicles' dense traffic on Fifth, the merged street furniture and park draws,
   the memory run of 30 minutes on High.
 

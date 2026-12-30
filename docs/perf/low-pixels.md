@@ -149,3 +149,10 @@ Integration 9bcaf1b92 plus the wall patch, every front in at each camera (`front
 
 The fronts cost about 2% of the frame on Low, and about 2 ms (14%) on the main thread. The average ORM adds nothing measurable: dropped.
 High, the same cameras: -3.0% (-4.3 to -0.8), but not settled: 15 cars against 19, and one camera slower. A run with the wall filling the picture follows.
+
+## The wall patch is dropped (12-30)
+
+High, the Corwin's side-street wall filling the picture (limestone and brick, from 10 m and 1.5 m, 13:00 and 22:30), three rounds, old walls against the
+patch: frame -0.1% (-0.7 to +0.5), main thread -0.7% (-3.6 to +0.8). Where its effect should be largest there is none. On Low it gave 1.8%. Not worth a new texture
+and a changed place for every soot patch on every wall. The close-ups on Low show no loss of sharpness; they were not put before the look critic, as nothing ships.
+The patch stays in `patches/` for the new renderer: the four masks are portable, the noise in the shader is not. 21 hashes a pixel are cheap; don't chase them again.
