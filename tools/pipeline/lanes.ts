@@ -717,6 +717,19 @@ function bendEnd(P: Float32Array, atEnd: boolean, x: number, z: number): Float32
     }
   }
   log(`crosswalk ends moved onto the sidewalk: ${moved.size}`);
+  // and no wider than the pavement there: near the ends of a crosswalk (where people count as on the sidewalk, sim: 0.9 m), and along a sidewalk's curb side
+  // with the corner's taper (sim: bandAt). A few corners' curves cut 5 to 35 cm off the outermost place; all of it, not found one by one
+  let trimmed = 0; const at = (P: Float32Array, s: number): number[] => { for (let i = 2; i < P.length; i += 2) { const dx = P[i] - P[i - 2], dz = P[i + 1] - P[i - 1], l = Math.hypot(dx, dz); if (s <= l || i === P.length - 2) { const k = l ? Math.min(1, s / l) : 0; return [P[i - 2] + dx * k, P[i - 1] + dz * k, l ? dx / l : 1, l ? dz / l : 0]; } s -= l; } return [P[0], P[1], 1, 0]; };
+  for (const e of walkEdges) {
+    let len = 0; for (let i = 2; i < e.pts.length; i += 2) len += Math.hypot(e.pts[i] - e.pts[i - 2], e.pts[i + 1] - e.pts[i - 1]);
+    const X = e.kind === WalkKind.Crosswalk, full = X ? (e.half === 1.2 ? 1.5 : e.half) : e.kerbW ?? e.half, /* (1.2: the sim widens it to the painted 1.5, network.ts) */ kerb = -e.side; let w = full;
+    for (let s = 0.02; s < len; s += 0.1) {
+      if (X && s > 1 && s < len - 1) continue; const [x, z, dx, dz] = at(e.pts, s);
+      for (const sg of X ? [1, -1] : [kerb]) { const cap = X ? 9 : Math.max(0.3, Math.min(s, len - s) * 0.6); while (w > 0.3 && road(x - dz * sg * Math.min(w, cap), z + dx * sg * Math.min(w, cap))) w -= 0.05; }
+    }
+    if (w < full) { w = Math.max(0.3, Math.round((w - 0.05) * 100) / 100); if (X) e.half = w === 1.2 ? 1.19 : w; else e.kerbW = w; trimmed++; if (process.env.DBG) console.log('TRIM', e.kind, at(e.pts, len / 2).slice(0, 2).map((q) => q.toFixed(0)).join(), full, w); }
+  }
+  log(`walking widths trimmed to the pavement: ${trimmed}`);
 }
 // sidewalk edge index by road side, opposite edges
 for (const s of sideEdge) { s[0] = -1; s[1] = -1; }

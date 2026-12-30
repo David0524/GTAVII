@@ -170,6 +170,7 @@ export function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
   if (p.state === 'act') {
     const E = net.g.walkEdges[p.edge]; if (!E) return; const x = p.x + mx, z = p.z + mz, pr = projectOnPoly(E.pts, x, z); sampleAt(E.pts, net.walkCum[p.edge], pr.s, tmp);
     const lat = (x - tmp[0]) * -tmp[3] + (z - tmp[1]) * tmp[2]; if (pr.s < 0.02 || pr.s > net.walkLen[p.edge] - 0.02 || lat < net.walkLo[p.edge] || lat > net.walkHi[p.edge]) return;
+    if (E.kind === WalkKind.Crosswalk && p.onRoad !== (pr.s > 0.9 && pr.s < net.walkLen[p.edge] - 0.9)) return; // (standing at a crosswalk's end: not brushed off it into the road)
     p.x = x; p.z = z; p.s = pr.s; p.lat = lat; return;
   }
     if (p.state === 'waitCross' && (p.slotS ?? -1) < 0) return; // no slot: hold the node

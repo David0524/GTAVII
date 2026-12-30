@@ -3069,3 +3069,7 @@ Tests: `npx tsx tools/sim/hotel.ts`, `reactions.ts`, `newsstands.ts`, `strip.ts`
 **vs GTA V / VI / RDR2** (from memory, not looked up): GTA V's hotel fronts have a valet or a doorman who stands there. Ours works the door, and the guests go somewhere. Still missing: he doesn't carry a bag or open the cab's door.
 
 **Fifth Avenue in the evening**: from seven on it thins out the way narrative's count for it does (content/district_life.json: 73 people at six, 17 at ten), not at the pace of the rest of the city. Within 60 m of W 34th St, seed 7: 136 people before and 104 now at 20:30, 87 before and 67 now at 22:00. That is still more than narrative's figures. Late store hours on some evenings are not in.
+
+**The map against the ground** (30 Dec): every walking edge was checked against the roadway, all 1,247. 35 let people stand 5 to 35 cm (one: 1.2 m) into the road at a rounded corner; the pipeline now trims those widths itself, and the check finds none.
+**Cabs**: a called cab stuck in a queue is replaced by one closer by; a cab without the road left to steer over drives a few meters on instead of stopping halfway out.
+**How full the sidewalks are** (`tools/sim/density.ts`, beside research 2's SIDEWALK_CROWDS.md, people on one sidewalk per 30 m, seed 7): ours are too even. W 34th at Herald Square at 13:00: ours 15, theirs 50. W 29th at 13:00: ours 11, theirs 5; at 21:30 ours 9, theirs 1. Most of their table is advice, not counts; their counted places are W 42nd, Broadway and Seventh, and Fifth at 23rd. Next to do.

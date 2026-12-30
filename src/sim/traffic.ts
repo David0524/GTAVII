@@ -1078,6 +1078,8 @@ function pullIn(S: SimCore, v: Vehicle, L: Link) {
   for (const w of S.occ[v.link]) if (w !== v && w.state !== 'drive' && w.s > v.s - (w.len + v.len) / 2 - 1 && w.s < v.stopAt + (w.len + v.len) / 2) return; // (someone standing there: past them first)
   const clear = !S.parked?.occupied(v.link, v.s - v.len / 2 - 0.5, v.stopAt + v.len / 2 + 1, v.kerb > 0 ? 1 : -1) && !stopTaken(S, v);
   v.latTarget = v.kerb * (clear ? kerbLatOf(S, v, L) : Math.max(0, (L.width - v.wid) / 2 - (v.kind === 'cab' ? 0.5 : 0.1))); // (a cab leaves room for its door)
+  // not enough road left to steer over in (0.3 m aside for each meter on): a few meters farther along, if the curb is free there, rather than stopped halfway out
+  if (clear && v.kind === 'cab') { const need = Math.abs(v.latTarget - v.lat) / 0.3; if (run > 0.5 && run < need && v.stopAt + 1 < S.net.len[v.link] - 6 && !S.parked?.occupied(v.link, v.stopAt - 1, v.stopAt + v.len / 2 + 2.1, v.kerb > 0 ? 1 : -1)) v.stopAt += Math.min(1, need - run); }
 }
 /** a cabbie looks for a free piece of kerb a few steps from where the fare stands, rather than stopping in the lane beside parked cars: that spot, or `p` itself when it's parked solid */
 export function clearKerb(S: SimCore, v: Vehicle, lane: number, p: number, side: 1 | -1, lo: number, far = 22): number {
