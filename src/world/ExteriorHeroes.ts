@@ -272,7 +272,7 @@ export class ExteriorHeroes {
     }
   }
   /** the fronts standing now, with their street level (fire escapes' collision, escapeParts.ts) */
-  *standing(): Iterable<{ id: string; oy: number }> { for (const h of this.heroes.values()) if (h.group) yield { id: h.id, oy: h.group.userData.oy as number }; }
+  *standing(): Iterable<{ id: string; oy: number }> { for (const h of this.heroes.values()) if (h.group && Number.isFinite(h.group.userData.oy)) yield { id: h.id, oy: h.group.userData.oy as number }; }
   /** which heroes draw their LOD2 and, on Ultra, their LOD0 */
   private full: THREE.Frustum | null = null;
   /** Until it is given null, every front standing in this view is drawn in its tier's full version at any distance, not its far or mile one: for a shot that looks
@@ -571,7 +571,7 @@ export class ExteriorHeroes {
         for (const o of [...g2.children] as THREE.Mesh[]) if (o.name === 'ext_caster') { o.userData.far = far; o.visible = false; group.add(o); } else o.geometry.dispose();
         if (h.gone || this.heroes.get(r.id) !== h) { this.free(group); return; }
       }
-      h.arrays = r.arrays; h.far = r.far; h.mile = r.mile; h.group = group; await this.rebuild();
+      h.arrays = r.arrays; h.far = r.far; h.mile = r.mile; group.userData.oy = r.stats.oy; h.group = group; await this.rebuild(); // (its height first: whoever asks for standing() during the wait builds on it)
       if (h.gone || h.group !== group) return;
     }
     h.group = group; this.host.parent.add(group);

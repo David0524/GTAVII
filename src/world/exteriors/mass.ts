@@ -8,6 +8,7 @@
  */
 import { fract, frameFor, glassRGB, opening, wallWithHoles, LOD, type BuildingSpec } from './facade';
 import type { Kit, MatKey } from './kit';
+import { metBase, metCorner } from './metFoot';
 import { gothicCrown, gothicWall } from './newYorkLife';
 import { stripsWall, towerShaft } from './massStrips';
 import { letters } from './props';
@@ -77,7 +78,8 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
   const soot = (a: number, b: number, y: number, len: number, str: number) => { if (b - a < 0.15 || len < 0.2) return; k.rgb = [str, b - a, fract(a * 0.37 + y * 0.11)]; k.uvMap = (s, yy) => [(s - a) / (b - a), (y - yy) / len]; k.wall('streak', a, b, y - len, y, 0.006); k.rgb = null; k.uvMap = null; };
   // the wall itself
   let yl = y0; k.grime = 0.95;
-  if (ground && !small && kind !== 'curtain' && LOD < 2) {
+  if (ground && S.crest) { yl = top < 46 && L > 8.5 ? metCorner(k, L) : metBase(k, L, n, L > 25); k.resetState(); k.grime = 0.95; }
+  else if (ground && !small && kind !== 'curtain' && LOD < 2) {
     // ground storey: rusticated blocks on a polished granite plinth, tall arched windows, bronze doors in the middle arches; then storeys of
     // real openings, block-jointed too up to DEEP
     const RU: MatKey = 'limestone', g = st * 1.55, N = Math.max(1, Math.floor(nb / 2)), mid = L > 9 ? Math.floor(N / 2) : -1, door = (c: number) => c === mid || (L > 60 && (c === 1 || c === N - 2));
