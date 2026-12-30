@@ -6,7 +6,6 @@ from pathlib import Path
 C = Path(__file__).resolve().parents[2] / "content"
 OUT = C / "ui" / "free_hours.json"
 ROWS = {"mission.night_desk": """
-Rice on your mother's stove. | interior.carmen_apartment | 00:00-24:00 | room
 Your own bed, nine floors up. | interior.corwin_9f | 00:00-24:00 | room
 Takis is being squeezed. Cash for help. | W 23rd St & 9th Ave | 00:00-05:00 | side:night_owl_special
 Two franks and a papaya, Mr. Lucky's. | W 41st St & 8th Ave | 00:00-24:00 | dish:Two franks and a papaya drink
@@ -16,6 +15,7 @@ Cold noodles at Hanyang House. | W 32nd St & Broadway | 11:30-22:00 | dish:Cold 
 A pool table on Fortieth. Bring money. | interior.corner_pocket | 12:00-03:00 | side:corner_pocket
 Red rice, says Mrs. Pruitt. | interior.corwin_lobby | 18:00-21:00 | side:red_rice
 """}
+# Comes back when the pot can be eaten from (gameplay, 30 Dec): Rice on your mother's stove. | interior.carmen_apartment | 00:00-24:00 | room
 HOW = {
  "when": "The wait card for the story job named here. It must not come up by itself after the end card of the job before: only when the player uses the desk or the bed, or has been more than 40 m away and comes back.",
  "show": "Under the hour, at most three of the rows that are open now, nearest first, never two of the same kind (`kind`: room, side, dish). A side job that is done drops out. If none is open, nothing is shown.",

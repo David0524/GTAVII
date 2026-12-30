@@ -330,8 +330,8 @@ S("dlg.m01_stickup_after", "M1 o8. After the stick-up and the witness run (o7b).
   {"id": "l5b", "speaker": ODE, "emotion": "gruff", "text": "The third floor passed a hat. Eight dollars and a button. Get yourself some supper."},
   {"id": "l5c", "speaker": T, "emotion": "moved", "text": "I turned down a thousand tonight, Mrs. Pruitt."},
   {"id": "l5d", "speaker": ODE, "emotion": "dry", "text": "That was his money. This is ours. The button is Mr. Lefkowitz's."},
-  {"id": "l6", "speaker": ODE, "emotion": "warm", "text": "Your mother rang at nine. There's rice on her stove, any hour. She didn't say please."},
-  {"id": "l7", "speaker": "npc.sro_resident", "emotion": "eager", "text": "Or Takis, Ninth and Twenty-Third. Some fella squeezes him nights. Help him, you eat."},
+  {"id": "l6", "speaker": ODE, "emotion": "warm", "text": "Your mother rang at nine. She says eat something. She didn't say please."},
+  {"id": "l7", "speaker": "npc.sro_resident", "emotion": "eager", "text": "Takis is open, Ninth and Twenty-Third. Some fella squeezes him nights. Help him, you eat."},
   {"id": "l8", "speaker": ODE, "emotion": "firm", "text": "Or your own bed, nine floors up. Be at this desk by nine tomorrow night. Go."},
   {"id": "l9", "speaker": T, "emotion": "inner", "text": "Twenty hours with nobody's name on them. I forgot they made those."})
 S("dlg.m02_movers_after", "M2 o4c. The 11th-floor corridor after Prentiss's two 'movers' have been thrown down the stairs.",

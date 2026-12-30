@@ -78,13 +78,13 @@
       "id": "l6",
       "speaker": "char.odessa_pruitt",
       "emotion": "warm",
-      "text": "Your mother rang at nine. There's rice on her stove, any hour. She didn't say please."
+      "text": "Your mother rang at nine. She says eat something. She didn't say please."
     },
     {
       "id": "l7",
       "speaker": "npc.sro_resident",
       "emotion": "eager",
-      "text": "Or Takis, Ninth and Twenty-Third. Some fella squeezes him nights. Help him, you eat."
+      "text": "Takis is open, Ninth and Twenty-Third. Some fella squeezes him nights. Help him, you eat."
     },
     {
       "id": "l8",

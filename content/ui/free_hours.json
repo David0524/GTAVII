@@ -10,15 +10,6 @@
  "before": {
   "mission.night_desk": [
    {
-    "text": "Rice on your mother's stove.",
-    "at": "interior.carmen_apartment",
-    "hours": [
-     "00:00",
-     "24:00"
-    ],
-    "kind": "room"
-   },
-   {
     "text": "Your own bed, nine floors up.",
     "at": "interior.corwin_9f",
     "hours": [
