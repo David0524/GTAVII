@@ -12,4 +12,7 @@
   {"building": 4073, "top": 8.2, "floors": 2, "why": "same, height estimated"},
   {"building": 4074, "top": 8.2, "floors": 2, "why": "same, height estimated"},
   {"building": 1212, "top": 13, "floors": 3, "why": "204 W 23rd: three stories (exteriors 7), height estimated"},
-  {"building": 271, "top": 17, "floors": 5, "why": "350-352 W 23rd: five stories (exteriors 7), height estimated"}]}
+  {"building": 271, "top": 17, "floors": 5, "why": "350-352 W 23rd: five stories (exteriors 7), height estimated"},
+  {"building": 3821, "remove": true, "why": "Greeley Square's south end: an open subway stair and a newsstand in a slide of 1965, no brick house (research 1, 834.json, grade C; exteriors 2)"},
+  {"building": 3875, "remove": true, "why": "same place, nothing known instead"},
+  {"building": 1454, "top": 15.7, "floors": 4, "why": "410 Eighth: four floors, the lower two tall (research 2, estimate); 23.6 m is today's altered house"}]}

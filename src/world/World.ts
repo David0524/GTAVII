@@ -14,7 +14,8 @@ import { powerAt } from './PowerGrid';
 import { createPlugMaterial } from '../render/PlugMaterial';
 import type { ExteriorHeroes } from './ExteriorHeroes';
 import { uv, vec2, vec3, float, length, sub, smoothstep, fract, floor, vertexColor, positionWorld, abs, Discard, If, Fn } from 'three/tsl';
-import { SLICE_SUBWAYS, STAIR } from './exteriors/props';
+import { STAIR } from './exteriors/props';
+import { STAIRS } from './subwayStairs';
 
 export interface WorldManifest {
   region: { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -181,7 +182,7 @@ export class World {
     // the BMT stair wells (exteriors 7b) go down through it: no base under their rects, or it lids the stairs at -0.35
     const baseMat = new THREE.MeshStandardNodeMaterial({ color: 0x1a1816, roughness: 1 });
     baseMat.colorNode = Fn(() => {
-      for (const [sx, sz, yaw] of SLICE_SUBWAYS) {
+      for (const [, sx, sz, yaw] of STAIRS) {
         const dx = positionWorld.x.sub(sx), dz = positionWorld.z.sub(sz), c = Math.cos(yaw), s = Math.sin(yaw);
         const lx = dx.mul(c).sub(dz.mul(s)), lz = dx.mul(s).add(dz.mul(c));
         If(abs(lx).lessThan(STAIR.width / 2).and(abs(lz).lessThan(STAIR.length / 2)), () => { Discard(); });

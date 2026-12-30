@@ -1,6 +1,6 @@
 # Buildings changed from the research (batch: all)
 
-Written by research.ts. 96 gone, 188 new, 60 with a new outline, 37 with a new height.
+Written by research.ts. 96 gone, 188 new, 60 with a new outline, 36 with a new height.
 
 | Block | Building | Address | Change |
 |---|---|---|---|
@@ -99,7 +99,6 @@ Written by research.ts. 96 gone, 188 new, 60 with a new outline, 37 with a new h
 | 778 | 920041 | 221 West 28th Street (number by position) | new, 21.3 m, in place of 4036 |
 | 778 | 920044 | 322-326 Seventh Avenue, corner of W 28th | new, 22 m, in place of 4059 |
 | 778 | 920130 | 326 Seventh Avenue | new, 17.7 m, in place of 4059 |
-| 780 | 1454 | 410 EIGHTH AVENUE | height 12.2 m, 4 storeys |
 | 784 | 61 |  | gone |
 | 784 | 454 |  | gone |
 | 784 | 455 |  | gone |
@@ -405,6 +404,8 @@ Written by research.ts. 96 gone, 188 new, 60 with a new outline, 37 with a new h
 | 773 | 272 | 238-240 Seventh Avenue, corner of W 24th Street (today 200 West 24th): height 15 m is assumed |
 | 775 | 301, 920057, 920058 | West 26th Street near Eighth Avenue, old lot 77 (now part of 306 Eighth Avenue): ground under the replaced building stays empty, its other houses are not outlined yet: 301: about 667 of 667 m2; West 26th Street near Eighth Avenue, old lot 78 (now part of 306 Eighth Avenue): ground under the replaced building stays empty, its other houses are not outlined yet: 301: about 667 of 667 m2 |
 | 778 | 4060, 920042, 920043 | 215 West 28th Street (number by position): ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2; 213 West 28th Street (number by position): ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2 |
+| 780 | 1454 | 410 EIGHTH AVENUE: old height 12.2 m waits with its group or exteriors' shape |
+| 780 | 1454 | 410 Eighth Avenue: old height 12.2 m waits with its group or exteriors' shape |
 | 784 | 4126, 920065, 920067, 920133 | 255 West 34th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2; 257 West 34th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2; 251-253 West 34th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2; exteriors gave 4126 a shape |
 | 784 | 4129, 920021 | 245-247 West 34th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4129: about 217 of 420 m2; exteriors gave 4129 a shape |
 | 798 | 240, 920107, 920108 | 143-145 West 22nd Street (now part of 133 West 22nd): ground under the replaced building stays empty, its other houses are not outlined yet: 240: about 122 of 598 m2; 139-141 West 22nd Street (now part of 133 West 22nd): ground under the replaced building stays empty, its other houses are not outlined yet: 240: about 122 of 598 m2 |

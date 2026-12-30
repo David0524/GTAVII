@@ -951,6 +951,14 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **The wait for the near street** never gives up before 12 pictures (60 s at the very most). For 60 pictures after giving up, builds get half of each picture's time instead of 15 %.
 - **Openings in the ground** past a chunk's edge count for a room's floor laid across it (interiors' patch, Grand Central's ticket offices).
 
+## Next map batch (from 2026-12-30)
+
+- Greeley Square's south end: the two brick houses 3821 and 3875 are gone; an open subway stair stands at (-311.3, -757.6) as in a slide of 1965 (research 1, grade C). `src/world/subwayStairs.ts` is now the one list of stairs for the holes in the ground, the base under them, the colliders, the kept-clear circles and the city data. The stair's thin roof comes with exteriors 2's 416ec6c19; without it a plain stair is drawn.
+- 410 Eighth Avenue (1454): 15.7 m, four floors with two tall ones (research 2, an estimate from a photograph of the 1980s; was 12.2 m).
+- `graft.ts` merges wall shadows also when the other tree has houses of its own in the tile.
+- A modelled front and the plain house it replaces are no longer drawn in the same picture (look critic). Unit test only so far; `tools/dev/swapWatch.ts` counts it in the running game.
+- Not looked at in the game yet: the new stair and the changed house.
+
 ## 9.5.2 (2026-12-30): a trip across town on High and Ultra; shop boards with the rooms' names
 - **Trip** (W 23rd, Greeley Square, Broadway & 38th, Times Square & 44th, back) on the joined game, WebGPU: High at noon, Ultra at noon, Ultra at 22:30 in rain. All 15 stops settled, 0 graphics errors, nothing lost. Pictures: `shots/v095/board_*.jpg`. A software card, so it proves no frame times.
 - **Memory** stays level from stop to stop (page 3.0 to 5.2 GB, graphics process up to 8.6 GB on Ultra, on the software card). The High run the kernel killed earlier had the tests running beside it.
