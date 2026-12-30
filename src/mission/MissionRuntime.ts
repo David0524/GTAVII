@@ -1716,7 +1716,7 @@ export class MissionRuntime {
     if (a.skipped) lines.push({ label: 'Not yet playable', value: `${a.skipped} scene${a.skipped > 1 ? 's' : ''} skipped` });
     this.host.missionEnd({ result: passed ? 'passed' : 'failed', side: a.def.kind === 'side' || undefined, title: a.def.title, cash: cash || undefined, lines });
     this.host.objective(null);
-    this.active = null;
+    this.active = null; if (isMain(a.def)) this.askedT = Math.max(this.askedT, 25); // (the street waits until his card is gone: two cart vendors asked him to choose over the end card of M5)
     this.ended(a.def.id, passed ? 'passed' : 'failed');
     this.freshShift(a.def);
   }
