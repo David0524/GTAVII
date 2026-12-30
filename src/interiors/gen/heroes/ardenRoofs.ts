@@ -97,7 +97,7 @@ function stairhead(k: Kit, id: string, B: { x0: number; x1: number; z0: number; 
   k.light(xm, LR + H - 0.5, (z0 + z1) / 2, [0.8, 0.88, 1], 2.4, 'window');
   k.marker('hide', xm, 2.5 * sh, z1 - 0.4, 'the turn of the stair under the dead bulb'); smokeStain(k, x1 - 0.004, zb, x1 - 0.004, zc, -1, 0, 0.9, 2.2);
   // the hall: narrow, dado and hex tile, mail boxes, a carriage, the street door
-  const hall = k.cell('m8_hall', [hx0, 0, 0, hx1, 2.75, zb + 0.05], 0); k.unitOf(hall, 'interior.arden_roofs'); k.portalRect(hall, st, x1 + 0.05, za + 0.02, x1 + 0.05, za + 0.93, 0, 2.2); k.use(hall);
+  const hall = k.cell('m8_hall', [x1 + 0.02, 0, 0, hx1, 2.75, zb + 0.05], 0); /* with the passage to the stair in its box: from there nothing but the roof's cell was found, no room was drawn, and one saw the street through the building */ k.unitOf(hall, 'interior.arden_roofs'); k.portalRect(hall, st, x1 + 0.05, za + 0.02, x1 + 0.05, za + 0.93, 0, 2.2); k.use(hall);
   const o = { s0: DT - DW / 2 - hx0, s1: DT + DW / 2 - hx0, y0: 0, y1: 2.25, depth: 0.12 };
   k.room(hx0, 0.12, hx1, zb, 0, 2.75, { floor: tint(M.hexWhite, '#c4bba6', { wear: 0.6 }), wall: WALLP, ceiling: M.ceilingPlaster }, { z0: [o], x0: [{ s0: zb - (za + 0.93), s1: zb - (za + 0.02), y0: 0, y1: 2.2 }] });
   // the passage between hall and stair
