@@ -25,6 +25,7 @@ function usFlag(): THREE.CanvasTexture {
 export class Windblown {
   readonly object = new THREE.Group();
   readonly papers: Paper[] = [];
+  private still: number[] = []; // frames each has lain
   private paperMesh: THREE.InstancedMesh; private flagMesh: THREE.Mesh; private iPos = new THREE.InstancedBufferAttribute(new Float32Array(FLAGS * 3), 3); private iOut = new THREE.InstancedBufferAttribute(new Float32Array(FLAGS * 2), 2); private poles: THREE.InstancedMesh; private t = 0; private flagT = 0; private segs: number[] = [];
   private lift = uniform(0); private time = uniform(0); private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private at = new THREE.Vector3(); private one = new THREE.Vector3(1, 1, 1);
   constructor(streets: readonly Street[], count: number, private signs: () => readonly PlannedSign[]) {
@@ -39,7 +40,7 @@ export class Windblown {
     })();
     pm.colorNode = ink; applyLampLight(pm, ink);
     this.paperMesh = new THREE.InstancedMesh(pg, pm, count); this.paperMesh.name = 'wind:papers'; this.paperMesh.frustumCulled = false; this.paperMesh.receiveShadow = true; this.paperMesh.count = 0;
-    for (let i = 0; i < count; i++) this.papers.push({ x: 1e6, y: 0, z: 1e6, dx: 1, dz: 0, v: 0, vy: 0, side: 0, roll: 0, yaw: 0, seed: (i * 0.618) % 1 });
+    for (let i = 0; i < count; i++) this.still.push(0), this.papers.push({ x: 1e6, y: 0, z: 1e6, dx: 1, dz: 0, v: 0, vy: 0, side: 0, roll: 0, yaw: 0, seed: (i * 0.618) % 1 });
 
     // flag space: x out from the wall, y up, z along the wall. The hoist runs down the outer end of a pole at 45 degrees
     // (its own instance attributes: a positionNode replaces the place three's InstancedMesh gives a vertex)
@@ -74,13 +75,15 @@ export class Windblown {
   update(dt: number, eye: THREE.Vector3, wind: THREE.Vector2, strength: number, wet: number, outside: boolean) {
     this.object.visible = outside; if (!outside) return; const first = this.t === 0; this.t += dt; this.time.value = this.t % 3600; dt = Math.min(dt, 0.05);
     const all = this.segs; if ((this.flagT -= dt) <= 0) { this.flagT = 1.5; this.near = []; for (let k = 0; k < all.length; k += 5) { const L = Math.hypot(all[k + 2] - all[k], all[k + 3] - all[k + 1]) || 1, dx = (all[k + 2] - all[k]) / L, dz = (all[k + 3] - all[k + 1]) / L, s = (eye.x - all[k]) * dx + (eye.z - all[k + 1]) * dz, o = Math.abs(-(eye.x - all[k]) * dz + (eye.z - all[k + 1]) * dx); if (o < REACH && s > -REACH && s < L + REACH) this.near.push(all[k], all[k + 1], all[k + 2], all[k + 3], all[k + 4]); } this.layFlags(eye); }
-    this.segs = this.near; const r = Math.random; let n = 0;
-    if (this.near.length) for (const p of this.papers) {
-      if (Math.hypot(p.x - eye.x, p.z - eye.z) > REACH * 1.15) this.place(p, eye, r, first || p.x > 9e5);
-      if (p.x > 9e5) continue; const g = heightAt(p.x, p.z) + 0.02; stepPaper(p, dt, gustAt(this.t, p.x, p.z, strength), wet, g, { x: wind.x, z: wind.y });
-      this.e.set(0, p.yaw, p.roll, 'YXZ'); this.paperMesh.setMatrixAt(n++, this.m.compose(this.at.set(p.x, p.y + Math.abs(Math.sin(p.roll)) * 0.16, p.z), this.q.setFromEuler(this.e), this.one));
+    this.segs = this.near; const r = Math.random; let moved = first;
+    if (this.near.length) for (let i = 0; i < this.papers.length; i++) { const p = this.papers[i];
+      if (Math.hypot(p.x - eye.x, p.z - eye.z) > REACH * 1.15) { this.place(p, eye, r, first || p.x > 9e5); this.still[i] = 0; }
+      if (p.x > 9e5) { if (this.still[i] < 9) { this.still[i] = 9; this.paperMesh.setMatrixAt(i, this.m.makeScale(0, 0, 0)); moved = true; } continue; }
+      const gust = gustAt(this.t, p.x, p.z, strength); if (this.still[i] > 20 && gust < 0.42 + 0.35 * p.seed + wet * 3) continue; // a sheet that lies costs a gust's sine and a compare
+      const g = heightAt(p.x, p.z) + 0.02; stepPaper(p, dt, gust, wet, g, { x: wind.x, z: wind.y }); this.still[i] = Math.abs(p.v) < 0.02 && p.y - g < 0.02 ? this.still[i] + 1 : 0; moved = true;
+      this.e.set(0, p.yaw, p.roll, 'YXZ'); this.paperMesh.setMatrixAt(i, this.m.compose(this.at.set(p.x, p.y + Math.abs(Math.sin(p.roll)) * 0.16, p.z), this.q.setFromEuler(this.e), this.one));
     }
-    this.segs = all; this.paperMesh.count = n; this.paperMesh.instanceMatrix.needsUpdate = true;
+    this.segs = all; this.paperMesh.count = this.near.length ? this.papers.length : 0; if (moved) this.paperMesh.instanceMatrix.needsUpdate = true;
     const g = gustAt(this.t, eye.x, eye.z, strength); this.lift.value += (Math.min(1, g * (1 - wet * 0.45)) - this.lift.value) * Math.min(1, dt * 1.4);
   }
   private near: number[] = [];

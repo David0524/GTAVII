@@ -25,6 +25,9 @@ import { SHADOW_ONLY_LAYER } from '../render/warmup';
 import { buildSignPole, BLADE_H, BLADE_W, BLADE_Y } from './streets/poleKit';
 import { PoleSet, poleMatrices } from './streets/poleSet';
 import { FarSet, NearPool, type Model } from './streets/propPool';
+import type { Mark } from './streets/dressing';
+import { PlacedPieces } from './streets/placedPieces';
+import { WONDER_BUILDERS } from './streets/wonderKit';
 import { frameUniform } from '../render/frameUniform';
 
 /** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
@@ -77,7 +80,7 @@ export function foldFar(type: string, a: KitArrays): KitArrays {
 }
 
 /** What StreetFurniture needs from ExteriorHeroes to dress exteriors' prop kits (exteriors request 7). */
-export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<THREE.Material>; materialWith(key: MatKey, flash: unknown): Promise<THREE.Material> }
+export interface KitMaterials { lod: 0 | 1 | 2; /** how close High draws the full model, m (0: never, as before) */ close?: number; material(key: MatKey): Promise<THREE.Material>; materialWith(key: MatKey, flash: unknown): Promise<THREE.Material> }
 /** One instanced draw of a kind that is not pooled: a kit's material slice for (type, lod, seed). `pts` is the type's item list; an instance draws
  *  when its seed and its distance band match. */
 interface KitDraw { type: string; /** -1: one model at every distance */ lod: number; /** drawn within this many meters */ reach?: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
@@ -199,7 +202,8 @@ export class StreetFurniture {
     }
     if (cast.length) { this.caster = new NearPool('furniture.caster', cast, casterMaterial(THREE.DoubleSide), NEAR_CAP); this.caster.mesh.castShadow = true; this.caster.mesh.layers.set(SHADOW_ONLY_LAYER); this.root.add(this.caster.mesh); }
     if (far.length) { this.farSet = new FarSet('furniture.far', far, 3000); this.root.add(...this.farSet.meshes); }
-    this.nearBase = base;
+    this.nearBase = base; this.nearClose = mats.close ?? KIT_CLOSE;
+    this.placed = new PlacedPieces({ ...PROP_BUILDERS, ...WONDER_BUILDERS }, (k) => mats.material(k), base); this.root.add(this.placed.root);
     if (this.kitTypes.has('callbox')) await this.addKit('callbox', byType.get('callbox')!, [[-1, 0, { globe: build('callbox', 1, 0).globe }]], mats).catch((e) => console.warn('[furniture] alarm globes', e));
     if (byType.has('subway')) await this.addKit('subway', byType.get('subway')!, (base === 2 ? [2] : base === 1 ? [1, 2] : [0, 1, 2]).map((l) => [l, 0, build('subway', l, 0)]), mats).catch((e) => console.warn('[furniture] kit subway', e));
     this.redo();
@@ -233,6 +237,7 @@ export class StreetFurniture {
   private caster: NearPool | null = null;
   private farSet: FarSet | null = null;
   private nearBase: 0 | 1 | 2 = 0;
+  private nearClose = KIT_CLOSE;
   /** `type.step.seed` → its materials and which model in each one's pool */
   private nearParts = new Map<string, [MatKey, number][]>();
   private farOf = new Map<string, number>(); private castOf = new Map<string, number>();
@@ -279,7 +284,7 @@ export class StreetFurniture {
   solids() { return workPosts(this.data?.items ?? [], (x, z) => heightAt(x, z) + CURB_HEIGHT); }
 
   /** what leaves its mark on the sidewalk: hydrants run rust, bus stops collect gum */
-  marks(): { x: number; z: number; kind: 'hydrant' | 'busstop' }[] { return (this.data?.items ?? []).flatMap(([type, x, z]) => (type === 'hydrant' || type === 'busstop' ? [{ x, z, kind: type as 'hydrant' | 'busstop' }] : [])); }
+  marks(): Mark[] { return (this.data?.items ?? []).flatMap(([type, x, z]) => (type === 'hydrant' || type === 'busstop' || type === 'bags' || type === 'trashcan' ? [{ x, z, kind: type as Mark['kind'] }] : [])); }
 
   /** where the name-sign poles stand */
   signPosts(): { x: number; z: number }[] { return (this.data?.signs ?? []).map(([x, z]) => ({ x, z })); }
@@ -410,11 +415,15 @@ export class StreetFurniture {
       if (d.flash) d.flash.needsUpdate = true;
     }
   }
+  private placed: PlacedPieces | null = null;
+  /** For scenes: puts a piece on the sidewalk (any of the furniture's kinds, or crackedpot, dominoes, iceblock, hydrantopen, paperbundle) and answers with the function that takes it away.
+   *  Does nothing before the kits are in. Walkers know nothing of it: the sim keeps its own list. */
+  place(name: string, x: number, z: number, yaw = 0, seed = 0): () => void { return this.placed?.place(name, x, z, yaw, seed) ?? (() => undefined); }
   private kitSlot = new Map<KitDraw, number[]>();
   /** the pooled kinds: near pieces in their steps, everything else (and what no longer fits) in the far set */
   private fill(cam: THREE.Vector3, reach: number) {
     if (!this.farSet) return;
-    const base = this.nearBase, mid = base === 0 ? KIT_MID : KIT_NEAR, close = base === 0 ? KIT_NEAR : KIT_CLOSE, shade = KIT_MID, pools = [...this.pools.values()], at = { x: 0, y: 0, z: 0, yaw: 0 };
+    const base = this.nearBase, mid = base === 0 ? KIT_MID : KIT_NEAR, close = base === 0 ? KIT_NEAR : this.nearClose, shade = KIT_MID, pools = [...this.pools.values()], at = { x: 0, y: 0, z: 0, yaw: 0 };
     for (const p of pools) p.begin(); this.caster?.begin(); this.farSet.begin();
     for (const [type, pts] of this.kitPts) {
       const far = this.farOf.get(type); if (far === undefined || (FLOWERS[type] && !this.market)) continue; const R = TRASH[type] ? Math.min(TRASH_R, reach) : reach;
