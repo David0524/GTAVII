@@ -44,5 +44,29 @@ def paint(base,a,road,x,z,near=0,far=0,dist=None):
     k=(k*.94)[...,None]; col=np.array([250,184,24.])*(lit*np.clip(loc,.72,1.15))[...,None]; return road*(1-k)+col*k
 def hud1w():
     p=L('p1/hud.png'); b=L('p1/hud_mline.png'); a=pink(b,p); d,x,z=ground_dist('p1/hud_cam.json'); print('distance on the line',np.percentile(d[a>.5],[2,20,50,80])); out=paint(b,a,p,x,z,9,24,d); m=(a>0)[...,None]; save(np.where(m,out,p),'out/hud1w_bg.png')
+def newsprint():
+    'what is printed on newsprint: fibers, ink that did not take everywhere, the other side showing through, one fold'
+    p=L('out/paper_flat.png'); h,w=p.shape[:2]; rng=np.random.default_rng(2); f=lambda s:(lambda q:q/q.std())(gaussian_filter(rng.normal(size=(h,w)),s))
+    fib=f((.5,2.4))*.5+f((2.2,.5))*.5; blot=f(28); dark=1-p.mean(-1)/255; ink=dark>.5
+    back=np.asarray(Image.fromarray(p.astype('uint8')).transpose(Image.FLIP_LEFT_RIGHT).filter(ImageFilter.GaussianBlur(3)).convert('L'),float)/255
+    o=p*(1+fib*.012+blot*.010)[...,None]*(1-(1-back)*.05*(~ink))[...,None]; o+=((np.clip(f(.7)-1.15,0,1)*70)*ink)[...,None]
+    yy=np.arange(h)[:,None]; fold=np.exp(-((yy-520)/3.)**2)*-16+np.exp(-((yy-526)/5.)**2)*9+np.clip((yy-520)/600.,0,1)*-9; o+=fold[...,None]; o*=np.array([1,.985,.945]); save(o,'out/paper.png')
+def onmat(src,out,pts,w,dark=1.0,tint=(1,1,1),wear=True):
+    'the line at its full yellow, with the light and the grain of what it is painted on'
+    b=np.asarray(Image.open(src).convert('RGB').resize((1920,1080),Image.LANCZOS),float); from shapely.geometry import LineString; im=Image.new('L',(3840,2160)); d=ImageDraw.Draw(im); d.polygon([(x*2,y*2) for x,y in LineString(pts).buffer(w/2,cap_style='flat',quad_segs=32).exterior.coords],fill=255); [d.polygon([(x*2,y*2) for x,y in r.coords],fill=0) for r in LineString(pts).buffer(w/2,cap_style='flat',quad_segs=32).interiors]; m=np.asarray(im.resize((1920,1080),Image.LANCZOS),float)/255
+    lum=b.mean(-1); ref=gaussian_filter(lum,16); g=np.clip(lum/np.maximum(ref,3),.55,1.35); g=1+(g-1)*.55
+    rng=np.random.default_rng(5); n=gaussian_filter(rng.normal(size=lum.shape),1.3); n/=n.std(); n2=gaussian_filter(rng.normal(size=lum.shape),16); n2/=n2.std(); k=1-np.clip((n*.55+n2*.8-1.75)/.4,0,1)*.85 if wear else 1
+    base=b*dark*np.array(tint); a=(m*k)[...,None]; save(base*(1-a)+np.array([255,190,20.])*g[...,None]*a,out)
+def curve(*seg):
+    p=[]
+    for q in seg:
+        if len(q)==2: p.append(q)
+        else: cx,cy,r,a0,a1=q; p+=[(cx+r*np.cos(np.radians(a0+(a1-a0)*i/60)),cy+r*np.sin(np.radians(a0+(a1-a0)*i/60))) for i in range(61)]
+    return p
+def pages():
+    onmat('out/mat_asphalt.png','out/bg_settings.png',[(130,-60),(130,1140)],44,.62)
+    onmat('out/mat_brick.png','out/bg_saves.png',curve((150,-60),(290,860,140,180,90),(2000,1000)),44,.9)
+    onmat('out/mat_brick0.png','out/bg_paper.png',curve((130,-60),(250,890,120,180,90),(760,1010)),44,.62)
+    dx,dy,rr=470,560,364+4; onmat('out/mat_phone.png','out/bg_phone.png',curve((-60,dy+rr),(dx,dy,rr,90,-250)),30,1.0,wear=False)
 if __name__=='__main__':
     for n in sys.argv[1:]: globals()[n]()

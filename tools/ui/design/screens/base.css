@@ -1,5 +1,4 @@
-@font-face{font-family:Sp;src:url(f/league-spartan-900.ttf);font-weight:900}
-@font-face{font-family:Sp;src:url(f/league-spartan-700.ttf);font-weight:700}
+@font-face{font-family:Sp;src:url(f/line.ttf);font-weight:100 900}
 @font-face{font-family:He;src:url(f/T74Heros-400.woff2);font-weight:400}
 @font-face{font-family:He;src:url(f/T74Heros-700.woff2);font-weight:700}
 @font-face{font-family:Gl;src:url(f/gloock-400.ttf)}
@@ -11,5 +10,5 @@ body{position:relative;font-family:He;color:#fff6e4;-webkit-font-smoothing:antia
 .a{position:absolute;white-space:nowrap}
 img.bg{position:absolute;inset:0;width:1920px;height:1080px}
 svg.ov{position:absolute;inset:0}
-.sp{font-family:Sp;font-weight:900;letter-spacing:-.055em;line-height:.82}
+.sp{font-family:Sp;font-weight:900;letter-spacing:-.012em!important;line-height:.86;font-kerning:normal}
 .y{color:#ffbf1a}

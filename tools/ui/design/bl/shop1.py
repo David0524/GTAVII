@@ -2,6 +2,15 @@ import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').pat
 import bpy; bpy.ops.wm.read_factory_settings(use_empty=True)
 from food import *
 counter=mat('c','#12666a',.28,coat=.4); Y=mat('y','#ffae00',.5); ink=mat('ink','#fff3dc',.5); steel=mat('st','#c9c9c4',.22,metal=1)
+# laminate: small pale and dark flecks under a clear coat
+_t=counter.node_tree; _b=_t.nodes['Principled BSDF']; _g=_t.nodes.new('ShaderNodeNewGeometry')
+def flecks(scale,cut,col,prev,off):
+    v=_t.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value=scale; mp=_t.nodes.new('ShaderNodeMapping'); mp.inputs['Location'].default_value=(off,off*2,0); mp.inputs['Rotation'].default_value=(0,0,off); mp.inputs['Scale'].default_value=(1,.38,1); _t.links.new(_g.outputs['Position'],mp.inputs[0]); _t.links.new(mp.outputs[0],v.inputs['Vector'])
+    m=_t.nodes.new('ShaderNodeMath'); m.operation='LESS_THAN'; m.inputs[1].default_value=cut; _t.links.new(v.outputs[0],m.inputs[0]); x=_t.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; f=_t.nodes.new('ShaderNodeMath'); f.operation='MULTIPLY'; f.inputs[1].default_value=.55; _t.links.new(m.outputs[0],f.inputs[0]); _t.links.new(f.outputs[0],x.inputs[0])
+    if prev is None: x.inputs[6].default_value=rgb('#12666a')
+    else: _t.links.new(prev,x.inputs[6])
+    x.inputs[7].default_value=rgb(col); return x.outputs[2]
+_o=flecks(95,.20,'#2f8683',None,.3); _o=flecks(110,.20,'#0b4d51',_o,1.1); _o=flecks(64,.085,'#a9c4ae',_o,2.0); _t.links.new(_o,_b.inputs['Base Color'])
 add('top',[(-3,-.36,0),(3,-.36,0),(3,5,0),(-3,5,0)],[(0,1,2,3)],counter)
 # ribbed steel edge, front
 for i in range(5): add(f'e{i}',[(-3,-.362-.003*(i%2),-.012*i),(3,-.362-.003*(i%2),-.012*i),(3,-.365,-.012*i-.011),(-3,-.365,-.012*i-.011)],[(3,2,1,0)],steel)

@@ -14,7 +14,7 @@ stop=lambda x,y,on=0:(f'<circle cx="{x}" cy="{y}" r="36" fill="{C}"/><circle cx=
 G=['Controls','Controller','Mouse and touch','Touch controls','Camera and comfort','Graphics','HUD','Map','Subtitles','Accessibility','Sound','Game']
 x=130; ys=[]; y=218
 for i,g in enumerate(G): y+=0 if i==0 else (76 if g=='Graphics' or G[i-1]=='Graphics' else 58); ys.append(y)
-b=f'<div class=a style="inset:0;background:#111c2e"></div>'+svg(f'<path d="M{x} -20V1100" stroke="{Y}" stroke-width="40" fill="none"/>'+''.join(stop(x,q,g=='Graphics') for q,g in zip(ys,G)))
+b=f'<img class=bg src="../out/bg_settings.png"><div class=a style="inset:0;background:linear-gradient(90deg,#0b111c00 170px,#0b111c99 300px,#0b111cb0 1300px,#0b111c70)"></div>'+svg('<path d=""/>'+''.join(stop(x,q,g=='Graphics') for q,g in zip(ys,G)))
 b+=T(196,70,84,'Settings','sp')
 for q,g in zip(ys,G): b+=T(196,q-(26 if g=='Graphics' else 15),60 if g=='Graphics' else 34,g,'sp' if g=='Graphics' else 'sp dim','' if g=='Graphics' else 'font-weight:700;letter-spacing:-.03em')
 R=[('Picture quality','Auto'),('Resolution scale','100%'),('Motion blur','On'),('Film grain','On'),('Frame-rate cap','60'),('Brightness','100%'),('Screen edge margin','100%')]
@@ -28,9 +28,9 @@ b+=T(763,yy+22,28,'Restore defaults','','font-weight:700;text-decoration:underli
 out('line_settings',b+keys(('Enter','Change'),('Esc','Back')))
 # saves: the summer is the line, every save a stop on it
 S=[('Quick','Contact Sheet','Friday, June 28','4 h 52 min'),('Slot 3','Surcharge','Wednesday, June 26','4 h 10 min'),('Slot 2','Hack','Monday, June 24','2 h 35 min'),('Slot 1','Night Desk','Saturday, June 22','1 h 20 min')]
-b='<div class=a style="inset:0;background:#111c2e"></div><div class=a style="right:0;top:0;width:1060px;height:1080px;background:url(../out/hud1w_bg.png) 46% 50%/auto 1080px;-webkit-mask:linear-gradient(90deg,#0000,#000 420px)"></div><div class=a style="inset:0;background:radial-gradient(1100px 760px at 420px 520px,#111c2ef0 45%,#111c2e00),linear-gradient(0deg,#111c2ed0,#111c2e00 220px)"></div>'
+b='<img class=bg src="../out/bg_saves.png"><div class=a style="right:92px;top:92px;width:800px;height:800px;border-radius:50%;background:url(../out/hud1w_bg.png) 47% 50%/auto 860px;box-shadow:0 0 0 14px #fff6e4"></div>'
 q0=[262,470,622,774]
-b+=svg(f'<path d="M150 -20V860C150 960 210 1000 300 1000H1940" stroke="{Y}" stroke-width="40" fill="none"/>'+''.join(stop(150,q,i==0) for i,q in enumerate(q0)))
+b+=svg('<path d=""/>'+''.join(stop(150,q,i==0) for i,q in enumerate(q0)))
 b+=T(216,72,84,'Saves','sp')
 for i,((sl,t,d,p),q) in enumerate(zip(S,q0)):
     if i==0: b+=T(216,q-36,96,t,'sp')+T(220,q+50,28,f'{d} &nbsp;·&nbsp; {p} &nbsp;·&nbsp; {sl}','s')+T(220,q+104,34,'<span class="sp y" style="margin-right:44px">Load</span><span class=sp style="margin-right:44px">Save</span><span class=sp>Export</span>')
@@ -67,11 +67,8 @@ for i in range(10):
 rr=D+34; coil=''; X=dx+20; 
 pts=[]; 
 for i in range(561): u=i/560; px=dx+u*1470+40*math.cos(2*math.pi*13*u)-40; py=dy+rr+30-34*math.sin(2*math.pi*13*u)*0-34*(1-math.cos(2*math.pi*0)); pts.append((px,py+34*math.sin(2*math.pi*13*u)))
-b=f'<img class=bg src="../p1/bway.png"><div class=a style="inset:0;background:linear-gradient(90deg,#0a1018c8,#0a1018e0 45%,#0a1018d0)"></div>'
-b+=svg(f'<circle cx="{dx}" cy="{dy}" r="{D}" fill="#1b1d20"/><circle cx="{dx}" cy="{dy}" r="{D}" fill="none" stroke="#3a3e44" stroke-width="5"/>{hol}<circle cx="{dx}" cy="{dy}" r="{D*.44}" fill="#e9e2d2"/>'
- f'<path d="M{dx+D*.99:.0f} {dy-22}Q{dx+D*.72:.0f} {dy-34} {dx+D*.62:.0f} {dy-64}" stroke="#b9bdc4" stroke-width="17" fill="none" stroke-linecap="round"/>'
- f'<path d="M-20 {dy+rr}H{dx}A{rr} {rr} 0 1 0 {dx-rr*math.sin(math.radians(20)):.1f} {dy+rr*math.cos(math.radians(20)):.1f}" fill="none" stroke="{Y}" stroke-width="28" stroke-linecap="round"/>')
-b+=f'<div class="a sp d" style="left:{dx}px;top:{dy-50}px;transform:translateX(-50%);font-size:84px">10¢</div><div class="a s d" style="left:{dx}px;top:{dy+30}px;transform:translateX(-50%);font-size:26px">a call</div>'
+b='<img class=bg src="../out/bg_phone.png"><div class=a style="inset:0;background:linear-gradient(90deg,#0a101800 880px,#0a101880 1040px)"></div>'
+b+=f'<div class="a sp d" style="left:{dx}px;top:{dy-52}px;transform:translateX(-50%);font-size:78px">10¢</div><div class="a s d" style="left:{dx}px;top:{dy+30}px;transform:translateX(-50%);font-size:26px">a call</div>'
 b+=T(1000,84,84,'Payphone','sp')
 L=[('Carmen Arce','KLondike 5-0114'),('Delroy Tate','KLondike 5-0127'),('Bernard Ostrow','KLondike 5-0156'),('Tina Mercado','KLondike 5-0139'),('Rita Haines','KLondike 5-0161')]
 b+=T(1000,222,38,'Call in: Corwin desk','sp')+'<div class="a s y" style="right:84px;top:222px;font-size:28px">1 waiting</div>'

@@ -1,4 +1,28 @@
-# Three directions for the interface
+# The interface of Tenderloin '74: The Line
+
+**Chosen by the owner on December 30, 2026:** "Let's go with the line." With two wishes: consider textures on some pages, and really consider fonts and colors.
+The current state is [line4_board.jpg](line4_board.jpg). Everything below the rule at the end of this section is the way there.
+
+## Letters ([line4_type.jpg](line4_type.jpg))
+- **Headlines: our own alphabet**, "T74 Line" (`tools/ui/design/type/build.py`). It is drawn with one stroke, like the line: wide bends, flat cuts, set tight, and the dots on the
+  i's are the line's stops. All figures share one width, so money and time do not jump. We compared it with League Spartan, Caprasimo, Anton and Gloock.
+- **Reading text:** TeX Gyre Heros, already in the game. Never the headline letters under 34 px.
+- **Missing:** accents for other languages, hand-tuned spacing for every pair, a few signs. It is a first cut (83 signs).
+
+## Colors ([line4_color.jpg](line4_color.jpg))
+- **The line has the lead's color:** Teddy yellow `#ffbe14`, Delphine coral `#ff7a5c`, Nick blue `#6fb7e8`, as in the subtitles. Only the route, the choice and money use it.
+- **Every place has its own ground:** midnight `#111c2e`, bottle green `#123039`, counter green `#0f6466`, maroon `#571a22`, avocado `#434a20`, newsprint `#efe9da`.
+- **Words** are warm cream `#fff1d8`. On the dark grounds that is a contrast of 6 to 15 to 1.
+- On the counter green, Delphine's coral reaches only 2.7 to 1. Her line needs a dark edge there, or the counter must be darker. On newsprint no lead's color works for text; it stays ink.
+- **The line is the border:** picture on one side, pure color on the other. No color lies over the picture of the city.
+
+## Materials
+**The line is always paint on something real,** and the page gets the material of its place: asphalt (settings), a painted brick wall (saves, paper), speckled laminate (lunch counter), steel,
+enamel and chrome (payphone), newsprint (newspaper). Words lie clean on top and are never textured. The title, the play screen, the map and the end of a job get none: there the city is the material.
+
+---
+
+# How we got here: three directions for the interface
 
 December 25, 2026. Stage B: pictures to choose from. No code of the game has been changed.
 What we read first is in [PRINCIPLES.md](PRINCIPLES.md).
