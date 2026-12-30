@@ -2142,7 +2142,7 @@
     {
       "id": "brand.mag_stitch",
       "real": "(original)",
-      "name": "Stitch",
+      "name": "Thimble Monthly",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2164,7 +2164,7 @@
     {
       "id": "brand.mag_jazz_notes",
       "real": "(original)",
-      "name": "Jazz Notes",
+      "name": "Fourth Set",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2186,7 +2186,7 @@
     {
       "id": "brand.mag_garden_gate",
       "real": "(original)",
-      "name": "Garden Gate",
+      "name": "Mostly Weeds",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2816,6 +2816,18 @@
       {
         "was": "Dominick's Red Hots",
         "now": "Little Brother Red Hots"
+      },
+      {
+        "was": "Stitch",
+        "now": "Thimble Monthly"
+      },
+      {
+        "was": "Jazz Notes",
+        "now": "Fourth Set"
+      },
+      {
+        "was": "Garden Gate",
+        "now": "Mostly Weeds"
       }
     ]
   }

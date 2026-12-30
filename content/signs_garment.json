@@ -1662,14 +1662,14 @@
       "windowCards": "coffee_shop"
     },
     {
-      "id": "shopsign.the_long_pour",
-      "name": "The Long Pour",
+      "id": "shopsign.the_heavy_hand",
+      "name": "The Heavy Hand",
       "trade": "bar",
       "street": "8th Ave",
       "block": "",
-      "storefront": "THE LONG POUR · BAR",
+      "storefront": "THE HEAVY HAND · BAR",
       "wallSign": [
-        "THE LONG POUR",
+        "THE HEAVY HAND",
         "COCKTAILS",
         "SHORT CONVERSATION"
       ],
@@ -1774,14 +1774,14 @@
       "windowCards": "books"
     },
     {
-      "id": "shopsign.elsewhere_travel",
-      "name": "Elsewhere Travel",
+      "id": "shopsign.not_here_travel",
+      "name": "Not Here Travel",
       "trade": "travel agent",
       "street": "7th Ave / Broadway",
       "block": "",
-      "storefront": "ELSEWHERE TRAVEL",
+      "storefront": "NOT HERE TRAVEL",
       "wallSign": [
-        "ELSEWHERE",
+        "NOT HERE",
         "AIR · STEAMSHIP · BUS",
         "ANYWHERE BUT HERE"
       ],
@@ -1934,16 +1934,16 @@
       "windowCards": "hardware"
     },
     {
-      "id": "shopsign.whos_next_barbers",
-      "name": "Who's Next Barbers",
+      "id": "shopsign.mind_the_ears_barbers",
+      "name": "Mind the Ears Barbers",
       "trade": "barber",
       "street": "9th Ave",
       "block": "",
-      "storefront": "WHO'S NEXT BARBERS",
+      "storefront": "MIND THE EARS BARBERS",
       "wallSign": [
-        "WHO'S NEXT",
+        "MIND THE EARS",
         "HAIRCUTS · SHAVES",
-        "HE IS. SIT DOWN"
+        "WE DO, MOSTLY"
       ],
       "style": "wall",
       "repeat": true,
