@@ -82,3 +82,8 @@ test('walls and roof end where the new height says, near (what physics stands on
   }
   console.log(`# ${n} tops measured`); assert.deepEqual(bad, []); assert.ok(n > 300);
 });
+
+test('every house taken on request stands in the city', () => {
+  const asked = JSON.parse(readFileSync('tools/pipeline/massing/asked.json', 'utf8')) as { accept: Record<string, string>; buildings: { building: number; add?: boolean; remove?: boolean }[] }, ids = new Set(all.map((b) => b.id));
+  assert.deepEqual([...Object.keys(asked.accept).map(Number), ...asked.buildings.filter((b) => b.add).map((b) => b.building)].filter((id) => !ids.has(id)), [], 'a new research list may have renumbered it (30 Dec: the houses beside the Kress store went that way)');
+});

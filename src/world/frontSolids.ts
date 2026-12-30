@@ -40,7 +40,7 @@ export const FRONT_SOLIDS: Record<string, Solids> = {
 /** Two Penn Plaza's forecourt on Seventh (exteriors 2, docs/exteriors/raised_ground.json): a platform 0.9 m over the sidewalk, three flights of 3 + 3 steps with
  *  a landing, planters between. A slope over each three steps carries the feet. Heights are over the sidewalk at the same z, so it is made in slices.
  *  `live` turns drawing (herald/pennPlaza.ts PLAZA_LIVE), physics and the ground people are put on over together. */
-export const FORECOURT = { live: false, sidewalkX: -625.4, back: -644.75, edge: -632.06, front: -626.6, z: [-798.8, -687.8], up: 0.9, half: 0.45, tread: 0.36, landing: [-630.98, -627.68], planter: -629.33, low: 1.02, high: 1.72,
+export const FORECOURT = { live: true, sidewalkX: -625.4, back: -644.75, edge: -632.06, front: -626.6, z: [-798.8, -687.8], up: 0.9, half: 0.45, tread: 0.36, landing: [-630.98, -627.68], planter: -629.33, low: 1.02, high: 1.72,
   flights: [[-718.3, -702.3], [-752.3, -734.3], [-784.3, -768.3]] };
 function forecourt(g: Ground): Box[] {
   const F = FORECOURT, out: Box[] = [], walk = (z: number) => g(F.sidewalkX, z) + 0.15;

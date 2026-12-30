@@ -13,7 +13,8 @@ const put = (w: RAPIER.World, l: Box[]) => { for (const b of l) { const cy = Mat
 const down = (w: RAPIER.World, x: number, y: number, z: number) => { const h = w.castRay(new RAPIER.Ray({ x, y, z }, { x: 0, y: -1, z: 0 }), 60, true); return h ? y - h.timeOfImpact : null; };
 
 test('a front that is not in the build leaves nothing in the street', () => {
-  assert.equal(frontBoxes(() => false, () => 0).length + frontPosts(() => false, () => 0).length + frontOpen(() => false).length, 0);
+  const live = FORECOURT.live; FORECOURT.live = false; // (the forecourt has its own switch, below)
+  try { assert.equal(frontBoxes(() => false, () => 0).length + frontPosts(() => false, () => 0).length + frontOpen(() => false).length, 0); } finally { FORECOURT.live = live; }
 });
 test('the Post Office steps rise evenly from the sidewalk to the portico', async () => {
   await RAPIER.init(); const w = new RAPIER.World({ x: 0, y: -9.81, z: 0 }); put(w, frontBoxes((id) => id === 'post_front', () => 0)); w.step();
@@ -38,7 +39,7 @@ test('1411 Broadway: one walks in under the house as far as the glass, between t
 test('every box has a size', () => { for (const s of Object.values(FRONT_SOLIDS)) for (const b of s.boxes?.(() => 0) ?? []) assert.ok(b.hx > 0 && b.hy > 0 && b.hz > 0); });
 
 test("Two Penn's forecourt: the ground one walks on follows exteriors' plan on the real slope of Seventh, and nothing stands there while it is off", async () => {
-  await RAPIER.init(); setTerrainData(buf('public/data/terrain.bin')); assert.equal(frontBoxes(() => false, heightAt).length, 0); assert.equal(raisedAt(-640, -740, heightAt), null);
+  await RAPIER.init(); setTerrainData(buf('public/data/terrain.bin')); const live = FORECOURT.live; FORECOURT.live = false; assert.equal(frontBoxes(() => false, heightAt).length, 0); assert.equal(raisedAt(-640, -740, heightAt), null);
   FORECOURT.live = true; try {
     const P = JSON.parse(readFileSync('docs/exteriors/raised_ground.json', 'utf8')).places[0] as { sidewalkX: number; walk: { what: string; x: number[]; z: number[]; h: number }[]; solid: { x: number[]; z: number[]; h: number }[] }, w = new RAPIER.World({ x: 0, y: -9.81, z: 0 }); put(w, frontBoxes(() => false, heightAt)); w.step();
     for (const [list, tol] of [[P.walk, 0.17], [P.solid, 0.1]] as const) for (const r of list) for (const u of [0.1, 0.5, 0.9]) for (const v of [0.05, 0.5, 0.95]) {
@@ -46,5 +47,5 @@ test("Two Penn's forecourt: the ground one walks on follows exteriors' plan on t
       assert.ok(got !== null && Math.abs(got - want) < tol, `${x.toFixed(2)}, ${z.toFixed(2)}: ${got}, wanted ${want}`);
       if (list === P.walk) assert.ok(Math.abs(raisedAt(x, z, heightAt)! - got) < 0.06, `people at ${x.toFixed(2)}, ${z.toFixed(2)}`); }
     let last = down(w, -626, 30, -743) ?? heightAt(-625.4, -743) + 0.15; for (let x = -626.1; x > -644; x -= 0.05) { const y = down(w, x, 30, -743) ?? last; assert.ok(Math.abs(y - last) < 0.05, `a jump of ${(y - last).toFixed(2)} m at ${x.toFixed(2)}`); last = y; } w.free();
-  } finally { FORECOURT.live = false; }
+  } finally { FORECOURT.live = live; }
 });
