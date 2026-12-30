@@ -478,7 +478,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // 6000: a tube whose transformer is going, out a third of every 3.7 s (on the wave of interiors' red wash in Teddy's room); 7000: the painted letter behind it, which keeps its paint by day
     const fail: N = mix(float(1), mix(float(0.1), float(1), smoothstep(-0.55, -0.45, sin(T.time.mul(1.7)))), step(6000, hi).mul(step(hi, 8000)));
     // 8000: the Met Life tower's lantern, which flashes the quarters and the hours
-    const beacon: N = ctx.tower ? mix(float(1), ctx.tower, step(8000, hi)) : float(1);
+    const beacon: N = ctx.tower ? mix(float(1), ctx.tower, step(8000, hi).mul(step(hi, 8999))) : float(1);
+    // 9000: a thing in a room behind glass: uv.x is the share of the daylight that reaches it (kit.ts `day`)
+    g.colorNode = (g.colorNode as N).mul(mix(float(1), uv().x.clamp(0, 1), step(9000, hi)));
     g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }

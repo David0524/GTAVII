@@ -39,7 +39,8 @@ export function pen(k: Kit, text: string, c: number, y: number, z: number, h: nu
 
 export interface Show { k: Kit; s0: number; s1: number; y0: number; y1: number; /** just behind the glass, and the back wall (both negative) */ d0: number; d1: number; lod: 0 | 1 | 2; pick: number }
 
-export function showWindow(g: Show) {
+export function showWindow(g: Show) { const was = g.k.day; g.k.day = (z) => 0.72 * Math.exp(-Math.max(0, g.d0 - z) / 1.25); stageWindow(g); g.k.day = was; } // (daylight falls off inside: fifth277.ts indoors)
+function stageWindow(g: Show) {
   if (g.lod === 2) return;
   const { k, s0, s1, y0, y1, d0, d1: back, pick } = g, theme = THEMES[pick % THEMES.length], fine = g.lod === 0, w = s1 - s0, f0 = y0 + 0.4, top = Math.min(y1, y0 + 3.3), [wall, floor] = PAINT[theme], st = new Stagecraft(k, { s0, s1, y0, y1: top, d0, d1: back });
   const S = (u: number) => s0 + w * u, D = (v: number) => d0 + (back - d0) * v, N = fine ? 20 : 10;

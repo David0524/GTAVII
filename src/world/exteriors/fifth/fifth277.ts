@@ -51,7 +51,7 @@ export const pave = (s: number) => { const p = K.w(s, 0, 1.4), g = T.groundAt(p[
 /** a shop front between a and b: foot, panes, a door at `door` set back 0.5 m */
 export function shop(a: number, b: number, top: number, door: number | null, kind: number, foot: V3, frame: V3, /** stock of its own behind clear glass, in place of the shader's room */ stand?: (a: number, b: number, y0: number, y1: number, d: number) => void) {
   const y0 = 0.62, D = L === 2 ? 0 : -0.1, B0 = door === null ? D : -0.65, m = (a + b) / 2, hw = (b - a) / 2, seed = rnd(), f = door === null ? 0 : pave(door);
-  const part = (p: number, q: number) => { if (q - p < 0.1) { if (q > p) { paint(frame, 0.8); K.wall(P(), p, q, -0.8, top, D); } return; } paint(foot, 0.9); K.wall(P(), p, q, -0.8, y0, D + 0.02); if (stand && L < 2) stand(p, q, y0, top, D); else goods(p, q, y0, top, D, kind, seed, m, hw); if (L === 2) return; paint(frame, 1); K.box(P(), p, q, y0 - 0.02, y0 + 0.08, D, D + 0.09, ['back']); K.box(P(), p, q, top - 0.09, top, D, D + 0.08, ['back']); const n = Math.max(1, Math.round((q - p) / 2.3)); for (let i = 0; i < n; i++) PANES.push([p + ((q - p) * i) / n, p + ((q - p) * (i + 1)) / n]); for (let i = 0; i <= n; i++) { const x = p + ((q - p) * i) / n; K.box(P(), x - 0.04, x + 0.04, y0, top, D, D + 0.08, ['back']); } };
+  const part = (p: number, q: number) => { if (q - p < 0.1) { if (q > p) { paint(frame, 0.8); K.wall(P(), p, q, -0.8, top, D); } return; } paint(foot, 0.9); K.wall(P(), p, q, -0.8, y0, D + 0.02); if (stand && L < 2) indoors(D, () => stand(p, q, y0, top, D)); else goods(p, q, y0, top, D, kind, seed, m, hw); if (L === 2) return; paint(frame, 1); K.box(P(), p, q, y0 - 0.02, y0 + 0.08, D, D + 0.09, ['back']); K.box(P(), p, q, top - 0.09, top, D, D + 0.08, ['back']); const n = Math.max(1, Math.round((q - p) / 2.3)); for (let i = 0; i < n; i++) PANES.push([p + ((q - p) * i) / n, p + ((q - p) * (i + 1)) / n]); for (let i = 0; i <= n; i++) { const x = p + ((q - p) * i) / n; K.box(P(), x - 0.04, x + 0.04, y0, top, D, D + 0.08, ['back']); } };
   if (L < 2) { paint(frame, 0.55); K.poly(P(), [[a, -0.8, 0.02], [a, -0.8, D], [a, top, D], [a, top, 0.02]], [1, 0, 0]); K.poly(P(), [[b, -0.8, D], [b, -0.8, 0.02], [b, top, 0.02], [b, top, D]], [-1, 0, 0]); K.poly(P(), [[a, top, 0.02], [a, top, B0], [b, top, B0], [b, top, 0.02]], [0, -1, 0], 0.4); }
   if (door === null || L === 2) { part(a, b); return; }
   const d0 = door - 0.55, d1 = door + 0.55, B = -0.65, h = f + 2.25; part(a, d0); part(d1, b); if (stand) pane(d0, d1, h + 0.1, top, D, 0, false, 0); else goods(d0, d1, h + 0.1, top, D, kind, seed, m, hw);
@@ -60,10 +60,13 @@ export function shop(a: number, b: number, top: number, door: number | null, kin
   if (stand) { pane(d0, d1, f + 0.02, h + 0.1, B, 0, false, 0); } else goods(d0, d1, f + 0.02, h + 0.1, B, kind, seed, m, hw); paint(frame, 1); for (const x of [d0 + 0.05, d1 - 0.05]) K.box(P(), x - 0.05, x + 0.05, f, h + 0.1, B, B + 0.06, ['back']); K.box(P(), d0, d1, f, f + 0.28, B, B + 0.05, ['back']); K.box(P(), d0, d1, h, h + 0.1, B, B + 0.06, ['back']); K.box(P(), d0 + 0.16, d0 + 0.2, f + 0.9, f + 1.3, B + 0.05, B + 0.11, ['back']);
 }
 // ---------------------------------------------------------------- windows with a room behind them
+/** daylight inside a room behind the glass at d: two thirds at the pane, a fifth 1.5 m in, a twentieth at the back wall (estimates, engine's) */
+export const indoors = (d: number, f: () => void) => { const was = K.day; K.day = (z) => 0.72 * Math.exp(-Math.max(0, d - z) / 1.25); f(); K.day = was; };
 /** One clear sheet of old plate: the street and the sky lie on it, each pane its own piece of them (the clear glass shader takes a number a pane) */
 export function clear(a: number, b: number, y0: number, y1: number, d: number) { const c = T.shopRGB(true, 0.03 + rnd() * 0.94, (b - a) / 2, 11, y1 - y0), m = (a + b) / 2; c[0] = Math.min(0.99, c[0]) + CLEAR; K.rgb = c; K.uvMap = (s, y) => [s - m, y - y0]; K.wall('clearglass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null; }
 /** what hangs close behind a pane, as cloth and slats of its own: a holland shade on its roller, a venetian blind, or nothing; `drop`: the share it covers */
-export function shade(a: number, b: number, y0: number, y1: number, d: number, drop: number, on: boolean) {
+export function shade(a: number, b: number, y0: number, y1: number, d: number, drop: number, on: boolean) { indoors(d, () => shade0(a, b, y0, y1, d, drop, on)); }
+function shade0(a: number, b: number, y0: number, y1: number, d: number, drop: number, on: boolean) {
   if (drop < 0.03) return; const z = d - 0.07, y = y1 - (y1 - y0) * Math.min(0.97, drop), C: V3[] = [[0.62, 0.57, 0.45], [0.66, 0.65, 0.6], [0.5, 0.47, 0.38], [0.42, 0.43, 0.4], [0.58, 0.5, 0.36]], c = C[Math.floor(rnd() * 5)], glow: MatKey = on ? 'globe' : 'roofkit', g = (q: V3, k: number): V3 => (on ? [q[0] * k * 1.1, q[1] * k * 0.9, q[2] * k * 0.62] : mul(q, k));
   const quad = (P4: V3[], n: V3, k0: number, k1: number) => K.lit(glow, P4, P4.map(() => n), [g(c, k0), g(c, k0), g(c, k1), g(c, k1)]);
   if (rnd() < 0.24) { const n = Math.max(4, Math.round((y1 - y) / (L ? 0.075 : 0.05))); for (let i = 0; i < n; i++) { const v = y1 - ((i + 0.5) * (y1 - y)) / n, h = (y1 - y) / n; quad([[a, v - h * 0.42, z + 0.012], [b, v - h * 0.42, z + 0.012], [b, v + h * 0.36, z - 0.014], [a, v + h * 0.36, z - 0.014]], [0, 0.45, 0.89], 0.72, 1.02); } return; }
@@ -71,7 +74,8 @@ export function shade(a: number, b: number, y0: number, y1: number, d: number, d
   K.lit(glow, [[a, y + crook * -1, z + 0.004], [b, y + crook, z + 0.004], [b, y + crook + 0.05, z + 0.004], [a, y - crook + 0.05, z + 0.004]], [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]], [g(c, 0.6), g(c, 0.6), g(c, 0.7), g(c, 0.7)]);
 }
 /** A room from a to b behind the wall, seen from the street: walls, ceiling with its lamps, a few dark shapes of furniture. `on`: burning after dusk */
-export function room(a: number, b: number, y0: number, y1: number, d: number, deep: number, on: boolean, use: 'office' | 'loft' | 'flat' = 'office') {
+export function room(a: number, b: number, y0: number, y1: number, d: number, deep: number, on: boolean, use: 'office' | 'loft' | 'flat' = 'office') { indoors(d, () => room0(a, b, y0, y1, d, deep, on, use)); }
+function room0(a: number, b: number, y0: number, y1: number, d: number, deep: number, on: boolean, use: 'office' | 'loft' | 'flat' = 'office') {
   const M: MatKey = on ? 'globe' : 'roofkit', fl = y0 - 0.55, top = y1 + 0.3, z = d - deep, /* no two offices painted alike: cream, two institutional greens, gray, tan, a tired pink, pale blue, ocher, white; and tubes of different age, or bulbs */ lamp: V3 = ([[1, 1, 1], [1.05, 0.97, 0.82], [0.92, 1.02, 0.95], [1.1, 0.94, 0.7], [0.95, 1, 1.08]] as V3[])[Math.floor(rnd() * 5)], W: V3 = ([[0.4, 0.38, 0.31], [0.24, 0.32, 0.25], [0.3, 0.31, 0.32], [0.36, 0.28, 0.19], [0.4, 0.29, 0.26], [0.24, 0.31, 0.38], [0.4, 0.31, 0.14], [0.45, 0.44, 0.42], [0.2, 0.27, 0.24]] as V3[])[Math.floor(rnd() * 9)], q = (P4: V3[], n: V3, k0: number, k1 = k0, c = W) => K.lit(M, P4, P4.map(() => n), [mul(tone(c), k0), mul(tone(c), k0), mul(tone(c), k1), mul(tone(c), k1)]), g = on ? 1.15 : 0.55, tone = (c: V3): V3 => (on ? [c[0] * lamp[0], c[1] * lamp[1], c[2] * lamp[2]] : c);
   q([[a, fl, z], [b, fl, z], [b, top, z], [a, top, z]], [0, 0, 1], g * 0.55, g * 0.8); q([[a, fl, d - 0.03], [a, fl, z], [a, top, z], [a, top, d - 0.03]], [1, 0, 0], g * 0.4, g * 0.62); q([[b, fl, z], [b, fl, d - 0.03], [b, top, d - 0.03], [b, top, z]], [-1, 0, 0], g * 0.4, g * 0.62); q([[a, top, z], [b, top, z], [b, top, d - 0.03], [a, top, d - 0.03]], [0, -1, 0], g * 0.75, g * 0.95, [0.5, 0.49, 0.45]); q([[a, fl, d - 0.03], [b, fl, d - 0.03], [b, fl, z], [a, fl, z]], [0, 1, 0], g * 0.5, g * 0.4, [0.2, 0.15, 0.1]);
   q([[a, fl, d - 0.03], [b, fl, d - 0.03], [b, fl, d - 0.032], [a, fl, d - 0.032]], [0, 1, 0], 0.1);
@@ -326,7 +330,8 @@ export function lamplit(glow: (y: number) => number) {
   return { q, solid, form };
 }
 /** a stockroom behind one clear sheet: steel shelves with cartons and bolts of cloth, lit by the ceiling */
-function stock(a: number, b: number, y0: number, y1: number, d: number, f = 1) {
+function stock(a: number, b: number, y0: number, y1: number, d: number, f = 1) { indoors(d, () => stock0(a, b, y0, y1, d, f)); }
+function stock0(a: number, b: number, y0: number, y1: number, d: number, f = 1) {
   const back = d - 1.1, G: MatKey = 'globe', q = (P4: V3[], n: V3, c: V3) => K.lit(G, P4, P4.map(() => n), P4.map(() => c)), C: V3[] = [[0.42, 0.33, 0.2], [0.5, 0.45, 0.35], [0.33, 0.24, 0.14], [0.46, 0.44, 0.4], [0.2, 0.24, 0.28], [0.36, 0.14, 0.11]]; const see = T.shopRGB(true, 0.42, (b - a) / 2, 11, y1 - y0); see[0] += CLEAR; K.rgb = see; K.uvMap = (s, y) => [s - (a + b) / 2, y - y0]; K.wall('clearglass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null;
   q([[a, y0, back], [b, y0, back], [b, y1, back], [a, y1, back]], [0, 0, 1], [0.2, 0.19, 0.16]); q([[a, y0, d - 0.02], [a, y0, back], [a, y1, back], [a, y1, d - 0.02]], [1, 0, 0], [0.13, 0.125, 0.11]); q([[b, y0, back], [b, y0, d - 0.02], [b, y1, d - 0.02], [b, y1, back]], [-1, 0, 0], [0.13, 0.125, 0.11]); q([[a, y1, back], [b, y1, back], [b, y1, d - 0.02], [a, y1, d - 0.02]], [0, -1, 0], [0.3, 0.29, 0.26]); q([[a, y0 + 0.01, d - 0.02], [b, y0 + 0.01, d - 0.02], [b, y0 + 0.01, back], [a, y0 + 0.01, back]], [0, 1, 0], [0.08, 0.07, 0.06]);
   if (!f) { // the showroom over the shop: a table with goods laid out, two lamps, a dress form at each side
@@ -336,7 +341,8 @@ function stock(a: number, b: number, y0: number, y1: number, d: number, f = 1) {
 }
 /** What stands in the window of a cutlery shop, 1974 (SALAD FORKS ONLY): silver plate on boards covered in cloth, open chests, flat boxes on glass shelves, the knives in the back.
  *  Lit by its own strip light: the light is in the colors (lamp glass), so it glows after dusk and stays quiet by day */
-function display(c: number, i: number, y0: number, top: number, D: number, r: number) {
+function display(c: number, i: number, y0: number, top: number, D: number, r: number) { indoors(D, () => display0(c, i, y0, top, D, r)); }
+function display0(c: number, i: number, y0: number, top: number, D: number, r: number) {
   const back = D - 0.95, a = c - r - 0.16, b = c + r + 0.16, BOX: V3[] = [[0.62, 0.58, 0.46], [0.3, 0.05, 0.08], [0.5, 0.46, 0.4], [0.16, 0.2, 0.26], [0.55, 0.36, 0.34]];
   const glow = (y: number) => 0.45 + 0.5 * Math.max(0, (y - y0) / (top + r - y0)), wall: V3 = [0.4, 0.33, 0.25], up = top + r + 0.05;
   const { q, solid, form } = lamplit(glow);

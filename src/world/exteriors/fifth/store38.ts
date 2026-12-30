@@ -9,7 +9,7 @@ import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { farOnly } from '../farKit';
-import { CLEAR, SM, awning, begin, face, hung, joints, lamplit, office, paint, pane, pave, pool, run, smooth, stone } from './fifth277';
+import { CLEAR, SM, awning, begin, face, hung, indoors, joints, lamplit, office, paint, pane, pave, pool, run, smooth, stone } from './fifth277';
 import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
@@ -30,7 +30,8 @@ type Side = { a: P2; b: P2; len: number; five: boolean };
 function reveal(m: MatKey, h: Hole, d: number) { K.poly(m, [[h.s0, h.y0, 0], [h.s0, h.y0, d], [h.s0, h.y1, d], [h.s0, h.y1, 0]], [1, 0, 0]); K.poly(m, [[h.s1, h.y0, d], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, d]], [-1, 0, 0]); K.poly(m, [[h.s0, h.y1, 0], [h.s0, h.y1, d], [h.s1, h.y1, d], [h.s1, h.y1, 0]], [0, -1, 0]); K.poly(m, [[h.s0, h.y0, d], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, d]], [0, 1, 0]); }
 
 /** a model room behind plate glass, 1974: a sofa or two chairs, a lamp on a table, a rug, a picture, drapes at the back */
-function room(a: number, b: number, y0: number, y1: number, d: number, n: number) {
+function room(a: number, b: number, y0: number, y1: number, d: number, n: number) { indoors(d, () => room0(a, b, y0, y1, d, n)); }
+function room0(a: number, b: number, y0: number, y1: number, d: number, n: number) {
   const m = (a + b) / 2, w = b - a, back = d - 2.4, g = (y: number) => 0.4 + 0.45 * ((y - y0) / (y1 - y0)), { q, solid, form } = lamplit(g), pick = (k: number, l: V3[]) => l[Math.floor(h1(n * 7.7 + k) * l.length)];
   const see = T.shopRGB(true, 0.42, w / 2, 13, y1 - y0); see[0] += CLEAR; K.rgb = see; K.uvMap = (s, y) => [s - m, y - y0]; K.wall('clearglass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null;
   const wall = pick(1, [[0.42, 0.36, 0.25], [0.24, 0.3, 0.2], [0.4, 0.25, 0.15], [0.45, 0.42, 0.35], [0.2, 0.26, 0.3]]), cloth = pick(2, [[0.34, 0.33, 0.1], [0.42, 0.17, 0.06], [0.5, 0.36, 0.11], [0.44, 0.38, 0.28], [0.12, 0.2, 0.17], [0.3, 0.08, 0.07]]), rug = pick(3, [[0.3, 0.09, 0.06], [0.4, 0.33, 0.2], [0.13, 0.17, 0.24], [0.33, 0.24, 0.08]]), wood: V3 = [0.17, 0.09, 0.045], fl = y0 + 0.02;
