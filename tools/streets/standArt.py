@@ -83,7 +83,7 @@ def write(d, text, x, y, w, h, ink, hand): # y is the foot of the line
                 if last: d.line([last, (X, Y)], fill=ink, width=max(1, int(2 * r)))
                 last = (X, Y)
 RED, BLUE, BLACK, GREEN = (168, 28, 24), (30, 44, 110), (26, 24, 26), (22, 84, 48)
-CARDS = [('ORANGES', '29c', 'LB'), ('APPLES', '39c', 'LB'), ('JERSEY', '35c', 'LB'), ('CORN', '3 FOR 25c', ''), ('', '15c', 'LB'), ('RIPE', '45c', 'LB'), ('', '25c', 'HEAD'), ('LEMONS', '6 FOR 49c', ''), ('ONIONS', '19c', ''), ('PLUMS', '55c', 'LB'), ('CABBAGE', '15c', 'LB'), ('', '29c', 'LB'),
+CARDS = [('ORANGES', '29c', 'LB'), ('APPLES', '39c', 'LB'), ('JERSEY', '35c', 'LB'), ('CORN', '3 FOR 25c', ''), ('', '15c', 'LB'), ('RIPE', '45c', 'LB'), ('', '25c', 'HEAD'), ('LEMONS', '6 FOR 49c', ''), ('ONIONS', '19c', ''), ('EGGPLANT', '25c', 'LB'), ('CABBAGE', '15c', 'LB'), ('', '29c', 'LB'),
          ('SWEET', '29c', ''), ('', '39c', 'LB'), ('TOMATOES', '35c', ''), ('FRESH', '3 FOR 25c', ''), ('POTATOES', '15c', 'LB'), ('SWEET', '45c', ''), ('LETTUCE', '25c', ''), ('', '49c', '')]
 for i, (top, cost, unit) in enumerate(CARDS):
     W, H = 612, 420; tone = [(196, 170, 122), (214, 206, 186), (186, 158, 108), (222, 214, 160)][int(rng.choice(4, p=[.42, .3, .18, .1]))]; im = Image.new('RGB', (W, H), tone); d = ImageDraw.Draw(im); a, b = [(RED, BLACK), (BLACK, BLACK), (BLUE, RED), (RED, RED), (GREEN, RED), (BLACK, RED)][int(rng.integers(6))]

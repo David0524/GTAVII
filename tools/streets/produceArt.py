@@ -1,7 +1,7 @@
-"""Drawn (not photographed) heaps of fruit and vegetables for the stand on Ninth Avenue: a sheet of 4 x 3 crates, each 0.465 m wide and 0.30 m deep, seen square on.
-  python3 -I tools/streets/produceArt.py <out folder>   ->  produce_color.png, produce_normal.png (2048 x 1024), produce_heights.json (24 x 16 a crate, for the mesh)
-Every piece is a round body of its own size, turn and color, laid in three loose layers; the highest wins the pixel; what lies between two of them is dark.
-Order: oranges, red apples, tomatoes, corn, potatoes, peaches, lettuce, lemons, onions, plums, cabbages, peppers (produceKit.ts GOODS)."""
+"""Heaps of fruit and vegetables for the stand on Ninth Avenue: a sheet of 4 x 3 crates, each 0.465 m wide and 0.30 m deep, seen square on.
+  python3 -I tools/streets/produceArt.py <out folder> [scans.npz from scanPoints.py]   ->  produce_color.png, produce_normal.png (2048 x 1024), produce_heights.json (24 x 16 a crate, for the mesh)
+Pieces are NVIDIA's SimReady scans (CC-BY 4.0) turned every way; corn in the husk, lettuce and cabbage, which that set lacks or has only peeled, are drawn: a round body of its own size, turn and color, laid in three loose layers; the highest wins the pixel; what lies between two of them is dark.
+Order: oranges, red apples, tomatoes, corn, potatoes, peaches, lettuce, lemons, onions, eggplants, cabbages, peppers (produceKit.ts GOODS)."""
 import json, sys
 import numpy as np
 from PIL import Image
@@ -26,7 +26,7 @@ def potato(q, s, u): n = noise3(q, 4, s); f = noise3(q, 26, s + 1); eye = smooth
 def peach(q, s, u): t = noise3(q, 1.5, s) + u - .4; line = np.exp(-(q[..., 0] / .07) ** 2) * (q[..., 2] > 0); st = q[..., 1]; return mix(V(.56, .33, .11), V(.38, .08, .05), smooth(-.4, .8, t) * .85) * (1 - .12 * line[..., None]) * (1 + .03 * noise3(q, 30, s)[..., None]), -.05 * line - .18 * smooth(.85, 1, st)
 def leafy(core, edge, ribs, wild):
     def f(q, s, u):
-        a = np.arctan2(q[..., 2], q[..., 0]); p = np.arccos(np.clip(q[..., 1], -1, 1)); h = np.zeros(a.shape); c = np.ones(a.shape + (3,)) * core * .8; g = np.random.default_rng(s)
+        a = np.arctan2(q[..., 2], q[..., 0]); p = np.arccos(np.clip(q[..., 1], -1, 1)); n0 = noise3(q, 5, s + 40); rib0 = np.exp(-(np.sin(a * 3.5 + 1.2 * n0) / .16) ** 2) * smooth(.05, .5, p); h = .05 * rib0 + .03 * n0; c = mix(core * .62, edge, .35 + .3 * n0) * (1 + .5 * rib0[..., None]); g = np.random.default_rng(s)
         for i in range(9): # leaves folded over one another, the outer ones last
             a0, w, r = g.uniform(0, 6.28), g.uniform(.75, 1.25), .35 + .24 * i; d = (a - a0 + np.pi) % (2 * np.pi) - np.pi; rag = wild * (noise3(np.stack([np.cos(a), np.sin(a), p * .4], -1), 9, s + i) * .16 + np.sin(a * 40 + i) * .05)
             m = (np.abs(d) < w * (1 - .12 * i / 9)) & (p > r + rag + .35 * (d / w) ** 2); vein = np.exp(-(d / .045) ** 2) + .55 * np.exp(-(np.sin((d * 1.3 + np.sign(d) * p * .9) * 9) / .3) ** 2) * (np.abs(d) > .04); rim = np.exp(-((p - r - rag - .35 * (d / w) ** 2) / .06) ** 2)
@@ -40,6 +40,17 @@ def pepper(q, s, u): a = np.arctan2(q[..., 2], q[..., 0]); st = q[..., 1]; retur
 #        color, half axes in m (across, the stem's way, up), how even, spacing, layers
 KIND = [(orange, (.038, .038, .037), .05, 1.0, 3), (apple, (.038, .034, .037), .07, 1.0, 3), (tomato, (.039, .032, .037), .1, 1.0, 3), (corn, (.027, .1, .026), .08, 1.0, 3), (potato, (.031, .045, .027), .16, 1.0, 3), (peach, (.036, .034, .036), .06, 1.0, 3),
         (leafy(V(.33, .4, .13), V(.15, .24, .055), .8, 1.0), (.085, .08, .07), .08, 1.0, 1), (lemon, (.027, .036, .027), .06, 1.0, 3), (onion, (.036, .032, .035), .12, 1.0, 3), (plum, (.024, .027, .024), .08, 1.0, 3), (leafy(V(.4, .47, .27), V(.24, .33, .15), 1.0, .25), (.082, .078, .072), .07, 1.0, 1), (pepper, (.036, .046, .034), .1, 1.0, 3)]
+# scans for a crate: names, scale, tint (their colors are a shade too pure), lying along the crate or turned at random, half axes for the spacing
+green = lambda c: np.stack([c[:, 0] * .115 + c[:, 1] * .3 + .006, c[:, 0] * .235 + c[:, 1] * .8 + .012, c[:, 0] * .035 + c[:, 2]], -1) # red bells were rare in 1974: the same skins, unripe
+SCAN = {0: ('orange_j01', 1.06, (.98, .92, 1.5), 0), 1: ('apple_r01 apple_c01 apple_r01 apple_q01', .98, (.58, .85, 1.5), 0), 2: ('tomato_a01 tomato_e01 tomato_h01 tomato_e01', 1.12, (.86, 1.15, 1.6), 0), 4: ('potato_f01 potato_a01 potato_f01 potato_d01', .8, (.72, .82, 1.1), 0), 5: ('peach_d01 peach_d01 peach_f01', .84, (.8, 1.15, 1.0), 0),
+        7: ('lemon_a07 lemon_a11', .72, (.84, .84, 1.2), 0), 8: ('onion_b01', .86, (1.15, 1.35, .8), 0), 9: ('eggplant_a01 eggplant_c01', .72, (2.1, 1.05, 1.9), 2), 11: ('bellPepper_a01 bellPepper_b01', .92, green, 0)} if len(sys.argv) > 2 else {}
+CLOUD = np.load(sys.argv[2]) if SCAN else None
+if SCAN: KIND[9] = (plum, (.038, .098, .036), .06, 1.0, 2)
+def splat(t, x, y, k, yaw):
+    names, scale, tint, lie = SCAN[t]; n = names.split()[int(rng.integers(len(names.split())))]; P, C = CLOUD[n + '.p'] * scale * k, CLOUD[n + '.c']; C = tint(C) if callable(tint) else C * np.array(tint)
+    if lie: a = rng.uniform(0, 6.28); P = P @ np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]]); a = yaw + (np.pi / 2 if lie == 2 else 0); P = P @ np.array([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]])
+    else: P = P @ turn().T
+    j, i = np.floor((P[:, 0] + x) * PX * 2).astype(int), np.floor((CD - P[:, 1] - y) * PX * 2).astype(int); ok = (P[:, 2] > -.2 * P[:, 2].max()) & (i >= 0) & (i < 2 * H) & (j >= 0) & (j < 2 * W); i, j, z, C = i[ok], j[ok], P[ok, 2], C[ok]; o = np.argsort(z); return i[o], j[o], z[o], C[o]
 yy, xx = np.mgrid[0:H, 0:W] + .5; X, Y = xx / PX, (H - yy) / PX; COL, NOR, HGT = np.zeros((1024, 2048, 3)), np.zeros((1024, 2048, 3)), []
 for t, (fn, ax, vary, gap, layers) in enumerate(KIND):
     z, c = np.full((H, W), -.03), np.ones((H, W, 3)) * V(.05, .035, .022); laid = []; a0, b0, h0 = ax; flat = fn in (corn,)
@@ -50,9 +61,11 @@ for t, (fn, ax, vary, gap, layers) in enumerate(KIND):
             if whole: x, y = seats[step][0] + rng.normal(0, .004), seats[step][1] + rng.normal(0, .004)
             heap = np.sin(np.pi * x / CW) * np.sin(np.pi * y / CD)
             if layer and rng.random() > heap * (1.15 if layer == 1 else .8): continue
-            yaw = rng.normal(0, .12) + (np.pi if rng.random() < .5 else 0) if flat else rng.uniform(0, 6.28); co, si = np.cos(yaw), np.sin(yaw); d = lambda p: np.hypot(((p[0] - x) * co + (p[1] - y) * si) / a0, (-(p[0] - x) * si + (p[1] - y) * co) / b0)
+            yaw = rng.normal(0, .12 if t != 9 else .2) + (np.pi if rng.random() < .5 else 0) if flat else rng.uniform(0, 6.28); co, si = np.cos(yaw), np.sin(yaw); d = lambda p: np.hypot(((p[0] - x) * co + (p[1] - y) * si) / a0, (-(p[0] - x) * si + (p[1] - y) * co) / b0)
             if not whole and any(d(p) < (1.62 if layer == 0 else 1.9) * gap for p in laid if p[2] == layer): continue
             laid.append((x, y, layer)); k = 1 + rng.normal(0, vary); a, b, h = a0 * k, b0 * k, h0 * k; cz = layer * h0 * 1.25 + rng.uniform(-.1, .1) * h0; R = big * 1.35 * k
+            if t in SCAN: # drawn at twice the size, highest point wins, then halved: a clean edge
+                i, j, q, col = splat(t, x, y, k, yaw); Z2, C2 = np.full((2 * H, 2 * W), -9.), np.zeros((2 * H, 2 * W, 3)); Z2[i, j] = q + cz; C2[i, j] = col * (.9 + .2 * rng.random()); g = Z2.reshape(H, 2, W, 2).transpose(0, 2, 1, 3).reshape(H, W, 4); got = g > -8; some = got.sum(-1); top = np.where(some > 0, np.where(got, g, 0).sum(-1) / np.maximum(some, 1), -9); cc = (C2.reshape(H, 2, W, 2, 3).transpose(0, 2, 1, 3, 4).reshape(H, W, 4, 3) * got[..., None]).sum(2) / np.maximum(some, 1)[..., None]; w = (some > 0) & (top > z); z[w] = top[w]; c[w] = np.clip(cc[w], 0, .8); continue
             i0, i1, j0, j1 = max(0, int(H - (y + R) * PX)), min(H, int(H - (y - R) * PX) + 1), max(0, int((x - R) * PX)), min(W, int((x + R) * PX) + 1); dx, dy = X[i0:i1, j0:j1] - x, Y[i0:i1, j0:j1] - y; u, v = (dx * co + dy * si) / a, (-dx * si + dy * co) / b; rho = u * u + v * v; m = rho < 1
             up = np.sqrt(np.maximum(0, 1 - rho)); p = np.stack([u, v, up], -1)
             q = p if flat else p @ turn(); q = q if not flat else np.stack([u, v, up], -1)

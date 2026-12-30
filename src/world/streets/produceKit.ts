@@ -16,18 +16,18 @@ type V3 = [number, number, number];
 const rnd = (seed: number, i: number) => { const s = Math.sin((seed + 1) * 12.9 + i * 78.2) * 43758.5; return s - Math.floor(s); };
 /** what is in season in July, in the order of the drawn sheet (tools/streets/produceArt.py): its mean color for the view from afar */
 const GOODS: { pic: number; c: V3 }[] = [
-  { pic: 0, c: [0.42, 0.165, 0.023] }, // oranges
-  { pic: 1, c: [0.23, 0.08, 0.03] }, // red apples
-  { pic: 2, c: [0.3, 0.04, 0.017] }, // tomatoes
-  { pic: 3, c: [0.17, 0.21, 0.066] }, // corn in the husk
-  { pic: 4, c: [0.29, 0.21, 0.12] }, // potatoes
-  { pic: 5, c: [0.35, 0.17, 0.064] }, // peaches
-  { pic: 6, c: [0.18, 0.23, 0.072] }, // lettuce
-  { pic: 7, c: [0.46, 0.36, 0.042] }, // lemons
-  { pic: 8, c: [0.3, 0.155, 0.06] }, // onions
-  { pic: 9, c: [0.067, 0.03, 0.051] }, // plums
-  { pic: 10, c: [0.27, 0.33, 0.18] }, // cabbages
-  { pic: 11, c: [0.048, 0.113, 0.023] }, // green peppers
+  { pic: 0, c: [0.443, 0.141, 0.017] }, // oranges
+  { pic: 1, c: [0.213, 0.033, 0.016] }, // red apples
+  { pic: 2, c: [0.303, 0.022, 0.013] }, // tomatoes
+  { pic: 3, c: [0.174, 0.209, 0.067] }, // corn in the husk
+  { pic: 4, c: [0.306, 0.188, 0.065] }, // potatoes
+  { pic: 5, c: [0.341, 0.144, 0.044] }, // peaches
+  { pic: 6, c: [0.2, 0.266, 0.082] }, // lettuce
+  { pic: 7, c: [0.429, 0.327, 0.013] }, // lemons
+  { pic: 8, c: [0.265, 0.136, 0.044] }, // onions
+  { pic: 9, c: [0.025, 0.01, 0.017] }, // eggplants
+  { pic: 10, c: [0.241, 0.298, 0.157] }, // cabbages
+  { pic: 11, c: [0.05, 0.1, 0.027] }, // green peppers
 ];
 /** the bed's slope: how far up and how far back one row of crates goes; where the lowest one begins */
 const RISE = 0.17, RUN = 0.32, Z0 = 0.52, Y0 = 0.56, L = Math.hypot(RISE, RUN), UP: V3 = [0, RUN / L, RISE / L], ALONG: V3 = [0, RISE / L, -RUN / L];
@@ -79,7 +79,7 @@ export function produce(k: Kit, lod: 0 | 1 | 2, seed = 0) {
     k.col = [0.035, 0.027, 0.018]; k.wall('roofkit', a, b, y, y + 0.265, z - 0.03);
     for (let s = 0; s < 3; s++) { const lost = rnd(q, s + 40) < 0.07 && s > 0, dy = (rnd(q, s + 30) - 0.5) * 0.012, lean = (rnd(q, s + 33) - 0.5) * 0.014, lo = y + 0.008 + s * 0.087 + dy, hi = lo + 0.068 + rnd(q, s + 36) * 0.01, zz = z + (rnd(q, s + 39) - 0.4) * 0.006; if (lost) continue; k.col = wood(0.7 + rnd(q, s + 5) * 0.4); k.box('roofkit', a, b, lo, hi, zz - 0.008, zz - 0.001, ['back', 'front'], 0.95, j ? 0.85 : 0.65); art(k, 'board', Math.floor(rnd(q, s + 50) * 16), [[a, lo, zz], [b, lo + lean, zz], [b, hi + lean, zz], [a, hi, zz]], [0, 0, 1], (j ? 0.95 : 0.78) * (0.8 + rnd(q, s + 5) * 0.35), rnd(q, s + 53) < 0.5); }
     k.col = wood(0.65); for (const x of [a, b - 0.02]) k.box('roofkit', x, x + 0.02, y, y + 0.265, z - 0.03, z + 0.002, ['back', 'bottom'], 0.9, 0.7);
-    if (rnd(q, 9) < 0.62) { const m = (a + b) / 2 + (rnd(q, 11) - 0.5) * 0.05, h = 0.196, w = 0.143, y1 = y + 0.026 + rnd(q, 12) * 0.02, e = (rnd(q, 13) - 0.5) * 0.02; art(k, 'label', Math.floor(rnd(q, 10) * 14), [[m - w, y1, z + 0.0045], [m + w, y1 + e, z + 0.0045], [m + w, y1 + h + e, z + 0.0045], [m - w, y1 + h, z + 0.0045]], [0, 0, 1], 0.8 + rnd(q, 14) * 0.25); }
+    if (rnd(q, 9) < 0.62) { const m = (a + b) / 2 + (rnd(q, 11) - 0.5) * 0.05, h = 0.196, w = 0.143, y1 = y + 0.026 + rnd(q, 12) * 0.02, e = (rnd(q, 13) - 0.5) * 0.02; art(k, 'label', (seed * 5 + i * 3 + j * 4 + Math.floor(rnd(q, 10) * 2) * 8) % 14, [[m - w, y1, z + 0.0045], [m + w, y1 + e, z + 0.0045], [m + w, y1 + h + e, z + 0.0045], [m - w, y1 + h, z + 0.0045]], [0, 0, 1], 0.8 + rnd(q, 14) * 0.25); }
   }
   // dark behind and between the crates
   { const x1 = x0 + W * 4; k.col = [0.03, 0.023, 0.016]; k.grime = 1; k.wall('roofkit', x0 + 0.002, x1 - 0.002, 0, Y0 - 0.02, Z0 - 0.09); k.poly('roofkit', [on(x0 + 0.002, 0, -0.022), on(x1 - 0.002, 0, -0.022), on(x1 - 0.002, 3 * L, -0.022), on(x0 + 0.002, 3 * L, -0.022)], UP, 1); }
@@ -105,7 +105,7 @@ export function produce(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   }
   if (lod < 2) {
     const f = (n: number) => rnd(seed * 17 + 3, n), ROUND: Record<number, [number, V3]> = { 0: [0.037, [0.5, 0.19, 0.026]], 1: [0.036, [0.26, 0.05, 0.03]], 2: [0.036, [0.36, 0.045, 0.02]], 5: [0.035, [0.42, 0.19, 0.08]], 7: [0.028, [0.52, 0.4, 0.05]], 8: [0.034, [0.36, 0.18, 0.07]] }, kinds = Object.keys(ROUND).map(Number);
-    for (let i = 0; i < 2 + Math.floor(f(1) * 4); i++) { const [rr, c] = ROUND[kinds[Math.floor(f(i + 2) * kinds.length)]], x = -0.85 + f(i + 12) * 1.7, z = Z0 + 0.03 + f(i + 22) * f(i + 32) * 0.42, v = 0.75 + f(i + 42) * 0.3, sg = lod === 0 ? 10 : 7; k.grime = 1; k.col = c.map((q) => q * v) as V3; k.lathe('roofkit', [x, 0, z], [0, 1, 0], [[rr * 0.35, 0.001], [rr * 0.8, rr * 0.35], [rr, rr * 0.95], [rr * 0.82, rr * 1.5], [rr * 0.4, rr * 1.84], [0, rr * 1.8]], sg, [false, false]); }
+    for (let i = 0; i < 2 + Math.floor(f(1) * 4); i++) { const [rr, c] = ROUND[kinds[Math.floor(f(i + 2) * kinds.length)]], x = -0.85 + f(i + 12) * 1.7, z = Z0 + 0.03 + f(i + 22) * f(i + 32) * 0.42, v = 0.75 + f(i + 42) * 0.3, sg = lod === 0 ? 16 : 8; k.grime = 1; k.col = c.map((q) => q * v) as V3; k.lathe('roofkit', [x, 0, z], [0, 1, 0], (lod === 0 ? [0.12, 0.35, 0.62, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4, 2.7, 3.02] : [0.3, 0.9, 1.5, 2.1, 2.8]).map((a): [number, number] => [rr * Math.sin(a), rr * (1 - Math.cos(a))]), sg, [false, false]); }
     // tissue the fruit came in, trodden cabbage leaves, a carton's lid, a slat that came off
     for (let i = 0; i < 7; i++) { const x = -0.95 + f(i + 50) * 1.9, z = Z0 + 0.02 + f(i + 60) * 0.5, a = f(i + 70) * 6.28, s = 0.05 + f(i + 80) * 0.06, h = 0.006 + f(i + 90) * 0.02, C = Math.cos(a) * s, D = Math.sin(a) * s, leaf = i < 3; k.col = leaf ? [0.12, 0.17, 0.05] : f(i + 95) < 0.5 ? [0.3, 0.2, 0.36] : [0.46, 0.44, 0.36]; k.poly('roofkit', [[x - C, 0.004, z - D], [x - D, h * 0.6, z + C], [x + C * 0.9, 0.004, z + D * 0.9], [x + D, h, z - C]], [0, 1, 0], 0.8); }
     if (f(99) < 0.5) { const x = -0.7 + f(100) * 1.2, z = Z0 + 0.2, a = f(101) * 0.7 - 0.35, C = Math.cos(a), D = Math.sin(a); art(k, 'board', Math.floor(f(102) * 16), [[x, 0.012, z + 0.035], [x + C * 0.44, 0.012, z + 0.035 + D * 0.44], [x + C * 0.44 + D * 0.07, 0.016, z - 0.035 + D * 0.44], [x + D * 0.07, 0.016, z - 0.035]], [0, 1, 0.02], 0.7); }
