@@ -35,7 +35,7 @@ const PATCHY = typeof location !== 'undefined' && location.search.includes('nove
 /** ?veglawnold: the lawn before the worn-turf pass (2026-12-23), for A/B */
 const WORN_OLD = typeof location !== 'undefined' && location.search.includes('veglawnold');
 const GRADE = [0.66, 0.64, 0.46] as const;
-const TURF = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vegturf') ?? 0.74) : 0.74; // shaded, trodden city turf: below the lit foliage patch
+const TURF = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vegturf') ?? 0.82) : 0.82; // shaded, trodden city turf: below the lit foliage patch
 const FILL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('vegfill') ? Number(new URLSearchParams(location.search).get('vegfill')) : 0.6;
 const skyFill = (albedo: TslNode) => {
   // driven by the engine's sky (hemisphere) level, not the sun: overcast and dusk keep their fill (eye-level pass 2026-12-17)
@@ -329,7 +329,7 @@ export class Lawns {
     // grass gives way blade clump by blade clump: the more worn, the fewer clumps still stand, over 1-2 m, never at a line. About a
     // third of the lawn is bare in all (?vegdbg=bald shows it; oversight 2026-12-24: it was two thirds, with a hard edge)
     const stand = clumpA.sub(0.35).mul(0.9).add(clumpB.sub(0.35).mul(1.1)).add(0.5), worn01 = smoothstep(0.36, 1.18, wearN);
-    const bald = smoothstep(-0.2, 0.2, worn01.sub(stand)), thatch = smoothstep(0.1, 0.75, wearN).max(smoothstep(0.22, 0.62, dryN).mul(0.8)); // straw round the bare ground and in sun-dried patches
+    const bald = smoothstep(-0.2, 0.2, worn01.sub(stand)), thatch = smoothstep(0.1, 0.75, wearN).max(smoothstep(0.08, 0.5, dryN).mul(0.85)); // straw round the bare ground and in sun-dried patches
     const grain = clamp(dot(worn, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.55, 1.5);
     const earth = mix(vec3(0.166, 0.131, 0.095), vec3(0.122, 0.093, 0.066), scale2.mul(0.5).add(0.5)).mul(grain);
     const straw = vec3(0.15, 0.132, 0.075).mul(relLum(l1, 'lawn').mul(0.7).add(0.3));
