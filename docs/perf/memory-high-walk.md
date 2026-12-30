@@ -35,5 +35,5 @@ In the page after the fronts: vehicles' arrays about 185 MB, people's about 100 
 ## What to do about the largest
 
 1. **Let go of the merged set's vertex arrays once they are uploaded**, as `World.releaseUploaded` does for the chunks. `src/world/ExteriorHeroes.ts`, `mergedSet`: the arrays stay held twice over, by the
-   geometry's attributes and by `parts` (`MergedHeroes.arrays`). Only the index is rewritten later. Expected: about 330 MB less in the page (411 less the index), and 330 less at each rebuild's peak. Not tried.
+   geometry's attributes and by `parts` (`MergedHeroes.arrays`). Only the index is rewritten later. Expected: about 360 MB less in the page (411 less the index, 12% in the largest mesh). Not tried.
 2. **Smaller vertices**: normal and colour are 3 floats each (`meshes()`: 44 bytes a vertex). As 4 bytes each: 28, a third less in the page, on the card and in every upload. Not tried.
