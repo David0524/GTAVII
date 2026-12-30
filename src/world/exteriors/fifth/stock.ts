@@ -68,3 +68,12 @@ export function bags(a: number, b: number, y0: number, y1: number, d: number) {
   for (const [k, [y, z]] of [[y0 + 0.08, d - 0.42], [y0 + 0.38, d - 0.75], [y0 + 0.7, d - 1.08]].entries()) for (let x = a + 0.26 + (k % 2) * 0.15, i = 0; x < b - 0.2; x += 0.4 + h1(i + k) * 0.08, i++) bag(x, y, z, a + k * 9.1 + i * 2.3);
   for (const y of [y0 + 1.35, y0 + 1.8]) if (y < y1 - 0.35) { solid(a + 0.08, b - 0.08, y - 0.02, y, back, back + 0.28, [0.36, 0.28, 0.2]); for (let x = a + 0.28, i = 0; x < b - 0.2; x += 0.42, i++) bag(x, y, back + 0.2, a + y * 3 + i * 1.7); }
 }
+/** ladies' shoes in pairs on glass steps and shelves, toes to the street */
+export function shoes(a: number, b: number, y0: number, y1: number, d: number) {
+  const { solid, q, back } = shell(a, b, y0, y1, d, 1.5, [0.42, 0.33, 0.3], [0.24, 0.12, 0.1]), C: V3[] = [[0.05, 0.045, 0.045], [0.32, 0.17, 0.08], [0.62, 0.59, 0.52], [0.34, 0.05, 0.05], [0.08, 0.1, 0.22], [0.5, 0.36, 0.16]];
+  for (const [i, [z, h]] of [[d - 0.3, 0.06], [d - 0.6, 0.3], [d - 0.9, 0.56]].entries()) solid(a + 0.06, b - 0.06, y0, y0 + h, z - 0.3, z, mul([0.5, 0.46, 0.38], 1 - i * 0.12));
+  const shoe = (x: number, y: number, z: number, c: V3, heel: number) => { q([[x - 0.036, y, z], [x + 0.036, y, z], [x + 0.03, y + 0.045, z - 0.05], [x - 0.03, y + 0.045, z - 0.05]], [0, 0.5, 0.86], () => mul(c, 0.95)); q([[x - 0.03, y + 0.045, z - 0.05], [x + 0.03, y + 0.045, z - 0.05], [x + 0.03, y + 0.06 + heel, z - 0.21], [x - 0.03, y + 0.06 + heel, z - 0.21]], [0, 0.95, 0.3], () => mul(c, 0.42)); for (const e of [-1, 1]) { const A: V3[] = [[x + e * 0.034, y, z], [x + e * 0.034, y + heel * 0.6, z - 0.21], [x + e * 0.03, y + 0.1 + heel, z - 0.21], [x + e * 0.03, y + 0.045, z - 0.05]]; q(e > 0 ? A : A.reverse(), [e, 0, 0], () => mul(c, 0.62)); } solid(x - 0.02, x + 0.02, y, y + heel, z - 0.21, z - 0.17, mul(c, 0.6)); };
+  const pair = (x: number, y: number, z: number, s: number) => { const c = C[Math.floor(h1(s) * 6)], h = 0.03 + h1(s * 3) * 0.05; for (const e of [-0.046, 0.046]) shoe(x + e, y, z + e * 0.4, c, h); };
+  for (const [k, [y, z]] of [[y0 + 0.06, d - 0.36], [y0 + 0.3, d - 0.66], [y0 + 0.56, d - 0.96]].entries()) for (let x = a + 0.22 + (k % 2) * 0.12, i = 0; x < b - 0.16; x += 0.3, i++) pair(x, y, z, a + k * 7.7 + i * 1.9);
+  for (const y of [y0 + 1.1, y0 + 1.42, y0 + 1.74]) if (y < y1 - 0.3) { solid(a + 0.08, b - 0.08, y - 0.018, y, back, back + 0.26, [0.4, 0.32, 0.24]); for (let x = a + 0.24, i = 0; x < b - 0.16; x += 0.32, i++) pair(x, y, back + 0.24, y * 5 + i * 2.3); }
+}
