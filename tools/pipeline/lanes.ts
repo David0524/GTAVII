@@ -1068,11 +1068,11 @@ const graph: LaneGraph = { names, roads, junctions, links, walkNodes, walkEdges,
 {
   const cm = (v: number) => Math.round(v * 100) / 100; let n = 0;
   for (const e of graph.walkEdges) {
-    if (e.kind !== WalkKind.Crosswalk) continue; const cum = cumLengths(e.pts), L = cum[cum.length - 1], o = [0, 0, 0, 0], half = L / 2;
+    if (e.kind !== WalkKind.Crosswalk) continue; const pts = Float32Array.from(e.pts, (v) => Math.round(v * 10) / 10) /* (as the file keeps them) */, cum = cumLengths(pts), L = cum[cum.length - 1], o = [0, 0, 0, 0], half = L / 2;
     const starts: number[] = [];
     const from = (end: number) => {
       const d = CURB_LAT.map((l) => {
-        const wet = (s: number) => { sampleAt(e.pts, cum, end ? L - s : s, o); return onRoad.has(o[0] - o[3] * l, o[1] + o[2] * l); };
+        const wet = (s: number) => { sampleAt(pts, cum, end ? L - s : s, o); return onRoad.has(o[0] - o[3] * l, o[1] + o[2] * l); };
         /** the first place past s where it turns to w (roadway or not), to 4 mm */
         const next = (s: number, w: boolean, max: number) => { while (s < max && wet(s) !== w) s += 0.02; if (s >= max) return -1; let a = Math.max(0, s - 0.02), b = s; while (b - a > 0.004) { const m = (a + b) / 2; if (wet(m) === w) b = m; else a = m; } return cm(b); };
         let on = 0; if (wet(0)) { on = Math.max(0, next(0, false, Math.min(half, 5))); if (!on) { starts.push(0); return 0; } }

@@ -90,7 +90,7 @@ export class Network {
   /** Off the curb: on crosswalk e at (s, lat), between where the pavement ends at one side and begins at the other. */
   offCurb(e: number, s: number, lat: number): boolean {
     const L = this.walkLen[e], far = s > L / 2, d = far ? L - s : s, q = Math.max(0, Math.min(CN - 1.001, (lat - CURB_LAT[0]) / CURB_STEP)), k = Math.floor(q), i = (far ? CN : 0) + k, F = this.walkFrom.get(e);
-    return d > between(this.curbs, e * CN * 2 + i, q - k) || F !== undefined && d < between(F, i, q - k);
+    return d > between(this.curbs, e * CN * 2 + i, q - k) - 0.03 || F !== undefined && d < between(F, i, q - k) + 0.02; // (3 cm onto the curbstone's face: never on the road at the sidewalk's height)
   }
   /**
    * Closely spaced signals (a lane under 8 m between two signalled junctions: Flatiron, where Broadway and Fifth
