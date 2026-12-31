@@ -1209,7 +1209,7 @@
   "kind": "house",
   "storeys": 5,
   "height": 16.6,
-  "bays": null,
+  "bays": 3,
   "window": "single",
   "windowSome": [
    "bay window"
@@ -1217,8 +1217,8 @@
   "second": null,
   "wall": "brick",
   "painted": null,
-  "color": "red-brown",
-  "shade": "dark",
+  "color": "brown",
+  "shade": "middle",
   "crown": "plain cornice",
   "crownColor": null,
   "heads": null,
@@ -1240,16 +1240,16 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": null,
+   "shape": "C",
    "window": "C",
    "wall": "B",
-   "color": "B",
+   "color": "C",
    "crown": "B",
    "ground": "B"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "69": {
   "ids": [

@@ -1123,24 +1123,26 @@
   "height": 64.8,
   "bays": 3,
   "window": null,
-  "windowSome": null,
+  "windowSome": [
+   "arched"
+  ],
   "second": null,
-  "wall": "limestone",
+  "wall": "terracotta",
   "painted": null,
   "color": null,
   "shade": "light",
-  "crown": "bracketed cornice",
+  "crown": "plain cornice",
   "crownColor": null,
-  "heads": null,
+  "heads": "hood",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "lobby",
   "sideWall": null,
-  "front": "Tower with a light stone base of about five storeys, 3 bays with large windows, a gray-brown shaft of grouped windows, and a lighter ornamented top under a cornice. Top carries decorated bands and bracketed ledges across the centre bays.",
+  "front": "Corner tower, three bays on Madison Avenue and six on E 32nd St. Four-storey base of pale terra cotta tiles, many of them with leaf ornament; over each entrance a tall Gothic arch group with a pointed hood. Gray to sandy brick shaft of nine plain floors; at the thirteenth floor a terra cotta ledge and a hanging Gothic screen; ornamented top storeys with close window groups under a cornice.",
   "newestPicture": 1987,
   "pictures": [
    1916,
@@ -1154,7 +1156,7 @@
    "wall": "B",
    "color": null,
    "crown": "B",
-   "ground": null
+   "ground": "B"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared"

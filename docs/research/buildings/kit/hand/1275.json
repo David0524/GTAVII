@@ -1,11 +1,21 @@
 {
  "11": {
-  "color": "light gray",
+  "color": "white",
   "crown": "plain cornice",
   "shade": "light",
   "grade.color": "C",
   "grade.crown": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead",
+  "bays": 3,
+  "window": "single",
+  "second": "show window",
+  "wall": "limestone",
+  "ground": "shops",
+  "grade.shape": "B",
+  "grade.window": "B",
+  "grade.second": "B",
+  "grade.wall": "B",
+  "grade.ground": "B"
  },
  "12": {
   "color": "light gray",
@@ -82,6 +92,20 @@
   "grade.color": "C",
   "grade.window": "C",
   "grade.ground": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead",
+  "wall": "limestone",
+  "crown": "plain parapet",
+  "grade.wall": "C",
+  "grade.crown": "C"
+ },
+ "44": {
+  "bays": 5,
+  "window": "single",
+  "windowSome": [
+   "wide"
+  ],
+  "grade.shape": "C",
+  "grade.window": "C",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  }
 }

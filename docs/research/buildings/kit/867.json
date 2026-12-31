@@ -255,8 +255,8 @@
   "second": null,
   "wall": "brick",
   "painted": null,
-  "color": "tan",
-  "shade": "middle",
+  "color": "cream",
+  "shade": "light",
   "crown": "shaped parapet",
   "crownColor": null,
   "heads": null,
@@ -266,11 +266,12 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": "lobby",
+  "ground": "shops",
   "sideWall": null,
-  "front": "Tan-brown brick tower with close vertical piers running up to stepped pointed tops, on a light stone base of two storeys with a row of round arches and an arched corner entrance.",
+  "front": "Cream to sandy brick tower with darker brown brick between the windows, so that the angled brick piers run up as unbroken pale stripes for eight floors and end in stepped, pointed pale tops, higher at the corner. Two-storey base of pale stone: a row of round-arched shop windows along both streets, a bracketed cornice, big pale buttresses that break through it, carried on small crouching figures. Pointed-arch entrance with two carved shields on Madison Avenue.",
   "newestPicture": 1987,
   "pictures": [
+   1926,
    1929,
    1982,
    1987
@@ -278,7 +279,7 @@
   "grade": "B",
   "grades": {
    "shape": null,
-   "window": "C",
+   "window": "B",
    "wall": "B",
    "color": "B",
    "crown": "B",
@@ -286,7 +287,7 @@
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "16": {
   "ids": [

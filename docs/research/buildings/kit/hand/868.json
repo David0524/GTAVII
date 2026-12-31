@@ -39,11 +39,17 @@
  },
  "30": {
   "window": "single",
-  "color": "light gray",
+  "color": "cream",
   "shade": "light",
   "grade.color": "C",
   "grade.window": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead",
+  "bays": 3,
+  "wall": "stucco",
+  "ground": "house door",
+  "stoop": true,
+  "grade.shape": "C",
+  "grade.ground": "C"
  },
  "31": {
   "window": "single",
@@ -88,15 +94,20 @@
   "readFrom": "tax photograph, about 1982-87"
  },
  "70": {
-  "bays": 4,
-  "window": "single",
-  "wall": "masonry",
-  "crown": "bracketed cornice",
-  "grade.shape": "B",
+  "bays": 1,
+  "window": "band",
+  "wall": "brick",
+  "crown": "shaped parapet",
+  "grade.shape": "C",
   "grade.window": "C",
   "grade.wall": "C",
   "grade.crown": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead",
+  "color": "buff",
+  "shade": "light",
+  "ground": "shops",
+  "grade.color": "C",
+  "grade.ground": "C"
  },
  "74": {
   "window": "triple",

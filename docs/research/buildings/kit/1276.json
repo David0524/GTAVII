@@ -730,18 +730,18 @@
   "storeys": 21,
   "height": 85.3,
   "bays": null,
-  "window": "arched",
+  "window": "triple",
   "windowSome": [
    "arched"
   ],
   "second": null,
   "wall": "limestone",
   "painted": null,
-  "color": "white",
+  "color": null,
   "shade": "light",
   "crown": "bracketed cornice",
   "crownColor": null,
-  "heads": "hood",
+  "heads": null,
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -750,9 +750,10 @@
   "stepsBack": null,
   "ground": null,
   "sideWall": null,
-  "front": "Slender white tower with punched windows, several grouped under small arches low on the shaft; tall base of white stone with high round-arched windows (4 visible on the left face, 3 on the right), small pedimented doors or windows at the corner, and a heavy cornice above.",
+  "front": "Slender corner tower, pale stone and pale tan brick. Base: a low street floor, over it giant round arches two floors high between Corinthian half-columns, three on Fifth Avenue and five on E 42nd, a small framed window at each corner; an entablature with a stone rail; a floor of three-part windows with small triangular gables; then about fourteen plain floors of single and paired windows; a top part of tall windows between piers under a deep cornice.",
   "newestPicture": 1987,
   "pictures": [
+   1917,
    1929,
    1982,
    1987
@@ -762,7 +763,7 @@
    "shape": null,
    "window": "B",
    "wall": "B",
-   "color": "B",
+   "color": null,
    "crown": "B",
    "ground": null
   },

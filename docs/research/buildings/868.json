@@ -417,7 +417,7 @@
    2678
   ],
   "address": "31 East 38th Street",
-  "name": null,
+  "name": "William R. Grace house",
   "built": 1925,
   "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
   "demolished": null,
@@ -425,7 +425,7 @@
   "storeys": "5 (tax record 4)",
   "footprint": "as in the game",
   "use": "house",
-  "front": "Light stone and brick Second Empire row house, 3 bays: a mansard with three dormers over a deep bracketed cornice, windows with pediments, a high stoop to a columned doorway and a bay window beside it.",
+  "front": "Pale stone-colored painted town house of the Second Empire, three windows wide: high brown stoop with stone posts to a door under a gabled porch with columns, a big square bay window beside it, two floors of windows with small bracketed hoods, a deep bracketed cornice and a dark slate mansard with three dormers. Planted low trees and iron rails in front.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -437,11 +437,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2015/01/the-w-r-grace-mansion-no-31-east-38th.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "2015",
+    "shows": "whole front in color, stoop close",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "Counted: basement, parlor floor, two floors above and the mansard."
+   "Counted: basement, parlor floor, two floors above and the mansard.",
+   "In 1965 an eleven-family apartment house."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -800,7 +808,7 @@
    3829
   ],
   "address": "4 East 39th Street",
-  "name": null,
+  "name": "Keppel Building",
   "built": 1915,
   "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
   "demolished": null,
@@ -808,7 +816,7 @@
   "storeys": 5,
   "footprint": "as in the game",
   "use": "offices, garage or entrance below",
-  "front": "White front: three floors of 4 closely set windows each under an ornate top frieze, over a tall base with a wide pointed-arch opening, a canopy and a dark entrance.",
+  "front": "Narrow Gothic front: two-storey limestone base with one wide flat pointed arch over the shop, round carved heads at its corners under a dark ledge; three floors of beige brick with one wide window group of four lights a floor in toothed stone frames; two horned gargoyles, a big stone crenelated parapet.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -826,6 +834,13 @@
     "archive": "OldNYC, New York Public Library",
     "date": "June 30, 1932",
     "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2015/06/the-keppel-co-bldg-no-4-east-39th-street.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "2015",
+    "shows": "whole front in color",
     "rights": "reference only"
    }
   ],

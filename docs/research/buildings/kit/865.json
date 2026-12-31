@@ -581,19 +581,22 @@
    3008
   ],
   "record": "865",
-  "address": "28 East 36th Street",
+  "address": "28-36 East 36th Street",
   "covers": null,
   "kind": "house",
   "storeys": 12,
   "height": 43.2,
   "bays": null,
-  "window": null,
-  "windowSome": null,
+  "window": "triple",
+  "windowSome": [
+   "bay window",
+   "wide"
+  ],
   "second": null,
   "wall": "brick",
   "painted": null,
-  "color": null,
-  "shade": "dark",
+  "color": "red-brown",
+  "shade": "middle",
   "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
@@ -603,26 +606,27 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "lobby",
   "sideWall": null,
-  "front": "Dark brick postwar apartment block with rows of windows, corner windows and setbacks at the top; a low light wall and planting at the sidewalk.",
+  "front": "Postwar apartment house of red-brown brick, wide and flat, with stacks of rounded corner bay windows from the fourth floor up, wide three-part metal windows between them. The three lowest floors are pale stone, and a smooth pale stone strip with small paired windows runs up five floors over the entrance in the middle; dark red canopy to the curb, low planting behind a black rail. Steps back near the top.",
   "newestPicture": 1987,
   "pictures": [
+   1948,
    1982,
    1987
   ],
   "grade": "C",
   "grades": {
    "shape": null,
-   "window": null,
-   "wall": "C",
-   "color": null,
+   "window": "C",
+   "wall": "B",
+   "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "53": {
   "ids": [

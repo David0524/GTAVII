@@ -162,14 +162,14 @@
   ],
   "address": "59 West 44th Street",
   "name": "Algonquin Hotel",
-  "built": 1902,
-  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "built": "1902",
+  "builtSource": "landmark record (Goldwin Starrett)",
   "demolished": null,
   "heightM": 46.9,
-  "storeys": "about 12",
+  "storeys": "12",
   "footprint": "as in the game",
   "use": "hotel",
-  "front": "Tall light-colored hotel front with many small windows in regular vertical rows, seen at a slant in sun; the lower floors are in black shadow.",
+  "front": "Tall hotel front of white limestone toothed with red brick: strong white strips up the wall with brick showing between them, four or five upright stacks of black metal bay windows from the third floor to the top, plain paired windows in the middle. Two-storey base of cream stone with a wide middle entrance, shallow round arches at both sides, a balustraded ledge above it on brackets; bracketed ledge near the top, flat roof line.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -181,11 +181,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2012/04/1902-algonquin-hotel-no-59-west-44th.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "2012",
+    "shows": "whole front in color",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "The base, entrance and top cannot be read. Landmark record: 1902, Goldwin Starrett, brick and limestone."
+   "Landmark record: 1902, Goldwin Starrett, brick and limestone.",
+   "The awnings and black canopy with the name are of 2012; 1974 not known."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -199,23 +207,31 @@
   "gameId": [
    2717
   ],
-  "address": "61 West 44th Street",
+  "address": "61-65 West 44th Street (annex of the Algonquin)",
   "name": "Algonquin Hotel Annex",
   "built": 1902,
   "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
   "demolished": null,
   "heightM": 13.3,
-  "storeys": "3 (record); not visible",
+  "storeys": "3",
   "footprint": "as in the game",
-  "use": "hotel annex",
-  "front": null,
+  "use": "hotel annex, restaurant or bar below",
+  "front": "Low former stable: cream or buff brick, three storeys. Street floor in dark painted wood with gilded lion heads and brackets carrying a hooded, full-width bay window of many tall narrow lights under a small metal roof; above it plain brick, then a row of tall windows close together right under a deep, dark, bracketed cornice.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "D",
+  "photos": [
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2013/12/the-former-stable-at-no-65-west-44th.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "about 2012",
+    "shows": "whole front in color; the blog calls the work of the early 1900s essentially unchanged",
+    "rights": "reference only"
+   }
+  ],
+  "confidence": "C",
   "openQuestions": [
-   "The annex is not readable in the lot photograph. Landmark record: mid-19th century, altered 1905, brick and wood."
+   "The blue awning and lights are of 2012. Landmark record: mid-19th century, altered 1905, brick and wood."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -290,11 +306,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2012/04/out-of-place-stables-at-no-47-west-44th.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "2012 and an old postcard",
+    "shows": "the little house No. 47 beside the hotel",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "Storeys cannot be counted exactly; base not visible."
+   "Storeys cannot be counted exactly; base not visible.",
+   "No. 47 is a house of its own: a brick stable of TWO storeys between the 12-storey hotel (No. 49, Hotel Iroquois, 1923) and No. 45, there from the 1860s or 1870s until after 2012. Three openings a floor: a round-arched one at each side, a wide square one in the middle, flat top without a cornice; painted pale gray by 2012, called red brick in 1937. A restaurant on the street floor since 1953 (The Belcrep on a postcard, no year), offices above. Its paint in 1974 is not known. The game has only the tall house here."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -712,12 +736,12 @@
   ],
   "gameId": [],
   "address": "12 West 45th Street",
-  "name": null,
-  "built": 1925,
-  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "name": "The Doll House",
+  "built": "1909-1910",
+  "builtSource": "Daytonian in Manhattan (Pollard & Steinam)",
   "demolished": 2023,
   "heightM": 11,
-  "storeys": 3,
+  "storeys": "3 and a set-back fourth",
   "footprint": [
    {
     "bin": "1034230",
@@ -747,7 +771,7 @@
    }
   ],
   "use": "shop, floors above",
-  "front": "Narrow gray-white front: shop with a wide arched transom, a second floor with one window in a frame under a triangular pediment, a top floor of 3 small windows and a plain cornice.",
+  "front": "Tiny house front all of white marble, 5 m wide: a shop with one wide flat arch and a round disk at each upper corner, a band of carved waves; second floor one large window framed as a small temple under a triangular gable; third floor three windows, the middle one wider; plain cornice, a small set-back floor above with a low rail.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -759,11 +783,19 @@
     "date": "c. 1982-1987",
     "shows": "this house, captioned lot 46",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2018/01/the-marble-doll-house-12-west-45th.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "about 1951 and 2018",
+    "shows": "whole front",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "Footprint record 12.5 m; demolition filing 33 ft (10 m)."
+   "Footprint record 12.5 m; demolition filing 33 ft (10 m).",
+   "A costume rental house used all floors from 1951 and was still there in 1959; 1974 not known. The shop front of today is new."
   ],
   "verdict": "missing",
   "why": "The game has nothing here. A narrow 3-storey house with a pediment, about 11 m, stood here until 2023."

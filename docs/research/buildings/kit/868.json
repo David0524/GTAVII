@@ -463,9 +463,9 @@
    "bay window"
   ],
   "second": null,
-  "wall": "limestone",
-  "painted": null,
-  "color": "light gray",
+  "wall": "stucco",
+  "painted": true,
+  "color": "cream",
   "shade": "light",
   "crown": "mansard",
   "crownColor": null,
@@ -478,7 +478,7 @@
   "stepsBack": null,
   "ground": "house door",
   "sideWall": null,
-  "front": "Light stone and brick Second Empire row house, 3 bays: a mansard with three dormers over a deep bracketed cornice, windows with pediments, a high stoop to a columned doorway and a bay window beside it.",
+  "front": "Pale stone-colored painted town house of the Second Empire, three windows wide: high brown stoop with stone posts to a door under a gabled porch with columns, a big square bay window beside it, two floors of windows with small bracketed hoods, a deep bracketed cornice and a dark slate mansard with three dormers. Planted low trees and iron rails in front.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -495,7 +495,7 @@
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "31": {
   "ids": [
@@ -898,17 +898,18 @@
   "kind": "house",
   "storeys": 5,
   "height": 20.7,
-  "bays": 4,
-  "window": "single",
+  "bays": 1,
+  "window": "band",
   "windowSome": [
-   "arched"
+   "arched",
+   "wide"
   ],
   "second": null,
-  "wall": "masonry",
+  "wall": "brick",
   "painted": null,
-  "color": "white",
+  "color": "buff",
   "shade": "light",
-  "crown": "bracketed cornice",
+  "crown": "shaped parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -917,9 +918,9 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": "lobby",
+  "ground": "shops",
   "sideWall": null,
-  "front": "White front: three floors of 4 closely set windows each under an ornate top frieze, over a tall base with a wide pointed-arch opening, a canopy and a dark entrance.",
+  "front": "Narrow Gothic front: two-storey limestone base with one wide flat pointed arch over the shop, round carved heads at its corners under a dark ledge; three floors of beige brick with one wide window group of four lights a floor in toothed stone frames; two horned gargoyles, a big stone crenelated parapet.",
   "newestPicture": 1987,
   "pictures": [
    1932,
@@ -930,14 +931,14 @@
   "grades": {
    "shape": "B",
    "window": "C",
-   "wall": "C",
-   "color": "B",
+   "wall": "B",
+   "color": "C",
    "crown": "C",
    "ground": "B"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "72": {
   "ids": [

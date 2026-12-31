@@ -51,13 +51,38 @@
   "ground": "lobby",
   "shade": "middle",
   "grade.color": "C",
-  "grade.window": "C",
+  "grade.window": "B",
   "grade.ground": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead",
+  "bays": 5,
+  "windowSome": [
+   "arched"
+  ],
+  "grade.shape": "B"
  },
  "54": {
   "ground": "house door",
   "grade.ground": "C",
   "readFrom": "tax photograph, about 1982-87"
+ },
+ "47": {
+  "bays": 3,
+  "window": "single",
+  "windowSome": [
+   "bay window",
+   "arched"
+  ],
+  "wall": "brick",
+  "color": "red",
+  "shade": "middle",
+  "crown": "mansard",
+  "ground": "lobby",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.ground": "C",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  }
 }

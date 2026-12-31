@@ -85,16 +85,25 @@
   },
   "29": {
    "address": "7 West 43rd Street",
-   "storeys": "3 visible levels (records 5)",
+   "storeys": "3 tall levels (records 5)",
    "use": "club house",
-   "front": "Italian Renaissance palazzo: rusticated light stone ground floor with an arched central door and square windows; a very tall upper floor of tan brick with pilasters, a balcony, framed windows and round windows above them; heavy cornice and roof balustrade. Flags over the door.",
-   "confidence": "C",
+   "front": "Club house like an Italian palace, five bays, symmetrical. Banded pale stone street floor with small windows near the sidewalk, two larger framed windows at each side and a high round-arched door in the middle; one very tall upper floor of tan brick with terra cotta: in the middle a three-part arched window between veined marble columns behind a balcony, at each side two framed windows with round windows above them; heavy cornice, stone balustrade.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "name": "Century Association Clubhouse",
-   "built": "1889-1891, McKim, Mead & White",
-   "builtSource": "landmark building database (LPC)",
+   "built": "1889-1891",
+   "builtSource": "Daytonian in Manhattan (McKim, Mead & White)",
    "open": [
-    "The east part is in deep shadow: the number of bays cannot be counted."
+    "Grade B: city landmark since 1967, same front in the picture of about 1891 and today; no picture of 1974."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2011/01/century-association-7-west-43rd-street.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "about 1891 and 2010",
+     "shows": "whole front old, middle window in color",
+     "rights": "reference only"
+    }
    ]
   },
   "35#1": {
@@ -212,18 +221,19 @@
    ]
   },
   "47": {
-   "address": "12 West 44th Street",
+   "address": "12-14 West 44th Street",
    "storeys": 12,
    "use": "hotel",
    "front": "Beaux-Arts hotel: two-storey rusticated limestone base with a round-arched entrance, big cartouche and brackets, and a balustraded second-floor balcony; red brick above, framed by stone quoins, with vertical stacks of angular copper-clad oriel windows from the 3rd to the 8th floor; arched, grouped windows at the 9th under a huge bracketed copper cornice with a metal railing; a stone and copper crown and a curving slate mansard with three large arched dormers. H-shaped plan with two light courts.",
-   "confidence": "D",
+   "confidence": "C",
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "name": "Hotel Mansfield",
    "built": "1901-1902",
    "builtSource": "landmark report LP-2517",
    "open": [
-    "The 1980s photograph of this lot is only a 30-pixel-wide sliver and shows nothing usable. The landmark record names red brick and rusticated limestone, Beaux-Arts."
+    "The 1980s photograph of this lot is only a 30-pixel-wide sliver and shows nothing usable. The landmark record names red brick and rusticated limestone, Beaux-Arts.",
+    "Color of 2012: strong orange-red brick, brown-black copper bays in three stacks, two narrow single windows between them, green copper on the top. By 1981 the hotel was called shoddy; dirt in 1974 assumed."
    ],
    "changes": "Undated (do not copy unless confirmed): a first-floor window made into a second entrance, replacement doors and sash, lamps and up-lights on the front.",
    "extraPhotos": [
@@ -234,6 +244,13 @@
      "date": "2012",
      "shows": "description of the street front; photographs of 2009 and 2012",
      "rights": "City report; reference only"
+    },
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2012/04/1903-hotel-mansfield-no-14-west-44th.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "1903 and about 2012",
+     "shows": "whole front in color; top; a postcard of the 1960s lobby",
+     "rights": "reference only"
     }
    ]
   },

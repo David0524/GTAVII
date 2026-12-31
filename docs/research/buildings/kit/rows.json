@@ -211,7 +211,7 @@
 "no": 7,
 "storeys": 3,
 "wall": "tan",
-"conf": "C",
+"conf": "B",
 "ids": [
 5384,
 5381,
@@ -219,6 +219,7 @@
 5385,
 5382
 ],
+"bays": 5,
 "crown": "bracket",
 "window": "single",
 "windowSome": [
@@ -228,59 +229,20 @@
 "height": 25.5,
 "color": "tan",
 "shade": "middle",
-"material": "brick",
+"material": "limestone",
 "grades": {
-"shape": null,
-"window": "C",
-"wall": "C",
+"shape": "B",
+"window": "B",
+"wall": "B",
 "color": "C",
-"crown": "C",
+"crown": "B",
 "ground": "C"
 },
 "record": "1259/29",
-"words": "Italian Renaissance palazzo: rusticated light stone ground floor with an arched central door and square windows; a very tall upper floor of tan brick with pilasters, a balcony, framed windows and round windows above them; heavy cornice and roof balustrade. Flags over the door.",
+"words": "Club house like an Italian palace, five bays, symmetrical. Banded pale stone street floor with small windows near the sidewalk, two larger framed windows at each side and a high round-arched door in the middle; one very tall upper floor of tan brick with terra cotta: in the middle a three-part arched window between veined marble columns behind a balcony, at each side two framed windows with round windows above them; heavy cornice, stone balustrade.",
 "blank": [
-"bays",
 "trim",
 "heads"
-]
-},
-{
-"id": 3349,
-"address": "12 West 44th Street",
-"street": 44,
-"side": "W",
-"ave": 0,
-"no": 12,
-"storeys": 12,
-"wall": "red",
-"conf": "D",
-"attic": true,
-"crown": "plain",
-"wide": true,
-"windowSome": [
-"arched",
-"bay window"
-],
-"ground": "lobby",
-"height": 43.1,
-"color": "red",
-"shade": "middle",
-"material": "brick",
-"grades": {
-"shape": null,
-"window": null,
-"wall": "D",
-"color": "D",
-"crown": "D",
-"ground": "D"
-},
-"record": "1259/47",
-"words": "Beaux-Arts hotel: two-storey rusticated limestone base with a round-arched entrance, big cartouche and brackets, and a balustraded second-floor balcony; red brick above, framed by stone quoins, with vertical stacks of angular copper-clad oriel windows from the 3rd to the 8th floor; arched, grouped windows at the 9th under a huge bracketed copper cornice with a metal railing; a stone and copper crown and a curving slate mansard with three large arched dormers. H-shaped plan with two light courts.",
-"blank": [
-"bays",
-"heads",
-"window"
 ]
 },
 {
@@ -515,7 +477,7 @@
 "ave": 0,
 "no": 59,
 "storeys": 12,
-"wall": "buff",
+"wall": "cream",
 "conf": "C",
 "ids": [
 1694,
@@ -524,25 +486,28 @@
 "bays": 7,
 "crown": "plain",
 "wide": true,
-"window": "single",
+"window": "paired",
+"windowSome": [
+"bay window"
+],
+"ground": "lobby",
 "height": 46.9,
-"color": "buff",
+"color": "cream",
 "shade": "light",
-"material": null,
+"material": "limestone",
 "grades": {
 "shape": "D",
 "window": "C",
-"wall": null,
+"wall": "C",
 "color": "C",
 "crown": "D",
-"ground": null
+"ground": "C"
 },
 "record": "1260/7#1",
-"words": "Tall light-colored hotel front with many small windows in regular vertical rows, seen at a slant in sun; the lower floors are in black shadow.",
+"words": "Tall hotel front of white limestone toothed with red brick: strong white strips up the wall with brick showing between them, four or five upright stacks of black metal bay windows from the third floor to the top, plain paired windows in the middle. Two-storey base of cream stone with a wide middle entrance, shallow round arches at both sides, a balustraded ledge above it on brackets; bracketed ledge near the top, flat roof line.",
 "blank": [
 "trim",
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -5737,8 +5702,9 @@
 "ave": 0,
 "no": 28,
 "storeys": 5,
-"wall": "redbrown",
+"wall": "brown",
 "conf": "B",
+"bays": 3,
 "crown": "plain",
 "window": "single",
 "windowSome": [
@@ -5746,21 +5712,20 @@
 ],
 "ground": "lobby",
 "height": 16.6,
-"color": "red-brown",
-"shade": "dark",
+"color": "brown",
+"shade": "middle",
 "material": "brick",
 "grades": {
-"shape": null,
+"shape": "C",
 "window": "C",
 "wall": "B",
-"color": "B",
+"color": "C",
 "crown": "B",
 "ground": "B"
 },
 "record": "841/66",
 "words": "Narrow red-brown brick and brownstone house front with a projecting bay over the lower floors, rows of windows above and a cornice with a small top floor; a sidewalk shed with signs covers the ground floor. In 1936 the front ended in a stone balustrade, and the entrance at the left of the bay had a latticed balcony above it.",
 "blank": [
-"bays",
 "trim",
 "heads"
 ]
@@ -10544,32 +10509,35 @@
 "street": 0,
 "ave": "Madison",
 "no": 161,
-"storeys": 12,
-"wall": "redbrown",
-"conf": "C",
-"fire": "one",
+"storeys": 11,
+"wall": "red",
+"conf": "B",
+"bays": 4,
 "wide": true,
 "shop": true,
 "window": "single",
+"windowSome": [
+"bay window"
+],
+"second": "blank",
+"ground": "shops",
 "height": 44.2,
-"color": "red-brown",
-"shade": "dark",
+"color": "red",
+"shade": "middle",
 "material": "brick",
 "grades": {
-"shape": null,
-"window": "C",
-"wall": "C",
-"color": "C",
+"shape": "B",
+"window": "B",
+"wall": "B",
+"color": "B",
 "crown": null,
-"ground": null
+"ground": "B"
 },
 "record": "862/7501",
-"words": "Brown-red brick front with light stone trim, regular single windows and a fire escape; only its lower floors seen at the edge of the neighbor's photograph.",
+"words": "Red brick hotel front, four windows wide, with thick white stone and terra cotta trim and toothed white stone strips up both edges. Street floor of pale stone: a door in the middle between two shops. Second floor pale stone with small brick panels; third floor of four dark metal bay windows between big stone brackets that carry a full-width balcony with a black iron rail at the fourth floor. Above it brick, white stones over every window, oval and long white panels between the windows; small curved iron balconies in the middle at the seventh floor and at all four windows higher up. Dark window frames.",
 "blank": [
-"bays",
 "crown",
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -11397,39 +11365,6 @@
 ]
 },
 {
-"id": 3008,
-"address": "28 East 36th Street",
-"street": 36,
-"side": "E",
-"ave": 0,
-"no": 28,
-"storeys": 12,
-"wall": "dark",
-"conf": "C",
-"crown": "parapet",
-"wide": true,
-"height": 43.2,
-"shade": "dark",
-"stepsBack": true,
-"material": "brick",
-"grades": {
-"shape": null,
-"window": null,
-"wall": "C",
-"color": null,
-"crown": "C",
-"ground": null
-},
-"record": "865/42",
-"words": "Dark brick postwar apartment block with rows of windows, corner windows and setbacks at the top; a low light wall and planting at the sidewalk.",
-"blank": [
-"bays",
-"heads",
-"window",
-"ground"
-]
-},
-{
 "id": 805,
 "address": "8 East 36th Street",
 "street": 36,
@@ -11779,7 +11714,7 @@
 "ave": "Madison",
 "no": 232,
 "storeys": 16,
-"wall": "tan",
+"wall": "cream",
 "conf": "B",
 "crown": "parapet",
 "wide": true,
@@ -11788,22 +11723,23 @@
 "windowSome": [
 "arched"
 ],
-"ground": "lobby",
+"ground": "shops",
 "height": 56.5,
-"color": "tan",
-"shade": "middle",
+"color": "cream",
+"shade": "light",
 "shaped": true,
 "material": "brick",
 "grades": {
 "shape": null,
-"window": "C",
+"window": "B",
 "wall": "B",
 "color": "B",
 "crown": "B",
 "ground": "B"
 },
 "record": "867/15",
-"words": "Tan-brown brick tower with close vertical piers running up to stepped pointed tops, on a light stone base of two storeys with a row of round arches and an arched corner entrance.",
+"words": "Cream to sandy brick tower with darker brown brick between the windows, so that the angled brick piers run up as unbroken pale stripes for eight floors and end in stepped, pointed pale tops, higher at the corner. Two-storey base of pale stone: a row of round-arched shop windows along both streets, a bracketed cornice, big pale buttresses that break through it, carried on small crouching figures. Pointed-arch entrance with two carved shields on Madison Avenue.",
+"note": "not drawable from a row: sculpture",
 "blank": [
 "bays",
 "heads"
@@ -12701,7 +12637,7 @@
 "ave": 0,
 "no": 31,
 "storeys": 5,
-"wall": "pale",
+"wall": "cream",
 "conf": "C",
 "bays": 3,
 "attic": true,
@@ -12714,9 +12650,9 @@
 ],
 "ground": "house door",
 "height": 20.5,
-"color": "light gray",
+"color": "cream",
 "shade": "light",
-"material": "limestone",
+"material": "stucco",
 "grades": {
 "shape": "C",
 "window": "C",
@@ -12726,7 +12662,7 @@
 "ground": "C"
 },
 "record": "868/30",
-"words": "Light stone and brick Second Empire row house, 3 bays: a mansard with three dormers over a deep bracketed cornice, windows with pediments, a high stoop to a columned doorway and a bay window beside it."
+"words": "Pale stone-colored painted town house of the Second Empire, three windows wide: high brown stoop with stone posts to a door under a gabled porch with columns, a big square bay window beside it, two floors of windows with small bracketed hoods, a deep bracketed cornice and a dark slate mansard with three dormers. Planted low trees and iron rails in front."
 },
 {
 "id": 2647,
@@ -13013,31 +12949,35 @@
 "ave": 0,
 "no": 4,
 "storeys": 5,
-"wall": "white",
+"wall": "buff",
 "conf": "B",
-"bays": 4,
-"crown": "bracket",
-"window": "single",
+"bays": 1,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
 "windowSome": [
-"arched"
+"arched",
+"wide"
 ],
-"ground": "lobby",
+"ground": "shops",
 "height": 20.7,
-"color": "white",
+"color": "buff",
 "shade": "light",
-"material": "masonry",
+"shaped": true,
+"material": "brick",
 "grades": {
 "shape": "B",
 "window": "C",
-"wall": "C",
-"color": "B",
+"wall": "B",
+"color": "C",
 "crown": "C",
 "ground": "B"
 },
 "record": "868/70",
-"words": "White front: three floors of 4 closely set windows each under an ornate top frieze, over a tall base with a wide pointed-arch opening, a canopy and a dark entrance.",
+"words": "Narrow Gothic front: two-storey limestone base with one wide flat pointed arch over the shop, round carved heads at its corners under a dark ledge; three floors of beige brick with one wide window group of four lights a floor in toothed stone frames; two horned gargoyles, a big stone crenelated parapet.",
+"note": "not drawable from a row: sculpture",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -13714,13 +13654,6 @@
 3527
 ],
 "36 West 44th Street",
-"no description"
-],
-[
-[
-2717
-],
-"61 West 44th Street",
 "no description"
 ],
 [

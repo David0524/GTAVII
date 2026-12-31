@@ -201,10 +201,10 @@
   "bays": 3,
   "window": "single",
   "windowSome": null,
-  "second": null,
+  "second": "show window",
   "wall": "limestone",
   "painted": null,
-  "color": "light gray",
+  "color": "white",
   "shade": "light",
   "crown": "plain cornice",
   "crownColor": null,
@@ -217,24 +217,26 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "Narrow light stone house, 3 bays: shop floor, a tall wide dark second-floor window, two floors of double-hung windows with a small iron balcony, a low attic floor under a deep projecting tiled roof edge.",
+  "front": "White marble house front, three windows wide, five window levels: street floor with a middle show window and a small door at each side; second floor one huge show window; two floors of three tall windows, the middle one of the lower floor with a small iron balcony on a carved bracket; three small square windows under a deep overhanging roof of ribbed tiles.",
   "newestPicture": 1987,
   "pictures": [
+   1909,
    1982,
    1987
   ],
-  "grade": "C",
+  "grade": "B",
   "grades": {
-   "shape": "C",
-   "window": "C",
-   "wall": "C",
-   "color": "C",
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "B",
    "crown": "C",
-   "ground": "C"
+   "ground": "B",
+   "second": "B"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "12": {
   "ids": [
@@ -501,14 +503,16 @@
   "kind": "house",
   "storeys": 14,
   "height": 63.4,
-  "bays": null,
-  "window": null,
-  "windowSome": null,
+  "bays": 5,
+  "window": "single",
+  "windowSome": [
+   "wide"
+  ],
   "second": null,
   "wall": "limestone",
   "painted": null,
-  "color": "mid gray",
-  "shade": "middle",
+  "color": "white",
+  "shade": "light",
   "crown": "bracketed cornice",
   "crownColor": null,
   "heads": null,
@@ -519,24 +523,25 @@
   "steps": null,
   "stepsBack": null,
   "ground": null,
-  "sideWall": null,
-  "front": "Gray stone Beaux-Arts front: rusticated lower floors with red awnings and flags, richly framed tall windows, a heavy cornice part way up and more floors above to a second cornice.",
+  "sideWall": "bare brick",
+  "front": "White marble front, five windows wide, gone gray-tan. Two floors of large dressed blocks with a middle door; a balcony with a green metal rail across all of the third floor; two floors of windows between flat fluted pilasters, the lower ones with small gables, under a heavy cornice; six more floors with a single window at each edge and a wide field of three close pairs in the middle over dark metal panels; deep cornice on top. Bare dark brick side wall to the west.",
   "newestPicture": 1987,
   "pictures": [
    1982,
    1987
   ],
-  "grade": "C",
+  "grade": "B",
   "grades": {
-   "shape": null,
-   "window": null,
-   "wall": "C",
-   "color": "C",
-   "crown": "C",
+   "shape": "B",
+   "window": "C",
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "50": {
   "ids": [
@@ -860,14 +865,14 @@
   "bays": 1,
   "window": "band",
   "windowSome": [
-   "wide"
+   "arched"
   ],
   "second": null,
   "wall": "limestone",
   "painted": null,
   "color": "light gray",
   "shade": "light",
-  "crown": null,
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -878,9 +883,10 @@
   "stepsBack": null,
   "ground": "lobby",
   "sideWall": null,
-  "front": "Narrow light stone front with a wide metal window of four lights on each upper floor, over a tall dark stone door surround two storeys high.",
+  "front": "One-bay Gothic front of pale gray stone between two brown brick houses: on every upper floor one metal window of four lights from side to side, tracery panels of small pointed arches between the floors, thin unbroken stone posts; round corner shafts with carved pinnacles at the top; the last two floors under flat arches, a ledge of small round arches between them, plain parapet with an iron rail and an eagle at each end.",
   "newestPicture": 1987,
   "pictures": [
+   1921,
    1982,
    1987
   ],
@@ -890,12 +896,12 @@
    "window": "C",
    "wall": "C",
    "color": "C",
-   "crown": null,
+   "crown": "C",
    "ground": "C"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "69": {
   "ids": [

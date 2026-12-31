@@ -328,13 +328,13 @@
   "kind": "house",
   "storeys": 3,
   "height": 25.5,
-  "bays": null,
+  "bays": 5,
   "window": "single",
   "windowSome": [
    "arched"
   ],
   "second": null,
-  "wall": "brick",
+  "wall": "limestone",
   "painted": null,
   "color": "tan",
   "shade": "middle",
@@ -349,24 +349,25 @@
   "stepsBack": null,
   "ground": "lobby",
   "sideWall": null,
-  "front": "Italian Renaissance palazzo: rusticated light stone ground floor with an arched central door and square windows; a very tall upper floor of tan brick with pilasters, a balcony, framed windows and round windows above them; heavy cornice and roof balustrade. Flags over the door.",
+  "front": "Club house like an Italian palace, five bays, symmetrical. Banded pale stone street floor with small windows near the sidewalk, two larger framed windows at each side and a high round-arched door in the middle; one very tall upper floor of tan brick with terra cotta: in the middle a three-part arched window between veined marble columns behind a balcony, at each side two framed windows with round windows above them; heavy cornice, stone balustrade.",
   "newestPicture": 1987,
   "pictures": [
+   1891,
    1982,
    1987
   ],
-  "grade": "C",
+  "grade": "B",
   "grades": {
-   "shape": null,
-   "window": "C",
-   "wall": "C",
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
    "color": "C",
-   "crown": "C",
+   "crown": "B",
    "ground": "C"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "35#1": {
   "ids": [],
@@ -517,16 +518,16 @@
    3349
   ],
   "record": "1259",
-  "address": "12 West 44th Street",
+  "address": "12-14 West 44th Street",
   "covers": null,
   "kind": "house",
   "storeys": 12,
   "height": 43.1,
-  "bays": null,
-  "window": null,
+  "bays": 3,
+  "window": "single",
   "windowSome": [
-   "arched",
-   "bay window"
+   "bay window",
+   "arched"
   ],
   "second": null,
   "wall": "brick",
@@ -545,19 +546,22 @@
   "ground": "lobby",
   "sideWall": null,
   "front": "Beaux-Arts hotel: two-storey rusticated limestone base with a round-arched entrance, big cartouche and brackets, and a balustraded second-floor balcony; red brick above, framed by stone quoins, with vertical stacks of angular copper-clad oriel windows from the 3rd to the 8th floor; arched, grouped windows at the 9th under a huge bracketed copper cornice with a metal railing; a stone and copper crown and a curving slate mansard with three large arched dormers. H-shaped plan with two light courts.",
-  "newestPicture": null,
-  "pictures": null,
-  "grade": "D",
+  "newestPicture": 1903,
+  "pictures": [
+   1903
+  ],
+  "grade": "C",
   "grades": {
-   "shape": null,
-   "window": null,
-   "wall": "D",
-   "color": "D",
-   "crown": "D",
-   "ground": "D"
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "48": {
   "ids": [
