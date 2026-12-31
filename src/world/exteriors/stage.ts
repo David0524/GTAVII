@@ -52,7 +52,7 @@ export class Stagecraft {
     const u = unit(n); if (u[2] < -0.3) return; // turned to the back wall: nobody on the sidewalk can see it
     // the stored normals look out through the glass: the light is baked, and real ones would catch the noon sun in white rims
     const k = this.k, L = ls ?? pts.map((p, i) => this.at(p, ns ? ns[i] : u, gloss, skip));
-    k.lit(M, pts, pts.map((_, i) => { const m = ns ? ns[i] : u; return unit([m[0] * 0.25, m[1] * 0.12, 1]); }), L.map((l): V3 => [Math.min(1.35, c[0] * l[0] + l[3]), Math.min(1.35, c[1] * l[1] + l[3] * 0.93), Math.min(1.35, c[2] * l[2] + l[3] * 0.82)]), MARK);
+    k.lit(M, pts, pts.map((_, i) => { const m = ns ? ns[i] : u; return unit([m[0] * 0.25, m[1] * 0.12, 1]); }), L.map((l): V3 => [Math.min(1.35, c[0] * l[0] + l[3]), Math.min(1.35, c[1] * l[1] + l[3] * 0.93), Math.min(1.35, c[2] * l[2] + l[3] * 0.82)]));
   }
   /** a wall, floor or panel in a grid, so the pools of light and the shadows show on it */
   sheet(o: V3, a: V3, b: V3, na: number, nb: number, c: V3 | ((u: number, v: number) => V3)) {
