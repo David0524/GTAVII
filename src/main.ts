@@ -98,6 +98,7 @@ import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createCastStage, eyesOver, talkerOf, type StageBody } from './engine/CastStage';
 import { streetSpots } from './engine/streetSpot';
+import { isTelephone, onTheLine } from './engine/onTheLine';
 import { RoomTalk } from './engine/RoomTalk';
 import { AfterTalk } from './engine/AfterTalk';
 import { ShopTalk, isStaff, type Bark, type Look } from './engine/ShopTalk';
@@ -2234,8 +2235,8 @@ async function main() {
   /** the telephone nearest to him in the rooms that are up, on his floor (interiors mark every one: 'payphone') */
   const phoneBy = (r: number) => {
     let best: { x: number; y: number; z: number } | null = null, bd = r;
-    for (const L of (interiors as unknown as { live?: Map<string, { matrix: THREE.Matrix4; built: { markers?: { type: string; x: number; y: number; z: number }[] } }> } | null)?.live?.values() ?? []) for (const m of L.built.markers ?? []) {
-      if (m.type !== 'payphone') continue; const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix), d = Math.hypot(v.x - player.pos.x, v.z - player.pos.z); if (Math.abs(v.y - player.pos.y - 0.6) < 1.4 && d < bd) { bd = d; best = { x: v.x, y: v.y, z: v.z }; }
+    for (const L of (interiors as unknown as { live?: Map<string, { matrix: THREE.Matrix4; built: { markers?: { type: string; name?: string; x: number; y: number; z: number }[] } }> } | null)?.live?.values() ?? []) for (const m of L.built.markers ?? []) {
+      if (!isTelephone(m)) continue; const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix), d = Math.hypot(v.x - player.pos.x, v.z - player.pos.z); if (Math.abs(v.y - player.pos.y - 0.6) < 1.4 && d < bd) { bd = d; best = { x: v.x, y: v.y, z: v.z }; }
     }
     return best;
   };
@@ -2247,7 +2248,7 @@ async function main() {
   /** the givers who stand on the street (spawnCast) */
   const waiting = new Set<{ x: number; y: number; z: number }>();
   const onCall = (dt: number) => {
-    const a = missions?.active, o = a?.def.objectives[a.idx], on = !!o && a!.busy && o.type === 'dialogue' && /\b(phone|call)\b/i.test(o.text ?? '') && (!missions!.scenePartner || !whereIs(missions!.scenePartner)) && !driving?.driving && uiRef.ui?.state === 'play', key = on ? `${a!.def.id}#${a!.idx}` : '';
+    const a = missions?.active, o = a?.def.objectives[a.idx], on = !!o && a!.busy && o.type === 'dialogue' && /\b(phone|call)\b/i.test(o.text ?? '') && onTheLine(missions!.scenePartner ? whereIs(missions!.scenePartner) : null, player.pos) && !driving?.driving && uiRef.ui?.state === 'play', key = on ? `${a!.def.id}#${a!.idx}` : '';
     if (key !== call.key) {
       if (call.who) { call.who.stopAct?.('phone'); call.who.attachProp?.(null, 'hand_r'); call.who = null; }
       call.key = key; call.t = 0; call.at = on ? phoneBy(6) ?? boothBy(6) : null; orbit.calling = !!call.at;

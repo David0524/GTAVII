@@ -38,6 +38,7 @@ Run f15 (set 66, room light off): both faces readable by the compressors again, 
 | x17 | M17 | 15 of 15, no jump | Delphine bends over sideways in the talk with Tina: with characters |
 | g14 | M14 | 13 of 13, no jump | Half of Mayhew in the glass by the Corwin (fixed, seen right in n14) |
 | n14 (set 68) | M14 | 14 of 14, no jump | Mayhew whole. New: in the vault the camera finds no shot for three lines and Yiannis speaks twice behind Teddy (right in g14): with UI logic |
+| a22 (set 69) | M22 | 15 of 15, no jump, from the Corwin's new point | Nick takes Lisle's call with both hands empty (so it was in x22 as well, overlooked; fixed, to be seen); Nora's hair before Nick in his last line: with UI logic |
 | i2 (set 67) | M1, first of four | 10 of 10, no jump | Mr. Lefkowitz runs as himself. A door leaf before Mrs. Pruitt in her first line of the last scene: with UI logic |
 
 Full suite on 1efae0732: 2815 tests, 2 failures, both known (skin through clothing; 30 old names).
