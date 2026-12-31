@@ -144,6 +144,8 @@ export interface BuildingSpec {
   proxy?: (k: Kit, oy: number, t: FacadeTools) => void;
   /** the whole front belongs to one store that letters itself: the game's planned shop signs on it are dropped */
   ownSigns?: boolean;
+  /** `build` runs its walls down past the lowest sidewalk itself and sets its doors down with the slope: no plain wall under it (footWalls), which would cross those doors */
+  ownFoot?: boolean;
   /** the first part of a group that replaces the whole shell inside an outline of any shape, not a box: the outline (x, z, x, z …) and the
    *  shell's height, so that a taller neighbor's wall on the same lot line stays (heroCut.ts) */
   cut?: { ring: number[]; h: number };
@@ -857,7 +859,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   k.tint = spec.tint ?? null; k.swap = spec.swap?.[LOD] ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
   if (spec.mass) { buildMasses(k, spec, oy); k.resetState(); if (opts.shadowProxy) massShadow(k, spec, oy); return { kit: k, holes: 0 }; }
-  if (!opts.part && !spec.base && !spec.lift) footWalls(k, spec, oy);
+  if (!opts.part && !spec.base && !spec.lift && !spec.ownFoot) footWalls(k, spec, oy);
   if (spec.build) { spec.build(k, oy, LOD, TOOLS, opts.part); if (opts.part) { k.resetState(); return { kit: k, holes: 0 }; } k.resetState(); (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState(); if (opts.shadowProxy) { spec.proxy?.(k, oy, TOOLS); if (spec.proxy) lotShadow(k, spec, oy); } return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
