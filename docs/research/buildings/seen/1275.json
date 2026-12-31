@@ -181,12 +181,22 @@
    "address": "295-297 Madison Avenue, SE corner of E 41st St",
    "storeys": 45,
    "use": "offices",
-   "front": "Skyscraper with a stone base of tall round-arched openings and columns under two cornice bands, above it a dark brick shaft with light corner piers, stepping back higher up.",
+   "front": "Skyscraper with a stone base of tall round-arched openings and columns under two cornice bands, above it a dark brick shaft with light corner piers, stepping back higher up. TOP, from a present-day picture: tan to gray-tan brick or stone, unbroken upright piers with narrow window strips between; two steps back, each edge set with square blue glazed panels; the last block has tall round-headed openings and ends in about eight slim pointed pinnacles.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "name": "Lefcourt Colonial Building",
    "open": [
-    "The photograph is very dark and shows only the lower third or so."
+    "The photograph is very dark and shows only the lower third or so.",
+    "The tower in the present-day picture is not named there; bearing from the camera (Rockefeller Center) and height fit only 295 Madison. The lower shaft looked dark in the 1980s picture: shade."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://buildingsdb.com/NY/new-york/one-grand-central-place/",
+     "archive": "header picture of a building database page",
+     "date": "present day, not dated",
+     "rights": "reference only",
+     "shows": "at the right edge: the top of a tower that by bearing and height is 295 Madison"
+    }
    ]
   },
   "59": {

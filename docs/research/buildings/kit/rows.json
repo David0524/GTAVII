@@ -939,8 +939,10 @@
 5713
 ],
 "crown": "plain",
+"heads": "arched",
 "wide": true,
 "shop": true,
+"window": "band",
 "windowSome": [
 "arched"
 ],
@@ -950,19 +952,17 @@
 "material": "brick",
 "grades": {
 "shape": null,
-"window": null,
+"window": "C",
 "wall": "C",
 "color": null,
 "crown": "C",
 "ground": null
 },
 "record": "1275/50",
-"words": "Skyscraper with a stone base of tall round-arched openings and columns under two cornice bands, above it a dark brick shaft with light corner piers, stepping back higher up.",
+"words": "Skyscraper with a stone base of tall round-arched openings and columns under two cornice bands, above it a dark brick shaft with light corner piers, stepping back higher up. TOP, from a present-day picture: tan to gray-tan brick or stone, unbroken upright piers with narrow window strips between; two steps back, each edge set with square blue glazed panels; the last block has tall round-headed openings and ends in about eight slim pointed pinnacles.",
 "blank": [
 "bays",
 "trim",
-"heads",
-"window",
 "ground"
 ]
 },

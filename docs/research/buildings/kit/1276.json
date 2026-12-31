@@ -323,9 +323,11 @@
   "height": 204,
   "bays": null,
   "window": null,
-  "windowSome": null,
+  "windowSome": [
+   "arched"
+  ],
   "second": null,
-  "wall": "brick",
+  "wall": "limestone",
   "painted": null,
   "color": null,
   "shade": "light",
@@ -340,7 +342,7 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "Light stone base with tall dark shop openings and two rows of small square windows above them; over it the tower, set back with deep recessed courts, in brick with continuous light piers and many small windows.",
+  "front": "Base of four floors in pale stone (marble by one account) with tall dark shop openings and two rows of small square windows above; two floors of limestone; then the tower in WARM TAN-BROWN BRICK, set back with deep courts. The windows of each bay stand in long upright strips between flat brick piers, the panels in the strips dark. Near the top a row of small pale stone balconies with a dark arcade over the bays, then in each bay three tall pointed windows running over about five floors with pale panels, under a pale stone Gothic arch; between the bays a pale stone gallery of small arches; two plain brick floors with small windows; a flat pale ledge. Low hipped roof of GREEN copper.",
   "newestPicture": 1987,
   "pictures": [
    1982,
