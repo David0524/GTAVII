@@ -177,6 +177,7 @@ export class OneMesh {
       if (!this.frozen && !this.waiting && (pos !== s.pos || pos.version !== s.pv)) { this.take('position', pos, i); s.pos = pos; s.pv = pos.version; }
       if (!this.frozen && !this.waiting && (nrm !== s.nrm || nrm.version !== s.nv)) { this.take('normal', nrm, i); s.nrm = nrm; s.nv = nrm.version; }
       partMatrix(m, this.root, this.partM, i * 16);
+      if (n.startsWith('wheel')) setWheel(this.partM, i * 16, this.model?.wheels[0].r ?? 0);
     });
   }
   private take(name: 'position' | 'normal', a: THREE.BufferAttribute, part: number) {
@@ -198,6 +199,9 @@ export class OneMesh {
   }
 }
 
+/** The wheel's radius and about its rim's, in the two spare places of its matrix: the shader sets the car's weight on the tire. */
+function setWheel(out: Float32Array, at: number, r: number) { if (out[at + 15] === 0) return; out[at + 3] = r; out[at + 7] = r * 0.6; }
+
 /** A parked car that never moves its parts: the joined mesh and its shadow, with the parts where they were built. */
 export function fixedMeshes(g: GeneratedModel, set: JoinedSet, dualGap: number) {
   const partM = new Float32Array(MAX_PARTS * 16), T = new THREE.Matrix4();
@@ -209,6 +213,7 @@ export function fixedMeshes(g: GeneratedModel, set: JoinedSet, dualGap: number) 
     names.forEach(([, , wheel], i) => {
       if (wheel) { const [x, y, z] = at[k++]; T.makeTranslation(x, y, z); if (on.wheels.some((q) => q.front && q.x === x && q.z === z)) front.push(i); } else T.identity();
       T.toArray(partM, i * 16);
+      if (wheel) setWheel(partM, i * 16, on.wheels[0].r);
     });
     doorPart = on.doors.map((_, i) => names.findIndex(([n]) => n === `door${i}`));
   };

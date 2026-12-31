@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { modelWorldMatrixInverse, min, dFdx, dFdy, faceDirection, fwidth, normalView, normalViewGeometry, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
 import { noise, fractal } from './noiseTex';
 import { SLOTS, type Slot } from './builder';
-import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property, cameraViewMatrix, positionWorld } from 'three/tsl';
+import { sign, texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property, cameraViewMatrix, positionWorld } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
 import { MAX_PARTS } from './join';
@@ -31,6 +31,9 @@ const normalLocal: N = Fn((b: N) => (isJoined(b) ? bodyN : meshNormal))() as N;
 const REST = (() => { const a = new Float32Array(MAX_PARTS * 16); for (let i = 0; i < MAX_PARTS; i++) for (let k = 0; k < 4; k++) a[i * 16 + k * 5] = 1; return a; })();
 export const partM: N = buffer(REST, 'mat4', MAX_PARTS);
 partM.onObjectUpdate(({ object }: { object?: THREE.Object3D }) => (object?.userData.partM as Float32Array | undefined) ?? REST);
+/** How far a tire gives under the car (m); `?vehload=0` keeps wheels round and their rubber one tone. */
+const TIRE_SAG = 0.013;
+const TIRE_LOAD = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehload') !== '0'; } catch { return true; } })();
 /** The part wearing the replacement paint (userData.misPart), -1 for none. */
 const misPart: N = uniform(-1).onObjectUpdate(({ object }) => (object?.userData.misPart as number | undefined) ?? -1);
 /**
@@ -253,6 +256,17 @@ const damagePosition: N = (Fn((builder: { geometry?: THREE.BufferGeometry; needs
     const m: N = partM.element((c.x as N).add(0.5).toInt()).toVar();
     (meshNormal as N).assign(m.mul(vec4(n, 0)).xyz);
     const at: N = m.mul(vec4(p, 1)).xyz.toVar();
+    if (TIRE_LOAD) {
+      // a wheel's matrix carries its radius and its rim's (oneMesh setWheel; 0 on every other part): the car's weight
+      // flattens the tire where it stands and pushes its flanks out just above
+      const R: N = (m.element(0) as N).w, rim: N = (m.element(1) as N).w;
+      If(R.greaterThan(0.01), () => {
+        const off: N = at.sub((m.element(3) as N).xyz).toVar(), rho: N = length(off.yz).max(0.001), k: N = clamp(rho.sub(rim).div(R.sub(rim).max(0.01)), 0, 1);
+        const down: N = clamp(off.y.negate().div(rho), 0, 1).pow(5);
+        at.addAssign((m.element(0) as N).xyz.normalize().mul(sign(p.x)).mul(sin(k.mul(Math.PI)).mul(down).mul(0.016)));
+        at.y.assign((m.element(3) as N).y.add(max(off.y, R.negate().add(TIRE_SAG))).sub(TIRE_SAG));
+      });
+    }
     // motion vectors: the part where it sits on the car (unset, a wheel's came from the car's middle)
     if (builder.needsPreviousData?.()) (positionPrevious as N).assign(at);
     return at;
@@ -527,9 +541,12 @@ function tyreOut(ext?: { dirt: N; wheel: N; age?: N }): UberOut {
       sideH = sideH.sub(craze.mul(0.00025));
     }
   }
+  // little light gets to the rubber where it meets the road, or up inside the arch (car space: the road is at y 0)
+  const up: N = (modelWorldMatrixInverse as N).mul(vec4(positionWorld, 1)).y;
+  const shut: N = ext && TIRE_LOAD ? mix(float(0.22), float(1), smoothstep(float(0.0), float(0.1), up)).mul(mix(float(1), float(0.4), smoothstep(ext.wheel.x.mul(1.35), ext.wheel.x.mul(1.95), up).mul(step(float(0.05), ext.wheel.x)))) : float(1);
   return {
     h: mix(sideH, treadH.mul(0.006), crown).add(rub.mul(0.0007)).mul(near(1, 9)),
-    col: mix(sideCol, mix(color(0x0b0b0b), color(0x181818), treadH), crown),
+    col: mix(sideCol, mix(color(0x0b0b0b), color(0x181818), treadH), crown).mul(shut),
     rough: mix(sideR, mix(float(0.97), float(0.86), treadH), crown).mul(mix(float(0.85), float(1.1), tri('rubberR', 9))),
     metal: float(0),
   };
@@ -1472,7 +1489,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
     const prism: N = flute.mul(float(1).sub(block.mul(0.6)));
     headlamp.normalNode = bumpMap(prism.mul(0.0011).mul(near(0.5, 5)));
     const intact: N = smoothstep(float(0.1), float(0.3), (headCol as N).r);
-    const far: N = float(1).sub(near(4, 14));
+    const far: N = float(1).sub(near(9, 24));
     const crest: N = smoothstep(float(0.55), float(0.95), prism).mul(near(0.5, 6));
     // what the silvered bowl shows: a hollow mirror turns the street over, so its lower half holds the sky and its
     // upper half the road, with a dark ring where it meets the bezel. (The real bowl sits in the bezel's shadow and
@@ -1506,11 +1523,13 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
     headlamp.roughnessNode = mix(float(0.6), rough, intact);
     // up close: a hot filament image at the center, the fluted glass falling to a dim rim; from down the street the
     // whole lens fuses to one bright lamp, as it did
-    const close: N = near(3, 11);
+    const close: N = near(8, 20);
     // how far out from the lens's middle, 0 to 1, by the lean of its shallow dome (body.ts: 12 mm over a 9 cm radius)
     const nz: N = (normalLocal as N).normalize().z.negate().max(0.2);
     const out: N = float(1).div(nz.mul(nz)).sub(1).max(0).sqrt().div(0.267);
-    const hot: N = smoothstep(float(0.42), float(0.06), out), bowl: N = smoothstep(float(1.05), float(0.2), out);
+    // the filament stands a little above and to the curb side of the middle, as a low beam's does
+    const spotAt: N = length(vec2((normalLocal as N).normalize().x.div(0.258).sub(0.14), (normalLocal as N).normalize().y.div(0.258).sub(0.12)));
+    const hot: N = smoothstep(float(0.42), float(0.06), spotAt), bowl: N = smoothstep(float(1.05), float(0.2), out);
     const flutes: N = mix(float(0.7).add(prism.mul(0.6)), mix(float(0.25).add(prism.mul(1.3)), float(1), hot.mul(0.7)), close);
     const all0: N = float(0.1).add(core.mul(core).mul(2.4));
     // it throws its light ahead: the brightest thing in the street from the front, a dim lens from the side

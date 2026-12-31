@@ -2131,7 +2131,7 @@ function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'f
 function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry {
   const b = new GeoBuilder();
   const R = m.wheelR, w = m.tireW;
-  const segs = o.lean ? 32 : o.hero ? ((o.heroSub ?? 1) > 1 ? 64 : 48) : o.lod === 0 ? 18 : 16;
+  const segs = o.lean ? 32 : o.hero ? ((o.heroSub ?? 1) > 1 ? 64 : 48) : o.lod === 0 ? (o.wheelStyle === 'truck' ? 32 : 18) : 16; // (a truck's wheel stands at eye level: 18 sides showed)
   if (o.hero) return heroWheel(b, m, o, side, segs);
   const rim = R * rimRatio(m.cls);
   const mir = side < 0;
@@ -2145,7 +2145,7 @@ function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry 
   if (o.lod === 1) { // shallow disc in the cover colour, plus the whitewall: LOD1 must read like LOD0 at 40 m
     // the same bright and dark parts as LOD0's style: a dark gap at the rim, the dish, then the cover or cap
     const cap = style === 'hubcap' ? 0.72 : style === 'dogdish' ? 0.5 : style === 'fullcover' || style === 'wire' || style === 'mag' || m.cls === 'bus' ? 0.88 : 0;
-    b.latheX(cap > 0.8 ? 'under' : 'trim', [[rim, w / 2 - 0.004], [rim * cap || 0.001, w / 2 + 0.008]], segs, [0, 0, 0], mir, -w);
+    b.latheX(cap > 0.8 ? 'under' : cap ? 'trim' : 'white', [[rim, w / 2 - 0.004], [rim * cap || 0.001, w / 2 + 0.008]], segs, [0, 0, 0], mir, -w);
     if (cap) b.latheX('chrome', [[rim * cap, w / 2 + 0.008], [rim * cap * 0.68, w / 2 + 0.028]], segs, [0, 0, 0], mir, -w);
     if (cap) b.latheX('trim', [[rim * cap * 0.68, w / 2 + 0.028], [rim * cap * 0.5, w / 2 + 0.018]], segs, [0, 0, 0], mir, -w); // the cover's recessed ring
     if (cap) b.latheX('chrome', [[rim * cap * 0.5, w / 2 + 0.018], [0.001, w / 2 + 0.045]], segs, [0, 0, 0], mir, -w);
@@ -2165,7 +2165,8 @@ function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry 
     const cr = style === 'dogdish' ? rim * 0.5 : rim * 0.72;
     b.latheX('chrome', [[cr, face + 0.012], [cr * 0.8, face + 0.03], [cr * 0.3, face + 0.04], [0.001, face + 0.041]], segs, [0, 0, 0], mir, -w);
   } else { // truck steel: deep dish with a hub (a coach's is bright steel)
-    b.latheX(m.cls === 'bus' ? 'chrome' : 'trim', [[rim, face - 0.01], [rim * 0.85, face - 0.04], [rim * 0.5, face - 0.05], [rim * 0.35, face - 0.02], [rim * 0.2, face + 0.03], [0.001, face + 0.04]], segs, [0, 0, 0], mir, -w);
+    if (m.cls === 'bus') b.latheX('chrome', [[rim, face - 0.01], [rim * 0.85, face - 0.04], [rim * 0.5, face - 0.05], [rim * 0.35, face - 0.02], [rim * 0.2, face + 0.03], [0.001, face + 0.04]], segs, [0, 0, 0], mir, -w);
+    else truckDish(b, rim, face, segs, mir, w);
     if (m.cls !== 'bus') { // (oversight: bare truck wheels) six hand holes in the dish, eight lug nuts round the hub, a bright hub cap
       const X = (x: number) => (mir ? -x : x);
       for (let k = 0; k < 6; k++) {
@@ -2274,13 +2275,21 @@ function heroWheel(b: GeoBuilder, m: ModelSpec, o: GenOptions, side: 1 | -1, seg
       b.add('chrome', new THREE.CylinderGeometry(0.013, 0.015, 0.03, 6).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(mir ? -(face + 0.03) : face + 0.03, Math.cos(t) * rr, Math.sin(t) * rr));
     }
   } else {
-    b.latheX('trim', [[rim * 0.93, face - 0.01], [rim * 0.85, face - 0.04], [rim * 0.5, face - 0.05], [rim * 0.35, face - 0.02], [rim * 0.2, face + 0.03], [0.001, face + 0.04]], segs, [0, 0, 0], mir, -w);
+    truckDish(b, rim, face, segs, mir, w);
     for (let k = 0; k < 8; k++) {
       const t = (k / 8) * Math.PI * 2, rr = rim * 0.3;
       b.add('chrome', new THREE.CylinderGeometry(0.014, 0.016, 0.03, 6).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(mir ? -(face - 0.035) : face - 0.035, Math.cos(t) * rr, Math.sin(t) * rr));
     }
   }
   return b.build();
+}
+
+/** A truck's disc wheel: painted steel (white, under its road dirt) with a split lock ring round the edge, dished in to a dark greasy hub. */
+function truckDish(b: GeoBuilder, rim: number, face: number, segs: number, mir: boolean, w: number) {
+  b.latheX('white', [[rim, face - 0.004], [rim * 0.955, face + 0.008], [rim * 0.93, face - 0.002]], segs, [0, 0, 0], mir, -w);
+  b.latheX('under', [[rim * 0.93, face - 0.002], [rim * 0.915, face - 0.012]], segs, [0, 0, 0], mir, -w);
+  b.latheX('white', [[rim * 0.915, face - 0.012], [rim * 0.85, face - 0.04], [rim * 0.5, face - 0.05], [rim * 0.38, face - 0.024]], segs, [0, 0, 0], mir, -w);
+  b.latheX('trim', [[rim * 0.38, face - 0.024], [rim * 0.34, face - 0.012], [rim * 0.2, face + 0.03], [0.001, face + 0.04]], segs, [0, 0, 0], mir, -w);
 }
 
 /**
