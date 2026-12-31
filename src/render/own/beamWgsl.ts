@@ -4,7 +4,7 @@ const N = BEAM_CELLS;
 export const BEAMS_LIT = `
 fn beamsLit(B: ptr<storage, array<vec4f>, read>, P: vec3f, n: vec3f, grid: vec4f, eye: vec3f) -> f32 {
   let c = vec2i(floor((P.xz - grid.xy) / ${BEAM_CELL.toFixed(1)})); if (grid.z <= 0.0 || any(c < vec2i(0)) || any(c >= vec2i(${N}))) { return 0.0; }
-  let ids = (*B)[c.y * ${N} + c.x]; var E = 0.0; let to = normalize(eye - P).xz; /* short from above: no shine there */ let flat = ${ROAD_SHINE}.0 * smoothstep(0.85, 0.97, n.y); // a road shines toward an eye the beam comes at
+  let ids = (*B)[c.y * ${N} + c.x]; var E = 0.0; let to = normalize(eye - P).xz; /* short from above: no shine there */ let flat = ${ROAD_SHINE.toFixed(2)} * smoothstep(0.85, 0.97, n.y); // a road shines toward an eye the beam comes at
   for (var k = 0; k < 4; k++) {
     if (ids[k] < 0.0) { break; }
     let at = ${N * N} + i32(ids[k]) * 3; let a = (*B)[at]; let b = (*B)[at + 1]; let wide = (*B)[at + 2].x;
