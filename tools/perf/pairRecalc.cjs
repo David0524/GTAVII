@@ -1,0 +1,7 @@
+// The paired timer read the first frame of every block without its drawing (TIMING, 12-31). This leaves those out of stored runs: node pairRecalc.cjs <folder with the --out files>
+const fs=require('fs'),med=l=>{const a=[...l].sort((x,y)=>x-y),h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};let sd=7;const rnd=()=>((sd=(sd*1103515245+12345)&0x7fffffff)/0x7fffffff);
+const f=(r)=>{const b=Array.from({length:2000},()=>med(r.map(()=>r[Math.floor(rnd()*r.length)]))).sort((x,y)=>x-y),p=x=>((x-1)*100).toFixed(1);return `${p(med(r))}% (${p(b[50])} to ${p(b[1950])})`};
+for(const [n,seg] of [['st-low',6],['st-high',3],['st-high2',3],['nn-low',6],['nn-high',3],['nc-low',6],['nc-high',3]]){const R=JSON.parse(fs.readFileSync(process.argv[2]+'/'+n+'.json')).raw;
+for(let s=1;s<R.length;s++){const A=R[0].real,B=R[s].real,all=[],k=[];A.forEach((x,i)=>{const q=[x.night,B[i].ms/x.ms,x.ms,B[i].ms,Math.floor((x.k%(seg*4))/seg)];all.push(q);if(i%seg)k.push(q)});const g=(l,t)=>f(l.filter(q=>t===undefined||q[0]===t).map(q=>q[1]));
+console.log(`${n} side ${s}: was ${g(all)} | corrected ${g(k)}; day ${g(k,false)}; night ${g(k,true)}; ms ${med(k.map(q=>q[2])).toFixed(0)} -> ${med(k.map(q=>q[3])).toFixed(0)}`);
+if(n.startsWith('st'))console.log('   by spot day '+[0,1,2,3].map(z=>((med(k.filter(q=>!q[0]&&q[4]===z).map(q=>q[1]))-1)*100).toFixed(0)+'%').join(' ')+' | night '+[0,1,2,3].map(z=>((med(k.filter(q=>q[0]&&q[4]===z).map(q=>q[1]))-1)*100).toFixed(0)+'%').join(' '))}}

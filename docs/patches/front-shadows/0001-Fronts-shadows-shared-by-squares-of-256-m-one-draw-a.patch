@@ -1,10 +1,10 @@
-From 23c544b7fcf8b545a9611a5eb6a58a1285f03a58 Mon Sep 17 00:00:00 2001
+From f658556c1909845cdb14ce63f0331126506cf237 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 08:38:26 +0000
-Subject: [PATCH] Fronts' shadows shared by squares of 96 m: one draw a kind
+Subject: [PATCH] Fronts' shadows shared by squares of 256 m: one draw a kind
  and square, not one a kind and house
 
-What casts is the same house by house: a house, or a part of its ironwork, is a run of the index that is written or left out. ?herocells=0: each its own.
+What casts is the same house by house: a house, or a part of its ironwork, is a run of the index that is written or left out. High, a frame: fronts' shadow draws 14 to 81 -> 2 to 11, all draws 521 -> 453 at Fifth and W 31st at dusk; objects in the scene 812 -> 55. ?herocells=0: each its own.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01H4ZSJ52TcBDp8z541BmvaN
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01H4ZSJ52TcBDp8z541BmvaN
  create mode 100644 tests/castCells.test.ts
 
 diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
-index 9ff1505d0..9de5dd10e 100644
+index 9ff1505d0..1ab015c57 100644
 --- a/src/world/ExteriorHeroes.ts
 +++ b/src/world/ExteriorHeroes.ts
 @@ -17,6 +17,7 @@ import { LOW as LOW_GLOW, TowerSignal } from './exteriors/towerSignal';
@@ -33,8 +33,8 @@ index 9ff1505d0..9de5dd10e 100644
  const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchParams(location.search).get('heroshadow') !== 'full'), CAST_NEAR = 26, CAST_FAR = 30,
    /** past this even the simple fire escapes cast nothing: a rail's shadow at that distance is less than a texel of the shadow map (99 houses' escapes were half of all casters) */
    IRON_END = 110, IRON_BACK = 100;
-+/** the houses' casters shared by squares of this many meters, one draw a kind and square instead of one a kind and house (castCells.ts). ?herocells=0: each its own (A/B) */
-+const CAST_CELL = !LIGHT_CAST || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('herocells') === '0') ? 0 : 96;
++/** the houses' casters shared by squares of this many meters (96 left 28 of 81 draws at Fifth and W 31st at dusk, 256 leaves 11, one for the whole city 4 but with all its index in one buffer), one draw a kind and square instead of one a kind and house (castCells.ts). ?herocells=0: each its own (A/B) */
++const CAST_CELL = !LIGHT_CAST ? 0 : typeof location === 'undefined' ? 256 : +(new URLSearchParams(location.search).get('herocells') ?? 256);
  /** a caster whose parts (houses) come and go with the distance: index runs [start, count, x0, x1, z0, z1] */
  interface ByPart { mesh: THREE.Mesh; full: Uint32Array; parts: Float32Array; on: Uint8Array; /** cast the parts near the camera, the others, or (split layers) every part within reach */ want: 'near' | 'far' | 'reach' }
  

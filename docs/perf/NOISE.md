@@ -12,6 +12,7 @@ The same build on both sides, frame for frame in turn; side B has three's Perlin
 | frame, night | -4.4% (-6.8 to -2.2) | -3.3% (-5.7 to -0.5) |
 | processor time of the drawing process | -3.4% (-7.6 to +2.5) | -1.7% (-3.7 to -0.9) |
 
+- **Corrected 12-31** (first frame of each block left out, see `FIFTEEN_X.md`): all noise off -4.6% on Low (-6.4 to -3.1), -2.9% on High (-4.0 to -1.3); only the cars' -0.3% and 0.0%. The conclusions stay; the table shows the first reading.
 - **This is the ceiling.** Noise baked into textures costs texture reads, so it would gain less than this. Noise is not a large lever here.
 - **Not covered:** the plain hashes (second column below) stayed on. A real graphics card may weigh noise against texture reads differently: unknown.
 - On Low, three blocks out of 24 ran 1.6 times slower on side B, all at the second spot at night. The cars-only runs below show the same (1.6 on Low, 1.13 to 1.18 on High), so it does not come from the noise but from something else that differed between two pages of the same build. Included above; open.

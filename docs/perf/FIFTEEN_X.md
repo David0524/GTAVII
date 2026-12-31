@@ -18,16 +18,17 @@ Shared by PERF (measures, claude/perf-74) and 15X (builds, claude/fifteen-x-74).
 
 | start -> today | Low | High |
 |---|---|---|
-| frame | +1.2% (-1.4 to +3.7); second page of the same build -0.6% (-2.9 to +3.0) | **+12.6%** (+6.8 to +17.9) |
-| frame, day / night | +0.5% / +5% | +1.7% / **+21.8%** |
+| frame (corrected 12-31) | +1.4% (-1.1 to +5.0); second page of the same build -0.9% (-3.0 to +2.6) | **+11.9%** (+4.5 to +17.2); second run **+9.6%** (+7.2 to +25.1) |
+| frame, day / night | +0.3% / +7.5% | -1.0% / **+21.8%**; second run +3.8% / +26.9% |
 | main thread | 14.3 -> 13.7 ms, -3.4% (-5.2 to -0.3) | 30.3 -> 41.1 ms, **+35%** (+31 to +39) |
 | processor time of the drawing process | +0.6% (-2.5 to +11.3) | +7.2% (-1.1 to +40.6) |
 | draws | 356 -> 245 | 733 -> 492 |
 | triangles | 1.79M -> 0.88M | 5.32M -> 3.06M |
 | **"15 times lighter", so far** | **about 1.0x** | **about 0.9x the frame, 0.6 to 0.75x the main thread** |
 
-- **High once more on 12-31, now with a check that the interiors are there** (a start without them is lighter): frame +12.6% (+9.1 to +24.8), day +8%, night +24%; main thread 21.1 -> 31.7 ms, **+58%** (+53 to +66). The frame is confirmed; the main thread lies between 1.35 and 1.6 times the start. A compile check ran for some seconds beside the second run.
-- **One place makes High's picture heavier:** near (17, -52), W 23rd looking over Madison Square. There the frame grew by 58% by day (1,853 -> 2,936 ms) and 71% at night (1,903 -> 3,248 ms); the other three places by day are level or lighter. Low shows it too: +30% at night there.
+- **High once more on 12-31, now with a check that the interiors are there** (a start without them is lighter): frame +9.6% (+7.2 to +25.1), day +4%, night +27%; main thread 21.1 -> 31.7 ms, **+58%** (+53 to +66). The frame is confirmed; the main thread lies between 1.35 and 1.6 times the start. A compile check ran for some seconds beside the second run.
+- **Correction, 12-31:** the timer read the first frame of every block without its drawing (found by TIMING). High first read +12.6% twice; without those frames it is +11.9% and +9.6%. Low, the noise results and every main thread figure stay as they were (`tools/perf/pairRecalc.cjs`).
+- **By day one place makes High's picture heavier:** near (17, -52), W 23rd looking over Madison Square. There the frame grew by 58 to 68% by day and 70% at night. By day the other three places lie between -6 and +10%; at night W 23rd at (-56, -42) grew by 44 to 52% as well, the last two by 8 to 16%. Low shows it too: +30% at night there.
 - **The main thread on High is heavier at all four places,** with a third fewer draws: the cost per draw and the work beside the draws grew.
 - **Limits:** milliseconds are this machine's, use ratios. Fewer cars stood near today (23 against 40 on High), which flatters today. 16% of the machine was still busy while both High pages were frozen (background workers), 4% on Low. No statement about a real graphics card.
 - An older table (12-25, builds without 92ea0336e) said -1.5% on Low, +5.1% and +46% main thread on High. It is replaced by this one.

@@ -100,14 +100,15 @@ const block = async (s: Side, ks: number[], night: boolean, real: boolean, settl
   if (settleN > 20 && !opt.nofronts) { const f = await frontsIn(s); console.log(`${s.name} ${night ? 'night' : 'day'} spot ${Math.floor((ks[0] % HALF) / SEG)}: fronts ${f}`); }
   if (!real && settleN < 20 && opt.prof && !opt.noprofiler) { const c = (s as any).cdp ??= await s.page.context().newCDPSession(s.page); if (!(s as any).on) { (s as any).on = true; await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 250 }); (s as any).profs = []; } await c.send('Profiler.start'); }
   const p0 = ticks(s.gpu);
-  const F = await s.page.evaluate(async ({ ks, P, night }) => {
+  const F = await s.page.evaluate(async ({ ks, P, night, real }) => {
     const g = globalThis as any, T = g.__T74, E = g.__ev, out: Frame[] = []; let last = performance.now(), cpu = E.cpu;
+    if (real) { T.setCamera(...P[0]); g.__proof(); await g.__wait(1); last = performance.now(); cpu = E.cpu; } // a frame's time holds the drawing of the one before: the first after a finish has none, so it is not recorded (TIMING, 12-31)
     for (let i = 0; i < ks.length; i++) { T.setCamera(...P[i]); g.__proof(); await g.__wait(1); const now = performance.now(); const c = P[i]; out.push({ cars: (T.sim?.vehicles ?? []).filter((v: { x: number; z: number }) => Math.hypot(v.x - c[0], v.z - c[2]) < 60).length, k: ks[i], night, ms: now - last, cpu: E.cpu - cpu, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles }); last = now; cpu = E.cpu; }
     g.__finish(); g.__drop(false);
     g.__freeze(true); return out;
-  }, { ks, P: ks.map(poses), night });
+  }, { ks, P: ks.map(poses), night, real });
   if (!real && settleN < 20 && opt.prof && !opt.noprofiler) { const { profile } = await (s as any).cdp.send('Profiler.stop'); (s as any).profs.push({ night, n: ks.length, profile }); }
-  return { F, pix: (ticks(s.gpu) - p0) / ks.length, settle };
+  return { F, pix: (ticks(s.gpu) - p0) / (ks.length + (real ? 1 : 0)), settle };
 };
 const med = (l: number[]) => { const a = [...l].sort((x, y) => x - y); return a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2; };
 let seedR = 7; const rnd = () => ((seedR = (seedR * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
