@@ -414,7 +414,7 @@ function diningAlcove(k: Kit, d: R4, y0: number, H: number, oldCal = false, clot
   const [x0, , , z1] = d, [cx, cz] = alcoveTable(d);
   k.at(y0, () => {
     G.dinetteTable(k, { x: cx, z: cz, yaw: 0 }, 1.0, 0.75, tint(M.formicaCream, '#d8c8a0'));
-    SG.drapedCloth(k, cx - 0.5, cz - 0.375, cx + 0.5, cz + 0.375, 0.76, 0.16, cloth);   // a cloth over the formica
+    SG.drapedCloth(k, cx - 0.508, cz - 0.383, cx + 0.508, cz + 0.383, 0.766, 0.16, cloth);   // a cloth over the formica, clear of its chrome edge (on Low the top came through)
     for (const [dx, dz, yaw] of [[0, -0.6, Math.PI], [0, 0.6, 0], [-0.75, 0, -Math.PI / 2], [0.75, 0, Math.PI / 2]] as number[][]) G.dinetteChair(k, { x: cx + dx, z: cz + dz, yaw }, tint(M.vinylGreen, '#5a7a5a'));
     G.bb(k, { x: x0 + 0.27, z: cz, yaw: Math.PI / 2 }, -0.6, 0, -0.22, 0.6, 1.8, 0.22, tint(M.woodLight, '#b08a5a'), 0.02, { collide: 'cover' });
     for (let q = 0; q < 4; q++) k.cyl(x0 + 0.27, 1.8, cz - 0.42 + q * 0.28, 0.1, 0.01, tint(M.enamelWhite, '#e8e4d8'), 12);   // the good plates stacked on the hutch
@@ -680,9 +680,8 @@ export function genCarmen(c: GenCtx) {
         if (p.dining) {
           k.use(cell('home_dining'));
           k.slot('carmen_table', tx - 0.75, y0, tz, Math.PI / 2, sit); k.slot('carmen_guest', tx, y0, tz + 0.6, Math.PI, sit); k.slot('carmen_visitor', tx, y0, tz - 0.6, 0, sit);
-          const PLATE = tint(M.enamelWhite, '#e8e4d8'), y = y0 + 0.767;   // three places laid, the rice dish in the middle
-          for (const [dx, dz, nx, nz] of [[-0.35, 0, 0, 1], [0.05, 0.24, 1, 0], [0.05, -0.24, 1, 0]]) { k.cyl(tx + dx, y, tz + dz, 0.115, 0.014, PLATE, 16, { r1: 0.125 }); k.cyl(tx + dx + nx * 0.19, y, tz + dz + nz * 0.19, 0.03, 0.1, tint(M.glass, '#d8e0e0'), 8); for (const s of [-0.15, 0.145]) k.box(tx + dx + nx * s - (nx ? 0.007 : 0.08), y, tz + dz + nz * s - (nz ? 0.007 : 0.08), tx + dx + nx * s + (nx ? 0.007 : 0.08), y + 0.003, tz + dz + nz * s + (nz ? 0.007 : 0.08), tint(M.chrome, '#b8b8b0'), { occlude: false }); }
-          k.cyl(tx + 0.31, y, tz, 0.1, 0.07, tint(M.enamelWhite, '#3a6a8a'), 14, { r1: 0.13 }); k.cyl(tx + 0.31, y + 0.05, tz, 0.11, 0.025, tint(M.paper, '#e8d8a0'), 12, { r1: 0.07 });
+          const y = y0 + 0.769;   // three places laid; the plates and the dishes are food's
+          for (const [dx, dz, nx, nz] of [[-0.35, 0, 0, 1], [0.05, 0.24, 1, 0], [0.05, -0.24, 1, 0]]) { k.cyl(tx + dx + nx * 0.19, y, tz + dz + nz * 0.19, 0.03, 0.1, tint(M.glass, '#d8e0e0'), 8); for (const s of [-0.15, 0.145]) k.box(tx + dx + nx * s - (nx ? 0.007 : 0.08), y, tz + dz + nz * s - (nz ? 0.007 : 0.08), tx + dx + nx * s + (nx ? 0.007 : 0.08), y + 0.003, tz + dz + nz * s + (nz ? 0.007 : 0.08), tint(M.chrome, '#b8b8b0'), { occlude: false }); }
           k.use(cell('home_kitchen'));
         }
         k.slot('carmen_stove', K[2] - 1.68, y0, K[3] - 1.05, 0); }
