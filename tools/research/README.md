@@ -6,6 +6,7 @@
 | `... lot.ts 859 --photos` | Also fetches the 1980s photographs into `data/raw/research/photos/<block>/`, one at a time. Reference only: never commit them. |
 | `python3 tools/research/sheet.py 859` | Contact sheets of those photographs, to look at. |
 | `npx tsx tools/research/suspects.ts` | The ranked list of invented or doubtful buildings and gaps in both areas: `docs/research/buildings/SUSPECTS.md` and `.csv`. Run `fronts_built.py` first to mark fronts already built on the exteriors branches. |
+| `python3 tools/research/undrawn.py <branches>` | Researched houses no builder draws yet (`UNDRAWN.md`), most seen first. |
 | `npx tsx tools/research/grew.ts` | Buildings that were raised after 1989, with the height before (`GREW.md`). `lot.ts` shows the same per block. |
 | `npx tsx tools/research/game_fronts.ts <area> > f.json`, then `python3 tools/research/compare_built.py <area>=f.json` | Built fronts against the records, worst first (run the first on the branch to be judged; then look at every photograph) |
 | `npx tsx tools/research/game_view.ts <dist> <views.json> <outDir>` | Pictures of the running game from the spot of a reference photograph; the eastern spots are in `views_east.json`, the results in `IN_GAME.md` (about three minutes a view; build the branch first with `npx vite build`). |
