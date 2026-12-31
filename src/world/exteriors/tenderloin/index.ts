@@ -29,7 +29,7 @@ import { STRIPS, stripPart, strips } from './strips1158';
 import { FRAMES, FRAME_GROUPS } from './frame340';
 import { LOT1241, LOT_SIGNS } from './lot1241';
 import { TOWER1250, TOWER1250_GROUPS } from './tower1250';
-import { CAPS, CAPS_BUILDINGS, CAPS_GROUPS, capPart, LOW1162, LOW_H } from './caps';
+import { CAPS, CAPS_BUILDINGS, CAPS_GROUPS, capPart, LOW1162, LOW_H, SHUL } from './caps';
 import { STYLE_778, TOWERS_778 } from './block778';
 import { NW29, NW29_BUILDINGS, NW29_GROUPS } from './nw29';
 
@@ -107,7 +107,7 @@ const whole = new Map<number, BuildingSpec>(), SHOP_BOARDS = new Map<string, Ret
 for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   if (!READY.test(run)) continue; let prev: RowPrev | undefined, escapes = 0; const ids: string[] = [], built: { id: number; spec: BuildingSpec; i: number }[] = [];
   for (const [id, i] of list) {
-    if (NOT_MINE.has(id) || STACKED.has(id) || NW29.has(id) || id === LOW1162) continue;
+    if (NOT_MINE.has(id) || STACKED.has(id) || NW29.has(id) || id === LOW1162 || id === SHUL) continue;
     let spec = whole.get(id);
     if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? []), ...(RETURNS[id] ?? []).map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4], plain: true }))]; if (id === 1851 || id === 1267) for (const w of r.spec.lots) if (w.from === 15.2) w.from = LOW_H; /* (over the low house between them) */ if (SIDE[id]) for (const w of r.spec.lots) w.tone = SIDE[id]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; if (r.spec.tint?.terracotta_buff) r.spec.tint.terracotta_buff = r.spec.tint.terracotta_buff.map((v) => v * 1.16) as V3; /* (27% as it comes: a touch dark for buff glazed brick) */ describe(r.spec, id); repaint(r.spec, id); if (BAYS28[id]) r.spec.blades = []; /* (a hanging sign went through the bay) */ if (STRIPS.has(id)) strips(r.spec); entrances(r.spec); whole.set(id, (spec = r.spec)); }
     const f = spec.faces[i], pid = `tl${id}_${i}`;

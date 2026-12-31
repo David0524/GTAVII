@@ -25,11 +25,27 @@ function lowTop(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   k.resetState();
 }
 const lowRoof: BuildingSpec = { ...none, id: 'tl_1162_top', name: '1162 Broadway, roof and signs', address: '1162 Broadway', gameId: LOW1162, bbox: boxOf(RING), seat: RING, tint: low.tint, roofH: LOW_H, ownFar: true, build: withFar(lowTop), proxy: shadowOf(lowTop) };
-export const CAPS_BUILDINGS: BuildingSpec[] = [low, lowRoof];
-export const CAPS_GROUPS: Record<string, string[]> = { t_1162: ['tl_1162', 'tl_1162_top'] };
+// ---------------------------------------------------------------- the furriers' synagogue, 228-230 W 29th (162)
+export const SHUL = 162; const SH = 9.1, SA: P2 = [-726.28, -499.42], SB: P2 = [-741.58, -499.41], PALE: V3 = [0.42, 0.405, 0.37];
+/** a blank modern wall of light stone, a framed panel of bronze lamps in relief, dark doors at its foot (building research 2, 778: C); no name on it */
+function shul(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
+  const { fr, L } = t.frameFor(SA, SB, oy); k.f = fr; k.resetState(); k.grime = 0.92; k.col = PALE; k.wall('limestone_smooth', 0, L, -1, SH, 0, [0.8, 0.8, 1, 1]); k.box('limestone_smooth', -0.02, L + 0.02, SH, SH + 0.2, -0.4, 0.08, [], 1, 0.6);
+  if (lod < 2) { k.col = PALE.map((v) => v * 0.55) as V3; for (let y = 1.3; y < SH; y += 1.3) k.wall('limestone_smooth', 0, L, y, y + 0.018, 0.004); for (let i = 1; i < 10; i++) k.wall('limestone_smooth', (i * L) / 10 - 0.009, (i * L) / 10 + 0.009, 0, SH, 0.004); }
+  const box = (a: number, b: number, y0: number, y1: number, d0: number, d1: number, c: V3) => { k.col = c; k.box('paint', a, b, y0, y1, d0, d1, ['back'], 1, 0.7); }, DARK2: V3 = [0.055, 0.045, 0.035], BRONZE: V3 = [0.2, 0.14, 0.06], c = L * 0.36, w = 2.3, y0 = 3.9, y1 = 8.0;
+  k.col = [0.24, 0.235, 0.22]; k.wall('limestone_smooth', c - w, c + w, y0, y1, 0.012); for (const [a, b, p, q] of [[c - w - 0.12, c + w + 0.12, y1, y1 + 0.14], [c - w - 0.12, c + w + 0.12, y0 - 0.14, y0], [c - w - 0.12, c - w, y0, y1], [c + w, c + w + 0.12, y0, y1]]) box(a, b, p, q, 0, 0.16, BRONZE);
+  // seven arms from one stem, on a foot
+  const yt = y1 - 0.75, stem = 0.055; box(c - stem, c + stem, y0 + 0.4, yt, 0.012, 0.1, BRONZE); box(c - 0.45, c + 0.45, y0 + 0.28, y0 + 0.42, 0.012, 0.12, BRONZE);
+  for (const r of [0.55, 1.1, 1.65]) { const n = lod === 2 ? 4 : 9, arc = (R: number): V3[] => Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (1 + i / n); return [c + R * Math.cos(a), yt + R * Math.sin(a), 0.08]; }); k.col = BRONZE; k.strip('paint', arc(r + 0.05), arc(r - 0.05)); }
+  for (const s of [-1.65, -1.1, -0.55, 0, 0.55, 1.1, 1.65]) box(c + s - 0.1, c + s + 0.1, yt, yt + 0.16, 0.012, 0.14, BRONZE);
+  // two pairs of doors under one slab, a step
+  const m = L * 0.72; box(m - 2.1, m + 2.1, 2.95, 3.15, 0, 0.9, [0.2, 0.2, 0.195]); k.col = [0.02, 0.018, 0.016]; k.wall('paint', m - 1.95, m + 1.95, 0, 2.95, 0.006); for (const s of [-1.42, -0.5, 0.5, 1.42]) { box(m + s - 0.43, m + s + 0.43, 0.06, 2.4, 0.006, 0.05, DARK2); if (lod < 2) box(m + s + (s < 0 === Math.abs(s) > 1 ? 0.3 : -0.36), m + s + (s < 0 === Math.abs(s) > 1 ? 0.36 : -0.3), 0.95, 1.35, 0.05, 0.11, BRONZE); } k.col = [0.33, 0.32, 0.3]; k.box('stone', m - 2.2, m + 2.2, -0.6, 0.06, 0, 0.45, ['back', 'bottom']); k.resetState();
+}
+const shulSpec: BuildingSpec = { ...none, id: 'tl_162', name: 'synagogue of the fur trade', address: '228 W 29th St', gameId: SHUL, bbox: boxOf([SA, SB]), seat: [SA, SB], roofH: SH, ownSigns: true, ownFar: true, faces: [{ a: SA, b: [-733.43, -499.42], kind: 'street' }, { a: [-733.43, -499.42], b: SB, kind: 'street' }], build: withFar(shul), proxy: shadowOf(shul) };
+export const CAPS_BUILDINGS: BuildingSpec[] = [low, lowRoof, shulSpec];
+export const CAPS_GROUPS: Record<string, string[]> = { t_1162: ['tl_1162', 'tl_1162_top'], t_shul: ['tl_162'] };
 
 // ---------------------------------------------------------------- pieces on fronts of the row kit
-export const CAPS = new Set([954, 4356, 1215]);
+export const CAPS = new Set([954, 4356, 1215, 1013]);
 export function capPart(id: string, spec: BuildingSpec, i: number, gameId: number): BuildingSpec {
   const f = spec.faces[i], H = spec.roofH, LIGHT: V3 = [0.42, 0.4, 0.35];
   const draw = (k: Kit, oy: number, lod: Lod, t: FacadeTools) => { const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; k.resetState();
@@ -37,6 +53,11 @@ export function capPart(id: string, spec: BuildingSpec, i: number, gameId: numbe
       else for (let j = 0; j <= n; j++) { const s = (L * j) / n, p = j % 8 === 0 ? 0.16 : 0.065; k.box('limestone_smooth', Math.max(0, s - p), Math.min(L, s + p), H + 0.16, H + 0.84, -0.08 - p, -0.08 + p, ['top', 'bottom']); }
       let y = 0; spec.floors.forEach((q, j) => { y += q.h; if (!j || j >= spec.floors.length - 1) return; const W = [['BELTS - BUCKLES', [0.05, 0.075, 0.13], [0.56, 0.53, 0.45]], ['SCARVES', [0.5, 0.47, 0.38], [0.24, 0.04, 0.03]]] as [string, V3, V3][], [w, g, n2] = W[(j + i) % 2]; drawSign(k, oy, lod, t, { a: f.a, b: f.b, s: L / 2, y: y - 0.42, w: L - 0.9, h: 0.72, lines: [w], style: 'board', ground: g, ink: n2 }); k.f = fr; k.resetState(); }); }
     if (gameId === 4356) { const n = i ? Math.max(1, Math.round(L / 4.2)) : 10; for (let j = 0; j <= n; j++) { const s = Math.min(L - 0.3, Math.max(0.3, (L * j) / n)); k.col = [0.36, 0.3, 0.22]; k.grime = 0.92; k.box('terracotta_buff', s - 0.3, s + 0.3, H - 0.8, H + 0.5, -0.34, 0.16, ['bottom'], 1, 0.7); k.box('terracotta_buff', s - 0.2, s + 0.2, H + 0.5, H + 0.8, -0.24, 0.1, ['bottom'], 1, 0.7); if (lod < 2) k.box('terracotta_buff', s - 0.1, s + 0.1, H + 0.8, H + 1.02, -0.14, 0.04, ['bottom'], 1, 0.7); } }
+    if (gameId === 1013) { // Fire Patrol No. 3 (779, confidence B): half columns and an entablature round the ground floor, banded stone and lion heads over it
+      const h0 = spec.floors[0].h, W: V3 = [0.46, 0.44, 0.4]; k.col = W; k.grime = 0.92; k.box('limestone_smooth', -0.02, L + 0.02, h0 - 0.75, h0 + 0.12, 0, 0.42, ['back'], 1, 0.5); if (lod < 2) k.box('limestone_smooth', -0.1, L + 0.1, h0 + 0.02, h0 + 0.2, 0, 0.56, ['back'], 1, 0.5);
+      for (const s of [0.4, 1.35, 3.95, 5.7, L - 0.4]) { k.box('limestone_smooth', s - 0.3, s + 0.3, -0.5, 0.35, 0, 0.4, ['back', 'bottom']); if (lod === 2) k.wall('limestone_smooth', s - 0.22, s + 0.22, 0.35, h0 - 0.75, 0.2); else { k.cyl('limestone_smooth', s, 0.08, 0.35, h0 - 1.0, 0.24, 0.2, 10, [false, false]); k.box('limestone_smooth', s - 0.29, s + 0.29, h0 - 1.0, h0 - 0.75, 0, 0.36, ['back']); } }
+      const y1 = h0 + spec.floors[1].h + spec.floors[2].h; k.col = [0.36, 0.34, 0.3]; if (lod < 2) for (let y = h0 + 0.5; y < y1 - 0.1; y += 0.62) for (const [a, b] of [[0, L * 0.25 - 1.05], [L * 0.25 + 1.05, L * 0.75 - 1.05], [L * 0.75 + 1.05, L]]) if (b - a > 0.15) k.box('limestone_smooth', a, b, y, y + 0.22, 0, 0.05, ['back', 'left', 'right']);
+      if (lod < 2) for (const s of [0.45, L / 2, L - 0.45]) { k.col = W; k.lathe('limestone_smooth', [s, y1 - 0.35, 0], [0, 0, 1], [[0.3, 0], [0.3, 0.12], [0.2, 0.26], [0.02, 0.3]], 10, [false, false]); } }
     if (gameId === 1215 && i === 0) { const y1 = H + 6.2, d = -1.6, s0 = 3, s1 = L - 3, n = 7, bar = (a: V3, b: V3, w: number) => k.bar('iron', a, b, w); k.grime = 0.8; // the sign itself long gone
       for (let j = 0; j <= n; j++) { const s = s0 + ((s1 - s0) * j) / n; bar([s, H - 0.2, d], [s, y1, d], 0.1); if (lod < 2) { bar([s, H - 0.2, d - 2.4], [s, y1 - 1.6, d], 0.07); if (j < n) bar([s, H + 1.2, d], [s + (s1 - s0) / n, y1, d], 0.045); } } for (const y of lod === 2 ? [H + 1.2, y1] : [H + 1.2, H + 3.7, y1]) bar([s0, y, d], [s1, y, d], 0.09); }
     k.resetState(); };
