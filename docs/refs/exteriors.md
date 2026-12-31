@@ -254,6 +254,17 @@ Guessed: height (16.5 m, building research, within about 1.5 m), shops and signs
 
 Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
+### Chrysler Building, 405 Lexington Avenue (block 1297, lot 23; about fifty pieces in the map, 5865 the largest)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| Landmarks Preservation Commission, report LP-0992, https://s-media.nyc.gov/agencies/lpc/lp/0992.pdf | 1978 | city document, study only | Materials story by story, setbacks at 16, 24, 27, 31 and 59, light courts east and west, flush windows, corner bands, steel ornament |
+| Carol M. Highsmith, Library of Congress highsm.04444, https://www.loc.gov/pictures/item/2010630430/ | 2000s | no known restrictions; study only, not copied | Crown from one side: widths and heights of the arches measured here |
+| Library of Congress ppmsca.50164 and det 4a25712 | about 1930-32 | no known restrictions; study only | Whole tower: base, wings, shaft |
+| The map's survey pieces | recent | public data | Outline, every step's height |
+
+**Confidence B** for shape and heights. **Night in 1974:** the crown's lamps are said to have been lit first in 1981 (common accounts; no source found yet that proves it was dark in 1974), so the triangles are dark. **Assumed:** floor heights inside the steps, soot, the courts' walls, ground-floor shops.
+
 ### 375, 377, 379 Fifth Avenue (block 865, lots 2 to 4; game houses 1556, 1925, 662)
 
 | Source | Date | License | What it shows |

@@ -20,6 +20,7 @@ import * as tenderloin from './tenderloin';
 
 // ---- Fifth Ave W 27th to 35th, Empire State, Madison Ave (exteriors 6)
 import * as fifth from './fifth';
+import * as lexington from './lexington';
 
 // ---- Sixth Avenue and west of it, W 21st to W 27th (exteriors 7)
 // import * as chelsea from './chelsea';
@@ -39,7 +40,7 @@ const AREAS: Area[] = [
   // garment,
 
   // ---- Fifth Ave W 27th to 35th, Empire State, Madison Ave (exteriors 6)
-  fifth,
+  fifth, lexington,
 
   // ---- Sixth Avenue and west of it, W 21st to W 27th (exteriors 7)
   // chelsea,
