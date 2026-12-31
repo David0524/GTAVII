@@ -91,7 +91,8 @@ Rates are per second and random (Poisson). `night`, `birds` and the others are t
 | ship's horn | 0.004 `night` | the Hudson piers |
 | airliner | 0.0035 from 6 to 23, else 0.0008 | overhead, 38 s |
 | church bells | Sundays 8:45 to 9:00 and 10:45 to 11:00 | two parishes near Penn Station |
-| fireworks | July 4, 21:12 to 21:48, 1.5 | over the East River |
+| fireworks | July 4, 21:12 to 21:48, 0.8; in M9 not before the ambush (o8b), then at once for 150 s | 4 km northwest on the Hudson, heard and never seen: dull, late, rolling (East River only from 1976) |
+| firecrackers | July 4, 20:00 to 1:00, about two a minute | strings of thin cracks 130 to 260 m off in the side streets, never one bang near by |
 
 Rain cuts birds to 15% (dawn chorus to 20%). A flock that takes off is as loud as it is big; startled, all go at once.
 
