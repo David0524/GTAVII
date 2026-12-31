@@ -42,3 +42,14 @@ test('the mirrored day sky takes the scene\'s hue and keeps its brightness', () 
   assert.ok(gold[0] > gold[2] * 1.2, 'gold before sunset');
   for (const c of [gold, dim, dayHaze(null)]) assert.ok(Math.abs(lum(c) - 0.855) < 0.02, `${lum(c)}`);
 });
+
+test('a lamp post by the car gives way to the wall behind it, a building does not', async () => {
+  const { COLS, ELEV, dropPosts } = await import('../src/vehicles/gen/streetScan');
+  const NE = ELEV.length, top = new Float32Array(COLS).fill(0.5), dist = new Float32Array(COLS * NE), norm = new Float32Array(COLS * NE);
+  for (let c = 0; c < COLS; c++) for (let e = 0; e < 5; e++) dist[c * NE + e] = c >= 200 && c < 280 ? 12 : 30;
+  for (let c = 100; c < 106; c++) for (let e = 0; e < 8; e++) dist[c * NE + e] = 5;
+  for (let c = 100; c < 106; c++) top[c] = 1.1;
+  dropPosts(top, dist, norm);
+  for (let c = 98; c < 108; c++) { assert.equal(dist[c * NE], 30); assert.equal(dist[c * NE + 7], 0); assert.ok(top[c] < 0.8, `skyline ${top[c]}`); }
+  assert.equal(dist[240 * NE], 12);
+});

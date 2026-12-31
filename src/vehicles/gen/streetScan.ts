@@ -57,7 +57,8 @@ export function* scanStreet(ray: StreetRay, center: Vec, sunDir: Vec | null): Ge
     sun[c * 3 + 2] = sees(cx + ax * g, cy, cz + az * g);
     if (c % 8 === 7) yield;
   }
-  // a pole or a sign is one or two columns wide: the median of five drops it
+  dropPosts(top, dist, norm);
+  // a sign far off is one or two columns wide: the median of five drops it
   const t = Float32Array.from(top);
   for (let c = 0; c < COLS; c++) { const w = [-2, -1, 0, 1, 2].map((k) => t[(c + k + COLS) % COLS]).sort((p, q) => p - q); top[c] = w[2]; }
   // a new building where the roof line or the wall plane steps
@@ -73,6 +74,22 @@ export function* scanStreet(ray: StreetRay, center: Vec, sunDir: Vec | null): Ge
   return { center: { ...center }, top, dist, norm, sun, id, along };
 }
 
+/** A lamp post, a booth or a sign near the car stood in its mirror as a tower: what is narrow and much nearer than both sides of it gives way to them. */
+export function dropPosts(top: Float32Array, dist: Float32Array, norm: Float32Array) {
+  const WIDE = 12, at = (c: number) => ((c % COLS) + COLS) % COLS;
+  for (let e = 0; e < NE; e++) {
+    const d = Float32Array.from({ length: COLS }, (_, c) => dist[c * NE + e] || MAX), n = Float32Array.from({ length: COLS }, (_, c) => norm[c * NE + e]), was = Float32Array.from({ length: COLS }, (_, c) => dist[c * NE + e]);
+    for (let c = 0; c < COLS; c++) {
+      if (d[c] > 22) continue;
+      let l = 1, r = 1; while (l <= WIDE && d[at(c - l)] < d[c] * 1.5) l++; while (r <= WIDE && d[at(c + r)] < d[c] * 1.5) r++;
+      if (l + r - 1 > WIDE) continue;
+      const from = l <= r ? at(c - l) : at(c + r), i = c * NE + e; dist[i] = was[from]; norm[i] = n[from];
+    }
+  }
+  // the skyline over a column whose nearest wall gave way: from the sides, where theirs is lower
+  const t = Float32Array.from(top);
+  for (let c = 0; c < COLS; c++) { let hi = NE - 1; while (hi >= 0 && !dist[c * NE + hi]) hi--; const cap = hi < 0 ? 0 : ((ELEV[hi] + (ELEV[hi + 1] ?? 90)) / 2) * RAD; if (t[c] > (hi < 0 ? 0 : (ELEV[hi + 1] ?? 90) * RAD)) top[c] = cap; }
+}
 const hash = (n: number) => { let h = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Wall albedos, linear: soot-dark red brick, brown brick, buff brick, limestone, grey stone, white glazed brick. */
@@ -103,7 +120,11 @@ export function* paintStreet(s: StreetScan, night: number, sunK: number, W = 102
   // counts, so a car in an open square is lit like one in a street (the scene's own fill doesn't know the difference)
   let open = 0; for (const t of s.top) open += Math.cos(t) ** 2 / COLS;
   const skyE = Math.min(1.15, Math.max(0.6, 0.7 / Math.max(0.1, open)));
+  // under a clear sun the sky low over the roofs is the bright one, some 2.5 times a wall (measured in the scene on W 23rd, 13:00): it is what a hood mirrors
+  const low = night > 0.5 ? 0.42 : 0.42 + 0.98 * sunK;
   const amb = night > 0.5 ? Math.max(0.1, realL * 0.7) : 0.62, key = night > 0.5 ? 0 : 1.6 * sunK;
+  // a wall in the shade on a clear day is nearly black beside the sky (0.1 to its 1.1, same place)
+  const shade = night > 0.5 ? amb : amb * (1 - 0.5 * sunK);
   for (let y = 0; y < H; y++) {
     const el = (0.5 - (y + 0.5) / H) * Math.PI, te = Math.tan(el), row = (H - 1 - y) * W;
     let e0 = 0; while (e0 < NE - 1 && el > (ELEV[e0] + ELEV[e0 + 1]) * 0.5 * RAD) e0++;
@@ -112,7 +133,7 @@ export function* paintStreet(s: StreetScan, night: number, sunK: number, W = 102
       let r: number, g: number, b: number;
       if (el > s.top[c] && el > 0) {
         // the sky: haze at the horizon, bluer up; a hot strip overhead carries the highlight along roof and hood
-        const t = Math.min(1, el / (Math.PI / 2)), q = Math.min(1, t * 1.7), zen = Math.max(0, (t - 0.8) / 0.2), k = (0.42 + 0.83 * Math.sin(Math.min(1, el / 0.9) * (Math.PI / 2)) + 3.2 * zen * zen) * skyK * skyE;
+        const t = Math.min(1, el / (Math.PI / 2)), q = Math.min(1, t * 1.7), zen = Math.max(0, (t - 0.8) / 0.2), k = (low + (1.25 - low) * Math.sin(Math.min(1, el / 0.9) * (Math.PI / 2)) + 3.2 * zen * zen) * skyK * skyE;
         r = mix(skyA[0], skyB[0], q) * k; g = mix(skyA[1], skyB[1], q) * k; b = mix(skyA[2], skyB[2], q) * k;
       } else {
         let e = e0; while (e > 0 && !s.dist[c * NE + e]) e--;
@@ -130,7 +151,7 @@ export function* paintStreet(s: StreetScan, night: number, sunK: number, W = 102
         if (h > 0 && s.dist[i]) {
           const B = s.id[c], w = WALLS[Math.floor(hash(B) * WALLS.length)], rel = (a - s.norm[i]), top = EYE + d * Math.tan(s.top[c]);
           const u = d * Math.sin(rel) + 900, H1 = 4.6; // metres along the wall; the shop floor's height
-          const lit = key * (h / top > 0.55 ? s.sun[c * 3 + 1] : s.sun[c * 3]) + amb;
+          const lit = key * (h / top > 0.55 ? s.sun[c * 3 + 1] : s.sun[c * 3]) + shade;
           let kr = w[0] * lit, kg = w[1] * lit, kb = w[2] * lit;
           if (night > 0.5) { const p = 0.55 * Math.exp(-h / 7); kr += w[0] * p * 1.5; kg += w[1] * p; kb += w[2] * p * 0.55; } // the street lamps on the lower floors
           const px = (d * TAU) / W; // a pixel's width on the wall

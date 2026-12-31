@@ -78,9 +78,9 @@ import { setVehicleEnvironment } from './gen/materials';
 import { vehicleEnvironmentTexture } from './gen/reflectEnv';
 import { cityWorld } from './streetReflect';
 import { shootStreet } from './gen/streetShot';
-import { holdPanorama } from './gen/reflectEnv';
+import { holdPanorama, paintedStreet } from './gen/reflectEnv';
 export { cityWorld };
-if (/[?&]vehtool=1/.test(globalThis.location?.search ?? '')) (globalThis as { __VEHTOOL?: unknown }).__VEHTOOL = { shootStreet, holdPanorama };
+if (/[?&]vehtool=1/.test(globalThis.location?.search ?? '')) (globalThis as { __VEHTOOL?: unknown }).__VEHTOOL = { shootStreet, holdPanorama, paintedStreet };
 export { setVehicleEnvironment, setVehicleEnvironmentIntensity } from './gen/materials';
 export { vehicleEnvironmentTexture, streetReady, setVehicleEnvironmentLamps, updateVehicleEnvironmentCenter, type VehLamp } from './gen/reflectEnv';
 
@@ -286,8 +286,8 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       const v = moddedVariant(spec, variantOf(spec, save.variant), save.upgrades);
       return new Vehicle(world, scene, getAsset(spec, v), v, { x: save.pose.x, y: save.pose.y, z: save.pose.z, yaw: 0 }, q, { save });
     },
-    createVendorProps(world, scene) { return new VendorProps(world, scene, q); },
-    createStreetProps(world, scene) { return new StreetProps(world, scene, q); },
+    createVendorProps(world, scene) { cityWorld(world); return new VendorProps(world, scene, q); }, // (the first to bring the city's collision: before a car was driven, all of them mirrored a made-up street)
+    createStreetProps(world, scene) { cityWorld(world); return new StreetProps(world, scene, q); },
     createStaticCar(scene, modelId, pose, opts = {}) { return createStaticCar(scene, modelId, pose, { quality: q, ...opts }); },
     placeDisplayCar(scene, at, yaw, o = {}) {
       return createStaticCar(scene, o.modelId ?? 'tiverton', { x: at.x, y: at.y, z: at.z, yaw }, { quality: q, onGround: true, showroom: true, paint: o.paint ?? 0x9e1a1a, variant: 1 });

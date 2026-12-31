@@ -256,7 +256,9 @@ export function setVehicleEnvironmentNight(on: boolean) {
 const STREET = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehstreet') !== '0'; } catch { return true; } })();
 /** Redone after the camera has moved this far, or the sun has turned this much; a slice per frame of at most this long. */
 const STREET_M = 35, SUN_COS = Math.cos(0.2), SLICE_MS = 1;
-const street = { held: false, scan: null as StreetScan | null, job: null as Generator<void, void> | null, dirty: false, sun: new THREE.Vector3(), sunK: 0, haze: null as [number, number, number] | null, tried: null as THREE.Vector3 | null };
+/** Tools (`?vehtool=1`) keep the last painted panorama to look at. */
+const TOOL = /[?&]vehtool=1/.test(globalThis.location?.search ?? '');
+const street = { last: null as Float32Array | null, held: false, scan: null as StreetScan | null, job: null as Generator<void, void> | null, dirty: false, sun: new THREE.Vector3(), sunK: 0, haze: null as [number, number, number] | null, tried: null as THREE.Vector3 | null };
 const _to = new THREE.Vector3(), _sun = new THREE.Vector3();
 
 function* streetJob(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLight | null, rescan: boolean): Generator<void, void> {
@@ -273,6 +275,7 @@ function* streetJob(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLight | null
   const night = st.night ? 1 : 0, W = 1024, H = 512, f = yield* paintStreet(street.scan, night, street.sunK, W, H, street.haze);
   if (night) streetLamps(f, W, H, street.scan.center, street.scan.along);
   yield;
+  if (TOOL) street.last = f;
   if (envState === st && (st.night ? 1 : 0) === night) toPmrem(st.renderer, night, st.rt, { f, W, H }); else street.dirty = true;
 }
 
@@ -302,3 +305,5 @@ export const streetReady = () => !!street.scan && !street.job && !street.dirty;
 export function holdPanorama(f: Float32Array | null, W = 1024, H = 512) {
   street.held = !!f; street.dirty = true; if (f && envState) { street.job = null; toPmrem(envState.renderer, envState.night ? 1 : 0, envState.rt, { f, W, H }); }
 }
+/** Tools: the street as last painted, and with how much sun. */
+export const paintedStreet = () => ({ f: street.last, sunK: street.sunK, haze: street.haze, scan: street.scan });
