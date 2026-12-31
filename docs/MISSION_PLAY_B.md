@@ -59,7 +59,7 @@ Full suite on 1efae0732: 2815 tests, 2 failures, both known (skin through clothi
 | M3 to M4 | M3 ends about 4 AM, M4 opens at 8 AM the same day | "Wait until then" card with place and hour seen in i1 |
 | M15 o7, ice truck | "Lead the ice truck": lead it or follow it? | Both work now |
 | M1 o2, walk with Mayhew | Coffee first, or past 24th St on the far sidewalk: Mayhew stayed behind for good, the marker went back to 24th (playtest B44) | 7c822f16a; the same path is being played |
-| M15 o6b, looters | Four men with bats begin one to two metres from Nick; the bot lost one of two tries (110 health gone in 10 s) | Open, to watch in the next runs |
+| M15 o6b, looters | Four men with bats run at Nick from about 10 m; the bot lost one of two tries (110 health gone in 10 s) | Hard but fair so far; to watch in the next runs |
 
 ## To play again after others' changes
 
