@@ -36,5 +36,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const at = process.argv.indexOf('--ids'), ARCH = ['npc.commuter', 'npc.shopper', 'npc.loiterer', 'npc.gc_commuter'];
   const l: { seed: number; archetype: string }[] = at > 0 ? process.argv[at + 1].split(',').map(Number).filter((i) => i < 1000 || i >= 2000).map((i) => ({ seed: hash2(i * 7 + 1, 0xc0ffee), archetype: ARCH[i % 4] })) : JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../../public/characters/crowd/pool.json'), 'utf8')).people.filter((p: { job?: string }) => !p.job).slice(0, 120);
   report('as baked', l.map((p) => worn(p)));
-  report('in their dyes', l.flatMap((p) => { const a = generateAppearance(p.seed), o = generateOutfit(p.seed ^ 0x5bd1e995, { sex: a.sex, age: a.age, archetype: p.archetype }); return dyesOf(o, p.seed, a.sex < 0.5).map((d) => worn(p, d)); }));
+  report('in their dyes', l.flatMap((p) => { const a = generateAppearance(p.seed), o = generateOutfit(p.seed ^ 0x5bd1e995, { sex: a.sex, age: a.age, archetype: p.archetype }); return dyesOf(o, p.seed, a.sex < 0.5, a.skin.tone).map((d) => worn(p, d)); }));
 }

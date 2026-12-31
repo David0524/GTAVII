@@ -47,7 +47,7 @@ test('no girlish dress: no boots, flats or sneakers with a skirt under 60, no po
   for (let s = 1; s <= 5000; s++) {
     const a = generateAppearance(s * 2654435761 >>> 0); if (a.sex >= 0.5) continue; const o = generateOutfit(s, { sex: a.sex, age: a.age });
     assert.ok(!['ponytail', 'braid'].includes(a.hair.style), `seed ${s}: ${a.hair.style}`);
-    if (!o.uniform && a.age < 60 && (o.bottom.kind === 'skirt' || o.bottom.kind === 'shorts')) assert.ok(['pump', 'platform', 'sandal'].includes(o.shoes.kind), `seed ${s}: ${o.shoes.kind} with a ${o.bottom.kind}`);
+    if (!o.uniform && a.age < 60 && (o.bottom.kind === 'skirt' || o.bottom.kind === 'shorts')) assert.ok(['pump', 'platform'].includes(o.shoes.kind), `seed ${s}: ${o.shoes.kind} with a ${o.bottom.kind}`);
   }
 });
 
