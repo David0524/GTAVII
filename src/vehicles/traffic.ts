@@ -2,7 +2,7 @@ import { shadeInHaze } from '../render/additive';
 import { SHADOW_ONLY_LAYER } from './shadowLayer';
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
-import { trafficSlotColor, sharesMaterials, reflective, streetMirror, GLASS_RANGE, GLASS_WEIGHT, crownNormal, CROWN, COAT_GAIN, vehicleSkyNode, type Quality } from './gen/materials';
+import { trafficSlotColor, sharesMaterials, reflective, streetMirror, GLASS_RANGE, GLASS_WEIGHT, crownNormal, CROWN, COAT_GAIN, vehicleSkyNode, type Quality, cabinDaylightNode } from './gen/materials';
 import { streetReflections } from './streetReflect';
 import { DriverFigures } from './driverFigure';
 import { busPane } from './gen/busInterior';
@@ -988,7 +988,11 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
     }
     const roof: any = NIGHTLY ? mix(float(1), float(0.45), smoothstep(float(1.15), float(1.3), posC().y as any).mul(float(1).sub(truck)).mul(float(1).sub(gl))) : float(1); // dust lies on a roof
     const seen: any = streetMirror(mix(CROWN ? float(COAT_GAIN * 0.7) : up.mul(3.2).add(3.8), float(GLASS_WEIGHT), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).mul(roof).add(gl), dome, mix(float(4), float(GLASS_RANGE), gl));
-    if (seen) glow = glow.add(seen);
+    if (seen) {
+      glow = glow.add(seen);
+      // the panorama already holds the lamp heads: at night no lamp shines on the pane a second time (at 0.06 rough, one behind the camera drew a white bar down a rear window)
+      m.roughnessNode = mix(m.roughnessNode as any, float(0.85), gl.mul(float(1).sub(cabinDaylightNode() as any)));
+    }
   }
   m.emissiveNode = BRANCH ? glow : pick(glow, l.colorNode, isL); // (a lamp has no share in the mirror's weights)
   const fa: any = attribute('instFade', 'float');

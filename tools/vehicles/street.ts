@@ -15,6 +15,8 @@ type View = number[] | { at: number[]; to: number[] };
 const VIEWS: Record<string, View> = {
   jam: [-14.6, 1.343, -24.6, 81.976, 3.103], // look critic's lead view: Fifth at W 23rd looking west
   marquee: { at: [-707, 1.7, -1537.6], to: [-760, 2.6, -1537.2] }, // W 42nd, south sidewalk, parked cars under the marquees
+  herald: { at: [-386, 1.7, -908], to: [-300, 37, -880] }, // look critic's McAlpin view: a parked row at right front
+  row: { at: [-386, 1.7, -908], to: [-372, 1.2, -905] }, // the same spot, eyes on that row
   w23: [17, 1.85, -52, -55, 0], // timing's view of W 23rd full of cars
 };
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
