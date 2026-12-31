@@ -32,6 +32,8 @@ import { loadTerrain, heightAt } from '../../src/shared/terrain';
 
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const TIER = opt.tier ?? 'low', N = opt.stations || opt.spots ? 2 * (opt.spots?.split(';').length ?? +opt.stations) * +(opt.seg ?? 4) : +(opt.frames ?? 120), SPOTS = opt.spots?.split(';').map((p) => p.split(',').map(Number)), ST = SPOTS?.length ?? +(opt.stations ?? 0), SEG = +(opt.seg ?? (ST ? 4 : 12)), MAIN = +(opt.mainrounds ?? 3), REPS = +(opt.reps ?? 1), HALF = Math.ceil(N / 2);
+/** --hour=18:00: the time of day of the "day" half (default 13:00) */
+const DAY = String(opt.hour ?? '13:00'), DAYMIN = DAY.split(':').reduce((h, m) => +h * 60 + +m, 0 as any) as number;
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.svg': 'image/svg+xml' };
 const serve = async (dir: string) => {
   const DIST = path.resolve(dir);
@@ -90,7 +92,8 @@ const open = async (name: string, dir: string, q: string, spin: number, gpu: num
     };
   }, { spin, gpu });
   const [x, y, z, yaw, p] = poses(0);
-  await page.goto(`${base}/?${GPU ? '' : 'webgl=1&'}quality=${TIER}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=13:00&cam=${[x, y, z, yaw, p].join(',')}${q ? '&' + q : ''}`);
+  await page.addInitScript((m) => { (globalThis as any).__dayMin = m; }, DAYMIN);
+  await page.goto(`${base}/?${GPU ? '' : 'webgl=1&'}quality=${TIER}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=${DAY}&cam=${[x, y, z, yaw, p].join(',')}${q ? '&' + q : ''}`);
   await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await page.evaluate('__T74.whenIdle()');
   // now and then a session never gets its rooms (the start of the interiors throws, the game warns and plays on): such a page is started afresh, three times at most
   for (let k = 1; k <= 3 && await page.evaluate("'interiors' in __T74"); k++) {
@@ -101,12 +104,12 @@ const open = async (name: string, dir: string, q: string, spin: number, gpu: num
   await page.evaluate('__freeze(true)');
   return { name, page, gpu: gpuOf(server.process().pid!), errors, close: async () => { await Promise.race([server.kill(), new Promise((r) => setTimeout(r, 10_000))]); } };
 };
-const poses = (k: number) => { if (PACE) { const j = k % HALF, nb = Math.ceil(HALF / SEG), b = Math.floor(j / SEG); return along(LEN * (b + 0.3) / nb + (j % SEG) * 0.9); } if (SPOTS) { const [x, z, yaw] = SPOTS[Math.floor((k % HALF) / SEG)]; return [x, +(1.85 + heightAt(x, z)).toFixed(2), z, yaw, 2]; } const t = ST ? (Math.floor((k % HALF) / SEG) + 0.5) / ST : (k % HALF) / HALF, [x, z, h] = at(t), [x2, z2] = at(Math.min(1, t + 0.02)); return [x, +(h + heightAt(x, z) + 0.15).toFixed(2), z, +(-Math.atan2(x2 - x, -(z2 - z)) * 180 / Math.PI).toFixed(1), 2]; };
+const poses = (k: number) => { if (PACE) { const j = k % HALF, nb = Math.ceil(HALF / SEG), b = Math.floor(j / SEG); return along(LEN * (b + 0.3) / nb + (j % SEG) * 0.9); } if (SPOTS) { const [x, z, yaw, pitch = 2] = SPOTS[Math.floor((k % HALF) / SEG)]; return [x, +(1.85 + heightAt(x, z)).toFixed(2), z, yaw, pitch]; } const t = ST ? (Math.floor((k % HALF) / SEG) + 0.5) / ST : (k % HALF) / HALF, [x, z, h] = at(t), [x2, z2] = at(Math.min(1, t + 0.02)); return [x, +(h + heightAt(x, z) + 0.15).toFixed(2), z, +(-Math.atan2(x2 - x, -(z2 - z)) * 180 / Math.PI).toFixed(1), 2]; };
 type Fronts = Record<string, number> | null; const states: { side: string; x: number; z: number; night: boolean; before: Fronts; after: Fronts }[] = [];
 /** one block: thaw, two frames thrown away, the timed frames, wait for the renderer to finish, freeze */
 const block = async (s: Side, ks: number[], night: boolean, real: boolean, settleN = real ? 3 : 6) => {
   const settle = await s.page.evaluate(async ({ pose, night, real, settleN, wait, gpu, quietMs }) => {
-    const g = globalThis as any, T = g.__T74; g.__freeze(false); T.worldClock.minutes = night ? 22 * 60 + 30 : 13 * 60; T.setCamera(...pose);
+    const g = globalThis as any, T = g.__T74; g.__freeze(false); T.worldClock.minutes = night ? 22 * 60 + 30 : (g.__dayMin ?? 13 * 60); T.setCamera(...pose);
     g.__drop(!real);
     g.__wait = async (n: number) => { for (let k = 0; k < n; k++) { const d = T.drawnFrames; await new Promise<void>((res) => { const t = () => (T.drawnFrames > d ? res() : requestAnimationFrame(t)); requestAnimationFrame(t); }); } };
     g.__finish = async () => { const b = T.renderer.backend; if (gpu) { if (T.backend !== 'webgpu' || !b?.device || g.__wgpu?.lost?.length) throw new Error(`not on WebGPU: ${T.backend}, lost ${g.__wgpu?.lost?.length}`); await b.device.queue.onSubmittedWorkDone(); return true; } const gl = b?.gl ?? T.renderer.getContext?.(); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return !!gl; };
@@ -128,7 +131,7 @@ const along = (m: number) => { let i = 0, left = Math.max(0, Math.min(m, LEN - 0
 const stroll = async (s: Side, from: number, night: boolean) => {
   const P = Array.from({ length: Math.ceil(PACE * WALK / 0.1) + 1 }, (_, i) => along(from + i * 0.1));
   return s.page.evaluate(async ({ P, night, pace, sec, wait }) => {
-    const g = globalThis as any, T = g.__T74, E = g.__ev; g.__freeze(false); g.__drop(true); T.worldClock.minutes = night ? 22 * 60 + 30 : 13 * 60; T.setCamera(...P[0]);
+    const g = globalThis as any, T = g.__T74, E = g.__ev; g.__freeze(false); g.__drop(true); T.worldClock.minutes = night ? 22 * 60 + 30 : (g.__dayMin ?? 13 * 60); T.setCamera(...P[0]);
     await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(60); if (wait) await g.__quiet(120_000);
     const t0 = performance.now(), out: number[] = []; let cpu = E.cpu;
     while (performance.now() - t0 < sec * 1000) { T.setCamera(...P[Math.min(P.length - 1, Math.floor((performance.now() - t0) / 1000 * pace / 0.1))]); g.__proof(); await g.__wait(1); out.push(+(E.cpu - cpu).toFixed(1)); cpu = E.cpu; }
