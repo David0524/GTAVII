@@ -165,8 +165,32 @@ const smoothstep01 = (t: number) => { const x = Math.min(1, Math.max(0, t)); ret
  * A dentable copy of a shared part: its own position/normal, every other attribute (uv, the damage zone targets)
  * shared. Dents never touch the zone targets, so the copy costs only the two arrays it changes.
  */
+/** The farthest any point of a panel goes from its straight shape (m), however often it is hit: past this a car was a heap of spikes. */
+export const DENT_DEEPEST = 0.4;
+/** Dents a car keeps; by then it is crushed as far as it goes, and a detail swap replays them all in one frame. */
+export const DENTS_KEPT = 40;
+/**
+ * The geometry a part is drawn with once it lies in the street: its own object over the same buffers. The renderer packs
+ * a drawn geometry's attributes into one buffer in place (vertexBuffers.ts), and the part's own is what this car's joined
+ * mesh reads, and for a part never dented what every car of the model reads: they came out as heaps of spikes.
+ */
+export function looseCopy(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const c = new THREE.BufferGeometry();
+  for (const [n, a] of Object.entries(g.attributes)) c.setAttribute(n, a);
+  c.setIndex(g.index); for (const gr of g.groups) c.addGroup(gr.start, gr.count, gr.materialIndex);
+  c.boundingBox = g.boundingBox; c.boundingSphere = g.boundingSphere;
+  c.userData.shares = Object.values(g.attributes);
+  return c;
+}
+/** Free a loose part's own buffers; the ones it shares stay for the other cars (three frees all that a geometry still holds). */
+function freeLoose(m: THREE.Mesh) {
+  const g = m.geometry, shares = g.userData.shares as THREE.BufferAttribute[] | undefined; if (!shares) return;
+  for (const [n, a] of Object.entries(g.attributes)) if (shares.includes(a as THREE.BufferAttribute)) g.deleteAttribute(n);
+  g.setIndex(null); g.dispose();
+}
 function dentCopy(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const c = new THREE.BufferGeometry();
+  c.userData.straight = g.userData.straight ?? g.getAttribute('position');
   for (const [n, a] of Object.entries(g.attributes)) c.setAttribute(n, n === 'position' || n === 'normal' ? (a as THREE.BufferAttribute).clone() : a);
   c.setIndex(g.index);
   for (const gr of g.groups) c.addGroup(gr.start, gr.count, gr.materialIndex);
@@ -1561,7 +1585,7 @@ export class Vehicle implements Lightable {
       return k;
     };
     const one = (geo: THREE.BufferGeometry) => {
-      const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+      const pos = geo.getAttribute('position') as THREE.BufferAttribute, straight = geo.userData.straight as THREE.BufferAttribute;
       const r2 = radius * radius;
       const d = _v3;
       const moved: number[] = [];
@@ -1596,7 +1620,9 @@ export class Vehicle implements Lightable {
         else if (flat) d.set(flat[0], flat[1], flat[2]);
         else dirAt(x, y, z, d);
         const k = amount * (flat ? f : f * f * (3 - 2 * f)) * (flat ? 0.9 + 0.2 * (crumple - 0.75) : crumple) * hold;
-        pos.setXYZ(i, x + d.x * k, y + d.y * k, z + d.z * k);
+        const sx = straight.getX(i), sy = straight.getY(i), sz = straight.getZ(i);
+        const ex = x + d.x * k - sx, ey = y + d.y * k - sy, ez = z + d.z * k - sz, el = Math.hypot(ex, ey, ez), s = el > DENT_DEEPEST ? DENT_DEEPEST / el : 1;
+        pos.setXYZ(i, sx + ex * s, sy + ey * s, sz + ez * s);
         moved.push(i);
       }
       if (moved.length) pos.needsUpdate = true;
@@ -1625,7 +1651,7 @@ export class Vehicle implements Lightable {
    * vertices, re-light around them), one step per car update, and only DEFORM_SLOTS cars at a time
    * hold a slot; the rest wait their turn.
    */
-  private queueDent(dd: DentOp) { this.noteDentChips(dd); this.dentLog.push(dd); this.dentJobs.push({ op: dd, stage: this.dentGeo ? 1 : 0, moved: null }); }
+  private queueDent(dd: DentOp) { this.noteDentChips(dd); if (this.dentLog.length >= DENTS_KEPT) return; this.dentLog.push(dd); this.dentJobs.push({ op: dd, stage: this.dentGeo ? 1 : 0, moved: null }); }
   private dentJobs: { op: DentOp; stage: number; moved: DentMoved | null }[] = [];
   /** Feed the paint's chip mask: the deepest DENT_SLOTS dents (a newer dent near an old one merges into it). */
   private chipSlots: { x: number; y: number; z: number; r: number; a: number }[] = [];
@@ -1835,7 +1861,7 @@ export class Vehicle implements Lightable {
     const bb = geo.boundingBox!;
     const c = bb.getCenter(new THREE.Vector3()), half = bb.getSize(new THREE.Vector3()).multiplyScalar(0.5);
     // debris copy in world space (the car's own mesh just hides, so repair() is trivial)
-    const debris = new THREE.Mesh(geo, this.mats.array);
+    const debris = new THREE.Mesh(looseCopy(geo), this.mats.array);
     debris.userData.mv = this.object.userData.mv; // drawn outside the car root: its values go with it
     debris.userData.dmgW = (mesh.userData.dmgW as THREE.Vector4 | undefined)?.clone(); // keeps the crumple it had
     // the part's own shadow flags: receiveShadow is in three's build key, so a mismatch built the panel's materials
@@ -2063,7 +2089,7 @@ export class Vehicle implements Lightable {
     this.object.updateMatrixWorld();
     const wp = o.pivot.getWorldPosition(new THREE.Vector3());
     const g = this.asset.lod0;
-    const debris = new THREE.Mesh(w.side > 0 ? g.wheelR : g.wheelL, this.mats.wheelArray);
+    const debris = new THREE.Mesh(looseCopy(w.side > 0 ? g.wheelR : g.wheelL), this.mats.wheelArray);
     debris.userData.mv = this.object.userData.mv;
     debris.position.copy(wp); debris.quaternion.copy(this.object.quaternion); debris.castShadow = true;
     o.lod.levels[0].object.traverse((m) => { if ((m as THREE.Mesh).isMesh) debris.receiveShadow = m.receiveShadow; }); // the wheel's own (build key)
@@ -2086,7 +2112,7 @@ export class Vehicle implements Lightable {
     return true;
   }
   private reattachParts() {
-    for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); }
+    for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); freeLoose(d.mesh); }
     this.partDebris = [];
     for (const pm of this.plateMeshes) pm.visible = true;
     // bumpers sag on holders that sit at the origin; doors and the deck lid hang on hinge pivots whose
@@ -2247,7 +2273,7 @@ export class Vehicle implements Lightable {
     this.object.removeFromParent();
     this.ground.removeFromParent();
     shardsFor(this.scene).release(this);
-    for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); }
+    for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); freeLoose(d.mesh); }
     for (const m of this.streaks) m.removeFromParent();
     // drop three's render objects for every mesh of ours now (a removed mesh's stay until GC, holding its node
     // graphs and bindings), then let go of the shared asset and hero meshes

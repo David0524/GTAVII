@@ -55,3 +55,31 @@ test('wall crash: one impact event per blow with the right severity, parts by st
     car.dispose();
   }
 });
+
+test('a car beaten from every side stays a car: no panel far from where it was', async () => {
+  stubDom();
+  const RAPIER = (await import('@dimforge/rapier3d-compat')).default;
+  await RAPIER.init();
+  const THREE = await import('three/webgpu');
+  const { Vehicle, DENT_DEEPEST, DENTS_KEPT } = await import('../src/vehicles/Vehicle.ts');
+  const { MODEL_BY_ID } = await import('../src/vehicles/models.ts');
+  const { getAsset, variantOf } = await import('../src/vehicles/assets.ts');
+  const spec = MODEL_BY_ID.get('bancroft_cab')!, variant = variantOf(spec, 3), asset = getAsset(spec, variant), world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+  const car = new Vehicle(world, new THREE.Scene(), asset, variant, { x: 0, y: 0.3, z: 0, yaw: 0 }, 'medium');
+  car.object.updateMatrixWorld();
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const g = asset.lod0;
+  for (let k = 0; k < 150; k++) {
+    const x = (r() * 2 - 1) * g.halfW, z = g.minZ + r() * (g.maxZ - g.minZ);
+    if (k % 3 === 0) car.roofCrush(new THREE.Vector3(x, g.height, z * 0.4), 0.3);
+    else { const p = car.object.localToWorld(new THREE.Vector3(x > 0 ? g.halfW : -g.halfW, 0.6, z)); car.dent(p, 0.2, 0.8, k % 3 === 1 ? { flat: [x > 0 ? -1 : 1, 0, 0] } : undefined); }
+  }
+  let n = 0; while (car.stepDents() && n++ < 9000) { /* all of them */ }
+  let far = 0;
+  const body = (car as unknown as { bodyMesh: import('three').Mesh }).bodyMesh.geometry.getAttribute('position'), rest = asset.lod0.body.getAttribute('position');
+  for (let i = 0; i < rest.count; i++) far = Math.max(far, Math.hypot(body.getX(i) - rest.getX(i), body.getY(i) - rest.getY(i), body.getZ(i) - rest.getZ(i)));
+  console.log(`farthest vertex ${far.toFixed(2)} m, ${n} steps`);
+  assert.ok(far > 0.1 && far <= (DENT_DEEPEST ?? 0.4) + 1e-3, `a vertex moved ${far.toFixed(2)} m`);
+  assert.ok(n <= (DENTS_KEPT ?? 40) * 3 + 3, `${n} steps of denting`);
+  car.dispose();
+});

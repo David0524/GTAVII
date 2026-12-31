@@ -113,6 +113,25 @@ test('a dent, a repair and a mesh swap all reach the drawn mesh', async () => {
   car.dispose();
 });
 
+test('a bumper knocked off and drawn on its own leaves this car and the next one whole', async () => {
+  const RAPIER = (await import('../src/vehicles/rapier')).default; await RAPIER.init();
+  const { Vehicle } = await import('../src/vehicles/Vehicle'), { packVertexBuffers } = await import('../src/render/vertexBuffers');
+  const world = new RAPIER.World({ x: 0, y: -9.8, z: 0 }), scene = new THREE.Scene(), spec = MODELS.find((m) => m.id === 'bancroft')!, v = variantOf(spec, [...Array(60).keys()].find((k) => !variantOf(spec, k).wear.dents)!), asset = getAsset(spec, v);
+  const make = (x: number) => new Vehicle(world, scene, asset, v, { x, y: 1, z: 0, yaw: 0 }, 'low');
+  const reach = (car: { object: THREE.Object3D }) => {
+    scene.updateMatrixWorld(true); let m!: THREE.Mesh; car.object.traverse((o) => { if (o.name === 'car') m = o as THREE.Mesh; });
+    const p = m.geometry.getAttribute('position'); let r = 0; for (let i = 0; i < p.count; i++) r = Math.max(r, Math.abs(p.getX(i)), p.getY(i)); return r;
+  };
+  const car = make(0), whole = reach(car);
+  car.dent({ x: 0.9, y: 1.6, z: 0 }, 0.1); while (car.stepDents()) reach(car);
+  const loose = (c: typeof car) => { assert.ok(c.detachPart('bumperF')); assert.ok(c.detachWheel(0)); for (const d of (c as unknown as { partDebris: { mesh: THREE.Mesh }[] }).partDebris) packVertexBuffers(d.mesh.geometry, 1); };
+  loose(car); assert.ok(reach(car) < whole + 0.45, `the car itself: ${reach(car).toFixed(2)} m`);
+  const fresh = make(5); loose(fresh); assert.ok(reach(fresh) < whole + 0.01, `never dented: ${reach(fresh).toFixed(2)} m`);
+  const next = make(10); assert.ok(reach(next) < whole + 0.01, `the next car: ${reach(next).toFixed(2)} m`);
+  for (const [n, g] of modelParts(asset.lod0)) assert.ok(!(g.getAttribute('position') as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute, `the model's own ${n} is untouched`);
+  car.repair(); assert.ok(reach(car) < whole + 0.01); for (const c of [car, fresh, next]) c.dispose();
+});
+
 test('from the second distance step on, every model is one draw', () => {
   for (const q of ['medium', 'high', 'ultra'] as const) for (const spec of MODELS) {
     const v = variantOf(spec, 3), g = getAsset(spec, v).lod1, set = createMaterialSet(q, staticSetOptions(spec, v, g)).joinedFar;

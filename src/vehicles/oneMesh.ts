@@ -183,7 +183,9 @@ export class OneMesh {
   private take(name: 'position' | 'normal', a: THREE.BufferAttribute, part: number) {
     if (!this.own) { this.own = this.copy(this.base!); this.mesh.geometry = this.own.geo; this.shadow.geometry = this.own.shadow; }
     const to = this.own.geo.getAttribute(name) as THREE.BufferAttribute, start = this.base!.first[part] * 3, len = a.count * 3;
-    (to.array as Float32Array).set((a.array as Float32Array).subarray(0, len), start);
+    // (a part knocked off is packed with its other attributes in one buffer: copied raw, the car became a heap of spikes)
+    if ((a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute) for (let i = 0, o = start; i < a.count; i++) { to.array[o++] = a.getX(i); to.array[o++] = a.getY(i); to.array[o++] = a.getZ(i); }
+    else (to.array as Float32Array).set((a.array as Float32Array).subarray(0, len), start);
     to.addUpdateRange(start, len);
     const { dup, plain } = this.base!;
     if (dup.length) { // the split copies follow
