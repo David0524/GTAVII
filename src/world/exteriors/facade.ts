@@ -799,7 +799,7 @@ export function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec[
   // it stands 5 cm out: closed at both ends, or a slit of sky shows at the corner where the front begins
   k.col = C; for (const e of [0, L]) { const q = e ? [0, -0.12] : [-0.12, 0]; k.poly(M, [[e, y0, q[0]], [e, y0, q[1]], [e, top, q[1]], [e, top, q[0]]], [e ? 1 : -1, 0, 0], [0.92, 0.92, 0.8, 0.8]); }
   k.col = null;
-  k.grime = 0.75; k.box(h(1) < 0.5 ? 'stone' : 'terracotta', -0.05, L + 0.05, top, top + 0.16, -0.3, 0.05, ['back'], 0.9, 0.5);
+  k.grime = 0.75; k.box(w.plain || h(1) < 0.5 ? 'stone' : 'terracotta', -0.05, L + 0.05, top, top + 0.16, -0.3, 0.05, ['back'], 0.9, 0.5);
   if (L < 4 || H < 3.5 || w.plain) return;
   // the painted sign first: windows keep off it
   const ad = L > 9 && H > 7 && h(2) < (w.from > 0 ? 0.6 : 0.2), aw = Math.min(L - 1.6, 13, (H - 2) * 1.9), ah = aw / 2, a0 = h(3) < 0.5 ? 0.8 : L - 0.8 - aw, ay = top - 1.1 - ah;
