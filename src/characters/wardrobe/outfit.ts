@@ -264,8 +264,8 @@ function decent(o: Outfit, seed: number, male: boolean, age: number) {
   // a long coat hangs on the small like a borrowed one, and makes a youth of them from behind (the board of 31 Dec)
   if (who.stature < 1.7 && /raincoat|trench|overcoat/.test(o.outer?.kind ?? '')) o.outer = null;
   { const t = hexToLab(who.skin.tone), q = hexToLab(s.color), d = Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]); if (d < 18) s.color = LEATHER.black;
-    // thin straps show less than a shoe: tan sandals on a fair foot were a bare foot
-    if (s.kind === 'sandal' && d < 45) Object.assign(s, { kind: male ? 'loafer' : bare && age < 60 ? 'pump' : 'slipOn', color: t[0] < 45 ? LEATHER.white : LEATHER.brown, color2: '#2a2018', sole: 0.01, heel: male ? 0.024 : bare && age < 60 ? 0.05 : 0.02, strap: false }); }
+    // straps show less than a shoe whatever their colour: from 4 m a foot in sandals was a bare one (597, 31 Dec)
+    if (s.kind === 'sandal') Object.assign(s, { kind: male ? 'loafer' : bare && age < 60 ? 'pump' : 'slipOn', color: d >= 45 ? s.color : t[0] < 45 ? LEATHER.white : LEATHER.brown, color2: '#2a2018', sole: 0.01, heel: male ? 0.024 : bare && age < 60 ? 0.05 : 0.02, strap: false }); }
 }
 /**
  * Everyday 1974: one loud outfit in ten at most, and then one loud piece with quiet ones; half of the shirts that give up their colour
