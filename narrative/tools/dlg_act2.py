@@ -131,7 +131,7 @@ S("dlg.m12_calloway", "M12 o2. Herald Square lunch counter. Calloway two stools 
   (CAL, "crisp", "Mr. Arce. I've watched you walk past my car four times. Tuna or egg salad?"),
   (T, "flat", "You're the woman in the parked car on Fifth."),
   (CAL, "crisp", "Ruth Calloway. Special Prosecutor's office. Don't look around. Eat."),
-  L("l3b", "npc.counterwoman", "brisk", "He can't eat, hon, he hasn't ordered. Tuna down, hold the lecture!"),
+  L("l3b", "npc.counterwoman", "brisk", "Eat what, hon? Let it get here first. Tuna down, hold the lecture!"),
   (CAL, "crisp", "You collect for Carl Mayhew. Mayhew collects for a lieutenant. Who collects for a lawyer."),
   (CAL, "crisp", "I'm not asking you to be brave, Mr. Arce. I'm asking you to be audible."),
   L("l5b", "npc.counterwoman", "warm", "Coffee? Don't get up. You weren't going to."),
