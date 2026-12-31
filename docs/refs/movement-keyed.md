@@ -454,6 +454,7 @@ No filmed take of either is among the sources we may ship, so `Character.sitDown
 
 - Nobody can stand between a fixed stool and its counter (16 cm): filmed there on 31 December, he stood in the counter. So he backs onto the seat from the aisle, turned 150 degrees from the counter (`Character.stoolSpot`), his feet stay on the floor until he sits, then they leave it and the seat turns under him. Up again the other way.
 - `sitDown(at, 'seat_6', told, counterYaw)`; seen without the game with `sit-sheet.ts --stool 1` (or -1, from the other side).
+- The whole visit in one call: `new LunchVisit(ch, { seat, face, floor, plate, told })` (`src/characters/LunchVisit.ts`), `update(dt)` before `ch.update(dt)` until `done`; `leave()` when something happens.
 - [Est] The turn takes 1.25 s, 1.75 s for the old and heavy. One search on 31 December found no measurement of turning on a seat; the figure is judged by eye.
 - A hand over the counter is always above its top; until the knees come round the hands lie on the thighs.
 - Not solved: the back of a skirt hangs through the seat until she turns; a neighbor's knees are not looked at (choose the side that is free).
