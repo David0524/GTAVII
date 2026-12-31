@@ -94,18 +94,19 @@
     {
       "id": "o6",
       "type": "deliver",
-      "text": "Lose any tail. Money to the Arden",
+      "text": "Carry the club's money to the Arden",
       "item": "item.club_cash",
       "to": "interior.arden_back_stairs",
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "8th Ave & W 40th St"
       },
-      "getaway": {
-        "startHeat": 0,
-        "pursuers": "Lonnie's crew in a two-tone Valmonde",
-        "note": "Act 2 variety (audit): the arcade brawl is traded for a getaway with the club's money. Lose them, then the boiler room."
-      }
+      "thoughts": [
+        {
+          "at": 0.35,
+          "script": "dlg.m11_walk_home"
+        }
+      ]
     },
     {
       "id": "o7",

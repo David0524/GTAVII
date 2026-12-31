@@ -6,3 +6,5 @@ Neither integration (60 conflicts) nor weather's whole branch goes onto the shar
 
 By hand: the first one's conflicts in src/main.ts (both sides stay) and src/render/PostFX.ts (ours, with `this.wet.resolve(color)`), and one double import of registerSection.
 Not in it: weather's steam, clouds, haze and everything after 23 December, 21:01. This is for playing only; the shared set gets the rain from integration.
+
+After these, src/world/Rain.ts alone from weather's newest (ed21aefbb): the first version draws 1500 nearly black drops on Low, and no rain is to be seen in play.

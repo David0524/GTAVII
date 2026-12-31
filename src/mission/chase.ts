@@ -86,6 +86,8 @@ export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: P
   // a driver who waits for him (M15's ice truck) set off from wherever it stood, his own car a block away and a one-way street between them: until he has
   // been behind him once he is not lost, only left; the same for a man on foot, who starts 18 m ahead (after Continue the player may stand anywhere)
   if (!c.had) { if (s.distance <= (c.spec.waits ? c.spec.waits * 1.2 : keep * 0.6)) c.had = true; else return s.distance > keep * (c.spec.waits ? LEFT : LEFT / 2) ? 'lost' : null; }
+  // he leads, and the other comes after him as fast as the traffic lets him: that is not losing him
+  const led = !!c.spec.waits && !!c.dest && Math.hypot(c.dest.x - player.x, c.dest.z - player.z) < Math.hypot(c.dest.x - s.x, c.dest.z - s.z) - 8; if (led && s.distance <= keep * LEFT * 2) { c.last = { x: s.x, z: s.z, t }; return null; }
   if (s.distance > keep * TAIL_SLACK || (s.distance > keep && s.unseenS > TAIL_UNSEEN_S)) return 'lost';
   if (!c.last || Math.hypot(c.last.x - s.x, c.last.z - s.z) > 0.6) c.last = { x: s.x, z: s.z, t };
   if (s.state === 'arrived' || (c.dest && Math.hypot(c.dest.x - s.x, c.dest.z - s.z) < 14)) c.thereT ??= t;
@@ -105,13 +107,15 @@ export function offHim(p: { x: number; z: number }, at: { x: number; z: number }
 const OFF_HIM = 8;
 
 /** one point of a way over the roofs that is built: where it begins and where it leaves him */
-export interface Hop { a: readonly number[]; b: readonly number[] }
+export interface Hop { a: readonly number[]; b: readonly number[]; /** 'roof_gap': a leap, over only once he is down on the other side */ kind?: string }
 /** What of content's `traversal` has to be passed to be over the roofs: up, across and in. The cans and the tank on the way are there for the taking. */
 export const OVER_ROOFS = /^(drop_ladder|fire_escape|roof_jump|hang_drop)$/;
 /** the escape over the roofs: which mark is next (its height too), and how many he has passed. Later ones count at once: who finds another way across has been across */
 export function roofWay(hops: readonly Hop[], n: number, p: { x: number; y: number; z: number }): { n: number; next: { x: number; y: number; z: number } | null } {
   const at = (q: readonly number[]) => Math.hypot(q[0] - p.x, q[2] - p.z) < 2.6 && Math.abs(q[1] - p.y) < 1.6;
-  for (let i = hops.length - 1; i >= n; i--) if (at(hops[i].b)) { n = i + 1; break; }
+  // (in the air over the shaft he is near the far mark as well: who fell began again on the other side)
+  const over = (g: Hop) => { const dx = g.b[0] - g.a[0], dz = g.b[2] - g.a[2], L = Math.hypot(dx, dz) || 1; return p.y > g.b[1] - 0.3 && ((p.x - g.a[0]) * dx + (p.z - g.a[2]) * dz) / L > L - 0.9; };
+  for (let i = hops.length - 1; i >= n; i--) if (at(hops[i].b) && (hops[i].kind !== 'roof_gap' || over(hops[i]))) { n = i + 1; break; }
   const h = hops[n]; if (!h) return { n, next: null };
   // up to where it begins; from there to where it ends
   const q = Math.hypot(h.a[0] - p.x, h.a[2] - p.z) < 2.2 && Math.abs(h.a[1] - p.y) < 1.6 ? h.b : h.a; return { n, next: { x: q[0], y: q[1], z: q[2] } };

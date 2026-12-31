@@ -804,8 +804,8 @@ export class Simulation {
   regulars!: Regulars;
   /** Gameplay: the vendor was robbed etc. (`flee` | `cower`, optionally away from x,z). */
   vendorCommand(vendorId: string, cmd: { type: 'flee' | 'cower'; x?: number; z?: number }): boolean { return this.vendors.command(vendorId, cmd); }
-  /** Gameplay notices: `cartOverturned` (right it, close 2 h), `vendorSale` (serve + make change), `monteFolded` (crew walks off). */
-  vendorNotice(n: { kind: 'cartOverturned' | 'vendorSale' | 'monteFolded'; vendor: string; good?: string }): boolean { return this.vendors.notice(n); }
+  /** Gameplay notices: `cartOverturned` (right it, close 2 h), `vendorSale` (serve + make change), `monteFolded` (crew walks off), `monteScatter` (they bolt; vendor '': the story's game), `monteAhead` (a game on the way of the walker with script id `vendor`, at `share` of it). */
+  vendorNotice(n: { kind: 'cartOverturned' | 'vendorSale' | 'monteFolded' | 'monteScatter' | 'monteAhead'; vendor: string; good?: string; share?: number; from?: string }): boolean { return this.vendors.notice(n); }
   private parked!: ParkedCars;
   /**
    * Parked cars along the kerbs within r of (x, z): static instances for the traffic renderer. Deterministic

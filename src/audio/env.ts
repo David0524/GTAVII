@@ -40,6 +40,12 @@ export interface Env {
   recordings: boolean;
   /** The player is holding an open umbrella (rain on its canopy, heard from under it). */
   umbrella: boolean;
+  /** The furnished room's content id ('interior.corwin_lobby'), when the player is in one. */
+  interiorId?: string | null;
+  /** 0..1 how far the listener is under an outdoor cover (eased), and what the rain lands on over their head. */
+  cover: number; coverKind: 'canvas' | 'solid';
+  /** The listener is under Grand Central's whispering arches (dialogue from the far corner carries). */
+  whisperingArch?: () => boolean;
   /** 0..1 how much the listener is in a park (set by the ambience mix). */
   parkWeight?: number;
 }

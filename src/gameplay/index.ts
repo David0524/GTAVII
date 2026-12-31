@@ -39,7 +39,7 @@ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
 import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor } from './combat/aim';
-import { Lesson, LESSON_HURT, roundsFor } from './combat/lesson';
+import { Lesson, LESSON_HURT, ROUNDS_NAMED, roundsFor } from './combat/lesson';
 import { CombatAI, PATIENCE, PATIENCE_LEARN, LEARN_WARN, PATIENCE_MISS, type Faction, type CombatTarget, type Agent } from './combat/ai';
 import { Gun, NEUTRAL_MODS, type ShooterMods, type ShotRay } from './combat/weapons';
 import { humanoidHitbox, resolveShots, type ActorHitbox, type ShotResult, type TyreShape } from './combat/ballistics';
@@ -237,6 +237,8 @@ class LazyAimTarget implements AimTarget {
 }
 
 const BEAT_COP = /^npc\.(beat_cop|police_officer|mounted_officer)$/;
+/** what a counter puts before whoever just sits down */
+const DAILY_PLATE: readonly string[] = ['item.diner_meal'];
 export class Gameplay {
   readonly reg: Registry;
   /** Run seed (?seed=N via the engine, default 0x1974): the shared Rng and the numbers game draw from it, so a bot run's seed reproduces every roll. */
@@ -1101,6 +1103,8 @@ export class Gameplay {
       this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
       a.level = C.o.level; if (C.o.mode === 'takedown' && a.gun) { a.holdUp = true; a.patience = (C.o as { tutorial?: unknown }).tutorial ? PATIENCE_LEARN : PATIENCE; if ((C.o as { tutorial?: unknown }).tutorial) a.warnAt = LEARN_WARN; }
       if ((C.o as { tutorial?: unknown }).tutorial && C.o.level === 'easy' && (C.o.mode === 'takedown' || C.o.mode === 'melee')) { a.lesson = new Lesson(roundsFor(w.length)); const mf = this.melee.fighters.get(id); if (mf) mf.profile = { ...mf.profile, speed: mf.profile.speed * 0.62 }; } // (blows that can be read)
+      // a man of the story who comes alone with his fists stands five exchanges and has something to say between them (M8: Lonnie was down after four blows in three seconds)
+      else if (C.o.mode === 'melee' && w.length === 1 && t.character) a.lesson = new Lesson(ROUNDS_NAMED);
       // they have come for him: they face him and know he is there (M2's movers stood with their backs to him, and let him stand)
       { const p = this.player!.position(), dx = p[0] - a.pos[0], dz = p[2] - a.pos[2]; if (Math.hypot(dx, dz) < (marked || C.wave ? 30 : 9) && Math.abs(a.pos[1] - p[1]) < 3) { a.yaw = Math.atan2(-dx, -dz); a.lastKnown = [p[0], p[2]]; if (a.state === 'idle') a.state = 'alert'; } }
       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
@@ -1236,7 +1240,7 @@ export class Gameplay {
     return !a.alive || a.knockedOut || a.state === 'down' || a.state === 'dead' || a.state === 'surrender' || a.state === 'flee' || !!a.wounded;
   }
   /** The objective's progress: done, failed (reason), and who's still up. Advances waves and the survive clock. */
-  combatObjectiveState(): { squad: string; mode: string; alive: number; out: number; wave: number; waves: number; elapsed: number; remaining: number | null; done: boolean; failed: string | null } | null {
+  combatObjectiveState(): { squad: string; mode: string; gone?: number; alive: number; out: number; wave: number; waves: number; elapsed: number; remaining: number | null; done: boolean; failed: string | null } | null {
     const C = this.combatObj; if (!C) return null;
     const out = C.ids.filter((id) => this.fighterOut(id)).length, alive = C.ids.length - out;
     const elapsed = this.time - C.start;
@@ -1261,14 +1265,20 @@ export class Gameplay {
       }
     }
     const left = C.ids.length - C.ids.filter((id) => this.fighterOut(id)).length;
-    return { squad: C.squad, mode: C.o.mode, alive: left, out: C.ids.length - left, wave: C.wave + 1, waves: C.waves.length, elapsed: +elapsed.toFixed(1),
+    let hp = 0, max = 0; for (const id of C.ids) { const h = this.healthSys.state(id); max += h?.maxHp ?? 1; hp += h && !this.fighterOut(id) ? Math.max(0, h.hp) : 0; }
+    return { squad: C.squad, mode: C.o.mode, /** how much of their strength is gone, 0 to 1 (a line in the middle of a fight) */ gone: max ? +(1 - hp / max).toFixed(3) : 0, alive: left, out: C.ids.length - left, wave: C.wave + 1, waves: C.waves.length, elapsed: +elapsed.toFixed(1),
       remaining: C.o.mode === 'survive' && C.o.durationSec ? Math.max(0, +(C.o.durationSec - elapsed).toFixed(1)) : null, done: C.done, failed: C.failed };
   }
   /** Clear the objective. Fighters still standing (not down, not surrendered) leave the scene. */
   /** the weapon the step put in his hand, and what he had there before */
   private drew: { now: string; was: string } | null = null;
+  /** those of the fights that are over who still live: beaten, or on their knees */
+  private beaten: string[] = [];
+  /** the story is somebody else's now, and the picture is black: they are gone (two of Prentiss's men still crouched in Herald Square among the marchers, M28) */
+  sweepBeaten() { for (const id of this.beaten) { const h = this.healthSys.state(id); if (!h || h.dead || this.combatObj?.ids.includes(id)) continue; this.ai.remove(id); this.melee.remove(id); this.healthSys.remove(id); this.actors.delete(id); } this.beaten = []; }
   endCombatObjective() {
     const C = this.combatObj; if (!C) return;
+    this.beaten.push(...C.ids);
     // what was drawn for him is put away for him: Teddy walked on with the revolver out, everybody on the street reported it, and the police never let go
     // (mission play: M26, after the firebug's crew)
     if (this.drew && this.pc.weapon === this.drew.now) { this.setAiming(false); this.setFiring(false); this.equip(this.drew.was); } this.drew = null;
@@ -2026,10 +2036,10 @@ export class Gameplay {
     return true;
   }
   /** a plate at the counter, eaten where he sits (engine/sitMeal): paid when it comes; false: he hasn't the money, or they don't serve it */
-  mealPrice(shop: string): number | null { return this.reg.shops.has(shop) ? this.shops.price(shop, 'item.diner_meal') : this.reg.items.get('item.diner_meal')?.price ?? null; }
-  counterMeal(shop: string): boolean { const lead = this.player?.lead, price = this.mealPrice(shop); return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
+  mealPrice(shop: string, of: readonly string[] = DAILY_PLATE): number | null { let sum = 0; for (const i of of) { const p = this.reg.shops.has(shop) && this.reg.shops.get(shop)!.stock.some((q) => q.item === i) ? this.shops.price(shop, i) : this.reg.items.get(i)?.price ?? null; if (p === null) return null; sum += p; } return sum; }
+  counterMeal(shop: string, of?: readonly string[]): boolean { const lead = this.player?.lead, price = this.mealPrice(shop, of); return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
   /** and what it gives, bite by bite: together what the bought plate gives */
-  mealBite(share: number) { if (this.player) this.healthSys.treat(this.player.id, { heal: (this.reg.items.get('item.diner_meal')?.heal ?? 40) * share, stopBleeding: share > 0, wearRelief: 0.5 * share }); }
+  mealBite(share: number, of: readonly string[] = DAILY_PLATE) { if (this.player) this.healthSys.treat(this.player.id, { heal: of.reduce((a, i) => a + (this.reg.items.get(i)?.heal ?? (of === DAILY_PLATE ? 40 : 0)), 0) * share, stopBleeding: share > 0, wearRelief: 0.5 * share }); }
   /** what he has put down himself, where it lies */
   readonly loose: { id: string; item: string; qty: number; x: number; z: number; gun?: GunState }[] = [];
   private looseN = 0;

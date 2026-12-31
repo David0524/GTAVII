@@ -50,7 +50,13 @@
       "type": "goto",
       "text": "Flower District, W 28th St at dawn",
       "to": "loc.moretti_flowers",
-      "radius": 20
+      "radius": 20,
+      "thoughts": [
+        {
+          "at": 0.7,
+          "script": "dlg.m10_walk_flowers"
+        }
+      ]
     },
     {
       "id": "o2",
@@ -129,7 +135,15 @@
       "id": "o5",
       "type": "enter_interior",
       "text": "Bring it to Mayhew, the Shamrock Rail",
-      "marker": "interior.shamrock_rail"
+      "marker": "interior.shamrock_rail",
+      "thoughts": [
+        {
+          "at": 0.4,
+          "script": "dlg.m10_walk_rail"
+        }
+      ],
+      "cutTo": "8th Ave & W 31st St",
+      "cutAt": 0.55
     },
     {
       "id": "o6",

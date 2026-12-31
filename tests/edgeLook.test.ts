@@ -1,7 +1,7 @@
 /** Before a leap the camera looks down into the shaft (M8). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createEdgeLook, edgeAhead, OWN, TILT } from '../src/engine/edgeLook';
+import { createEdgeLook, createTopView, edgeAhead, OWN, TILT, VIEW_S } from '../src/engine/edgeLook';
 
 // the shaft beside the Arden: from the wing (x -933) west to the lower roof, camera yaw 90 degrees looks along -x
 const gap = { kind: 'roof_gap', a: [-932.85, 17.1, -1285.8], b: [-935.6, 16, -1285.8], w: 24 }, W = Math.PI / 2, at = (x: number, y = 17.1, z = -1285) => ({ x, y, z });
@@ -23,3 +23,10 @@ test('his own look is his: nothing is added, and nothing is taken back', () => {
   let sum = 0; for (let t = 0.1; t < OWN - 0.2; t += 0.1) sum += c.update(0.1, t + 0.1, at(-931.5), W, [gap]); assert.equal(sum, 0);
 });
 test('no gap, no tilt: a stair, a ladder or a hatch on the way does nothing', () => { const c = createEdgeLook(); assert.equal(c.update(1, 9, at(-931.5), W, [{ ...gap, kind: 'hatch' }]), 0); assert.equal(c.update(1, 9, at(-931.5), W, null), 0); });
+
+test('up on the roof the street below is shown once, for two seconds; not when he looks round himself, nor again after a Retry up there', () => {
+  const c = createTopView(), p = { x: -928, y: 17.1, z: -1298 }, sweep = { x: -870, y: -1, z: -1329 }, run = (up: string | null, looked = 9) => { let n = 0; for (let t = 0; t < 5; t += 0.1) if (c.update(0.1, looked, up, sweep, p)) n++; return n / 10; };
+  assert.equal(run(null), 0, 'on the stairs'); assert.ok(Math.abs(run('m8#4') - VIEW_S) < 0.15); assert.equal(run('m8#4'), 0, 'once'); assert.equal(run(null), 0); assert.equal(run('m8#4'), 0, 'not again');
+  const d = createTopView(); assert.ok(d.update(0.1, 9, 'a', sweep, p)); assert.equal(d.update(0.1, 0, 'a', sweep, p), null, 'he looks round'); assert.equal(d.update(0.1, 9, 'a', sweep, p), null);
+  const v = createTopView().update(0.1, 9, 'b', sweep, p)!; assert.ok(v.eye.z > -1297.8 && v.eye.y > p.y + 2, 'over the roof, behind her'); assert.ok(v.at.y < p.y - 2, 'and down into the street'); assert.equal(createTopView().update(0.1, 9, 'c', null, p), null, 'nobody there: nothing');
+});

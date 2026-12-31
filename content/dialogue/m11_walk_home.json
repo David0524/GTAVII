@@ -1,0 +1,12 @@
+{
+  "id": "dlg.m11_walk_home",
+  "context": "M11 o6, carrying the club's money from 42nd St to the Arden. Nobody is behind her. It plays while she walks. Delphine's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Nobody behind me. I'll look again at Fortieth. Looking's free."
+    }
+  ]
+}

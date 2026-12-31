@@ -1,8 +1,7 @@
 diff --git a/src/main.ts b/src/main.ts
-index c0b1ed469..3b32a1aa5 100644
 --- a/src/main.ts
 +++ b/src/main.ts
-@@ -60,6 +60,7 @@ import { lightShaft } from './render/lightShaft';
+@@ -64,6 +64,7 @@
  import { materialLibrary } from './render/MaterialLibrary';
  import { lightPropsByVolume } from './render/irradianceVolume';
  import { RoomFood } from './food/RoomFood';
@@ -10,7 +9,7 @@ index c0b1ed469..3b32a1aa5 100644
  import { createCombatantBodies } from './engine/CombatantBodies';
  import { createCastBodies, type CastHandle } from './engine/CastBodies';
  import { createCastStage, type StageBody } from './engine/CastStage';
-@@ -462,7 +463,7 @@ async function main() {
+@@ -471,7 +472,7 @@
    let randomT = 0;
    let parkedModelW: ((vclass: string, variant: number) => number | undefined) | null = null;
    // the arrival pass waits for vehicles' warm provider (vehicles 8b1ea442: all of its work behind the card)
@@ -19,7 +18,7 @@ index c0b1ed469..3b32a1aa5 100644
    if (sim) void afterTitle.then(async () => {
      const vf = createVehicleFactory({ quality: quality.name, renderer });
      parkedModelW = (vc, v) => { try { return MODEL_BY_ID.get(vf.resolve(vc as never, v).modelId)?.W; } catch { return undefined; } };
-@@ -476,7 +477,9 @@ async function main() {
+@@ -485,7 +486,9 @@
        seat: (m, passenger) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }) => void }).setSeat?.(m, { hip: true, ...(passenger ? { clip: 'sit' } : {}) }); },
        wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
      });
@@ -30,7 +29,7 @@ index c0b1ed469..3b32a1aa5 100644
        reach: CART_REACH[quality.name] ?? 125, ground: (x, z) => physics.ray(x, heightAt(x, z) + 0.75, z, 0, -1, 0, 1.5) !== null,
        game: () => gp?.g ?? null });
      traffic = vf.createTrafficRenderer(quality.name === 'low' ? 100 : 160);
-@@ -2452,6 +2455,7 @@ async function main() {
+@@ -2461,6 +2464,7 @@
        // ...standing at idle, not in the bind A-pose (vehicles' board shots via setCamera; any camera-only mode)
        if (!driving?.driving) { body.setLocomotion({ ...bodyLoco(), velocity: [0, 0, 0], grounded: true }); guard.run('player body', () => body.update(dt)); }
      }
@@ -38,69 +37,3 @@ index c0b1ed469..3b32a1aa5 100644
      input.endFrame();
      prof.mark('player+physics+gameplay');
      director.update(dt);
-diff --git a/src/vehicles/props/VendorProps.ts b/src/vehicles/props/VendorProps.ts
-index 1d734b245..f22955fbb 100644
---- a/src/vehicles/props/VendorProps.ts
-+++ b/src/vehicles/props/VendorProps.ts
-@@ -105,6 +105,9 @@ export class VendorProps {
-   }
-   private emit<K extends keyof EventMap>(type: K, e: EventMap[K]) { this.listeners.get(type)?.forEach((cb) => (cb as (x: EventMap[K]) => void)(e)); }
- 
-+  /** Told every frame about each cart: `on` is what its wares lie on (null: closed, tipped over, half a cart, or gone). The food is drawn by src/food/CartFood.ts. */
-+  wares: ((id: string, prop: VendorPropId, on: THREE.Object3D | null, umbrella: ReturnType<typeof umbrellaOf>) => void) | null = null;
-+
-   get count() { return this.items.size; }
-   get liveGoods() { return this.goods.length; }
- 
-@@ -181,6 +184,7 @@ export class VendorProps {
-       // visuals follow the body
-       it.object.position.set(p.x, p.y, p.z);
-       it.object.quaternion.copy(_q);
-+      this.wares?.(it.view.id, it.view.prop, it.view.open && !it.tipped && !it.view.dress?.half ? it.object : null, it.view.umbrella ? umbrellaOf(VENDOR_SPECS[it.view.prop], it.view.dress) : null);
-       // contact shadow on the ground under the prop, faded when it is lifted or on its side
-       const yaw = Math.atan2(2 * (_q.w * _q.y + _q.x * _q.z), 1 - 2 * (_q.y * _q.y + _q.z * _q.z));
-       it.shadow.position.set(p.x, it.groundY + 0.012, p.z);
-@@ -523,6 +527,7 @@ export class VendorProps {
-   }
- 
-   private destroy(it: Item) {
-+    this.wares?.(it.view.id, it.view.prop, null, null);
-     this.world.removeRigidBody(it.body);
-     it.object.removeFromParent(); it.shadow.removeFromParent();
-     it.shadow.geometry.dispose(); it.shadowMat.dispose();
-diff --git a/src/vehicles/props/vendorModels.ts b/src/vehicles/props/vendorModels.ts
-index afdc14f88..1ecd997ea 100644
---- a/src/vehicles/props/vendorModels.ts
-+++ b/src/vehicles/props/vendorModels.ts
-@@ -286,7 +286,7 @@ export function buildVendorProp(spec: VendorPropSpec, lod: 0 | 1, open = true, w
-       // steam table: hinged lids (open: tilted up), wells, condiment bottles
-       for (const [k, z] of [[0, -0.35], [1, 0.05]] as const) {
-         if (open) b.box('chrome', -0.05, h + 0.06, z - 0.14, 0.6, 0.01, 0.3, 0, -1.1); else b.box('chrome', 0, h - 0.04, z, 0.62, 0.02, 0.34);
--        b.box('under', 0, h - 0.055, z, 0.56, 0.01, 0.3); void k;
-+        b.box('under', 0, h - 0.055, z, 0.53, 0.01, 0.29); void k;
-       }
-       for (const [x, c] of [[0.2, 'paint2'], [0.28, 'headlamp']] as const) b.add(c === 'paint2' ? 'paint2' : 'indicator', new THREE.CylinderGeometry(0.03, 0.03, 0.18, lod === 0 ? 10 : 5), new THREE.Matrix4().makeTranslation(x, h + 0.03, 0.42));
-       wheel(b, 0, 0.3, -l / 2 + 0.3, 0.3, 0.05, 12, lod);
-@@ -298,10 +298,9 @@ export function buildVendorProp(spec: VendorPropSpec, lod: 0 | 1, open = true, w
-     case 'cart_pretzel': {
-       body(b, 'paint', 0, 0.35, 0.85, 0, w, l);
-       b.box('chrome', 0, 0.86, 0, w + 0.02, 0.02, l + 0.02);
--      // glass display case with a chrome frame
--      b.box('glass', 0, 0.98, -0.05, w - 0.1, 0.22, l - 0.25);
-+      // display case: a chrome frame; its clear panes and the pretzels in it are src/food/CartFood.ts (car glass is too dark to see them through)
-       for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('chrome', sx * (w / 2 - 0.05), 0.98, -0.05 + sz * (l / 2 - 0.125), 0.02, 0.24, 0.02);
--      b.box('chrome', 0, 1.1, -0.05, w - 0.08, 0.015, l - 0.23);
-+      for (const s of [-1, 1]) { b.box('chrome', s * (w / 2 - 0.05), 1.1, -0.05, 0.02, 0.015, l - 0.23); b.box('chrome', 0, 1.1, -0.05 + s * (l / 2 - 0.125), w - 0.08, 0.015, 0.02); }
-       wheel(b, 0, 0.32, -l / 2 + 0.3, 0.32, 0.05, 12, lod);
-       for (const sx of [-1, 1]) b.box('trim', sx * (w / 2 - 0.06), 0.18, l / 2 - 0.15, 0.04, 0.36, 0.04);
-       handle(b, w, l / 2, 0.92);
-@@ -341,7 +340,8 @@ export function buildVendorProp(spec: VendorPropSpec, lod: 0 | 1, open = true, w
-         b.add('trim', new THREE.SphereGeometry(0.035, 8, 4), new THREE.Matrix4().makeTranslation(-0.12, h + 0.42, z));
-         b.box('trim', 0.0, h + 0.06, z, 0.05, 0.03, 0.03);
-       }
--      b.box('glass', 0.12, h + 0.08, 0.3, 0.4, 0.14, 0.5);
-+      for (const sx of [-0.08, 0.32]) { b.box('chrome', sx, h + 0.15, 0.3, 0.012, 0.012, 0.5); for (const sz of [0.05, 0.55]) b.box('chrome', sx, h + 0.06, sz, 0.012, 0.18, 0.012); }
-+      for (const sz of [0.05, 0.55]) b.box('chrome', 0.12, h + 0.15, sz, 0.4, 0.012, 0.012);   // the hood's frame; clear panes: src/food/CartFood.ts
-       wheel(b, 0, 0.3, -l / 2 + 0.3, 0.3, 0.05, 12, lod);
-       for (const sx of [-1, 1]) b.box('trim', sx * (w / 2 - 0.06), 0.18, l / 2 - 0.15, 0.04, 0.36, 0.04);
-       handle(b, w, l / 2, 0.95);

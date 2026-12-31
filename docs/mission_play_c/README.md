@@ -22,11 +22,13 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 | **M23** | **passed**, Low: run 22 (set aa67fdcd0), every step played, quit on Penn's platform and Continue, second choice; first choice in run 20 |
 | **M24** | **passed**, Low: run 19 (set 8), every step played, fight won at the first try with the guard, every picture right. "Refuse", Retry, quit in o3 and Continue: run 18 |
 | **M26** | **passed**, Low: run 14, every step played, fight and chase won at the first try, every speaker in the picture. Quit and Continue: run 8; arrested, Retry: run 12 |
-| M25 | run 4: every step played, Kearney seen. Not passed: the film's car without a body in s1 and s2 (UI has fixed it, 788efcfa6), rain not in the set |
+| **M25** | **passed**, Low, on the merged set (459a3347f and before: fbf9a3c18): run n25_1, every step played, rain and a wet street in play and in the film (`img/m25_wet_street_low.jpg`, `img/m25_rain_film_low.jpg`), Kearney and Mayhew seen in every line. Other choice, quit and Continue: runs 3 to 7 |
 | **M27** | **passed**, Low: run 11, every step played, locker fight won at the first try (health 90 to 61). Other choice, quit at the lockers and Continue: run 7; Retry: runs 5, 8, 10. On Low Delphine stays dark indoors (no spare lamp there); on Medium she can be read (run m27_med) |
-| M28 | run 7 (Low): every step in one run, fight won at the first try, the march passes Nick, the square is full. Second choice: run 5; Retry: runs 2, 3, 5, 6. Still to play: quit and Continue |
-| M29 | "keep it" (run b3) and "the paper" (b2) right. "Burn it" and "Calloway" to be played again after c55 and c56. Quit in the fight and Continue: run 2; Retry: run 1 |
-| M30 to M32 | not played yet |
+| M28 | run n28_1 on the merged set: fight lost, Retry, won; both cloths open behind Mrs. Pruitt, the crowd listens (`img/m28_square_new_set.jpg`). Not passed: on this set the six lines of the walk up Broadway are not spoken (being looked into). Run 13 before the merge had everything. Lost fight on screen: run lost2; second choice: run 10; quit: run 8 |
+| **M29** | **passed**, Low: run d5, ledger burned, every step played, the talk at the boiler; first try of the fight lost, Retry, won. "Calloway": run b1, "the paper": b2, "keep it": b3. Quit in the fight and Continue: run 2 |
+| M30 | every step played with all three choices: sell (run 3), keep, with a quit in o4 and Continue (run 4), the council (run 5). Open: in the film Nick holds an arm straight up in "I keep it" (`img/m30_s6b_arm.jpg`), with UI |
+| **M31** | **passed**, Low: run 6, "merge with the kye", every step played, every speaker in the picture, the talks at the table in the back room. The shop: run 1; "keep the club moving", quit and Continue: run 5. Lost and Retry: not played (Lonnie alone has never won) |
+| M32 | all four ledger endings played whole, no step skipped: burned (run b2), Calloway (s2), kept (k2), the paper (p2); the fight won at the first try in all four. Open: Continue after a quit in Penn put Delphine on the street above it (c63, playing again); the pretzel |
 
 ## Found so far (24 Dec)
 - M23 runs 1 and 2: the job did not begin, and the fault was in my save: M23 had begun by itself while the save was being made, so it was saved as "active" with
@@ -160,6 +162,23 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
 - M28 o2b: crowbars against fists at "hard" was won once in five first tries; the step has a level of its own now ("normal").
 - M29 o4 happened "here", wherever he stood: Lisle in the dark street, Gus on the sidewalk, nobody at the Shamrock. It is in the room of the ending he chose now (c56). Calloway stands by her sedan (c55).
 - M25 with weather's rain of 23 December (testcopy/): streaks in the film. Kearney was behind his typewriter for four lines (c54, c56, playing now).
+
+## 30 December, evening: M28 runs 8 and 9, M29 b1 and d4, M30 run 3, M31 runs 1 and 2, M32 runs 1 and 3, Low
+
+- M28 9: a man stood before the bedsheet's HOME for the whole talk: when the crowd gathered, the two who hold it walked apart (6.4 m). The cloths get their places first now, nobody between them and her (c60, headless check in tools/sim/march.ts).
+- M29 d4: "Burn it" played in the basement; the bot circled in the lobby over the boiler, because its way down turns back under the floor it stood on (legs.cjs).
+- M31 2: Delphine in the dining room, Mi-sook in the back room behind the wall. o4, o5 and M23 o10 name the room (`room: "back"`); a locked door to it opens for the job.
+- M32 3: the lead switched to was put on the first free place of the whole station, a dark subway platform; she fell on the tracks and could not get out (c62). The bot paced the cutting floor, 71 m up, for seven minutes before it learned to leave a building for the car.
+- The brown-orange of M28's pictures is the old build. The same moment on KIT (ec4861d42), 10 in the morning: blue sky, gray stone (`img/m28_walk_old_build_and_kit.jpg`). KIT has no march yet.
+- An M31 run was started twice over the same folder and is void (mine).
+
+## 31 December: the merge with gameplay's next set (gray stone, blue sky, rain), side jobs
+
+- The crowd of M28: both cloths on her far side, nobody between Nick and her, room round him (c60, c64, c65). When the crowd set off for her from two streets away it was lost on the way.
+- Continue under the street: he was let go behind the title and lifted to the street (c65); the save knows his building now, because Penn's doors are 40 m from its middle.
+- Two keys on one: "Wait" at Carmen's kitchen table and the diner's menu before Takis took E together with the talk. Whoever has a job to offer wins now (c66).
+- Side jobs: a talk set somewhere in the street waits until he is there (Fire-Escape Gardens: over 700 m from her stand).
+- The failed card went away by itself after 14 s and the mission with it; UI has fixed it.
 
 ## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each; before set 5, whose rules changed them)
 

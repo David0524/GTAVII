@@ -59,7 +59,7 @@ ROWS = """
 10 o6 | interior.shamrock_rail | carl_mayhew: at the bar with the envelopes, stand
 11 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand
 11 o3 | interior.royal_cafeteria | tina_mercado: slot:tina_mercado, sit; lonnie_gage: at the window, then the table, stand
-11 o5 | loc.bauer_arcade | ray_bauer: in the arcade doorway, lean
+11 o5 | loc.bauer_arcade | ray_bauer: in the arcade doorway, stand
 11 o7 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
 12 o0 | loc.corwin_hotel | -
 12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit; npc.counterwoman: behind the counter, stand
@@ -292,7 +292,7 @@ def left_at(m, o):
     """Where the step before a dialogue leaves the player; None when it can't be known from the data."""
     os = m["objectives"]
     for p in reversed(os[:os.index(o)]):
-        at = p.get("cutTo") or p.get("to") or p.get("marker") or p.get("at")
+        at = (p.get("type") != "enter_interior" and p.get("cutTo")) or p.get("to") or p.get("marker") or p.get("at")
         if at:
             return at.split(", ")[0]
         if p["type"] in LOOSE or p["type"] == "chase":

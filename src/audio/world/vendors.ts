@@ -19,6 +19,7 @@ import type { Vec3 } from '../config';
 import type { Voice } from '../core/voices';
 import { bufferSource, workletSource } from '../synth/live';
 import { hyp } from '../core/hyp';
+import { dayPart } from './dayPart';
 
 /** Types from content/vendors.json, plus the ice-cream truck from the brief. */
 export type VendorType = 'hot_dog' | 'pretzel_knish' | 'italian_ice' | 'nut_roaster' | 'coffee_cart' | 'fruit_stand' | 'flower_stand' | 'newsstand' | 'shoeshine' | 'peddler' | 'monte' | 'ice_cream_truck';
@@ -68,7 +69,7 @@ export interface VendorHandle {
   remove(): void;
 }
 
-interface Vendor { queue?: number; lastSale?: number; simDriven?: boolean; id: string; type: VendorType; spec: TypeSpec; at: Vec3; speed: number; open: boolean; loops: Voice[]; nextCall: number; nextFx: number; burst: number; rattleT: number }
+interface Vendor { /** game minutes when it opened today (null: met mid-shift) */ openedAt?: number | null; state?: string; queue?: number; lastSale?: number; simDriven?: boolean; id: string; type: VendorType; spec: TypeSpec; at: Vec3; speed: number; open: boolean; loops: Voice[]; nextCall: number; nextFx: number; burst: number; rattleT: number }
 
 /** The parts of the sim's VendorView audio reads. */
 export interface VendorViewLike { id: string; kind: string; state: string; cartX: number; cartZ: number; open: boolean; queue?: number }
@@ -82,7 +83,7 @@ export class Vendors {
   private handles = new Map<string, VendorHandle>();
   private sim: VendorSim | null = null;
   private lastSpill = new Map<string, number>();
-  stats = { vendors: 0, loops: 0, calls: 0, sales: 0, spills: 0, queueWalla: 0 };
+  stats = { vendors: 0, loops: 0, calls: 0, sales: 0, spills: 0, queueWalla: 0, daily: 0 };
 
   constructor(private env: Env, private bark: Bark) {}
 
@@ -129,7 +130,7 @@ export class Vendors {
       const cx = e.cart?.x ?? e.x, cz = e.cart?.z ?? e.z; this.add(e.id, e.kind, [cx, y(cx, cz), cz]);
       const v = this.list.get(e.id)!; v.simDriven = true; if (e.arriving) v.open = false; // cooking starts when the cart is set up
     });
-    sim.on('vendorOpened', (e) => { const v = this.list.get(e?.id); if (v) v.open = true; });
+    sim.on('vendorOpened', (e) => { const v = this.list.get(e?.id); if (v) { v.open = true; v.openedAt = this.env.clock.minutes; } });
     sim.on('vendorGone', (e) => this.remove(e?.id));
     sim.on('vendorCall', (e: { id: string; kind: string }) => this.call(e.id));
     sim.on('vendorShout', (e) => h(e)?.react('traffic'));
@@ -155,7 +156,13 @@ export class Vendors {
     const v = this.list.get(id); if (!v || !v.spec.call || !v.open) return;
     const now = this.env.ctx.currentTime, LP = this.env.vm.listener.position, lx = LP[0], lz = LP[2];
     if (hyp(v.at[0] - lx, v.at[2] - lz) > CALL_RANGE || now - this.lastCall < CALL_GAP) return;
-    this.lastCall = now; this.stats.calls++; void this.bark('vendor_calls', v.spec.call, () => [v.at[0], v.at[1] + 1.6, v.at[2]]);
+    this.lastCall = now; this.stats.calls++; this.speakUp(v);
+  }
+  /** Rain and a blackout take the place of the usual call; the first hour now and then. Without such a line: the usual one. */
+  private speakUp(v: Vendor) {
+    const env = this.env, at = (): Vec3 => [v.at[0], v.at[1] + 1.6, v.at[2]], part = dayPart({ power: env.power(v.at[0], v.at[2]), rain: env.weather.rain, minutes: env.clock.minutes, openedAt: v.openedAt ?? null }), usual = () => this.bark('vendor_calls', v.spec.call!, at);
+    if (!part || (part === 'morning' && env.rng.next() < 0.5)) { void usual(); return; }
+    void this.bark('daily_change', `${v.type}.${part}`, at).then((ok) => { if (ok) this.stats.daily++; else void usual(); });
   }
 
   /** Cart positions and open state from the sim's views (pushed carts move; speed from the frame delta). */
@@ -166,7 +173,9 @@ export class Vendors {
       const d = hyp(w.cartX - v.at[0], w.cartZ - v.at[2]);
       v.speed = dt > 0 && d < 5 ? v.speed * 0.8 + 0.2 * (d / dt) : 0;
       v.at[0] = w.cartX; v.at[2] = w.cartZ; if (d > 0.01) v.at[1] = this.ground(w.cartX, w.cartZ);
-      v.open = w.open; v.queue = w.queue ?? 0;
+      // Packing up for the day: the last of it is sold.
+      if (w.state === 'closing' && v.state !== 'closing' && v.state !== undefined && this.env.weather.rain <= 0.15 && d < CALL_RANGE) { const l = this.env.vm.listener.position; if (hyp(v.at[0] - l[0], v.at[2] - l[2]) < CALL_RANGE) void this.bark('daily_change', `${v.type}.sold_out`, () => [v.at[0], v.at[1] + 1.6, v.at[2]]).then((ok) => { if (ok) this.stats.daily++; }); }
+      v.state = w.state; v.open = w.open; v.queue = w.queue ?? 0;
     }
   }
 
@@ -193,7 +202,7 @@ export class Vendors {
       }
       if (v.spec.call && !v.simDriven && now >= v.nextCall) {
         v.nextCall = now + v.spec.callEvery * r.range(0.6, 1.5);
-        if (d < CALL_RANGE && now - this.lastCall > CALL_GAP) { this.lastCall = now; this.stats.calls++; void this.bark('vendor_calls', v.spec.call, () => [v.at[0], v.at[1] + 1.6, v.at[2]]); }
+        if (d < CALL_RANGE && now - this.lastCall > CALL_GAP) { this.lastCall = now; this.stats.calls++; this.speakUp(v); }
       }
     }
     this.stats.loops = loops;

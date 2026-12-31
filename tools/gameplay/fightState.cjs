@@ -1,0 +1,16 @@
+// fightState.cjs <built tree>: M2 o4b begun by debug in Mr. Hollis's room, Teddy walked (put) from there to the middle of the corridor, where he stands and is beaten; every half
+// second: is he in a doorway, what the fight says of itself, and who of it is in the world. A look at the state of a fight, not a play test.
+const { chromium } = require('playwright'), { spawn } = require('child_process'); const [T] = process.argv.slice(2), PORT = 4990 + Math.floor(Math.random() * 9);
+(async () => { const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: T, stdio: 'ignore', detached: true }), kill = () => { try { process.kill(-srv.pid); } catch {} }; process.on('exit', kill);
+  for (let i = 0; i < 80; i++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 500)); }
+  const b = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } }), w = (ms) => p.waitForTimeout(ms);
+  p.on('console', (m) => { if (/combat|mission\]/.test(m.text())) console.log('  console:', m.text().slice(0, 200)); });
+  await p.goto(`http://localhost:${PORT}/?webgl=1&quality=low&dpr=0.5&seed=1974&title=0&time=21:15&at=-282,-668,0`, { timeout: 180000 }); await p.waitForFunction(() => window.__T74?.player?.active && window.__T74.missions, null, { timeout: 150000, polling: 1000 }); await w(8000);
+  const put = (x, y, z) => p.evaluate(([x, y, z]) => window.__T74.player.teleport(x, y, z, 0), [x, y, z]);
+  const look = () => p.evaluate(() => { const T = window.__T74, g = T.gameplay.g, m = T.missions, a = m.active, P = T.player.pos, C = g.combatObjectiveState?.(); return JSON.stringify({ t: +g.time.toFixed(1), at: [P.x, P.y, P.z].map((v) => +v.toFixed(1)), cell: T.interiors?.inside(P.x, P.y + 0.2, P.z)?.cell ?? null, step: a?.def.objectives[a.idx]?.id ?? null, held: +(a?.heldT ?? 0).toFixed(1), gaveUp: a?.gaveUp ?? null, door: m.host.inDoorway?.(), C: C && { sq: C.squad, alive: C.alive, out: C.out, done: C.done, failed: C.failed }, raw: g.combatObj?.ids ?? null, men: [...g.ai.agents.values()].filter((q) => q.id.startsWith('obj.')).map((q) => [q.id.slice(-9), q.state, q.alive, !!q.knockedOut, !!q.wounded, Math.round(Math.hypot(q.pos[0] - P.x, q.pos[2] - P.z) * 10) / 10]), hp: g.hud?.()?.health ?? null }); });
+  await put(-273, 46.3, -679.5); await w(6000); console.log('in 1112', await look());
+  await p.evaluate(() => { const m = window.__T74.missions, d = [...(m.defs?.values?.() ?? m.missions?.values?.() ?? [])].find((q) => q.id === 'mission.night_desk') ?? m.def?.('mission.night_desk'); if (!d) throw new Error('no def: ' + Object.keys(m).join(',')); m.begin(d, d.objectives.findIndex((o) => o.id === 'o4b')); });
+  for (let i = 0; i < 8; i++) { await w(500); console.log(await look()); }
+  await put(-277, 46.3, -686.6); for (let i = 0; i < 130; i++) { await w(500); const s = await look(); if (i % 4 === 0 || /"alive":[12]|obj/.test(s)) console.log(s); if (!s.includes('"step":"o4b"')) break; }
+  await b.close(); kill(); process.exit(0);
+})().catch((e) => { console.log('FAILED', e.message.slice(0, 600)); process.exit(1); });

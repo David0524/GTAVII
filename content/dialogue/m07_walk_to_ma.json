@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m07_walk_to_ma",
+  "context": "M7 o2, on the way to Penn South, the yellow notices behind him. It plays while he walks. Teddy's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "A radio, a hot plate, a Navy blanket. Hollis could pack in ten minutes. And go where?"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "I won't tell Ma till we've eaten. She'll know before I sit down."
+    }
+  ]
+}

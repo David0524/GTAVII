@@ -21,7 +21,7 @@ let shade: THREE.MeshBasicNodeMaterial | null = null;
  * Long ones (uv.y from 3 at the foot to 4 at the end): what a bottle or a glass throws, fading and widening with its length.
  */
 export function shadowMaterial() {
-  if (shade) return shade; const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }), r: N = attribute('uv', 'vec2').length()   /* 1 = a quarter of the plate's radius outside its rim */;
+  if (shade) return shade; const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }), r: N = attribute('uv', 'vec2').length()   /* 1 = a quarter of the plate's radius outside its rim */;
   m.colorNode = vec3(0); const q: N = attribute('uv', 'vec2'), t: N = clamp(q.y.sub(3), 0, 1), wide: N = float(1).sub(q.x.abs()).div(mix(float(0.45), float(0.95), t)), long: N = clamp(wide, 0, 1).mul(float(1).sub(t.mul(t))).mul(0.80);
   const round: N = max(smoothstep(0.75, 0.45, r).mul(0.78), smoothstep(1.0, 0.70, r).pow(1.5).mul(0.46)), near: N = smoothstep(0.87, 0.78, vec2(q.x.sub(10), q.y).length()).mul(0.30); m.opacityNode = mix(mix(round, long, smoothstep(1.9, 2.1, q.y)), near, smoothstep(5, 6, q.x)); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; m.name = 'food_shade'; return (shade = m);
 }
@@ -31,7 +31,7 @@ export function shadowMaterial() {
  * veil: across (-1..1), up (0..1), half width at the foot and height (m); seed: each its own.
  */
 export function steamMaterial(light: { value: THREE.Color }): THREE.MeshBasicNodeMaterial {
-  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }), v: N = attribute('veil', 'vec4'), s: N = varying(attribute('seed', 'float')), t: N = foodUniforms.steam;
+  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }), v: N = attribute('veil', 'vec4'), s: N = varying(attribute('seed', 'float')), t: N = foodUniforms.steam;
   const foot: N = modelWorldMatrix.mul(vec4(positionLocal, 1)).xyz, to: N = cameraPosition.sub(foot), flat: N = normalize(vec3(to.x, 0, to.z)), right = vec3(flat.z, 0, flat.x.negate());
   const off: N = right.mul(v.x.mul(v.z).mul(v.y.mul(0.9).add(1))).add(vec3(0, v.y.mul(v.w), 0));
   m.positionNode = positionLocal.add(vec4(off, 0).mul(modelWorldMatrix).xyz);   // (the set is only turned, never scaled: its inverse is the matrix read the other way)
@@ -45,7 +45,7 @@ export function steamMaterial(light: { value: THREE.Color }): THREE.MeshBasicNod
 
 /** the wall of a bar glass: nothing seen straight on, a pale edge where it turns away. `light`: a white card in this place */
 export function glassMaterial(light: { value: THREE.Color }): THREE.MeshBasicNodeMaterial {
-  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }), V: N = normalize(cameraPosition.sub(positionWorld)), n: N = normalize(varying(modelWorldMatrix.mul(vec4(normalLocal, 0)).xyz)), f: N = float(1).sub(dot(n, V).abs()), l: N = uniform(light.value);
+  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }), V: N = normalize(cameraPosition.sub(positionWorld)), n: N = normalize(varying(modelWorldMatrix.mul(vec4(normalLocal, 0)).xyz)), f: N = float(1).sub(dot(n, V).abs()), l: N = uniform(light.value);
   const streak: N = smoothstep(0.991, 0.999, dot(normalize(vec3(n.x, 0, n.z)), normalize(vec3(V.x.add(0.5), 0, V.z.add(0.2)))));   // one upright light on the wall, moving with you
   m.colorNode = l.mul(0.95); m.opacityNode = f.mul(f).mul(f).mul(0.62).add(0.018).add(streak.mul(0.30)); m.name = 'food_glass'; return m;
 }
@@ -79,8 +79,8 @@ export function foodMaterial(sheet: THREE.Texture, table: THREE.DataTexture, o: 
   // the ceiling's lamps, found by following the mirrored ray up 2.6 m: a spot that moves with you on coffee, glaze, yolk and steel
   const up_ = positionWorld.xz.add(R.xz.mul(float(2.6).div(max(R.y, 0.1)))), cell: N = fract(up_.div(2.3).add(vec2(0.31, 0.12))).sub(0.5).mul(2.3), globe: N = o.low ? float(0) : smoothstep(0.17, 0.10, cell.length()).mul(smoothstep(0.34, 0.55, R.y)).mul(smoothstep(0.16, 0.05, max(dFdx(up_).length(), dFdy(up_).length()))).mul(max(max(steel, smoothstep(0.80, 0.93, wet).mul(smoothstep(0.08, 0.25, thin))), smoothstep(0.955, 0.966, wet).mul(smoothstep(0.90, 0.97, Ng.y)).mul(0.7)))   /* not on a plate: its rings break the lamp into strokes */.mul(a.x).mul(mix(float(8), float(2.2), steel));
   // a still liquid mirrors the lit ceiling with its tile joints, and below its edge the darker wall
-  const tile = fract(up_.div(0.62)).sub(0.5).abs(), joint: N = smoothstep(0.455, 0.485, max(tile.x, tile.y)), still: N = o.low ? float(0) : smoothstep(0.955, 0.966, wet).mul(float(1).sub(steel)).mul(smoothstep(0.90, 0.97, Ng.y)), sky: N = up.add(key).mul(smoothstep(0.36, 0.40, R.y)).mul(float(1).sub(joint.mul(0.55))).mul(still).mul(0.42);
-  const mirror = mix(room, plain, steel).add(key.mul(globe)).add(sky).mul(FE).mul(clamp(ao.mul(ao).add(ao).mul(0.5), 0, 1)).mul(wet.mul(0.8).add(0.35));
+  const tile = fract(up_.div(0.62)).sub(0.5).abs(), joint: N = smoothstep(0.455, 0.485, max(tile.x, tile.y)), still: N = o.low ? float(0) : smoothstep(0.955, 0.966, wet).mul(float(1).sub(steel)).mul(smoothstep(0.90, 0.97, Ng.y)), sky: N = up.add(key).mul(smoothstep(0.36, 0.40, R.y)).mul(float(1).sub(joint.mul(0.55))).mul(still).mul(0.42), fatty: N = still.mul(smoothstep(0.42, 0.47, thin)).mul(smoothstep(0.62, 0.55, thin));   /* a white broth: its film of fat mirrors more, or nothing would show on it */
+  const mirror = mix(room, plain, steel).add(key.mul(globe).mul(fatty.mul(1.5).add(1))).add(sky.mul(fatty.mul(7).add(1))).mul(FE).mul(clamp(ao.mul(ao).add(ao).mul(0.5), 0, 1)).mul(wet.mul(0.8).add(0.35));
   mat.colorNode = alb.mul(soft.add(key.mul(lit).mul(1.48))).mul(steel.mul(-0.92).add(1)).add(through).add(spec).add(mirror);
   void positionLocal; void normalLocal; void vec2;
   return mat;

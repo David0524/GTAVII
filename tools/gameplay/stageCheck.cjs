@@ -10,7 +10,9 @@
 /** Pure. q: { lead, speaker, lens: {x,y,z}, people: [{ who, x, y, z, tall }], slots: [{ role, x, y, z, yaw }], indoors, room: { lead, speaker }, wall } ; feet everywhere, but for the lens */
 function judge(q) {
   const STAFF = /^(bartender|barman|counterman|counterwoman|cashier|shopkeeper|butcher|baker)|_(clerk|cashier)$|^clerk/, out = [], L = q.lead, S = q.speaker, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-  if (!S) return ['the speaker is nowhere'];
+  // what the scene gives them, and what hangs on their hands (oversight, 31 Dec: Nick took Lisle's call with both hands empty, and it passed)
+  for (const w of q.wants ?? []) if (!(q.hands?.[w.who] ?? []).includes(w.prop)) out.push(`${w.who} has no ${w.prop} in his hand`);
+  if (!S) return [...out, 'the speaker is nowhere'];
   const same = S === L || S.who === L.who;
   if (!same && Math.abs(S.y - L.y) > 2.2) out.push(`${S.who} is on another floor (${(S.y - L.y).toFixed(1)} m)`);
   else if (!same && q.indoors && q.wall) out.push(`${S.who} and ${L.who} have something solid between them${q.room && q.room.lead !== q.room.speaker ? ` (${q.room.lead ?? 'outside'} / ${q.room.speaker ?? 'outside'})` : ''}, ${flat(S, L).toFixed(1)} m`);
@@ -42,8 +44,13 @@ function sampler(src) {
     const speaker = w === id ? lead : people.find((q) => q.who === w) ?? null, I = T.interiors, at = (q) => I?.inside(q.x, q.y, q.z) ?? null, here = at(lead), there = speaker ? at(speaker) : null;
     const wall = !!speaker && speaker !== lead && [1.5, 1.8].every((h) => { const dx = speaker.x - P.x, dy = speaker.y - P.y, dz = speaker.z - P.z, D = Math.hypot(dx, dy, dz); return D > 0.8 && T.physics.ray(P.x, P.y + h, P.z, dx / D, dy / D, dz / D, D - 0.45, T.player.collider) !== null; });
     const e = new V(); T.camera.getWorldPosition(e); if (speaker !== lead) people.push(lead);
-    const faults = judge({ lead, speaker, lens: { x: e.x, y: e.y, z: e.z }, people, slots: here ? I.slots(here.interiorId) : [], indoors: !!here || !!there, room: { lead: here?.cell, speaker: there?.cell }, wall }), r = (v) => +v.toFixed(1);
-    G.out.push({ mission: a.def.id, step: o.id, who: w, line, faults, at: speaker && [r(speaker.x), r(speaker.y), r(speaker.z)], lead: [r(P.x), r(P.y), r(P.z)] });
+    const hands = {}, wants = [], cast = M.host.staging?.(a.def.id, o.id)?.people ?? []; T.scene.traverse((q) => { const m = /^character:([^:]+):/.exec(q.name || ''); if (!m || !q.visible) return; const h = (hands[m[1]] ??= []); q.traverse((b) => { const p = /^held:(.+)$/.exec(b.name || ''); if (p && b.visible) h.push(p[1]); }); });
+    for (const p of cast) { if (!hands[p.who]) continue; for (const c of p.carries ?? []) wants.push({ who: p.who, prop: c }); if (/pay ?phone/i.test(p.spot ?? '')) wants.push({ who: p.who, prop: 'phone_handset' }); }
+    if (/\b(phone|call)\b/i.test(o.text ?? '') && (!speaker || Math.hypot(speaker.x - P.x, speaker.z - P.z) > 30 || speaker === lead)) wants.push({ who: id, prop: 'phone_handset' });
+    const faults = judge({ hands, wants, lead, speaker, lens: { x: e.x, y: e.y, z: e.z }, people, slots: here ? I.slots(here.interiorId) : [], indoors: !!here || !!there, room: { lead: here?.cell, speaker: there?.cell }, wall }), r = (v) => +v.toFixed(1);
+    // the lead's own body as he speaks (movement, 31 Dec: Delphine bent far to one side while she talked to Tina, M17; the bench never shows it). Private fields: what is missing is left out
+    let pose; if (speaker === lead && T.body?.animator) try { const b = T.body, A = b.animator, e = (n) => b.jointWorld(n).toArray().map((v) => +v.toFixed(3)), rot = b.object.rotation; pose = { drunk: A.drunk, lean: A.lean, limp: A.limp, talking: A.talking, stand: A.lib?.clips?.[A.st?.cur]?.info?.name, actions: A.actions?.map((x) => [x.name, x.layer, +x.w.toFixed(2), +x.t.toFixed(1)]), rot: [rot.x, rot.y, rot.z], scale: b.object.scale.toArray(), snap: b.snap?.a, grips: [b.grips?.l?.w, b.grips?.r?.w], sat: !!b.sat, seat: !!b.seat, climb: !!b.climb, carry: A.p?.carry, pelvis: e('pelvis'), neck: e('neck_01'), head: e('Head'), footL: e('foot_l'), footR: e('foot_r') }; const k = Math.hypot(pose.head[0] - pose.pelvis[0], pose.head[2] - pose.pelvis[2]) / Math.max(0.2, pose.head[1] - pose.pelvis[1]); if (k > 0.45 && !pose.sat && !pose.seat) faults.push(`${id} is bent over by ${Math.round(Math.atan(k) * 180 / Math.PI)} degrees`); } catch (x) { pose = { err: String(x) }; }
+    G.out.push({ mission: a.def.id, step: o.id, who: w, line, faults, hands: { [id]: hands[id] ?? [], [w]: hands[w] ?? [] }, pose, at: speaker && [r(speaker.x), r(speaker.y), r(speaker.z)], lead: [r(P.x), r(P.y), r(P.z)] });
   } catch (e) { G.err = String(e); } }, 300); return true;
 }
 const install = (ev) => ev(sampler, judge.toString());

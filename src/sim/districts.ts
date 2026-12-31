@@ -108,3 +108,35 @@ export function deuceWalks(S: SimCore): number[] {
   let L = deuceEdges.get(S); if (!L) { const g = S.net.g; L = []; g.walkEdges.forEach((E, e) => { if (E.kind !== WalkKind.Sidewalk) return; const P = E.pts, n = P.length, x = (P[0] + P[n - 2]) / 2, z = (P[1] + P[n - 1]) / 2; if (x > DEUCE.x0 && x < DEUCE.x1 && Math.abs(z - DEUCE.z) < 25 && Math.abs(P[n - 2] - P[0]) > 3 * Math.abs(P[n - 1] - P[1])) L!.push(e); }); deuceEdges.set(S, L); }
   return L;
 }
+
+/**
+ * How full a street's sidewalk is: people on one side per 30 m at 9:00, 13:00, 18:00, 21:30 and 3:00. From research 2's SIDEWALK_CROWDS.md
+ * (claude/building-research-74-west): 42nd at 13:00 and 21:30, 34th at Herald at 13:00, Fifth at 23rd and Times Square's corners are close to a count in a
+ * photograph; its other numbers are that page's advice; streets it doesn't name are set beside them by us. Used as proportions: the pool and the hour's density stay the limit.
+ */
+const FULL_H = [180, 540, 780, 1080, 1290];
+const side = [0.4, 3, 5, 4, 1.2], STREETS: { is: (x: number, z: number, av: boolean) => boolean; n: number[] }[] = [
+  { is: (x, z, av) => !av && Math.abs(z + 909) < 25 && x > -700 && x < 0, n: [1, 25, 50, 45, 10] }, // W 34th, Herald Square
+  { is: (x, z, av) => !av && Math.abs(z + 1549) < 25 && x > -885 && x < -600, n: [6, 15, 30, 35, 35] }, // W 42nd, Seventh to Eighth
+  { is: (_x, z, av) => !av && Math.abs(z + 1549) < 25, n: [2, 15, 25, 25, 12] },
+  { is: (_x, z, av) => !av && (Math.abs(z + 31) < 25 || Math.abs(z + 909) < 25), n: [1, 15, 12, 15, 3] }, // 23rd; 34th away from Herald
+  { is: (x, z, av) => av && z < -1560 && x > -700 && x < -540, n: [6, 12, 30, 30, 35] }, // Times Square
+  { is: (x, z, av) => av && Math.abs(z + 1549) < 170 && x > -960 && x < -800, n: [3, 25, 30, 40, 20] }, // Eighth by the bus terminal
+  { is: (x, z, av) => av && z > -1180 && z < -700 && x > -680 && x < -270, n: [1, 25, 38, 40, 9] }, // Sixth, Broadway and Seventh round Herald Square and the station
+  { is: (x, z, av) => av && z > -700 && z < -250 && x > -320 && x < -40, n: [0.5, 8, 8, 6, 1.5] }, // Broadway, W 26th to W 31st: wholesale
+  { is: (x, z, av) => av && Math.abs(x + 20) < 40 && z < -800, n: [0.6, 20, 34, 32, 6] }, // Fifth by its stores
+  { is: (_x, _z, av) => av, n: [0.8, 12, 15, 15, 5] },
+  { is: (x, z) => z < -960 && z > -1500 && x < -330 && x > -885, n: [0.3, 12, 18, 9, 1.5] }, // the Garment District's side streets
+];
+const kinds = new WeakMap<object, Int8Array>(), now = new WeakMap<SimCore, { t: number; n: Float32Array }>();
+/** people per 30 m wanted on each walking edge now (sidewalks) */
+export function sidewalkFull(S: SimCore): Float32Array {
+  const E = S.net.g.walkEdges; let K = kinds.get(S.net);
+  if (!K) { K = new Int8Array(E.length); for (let e = 0; e < E.length; e++) { const P = E[e].pts, n = P.length, x = (P[0] + P[n - 2]) / 2, z = (P[1] + P[n - 1]) / 2, av = Math.abs(P[n - 1] - P[1]) > Math.abs(P[n - 2] - P[0]); K[e] = STREETS.findIndex((q) => q.is(x, z, av)); } kinds.set(S.net, K); }
+  let N = now.get(S); if (!N || N.n.length !== E.length) now.set(S, N = { t: -99, n: new Float32Array(E.length) });
+  if (S.t - N.t < 20 && S.t >= N.t) return N.n; N.t = S.t;
+  const m = S.minute, k = FULL_H.length; let j = 0; while (j < k && FULL_H[j] <= m) j++; const a = (j + k - 1) % k, b = j % k, t = ((m - FULL_H[a] + 1440) % 1440) / ((FULL_H[b] - FULL_H[a] + 1440) % 1440);
+  const at = (c: number[]) => c[a] + (c[b] - c[a]) * t, vals = STREETS.map((q) => at(q.n)), s0 = at(side);
+  for (let e = 0; e < E.length; e++) N.n[e] = K[e] < 0 ? s0 : vals[K[e]];
+  return N.n;
+}

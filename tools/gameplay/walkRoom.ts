@@ -26,6 +26,14 @@ export function room(name: string, quality = 'low') {
   const B = buildInterior({ unit: u, building: b, quality, ring: ringOf(b as never), street: '', noBake: true } as never) as never; built.set(id + quality, B); return built.get(id + quality)!;
 }
 const n = (v: number[]) => v.map((q) => +q.toFixed(2)).join(' ');
+/** off at a run from `from` along (dx, dz): Shift or not, Space at `jumpAt` meters on the way (null: never). Where he is after `s` seconds, in the building's own frame */
+export async function leap(name: string, from: number[], dir: [number, number], o: { sprint: boolean; jumpAt: number | null; s?: number; hz?: number }): Promise<number[]> {
+  const B = room(name), ph = await Physics.create(), lift = 500; for (const q of B.colliders) { const r = new THREE.Quaternion().setFromEuler(new THREE.Euler(-(q.pitch ?? 0), q.yaw, 0, 'YXZ')); ph.world.createCollider(RAPIER.ColliderDesc.cuboid(q.h[0], q.h[1], q.h[2]).setTranslation(q.c[0], q.c[1] + lift, q.c[2]).setRotation({ x: r.x, y: r.y, z: r.z, w: r.w }).setCollisionGroups(GROUPS.world)); }
+  const keys = (on: boolean) => ({ move: { x: 0, y: on ? 1 : 0 }, isHeld: (k: string) => on && o.sprint && k === 'sprint', pressed: () => false } as unknown as Input), hz = o.hz ?? 60;
+  const p = new PlayerController(ph, from[0], from[1] + 0.05 + lift, from[2], 0); p.active = true; for (let k = 0; k < 20; k++) { p.fixedUpdate(1 / hz, keys(false), 0, false); ph.world.step(); }
+  let jumped = false; for (let k = 0; k < (o.s ?? 4) * hz; k++) { const on = (p.pos.x - from[0]) * dir[0] + (p.pos.z - from[2]) * dir[1], jump = !jumped && o.jumpAt !== null && on >= o.jumpAt; if (jump) jumped = true; p.fixedUpdate(1 / hz, keys(on < 9), Math.atan2(-dir[0], -dir[1]), jump); ph.world.step(); }
+  return [p.pos.x, p.pos.y - lift, p.pos.z];
+}
 /** from P[0] to each next point; what is said about the first he does not get to (null: he got everywhere) */
 export async function walk(name: string, P: number[][], o: { quality?: string; pull?: number; nearby?: boolean; log?: (s: string) => void } = {}): Promise<string | null> {
   const B = room(name, o.quality), log = o.log ?? (() => undefined), said: string[] = [];

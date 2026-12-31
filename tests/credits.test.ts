@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs, { existsSync, readFileSync } from 'node:fs';
 import { CREDITS, CLOSING, closingFor } from '../src/ui/data/credits';
-import fs from 'node:fs';
 import { CHARACTER_CREDITS_HTML } from '../src/characters/credits';
 
 const shown = CREDITS.flatMap((c) => c.lines.map((l) => `${l.role ?? ''} ${l.text}`)).join('\n');
@@ -32,7 +32,7 @@ test('the license texts the credits promise can be opened', () => {
 });
 test('everybody has an ending, whichever way it went', () => { const all = closingFor(() => true), none = closingFor(() => false); assert.equal(all.length, CLOSING.length); assert.ok(none.length >= CLOSING.length / 2); });
 test('no garment ships whose licence names no version, or none at all', () => {
-  const j = JSON.parse(fs.readFileSync('public/characters/rbg/index.json', 'utf8')) as { garments: { id: string; kind?: string; licence?: string }[] };
+  const j = JSON.parse(readFileSync('public/characters/rbg/index.json', 'utf8')) as { garments: { id: string; kind?: string; licence?: string }[] };
   for (const g of j.garments) if (g.kind === 'mh') { assert.ok(/CC0|CC BY 3\.0|CC BY 4\.0|own work/.test(g.licence ?? ''), `${g.id}: ${g.licence}`); assert.ok(!/unstated|CC-BY/.test(g.licence!), `${g.id}: ${g.licence}`); }
-  assert.ok(!fs.existsSync('public/characters/rbg/mh_uniform_patrol.bin')); assert.ok(!/Elvaerwyn/.test(shown + CHARACTER_CREDITS_HTML));
+  assert.ok(!existsSync('public/characters/rbg/mh_uniform_patrol.bin')); assert.ok(!/Elvaerwyn/.test(shown + CHARACTER_CREDITS_HTML));
 });

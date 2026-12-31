@@ -336,6 +336,8 @@ export class Interiors {
   /** World floor points just inside each street door (0.6 m in from the closed leaf's middle): where served customers
    *  walk out and arrivals walk in (sim occupancy). */
   /** `out`: a step outside it; `into`: the way in, level (unit) */
+  /** the interiors that stand built now */
+  liveIds(): IterableIterator<string> { return this.live.keys(); }
   streetDoors(interiorId: string): { id: string; x: number; y: number; z: number; out: { x: number; z: number }; into: { x: number; z: number } }[] {
     const L = this.live.get(interiorId); if (!L) return [];
     return L.built.doors.filter((d) => d.street).map((d) => {

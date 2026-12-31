@@ -1,0 +1,54 @@
+commit 9f31d62b47ab4f991db1acc498cb3a68869b4da5
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 21:17:47 2026 +0000
+
+    M32: Delphine is inside Penn Station when the story switches to her
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index 368be2866..fdc0c7eec 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -309,8 +309,10 @@ export function createCastStage(d0: CastStageDeps) {
+     /** Where the lead stands who is switched to in a room: by the place that is his there ('nick_desk'), else by the first one a person has; on bare floor.
+      *  Null: not built yet, or nowhere. */
+     leadSpot(room: string, who: string): (V3 & { yaw: number }) | null {
+-      const slots = d.slots(room), first = who.replace(/^(char|npc)\./, '').split('_')[0], q = slots.find((s) => s.role.split('_')[0] === first) ?? slots.find((s) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(s.role)); if (!q) return null;
+-      const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.7, 0.9, 1.2, 1.6, 2, 2.5])[0]; return by ? { ...by, yaw: q.yaw } : null;
++      const slots = d.slots(room), first = who.replace(/^(char|npc)\./, '').split('_')[0], own = slots.filter((s) => s.role.split('_')[0] === first), rest = slots.filter((s) => !own.includes(s) && !s.booth && !/^(resident_stoop|sunbather|sleeper|vehicle_|staff_|counterman)/.test(s.role));
++      // not only the first one: in Penn Station that was the man in the newsstand, with no floor beside him, and Delphine was left at the street door (M32)
++      for (const q of [...own, ...rest].slice(0, 12)) { const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.7, 0.9, 1.2, 1.6, 2, 2.5])[0]; if (by) return { ...by, yaw: q.yaw }; }
++      return null;
+     },
+     /** those who stand or sit within `r` m of a point, on its floor (Teddy stepped up on Bernard's chair, and on him, for a whole talk: M21) */
+     standing(p: V3, r: number): { x: number; z: number }[] { const out: { x: number; z: number }[] = []; for (const a of actors) if (a.ch && !a.at?.car && !a.cast?.down) { const q = a.ch.object.position; if (Math.abs(q.y - p.y) < 1.5 && Math.hypot(q.x - p.x, q.z - p.z) < r) out.push({ x: q.x, z: q.z }); } return out; },
+diff --git a/src/main.ts b/src/main.ts
+index 1da673490..3dc71b879 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1897,7 +1897,7 @@ async function main() {
+           // a place's mark is its door, in the line of the front: he was set down between the jambs, the camera in the wall behind him (M26 o6, the Corwin)
+           if (ok && to && !room && player.active) { const p = player.pos, out = (q: { x: number; y: number; z: number }) => !castStage.somebodyAt(q) && !interiors?.inside(q.x, q.y + 0.1, q.z) && physics.ray(q.x, q.y + 1.8, q.z, 0, 1, 0, 60, player.collider) === null; const q = street.open({ x: p.x, y: p.y, z: p.z }, out); if (q) { player.teleport(q.x, q.y, q.z, party.active.at.heading); Object.assign(party.active.at, q); } }
+           // the story has him in a room: at his own place there, once it is built (Nick was shown out on 30th Street a second after he had sat at his desk)
+-          if (ok && room) { let q: { x: number; y: number; z: number; yaw: number } | null = null; for (let t = 0; !(q = castStage.leadSpot(room, lead)) && t < 30_000; t += 100) await wait(100); /* (a slow machine builds Penn Station for more than 8 s: Delphine was left at its street door, M32) */
++          if (ok && room) { let q: { x: number; y: number; z: number; yaw: number } | null = null; for (let t = 0; !(q = castStage.leadSpot(room, lead)) && t < 20_000; t += 100) await wait(100); /* (a slow machine takes its time to build a big room) */
+             if (q) { player.teleport(q.x, q.y + 0.05, q.z, q.yaw); placeAt(); floorWait = { y: q.y, t: 0 }; for (let t = 0; !player.active && t < 10_000; t += 100) await wait(100); } else console.warn(`[mission] ${lead} has no place in ${room}: he stays at its door`); }
+           return ok;
+         } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
+diff --git a/tests/castStage.test.ts b/tests/castStage.test.ts
+index 171a2d468..ce7aea010 100644
+--- a/tests/castStage.test.ts
++++ b/tests/castStage.test.ts
+@@ -274,3 +274,10 @@ test('his back to a wall, and spoken to from beside it: off the wall and round t
+   const beside = await run(0.2, 1.8); assert.ok(Math.abs(beside.y0 + Math.PI / 2) < 0.1, `leans: ${beside.y0}`); assert.deepEqual(beside.stopped, ['lean_wall']); assert.ok(beside.off < 0.2, `turned to him, ${beside.off}`);
+   const front = await run(-1.8, 0.3); assert.deepEqual(front.stopped, [], 'from the front he stays as he is');
+ });
++
++test('switched to in a big room: not at the newsstand\'s booth, nor where there is no floor, but at the next place (M32, Delphine in Penn Station)', async () => {
++  const r = rig([{ role: 'counterman', x: 8, y: 0.15, z: 0, yaw: 0, booth: true }, { role: 'browser', x: 30, y: 0.15, z: 0, yaw: 0 }, { role: 'commuter', x: 8, y: 0.15, z: 20, yaw: 1 }]);
++  assert.equal(r.s.leadSpot('interior.penn', 'char.delphine_moore'), null, 'not built yet'); r.w.built = r.w.inside = true;
++  const q = r.s.leadSpot('interior.penn', 'char.delphine_moore')!; assert.ok(q, 'she has a place'); assert.ok(Math.hypot(q.x - 8, q.z - 20) < 3); assert.equal(q.yaw, 1);
++  const own = rig([{ role: 'commuter', x: 8, y: 0.15, z: 20, yaw: 1 }, { role: 'nick_desk', x: 8, y: 0.15, z: 0, yaw: 2 }]); own.w.built = own.w.inside = true; assert.ok(Math.abs(own.s.leadSpot('interior.x', 'char.nick_varelas')!.z) < 3, 'his own first');
++});

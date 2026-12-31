@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m09_tail_bangs",
+  "context": "M9 o6, the last stretch before W 35th St. It plays while she follows. Delphine's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Firecrackers since Monday. By Tuesday I'd quit jumping."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Bad night to need help. One more bang, and who'd look up?"
+    }
+  ]
+}

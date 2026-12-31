@@ -114,6 +114,8 @@ async function check(m: { id: string; number?: number; start: { type: string; wh
   }
   // the spots the lead could talk from: bare floor, in the room, 0.9 to 3 m from the nearest of them and with him in sight
   const floorY = there.length ? Math.min(...there.map((a) => a.q.y)) : target.box[1], spots: { q: V; far: number; near: (typeof there)[number] }[] = [];
+  // who stands off on purpose (staging's `aside`: Brannock by the turnstiles while she buys her token, M23) need not be near him, nor in every picture
+  { const off = new Set(people.filter((p: { aside?: boolean }) => p.aside).map((p: { who: string }) => p.who)); if (off.size < there.length) for (let i = there.length - 1; i >= 0; i--) if (off.has(there[i].who)) there.splice(i, 1); }
   if (there.length) { const cx = there.reduce((s, a) => s + a.q.x, 0) / there.length, cz = there.reduce((s, a) => s + a.q.z, 0) / there.length;
     for (let x = -5; x <= 5; x += 0.5) for (let z = -5; z <= 5; z += 0.5) { const p = { x: cx + x, y: floorY, z: cz + z }, d = there.map((a) => Math.hypot(a.q.x - p.x, a.q.z - p.z)), lo = Math.min(...d); if (lo < 0.9 || lo > 3) continue; const y = free(p); if (y === null || !inRoom({ ...p, y })) continue; const near = there[d.indexOf(lo)], L = lo || 1; if (R.ray(p.x, y + 1.5, p.z, (near.q.x - p.x) / L, 0, (near.q.z - p.z) / L, Math.max(0.1, L - 0.45)) !== null && !booth(near.q)) continue; spots.push({ q: { ...p, y }, far: Math.max(...d), near }); } }
   if (there.length && !spots.length) bad('apart', `nowhere to stand within 3 m of ${n(there[0].who)}`);

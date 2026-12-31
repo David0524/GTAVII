@@ -37,8 +37,8 @@ async function main() {
     let seed = 11; const rnd = () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 12345 >>> 0) / 4294967296);
     let stop = false; let id = 0;
     (async () => { while (!stop) { await new Promise((res) => setTimeout(res, 400 + rnd() * 600)); const a = rnd() * Math.PI * 2, d = 10 + rnd() * 70; V.horn(['sedan', 'taxi', 'bus'][id % 3], [Math.cos(a) * d, 1, Math.sin(a) * d], 0.3 + rnd() * 0.9, `car${id++ % 40}`); } })();
-    const texts = ['Look at you. Same corner. You stood there so long the dogs knew you by name.', 'For the record, Carl, I start at eleven.', 'Two hundred a week, and you drive who I say, when I say.', 'Eleven. Behind glass, minding a hotel full of old men.', 'I know the fare. I know the meter. I know you.', 'Not me. I hand out room keys now, Carl.'];
-    sys.dialogue.registerScript({ id: 'dlg.hornline', lines: texts.map((text, i) => ({ id: `l${i}`, speaker: i % 2 ? 'char.teddy_arce' : 'char.carl_mayhew', text })) });
+    const texts = [["warm", "Look at you. Same corner. You stood there so long the dogs knew you by name."], ["dry", "Beat to Herald Square by a man eating a sandwich."], ["wry", "Eleven. Behind glass, minding a hotel full of old men. Some career."], ["dry", "Five a.m. Empty avenue. No excuses but the coffee."], ["warm", "Kid. Sit. Knew you'd come. Nobody says no in July."], ["dry", "Subtle, Arce. Like a marching band."]]; // rendered game lines: a line without its clip has no voice to duck for
+    sys.dialogue.registerScript({ id: 'dlg.hornline', lines: texts.map(([emotion, text], i) => ({ id: `l${i}`, speaker: i % 2 ? 'char.teddy_arce' : 'char.carl_mayhew', emotion, text })) });
     const mix: any = sys.mixer;
     // Chrome doesn't process a GainNode with nothing flowing through it, so its gain param reads stale while the street
     // is silent: a -80 dBFS constant keeps the street chain processing so the duck can be read at any moment.

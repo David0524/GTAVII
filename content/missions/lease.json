@@ -111,7 +111,8 @@
       "when": {
         "notFlag": "flag.delphine_shop"
       },
-      "marker": "interior.hanyang_house"
+      "marker": "interior.hanyang_house",
+      "room": "back"
     },
     {
       "id": "o5",
@@ -121,7 +122,8 @@
       "when": {
         "notFlag": "flag.delphine_shop"
       },
-      "marker": "interior.hanyang_house"
+      "marker": "interior.hanyang_house",
+      "room": "back"
     }
   ],
   "fail": [

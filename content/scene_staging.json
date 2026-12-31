@@ -938,7 +938,7 @@
         {
           "who": "char.ray_bauer",
           "spot": "in the arcade doorway",
-          "pose": "lean",
+          "pose": "stand",
           "faces": "player"
         }
       ],
@@ -1212,14 +1212,14 @@
       "people": [
         {
           "who": "npc.ice_house_worker",
-          "spot": "beside his ice truck at the curb",
+          "carries": [
+            "ledger_closed"
+          ],
+          "spot": "under the streetlight at the ice house curb",
           "pose": "stand",
           "faces": "player"
         }
       ],
-      "car": {
-        "role": "vehicle_role.ice_truck"
-      },
       "placeNotEntered": true
     },
     {
@@ -1310,6 +1310,9 @@
         },
         {
           "who": "char.mi_sook_baek",
+          "carries": [
+            "bank_envelope"
+          ],
           "spot": "beside him with an envelope",
           "pose": "stand",
           "faces": "player"
@@ -1446,7 +1449,7 @@
         },
         {
           "who": "char.yiannis_doukas",
-          "slot": "beside_eleni",
+          "spot": "beside her with the lantern",
           "pose": "stand",
           "faces": "player"
         }
@@ -1500,6 +1503,9 @@
       "people": [
         {
           "who": "char.nick_varelas",
+          "carries": [
+            "bank_envelope"
+          ],
           "spot": "by the green sedan with an envelope",
           "pose": "stand",
           "faces": "char.dennis_wurtz"
@@ -1512,7 +1518,7 @@
         }
       ],
       "placeNotEntered": true,
-      "watch": 10,
+      "watch": 16,
       "car": {
         "vclass": "sedan",
         "model": "bancroft",
@@ -1555,8 +1561,8 @@
       "people": [
         {
           "who": "char.delphine_moore",
-          "spot": "on the sidewalk outside the dock door with her bag",
-          "pose": "stand",
+          "spot": "in the dock door with her bag",
+          "pose": "lean",
           "faces": "player"
         }
       ],
@@ -1603,8 +1609,8 @@
       "people": [
         {
           "who": "char.gus_wilkie",
-          "slot": "gus",
-          "pose": "sit",
+          "spot": "beside the main panel",
+          "pose": "stand",
           "faces": "player"
         }
       ]
@@ -1737,7 +1743,7 @@
       "people": [
         {
           "who": "npc.chop_house_waiter",
-          "spot": "standing beside the booth",
+          "slot": "nick_guest",
           "pose": "stand",
           "faces": "player"
         }
@@ -1946,7 +1952,6 @@
         {
           "who": "char.tina_mercado",
           "spot": "at a payphone 10 m off",
-          "aside": true,
           "pose": "stand",
           "faces": "the phone"
         }
@@ -2033,8 +2038,7 @@
           "who": "char.jimmy_brannock",
           "slot": "street_stair_landing",
           "pose": "stand",
-          "faces": "player",
-          "aside": true
+          "faces": "player"
         }
       ]
     },
@@ -2228,7 +2232,7 @@
       "people": [
         {
           "who": "char.odessa_pruitt",
-          "spot": "under the street lamp by the hotel, in a robe",
+          "spot": "on the sidewalk in a robe",
           "pose": "stand",
           "faces": "player"
         },
@@ -2247,45 +2251,14 @@
         {
           "who": "char.bernard_ostrow",
           "spot": "on the sidewalk barefoot with a typewriter",
-          "pose": "fold_arms",
-          "faces": "player",
-          "carries": [
-            "typewriter"
-          ]
-        },
-        {
-          "who": "char.walter_hollis",
-          "spot": "on the sidewalk in his undershirt",
           "pose": "stand",
-          "faces": "player",
-          "carries": [
-            "table_radio",
-            "hot_plate"
-          ]
-        },
-        {
-          "who": "npc.sro_resident",
-          "spot": "on the sidewalk",
-          "pose": "stand",
-          "faces": "player",
-          "carries": [
-            "birdcage",
-            "suit_hanger"
-          ]
+          "faces": "player"
         }
       ],
       "placeNotEntered": true,
       "offstage": [
         "char.delphine_moore"
-      ],
-      "car": {
-        "vclass": "fire_engine",
-        "model": "pumper",
-        "lights": [
-          "beacon",
-          "head"
-        ]
-      }
+      ]
     },
     {
       "mission": "mission.fire_watch",
@@ -2371,9 +2344,10 @@
       "objective": "o7",
       "script": "dlg.m27_locker",
       "lead": "char.delphine_moore",
-      "place": "interior.penn_station_concourse",
+      "place": "loc.penn_station_lockers",
       "mode": "voice",
       "people": [],
+      "placeNotEntered": true,
       "offstage": [
         "char.claudette_bijou"
       ]
@@ -2455,7 +2429,7 @@
       "objective": "o5b",
       "script": "dlg.m28_sign",
       "lead": "char.nick_varelas",
-      "place": "Broadway & W 32nd St",
+      "place": "W 32nd St & 6th Ave",
       "mode": "voice",
       "people": [],
       "placeNotEntered": true
@@ -2527,14 +2501,14 @@
       "objective": "o4",
       "script": "dlg.m29_handover",
       "lead": "char.teddy_arce",
+      "place": "by branch",
       "mode": "live",
       "people": [
         {
           "who": "char.ruth_calloway",
-          "spot": "beside her parked sedan",
-          "pose": "stand",
-          "faces": "player",
-          "if": "flag.ledger_to_prosecutor"
+          "spot": "driver's seat of her car at Fifth & 33rd",
+          "pose": "sit",
+          "faces": "player"
         },
         {
           "who": "char.nora_finch",
@@ -2565,13 +2539,7 @@
           "if": "flag.ledger_burned"
         }
       ],
-      "placeNotEntered": true,
-      "car": {
-        "if": "flag.ledger_to_prosecutor",
-        "vclass": "sedan",
-        "model": "bancroft",
-        "paint": "#b59a72"
-      }
+      "placeNotEntered": true
     },
     {
       "mission": "mission.closing",
@@ -2759,7 +2727,6 @@
       "lead": "char.delphine_moore",
       "place": "interior.hanyang_house",
       "mode": "live",
-      "lead_slot": "kye_guest",
       "people": [
         {
           "who": "char.mi_sook_baek",
@@ -2768,7 +2735,8 @@
           "faces": "player"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "lead_slot": "kye_guest"
     },
     {
       "mission": "mission.labor_day",

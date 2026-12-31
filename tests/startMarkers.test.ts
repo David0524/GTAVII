@@ -7,8 +7,9 @@ const places = new Places(read('public/data/streets.json'), recs as never, new M
 const doors = new Map<string, { x: number; z: number; exact: boolean }>(); for (const b of decodeIndex(read('public/data/interiors/index.json'), () => undefined).buildings) for (const u of b.units) if (u.id.startsWith('interior.')) doors.set(u.id, { x: u.ox + u.ux * u.door.t, z: u.oz + u.uz * u.door.t, exact: true });
 const host = { room: (id: string) => doors.get(id) ?? null, player: () => ({ x: 0, z: 0 }), clock: () => ({ minutes: 1, date: '1974-10-01' }), state: () => ({ act: 9, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, staging: () => null } as never;
 const rt = new MissionRuntime(host, places, new Map(all.map((m) => [m.id, m])), (ints.interiors ?? ints) as never, recs as never) as unknown as { startAt(m: MissionDef): { x: number; z: number } | null; where(r?: string): { x: number; z: number } | null };
-/** begins at the Corwin by itself and sends Delphine across town from there */
-const FAR = new Set(['mission.independence_day']);
+/** M11 begins at the Corwin by itself and sends Delphine across town from there. M4's star stands at the loft's real street door (-765.6, -1140.9 in the interiors' index);
+ *  the room by its address alone, which is all this test knows, lies 17 m up the block */
+const FAR = new Set(['mission.independence_day', 'mission.surcharge']);
 test('every story job has a star, and it is where the job begins', () => {
   assert.equal(all.length, 32); const off: string[] = []; for (const m of all) {
     const a = rt.startAt(m); assert.ok(a, `${m.id}: no star`); const o = m.objectives[0] as { at?: string; place?: unknown; marker?: string; to?: unknown }, b = [o.at, o.place, o.marker, o.to].filter((r): r is string => typeof r === 'string').map((r) => rt.where(r)).find(Boolean);

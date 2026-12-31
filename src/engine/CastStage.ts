@@ -7,6 +7,7 @@
  *    lamp post (streetSpot.ts). Who is to lean has a wall at his back; with none near he stands.
  * Bodies go through CastBodies, so they can be hurt and photographed.
  */
+import { RECEIVER } from './onTheLine';
 import * as THREE from 'three/webgpu';
 import type { CastBody, CastHandle } from './CastBodies';
 import { halfCircle, LIT, type StagePerson } from '../mission/staging';
@@ -22,7 +23,7 @@ export function talkerOf(ch: { object: THREE.Object3D; jointWorld?(n: string, ou
 }
 /** how high his eyes are over the floor he is on, now: next to nothing for one who lies on it, and he hides nobody then */
 export function eyesOver(ch: { object: THREE.Object3D; jointWorld?(n: string, out?: THREE.Vector3): THREE.Vector3 }): number { const y = ch.jointWorld ? ch.jointWorld('eye_l', eyeL).y - ch.object.position.y : 1.6; return y > -0.5 && y < 2.2 ? Math.max(0.1, y) : 1.6; }
-export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; stopAct?(name: string): void; attachProp?(id: string | null, bone?: string): unknown; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void; /** a body keeps its own heading and writes it over object.rotation at every update: the way he faces goes in here */ setLocomotion(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: 'walk' }): void; teleport(x: number, y: number, z: number, yaw?: number): void }
+export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; stopAct?(name: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void; /** a body keeps its own heading and writes it over object.rotation at every update: the way he faces goes in here */ setLocomotion(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: 'walk' }): void; teleport(x: number, y: number, z: number, yaw?: number): void }
 export interface StageSlot { role: string; x: number; y: number; z: number; yaw: number; pose?: string; seat?: number; /** inside a kiosk whose solid part covers it */ booth?: boolean }
 export interface CastStageDeps {
   /** the character factory is up */
@@ -34,6 +35,8 @@ export interface CastStageDeps {
   /** a clear floor point in a cell of the room's building; null: not built, or no such cell */
   cellSpot?(room: string, cell: string, near?: V3): V3 | null;
   streetDoors(room: string): V3[];
+  /** the street door of a story room within `m` of a place out on the sidewalk: where one stands in its opening, and which way out is */
+  storyDoor?(x: number, z: number, m: number): (V3 & { yaw: number }) | null;
   inside(room: string): boolean;
   /** the payphone on the street nearest to a point, within 30 m */
   phone?(x: number, z: number): { x: number; z: number } | null;
@@ -189,7 +192,12 @@ export function createCastStage(d0: CastStageDeps) {
     // people of a room stay inside, and a scene of the street stays out of the shops: their floors lie as high as a sidewalk (M18: Brannock 'at the dock' sat in the beauty parlor next door)
     const d = d0.indoors ? { ...d0, ground: (x: number, z: number, y0: number) => { const y = d0.ground(x, z, y0); return y !== null && d0.indoors!(x, y + 0.2, z) === !!s.room ? y : null; } } : d0;
     if (s.room) {
+      // (nobody of it was here before: from the place in the house that has his name. After Retry Mr. Hollis stood in the middle of the corridor, before the elevator, and nobody got past him: M2)
+      if (s.cell && !s.from) for (const a of s.actors) { const parts = a.who.replace(/^(char|npc)\./, '').split('_'), q = d.slots(s.room).find((q) => q.role.length > 3 && parts.includes(q.role.split('_')[0])); if (q) { s.from = { x: q.x, y: q.y, z: q.z }; break; } }
       const spot = s.cell ? d.cellSpot?.(s.room, s.cell, s.from) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], here = d.inside(s.room); if (!slots.length && !here) return false;
+      // the room the step names isn't built yet (Retry brings him back from the hospital): not beside the player instead. Mr. Hollis was put next to Teddy inside 1112, the scene
+      // wanted Teddy in the corridor, and the marker led him to a man behind a wall (M2 o4c). A house without such a room: after 8 s as before
+      if (s.cell && !spot && d.cellSpot && performance.now() - (s.far ??= performance.now()) < 8000) return false;
       const taken = new Set(slots.filter((q) => [...actors].some((a) => a.scene !== s && a.at && Math.abs(a.at.y - q.y) < 1 && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.35)));
       for (const a of s.actors) { const q = slotFor(a.person, slots, taken); if (q) { taken.add(q); a.at = into(a, q, slots); } else rest.push(a); }
       // 'at the table', with no place of his own: a free chair of the room, nearest to the others
@@ -228,7 +236,7 @@ export function createCastStage(d0: CastStageDeps) {
     const stays = (s.actors.find((a) => a.ch && a.at && !a.at.car) ?? [...actors].find((a) => a.ch && a.at && !a.at.car && !a.scene.room && !s.actors.includes(a) && Math.hypot(a.scene.at.x - s.at.x, a.scene.at.z - s.at.z) < 5))?.at;
     /** room for his shoulders: not in the thickness of a front (M18: Brannock 'at the dock' was a hand coming out of the bricks) */
     const elbow = (q: V3) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => d.clear(q, { x: q.x + Math.sin(k * Math.PI / 4) * 0.45, y: q.y, z: q.z + Math.cos(k * Math.PI / 4) * 0.45 }));
-    const on = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] && elbow({ x, y, z }) ? { x, y, z } : null; };
+    const curb = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] ? { x, y, z } : null; }, on = (x: number, z: number): V3 | null => { const q = curb(x, z); return q && elbow(q) ? q : null; };
     // 'at his stand', 'under the streetlight': in the light of the nearest lamp, a step off its post (Earl Poole was a voice out of the dark behind a mailbox)
     // (the light hangs over the roadway: the nearest free sidewalk to it. A post in the middle of the crossing, as at 42nd & 7th, has none: the next lamp)
     const lit = !atBench && s.actors.some((a) => LIT.test(a.person.spot ?? '')) ? lampsNear(d.lamps?.() ?? [], s.at).map((post) => [1, 1.6, 2.3, 3, 3.8].map((r) => Array.from({ length: 16 }, (_, k) => on(post.x + Math.sin(k * Math.PI / 8) * r, post.z + Math.cos(k * Math.PI / 8) * r)).find((q): q is V3 => !!q && !d.street?.taken(q))).find((q) => q)).find((q) => q) : null;
@@ -251,7 +259,9 @@ export function createCastStage(d0: CastStageDeps) {
     const inHouse = Math.abs(pl.y - c.y) > 2.5 || !!d0.indoors?.(pl.x, pl.y + 0.2, pl.z), from = inHouse ? { ...pl, x: 2 * c.x - pl.x, z: 2 * c.z - pl.z } : pl;
     halfCircle(c, from, n, inHouse ? r + 0.9 : r).forEach((q, i) => {
       const a = s.actors[i]; if (a.at && (a.ch || a.at.car || a.at.phone)) return; // here since the scene before
-      const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && on(wall.x, wall.z); if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
+      // 'in his shop doorway': in the opening of that room's own street door, facing out (Bauer stood two meters out on the sidewalk, then at the wall three meters beside it, M11)
+      const inDoor = /\bin (his|her|the)( \w+)? doorway\b/i.test(a.person.spot ?? '') ? d.storyDoor?.(s.at.x, s.at.z, 3) ?? null : null; if (inDoor && had.every((o) => Math.hypot(o.x - inDoor.x, o.z - inDoor.z) > 0.6)) { a.at = { ...inDoor, wall: true }; had.push(a.at); return; }
+      const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && (/\bdoorway\b/i.test(a.person.spot ?? '') ? curb : on)(wall.x, wall.z); /* in a doorway his back is 30 cm off the door: with an elbow's room asked for he stood out on the sidewalk (Bauer, M11). Elsewhere it stays asked for: Brannock's hand came out of the bricks (M18) */ if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
       // first where nothing stands between him and the place, or him and the player: the floor of a loading bay is as high as the sidewalk, and while its house is not
       // built nothing tells that it is indoors (Brannock and Yiannis stood in there, 7 and 14 m from Teddy: M18)
       const open = (v: V3 | null): v is V3 => free(v) && d.sky?.(v) !== false && (d.clear({ x: s.at.x, y: v.y, z: s.at.z }, v) || d.clear(pl, v));
@@ -276,7 +286,7 @@ export function createCastStage(d0: CastStageDeps) {
       a.ch = ch; ch.object.position.set(a.at.x, a.at.y, a.at.z); face(a, a.at.seat !== undefined || a.at.wall ? a.at.yaw : faceYaw(a) ?? a.at.yaw, true);
       if (a.at.car) inCar(a);
       else if (a.at.seat !== undefined) ch.setSeat(new THREE.Matrix4().makeRotationY(a.at.yaw).setPosition(a.at.x, a.at.y + a.at.seat, a.at.z), { hip: true, clip: 'sit' });
-      else if (a.at.phone) ch.act(POSE.phone);
+      else if (a.at.phone) { ch.act(POSE.phone); ch.attachProp?.('phone_handset', 'hand_r', RECEIVER.at, RECEIVER.turn); } // (Tina had her empty hand at her ear, M22)
       else if (a.person.pose && a.person.pose !== 'sit' && POSE[a.person.pose] && !(a.person.pose === 'lean' && !a.scene.room && d.street && !a.at.wall)) ch.act(POSE[a.person.pose]);
       for (const [i, p] of (a.person.carries ?? []).slice(0, 2).entries()) ch.attachProp?.(p, i ? 'hand_l' : undefined);
       a.cast = d.bind(a.who, ch);
@@ -336,8 +346,10 @@ export function createCastStage(d0: CastStageDeps) {
     /** Where the lead stands who is switched to in a room: by the place that is his there ('nick_desk'), else by the first one a person has; on bare floor.
      *  Null: not built yet, or nowhere. */
     leadSpot(room: string, who: string): (V3 & { yaw: number }) | null {
-      const slots = d.slots(room), first = who.replace(/^(char|npc)\./, '').split('_')[0], q = slots.find((s) => s.role.split('_')[0] === first) ?? slots.find((s) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(s.role)); if (!q) return null;
-      const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.7, 0.9, 1.2, 1.6, 2, 2.5])[0]; return by ? { ...by, yaw: q.yaw } : null;
+      /* (the room itself before what belongs to it: Delphine fought Brannock's men on the subway platform under the concourse, and fell on the tracks, M32) */ const itself = d.slots(room, room), slots = itself.length ? itself : d.slots(room), first = who.replace(/^(char|npc)\./, '').split('_')[0], own = slots.filter((s) => s.role.split('_')[0] === first), rest = slots.filter((s) => !own.includes(s) && !s.booth && !/^(resident_stoop|sunbather|sleeper|vehicle_|staff_|counterman|\w+_clerk)/.test(s.role));
+      // not only the first one: in Penn Station that was the man in the newsstand, with no floor beside him, and Delphine was left at the street door (M32)
+      for (const q of [...own, ...rest].slice(0, 12)) { const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.7, 0.9, 1.2, 1.6, 2, 2.5])[0]; if (by) return { ...by, yaw: q.yaw }; }
+      return null;
     },
     /** those who stand or sit within `r` m of a point, on its floor (Teddy stepped up on Bernard's chair, and on him, for a whole talk: M21) */
     standing(p: V3, r: number): { x: number; z: number }[] { const out: { x: number; z: number }[] = []; for (const a of actors) if (a.ch && !a.at?.car && !a.cast?.down) { const q = a.ch.object.position; if (Math.abs(q.y - p.y) < 1.5 && Math.hypot(q.x - p.x, q.z - p.z) < r) out.push({ x: q.x, z: q.z }); } return out; },
@@ -364,6 +376,9 @@ export function createCastStage(d0: CastStageDeps) {
     /** whoever is there sits or stands in a booth: seen through its window, though what is round him is solid */
     inBooth(q: V3) { for (const a of actors) if (a.at?.booth && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.5 && Math.abs(a.at.y - q.y) < 1.5) return true; return false; },
     /** where one of them stands; null: not in the world (yet) */
+    /** he walks at the player's side from now on: whatever stands of him in a scene goes, there is one of him (Mrs. Pruitt stayed in the lobby while she walked up Broadway, and her
+     *  lines waited for the one in the lobby: M28) */
+    joins(who: string) { for (const a of [...actors]) if (a.who === who) leave(a); },
     where(who: string) { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
     /** the body itself, for a gesture of the story */
     body(who: string): unknown { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) return a.ch; return null; },

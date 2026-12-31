@@ -1,7 +1,7 @@
 {
   "id": "barks.police_radio",
   "core": false,
-  "note": "Dispatch ('Central') and car chatter: the main heat cue (CORE_SYSTEMS). Plain-English period style; no real call signs. {placeholders} are filled by Gameplay from the witness description. pursuit_foot fits any street; pursuit_fence only when he has just climbed over something, pursuit_roof only when he was last seen on a roof.",
+  "note": "Dispatch ('Central') and car chatter: the main heat cue (CORE_SYSTEMS). Plain-English period style; no real call signs. {placeholders} are filled by Gameplay from the witness description. pursuit_foot fits any street; pursuit_fence only when he has just climbed over something, pursuit_roof only when he was last seen on a roof. lost_station only when he was last seen within a block of a subway or railroad entrance.",
   "lines": [
     {
       "context": "report",
@@ -88,7 +88,7 @@
       "voice": "car"
     },
     {
-      "context": "lost",
+      "context": "lost_station",
       "emotion": "weary",
       "text": "Central, we lost him at the station. Too many exits.",
       "voice": "car"
