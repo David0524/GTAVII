@@ -2,6 +2,19 @@
 
 **OPEN again (12-30-2026).** The game stays on its own engine, for Steam (docs/PLAN.md on claude/awesome-keller-i9tmmu). All figures: software rendering, WebGL2, compare builds only.
 
+## Own engine, step 1: street lamps with shadows (12-30), 6e3f6b37c, ?lamps=old against ?lamps=new
+WebGPU on own engine's faster software card, High, look we ship, 22:30, clear, **480x270**, standing at Fifth and W 23rd (-14.6, -24.6, yaw 82). One page at a time (8 GB each), each from a fresh start, 8 pictures and 80 main-thread frames a run, scene complete in every run (rooms behind windows not checked).
+| run | frame, ms | drawing process, CPU ms a frame | main thread, ms | cars, people | draws |
+|---|---|---|---|---|---|
+| old, 1st | 6815 | 28882 | 14.8 | 34, 188 | 602 |
+| old, 2nd | 6468 | 26748 | 16.2 | 29, 164 | 594 |
+| new, 1st | 7514 | 31471 | 17.8 | 33, 194 | 709 |
+| new, 2nd | 7637 | 32914 | 22.6 | 33, 194 | 709 |
+| new, 10 ms added | 7474 | 30469 | 32.4 | 32, 187 | 709 |
+
+**Frame: about +14%** (every new run above every old one, +10 to +18%). **Main thread: more, size open**: +1.6 to +7.8 ms, middle about +5 ms. Draws about +110.
+**The proof is only half passed.** Frame repeats within 2 to 5%. Main thread does not: the same side gave 17.8 and 22.6 ms, and the added 10 ms read as 9.8 to 14.6. So the direction is safe, the main-thread figure is not one to decide on. 2 maps of people and cars were drawn in every frame, 1 house map in about 8.
+
 ## Newest: KIT ec4861d42 against c96fa64fc (12-30), clear, day and night
 Cars and people within 60 m were about equal on both sides, so this step can be judged by itself.
 | | frame | main thread | cars, people |
