@@ -2618,7 +2618,7 @@ async function main() {
     // city behind it: same picture, a fraction of the GPU and battery (and the canvas keeps its last
     // presented frame). Render again on any resize, which clears the drawing buffer.
     const hold = ui.hub.open || (ui.state === 'play' && ui.paused) || (ui.state === 'cutscene' && ui.cinema.paused);
-    guard.run('audio', () => audioGlue?.update(dt, camera, worldClock, hold));
+    guard.run('audio', () => audioGlue?.update(dt, camera, worldClock, hold, player.pos));
     prof.mark('audio');
     const vw = view.width, vh = view.height;
     // Battery on phones (engine): the title drift renders at 24 fps on touch devices.

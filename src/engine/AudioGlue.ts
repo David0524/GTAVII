@@ -15,12 +15,13 @@ import { weather } from '../world/weather';
 import { STEAM_VENTS, steamAmount } from '../world/steamVents';
 import { blockShowing, loadRoadNoise } from '../world/streets/surface';
 import { coversNear } from '../world/streets/covers';
+import { earsAt } from './audioHooks';
 import { marketOpen } from '../world/streets/flowerKit';
 import type { DoorSound } from '../interiors/runtime/Interiors';
 
 export interface AudioGlue {
   audio: AudioSystem;
-  update(dt: number, camera: THREE.Camera, world: { minutes: number; date: string; weather: 'clear' | 'overcast' | 'rain' }, held: boolean): void;
+  update(dt: number, camera: THREE.Camera, world: { minutes: number; date: string; weather: 'clear' | 'overcast' | 'rain' }, held: boolean, /** whom one plays */ who?: { x: number; z: number } | null): void;
   /** interior the listener is in (interiors' inside().kind), or null outdoors; call on change */
   /** audio 18: the hero interior id gives each hero its own room tone */
   interior(kind: string | null, roomVolume?: number, id?: string): void;
@@ -34,6 +35,8 @@ export interface AudioGlue {
 
 export function createAudio(o: { quality: QualityName; streets: unknown; sim: Simulation | null; /** the gust that moves the papers and flags at the player (Windblown.gust) */ gust?: () => number }): AudioGlue {
   const audio = new AudioSystem({ quality: o.quality });
+  // A desk or a television gets the whole range; the squeezed sound is for a phone's speaker.
+  void audio.whenReady().then(() => { if (!matchMedia('(pointer: coarse)').matches) audio.setLoudnessProfile('homeTheatre'); });
   audio.followWeather(weather);
   let loaded = false;
   audio.whenReady().then(() => audio.load({ streets: o.streets })).then(() => { loaded = true; if (o.sim) audio.bindSim(o.sim as never); applyVolumes();
@@ -54,17 +57,17 @@ export function createAudio(o: { quality: QualityName; streets: unknown; sim: Si
   void audio.whenReady().then(applyVolumes); // the card is heard before anything has loaded, at the player's own volume
   settings.subscribe((_s, k) => { if (typeof k === 'string' && k.startsWith('vol')) applyVolumes(); });
 
-  const prev = new THREE.Vector3(), fwd = new THREE.Vector3(), up = new THREE.Vector3();
+  const prev = new THREE.Vector3(), ear = new THREE.Vector3(), fwd = new THREE.Vector3(), up = new THREE.Vector3();
   let first = true, suspended = false, clockT = 0;
   storm.listeners.add((s) => { if (loaded && !suspended) audio.thunder(s.distance); }); // the flash that is seen is the thunder that is heard, distance / 343 s later
   return {
     audio,
-    update(dt, camera, w, held) {
+    update(dt, camera, w, held, who) {
       if (!loaded) return;
       if (held !== suspended) { suspended = held; if (held) audio.suspend(); else audio.resume(); }
       if (held) return;
       if ((clockT -= dt) <= 0) { clockT = 1; if (audio.debug.ambience) audio.debug.ambience.autoThunder = false; audio.setClock(w.minutes, w.date); audio.setWeather(w.weather, weather.intensity); }
-      const p = camera.position;
+      const [ex, ez] = earsAt(camera.position, who), p = ear.set(ex, camera.position.y, ez);
       camera.getWorldDirection(fwd); up.set(0, 1, 0).applyQuaternion(camera.quaternion);
       const v = first || dt <= 0 ? [0, 0, 0] : [(p.x - prev.x) / dt, (p.y - prev.y) / dt, (p.z - prev.z) / dt];
       // a teleport or camera cut is not a 1000 m/s fly-by
