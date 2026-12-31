@@ -1,6 +1,6 @@
 # Buildings changed from the research (batch: all)
 
-Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new height.
+Written by research.ts. 95 gone, 191 new, 65 with a new outline, 29 with a new height.
 
 | Block | Building | Address | Change |
 |---|---|---|---|
@@ -87,11 +87,8 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 773 | 920164 | 234 Seventh Avenue (now part of 232 Seventh Avenue) | new, 8 m, in place of 1780 |
 | 773 | 920165 | 236 Seventh Avenue (now part of 232 Seventh Avenue) | new, 8 m, in place of 1780 |
 | 774 | 920054 | 280-284 Eighth Avenue, corner of W 24th | new, 4.6 m, on an empty lot |
-| 775 | 2409 |  | gone |
 | 775 | 920055 | 306 Eighth Avenue (now part of the new 306) | new, 8.5 m, on an empty lot |
 | 775 | 920056 | 320 Eighth Avenue, corner of W 26th (now part of 306) | new, 9.8 m, on an empty lot |
-| 775 | 920166 | 276-278 Seventh Avenue, corner of W 26th (tax address 200 W 26th) | new, 4.5 m, in place of 2409 |
-| 777 | 1200 | 220 WEST 28TH STREET | height 34.7 m, 9 storeys |
 | 778 | 4036 |  | gone |
 | 778 | 4059 |  | gone |
 | 778 | 920039 | 225-227 West 28th Street | new, 9.8 m, in place of 4036 |
@@ -99,7 +96,6 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 778 | 920041 | 221 West 28th Street (number by position) | new, 21.3 m, in place of 4036 |
 | 778 | 920044 | 322-326 Seventh Avenue, corner of W 28th | new, 22 m, in place of 4059 |
 | 778 | 920130 | 326 Seventh Avenue | new, 17.7 m, in place of 4059 |
-| 780 | 1454 | 410 EIGHTH AVENUE | height 12.2 m, 4 storeys |
 | 784 | 61 |  | gone |
 | 784 | 454 |  | gone |
 | 784 | 455 |  | gone |
@@ -120,16 +116,16 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 784 | 920132 | 267 West 34th Street | new, 8 m, in place of 4127 |
 | 784 | 920167 | 490-492 Eighth Avenue | new, 4.5 m, in place of 61 |
 | 784 | 920176 | 480-484 Eighth Avenue, corner of W 34th | new, 14.5 m, in place of 4128 |
-| 788 | 3493 | 214 WEST 39 STREET | height 36.6 m, 13 storeys |
 | 796 | 196 | 655 6 AVENUE | height 25.3 m, 5 storeys |
 | 797 | 920061 | 201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 1 of 4 | new, 14.9 m, on an empty lot |
 | 797 | 920062 | 201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 2 of 4 | new, 14.9 m, on an empty lot |
 | 797 | 920063 | 201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 3 of 4 | new, 14.9 m, on an empty lot |
 | 797 | 920064 | 201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 4 of 4 | new, 15.8 m, on an empty lot |
+| 798 | 240 |  | gone |
+| 798 | 920107 | 143-145 West 22nd Street (now part of 133 West 22nd) | new, 15 m, in place of 240 |
+| 798 | 920108 | 139-141 West 22nd Street (now part of 133 West 22nd) | new, 15 m, in place of 240 |
 | 799 | 1233 |  | gone |
-| 799 | 1917 |  | gone |
 | 799 | 920168 | 229-233 Seventh Avenue | new, 25.5 m, in place of 1233 |
-| 799 | 920173 | 137-153 West 23rd Street | new, 34.4 m, in place of 1917 |
 | 800 | 3395 |  | gone |
 | 800 | 3451 |  | gone |
 | 800 | 920060 | 112-118 West 25th Street | new, 13.1 m, in place of 3395 |
@@ -161,18 +157,18 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 807 | 920139 | Sixth Avenue, southwest corner of W 32nd | new, 28.3 m, on an empty lot |
 | 809 | 2598 |  | gone |
 | 809 | 920169 | 433-435 Seventh Avenue, next to the corner house | new, 22 m, in place of 2598 |
-| 809 | 920170 | 439 Seventh Avenue, corner of W 34th | new, 11.5 m, in place of 2598 |
-| 812 | 309 | 485 SEVENTH AVENUE | height 45.7 m, 15 storeys |
+| 809 | 920170 | 439 Seventh Avenue, corner of W 34th | new, 14 m, in place of 2598 |
 | 812 | 2231 |  | gone |
 | 812 | 920027 | 126-128 West 37th Street | new, 25.4 m, in place of 2231 |
 | 812 | 920120 | 989-991 Avenue of the Americas, corner of W 36th | new, 15 m, on an empty lot |
 | 822 | 317 |  | gone |
 | 822 | 3449 |  | gone |
 | 823 | 3109 | 168 5 AVENUE | height 17.5 m, 5 storeys |
+| 823 | 3461 |  | gone |
+| 823 | 3462 |  | gone |
 | 823 | 3823 |  | gone |
 | 823 | 3824 |  | gone |
 | 823 | 3825 | 41 West 21st Street | new outline, 4.5 m |
-| 824 | 3587 | 18 WEST 23 STREET | height 15.2 m, 5 storeys |
 | 824 | 3863 |  | gone |
 | 824 | 3864 |  | gone |
 | 825 | 987 | 67 West 23rd Street | new outline, 3.9 m |
@@ -197,6 +193,9 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 830 | 900031 | 262 Fifth Avenue | new, 15.5 m, on an empty lot |
 | 830 | 900032 | 264 Fifth Avenue, SW corner of W 29th St | new, 14.6 m, on an empty lot |
 | 830 | 900033 | 42 West 29th Street | new, 16.2 m, in place of 336 |
+| 831 | 365 | 1215-1225 Broadway | new outline, 37.8 m |
+| 831 | 366 | 1227 Broadway, SW corner of W 30th St | new outline, 12.8 m |
+| 831 | 367 | 1205-1213 Broadway, NW corner of W 29th St | new outline, 11 m |
 | 831 | 3499 | 846-850 Sixth Avenue, SE corner of W 30th St | new outline, 4 m |
 | 831 | 4097 | 836 Sixth Avenue, NE corner of W 29th St | new outline, 16.2 m |
 | 831 | 4098 | 16 West 30th Street | new outline, 15.2 m |
@@ -214,19 +213,23 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 837 | 900091 | 42 West 36th Street | new, 14 m, in place of 2467 |
 | 837 | 900092 | 44 West 36th Street | new, 14 m, in place of 2467 |
 | 837 | 900093 | 60 West 36th Street | new, 17.1 m, on an empty lot |
+| 838 | 156 | 3 West 36th Street | new outline, 22 m |
 | 838 | 1432 | 44 West 37th Street | new outline, 15.8 m |
 | 838 | 3032 | 29-33 West 36th Street | new outline, 58 m |
 | 838 | 3390 | 62 West 37th Street | new outline, 17.1 m |
 | 838 | 3391 | 59-61 West 36th Street | new outline, 6.7 m |
 | 838 | 3592 | 4 West 37th Street | new outline, 23.2 m |
+| 838 | 900073 | 5 West 36th Street | new, 18.5 m, in place of 156 |
 | 838 | 900077 | 6 West 37th Street | new, 23.8 m, in place of 3592 |
 | 838 | 900078 | 46 West 37th Street | new, 16.5 m, in place of 1432 |
+| 839 | 248 | 66 West 38th Street | new outline, 15 m |
 | 839 | 369 | 36 West 38th Street | new outline, 23.8 m |
 | 839 | 370 | 11 West 37th Street | new outline, 19.5 m |
 | 839 | 422 |  | gone |
 | 839 | 900079 | 25 West 37th Street | new, 21.3 m, in place of 422 |
 | 839 | 900080 | 34 West 38th Street | new, 23.5 m, in place of 369 |
 | 839 | 900081 | 32 West 38th Street | new, 16.8 m, in place of 369 |
+| 839 | 900082 | 68-70 West 38th Street | new, 18.5 m, in place of 248 |
 | 840 | 1850 | 424 FIFTH AVENUE | height 50.6 m, 12 storeys |
 | 840 | 3942 | 27 West 38th Street | new outline, 19.2 m |
 | 840 | 4058 | 24 West 39th Street | new outline, 16.8 m |
@@ -249,11 +252,12 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 841 | 4247 |  | gone |
 | 841 | 4248 |  | gone |
 | 841 | 900104 | 1050 Sixth Avenue | new, 14.5 m, in place of 3941 |
-| 841 | 900109 | Fifth Avenue between W 39th and W 40th St, next to the Kress store (number probably 446 or 448, not certain) | new, 29 m, in place of 4246 |
-| 841 | 900110 | Fifth Avenue between W 39th and W 40th St, next to the Knox Building | new, 22 m, in place of 4246 |
+| 841 | 900109 | 448 Fifth Avenue, between the Kress store and No. 450 | new, 29 m, in place of 4246 |
+| 841 | 900110 | 450 Fifth Avenue (number by position), next to the Knox Building | new, 22 m, in place of 4246 |
 | 841 | 900111 | Fifth Avenue, NW corner of W 39th St | new, 37 m, in place of 4246 |
+| 841 | 900123 | 4-6 West 40th Street, between the Knox Building and No. 8 | new, 18 m, in place of 4246 |
 | 849 | 331 |  | gone |
-| 850 | 3029 | 41 EAST 21 ST | height 18.3 m, 5 storeys |
+| 851 | 2815 |  | gone |
 | 851 | 2837 | 25 EAST 22 STREET | height 17.1 m, 4 storeys |
 | 851 | 3972 | 41-45 East 22nd Street | new outline, 17.7 m |
 | 851 | 900052 | 41-45 East 22nd Street | new, 17.7 m, in place of 3972 |
@@ -279,7 +283,6 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 859 | 4080 | 273 Fifth Avenue | new outline, 18.3 m |
 | 859 | 900005 | 279 Fifth Avenue | new, 18.9 m, in place of 4030 |
 | 859 | 900006 | 277 Fifth Avenue | new, 23.2 m, in place of 4030 |
-| 860 | 152 | 295 FIFTH AVENUE | height 60.4 m, 17 storeys |
 | 860 | 237 | 43 EAST 30 STREET | height 45.7 m, 15 storeys |
 | 860 | 3934 | 15-19 East 30th Street | new outline, 18.9 m |
 | 860 | 3943 | 30 East 31st Street | new outline, 21.6 m |
@@ -296,7 +299,6 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 862 | 2835 | 321 Fifth Avenue | new outline, 13.7 m |
 | 862 | 900068 | 329 Fifth Avenue | new, 18.3 m, in place of 2834 |
 | 863 | 4130 | 335-339 Fifth Avenue, NE corner of E 33rd St | new outline, 21.9 m |
-| 863 | 5268 | 180 MADISON AVENUE | height 73.2 m, 23 storeys |
 | 863 | 900069 | 21 East 33rd Street | new, 11.6 m, on an empty lot |
 | 863 | 900070 | 172 Madison Avenue, NW corner of E 33rd St | new, 24.7 m, on an empty lot |
 | 863 | 900071 | 176 Madison Avenue | new, 20.7 m, on an empty lot |
@@ -337,7 +339,7 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 1014 | 920035 | about 259 West 42nd Street | new, 9 m, in place of 278 |
 | 1014 | 920036 | 660-666 Eighth Avenue with the corner of West 42nd Street | new, 8 m, on an empty lot |
 | 1017 | 920109 | 724 Eighth Avenue, corner of W 45th (today part of lot 1, 740 Eighth Avenue) | new, 13.4 m, on an empty lot |
-| 1017 | 920110 | 738 Eighth Avenue (now part of lot 1) | new, 8 m, on an empty lot |
+| 1017 | 920110 | 738 Eighth Avenue (now part of lot 1) | new, 13 m, on an empty lot |
 | 1017 | 920111 | about 263 West 45th Street (number partly cut off in the caption) | new, 14 m, on an empty lot |
 | 1017 | 920112 | about 259 West 45th Street (number partly cut off in the caption) | new, 14 m, on an empty lot |
 | 1017 | 920121 | 726 Eighth Avenue | new, 13.4 m, on an empty lot |
@@ -392,7 +394,7 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 734 | 4103, 920090 | 432 West 37th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4103: about 443 of 713 m2 |
 | 735 | 4104, 920093 | 438 West 38th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4104: about 126 of 261 m2 |
 | 735 | 3873, 3874, 920125 | West 37th Street, old lot 7 (number cut off): ground under the replaced building stays empty, its other houses are not outlined yet: 3873: about 828 of 989 m2; 3874: about 256 of 305 m2 |
-| 736 | 3443, 920096, 920097 | 511 Ninth Avenue: ground under the replaced building stays empty, its other houses are not outlined yet: 3443: about 243 of 451 m2; 513 Ninth Avenue: ground under the replaced building stays empty, its other houses are not outlined yet: 3443: about 243 of 451 m2 |
+| 736 | 3443, 920096, 920097 | 511 Ninth Avenue: ground under the replaced building stays empty, its other houses are not outlined yet: 3443: about 243 of 451 m2; 513 Ninth Avenue: ground under the replaced building stays empty, its other houses are not outlined yet: 3443: about 243 of 451 m2; exteriors gave 3443 a shape |
 | 745 | 1837 | 225-227 Eighth Avenue: height 11.5 m is assumed |
 | 745 | 1837 | 229 Eighth Avenue: height 11.5 m is assumed |
 | 762 | 139, 140, 3393, 3394, 920016 | 351-353 West 38th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 139: about 411 of 575 m2 |
@@ -401,11 +403,17 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 763 | 3809 | 342-344 West 40th Street: height 22 m is assumed |
 | 773 | 272 | 238-240 Seventh Avenue, corner of W 24th Street (today 200 West 24th): height 15 m is assumed |
 | 775 | 301, 920057, 920058 | West 26th Street near Eighth Avenue, old lot 77 (now part of 306 Eighth Avenue): ground under the replaced building stays empty, its other houses are not outlined yet: 301: about 667 of 667 m2; West 26th Street near Eighth Avenue, old lot 78 (now part of 306 Eighth Avenue): ground under the replaced building stays empty, its other houses are not outlined yet: 301: about 667 of 667 m2 |
+| 775 | 2409, 920166 | exteriors gave 2409 a shape |
+| 777 | 1200 | 220 W 28th: the map's 46.6 m stands, measured before the storey was added (research 1); the filing's 34.7 m is wrong |
 | 778 | 4060, 920042, 920043 | 215 West 28th Street (number by position): ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2; 213 West 28th Street (number by position): ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2 |
+| 780 | 1454 | 410 EIGHTH AVENUE: old height 12.2 m waits with its group or exteriors' shape |
+| 780 | 1454 | 410 Eighth Avenue: old height 12.2 m waits with its group or exteriors' shape |
 | 784 | 4126, 920065, 920067, 920133 | 255 West 34th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2; 257 West 34th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2; 251-253 West 34th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2; exteriors gave 4126 a shape |
 | 784 | 4129, 920021 | 245-247 West 34th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4129: about 217 of 420 m2; exteriors gave 4129 a shape |
-| 798 | 240, 920107, 920108 | 143-145 West 22nd Street (now part of 133 West 22nd): ground under the replaced building stays empty, its other houses are not outlined yet: 240: about 122 of 598 m2; 139-141 West 22nd Street (now part of 133 West 22nd): ground under the replaced building stays empty, its other houses are not outlined yet: 240: about 122 of 598 m2 |
+| 788 | 3493 | 214 W 39th: 36.6 m is too low for its floors and no photograph shows the front (research 2); the map's height until then |
+| 788 | 3493 | 214 W 39th: 36.6 m is too low for its floors and no photograph shows the front (research 2); the map's height until then |
 | 798 | 2435 | about 125 West 22nd Street (now part of 125 West 22nd): height 4.5 m is assumed |
+| 799 | 1917, 920173 | exteriors gave 1917 a shape |
 | 799 | 4037 | 140 West 24th Street (old lot 63): height 11.5 m is assumed |
 | 800 | 1630, 920059 | Sixth Avenue, corner of W 25th (now part of 101 West 24th Street): ground under the replaced building stays empty, its other houses are not outlined yet: 1630: about 279 of 465 m2 |
 | 803 | 288, 3810, 920023 | 114 West 28th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 288: about 228 of 228 m2 |
@@ -416,6 +424,8 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 805 | 4123 | 165 West 29th Street (old lot 6): height 11.5 m is assumed |
 | 807 | 3434 | 125-127 West 31st Street (lot later joined): height 8 m is assumed |
 | 808 | 402 | Broadway and Sixth Avenue, W 32nd to W 33rd: Gimbels: height 36 m is assumed |
+| 812 | 309 | 481-489 Seventh: the map's 54 m stands (research 2: 53 m, give or take 3, in a photograph of 1926; the filing's 45.7 m is too low) |
+| 812 | 309 | 481-489 Seventh: the map's 54 m stands (research 2: 53 m, give or take 3, in a photograph of 1926; the filing's 45.7 m is too low) |
 | 814 | 226 | 1021-1023 Avenue of the Americas, corner of W 38th (old lots 34 and 35): height 15 m is assumed |
 | 814 | 225 | 1031-1039 Avenue of the Americas, corner of W 39th: height 15 m is assumed |
 | 815 | 3900 | 119 West 39th Street: height 18.5 m is assumed |
@@ -423,8 +433,8 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 822 | 900112 | 10 West 21st Street, west end of the parking lot: height and outline not certain |
 | 822 | 2371 | 16 West 21st Street: height not certain; exteriors gave 2371 a shape |
 | 822 | 4068 | 34 West 21st Street: height and outline not certain |
-| 823 | 3461 | building 3461: not proven open in 1974 |
-| 823 | 3462 | building 3462: not proven open in 1974 |
+| 824 | 3862, 900124 | Sixth Avenue, SE corner of W 23rd St (north half of 696-712 Sixth Avenue): height and outline not certain; Sixth Avenue, NE corner of W 22nd St (south half of 696-712 Sixth Avenue): height and outline not certain |
+| 824 | 3587 | 18 WEST 23 STREET: old height 20.2 m waits with its group or exteriors' shape |
 | 826 | 1369 | building 1369: not proven open in 1974 |
 | 826 | 1370 | building 1370: not proven open in 1974 |
 | 826 | 2596 | building 2596: not proven open in 1974 |
@@ -448,12 +458,10 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 837 | 158 | 52-56 West 36th Street: outline not certain |
 | 837 | 1767 | 960 6TH AVENUE: old height 61 m waits with its group or exteriors' shape |
 | 838 | 4007 | building 4007: not proven open in 1974 |
-| 838 | 156, 900073 | 3 West 36th Street: height and outline not certain; 5 West 36th Street: height and outline not certain |
 | 838 | 947, 948, 900074, 900075 | 392-394 Fifth Avenue, NW corner of W 36th St: height not certain; 396 Fifth Avenue: height not certain; 398 Fifth Avenue: height not certain |
 | 838 | 900076 | 400 Fifth Avenue: height not certain |
 | 839 | 3935 | building 3935: not proven open in 1974 |
 | 839 | 3917 | building 3917: not proven open in 1974 |
-| 839 | 248, 900082 | 66 West 38th Street: height and outline not certain; 68-70 West 38th Street: height and outline not certain |
 | 841 | 4251 | exteriors gave 4251 a shape |
 | 851 | 358, 359, 357 | 20 East 23rd Street: height not certain; exteriors gave 358, 359, 357 a shape |
 | 859 | 304, 900004 | 11-13 East 29th Street: height not certain; 20-22 East 30th Street: height not certain |
@@ -462,6 +470,7 @@ Written by research.ts. 93 gone, 188 new, 60 with a new outline, 37 with a new h
 | 861 | 379, 900059 | 13 East 31st Street: height and outline not certain |
 | 862 | 3483, 3482, 900061, 900062, 900063, 900064, 900065, 900066, 900067 | 158 Madison Avenue: outline not certain; 160 Madison Avenue: outline not certain; 162 Madison Avenue: outline not certain; 164 Madison Avenue: outline not certain; 166 Madison Avenue: outline not certain; 168 Madison Avenue, SW corner of E 33rd St: outline not certain |
 | 863 | 204, 231 | 45-47 East 33rd Street: outline not certain |
+| 869 | 2433 | Fifth Avenue, NE corner of E 39th St (today 445 Fifth Avenue): height and outline not certain |
 | 994 | 2363 | 1451-1455 Broadway, NW corner of W 41st St: outline not certain |
 | 994 | 2362 | 1457-1463 Broadway: height and outline not certain |
 | 995 | 3910 | 1472-1480 Broadway, NE corner of W 42nd St: height and outline not certain |

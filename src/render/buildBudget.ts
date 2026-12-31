@@ -80,13 +80,18 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   const held = new WeakMap<object, WeakMap<object, Held>>(), linked = new Set<unknown>(), noted = new WeakSet<object>(), P = r._pipelines;
   let args: unknown[] = [];
   const complete = new WeakSet<object>();
+  /** Who isn't complete yet, with this frame's state in every pass that drew it. What takes a plain shell's place counts as complete once a whole
+   *  frame had it in all of them, and is drawn from the next one, when its owner has taken the shell away (look critic 30 Dec: old walls in front of new glass for a picture or two) */
+  const met = new Map<object, Set<Held>>(), isPerson = (o: object) => (o as THREE.Object3D).name.startsWith('character:');
   /** this root's state in the current render; a new frame settles the last one */
   const stateOf = (root: object, first: () => boolean) => {
     const ctx = r._currentRenderContext as object; let of = held.get(ctx); if (!of) held.set(ctx, (of = new WeakMap()));
     let st = of.get(root); if (!st) of.set(root, (st = { frame: frameNo, all: true, shown: first(), tries: 0 }));
     // 300: a program that never links must not hide it for good
     if (!st.shown && st.frame !== frameNo) { st.shown = st.all || ++st.tries > 300; st.frame = frameNo; st.all = true; }
-    if (st.shown) complete.add(root);
+    else if (st.frame !== frameNo && !complete.has(root)) { st.tries++; st.frame = frameNo; st.all = true; }
+    if (st.shown && isPerson(root)) complete.add(root);
+    if (!complete.has(root)) { let q = met.get(root); if (!q) met.set(root, (q = new Set())); q.add(st); }
     return st;
   };
   /** has every part's program been linked before, for someone else? Then nobody has to wait a frame (the crowd hides its own figure as the near body arrives) */
@@ -112,7 +117,7 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
       if (!who) { if (ok && active) okNow.add(ro); return ok; }
       if (ok && !noted.has(ro)) { noted.add(ro); linked.add(r._nodes.getForRenderCacheKey(ro)); }
       const st = stateOf(who, () => ok && known(who));
-      if (st.shown) { if (ok) okNow.add(ro); return ok; }
+      if (st.shown && complete.has(who)) { if (ok) okNow.add(ro); return ok; }
       if (!ok) st.all = false;
       waits.add(who); return false;
     };
@@ -182,9 +187,9 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   if (r._handleObjectFunction === direct) r._handleObjectFunction = r._renderObjectDirect;
   api.frame = (ms, f) => {
     if (active) return f();
-    active = true; left = ms; built = 0; people.clear(); api.skipped = 0; api.watchedSkipped = 0; api.watchedWaiting = 0; api.unready = 0; next = best; served = false; best = null; bestScore = Infinity;
+    active = true; left = ms; built = 0; people.clear(); met.clear(); api.skipped = 0; api.watchedSkipped = 0; api.watchedWaiting = 0; api.unready = 0; next = best; served = false; best = null; bestScore = Infinity;
     [waiting, waits] = [waits, waiting]; waits.clear(); frameNo++; shadowBuilt = false;
-    try { return f(); } finally { active = false; }
+    try { return f(); } finally { active = false; for (const [root, of] of met) if ([...of].every((st) => st.shown && (st.all || st.tries > 300))) complete.add(root); }
   };
   return api;
 }

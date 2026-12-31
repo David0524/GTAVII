@@ -15,7 +15,8 @@ import { attribute, float, mix, vec3, fract, step, uv, texture, vec2, select, fr
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualitySettings } from '../engine/quality';
 import { Kit, frame, type MatKey } from './exteriors/kit';
-import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
+import { PROP_BUILDERS, STAIR, setSubwayCut } from './exteriors/props';
+import { STAIRS, ROOF_POSTS, hasRoof } from './subwayStairs';
 import { instancedBufferAttribute } from 'three/tsl';
 import { twoColourMask } from './twoColourMask';
 import { mergeCasters } from '../render/shadowCaster';
@@ -34,7 +35,8 @@ export interface StaticBox { x: number; y: number; z: number; hx: number; hy: nu
 export function subwayStairBoxes(): StaticBox[] {
   const out: StaticBox[] = [], hw = STAIR.width / 2, hl = STAIR.length / 2, yB = -STAIR.rise * STAIR.risers;
   const zL = hl - (STAIR.risers - 1) * STAIR.tread, run = hl - zL, len = Math.hypot(run, -yB), pitch = -Math.atan2(-yB, run), T = 0.06;
-  for (const [x, z, yaw] of SLICE_SUBWAYS) {
+  for (const stair of STAIRS) {
+    const [, x, z, yaw] = stair;
     const y0 = heightAt(x, z) + CURB_HEIGHT, c = Math.cos(yaw), s = Math.sin(yaw);
     const at = (lx: number, ly: number, lz: number, hx: number, hy: number, hz: number, p = 0) => out.push({ x: x + lx * c + lz * s, y: y0 + ly, z: z - lx * s + lz * c, hx, hy, hz, yaw, pitch: p });
     // ramp: centre at the slope's midpoint, pushed T down its normal (0, cos p, sin p) so the top face is the plane
@@ -44,6 +46,7 @@ export function subwayStairBoxes(): StaticBox[] {
     const top = 1.0, wy = (yB + top) / 2, wh = (top - yB) / 2;
     for (const sx of [-1, 1]) at(sx * (hw + 0.05), wy, 0, 0.05, wh, hl); // side walls + railings
     at(0, wy, -hl - 0.05, hw + 0.1, wh, 0.05); // closed end
+    if (hasRoof(stair)) for (const [px, pz] of ROOF_POSTS.at) at(px, ROOF_POSTS.h / 2, pz, ROOF_POSTS.hw, ROOF_POSTS.h / 2, ROOF_POSTS.hw);
   }
   return out;
 }
@@ -137,7 +140,7 @@ export class StreetFurniture {
     if (!this.data) return;
     const base = mats.lod, lods = base === 2 ? [2] : [base, base + 1] as number[];
     setSubwayCut(true); // the pipeline cut the wells out of the ground (exteriors 7(b)): no stand-in plate over them
-    SLICE_SUBWAYS.forEach(([x, z, yaw]) => this.data.items.push(['subway', x, z, yaw]));
+    STAIRS.forEach(([prop, x, z, yaw]) => this.data.items.push([prop, x, z, yaw]));
     const byType = new Map<string, [number, number, number, number][]>();
     this.data.items.forEach(([type, x, z, yaw], i) => { if (PROP_BUILDERS[type]) (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]); });
     let tris = 0;
@@ -205,7 +208,7 @@ export class StreetFurniture {
     for (const [type, x, z] of this.data?.items ?? []) if (R[type]) out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
     // the 23rd St BMT entrances (exteriors SLICE_SUBWAYS, 1.7 × 4.6 m railed wells): five circles r 1.0 along each, every corner of the rect inside one (sim saw corner clips with three)
-    for (const [x, z, yaw] of SLICE_SUBWAYS) for (const d of [-1.84, -0.92, 0, 0.92, 1.84]) out.push({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, r: 1.0 });
+    for (const [, x, z, yaw] of STAIRS) for (const d of [-1.84, -0.92, 0, 0.92, 1.84]) out.push({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, r: 1.0 });
     return out;
   }
 

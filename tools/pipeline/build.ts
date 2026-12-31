@@ -11,7 +11,8 @@ import {
   type WBuilding, type WGround, type WPoi, type WPaint, type DoorRecC, type DoorStyle,
 } from '../../src/shared/chunkFormat.ts';
 import { RAW, OUT, ROOT, ensureDir, log } from './common.ts';
-import { stairClearance, SLICE_SUBWAYS, STAIR } from '../../src/world/exteriors/props.ts';
+import { STAIR } from '../../src/world/exteriors/props.ts';
+import { stairDistance as stairClearance, STAIRS } from '../../src/world/subwayStairs.ts';
 import { dateBuilding, osmYear, type Dating } from './dating.ts';
 import { buildTerrain, encodeTerrain, rejected as terrainRejected } from './terrain.ts';
 import {
@@ -412,7 +413,7 @@ for (const r of RESTORED_BUILDINGS) {
   const DIR = path.join(ROOT, 'tools/pipeline/massing'), LEDGER = path.join(ROOT, 'data/building_ids.json');
   const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8')) as { next: number; ids: Record<string, number> };
   type Part = { id?: string; keepsId?: boolean; /** a number exteriors already use for this part */ gid?: number; top: number; bottom?: number; year?: number; floors?: number; ring: P[] };
-  type Entry = { building: number; /** why it isn't taken yet */ waits?: string; with?: number; top?: number; floors?: number; remove?: boolean; /** a house the map doesn't have, of the kind of `like` */ add?: boolean; like?: number; parts?: Part[]; ground?: { kind: string; ring?: P[] }[] };
+  type Entry = { building: number; /** why it isn't taken yet */ waits?: string; with?: number; top?: number; floors?: number; remove?: boolean; /** what is left is a bare lot (parked cars, a gas station's ground, a house torn down), not sidewalk */ lot?: boolean; /** a house the map doesn't have, of the kind of `like` */ add?: boolean; like?: number; parts?: Part[]; ground?: { kind: string; ring?: P[] }[] };
   const ids: Record<string, Record<string, number>> = {}; let changed = 0, made = 0, gone = 0;
   const was = new Map(buildings.map((b) => [b.id, b])), low: { poly: Poly; top: number }[] = []; let added = 0;
   for (const f of fs.readdirSync(DIR).filter((n) => n.endsWith('.json')).sort()) for (const e of (JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) as { buildings: Entry[] }).buildings) {
@@ -425,7 +426,7 @@ for (const r of RESTORED_BUILDINGS) {
       continue;
     }
     const k = buildings.findIndex((b) => b.id === e.building); if (k < 0) throw new Error(`massing ${f}: no building ${e.building}`);
-    if (e.remove || (e.top !== undefined && e.top - buildings[k].minHeight < 1)) { low.push({ poly: buildings[k].poly, top: 0 }); buildings.splice(k, 1); gone++; continue; }
+    if (e.remove || (e.top !== undefined && e.top - buildings[k].minHeight < 1)) { low.push({ poly: buildings[k].poly, top: 0 }); if (e.lot) lots.push(buildings[k].poly); buildings.splice(k, 1); gone++; continue; }
     const b = buildings[k], fh = (b.height - b.minHeight) / Math.max(1, b.floors), storeys = (h: number) => Math.max(1, Math.round(h / Math.min(4.6, Math.max(3, fh))));
     if (!e.parts) { if (e.top! < b.height) low.push({ poly: b.poly, top: e.top! }); b.height = e.top!; b.floors = e.floors ?? storeys(e.top! - b.minHeight); changed++; continue; }
     e.parts.forEach((p, i) => { p.id ??= `part${i}`; }); if (!e.parts.some((p) => p.keepsId || p.gid)) e.parts[0].keepsId = true;
@@ -584,7 +585,9 @@ for (const w of ways) {
   const insideShare = pts.filter((p) => parkUnion.some((q) => pointInPoly(p, q))).length / pts.length;
   if (insideShare >= 0.5) parkPathLines.push({ pts, half: hw === 'pedestrian' ? 2.5 : 1.6 });
 }
-const parkPaths = parkPathLines.length ? intersect(bufferLines(parkPathLines), parkUnion) : [];
+/** paved although no path of the map crosses them, [x0, z0, x1, z1]; no bench stands on them: Greeley Square's south end round the newsstand and the covered stair (1965 slide; exteriors 2, streets) */
+const PAVED = [[-316.5, -761, -309.5, -752.5]], onPaved = (p: P) => PAVED.some((r) => p[0] > r[0] && p[0] < r[2] && p[1] > r[1] && p[1] < r[3]);
+const parkPaths = intersect(union([...(parkPathLines.length ? bufferLines(parkPathLines) : []), ...PAVED.map(([a, b, c, d]): Poly => [[[a, b], [c, b], [c, d], [a, d]]])]), parkUnion);
 const parksJson = { trees: [] as number[][], benches: [] as number[][], lamps: [] as number[][], rails: [] as number[][] };
 {
   const rnd = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
@@ -625,7 +628,7 @@ const parksJson = { trees: [] as number[][], benches: [] as number[][], lamps: [
   // benches and lamps along park paths
   const segDist = (p: P, r: number[]) => { const dx = r[2] - r[0], dz = r[3] - r[1], L2 = dx * dx + dz * dz || 1; const t = Math.max(0, Math.min(1, ((p[0] - r[0]) * dx + (p[1] - r[1]) * dz) / L2)); return Math.hypot(p[0] - r[0] - dx * t, p[1] - r[1] - dz * t); };
   const benchClear = (p: P, ux: number, uz: number) => [-0.9, 0, 0.9].every((s) => {
-    const q: P = [p[0] + ux * s, p[1] + uz * s];
+    const q: P = [p[0] + ux * s, p[1] + uz * s]; if (onPaved(q)) return false;
     return stairClearance(q[0], q[1]) >= 1.2 && parksJson.rails.every((r) => Math.abs(r[0] - q[0]) > 8 && Math.abs(r[2] - q[0]) > 8 || segDist(q, r) >= 1.2);
   });
   for (const l of parkPathLines) {
@@ -918,7 +921,7 @@ for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
   const ground: WGround[] = [];
   // exteriors 7(b): the BMT stair wells are open holes in whatever ground they stand in (exteriors' STAIR kit draws the
   // flight, landing and walls; the engine adds the stair colliders). Rect W x L around (x, z), local z along (sin yaw, cos yaw).
-  const wells: Poly[] = SLICE_SUBWAYS.filter(([x, z]) => x > minX - 5 && x < maxX + 5 && z > minZ - 5 && z < maxZ + 5).map(([x, z, yaw]) => {
+  const wells: Poly[] = STAIRS.filter(([, x, z]) => x > minX - 5 && x < maxX + 5 && z > minZ - 5 && z < maxZ + 5).map(([, x, z, yaw]) => {
     const c = Math.cos(yaw), s = Math.sin(yaw), hw = STAIR.width / 2, hl = STAIR.length / 2;
     return [[[-hw, -hl], [hw, -hl], [hw, hl], [-hw, hl]].map(([lx, lz]) => [x + lx * c + lz * s, z - lx * s + lz * c] as P)];
   });

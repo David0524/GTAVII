@@ -951,6 +951,41 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **The wait for the near street** never gives up before 12 pictures (60 s at the very most). For 60 pictures after giving up, builds get half of each picture's time instead of 15 %.
 - **Openings in the ground** past a chunk's edge count for a room's floor laid across it (interiors' patch, Grand Central's ticket offices).
 
+## Next map batch (from 2026-12-30)
+
+- Greeley Square's south end: the two brick houses 3821 and 3875 are gone; an open subway stair stands at (-311.3, -757.6) as in a slide of 1965 (research 1, grade C). `src/world/subwayStairs.ts` is now the one list of stairs for the holes in the ground, the base under them, the colliders, the kept-clear circles and the city data. The stair's thin roof comes with exteriors 2's 416ec6c19; without it a plain stair is drawn.
+- 410 Eighth Avenue (1454): 15.7 m, four floors with two tall ones (research 2, an estimate from a photograph of the 1980s; was 12.2 m).
+- Heights corrected after research 1 and 2: 18 W 23rd 20.6 m, 41 E 21st 26.4, 220 W 28th 46.6, 295 Fifth 70.7, 180 Madison as measured, 485 Seventh 54, 214 W 39th 49.7 (map's, open). They had been lowered by owners' figures in filings that were wrong, or although the city measured before the storey was added. `asked.json` "hold" now works for single heights too.
+- Broadway, west side, W 29th to W 30th (mission 1's way): three houses of 3, 9 and 4 floors instead of one invented block; borders good to 3 m. 4-6 W 40th (900123) new, its size an estimate; the Knox Building's outline runs into it.
+- By the photographs (research 2, exteriors 5 and 7): gone are 453 and 351 (W 37th, parking lots), 1083 (142-146 W 23rd, parking lot, grade C), 920173 (137-153 W 23rd, opened 1980), 1023 and 2811 (Ninth at W 30th and W 31st, houses of later years) and 160 (401-409 W 22nd, 1999). What the ground looked like in summer 1974 is a guess for the last five. Lower: 521, 1122, 3424, 1975, 3548. Two houses each in place of 156 (3 and 5 W 36th) and 248 (66 to 70 W 38th), heights by their floors.
+- Refused pipelines, shown in the full game (High, WebGPU, `tools/dev/refusedInGame.ts`, shots/refused_pipeline_van.png): a coffee van's signs broken on purpose; its lit hatch is black in the second picture and back in the third ("built anew for 2 objects"). Rows above and below differ in the third picture because fronts finished loading in between.
+- Merged fronts' vertices leave the page once uploaded: 322 to 354 MB less in arrays (docs/patches/front_memory_nextkit.md; a patch for integration, this branch still has groups per building).
+- Chelsea, by research 2's records and exteriors 7: gone are 2409/920166 and 2408 (gas station at Seventh and W 26th), and 323, 3919, 334, 3915, 595, 596, 2056 and 4014, parking lots in photographs of the 1980s (grade C; whether already in summer 1974 is not shown). Two lofts (920107, 920108) in place of 240. 4015 is three row houses, the lot beside them open. Heights by the floors: 187, 2149, 4016, 4037. Left as they are: 4013 (no record), 438 (the seminary's range is about 14 m, only its tower high; the tower's place is not known here).
+- New: 940064, the small white store on the northwest corner of Fifth and W 37th (photograph of about 1940; standing in 1974, size and year assumed; exteriors 6).
+- Greeley Square's south end is paved round the newsstand and the stair (`PAVED` in build.ts), the bench before the counter is gone.
+- `graft.ts` now merges a tile house by house (houses with their shadows, doors, walls); only the same house changed on both sides stops it. Before, a house gone in the public sources and one taken out by us in the same tile did.
+- `graft.ts` merges wall shadows also when the other tree has houses of its own in the tile.
+- A modelled front and the plain house it replaces are no longer drawn in the same picture (look critic). `tools/dev/swapWatch.ts` counts it in the running game (join tree, Low, WebGL2, five jumps): before 148 times in 5 pictures, after none, and no part once drawn went missing. Known rest: a front over two blocks, one of them outside the full-detail radius (350 m on Low) or still loading, has its plain part standing behind it.
+- Not looked at in the game yet: the new stair and the changed houses.
+
+## 9.5.2 (2026-12-30): a trip across town on High and Ultra; shop boards with the rooms' names
+- **Trip** (W 23rd, Greeley Square, Broadway & 38th, Times Square & 44th, back) on the joined game, WebGPU: High at noon, Ultra at noon, Ultra at 22:30 in rain. All 15 stops settled, 0 graphics errors, nothing lost. Pictures: `shots/v095/board_*.jpg`. A software card, so it proves no frame times.
+- **Memory** stays level from stop to stop (page 3.0 to 5.2 GB, graphics process up to 8.6 GB on Ultra, on the software card). The High run the kernel killed earlier had the tests running beside it.
+- **New game:** near fronts at control 16 of 16 on Ultra (1 of 15 on c96fa64fc) and 16 of 16 on High; the first picture seen has 6 of 6 on both.
+- **Open:** on High at New game WebGPU refused `veh-shared-signs` (a buffer where the layout has a sampler): lettering and plates of near cars not drawn there. Once in one run; not on Ultra, not on the trips. Dry ground under an awning in rain has too hard an edge.
+- **Map:** 511 to 517 Ninth three floors, 11.5 m (were 22 and 15 m); outlines not proven, still one per pair.
+- **Map, twelve more by their photographs** (exteriors 5 and 7, heights estimated): 319 W 35th 17.5 m (was 76), 333 W 38th, 592 Eighth, 314 to 318 W 36th, 502-504 Ninth (one story), 258-278 Eighth (8.2 m, was up to 50), 204 and 350-352 W 23rd.
+- **Mended:** 9.5.1 had lost the three houses beside the Kress store on Fifth and put the 122 m tower of today back: the combined list was built from research's newer file, where they have other numbers. A test now holds every house taken on request.
+- **Shop boards** take the name from interiors' `shopfronts.json` when it is there.
+
+## 9.5.1 (2026-12-30): records of the last days; every frame has a picture
+- **Empty picture in play:** auto-quality's "no glow" step rebuilt the post passes in play and they waited in the link queue. A full-screen pass never waits now, and the glow switches without a rebuild (loading's fix, 8c61db540). Proof: loading 8 starts on High, 0 empty frames; here on the joined game 6 more, 0 empty (`tools/load/emptyFrame.ts`).
+- **A link counts as given up** only after 15 s and 40 pictures: slow machines gave up fronts that were still linking.
+- **Map:** 439 Seventh, 738 Eighth, 523-529 Eighth (fills its front now), 412 Eighth (5 floors) and 334 Ninth (1 floor) by the records, the last two estimated. 2815 (E 22nd St), 3461 and 3462 are gone: open ground in 1974. 2814 stays. New wall colors where the records changed.
+- **Not taken:** 1023 and 2811 on Ninth, empty in the 1980s but unproven for 1974; new numbers for the houses beside the Kress store, which exteriors draw under the old ones.
+- **`tools/pipeline/massing/keepMine.ts`:** the public map sources drift, so a build today moves 20 tiles nobody touched. This keeps only one's own change. `data:graft` now joins a tile's houses one by one when both sides changed some.
+- **Checked:** 779 tests, 777 pass, 0 fail, 2 known TODO. **Not looked at:** the changed houses in the game.
+
 ## 9.5.0 (2026-12-25): real walls, third batch of houses
 
 - **1,502 recorded houses wear their real walls** (`src/shared/wallKinds.ts`, `tools/pipeline/massing/walls.ts`): 505 tan, 272 brown and 177 red brick, 204 pale and 159 gray stone, 92 with ribbon windows, 61 glass curtain walls, 32 white or gray brick; 208 with a pale stone base. From research's list of wall families, only its sure ones. Before, a plain house took its color from its style alone. `npm run data:walls` fills any tree's tiles.
@@ -987,3 +1022,11 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **Rooms:** 101 generated rooms are gone with their houses and 81 whose door lost its wall. New houses have a closed door and no rooms yet; interiors can index them.
 - `PowerGrid.cuts()`: the zones without full power, for baked light.
 - **Checked:** 741 tests, 739 pass, 0 fail, 2 known TODO; type check; build. New Game on High, WebGL2, through the opening into play, no errors (built before `cuts()` was added, which nothing calls yet). Six places looked at from the air, before and after: `shots/9.4.6/`. **Not looked at:** the new houses from the sidewalk, WebGPU, frame time.
+
+### 31 Dec: rooms behind plain shop glass, bare lots, a frame error at the start
+- **Shop glass** (`src/render/PlugMaterial.ts`): until a shop's real room was streamed in (about 30 m), its display window was a flat dark card, by day a brown veil. Above Low it now shows interiors' stocked shop room by the unit's kind, the same one exteriors use; the scene's sky reflection is kept off the pane. Doors, alcoves and Low as before. Time per picture (High, software card, W 37th St): panes on against off 1425 / 1412 ms in the last of three pairs, inside the scatter. Critique: the display in the glass (boxes, cans) isn't in the real room that takes over at 30 m, so a watchful eye sees the goods go; the doors are still blank dark leaves.
+- **Bare lots**: where a house was taken out because the place was a parking lot, a gas station's ground or empty, the ground was paved like sidewalk. `"lot": true` in `asked.json` lays the lot surface (18 houses, 10 tiles). `graft.ts` merges ground polygon by polygon. Critique: the lots are empty, with no cars, fence or attendant's hut.
+- **Looked at in the game** (Medium, noon): W 37th, W 36th, W 23rd, W 26th at Seventh, W 21st, Ninth at 22nd and 30th, Fifth and W 37th, Greeley Square with its stair, Broadway at 29th, W 40th: houses stand right, no holes or overlaps seen.
+- **Frame error at the start**: mission points went to traffic before it had loaded ("reading keepClear"); now waits for it.
+- Tool: `tools/dev/lookAt.ts` (pictures of places by plan coordinates, day or night, WebGL2 or WebGPU). Pictures: `shots/shop_rooms_lots.png`.
+- **WebGPU** (High): the first version drew fine dots over the goods. The pane's seed came interpolated, its last bits differ from pixel to pixel, and `shopRoomNode`'s hashes turn that into noise; a flat varying cures it (`shots/shop_rooms_webgpu.png`, before above, after below). Exteriors' shops take their seed from an interpolated vertex color and may have the same fault: told them, not checked. The two backends pick different goods for the same pane (their sin() differs), which harms nothing.

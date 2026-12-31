@@ -121,6 +121,12 @@ function ringSignedArea(r: Float32Array) {
 /** Walls + flat roof for one building (or building part). */
 const PLUG_INSET = 0.06; // m behind the facade line (no visible gap, no z-fight)
 const KIND_CODE: Record<Span['kind'], number> = { door: 0, alcove: 1, window: 2, transom: 3, through: 4 };
+/** which stock stands behind a unit's glass until its real room is there: the fraction of `facade.x`, in 64ths (interiors' SHOP_KIND_ID; tests/plugShop.test.ts
+ *  holds the two together, the worker doesn't load the shader file). 0 = a general store picked by the unit's hash */
+export const PLUG_SHOP: Record<string, number> = {
+  bar: 1, barber: 2, beauty: 3, bodega: 4, clothing: 5, coffee_shop: 6, deli: 7, diner: 8, florist: 9, laundromat: 10, liquor: 11, newsstand: 12, office_lobby: 13, pawn: 14, pool_hall: 15, shoe_repair: 16, tailor: 17, hardware: 21,
+  fur_showroom: 5, garment_showroom: 5, hotel_lobby: 13, apartment_lobby: 13, cinema_lobby: 13, union_hall: 13, hero: 13, church: 13,
+};
 const unitHash = (id: string) => { let h = 2166136261; for (let k = 0; k < id.length; k++) h = Math.imul(h ^ id.charCodeAt(k), 16777619); return ((h >>> 0) % 10007) / 10007; };
 interface Cut { fn: OpeningsFn; ox: number; oz: number; plugs: Builder; units: Map<string, number[]>;
   /** raised door sills found while cutting: become open door records with `rise`, so props.ts builds the steps */
@@ -185,7 +191,7 @@ function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: Heigh
         for (const q of spans) {
           if (q.kind === 'through' && !q.unit) continue; // between two buildings: nothing to cover
           const v = P.vcount, h = unitHash(q.unit);
-          P.curFac = [KIND_CODE[q.kind], h, q.s1 - q.s0, q.y1 - q.y0];
+          P.curFac = [KIND_CODE[q.kind] + (q.kind === 'window' ? (PLUG_SHOP[q.use ?? ''] ?? 0) / 64 : 0), h, q.s1 - q.s0, q.y1 - q.y0];
           const px = -nx * PLUG_INSET, pz = -nz * PLUG_INSET, w = q.s1 - q.s0, hh = q.y1 - q.y0;
           P.curUV = [0, 0]; P.vert(x0 + ex * q.s0 + px, q.y0, z0 + ez * q.s0 + pz, nx, 0, nz, col);
           P.curUV = [w, 0]; P.vert(x0 + ex * q.s1 + px, q.y0, z0 + ez * q.s1 + pz, nx, 0, nz, col);

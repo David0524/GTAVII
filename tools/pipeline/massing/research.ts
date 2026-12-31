@@ -58,9 +58,9 @@ export function convert(files: { side: 'east' | 'west'; block: string; data: Fil
   return { entries, held };
 }
 
-/** GREW.md: kept houses that got storeys after 1974, with the height before */
+/** GREW.md: kept houses that got storeys after 1974, with the height before; a row without storeys there keeps the map's height (the city measured it before the storey was added) */
 export function grew(md: string): { block: string; building: number; top: number; floors: number; address: string }[] {
-  return md.split('\n').map((l) => l.split('|').map((c) => c.trim())).filter((c) => /^\d+\/\d+$/.test(c[1] ?? '')).map((c) => { const [, f, t] = c[5].replace(/\*\*|\([^)]*\)/g, '').match(/(\d+) st\D*([\d.]+)/)!; /* bold and remarks in brackets: corrections by hand */ return { block: c[1].split('/')[0], building: +c[3], top: +t, floors: +f, address: c[2] }; });
+  return md.split('\n').map((l) => l.split('|').map((c) => c.trim())).filter((c) => /^\d+\/\d+$/.test(c[1] ?? '')).flatMap((c) => { const m = c[5].replace(/\*\*|\([^)]*\)/g, '').match(/(\d+) st\D*([\d.]+)/); /* bold and remarks in brackets: corrections by hand */ if (!m) return []; const [, f, t] = m; return { block: c[1].split('/')[0], building: +c[3], top: +t, floors: +f, address: c[2] }; });
 }
 
 if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
@@ -69,10 +69,11 @@ if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1])))
   const story = new Map<number, string>(), I = read(path.resolve(DIR, '../../../public/data/interiors/index.json')); for (const b of I.b) for (const u of b[14]) if (I.kinds[u[0]] === 'hero') story.set(b[0], String(u[13] ?? 'hero'));
   const files = (['east', 'west'] as const).flatMap((side) => fs.readdirSync(path.join(R, side)).filter((n) => /^\d+(-\w+)?\.json$/.test(n)).map((n) => ({ side, block: n.match(/^\d+/)![0], data: read(path.join(R, side, n)) as File }))).filter((f) => inBatch(batch, f.block));
   const old = [...before().values()], indoors = (x: number, z: number) => old.some((r) => inRing(x, z, r[0]) && !r.slice(1).some((h) => inRing(x, z, h))), open = storySpots(path.resolve(DIR, '../../../content')).map((o) => ({ ...o, at: o.at.slice(o.at.indexOf('content/')) })).filter((o) => !indoors(o.x, o.z));
-  const { entries, held } = convert(files, taken, story, open, read(path.join(DIR, 'asked.json'))), busy = new Set([...taken, ...entries.map((e) => e.building), ...held.flatMap((h) => h.ids)]);
+  const asked = read(path.join(DIR, 'asked.json')) as { accept?: Record<string, string>; hold?: Record<string, string> };
+  const { entries, held } = convert(files, taken, story, open, asked), busy = new Set([...taken, ...entries.map((e) => e.building), ...held.flatMap((h) => h.ids)]);
   const heights = [...grew(fs.readFileSync(path.join(R, 'east/GREW.md'), 'utf8')), ...(read(path.join(R, 'west/heights_west.json')).buildings as { building: number; block: string; top: number; storeys: number | string; certainty: string; address: string }[])
     .filter((h) => { if (h.certainty !== 'assumed') return true; if (inBatch(batch, h.block)) held.push({ block: h.block, ids: [h.building], why: `${h.address}: height ${h.top} m is assumed` }); return false; }).map((h) => ({ ...h, floors: first(h.storeys, 1, 110)! }))];
-  for (const h of heights) { if (!inBatch(batch, h.block)) continue; if (busy.has(h.building)) { if (!entries.some((e) => e.building === h.building)) held.push({ block: h.block, ids: [h.building], why: `${h.address}: old height ${h.top} m waits with its group or exteriors' shape` }); continue; } busy.add(h.building); entries.push({ block: h.block, building: h.building, address: h.address, top: h.top, floors: h.floors }); }
+  for (const h of heights) { if (!inBatch(batch, h.block)) continue; const hold = asked.hold?.[h.building]; if (hold) { held.push({ block: h.block, ids: [h.building], why: hold }); continue; } if (busy.has(h.building)) { if (!entries.some((e) => e.building === h.building)) held.push({ block: h.block, ids: [h.building], why: `${h.address}: old height ${h.top} m waits with its group or exteriors' shape` }); continue; } busy.add(h.building); entries.push({ block: h.block, building: h.building, address: h.address, top: h.top, floors: h.floors }); }
   entries.sort((a, b) => +a.block - +b.block || a.building - b.building);
   fs.writeFileSync(path.join(DIR, 'research.json'), `{"note": "written by research.ts (batch: ${batch}); do not edit", "buildings": [\n${entries.map((e) => JSON.stringify(e)).join(',\n')}\n]}\n`);
   const line = (e: Entry & { block: string }) => `| ${e.block} | ${e.building} | ${e.address ?? ''} | ${e.remove ? 'gone' : e.add ? `new, ${e.parts![0].top} m${e.like ? `, in place of ${e.like}` : ', on an empty lot'}` : e.parts ? `new outline, ${e.parts[0].top} m` : `height ${e.top} m, ${e.floors} storeys`} |`;

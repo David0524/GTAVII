@@ -1,0 +1,47 @@
+diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
+index 1ed522a67..51330a6f9 100644
+--- a/src/world/ExteriorHeroes.ts
++++ b/src/world/ExteriorHeroes.ts
+@@ -420,6 +420,22 @@ export class ExteriorHeroes {
+     }
+     return { group, parts, shown: '\0', rev: -1 };
+   }
++  /**
++   * The merged sets' vertices are on the graphics card once drawn, and every building keeps its own arrays to merge from: the copy in between goes (PERF 30 Dec: 411 MB on High
++   * after a walk). It is held twice, by the geometry and by `parts`. The index stays: the meshes rewrite theirs, and indexFor reads the full one. What a material does not read
++   * never goes up, and stays here. Returns the bytes freed.
++   */
++  releaseUploaded(isUploaded: (a: THREE.BufferAttribute) => boolean): number {
++    let freed = 0;
++    for (const set of [this.merged, this.next?.set, this.close?.set, this.closeNext?.set]) for (const o of (set?.group.children ?? []) as THREE.Mesh[]) {
++      const own = set!.parts.get(o.userData.key as MatKey)?.arrays[o.userData.key as MatKey];
++      for (const k of ['position', 'normal', 'uv', 'color'] as const) {
++        const a = o.geometry.attributes[k] as THREE.BufferAttribute | undefined; if (!a?.array.length || !isUploaded(a)) continue;
++        freed += a.array.byteLength; const none = new Float32Array(0); if (own && own[k] === a.array) own[k] = none; a.array = none;
++      }
++    }
++    return freed;
++  }
+   private hold(g: THREE.Group) { if (this.host.hold) this.host.hold(g); else g.userData.whole = true; }
+   private free(g: THREE.Group) {
+     g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); (m as unknown as THREE.EventDispatcher<{ dispose: object }>).dispatchEvent({ type: 'dispose' }); });
+diff --git a/tests/heroInstall.test.ts b/tests/heroInstall.test.ts
+index 7451a8d56..816d52956 100644
+--- a/tests/heroInstall.test.ts
++++ b/tests/heroInstall.test.ts
+@@ -180,3 +180,15 @@ test('fullIn: a front in the given view is drawn whole at any distance, the othe
+   t.h.fullIn(look(cam.x + 50)); t.step(cam); assert.equal(st(A), true, 'out of the view: as before');
+   t.h.fullIn(look(a[0])); t.step(cam); t.h.fullIn(null); t.step(cam); assert.equal(st(A), true, 'given back');
+ });
++
++test('the merged set gives its vertices back once they are on the graphics card; the buildings keep theirs, and the next set is merged whole from them', async () => {
++  const t = setup(true);
++  t.h.chunkFull('c', [A]); reply(result(A)); await soon(); t.step(); t.whole.add(t.sets()[0]); t.step(); await soon(); t.step();
++  const mesh = t.sets()[0].children[0] as THREE.Mesh, up = new Set<unknown>(), at = mesh.geometry.attributes as Record<string, THREE.BufferAttribute>;
++  assert.equal(t.h.releaseUploaded((a) => up.has(a)), 0, 'nothing is up yet');
++  up.add(at.position); up.add(at.normal); up.add(at.color); assert.equal(t.h.releaseUploaded((a) => up.has(a)), 3 * 36);
++  assert.deepEqual([at.position.array.length, at.position.count, at.uv.array.length], [0, 3, 6], 'uv is not up, so it stays'); assert.equal(t.h.releaseUploaded((a) => up.has(a)), 0);
++  const own = (t.h as unknown as { heroes: Map<string, { arrays: Record<string, { position: Float32Array }> }> }).heroes.get(A)!; assert.equal(own.arrays.brick.position.length, 9);
++  t.h.chunkFull('d', [B]); reply(result(B)); await soon(); t.step(); t.whole.add(t.sets()[1]); t.step(); await soon(); t.step();
++  const next = t.sets()[0].children[0] as THREE.Mesh; assert.equal(next.geometry.attributes.position.array.length, 18); assert.equal(runs(t.sets()[0]), 6);
++});

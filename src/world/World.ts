@@ -14,7 +14,8 @@ import { powerAt } from './PowerGrid';
 import { createPlugMaterial } from '../render/PlugMaterial';
 import type { ExteriorHeroes } from './ExteriorHeroes';
 import { uv, vec2, vec3, float, length, sub, smoothstep, fract, floor, vertexColor, positionWorld, abs, Discard, If, Fn } from 'three/tsl';
-import { SLICE_SUBWAYS, STAIR } from './exteriors/props';
+import { STAIR } from './exteriors/props';
+import { STAIRS } from './subwayStairs';
 
 export interface WorldManifest {
   region: { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -108,7 +109,7 @@ export class World {
   frontOpen: [number, number, number, number][] = [];
   /** Interiors hookup: cut facades at doors and storefronts (set before the first update). */
   interiorCuts = false;
-  readonly plugMat = createPlugMaterial();
+  readonly plugMat: ReturnType<typeof createPlugMaterial>;
   /** Units whose interior is streamed in: their plugs are hidden (kept across chunk reloads). */
   private liveUnits = new Set<string>();
   private unitChunk = new Map<string, string>();
@@ -142,6 +143,7 @@ export class World {
   private lastCam = new THREE.Vector3(1e9, 0, 1e9);
 
   constructor(private quality: QualitySettings, private base = import.meta.env.BASE_URL + 'data/') {
+    this.plugMat = createPlugMaterial(quality.name !== 'low');
     this.root.name = 'world';
   }
 
@@ -181,7 +183,7 @@ export class World {
     // the BMT stair wells (exteriors 7b) go down through it: no base under their rects, or it lids the stairs at -0.35
     const baseMat = new THREE.MeshStandardNodeMaterial({ color: 0x1a1816, roughness: 1 });
     baseMat.colorNode = Fn(() => {
-      for (const [sx, sz, yaw] of SLICE_SUBWAYS) {
+      for (const [, sx, sz, yaw] of STAIRS) {
         const dx = positionWorld.x.sub(sx), dz = positionWorld.z.sub(sz), c = Math.cos(yaw), s = Math.sin(yaw);
         const lx = dx.mul(c).sub(dz.mul(s)), lz = dx.mul(s).add(dz.mul(c));
         If(abs(lx).lessThan(STAIR.width / 2).and(abs(lz).lessThan(STAIR.length / 2)), () => { Discard(); });
@@ -229,7 +231,9 @@ export class World {
         if (c.lod === 0) lod0++; else if (c.lod === 1) lod1++;
       }
     }
-    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0);
+    const near = (key: string) => this.chunks.get(key)?.lod === 0; this.heroes?.update(near);
+    // the last hero a block waited for is in: its shell goes in this same picture, not in the next with both of them drawn
+    if (this.heroes) { let swapped = false; for (const c of this.chunks.values()) if (c.heroWait && c.full && c.heroCut!.every((id) => this.heroes!.heroIds.has(id))) { c.heroWait = false; this.setLod(c, 0); swapped = true; } if (swapped) this.heroes.update(near); }
     want.sort((a, b) => a.d - b.d);
     for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
     upgrade.sort((a, b) => a.d - b.d);

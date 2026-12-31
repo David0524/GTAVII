@@ -14,7 +14,7 @@
    "address": "836 Sixth Avenue, NE corner of W 29th St",
    "built": 1920,
    "storeys": 5,
-   "confidence": "C",
+   "confidence": "B",
    "outlineFrom": "city footprint record",
    "heightFrom": "record",
    "heightCertain": true,
@@ -293,6 +293,161 @@
       [
        -111.2,
        -578.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 367,
+   "new": false,
+   "replaces": [
+    367
+   ],
+   "lot": "831/68",
+   "name": null,
+   "address": "1205-1213 Broadway, NW corner of W 29th St",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "outline of the whole Broadway end from the city footprint record, split by the research lead at the steps of that outline; checked in perspective in the 1980s photographs (first house measured about 24 m on Broadway); borders good to about 3 m",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11,
+     "ring": [
+      [
+       -204.5,
+       -520.2
+      ],
+      [
+       -205.5,
+       -518.8
+      ],
+      [
+       -246.7,
+       -519
+      ],
+      [
+       -246.8,
+       -545.3
+      ],
+      [
+       -214.2,
+       -545.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 365,
+   "new": false,
+   "replaces": [
+    365
+   ],
+   "lot": "831/68",
+   "name": null,
+   "address": "1215-1225 Broadway",
+   "built": null,
+   "storeys": 9,
+   "confidence": "C",
+   "outlineFrom": "outline of the whole Broadway end from the city footprint record, split by the research lead at the steps of that outline; checked in perspective in the 1980s photographs (first house measured about 24 m on Broadway); borders good to about 3 m",
+   "heightFrom": "city footprint record of the pulled-down building, roof 124 ft (37.8 m), the highest of the three and so this one; the 95 ft of the demolition filing does not fit: seven floors stand over a base of about 8 to 10 m in the photographs",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 37.8,
+     "ring": [
+      [
+       -214.2,
+       -545.3
+      ],
+      [
+       -240.8,
+       -545.3
+      ],
+      [
+       -242.3,
+       -548.5
+      ],
+      [
+       -245.1,
+       -548.5
+      ],
+      [
+       -245.8,
+       -552.5
+      ],
+      [
+       -254.6,
+       -551
+      ],
+      [
+       -254.6,
+       -568.3
+      ],
+      [
+       -223.1,
+       -568.3
+      ],
+      [
+       -220.4,
+       -561.2
+      ],
+      [
+       -216,
+       -550
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 366,
+   "new": false,
+   "replaces": [
+    366
+   ],
+   "lot": "831/68",
+   "name": null,
+   "address": "1227 Broadway, SW corner of W 30th St",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "outline of the whole Broadway end from the city footprint record, split by the research lead at the steps of that outline; checked in perspective in the 1980s photographs (first house measured about 24 m on Broadway); borders good to about 3 m",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 12.8,
+     "ring": [
+      [
+       -223.1,
+       -568.3
+      ],
+      [
+       -254.6,
+       -568.3
+      ],
+      [
+       -254.6,
+       -578.5
+      ],
+      [
+       -227.1,
+       -578.6
+      ],
+      [
+       -225.3,
+       -574
       ]
      ]
     }

@@ -9,7 +9,7 @@ import { facadeOpenings } from '../interiors/facade';
 import { loadWallCuts, wallCuts } from '../interiors/wallCuts';
 import type { GroundOpening, UnitFloor } from './groundSink';
 
-export interface Span { s0: number; s1: number; y0: number; y1: number; /** 'through': a story room runs through this wall (interiors' cuts.json); unit '' when nothing outdoors can see the hole */ kind: 'door' | 'alcove' | 'window' | 'transom' | 'through'; unit: string }
+export interface Span { s0: number; s1: number; y0: number; y1: number; /** 'through': a story room runs through this wall (interiors' cuts.json); unit '' when nothing outdoors can see the hole */ kind: 'door' | 'alcove' | 'window' | 'transom' | 'through'; unit: string; /** what the unit is (interiors' kind): the goods behind its glass while nobody is near enough for the real room */ use?: string }
 export type OpeningsFn = (buildingId: number, x0: number, z0: number, x1: number, z1: number) => Span[];
 
 let byId: Map<number, BuildingIdx> | null = null;
@@ -85,7 +85,7 @@ export const edgeOpenings: OpeningsFn = (id, x0, z0, x1, z1) => {
     for (const q of facadeOpenings(u, b.year, b.fh)) {
       const sa = along + dir * q.s0, sb = along + dir * q.s1;
       const s0 = Math.max(0.05, Math.min(sa, sb)), s1 = Math.min(L - 0.05, Math.max(sa, sb));
-      if (s1 - s0 > 0.2) out.push({ s0, s1, y0: u.y + q.y0, y1: u.y + q.y1, kind: q.kind, unit: u.id });
+      if (s1 - s0 > 0.2) out.push({ s0, s1, y0: u.y + q.y0, y1: u.y + q.y1, kind: q.kind, unit: u.id, use: u.kind });
     }
   }
   return out;

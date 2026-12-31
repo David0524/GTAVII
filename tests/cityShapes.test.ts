@@ -43,7 +43,8 @@ test('no place of the story ends up in a new wall, and none that was indoors sta
   // indoors before: in the outline a changed house had then (tools/pipeline/massing/oldOutlines.ts), so it holds for places written later too
   const under = new Set(shapes.filter((e) => e.roomStays).map((e) => String(e.building))), old = Object.entries(JSON.parse(readFileSync('tests/fixtures/old_outlines.json', 'utf8')) as Record<string, P[][]>).filter(([id]) => !under.has(id)).map(([, r]) => r), mine = new Set(shapes.map((e) => e.building)), bad: string[] = [];
   const was = (x: number, z: number, deep: number) => old.some((r) => inRing(x, z, r[0]) && !r.slice(1).some((h) => inRing(x, z, h)) && wallDist(x, z, r[0]) > deep);
-  for (const { x, z, at } of storySpots()) { const b = inside(x, z, 0.5); if (b && mine.has(b.id) && !was(x, z, 0)) bad.push(`${at} in ${b.id} (${x},${z})`); if (!b && was(x, z, 0.5) && !inside(x, z, 0)) bad.push(`${at} was indoors (${x},${z})`); }
+  const onWall = (x: number, z: number) => (grid.get(`${Math.floor(x / 40)},${Math.floor(z / 40)}`) ?? []).some((b) => b.min < 2 && wallDist(x, z, b.rings[0]) < 0.05); // a loading bay is given as the middle of its door, on the wall line
+  for (const { x, z, at } of storySpots()) { const b = inside(x, z, 0.5); if (b && mine.has(b.id) && !was(x, z, 0)) bad.push(`${at} in ${b.id} (${x},${z})`); if (!b && was(x, z, 0.5) && !inside(x, z, 0) && !onWall(x, z)) bad.push(`${at} was indoors (${x},${z})`); }
   assert.deepEqual(bad, []);
 });
 test('no new house stands in another', () => {
@@ -80,4 +81,9 @@ test('walls and roof end where the new height says, near (what physics stands on
     }
   }
   console.log(`# ${n} tops measured`); assert.deepEqual(bad, []); assert.ok(n > 300);
+});
+
+test('every house taken on request stands in the city', () => {
+  const asked = JSON.parse(readFileSync('tools/pipeline/massing/asked.json', 'utf8')) as { accept: Record<string, string>; buildings: { building: number; add?: boolean; remove?: boolean }[] }, ids = new Set(all.map((b) => b.id));
+  assert.deepEqual([...Object.keys(asked.accept).map(Number), ...asked.buildings.filter((b) => b.add).map((b) => b.building)].filter((id) => !ids.has(id)), [], 'a new research list may have renumbered it (30 Dec: the houses beside the Kress store went that way)');
 });
