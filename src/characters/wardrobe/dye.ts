@@ -40,10 +40,11 @@ const same = (a: Fabric, b: Fabric) => apart(linOf(a.color), linOf(b.color)) < 6
 const suited = (o: Outfit) => !!o.outer && same(o.outer.fabric, o.bottom.fabric);
 
 /** the other colours this person's clothes come in: up to DYES_MAX, each plainly another colour than their own and than each other */
-export function dyesOf(o: Outfit, seed: number, woman = false): Dye[] {
+export function dyesOf(o: Outfit, seed: number, woman = false, skin?: string): Dye[] {
   if (o.uniform) return [];
   const one = o.dress && !o.outer, suit = suited(o), upper = linOf((o.outer ?? o.top).fabric.color), lower = linOf(o.bottom.fabric.color), out: Dye[] = [], had: [RGB, RGB][] = [[upper, lower]];
-  const reach = (from: RGB, l: string[]) => l.map((h) => linOf(h)).filter((t) => factor(from, t).every((g) => g <= GAIN_MAX) && apart(from, t) > 14);
+  const tone = skin ? linOf(skin) : null; // (outfit.ts UPPER_OFF_SKIN: no cloth the colour of the wearer's skin)
+  const reach = (from: RGB, l: string[]) => l.map((h) => linOf(h)).filter((t) => factor(from, t).every((g) => g <= GAIN_MAX) && apart(from, t) > 14 && (!tone || apart(tone, t) >= (from === upper ? 17.5 : 15)));
   const plain = reach(upper, o.outer ? COAT : SHIRT), strong = o.outer && !woman ? [] : reach(upper, woman ? STRONG_W : STRONG_M), ups = [...plain, ...strong], lows = one || suit ? [] : reach(lower, LEGS); if (!ups.length && !lows.length) return [];
   const N = (ups.length || 1) * (lows.length + 1); let k = Math.imul(seed ^ 0x2545f491, 0x9e3779b1) >>> 0;
   for (let i = 0; i < N * 6 && out.length < DYES_MAX; i++) {
@@ -67,11 +68,13 @@ export function wearDye(o: Outfit, d: Dye | null | undefined): Outfit {
 /** the factors that put one person's colours on another's body: until their own body is in, people of the crowd borrow one, and a dye mixed for their own
  *  shirt made the borrowed one another colour (in the opening film, with 24 bodies in, half the street wore red). A cloth too dark for the colour asked
  *  goes as far as it can without changing the hue */
-export function lendDye(body: Outfit, theirs: Outfit): Dye {
+export function lendDye(body: Outfit, theirs: Outfit, skin?: string): Dye {
   if (body.uniform || theirs.uniform) return { upper: null, lower: null };
   const up = (o: Outfit) => linOf((o.outer ?? o.top).fabric.color), low = (o: Outfit) => (o.dress && !o.outer ? up(o) : linOf(o.bottom.fabric.color));
   const f = (a: RGB, b: RGB): RGB => { const g = factor(a, b), k = Math.min(1, GAIN_MAX / Math.max(...g)); return g.map((v) => v * k) as RGB; };
-  return { upper: f(up(body), up(theirs)), lower: f(low(body), low(theirs)) };
+  // the borrowed body has its own skin: a colour near that would undress it (tests/crowd-dressed.test.ts); that garment then keeps the body's colour
+  const on = (own: RGB, g: RGB, least: number) => (skin && apart(own.map((v, k) => Math.max(v, 0.0015) * g[k]) as RGB, linOf(skin)) < least ? null : g);
+  const [u, l] = [f(up(body), up(theirs)), f(low(body), low(theirs))], one = body.dress && !body.outer; return { upper: on(up(body), u, 17.5), lower: one ? on(up(body), u, 17.5) : on(low(body), l, 15) };
 }
 
 /** a factor as one float of 24 bits (0..4, finer near 0), 0: none. The crowd's people texture carries it (crowdMaterial.ts reads it) */

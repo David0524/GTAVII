@@ -45,6 +45,8 @@ export function inTheWay(q: P & { head?: number }, eye: P, s: Talker, r: number)
 const close = (q: P & { head?: number }, eye: P) => Math.hypot(q.x - eye.x, q.z - eye.z) < 0.55 && eye.y > q.y && eye.y < q.y + (q.head ?? 1.6) + 0.25;
 /** over a shoulder: how near the line to the face that shoulder's man may stand (m) */
 const OVER = 0.16;
+/** and how near without a price: long hair reaches out as far as this (M22: Nora's was before half of Nick's face) */
+const HAIR = 0.28;
 /** room for the lens, not in a wall and not grazing one */
 const room = (ray: Ray, q: P) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => ray(q.x, q.y, q.z, Math.sin(k * Math.PI / 4), 0, Math.cos(k * Math.PI / 4), LENS) === null) && ray(q.x, q.y, q.z, 0, 1, 0, LENS) === null;
 
@@ -81,7 +83,7 @@ export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: re
     if (c.cost >= bc) break; const own = crowd.filter((q) => q.id < 0), others = crowd.filter((q) => q.id >= 0);
     const blocks = (q: P & { head?: number }, r: number) => inTheWay(q, c.q, s, r);
     if (own.some((q) => blocks(q, 0.34)) || own.some((q) => close(q, c.q)) || blocks(l, !c.over || tall >= 0.25 ? 0.3 : OVER) || !room(ray, c.q) || !faceSeen(ray, s, c.q, facing, c.turn ?? (l.phone ? PROFILE : TURN))) continue;
-    const hide = others.filter((q) => blocks(q, 0.42) || Math.hypot(q.x - c.q.x, q.z - c.q.z) < 0.6).map((q) => q.id), cost = c.cost + hide.length * 0.35 + (bodySeen(ray, s, c.q) ? 0 : 0.5) + shouldersHid(ray, s, c.q) + post(ray, c.q, s) * 1.3; if (cost >= bc) continue;
+    const hide = others.filter((q) => blocks(q, 0.42) || Math.hypot(q.x - c.q.x, q.z - c.q.z) < 0.6).map((q) => q.id), cost = c.cost + hide.length * 0.35 + (bodySeen(ray, s, c.q) ? 0 : 0.5) + shouldersHid(ray, s, c.q) + post(ray, c.q, s) * 1.3 + (c.over ? Math.max(0, HAIR - toLine(l, c.q, s).d) * 9 : 0); if (cost >= bc) continue;
     bc = cost; const d = Math.hypot(c.q.x - s.x, c.q.z - s.z), a = c.over ? 0.1 : 0.04; // a hand's breadth towards the other: he looks into the picture
     best = { eye: c.q, at: { x: s.x + ux * a * d, y: face.y - (c.over ? 0.1 : 0.08), z: s.z + uz * a * d }, fov: c.over ? 40 : 36, over: c.over, side: c.side, hide };
   }
@@ -98,7 +100,9 @@ const BACK = 1.3, AWAY = 1.15, TURNS = 0.8;
  */
 const lineClear = (ray: Ray, q: P, s: Talker) => { const dx = s.x - q.x, dy = s.y + s.head - q.y, dz = s.z - q.z, L = Math.hypot(dx, dy, dz) || 1; return ray(q.x, q.y, q.z, dx / L, dy / L, dz / L, Math.max(0.05, L - 0.35)) === null; };
 export function createTalkCuts() {
-  let wait = 0, who = '', to = '', side: 1 | -1 = 1, age = 0, own = 0, shot: Shot | null = null, from: P | null = null, was: P | null = null, look = 0, hid = 0, late = 0, again = false;
+  let wait = 0, who = '', to = '', side: 1 | -1 = 1, age = 0, own = 0, shot: Shot | null = null, from: P | null = null, was: P | null = null, look = 0, hid = 0, late = 0, again = false, posts = 0, gap = 0, shown: P & { head: number } | null = null;
+  /** the last good picture of each: for the line for which none is found (M14: the camera fell back behind Teddy, who stood before Yiannis for two lines) */
+  const kept = new Map<string, { shot: Shot; s: P; l: P }>(), near = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z) < 0.9 && Math.abs(a.y - b.y) < 0.5;
   const off = () => { who = to = ''; shot = null; age = wait = late = 0; again = false; };
   return {
     get shot() { return shot; }, get who() { return who; },
@@ -108,15 +112,22 @@ export function createTalkCuts() {
       if (!speaker || !listener || speaker === listener) { off(); return null; }
       let s = place(speaker); const l = place(listener); if (!s || !l) { off(); return null; }
       const moved = !!from && (Math.hypot(s.x - from.x, s.z - from.z) > 0.4 || (listener === '@ahead' && age > 1.2 && !!was && Math.hypot(l.x - s.x - was.x, l.z - s.z - was.z) > 1.2) /* he has turned round meanwhile, to who called him: round with him, once */); // a truck has rolled up before the lens, or somebody opened a door there: hidden for half a second, he is looked for anew (M26: the tail of a truck for all of Prentiss' talk)
-      if (shot && speaker === who && !moved && (look += dt) >= 0.25) { hid = lineClear(ray, shot.eye, s) ? 0 : hid + look; look = 0; }
+      if (shot && speaker === who && !moved && (look += dt) >= 0.25) { /* (or a door leaf swings across the picture: M1, Mrs. Pruitt behind the street door) */ hid = lineClear(ray, shot.eye, shown ?? s) && post(ray, shot.eye, shown ?? s) <= posts ? 0 : hid + look; look = 0; }
       // his back to the lens, or whom he speaks to before his face: the picture was right for where they stood then (M21, Nick; M19, Prentiss; M22, Rita). Once a line, so that it does not hunt
-      if (shot && speaker === who && !again) { late = (s.now !== undefined && Math.abs(wrap(Math.atan2(shot.eye.x - s.x, shot.eye.z - s.z) - s.now)) > BACK) || inTheWay(l, shot.eye, s, shot.over ? OVER * 0.75 : 0.25) || close(l, shot.eye) ? late + dt : 0; if (late > 0.5) again = true; }
+      if (shot && speaker === who && !again) { late = (s.now !== undefined && Math.abs(wrap(Math.atan2(shot.eye.x - s.x, shot.eye.z - s.z) - s.now)) > BACK) || inTheWay(l, shot.eye, s, shot.over ? Math.max(OVER * 0.75, Math.min(0.21, gap - 0.04)) /* she has moved since, and her hair with her: M22 */ : 0.25) || close(l, shot.eye) ? late + dt : 0; if (late > 0.5) again = true; }
       const anew = late > 0.5; if (speaker === who && !moved && hid < 0.5 && !anew) return shot; if (shot && age < HOLD) return shot;
       // he has yet to turn to whom he speaks to: a moment is his, and then he is taken as he stands
       const off0 = s.yaw === undefined && s.now !== undefined && listener !== '@ahead' && !l.phone && Math.abs(wrap(Math.atan2(l.x - s.x, l.z - s.z) - s.now)) > AWAY;
       if (speaker !== who) { if (off0 && (wait += dt) < TURNS) return shot; again = false; } wait = late = 0; const stay = anew && speaker === who ? shot : null; if ((off0 || anew) && s.now !== undefined) s = { ...s, yaw: s.now, still: true }; // (on a chair too: Mrs. Pruitt was to turn her head to who stood behind her, and did not: M1)
-      const swapped = speaker === to && listener === who; const next = talkShot(ray, s, l, (swapped ? -side : side) as 1 | -1, crowd());
-      who = speaker; to = listener; age = 0; look = hid = 0; from = { x: s.x, y: s.y, z: s.z }; was = { x: l.x - s.x, y: 0, z: l.z - s.z }; shot = next ?? stay; if (next) side = next.side; else if (swapped) side = -side as 1 | -1; return shot;
+      const swapped = speaker === to && listener === who; let next = talkShot(ray, s, l, (swapped ? -side : side) as 1 | -1, crowd()); shown = null;
+      if (next) kept.set(speaker, { shot: next, s, l });
+      else {
+        // none to be found for this line: the one that was right for him a moment before, else the face of who listens stays in the picture
+        const k = kept.get(speaker), was0 = who !== speaker && shot ? kept.get(who) : undefined, clear = (q: Shot, t: Talker, o: Talker) => lineClear(ray, q.eye, t) && !inTheWay(o, q.eye, t, OVER * 0.75);
+        if (k && near(k.s, s) && near(k.l, l) && clear(k.shot, s, l)) next = k.shot;
+        else if (was0 && was0.shot === shot && listener === who && clear(was0.shot, l, s)) { next = was0.shot; shown = l; }
+      }
+      who = speaker; to = listener; age = 0; look = hid = 0; from = { x: s.x, y: s.y, z: s.z }; was = { x: l.x - s.x, y: 0, z: l.z - s.z }; shot = next ?? stay; posts = shot ? post(ray, shot.eye, shown ?? s) : 0; gap = shot ? toLine(l, shot.eye, s).d : 0; if (next && !shown) side = next.side; else if (swapped) side = -side as 1 | -1; return shot;
     },
     off,
   };

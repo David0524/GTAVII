@@ -179,7 +179,7 @@ function streetThings(o: Outfit, seed: number, male: boolean) {
 // --- generator -----------------------------------------------------------------------------------
 export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   // one written person: the clothes of their sheet, not a type's random ones
-  const who = writtenPerson(ctx.archetype); if (who?.wear) return outfitFromText(who.wear, seed, ctx.sex < 0.5, ctx.age, true);
+  const who = writtenPerson(ctx.archetype); if (who?.wear) return shadedOff(outfitFromText(who.wear, seed, ctx.sex < 0.5, ctx.age, true), seed);
   const rng = new Rng(seed);
   const male = ctx.sex >= 0.5, age = ctx.age;
   const season = ctx.season ?? 'summer';
@@ -216,7 +216,7 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   if (!OLD_CALM && !o.uniform) calm(o, seed, age, male);
   // tan leather is the colour of a tanned foot: at 10 m the man in tan loafers was barefoot
   if (STREET.has(arch.replace(/^npc\./, '')) && o.shoes.color === LEATHER.tan && !/sandal/.test(o.shoes.kind)) o.shoes.color = '#5f3a22';
-  if (!o.uniform || /^vendor/.test(o.uniform)) decent(o, seed, male, age);
+  if (!o.uniform || /^vendor/.test(o.uniform)) decent(o, seed, male, age); else shadedOff(o, seed);
   // as many wear glasses as on film: one man in four, one woman in six, sunglasses few (docs/research/people/STREET_CLOTHES_1974.md). It was more than half
   if (STREET.has(arch.replace(/^npc\./, '')) && o.glasses && ((Math.imul(seed ^ 0x61a55e5, 0x9e3779b1) >>> 12) & 0xffff) / 65536 > (o.glasses.tint > 0.5 ? (male ? 0.3 : 0.2) : male ? 0.62 : 0.38)) o.glasses = null;
   if (STREET.has(arch.replace(/^npc\./, '')) && !ctx.propsList?.length) streetThings(o, seed, male);
@@ -256,7 +256,31 @@ export function navyNotPurple(hex: string): string {
   const k = Math.min(1, (L < 30 ? 15 : 20) / Math.hypot(a, b)), A = Math.min(a, -b * 0.12); return a === A && k === 1 ? hex : labToHex(L, A * k, b * k);
 }
 /** What nobody goes out in, sellers included: a short skirt, shoes one doesn't see */
+/** cloth the colour of the skin beside it is no cloth from ten metres, least of all where it has no weave (Low): a man in a pink shirt and pink trousers sat undressed at
+ *  the counter (31 Dec). The upper garment is 20 or more from the wearer's skin (Lab), the lower 17, a shirt under an open jacket too; a suit stays one cloth. Dyes keep the same rule (dye.ts) */
+export const UPPER_OFF_SKIN = 20, LOWER_OFF_SKIN = 17;
+const OVER = ['#5d6a75', '#75746f', '#55563a', '#8d9196', '#66625c'], SHIRTS = ['#dedad0', '#a9bccd', '#7f93a8', '#5d6a75', '#7c8f78', '#4a6186'], UNDER = ['#283148', '#3b3b3e', '#75746f', '#55563a', '#44597a', '#5d6a75'];
+const labOff = (a: string, b: string) => { const p = hexToLab(a), q = hexToLab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+/** clothes somebody wrote down, and uniforms, keep their colour's name: it goes darker or lighter, whichever is nearer, until it is off the skin */
+function shadedOff(o: Outfit, seed: number): Outfit {
+  const skin = generateAppearance((seed ^ 0x5bd1e995) >>> 0).skin.tone;
+  const off = (c: string, least: number) => { if (labOff(c, skin) >= least) return c; const [L, a, b] = hexToLab(c); for (let d = 2; d < 60; d += 2) for (const e of L < hexToLab(skin)[0] ? [-1, 1] : [1, -1]) { const l = L + d * e; if (l < 8 || l > 92) continue; const n = labToHex(l, a, b); if (labOff(n, skin) >= least) return n; } return c; };
+  const put = (f: Fabric, least: number): Fabric => { const c = off(f.color, least); return c === f.color ? f : { ...f, color: c }; };
+  if (o.outer) o.outer = { ...o.outer, fabric: put(o.outer.fabric, UPPER_OFF_SKIN) }; o.top = { ...o.top, fabric: put(o.top.fabric, o.outer ? LOWER_OFF_SKIN : UPPER_OFF_SKIN) }; o.bottom = { ...o.bottom, fabric: put(o.bottom.fabric, o.dress ? UPPER_OFF_SKIN : LOWER_OFF_SKIN) }; o.shoes = { ...o.shoes, color: off(o.shoes.color, 18) };
+  return o;
+}
+function dressed(o: Outfit, seed: number) {
+  const lab = (h: string) => hexToLab(h), off = labOff, skin = generateAppearance((seed ^ 0x5bd1e995) >>> 0).skin.tone;
+  const up = (o.outer ?? o.top).fabric, low = o.bottom.fabric, one = off(up.color, low.color) < 6;
+  const other = (l: string[], beside: string | null, far: number, salt: number) => { const free = l.filter((c) => off(c, skin) >= far), ok = free.filter((c) => !beside || off(c, beside) >= 18), q = ok.length ? ok : free; return q.length ? q[((seed >>> 7) + salt) % q.length] : null; };
+  const turn = (f: Fabric, c: string | null) => { if (!c) return f; const k = lab(c)[0] > 55 ? 0.62 : 1.5; return { ...f, color: c, color2: f.pattern === 'solid' ? f.color2 : shade(c, k) }; };
+  if (off(up.color, skin) < UPPER_OFF_SKIN) { const n = turn(up, other(o.outer ? OVER : SHIRTS, one ? null : low.color, UPPER_OFF_SKIN + 4, 1)); if (o.outer) o.outer = { ...o.outer, fabric: n }; else o.top = { ...o.top, fabric: n }; if (one) o.bottom = { ...o.bottom, fabric: n }; }
+  // what shows between the fronts of a jacket or a cardigan is a bare chest just the same; under it, a dress is top and skirt in one
+  if (o.outer && off(o.top.fabric.color, skin) < LOWER_OFF_SKIN) { const n = turn(o.top.fabric, other(SHIRTS, o.outer.fabric.color, UPPER_OFF_SKIN + 4, 3)); o.top = { ...o.top, fabric: n }; if (o.dress) o.bottom = { ...o.bottom, fabric: n }; }
+  if (!one && off(o.bottom.fabric.color, skin) < LOWER_OFF_SKIN) o.bottom = { ...o.bottom, fabric: turn(o.bottom.fabric, other(UNDER, (o.outer ?? o.top).fabric.color, 20, 2)) };
+}
 function decent(o: Outfit, seed: number, male: boolean, age: number) {
+  dressed(o, seed);
   // shoes the colour of the skin over them look like bare feet from across the street (oversight, 30 Dec): such a pair is black. (The body's seed is this one's: every caller mixes it so)
   const s = o.shoes, who = generateAppearance((seed ^ 0x5bd1e995) >>> 0), bare = o.bottom.kind === 'skirt' || o.bottom.kind === 'shorts';
   // a skirt ends below the knee: a woman of fifty, 1.75 m, in a short dress on a hotel's sofa could be taken for a girl from the side (integration, 30 Dec)
@@ -264,8 +288,8 @@ function decent(o: Outfit, seed: number, male: boolean, age: number) {
   // a long coat hangs on the small like a borrowed one, and makes a youth of them from behind (the board of 31 Dec)
   if (who.stature < 1.7 && /raincoat|trench|overcoat/.test(o.outer?.kind ?? '')) o.outer = null;
   { const t = hexToLab(who.skin.tone), q = hexToLab(s.color), d = Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]); if (d < 18) s.color = LEATHER.black;
-    // thin straps show less than a shoe: tan sandals on a fair foot were a bare foot
-    if (s.kind === 'sandal' && d < 45) Object.assign(s, { kind: male ? 'loafer' : bare && age < 60 ? 'pump' : 'slipOn', color: t[0] < 45 ? LEATHER.white : LEATHER.brown, color2: '#2a2018', sole: 0.01, heel: male ? 0.024 : bare && age < 60 ? 0.05 : 0.02, strap: false }); }
+    // straps show less than a shoe whatever their colour: from 4 m a foot in sandals was a bare one (597, 31 Dec)
+    if (s.kind === 'sandal') Object.assign(s, { kind: male ? 'loafer' : bare && age < 60 ? 'pump' : 'slipOn', color: d >= 45 ? s.color : t[0] < 45 ? LEATHER.white : LEATHER.brown, color2: '#2a2018', sole: 0.01, heel: male ? 0.024 : bare && age < 60 ? 0.05 : 0.02, strap: false }); }
 }
 /**
  * Everyday 1974: one loud outfit in ten at most, and then one loud piece with quiet ones; half of the shirts that give up their colour
