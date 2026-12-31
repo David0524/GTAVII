@@ -949,9 +949,17 @@ export class MissionRuntime {
   private notYet(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
     return this.waits(a, o, p, dt) || (o.type === 'dialogue' && !!this.host.interval?.(a.def.id, o.id));
   }
+  /** A side job's talk that is set somewhere in the street, and he is streets away from it: he goes there first, with the marker on it.
+   *  (Fire-Escape Gardens: "Show Moretti the shots" was over at Ninth Avenue, 700 m from her stand, with nobody there. For a room the door does it.) */
+  private streetAway(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>): boolean {
+    if (a.def.kind !== 'side' || o.type !== 'dialogue' || (o as { voice?: string }).voice || !o.place || o.place === 'here' || o.place.startsWith('interior.')) return false;
+    const at = this.where(o.place); if (!at || Math.hypot(at.x - p.x, at.z - p.z) <= (a.said === 'street' ? 14 : 45)) return false;
+    if (a.said !== 'street') { a.said = 'street'; this.host.objective({ text: o.text ?? '', target: { x: at.x, z: at.z, label: at.name }, mission: a.def.id }); } return true;
+  }
   private waits(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
     if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
     if (this.host.riding?.()) return true; // on the floor already and still in the elevator's dark: the whole film of M17 ran behind its dial
+    if (this.streetAway(a, o, p)) return true;
     if (a.gaveUp === a.idx) return false;
     // he watches them go by: the line comes when they are there (M28 o5b), after 45 s all the same
     if (o.type === 'dialogue' && o.march?.near && (this.host.marchDistance?.() ?? 0) > o.march.near) {

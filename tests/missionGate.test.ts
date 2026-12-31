@@ -218,3 +218,11 @@ test('the talk of a walk waits while he is in a shop: the line ends, a word when
   const rt = new MissionRuntime(host as never, places as never, new Map([[def.id, def]]) as never, [], new Map()) as unknown as { begin(m: unknown): void; update(dt: number): void }; rt.begin(def);
   for (let i = 0; i < 10; i++) { rt.update(0.5); await flush(); } assert.deepEqual(said, ['l1', 'l2']); apart = false; rt.update(0.5); await flush(); assert.equal(said.length, 2, 'not at once'); for (let i = 0; i < 6; i++) { rt.update(0.5); await flush(); } assert.deepEqual(said, ['l1', 'l2', 'resume', 'l3', 'l4']); void x;
 });
+
+test('a side job\'s last talk is at her stand, not wherever he took his last picture (Fire-Escape Gardens)', async () => {
+  const st = { act: 2, flags: {}, missions: {}, relationships: {} }, me = { x: 700, z: 0 }, asked: string[] = [], shown: { text?: string; target?: { x: number } }[] = [];
+  const d = { id: 'mission.side_y', kind: 'side', title: 'Y', start: { type: 'auto', at: 'far' }, checkpoints: [], objectives: [{ id: 'a', type: 'dialogue', script: 'dlg.y', place: 'loc.stand', text: 'Show her' }] };
+  const host = { player: () => ({ ...me, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 800, date: '1974-07-30' }), state: () => st, objective: (o: object) => shown.push(o), notify() {}, discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: (s: string) => { asked.push(s); return new Promise(() => {}); }, placeGiver: () => () => {} };
+  const rt = new MissionRuntime(host as never, Object.assign(Object.create(new Places([] as never, new Map(), new Map())), { resolve: (r: string) => (r === 'loc.stand' ? { id: r, name: 'Moretti', x: 0, z: 0 } : null) }), new Map([[d.id, d]]) as never, [], new Map());
+  rt.begin(d as never); const go = async (n: number) => { for (let i = 0; i < n; i++) { rt.update(0.6); await new Promise((r) => setImmediate(r)); } }; await go(200); assert.deepEqual(asked, []); assert.equal(shown.at(-1)?.target?.x, 0); me.x = 30; await go(6); assert.deepEqual(asked, [], 'up to her'); me.x = 8; await go(6); assert.deepEqual(asked, ['dlg.y']);
+});
