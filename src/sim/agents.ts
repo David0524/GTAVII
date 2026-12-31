@@ -411,7 +411,7 @@ export class MissionAgents {
     }
     c.pace = w.state === 'wary' ? 1.15 : 0.95;
     // he drives with the player, in a hurry: through a red when nothing is coming, and slower the farther the other falls behind (seven minutes of ordinary traffic for a load of ice, M15)
-    if (a.spec.waits && a.hasT) { const d = hyp(a.tx - v.x, a.tz - v.z), W = a.spec.waits; c.pace = d > W * 1.5 ? 0.15 : d > W ? 0.4 : d > W * 0.6 ? 0.85 : 1.35; c.maxSpeed = 16; c.urgent = c.siren = d <= W; }
+    if (a.spec.waits && a.hasT) { const d = hyp(a.tx - v.x, a.tz - v.z), W = a.spec.waits, e = r[r.length - 1], led = hyp(a.tx - e.x, a.tz - e.z) < hyp(v.x - e.x, v.z - e.z) - 8; /* the other drives ahead of him ("Lead the ice truck"): after him then, for he slowed down more the farther he was left behind, and was lost */ c.pace = led ? 1.35 : d > W * 1.5 ? 0.15 : d > W ? 0.4 : d > W * 0.6 ? 0.85 : 1.35; c.maxSpeed = 16; c.urgent = c.siren = led || d <= W; }
     if (a.spec.race && a.hasT) { // who's nearer the finish, and by how much (along the streets: both ways summed)
       const e = r[r.length - 1], lead = Math.abs(a.tx - e.x) + Math.abs(a.tz - e.z) - Math.abs(v.x - e.x) - Math.abs(v.z - e.z);
       c.pace = lead > 120 ? 0.4 : lead > 60 ? 0.5 : lead > 25 ? 0.55 : lead > 0 ? 0.65 : lead > -40 ? 1.05 : lead > -120 ? 1.25 : 1.4;
