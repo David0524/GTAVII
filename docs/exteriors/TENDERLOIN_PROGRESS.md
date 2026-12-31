@@ -137,3 +137,7 @@ The two houses at Greeley Square's south end are gone from the rows. Boards, Web
 **Dec 31.** Blocks 778 and 779 (W 28th to W 30th, Seventh to Eighth): 34 houses after building research 2 (`block778.ts`, `fronts778.ts`, `described.ts`), nine fur lofts with setbacks whose depth is mine, the synagogue and
 the fire patrol house (`caps.ts`, not seen in the game yet). Martingale: two square roofs with stone gables. 1162, 1212, 1263, 1265 and 1271 Broadway after research 1's second reading. Board: `board12_fur_blocks.jpg`.
 Wrong until the map changes: 4060, 4062, 4063 and 3948 stand where the 1980s photographs show parking lots or smaller houses.
+
+**Dec 31, morning.** The Varelas loft is 2821, the Greeley Arcade Building, 127-133 W 30th (`loft2821.ts`): five bays instead of six and steps only beside the middle, because interiors' door and penthouse stand there. The cream corner at W 30th
+and Seventh. Corner film (`tools/exteriors/walkpop.ts`): no hidden front shows or pops on two walks and one drive. Seventh at W 30th 341k -> 293k on High. Board: `board13_varelas_night.jpg`.
+Open: car parks on 778/779 wait for engine's map; 112 W 28th and the corner of Sixth and W 28th likewise; frame time of the sight lines; the Martingale's roof over W 32nd not seen in a picture.
