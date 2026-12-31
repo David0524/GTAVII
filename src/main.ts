@@ -755,6 +755,9 @@ async function main() {
   });
   // the running mission's objective; a save from before this section has none and starts its mission again
   saves.provideSection({ name: 'mission', capture: () => missions?.capture() ?? null, restore: (d) => { savedMission = d as SavedMission | null; missions?.loaded(savedMission); } });
+  // the building he was in: a big one is fetched by its street doors, and in the middle of Penn Station they are 40 m off, so its floor never came (M32, Continue)
+  let roomBack: string | null = null, roomAsked = -Infinity; registerSection<string | null>({ name: 'room', version: 1, migrations: {}, empty: () => null });
+  saves.provideSection({ name: 'room', capture: () => insideWhere?.ids[0] ?? null, restore: (d) => { roomBack = typeof d === 'string' ? d : null; roomAsked = -Infinity; } });
   let carBack: SavedCar | null = null; registerSection<SavedCar | null>({ name: 'car', version: 1, migrations: {}, empty: () => null }); saves.provideSection({ name: 'car', capture: () => driving?.captureCar() ?? carBack, restore: (d) => { carBack = d as SavedCar | null; } });
   registerSection<PowerSave>({ name: 'power', version: 1, migrations: {}, empty: () => ({ zones: [] }) }); // (older saves: the lights are on)
   saves.provideSection({ name: 'power', capture: () => power.capture(), restore: (d) => power.restore(d as PowerSave) });
@@ -2430,6 +2433,7 @@ async function main() {
       const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
       // a save made indoors stands on the room's floor, which comes after the street's: released early he fell through to the ground below
       // (playtest: Continue in the Corwin). 4 s of game time at most (a save made in mid-air has no floor)
+      if (landY !== null && interiors && ui.state === 'play' && performance.now() - roomAsked > 30_000) { const id = roomBack ?? (landWaitS(landY, surfaceAt(player.pos.x, player.pos.z)) > 4 ? missions?.roomWanted : null); if (id) { roomAsked = performance.now(); void interiors.ensure(id); } }
       const landMost = landY === null ? 0 : landWaitS(landY, surfaceAt(player.pos.x, player.pos.z)), landed = landY === null || floorUnder(landY) || (ready && ui.state === 'play' /* (behind the title no room is built: he was let go there and lifted to the street, M32) */ && (landT += waitStep(dt)) > landMost);
       if ((ready && landed) || lost) {
         // saved under the street, with no floor there (a save from when he could sink into it): on top of it, or he is stuck in the ground for good
