@@ -59,7 +59,7 @@ ROWS = """
 10 o6 | interior.shamrock_rail | carl_mayhew: at the bar with the envelopes, stand
 11 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand
 11 o3 | interior.royal_cafeteria | tina_mercado: slot:tina_mercado, sit; lonnie_gage: at the window, then the table, stand
-11 o5 | loc.bauer_arcade | ray_bauer: at the arcade door, stand
+11 o5 | loc.bauer_arcade | ray_bauer: in the arcade doorway, lean
 11 o7 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
 12 o0 | loc.corwin_hotel | -
 12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit; npc.counterwoman: behind the counter, stand
