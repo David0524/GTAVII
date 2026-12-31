@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { abs, attribute, cos, floor, Fn, If, normalLocal, positionLocal, positionPrevious, sign, sin, varyingProperty, vec3 } from 'three/tsl';
+import { abs, attribute, cos, floor, Fn, If, normalLocal, positionLocal, positionPrevious, sign, sin, varyingProperty, vec3, vec4 } from 'three/tsl';
 
 /**
  * Traffic and parked cars drawn as copies of one mesh, without three's InstancedMesh.
@@ -18,12 +18,17 @@ export const VEH_INST = (() => { try { return new URLSearchParams(globalThis.loc
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type N = any;
 /** Where a pixel sits on the car, and the way it faces: the paint's patterns stay with a car that moves and turns. */
-export const carP: N = varyingProperty('vec3', 'vCarP'), carN: N = varyingProperty('vec3', 'vCarN');
+const carPD: N = varyingProperty('vec4', 'vCarP');
+export const carP: N = carPD.xyz, carN: N = varyingProperty('vec3', 'vCarN');
+/** How far down the driver has ducked, 0..1: whole turns added to the heading carry it (`headingWith`), so it takes no attribute. */
+export const carDuck: N = carPD.w;
+const TURN = Math.PI * 2;
+export const headingWith = (yaw: number, duck: number) => (duck > 0 ? yaw - Math.round(yaw / TURN) * TURN + Math.round(duck * 16) * TURN : yaw);
 const turned = (v: N, yaw: N): N => { const s: N = sin(yaw), c: N = cos(yaw); return vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s))); };
 /** positionNode of every material drawn by CarInstances. */
 export const carPosition: N = (Fn((builder: { needsPreviousData?(): boolean; hasGeometryAttribute(n: string): boolean }) => {
   const at: N = attribute('instAt', 'vec4'), p: N = (positionLocal as N).toVar();
-  carP.assign(p);
+  carPD.assign(vec4(p, floor(at.w.div(TURN).add(0.5)).div(16).clamp(0, 1)));
   const nrm = builder.hasGeometryAttribute('normal');
   if (nrm) carN.assign(normalLocal);
   // front wheels turn about their kingpin (steer.ts): the paint's patterns above stay with the unturned car
@@ -39,6 +44,42 @@ export const carPosition: N = (Fn((builder: { needsPreviousData?(): boolean; has
   if (builder.needsPreviousData?.()) { const was: N = attribute('instWas', 'vec4'); (positionPrevious as N).assign(turned(p, was.w).add(was.xyz)); }
   return turned(p, at.w).add(at.xyz);
 }) as any)();
+
+/** `?vehindex=0`: triangles that share no corners, as before. */
+const VEH_INDEX = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehindex') !== '0'; } catch { return true; } })();
+/**
+ * The same triangles with their equal corners shared (every attribute the same, bit for bit), so the graphics card works
+ * a corner out once and not for each triangle at it. Same picture.
+ */
+export function shareCorners(g: THREE.BufferGeometry): THREE.BufferGeometry { const it = shareCornersSteps(g); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+/** The same, some corners a step. */
+export function* shareCornersSteps(g: THREE.BufferGeometry): Generator<void, THREE.BufferGeometry> {
+  if (!VEH_INDEX || g.index) return g;
+  const n = g.getAttribute('position').count, atts = Object.entries(g.attributes) as [string, THREE.BufferAttribute][];
+  const stride = atts.reduce((a, [, x]) => a + x.itemSize, 0), all = new Float32Array(n * stride), bits = new Uint32Array(all.buffer);
+  let o = 0;
+  for (const [, x] of atts) { for (let i = 0; i < n; i++) for (let k = 0; k < x.itemSize; k++) all[i * stride + o + k] = x.array[i * x.itemSize + k] + 0; o += x.itemSize; yield; } // (+ 0: no minus zero)
+  const cap = 1 << Math.ceil(Math.log2(Math.max(4, n * 2))), table = new Int32Array(cap).fill(-1), keep: number[] = [], idx = new Uint32Array(n);
+  for (let i = 0; i < n; i++) {
+    if (i % 4096 === 4095) yield;
+    let h = 2166136261; const a = i * stride;
+    for (let k = 0; k < stride; k++) { h = Math.imul(h ^ bits[a + k], 16777619); h ^= h >>> 15; }
+    for (let s = h & (cap - 1); ; s = (s + 1) & (cap - 1)) {
+      const j = table[s];
+      if (j < 0) { table[s] = keep.length; idx[i] = keep.length; keep.push(i); break; }
+      const b = keep[j] * stride; let k = 0; while (k < stride && bits[a + k] === bits[b + k]) k++;
+      if (k === stride) { idx[i] = j; break; }
+    }
+  }
+  const out = new THREE.BufferGeometry();
+  for (const [name, x] of atts) {
+    const arr = new Float32Array(keep.length * x.itemSize);
+    keep.forEach((v, j) => { for (let k = 0; k < x.itemSize; k++) arr[j * x.itemSize + k] = x.array[v * x.itemSize + k] + 0; });
+    out.setAttribute(name, new THREE.BufferAttribute(arr, x.itemSize)); yield;
+  }
+  out.setIndex(new THREE.BufferAttribute(keep.length > 65535 ? idx : Uint16Array.from(idx), 1));
+  return out;
+}
 
 /** Copies of one geometry, each at its own place; `extra` lists more per-car values (name, size). */
 export class CarInstances extends THREE.Mesh {
