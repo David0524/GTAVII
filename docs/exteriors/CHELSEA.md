@@ -57,9 +57,13 @@ it from building research 2's records and the city data. Each row says what the 
 (`storeys` in `guess`, list in chelsea_side_left.txt); and 177 without any usable record, a typical front of their height by research 1's TYPICAL_FRONTS.md (`guess: ["all"]`, conf D, `address` only the street). `s` in a row: bare side walls over lower neighbors, taken from the map alone. Not in it (`NOT` in side_faces.ts): lots and houses that were not there in 1974, churches, the seminary, houses that wait for a new map.
 The stoops stand up to 1.9 m on the walk. `stoops.ts` gives them to the physics (landing, ramp, cheek walls) and to the sim's walkers (circles); tests/stoops.test.ts walks the player up and down. To write the table again: `git fetch`, then the two commands at the head of `side.py`; do it after every new map.
 
-## London Terrace (12-30)
-`terrace.ts`, record 721 (B), photograph https://80snyc.bdon.org/photos/1/00721/0007.jpg. 71 pieces of the map (`terrace_rings.json`, written by `tools/exteriors/chelsea/terrace.ts`), in eight groups. The deep vertical strips are in the photograph; that the windows stand in pairs, the half columns, capitals, moldings and awnings are guessed after the style named in the record. Guessed too: window widths and rhythm, where the porches on W 24th stand, all shops and
-the gardens' sides. A piece that stands on a lower roof starts there, and walls two pieces share are drawn by one or neither: `solid` in the spec says between which heights the gap check has to find a closed wall (also in masses.ts and ninth22.ts).
+## London Terrace (12-31)
+`terrace.ts`, record 721 (B), sources at its head. 71 pieces of the map (`terrace_rings.json`, written by `tools/exteriors/chelsea/terrace.ts`), in eight groups. The plain arcade stands at the avenue ends and round their corners only; the five middle buildings on W 23rd have
+a striped entrance part four floors high. Guessed: that windows stand in pairs, the bay the entrance is in, the porches on W 24th, all shops and awnings, the garden sides. Left out: the planted strip and low fence on W 23rd. Walls two pieces share are drawn by one or neither, and a piece on a lower roof
+starts there: `solid` in the spec says between which heights the gap check has to find a closed wall (also in masses.ts and ninth22.ts).
+
+## 163 to 169 W 23rd (12-31)
+`w23n165.ts`, after Edmund V. Gillon's picture of 1973 (No. 56 on https://seeoldnyc.com/manhattan-1973-edmund-gillon/): the best evidence of the whole area, straight on. The map's house 1950 is No. 167, with the pointed roof. Colors partly guessed (the picture is black and white).
 
 ## Big buildings in many pieces (12-30)
 `masses.ts`, outlines `mass_rings.json`: 275 Seventh (801, B), 233 W 24th (774/19, C), 360 W 22nd (745/2, C), Chelsea Houses, Elliott Houses, Chelsea Addition and the school at 281 Ninth (723, 724, C), the upper part of 252 Seventh (guess, D). One style a building; window widths, doors and ground floors are guessed.

@@ -100,6 +100,8 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   chapel26: { at: [-1052, 1.7, -279], to: [-1061, 6, -264] },      // 348 W 26th
   w23s256: { at: [-790, 1.7, -42], to: [-818, 9, -2] },            // 254 to 266 W 23rd
   church28: { at: [-1158, 1.7, -366], to: [-1126, 17, -402] },     // the brick church with the spire at Ninth and W 28th
+  gillon: { at: [-556, 1.7, -19], to: [-557, 9, -46] },            // 163 to 169 W 23rd, straight on, as in the picture of 1973
+  terracedoor: { at: [-1212, 1.7, -22], to: [-1221, 8, -47] },     // London Terrace, the entrance of a middle building
   side26: { at: [-405, 1.7, -272], to: [-450, 13, -276] },         // W 26th west of Sixth, lofts
   side24: { at: [-1175, 1.7, -116], to: [-1215, 6, -126] },        // W 24th west of Ninth
   side21: { at: [-880, 1.7, 132], to: [-930, 6, 124] },            // W 21st west of Eighth

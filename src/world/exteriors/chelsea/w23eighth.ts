@@ -4,7 +4,7 @@
  *  350-352 W 23rd (271) five storeys, not 32 m. */
 import type { BuildingSpec } from '../facade';
 import type { Kit } from '../kit';
-import { BATCH3, fit, OUT, paint, plain, ring, soot, wallWith, win, type Lod, type P2, type V3, type Win } from './parts';
+import { BATCH3, fit, OUT, paint, plain, soot, win, type Lod, type P2, type V3, type Win } from './parts';
 import { coping, drawn, row, shops, sills } from './pending';
 import { BLACK, CORNICE, f, FE, one, shop } from './seventh';
 import { house, onBrick, up } from './w23south';
@@ -66,16 +66,6 @@ const N237 = house({ id: 3167, name: '237-247 Eighth Avenue', h: 20.6, cornice: 
   floors: [{ kind: 'shop', h: 4.1, mat: 'brick_paint', courseAbove: 0.3, trim: 'limestone_smooth' }, ...one(4, 3.0, 'brick_paint', 1.05, { surround: false } as never), { kind: 'single', h: 3.0, mat: 'brick_paint', w: 1.05, sill: 0.75, head: 2.5, surround: false, courseAbove: 0.3, trim: 'limestone_smooth' }], lots: [{ a: [-903.12, 29.93], b: [-902.9, 44.23], from: 0, fill: true }, { a: [-907.33, 29.99], b: [-903.12, 29.93], from: 0, fill: true }, { a: [-907.11, 44.28], b: [-907.33, 29.99], from: 0, fill: true }] });
 
 // ---- W 23rd between Sixth and Seventh
-/** 167-169: three storeys of white cast iron, windows between columns, a curved pediment over the shop, a round-headed panel on the parapet */
-const IVORY: V3 = [0.5, 0.485, 0.43];
-const N167 = drawn(1983, '167-169 West 23rd Street', 11.3, [[[-569.42, -46.49], [-563.59, -46.49]]], { brick_paint: onBrick(IVORY), shopfront: [0.35, 0.5, 0.75] }, (k, l, t, L) => {
-  const S = 3.9, m = 'paint' as const, ws = (y0: number, y1: number): Win[] => [0, 1, 2, 3].map((i) => ({ c: 0.98 + i * ((L - 1.96) / 3), w: 1.02, y0, y1 })), P = IVORY; shops(k, t, L, [0.25, 4.3, L - 0.25], S, 'brick_paint', 7);
-  for (const [y0, y1, a, b] of [[S, 7.3, 4.75, 6.65], [7.3, 10.2, 7.85, 9.35]]) { const w = ws(a, b); paint(P, 0.92); wallWith(m, 0, L, y0, y1, w); for (const q of w) { paint(P, 0.9); win(q, m, 0, 0.24, 0.25); } for (let i = 0; i <= 4; i++) { const s = i === 0 ? 0.24 : i === 4 ? L - 0.24 : (w[i - 1].c + w[i].c) / 2; paint(P, 1); if (l === 2) k.box(m, s - 0.1, s + 0.1, a, b, 0, 0.14, ['back']); else { k.lathe(m, [s, a, 0.07], [0, 1, 0], [[0.13, 0], [0.1, 0.08], [0.085, b - a - 0.22], [0.14, b - a]], l ? 7 : 12, [false, false]); k.box(m, s - 0.17, s + 0.17, b, b + 0.14, 0, 0.22, ['back'], 1, 0.5); } }
-    paint(P, 1); k.box(m, 0, L, b + 0.16, b + 0.4, 0, 0.2, ['back'], 1, 0.5); k.box(m, 0, L, a - 0.2, a - 0.02, 0, 0.16, ['back'], 1, 0.5); }
-  // the swan-necked pediment over the shop
-  if (l < 2) for (const e of [-1, 1]) { const n = l ? 6 : 12, C = 2.3, lo: V3[] = [], hi: V3[] = []; for (let i = 0; i <= n; i++) { const u = i / n, x = C + e * (0.18 + 1.35 * u), y = 4.62 - 0.42 * Math.sin((u * Math.PI) / 2); lo.push([x, y - 0.07, 0.18]); hi.push([x, y + 0.07, 0.18]); } paint(P, 1); if (e > 0) k.strip(m, lo, hi); else k.strip(m, lo.slice().reverse(), hi.slice().reverse()); }
-  paint(P, 0.95); k.wall(m, 0, L, 10.2, 10.75, 0); paint([0.06, 0.055, 0.05], 1); k.box(m, -0.05, L + 0.05, 10.1, 10.24, 0, 0.24, ['back'], 1, 0.4); const step = (a: number, b: number, y0: number, y1: number) => { paint(P, 0.95); k.box(m, a, b, y0, y1, -0.3, 0, ['bottom']); }; step(0, L, 10.7, 10.95); step(0.9, L - 0.9, 10.95, 11.35); step(1.7, L - 1.7, 11.35, 11.75); if (l < 2) { paint(P, 1); ring(L / 2, 0.42, 10.9, 0.42, 0.12, m, 0, 0.06); paint(P, 0.6); k.poly(m, [[L / 2 - 0.42, 10.55, 0.01], [L / 2 + 0.42, 10.55, 0.01], [L / 2 + 0.42, 10.9, 0.01], [L / 2 - 0.42, 10.9, 0.01]], OUT); }
-}, undefined, 10.7);
 /** 148-156: twelve storeys of pale stone, tall piers with narrow columns of windows between them */
 const N148 = house({ id: 1502, name: '148-156 West 23rd Street', h: 49.5, cornice: { h: 1.4, proj: 0.8, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, crown: 'bracket', heads: 'brick', tint: { limestone_smooth: [0.76, 0.73, 0.66], limestone: [0.7, 0.67, 0.6], brick_paint: onBrick([0.43, 0.405, 0.34]), stone: [0.55, 0.52, 0.47], shopfront: [0.4, 0.38, 0.36] }, faces: [f([-495.87, -15.98], [-527.24, -15.96], 9, { shopBay: 4.4 })],
   floors: [{ kind: 'shop', h: 4.8, mat: 'limestone', courseAbove: 0.25 }, { kind: 'triple', h: 4.0, mat: 'limestone', w: 1.25, sill: 0.7, head: 3.1, surround: false, courseAbove: 0.4, trim: 'limestone_smooth' }, ...up(9, { kind: 'paired', h: 3.9, mat: 'limestone_smooth', w: 1.05, sill: 0.62, head: 3.3, surround: false }), { kind: 'arched', h: 4.2, mat: 'limestone_smooth', w: 2.0, sill: 0.7, head: 3.2, courseAbove: 0.3 }], lots: [{ a: [-527.24, -15.96], b: [-527.14, 10.52], from: 20 }] });
@@ -89,6 +79,6 @@ const N119 = house({ id: 1622, name: '119-121 West 23rd Street', h: 43.7, cornic
   floors: [{ kind: 'shop', h: 4.6, mat: 'limestone', courseAbove: 0.25 }, { kind: 'arched', h: 5.0, mat: 'limestone', w: 3.1, sill: 0.4, head: 3.0, courseAbove: 0.45 }, ...up(5, { kind: 'triple', h: 3.95, mat: 'brick_paint', w: 1.25, sill: 0.75, head: 3.0, surround: false, courseAbove: 0.18 }), { kind: 'arched', h: 4.2, mat: 'brick_paint', w: 3.0, sill: 0.6, head: 2.7, courseAbove: 0.35 }, ...up(2, { kind: 'triple', h: 4.12, mat: 'brick_paint', w: 1.25, sill: 0.75, head: 3.0, surround: false })], lots: [{ a: [-397.14, -46.59], b: [-397.34, -99.3], from: 20 }, { a: [-412.39, -104.18], b: [-412.17, -46.59], from: 14 }] });
 
 const LIVE = LOW_ROW_IN ? LOWS : LOWS.slice(3);
-export const W23_EIGHTH: BuildingSpec[] = [N254, N250, N246, N244, N242, N240, N238, N236, ...LIVE, N249, N237, N167, N148, N148E, N119];
+export const W23_EIGHTH: BuildingSpec[] = [N254, N250, N246, N244, N242, N240, N238, N236, ...LIVE, N249, N237, N148, N148E, N119];
 const G = (...q: BuildingSpec[]) => q.map((b) => b.id);
-export const W23_EIGHTH_GROUPS: Record<string, string[]> = { ch_8e_22: G(N254, N250, N246, N244, N242, N240, N238, N236), ch_8e_23low: G(...LIVE), ch_8w_22: G(N249, N237), ch_23n_7: G(N167), ch_23s_148: G(N148, N148E), ch_23n_119: G(N119) };
+export const W23_EIGHTH_GROUPS: Record<string, string[]> = { ch_8e_22: G(N254, N250, N246, N244, N242, N240, N238, N236), ch_8e_23low: G(...LIVE), ch_8w_22: G(N249, N237), ch_23s_148: G(N148, N148E), ch_23n_119: G(N119) };
