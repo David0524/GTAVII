@@ -103,7 +103,7 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
     // a card of coils has no outline of its own: toward its sides and its end only whole single curls are left of it
     .add(smoothstep(0.62, 0.05, fract(uv().x.mul(8)).mul(2).sub(1).abs().oneMinus()).max(smoothstep(0.35, 0.95, along)).mul(fine_().oneMinus()).mul(uL.z).mul(mip.mul(-0.22).add(0.62).max(0)));
   const sharp = raw.sub(cut).div(max(fwidth(raw).mul(1.4), 0.3)).add(0.5).clamp(0, 1), card = mix(sharp, raw.mul(1.15).clamp(0, 1), mip.sub(0.6).mul(0.5).clamp(0, 0.6)).mul(smoothstep(1.0, 0.8, along)).mul(smoothstep(-0.02, 0.05, along));
-  const stub = A.w.greaterThan(0.43).and(A.w.lessThan(0.5)), fuzz = mx_noise_float(select(stub, vec3(uv().x.mul(110), uv().y.mul(60), rnd.mul(37)), P.mul(POS_SCALE).mul(select(cap.and(dep.greaterThan(0.5)), vec3(105, 48, 105), vec3(1500, 700, 1500))))).mul(0.5).add(0.5), 
+  const stub = A.w.greaterThan(0.43).and(A.w.lessThan(0.5)), fuzz = mx_noise_float(select(stub, vec3(uv().x.mul(110), uv().y.mul(60), rnd.mul(37)), P.mul(POS_SCALE).mul(select(cap.and(dep.greaterThan(0.5)), select(dep.greaterThan(0.8), vec3(105, 48, 105), vec3(330, 330, 330)), vec3(1500, 700, 1500))))).mul(0.5).add(0.5), 
     // a parting: a soft pale valley a centimetre wide, half scalp in its middle, never a line (uv: signed distance from it, and how far it runs)
     parting = mix(float(1), smoothstep(0, 1, uv().x.sub(0.5).mul(100).add(fuzz.sub(0.5).mul(5)).abs().div(5)).mul(0.16).add(0.84), uv().y),
     scalp = along.mul(1.1).sub(fuzz.mul(0.1)).clamp(0, 1).mul(parting);

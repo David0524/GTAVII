@@ -9,7 +9,7 @@ const CROWN: V3 = norm([0.06, 0.8, -0.6]);
 const burn = (s: Spot) => smooth(12, -2, s.up) * smooth(58, 66, s.az) * smooth(97, 90, s.az);
 /** THE EDGE, one method for every cut: separate tapering hairs, long enough to run into the locks behind (short ones lay on the brow as dashes), growing the way the hair is combed, none at the skin's side
  *  and close together 2 cm in; locks start only behind them and with broken-up roots (groom.ts `mark`), the scalp's tone fades under both */
-const edge = (n: number, len: [number, number] = [13, 28], ed: (s: Spot) => number = (s) => s.inside) => ({ n: Math.round(n * (len[1] > 20 ? 0.8 : 1)), soft: true, rim: true, tiles: [5], len, w: [7.5, 11] as [number, number], h: [0.3, 1.8] as [number, number], segs: len[1] > 20 ? 3 : 2, jit: len[1] > 20 ? 0.3 : 0.42, past: 9, edge: 5, depth: [0.6, 0.95] as [number, number], tuck: 0.1, where: (s: Spot) => { const e = ed(s); return smooth(-5, 14, e) * smooth(40, 28, e); } });
+const edge = (n: number, len: [number, number] = [13, 28], ed: (s: Spot) => number = (s) => s.inside) => ({ n: Math.round(n * (len[1] > 20 ? 0.95 : 1)), soft: true, rim: true, tiles: [5], len, w: (len[1] > 20 ? [4.2, 6.6] : [6.5, 9.5]) as [number, number], h: [0.3, 1.8] as [number, number], segs: len[1] > 20 ? 3 : 2, jit: len[1] > 20 ? 0.3 : 0.42, past: 9, edge: 5, depth: [0.6, 0.95] as [number, number], tuck: 0.1, where: (s: Spot) => { const e = ed(s); return smooth(-5, 14, e) * smooth(40, 28, e); } });
 /** the band behind the edge: the same single hairs, longer and closer, lying over the locks' roots so tone and hair arrive together */
 const fill = (n: number, len: [number, number] = [16, 28], ed: (s: Spot) => number = (s) => s.inside) => ({ n, soft: true, tiles: [5], len, w: [8, 12] as [number, number], h: [1, 4] as [number, number], segs: 3, jit: 0.26, past: 5, depth: [0.6, 0.95] as [number, number], tuck: 0.1, where: (s: Spot) => { const e = ed(s); return smooth(4, 14, e) * smooth(36, 24, e) * (1 - burn(s)); } });
 const flyaways = (n: number, h: [number, number], len: [number, number]) => ({ n, tiles: [4], len, w: [10, 18] as [number, number], h, segs: 7, jit: 0.4, past: 8, depth: [0.9, 1] as [number, number], tuck: -0.3 });
@@ -105,11 +105,13 @@ export const STYLES: Record<StyleId, () => Style> = {
   combover: () => {
     const p: Part = { x: 0.62, back: -0.35 }, thin = (s: Spot) => smooth(22, 52, s.up) * smooth(138, 104, s.az) * smooth(-9, 4, toPart(s.d, p).mm), keep = (k: number) => (s: Spot) => (1 - thin(s) * (1 - k)) * (1 - burn(s));
     return {
-      part: p, sway: 12, line: HAIRLINES.receding, shine: 0.35, coil: 0, cap: (s) => (0.95 - 0.87 * thin(s)) * (0.35 + 0.65 * smooth(0, 16, -toPart(s.d, p).mm + 30 * thin(s) + 30 * smooth(20, 40, Math.abs(toPart(s.d, p).mm)))), flow: fromPart(p, 0.12),
+      part: p, sway: 12, line: HAIRLINES.receding, shine: 0.35, coil: 0, cap: (s) => (0.95 - 0.87 * thin(s)) * Math.max(0.9 * smooth(-0.12, -0.3, s.d[2]), 0.35 + 0.65 * smooth(0, 16, -toPart(s.d, p).mm + 30 * thin(s) + 30 * smooth(20, 40, Math.abs(toPart(s.d, p).mm)))), flow: fromPart(p, 0.12),
       vol: (s) => (0.35 + 0.65 * smooth(0, 16, s.inside)) * (0.55 + 0.45 * smooth(-60, 40, s.up)) * (1 - 0.45 * thin(s)), len: (s) => 0.35 + 0.65 * smooth(-60, 40, s.up),
       layers: [
         { n: 620, tiles: [0, 1, 2], len: [45, 70], w: [9, 14], h: [1.5, 4], segs: 5, jit: 0.12, depth: [0.1, 0.45], where: (s) => keep(0.1)(s) * smooth(2, 10, s.inside), core: true },
         { n: 620, tiles: [2, 3], len: [80, 125], w: [8, 13], h: [3, 7], segs: 8, jit: 0.12, depth: [0.5, 0.9], past: 4, where: (s) => keep(0.2)(s) * smooth(4, 14, s.inside), wave: { a: 1.5, l: 70 }, core: true },
+        // the whorl where the parting ends (with nothing starting there, a star of bare skin)
+        { n: 2400, tiles: [1, 2, 3], len: [36, 58], w: [7, 11], h: [2, 6], segs: 5, jit: 0.4, tuck: 0.5, depth: [0.4, 0.95], where: (s) => { const q = norm([p.x, 0.7, p.back - 0.06]); return smooth(0.9, 0.975, s.d[0] * q[0] + s.d[1] * q[1] + s.d[2] * q[2]) * smooth(-0.05, -0.22, s.d[2]); }, core: true },
         { n: 760, soft: true, tiles: [4], len: [90, 135], w: [10, 17], h: [1.5, 6], segs: 8, jit: 0.13, depth: [0.7, 1], past: 5, where: (s) => 0.25 + 0.75 * thin(s) },
         partRoots(p, 3200), sideburns(4600), edge(5200), haze(180, [5, 8]), flyaways(16, [6, 10], [50, 80]),
       ],
@@ -182,9 +184,9 @@ export const STYLES: Record<StyleId, () => Style> = {
       // the whorl where the parting ends: hair starts here too, turning away from it
       { n: 2600, tiles: [2, 3], len: [32, 52], w: [7, 11], h: [3, 8], segs: 5, jit: 0.5, tuck: 0.6, depth: [0.6, 1], where: (s) => { const q = norm([p.x, 0.84, p.back - 0.08]); return smooth(0.93, 0.985, s.d[0] * q[0] + s.d[1] * q[1] + s.d[2] * q[2]); } },
       // the nape is clippered: single short hairs over the tone, no locks
-      { n: 2600, soft: true, tiles: [5], len: [10, 18], w: [7, 10], h: [0.5, 2.5], segs: 2, jit: 0.25, past: 6, depth: [0.5, 0.95], where: (s) => smooth(-6, -36, s.up) * smooth(2, 12, s.inside) },
+      { n: 3400, soft: true, rim: true, tiles: [5], len: [10, 18], w: [4.5, 7], h: [0.5, 2.5], segs: 2, jit: 0.25, past: 3, depth: [0.5, 0.95], where: (s) => smooth(-6, -36, s.up) * smooth(3, 26, s.inside) ** 1.3 },
       { n: 260, soft: true, tiles: [4], len: [45, 80], w: [11, 16], h: [7, 11], segs: 6, jit: 0.45, tuck: 0.6, past: 4, depth: [0.9, 1], where: (s) => smooth(14, 26, s.inside) * (1 - burn(s)) },
-      partRoots(p, 2700), sideburns(2300, [9, 14]), edge(3000, [7, 15]), fill(2100, [14, 24]), haze(150, [5, 9], [12, 22]), flyaways(8, [6, 9], [35, 55])] }; },
+      partRoots(p, 2700), sideburns(2300, [9, 14]), { ...edge(3400, [7, 15]), where: (s) => { const e = s.inside; return smooth(-5, 14, e) * smooth(40, 28, e) * (1 - 0.75 * smooth(-30, -60, s.up) * smooth(12, 2, e)); } }, fill(2100, [14, 24]), haze(150, [5, 9], [12, 22]), flyaways(8, [6, 9], [35, 55])] }; },
   // a crew cut: standing up on top, clipped round the sides
   crew: () => ({
     line: HAIRLINES.man, front: -2, shine: 0.15, coil: 0.12, cap: (s) => 0.72 + 0.2 * smooth(20, 60, s.up), tone: [0, 22],
