@@ -175,6 +175,20 @@ for (const night of opt.only ? [opt.only === 'night'] : [false, true]) {
   if (PACE) { const nb = +(opt.stretches ?? 4); for (let n = 0; n < REPS; n++) for (let b = 0; b < nb; b++) for (const i of order()) W[i].push({ night, seg: b, f: await stroll(S[i], LEN * (b + 0.3) / nb, night) }), save(); continue; }
   for (let m = 0; m < MAIN; m++) for (const ks of segs) for (const i of order()) R[i].main.push(...(await block(S[i], ks, night, false)).F);
 }
+/** --profile=N: after the timing, N frames a visit (four visits a side, turn about) under the browser's own profiler with draws dropped, to see WHERE the main thread's time goes.
+ *  Needs builds with names (vite build --minify false). The profiler itself costs time: read shares and differences, never these milliseconds as the frame's cost. Saved as <out>.profile.json. */
+if (opt.profile) {
+  const NF = +opt.profile, night = opt.only === 'night', prof = S.map(() => [] as { spot: number; frames: number; self: Record<string, number>; total: Record<string, number> }[]), cdp = await Promise.all(S.map((x) => x.page.context().newCDPSession(x.page)));
+  for (const c of cdp) { await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 250 }); }
+  for (let n = 0; n < 4; n++) for (let sp = 0; sp < Math.ceil(HALF / SEG); sp++) for (const i of n % 2 ? S.map((_, j) => S.length - 1 - j) : S.map((_, j) => j)) {
+    const k = sp * SEG; await block(S[i], [k], night, false, n ? 10 : 60); await cdp[i].send('Profiler.start'); await block(S[i], Array.from({ length: NF }, () => k), night, false, 1);
+    const { profile } = await cdp[i].send('Profiler.stop'), by = new Map(profile.nodes.map((q) => [q.id, q])), up = new Map<number, number>(), own = new Map<number, number>(); for (const q of profile.nodes) for (const c of q.children ?? []) up.set(c, q.id);
+    profile.samples!.forEach((id, j) => own.set(id, (own.get(id) ?? 0) + profile.timeDeltas![j] / 1000)); const self: Record<string, number> = {}, total: Record<string, number> = {}, name = (id: number) => { const c = by.get(id)!.callFrame; return c.functionName || `(anonymous ${path.basename(c.url).replace(/-[\w-]{8}\.js/, '')}:${c.lineNumber})`; };
+    for (const [id, ms] of own) { self[name(id)] = (self[name(id)] ?? 0) + ms / NF; const seen = new Set<string>(); for (let q: number | undefined = id; q !== undefined; q = up.get(q)) { const w = name(q); if (!seen.has(w)) { seen.add(w); total[w] = (total[w] ?? 0) + ms / NF; } } }
+    prof[i].push({ spot: sp, frames: NF, self, total });
+  }
+  fs.writeFileSync(`${opt.out ?? 'timing'}.profile.json`, JSON.stringify({ sides: S.map((x) => x.name), prof }));
+}
 const w1 = cpus(), stolen = +(((w1[7] - w0[7]) / w1.slice(0, 8).reduce((s, v, i) => s + v - w0[i], 0)) * 100).toFixed(1); // % of CPU time the host gave to others
 /** each block's own ratio against the first side: a real cost shows in all, a disturbance in one */
 const blocks = (a: Rec, b: Rec) => Array.from({ length: Math.ceil(a.real.length / SEG) }, (_, i) => +med(a.real.slice(i * SEG, (i + 1) * SEG).map((f, j) => b.real[i * SEG + j].ms / f.ms)).toFixed(2));
