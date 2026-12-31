@@ -53,7 +53,7 @@ self.onmessage = async (e: MessageEvent) => {
       l.main = r.g; l.hair = null; l.prepared = true; if (r.simplified) simplified++;
     }
     (result as { simplified?: number }).simplified = simplified;
-    const transfer: Transferable[] = [result.baked.data.buffer];
+    const transfer: Transferable[] = [result.baked.data.buffer, result.table.buffer];
     for (const l of result.lods) for (const g of [l.main, l.hair]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
     (self as unknown as Worker).postMessage({ type: 'template', spec: m.spec, result, ms: performance.now() - t0 }, transfer);
     return;

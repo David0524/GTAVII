@@ -20,7 +20,8 @@ import { generateOutfit, type Outfit } from '../wardrobe/outfit';
 import type { Assembled } from '../build/assemble';
 import { crowdJoint } from '../rig';
 import { packVertexBuffers } from '../render/meshes';
-import { CROWD_INDEX, NB, CROWD_SET, boneTexels, SKIRT_SLOTS, type BakeClip } from './bake';
+import { CROWD_INDEX, NB, CROWD_SET, packFrames, type BakeClip } from './bake';
+import { rects, sendRows } from './atlasRows';
 import { computeTemplate, templateKit, type TemplateSpec, type TemplateResult } from './templateBuild';
 import { apart, dyesOf, lendDye, loud as loudOfColour, loudOf, linOf, packGain, wearDye, type Dye, type RGB } from '../wardrobe/dye';
 import { crowdMaterial, ATLAS_ROWS, BONE_TEXELS, CROWD_PALETTE, FAR_CLOTH, PALETTE_ACCENTS } from './crowdMaterial';
@@ -77,7 +78,7 @@ const MID_TRIS = typeof location !== 'undefined' && location.search.includes('mi
 const MID_ERR = typeof location !== 'undefined' && location.search.includes('miderr=') ? +new URLSearchParams(location.search).get('miderr')! : 0.01;
 const FAR_TRIS = typeof location !== 'undefined' && location.search.includes('fartris=') ? +new URLSearchParams(location.search).get('fartris')! : 300;
 import { shadowWarm } from '../render/shadowWarm';
-import { ensureKits, loadGarmentData, readyGarment, readyGarmentData } from '../build/rbGarment';
+import { ensureKits, loadGarmentData, readyGarment, readyGarmentData, acquireKit, releaseKit } from '../build/rbGarment';
 import { SHADOW_ONLY_LAYER } from '../../render/warmup';
 import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/hairMap';
 import { type ArchetypeRegistry } from '../archetypes';
@@ -105,7 +106,7 @@ export interface AgentView {
   dropped?: boolean;
 }
 
-const GAZE = new THREE.Vector3(), NO_GEO = new THREE.InstancedBufferGeometry(), FULL_SHADOWS = typeof location !== 'undefined' && location.search.includes('crowdshadow=full'), KEEP_OLD = typeof location !== 'undefined' && location.search.includes('crowdkeep=1');
+const GAZE = new THREE.Vector3(), NO_GEO = new THREE.InstancedBufferGeometry(), FULL_SHADOWS = typeof location !== 'undefined' && location.search.includes('crowdshadow=full'), NEAR_WHOLE = typeof location !== 'undefined' && location.search.includes('nearwhole'), KEEP_OLD = typeof location !== 'undefined' && location.search.includes('crowdkeep=1');
 
 /**
  * Street vendors and their customers (sim: docs/SIM_PROGRESS.md "Street vendors"). One mapping for
@@ -327,7 +328,7 @@ export class CrowdRenderer {
    *  'crowd:agents' (near/mid/far per agent, near-ring Character updates included: their share is stats.nearMs) and
    *  'crowd:upload' (instance buffers). Mark the frame's previous section just before setAgents. */
   profMark: ((name: string) => void) | null = null;
-  readonly stats = { /** answers of the build worker to an earlier question */ nearStale: 0, /** twins parted (partTwins) */ parted: 0, finishMaxMs: 0, poolJoinMaxMs: 0, shadowShapes: 0, shadowTris: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { /** answers of the build worker to an earlier question */ nearStale: 0, /** the walk table: times all of it went to the card, rows sent alone */ atlasWhole: 0, atlasRows: 0, /** the longest a near body kept one frame (ms) */ nearSliceMaxMs: 0, /** twins parted (partTwins) */ parted: 0, finishMaxMs: 0, poolJoinMaxMs: 0, shadowShapes: 0, shadowTris: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** three's KTX2 loader, for the baked pool's pictures */ pictures?: Promise<PictureLoader | null>; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
     this.kitBase = (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/rbg/'; this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
@@ -500,7 +501,7 @@ export class CrowdRenderer {
       for (const st of this.agents.values()) st.want = undefined; // (who stands for whom is decided over the people who are there now)
       this.poolWait = false; // (the templates only need to know who they are)
       await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = roomLitCrowd(crowdMaterial(this.atlas, { baked: pool.texture! }));
-      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = [...SHAPES.map(umbrellaMesh), ...WARE.map((w) => w())]; this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[SHAPES.indexOf(c)]); this.ware = ids.slice(SHAPES.length); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(e, this.restFrame, 1, false); } this.object.add(this.batch); shadowWarm(this.batch); }
+      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = [...SHAPES.map(umbrellaMesh), ...WARE.map((w) => w())]; this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.drawnBy = (r) => { this.gpu = r; this.atlasDrawn = true; }; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[SHAPES.indexOf(c)]); this.ware = ids.slice(SHAPES.length); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(packFrames(e, 1, false), this.restFrame, 1); } this.object.add(this.batch); shadowWarm(this.batch); }
       // everyone's shadow comes from a few simple bodies on the engine's shadow-only layer: a sixth of the triangles, six draws a pass
       if (this.batch && pool.shadows.length && !FULL_SHADOWS) {
         const people = peopleTexture(this.max), S = pool.shadows, b = (this.shadowBatch = new CrowdBatch(this.max, 3 + S.reduce((t, s) => t + s.body.verts, 0), 3 + S.reduce((t, s) => t + s.body.tris * 3, 0), crowdMaterial(this.atlas, { people, shadow: true }), people));
@@ -687,7 +688,7 @@ export class CrowdRenderer {
     const arch = sp.arch ?? this.templateSpec(sp.i).arch;
     if (r.kit) this.stats.kitTemplates = (this.stats.kitTemplates ?? 0) + 1;
     const frameBase = this.atlasFrames;
-    this.writeAtlas(r.baked.data, frameBase, r.baked.frames, !!r.skirt);
+    this.writeAtlas(r.table, frameBase, r.baked.frames);
     this.atlasFrames += r.baked.frames;
     const lods: Template['lods'] = sp.bare ? [0, 1].map(() => ({ mesh: new THREE.Mesh(NO_GEO, this.material), geo: NO_GEO, attrs: [], count: 0, tris: 0, freed: true })) : r.lods.map((a, k) => this.instancedLod(a as unknown as Assembled, k > 0 ? FAR_TRIS : MID_TRIS));
     this.simplified += (r as { simplified?: number }).simplified ?? 0;
@@ -713,17 +714,15 @@ export class CrowdRenderer {
     this.flushReady();
   }
 
-  private bone8 = new Float32Array(8);
-  private writeAtlas(data: Float32Array, frameBase: number, frames: number, skirt: boolean) {
-    const W = this.atlas.image.width;
-    const per = NB * 12;
-    for (let f = 0; f < frames; f++) {
-      const F = frameBase + f;
-      const block = Math.floor(F / ATLAS_ROWS), row = F % ATLAS_ROWS;
-      if ((block + 1) * NB * BONE_TEXELS > W) { console.warn('characters: crowd atlas full'); return; }
-      if (!this.atlasData.length) return; // released (a template after the pool completed: not expected)
-      for (let b = 0; b < NB; b++) { boneTexels(data, f * per + b * 12, this.bone8, skirt && SKIRT_SLOTS.has(b)); const o = (row * W + (block * NB + b) * BONE_TEXELS) * 4; for (let c = 0; c < 8; c++) this.atlasData[o + c] = THREE.DataUtils.toHalfFloat(this.bone8[c]); }
-    }
+  /** the renderer that draws the crowd, once it has */
+  private gpu: unknown = null;
+  private writeAtlas(table: Uint16Array<ArrayBuffer>, frameBase: number, frames: number) {
+    const W = this.atlas.image.width, list = rects(table, frameBase, frames, ATLAS_ROWS, NB * BONE_TEXELS);
+    if (list.some((q) => q.x + q.w > W)) { console.warn('characters: crowd atlas full'); return; }
+    if (!this.atlasData.length) return; // released (a template after the pool completed: not expected)
+    // (the copy here is for the first upload, and for a card that takes only whole ones)
+    for (const q of list) for (let y = 0; y < q.h; y++) this.atlasData.set(q.data.subarray(y * q.w * 4, (y + 1) * q.w * 4), ((q.y + y) * W + q.x) * 4);
+    if (sendRows(this.gpu, this.atlas, list)) { this.stats.atlasRows += frames; return; } this.stats.atlasWhole++;
     this.atlas.needsUpdate = true; this.atlasDrawn = false;
   }
 
@@ -764,7 +763,7 @@ export class CrowdRenderer {
     const attrs = ['iA', 'iB', 'iC', 'iD'].map((n) => { const at = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); at.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, at); return at; });
     geo.instanceCount = 0;
     const mesh = new THREE.Mesh(geo, targetTris > 0 && targetTris === FAR_TRIS ? this.materialFar : this.material);
-    mesh.onBeforeRender = (_r, _s, cam) => { if (!this.cameraSet) this.camera = cam; this.atlasDrawn = true; this.realDrawn = true; };
+    mesh.onBeforeRender = (r, _s, cam) => { this.gpu = r; if (!this.cameraSet) this.camera = cam; this.atlasDrawn = true; this.realDrawn = true; };
     // the per-vertex data is static once drawn (uploaded): its interleaved CPU copy goes (perf: 27 MB on the High route); the
     // per-instance attributes are rewritten every frame and stay. ?keepcpu keeps all
     if (!(typeof location !== 'undefined' && location.search.includes('keepcpu'))) mesh.onAfterRender = () => {
@@ -857,7 +856,20 @@ export class CrowdRenderer {
 
   private reqNo = 0;
   private embody(m: any, head: HeadAsset | null, lod: number): Character {
-    return new Character(this.body, this.lib, { seed: m.appearance.seed, overrides: head ? { rbHead: head, headTint: tintFor(head, m.appearance.skin.tone) } : undefined }, { lod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
+    return new Character(this.body, this.lib, { seed: m.appearance.seed, overrides: head ? { rbHead: head, headTint: tintFor(head, m.appearance.skin.tone) } : undefined }, { lod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined, deferBuild: true });
+  }
+  /** near bodies under way: assembled by the worker, put together here a few ms a frame. In one go each was one long frame, a third of all the work at Times Square (perf, 31 Dec).
+   *  Until theirs is whole a person stays the body they were. ?nearwhole */
+  private raising: { ch: Character; st: AgentState; id: number; req: number; /** held while it waits: the body takes its own hold when it dresses */ kit?: string; whole: () => void }[] = [];
+  private queue(m: any, st: AgentState, ch: Character, whole: () => void) { const kit = m.outfit?.modelled?.id as string | undefined; if (kit) acquireKit(kit); this.raising.push({ ch, st, id: m.id, req: m.req, kit, whole }); if (NEAR_WHOLE) this.raise(1e9); }
+  private raise(ms: number) {
+    const until = performance.now() + ms, off = () => { const q = this.raising.shift()!; if (q.kit) releaseKit(q.kit); }, live = (q: (typeof this.raising)[number]) => this.agents.get(q.id) === q.st && q.st.req === q.req && (q.st.pending || q.st.upgrading);
+    while (this.raising.length) {
+      const q = this.raising[0]; if (!live(q)) { q.ch.dispose(); off(); continue; } // (left the ring, or asked again)
+      const t = performance.now(); let done = false; try { done = q.ch.buildFor(Math.max(0, until - t)); } catch (e) { console.warn(`characters: near body ${q.id} failed`, e); off(); this.stats.nearFailed++; q.st.pending = q.st.upgrading = false; q.st.retryAt = performance.now() + 5000; try { q.ch.dispose(); } catch { /* half a body */ } continue; }
+      q.st.pendingAt = performance.now(); this.stats.nearSliceMaxMs = Math.max(this.stats.nearSliceMaxMs, +(performance.now() - t).toFixed(1));
+      if (done) { off(); q.whole(); } if (performance.now() >= until) return;
+    }
   }
 
   private onWorker(m: any) {
@@ -894,28 +906,26 @@ export class CrowdRenderer {
     if (st?.upgrading) {
       // the LOD 0 rebuild of a near ped: it replaces the LOD 1 character in place (the next setAgents positions it and
       // replays its action); dropped if the ped left the near ring meanwhile
-      st.upgrading = false;
-      if (!st.near) return;
-      const head = m.head && st.head ? st.head : null;
-      const ch = this.embody(m, head, 0);
-      ch.setGround(this.getGround());
-      ch.object.position.copy(st.near.object.position); ch.object.quaternion.copy(st.near.object.quaternion);
-      this.object.remove(st.near.object); st.near.dispose(); st.near = ch; st.nearLod = 0; st.nearAction = undefined; if (st.dropped) ch.setCarried(false);
-      this.object.add(ch.object); shadowWarm(ch.object);
-      this.stats.nearUpgrades++;
+      if (!st.near) { st.upgrading = false; return; }
+      const ch = this.embody(m, m.head && st.head ? st.head : null, 0);
+      this.queue(m, st, ch, () => {
+        st.upgrading = false; if (!st.near) { ch.dispose(); return; } ch.setGround(this.getGround());
+        ch.object.position.copy(st.near.object.position); ch.object.quaternion.copy(st.near.object.quaternion);
+        this.object.remove(st.near.object); st.near.dispose(); st.near = ch; st.nearLod = 0; st.nearAction = undefined; if (st.dropped) ch.setCarried(false);
+        this.object.add(ch.object); shadowWarm(ch.object); this.stats.nearUpgrades++;
+      });
       return;
     }
     if (!st || !st.pending) return;
     // its head was evicted and released while the body was in the worker (it was assembled headless for it): build again
     if (m.head && !(st.head && headLive(st.head))) { st.pending = false; st.head = null; st.headId = null; this.stats.headRebuilds++; return; }
-    st.pending = false;
-    const head = m.head && st.head ? st.head : null;
-    const ch = this.embody(m, head, st.nearLod ?? this.nearLod);
-    ch.setGround(this.getGround());
-    st.near = ch; if (st.dropped) ch.setCarried(false);
-    st.nearAction = undefined; // a new body plays nothing yet: with the old one's action still noted, someone seated came back standing (gameplay)
-    this.object.add(ch.object); shadowWarm(ch.object);
-    this.stats.nearBuilds++;
+    const ch = this.embody(m, m.head && st.head ? st.head : null, st.nearLod ?? this.nearLod); st.pendingAt = performance.now();
+    this.queue(m, st, ch, () => {
+      st.pending = false; ch.setGround(this.getGround());
+      st.near = ch; if (st.dropped) ch.setCarried(false);
+      st.nearAction = undefined; // a new body plays nothing yet: with the old one's action still noted, someone seated came back standing (gameplay)
+      this.object.add(ch.object); shadowWarm(ch.object); this.stats.nearBuilds++;
+    });
   }
 
   /** this frame's state per list entry (one agents lookup per agent per frame) */
@@ -1044,7 +1054,7 @@ export class CrowdRenderer {
     const nearCands = this.nearCands; nearCands.length = 0;
     const sphere = this.sphere;
     const states = this.frameStates; states.length = 0;
-    this.castNearest(list);
+    this.castNearest(list); if (this.raising?.length) this.raise(3);
     let coreNew = false;
     for (const a of list) {
       let st = this.agents.get(a.id);
@@ -1059,7 +1069,7 @@ export class CrowdRenderer {
       }
       // at an adult place itself nobody is drawn who doesn't fit it, not even in a body lent while theirs is loading (tests/crowd-place.test.ts)
       if (!st || (frame + a.id) % 16 === 0 || st.core === undefined) { const core = this.adultPlace(a, 2) && !writtenPerson(a.archetype); if (st) st.core = core; else coreNew = core; } const core = st ? st.core! : coreNew;
-      if (st && core && !this.fitsPlace(want)) { const w = this.wantedTemplate(a); if (w !== want && this.fitsPlace(w)) { if (st.near) { st.near.dispose(); st.near = null; st.headId = null; st.head = null; st.upgrading = false; } st.want = want = w; st.kOk = false; st.seed = undefined; } }
+      if (st && core && !this.fitsPlace(want)) { const w = this.wantedTemplate(a); if (w !== want && this.fitsPlace(w)) { if (st.near) { st.near.dispose(); st.near = null; st.headId = null; st.head = null; st.upgrading = false; } st.pending = false; st.want = want = w; st.kOk = false; st.seed = undefined; } }
       const wrong = (i: number) => core && !this.fitsPlace(i);
       if (!st || st.tpl !== want || !this.templates[st.tpl] || wrong(st.tpl)) {
         // until their own body is in they borrow one: of the same work, else a passer-by's. Never a uniform (policemen are built among the

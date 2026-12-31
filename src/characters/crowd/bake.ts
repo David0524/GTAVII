@@ -235,3 +235,17 @@ export function boneTexels(data: ArrayLike<number>, s: number, out: Float32Array
   const sq = skirt && L.some((v) => v < 0.97) ? packSqueeze(L[0], L[1], L[2]) : 0, A = skirt ? CLOTH_AT : null, e = unpackSqueeze(sq), at = (k: number) => (A ? data[s + k * 4] * A[0] + data[s + k * 4 + 1] * A[1] + data[s + k * 4 + 2] * A[2] - (x[k] * A[0] * e[0] + y[k] * A[1] * e[1] + z[k] * A[2] * e[2]) : 0);
   for (let k = 0; k < 4; k++) out[k] = q[k]; for (let k = 0; k < 3; k++) out[4 + k] = data[s + k * 4 + 3] + at(k); out[7] = sq; return out;
 }
+
+const F32 = new Float32Array(1), U32 = new Uint32Array(F32.buffer);
+/** a half float, as three's DataUtils.toHalfFloat makes it (tests/crowd-atlas.test.ts), without three in the build worker */
+export function half(v: number): number {
+  F32[0] = Math.min(65504, Math.max(-65504, v)); const f = U32[0], s = (f >>> 16) & 0x8000, e = ((f >>> 23) & 255) - 127, m = f & 0x7fffff;
+  return e < -27 ? s : e < -14 ? s + (0x400 >> (-e - 14)) + (m >> (-e - 1)) : s + ((e + 15) << 10) + (m >> 13);
+}
+/** all of a template's frames as the walk table wants them: frames rows of NB bones, BONE_TEXELS RGBA texels each. In the build worker: it was 13 ms a frame of the
+ *  main thread while people loaded, and most of its garbage (perf, 31 Dec) */
+export function packFrames(data: Float32Array, frames: number, skirt: boolean): Uint16Array<ArrayBuffer> {
+  const o = new Uint16Array(frames * NB * 8), e = new Float32Array(8);
+  for (let f = 0; f < frames; f++) for (let b = 0; b < NB; b++) { const k = (f * NB + b) * 8; boneTexels(data, (f * NB + b) * 12, e, skirt && SKIRT_SLOTS.has(b)); for (let c = 0; c < 8; c++) o[k + c] = half(e[c]); }
+  return o;
+}

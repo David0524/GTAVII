@@ -366,6 +366,14 @@ export class Character {
     return true;
   }
 
+  /** The same build a slice at a time, for a caller with a budget of its own (the crowd's near ring, a few ms a frame): goes on for `ms`, true once the body is whole.
+   *  A single stage is about 3 ms (slice.ts) and is never cut */
+  buildFor(ms: number): boolean {
+    if (this.deferredPending) { this.deferredPending = false; this.deferred ??= this.buildSteps(this.deferredPrebuilt); this.staging = true; }
+    if (!this.deferred) return true; const until = performance.now() + ms;
+    try { do { if (this.deferred.next().done) { this.deferred = null; this.staging = false; this.afterBuild(); return true; } } while (performance.now() < until); return false; } catch (e) { this.deferred = null; this.staging = false; throw e; }
+  }
+
   private afterBuild() {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
     this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), weight: this.appearance.body.macro.weight, sex: this.appearance.sex > 0.5 ? 'm' : 'f', carry: carries(this.outfit.props), skirt: this.outfit.dress || this.outfit.bottom.kind === 'skirt', rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });

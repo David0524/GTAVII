@@ -12,7 +12,7 @@ import { assemble } from '../build/assemble';
 import { kitFor } from '../wardrobe/kits';
 import { lin } from '../build/garments';
 import { armGirth } from '../Character';
-import { bakeTemplate } from './bake';
+import { bakeTemplate, packFrames } from './bake';
 import { JOINT_INDEX as JI } from '../rig';
 import { rigSkirt, OLD_SKIRT } from '../build/skirtRig';
 import { carries } from '../anim/walks';
@@ -50,6 +50,7 @@ export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSp
     /** where the right fist closes, at rest (umbrella.ts) */
     grip: [0, 1, 2].map((c) => lod2.joints[JI.hand_r * 3 + c] * 0.35 + lod2.joints[JI.middle_01_r * 3 + c] * 0.65) as [number, number, number],
     /** the walk atlas's skirt bones are in use (rigSkirt): hip height and waist centre, for the baked body's own skirt */
-    skirt: rig ? { hipY: (lod2.joints[JI.thigh_l * 3 + 1] + lod2.joints[JI.thigh_r * 3 + 1]) / 2, x: lod2.joints[JI.pelvis * 3], z: lod2.joints[JI.pelvis * 3 + 2] } : null, lods: lod3 ? [{ main: lod2.main, hair: lod2.hair }, { main: lod3.main, hair: lod3.hair }] : [], baked };
+    skirt: rig ? { hipY: (lod2.joints[JI.thigh_l * 3 + 1] + lod2.joints[JI.thigh_r * 3 + 1]) / 2, x: lod2.joints[JI.pelvis * 3], z: lod2.joints[JI.pelvis * 3 + 2] } : null, lods: lod3 ? [{ main: lod2.main, hair: lod2.hair }, { main: lod3.main, hair: lod3.hair }] : [], baked,
+    /** the same frames as the walk table's texels */ table: packFrames(baked.data, baked.frames, !!rig) };
 }
 export type TemplateResult = ReturnType<typeof computeTemplate>;

@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { atlasCols } from '../src/characters/crowd/CrowdRenderer';
 import { ATLAS_ROWS, BONE_TEXELS } from '../src/characters/crowd/crowdMaterial';
 import fs from 'node:fs';
-import { boneTexels, CROWD_JOINTS, SKIRT_SLOTS, NB, unpackSqueeze } from '../src/characters/crowd/bake';
+import { rects, sendRows } from '../src/characters/crowd/atlasRows';
+import { boneTexels, half, packFrames, CROWD_JOINTS, SKIRT_SLOTS, NB, unpackSqueeze } from '../src/characters/crowd/bake';
 import { BodyModel } from '../src/characters/body/BodyModel';
 import { AnimLibrary } from '../src/characters/anim/AnimLibrary';
 import { registerAuthored } from '../src/characters/anim/authored';
@@ -35,4 +36,14 @@ test("the packed table poses a body as the matrices do: within 8 mm, a long skir
     console.log(`${o.bottom.kind}: ${r.baked.frames} rows, worst ${(worst * 1000).toFixed(1)} mm, lap ${(lap * 1000).toFixed(0)} mm`); assert.ok(worst < 0.008 && lap < 0.05, `${worst} ${lap}`); 
   }
   console.log(`${skirts} in skirts, ${(rows / n).toFixed(0)} rows a body`); assert.ok(skirts > 0);
+});
+
+test('the table packed in the worker is the one three would make, and only its new rows go to the card', () => {
+  for (let k = 0; k < 200000; k++) { const v = (Math.random() - 0.5) * 2 ** (Math.random() * 44 - 28); assert.equal(half(v), DataUtils.toHalfFloat(v), `${v}`); } for (const v of [0, -0, 1, -1, 65504, 2047, 6e-8, 1e-9]) assert.equal(half(v), DataUtils.toHalfFloat(v));
+  const D = new Float32Array(3 * NB * 12).map((_, i) => (i % 5 === 0 ? 1 : 0.1 * Math.sin(i))), t = packFrames(D, 3, false); for (let f = 0; f < 3; f++) for (let b = 0; b < NB; b++) assert.deepEqual([...t.subarray((f * NB + b) * 8, (f * NB + b + 1) * 8)], (boneTexels(D, (f * NB + b) * 12) as number[]).map((v) => DataUtils.toHalfFloat(v)));
+  // frames that run past the foot of a column go on at the top of the next
+  const q = rects(new Uint16Array(10 * 6 * 4), 2 * 100 - 4, 10, 100, 6); assert.deepEqual(q.map((r) => [r.x, r.y, r.w, r.h, r.data.length]), [[6, 96, 6, 4, 96], [12, 0, 6, 6, 144]]);
+  // nothing is sent past an upload three still owes, or before the texture is there
+  const sent: unknown[] = [], tex = { version: 3 } as never, known = { version: 2, initialized: true }, r = { _textures: { get: () => known }, backend: { isWebGPUBackend: true, device: { queue: { writeTexture: (...a: unknown[]) => sent.push(a) } }, get: () => ({ texture: {} }) } };
+  assert.equal(sendRows(null, tex, q), false); assert.equal(sendRows(r, tex, q), false); known.version = 3; assert.equal(sendRows(r, tex, q), true); assert.equal(sent.length, 2);
 });
