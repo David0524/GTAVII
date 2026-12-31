@@ -1,12 +1,12 @@
 {
   "id": "dlg.m11_bauer",
-  "context": "M11 o5. Bauer's office above the arcade. Fluorescent hum. Bauer sweats.",
+  "context": "M11 o5. The arcade's doorway on 42nd Street, pinball and cold air behind him. Bauer sweats.",
   "lines": [
     {
       "id": "l1",
       "speaker": "char.ray_bauer",
       "emotion": "nervous",
-      "text": "Del! Ha! Running from Lonnie? Everybody runs from Lonnie. Sit, sit."
+      "text": "Del! Ha! Running from Lonnie? Everybody runs from Lonnie. In the doorway, quick."
     },
     {
       "id": "l2",
@@ -18,7 +18,7 @@
       "id": "l3",
       "speaker": "char.delphine_moore",
       "emotion": "cool",
-      "text": "You're sweating, Ray. Sixty degrees in here. I count two drops. Three."
+      "text": "You're sweating, Ray. The cold air's right behind you. I count two drops. Three."
     },
     {
       "id": "l4",

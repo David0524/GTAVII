@@ -78,7 +78,7 @@ P = {
  ("rita_haines", "d"): ("Arden lobby bar", "Rita. Taught me the book. Keeps the club box under the register."),
  ("tina_mercado", "d"): ("Arden side of the strip", "Tina. My friend. Wants a beauty shop. Saving $11 a week, I checked."),
  ("dennis_wurtz", "d"): ("Midtown Central, plainclothes unit", "Wurtz. Brannock's boss. Saw him in the car. Rule: he never gets out."),
- ("ray_bauer", "d"): ("Lucky Quarter arcade, 42nd & 8th", "Bauer. Three arcades, the Arden bar. Let me hide in his back room."),
+ ("ray_bauer", "d"): ("Lucky Quarter arcade, 42nd & 8th", "Bauer. Three arcades, the Arden bar. Let me hide behind the pinball."),
  ("earl_poole", "d"): ("Shoeshine stand, 42nd & 7th", "Earl. Banks the numbers. Old friend. His book is cleaner than mine."),
  ("ricky_vail", "d"): ("Bryant Park, the west benches", "Ricky. Sells in the park. Talks to Wurtz. Talks to me for less."),
  ("eleni_varelas", "d"): ("Varelas & Co. office, W 30th St", "Mrs. Varelas. Keeps the books. Counted my money faster than I did."),
