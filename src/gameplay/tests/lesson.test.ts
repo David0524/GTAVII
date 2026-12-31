@@ -20,3 +20,6 @@ test('an answer to his blow is worth two, a slap at his guard nothing', () => {
   const L = new Lesson(3); assert.equal(L.blow(false, false).turned, false); assert.equal(L.blow(false, false).turned, true); assert.equal(L.phase, 'back'); assert.equal(L.blow(true, false).turned, false);
   for (let i = 0; i < 100 && !L.step(0.05, true, true).swing; i++); assert.equal(L.blow(false, false, true).turned, false, 'while it is coming'); assert.equal(L.blow(false, false).turned, true); assert.equal(L.round, 3);
 });
+test('Lonnie, alone and by name, stands at least twelve seconds against steady blows (M8)', () => {
+  for (const every of [0.45, 0.7, 1]) { const f = fight({ mode: 'melee', level: undefined, tutorial: undefined, targets: [{ character: 'char.lonnie_gage' }] }, every); assert.ok(f.t > 12 && f.t < 35, `${every}: ${f.t.toFixed(1)} s`); assert.ok(f.hp > 20, `health ${f.hp}`); assert.equal(f.ran, 0); }
+});
