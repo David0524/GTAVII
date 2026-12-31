@@ -445,11 +445,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // quite true, so on a sunny side some flash and their neighbors stay gray (as in the landmark report's photograph of 1981)
     const nm = new THREE.MeshStandardNodeMaterial({ side }), q: N = uv(), sp: N = step(900, q.x), id: N = floor(q), f: N = fract(q), away: N = positionWorld.sub(cameraPosition).length();
     const h1: N = hash(id.x.mul(7.31).add(id.y.mul(131.7))), h2: N = hash(id.x.mul(3.17).add(id.y.mul(57.3)).add(11)), h3: N = hash(id.x.mul(19.7).add(id.y.mul(91.1)).add(5)), nG: N = normalize(T.normalWorldGeometry), tu: N = normalize(cross(vec3(0, 1, 0), nG).add(vec3(1e-5, 0, 0)));
-    const X: N = f.x.sub(0.5).mul(1.5), mid: N = step(abs(X), 0.36), arm: N = abs(X).sub(0.36).div(0.39), ph: N = mix(f.y.mul(3).add(arm.mul(0.9)).add(abs(fract(arm.mul(1.5)).sub(0.5)).mul(0.8)), abs(X).mul(9), mid), near: N = smoothstep(120, 35, away).mul(step(0.1, f.x)).mul(step(f.x, 0.9)), fold: N = step(0.5, fract(ph)).mul(2).sub(1).mul(near).mul(0.3), up: N = step(0.7, abs(nG.y));
+    const X: N = f.x.sub(0.5).mul(1.5), mid: N = step(abs(X), 0.36), arm: N = abs(X).sub(0.36).div(0.39), ph: N = mix(f.y.mul(3).add(arm.mul(0.9)).add(abs(fract(arm.mul(1.5)).sub(0.5)).mul(0.8)), abs(X).mul(9), mid), near: N = smoothstep(75, 22, away).mul(smoothstep(0.16, 0.05, max(fwidthSafe(T, q.x), fwidthSafe(T, q.y)))).mul(step(0.1, f.x)).mul(step(f.x, 0.9)), fold: N = step(0.5, fract(ph)).mul(2).sub(1).mul(near).mul(0.3), up: N = step(0.7, abs(nG.y));
     const lean: N = tu.mul(h1.sub(0.5).mul(0.11).add(fold.mul(T.sign(X)).mul(0.94))).add(vec3(0, 1, 0).mul(h2.sub(0.5).mul(0.13).add(fold.mul(0.34)))).mul(sp).mul(float(1).sub(up));
     nm.normalNode = normalize(T.cameraViewMatrix.mul(T.vec4(normalize(nG.add(lean)), 0)).xyz);
-    const col: N = floor(q.x.mul(17)), dull: N = h3.mul(0.34).add(0.8).mul(hash(col.add(id.y.mul(71))).mul(0.5).add(0.62)).mul(float(1).sub(smoothstep(0.32, 0, f.y).mul(0.22))); // (each oxidized a little its own way; dirt lies along the foot)
-    nm.colorNode = vc.mul(mix(float(1), dull, sp)); nm.metalnessNode = mix(K(def.metalness ?? 0.88), float(0.62), sp); nm.roughnessNode = mix(K(def.roughness ?? 0.34), h2.mul(0.16).add(0.4), sp);
+    const col: N = floor(q.x.mul(17)), dull: N = h3.mul(0.34).add(0.8).mul(mix(float(0.87), hash(col.add(id.y.mul(71))).mul(0.5).add(0.62), smoothstep(0.06, 0.02, fwidthSafe(T, q.x)))).mul(float(1).sub(smoothstep(0.32, 0, f.y).mul(0.22))); // (each oxidized a little its own way; dirt lies along the foot)
+    nm.colorNode = vc.mul(mix(float(1), dull, sp)); nm.metalnessNode = mix(K(def.metalness ?? 0.42), float(0.62), sp) /* (steel brushed and thirty years in the weather: half mirror, half white) */; nm.roughnessNode = mix(K(def.roughness ?? 0.34), h2.mul(0.16).add(0.4), sp);
     nm.emissiveNode = vc.mul(ctx.lampE).mul(0.6);
     return nm;
   }

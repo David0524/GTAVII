@@ -53,7 +53,7 @@ const FLOORS: { y: number; h: number }[] = LEVELS.flatMap(([a, b, n]) => Array.f
 /** the tower's own slabs (tools/exteriors/church_textures.py); Low and the far version keep the kit's limestone */
 const STONE = (): MatKey => (L === 2 || FAR ? 'limestone_smooth' : 'esbstone');
 /** linear reflectance: aluminium spandrels gone dull, the chrome-nickel strips beside the windows, polished black granite, the metal of the mast */
-const SPANDREL: V3 = [0.105, 0.107, 0.11], /** the same as metal, near by */ ALUMINUM: V3 = [0.33, 0.335, 0.34], STEEL: V3 = [0.46, 0.455, 0.44], GRANITE: V3 = [0.03, 0.03, 0.032], ALU: V3 = [0.4, 0.4, 0.39], METAL: V3 = [0.92, 0.91, 0.88], /** window and spandrel together, from far off */ MEAN: V3 = [0.085, 0.087, 0.092], MAST: V3 = [0.34, 0.345, 0.35], /** its cladding near by: aluminum, pale in the photograph of 1981 */ SKIN: V3 = [0.62, 0.625, 0.63], ANTENNA: V3 = [0.13, 0.12, 0.115];
+const SPANDREL: V3 = [0.105, 0.107, 0.11], /** the same as metal, near by */ ALUMINUM: V3 = [0.33, 0.335, 0.34], STEEL: V3 = [0.46, 0.455, 0.44], GRANITE: V3 = [0.03, 0.03, 0.032], ALU: V3 = [0.4, 0.4, 0.39], METAL: V3 = [0.95, 0.945, 0.92], /** window and spandrel together, from far off */ MEAN: V3 = [0.085, 0.087, 0.092], MAST: V3 = [0.34, 0.345, 0.35], /** its cladding near by: aluminum, pale in the photograph of 1981 */ SKIN: V3 = [0.62, 0.625, 0.63], ANTENNA: V3 = [0.13, 0.12, 0.115];
 /** the aluminum spandrels: 'paint' chips to rust at close range, which aluminum does not */
 const SHEET = (): MatKey => (FAR ? 'paint' : 'nickel');
 /** cast spandrels between a and b, one a window: `row` numbers the floor, which tells the shader one panel from the next */
@@ -78,7 +78,7 @@ function room(lit: boolean, full: boolean) {
   for (let i = 0; i < 90; i++, q = rnd()) { const b = fr1(q * 3.1), kind = fr1(q * 37.13), bright = fr1(q * 91.7), ck = fr1(q * 7.3) * 0.75 + 0.25;
     // (over a third lean the way that shows them the sky: a tower's windows have little else before them)
     // (an office tower: shades and slats in white, cream or gray, pale nets, or nothing; the red and green drapes of the flats next door made a patchwork of it)
-    if ((!odd && !(b < 0.39 || (b > 0.66 && b < 0.84))) || (fr1(q * 131.7) >= 0.55 && ck > 0.44 && ck < 0.79) || ck > 0.98 || fr1(q * 83.1) < 0.04 || (i < 30 && mirrors(q) !== sky)) continue; if (lit && (kind > 0.86 || (kind > 0.64) !== (tubes || full) || (full && bright < 0.7))) continue; break; }
+    if ((!odd && !(b < 0.39 || (b > 0.66 && b < 0.84))) || (fr1(q * 131.7) >= 0.55 && ck > 0.44 && ck < 0.79) || ck > 0.98 || fr1(q * 83.1) < 0.055 || (i < 30 && mirrors(q) !== sky)) continue; if (lit && (kind > 0.86 || (kind > 0.64) !== (tubes || full) || (full && bright < 0.7))) continue; break; }
   return q;
 }
 /** the floors the cleaners are on tonight, a side of the tower at a time (storey numbers in FLOORS) */
@@ -152,7 +152,7 @@ function side(st: Step, s: Side, oy: number) {
       if (y1 - y0 < 0.05) continue; const cutsY = FAR || y1 - y0 < 30 ? 1 : Math.ceil((y1 - y0) / 28);
       for (let j = 0; j < cutsY; j++) { const c0 = y0 + ((y1 - y0) * j) / cutsY, c1 = y0 + ((y1 - y0) * (j + 1)) / cutsY, g0 = tone * (j ? 1 : 0.86), g1 = tone * (j === cutsY - 1 ? 0.9 : 1); K.col = null; K.wall(STONE(), xs[i], xs[i + 1], c0, c1, 0, [g0, g0, g1, g1]); }
       if (L < 2 && !q && y1 - y0 > 8 && h < 100 && xs[i + 1] - xs[i] > 0.95) { // a bundle of four slim round reeds up the middle of every pier
-        const w = xs[i + 1] - xs[i], t = Math.min(0.17, w * 0.13), N3: V3[] = [[-0.8, 0, 0.6], [-0.33, 0, 0.94], [0.33, 0, 0.94], [0.8, 0, 0.6]], X = [-0.5, -0.24, 0.24, 0.5], D = [0.002, 0.062, 0.062, 0.002]; for (let e = 0; e < 4; e++) { const c = m + (e - 1.5) * t * 1.12, g = (k: number) => tone * (k === 0 || k === 3 ? 0.66 : 1.02); for (let k = 0; k < 3; k++) { const P: V3[] = [[c + X[k] * t, y0 + 0.3, D[k]], [c + X[k + 1] * t, y0 + 0.3, D[k + 1]], [c + X[k + 1] * t, top - 1.5, D[k + 1]], [c + X[k] * t, top - 1.5, D[k]]]; K.lit(STONE(), P, [N3[k], N3[k + 1], N3[k + 1], N3[k]], [k, k + 1, k + 1, k].map((v): V3 => [g(v), g(v), g(v)]), P.map((v) => [v[0], v[1]])); } } }
+        const w = xs[i + 1] - xs[i], t = Math.min(0.17, w * 0.13), N3: V3[] = [[-0.8, 0, 0.6], [-0.33, 0, 0.94], [0.33, 0, 0.94], [0.8, 0, 0.6]], X = [-0.5, -0.24, 0.24, 0.5], D = [0.002, 0.062, 0.062, 0.002]; for (let e = 0; e < 4; e++) { const c = m + (e - 1.5) * t * 1.12, g = (k: number) => tone * (k === 0 || k === 3 ? (L ? 0.8 : 0.66) : 1.02); for (let k = 0; k < 3; k++) { const P: V3[] = [[c + X[k] * t, y0 + 0.3, D[k]], [c + X[k + 1] * t, y0 + 0.3, D[k + 1]], [c + X[k + 1] * t, top - 1.5, D[k + 1]], [c + X[k] * t, top - 1.5, D[k]]]; K.lit(STONE(), P, [N3[k], N3[k + 1], N3[k + 1], N3[k]], [k, k + 1, k + 1, k].map((v): V3 => [g(v), g(v), g(v)]), P.map((v) => [v[0], v[1]])); } } }
       if (L < 2 && !q && y1 - y0 > 12 && xs[i + 1] - xs[i] > 0.8 && rnd() < 0.7) streak(xs[i] + 0.1, xs[i + 1] - 0.1, top - 0.35, 5 + rnd() * 9, 0.25 + rnd() * 0.35); // rain carries the parapet's dirt down the piers
     }
   }
