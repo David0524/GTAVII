@@ -53,6 +53,13 @@
 | road, dry, fourth round | 31 Dec | 42 (38 to 42) | streets' own picture, 0a055abab; pair against the first round 62455bb7c: new better, 2 of 3 (all tiny) | streets |
 | road, wet | 31 Dec | 30 (20 to 30) | weather's own picture, 59ef237a7; pair against join11: new better, 2 of 3 (all clear) | weather |
 | ANCHOR: wet road of join9 | 31 Dec | 25 (22 to 25) | the very same crop; before: 18, 14, 25, 30, 30, 22, 30 | |
+| REFERENCE CAB by day | 31 Dec | 4 (3 to 4) | vehicles' own picture, c36df0e9c (one yellow, calm trim); pair against 86960b2f8: new better, 3 of 3 | vehicles |
+| sidewalk, dry | 31 Dec | 25 (22 to 25) | streets' own picture, ad090c199; pair against the old one (join14): new better, 3 of 3 (all clear) | streets |
+| bare side wall | 31 Dec | 30 (22 to 30) | exteriors 3's own picture, f33697139; pairs against before: new better, 2 of 3 on both walls | exteriors 3 |
+| house by day | 31 Dec | 4 (4 to 4) | join14, madison 6c6ae412a; pair against join8: 1 of 3 (tiny), two no difference | exteriors 1 |
+| windows by day, own engine | 31 Dec | pair only | second try, A against B: new better, 2 of 3 | own engine |
+| whole picture: after rain | 31 Dec | 12 (8 to 12) | join14, weather 6f14f2a30; pair against join11: new better, 2 of 3 | all |
+| ANCHOR: wet road of join9 | 31 Dec | 25 (25 to 30) | the very same crop; before: 18, 14, 25, 30, 30, 22, 30, 25 | |
 
 How to read it: the same old crop got 18 from one helper and 14 from the next, so numbers this low say only "seen through"; a few points up or down mean nothing. Whether a piece got
 better is told by the PAIR test since test 5: old and new crop side by side, order drawn by lot, a new helper who isn't told which is new.
@@ -319,3 +326,29 @@ Reference views `shots/look/candidates/ref_*_join13.jpg`: always the same spots,
 | wet road, join11 against 59ef237a7 | 2 of 3 (all clear) | water in defined puddles, stones break through the film. The third liked the old's even, brighter sheen | darker; the puddle pasted in; blocky fragments |
 
 New: the sun on the road by day is called dull and gray by all three, although the shadow is hard. Light, not stones, is what the dry road lacks now.
+
+## Test 12: seven pairs (31 December, 14:41 UTC)
+
+Three new helpers. Photographs 94 to 99 (Library of Congress 2018701081, -078; 06b, 11b; all seen in earlier rounds).
+
+| | helper 1, 2, 3 | first giveaway (how many of three) |
+| --- | --- | --- |
+| cab by day | 4, 4, 3 | body a smooth simplified shell (3), its yellow muddy, mirrors nothing one can recognize (3); cabin an empty gray box (3) |
+| sidewalk | 25, 25, 22 | joints perfectly straight, even gray lines, no chips, dirt, depth (3) |
+| side wall | 22, 30, 30 | flat window stickers, some pure white, no recess (1 first, 3 in all); gray mends as see-through, straight-edged rectangles (2 first, 3 in all) |
+| house by day | 4, 4, 4 | window surrounds identical, clean, pasted on (3); no depth or shadow in openings and under the cornice (3) |
+| after rain, whole | 12, 12, 8 | cars as simple shapes (2), road a smeared sheen that mirrors nothing (1); shops as flat, evenly lit white boxes (1) |
+| anchor | 30, 25, 25 | soft clouds without water's edge, stones (3) |
+
+| pair | votes for the new | why | worse in the new |
+| --- | --- | --- | --- |
+| cab, 86960b2f8 against c36df0e9c | 3 of 3 (clear twice) | trim calm instead of glittering dashes; more of the yellow | hood duller, less like lacquer; far door mirror gone |
+| sidewalk, old against new | 3 of 3 (clear) | stones make it concrete; the old like painted card | grit too dense and even, like terrazzo; swallows cracks and stain |
+| side wall, bottom | 2 of 3 (clear); one for the old | streaks and repairs give it a history | the big gray patch; streaks parallel like a comb |
+| side wall, top | 2 of 3 (tiny); one for the old (clear) | a vent with soot breaks the empty wall | the soot: neat parallel lines, "a glitch" |
+| house, join8 against join14 | 1 of 3 (tiny), two no difference | bricks are back; some dirt under the cornice | |
+| own engine's glass | 2 of 3 (clear); one for the old | windows and the bus's windshield read as glass | one flat blue in many panes; big corner panes "like a hole to the sky" |
+| after rain, join11 against join14 | 2 of 3 (clear, tiny to clear); one for the old (clear) | sheen breaks up along the view, finer surface | patches drawn as outlined rectangles; right-hand shops a glaring white strip |
+
+The three close-ups of ground and wall had to be searched; whatever has cars, people or whole fronts in it fails at a glance.
+Seen across all seven, in the helpers' own summing up: windows without depth; marks that lie on a surface instead of belonging to it; paint, glass and wet road that mirror nothing in particular; edges too straight and clean.
