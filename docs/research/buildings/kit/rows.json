@@ -1,6 +1,47 @@
 {
 "rows": [
 {
+"id": 4462,
+"address": "1120 Avenue of the Americas",
+"street": 0,
+"ave": 6,
+"no": 1120,
+"storeys": 21,
+"wall": "pale",
+"conf": "C",
+"ids": [
+4462,
+4467,
+4466,
+4465,
+4464,
+4463
+],
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
+"ground": "shops",
+"height": 83.5,
+"color": "light gray",
+"shade": "light",
+"material": null,
+"grades": {
+"shape": null,
+"window": "C",
+"wall": null,
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1259/1",
+"words": "Modern slab in two parts: a lower block of about 9 floors with close dark vertical window strips between light piers, over a two-storey base with a light band; behind it a taller tower with continuous window bands.",
+"blank": [
+"bays",
+"heads"
+]
+},
+{
 "id": 1383,
 "address": "47-49 West 43rd Street",
 "street": 43,
@@ -309,6 +350,82 @@
 ]
 },
 {
+"id": 5151,
+"address": "1140-1144 Avenue of the Americas",
+"street": 0,
+"ave": 6,
+"no": 1140,
+"storeys": 20,
+"wall": "dark",
+"conf": "C",
+"ids": [
+5151,
+5148,
+5150,
+5149
+],
+"wide": true,
+"shop": true,
+"window": "band",
+"height": 79.2,
+"shade": "dark",
+"stepsBack": true,
+"material": null,
+"grades": {
+"shape": null,
+"window": "C",
+"wall": null,
+"color": null,
+"crown": null,
+"ground": null
+},
+"record": "1260/1#1",
+"words": "Dark setback tower: narrow vertical window strips between piers, stepped-back top storeys, seen against the sky. Lower part and base are lost in shadow.",
+"blank": [
+"bays",
+"crown",
+"heads",
+"ground"
+]
+},
+{
+"id": 2471,
+"address": "1146-1150 Avenue of the Americas",
+"street": 0,
+"ave": 6,
+"no": 1146,
+"storeys": 8,
+"wall": "dark",
+"conf": "C",
+"bays": 1,
+"crown": "plain",
+"wide": true,
+"shop": true,
+"window": "band",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"height": 32.4,
+"color": "dark gray",
+"shade": "dark",
+"material": null,
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": null,
+"color": "D",
+"crown": "C",
+"ground": "C"
+},
+"record": "1260/4",
+"words": "Loft front of dark metal and dark frames: a top row of small windows, four floors of wide window bands, a floor of small windows, then a signboard floor and shop front.",
+"blank": [
+"trim",
+"heads"
+]
+},
+{
 "id": 1694,
 "address": "59 West 44th Street",
 "street": 44,
@@ -445,6 +562,47 @@
 "trim",
 "heads",
 "window",
+"ground"
+]
+},
+{
+"id": 2822,
+"address": "27-33 West 44th Street",
+"street": 44,
+"side": "W",
+"ave": 0,
+"no": 27,
+"storeys": 5,
+"wall": "red",
+"conf": "C",
+"part": {
+"from": 0.2,
+"to": 1.0
+},
+"attic": true,
+"crown": "plain",
+"window": "single",
+"windowSome": [
+"many panes"
+],
+"height": 40,
+"color": "red",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": null,
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": null
+},
+"record": "1260/20",
+"words": "Georgian front of red brick with light stone trim: stone base course and bands, tall multi-pane windows, small windows above and a row of dormers in the roof; seen at a sharp slant.",
+"blank": [
+"part",
+"bays",
+"heads",
 "ground"
 ]
 },
@@ -587,6 +745,152 @@
 "blank": [
 "crown",
 "heads"
+]
+},
+{
+"id": 312,
+"address": "66 West 45th Street",
+"street": 45,
+"side": "W",
+"ave": 0,
+"no": 66,
+"storeys": 4,
+"wall": "white",
+"conf": "C",
+"bays": 3,
+"crown": "plain",
+"trim": "dark",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "white",
+"shade": "light",
+"material": "masonry",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1260/68",
+"words": "Old white-painted house: top floor with 3 double-hung windows and a dark cornice; the floors below covered by one large dark restaurant signboard; dark shop front.",
+"blank": [
+"heads"
+]
+},
+{
+"id": 900118,
+"address": "68 West 45th Street",
+"street": 45,
+"side": "W",
+"ave": 0,
+"no": 68,
+"storeys": 5,
+"wall": "white",
+"conf": "C",
+"was": [
+312
+],
+"outline": "not ready",
+"bays": 3,
+"attic": true,
+"crown": "plain",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"height": 18,
+"color": "white",
+"shade": "light",
+"material": "masonry",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1260/69",
+"words": "Old white-painted house with a dark mansard and two dormers on top, a floor of double-hung windows below; lower floors covered by a huge yellow electronics signboard.",
+"blank": [
+"heads"
+]
+},
+{
+"id": 2675,
+"address": "1156 Avenue of the Americas",
+"street": 0,
+"ave": 6,
+"no": 1156,
+"storeys": 9,
+"wall": "gray",
+"conf": "C",
+"bays": 3,
+"crown": "plain",
+"wide": true,
+"shop": true,
+"windowSome": [
+"arched"
+],
+"ground": "shops",
+"height": 34.2,
+"color": "mid gray",
+"shade": "middle",
+"material": "limestone",
+"grades": {
+"shape": "D",
+"window": null,
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1260/71",
+"words": "Corner loft of gray stone: a two-storey base of large openings between piers under a cornice, then tall bays of dark windows between broad piers, arched at the top, and a flat projecting cornice. Red awning at the corner shop.",
+"blank": [
+"trim",
+"heads",
+"window"
+]
+},
+{
+"id": 900119,
+"address": "70 West 45th Street",
+"street": 45,
+"side": "W",
+"ave": 0,
+"no": 70,
+"storeys": 3,
+"wall": "cream",
+"conf": "C",
+"was": [
+312
+],
+"outline": "not ready",
+"crown": "parapet",
+"shop": true,
+"second": "show window",
+"ground": "shops",
+"height": 13.7,
+"color": "cream",
+"shade": "light",
+"material": "masonry",
+"grades": {
+"shape": null,
+"window": null,
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1260/169",
+"words": "Low light front: restaurant sign over the door, a second floor of large dark glazing in five panes, a band of old ornamental ironwork, then a wide band of small-paned windows under a flat parapet.",
+"blank": [
+"bays",
+"heads",
+"window"
 ]
 },
 {
@@ -1757,6 +2061,44 @@
 ]
 },
 {
+"id": 216,
+"address": "5 East 44th Street",
+"street": 44,
+"side": "E",
+"ave": 0,
+"no": 5,
+"storeys": 6,
+"wall": "tan",
+"conf": "C",
+"bays": 3,
+"crown": "plain",
+"trim": "pale",
+"wide": true,
+"shop": true,
+"window": "single",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"height": 23.2,
+"color": "tan",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1279/7",
+"words": "Probably the tan brick house on the left of the photograph: shop front, two floors with wide awning windows, two floors of three windows each under a light cornice line, and a set back top floor.",
+"blank": [
+"heads"
+]
+},
+{
 "id": 2885,
 "address": "7 East 44th Street",
 "street": 44,
@@ -2323,6 +2665,123 @@
 ]
 },
 {
+"id": 5767,
+"address": "151 East 42nd Street",
+"street": 42,
+"side": "E",
+"ave": 0,
+"no": 151,
+"storeys": 3,
+"wall": "pale",
+"conf": "C",
+"part": {
+"from": 0.0,
+"to": 0.25
+},
+"crown": "parapet",
+"shop": true,
+"ground": "shops",
+"height": 13.7,
+"color": "light gray",
+"shade": "light",
+"material": "masonry",
+"grades": {
+"shape": null,
+"window": null,
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1297/29",
+"words": "Flat blank light front, 3 storeys high, with large dark letters over a dark shop.",
+"blank": [
+"part",
+"bays",
+"heads",
+"window"
+]
+},
+{
+"id": 5767,
+"address": "153 East 42nd Street",
+"street": 42,
+"side": "E",
+"ave": 0,
+"no": 153,
+"storeys": 3,
+"wall": "white",
+"conf": "C",
+"part": {
+"from": 0.25,
+"to": 0.5
+},
+"bays": 1,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
+"ground": "shops",
+"height": 13.7,
+"color": "white",
+"shade": "light",
+"material": "masonry",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1297/30",
+"words": "Plain light front with one wide dark ribbon window on each of three upper floors, sign band and shop below.",
+"blank": [
+"part",
+"heads"
+]
+},
+{
+"id": 5767,
+"address": "155-157 East 42nd Street",
+"street": 42,
+"side": "E",
+"ave": 0,
+"no": 155,
+"storeys": 5,
+"wall": "cream",
+"conf": "C",
+"part": {
+"from": 0.5,
+"to": 1.0
+},
+"bays": 5,
+"crown": "plain",
+"wide": true,
+"shop": true,
+"window": "triple",
+"ground": "shops",
+"height": 21.4,
+"color": "cream",
+"shade": "light",
+"material": "terracotta",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1297/31",
+"words": "Light terracotta or stone front, 5 bays of large three-part windows on four upper floors between flat piers, small round ornaments under the top windows, thin cornice; a dark bank sign band and tall openings at the street.",
+"blank": [
+"part",
+"trim",
+"heads"
+]
+},
+{
 "id": 5907,
 "address": "666 Third Avenue",
 "street": 0,
@@ -2359,6 +2818,43 @@
 "bays",
 "heads",
 "ground"
+]
+},
+{
+"id": 5745,
+"address": "158 East 44th Street",
+"street": 44,
+"side": "E",
+"ave": 0,
+"no": 158,
+"storeys": 5,
+"conf": "C",
+"was": [
+5745,
+5746
+],
+"outline": "not ready",
+"bays": 4,
+"crown": "plain",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"sideWall": "bare brick",
+"material": null,
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": null,
+"color": null,
+"crown": "C",
+"ground": "C"
+},
+"record": "1298/4#1",
+"words": "Plain painted front, gray-tan, 5 storeys: three small square windows on the top floor, four narrow windows on each floor below, flat parapet without cornice; bare painted side wall to the east with a sign board.",
+"blank": [
+"wall",
+"trim",
+"heads"
 ]
 },
 {
@@ -2747,6 +3243,38 @@
 "heads",
 "ground"
 ]
+},
+{
+"id": 5818,
+"address": "710 Third Avenue",
+"street": 0,
+"ave": 3,
+"no": 710,
+"storeys": 5,
+"wall": "pale",
+"conf": "C",
+"bays": 4,
+"fire": "one",
+"crown": "bracket",
+"trim": "dark",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"height": 18,
+"color": "light gray",
+"shade": "light",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1299/37",
+"words": "Old tenement of light painted brick, 4 windows wide, black fire escape down the middle, lintels and a dark bracketed cornice; bar sign and awning at the street."
 },
 {
 "id": 5937,
@@ -6176,6 +6704,48 @@
 ]
 },
 {
+"id": 556,
+"address": "776-782 Sixth Avenue",
+"street": 0,
+"ave": 6,
+"no": 776,
+"storeys": 5,
+"wall": "redbrown",
+"conf": "C",
+"was": [
+556,
+555
+],
+"outline": "not ready",
+"bays": 5,
+"fire": "one",
+"crown": "bracket",
+"heads": "arched",
+"shop": true,
+"window": "arched",
+"windowSome": [
+"arched",
+"many panes"
+],
+"ground": "shops",
+"color": "red-brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "828/1",
+"words": "Large dark red-brown brick corner block with stone trim: on Sixth Ave 5 bays divided by piers, segmental-headed windows and big round-arched windows on the top floor under a deep bracketed cornice; long W 26th St side with a fire escape.",
+"blank": [
+"trim"
+]
+},
+{
 "id": 3683,
 "address": "37-43 West 26th Street",
 "street": 26,
@@ -7053,6 +7623,84 @@
 "trim",
 "heads",
 "ground"
+]
+},
+{
+"id": 344,
+"address": "50 West 36th Street",
+"street": 36,
+"side": "W",
+"ave": 0,
+"no": 50,
+"storeys": 4,
+"wall": "pale",
+"conf": "C",
+"bays": 3,
+"crown": "parapet",
+"shop": true,
+"windowSome": [
+"arched"
+],
+"ground": "shops",
+"height": 15,
+"color": "light gray",
+"shade": "light",
+"shaped": true,
+"material": "masonry",
+"grades": {
+"shape": "C",
+"window": null,
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "837/72",
+"words": "Loft front of light masonry, 3 bays (narrow, wide, narrow) between piers, round or segmental arches over the top floor and a low shaped gable; dark shop front.",
+"blank": [
+"heads",
+"window"
+]
+},
+{
+"id": 900123,
+"address": "4-6 West 40th Street",
+"street": 40,
+"side": "W",
+"ave": 0,
+"no": 4,
+"storeys": 4,
+"wall": "dark",
+"conf": "A",
+"was": [
+4246
+],
+"outline": "not ready",
+"crown": "parapet",
+"heads": "hood",
+"wide": true,
+"shop": true,
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"height": 18,
+"shade": "dark",
+"shaped": true,
+"material": "brick",
+"grades": {
+"shape": null,
+"window": null,
+"wall": "A",
+"color": null,
+"crown": "A",
+"ground": "A"
+},
+"record": "841/49#6",
+"words": "Two joined houses of dark brick or painted stucco with stepped Dutch gables, one lower on the left, one higher on the right, each with a small window: wide windows with many panes on three upper floors, a small one between them, carved tufts over the third floor; at the street a pair of small pointed door hoods in the middle, a sandwich shop on the right, a dark restaurant on the left with a sign hanging down the wall.",
+"blank": [
+"bays",
+"window"
 ]
 },
 {
@@ -9757,6 +10405,246 @@
 "words": "Red brick, 3 bays of double-hung windows with light lintels, patterned brick and light cornice at the top; wide second-floor window and a shop with a blue awning."
 },
 {
+"id": 3517,
+"address": "414 Park Avenue South",
+"street": 0,
+"ave": "Park",
+"no": 414,
+"storeys": 4,
+"wall": "pale",
+"conf": "C",
+"was": [
+3517,
+3518
+],
+"outline": "not ready",
+"bays": 1,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"height": 14.3,
+"color": "light gray",
+"shade": "light",
+"material": "masonry",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "858/41",
+"words": "Light gray front: one wide ribbon window on each upper floor, window air conditioners, parapet with a small pointed center; shop floor in shade.",
+"blank": [
+"heads"
+]
+},
+{
+"id": 3518,
+"address": "416 Park Avenue South",
+"street": 0,
+"ave": "Park",
+"no": 416,
+"storeys": 4,
+"wall": "redbrown",
+"conf": "C",
+"was": [
+3517,
+3518
+],
+"outline": "not ready",
+"bays": 1,
+"fire": "one",
+"crown": "parapet",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"height": 14.3,
+"color": "red-brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "858/42",
+"words": "Brick front, red-brown to tan in the pictures, with one window per floor, a fire escape at one side, and a shop with a long white sign.",
+"blank": [
+"heads"
+]
+},
+{
+"id": 900039,
+"address": "418 Park Avenue South",
+"street": 0,
+"ave": "Park",
+"no": 418,
+"storeys": 4,
+"wall": "white",
+"conf": "C",
+"was": [
+3517,
+3518
+],
+"outline": "not ready",
+"crown": "parapet",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"height": 14,
+"color": "white",
+"shade": "light",
+"material": "masonry",
+"grades": {
+"shape": null,
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "858/43",
+"words": "White or light front with long horizontal windows on the upper floors, awnings over the shops; much of it behind a street tree.",
+"blank": [
+"bays",
+"heads"
+]
+},
+{
+"id": 3516,
+"address": "48 East 29th Street",
+"street": 29,
+"side": "E",
+"ave": 0,
+"no": 48,
+"storeys": 5,
+"wall": "redbrown",
+"conf": "C",
+"was": [
+3517,
+3516
+],
+"outline": "not ready",
+"bays": 3,
+"stoop": true,
+"crown": "bracket",
+"heads": "hood",
+"window": "single",
+"windowSome": [
+"arched"
+],
+"ground": "house door",
+"height": 12.8,
+"color": "red-brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "858/46",
+"words": "Old row house of dark red-brown brick, 3 bays: windows with light bracketed hoods and sills on three floors, a low attic floor with a row of six small windows in a light frame under a thin cornice; a high stoop with an arched light stone doorway at the right.",
+"blank": [
+"trim"
+]
+},
+{
+"id": 900040,
+"address": "46 East 29th Street",
+"street": 29,
+"side": "E",
+"ave": 0,
+"no": 46,
+"storeys": 5,
+"wall": "dark",
+"conf": "C",
+"was": [
+3516
+],
+"outline": "not ready",
+"bays": 3,
+"crown": "plain",
+"shop": true,
+"window": "single",
+"windowSome": [
+"arched"
+],
+"ground": "shops",
+"height": 16.5,
+"color": "dark gray",
+"shade": "dark",
+"material": "masonry",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "858/47",
+"words": "Dark gray painted front, 3 bays of double-hung windows on three upper floors, flat cornice; light cream two-storey shop front below with large windows and three small arched awnings.",
+"blank": [
+"trim",
+"heads"
+]
+},
+{
+"id": 900041,
+"address": "44 East 29th Street",
+"street": 29,
+"side": "E",
+"ave": 0,
+"no": 44,
+"storeys": 5,
+"wall": "brown",
+"conf": "C",
+"was": [
+3516
+],
+"outline": "not ready",
+"bays": 1,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "triple",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"height": 16.5,
+"color": "brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "858/48",
+"words": "Brown brick, one wide horizontal window on each of the four upper floors, plain flat top; shop with signs.",
+"blank": [
+"heads"
+]
+},
+{
 "id": 1388,
 "address": "40-42 East 29th Street",
 "street": 29,
@@ -9830,6 +10718,41 @@
 ]
 },
 {
+"id": 304,
+"address": "11-13 East 29th Street",
+"street": 29,
+"side": "E",
+"ave": 0,
+"no": 11,
+"storeys": 2,
+"wall": "redbrown",
+"conf": "C",
+"bays": 1,
+"wide": true,
+"window": "band",
+"windowSome": [
+"arched"
+],
+"ground": "house door",
+"color": "red-brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": null,
+"ground": "C"
+},
+"record": "859/12",
+"words": "Two storeys of red-brown brick under a shallow sloping slate roof that faces the street; upstairs one long band of narrow casements; below a wide group of tall casements on the left, a light stone portal with a flat Tudor arch and lanterns, one small window on the right; white stone course above the plinth.",
+"blank": [
+"crown",
+"heads"
+]
+},
+{
 "id": 2446,
 "address": "35 East 29th Street",
 "street": 29,
@@ -9894,6 +10817,150 @@
 },
 "record": "859/31",
 "words": "Dark gray painted front, 3 bays, white window frames, flat dark cornice; low pediment over a wide second-storey show window; shop with a long dark red sign."
+},
+{
+"id": 259,
+"address": "39 East 29th Street",
+"street": 29,
+"side": "E",
+"ave": 0,
+"no": 39,
+"storeys": 5,
+"wall": "gray",
+"conf": "C",
+"bays": 3,
+"crown": "bracket",
+"trim": "dark",
+"shop": true,
+"ground": "shops",
+"color": "mid gray",
+"shade": "middle",
+"material": "limestone",
+"grades": {
+"shape": "C",
+"window": null,
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "859/32#1",
+"words": "One of three alike, 6.6 m wide: gray-tan stone front, 3 bays with projecting flat window heads, heavy dark cornice; the two lowest storeys rebuilt as a wide shop and showroom front under a band that runs on over the neighbors. One of the roof lines toward the east steps up.",
+"blank": [
+"heads",
+"window"
+]
+},
+{
+"id": 900001,
+"address": "41 East 29th Street",
+"street": 29,
+"side": "E",
+"ave": 0,
+"no": 41,
+"storeys": 5,
+"wall": "gray",
+"conf": "C",
+"was": [
+259
+],
+"outline": "not ready",
+"bays": 3,
+"crown": "bracket",
+"trim": "dark",
+"shop": true,
+"ground": "shops",
+"color": "mid gray",
+"shade": "middle",
+"material": "limestone",
+"grades": {
+"shape": "C",
+"window": null,
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "859/32#2",
+"words": "One of three alike, 6.6 m wide: gray-tan stone front, 3 bays with projecting flat window heads, heavy dark cornice; the two lowest storeys rebuilt as a wide shop and showroom front under a band that runs on over the neighbors. One of the roof lines toward the east steps up.",
+"blank": [
+"heads",
+"window"
+]
+},
+{
+"id": 900002,
+"address": "43 East 29th Street",
+"street": 29,
+"side": "E",
+"ave": 0,
+"no": 43,
+"storeys": 5,
+"wall": "gray",
+"conf": "C",
+"was": [
+259
+],
+"outline": "not ready",
+"bays": 3,
+"crown": "bracket",
+"trim": "dark",
+"shop": true,
+"ground": "shops",
+"color": "mid gray",
+"shade": "middle",
+"material": "limestone",
+"grades": {
+"shape": "C",
+"window": null,
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "859/32#3",
+"words": "One of three alike, 6.6 m wide: gray-tan stone front, 3 bays with projecting flat window heads, heavy dark cornice; the two lowest storeys rebuilt as a wide shop and showroom front under a band that runs on over the neighbors. One of the roof lines toward the east steps up.",
+"blank": [
+"heads",
+"window"
+]
+},
+{
+"id": 900003,
+"address": "45 East 29th Street",
+"street": 29,
+"side": "E",
+"ave": 0,
+"no": 45,
+"storeys": 5,
+"wall": "tan",
+"conf": "C",
+"was": [
+259
+],
+"outline": "not ready",
+"bays": 3,
+"crown": "bracket",
+"trim": "dark",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "tan",
+"shade": "middle",
+"material": "brownstone",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "859/35",
+"words": "Tan brownstone front, 3 bays, projecting flat window heads, heavy dark cornice; small striped awning over the shop.",
+"blank": [
+"heads"
+]
 },
 {
 "id": 897,
@@ -10038,6 +11105,120 @@
 ]
 },
 {
+"id": 3475,
+"address": "110 Madison Avenue",
+"street": 0,
+"ave": "Madison",
+"no": 110,
+"storeys": 5,
+"wall": "nearblack",
+"conf": "C",
+"bays": 3,
+"crown": "plain",
+"wide": true,
+"shop": true,
+"window": "single",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"height": 17.1,
+"color": "black",
+"shade": "dark",
+"material": "masonry",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "D",
+"crown": "C",
+"ground": "C"
+},
+"record": "859/69",
+"words": "Three upper floors painted almost black, 3 bays of double-hung windows, flat cornice; light band with a wide window on the second storey; dark shop front with separate white letters.",
+"blank": [
+"trim",
+"heads"
+]
+},
+{
+"id": 900004,
+"address": "20-22 East 30th Street",
+"street": 30,
+"side": "E",
+"ave": 0,
+"no": 20,
+"storeys": 5,
+"wall": "brown",
+"conf": "C",
+"was": [
+304
+],
+"outline": "not ready",
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"color": "brown",
+"shade": "dark",
+"shaped": true,
+"material": "brick",
+"grades": {
+"shape": null,
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "859/73",
+"words": "Twin of No. 16-18: dark brown brick, continuous bands of windows with light sills on every storey, curved gable with a white cross-shaped ornament in the middle, wide show windows below.",
+"blank": [
+"bays",
+"heads"
+]
+},
+{
+"id": 3947,
+"address": "16-18 East 30th Street",
+"street": 30,
+"side": "E",
+"ave": 0,
+"no": 16,
+"storeys": 5,
+"wall": "brown",
+"conf": "C",
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
+"second": "blank",
+"ground": "shops",
+"height": 16.2,
+"color": "brown",
+"shade": "dark",
+"shaped": true,
+"material": "brick",
+"grades": {
+"shape": null,
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "859/75",
+"words": "As No. 20-22: dark brown brick, bands of windows, curved gable with a white cross-shaped ornament, light band above the second storey, shops with a long dark sign.",
+"blank": [
+"bays",
+"heads"
+]
+},
+{
 "id": 2945,
 "address": "8 East 30th Street",
 "street": 30,
@@ -10102,6 +11283,43 @@
 },
 "record": "859/83",
 "words": "Gray-brown plain front, 3 bays, double-hung windows, no cornice; yellow sign over the shop.",
+"blank": [
+"heads"
+]
+},
+{
+"id": 4067,
+"address": "9 East 30th Street",
+"street": 30,
+"side": "E",
+"ave": 0,
+"no": 9,
+"storeys": 4,
+"wall": "dark",
+"conf": "C",
+"bays": 1,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"height": 13.1,
+"color": "dark gray",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "D",
+"crown": "C",
+"ground": "C"
+},
+"record": "860/9",
+"words": "Dark brick or painted front with one wide window band on each of the three upper floors and a small shaped center to the parapet; shop with a long sign.",
 "blank": [
 "heads"
 ]
@@ -10419,6 +11637,42 @@
 "heads",
 "window",
 "ground"
+]
+},
+{
+"id": 3943,
+"address": "30 East 31st Street",
+"street": 31,
+"side": "E",
+"ave": 0,
+"no": 30,
+"storeys": 5,
+"wall": "brown",
+"conf": "C",
+"bays": 3,
+"crown": "bracket",
+"window": "single",
+"windowSome": [
+"arched"
+],
+"ground": "lobby",
+"height": 21.6,
+"color": "brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "860/57",
+"words": "Brownish brick, 3 main bays: three tall round-arched openings on the fourth floor, small iron balconies on the fifth, deep bracketed cornice; arched ground floor with a gabled entrance porch at the right; open frame on the roof.",
+"blank": [
+"trim",
+"heads"
 ]
 },
 {
@@ -10921,6 +12175,42 @@
 "words": "3 bays: a two-storey rusticated limestone base with three large round-arched openings, a fixed marquee on chains over the middle entrance and a modillion cornice. Six storeys of red brick, the two outer bays with projecting three-part windows framed in stone and copper spandrels, paired windows in the middle bay; a banded brick 8th storey under a simple copper cornice; a two-storey slate mansard with copper dormers.",
 "blank": [
 "heads"
+]
+},
+{
+"id": 913,
+"address": "32 East 32nd Street",
+"street": 32,
+"side": "E",
+"ave": 0,
+"no": 32,
+"storeys": 3,
+"wall": "pale",
+"conf": "C",
+"crown": "plain",
+"trim": "dark",
+"heads": "arched",
+"shop": true,
+"window": "arched",
+"windowSome": [
+"arched"
+],
+"ground": "shops",
+"height": 11,
+"shade": "light",
+"material": "masonry",
+"grades": {
+"shape": null,
+"window": "C",
+"wall": "C",
+"color": null,
+"crown": "C",
+"ground": "C"
+},
+"record": "861/54",
+"words": "Low light-painted masonry house: top floor with 3 round-arched windows joined by a molding, floor below with an arched window at each side and a square one in the middle; broad dark cornice. Street level hidden by trucks.",
+"blank": [
+"bays"
 ]
 },
 {
@@ -11457,6 +12747,45 @@
 "words": "Gray-green painted front: shop with canopy, a second floor with a wide window band, 3 floors of 3 round-arched windows, dark deep cornice."
 },
 {
+"id": 204,
+"address": "45-47 East 33rd Street",
+"street": 33,
+"side": "E",
+"ave": 0,
+"no": 45,
+"storeys": 6,
+"wall": "dark",
+"conf": "C",
+"was": [
+204,
+231
+],
+"outline": "not ready",
+"heads": "arched",
+"window": "arched",
+"windowSome": [
+"arched"
+],
+"height": 18.3,
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": null,
+"window": "C",
+"wall": "C",
+"color": null,
+"crown": null,
+"ground": null
+},
+"record": "863/35",
+"words": "Dark brick loft of regular bays: a light ledge above the second floor, single windows above, the top floor with round-arched windows and small light keystones. A vertical PARK sign hangs next door to the east.",
+"blank": [
+"bays",
+"crown",
+"ground"
+]
+},
+{
 "id": 1199,
 "address": "64 East 34th Street",
 "street": 34,
@@ -11717,6 +13046,77 @@
 ]
 },
 {
+"id": 3856,
+"address": "47 East 34th Street",
+"street": 34,
+"side": "E",
+"ave": 0,
+"no": 47,
+"storeys": 3,
+"wall": "dark",
+"conf": "C",
+"shop": true,
+"ground": "shops",
+"height": 9.1,
+"color": "dark gray",
+"shade": "dark",
+"material": null,
+"grades": {
+"shape": null,
+"window": null,
+"wall": null,
+"color": "D",
+"crown": null,
+"ground": "C"
+},
+"record": "864/28",
+"words": "Low dark building: shop front with a white sign, a dim floor above, and a plain flat gray upper wall without clear windows. A truck hides the left part.",
+"blank": [
+"bays",
+"crown",
+"heads",
+"window"
+]
+},
+{
+"id": 900084,
+"address": "49 East 34th Street",
+"street": 34,
+"side": "E",
+"ave": 0,
+"no": 49,
+"storeys": 5,
+"wall": "cream",
+"conf": "B",
+"was": [
+3856
+],
+"outline": "not ready",
+"bays": 3,
+"crown": "plain",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"height": 18.0,
+"color": "cream",
+"shade": "light",
+"material": "masonry",
+"grades": {
+"shape": "B",
+"window": "B",
+"wall": "B",
+"color": "B",
+"crown": "B",
+"ground": "B"
+},
+"record": "864/29",
+"words": "Cream masonry, 3 bays: three upper floors of rectangular windows with small round or swag ornaments under the top-floor sills, a plain flat cornice; below a tall dark two-storey base with three windows on the second floor and the shop under them. 1925: pale stone front; small iron balconets at the top-floor windows; base had a tall central window, two flanking doors and two lanterns.",
+"blank": [
+"trim",
+"heads"
+]
+},
+{
 "id": 1516,
 "address": "51 East 34th Street",
 "street": 34,
@@ -11965,6 +13365,39 @@
 "trim",
 "heads",
 "window"
+]
+},
+{
+"id": 190,
+"address": "1-3 East 35th Street",
+"street": 35,
+"side": "E",
+"ave": 0,
+"no": 1,
+"storeys": 5,
+"wall": "gray",
+"conf": "C",
+"crown": "bracket",
+"height": 16.8,
+"color": "mid gray",
+"shade": "middle",
+"material": "masonry",
+"grades": {
+"shape": null,
+"window": null,
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": null
+},
+"record": "865/",
+"words": "Gray masonry frame front: broad piers and flat spandrel bands around wide, deep dark window openings, under a plain projecting cornice.",
+"blank": [
+"bays",
+"trim",
+"heads",
+"window",
+"ground"
 ]
 },
 {
@@ -13623,6 +15056,41 @@
 ]
 },
 {
+"id": 2623,
+"address": "14 East 39th Street",
+"street": 39,
+"side": "E",
+"ave": 0,
+"no": 14,
+"storeys": 3,
+"wall": "cream",
+"conf": "C",
+"bays": 1,
+"crown": "bracket",
+"shop": true,
+"window": "single",
+"second": "blank",
+"ground": "shops",
+"height": 13.1,
+"color": "cream",
+"shade": "light",
+"material": "limestone",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "868/65",
+"words": "Narrow light stone front, 3 storeys: three windows on the top floor under a heavy cornice with a parapet, small panels below them, one wide metal show window on the second floor, a shop with a sign band at the street.",
+"blank": [
+"trim",
+"heads"
+]
+},
+{
 "id": 3829,
 "address": "4 East 39th Street",
 "street": 39,
@@ -13767,6 +15235,38 @@
 "trim",
 "heads"
 ]
+},
+{
+"id": 3405,
+"address": "23 East 39th Street",
+"street": 39,
+"side": "E",
+"ave": 0,
+"no": 23,
+"storeys": 5,
+"wall": "brown",
+"conf": "C",
+"bays": 3,
+"attic": true,
+"stoop": true,
+"crown": "plain",
+"heads": "hood",
+"window": "arched",
+"ground": "lobby",
+"height": 21,
+"color": "brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "869/25",
+"words": "Old brick or brownstone house of dark brown color, 3 bays of double-hung windows, tall round-headed windows on the first floor, a dark mansard roof with three dormers; a high stoop with railings on the left and a basement entrance below. In 1931: moulded hoods over the upper windows, triangular pediments over the parlor windows, and a pedimented entrance at the left."
 },
 {
 "id": 2500,
@@ -14031,6 +15531,39 @@
 ]
 },
 {
+"id": 2363,
+"address": "1451-1455 Broadway",
+"street": 0,
+"ave": "Broadway",
+"no": 1451,
+"storeys": 7,
+"wall": "gray",
+"conf": "C",
+"bays": 3,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "triple",
+"ground": "lobby",
+"height": 24.4,
+"color": "mid gray",
+"shade": "middle",
+"material": "masonry",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "994/1",
+"words": "Seven storeys, painted blue-gray in the 1980s: corner cut off, with the entrance in it; wide groups of metal windows between flat piers, light spandrels, plain flat top; two lower storeys darker, with smaller openings.",
+"blank": [
+"heads"
+]
+},
+{
 "id": 653,
 "address": "141 West 41st Street",
 "street": 41,
@@ -14095,6 +15628,128 @@
 "crown",
 "heads",
 "ground"
+]
+},
+{
+"id": 900083,
+"address": "113 West 42nd Street",
+"street": 42,
+"side": "W",
+"ave": 0,
+"no": 113,
+"storeys": 20,
+"wall": "brown",
+"conf": "B",
+"was": [
+1167
+],
+"outline": "not ready",
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "single",
+"ground": "shops",
+"height": 65,
+"color": "brown",
+"shade": "dark",
+"sideWall": "bare brick",
+"shaped": true,
+"material": "brick",
+"grades": {
+"shape": null,
+"window": "C",
+"wall": "B",
+"color": "C",
+"crown": "B",
+"ground": "C"
+},
+"record": "995/26",
+"words": "Needle-thin tower, hardly more than 8 m wide: dark brick, flat blank side walls standing free above its low neighbors, small stepped top; signs at street level. In 1934 an ornamental band and a balustrade crossed the lower storeys.",
+"blank": [
+"bays",
+"heads"
+]
+},
+{
+"id": 900051,
+"address": "105 West 42nd Street",
+"street": 42,
+"side": "W",
+"ave": 0,
+"no": 105,
+"storeys": 5,
+"wall": "dark",
+"conf": "C",
+"was": [
+1170
+],
+"outline": "not ready",
+"crown": "plain",
+"trim": "dark",
+"wide": true,
+"shop": true,
+"window": "triple",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"shade": "dark",
+"material": null,
+"grades": {
+"shape": null,
+"window": "C",
+"wall": null,
+"color": null,
+"crown": "C",
+"ground": "C"
+},
+"record": "995/130",
+"words": "Dark front with wide windows in metal frames between slim stone piers, dark cornice; big slanting shop awning.",
+"blank": [
+"bays",
+"heads"
+]
+},
+{
+"id": 900027,
+"address": "107 West 42nd Street",
+"street": 42,
+"side": "W",
+"ave": 0,
+"no": 107,
+"storeys": 5,
+"wall": "pale",
+"conf": "C",
+"was": [
+1170
+],
+"outline": "not ready",
+"bays": 3,
+"crown": "plain",
+"wide": true,
+"shop": true,
+"window": "arched",
+"windowSome": [
+"arched",
+"wide"
+],
+"ground": "shops",
+"color": "light gray",
+"shade": "light",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "995/131",
+"words": "Brick, two top floors with arched window heads, wide loft window with a curved cornice below them; red shop sign.",
+"blank": [
+"trim",
+"heads"
 ]
 },
 {
@@ -14237,6 +15892,40 @@
 "words": "Colonial Revival front of dark red brick with light marble trim: columns across the second floor, a floor of round-arched windows, three floors of smaller windows and a light cornice; yellow banner. DESCRIBED BY THE CITY IN SEPTEMBER 1974: ground floor of smooth marble with a Greek key band and two equal doorways with Doric columns; red Flemish-bond brick above with stone corner blocks; loggias with pairs of Ionic columns and iron railings on the second floor; round-arched windows with terracotta keystones on the third, lambs heads between the arches; flat arches on the fourth; a wall plaque with lambs in the middle; bold cornice over the fifth floor, attic, balustrade on the roof.",
 "blank": [
 "bays",
+"ground"
+]
+},
+{
+"id": 4115,
+"address": "136-138 West 44th Street",
+"street": 44,
+"side": "W",
+"ave": 0,
+"no": 136,
+"storeys": 8,
+"wall": "pale",
+"conf": "C",
+"bays": 2,
+"crown": "bracket",
+"wide": true,
+"window": "paired",
+"height": 34.1,
+"color": "light gray",
+"shade": "light",
+"material": "limestone",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": null
+},
+"record": "996/49",
+"words": "Narrow front of light limestone with horizontal rustication, 2 bays of paired windows on six upper floors, a small bracketed cornice; tall second-floor windows behind an iron balcony, flag and hanging sign.",
+"blank": [
+"trim",
+"heads",
 "ground"
 ]
 },
@@ -14424,18 +16113,6 @@
 ],
 [
 [
-4462,
-4467,
-4466,
-4465,
-4464,
-4463
-],
-"1120 Avenue of the Americas, W 43rd to W 44th St",
-"no street number"
-],
-[
-[
 3247
 ],
 "33 West 43rd Street",
@@ -14457,27 +16134,10 @@
 ],
 [
 [
-5151,
-5148,
-5150,
-5149
-],
-"1140-1144 Avenue of the Americas, NE corner of W 44th St",
-"no street number"
-],
-[
-[
 2822
 ],
 "35 West 44th Street",
-"one number for several houses: 1260/20"
-],
-[
-[
-2471
-],
-"1146-1150 Avenue of the Americas",
-"no street number"
+"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -14485,13 +16145,6 @@
 ],
 "61 West 44th Street",
 "no description"
-],
-[
-[
-2822
-],
-"27-33 West 44th Street",
-"one number for several houses: 1260/1#2"
 ],
 [
 [
@@ -14509,34 +16162,6 @@
 ],
 [
 [
-312
-],
-"66 West 45th Street",
-"one number for several houses: 1260/169, 1260/69"
-],
-[
-[
-312
-],
-"68 West 45th Street",
-"one number for several houses: 1260/169, 1260/68"
-],
-[
-[
-2675
-],
-"1156 Avenue of the Americas, SE corner of W 45th St",
-"no street number"
-],
-[
-[
-312
-],
-"70 West 45th Street",
-"one number for several houses: 1260/68, 1260/69"
-],
-[
-[
 3521
 ],
 "24 West 45th Street",
@@ -14547,7 +16172,7 @@
 2475
 ],
 "3 East 40th Street",
-"needs the new outline from masses/ first"
+"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -14579,13 +16204,6 @@
 ],
 [
 [
-216
-],
-"5 East 44th Street",
-"needs the new outline from masses/ first"
-],
-[
-[
 3421
 ],
 "50 Vanderbilt Avenue, NW corner of E 44th St",
@@ -14597,35 +16215,6 @@
 ],
 "52 Vanderbilt Avenue, SW corner of E 45th St",
 "no street number"
-],
-[
-[
-5767
-],
-"151 East 42nd Street",
-"one number for several houses: 1297/30, 1297/31"
-],
-[
-[
-5767
-],
-"153 East 42nd Street",
-"one number for several houses: 1297/29, 1297/31"
-],
-[
-[
-5767
-],
-"155-157 East 42nd Street",
-"one number for several houses: 1297/29, 1297/30"
-],
-[
-[
-5745,
-5746
-],
-"158 East 44th Street",
-"one number for several houses: 1298/4#2"
 ],
 [
 [
@@ -14667,13 +16256,6 @@
 ],
 "147 East 44th Street",
 "no description"
-],
-[
-[
-5818
-],
-"710 Third Avenue",
-"needs the new outline from masses/ first"
 ],
 [
 [
@@ -14847,14 +16429,6 @@
 ],
 [
 [
-556,
-555
-],
-"776-782 Sixth Avenue, NE corner of W 26th St",
-"needs the new outline from masses/ first"
-],
-[
-[
 2946
 ],
 "West 33rd Street wing of 22-26 West 34th Street (lot 56)",
@@ -14869,24 +16443,10 @@
 ],
 [
 [
-344
-],
-"50 West 36th Street",
-"needs the new outline from masses/ first"
-],
-[
-[
 158
 ],
 "52-56 West 36th Street",
 "garage"
-],
-[
-[
-4246
-],
-"4-6 West 40th Street, between the Knox Building and No. 8",
-"one number for several houses: 841/49#2, 841/49#3, 841/49#4"
 ],
 [
 [
@@ -14954,7 +16514,7 @@
 994
 ],
 "390-396 Park Avenue South",
-"needs the new outline from masses/ first"
+"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -14972,112 +16532,10 @@
 ],
 [
 [
-3517,
-3518
-],
-"414 Park Avenue South",
-"one number for several houses: 858/42, 858/43, 858/46"
-],
-[
-[
-3517,
-3518
-],
-"416 Park Avenue South",
-"one number for several houses: 858/41, 858/43, 858/46"
-],
-[
-[
-3517,
-3518
-],
-"418 Park Avenue South",
-"one number for several houses: 858/41, 858/42, 858/46"
-],
-[
-[
-3517,
-3516
-],
-"48 East 29th Street",
-"one number for several houses: 858/41, 858/42, 858/43"
-],
-[
-[
-3516
-],
-"46 East 29th Street",
-"one number for several houses: 858/46, 858/48"
-],
-[
-[
-3516
-],
-"44 East 29th Street",
-"one number for several houses: 858/46, 858/47"
-],
-[
-[
-304
-],
-"11-13 East 29th Street",
-"one number for several houses: 859/73"
-],
-[
-[
-259
-],
-"39 East 29th Street",
-"one number for several houses: 859/32#2, 859/32#3, 859/35"
-],
-[
-[
-259
-],
-"41 East 29th Street",
-"one number for several houses: 859/32#1, 859/32#3, 859/35"
-],
-[
-[
-259
-],
-"43 East 29th Street",
-"one number for several houses: 859/32#1, 859/32#2, 859/35"
-],
-[
-[
-259
-],
-"45 East 29th Street",
-"one number for several houses: 859/32#1, 859/32#2, 859/32#3"
-],
-[
-[
 2035
 ],
 "36 East 30th Street",
 "garage"
-],
-[
-[
-3475
-],
-"110 Madison Avenue",
-"needs the new outline from masses/ first"
-],
-[
-[
-304
-],
-"20-22 East 30th Street",
-"one number for several houses: 859/12"
-],
-[
-[
-3947
-],
-"16-18 East 30th Street",
-"needs the new outline from masses/ first"
 ],
 [
 [
@@ -15088,24 +16546,10 @@
 ],
 [
 [
-4067
-],
-"9 East 30th Street",
-"needs the new outline from masses/ first"
-],
-[
-[
 2606
 ],
 "Park Avenue South, south of No. 450 (lot 45, second record)",
 "no description"
-],
-[
-[
-3943
-],
-"30 East 31st Street",
-"needs the new outline from masses/ first"
 ],
 [
 [
@@ -15140,13 +16584,6 @@
 ],
 [
 [
-913
-],
-"32 East 32nd Street",
-"needs the new outline from masses/ first"
-],
-[
-[
 2574
 ],
 "15 East 32nd Street",
@@ -15165,28 +16602,6 @@
 ],
 "10 East 33rd Street",
 "no description"
-],
-[
-[
-204,
-231
-],
-"45-47 East 33rd Street",
-"needs the new outline from masses/ first"
-],
-[
-[
-3856
-],
-"47 East 34th Street",
-"one number for several houses: 864/29"
-],
-[
-[
-3856
-],
-"49 East 34th Street",
-"one number for several houses: 864/28"
 ],
 [
 [
@@ -15228,13 +16643,6 @@
 ],
 [
 [
-190
-],
-"1-3 East 35th Street",
-"needs the new outline from masses/ first"
-],
-[
-[
 3580
 ],
 "209 Madison Avenue",
@@ -15270,13 +16678,6 @@
 ],
 [
 [
-2623
-],
-"14 East 39th Street",
-"needs the new outline from masses/ first"
-],
-[
-[
 2238
 ],
 "35 East 38th Street",
@@ -15291,45 +16692,10 @@
 ],
 [
 [
-3405
-],
-"23 East 39th Street",
-"needs the new outline from masses/ first"
-],
-[
-[
-2363
-],
-"1451-1455 Broadway, NW corner of W 41st St",
-"needs the new outline from masses/ first"
-],
-[
-[
-1167
-],
-"113 West 42nd Street",
-"one number for several houses: 995/25, 995/38"
-],
-[
-[
 1170
 ],
 "1111 Avenue of the Americas",
-"no street number"
-],
-[
-[
-1170
-],
-"105 West 42nd Street",
-"one number for several houses: 995/131, 995/29, 995/33"
-],
-[
-[
-1170
-],
-"107 West 42nd Street",
-"one number for several houses: 995/130, 995/29, 995/33"
+"one number for several houses: 995/130, 995/131, 995/29"
 ],
 [
 [
@@ -15347,13 +16713,6 @@
 ],
 [
 [
-4115
-],
-"136-138 West 44th Street",
-"needs the new outline from masses/ first"
-],
-[
-[
 2009
 ],
 "140 West 44th Street",
@@ -15364,7 +16723,7 @@
 260
 ],
 "133-137 West 44th Street",
-"needs the new outline from masses/ first"
+"the map has another building there and no new outline is made yet"
 ],
 [
 [
