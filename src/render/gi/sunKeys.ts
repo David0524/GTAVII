@@ -3,8 +3,9 @@ import { TRUE_NORTH } from '../../shared/geo';
 import { sunPosition } from '../../world/Clock';
 
 export const GI_DATE = '1974-06-21';
-/** clock minutes: sunrise + 20 min, 09:00, 12:00, 15:00, 18:00, sunset − 20 min (the 21 June path; design note) */
-export const GI_SUN_KEYS = [345, 540, 720, 900, 1080, 1211];
+/** clock minutes: sunrise + 20 min, every hour from 07:00 to 19:00, sunset − 20 min (the 21 June path). Until 2026-12-30 there were six, three hours apart: between them the
+ *  sunlit patches of road lay in the wrong place, and a person beside one had up to half too much or too little light from below. A file says which it has */
+export const GI_SUN_KEYS = [345, 420, 480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1211];
 /** unit vector toward the sun, world space (Atmosphere.compassToWorld without three) */
 export function sunVector(date: string, minutes: number): [number, number, number] {
   const { azimuth, elevation } = sunPosition(date, minutes), a = (azimuth * Math.PI) / 180, e = (elevation * Math.PI) / 180;

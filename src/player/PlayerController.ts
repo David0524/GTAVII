@@ -1,4 +1,4 @@
-import { along, wayLength, type LadderRun } from '../engine/ladders';
+import { along, wayLength, type LadderRun } from '../engine/ladderRuns';
 import RAPIER from '../shared/rapier';
 import type { Physics } from '../physics/Physics';
 import type { Input } from '../input/Input';

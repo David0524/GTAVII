@@ -7,7 +7,7 @@ import type { HatDesc } from '../wardrobe/outfit';
 import { JOINT_INDEX as JI } from '../rig';
 import { PART } from './fields';
 import type { FaceFrame } from './face';
-import { fabricMat, lin, torsoRadius, type GarmentCtx } from './garments';
+import { fabricMat, lin, torsoRadius, torsoSkin, type GarmentCtx } from './garments';
 import { KIND, MeshBuilder, type MatData } from './MeshBuilder';
 
 export interface AccCtx extends GarmentCtx { face: FaceFrame; app: Appearance; /** a substituted head's face (Rocketbox/ICT): glasses sit on it */ subHead?: { browZ: number; hx: number; hz: number; cz: number; eyeL?: [number, number, number]; eyeR?: [number, number, number] } }
@@ -229,8 +229,9 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
   // the frame fits the face: the hinge at the temple (~2.05 eye half-distances out), never past it (oversight board 111b:
   // Marjorie's and Odessa's arms stood ~1.3 head widths wide, floating glasses). Lenses shrink to fit when they would.
   const eh = Math.abs(ff.eyeL[0] - ff.eyeR[0]) / 2, templeX = eh * 2.05;
-  const w = Math.min(0.026 * g.scale * s, templeX - eh - 0.004), h = (g.kind === 'aviator' ? 0.024 : g.kind === 'catEye' ? 0.018 : 0.021) * g.scale * s;
-  const thick = g.kind === 'horn' || g.kind === 'catEye' ? 0.0035 : 0.0016;
+  // (lenses as they were sold: 46 to 52 mm wide, 36 to 42 high, aviators 55; rims 2 to 3 mm in horn, 1 mm in wire. Ours stood 53 by 42 with 3.5 mm rims)
+  const w = Math.min((g.kind === 'aviator' ? 0.0265 : 0.0236) * g.scale * s, templeX - eh - 0.004), h = (g.kind === 'aviator' ? 0.0225 : g.kind === 'catEye' ? 0.0165 : 0.0188) * g.scale * s;
+  const thick = g.kind === 'horn' || g.kind === 'catEye' ? 0.0025 : 0.0011;
   const sh = ctx.subHead;
   const e = sh ? { hx: sh.hx, hz: sh.hz, cz: sh.cz } : headExtents(ctx, ff.eyeL[1]);
   // in front of the eyes, and clear of a substituted head's brow (its face can sit further forward
@@ -364,7 +365,7 @@ export function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, 
 
 export interface CarriedRange { id: string; v0: number; v1: number }
 /** props in the hand, bound to it alone (a shoulder bag is worn) */
-const HELD = /^(newspaper|briefcase|handbag|tote|shoppingBag|paperBag|umbrella|cigarette)$/;
+const HELD = /^(jacketOverArm|coffee|envelope|book|lunchPail|lunchBag|rolledPaper|parcel|newspaper|briefcase|handbag|tote|shoppingBag|paperBag|umbrella|cigarette)$/;
 function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
   const J = ctx.shape.joints;
   const jp = (n: string): V3 => [J[JI[n] * 3], J[JI[n] * 3 + 1], J[JI[n] * 3 + 2]];
@@ -388,6 +389,10 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
       const f = handFrame('l'), c = at(at(f.c, f.along, 0.055), f.palm, 0.017);
       box(mb, c, f.across, f.along, f.palm, 0.145, 0.085, 0.004, paper, f.joint);
       box(mb, at(at(c, f.palm, 0.008), f.along, -0.004), f.across, f.along, f.palm, 0.142, 0.079, 0.0035, paper, f.joint);
+      { // print: a headline and a photograph on both outsides (it was a blank gray board)
+        const ink: MatData = { cA: lin('#2e2b28'), cB: lin('#2e2b28'), m0: [0, 0, 0.9, 0], m1: [KIND.paper, 0, 0, 0] }, gray: MatData = { ...ink, cA: lin('#77726a'), cB: lin('#77726a') };
+        for (const [d, m, u, v, w, h] of [[-0.0044, ink, 0, -0.06, 0.12, 0.009], [-0.0044, gray, -0.05, 0.012, 0.06, 0.045], [0.0118, ink, 0.02, -0.055, 0.1, 0.007], [0.0118, gray, 0.06, 0.015, 0.055, 0.04]] as [number, MatData, number, number, number, number][]) box(mb, at(at(at(c, f.palm, d), f.across, u), f.along, v), f.across, f.along, f.palm, w, h, 0.0004, m, f.joint);
+      }
       break;
     }
     case 'briefcase': {
@@ -401,35 +406,33 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
       box(mb, at(g, f.along, 0.035 + 0.15), f.across, f.along, f.palm, 0.21, 0.15, 0.05, leather('#3a2418'), f.joint);
       break;
     }
-    case 'shoulderBag': { // over the left shoulder: strap down the side of the chest, the bag against the left hip
-      const h = jp('thigh_l'), cl = jp('clavicle_l'), ua = jp('upperarm_l');
+    case 'shoulderBag': { // across the body: over the right shoulder, the bag on the front of the left hip, clear of the hanging arm
+      // (it hung at the side of the hip with half a strap: once the arms hung close, the forearm went through the bag)
+      const h = jp('thigh_l'), cl = jp('clavicle_r'), ua = jp('upperarm_r');
       const col = leather(ctx.outfit.bagColor ?? (ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494'));
-      const bag: V3 = [h[0] + 0.115, h[1] + 0.07, h[2] + 0.015];
-      // modelled (a flap bag against the hip, its front facing out to the side); it was a beige box
-      bagModel(mb, bag, [0, 0, 1], [0, 1, 0], [1, 0, 0], 0.1, 0.075, 0.03, col, JI.pelvis, { flap: col, lod: ctx.lod });
-      // strap: bag top -> down the side of the chest -> over the top of the shoulder. Every point is
-      // seated on the clothed torso (its radius at that height and azimuth + the clothes + a hair of
-      // press), so the strap lies on the cloth instead of floating off the chest
-      // the clothed surface: the drape (garments hang from the bust/chest apex) when there is one
       const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
-      const ctl: V3[] = [[bag[0] - 0.01, bag[1] + 0.085, bag[2] + 0.03], [ua[0] - 0.035, (ua[1] + bag[1]) / 2 + 0.06, ua[2] + 0.09], [(cl[0] + ua[0]) / 2, ua[1] + 0.06, ua[2] + 0.07], [(cl[0] + ua[0]) / 2, ua[1] + 0.085, ua[2] - 0.02]];
-      const clothOff = 0.014 + (ctx.outfit.outer ? 0.01 : 0);
-      const N = ctx.lod === 0 ? 24 : 10;
+      const clothOff = 0.017 + (ctx.outfit.outer ? 0.014 : 0), AZ = 0.5, by = h[1] + 0.05, bag = tr.at(by, AZ, clothOff + 0.034);
+      bagModel(mb, bag, [Math.cos(AZ), 0, -Math.sin(AZ)], [0, 1, 0], [Math.sin(AZ), 0, Math.cos(AZ)], 0.1, 0.075, 0.03, col, JI.pelvis, { flap: col, lod: ctx.lod });
+      // the strap: a loop from the bag up across the chest, over the shoulder and down the back, drawn taut and kept outside the clothed torso
+      const top: V3 = [(cl[0] + ua[0]) / 2, ua[1] + 0.096, ua[2] - 0.015], N = ctx.lod === 0 ? 48 : 20, M = N >> 1, ty = by + 0.075;
+      const end = (d: number): V3 => [bag[0] + Math.cos(AZ) * d, ty, bag[2] - Math.sin(AZ) * d];
       const path: V3[] = [];
       for (let i = 0; i <= N; i++) {
-        const f = (i / N) * (ctl.length - 1), i0 = Math.min(ctl.length - 2, Math.floor(f)), u = f - i0;
-        const p: V3 = [0, 1, 2].map((k) => ctl[i0][k] + (ctl[i0 + 1][k] - ctl[i0][k]) * u) as V3;
-        const az = Math.atan2(p[0] - tr.center[0], p[2] - tr.center[1]);
-        const q = tr.at(p[1], az, clothOff);
-        // on the torso band the surface wins; the bag end eases into the bag top
-        // ...and the shoulder end is left on its own path (the torso map there runs into the neck)
-        const w = Math.min(1, i / 3) * Math.min(1, Math.max(0, (ua[1] + 0.02 - p[1]) / 0.05));
-        path.push([p[0] + (q[0] - p[0]) * w, p[1], p[2] + (q[2] - p[2]) * w]);
+        const u = i <= M ? i / M : (N - i) / (N - M), az = i <= M ? AZ + (-0.8 - AZ) * u : 1.5 + (4.0 - 1.5) * u;
+        path.push(i === 0 ? end(-0.085) : i === N ? end(0.085) : i === M ? top : tr.at(ty + (ua[1] + 0.03 - ty) * u, az, clothOff));
+      }
+      for (let k = 0; k < 240; k++) for (let i = 1; i < N; i++) {
+        if (i === M) continue; const p = path[i], q = path[i - 1], r = path[i + 1];
+        for (let c = 0; c < 3; c++) p[c] = (q[c] + r[c]) / 2;
+        { const u = (N - i) / (N - M); if (i > M && u > 0.25) p[2] = Math.min(p[2], tr.center[1] - 0.03); } // (its back half stays behind her: drawn taut it slipped round to the front)
+        if (p[1] > ua[1] + 0.03) continue; // (up there the torso's map runs into the neck)
+        const dx = p[0] - tr.center[0], dz = p[2] - tr.center[1], s = tr.at(p[1], Math.atan2(dx, dz), clothOff), R = Math.hypot(s[0] - tr.center[0], s[2] - tr.center[1]), d = Math.hypot(dx, dz);
+        if (d < R) { p[0] = s[0]; p[2] = s[2]; }
       }
       // worn strap leather: matte (0.64, not the bag's 0.45 semi-gloss), a little chalky and grimy (it read as flat plastic,
       // oversight on board 158). ?oldstrap
       const strapLeather: MatData = typeof location !== 'undefined' && location.search.includes('oldstrap') ? leather('#2a1e16') : { ...leather('#2a1e16'), m0: [0, 0, 0.64, 0.3], m1: [KIND.leather, 0.16, 0.45, 0] };
-      const base = mb.count, i0b = mb.indexCount, half = 0.016;
+      const base = mb.count, i0b = mb.indexCount, half = 0.011;
       for (let i = 0; i <= N; i++) {
         const p = path[i], a = path[Math.max(0, i - 1)], b = path[Math.min(N, i + 1)];
         // the strap's face normal: radial on the chest, turning upward where it crosses the top of the shoulder
@@ -437,8 +440,8 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
         const rad = nrm([p[0] - tr.center[0], 0, p[2] - tr.center[1]]);
         const tg = nrm(sub(b, a)), out = nrm([rad[0] * (1 - up01), up01, rad[2] * (1 - up01)]);
         const across = nrm(cross(tg, out)), up = nrm(cross(across, tg));
-        const j = p[1] < ctx.F.y.waist ? JI.pelvis : JI.spine_03;
-        for (const sd of [-1, 1]) for (const th of [0, 0.003]) mb.vertex([p[0] + across[0] * half * sd + up[0] * th, p[1] + across[1] * half * sd + up[1] * th, p[2] + across[2] * half * sd + up[2] * th], null, [j, 0, 0, 0], [1, 0, 0, 0], strapLeather);
+        const j: number[] = [], w: number[] = []; if (i === 0 || i === N) { j.push(JI.pelvis, 0, 0, 0); w.push(1, 0, 0, 0); } else torsoSkin(ctx, p[1], j, w);
+        for (const sd of [-1, 1]) for (const th of [0, 0.003]) mb.vertex([p[0] + across[0] * half * sd + up[0] * th, p[1] + across[1] * half * sd + up[1] * th, p[2] + across[2] * half * sd + up[2] * th], null, j, w, strapLeather);
       }
       for (let i = 0; i < N; i++) {
         const a = base + i * 4, b = a + 4; // 0 -s inner, 1 -s outer, 2 +s inner, 3 +s outer
@@ -469,10 +472,73 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
       // 26 x 34 x 14 cm box centred on the hand, half its depth inside the thigh (or the skirt: cast close-ups)
       const f = handFrame('r');
       const store = id === 'shoppingBag', col = lin(store ? '#d9d2c4' : '#a8845a'), lip = lin(store ? '#8a2a24' : '#8f6e48');
-      const out = at(f.c, f.palm, 0.06);
-      box(mb, at(out, f.along, 0.2), f.across, f.along, f.palm, 0.11, 0.15, 0.055, { cA: col, cB: col, m0: [0, 0, 0.95, 0], m1: [KIND.paper, 0.1, 0.3, 0] }, f.joint);
-      // the rolled top (a store bag: its coloured band) where the fingers grip
-      box(mb, at(out, f.along, 0.045), f.across, f.along, f.palm, 0.113, 0.014, 0.058, { cA: lip, cB: lip, m0: [0, 0, 0.9, 0], m1: [KIND.paper, 0.1, 0.3, 0] }, f.joint);
+      // a store's bag hangs by two loops of twine from the curled fingers, a paper bag by its rolled top in the fist; beside the leg, not in it. (It hung a hand's breadth beside the wrist
+      // and the fingers held nothing: look critic, 31 Dec)
+      const g = at(at(f.c, f.along, -0.012), f.palm, 0.016), away: V3 = [-f.palm[0], -f.palm[1], -f.palm[2]], drop = store ? 0.075 : -0.012, mid = at(g, away, store ? 0.03 : 0.022);
+      const paper = (k: typeof col): MatData => ({ cA: k, cB: k, m0: [0, 0, 0.93, 0], m1: [KIND.paper, 0.1, 0.3, 0] });
+      box(mb, at(mid, f.along, drop + 0.15), f.across, f.along, f.palm, 0.11, 0.15, 0.052, paper(col), f.joint);
+      box(mb, at(mid, f.along, drop + (store ? 0.022 : 0.012)), f.across, f.along, f.palm, 0.113, store ? 0.016 : 0.013, store ? 0.055 : 0.02, paper(lip), f.joint);
+      if (store) for (const face of [-1, 1]) for (const side of [-1, 1]) {
+        const top = g, foot = at(at(at(mid, f.along, drop + 0.012), f.across, side * 0.045), f.palm, face * 0.05), d: V3 = [foot[0] - top[0], foot[1] - top[1], foot[2] - top[2]], L = Math.hypot(...d), y: V3 = [d[0] / L, d[1] / L, d[2] / L];
+        const k = y[0] * f.palm[0] + y[1] * f.palm[1] + y[2] * f.palm[2], z0: V3 = [f.palm[0] - y[0] * k, f.palm[1] - y[1] * k, f.palm[2] - y[2] * k], zl = Math.hypot(...z0), z: V3 = [z0[0] / zl, z0[1] / zl, z0[2] / zl], x: V3 = [y[1] * z[2] - y[2] * z[1], y[2] * z[0] - y[0] * z[2], y[0] * z[1] - y[1] * z[0]];
+        box(mb, [(top[0] + foot[0]) / 2, (top[1] + foot[1]) / 2, (top[2] + foot[2]) / 2], x, y, z, 0.0022, L / 2, 0.0022, paper(lin('#b59a6a')), f.joint);
+      }
+      break;
+    }
+    // --- what else people carry on a weekday (streetThings, wardrobe/outfit.ts); all in the right hand, hanging with the arm
+    case 'envelope': case 'book': { // held by the upper edge, flat against the leg
+      const f = handFrame('r'), book = id === 'book', H = book ? 0.105 : 0.115, col = lin(book ? ['#5a2a2a', '#2c3a55', '#3f4a36', '#8a7a56'][ctx.app.seed % 4] : '#b89a68'), page = lin('#d6cdb8');
+      const c = at(at(f.c, f.along, H - 0.03), f.palm, book ? 0.024 : 0.016), m = (k: typeof col): MatData => ({ cA: k, cB: k, m0: [0, 0, 0.85, 0], m1: [KIND.paper, 0.1, 0.2, 0] });
+      if (!book) { box(mb, c, f.across, f.along, f.palm, 0.155, H, 0.004, m(col), f.joint); break; }
+      for (const s of [-1, 1]) box(mb, at(c, f.palm, s * 0.012), f.across, f.along, f.palm, 0.075, H, 0.0015, m(col), f.joint);
+      box(mb, at(c, f.across, 0.0735), f.across, f.along, f.palm, 0.0015, H, 0.0135, m(col), f.joint); box(mb, at(c, f.across, -0.002), f.across, f.along, f.palm, 0.071, H - 0.003, 0.0105, m(page), f.joint);
+      break;
+    }
+    case 'lunchPail': case 'parcel': { // a workman's steel pail with a round lid; a parcel in brown paper, carried by its string
+      const f = handFrame('r'), pail = id === 'lunchPail', g = at(at(f.c, f.along, -0.012), f.palm, 0.016), W = pail ? 0.125 : 0.14, H = pail ? 0.065 : 0.09, D = pail ? 0.055 : 0.032, top = pail ? 0.085 : 0.04;
+      const steel: MatData = { cA: lin(ctx.app.seed % 2 ? '#22262a' : '#4a5650'), cB: lin('#6a6c6a'), m0: [0, 0, 0.5, 0.2], m1: [KIND.metal, 0.3, 0.4, 0] }, wrap: MatData = { cA: lin('#a08058'), cB: lin('#a08058'), m0: [0, 0, 0.92, 0], m1: [KIND.paper, 0.2, 0.3, 0] }, string: MatData = { cA: lin('#d8ceb8'), cB: lin('#d8ceb8'), m0: [0, 0, 0.95, 0], m1: [KIND.paper, 0, 0, 0] };
+      const c = at(g, f.along, top + H); box(mb, c, f.across, f.along, f.palm, W, H, D, pail ? steel : wrap, f.joint);
+      if (pail) {
+        box(mb, at(c, f.along, -H - 0.014), f.across, f.along, f.palm, W, 0.015, D * 0.86, steel, f.joint); box(mb, at(c, f.along, -H - 0.036), f.across, f.along, f.palm, W, 0.008, D * 0.55, steel, f.joint);
+        box(mb, g, f.across, f.along, f.palm, 0.05, 0.007, 0.007, leather('#1e1a18'), f.joint); for (const s of [-1, 1]) box(mb, at(at(g, f.across, s * 0.05), f.along, 0.018), f.across, f.along, f.palm, 0.003, 0.02, 0.003, steel, f.joint);
+      } else {
+        box(mb, c, f.across, f.along, f.palm, W + 0.002, 0.002, D + 0.002, string, f.joint); box(mb, c, f.across, f.along, f.palm, 0.002, H + 0.002, D + 0.002, string, f.joint); box(mb, at(g, f.along, top / 2), f.across, f.along, f.palm, 0.002, top / 2, 0.002, string, f.joint);
+      }
+      break;
+    }
+    case 'jacketOverArm': { // folded once, over the left forearm (anim: hold_jacket keeps it level, the palm down): hangs to both sides, longer outside
+      const f = handFrame('l'), e = jp('lowerarm_l'), h = jp('hand_l'), al = nrm(sub(h, e)), out = nrm(cross(f.palm, al)), down = nrm(cross(al, out)), c = at(e, sub(h, e), 0.62), o3 = ctx.outfit;
+      const cloth = o3.outer?.fabric ?? o3.bottom.fabric, col = lin(cloth.color), m: MatData = { cA: col, cB: col, m0: [0, 0.01, 0.92, 0], m1: [KIND.cloth, 0.1, 0.1, 0] };
+      // across the arm: over it and down on both sides, with the give of cloth; along it: soft folds
+      const P: [number, number][] = [[0.068, 0.41], [0.074, 0.27], [0.07, 0.12], [0.058, 0.02], [0.036, -0.036], [0, -0.052], [-0.036, -0.036], [-0.056, 0.02], [-0.06, 0.1], [-0.058, 0.2], [-0.05, 0.32]], N = ctx.lod === 0 ? 14 : 8, L = 0.145, S = (ctx.app.seed % 7) / 7 * 6;
+      for (const side of [1, -1]) { // the cloth's outside and its inside, 12 mm apart
+        const b = mb.count, i0 = mb.indexCount, mm = side > 0 ? m : { ...m, cA: col.map((v) => v * 0.55) as typeof col, cB: col.map((v) => v * 0.55) as typeof col };
+        for (let k = 0; k <= N; k++) for (const [x, y] of P) {
+          const u = (k / N) * 2 - 1, hang = Math.max(0, y) / 0.41, w = Math.sin(u * 6 + S + x * 20) * 0.017 * hang, sg = Math.sign(x) || 1, thick = side > 0 ? 0 : 0.012, bottom = y > 0.3 ? Math.sin(u * 3 + S) * 0.02 + 0.085 * Math.exp(-(((u - 0.45) / 0.24) ** 2)) * (x > 0 ? 1 : 0.4) : 0; /* a sleeve hangs lower than the rest */
+          const X = x + w * sg - (Math.abs(x) > 0.01 ? sg * thick : 0), Y = y + bottom + (y < 0 ? thick : 0), A = u * L * (1 - 0.1 * hang) + (side > 0 ? 0 : -u * 0.004);
+          mb.vertex([0, 1, 2].map((q) => c[q] + al[q] * A + out[q] * X + down[q] * Y) as V3, null, [JI.lowerarm_l, 0, 0, 0], [1, 0, 0, 0], mm);
+        }
+        const W = P.length; for (let k = 0; k < N; k++) for (let i = 0; i < W - 1; i++) { const a = b + k * W + i, d = a + W; if (side > 0) { mb.tri(a, a + 1, d); mb.tri(a + 1, d + 1, d); } else { mb.tri(a, d, a + 1); mb.tri(a + 1, d, d + 1); } }
+        mb.computeNormals(b, mb.count, i0);
+      }
+      break;
+    }
+    case 'coffee': { // a paper cup in the right hand (anim: hold_cup), upright: which way is up in the hand comes from that clip
+      const f = handFrame('r'), up = nrm([0, 1, 2].map((q) => -0.18 * f.along[q] + 0.89 * f.across[q] - 0.41 * f.palm[q]) as V3), x = nrm(cross(up, f.along)), z = nrm(cross(x, up)), c = at(at(f.c, f.palm, -0.042), f.along, 0.02), K = 10, H = 0.048;
+      const white: MatData = { cA: lin('#e2ddd0'), cB: lin('#e2ddd0'), m0: [0, 0, 0.8, 0], m1: [KIND.paper, 0, 0, 0] }, blue: MatData = { ...white, cA: lin('#34506e'), cB: lin('#34506e') }, sj = [f.joint, 0, 0, 0], sw = [1, 0, 0, 0];
+      const ring = (h: number, r: number, m: MatData) => { for (let k = 0; k < K; k++) { const a = (k / K) * Math.PI * 2; mb.vertex([0, 1, 2].map((q) => c[q] + up[q] * h + x[q] * Math.cos(a) * r + z[q] * Math.sin(a) * r) as V3, null, sj, sw, m); } };
+      for (const [h0, r0, h1, r1, m] of [[-H, 0.027, -H * 0.45, 0.0295, white], [-H * 0.45, 0.0295, H * 0.35, 0.0335, blue], [H * 0.35, 0.0335, H, 0.037, white], [H, 0.039, H + 0.005, 0.037, white]] as [number, number, number, number, MatData][]) { const b = mb.count, i0 = mb.indexCount; ring(h0, r0, m); ring(h1, r1, m); for (let k = 0; k < K; k++) { const n = (k + 1) % K; mb.tri(b + k, b + K + k, b + n); mb.tri(b + n, b + K + k, b + K + n); } mb.computeNormals(b, mb.count, i0); }
+      { const b = mb.count, i0 = mb.indexCount; ring(H + 0.005, 0.037, white); for (let k = 1; k < K - 1; k++) mb.tri(b, b + k + 1, b + k); mb.computeNormals(b, mb.count, i0); }
+      break;
+    }
+    case 'lunchBag': { // small, its top rolled down into the fist
+      const f = handFrame('r'), out = at(f.c, f.palm, 0.035), k: MatData = { cA: lin('#a07c50'), cB: lin('#a07c50'), m0: [0, 0, 0.95, 0], m1: [KIND.paper, 0.2, 0.4, 0] };
+      box(mb, at(out, f.along, 0.125), f.across, f.along, f.palm, 0.062, 0.085, 0.036, k, f.joint); box(mb, at(out, f.along, 0.032), f.across, f.along, f.palm, 0.056, 0.012, 0.012, k, f.joint);
+      break;
+    }
+    case 'rolledPaper': { // the paper rolled up, through the fist: two squares turned against each other make it round
+      const f = handFrame('r'), c = at(at(f.c, f.along, 0.012), f.palm, 0.022), r = 0.0165, q = Math.SQRT1_2, a = f.along, p = f.palm;
+      box(mb, c, f.across, a, p, 0.17, r, r, paper, f.joint); box(mb, c, f.across, [0, 1, 2].map((k) => (a[k] + p[k]) * q) as V3, [0, 1, 2].map((k) => (p[k] - a[k]) * q) as V3, 0.169, r, r, paper, f.joint);
       break;
     }
     case 'umbrella': { // closed, carried

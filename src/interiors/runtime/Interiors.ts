@@ -300,7 +300,7 @@ export class Interiors {
   slots(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
     const hy = this.frameYaw(L);
-    return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { ...s, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
+    return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); const up = v.y - s.y, q = s.sitting; return { ...s, ...(q ? { sitting: { top: q.top + up, floor: q.floor + up, ...(q.table !== undefined ? { table: q.table + up } : {}) } } : {}), x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
   }
   /** the stools of its lunch counter, in the world (engine/sitMeal) */
   stools(interiorId: string) {
@@ -449,8 +449,18 @@ export class Interiors {
   traversal(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
     const f = L.built.frame, w = (p: [number, number, number]): [number, number, number] => { const v = new THREE.Vector3(...p).applyMatrix4(L.matrix); return [v.x, v.y, v.z]; };
-    return (L.built.traversal ?? []).map((t) => ({ ...t, a: w(t.a), b: w(t.b), n: t.n ? [f.ux * t.n[0] + f.nx * t.n[1], f.uz * t.n[0] + f.nz * t.n[1]] as [number, number] : undefined }));
+    return (L.built.traversal ?? []).map((t) => ({ ...t, a: w(t.a), b: w(t.b), n: t.n ? [f.ux * t.n[0] + f.nx * t.n[1], f.uz * t.n[0] + f.nz * t.n[1]] as [number, number] : undefined, ...(t.land !== undefined ? { land: t.land + f.oy } : {}), ...(t.ground !== undefined ? { ground: t.ground + f.oy } : {}) }));
   }
+  /** Ladders of every resident interior, world space (engine Ladders.ts): a fire escape or a roof's ladder is climbed from outside the interior it belongs to. The same objects each call while it is resident. */
+  ladders() {
+    const all: ReturnType<Interiors['traversal']> = [];
+    for (const [id, L] of this.live) {
+      if (!L.built.traversal?.some((t) => t.kind === 'ladder' || t.kind === 'drop_ladder')) continue;
+      let own = this.ladderOf.get(L); if (!own) this.ladderOf.set(L, own = this.traversal(id).filter((t) => t.kind === 'ladder' || t.kind === 'drop_ladder')); all.push(...own);
+    }
+    return all;
+  }
+  private ladderOf = new WeakMap<Live, ReturnType<Interiors['traversal']>>();
   /** Ensure an interior is built (missions, previews); resolves when resident. */
   private leafO = new THREE.Vector3(); private leafD = new THREE.Vector3();
   /** how far along a ray (world) an open door leaf stands before it, null: none within `len`. Shut ones have their collider */

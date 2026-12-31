@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { along, ladderAt, ladderRuns, wayLength, type LadderMark } from '../src/engine/ladders';
+import { along, ladderAt, ladderRuns, wayLength, type LadderMark } from '../src/engine/ladderRuns';
 import { MissionRuntime, type MissionDef, type MissionHost } from '../src/mission/MissionRuntime';
 import { Places } from '../src/mission/places';
 

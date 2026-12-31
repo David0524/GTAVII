@@ -51,11 +51,11 @@ test('no girlish dress: no boots, flats or sneakers with a skirt under 60, no po
   }
 });
 
-test('the written strangers are the people their sheets describe: women of 27 to 29, in a dress, no handcart', async () => {
+test('the written strangers are the people their sheets describe: women of 34 to 36, in a dress, no handcart', async () => {
   const { personSeed } = await import('../src/characters/archetypes');
-  for (const [id, wardrobe] of [['npc.fit_model', 'Carla, fit model (27): a sample dress, one shoe, a garment-district pace.'], ['npc.club_newcomer', 'A woman in her late twenties in a cheap summer dress, one suitcase.']]) {
+  for (const [id, wardrobe] of [['npc.fit_model', 'Carla, fit model (34): a sample dress, one shoe, a garment-district pace.'], ['npc.club_newcomer', 'A woman of about 35 in a cheap summer dress, one suitcase; new to the city and the job, not young.']]) {
     const s = personSeed(id, 12345), a = generateAppearance(s), o = generateOutfit(s ^ 0x5bd1e995, { sex: a.sex, age: a.age, archetype: id.slice(4), wardrobe } as never);
-    assert.ok(a.sex < 0.5 && a.age >= 27 && a.age <= 29 && o.dress && !o.props.includes('handcart'), `${id}: ${a.sex} ${a.age} ${o.dress} ${o.props}`);
+    assert.ok(a.sex < 0.5 && a.age >= 34 && a.age <= 36 && o.dress && !o.props.includes('handcart'), `${id}: ${a.sex} ${a.age} ${o.dress} ${o.props}`);
   }
   assert.equal(personSeed('npc.shopper', 77), 77);
 });
@@ -75,8 +75,12 @@ test('every written person has the sex, age and clothes of their sheet; a kind k
 test('heads that read too young are out of the street pool', async () => {
   const { HeadLibrary } = await import('../src/characters/heads/rocketbox');
   const lib = Object.create(HeadLibrary.prototype) as { index: unknown[]; pool: { id: string }[] };
-  lib.index = ['Female_Adult_01', 'Female_Adult_11', 'Female_Adult_12', 'Male_Adult_09'].map((id) => ({ id, tag: {} }));
-  assert.deepEqual(lib.pool.map((h) => h.id), ['Female_Adult_01']);
+  const all = (JSON.parse((await import('node:fs')).readFileSync('public/characters/rb/index.json', 'utf8')) as { heads: { id: string; lead: string | null; tag: { age: number[] } | null }[] }).heads; lib.index = all;
+  const photo = lib.pool.filter((h) => !h.id.startsWith('ict_')).map((h) => h.id).sort();
+  // (the only photo heads that show their years; the other 21 were looked at and taken out on 24 December)
+  assert.deepEqual(photo, ['Female_Adult_02', 'Female_Adult_09', 'Male_Adult_03', 'Male_Adult_04', 'Male_Adult_05', 'Male_Adult_12', 'Male_Adult_13', 'Male_Adult_15', 'Male_Adult_17', 'Male_Adult_20']);
+  for (const h of all) if (h.id.startsWith('ict_')) assert.ok(h.tag!.age[0] >= 25, h.id);
+  assert.ok(lib.pool.length >= 40, 'enough faces left for a street');
 });
 
 test('cast sheets build adults even with a child age written in', () => {

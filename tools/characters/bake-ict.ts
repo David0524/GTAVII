@@ -54,7 +54,7 @@ const P = Float32Array.from(neutral);
 //   fold: skin drawn over the inner corner (epicanthic fold)
 //   bridge: the nasal bridge and radix set back; midface: nose and the centre of the face flatter; cheek: zygomas wider
 if (spec.sculpt) {
-  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number; broken?: number; neck?: number };
+  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number; broken?: number; neck?: number; old?: number; asym?: number; woman?: number };
   const ctr = (a: number, b: number) => { const c = [0, 0, 0]; for (let k = a; k < b; k++) for (let i = 0; i < 3; i++) c[i] += P[k * 3 + i] / (b - a); return c; };
   const EL = ctr(parts.eyeL[0], parts.irisL[0]), ER = ctr(parts.eyeR[0], parts.irisR[0]);
   const mx = (EL[0] + ER[0]) / 2, ey = (EL[1] + ER[1]) / 2, ez = (EL[2] + ER[2]) / 2;
@@ -102,6 +102,41 @@ if (spec.sculpt) {
         dz -= 0.0016 * sc.naso * g(dl, 0.0025) * fr; dz += 0.001 * sc.naso * g(dl - 0.005, 0.004) * (side > 0 ? 1 : 0) * fr;
       }
       if (sc.undereye) { const lat2 = Math.abs(x - mx) - Math.abs(EL[0] - mx); dz -= 0.0009 * sc.undereye * g(lat2, 0.009) * g(y - (ey - 0.014), 0.004) * (z > ez ? 1 : 0); }
+      // years (0 at 30, 1 at about 65): what sinks, what hangs. Bags under the eyes over a hollow, the outer lid hanging,
+      // temples and cheeks hollow, a fold from the mouth corner down, jowls either side of the chin, thinner lips, neck bands
+      if (sc.old) {
+        const o = sc.old, fr = z > ez ? 1 : 0, eL = m - Math.abs(EL[0] - mx), Y = y - ey, S1 = Math.sign(x - mx);
+        dz += o * fr * (0.0013 * g(eL + 0.002, 0.011) * g(Y + 0.0125, 0.0035) - 0.0013 * g(eL + 0.004, 0.014) * g(Y + 0.0195, 0.0035));
+        dyy -= o * 0.0022 * g(eL - 0.013, 0.009) * g(Y - 0.011, 0.007) * fr; dz += o * 0.0009 * g(eL - 0.013, 0.008) * g(Y - 0.007, 0.004) * fr;
+        dx -= o * 0.0026 * S1 * g(m - 0.066, 0.016) * g(Y - 0.018, 0.018); dx -= o * 0.0028 * S1 * g(m - 0.052, 0.014) * g(Y + 0.058, 0.016); dz -= o * 0.0012 * g(m - 0.046, 0.013) * g(Y + 0.056, 0.015) * fr;
+        const t3 = Math.min(1, Math.max(0, (-0.076 - Y) / 0.024)), d3 = m - (0.027 + 0.004 * t3), in3 = g(Math.max(0, Y + 0.076) + Math.max(0, -0.1 - Y), 0.004);
+        dz -= o * 0.0014 * g(d3, 0.0024) * in3 * fr; dz += o * 0.0009 * g(d3 - 0.006, 0.0045) * in3 * fr;
+        const j = g(m - 0.041, 0.012) * g(Y + 0.098, 0.011) * (z > ez - 0.05 ? 1 : 0); dyy -= o * 0.0036 * j; dx += o * 0.0016 * S1 * j; dz += o * 0.0008 * j;
+        const pj = g(m - 0.024, 0.006) * g(Y + 0.107, 0.009) * fr; dz -= o * 0.001 * pj; dyy += o * 0.001 * pj;
+        const lip = g(m, 0.02) * fr; dz -= o * 0.0016 * lip * g(Y + 0.071, 0.009); dyy += o * 0.0011 * lip * (g(Y + 0.076, 0.0045) - g(Y + 0.0665, 0.0045));
+        dyy -= o * 0.0018 * g(m, 0.012) * g(Y + 0.046, 0.009) * fr;
+        if (Y < -0.112) dz += o * 0.0022 * g(m - 0.015, 0.0045) * Math.min(1, (-0.112 - Y) / 0.012) * (z > ez - 0.075 ? 1 : 0);
+      }
+      // no face has two like halves: the jaw a little to one side, one brow and one mouth corner lower, one cheek and one nostril fuller, the
+      // nose a touch askew (each up to about 1.5 mm at asym 1, the sides by the person's seed)
+      if (sc.asym) {
+        const a = sc.asym, S = (spec.seed ?? 7) % 97, k = (i: number) => Math.sin(S * 12.9898 + i * 78.233) , fr = z > ez ? 1 : 0, sx = Math.sign(x - mx), Y = y - ey, one = (i: number, w: number) => (sx === Math.sign(k(i)) ? 1 : 0) * w * (0.55 + 0.45 * Math.abs(k(i + 40)));
+        const low = Math.min(1, Math.max(0, (-0.045 - Y) / 0.05)) * (z > ez - 0.06 ? 1 : 0) * Math.min(1, Math.max(0, (Y + 0.135) / 0.015)); dx += a * 0.0017 * Math.sign(k(1)) * low * low;
+        dyy -= a * one(2, 0.0017) * g(m - 0.032, 0.02) * g(Y - 0.02, 0.011) * fr; dyy -= a * one(3, 0.0015) * g(m - 0.026, 0.012) * g(Y + 0.072, 0.012) * fr;
+        dz += a * one(4, 0.0018) * g(m - 0.045, 0.018) * g(Y + 0.045, 0.022) * fr; dx += a * one(5, 0.0009) * sx * g(m - 0.016, 0.006) * g(Y + 0.043, 0.007) * fr;
+        dx += a * 0.0013 * Math.sign(k(6)) * g(m, 0.012) * g(Y + 0.032, 0.018) * fr; dyy += a * one(7, 0.0016) * g(m - 0.075, 0.012) * g(Y + 0.02, 0.03);
+      }
+      // a grown woman's face where the identity came out neither: ears smaller and closer, no ridge over the brows, the nose's wings and tip
+      // finer, the corners of the jaw and the chin narrower, cheekbones fuller (never a rounder or smoother face: that reads young)
+      if (sc.woman) {
+        const w = sc.woman, S1 = Math.sign(x - mx), Y = y - ey, fr = z > ez ? 1 : 0, up = (a: number, b: number, q: number) => { const t = Math.min(1, Math.max(0, (q - a) / (b - a))); return t * t * (3 - 2 * t); };
+        const ear = up(0.07, 0.079, m) * up(ez - 0.055, ez - 0.07, z) * up(-0.075, -0.05, Y) * up(0.05, 0.03, Y); // (0 on the head, 1 on the ear)
+        dx -= w * ear * S1 * (m - 0.07) * 0.3; dyy -= w * ear * (Y + 0.012) * 0.14; dz -= w * ear * (z - (ez - 0.075)) * 0.14;
+        dz -= w * fr * 0.0016 * g(Y - 0.017, 0.008) * g(m - 0.02, 0.022); dz += w * fr * 0.0012 * g(Y - 0.045, 0.016) * g(m, 0.035);
+        dx -= w * fr * S1 * 0.0021 * g(m - 0.016, 0.006) * g(Y + 0.042, 0.009); dz -= w * fr * 0.0012 * g(m, 0.011) * g(Y + 0.038, 0.009);
+        dx -= w * S1 * 0.0042 * g(Y + 0.075, 0.024) * up(0.035, 0.052, m) * up(ez - 0.095, ez - 0.06, z) * (1 - ear); dx -= w * fr * S1 * 0.0022 * g(m - 0.022, 0.012) * g(Y + 0.107, 0.014);
+        dx += w * fr * S1 * 0.0012 * g(m - 0.045, 0.013) * g(Y + 0.026, 0.012); dz += w * fr * 0.0016 * g(m - 0.036, 0.013) * g(Y + 0.03, 0.013);
+      }
       if (sc.jaw) { const m2 = Math.abs(x - mx); const wj = g(y - (ey - 0.095), 0.01) * g(m2 - 0.045, 0.02) * (z > ez - 0.04 ? 1 : 0); dx += 0.002 * sc.jaw * wj * Math.sign(x - mx); dyy -= 0.0015 * sc.jaw * wj; }
     }
     if (dx || dyy || dz) { P[k * 3] += dx; P[k * 3 + 1] += dyy; P[k * 3 + 2] += dz; moved++; maxD = Math.max(maxD, Math.hypot(dx, dyy, dz)); }
@@ -388,7 +423,7 @@ const job = {
   pattern: spec.pattern ?? null, flush: spec.flush, freckles: spec.freckles, scars: spec.scars, moles: spec.moles, lipFull: spec.lipFull, stubble: spec.stubble ?? 0, size: spec.texSize ?? 2048, out: path.join(OUT, id), tone: spec.tone, brow: spec.brow ?? '#141010', iris: spec.iris ?? '#2a1a10', lip: spec.lip ?? null, seed: spec.seed ?? 7,
   uv: vUV, orig: vOrig, region: vRegion, pos: Array.from(pos), tris,
   eyes: { L: LEye, R: REye }, lids, eyeY, mouthY,
-  cavity: path.resolve(import.meta.dirname, '../faces/cavity.webp'), browK: spec.browK, skin: spec.skin, lipSat: spec.lipSat, skins: process.env.SKINS ?? path.resolve(import.meta.dirname, '../../data/raw_skins'), relief: spec.relief,
+  cavity: path.resolve(import.meta.dirname, '../faces/cavity.webp'), browK: spec.browK, skin: spec.skin, lipSat: spec.lipSat, skins: process.env.SKINS ?? path.resolve(import.meta.dirname, '../../data/raw_skins'), relief: spec.relief, old: (spec.sculpt as { old?: number } | undefined)?.old ?? 0,
   // CC0 MakeHuman skin for photographic micro-detail (data/raw, gitignored; licence in the .mhmat)
   detail: spec.detail && fs.existsSync(path.resolve(import.meta.dirname, '../..', spec.detail.png)) ? { ...spec.detail, png: path.resolve(import.meta.dirname, '../..', spec.detail.png) } : null,
 };
