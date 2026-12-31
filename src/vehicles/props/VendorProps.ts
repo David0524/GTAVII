@@ -106,6 +106,8 @@ export class VendorProps {
   private emit<K extends keyof EventMap>(type: K, e: EventMap[K]) { this.listeners.get(type)?.forEach((cb) => (cb as (x: EventMap[K]) => void)(e)); }
 
   get count() { return this.items.size; }
+  /** goods lying about on this ground are gone (a film is made there) */
+  sweep(on: (x: number, z: number) => boolean) { this.goods = this.goods.filter((g) => { const p = g.body.translation(); if (!on(p.x, p.z)) return true; this.world.removeRigidBody(g.body); return false; }); }
   get liveGoods() { return this.goods.length; }
 
   // ------------------------------------------------------------------ sim sync

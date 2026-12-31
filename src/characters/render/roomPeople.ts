@@ -7,7 +7,7 @@ import { float } from 'three/tsl';
 import { easeRoom, newRoomLight, outdoors, roomIndirect, roomKey, type PersonLight, type RoomLight } from './roomLight';
 import { roomHere, updateRoomVolume, type RoomRound } from './roomVolume';
 type N = any;
-/** On for Low, where people in dim rooms were nearly black (main.ts sets it before any material is made; ?roomlight, ?roomlight=0 to compare). */
+/** For Low, where people in dim rooms are nearly black; off until its cost is measured (main.ts sets it before any material is made; ?roomlight). */
 export const ROOM_PEOPLE = { on: false };
 
 /** Make a lit node material take the room's light. Call before its first draw (later costs a compile). */

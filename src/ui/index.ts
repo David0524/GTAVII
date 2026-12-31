@@ -282,8 +282,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   };
   /** the offer; taken: black, the day in the house type, and the city on that day */
   function askGap(g: Gap) {
-    const w = gapWords(host.clock().date, g), at = clock12(toHHMM(g.minutes), true);
-    gapPrompt.ask(w, at, (go) => { if (!go) { gap.notNow(g); return; } void (async () => { await veil.cover(); host.skipToStory?.(); await veil.say(w.when, w.day, `${w.date}, ${at}`); veil.lift(); })(); });
+    const now = host.clock().date, w = gapWords(now, g), at = clock12(toHHMM(g.minutes), true);
+    gapPrompt.ask(w, at, { today: g.date === now, where: g.where }, (go) => { if (!go) { gap.notNow(g); return; } void (async () => { await veil.cover(); host.skipToStory?.(); await veil.say(w.when, w.day, `${w.date}, ${at}`); veil.lift(); })(); });
   }
   savesTab.onLoaded = () => { hub.hide(); title?.close(); root.state = 'play'; };
   const veil = (() => {

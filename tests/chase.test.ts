@@ -204,3 +204,9 @@ test('who falls from the roofs is not caught in the moment she comes down, and b
   assert.equal(r.cur(), 'o4', 'not caught in the air'); assert.deepEqual(saves, [], 'and nothing saved on the way down'); r.run(5); assert.equal(r.cur(), null, 'who stays down there with him is');
   assert.ok(r.rt.retry({ objective: 'o4', elapsed: 90 })); assert.deepEqual(back.at(-1), H['tv.arden_fe_stairs'].b, 'back on the ledge, not where the street save was made');
 });
+
+test('who drives ahead of the truck leads it: it is not lost behind him, unless he leaves it streets away (M15 o7 is called "Lead the ice truck")', () => {
+  const o = { type: 'follow', target: 'vehicle_role.ice_truck', keepWithinM: 80 } as never, c = { kind: 'tail', dest: { x: 0, z: 400 }, safe: [], had: true, spec: { who: 'vehicle_role.ice_truck', role: 'driver', body: 'car', x: 0, z: 0, waits: 40, route: [{ x: 0, z: 400 }] } } as never;
+  const j = (truck: number, me: number) => judgeChase(c, o, { x: 0, z: truck, distance: Math.abs(truck - me), visible: false, state: 'going', notice: 0, unseenS: 30, closeS: 0 } as never, { x: 0, z: me }, 5, false);
+  assert.equal(j(50, 200), null, '150 m ahead'); assert.equal(j(200, 50), 'lost', '150 m behind'); assert.equal(j(-300, 390), 'lost', 'he has left it');
+});

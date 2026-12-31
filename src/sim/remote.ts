@@ -167,6 +167,8 @@ export class RemoteSimulation {
   setKeepClear(points: { x: number; z: number }[]) { this.cmd('setKeepClear', points); }
   /** Same as Simulation's: a cutscene's anchor (the focus while it runs), marks and lens corridor; null ends it. */
   setCutscene(c: { anchor?: { x: number; z: number } | null; marks?: { x: number; z: number; r: number }[]; lens?: { ax: number; az: number; bx: number; bz: number; half: number }[] } | null) { this.cmd('setCutscene', c); }
+  /** Same as Simulation's: the street a whole film needs. */
+  setFilm(g: import('../shared/filmGround').FilmGround | null) { this.cmd('setFilm', g); }
   /** Same as Simulation's: move the lens within a shot, nobody removed. */
   setCutsceneLens(lens: { ax: number; az: number; bx: number; bz: number; half: number }[]) { this.cmd('setCutsceneLens', lens); }
   startAgent(spec: AgentSpec) { this.cmd('startAgent', spec); }

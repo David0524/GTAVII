@@ -317,6 +317,9 @@ export interface UiHost {
   witnesses?(): { id: string; x: number; y: number; z: number; state: 'heading' | 'calling'; to?: { kind: 'callbox' | 'payphone' | 'unit'; x: number; y?: number; z: number } }[];
   /** The set of the cutscene playing now, each frame (engine 506672a1 accepted): ambient pedestrians inside the set's
    *  radius or the camera-to-subject corridor are hidden (not despawned) so strangers don't stand in a scene; null clears. */
+  /** The street a whole film needs, from behind black before its first picture until it is over (null): carts, their sellers and lines, and street steam are
+   *  away from it, and come back when the player does not look. */
+  cutsceneGround?(g: import('./filmGround').FilmGround | null): void;
   cutsceneSet?(set: { center: { x: number; z: number }; radius: number; /** the player's first look after the film, lens to lead: kept clear from the last shot on */ landing?: [[number, number, number], [number, number, number]]; corridor: [[number, number, number], [number, number, number]];
     /** crowd 'marks' (a populated interior, oversight P1): people are hidden only within markRadius of the cast's marks
      *  (where each actor stands this frame) or in the corridor; seated, lying, booth and queue occupants only in the
@@ -386,9 +389,9 @@ export interface UiHost {
   talkMark?(): { x: number; y: number; z: number } | null;
   /** a place as content names it ('interior.corwin_lobby', 'W 41st St & 8th Ave') */
   placeAt?(ref: string): { x: number; z: number } | null;
-  /** the player is ahead of the story: nothing of it is open before `date` (YYYY-MM-DD). Null: something is, or a job is on */
-  storyGap?(): { date: string; minutes: number; mission: string } | null;
-  /** "Later that week": move the calendar on to that day, to when the next job opens. Does nothing without a gap. */
+  /** the player is ahead of the story: nothing of it is open before `date` (YYYY-MM-DD), `minutes`; `where` it goes on. Null: something is open, or a job is on */
+  storyGap?(): { date: string; minutes: number; mission: string; where?: string } | null;
+  /** "Later that week", "later this morning": move the clock on to when the next job opens. Does nothing without a gap. */
   skipToStory?(): void;
   /** Distance along a ray to the first wall, floor or building (static world only, not people or cars); null if clear.
    *  Cinematics pull the camera in front of whatever stands between it and the subject. */
