@@ -141,6 +141,21 @@
   "wall": "limestone",
   "window": "triple"
  },
+ "5": {
+  "bays": 3,
+  "color": "red-brown",
+  "crown": "bracketed cornice",
+  "grade": "C",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "read at the edge of the 1980s tax photograph of the house next door, lot 6",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "single"
+ },
  "54": {
   "bays": 11,
   "color": "light gray",
@@ -262,6 +277,20 @@
   "sideWall": "sign painted on it",
   "wall": "brick",
   "window": "band"
+ },
+ "7506": {
+  "color": "red-brown",
+  "crown": "plain parapet",
+  "grade": "C",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "read at the edge of the 1980s tax photograph of the house next door, lot 54: plain wall without windows, the count of floors is by eye, today's building is of 2006",
+  "shade": "dark",
+  "storeys": 3,
+  "wall": "brick",
+  "window": "blank panels"
  },
  "76": {
   "bays": 6,

@@ -11,10 +11,10 @@ Same form and same script as the east side: see `kit/README.md` on claude/buildi
 
 ## rows.json, west side
 
-Made by `python3 tools/research/kit_rows.py all` from the table, in the row form of exteriors 7's `side.py`: 1,669 houses, drawn or not (filter by `id`). Nothing is filled in; what is not known is named in `blank`. The script started as the east side's and has these additions, which only add rows there too:
+Made by `python3 tools/research/kit_rows.py all` from the table, in the row form of exteriors 7's `side.py`: 1,693 houses, drawn or not (filter by `id`). Nothing is filled in; what is not known is named in `blank`. The script started as the east side's and has these additions, which only add rows there too:
 
 - Addresses on Seventh to Tenth Avenue, "W 23rd Street", "Avenue of the Americas" and "about 123" are read.
 - `id` is the new outline number from `masses/` where the house has one; `was` is the old number and `outline` says `ready` or `not ready`. Do not draw a `not ready` one before the outline stands.
 - `part`: one old number stands for several houses and there is no outline of its own. from/to is the share of the front, 0 to 1, from the west end (streets) or south end (avenues). **It is worked out from the count of house numbers, not measured.**
 - `height` is the corrected one where `masses/heights_west.json` has the same ground at another height.
-- `left`, 483 houses, says why each is missing: 160 are shapes of their own (theaters, churches, towers) or open ground, 86 have no description, 81 no map number (mostly open ground and the blocks north of W 46th, see `FOR_ENGINE_WEST.md`), 52 are garages, 63 have one floor or an unknown count, 30 have no street number, 9 share a number and cannot be divided, 2 stand where the map has another building.
+- `left`, 459 houses, gives the reason for each. The largest groups: shapes of their own or open ground, no map number (mostly open ground and the blocks north of W 46th, see `FOR_ENGINE_WEST.md`), no description (`NO_DESCRIPTION_WEST.md`), garages, floors not known or only one.

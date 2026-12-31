@@ -228,5 +228,12 @@
   "shade": "light",
   "wall": "brick",
   "window": "triple"
+ },
+ "7501": {
+  "crown": "plain parapet",
+  "grade": "C",
+  "grade.crown": "C",
+  "note": "read at the edge of the 1980s tax photograph of the house next door, lot 1: low row of shops with awnings, today's building is of 1987",
+  "storeys": 1
  }
 }

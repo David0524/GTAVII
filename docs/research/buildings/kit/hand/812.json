@@ -25,6 +25,18 @@
   "wall": "terracotta",
   "window": "band"
  },
+ "13": {
+  "color": "light gray",
+  "grade": "C",
+  "grade.color": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "read at the edge of the 1980s tax photograph of the house next door, lot 12 and 16: pale piers, a ledge over the third floor",
+  "shade": "light",
+  "sideWall": "tan brick",
+  "wall": "limestone",
+  "window": "paired"
+ },
  "16": {
   "bays": 3,
   "color": "tan",
@@ -49,6 +61,21 @@
   "grade.window": "C",
   "shade": "light",
   "wall": "brick",
+  "window": "single"
+ },
+ "162": {
+  "bays": 3,
+  "color": "light gray",
+  "crown": "bracketed cornice",
+  "grade": "C",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "read at the edge of the 1980s tax photograph of the house next door, lot 161 and 63: a bow of windows over two floors, heavy dark cornice",
+  "shade": "light",
+  "wall": "limestone",
   "window": "single"
  },
  "19": {

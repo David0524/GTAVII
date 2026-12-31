@@ -170,6 +170,16 @@
   "wall": "limestone",
   "window": "triple"
  },
+ "7501": {
+  "color": "brown",
+  "grade": "C",
+  "grade.color": "C",
+  "grade.wall": "C",
+  "note": "read at the edge of the 1980s tax photograph of the house next door, lot 44: seen from behind only, the street front is not known",
+  "shade": "dark",
+  "sideWall": "brown brick with windows and pale upright strips",
+  "wall": "brick"
+ },
  "77": {
   "bays": 3,
   "color": "dark gray",

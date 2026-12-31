@@ -429,7 +429,7 @@
   "painted": null,
   "color": "brown",
   "shade": "dark",
-  "crown": "plain cornice",
+  "crown": "bracketed cornice",
   "crownColor": null,
   "heads": "lintel",
   "fireEscape": null,
@@ -443,7 +443,7 @@
   "front": null,
   "newestPicture": null,
   "pictures": null,
-  "grade": "E",
+  "grade": "C",
   "grades": {
    "shape": "D",
    "window": "C",
@@ -454,6 +454,6 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "white shutters"
+  "note": "read at the edge of a photograph of 1931 (OldNYC 710190f-a), before 1974 only"
  }
 }

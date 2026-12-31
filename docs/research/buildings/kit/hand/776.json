@@ -249,6 +249,22 @@
   "wall": "stucco",
   "window": "band"
  },
+ "7501": {
+  "bays": 3,
+  "color": "red-brown",
+  "crown": "plain cornice",
+  "grade": "C",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "read at the edge of the 1980s tax photograph of the house next door, lot 20: red shop front, the city dates today's building to 1981",
+  "shade": "dark",
+  "storeys": 4,
+  "wall": "brick",
+  "window": "single"
+ },
  "9": {
   "bays": 4,
   "color": "brown",

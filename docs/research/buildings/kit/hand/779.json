@@ -322,5 +322,19 @@
   "shade": "middle",
   "wall": "brick",
   "window": "band"
+ },
+ "7501": {
+  "color": "tan",
+  "grade": "C",
+  "grade.color": "C",
+  "grade.storeys": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "read at the edge of the 1980s tax photograph of the house next door, lot 69: three pale stone floors with wide windows and a garage-like opening, a ledge on brackets, then brick piers with groups of narrow windows",
+  "shade": "middle",
+  "sideWall": "pale brick with windows",
+  "storeys": 15,
+  "wall": "brick",
+  "window": "triple"
  }
 }

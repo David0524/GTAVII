@@ -277,6 +277,21 @@
   "wall": "brick",
   "window": "single"
  },
+ "38": {
+  "bays": 3,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade": "C",
+  "grade.color": "D",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "read at the edge of the 1980s tax photograph of the house next door, lot 37",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "single"
+ },
  "39": {
   "bays": 1,
   "color": "white",

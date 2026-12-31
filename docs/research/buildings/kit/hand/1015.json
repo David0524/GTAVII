@@ -35,14 +35,15 @@
  "61": {
   "bays": 5,
   "color": "brown",
-  "crown": "plain cornice",
+  "crown": "bracketed cornice",
+  "grade": "C",
   "grade.color": "C",
   "grade.crown": "C",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
   "heads": "lintel",
-  "note": "white shutters",
+  "note": "read at the edge of a photograph of 1931 (OldNYC 710190f-a), before 1974 only",
   "shade": "dark",
   "wall": "brick",
   "window": "single"

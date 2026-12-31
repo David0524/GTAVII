@@ -76,6 +76,15 @@
   "wall": "brick",
   "window": "single"
  },
+ "31#2": {
+  "grade": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "heads": "lintel",
+  "note": "only the W 37th side is seen, at the edge of a photograph of 1934 (OldNYC 712433f-b): dark brick, painted white at the street",
+  "wall": "brick",
+  "window": "single"
+ },
  "57": {
   "bays": 4,
   "color": "red-brown",
@@ -202,6 +211,20 @@
   "grade.window": "C",
   "shade": "dark",
   "truckDoors": 1,
+  "wall": "brick",
+  "window": "single"
+ },
+ "7502": {
+  "bays": 5,
+  "crown": "plain cornice",
+  "fireEscape": true,
+  "grade": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "read from the library photograph of 1932 (OldNYC 712509f-a), before 1974 only",
+  "storeys": 5,
   "wall": "brick",
   "window": "single"
  },

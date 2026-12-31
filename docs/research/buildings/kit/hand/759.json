@@ -127,6 +127,21 @@
   "wall": "brick",
   "window": "triple"
  },
+ "32": {
+  "bays": 3,
+  "color": "brown",
+  "crown": "bracketed cornice",
+  "grade": "C",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "read at the edge of the 1980s tax photograph of the house next door, lot 31",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "single"
+ },
  "37": {
   "bays": 7,
   "color": "tan",

@@ -599,7 +599,7 @@
   "address": "179 Seventh Avenue",
   "covers": null,
   "kind": "house",
-  "storeys": null,
+  "storeys": 1,
   "height": null,
   "bays": null,
   "window": null,
@@ -609,7 +609,7 @@
   "painted": null,
   "color": null,
   "shade": null,
-  "crown": null,
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -623,17 +623,18 @@
   "front": null,
   "newestPicture": null,
   "pictures": null,
-  "grade": "E",
+  "grade": "C",
   "grades": {
    "shape": null,
    "window": null,
    "wall": null,
    "color": null,
-   "crown": null,
+   "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "read at the edge of the 1980s tax photograph of the house next door, lot 1: low row of shops with awnings, today's building is of 1987"
  },
  "1": {
   "ids": [

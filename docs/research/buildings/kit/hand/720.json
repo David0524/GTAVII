@@ -765,5 +765,22 @@
   "stoop": true,
   "wall": "limestone",
   "window": "single"
+ },
+ "not known (lot 81 has no photo; the house was run with 470 as one hotel)": {
+  "bays": 3,
+  "color": "red-brown",
+  "crown": "bracketed cornice",
+  "grade": "C",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "heads": "hood",
+  "note": "read at the edge of the 1980s tax photograph of the house next door, lot 80",
+  "shade": "dark",
+  "stoop": true,
+  "wall": "brownstone",
+  "window": "single"
  }
 }

@@ -54,12 +54,12 @@ for b, J in KIT.items():
         a = r['address']; p = place(a); bad = None; x = mass(b, k, a); pt = part(b, k, r) if r['covers'] and not x else None
         if not r['ids'] and not x: bad = 'no game number'
         elif r['kind'] != 'house': bad = 'a shape of its own: ' + r['kind']
-        elif r['grade'] in 'DE': bad = 'no description'
+        elif r['grade'] == 'E' or r['grade'] == 'D' and sum(bool(r[q]) for q in ('bays', 'window', 'wall', 'crown')) < 2: bad = 'no description'
         elif not p: bad = 'no street number'
         elif not r['storeys'] or r['storeys'] < 2: bad = f"storeys {r['storeys']}"
         elif r['ground'] == 'garage door' or r['window'] == 'deck' or re.search(r'\bgarage\b|parking', (r['front'] or '').lower()[:90]): bad = 'garage'
         elif r['covers'] and not x and not pt: bad = 'one number for several houses: ' + ', '.join(r['covers']['sharedWith'][:3])
-        elif r['verdict'] in ('missing', 'wrong building') and not x and not any(i in TOP for i in r['ids']): bad = 'the map has another building there and no new outline is made yet'
+        elif r['verdict'] in ('missing', 'wrong building') and not x and not pt and not any(i in TOP for i in r['ids']): bad = 'the map has another building there and no new outline is made yet'
         if bad: left.append([r['ids'], a, bad]); continue
         g = []; w = wall(r)
         if w in (None, 'brick', 'stone'): g.append('wall')
