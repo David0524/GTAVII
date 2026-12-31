@@ -3,6 +3,7 @@
  * for each step of claude/integration-74. The sim runs (people and cars are part of what is checked).
  *
  *   npx tsx tools/integration/six.ts --dist=<dist> --out=<dir> [--tier=high] [--gpu] [--size=960x540]
+ *        [--hold: detailed cars and people near the camera]
  *        [--spots=23rd,shops,...] [--states=noon,golden,night,rain] [--q=extra&params]
  *
  * --more=<file.json> adds spots. A trip over tiles that come and go: --spots=w23rd,greeley,bway38,tsq44,w23rd --states=noon
@@ -12,6 +13,7 @@
  * graphics card. A picture is taken only after streaming is idle and no pipeline is pending; a spot that never gets there
  * is reported as `settled: false`, not passed over.
  */
+import { holdStill, letGo } from '../look/holdStill';
 import { lowerThird, noStreet } from './street';
 import { chromium } from 'playwright';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
@@ -94,7 +96,7 @@ let failed = 0;
 const cdp = await page.context().newCDPSession(page);
 try {
   const [t0, w0] = STATES[states[0]];
-  await page.goto(`${base}/?${GPU ? '' : 'webgl=1&'}quality=${TIER}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=${t0}&weather=${w0}&cam=${pose(spots[0]).join(',')}${TIER === 'ultra' && !GPU ? '&ultrapost=1' : ''}${opt.q ? '&' + opt.q : ''}`);
+  await page.goto(`${base}/?${GPU ? '' : 'webgl=1&'}quality=${TIER}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=${t0}&weather=${w0}&cam=${pose(spots[0]).join(',')}${TIER === 'ultra' && !GPU ? '&ultrapost=1' : ''}${opt.hold ? '&parkedlod0=1' : ''}${opt.q ? '&' + opt.q : ''}`);
   await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0');
   say(`up: ${await page.evaluate('JSON.stringify({backend: __T74.backend, tier: __T74.quality})')}`);
   await page.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
@@ -174,6 +176,8 @@ try {
         const r = T.renderer.info;
         return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, rain: T.weather?.rain ?? null, wet: T.weather?.wet ?? null, gi: T.gi ? { mix: T.gi.mix, settled: T.gi.settled ?? null } : null, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by, texList: Object.values(tex).sort() };
       });
+      // --hold: the street stands still until near cars and people have their detailed form (look critic's holdStill.ts); for pictures somebody judges people or cars by
+      if (opt.hold) { const h = await holdStill(page, 80, 900_000).catch((e) => ({ ready: false, frames: 0, ms: 0, e: String(e).slice(0, 120) })); (info as any).held = h; if (!h.ready) console.log(`${name}: the near forms were not ready (${JSON.stringify(h)})`); }
       await page.setViewportSize({ width: W, height: H });
       await page.waitForFunction('__T74.renderer.domElement.width > 192');
       await frames(4); const b = await settle(GPU ? 900_000 : 90_000); await frames(2);
@@ -198,6 +202,7 @@ try {
         return out; }).catch((e: Error) => String(e).slice(0, 200));
       const third = await lowerThird(page, path.join(OUT, `${name}.png`)); (info as any).lowerThird = third; if (noStreet(third)) { say(`FAIL ${name}: lower third mean ${third.mean}, ${Math.round(third.black * 100)}% black`); process.exitCode = 1; }
       await page.setViewportSize({ width: 192, height: 108 });
+      if (opt.hold) await letGo(page);
       const bad = log.filter((l) => !/404|deprecat|GPU stall|ReadPixels/i.test(l)); log = [];
       fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify({ name, tier: TIER, backend: ran, pose: pose(sp), size: `${W}x${H}`, settled: a && b, ...info, log: bad.slice(0, 40) }, null, 1));
       say(`${name}${a && b ? '' : ' NOT SETTLED'} clock ${(info.clock / 60).toFixed(2)} h sun ${info.sun} ${info.weather} sky ${info.sky} draws ${info.draws} tris ${(info.tris / 1e6).toFixed(2)}M passes ${info.passes} heap ${heapMB} MB peds ${info.simPeds40mAll} cars ${info.simCars40mAll}${GPU ? ` gpuErrors ${(info as any).gpu.errors} refused ${(info as any).gpu.refused.length} lost ${(info as any).gpu.lost.length}` : ` glError ${(info as any).glError}`}${bad.length ? ` | ${bad.length} messages: ${bad[0].slice(0, 200)}` : ''}`);

@@ -310,3 +310,12 @@ test('at a counter with a pillar behind one shoulder: the arm finds the open flo
   assert.ok(cam.debug.arm > 2.5, `arm ${cam.debug.arm.toFixed(2)} (${cam.debug.armBy})`); assert.ok(jump < 0.12, `a jump of ${jump.toFixed(2)} m`);
   const open = { x: -9, y: 0, z: -9 }; for (let i = 0; i < 240; i++) cam.update(DT, open, loco()); assert.ok(cam.shoulder > 0.7, `shoulder ${cam.shoulder.toFixed(2)}`);
 });
+
+test('on a ladder the lens comes round to his side of the wall, wherever it was, and he may still look about', async () => {
+  const ph = await Physics.create(); // facing -z: the ladder and a shop window (nothing for the ball to hit) before him
+  for (const from of [Math.PI, 2, -2.4, 0.5]) {
+    const cam = make(ph), feet = { x: 0, y: 1, z: 0 }; cam.snap(feet, 0); cam.yaw = from; let t = 0, last = cam.yaw, fast = 0; const on = loco({ ladder: true, heading: 0 } as Partial<CamLoco>);
+    for (let i = 0; i < 90; i++) { cam.update(DT, feet, on); fast = Math.max(fast, Math.abs(cam.yaw - last) / DT); last = cam.yaw; if (cam.camera.position.z < 0.3) t = i * DT; }
+    assert.ok(t < 0.75, `from ${from}: behind the wall for ${t.toFixed(2)} s`); assert.ok(fast < 16, `${fast.toFixed(0)} rad/s`); if (Math.abs(from) < 1) assert.equal(cam.yaw, from, 'a look aside is his own'); 
+  }
+});

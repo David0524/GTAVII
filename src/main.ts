@@ -2381,11 +2381,11 @@ async function main() {
       player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
       guard.run('vendor carts', () => carts?.sync(player.pos));
       physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar && !ladders.climbing) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
+      guard.run('vendor carts', () => carts?.update(wdt));
       const wasUp = ladders.climbing;
       if (wasUp && inCar) ladders.off();
       if (ladders.climbing) { const P = ladders.update(frozen ? 0 : wdt, frozen ? 0 : input.move.y, input.isHeld('sprint'), !frozen && input.pressed('jump')); (body as Partial<ArmedBody>).setClimb?.(P); }
       else if (wasUp) (body as Partial<ArmedBody>).setClimb?.(null);
-      guard.run('vendor carts', () => carts?.update(wdt));
       const rp = player.renderPos(physics.alpha);
       if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
       guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
@@ -2432,7 +2432,7 @@ async function main() {
         if (input.pressed('shoulderSwap')) orbit.swapShoulder();
         lensCars.begin(); // the street's cars stop the lens; indoors none is near enough to matter
         if (insideKind === null && sim && simReady) { lensCars.add(sim.vehicles, rp.x, rp.z); lensCars.add(parkedList, rp.x, rp.z, driving?.takenParked.size ? (c) => driving!.takenParked.has((c as unknown as { id: number }).id) : undefined); }
-        orbit.update(dt, rp, { ...player.loco(), aiming: aimingNow });
+        orbit.update(dt, rp, { ...player.loco(), aiming: aimingNow, ladder: ladders.climbing });
       }
       // the one context button: in a car → get out; next to a car → get in; else gameplay's context
       // car actions fire on the press; gameplay's context runs every frame (tap = main verb, 0.45 s hold = alternate)

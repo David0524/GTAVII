@@ -49,7 +49,7 @@ const SHOULDER = 0.75, SWAP_T = 0.22, AUTO_WALL = 0.8, AUTO_T = 0.4;
 const AIM = { shoulder: 0.45, arm: 1.45, fov: -10, t: 0.18 };
 const BEHIND_T = 0.18, BEHIND_T_REDUCED = 0.3;
 const CLIMB = { arm: 0.8, pitch: -8 * DEG, tin: 0.25, tout: 0.4 };
-const LADDER = { arm: 1.2, pitch: 12 * DEG, follow: 8 };
+const LADDER = { /** how far to the side the player may look (rad) */ round: 1.3, arm: 1.2, pitch: 12 * DEG, follow: 8 };
 const FALL = { after: 0.35, arm: 1.0, pitch: -10 * DEG, kv: 4, dipT: 0.12 };
 const DROP_HOLD = 0.2;
 /** Feet this far under the terrain height count as below grade (a subway well, an areaway): the terrain floor is off. */
@@ -226,6 +226,13 @@ export class ThirdPersonCamera {
     if (tune.recentre !== false && !this.tight && loco?.heading !== undefined && speed > 1 && !aiming && this.behind === 0 && this.idleLookT > 1.75) {
       let d = loco.heading - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
       if (Math.abs(d) < 1.75) this.yaw += d * k(1.1 * fs0(tune), dt);
+    }
+
+    // on a ladder the lens belongs on his side of the wall: from wherever it was it comes round to within 75 degrees of his back, at
+    // once enough to be there before he is up (it stood in the shop behind the wall and looked out at him, integration, 31 Dec)
+    if (onLadder && loco?.heading !== undefined) {
+      const d = Math.atan2(Math.sin(loco.heading - this.yaw), Math.cos(loco.heading - this.yaw)), over = Math.abs(d) - LADDER.round;
+      if (over > 0) this.yaw += Math.sign(d) * Math.min(over, Math.max(0.02, over) * k(7, dt) + 0.6 * dt);
     }
 
     // ---- frame

@@ -302,3 +302,47 @@ KIT fault: corwin_lobby traced light stale -> interiors.
 - trash bags read as glass on WebGPU High (streets told 03:50)
 
 ## 03:52 Chelsea 7656a861e replaces 5bc3fdc0f (3601/0): areas.ts keep their 2 lines; BATCH3 OFF fits map step (9ca74a80d map; their ten gone houses still stand). Engine's NEXT map 66bbf62f9 + a8c5f39fe = own later step (Greeley + Chelsea), after 42nd + Fifth: tell ext 7 the joined sha FIRST; ext 3's 3466 3467 3878 3879 3978-3980 4059 366 fail there.
+## 03:55 map step tests: 7015/0/2 skipped + 405. bundle pushed 01530c892. NEXT for map: next20 = build m1, New Games, pictures after next19.
+
+## 03:51 ORDER (oversight): step 1 + rooms -> push -> crowd (push ONLY after their yes on d662845d1's two pictures) -> map -> audio -> shops 61b92a6b6+ -> 42nd -> Fifth -> engine's next map (Greeley + Chelsea) -> Times Square e3df2e73a. Vehicles fc837f1c5 wherever TIMING's repeated number arrives. After each push: sha to TIMING + PERF first, then all builders.
+
+## 03:57 s1 WebGPU High PASS (0 refused, 8846 rooms, car in/drive/out/walk). GL Low+High next, then empty frames, then push.
+- audio: head of claude/audio-hooks-74 (556e77850 Merge branch 'claude/audio-tenderloin-74' into claude/audio-hooks-74): new desk setting, speech only 2 dB quieter, speech over street 7.8 -> 11.4 dB (7th Ave), 9.7 -> 12.7 (W 37th). Real cutscene figure to come.
+- Chelsea: 7656a861e+ gets a separate table file for a8c5f39fe on its own branch, one command switches it on. s1 Low GL PASS.
+
+## 08:45 STEP 1 PUSHED = KIT 390ed320a (stopped 04:05-08:37 by the usage limit). Told timing, PERF, oversight. Crowd c2 all gates pass (2528/0, 405, neck 10; GPU/GL starts), waits for oversight's yes. Map: GPU High pass, rest = next21 (ba7vdu7pf).
+- audio + narrative content/barks `hours` (claude/sharp-maxwell-jnb6hr) must go in TOGETHER.
+- ext 1's new panes stay OUT. Which sha? e8ff41dcc is before them? check.
+- 09:00 crowd pictures looked at: 2 hair faults at 1-2 m (tufts off short curls; seed 2400497856 bald, lone gray sideburn) -> hair; asked oversight wait or push. shots/integration/crowd.
+
+## 09:15 CROWD STEP PUSHED = KIT 4ce397cad (includes shell swap = small step 2; s2 test run now superfluous). ORDER NOW: vehicles fc837f1c5 -> shared materials (characters' version; hair's fixes with it) -> rain smear 7bf2b9e56 -> map -> sim 4964e35dc + lanes.bin -> audio 556e77850 + narrative hours -> shops -> 42nd -> Fifth -> next map + Greeley/Chelsea -> Times Square. Kit 5ba1d1efe after map (NOT cfe203936). Gameplay 5cb7c7ce4 later, wait for sha; never 82a797134 / 3c1d288b2.
+
+## 09:25
+- UI: shops step = their NEWEST head + suite result to come (not 61b92a6b6); room light on people off by default; hair 5dac + narrative 8a07e0b69 in.
+- timing: vehicles PASS; measures 390ed320a, then 4ce397cad. ASK: 3499 (Sixth/W 30th) four shops closed by 6bd05904b, 2939 one: right?
+- Delphine bald over the shoulder with newer hair? hair checks 5dac7624d.
+- streets' new road 62455bb7c (critic 42:12) = own step after map (needs timing + green sha). Map sha to: mission play, both research chats, critic DIRECTLY.
+
+## 09:35 narrative 281432bc4: audio step takes content/barks ONLY (hours). WHOLE content/ (merge, not copy; district_life.json + window_cards.json theirs) goes with the SHOPS step with UI's head, because of places.json (rerun tools/ui/places.ts), char.mr_lefkowitz without body (M1 o7b, o8), oldNames tests. Recordings are not shipped (voice/manifest.json 404), so texts out of step harm nothing until then.
+
+## 10:00 LADDERS: 4ce397cad had lost ladders.update/setClimb (my merge 85b76fedf, 12-30, crowd 6b19e6c30). Repaired; tests/ladderWired, tools/integration/ladderStep.ts, tools/integration/lostLines.py (RUN IT ON EVERY MERGE). Proof run: play/ladder-low (dist c1). stepveh + nextmap need this merged in. nextmap has no ladders until it joins the crowd step.
+- audit written docs/MERGE_AUDIT.md: 408 merges, nothing else lost. hands.ts by helper.
+
+## 10:20 KIT = 9d09e5531 (crowd + ladder repair, climb SEEN on Low: play/ladder-low). Told oversight, playtest, 3 mission chats (7p9W, 5SxF, 9DrK), movement (camera inside the shop while climbing; ladder not drawn on Low?), critic, timing. Content 404: barks/witness.json, barks/holiday_stroller.json asked for (narrative/gameplay).
+- ALWAYS: lostLines.py per merge; hands.ts green before naming a KIT.
+
+## 10:30 crowd: Low, ~27 of 194 wear tops near their skin color (look undressed). Fix = ONE sha with 38 bakes to come (NOT 2685a68b4 alone); own step after ladder repair if green, else after vehicles. No Low people pictures for the owner until then. missions 2 stands on 390ed320a, takes KIT with UI/gameplay's next state.
+
+## 11:00 map step joined onto KIT 9d09e5531(+60b9bb15e) = 138f7355b in $S/fix (types clean, lostLines read: map's versions newer, FRONT.now mechanism replaced by interiors' newer roomLight). lot black = old baked light: baking corwin w28 madison w23 (bake.sh). Then: tests, build m1, all New Games again, hands. after21.sh ends next21 when High pictures are done.
+
+## 11:10
+- nextmap 9b59aaa5f: row522 out of the Arden's rear lot, wing's own fire escape off (mission play/ext 5). M8 roofs: interiors placed them already (index has arden in 5588,1296,2730). mission play's ardenRoofs.ts/locate cameraCell/hall box: via interiors, later (tests leap, cameraCell).
+- Garment f2b537683 (132 new fronts W 35-39, food row) = own later step, needs room fitting. ASK oversight order.
+- narrative f39fc5f08 replaces 647425a5d for shops. holdStill in repo: capture.sh ... --hold.
+
+## 11:12
+- GAMEPLAY 5cb7c7ce4 (claude/gameplay-74-set; 3237/3245, 2 known foreign fails) released: own step after shared materials, before map if free, else right after. PREFER missions 1's merge of it with 9d09e5531 (mission play branch) when pushed. Needs hands run. Never 3c1d288b2/82a797134.
+- ext 3 head (exteriors-tenderloin-74 "The Varelas loft on its right house"): shared storefrontText.ts (de24d2c59: owner names not repeated within 300 m, ~460 signs change), ExteriorHeroes.ts + sight.ts (fronts hidden behind a block draw far version; not timed; ?herosight=0). NEXT MAP: engine 4d2b88b05 data + tenderloin/map.ts = 950 in the SAME commit; then bayfloors.ts. Left failing: 1577, 3109, 3587, mad_prow_cigar (436).
+ORDER: crowd clothes sha (if green) -> vehicles -> shared materials -> gameplay set -> rain smear -> map -> sim -> audio -> shops -> 42nd -> Fifth -> next map.
+- 11:15 DECIDED: Garment f2b537683+ (final sha, green on map step) + ext 3 head (after timing's herosight figure, narrative's check of 460 signs) go WITH engine's next map in one step. MAP STEP IS CLOSED: nothing more goes in.
+- ext 3 CORRECTION: storefrontText changes 1,570 of 6,364 signs (460 = names dropped)
