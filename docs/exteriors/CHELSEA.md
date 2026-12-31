@@ -52,13 +52,13 @@ Not drawn yet: the church at W 28th and Ninth (4849 to 4852, the engine's own sh
 and those too high on the map (LOWER_IN for 136-140; 124-128, 322-324, 336, 350-352, 204). 252 Seventh (the Veterans Administration, 5669 and 5663) is a guess but for outline, height and use: two photo sets of 1973 at NYU are still to be seen.
 
 ## Side streets (12-30)
-`side.ts` builds 676 houses from one table, `side_houses.json`: W 20th (north side) to W 26th, block 753 (W 29th north side, W 30th south side), W 23rd west of Ninth, and Seventh, Eighth, Ninth and Tenth Avenue (79, `ave`: shop at the foot, corner houses with their side street wall). `tools/exteriors/chelsea/side.py` and `side_faces.ts` write
+`side.ts` builds 765 houses from one table, `side_houses.json`: W 20th to W 26th (the south side of W 20th without records), block 753 (W 29th north side, W 30th south side), W 23rd west of Ninth, and Seventh, Eighth, Ninth and Tenth Avenue (79, `ave`: shop at the foot, corner houses with their side street wall). `tools/exteriors/chelsea/side.py` and `side_faces.ts` write
 it from building research 2's records and the city data. Each row says what the record leaves open (`guess`). Three kinds: 588 from a record (B 125, C 461, D with a description 2); among them 17 whose height on the map does not fit the record, drawn with the record's wall on the map's height
-(`storeys` in `guess`, list in chelsea_side_left.txt); and 88 without any usable record, a typical front of their height by research 1's TYPICAL_FRONTS.md (`guess: ["all"]`, conf D, `address` only the street). `s` in a row: bare side walls over lower neighbors, taken from the map alone. Not in it (`NOT` in side_faces.ts): lots and houses that were not there in 1974, churches, the seminary, houses that wait for a new map.
-The stoops stand up to 1.9 m on the walk and have no collision yet. To write the table again: `git fetch`, then the two commands at the head of `side.py`; do it after every new map.
+(`storeys` in `guess`, list in chelsea_side_left.txt); and 177 without any usable record, a typical front of their height by research 1's TYPICAL_FRONTS.md (`guess: ["all"]`, conf D, `address` only the street). `s` in a row: bare side walls over lower neighbors, taken from the map alone. Not in it (`NOT` in side_faces.ts): lots and houses that were not there in 1974, churches, the seminary, houses that wait for a new map.
+The stoops stand up to 1.9 m on the walk. `stoops.ts` gives them to the physics (landing, ramp, cheek walls) and to the sim's walkers (circles); tests/stoops.test.ts walks the player up and down. To write the table again: `git fetch`, then the two commands at the head of `side.py`; do it after every new map.
 
 ## London Terrace (12-30)
-`terrace.ts`, record 721 (B), photograph https://80snyc.bdon.org/photos/1/00721/0007.jpg. 71 pieces of the map (`terrace_rings.json`, written by `tools/exteriors/chelsea/terrace.ts`), in eight groups. Guessed: window widths and rhythm, where the porches on W 24th stand, all shops and
+`terrace.ts`, record 721 (B), photograph https://80snyc.bdon.org/photos/1/00721/0007.jpg. 71 pieces of the map (`terrace_rings.json`, written by `tools/exteriors/chelsea/terrace.ts`), in eight groups. The deep vertical strips are in the photograph; that the windows stand in pairs, the half columns, capitals, moldings and awnings are guessed after the style named in the record. Guessed too: window widths and rhythm, where the porches on W 24th stand, all shops and
 the gardens' sides. A piece that stands on a lower roof starts there, and walls two pieces share are drawn by one or neither: `solid` in the spec says between which heights the gap check has to find a closed wall (also in masses.ts and ninth22.ts).
 
 ## Big buildings in many pieces (12-30)
@@ -78,7 +78,7 @@ The canopy's dark color is a guess. The sign's light on the brick are additive q
 
 ## Switches
 One switch: `parts.ts` BATCH3, off until the city data this branch holds is engine's map of December 30 with "Chelsea: ten houses give way…" (a8c5f39fe on claude/tenderloin-74-engine-qi54lt) or later. To turn it on, after that map is in:
-1. set BATCH3 to true; 2. write the side street table again (`side.py`, `side_faces.ts`, see its head); 3. write `docs/exteriors/chelsea_bays.json` again (`tools/exteriors/chelsea/bays.ts`); 4. run areaOwners, heroShellLeft, heroCut, heroInstall, exteriorsClosed.
+1. set BATCH3 to true; 2. copy the table made for that map (tools/exteriors/chelsea/next/README.md), or write it again; 3. write `docs/exteriors/chelsea_bays.json` again (`tools/exteriors/chelsea/bays.ts`); 4. run areaOwners, heroShellLeft, heroCut, heroInstall, exteriorsClosed.
 Tried on that data on 12-31: every Chelsea front passes; what failed there were tl fronts of exteriors 3 (3466, 3467, 3878, 3879, 3978 to 3980, 4059, 366), whose houses that map also changes.
 It turns on `map66.ts` (204, 254, 265 to 269, 322-324, 336, 350-352 W 23rd, 229-233 and 232 to 236 Seventh, 139 to 145 W 22nd), St. Columba's church and school, 1629 with 6379, the Penny Lantern (5617), the cinema (3171), 397 to 401 Eighth with 302 W 30th, 352 Ninth,
 the low row at 258-278 Eighth, 136-140 W 23rd, and gives 250-252 and 256-262 W 23rd and the seminary library their new ids.
