@@ -13,13 +13,13 @@
  *  same modes; Gameplay passes maxSpeed for stamina.
  */
 import { gapWay } from './fares';
-import { sampleAt , hyp } from './geom';
+import { projectOnPoly, sampleAt, hyp } from './geom';
 import { simEdge as edgeDistance } from './simBounds';
-import { LinkKind } from './laneFormat';
+import { LinkKind, WalkKind } from './laneFormat';
 import { considerContraflow, considerRam } from './contraflow';
 import type { SimCore, CopState, Vehicle, Ped, Actor } from './state';
 import { despawnVehicle, makeVehicle } from './traffic';
-import { despawnPed, goFree, pedOutOfView, setPedGoal, spawnPedNear } from './peds';
+import { noCarWithinStopping, despawnPed, goFree, pedOutOfView, setPedGoal, spawnPedNear } from './peds';
 
 export type PoliceGoal =
   | { kind: 'patrol'; around: [number, number]; radius: number; maxSpeed?: number }
@@ -367,6 +367,8 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   if ((c.mode === 'goto' || c.role) && c.mode !== 'roadblock' && !c.arrived && d < walkR && v.v < 0.5 && (c.stuckT > 3 || (c.nearT ?? 0) > 25) && v.stopLink !== v.link) {
     v.stopLink = v.link; v.stopAt = Math.max(v.s, Math.min(v.len / 2 + 2, S.net.len[v.link] - 1)); v.stopKind = 'police';
   }
+  // held up short of the place it picked (a truck standing in the lane ahead: W 37th, a hundred seconds, 38 m off): here, then
+  if (c.mode === 'goto' && !c.arrived && v.stopLink === v.link && v.stopKind === 'police' && v.stopAt > v.s + 3 && v.v < 0.5 && c.stuckT > 4 && d < walkR) v.stopAt = Math.max(v.s, Math.min(v.len / 2 + 2, S.net.len[v.link] - 1));
   // carried over from the previous block: pull in at the start of this one
   if (c.pullInNext && L.kind === LinkKind.Lane && v.stopLink !== v.link && !c.arrived) {
     c.pullInNext = false;
@@ -584,6 +586,7 @@ export function policeLeave(S: SimCore, agent: Vehicle | Ped, car: boolean) {
 }
 /** on foot over the roadway point by point; `last`: what they do at the end of it */
 function along(p: Ped, c: CopState, way: number[], last: string) { const [x, z] = way.splice(0, 2); c.way = way.length ? way : undefined; goFree(p, x, z, way.length ? 'marquee' : last); }
+const AT = [0, 0, 0, 0];
 function backToCar(S: SimCore, p: Ped, c: CopState) {
   const v = S.vehicles.find((q) => q.id === c.car && q.alive);
   if (!v) { c.car = -1; policeLeave(S, p, false); return; }
@@ -592,6 +595,20 @@ function backToCar(S: SimCore, p: Ped, c: CopState) {
     S.emit('carDoor', { vehicle: v.id, door: side > 0 ? 'front_r' : 'front_l', ped: p.id, act: 'enter', duration: 1.2, x: dx, z: dz });
     const vc = v.cop!; despawnPed(S, p); vc.crew = vc.crew?.filter((id) => id !== p.id); if (crewOut(S, vc)) return;
     const next = vc.next; policeLeave(S, v, true); if (next) { vc.next = undefined; setCopGoal(S, vc, v, next); vc.siren = vc.urgent; } return;
+  }
+  // on either sidewalk of the car's street: along it until level with the car, then over in a gap in the traffic (sent to one side of the street only, they crossed, walked past their own car and round the block)
+  const net = S.net, E = net.g.walkEdges[p.edge], road = net.g.links[v.link].owner;
+  if ((p.state === 'walk' || p.state === 'hold') && !p.onRoad && E.kind === WalkKind.Sidewalk && net.g.links[v.link].kind === LinkKind.Lane && E.owner === road && d < 120) {
+    const pr = projectOnPoly(E.pts, dx, dz);
+    if (pr.d < 26) {
+      if (Math.abs(pr.s - p.s) < 2) {
+        if (d > 7 && !noCarWithinStopping(S, road, p.x, p.z, 0, true)) { if (p.state === 'walk') setPedGoal(S, p, { kind: 'goto', x: p.x, z: p.z, speed: 1.4, urgent: false }); return; }
+        const far = d > 7; p.goal = null; along(p, c, far ? [dx, dz] : [...gapWay(S, v, side, 0.3), dx, dz], 'meet'); p.jaywalking = far; return;
+      }
+      sampleAt(E.pts, net.walkCum[p.edge], pr.s, AT); const G = p.goal;
+      if (!G || G.kind !== 'goto' || hyp((G.x ?? 0) - AT[0], (G.z ?? 0) - AT[1]) > 1) setPedGoal(S, p, { kind: 'goto', x: AT[0], z: AT[1], speed: v.cop?.next ? 4 : 1.4, urgent: false });
+      return;
+    }
   }
   if (p.state === 'hold' || (p.state === 'walk' && d < 4 && !p.onRoad)) { if (d < 14) { p.goal = null; along(p, c, [...gapWay(S, v, side, 0.3), dx, dz], 'meet'); } else setPedGoal(S, p, { kind: 'goto', x: dx, z: dz, speed: v.cop?.next ? 4 : 1.4, urgent: false }); }
   else if (p.state === 'act') { p.state = 'free'; p.tx = dx; p.tz = dz; p.then = 'meet'; }

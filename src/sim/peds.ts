@@ -852,10 +852,11 @@ function trafficClearMidblock(S: SimCore, road: number, x: number, z: number): b
 
 /** Nobody steps out in front of a car inside its stopping distance (reaction 0.75 s, 7 m/s² braking, 3 m to spare):
  *  the chase's gap check, which accepts a near-miss where the everyday one (trafficClearMidblock) waits for an empty street. */
-function noCarWithinStopping(S: SimCore, road: number, x: number, z: number, needT = 0): boolean {
+export function noCarWithinStopping(S: SimCore, road: number, x: number, z: number, needT = 0, between = false): boolean {
   for (const l of S.net.roadLanes[road]) for (const v of S.occ[l]) {
     const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), ahead = (x - v.x) * fx + (z - v.z) * fz, side = Math.abs((x - v.x) * -fz + (z - v.z) * fx);
     if (side > 14 || ahead < -3) continue; // (behind it, or on another street)
+    if (between && v.v < 0.5) continue; // (standing in the queue: they walk through between)
     if (ahead < v.v * 0.75 + (v.v * v.v) / 14 + 3) return false;
     if (needT > 0 && v.v > 0.5 && ahead / v.v < needT) return false; // (here before I'd be over)
   }
