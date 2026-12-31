@@ -35,6 +35,20 @@ const HOUSES: Text[] = [
   { id: 'e40_10street', address: '10 East 40th Street', gameId: 4669, on: ['n'], wall: TAN, stone: PALE, base: [['slim', 13, 3], ['ledge', 0.55, 0.5]], body: { kind: 'pair', bay: 3.7 }, bay: 5.5 },
   { id: 'e40_10', address: '10 East 40th Street, tower', gameId: 4667, on: ['n'], wall: TAN, stone: PALE, base: [['plain', 12]], body: { kind: 'pair', bay: 3.8 } },
   { id: 'park90', address: '90 Park Avenue', gameId: 4544, on: ['e', 'n'], wall: [0.17, 0.165, 0.16], stone: METAL, pier: METAL, base: [['slim', 5.6], ['ledge', 0.5, 0.15]], body: { kind: 'close', bay: 1.6, piers: true, floor: 3.55 }, bay: 6 },
+  // Lexington to Third Avenue, E 40th to E 46th Street (blocks 1295 to 1300)
+  { id: 'lex354', address: '360 Lexington Avenue', gameId: 5978, on: ['e', 's'], wall: WHITE, stone: WHITE, base: [['shop', 5.2], ['ledge', 0.5, 0.4]], body: { kind: 'ribbon', bay: 1.6, floor: 3.55 }, bay: 6 },
+  { id: 'lex363', address: '363 Lexington Avenue', gameId: 6008, on: ['w', 'n'], wall: [0.36, 0.3, 0.215], stone: PALE, base: [['shop', 4.6], ['wide', 5]], body: { kind: 'pair', bay: 3.7 }, bay: 5.6 },
+  { id: 'lex355', address: '355 Lexington Avenue', gameId: 5999, on: ['w', 's'], wall: WHITE, stone: WHITE, base: [['shop', 4.9], ['ledge', 0.45, 0.9]], body: { kind: 'ribbon', bay: 1.6, floor: 3.55 }, bay: 6 },
+  { id: 'lex364', address: '370 Lexington Avenue', gameId: 5063, on: ['e', 'n'], wall: [0.37, 0.305, 0.215], stone: PALE, base: [['shop', 5], ['wide', 7.4, 2], ['ledge', 0.45, 0.4]], body: { kind: 'pair', bay: 3.7 }, bay: 5.3 },
+  { id: 'third622', address: '622 Third Avenue', gameId: 5819, on: ['s'], wall: [0.07, 0.072, 0.078], stone: METAL, base: [['wide', 7]], body: { kind: 'ribbon', bay: 1.55, floor: 3.7 }, bay: 7 },
+  { id: 'third630', address: '630 Third Avenue', gameId: 5961, on: ['e', 'n'], wall: [0.44, 0.44, 0.42], stone: WHITE, base: [['shop', 5], ['ledge', 0.4, 0.3]], body: { kind: 'ribbon', bay: 1.3, floor: 3.5 }, bay: 5.6 },
+  { id: 'e42_155', address: '155 East 42nd Street', gameId: 5767, on: ['s'], wall: CREAM, stone: CREAM, pier: CREAM, base: [['shop', 5.2], ['ledge', 0.35, 0.3], ['wide', 15, 4], ['ledge', 0.5, 0.5]], body: { kind: 'pair', bay: 4 }, bay: 5.9 },
+  { id: 'third666', address: '666 Third Avenue', gameId: 5908, on: ['s', 'n', 'e'], wall: [0.38, 0.32, 0.24], stone: PALE, base: [['shop', 5.2], ['ledge', 0.4, 0.3]], body: { kind: 'single', bay: 2.6, floor: 3.5 }, bay: 5.6 },
+  { id: 'lex425n', address: '433 Lexington Avenue', gameId: 5801, on: ['w', 'n'], wall: TAN, stone: PALE, base: [['shop', 4.8], ['ledge', 0.35, 0.25]], body: { kind: 'pair', bay: 3.7 }, bay: 5.4 }, // assumed altogether: no record of what stood here in 1974
+  { id: 'lex425s', address: '425 Lexington Avenue', gameId: 5802, on: ['w', 's'], wall: BROWN, stone: PALE, base: [['shop', 4.6], ['ledge', 0.3, 0.2]], body: { kind: 'pair', bay: 3.5 }, bay: 5.2 }, // assumed too
+  { id: 'lex437', address: '437 Lexington Avenue', gameId: 5800, on: ['w', 's'], wall: [0.13, 0.1, 0.082], stone: PALE, base: [['slim', 11.4, 3], ['ledge', 0.5, 0.45]], body: { kind: 'pair', bay: 3.4 }, bay: 5 },
+  { id: 'third708', address: '708 Third Avenue', gameId: 6089, on: ['e', 's'], wall: [0.26, 0.16, 0.11], stone: GRAY, base: [['shop', 5], ['wide', 25.2, 7], ['ledge', 0.4, 0.3]], body: { kind: 'close', bay: 2.2 }, bay: 4.6 },
+  { id: 'lex459', address: '459 Lexington Avenue', gameId: 5790, on: ['w', 's'], wall: CREAM, stone: CREAM, base: [['shop', 4.4], ['slim', 7.4, 2]], body: { kind: 'pair', bay: 3.6 }, bay: 4.4 },
 ];
 export const MIDTOWN = Object.fromEntries(HOUSES.map((h) => [h.id, described(from(h))]));
 export const MIDTOWN_PIECES = HOUSES.flatMap((h) => BOXES[h.id].pieces);
