@@ -6,7 +6,8 @@
 import type { BuildingSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { farOnly } from '../farKit';
-import { archRing, begin, paint, rnd, storey, type Group } from './mercys';
+import { archRing, begin, paint, storey, type Group } from './mercys';
+import { office, officeSeed } from './offices';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 const ST: MatKey = 'limestone_smooth', RU: MatKey = 'limestone';
@@ -22,7 +23,7 @@ export const marbridgeUpper = (ring: P2[]): BuildingSpec['build'] => (k, oy, lod
     if (part === 'distant') { const c: V3 = [0.42, 0.39, 0.33], far = farOnly(k, c); k.col = c; if (n) far.windows(0.6, L - 0.6, 0, Y.scroll, 11, n * 2, false); else k.wall('stone', 0, L, 0, Y.scroll, 0); k.wall('stone', 0, 0.6, 0, Y.scroll, 0); k.wall('stone', L - 0.6, L, 0, Y.scroll, 0); k.box('stone', 0, L, Y.scroll, Y.top, 0, 1, ['back'], 1, 0.5); k.col = null; continue; }
     const wide = (y0: number, y1: number): Group[] => corner ? one(y0, y1) : cs.map((c) => ({ c, w: 2.75, n: 3, y0, y1 })), pair = (y0: number, y1: number, arch = false): Group[] => (corner ? one(y0, y1, arch) : arch ? cs.flatMap((c) => [-0.74, 0.74].map((e): Group => ({ c: c + e, w: 1.18, n: 1, y0, y1, arch: true }))) : cs.map((c) => ({ c, w: 2.66, n: 2, y0, y1 })));
     // offices at half past nine: dark, but for the storey the cleaners are on, all round under its tubes, half of another, and someone late here and there
-    const tubes = (on: boolean) => { let v = rnd(); if (on) for (let e = 0; e < 40 && !((v * 37.13) % 1 > 0.66 && (v * 37.13) % 1 < 0.84); e++) v = rnd(); return v; }, row = (q: number) => ({ lit: q === 5 ? 0.96 : q === 9 && i % 2 ? 0.7 : 0.045, blinds: 0.45, seed: tubes });
+    const row = (q: number) => ({ lit: q === 5 ? 0.96 : q === 9 && i % 2 ? 0.7 : 0.045, blinds: 0.45, seed: officeSeed, hang: office(k) });
     // two storeys of blocked stone
     for (const q of [0, 1]) { paint(null, 0.95); storey(RU, L, Y.two + q * 4.15, Y.two + (q + 1) * 4.15, wide(q * 4.15 + 0.75, q * 4.15 + 3.35), 0.3, { ...row(q), mull: 'sash' }); }
     paint(null, 1); k.wall(ST, 0, L, Y.band, Y.four); k.box(ST, -0.1, L + 0.1, Y.band, Y.band + 0.42, 0, 0.16, ['back'], 0.95, 0.5); k.box(ST, -0.3, L + 0.3, Y.band + 0.42, Y.four, 0, 0.42, ['back'], 1, 0.4);
