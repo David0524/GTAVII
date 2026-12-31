@@ -131,7 +131,7 @@ export function barSet(k: Kit, b: Box) {
     k.box(x - 0.02, y - 0.22, z - 0.38, x, y + 0.22, z + 0.38, tint(M.neonPink, '#ffd890', { e: 0.6 }), { occlude: false });
     k.artSlot('sign', x - 0.025, y, z, 0.72, 0.4, -1, 0, undefined, k.wr.pick(['brand.shafter', 'brand.rhinegilt']));
     k.light(x - 0.3, y, z, [1.0, 0.75, 0.45], 0.35, 'neon'); }
-  D.wallFrames(k, { x: b[3] - 0.02, z: b[5] - 1.4, yaw: Math.PI / 2 }, Math.min(2.6, b[5] - b[2] - 2), 1.7, 3);
+  D.wallFrames(k, { x: b[3] - 0.02, z: b[5] - 1.4, yaw: Math.PI / 2 }, Math.min(2.6, b[5] - b[2] - 2), b[1] + 1.7, 3);
   if (!k.stools.some((s) => s[0] < (b[0] + b[3]) / 2)) for (let q = 0; q < lowN(k, 5); q++) { const z = b[2] + 0.8 + q * 0.3; k.tube([b[0] + 0.01, b[1] + 1.7, z], [b[0] + 0.08, b[1] + 1.75, z], 0.008, tint(M.chrome, '#9a8458'), 4); }   // coat hooks by the door
   k.at(b[1], () => { for (const [x, z, yaw] of wallSpots(k, b, 0.38, 1)) P.cigaretteMachine(k, { x, z, yaw }); });
   grime(k, b, 1);

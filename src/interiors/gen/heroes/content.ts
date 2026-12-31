@@ -109,7 +109,7 @@ const DRESS: Record<string, Dress> = {
     SR.dressDukes(k, b);
     board(k, b, b[0] + 1.4, 1.6, 1.6, 1.0, tint(M.black, '#20281e'));
     k.marker('prop', b[0] + 1.4, b[1] + 1.6, b[5] - 0.3, 'the weekly chalk list');
-    at(k, b, () => P.shelves(k, { x: b[3] - 0.35, z: b[2] + 1.0, yaw: Math.PI / 2 }, Math.min(5, b[5] - b[2] - 2), { goods: 'hardware', h: 2.0 }));
+    at(k, b, () => P.shelves(k, { x: b[3], z: b[2] + 1.0, yaw: -Math.PI / 2 }, Math.min(5, b[5] - b[2] - 2), { goods: 'hardware', h: 2.0 }));
   },
   // Hack License Bureau: counters with thick glass, the forms rack, a broken numbered-ticket machine
   'interior.taxi_bureau': (k, b, c) => {

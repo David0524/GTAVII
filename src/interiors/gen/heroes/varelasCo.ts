@@ -112,44 +112,45 @@ export function genVarelasCo(c: GenCtx) {
     P.bareBulb(k, (cx0 + cx1) / 2, (vz0 + vz1) / 2, 3.0, 1.4);
   }
   // ------------------------------------------------ penthouse: the cutting floor and the offices
-  const y0 = top * L.fh, Hp = Math.min(3.6, L.fh - 0.2);
-  const ph = k.cell('vco_cutting_floor', [x0, y0, WALL_T, L.x0 - 0.2, y0 + Hp, zEnd], top);
+  // it stands PF back from the street front, whose top steps back there (exteriors 3: the Greeley Arcade's corner towers); the offices are 20 m behind the front
+  const PF = WALL_T + 4, y0 = top * L.fh, Hp = Math.min(3.6, L.fh - 0.2);
+  const ph = k.cell('vco_cutting_floor', [x0, y0, PF, L.x0 - 0.2, y0 + Hp, zEnd], top);
   k.portalRect(stairs[top], ph, L.x0 + 0.2, zl, L.x0 + 1.1, zl, y0, y0 + 2.1);
-  coarse(k, 2.2, () => k.room(x0, WALL_T, L.x0 - 0.2, zEnd, y0, y0 + Hp, { floor: tint(M.planks, '#7a6448'), wall: LOFT_WALL, ceiling: tint(M.ceilingPlaster, '#d8d0bc') }, { x1: [{ s0: zl - WALL_T, s1: zl - WALL_T + 0.9, y0, y1: y0 + 2.1 }] }));   // Low: coarse shell
-  k.box(x0, y0 - 0.25, WALL_T, L.x0 - 0.2, y0, zEnd, M.concrete, { collide: true, faces: 0b000100 });
+  coarse(k, 2.2, () => k.room(x0, PF, L.x0 - 0.2, zEnd, y0, y0 + Hp, { floor: tint(M.planks, '#7a6448'), wall: LOFT_WALL, ceiling: tint(M.ceilingPlaster, '#d8d0bc') }, { x1: [{ s0: zl - PF, s1: zl - PF + 0.9, y0, y1: y0 + 2.1 }] }));   // Low: coarse shell
+  k.box(x0, y0 - 0.25, PF, L.x0 - 0.2, y0, zEnd, M.concrete, { collide: true, faces: 0b000100 });
   k.at(y0, () => P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.6, 2.4, tint(M.steel, '#6a6a62'), true));
   { const xr = Math.min(ex + 1.25, L.x0 - 0.2);   // the shaft front the indicator and call button hang on, open at the doors
     k.box(ex - 1.25, y0, zl, ex - 0.95, y0 + Hp, zl + 0.12, LOFT_WALL, { collide: true }); k.box(ex + 0.95, y0, zl, xr, y0 + Hp, zl + 0.12, LOFT_WALL, { collide: true });
     k.box(ex - 0.95, y0 + 2.58, zl, ex + 0.95, y0 + Hp, zl + 0.12, LOFT_WALL, { collide: true }); }
-  const pz = Math.max(WALL_T + 5, zEnd - 4.2);                                                                // the office platform
+  const pz = Math.max(PF + 5, zEnd - 4.2);                                                                // the office platform
   k.at(y0, () => {
-    for (let q = 0; q < 2; q++) P.cuttingTable(k, { x: x0 + 1.2 + q * 2.4, z: WALL_T + 1.2, yaw: -Math.PI / 2 }, Math.min(5, pz - WALL_T - 2));
-    for (let x = x0 + 5.6; x < L.x0 - 1.4; x += 1.3) P.sewingMachine(k, { x, z: WALL_T + 0.9, yaw: Math.PI });
-    for (let q = 0; q < 4; q++) D.coatRail(k, { x: x0 + 5.0 + (q % 2) * 2, z: WALL_T + 3 + Math.floor(q / 2) * 1.6, yaw: 0 }, 1.5, { fur: true, bagChance: 0.2, fill: 0.8 });
-    for (let q = 0; q < 2; q++) D.cuttingTableTop(k, { x: x0 + 1.2 + q * 2.4, z: WALL_T + 1.2, yaw: -Math.PI / 2 }, Math.min(5, pz - WALL_T - 2), 0.92);
+    for (let q = 0; q < 2; q++) P.cuttingTable(k, { x: x0 + 1.2 + q * 2.4, z: PF + 1.2, yaw: -Math.PI / 2 }, Math.min(5, pz - PF - 2));
+    for (let x = x0 + 5.6; x < L.x0 - 1.4; x += 1.3) P.sewingMachine(k, { x, z: PF + 0.9, yaw: Math.PI });
+    for (let q = 0; q < 4; q++) D.coatRail(k, { x: x0 + 5.0 + (q % 2) * 2, z: PF + 3 + Math.floor(q / 2) * 1.6, yaw: 0 }, 1.5, { fur: true, bagChance: 0.2, fill: 0.8 });
+    for (let q = 0; q < 2; q++) D.cuttingTableTop(k, { x: x0 + 1.2 + q * 2.4, z: PF + 1.2, yaw: -Math.PI / 2 }, Math.min(5, pz - PF - 2), 0.92);
     D.steamPress(k, { x: L.x0 - 1.0, z: pz - 1.4, yaw: Math.PI });
-    P.shelves(k, { x: L.x0 - 0.5, z: WALL_T + 3.5, yaw: Math.PI / 2 }, 2.2, { h: 1.9, d: 0.6, levels: 3, goods: 'folded' });
-    D.fabricBolts(k, { x: L.x0 - 0.8, z: WALL_T + 3.5, yaw: Math.PI / 2 }, 2.0, 1.95);
+    P.shelves(k, { x: L.x0 - 0.5, z: PF + 3.5, yaw: Math.PI / 2 }, 2.2, { h: 1.9, d: 0.6, levels: 3, goods: 'folded' });
+    D.fabricBolts(k, { x: L.x0 - 0.8, z: PF + 3.5, yaw: Math.PI / 2 }, 2.0, 1.95);
     D.fireBuckets(k, { x: x0 + 0.02, z: pz - 2.2, yaw: -Math.PI / 2 }, 3);
     D.timeClock(k, { x: L.x0 - 0.22, z: zl - 1.0, yaw: Math.PI / 2 }); D.timeCardRack(k, { x: L.x0 - 0.22, z: zl - 1.7, yaw: Math.PI / 2 });
     D.boltCart(k, { x: x0 + 5.6, z: pz - 1.2, yaw: 0.2 }); D.boltCart(k, { x: x0 + 7.0, z: pz - 1.5, yaw: -0.15 });
-    D.scrapBin(k, x0 + 2.4, WALL_T + 0.6); D.scrapBin(k, x0 + 4.8, pz - 0.7);
-    D.scraps(k, x0 + 0.4, WALL_T + 0.5, x0 + 4.4, pz - 0.8, 0, 40);
+    D.scrapBin(k, x0 + 2.4, PF + 0.6); D.scrapBin(k, x0 + 4.8, pz - 0.7);
+    D.scraps(k, x0 + 0.4, PF + 0.5, x0 + 4.4, pz - 0.8, 0, 40);
     // sewing rows down the middle: paired machines facing each other, a chair at each, a hanging lamp line, scraps under
-    for (let z = WALL_T + 6.4; z < pz - 2.6; z += 2.6) for (let x = x0 + 5.2; x < L.x0 - 1.4; x += 1.25) for (const [dz, yw] of [[-0.35, 0], [0.35, Math.PI]] as [number, number][]) {
+    for (let z = PF + 6.4; z < pz - 2.6; z += 2.6) for (let x = x0 + 5.2; x < L.x0 - 1.4; x += 1.25) for (const [dz, yw] of [[-0.35, 0], [0.35, Math.PI]] as [number, number][]) {
       P.sewingMachine(k, { x, z: z + dz, yaw: yw });
       if (k.wr.chance(0.85)) { const cx = x + k.wr.range(-0.1, 0.1), cz = z + dz * 2.6, cy = yw + Math.PI + k.wr.range(-0.4, 0.4);
         if (k.low) { k.obox(cx, 0.23, cz, 0.2, 0.23, 0.2, cy, M.wood); k.obox(cx - Math.sin(cy) * 0.18, 0.68, cz - Math.cos(cy) * 0.18, 0.19, 0.22, 0.02, cy, M.wood); }   // Low: seat block and back
         else P.chair(k, { x: cx, z: cz, yaw: cy }, M.wood); }
     }
-    D.scraps(k, x0 + 5.0, WALL_T + 5.6, L.x0 - 1.2, pz - 2.2, 0, 30);
+    D.scraps(k, x0 + 5.0, PF + 5.6, L.x0 - 1.2, pz - 2.2, 0, 30);
   });
   k.at(y0, () => { for (let q = 0; q < 3; q++) P.dressForm(k, x0 + 0.6 + q * 0.6, pz - 1.0); });   // (they stood 17 floors down, black in the vault)
-  k.slot('cutter', x0 + 2.4, y0, WALL_T + 2.4, -Math.PI / 2);   // in the aisle between the tables, at the first one
-  k.slot('fur_sewer', x0 + 5.6, y0, WALL_T + 1.5, 0);
-  for (let z = WALL_T + 1.5; z < pz; z += 2.6) for (let x = x0 + 1.5; x < L.x0 - 0.5; x += 3) P.fluorescent(k, x, z, y0 + Hp, 1.22, 2.6, 0);
-  D.ceilingPipes(k, x0, WALL_T, L.x0 - 0.2, pz, y0 + Hp);
-  D.litter(k, x0 + 0.3, WALL_T + 0.3, L.x0 - 0.5, pz - 0.3, y0, 20);
+  k.slot('cutter', x0 + 2.4, y0, PF + 2.4, -Math.PI / 2);   // in the aisle between the tables, at the first one
+  k.slot('fur_sewer', x0 + 5.6, y0, PF + 1.5, 0);
+  for (let z = PF + 1.5; z < pz; z += 2.6) for (let x = x0 + 1.5; x < L.x0 - 0.5; x += 3) P.fluorescent(k, x, z, y0 + Hp, 1.22, 2.6, 0);
+  D.ceilingPipes(k, x0, PF, L.x0 - 0.2, pz, y0 + Hp);
+  D.litter(k, x0 + 0.3, PF + 0.3, L.x0 - 0.5, pz - 0.3, y0, 20);
   // the raised platform: two steps up, half-glazed fronts, Nick's office (x0 side) and Eleni's glass office
   const pw = L.x0 - 0.2 - x0, mid = x0 + pw * 0.55;
   k.box(x0, y0, pz, L.x0 - 0.2, y0 + 0.36, zEnd, tint(M.planks, '#6a5438'), { collide: true });
