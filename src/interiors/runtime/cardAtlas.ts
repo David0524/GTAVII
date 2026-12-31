@@ -12,8 +12,9 @@ import { createCardMaterial } from './material';
 import type { Piece } from './cardPainter';
 
 type Rect = { x: number; y: number; w: number; h: number };
+export interface CardAt { mat: THREE.MeshBasicNodeMaterial; page: THREE.Texture; uv: [number, number, number, number] }
 interface Entry { tex: THREE.Texture; page: Page; rect: Rect; refs: number; version: number }
-interface Page { lit: boolean; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture; mat: THREE.MeshBasicNodeMaterial; x: number; y: number; row: number; live: number; dirty: boolean; gpu?: boolean; whole?: boolean }
+interface Page { lit: boolean; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture; x: number; y: number; row: number; live: number; dirty: boolean; gpu?: boolean; whole?: boolean }
 
 let SIZE = 2048;
 const pages: Page[] = [];
@@ -29,12 +30,15 @@ function newPage(lit = false): Page {
   const cv = document.createElement('canvas'); cv.width = cv.height = SIZE; const g = cv.getContext('2d')!;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true;
   tex.name = `interiors.cardAtlas.${lit ? 'lit' : 'paper'}.${pages.filter((q) => q.lit === lit).length}`;
-  const p: Page = { lit, cv, g, tex, mat: createCardMaterial(tex, lit), x: 0, y: 0, row: 0, live: 0, dirty: false };
+  const p: Page = { lit, cv, g, tex, x: 0, y: 0, row: 0, live: 0, dirty: false };
   pages.push(p); return p;
 }
 /** The first page's material, for the renderer warm-up (so the first card drawn builds nothing); lit = the emitter pages
  *  (lit signs: letters glow, the ground stays dark). */
-export function cardAtlasMaterial(lit = false): THREE.MeshBasicNodeMaterial { return (pages.find((p) => p.lit === lit) ?? newPage(lit)).mat; }
+export function cardAtlasMaterial(lit = false): THREE.MeshBasicNodeMaterial { return (MATS[+lit] ??= createCardMaterial((pages.find((p) => p.lit === lit) ?? newPage(lit)).tex, lit, true)); }
+/** one material for paper, one for lit signs, whatever the page: a material a page built the same shader again in play (loading, 31 Dec). The mesh carries its page: cardPage() */
+const MATS: THREE.MeshBasicNodeMaterial[] = [];
+export function cardPage(mesh: THREE.Mesh, page: THREE.Texture) { mesh.userData.maps = { card_page: page }; }
 
 function place(p: { x: number; y: number; row: number }, w: number, h: number, S = SIZE): Rect | null {
   if (w > S || h > S) return null;
@@ -94,7 +98,7 @@ function flushWaiting() {
 
 /** Put a card's canvas texture into the atlas (refcounted): returns the material to use and the UV rect (0..1, v up).
  *  lit cards (artCards.isLitSign) go on emitter pages. */
-export function atlasCard(tex: THREE.Texture, lit = false): { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] } | null {
+export function atlasCard(tex: THREE.Texture, lit = false): CardAt | null {
   let e = entries.get(tex);
   if (!e) {
     const img = tex.image as { width: number; height: number } | undefined; if (!img?.width) return null;
@@ -108,7 +112,7 @@ export function atlasCard(tex: THREE.Texture, lit = false): { mat: THREE.MeshBas
   }
   e.refs++; e.page.live++;
   const { x, y, w, h } = e.rect;
-  return { mat: e.page.mat, uv: [x / SIZE, 1 - (y + h) / SIZE, (x + w) / SIZE, 1 - y / SIZE] };
+  return { mat: cardAtlasMaterial(lit), page: e.page.tex, uv: [x / SIZE, 1 - (y + h) / SIZE, (x + w) / SIZE, 1 - y / SIZE] };
 }
 export function releaseAtlasCard(tex: THREE.Texture) {
   const e = entries.get(tex); if (!e) return;
@@ -145,11 +149,11 @@ function nearPageOf(): Page {
   if (nearPg) return nearPg;
   const cv = document.createElement('canvas'); cv.width = cv.height = 4; const g = cv.getContext('2d')!;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true; tex.name = 'interiors.cardAtlas.near';
-  return (nearPg = { lit: false, cv, g, tex, mat: createCardMaterial(tex, false), x: 0, y: 0, row: 0, live: 0, dirty: false });
+  return (nearPg = { lit: false, cv, g, tex, x: 0, y: 0, row: 0, live: 0, dirty: false });
 }
 /** the near page's material, for the warm-up (so the first shop entered builds nothing) */
-export function nearAtlasMaterial(): THREE.MeshBasicNodeMaterial { return nearPageOf().mat; }
-type NearMap = Map<THREE.Texture, { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] }>;
+export function nearAtlasPage(): THREE.Texture { return nearPageOf().tex; }
+type NearMap = Map<THREE.Texture, CardAt>;
 /** what is on the near page now, so a picture that loads later (salon prints, magazine photographs) is copied there too */
 const nearCards = new Map<THREE.Texture, { rect: Rect; version: number }>();
 let nearJob: { texs: THREE.Texture[]; i: number; out: NearMap; fit: number; tile: number } | null = null;
@@ -173,7 +177,7 @@ export function nearAtlasStep(budgetMs: number): NearMap | null {
     const t = j.texs[j.i++], img = t.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!img?.width) continue;
     const [w, h] = nearSize(t, j.fit), r = place(p, w, h, NEAR); if (!r) continue;
     blit(p.g, img, r.x, r.y, r.w, r.h); nearCards.set(t, { rect: r, version: t.version });
-    j.out.set(t, { mat: p.mat, uv: [r.x / NEAR, 1 - (r.y + r.h) / NEAR, (r.x + r.w) / NEAR, 1 - r.y / NEAR] });
+    j.out.set(t, { mat: cardAtlasMaterial(), page: p.tex, uv: [r.x / NEAR, 1 - (r.y + r.h) / NEAR, (r.x + r.w) / NEAR, 1 - r.y / NEAR] });
   }
   if (j.i < j.texs.length) return null;
   if (copier && budgetMs < Infinity) {   // the page goes up in squares, one a frame; its cards show it after the last

@@ -21,7 +21,7 @@ import { compassToWorld } from '../../world/Atmosphere';
 import { isLitSign } from './cardHost';
 import { cardPainter } from './cardPainter';
 import { goodsCanvas } from '../goodsPaint';
-import { atlasWaiting, cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial, cardRenderer } from './cardAtlas';
+import { type CardAt, cardPage, atlasWaiting, cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasPage, cardRenderer } from './cardAtlas';
 import { picOf, picVerts, acquireSheet, releaseSheet, roomArtMaterials } from './roomArt';
 import { loadTexture } from '../../render/Textures';
 import { goodsTexCap } from '../goodsAtlas';
@@ -522,7 +522,7 @@ export class Interiors {
     g.setIndex([0, 1, 2]);
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: 0 };
     const grp = new THREE.Group(); grp.name = 'interiors_warmup';
-    if (typeof document !== 'undefined') { cardPainter(); goodsCanvas()?.getContext('2d')?.getImageData(0, 0, 1, 1);   /* (the shop windows' goods: painted under the title, not at the first window) */ const card = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); card.name = 'card_warm'; card.onBeforeRender = atlasRenderer; card.position.y = -1e4; card.frustumCulled = false; grp.add(card); if (nearAtlasEnabled() && NEAR_ON) { const nc = new THREE.Mesh(this.cardGeo, nearAtlasMaterial()); nc.name = 'card_near_warm'; nc.position.y = -1e4; nc.frustumCulled = false; grp.add(nc); } for (const m of roomArtMaterials()) { const pw = new THREE.Mesh(this.cardGeo, m); pw.name = 'card_pic_warm'; pw.position.y = -1e4; pw.frustumCulled = false; grp.add(pw); } const lit = new THREE.Mesh(this.cardGeo, cardAtlasMaterial(true)); lit.name = 'card_warm_lit'; lit.position.y = -1e4; lit.frustumCulled = false; grp.add(lit); }
+    if (typeof document !== 'undefined') { cardPainter(); goodsCanvas()?.getContext('2d')?.getImageData(0, 0, 1, 1);   /* (the shop windows' goods: painted under the title, not at the first window) */ const card = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); card.name = 'card_warm'; card.onBeforeRender = atlasRenderer; card.position.y = -1e4; card.frustumCulled = false; grp.add(card); if (nearAtlasEnabled() && NEAR_ON) { const nc = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); cardPage(nc, nearAtlasPage()); nc.name = 'card_near_warm'; nc.position.y = -1e4; nc.frustumCulled = false; grp.add(nc); } for (const m of roomArtMaterials()) { const pw = new THREE.Mesh(this.cardGeo, m); pw.name = 'card_pic_warm'; pw.position.y = -1e4; pw.frustumCulled = false; grp.add(pw); } const lit = new THREE.Mesh(this.cardGeo, cardAtlasMaterial(true)); lit.name = 'card_warm_lit'; lit.position.y = -1e4; lit.frustumCulled = false; grp.add(lit); }
     for (const [m, order, name] of [[this.mat, 0, 'cell_warm'], [this.mat, 0, 'door_warm'], [this.glass, 2, 'glass_warm'], [(this.sunMat ??= createSunMaterial()), 1, 'sun_warm']] as [THREE.Material, number, string][]) {
       const me = new THREE.Mesh(g, m); me.name = name; me.userData.interior = look; me.userData.lmLayer = -1; me.userData.sunBoxes = []; me.renderOrder = order; me.frustumCulled = false; grp.add(me);
     }
@@ -659,21 +659,21 @@ export class Interiors {
     if (typeof document !== 'undefined') {
       const c0 = built.cells[0], cardLook = c0?.lampDay !== undefined ? dayLampLook(look, c0.lampDay, c0) : look;   // cards take the first cell's lamps and daylight
       const cardTex: THREE.Texture[] = [];
-      type CardE = { a: BuiltInterior['art'][number]; t: THREE.Texture; lit: boolean; at: { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] } };
+      type CardE = { a: BuiltInterior['art'][number]; t: THREE.Texture; lit: boolean; at: CardAt };
       const entries: CardE[] = [];
       // all of a unit's cards on one atlas page merge into ONE mesh (perf, 15x pass: 36 card draws from the street on High).
       // near: the near page's rects for the cards on it (Low, camera inside this unit), else every card on its normal page
       const meshCards = (near: Map<THREE.Texture, CardE['at']> | null) => {
         for (const o of [...group.children]) if (o.name === 'art_cards') { group.remove(o); (o as THREE.Mesh).geometry.dispose(); }
-        const byKey = new Map<string, { mat: THREE.Material; lod?: 'near' | 'far'; when?: VariantWhen; pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
+        const byKey = new Map<string, { mat: THREE.Material; page: THREE.Texture; lod?: 'near' | 'far'; when?: VariantWhen; pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
         for (const { a, t, at: at0 } of entries) {
           const at = near?.get(t) ?? at0;
-          const dated = a.when && !a.when.lod ? a.when : undefined, key = `${at.mat.uuid}${a.when ? JSON.stringify(a.when) : ''}`; let acc = byKey.get(key); if (!acc) byKey.set(key, acc = { mat: at.mat, lod: a.when?.lod, when: dated, pos: [], uv: [], nrm: [], col: [] });
+          const dated = a.when && !a.when.lod ? a.when : undefined, key = `${at.page.uuid}${at.mat.uuid}${a.when ? JSON.stringify(a.when) : ''}`; let acc = byKey.get(key); if (!acc) byKey.set(key, acc = { mat: at.mat, page: at.page, lod: a.when?.lod, when: dated, pos: [], uv: [], nrm: [], col: [] });
           cardVerts(a, at.uv, acc);
         }
         for (const acc of byKey.values()) {
           const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(acc.nrm, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(acc.col, 3));
-          g.computeBoundingSphere(); const me = new THREE.Mesh(g, acc.mat); me.name = 'art_cards'; me.onBeforeRender = atlasRenderer; me.userData.cardLook = cardLook; if (acc.lod) { me.userData.lod = acc.lod; me.visible = (acc.lod === 'near') === !!group.userData.goodsNear; } if (acc.when) { me.userData.when = acc.when; me.visible = this.variantOn(acc.when); } group.add(me);
+          g.computeBoundingSphere(); const me = new THREE.Mesh(g, acc.mat); cardPage(me, acc.page); me.name = 'art_cards'; me.onBeforeRender = atlasRenderer; me.userData.cardLook = cardLook; if (acc.lod) { me.userData.lod = acc.lod; me.visible = (acc.lod === 'near') === !!group.userData.goodsNear; } if (acc.when) { me.userData.when = acc.when; me.visible = this.variantOn(acc.when); } group.add(me);
         }
       };
       // Drawing the cards was most of an install (up to half a second for a pawnshop): a worker paints them (cardPainter.ts), a few asked for ahead

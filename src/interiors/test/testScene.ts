@@ -47,7 +47,7 @@ import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign, paperFo
 import { picOf, picVerts, acquireSheet } from '../runtime/roomArt';
 import { loadTexture } from '../../render/Textures';
 import { pageTextures } from '../runtime/cardPainter';
-import { atlasCard, cardVerts, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin, nearAtlasStart, nearAtlasStep } from '../runtime/cardAtlas';
+import { cardPage, atlasCard, cardVerts, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin, nearAtlasStart, nearAtlasStep } from '../runtime/cardAtlas';
 import type { MeshArrays } from '../spec';
 import { hm, isOpen } from '../catalog';
 import { isCoreKind } from '../indexFormat';
@@ -245,7 +245,7 @@ export async function runInteriorsTest() {
         (window as unknown as { __nearStart: () => void }).__nearStart = () => nearAtlasStart(texs);
         (window as unknown as { __nearStep: () => [number, boolean] }).__nearStep = () => { const t0 = performance.now(), m = nearAtlasStep(3); return [performance.now() - t0, !!m]; };
         return nearAtlasBegin(texs); })() : new Map();
-      const merged = new Map<THREE.Material, { pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
+      const pageOf = new Map<unknown, { mat: THREE.Material; page: THREE.Texture }>(), merged = new Map<unknown, { pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
       const pics = new Map<string, { pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
       for (const a of built.art) {
         if (!shown(a.when)) continue;
@@ -255,7 +255,7 @@ export async function runInteriorsTest() {
           if (pic) { let acc = pics.get(pic.page); if (!acc) pics.set(pic.page, acc = { pos: [], uv: [], nrm: [], col: [] }); picVerts(a, pic, acc, quality.name !== 'low'); continue; }
           const t = acquireCardTexture(a), at = t && atlasCard(t, isLitSign(a.art)); if (!at) continue;
           const nearAt = params.has('near') && !isLitSign(a.art) ? nearCards.get(t!) : undefined;   // &near=1: the 9.5 near page (as the runtime does inside a unit)
-          const mt = (nearAt ?? at).mat; let acc = merged.get(mt); if (!acc) merged.set(mt, acc = { pos: [], uv: [], nrm: [], col: [] }); cardVerts(a, (nearAt ?? at).uv, acc);   // merged per page, as the runtime does
+          const mt = `${(nearAt ?? at).page.uuid}${at.mat.uuid}`; pageOf.set(mt, nearAt ?? at); let acc = merged.get(mt); if (!acc) merged.set(mt, acc = { pos: [], uv: [], nrm: [], col: [] }); cardVerts(a, (nearAt ?? at).uv, acc);   // merged per page, as the runtime does
           continue;
         }
         const title = (!a.art && a.brand && CAL_NAME[a.brand]) || (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();   // exact brand name lines where narrative gave one
@@ -268,7 +268,7 @@ export async function runInteriorsTest() {
       await Promise.all([...pics].map(async ([page, acc]) => { merged.set(await acquireSheet(page, (b) => loadTexture(renderer, b, { quality: quality.name as never, kind: 'color', fallbackExt: [] })), acc); }));
       for (const [mt, acc] of merged) {
         const pg = new THREE.BufferGeometry(); for (const [nm, arr, n] of [['position', acc.pos, 3], ['uv', acc.uv, 2], ['normal', acc.nrm, 3], ['color', acc.col, 3]] as [string, number[], number][]) pg.setAttribute(nm, new THREE.Float32BufferAttribute(arr, n));
-        const me = new THREE.Mesh(pg, mt), c0 = built.cells[0]; me.userData.cardLook = c0?.lampDay !== undefined ? dayLampLook(look, c0.lampDay, c0) : look; holder.add(me);
+        const on = pageOf.get(mt), me = new THREE.Mesh(pg, on?.mat ?? (mt as THREE.Material)), c0 = built.cells[0]; if (on) cardPage(me, on.page); me.userData.cardLook = c0?.lampDay !== undefined ? dayLampLook(look, c0.lampDay, c0) : look; holder.add(me);
       }
       const street = new THREE.Mesh(new THREE.PlaneGeometry(80, 30).rotateX(-Math.PI / 2), streetMat); street.position.set(pick.u.w / 2, -0.05, -15); holder.add(street);
       const opp = new THREE.Mesh(new THREE.BoxGeometry(80, 25, 2), oppMat); opp.position.set(pick.u.w / 2, 12, -22); holder.add(opp);
