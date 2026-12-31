@@ -189,6 +189,8 @@ export function createCastStage(d0: CastStageDeps) {
     // people of a room stay inside, and a scene of the street stays out of the shops: their floors lie as high as a sidewalk (M18: Brannock 'at the dock' sat in the beauty parlor next door)
     const d = d0.indoors ? { ...d0, ground: (x: number, z: number, y0: number) => { const y = d0.ground(x, z, y0); return y !== null && d0.indoors!(x, y + 0.2, z) === !!s.room ? y : null; } } : d0;
     if (s.room) {
+      // (nobody of it was here before: from the place in the house that has his name. After Retry Mr. Hollis stood in the middle of the corridor, before the elevator, and nobody got past him: M2)
+      if (s.cell && !s.from) for (const a of s.actors) { const parts = a.who.replace(/^(char|npc)\./, '').split('_'), q = d.slots(s.room).find((q) => q.role.length > 3 && parts.includes(q.role.split('_')[0])); if (q) { s.from = { x: q.x, y: q.y, z: q.z }; break; } }
       const spot = s.cell ? d.cellSpot?.(s.room, s.cell, s.from) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], here = d.inside(s.room); if (!slots.length && !here) return false;
       // the room the step names isn't built yet (Retry brings him back from the hospital): not beside the player instead. Mr. Hollis was put next to Teddy inside 1112, the scene
       // wanted Teddy in the corridor, and the marker led him to a man behind a wall (M2 o4c). A house without such a room: after 8 s as before
