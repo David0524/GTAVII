@@ -10,7 +10,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
 import { attribute, positionWorld, vec3, vec2, float, floor, fract, cos, sin, smoothstep, mix, select, step, normalWorld, cameraPosition, cameraViewMatrix, Fn, If, hash, fwidth, min, abs, max, clamp, normalize, transformNormalToView, normalView, output, vec4, specularColor, specularColorBlended, specularF90 } from 'three/tsl';
-import { ASPHALT_OPEN, ASPHALT_TIGHT, POLISHED, BLOCK, CONCRETE, FEATURES, LAYER_TILE, NOISE, groundDetail } from './groundDetail';
+import { ASPHALT_OPEN, ASPHALT_TIGHT, POLISHED, BLOCK, CONCRETE, FEATURES, LAYER_TILE, NOISE, groundDetail, stones } from './groundDetail';
 import { CURB_TOP } from '../world/streets/dressing';
 import { FILM_MASK } from './WetReflections';
 import { WET_N, WET_SPAN, decodeKerb, groundWater, skySheen, streetTurn, wetMap, wetU } from './wetness';
@@ -109,7 +109,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const nraw: any = V(lite ? nA : mix(nA, nB, wB)), steep: any = V(nraw.length()), old: any = B(cobbled);
   // the old stones have had eighty years of wheels: level with the road, their edges gone round. A low lamp or a headlight still finds them, but no longer a white rim
   const nd: any = V(nraw.mul(mix(float(1), float(0.46).div(steep.mul(1.5).add(1)), old))); // x east, y north (-z)
-  const grain: any = V(mix(float(1), d.r.mul(2), near.mul(select(onRoad, mix(float(1), float(0.3), bare), float(0.95))))), height: any = V(mix(float(0.5), d.a, near));
+  const grain: any = V(mix(float(1), select(onRoad, stones(d.r, px), d.r.mul(2)), near.mul(select(onRoad, mix(float(1), float(0.3), bare), float(0.95))))), height: any = V(mix(float(0.5), d.a, near));
 
   // oil soaks in between the stones and falls in drops: thick and unbroken only where a lane is always full
   const drops: any = lite ? float(0) : det.sample(vec2(z, x).div(1.35), FEATURES).b;
@@ -173,7 +173,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const lying: any = fract(fq).sub(0.5), flagDip: any = h2.sub(0.6).mul(0.013).add(lying.x.mul(h1.sub(0.5)).add(lying.y.mul(h2.sub(0.5))).mul(0.02)).add(joint.mul(0.003));
   m.relief = {
     block: bare, // for the check of world/streets/surface.ts
-    low: select(onRoad, float(0.022).sub(clamp(kerb, 0, 9).mul(0.011)).add(dips).add(rut.mul(0.004)).add(bare.mul(0.012)), dips.mul(0.5).sub(0.004).sub(kerb.negate().max(0).mul(0.004)).add(h2.sub(0.5).mul(0.008)).add(joint.mul(0.003))),
+    low: select(onRoad, float(0.022).sub(clamp(kerb, 0, 9).mul(0.011)).add(dips).add(rut.mul(0.011)).add(bare.mul(0.012)), dips.mul(0.5).sub(0.004).sub(kerb.negate().max(0).mul(0.004)).add(h2.sub(0.5).mul(0.008)).add(joint.mul(0.003))),
     hold: select(onRoad, max(max(rut.mul(float(0.002).add(stretch.mul(0.011))), smoothstep(0.95, 0.05, kerb.add(soft.a.sub(0.5).mul(0.9))).mul(inside).mul(B(isRoad)).mul(0.024)), max(sag, bare.mul(0.008))), max(flagDip, sag.mul(0.5))),
     porosity: select(isPaint, float(0.3), select(isCurb, float(0.35), select(onRoad, mix(float(1), float(0.72), smoothA), mix(float(0.77), float(0.74), trowel)))),
   };
@@ -206,7 +206,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const drunk: any = select(isPark, float(0.62), float(1).sub((m.relief.porosity as any).mul(select(onRoad, float(1).sub((wetU.dark as any).x).mul(1.56), float(1).sub((wetU.dark as any).y).mul(1.4)))));
   const shine: any = select(isPark, float(0), select(isCurb, float(0.5), float(1)));
   m.colorNode = inOrder(col.mul(mix(float(1), drunk, water.x)).mul(float(1).sub(water.y.mul(0.2)))
-    .mul(mix(float(1), clamp(d.r.mul(3).sub(0.65), 0.25, 1.05), near.mul(water.x).mul(select(onRoad, float(0.8), float(0.35)))))); // wet stone: the gaps between the stones go near black, the stones keep their tone
+    .mul(mix(float(1), clamp(d.r.mul(3).sub(0.65), 0.25, 1.05), near.mul(water.x).mul(select(onRoad, float(0.22), float(0.35)))))); // wet stone: the gaps between the stones go near black, the stones keep their tone
   // direct light only (sun, lamp spots, headlights); the mirror image comes from the reflection pass
   // where the pass draws the mirror image there is no direct highlight as well: a water film has a sharp one (the lamp's own
   // picture), and a broad one only greys the asphalt back to its dry tone

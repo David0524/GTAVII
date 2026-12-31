@@ -11,7 +11,7 @@ import { attribute, cos, float, fwidth, max, mix, normalize, positionWorld, sele
 import { assembleArray } from './MaterialLibrary';
 import { loadTexture, type QualityName } from './Textures';
 import { COVER_LAYERS } from '../world/streets/dressing';
-import { ASPHALT_OPEN, ASPHALT_TIGHT, LAYER_TILE, POLISHED, type groundDetail } from './groundDetail';
+import { ASPHALT_OPEN, ASPHALT_TIGHT, LAYER_TILE, POLISHED, stones, type groundDetail } from './groundDetail';
 import { wetU } from './wetness';
 import { evenRain, evenSoak } from './wetSurfaces';
 
@@ -31,7 +31,7 @@ export function createStreetDecalMaterial(detail: ReturnType<typeof groundDetail
   const metal: any = kind.y, blot: any = sin(p.x.mul(0.61).add(sin(p.z.mul(0.37)).mul(2.1))).mul(sin(p.z.mul(0.53).add(sin(p.x.mul(0.29)).mul(2.3))));
   // a repair dries in patches a few meters across, frayed by its own grain; iron, warm from below, before everything else
   const soak: any = mix(smoothstep(0.04, 0.62, wetU.wet.add(blot.mul(0.13)).add(g.a.sub(0.5).mul(0.3)).mul(smoothstep(0, 0.08, wetU.wet))), smoothstep(0.42, 0.85, wetU.wet), metal.mul(2).min(1)).toVar();
-  const own: any = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), g.r.mul(2), near.mul(stony)));
+  const own: any = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), stones(g.r, px), near.mul(stony)));
   m.colorNode = own.mul(evenRain.on ? evenSoak(0.6, 1) /* (the road round it gets the sky's sheen, it does not) */ : mix(float(1), mix(float(0.4), float(0.85), metal.mul(2).min(1)), soak));
   // a repair is a neighbor's shade: from a roof it sinks into the road or the walk; iron stays
   m.opacityNode = t.a.mul(mix(mix(float(0.3), float(1), smoothstep(0.38, 0.07, px)), float(1), metal.mul(2).min(1)));
