@@ -16,6 +16,8 @@ import * as Hl from '../halls';
 import { genLoft } from '../vertical';
 import { dressSet, type SetKind } from '../../kit/sets';
 import { FOOD_SPOTS } from '../../foodSpots';
+import { genCarriers, glassBooth } from './carriers';
+import { genIronGate } from './chopHouse';
 import * as SR from './storyRooms';
 import * as FS from './foreshadow';
 
@@ -181,9 +183,7 @@ const DRESS: Record<string, Dress> = {
   // Carriers' garage: truck bays and a glass dispatch booth
   'interior.carriers_garage': (k, b) => {
     const x = b[3] - 1.4, z = b[2] + 1.6;
-    Hl.boothWalls(k, x - 1.0, z - 1.0, x + 1.0, z + 1.0, M.paneling, b[1]);
-    k.box(x - 1.0, b[1] + 1.0, z - 1.0, x + 1.0, b[1] + 2.3, z - 0.98, M.glass, { glass: true, occlude: false });
-    k.box(x - 1.02, b[1] + 2.3, z - 1.02, x + 1.02, b[1] + 2.45, z + 1.02, M.woodDark, { collide: true });
+    glassBooth(k, x - 1.0, z - 1.0, x + 1.0, z + 1.0, b[1], tint(M.paneling, '#6a4a2e', { wear: 0.7 })); k.collider({ c: [x, b[1] + 2.38, z], h: [1.02, 0.07, 1.02], yaw: 0 });
     k.slot('dispatcher', x, b[1], z, Math.PI);
     k.marker('service', x, b[1], z - 1.5, 'glass dispatch booth');
   },
@@ -230,9 +230,9 @@ export const CONTENT_HEROES: Record<string, { base: (c: GenCtx) => void; width: 
   'interior.telegraph_office': { base: SR.genOfficeBase, width: 7, cond: 2 },
   'interior.velvet_moon_lobby': { base: genVelvetMoon, width: 10, cond: 0 },   // lobby, auditorium (child), projection booth
   'interior.beauty_shop': { base: (c) => R.genBarber(c, true), width: 5, cond: 1 },
-  'interior.carriers_garage': { base: Hl.genGarage, width: 12, cond: 1 },
+  'interior.carriers_garage': { base: genCarriers, width: 12, cond: 1 },
   'interior.kallis_salon': { base: (c) => R.genClothing(c, 'fur_showroom'), width: 8, cond: 3 },
-  'interior.iron_gate': { base: (c) => genDiner(c, false), width: 8, cond: 2 },
+  'interior.iron_gate': { base: genIronGate, width: 8, cond: 2 },
   'interior.herald_lunch_counter': { base: (c) => genDiner(c, false), width: 8, cond: 2 },
   'interior.hanyang_house': { base: (c) => genDiner(c, false), width: 7, cond: 3 },
   'interior.shamrock_rail': { base: genBar, width: 7, cond: 1 },
@@ -245,7 +245,7 @@ const SET_OF: Record<string, SetKind> = {
   'interior.teletrack': 'transit', 'interior.moss_barbers': 'shop', 'interior.corner_pocket': 'bar', 'interior.abend_bail': 'office',
   'interior.marty_back_room': 'shop', 'interior.krause_hardware': 'shop', 'interior.dukes_garage': 'workshop', 'interior.taxi_bureau': 'office',
   'interior.ticker_bureau': 'office', 'interior.telegraph_office': 'office', 'interior.beauty_shop': 'shop',
-  'interior.carriers_garage': 'workshop', 'interior.kallis_salon': 'shop', 'interior.iron_gate': 'bar', 'interior.herald_lunch_counter': 'bar',
+  'interior.kallis_salon': 'shop', 'interior.herald_lunch_counter': 'bar',
   'interior.hanyang_house': 'bar', 'interior.shamrock_rail': 'bar', 'interior.royal_cafeteria': 'bar', 'interior.feld_loft': 'workshop',
 };
 

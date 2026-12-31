@@ -99,7 +99,7 @@ export function chromeChair(k: Kit, f: Frame, seat: Mat = M.vinylRed) {
 }
 /** Diner/bar booth: two benches facing each other with a table, along local x width w (~1.2). Frame z points along the booth's length. */
 const WOOD_BOOTH = tint(M.woodDark, '#4a3020');
-export function booth(k: Kit, f: Frame, len: number, seat: Mat, table: Mat = M.formicaRed) {
+export function booth(k: Kit, f: Frame, len: number, seat: Mat, table: Mat = M.formicaRed, /** no napkins, ketchup and menu on its table: the room lays it */ bare = false) {
   if (!k.low && seat.pat === Pat.Vinyl) seat = { ...seat, p: 2 };
   const w = 1.15;
   for (const side of [-1, 1]) {
@@ -131,7 +131,8 @@ export function booth(k: Kit, f: Frame, len: number, seat: Mat, table: Mat = M.f
   }
   pbox(k, f, -w / 2 + 0.05, 0.72, 0.62, w / 2 - 0.05, 0.75, len - 0.62, table, { collide: true });
   if (!k.low) for (const [x0, z0, x1, z1] of [[-w / 2 + 0.046, 0.616, w / 2 - 0.046, 0.62], [-w / 2 + 0.046, len - 0.62, w / 2 - 0.046, len - 0.616], [-w / 2 + 0.046, 0.62, -w / 2 + 0.05, len - 0.62], [w / 2 - 0.05, 0.62, w / 2 - 0.046, len - 0.62]]) pbox(k, f, x0, 0.717, z0, x1, 0.752, z1, tint(M.chrome, '#9a978e'), { occlude: false });   // ribbed metal edge
-  pbox(k, f, -0.04, 0, len / 2 - 0.04, 0.04, 0.72, len / 2 + 0.04, M.chrome, { occlude: false });
+  pbox(k, f, -0.04, 0, len / 2 - 0.04, 0.04, 0.72, len / 2 + 0.04, bare ? tint(M.black, '#1a1918') : M.chrome, { occlude: false });
+  if (bare) return;
   // napkin dispenser, sugar, ketchup
   pbox(k, f, -0.45, 0.75, len / 2 - 0.06, -0.33, 0.88, len / 2 + 0.06, M.chrome);
   if (k.low) {

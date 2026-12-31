@@ -193,7 +193,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   }
   if (!theirs && recess === 0 && winTop - doorH > 0.4) {   // (over exteriors' doors the light and its bar are theirs too)
     k.box(a0, doorH + 0.08, 0.06, a1, winTop, 0.075, M.glass, { glass: true, occlude: false });
-    k.box(a0, doorH, 0.04, a1, doorH + 0.08, WALL_T, frame, { occlude: false });
+    k.box(a0, doorH, 0.04, a1, doorH + 0.08, WALL_T + 0.02, frame, { occlude: false });   // (2 cm proud: flush, it flickered with the wall over the door)
   }
   // the street door
   let doorZ = 0.12;

@@ -172,6 +172,11 @@ export function napkin(k: Kit, f: Frame, x: number, y: number, z: number, turn: 
   const c = Math.cos(turn), s = Math.sin(turn), P = (a: number, h: number, l: number): V3 => at(f, x + a * c + l * s, y + h, z - a * s + l * c), m = tint(M.paper, col), D = L * 0.47;
   for (const [h, up, d] of [[0.0012, 0, 0], [0.0032, 0.007, 0.006]]) { const r = [P(-L + d, h, D), P(L - d * 0.4, h + up * 0.3, D - d), P(0, h + up, -L * 0.65 + d)]; k.loft([r, r.map((p) => [p[0], p[1] + 0.0012, p[2]] as V3)], m, { capStart: true, capEnd: true, flip: true }); }
 }
+/** a napkin folded in three beside a plate: its layers a little open along one side, the cloth not quite straight */
+export function foldedNapkin(k: Kit, f: Frame, x: number, y: number, z: number, turn: number, col = '#e9e3d2', w = 0.031, l = 0.076) {
+  const c = Math.cos(turn), s = Math.sin(turn), P = (a: number, h: number, b: number): V3 => at(f, x + a * c + b * s, y + h, z - a * s + b * c), m = { ...tint(M.paper, col), pat: Pat.Fabric, p: 0 } as Mat;
+  for (const [h, i, d] of [[0.0005, 0, 0.0016], [0.0022, 0.0016, -0.001], [0.0039, 0.0008, 0.002]]) { const r = (e: number, up: number) => [P(w - i - e, h + up, l - e), P(w - i - e, h + up, -l + e), P(-w + d + e, h + up * 1.5, -l + 0.001 + e), P(-w + d + e, h + up * 1.3, l - 0.0015 - e)]; k.loft([r(0, 0), r(0, 0.0011), r(0.0008, 0.0016)], m, { capEnd: true, flip: true }); }
+}
 /** an enamel water pitcher, its rim and handle dark blue */
 export function pitcher(k: Kit, f: Frame, x: number, y: number, z: number, turn = 0) {
   const E = tint(M.porcelain, '#e6e2d4'), B = tint(M.porcelain, '#23365a'), S = k.low ? 12 : 30, c = Math.cos(turn), s = Math.sin(turn), p = (a: number, h: number): V3 => at(f, x + a * c, y + h, z - a * s);

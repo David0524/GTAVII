@@ -598,6 +598,11 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
     If(id.equal(25), () => { col.assign(c.mul(noise2(uvv.mul(30)).mul(0.08).add(0.95))); });
     // 26 wood
     If(id.equal(26), () => { col.assign(c.mul(sin(uvv.x.mul(30).add(noise2(uvv.mul(vec2(3, 30))).mul(4))).mul(0.07).add(1))); });
+    // 26, variant 1: a varnished birch door, the grain upright and fine as it is on a cabinet (the plain one is plank wide)
+    If(id.equal(26).and(variant.greaterThan(0.5)), () => {
+      const near = float(1).sub(smoothstep(0.003, 0.012, length(fwidth(uvv)))), bend = noise2(uvv.mul(vec2(3.1, 1.1))), fine = noise2(vec2(uvv.x.mul(210).add(bend.mul(5)), uvv.y.mul(7))).sub(0.5), arc = sin(uvv.x.add(bend.mul(0.085)).mul(165)).mul(noise2(uvv.mul(vec2(9, 0.8))));
+      col.assign(c.mul(fine.mul(0.2).add(arc.mul(0.07)).mul(near).add(noise2(uvv.mul(vec2(7, 0.7))).mul(0.12)).add(0.94)));
+    });
     // filtering: fade each pattern's detail toward its mean as its smallest feature nears pixel size
     const fw = length(fwidth(uvv));
     const FEAT: [number, number][] = [[2, 0.026], [3, 0.012], [4, 0.017], [5, 0.02], [6, 0.03], [7, 0.008], [9, 0.03], [10, 0.012], [11, 0.01], [12, 0.008], [14, 0.04], [15, 0.02], [18, 0.012], [21, 0.012], [22, 0.045], [24, 0.008]];
@@ -636,7 +641,7 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       [5, 'terrazzo', 0.5, 1, () => variant.lessThan(0.5)], [5, 'terrazzo', 0.32, 1, () => variant.greaterThan(0.5).and(variant.lessThan(1.5))], [10, 'plaster_painted', 1.2, 0, () => variant.greaterThan(1.5)], [11, 'wood_paneling', 1.0, 0, null],
       [14, 'leather_worn', 0.2, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
       [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],
-      [26, 'wood_paneling', 0.8, 0, null], [43, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
+      [26, 'wood_paneling', 0.8, 0, () => variant.lessThan(0.5)], [43, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
       [3, 'wood_planks_good', 1.5, 1, () => pat.z.lessThan(0.55).and(variant.lessThan(0.5))], [3, 'wood_planks_worn', 1.5, 1, () => pat.z.greaterThanEqual(0.55).and(variant.lessThan(0.5))], [3, 'wood_paneling', 0.9, 0, () => variant.greaterThan(0.5)],
       // Ultra only (slotIndex is -1 elsewhere, so these entries drop out): later entries win
       [5, 'marble_beige', 2.6, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 5.2, 1, () => variant.greaterThan(2.5).and(variant.lessThan(3.5))],

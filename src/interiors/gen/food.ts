@@ -90,7 +90,7 @@ function backDoors(c: GenCtx, f: Frame, len: number, kind: 'diner' | 'bar' | 'de
     if (v < 0.45) LC.plateStack(k, f, x, 0.92, 0.12, 5 + Math.floor(v * 25)); else if (v < 0.75) LC.glassesDry(k, f, x, 0.92, 0.09); else { LC.plateStack(k, f, x, 0.92, 0.11, 6, 0.07); LC.plateStack(k, f, x + 0.17, 0.92, 0.13, 9, 0.07); }
   }
 }
-function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, zEnd: number, o: { seat: typeof M.vinylRed; top: typeof M.formicaCream; front: typeof M.formicaRed; backBar: 'diner' | 'bar' | 'deli'; aisle?: number }) {
+export function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, zEnd: number, o: { seat: typeof M.vinylRed; top: typeof M.formicaCream; front: typeof M.formicaRed; backBar: 'diner' | 'bar' | 'deli'; aisle?: number; /** false: no set over the bar */ tv?: boolean }) {
   const { k, r } = c;
   { const wx = side === 'x1' ? s.x1 : s.x0, reach = (o.backBar === 'bar' ? 0.5 : 0.62) + (o.aisle ?? 0.85) + 0.62 + 0.25; if (inDoorPath(s, wx, wx + (side === 'x1' ? -reach : reach))) zStart = Math.max(zStart, doorPath(s).z); }   // the run starts behind the door's path
   const len = zEnd - zStart; if (len < 1.2) { if (o.backBar !== 'deli') crossCounter(c, s, side, o); return; }
@@ -203,6 +203,7 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     }
     // beer taps on the counter
     for (let q = 0; q < 3; q++) { const z = zStart + len * 0.4 + q * 0.18; k.cyl(counterFrontX - sx * 0.45, 1.07, z, 0.015, 0.3, M.chrome, 6); k.box(counterFrontX - sx * 0.45 - 0.02, 1.3, z - 0.02, counterFrontX - sx * 0.45 + 0.02, 1.42, z + 0.02, M.black, { occlude: false }); }
+    if (o.tv === false) return;
     // TV on a high shelf in the corner
     const tf = wallFrame(s, side, along0 + len - 0.5, 0.45);
     P.pbox(k, tf, -0.05, 2.25, 0, 0.6, 2.28, 0.45, M.woodDark, { occlude: false });
