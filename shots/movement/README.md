@@ -46,6 +46,15 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 - Faults seen in it that belong to the clothes: small white slits in the purple jacket's sleeve, bits of the blue shirt through the mustard jacket's shoulder, ragged cuff edges.
 - `Character.eat(place, told)`; drawn without the game by `tools/characters/meal-sheet.ts` and `.py`.
 
+## A shot in the street (31 December)
+
+- `shot_in_the_street.mp4` (9 s, 30 frames a second, High, WebGL2, clear) and `shot_in_the_street_sheet.jpg`: the game's own passers-by, not staged; one second in, the film script tells the sim that a gun was fired there (`sim.emit gunfire`; nobody is seen shooting). They duck, put up their hands, crouch under a briefcase; some walk off. Movement 4f87d613b with the car doors.
+- An earlier take where nobody reacted had used the wrong call (`sim.street` with a shot counts only for whom it hits). All frames were looked at, small; four large.
+
+## Delphine on the sidewalk (31 December)
+
+- `delphine_talk.mp4` (18 s, same settings) and `delphine_talk_sheet.jpg`: she walks up, stops, listens, answers. Staged: both were placed and told what to do. All frames were looked at, small.
+
 ## Onto a stool and off again (31 December)
 
 - `stool.mp4` (14.3 s, 30 frames a second, High, WebGL2) and `stool_sheet.jpg`: a man walks into Mercy's, backs onto a stool beside another guest, turns to the counter, sits, turns out again, gets up and walks on. Movement 4f87d613b with integration 4ce397cad merged; the three people were placed and told what to do, nobody in the game does this by himself yet. All 428 frames were looked at, small.
