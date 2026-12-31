@@ -16,3 +16,11 @@ const sheet = (id: string, S: Grid, host: [number, number]): BuildingSpec => { c
       for (let j = 0; j + 1 < S.nz; j++) for (let i = 0; i + 1 < S.nx; i++) if ((on(i, j) ? 1 : 0) + (on(i + 1, j) ? 1 : 0) + (on(i, j + 1) ? 1 : 0) + (on(i + 1, j + 1) ? 1 : 0) > 1) { const a = v(i, j), b = v(i + 1, j), d = v(i, j + 1), e = v(i + 1, j + 1); B.idx.push(a, d, e, a, e, b); } } }; };
 const HOST: [number, number] = [-605, -1850];
 export const STREET_LIGHT: BuildingSpec[] = [sheet('ts_light_42', s42, [-606, -1590]), sheet('ts_light_43', s43, [-606, -1667]), sheet('ts_light_44', s44, [-606, -1750]), sheet('ts_light_45', s45, HOST), sheet('ts_light_46', s46, HOST), sheet('ts_light_47', s47, HOST)];
+let grids: { S: Grid; c: Uint8Array }[] | null = null;
+/** how bright the ground is made by the signs at a place in Times Square, 0 outside: what road or sidewalk throws back (color of the sheet above, 0 to about 0.12 a channel), as one number. For whoever sets
+ *  the eye's opening at night: the square is a bright place, though the baked light does not know its signs yet */
+export function signLightAt(x: number, z: number): number {
+  grids ??= [s42, s43, s44, s45, s46, s47].map((S) => ({ S, c: Uint8Array.from(atob(S.c), (q) => q.charCodeAt(0)) }));
+  for (const { S, c } of grids) { const u = (x - S.x0) / STEP, v = (z - S.z0) / STEP; if (u < 0 || v < 0 || u > S.nx - 1 || v > S.nz - 1) continue; const i = Math.round(u), j = Math.round(v), k = (j * S.nx + i) * 3; return [0.2126, 0.7152, 0.0722].reduce((n, w, e) => n + w * (c[k + e] / 255) ** 2 * FULL, 0); }
+  return 0;
+}
