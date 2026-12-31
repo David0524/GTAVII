@@ -44,6 +44,8 @@ Run f15 (set 66, room light off): both faces readable by the compressors again, 
 | i3 (set 69) | M1 to M4 | M1, M3, M4 whole; M2 one skip | The elevator stood still for the bot: with the drawing off the game pauses by itself; with the picture on it arrives (probe). M3 and M4 pictures still to be judged |
 | h15b (set 71) | M15 | does not count | The bot could not drive up to the new ice man on the sidewalk and jumped the car; it gets out and walks now |
 | i2 (set 67) | M1, first of four | 10 of 10, no jump | Mr. Lefkowitz runs as himself. A door leaf before Mrs. Pruitt in her first line of the last scene: with UI logic |
+| j1 (set 72) | M1, M2 of one new game | both whole, no step skipped, elevator with the keys, defeat and Retry in o4b; M3, M4 going | Mayhew at his side to 31st St. The offer stood before a bare gray shop front: moved to the bar's window. M2 l4: Teddy before Mrs. Pruitt (m2_j1_teddy_before_pruitt), with UI logic. Heads bald on Low: hair's cure is in set 73 |
+| k15 (set 72) | M15 | whole, with one fight and one drive lost; defeat, Retry, quit in o7, Continue | Does not count. Nick bought the ice at the wheel, the ice man never seen (m15_k15_ice_from_car): he must get out now. The truck was "lost" at 117 m while he drove round a one-way block (m15_k15_lost_truck): 200 m now. Exposure still open |
 
 Full suite on 1efae0732: 2815 tests, 2 failures, both known (skin through clothing; 30 old names).
 
@@ -56,6 +58,8 @@ Full suite on 1efae0732: 2815 tests, 2 failures, both known (skin through clothi
 | M2 o4c, after losing the corridor fight and Retry | The marker led to Mr. Hollis inside 1112, the scene waited for Teddy in the corridor, nobody spoke for 286 game s (g1, frame m2_g1_hollis_not_at_door). He was placed while the house was not built again | Cured in CastStage.ts with tests and seen in i2: lost on purpose, Retry, won, he talks at his door and the elevator is free (m2_i2_hollis_after_retry, m2_i2_hollis_door_way_free) |
 | M3 to M4 | M3 ends about 4 AM, M4 opens at 8 AM the same day | "Wait until then" card with place and hour seen in i1 |
 | M15 o7, ice truck | "Lead the ice truck": lead it or follow it? | Both work now |
+| M1 o2, walk with Mayhew | Coffee first, or past 24th St on the far sidewalk: Mayhew stayed behind for good, the marker went back to 24th (playtest B44) | 7c822f16a; the same path is being played |
+| M15 o6b, looters | Four men with bats begin one to two metres from Nick; the bot lost one of two tries (110 health gone in 10 s) | Open, to watch in the next runs |
 
 ## To play again after others' changes
 
