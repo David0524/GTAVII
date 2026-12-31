@@ -45,6 +45,12 @@ ROWS = '''
 920001|620 Eighth Avenue|PARCELS|BACK BY SIX|PARCELS CHECKED 25¢
 900054|24 East 42nd Street|HABERDASHER|SPARE COLLAR|HABERDASHER
 984|566 Ninth Avenue|LUNCH|LUNCH, PERIOD|NO SUBSTITUTIONS
+-|Sixth Avenue, W 42nd to W 43rd St|STEAK AND BREW|RARE TO NEVER|STEAK · BEER · MOSTLY BEER
+-|Sixth Avenue, W 42nd to W 43rd St|STATE OF MIND|*INK ON YOUR HANDS|NEWS · MAGAZINES
+-|Sixth Avenue, W 42nd to W 43rd St|BARGAIN SPOT|ONE SMALL FLAW|EVERYTHING REDUCED
+-|Sixth Avenue, W 42nd to W 43rd St|WORTH A LOOK|WORTH A LOOK|NOT MUCH MORE
+-|West 42nd Street, between 319 and 361|EAGLE EYE SUPPLY CO|*TWO LEFT GLOVES|WORK CLOTHES · TOOLS
+-|West 42nd Street, corner of Ninth Avenue|THE LAST STOP|MISSED MY BUS|BAR · NEXT ONE'S AT SIX
 '''
 have, err, L = {}, [], []
 def walk(o, f):
@@ -62,7 +68,7 @@ for l in ROWS.strip().split("\n"):
     if s.lower() in have or s in [x["sign"] for x in L]: err.append(f"used: {s} ({have.get(s.lower())})")
     m = difflib.get_close_matches(s.lower(), have, 1, 0.82)
     if m: err.append(f"like: {s} / {m[0]} ({have[m[0]]})")
-    L.append({"id": "shopsign.42_" + re.sub(r"[^a-z0-9]+", "_", s.lower().replace("'", "")).strip("_"), "mapIds": [int(h)], "address": a, "replaces": t, "sign": s, "small": w})
+    L.append({"id": "shopsign.42_" + re.sub(r"[^a-z0-9]+", "_", s.lower().replace("'", "")).strip("_"), "mapIds": [] if h == "-" else [int(h)], "address": a, "replaces": t, "sign": s, "small": w})
 out = json.dumps({"_note": "Built by narrative/tools/build_42nd.py; edit there. Invented names for shops that carried only a trade. `replaces` is the trade word on that house's front today. Trades are guesses except at 636 and 660 Eighth Avenue, where exteriors 4 found them on photographs. Every other trade-only sign of the list stays plain.", "shops": L}, ensure_ascii=False, indent=1) + "\n"
 if "--check" in sys.argv: err += [f"{F.name} is out of date"] * (not F.exists() or F.read_text() != out)
 elif not err: F.write_text(out)
