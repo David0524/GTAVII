@@ -46,6 +46,52 @@
  },
  {
   "lot": {
+   "1974": "1-799-1 (north part)",
+   "today": "1-799-1"
+  },
+  "gameId": 1234,
+  "address": "about 229 Seventh Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 8.2,
+  "heightSource": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Shop",
+  "front": {
+   "seventhAvenue": "Low shop beside the corner house, an awning with a round front; nothing taller stands here in the 1980s photograph, where wooden scaffolding shows above it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 1",
+    "date": "1983-88",
+    "shows": "At the edge of the photograph",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "One or two floors in 1974",
+   "What the scaffolding belonged to"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has 8.2 m here, which fits a low building.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1980"
+  },
+  "records": []
+ },
+ {
+  "lot": {
    "1974": "1-799-3",
    "today": "1-799-3"
   },

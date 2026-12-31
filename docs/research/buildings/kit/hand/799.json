@@ -19,6 +19,10 @@
   "wall": "brick",
   "window": "single"
  },
+ "1 (north part)": {
+  "crown": "plain parapet",
+  "grade.crown": "D"
+ },
  "10": {
   "bays": 2,
   "color": "white",

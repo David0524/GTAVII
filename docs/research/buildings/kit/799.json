@@ -52,6 +52,52 @@
    "words": "the same upright window strips"
   }
  },
+ "1 (north part)": {
+  "ids": [
+   1234
+  ],
+  "record": "799",
+  "address": "about 229 Seventh Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 1,
+  "height": 8.2,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "seventhAvenue: Low shop beside the corner house, an awning with a round front; nothing taller stands here in the 1980s photograph, where wooden scaffolding shows above it.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": "D",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
  "3": {
   "ids": [
    1233

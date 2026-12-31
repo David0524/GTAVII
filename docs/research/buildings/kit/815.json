@@ -336,6 +336,55 @@
   "assumed": [],
   "verdict": "wrong front"
  },
+ "42 (assumed)": {
+  "ids": [
+   1207
+  ],
+  "record": "815",
+  "address": "about 106-108 West 40th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": 22.7,
+  "bays": null,
+  "window": "triple",
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "masonry",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west40th: Pale tan front with wide window groups and a dark cornice, as high as the lower ledges of the tower beside it.",
+  "newestPicture": 1930,
+  "pictures": [
+   1930
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "D",
+   "wall": "D",
+   "color": "C",
+   "crown": "C",
+   "ground": null,
+   "crownColor": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
  "46": {
   "ids": [
    2214

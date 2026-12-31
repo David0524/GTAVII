@@ -345,6 +345,51 @@
  },
  {
   "lot": {
+   "1974": "1-753-7 (assumed)",
+   "today": "1-753-7"
+  },
+  "gameId": 613,
+  "address": "about 357 West 29th Street, next to 355",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 16.1,
+  "storeys": "about 5 or 6",
+  "footprint": null,
+  "use": "House of flats",
+  "front": {
+   "west29th": "Dark brick house of about the same height as 355, dark cornice, plain windows; lower than the tall house west of it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 8",
+    "date": "1983-88",
+    "shows": "At the edge of the photograph",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number",
+   "Window count: seen only at the edge of two photographs"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has 16.1 m here, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1977"
+  }
+ },
+ {
+  "lot": {
    "1974": "1-753-10",
    "today": "1-753-10"
   },

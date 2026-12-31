@@ -24746,6 +24746,40 @@
 ]
 },
 {
+"id": 613,
+"address": "about 357 West 29th Street",
+"street": 29,
+"side": "W",
+"ave": 0,
+"no": 357,
+"storeys": 5,
+"wall": "brown",
+"conf": "C",
+"crown": "plain",
+"trim": "dark",
+"window": "single",
+"height": 16.1,
+"color": "brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": null,
+"window": "D",
+"wall": "D",
+"color": "D",
+"crown": "C",
+"ground": null,
+"crownColor": "C"
+},
+"record": "753/7 (assumed)",
+"words": "west29th: Dark brick house of about the same height as 355, dark cornice, plain windows; lower than the tall house west of it.",
+"blank": [
+"bays",
+"heads",
+"ground"
+]
+},
+{
 "id": 3681,
 "address": "351 West 29th Street",
 "street": 29,
@@ -55101,6 +55135,41 @@
 "words": "west29th: Gray-tan brick loft: a two-story pale stone base with tall arched or flat-headed piers, above it brick piers with grouped windows, no setbacks."
 },
 {
+"id": 2629,
+"address": "about 147-149 West 29th Street",
+"street": 29,
+"side": "W",
+"ave": 0,
+"no": 147,
+"storeys": 6,
+"wall": "cream",
+"conf": "C",
+"bays": 5,
+"fire": "one",
+"crown": "plain",
+"trim": "dark",
+"window": "single",
+"height": 17.0,
+"color": "cream",
+"shade": "light",
+"fireAt": "1-2",
+"material": "stucco",
+"grades": {
+"shape": "D",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": null,
+"crownColor": "C"
+},
+"record": "805/87 (W 29th side)",
+"words": "west29th: Cream painted masonry, plain single windows with no frames, dark cornice; at its west end iron balconies and stairs over several windows.",
+"blank": [
+"ground"
+]
+},
+{
 "id": 3024,
 "address": "135 West 29th Street",
 "street": 29,
@@ -59422,6 +59491,44 @@
 ]
 },
 {
+"id": 1207,
+"address": "about 106-108 West 40th Street",
+"street": 40,
+"side": "W",
+"ave": 0,
+"no": 106,
+"storeys": 5,
+"wall": "tan",
+"conf": "C",
+"crown": "plain",
+"trim": "dark",
+"wide": true,
+"window": "triple",
+"windowSome": [
+"wide"
+],
+"height": 22.7,
+"color": "tan",
+"shade": "middle",
+"material": "masonry",
+"grades": {
+"shape": null,
+"window": "D",
+"wall": "D",
+"color": "C",
+"crown": "C",
+"ground": null,
+"crownColor": "C"
+},
+"record": "815/42 (assumed)",
+"words": "west40th: Pale tan front with wide window groups and a dark cornice, as high as the lower ledges of the tower beside it.",
+"blank": [
+"bays",
+"heads",
+"ground"
+]
+},
+{
 "id": 2214,
 "address": "1424-1432 Broadway (1430)",
 "street": 0,
@@ -63358,6 +63465,13 @@
 2435
 ],
 "about 125 West 22nd Street (now part of 125 West 22nd)",
+"storeys 1"
+],
+[
+[
+1234
+],
+"about 229 Seventh Avenue",
 "storeys 1"
 ],
 [

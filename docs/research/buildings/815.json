@@ -427,6 +427,53 @@
  },
  {
   "lot": {
+   "1974": "1-815-42 (assumed)",
+   "today": "1-815-42"
+  },
+  "gameId": 1207,
+  "address": "about 106-108 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 22.7,
+  "heightSource": null,
+  "storeys": "about 5 or 6",
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west40th": "Pale tan front with wide window groups and a dark cornice, as high as the lower ledges of the tower beside it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#712679f-a",
+    "archive": "New York Public Library, Milstein collection, shown by OldNYC",
+    "callNumber": "712679f-a",
+    "date": "28 February 1930",
+    "shows": "At the edge of the photograph",
+    "rights": "rights not checked; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number",
+   "Exact story count",
+   "Only its west edge is seen"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has 22.7 m here, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "The older photograph is from before 1941 and the 1980s view from after 1974: shape and masonry are safe, the lowest floors, shop fronts and signs of 1974 are not.",
+  "builtOrAltered1974to1985": {
+   "altered": "1974"
+  }
+ },
+ {
+  "lot": {
    "1974": "1-815-46",
    "today": "1-815-46"
   },

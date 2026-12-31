@@ -307,6 +307,49 @@
  },
  {
   "lot": {
+   "1974": "1-805-87 (W 29th side)",
+   "today": "1-805-87"
+  },
+  "gameId": 2629,
+  "address": "about 147-149 West 29th Street, back front of 140-142 West 30th",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 17.0,
+  "heightSource": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west29th": "Cream painted masonry, plain single windows with no frames, dark cornice; at its west end iron balconies and stairs over several windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00805/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 805 lot 17",
+    "date": "1983-88",
+    "shows": "At the edge of the photograph",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number",
+   "That it is the same building as 140-142 West 30th is taken from the tax lot, the color and the cornice"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has 17.0 m here, as on the W 30th side of the same house.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
    "1974": "1-805-19",
    "today": "1-805-19"
   },

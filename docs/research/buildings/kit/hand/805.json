@@ -266,6 +266,24 @@
   "wall": "brick",
   "window": "single"
  },
+ "87 (W 29th side)": {
+  "bays": 5,
+  "color": "cream",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "fireAt": "1-2",
+  "fireEscape": true,
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.crownColor": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "heads": "none",
+  "shade": "light",
+  "wall": "stucco",
+  "window": "single"
+ },
  "94": {
   "bays": 9,
   "color": "brown",

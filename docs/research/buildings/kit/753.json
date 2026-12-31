@@ -374,6 +374,53 @@
   "verdict": "not compared",
   "note": "bay-fronted tower part, pale stone bands"
  },
+ "7 (assumed)": {
+  "ids": [
+   613
+  ],
+  "record": "753",
+  "address": "about 357 West 29th Street, next to 355",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": 16.1,
+  "bays": null,
+  "window": "single",
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "brown",
+  "shade": "dark",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west29th: Dark brick house of about the same height as 355, dark cornice, plain windows; lower than the tall house west of it.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "D",
+   "wall": "D",
+   "color": "D",
+   "crown": "C",
+   "ground": null,
+   "crownColor": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
  "10": {
   "ids": [
    3681

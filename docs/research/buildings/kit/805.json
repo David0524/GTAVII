@@ -354,6 +354,54 @@
   "bands": "ledge over the third floor",
   "trait": "pale stone piers with rounded upper corners at the base, twin of 135 and 129"
  },
+ "87 (W 29th side)": {
+  "ids": [
+   2629
+  ],
+  "record": "805",
+  "address": "about 147-149 West 29th Street, back front of 140-142 West 30th",
+  "covers": null,
+  "kind": "house",
+  "storeys": 6,
+  "height": 17.0,
+  "bays": 5,
+  "window": "single",
+  "windowSome": null,
+  "second": null,
+  "wall": "stucco",
+  "painted": true,
+  "color": "cream",
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": "none",
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west29th: Cream painted masonry, plain single windows with no frames, dark cornice; at its west end iron balconies and stairs over several windows.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "D",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": null,
+   "crownColor": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared",
+  "fireAt": "1-2"
+ },
  "19": {
   "ids": [
    3024

@@ -79,6 +79,19 @@
   "wall": "terracotta",
   "window": "triple"
  },
+ "42 (assumed)": {
+  "color": "tan",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.crownColor": "C",
+  "grade.wall": "D",
+  "grade.window": "D",
+  "shade": "middle",
+  "wall": "masonry",
+  "window": "triple"
+ },
  "46": {
   "color": "light gray",
   "crown": "plain parapet",

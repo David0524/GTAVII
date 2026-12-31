@@ -678,6 +678,19 @@
   "wall": "brick",
   "window": "single"
  },
+ "7 (assumed)": {
+  "color": "brown",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "grade.color": "D",
+  "grade.crown": "C",
+  "grade.crownColor": "C",
+  "grade.wall": "D",
+  "grade.window": "D",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "single"
+ },
  "71": {
   "bays": 2,
   "color": "red",
