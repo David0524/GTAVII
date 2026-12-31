@@ -419,9 +419,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const tl = (k: number): N => hash(pane.mul(3).add(k)).sub(0.5).mul(0.05), bel: N = sin(py.mul(3.1).add(pane)).mul(0.006);
       m.normalNode = normalize(T.cameraViewMatrix.mul(T.vec4(n.add(t.mul(tl(11).add(px.mul(0.012)))).add(vec3(0, 1, 0).mul(tl(12).add(bel))), 0)).xyz);
     }
+    let plate: N = null; // what shop glass lays over its room
     if (hasStreetMirror()) { // the real street in the pane (render/own/mirrors.ts), each a little out of true; where no picture is there yet, the drawn one above
-      const k = (q: number): N => hash(floor(seed.mul(997)).mul(3).add(q)).sub(0.5).mul(isShop ? 0.006 : 0.05), nW: N = normalize(n.add(t.mul(k(11))).add(vec3(0, 1, 0).mul(k(12))));
-      const real: N = streetMirror(T.reflect(normalize(positionWorld.sub(T.cameraPosition)), nW), positionWorld, isShop ? float(0) : float(0.3)); refl = mix(refl, real.rgb.mul(isShop ? 1 : 0.6), real.a); m.aoNode = (m.aoNode ? (m.aoNode as N) : float(1)).mul(float(1).sub(real.a.mul(0.9)));
+      const k = (q: number): N => hash(floor(seed.mul(997)).mul(3).add(q)).sub(0.5).mul(isShop ? 0.006 : 0.05), bend: N = isShop ? sin(py.mul(2.3).add(seed.mul(40))).mul(0.006) : float(0) /* drawn plate glass is never flat */, nW: N = normalize(n.add(t.mul(k(11).add(bend))).add(vec3(0, 1, 0).mul(k(12).add(bend))));
+      const real: N = streetMirror(T.reflect(normalize(positionWorld.sub(T.cameraPosition)), nW), positionWorld, isShop ? float(0) : float(0.3)); refl = mix(refl, real.rgb.mul(isShop ? 1 : 0.6), real.a); if (isShop) plate = real.rgb.mul(real.a).mul(F.mul(2).div(F.add(1))); m.aoNode = (m.aoNode ? (m.aoNode as N) : float(1)).mul(float(1).sub(real.a.mul(0.9)));
     }
     // 1974 window grime: a grey film, heavier toward the bottom of the pane
     const dirt: N = float(0.12).add(smoothstep(0.6, 0, py).mul(0.12));
@@ -432,7 +433,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const cav: N = smoothstep(0, 0.14, min(halfW.sub(abs(px)), py)).mul(0.45).add(0.55);
     // shops: shopRoomNode already carries the glass reflection (the street mirrored, fresnel-weighted): no second layer,
     // and a lighter dirt film so it reads (oversight: the day reflection was missing on the shop glass)
-    const glassOut: N = isShop ? interior : mix(interior, refl, F.mul(2).div(F.add(1))); // two faces of glass: 8% head-on
+    const glassOut: N = isShop ? (plate ? interior.add(plate) : interior) : mix(interior, refl, F.mul(2).div(F.add(1))); // two faces of glass: 8% head-on
     m.emissiveNode = mix(glassOut, vec3(0.03, 0.03, 0.028).mul(Eamb.x.mul(10).add(lit.mul(0.6))), dirt.mul(isShop ? float(0.5) : mix(float(0.4), float(1), ctx.lightsOn))).mul(isShop ? cav.mul(0.5).add(0.5) : cav);
     if (!isShop) {
       // painted over: a washroom, a stockroom, a floor nobody rents; the lower sash more often than both. House paint on glass, brushed, in the wall's own light
