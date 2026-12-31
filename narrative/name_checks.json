@@ -7518,6 +7518,22 @@
    "link": "",
    "query": "\"Missed The 5:49\" New York",
    "query2": "\"Missed The 5:49\" bar near Penn Station"
+  },
+  {
+   "name": "PRIME RUMORS BEEF CO",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Prime Rumors\" New York business",
+   "query2": "\"Prime Rumors\" beef OR butcher OR steakhouse"
+  },
+  {
+   "name": "HACK OWNERS HALL",
+   "verdict": "clear",
+   "found": "Metropolitan Taxicab Board of Trade: the real fleet owners' body, no likeness in the name",
+   "link": "",
+   "query": "\"Hack Owners Hall\" New York taxi",
+   "query2": "\"hack owners\" association OR union OR benevolent New York taxi 1970s"
   }
  ]
 }

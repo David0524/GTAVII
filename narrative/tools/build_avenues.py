@@ -72,6 +72,8 @@ W 24th St|one-story bank branch|later|OLD GUILDER SAVINGS|A DIME FOR EVERY DOLLA
 543|butcher|firm|BLOCK & TACKLEY MEATS|SOUP BONES 10¢ · FOR SOUP
 545|Italian bakery|firm|PANETTERIA ALBADORO|SFOGLIATELLE SATURDAYS · LINE FORMS LEFT
 547|plain fruit market|firm|BRUISED BUT SWEET|NO SIGNS. NO SONG. JUST FRUIT
+573|wholesale meat|open|PRIME RUMORS BEEF CO|SIDES. HALVES. LEFTOVERS
+577-579|taxi owners' hall|open|HACK OWNERS HALL|MEMBERS PARK ELSEWHERE
 594|pizza|later|THE SECOND SLICE|NOBODY STOPS AT ONE
 596|delicatessen|later|STAGEHANDS' DELI|SOUP BEFORE EIGHT
 614-616|furniture|later|SPRING BACK SOFAS|SPRINGS TESTED BY COUSINS
@@ -119,7 +121,7 @@ err += [f"long: {x['sign']} / {x['small']}" for x in shops if len(x["sign"]) > 2
 if "--real" in sys.argv:
     text = Path(sys.argv[2]).read_text().upper(); W = set(re.findall(r"[A-ZÀ-Ý]{5,}", re.sub(r"HTTPS?://\S+", lambda m: m.group().replace("-", " "), text)))
     print("  words also in the research:", sorted({w for n in seen for w in re.findall(r"[A-ZÀ-Ý]{5,}", n)} & W))
-out = json.dumps({"_note": "Built by narrative/tools/build_avenues.py; edit there. One shop for each address whose trade the research knows. All names invented. `sure`: firm = proven for 1974, likely, later = the trade is known from the 1980s only. `sign` goes over the shop, `small` on glass or awning; a `small` in lower case describes the look and isn't lettered. Where a story place already stands, the story place wins.", "shops": shops, "cinema": CINEMA}, ensure_ascii=False, indent=1) + "\n"
+out = json.dumps({"_note": "Built by narrative/tools/build_avenues.py; edit there. One shop for each address whose trade the research knows. All names invented. `sure`: firm = proven for 1974, likely, later = the trade is known from the 1980s only, open = our guess. `sign` goes over the shop, `small` on glass or awning; a `small` in lower case describes the look and isn't lettered. Where a story place already stands, the story place wins.", "shops": shops, "cinema": CINEMA}, ensure_ascii=False, indent=1) + "\n"
 if "--check" in sys.argv: err += ["signs_avenues.json is out of date"] if not F.exists() or F.read_text() != out else []
 elif not err: F.write_text(out)
 print(*err, sep="\n"); print(f"avenues: {len(shops)} shops; {len(err)} errors"); sys.exit(bool(err))

@@ -1,5 +1,5 @@
 {
- "_note": "Built by narrative/tools/build_avenues.py; edit there. One shop for each address whose trade the research knows. All names invented. `sure`: firm = proven for 1974, likely, later = the trade is known from the 1980s only. `sign` goes over the shop, `small` on glass or awning; a `small` in lower case describes the look and isn't lettered. Where a story place already stands, the story place wins.",
+ "_note": "Built by narrative/tools/build_avenues.py; edit there. One shop for each address whose trade the research knows. All names invented. `sure`: firm = proven for 1974, likely, later = the trade is known from the 1980s only, open = our guess. `sign` goes over the shop, `small` on glass or awning; a `small` in lower case describes the look and isn't lettered. Where a story place already stands, the story place wins.",
  "shops": [
   {
    "id": "shopsign.third_owner_thrift",
@@ -585,6 +585,24 @@
    "sure": "firm",
    "sign": "BRUISED BUT SWEET",
    "small": "NO SIGNS. NO SONG. JUST FRUIT"
+  },
+  {
+   "id": "shopsign.prime_rumors_beef_co",
+   "street": "9th Ave",
+   "address": "573",
+   "trade": "wholesale meat",
+   "sure": "open",
+   "sign": "PRIME RUMORS BEEF CO",
+   "small": "SIDES. HALVES. LEFTOVERS"
+  },
+  {
+   "id": "shopsign.hack_owners_hall",
+   "street": "9th Ave",
+   "address": "577-579",
+   "trade": "taxi owners' hall",
+   "sure": "open",
+   "sign": "HACK OWNERS HALL",
+   "small": "MEMBERS PARK ELSEWHERE"
   },
   {
    "id": "shopsign.the_second_slice",
