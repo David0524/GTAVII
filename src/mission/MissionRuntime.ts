@@ -1308,7 +1308,11 @@ export class MissionRuntime {
   }
   /** Whoever gives a job at a building's address but tells it in a room there waits in the room: Mr. Feld in his loft, not on the sidewalk below it. */
   /** Where a job begins: the door of the room its giver waits in. (Wurtz sits in the Arden's lobby, and the mark stood on the crossing 36 m from its door, with nobody there: M27) */
-  startSpot(m: MissionDef) { return this.where((m.start.type === 'talk' ? this.giverRoom(m) : null) ?? m.start.at ?? m.start.marker); }
+  startSpot(m: MissionDef) { return this.where((m.start.type === 'talk' ? this.giverRoom(m) : m.start.type === 'auto' ? this.firstRoom(m) : null) ?? m.start.at ?? m.start.marker); }
+  /** A job that begins by itself, its first step in a room of the place it names: at that room's door (M15's star stood at the hotel's corner, 44 m from the way in). */
+  private firstRoom(m: MissionDef): string | null {
+    const ref = m.objectives[0]?.marker, a = this.where(m.start.at), b = ref?.startsWith('interior.') && this.roomOf(ref) ? this.where(ref) : null; return a && b && Math.hypot(a.x - b.x, a.z - b.z) < 90 ? ref! : null;
+  }
   private giverRoom(m: MissionDef): string | null {
     const o = m.objectives[0], room = o?.type === 'dialogue' ? this.roomHere(m, 0) : null, st = room ? this.host.staging?.(m.id, o.id) : null, a = this.where(m.start.at), b = this.where(room ?? undefined);
     return room && this.host.room && a && b && Math.hypot(a.x - b.x, a.z - b.z) < 90 && (!st?.people || st.people.some((q) => q.who === m.start.who)) ? room : null;
