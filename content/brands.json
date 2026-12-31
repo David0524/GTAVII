@@ -2733,6 +2733,18 @@
         "goods": "ONIONS",
         "town": "BLACK DIRT COUNTRY, N.Y."
       }
+    },
+    {
+      "id": "brand.mcgroan_dull",
+      "real": "McGraw-Hill",
+      "name": "McGroan-Dull",
+      "category": "publisher of textbooks and trade magazines (rooftop letters)",
+      "similarity": 0.75,
+      "joke": "Schoolbooks and trade weeklies nobody ever finished. By the summer the publisher has moved out and the name is still on the roof.",
+      "art": "Rooftop letters McGROAN-DULL in plain ivory capitals of our own drawing, no stripe through or under them, unlit. Small over the street door in the same letters. A card in the door glass: WE HAVE MOVED. / DETAILS IN CHAPTER 9.",
+      "status": "new (exteriors 4's order, 31 Dec)",
+      "ids": [],
+      "livery": "WE HAVE MOVED. / DETAILS IN CHAPTER 9."
     }
   ],
   "flagged": [],

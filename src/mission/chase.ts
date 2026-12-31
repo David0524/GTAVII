@@ -86,6 +86,8 @@ export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: P
   // a driver who waits for him (M15's ice truck) set off from wherever it stood, his own car a block away and a one-way street between them: until he has
   // been behind him once he is not lost, only left; the same for a man on foot, who starts 18 m ahead (after Continue the player may stand anywhere)
   if (!c.had) { if (s.distance <= (c.spec.waits ? c.spec.waits * 1.2 : keep * 0.6)) c.had = true; else return s.distance > keep * (c.spec.waits ? LEFT : LEFT / 2) ? 'lost' : null; }
+  // he leads, and the other comes after him as fast as the traffic lets him: that is not losing him
+  const led = !!c.spec.waits && !!c.dest && Math.hypot(c.dest.x - player.x, c.dest.z - player.z) < Math.hypot(c.dest.x - s.x, c.dest.z - s.z) - 8; if (led && s.distance <= keep * LEFT * 2) { c.last = { x: s.x, z: s.z, t }; return null; }
   if (s.distance > keep * TAIL_SLACK || (s.distance > keep && s.unseenS > TAIL_UNSEEN_S)) return 'lost';
   if (!c.last || Math.hypot(c.last.x - s.x, c.last.z - s.z) > 0.6) c.last = { x: s.x, z: s.z, t };
   if (s.state === 'arrived' || (c.dest && Math.hypot(c.dest.x - s.x, c.dest.z - s.z) < 14)) c.thereT ??= t;

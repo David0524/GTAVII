@@ -9,7 +9,9 @@
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { corniceJoint, cresting, mansard, roofOf, shadowOf, tower, withFar, type Lod, type P2, type V3 } from './roofs';
+import { bell, corniceJoint, cresting, mansard, roofOf, shadowOf, withFar, type Lod, type P2, type V3 } from './roofs';
+import { hooded } from './grand';
+import { pierced, rect, type Skin } from './mason';
 import { drawSign, line } from './signs';
 
 const LIME: MatKey = 'limestone_smooth';
@@ -31,7 +33,7 @@ function blade(k: Kit, t: FacadeTools, oy: number, lod: Lod, a: P2, b: P2, s: nu
 // ---------------------------------------------------------------- Gilsey House
 const GA: P2 = [-185.69, -536.27], GB: P2 = [-179.86, -521.29], GC: P2 = [-176.33, -517.93], GD: P2 = [-161.8, -517.79], GE: P2 = [-156.33, -520.1], GF: P2 = [-134.12, -520.14], GG: P2 = [-134.26, -546.94], GH: P2 = [-161.91, -546.89], GI: P2 = [-176.31, -536.29];
 const GR: P2[] = [GA, GB, GC, GD, GE, GF, GG, GH, GI], GH_: number[] = [4.9, 4.3, 4.2, 4.1, 3.9], G_WALL = GH_.reduce((a, b) => a + b, 0), G_CORN = 1.3, G_MAN = 8.8, G_TOP = G_WALL + G_CORN + G_MAN;
-const RUST: V3 = [0.145, 0.105, 0.08], G_TINT: BuildingSpec['tint'] = { paint: RUST, slate: [0.75, 0.72, 0.72], stone: [0.4, 0.4, 0.42], shopfront: [0.6, 0.5, 0.45], brick: [0.55, 0.66, 0.78], brick_paint: [0.75, 0.62, 0.6] };
+const RUST: V3 = [0.096, 0.077, 0.064], G_TINT: BuildingSpec['tint'] = { paint: RUST, slate: [0.75, 0.72, 0.72], stone: [0.4, 0.4, 0.42], shopfront: [0.6, 0.5, 0.45], brick: [0.55, 0.66, 0.78], brick_paint: [0.75, 0.62, 0.6] };
 const gilsey: BuildingSpec = {
   id: 'tl_gilsey', name: 'Gilsey House', address: '1200 Broadway', gameId: 3313, bbox: boxOf(GR), seat: GR, tint: G_TINT, heads: 'hood', crown: 'bracket', blades: [], phase: 1, reveal: 0.36,
   floors: [{ kind: 'shop', h: GH_[0], mat: 'brick_paint', trim: 'paint', courseAbove: 0.35 }, ...[1, 2, 3].map((i): FloorSpec => ({ kind: 'single', h: GH_[i], mat: 'paint', trim: 'paint', w: 2.5, sill: 0.6, head: GH_[i] - 0.95, surround: false })), { kind: 'arched', h: GH_[4], mat: 'paint', trim: 'paint', w: 2.2, sill: 0.55, head: GH_[4] - 0.45, surround: false }],
@@ -60,11 +62,12 @@ const gilseyTop = part('tl_gilsey_top', gilsey, G_TOP, (k, oy, lod, t) => {
   const run = [GA, GB, GC, GD, GE, GF], y0 = G_WALL + G_CORN, q = mansard(k, oy, lod, t, run, y0, G_MAN, 1.9, { every: 3.5, rows: 2, w: 2.0, tall: 2.5, skip: (e) => e === 1 });
   for (const p of [GB, GC, GD, GE]) corniceJoint(k, oy, p, G_WALL, G_CORN, 1.0);
   // the corner tower: slate to a flat top with cresting, a hooded pair of windows, the clock over them
-  const { fr, L } = t.frameFor(GB, GC, oy), m = L / 2, yc = y0 + 7.6; tower(k, oy, lod, t, GB, GC, -0.9, L + 0.9, y0, G_MAN + 3.6, { deep: 6.2, draw: 1.5 });
+  const { fr, L } = t.frameFor(GB, GC, oy), m = L / 2, yc = y0 + 8.1; bell(k, oy, lod, t, GB, GC, -0.9, L + 0.9, y0, G_MAN + 3.9, 6.4, 1.6); k.f = fr; hooded(k, lod, t, m, y0 + 0.35, 2.5, 4.3, 0.35);
+  if (lod < 2) { k.resetState(); k.grime = 0.9; k.box('paint', m - 1.7, m + 1.7, y0 + 3.1, y0 + 3.45, 0, 0.75, ['back']); k.poly('paint', [[m - 1.75, y0 + 4.55, 0.6], [m + 1.75, y0 + 4.55, 0.6], [m, y0 + 5.6, 0.6]], [0, 0, 1]); for (const e of [-1, 1]) k.strip('paint', e < 0 ? [[m - 1.75, y0 + 4.55, 0.6], [m, y0 + 5.6, 0.6]] : [[m, y0 + 5.6, 0.6], [m + 1.75, y0 + 4.55, 0.6]], e < 0 ? [[m - 1.75, y0 + 4.55, -0.6], [m, y0 + 5.6, -0.6]] : [[m, y0 + 5.6, -0.6], [m + 1.75, y0 + 4.55, -0.6]]); for (const e of [-1.45, 1.45]) k.cyl('paint', m + e, 0.5, y0 + 0.3, y0 + 3.1, 0.13, 0.11, 8, [false, false]); }
   k.f = fr; k.resetState(); k.grime = 0.8; const rim: MatKey = 'paint'; k.lathe(rim, [m, yc, -0.95], [0, 0, 1], [[1.35, 0], [1.35, 0.55], [1.12, 0.62]], lod ? 16 : 24, [false, false]);
   k.col = [0.55, 0.52, 0.42]; k.lathe('globe', [m, yc, -0.42], [0, 0, 1], [[1.13, 0], [0.01, 0.005]], lod ? 16 : 24, [false, false]);
   k.col = [0.03, 0.03, 0.03]; if (lod < 2) for (const [an, r, w] of [[-0.98, 0.6, 0.09], [1.05, 0.9, 0.06]]) { const x = Math.sin(an) * r, y = Math.cos(an) * r, u = (Math.cos(an) * w) / 2, v = (Math.sin(an) * w) / 2; k.poly('roofkit', [[m - u, yc + v, -0.39], [m + u, yc - v, -0.39], [m + x + u, yc + y - v, -0.39], [m + x - u, yc + y + v, -0.39]], [0, 0, 1]); }
-  cresting(k, 0.5, L - 0.5, y0 + G_MAN + 4.0, -1.4, lod);
+  cresting(k, 0.4, L - 0.4, y0 + G_MAN + 3.9, -1.1, lod); if (lod < 2) { k.resetState(); k.grime = 0.7; for (let s = 0.4; s < L - 0.3; s += 0.42) { k.bar('iron', [s, y0 + G_MAN + 4.0, -1.1], [s, y0 + G_MAN + 5.0, -1.1], 0.03); k.bar('iron', [s, y0 + G_MAN + 4.62, -1.1], [s + 0.2, y0 + G_MAN + 4.85, -1.1], 0.025); } }
   // chimney piers through the mansard
   for (const [a, b, at] of [[GA, GB, [0.7, 5.5, 10.6]], [GC, GD, [13.6]], [GE, GF, [6.6, 15.4, 21.4]]] as [P2, P2, number[]][]) { k.f = t.frameFor(a, b, oy).fr; k.resetState(); k.grime = 0.8; for (const s of at) { k.box('paint', s - 0.45, s + 0.45, y0, y0 + G_MAN + 1.6, -1.6, 0.05, ['bottom']); if (lod < 2) k.box('paint', s - 0.6, s + 0.6, y0 + G_MAN + 1.6, y0 + G_MAN + 1.95, -1.75, 0.2, []); } }
   k.resetState(); roofOf(k, [...q, GG, GH, GI], oy + G_TOP - 0.15);
@@ -74,13 +77,42 @@ const gilseyTop = part('tl_gilsey_top', gilsey, G_TOP, (k, oy, lod, t) => {
 // ---------------------------------------------------------------- Hotel Breslin
 const BA: P2 = [-141.45, -499.94], BB: P2 = [-166.9, -499.94], BC: P2 = [-169.87, -494.73], BD: P2 = [-160.34, -469.88], BR: P2[] = [BB, [-168.58, -500.32], [-169.79, -499.69], [-170.71, -498.92], [-171.15, -497.27], [-170.83, -495.97], BC];
 const B_H = 49.1, bf = (B_H - 4.6 - 4.1 - 1.9) / 10, B_TINT: BuildingSpec['tint'] = { brick: [0.9, 0.82, 0.8], limestone: [0.84, 0.82, 0.78], [LIME]: [0.82, 0.8, 0.76], stone: [1.75, 1.95, 2.25], paint: [0.2, 0.24, 0.2], shopfront: [0.55, 0.45, 0.5] };
-const bFloors = (wall: MatKey): FloorSpec[] => [{ kind: 'shop', h: 4.6, mat: 'stone', trim: LIME, courseAbove: 0.3 }, { kind: 'single', h: 4.1, mat: 'limestone', trim: LIME, w: 1.35, sill: 0.8, head: 3.3, surround: false, courseAbove: 0.45 }, ...Array.from({ length: 10 }, (_, i): FloorSpec => ({ kind: 'single', h: bf, mat: i === 9 ? LIME : wall, trim: LIME, w: 1.2, sill: 0.75, head: bf - 0.66, surround: wall === 'brick' && i < 9, ...(i === 8 ? { courseAbove: 0.45 } : {}) }))];
+const bFloors = (wall: MatKey): FloorSpec[] => [{ kind: 'shop', h: 4.6, mat: 'stone', trim: LIME, courseAbove: 0.3 }, { kind: 'single', h: 4.1, mat: 'limestone', trim: LIME, w: 1.35, sill: 0.8, head: 3.3, surround: false, courseAbove: 0.45 }, ...Array.from({ length: 10 }, (_, i): FloorSpec => ({ kind: 'single', h: bf, mat: i === 9 ? LIME : wall, trim: LIME, w: 1.2, sill: 0.75, head: bf - 0.66, surround: false, ...(i === 8 ? { courseAbove: 0.45 } : i === 1 ? { courseAbove: 0.3 } : {}) }))];
 const bBase = { address: '1186 Broadway', gameId: 3348, collapse: 'faces' as const, seat: [BA, ...BR, BD], tint: B_TINT, heads: 'frame' as const, crown: 'corbel' as const, cornice: { h: 1.9, proj: 1.05, frieze: LIME, corbel: LIME, cap: 'paint' as MatKey }, roofH: B_H, reveal: 0.24, blades: [], phase: 3 };
 const breslin: BuildingSpec = { ...bBase, id: 'tl_breslin', name: 'Hotel Breslin', bbox: boxOf([BA, ...BR, BD]), floors: bFloors('brick'),
   faces: [st(BA, BB, { bay: 2.42, shopBay: 4.2, doors: [door(2.68, 3), door(9.8, 6), door(17.02, 13, 1.6)] }), st(BC, BD, { bay: 2.8, shopBay: 4.3, doors: [door(3.32, 4), door(16.63, 8), door(25.69, 2)] })],
   lots: [{ a: [-141.44, -497.55], b: BA, from: 10.6 }, { a: [-119, -470.53], b: [-119.09, -497.56], from: 20 }] };
-const breslinCorner: BuildingSpec = { ...bBase, id: 'tl_breslin_corner', name: 'Hotel Breslin, corner', bbox: boxOf(BR), floors: bFloors(LIME), faces: round(BR) };
-const breslinSigns = part('tl_breslin_signs', breslin, 40, (k, oy, lod, t) => {
+const breslinCorner: BuildingSpec = { ...bBase, id: 'tl_breslin_corner', name: 'Hotel Breslin, corner', bbox: boxOf(BR), floors: bFloors(LIME).slice(0, 2), cornice: { h: 0, proj: 0 }, faces: round(BR) }; // (over the iron rail it is terra(), three windows wide)
+const PALE: Skin = { m: LIME, c: [0.84, 0.81, 0.76] };
+/** after the photograph in LP-2097 (2001, the walls as built): a strip of pale terracotta up every line of windows with a molded panel under each, brackets over the fourth storey, bathroom windows in the
+ *  brick between, and the round corner in full: three windows to a storey between piers, an attic drum and a small copper dome */
+function terra(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
+  const y0 = 8.7, top = y0 + 9 * bf - 0.45, sill = 0.75, head = bf - 0.66;
+  for (const [a, b, bay, near] of [[BA, BB, 2.42, 1], [BC, BD, 2.8, 0]] as [P2, P2, number, number][]) {
+    const { fr, L } = t.frameFor(a, b, oy), n = Math.max(1, Math.round((L - 1.4) / bay)), bw = (L - 1.4) / n; k.f = fr; k.resetState(); k.col = PALE.c;
+    { const s = near ? L - 0.62 : 0; for (let y = y0, i = 0; y < top; y += 0.62, i++) { k.grime = 0.88 + 0.03 * (i % 3); if (lod === 2) { k.wall(LIME, s, s + 0.62, y0, top, 0.02); break; } k.box(LIME, s, s + 0.62, y, y + 0.57, 0, 0.09, ['back', 'top']); } } // the pale edge beside the round corner
+    for (let i = 0; i < n; i++) { const c = 0.7 + (i + 0.5) * bw; k.col = PALE.c; k.grime = 0.95;
+      for (const e of [-0.73, 0.73]) if (lod === 2) k.wall(LIME, c + e - 0.13, c + e + 0.13, y0, top, 0.02); else k.box(LIME, c + e - 0.13, c + e + 0.13, y0, top, 0, 0.09, ['back', 'bottom']);
+      for (let j = 0; j < 9; j++) { const ya = j ? y0 + (j - 1) * bf + head : y0, yb = y0 + j * bf + sill; k.grime = 0.95; if (lod === 2) k.wall(LIME, c - 0.6, c + 0.6, ya, yb, 0.02); else { k.box(LIME, c - 0.6, c + 0.6, ya, yb, 0, 0.045, ['back', 'bottom', 'left', 'right']); k.box(LIME, c - 0.68, c + 0.68, yb - 0.12, yb, 0, 0.15, ['back'], 1, 0.6); if (j) { k.grime = 0.62; k.wall(LIME, c - 0.44, c + 0.44, ya + 0.3, yb - 0.26, 0.05); k.grime = 0.95; k.poly(LIME, [[c, ya + 0.38, 0.09], [c + 0.3, (ya + yb) / 2, 0.06], [c, yb - 0.34, 0.09], [c - 0.3, (ya + yb) / 2, 0.06]], [0, 0, 1]); } } }
+      { const y = y0 + 2 * bf; k.grime = 0.9; k.box(LIME, c - 0.86, c + 0.86, y - 0.3, y + 0.02, 0, lod === 2 ? 0.2 : 0.36, ['back'], 1, 0.5); if (lod < 2) for (const e of [-0.68, 0.68]) k.box(LIME, c + e - 0.14, c + e + 0.14, y - 0.95, y - 0.3, 0, 0.27, ['back', 'top'], 1, 0.6); }
+      if (lod < 2 && i < n - 1 && i % 3 !== 1) for (let j = 2; j < 9; j++) { const s = c + bw / 2, y = y0 + j * bf + 1.15; k.col = PALE.c; k.grime = 0.85; k.box(LIME, s - 0.27, s + 0.27, y - 0.1, y, 0, 0.08, ['back']); k.col = [0.1, 0.09, 0.075]; k.wall('paint', s - 0.24, s + 0.24, y, y + 1.08, 0.012); k.col = null; k.rgb = t.glassRGB(false, (i * 0.37 + j * 0.61) % 1, 0.19, 99, 0); k.uvMap = (q, v) => [q - s, v - y]; k.wall('glass', s - 0.19, s + 0.19, y + 0.05, y + 1.03, 0.02); k.rgb = null; k.uvMap = null; }
+    } k.col = null; }
+  // ---- the round corner
+  const [p, q, w] = [BR[0], BR[3], BR[BR.length - 1]], u = 2 * (p[0] * (q[1] - w[1]) + q[0] * (w[1] - p[1]) + w[0] * (p[1] - q[1])), sq = (v: P2) => v[0] * v[0] + v[1] * v[1];
+  const cx = (sq(p) * (q[1] - w[1]) + sq(q) * (w[1] - p[1]) + sq(w) * (p[1] - q[1])) / u, cz = (sq(p) * (w[0] - q[0]) + sq(q) * (p[0] - w[0]) + sq(w) * (q[0] - p[0])) / u, R = Math.hypot(p[0] - cx, p[1] - cz), a0 = Math.atan2(p[1] - cz, p[0] - cx); let da = Math.atan2(w[1] - cz, w[0] - cx) - a0; const am = Math.atan2(q[1] - cz, q[0] - cx) - a0;
+  const near = (v: number, s: number) => { while (v * s < 0) v += s * 2 * Math.PI; return v % (2 * Math.PI); }, dir = Math.abs(near(am, 1)) < Math.abs(near(da, 1)) ? 1 : -1; da = near(da, dir);
+  const parts = [0.45, 1, 0.4, 1, 0.4, 1, 0.45], sum = parts.reduce((a, b) => a + b, 0), at = (v: number): P2 => [cx + Math.cos(a0 + da * v) * R, cz + Math.sin(a0 + da * v) * R], yT = B_H - 1.9; let v0 = 0;
+  parts.forEach((e, i) => { const v1 = v0 + e / sum, { fr, L } = t.frameFor(at(v0), at(v1), oy), win = i % 2 === 1, m = L / 2, hw = Math.min(0.56, m - 0.12); v0 = v1; k.f = fr;
+    pierced(k, t, lod, PALE, 0, L, y0, yT, win ? Array.from({ length: 10 }, (_, j) => rect(m - hw, m + hw, y0 + j * bf + sill, y0 + j * bf + head)) : [], { deep: 0.22 }); k.col = PALE.c;
+    if (lod < 2) { if (win) for (let j = 1; j < 9; j++) { const ya = y0 + (j - 1) * bf + head, yb = y0 + j * bf + sill; k.grime = 0.62; k.wall(LIME, m - hw + 0.08, m + hw - 0.08, ya + 0.3, yb - 0.3, 0.012); k.grime = 0.95; k.poly(LIME, [[m, ya + 0.38, 0.06], [m + 0.3, (ya + yb) / 2, 0.025], [m, yb - 0.38, 0.06], [m - 0.3, (ya + yb) / 2, 0.025]], [0, 0, 1]); } else { k.grime = 0.95; k.box(LIME, m - 0.2, m + 0.2, y0 + 0.5, y0 + 9 * bf - 0.5, 0, 0.1, ['back']); } }
+    for (const y of [y0 + 2 * bf, y0 + 9 * bf]) { k.grime = 0.9; k.box(LIME, -0.04, L + 0.04, y - 0.32, y, 0, 0.22, ['back', 'left', 'right'], 1, 0.5); } k.col = null; });
+  k.f = { ox: cx, oy, oz: cz, tx: 1, tz: 0, nx: 0, nz: 1 }; k.resetState(); const seg = lod === 2 ? 10 : 24, up: V3 = [0, 1, 0]; k.col = PALE.c; k.grime = 0.9; k.lathe(LIME, [0, 0, 0], up, [[R, yT], [R + 0.25, yT + 0.45], [R + 0.7, yT + 1.1], [R + 0.95, yT + 1.35], [R + 0.95, yT + 1.6]], seg, [false, true]); k.lathe(LIME, [0, 0, 0], up, [[R - 0.15, yT + 1.6], [R - 0.15, B_H + 2.3], [R + 0.15, B_H + 2.4], [R + 0.15, B_H + 2.65]], seg, [false, true]); k.col = null;
+  k.grime = 0.85; k.lathe('paint', [0, 0, 0], up, [[R, B_H + 2.65], [R * 0.97, B_H + 3.3], [R * 0.8, B_H + 4.3], [R * 0.5, B_H + 5.05], [R * 0.22, B_H + 5.35], [0.3, B_H + 5.8], [0.02, B_H + 6.1]], seg, [false, false]);
+  if (lod < 2) for (const v of [0.18, 0.5, 0.82]) { const g = a0 + da * v, d: P2 = [Math.cos(g), Math.sin(g)], z = (e: number): P2 => [cx + d[0] * (R - 0.12) - d[1] * e, cz + d[1] * (R - 0.12) + d[0] * e], f = t.frameFor(z(dir * -0.45), z(dir * 0.45), oy); k.f = f.fr; k.col = [0.05, 0.05, 0.05]; k.wall('paint', 0, f.L, B_H + 0.45, B_H + 1.9, 0.04); k.col = PALE.c; k.box(LIME, -0.14, f.L + 0.14, B_H + 0.3, B_H + 0.45, 0, 0.16, ['back']); k.box(LIME, -0.14, f.L + 0.14, B_H + 1.9, B_H + 2.1, 0, 0.14, ['back']); k.col = null; }
+  k.resetState();
+}
+const breslinSigns = part('tl_breslin_signs', breslin, B_H + 6, (k, oy, lod, t) => {
+  terra(k, oy, lod, t);
   blade(k, t, oy, lod, BC, BD, 2.6, 11, 33.5, 'HOTEL BRESLIN', [0.05, 0.06, 0.085], [0.62, 0.56, 0.42], 1.6);
   drawSign(k, oy, lod, t, { a: BC, b: BD, s: 9.5, y: 4.0, w: 17, h: 1.15, lines: ['TICK & TALK WATCHES'], style: 'board', ground: [0.55, 0.53, 0.46], ink: [0.05, 0.05, 0.055] });
   if (lod < 2) { k.f = t.frameFor(BC, BD, oy).fr; for (const [a, b] of BR.slice(0, -1).map((p, i) => [p, BR[i + 1]] as [P2, P2])) { const q = t.frameFor(a, b, oy); k.f = q.fr; cresting(k, 0, q.L, 8.7, 0.4, lod); } } // the iron rail over the second floor

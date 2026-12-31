@@ -10,6 +10,7 @@
 import * as THREE from 'three/webgpu';
 import { Break, Fn, If, Loop, clamp, dot, exp, float, getViewPosition, int, ivec2, max, min, mix, normalize, passTexture, pow, screenCoordinate, smoothstep, sqrt, texture3D, uniform, uniformArray, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { onFilmGround, type FilmGround } from '../shared/filmGround';
 import { STEAM_VENTS, STACK_H, steamAmount, type SteamVent } from '../world/steamVents';
 import { heightAt } from '../shared/terrain';
 import type { Lamp } from '../world/lampField';
@@ -147,6 +148,9 @@ export class Steam {
     this.object = new THREE.Mesh(mergeGeometries(parts.map((p) => p.toNonIndexed()))!, mat); this.object.name = 'steam:stacks'; this.object.castShadow = this.object.receiveShadow = true;
   }
   /** indoors, or switched off */
+  /** vents on a film's ground (shared/filmGround.ts) send nothing up while it runs, and again only once they are out of the picture */
+  film(g: FilmGround | null) { this.filming = !!g; if (g) STEAM_VENTS.forEach((v, i) => { if (onFilmGround(g, v.x, v.z, 2.5)) this.off.add(i); }); }
+  private off = new Set<number>(); private filming = false;
   hide() { steamCount.value = this.stats.inView = 0; }
   get material() { return this.object.material as THREE.MeshStandardNodeMaterial; }
   /** solid cylinders for physics */
@@ -156,7 +160,7 @@ export class Steam {
     time.value = (time.value + dt) % 3600; this.gust += dt;
     this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const seen: { v: SteamVent; i: number; d: number }[] = [];
-    if (this.enabled) STEAM_VENTS.forEach((v, i) => { const d = Math.hypot(v.x - cam.position.x, v.z - cam.position.z); if (d > RANGE) return; this.ball.center.set(v.x, this.ground[i] + 4, v.z); this.ball.radius = 8; if (this.frustum.intersectsSphere(this.ball)) seen.push({ v, i, d }); });
+    if (this.enabled) STEAM_VENTS.forEach((v, i) => { const d = Math.hypot(v.x - cam.position.x, v.z - cam.position.z); if (d > RANGE) return; this.ball.center.set(v.x, this.ground[i] + 4, v.z); this.ball.radius = 8; const sees = this.frustum.intersectsSphere(this.ball); if (this.off.has(i)) { if (this.filming || sees) return; this.off.delete(i); } if (sees) seen.push({ v, i, d }); });
     seen.sort((a, b) => a.d - b.d); seen.length = Math.min(seen.length, this.max, MAX); steamCount.value = this.stats.inView = seen.length;
     if (!seen.length) return;
     haze.value.copy(w.fog.color); (hazeRange.value as THREE.Vector2).set(w.fog.near, w.fog.far);
