@@ -2,18 +2,34 @@
 
 For exteriors 6. 338-350 Fifth Avenue, block 835 lot 41, Shreve, Lamb & Harmon, 1930-31. All seven points filled, December 31, 2026; what is still open stands at the end.
 **How sure:** A = written or photographed within five years of 1974; B = proven before and after; C = one side only, or a recent picture; D = one general account; assumed = nobody says it.
-**Sources:** [LP-2000] city landmark report, outside, May 1981. [LP-2001] the same, ground floor, May 1981. [NHL] Park Service form, 1986. [PPG] paint maker on the new windows of 1993. [AG] Architech Gallery essay. [ADS] Art Deco Society of New York essay. [BOOK] the owners' fact sheet, about 1931. [NPS] seven photographs with the Park Service form, black and white, "1978" written on the labels by hand (the views may be some years older). Pictures P1 to P10 at the end.
+**Sources:** [LP-2000] city landmark report, outside, May 1981. [LP-2001] the same, ground floor, May 1981. [NHL] Park Service form, 1986. [PPG] paint maker on the new windows of 1993. [AG] Architech Gallery essay. [ADS] Art Deco Society of New York essay. [BOOK] the owners' fact sheet, about 1931. [NPS] seven photographs with the Park Service form, black and white, "1978" written on the labels by hand (the views may be some years older). [AF 7/30], [AF 1/31], [AF 2/31], [AF 5/31], [AF 7/31] The Architectural Forum, the articles by the building's own architects, open on archive.org, with photographs and scale drawings: the best source of all. Pictures at the end. **(closed)** behind a statement = so far it rests only on a picture this chat should not have fetched, see the end.
+
+## 0. Measures, by the architects
+
+| Part | Measure | Source, sure |
+|---|---|---|
+| Plate of cast aluminum between two windows | 4 ft 6 in high (1.37 m), in one piece, 5,704 of them in only 18 kinds | AF 7/30, 5/31, B |
+| Width of plate and window between the steel | 4 ft 11 in (1.50 m), in some strips 4 ft 5 in (1.35 m) | drawing, AF 7/30 p. 100, B |
+| Steel strip between window and stone | 10 in on the face (0.25 m) | AF 7/30, B |
+| Steel post between two windows | 1 ft 10 in on the face (0.56 m) | AF 7/30, B |
+| **So a pair of windows, steel to steel** | **about 4.06 m** (narrow kind 3.76 m); a triple about 6.1 m; a single 2.0 m | added up here |
+| Glass of the upper sash | 1 1/2 in (4 cm) in FRONT of the stone | AF 7/30, B |
+| Steel | 1/20 in thick sheet, one length per storey, each lapped over the next like a shingle, faces flush | AF 7/30, 5/31, B |
+| Stone | FOUR courses per storey, slabs 4, 6 or 8 in thick | AF 5/31, 7/30, B |
+| Tower on plan | about 185 x 135 ft; roof at the 86th floor 139 x 87 ft (42.4 x 26.5 m) | AF 7/30, 2/31, B |
+| Mast | shaft 35 ft a side; closed lookout 33 ft across, floor at 1,212 ft; open platform 25 ft across at 1,224 ft, walkway 4 ft wide, rail 4 ft high; tip 1,250 ft | AF 2/31, with an elevation drawing, p. 232, B |
 
 ## 1. Limestone
 
 | Fact | Source, sure |
 |---|---|
 | Indiana limestone, about 200,000 cubic feet with the granite; pale, fine, matt, no veins; "luminous" | LP-2000, A; BOOK; ADS |
-| **Courses on the tower: FOUR to a floor**, so about 0.9 m high, level, all alike | counted in P3 against window and plate; B (stone unchanged), metres worked out from the 3.6 m floor |
-| Wide wall parts: long blocks in running bond, about twice as long as high. Narrow piers between the strips: one block wide, only level joints | P3, P4, B |
+| **Courses on the tower: FOUR to a floor**, so about 0.9 m high, level, all alike | AF 5/31: "four stone courses per story"; seen in P3; B |
+| Wide wall parts: long blocks in running bond, about twice as long as high. Narrow piers between the strips: one block wide, only level joints ("almost total elimination of vertical stone joints") | AF 5/31; photograph AF 7/30 p. 104; P3, B |
+| Every one to three storeys one level joint holds lead sheet instead of mortar (for pressure): same width, a little darker at most | AF 5/31, B; look assumed |
 | Joints thin and tight, mortar near the stone's own tone, a shade darker; to be seen close by, gone at a distance | P2, P3, C |
 | Neighboring blocks differ a little in tone: a faint patchwork, not one even color | P1, A; P3 |
-| Piers are not flat everywhere: between strips of the lower tower the face is lightly fluted (joints run in shallow waves); in the middle of wider parts stands a bundle of four slim round reeds, floor over floor up to the parapet | P2, P4, B |
+| Piers are not flat everywhere: between strips of the lower tower the face is lightly fluted (joints run in shallow waves, P2); in the middle of wider parts stands a bundle of four slim round reeds, floor over floor up to the parapet | P1 page 1, P2, A |
 | At the top (floors 81 to 86): deep folds and hollow curves in the stone, a zigzag band, over each middle strip a stone fan | P3, B |
 | Base, five floors: bigger slabs, each about as high as half a window and wider than a window; round-edged window openings WITH a small reveal (unlike the tower) | P2, B |
 | Color: warm pale buff in sun, neutral warm gray in shade | P2, P3 (recent, strongly colored pictures: hue only), C |
@@ -31,11 +47,12 @@ For exteriors 6. 338-350 Fifth Avenue, block 835 lot 41, Shreve, Lamb & Harmon, 
 | Each strip ends at a setback in a simple stepped metal cap; the three middle strips north and south end at the 85th floor in much larger, richer plates | LP-2000, A |
 | Strips come single, in pairs, in threes. East and west are nearly all pairs | LP-2000, A |
 
-| The plate, seen close: upright pleats in the middle half; at each side a zigzag of three sharp bolts, points toward the middle, fanning out to the corners. As wide as the window. Plate to window about 2 to 3 in height (about 1.45 and 2.15 m) | P2, P3, B; metres worked out |
+| The plate, seen close: upright pleats in the middle half; at each side a zigzag of three sharp bolts, points toward the middle, fanning out to the corners. As wide as the window. Window above it about 2.2 m high (storey less plate) | bolts: P2, P3, ADS in words, C; pleats also P1, A; height worked out |
+| Finish: sand-blasted to a dull gray, chosen to match the WINDOWS in tone, so that window and plate read as one dark strip; the steel "highly polished", chosen nearer to the STONE | AF 7/30, 5/31, B |
 | Dirt on the plates: upright streaks, paler where rain runs, near black in the folds | P2, C |
-| The steel: a raised, angled edge strip at both sides; the post in the middle has several faces, the front one flat. A tiny collar joint once a floor, at the middle of the plate | P2, P4, B |
+| The steel: a raised, angled edge strip at both sides; the post in the middle has several faces, folded in blunt points on the plan, none of it flat to the wall. One lap joint a storey, at the plate, looks like a tiny collar | plan, AF 7/30 p. 100; P1, P2, B |
 | **How the steel catches light: it mirrors.** In shade it takes the color of the sky (blue); in sun one face goes white and the next stays dark. From afar bright thin lines; the plates beside them stay dull and dark | P1 (A), P2, P3 |
-| Caps at the setbacks: a row of folded metal fans over each window, the post between flaring like a tulip, one storey's quarter high. At floor 85, three middle strips: stepped metal gables like a small skyscraper, about one floor and a half high, tallest in the middle | P3, P4, B |
+| Caps at the setbacks: a row of folded metal fans over each window, the post between flaring like a tulip, about a quarter storey high (fans and tulip: P1 page 1, A, their exact folds **closed**). At floor 85, three middle strips: stepped metal gables like a small skyscraper, about one floor and a half high, tallest in the middle | P3, C; "much larger and more elaborate" LP-2000, A |
 
 ## 3. Windows
 
@@ -56,8 +73,9 @@ For exteriors 6. 338-350 Fifth Avenue, block 835 lot 41, Shreve, Lamb & Harmon, 
 | East and west: 9 bays from floor 6 to 25, 7 to floor 72, 6 to floor 81, then 5. North and south: 15 bays to floor 21, 11 to floor 30, 9 above, in three groups of three; the middle group stands back and runs unbroken to floor 85 | LP-2000, A |
 | North and south above floor 30: middle group three pairs; each side group pair, triple, pair | LP-2000, A |
 | 86th floor open deck. Mast of aluminum, chrome-nickel steel and glass: four shrinking square steps with level metal bands; a round shaft with four tall glass walls; at its four corners three overlapping metal wings up to half its height; a closed round lookout; a smaller open ring above, unused; a cone with eight round holes for lamps | LP-2000, A |
-| Antenna: 222 feet, to 1,472 feet (448.7 m), of 1950-51. Outline: a dark square lattice standing on the cone, with rows of short side arms all the way up its lower half; above it a slimmer tube, a thin needle on top. Its lower part almost as wide as a fifth of the mast | LP-2000, NHL; P1 set, view from the north-west, and P9; A |
-| By about 1970 the mast was hung with gear: white drums stacked down one side, tubes on brackets, small platforms, a big white drum dish on the deck wall. The metal wings were dull and stained, not bright | P8, dated "circa 1970" by its page, A |
+| Antenna: 222 feet, to 1,472 feet (448.7 m), of 1950-51. Outline: a dark square lattice standing on the cone, with rows of short side arms all the way up its lower half; above it a slimmer tube, a thin needle on top. Its lower part almost as wide as a fifth of the mast | LP-2000, NHL; P1 page 2, view from the north-west, A; owners' booklet of 1951, last page |
+| By about 1970 the mast was hung with gear: white drums stacked down one side, tubes on brackets, small platforms, a big white drum dish on the deck wall. The metal wings were dull and stained, not bright | **closed** (P8, "circa 1970"); no open second source found. P1 page 2 shows only the outline |
+| Mast metal: aluminum, "dust"-blasted to a dull gray; plates with cover strips up to the foot of the wings, big castings above; polished steel only as trim. Glass: ribbed wire glass in the level bands; in the four upright walls polished glass etched on one side, whitish by day, lit from behind at night | AF 5/31, B |
 | Steps under the mast: dull gray-green metal with level mouldings and dark glass bands | P3, B |
 
 ## 5. Entrance and lobby
@@ -65,9 +83,10 @@ For exteriors 6. 338-350 Fifth Avenue, block 835 lot 41, Shreve, Lamb & Harmon, 
 **Fifth Avenue door, outside** [LP-2000, A]
 - A pair of doors in the middle, one revolving door at each side.
 - Above: a window wall three bays wide and three floors high in patterned metal; above that a pair of windows on the fifth floor.
-- Two giant molded stone piers frame it, each topped by a stylized stone EAGLE; over them cut deep in the stone: EMPIRE STATE, the ground of the letters ribbed. Today gilded (P2); about 1931 plain (P5). 1974: not known, plain is the safer choice.
-- Eagles: head sunk between two upright, stepped wings, on a fluted round pier; a narrow band of flat diamonds under the lintel (P2, B).
-- Window wall about 1931: three tall parts, bright metal lattice of large X shapes over dark glass, spikes at the top; polished black granite below, up to the first floor, and a low, bright, patterned hood over the doors (P5). Today a changed top; 1974 not known.
+- Two giant molded stone piers frame it, each topped by a stylized stone EAGLE; over them cut deep in the stone: EMPIRE STATE, the ground of the letters ribbed. Today gilded (P2); in 1931 plain, only shadow in the stone (AF 7/31 p. 42). 1974: not known, plain is the safer choice.
+- Eagles: head sunk between two upright, stepped wings, on a fluted round pier; a narrow band of flat diamonds under the lintel (AF 7/31 p. 42, P2, B).
+- **Window wall** (AF 7/31 p. 42, B): three tall parts, each a thin metal lattice of large crosses with a low gable on top, close upright bars above that. Mostly aluminum, some BRONZE. Behind it FROSTED glass that "appears as a flat gray", no reflections. Whether it was still so in 1974: likely, not proven.
+- **Foot: smooth BLACK GRANITE**, one storey high, right across the entrance and round the feet of both stone piers; in it a pale metal frame with a pair of glass doors and a dark revolving door at each side, a band with ornament over them (AF 7/31, B).
 - W 33rd and W 34th: two doors each, with streamlined metal canopies, round corners, three bright level bands. Those on W 33rd are recessed, aluminum doors in marble walls, a hanging lamp in the middle.
 
 **Fifth Avenue hall** [LP-2001, May 1981, A unless marked]
@@ -90,6 +109,9 @@ For exteriors 6. 338-350 Fifth Avenue, block 835 lot 41, Shreve, Lamb & Harmon, 
 ## 6. Shops, by kind
 
 - As built: a glass wall that stands three feet IN FRONT of the stone base all round it; black granite foot, black granite band between bright aluminum mouldings over the glass, level with the canopies; narrow aluminum posts with pointed tops; doors set back [LP-2000, A].
+- Scale drawing of the whole shop front with every metal named, and close photographs: AF 7/31 p. 45, 46. From below: black granite foot, aluminum frame, one sheet of glass, awning pocket, black granite band, a BRONZE strip, aluminum mouldings, gutter. Posts of three aluminum ribs end above the band in a rolled scroll that turns outward (B).
+- W 34th canopy: four bright round mouldings with black between, wrapped round the corner; black granite walls beside the doors (AF 7/31 p. 45, B).
+- Inside, shop windows between bundles of round marble tubes, aluminum frame, black marble foot with a metal grille (AF 7/31 p. 44, B).
 - Kinds seen inside, "1978": a bank, a souvenir shop, a quick-lunch counter with a dark sign in small white letters, shop windows with displays (P6, P7, A). On Fifth in the 1980s: a dark continuous sign band with small pale letters, clothes and gifts by their windows (P10, C). Names are not for the game.
 - "Several" had been altered badly by 1981 [LP-2000, A].
 
@@ -108,7 +130,19 @@ So: game days up to July 2, 1974 dark tower with its own windows, deck and red a
 
 ## Photographs (look only, none copied)
 
-**P4, P5, P8 and P9: for a person's eyes in a browser only, no scripts.** The robots.txt of architechgallery.com closes `/image`, that of iiif.digitalcommonwealth.org everything. This chat fetched them by script on December 31 before reading those rules: a mistake; the files are deleted, what they showed stands above. P2 and P3: the picture server answers its robots.txt with 403, so leave those to a person too.
+**P4, P5, P8 and P9: for a person's eyes in a browser only, no scripts.** The robots.txt of architechgallery.com closes `/image`, that of iiif.digitalcommonwealth.org everything. This chat fetched them by script on December 31 before reading those rules: a mistake; the files are deleted. Since then every statement was checked against open sources: two remain marked **(closed)**, the exact folds of the caps and the gear on the mast about 1970. P2 and P3: the picture server answers its robots.txt with 403, so leave those to a person too; what rests on them alone is graded C.
+
+**Start with these, all open (archive.org allows scripts):**
+
+| | Shows | Where |
+|---|---|---|
+| F1 | whole Fifth Avenue entrance, sharp, full page | [July 1931, p. 42](https://archive.org/details/usmodernist-AF-1931-07-12/page/n43/mode/1up) |
+| F2 | corridor with bridge and the first ceiling, hall, a shop window inside | [July 1931, p. 44](https://archive.org/details/usmodernist-AF-1931-07-12/page/n45/mode/1up) |
+| F3 | W 34th canopy, a shop front | [July 1931, p. 45](https://archive.org/details/usmodernist-AF-1931-07-12/page/n46/mode/1up) |
+| F4 | shop front: scroll post close, section drawing with metals | [July 1931, p. 46](https://archive.org/details/usmodernist-AF-1931-07-12/page/n47/mode/1up) |
+| F5 | wall: sections and plan with measures; next page the same in the round; p. 104 a photograph of stone, steel, plate | [July 1930, p. 100](https://archive.org/details/usmodernist-AF-1930-07/page/n109/mode/1up) |
+| F6 | mast, elevation drawing with levels | [February 1931, p. 232](https://archive.org/details/usmodernist-AF-1931-02-2/page/n45/mode/1up) |
+| F7 | mast metal, lookout close | [May 1931, p. 630](https://archive.org/details/usmodernist-AF-1931-05-2/page/n55/mode/1up) |
 
 | | Shows best | Where |
 |---|---|---|
@@ -134,4 +168,4 @@ Reports: [LP-2000](https://s-media.nyc.gov/agencies/lpc/lp/2000.pdf), [LP-2001](
 2. July 3, 1974 rests on one general source; no newspaper seen.
 3. Fifth Avenue hall itself in the 1970s: one picture of the west wall (P11), otherwise words; the others show the side corridors.
 4. Shops on the street in 1974, front by front.
-5. A sharp close picture of the entrance from an open source. The Library of Congress has one of 1939 ([item 2019632902](https://www.loc.gov/item/2019632902/)), but shows only a thumbnail outside its rooms, for rights.
+5. The entrance as it was in 1974: the sharp open picture (F1) is of 1931. The Library of Congress has one of 1939 ([item 2019632902](https://www.loc.gov/item/2019632902/)), but shows only a thumbnail outside its rooms, for rights.
