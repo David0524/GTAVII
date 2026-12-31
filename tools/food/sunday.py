@@ -8,7 +8,12 @@ out = sys.argv[2]; reset(); cell, pics = {}, {}; ALL = (0, 0, 1)
 def put(name, i, j, pic): pics[(i, j)] = pic; cell[name] = box(i / 4, j / 4, .25, .25)
 # ---- pictures
 n1, n2, n3 = ns(5, 1200), ns(17, 1201), ns(60, 1202, 2); sk = L(flat_(92, 40, 18), C(34, 18, 11), smooth(.30, .62, n1 * .65 + .35 * n2)); sk = L(sk, C(150, 76, 30), smooth(.66, .80, n2) * .65); sk = L(sk, C(13, 9, 8), smooth(.56, .74, n1) * .85); sk = dots(sk, 240, C(176, 104, 48), 1, 4, 1203, a=.55); sk = dots(sk, 260, C(10, 8, 7), 2, 7, 1204, a=.8)
-cut_ = np.minimum(abs(((U * 7 + V_ * 7) % 1) - .5), abs(((U * 7 - V_ * 7) % 1) - .5)); sk = L(sk, C(184, 122, 66), smooth(.055, .015, cut_ + .03 * (n2 - .5)) * smooth(.62, .35, n1) * .75); put('skin', 0, 0, sk * (.92 + .16 * n3)[..., None])
+def scored(u, v):
+    """how far from the nearest knife cut: two sets of cuts by hand, no two gaps alike, two of them crooked"""
+    u, v = np.asarray(u, float), np.asarray(v, float); d = 1.
+    for sg, ph in ((1, .3), (-1, 1.9)): t = u * 6.4 + sg * v * 6.0 + .30 * np.sin(u * 5.1 + ph) + .22 * np.sin(v * 7.3 + ph * 2); t = t + .26 * np.sin(t * 2.4 + ph); k_ = np.floor(t); t = t + np.where(k_ % 5 == 2, .30 * np.sin(v * 5 + u * 3), 0); d = np.minimum(d, abs(t % 1 - .5))
+    return d
+cut_ = scored(U, V_); sk = L(sk, C(184, 122, 66), smooth(.055, .015, cut_ + .03 * (n2 - .5)) * smooth(.62, .35, n1) * .75); put('skin', 0, 0, sk * (.92 + .16 * n3)[..., None])
 me_ = L(flat_(196, 148, 112), C(158, 106, 74), smooth(.3, .7, ns(6, 1210))); me_ = lines(me_, 420, C(222, 184, 150), 40, 160, 3, 1211, ang=(-.22, .22), a=.6); me_ = lines(me_, 240, C(120, 74, 48), 40, 150, 2, 1212, ang=(-.22, .22), a=.7); me_ = L(me_, C(236, 214, 188), smooth(.70, .80, ns(8, 1213)) * .7); me_ = L(me_, C(96, 48, 26), smooth(.80, .97, RR) * .8); put('meat', 1, 0, me_)
 ar = dots(flat_(196, 132, 54), 2300, C(232, 176, 84), 4, 7, 1220, a=.9); ar = dots(ar, 700, C(244, 200, 116), 3, 5, 1221); ar = dots(ar, 40, C(126, 104, 62), 8, 11, 1222); ar = dots(ar, 34, C(178, 44, 28), 4, 9, 1223); ar = dots(ar, 46, C(74, 110, 44), 2, 5, 1224); put('rice', 2, 0, ar)
 to = L(flat_(232, 176, 72), C(200, 128, 42), smooth(.32, .66, ns(8, 1230))); rg_ = np.sin((Y + .09 * np.sin(X * 3) + .05 * ns(5, 1234)) * 19) * smooth(.80, .55, RR) * smooth(.48, .62, ns(3, 1235)); to = L(to, C(142, 80, 28), smooth(.35, .95, rg_) * .32); to = L(to, C(248, 208, 120), smooth(.4, 1., -rg_) * .18)          # a fork pressed it flat between the two fryings
@@ -27,7 +32,7 @@ def shoulder(k):
     m, n = pk(k, 54, 16, 6), pk(k, 64, 22, 9); xs = -.125 + (CUT + .125) * np.sin(np.linspace(0, 1, m + 1) * math.pi / 2) ** 1.25; an = np.linspace(0, 2 * math.pi, n + 1) - math.pi / 2; P, T = [], []
     for x in xs:
         y, z = lump(np.full(n + 1, x), an); u, v = (x + .125) / .19, (an + math.pi / 2) / 6.2832; top_ = np.clip(np.sin(an) + .35, 0, 1)
-        g_ = np.minimum(abs(((u * 7 + v * 14) % 1) - .5), abs(((u * 7 - v * 14) % 1) - .5)); sc = 1 + (.050 * smooth(.02, .16, g_) - .035 + .020 * np.sin(u * 60 + v * 40) * np.sin(v * 90 - u * 31)) * top_ * (k == 0); P.append(np.c_[np.full(n + 1, x), y * sc, np.maximum(z * sc + .058, .0008)]); T.append(c['skin'](np.full(n + 1, .04 + .92 * u), (v * 2) % 1.0 if False else abs(v * 2 - 1)))
+        g_ = scored(np.full(n + 1, .04 + .92 * u), abs(v * 2 - 1)); sc = 1 + (.050 * smooth(.02, .16, g_) - .035 + .020 * np.sin(u * 60 + v * 40) * np.sin(v * 90 - u * 31)) * top_ * (k == 0); P.append(np.c_[np.full(n + 1, x), y * sc, np.maximum(z * sc + .058, .0008)]); T.append(c['skin'](np.full(n + 1, .04 + .92 * u), (v * 2) % 1.0 if False else abs(v * 2 - 1)))
     o = outward(grid(P, T, 'skin'), (-.02, 0, .055)); r = P[-1][:-1]; ctr = r.mean(0); V, F, U_ = [tuple(ctr + [.004, 0, 0])], [], [c['meat'](.5, .5)]; rg = pk(k, 7, 3, 1); q = np.random.default_rng(1262); ph = q.uniform(0, 6.28, 3)
     for i in range(1, rg + 1): f = i / rg; s = ctr + (r - ctr) * f; s[:, 0] += (1 - f ** 4) * (.0040 + .0030 * np.sin(s[:, 1] * 160 + ph[0]) * np.sin(s[:, 2] * 210 + ph[1])); V += s.tolist(); U_ += c['meat'](.5 + (s[:, 1] - ctr[1]) / .175, .5 + (s[:, 2] - ctr[2]) / .150).tolist()
     n_ = len(r); F = [(0, 1 + j, 1 + (j + 1) % n_) for j in range(n_)] + [(1 + (i - 1) * n_ + j, 1 + i * n_ + j, 1 + i * n_ + (j + 1) % n_, 1 + (i - 1) * n_ + (j + 1) % n_) for i in range(1, rg) for j in range(n_)]; face = outward(new_mesh('face', V, F, U_), (-.05, 0, .055))
