@@ -1570,7 +1570,7 @@ function stepFree(S: SimCore, p: Ped, every: number) {
     p.x += FA[0] * sp * k * dt; p.z += FA[1] * sp * k * dt; p.yaw = Math.atan2(-FA[0], -FA[1]);
   }
   // (whoever sets out from the roadway, out of a car or away from it, is on it till they reach the curb; so is one who ducks in between two bumpers)
-  if (p.jaywalking && p.then !== 'meet' || p.roadLeg || (p.then === 'meet' ? !kerbside(S, p.x, p.z) : (p.onRoad || p.rk === 'shot') && roadway(S, p.x, p.z))) { p.onRoad = true; p.y = 0; } else { p.onRoad = false; p.y = SIDEWALK_Y; }
+  if (p.jaywalking && p.then !== 'meet' || p.roadLeg || (p.then === 'meet' ? !kerbside(S, p.x, p.z) : (p.onRoad || p.rk === 'shot' || p.rk === 'gather') && roadway(S, p.x, p.z))) { p.onRoad = true; p.y = 0; } else { p.onRoad = false; p.y = SIDEWALK_Y; }
 }
 
 /** bumped: stumbling, down, getting up, angry */
