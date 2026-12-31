@@ -47,6 +47,8 @@ exteriors-chelsea-74, 9411476a4 (December 30, 16:34). Some of these points were 
 
 exteriors-herald-74, de0dfe7d3 (December 30). Nine views at 13:00. A tenth shows W 30th by the station house.
 
+**State, December 31, 03:30:** by the word of exteriors 2 all four points under Must are built since, also 414 Eighth, St. John's with its convent and smooth marble at Korvette; no picture seen by us yet.
+
 ### Must change, most visible first
 
 | House | Game | What is wrong | Evidence |
@@ -73,6 +75,8 @@ The McAlpin; Korvette's shape, slots, letters and canopies; the store's Broadway
 ## 3. Times Square, W 42nd to W 48th, west side and the island
 
 exteriors-timessq-74, 5de1fc10a (December 30). Ten views at 13:00. The boxes for parked cars and the empty sidewalks in some views come from the short loading time and say nothing. The east side W 42nd to W 46th is research 1's.
+
+**State, December 31, 03:30:** the points of the island (920219, 920207, roof boards) are built in e3df2e73a, and three pictures of it agree with the photograph of October 1973; the W 48th corner is not seen yet. One thing more: the large pink script across the arches is not in the photograph, where the dance hall had only its small sign in the shop band. 1485, 1481 and 1515 Broadway are with exteriors 4.
 
 ### Must change
 
