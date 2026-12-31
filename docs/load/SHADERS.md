@@ -69,6 +69,12 @@ A material is compiled again when one of its meshes takes sun shadows and anothe
 **On bb24f472e both are gone already**; letting belt and cap take shadows changed nothing measurable there, so that change was dropped. What is left is on purpose: `lod1`, the far
 houses, take no shadows (1.2 to 1.4 s), cheaper in every frame; and the crowd's two materials share only their pixel shader, the far people move more cheaply.
 
+## A 1x1 placeholder can make a second shader
+A `DataTexture` starts with nearest filtering, and three then writes `textureLoad` instead of `textureSample`: another text, compiled again when the real picture comes.
+Placeholders need the real one's filters (`magFilter` Linear, `minFilter` LinearMipmapLinear). On bb24f472e the people's warm-up has it. Tried there with the
+deep-skin head added to the warm-up (T, 31 Dec, High, WebGPU, New game and 20 s of play, two runs each): 13 and 14 pixel shaders for people before, 12 and 12 after. The start got no faster:
+click to play 90 and 83 s before, 101 and 87 after. In three looks at play, six frames each, no person was drawn from an unfiltered picture; the cars' lettering was, in one look.
+
 ## How to measure
 `npx tsx tools/load/pipelines.ts --dist=<build> --out=a.json` records a start (and lists the materials worn with and without shadows);
 `xvfb-run -a npx tsx tools/load/desktop/shaderTimes.mjs <desktop shell>/tenderloin74 a.json` times every shader.
