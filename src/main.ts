@@ -2351,6 +2351,9 @@ async function main() {
     if (who === pieOut || !roomFood) return; const R = 'interior.royal_cafeteria', s = who ? interiors?.slots(R).find((q) => q.role === who) : undefined; if (who && !s) return; // (its room is not there yet)
     const at = s && inFrame(R, s.x + Math.sin(s.yaw) * 0.6, s.y, s.z + Math.cos(s.yaw) * 0.6, s.yaw); if (who && !at) return; pieOut = who; const c = at ? Math.cos(at.yaw) : 1, n = at ? Math.sin(at.yaw) : 0;
     roomFood.place(R, 'story', at ? [{ dish: 'pie', x: at.x, y: 0.75, z: at.z, yaw: at.yaw }, { dish: 'coffee', x: at.x + 0.23 * c, y: 0.75, z: at.z - 0.23 * n, yaw: at.yaw + 0.6 }] : null); };
+  /** M7: Ma's roast on her table while he goes up and eats, the plates empty when he goes to look for Mayhew; her clean ones back when that is behind him */
+  let dinner: string | null = null; const maDinner = () => { const a = missions?.active, o = a?.def.id === 'mission.yes' ? a.def.objectives[a.idx]?.id : undefined, now = o === 'o2' || o === 'o2b' || o === 'o3' ? 'full' : o === 'o4' ? 'eaten' : null; if (now === dinner || !roomFood) return; dinner = now;
+    const y = 11.586, plate = now === 'eaten' ? 'pernil_plate_end' : 'pernil_plate'; roomFood.place('interior.carmen_apartment', '#table', now ? [{ dish: 'pernil', x: -0.27, y, z: 6.43, yaw: 1.75 }, { dish: 'ma_sides', x: -0.55, y, z: 6.43, yaw: 0 }, { dish: plate, x: -0.88, y, z: 6.43, yaw: -Math.PI / 2 }, { dish: plate, x: -0.6, y, z: 6.68, yaw: 0 }, { dish: plate, x: -0.6, y, z: 6.18, yaw: Math.PI }] : null); };
   /** M8 o6: what the six left standing at Rita's bar when they were walked out, a glass before each stool */
   let glassesOut = false; const leftGlasses = () => { const on = swept(); if (on === glassesOut || !roomFood) return; const R = 'interior.arden_lobby', S = on ? (interiors?.slots(R) ?? []).filter((q) => q.role === 'public_bar').slice(0, 6) : []; if (on && !S.length) return; glassesOut = on;
     roomFood.place(R, 'sweep', on ? S.flatMap((q, i) => { const f = inFrame(R, q.x + Math.sin(q.yaw) * 0.42 + Math.cos(q.yaw) * 0.1 * (i % 2 ? 1 : -1), q.y, q.z + Math.cos(q.yaw) * 0.42 - Math.sin(q.yaw) * 0.1 * (i % 2 ? 1 : -1), q.yaw); return f ? [{ dish: i % 3 === 1 ? 'beer_short' : 'highball', x: f.x, y: 1.05, z: f.z, yaw: f.yaw + Math.PI }] : []; }) : null); };
@@ -2961,7 +2964,7 @@ async function main() {
       const camIn = ui.state === 'cutscene' && cineInterior;
       const f = mode === 'onfoot' && !camIn ? player.pos : camera.position;
       guard.run('interiors', () => interiors!.update(dt, f, worldClock, camera));
-      guard.run('food', () => { herPie(); leftGlasses(); roomFood?.update(dt, camera.position); });
+      guard.run('food', () => { herPie(); maDinner(); leftGlasses(); roomFood?.update(dt, camera.position); });
       if (roomPeople) { const who = cuts.shot ? speakerBody(cuts.who) as { object?: THREE.Object3D; appearance?: { skin?: { tone?: string } } } | null : null; roomPeople.speaker = who?.object ? { of: who.object, lift: (l) => { liftSpeaker(l as never, skinOf(who.appearance?.skin?.tone), renderer.toneMappingExposure); } } : null; }
       FRONT.now = ui.state === 'cutscene' ? FRONT.scene : FRONT.play;
       if (ROOM_PEOPLE.on) guard.run('room people', () => (roomPeople ??= new RoomPeople(scene, (x, y, z, q) => interiors!.lightAt(x, y, z, q as never), personLight, (x, y, z) => interiors!.roomRound(x, y, z) as never)).update(camera, dt, performance.now() / 1000));   // ?roomlight: people take the room's own light
