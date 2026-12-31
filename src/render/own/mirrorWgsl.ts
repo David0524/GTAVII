@@ -32,7 +32,7 @@ fn mirrorRead(t: texture_2d<f32>, s: sampler, k: i32, uv: vec2f, level: i32) -> 
 export const MIRROR_LOOK = `
 fn mirrorLook(t: texture_2d<f32>, s: sampler, P: vec3f, r: vec3f, soft: f32, M: ptr<storage, array<vec4f>, read>) -> vec4f {
   var one = -1; var two = -1; var w1 = 0.0; var w2 = 0.0; var w3 = 0.0;
-  for (var k = 0; k < ${MIRROR_POINTS}; k++) { let p = (*M)[k]; if (p.w <= 0.0) { continue; } let q = p.xz - P.xz; let g = p.w / (dot(q, q) + 25.0); if (g > w1) { w3 = w2; w2 = w1; two = one; w1 = g; one = k; } else if (g > w2) { w3 = w2; w2 = g; two = k; } else if (g > w3) { w3 = g; } }
+  for (var k = 0; k < ${MIRROR_POINTS}; k++) { let p = (*M)[k]; if (p.w <= 0.0) { continue; } let q = p.xz - P.xz; let e = (*M)[k + ${MIRROR_POINTS}]; let away = max(e.xy - P.xz, P.xz - e.zw); let o = max(max(away.x, away.y) - 1.5, 0.0); let g = p.w / (1.0 + o * o) / (dot(q, q) + 25.0); if (g > w1) { w3 = w2; w2 = w1; two = one; w1 = g; one = k; } else if (g > w2) { w3 = w2; w2 = g; two = k; } else if (g > w3) { w3 = g; } }
   if (one < 0) { return vec4f(0.0); }
   // a point counts only as far as it beats the third: so none jumps in or out
   let a = w1 - w3; let b = w2 - w3; let share = smoothstep(0.1, 0.5, b / max(a + b, 1e-9)); let low = i32(clamp(floor(soft), 0.0, 3.0)); let rest = clamp(soft - f32(low), 0.0, 1.0); var sum = vec3f(0.0);

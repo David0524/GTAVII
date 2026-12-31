@@ -21,8 +21,12 @@ export function toward(m: MirrorPoint, p: V3, r: V3): V3 {
 }
 /** the open box round a point from the free lengths of rays: [to -x, +x, -z, +z], each several beside each other; the middle one counts, so a lamp post or a gap does not */
 export function boxFrom(x: number, z: number, free: readonly (readonly number[])[]): [number, number, number, number] { const mid = (a: readonly number[]) => [...a].sort((p, q) => p - q)[a.length >> 1]; return [x - mid(free[0]), z - mid(free[2]), x + mid(free[1]), z + mid(free[3])]; }
+/** the middle of a crossing: open on all four sides. No street of its own, so no box would be right for the panes at its corners; the points up and down the streets serve them */
+export const openAllRound = (x: number, z: number, b: readonly [number, number, number, number]) => Math.min(x - b[0], z - b[1], b[2] - x, b[3] - z) > 24;
+/** how much a point counts at p: only in its own piece of street, up to its fronts */
+export function belongs(m: MirrorPoint, p: V3): number { const [x0, z0, x1, z1] = m.box, o = Math.max(x0 - p[0], p[0] - x1, z0 - p[2], p[2] - z1, 1.5) - 1.5; return 1 / (1 + o * o); }
 /** the points to keep for a camera: nearest first, none closer than `apart` to one before */
-export function wanted(points: readonly { x: number; z: number }[], x: number, z: number, most = MIRROR_POINTS, reach = 110): number[] { return points.map((p, i) => ({ i, d: Math.hypot(p.x - x, p.z - z) })).filter((q) => q.d < reach).sort((a, b) => a.d - b.d).slice(0, most).map((q) => q.i); }
+export function wanted(points: readonly { x: number; z: number }[], x: number, z: number, most = MIRROR_POINTS, reach = 110, not?: ReadonlySet<number>): number[] { return points.map((p, i) => ({ i, d: Math.hypot(p.x - x, p.z - z) })).filter((q) => q.d < reach && !not?.has(q.i)).sort((a, b) => a.d - b.d).slice(0, most).map((q) => q.i); }
 /** points along the streets' middle lines, about 40 m apart, none closer than 24 m to another */
 export function streetPoints(streets: readonly { p: readonly number[] }[], every = 40, apart = 24): { x: number; z: number }[] {
   const out: { x: number; z: number }[] = [], cells = new Map<string, { x: number; z: number }[]>(), key = (x: number, z: number) => `${Math.floor(x / apart)},${Math.floor(z / apart)}`;

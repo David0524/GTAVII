@@ -7,7 +7,7 @@
 import * as THREE from 'three/webgpu';
 import { Fn, attributeArray, float, sampler, screenCoordinate, texture, uniform, vec2, vec4, wgslFn } from 'three/tsl';
 import { hasShopLight } from './shopLight';
-import { MIRROR_ATLAS, MIRROR_BLOCK, MIRROR_COLUMNS, MIRROR_LEVELS, MIRROR_POINTS, MIRROR_SIZE, boxFrom, wanted } from './mirrorMap';
+import { MIRROR_ATLAS, MIRROR_BLOCK, MIRROR_COLUMNS, MIRROR_LEVELS, MIRROR_POINTS, MIRROR_SIZE, boxFrom, openAllRound, wanted } from './mirrorMap';
 import { MIRROR_FOLD, MIRROR_LOOK, MIRROR_READ, MIRROR_SOFT, MIRROR_TAKE, MIRROR_UNFOLD } from './mirrorWgsl';
 
 type N = any;
@@ -36,7 +36,7 @@ export class Mirrors {
   private atlas = this.target(...MIRROR_ATLAS); private steps = MIRROR_LEVELS.map((l) => this.target(l[2], l[2])); private face: THREE.RenderTarget | null = null;
   private data = new Float32Array(MIRROR_POINTS * 8); private buffer: N = (attributeArray as N)(this.data, 'vec4').toReadOnly();
   private slots: Slot[] = Array.from({ length: MIRROR_POINTS }, () => ({ id: -1, fade: 0, ready: false, light: NaN, x: 0, y: 0, z: 0, box: [0, 0, 0, 0] }));
-  private cam = new THREE.PerspectiveCamera(92, 1, 0.3, 1500); private job: { slot: number; face: number } | null = null; private wait = 0; private quiet = 0; private clock = 0; private want: number[] = [];
+  private cam = new THREE.PerspectiveCamera(92, 1, 0.3, 1500); private job: { slot: number; face: number } | null = null; private wait = 0; private crossings = new Set<number>(); private quiet = 0; private clock = 0; private want: number[] = [];
   private quad = new THREE.QuadMesh(new THREE.NodeMaterial()); private look = uniform(new THREE.Matrix4()); private takeMat: THREE.NodeMaterial | null = null; private softMats: THREE.NodeMaterial[] = []; private copyMats: THREE.NodeMaterial[] = []; private corner = uniform(new THREE.Vector2());
   /** frames between two small pictures */ every = 8; private last = { x: 0, z: 0, speed: 0 }; /** live switch: false draws no more and gives 0 */ enabled = true;
   readonly stats = { pictures: 0, points: 0, ms: 0, worst: 0, mb: (MIRROR_ATLAS[0] * MIRROR_ATLAS[1] * 8 + MIRROR_SIZE * MIRROR_SIZE * 8 * 1.33) / 1048576 };
@@ -48,14 +48,15 @@ export class Mirrors {
 
   update(dt: number, x: number, z: number) {
     if (dt > 0) { const v = Math.hypot(x - this.last.x, z - this.last.z) / dt; this.last = { x, z, speed: this.last.speed + (Math.min(v, 60) - this.last.speed) * Math.min(1, dt * 2) }; }
-    const L = this.host.light(); if ((this.clock -= dt) <= 0 || !this.want.length) { this.clock = 0.5; this.want = wanted(this.points, x, z); }
+    const L = this.host.light(); if ((this.clock -= dt) <= 0 || !this.want.length) { this.clock = 0.5; this.want = wanted(this.points, x, z, MIRROR_POINTS, 110, this.crossings); }
     for (const s of this.slots) { const keep = s.id >= 0 && this.want.includes(s.id); s.fade = keep && s.ready ? Math.min(1, s.fade + dt * 1.2) : Math.max(0, s.fade - dt * 1.2); if (!keep && s.fade <= 0) { s.id = -1; s.ready = false; } }
     this.slots.forEach((s, k) => { this.data.set([s.x, s.y, s.z, this.enabled && s.ready ? s.fade * s.fade * (3 - 2 * s.fade) : 0], k * 4); this.data.set(s.box, (MIRROR_POINTS + k) * 4); }); this.buffer.value.needsUpdate = true;
     this.quiet = this.host.calm() ? this.quiet + 1 : 0; if (!this.enabled || this.quiet < 12 /* the first frames look calm too: nothing asked for yet */ || this.last.speed > 9 /* nobody reads a pane at speed, and a stutter is felt */ || --this.wait > 0) return;
     if (this.job && !this.want.includes(this.slots[this.job.slot].id)) this.job = null;
     if (!this.job) {
       const id = this.want.find((q) => !this.slots.some((s) => s.id === q)); let k = -1;
-      if (id !== undefined && (k = this.slots.findIndex((s) => s.id < 0)) >= 0) { const p = this.points[id], y = this.host.ground(p.x, p.z), rays = (dx: number, dz: number) => [-9, -4.5, 0, 4.5, 9].map((o) => this.host.free(p.x + dz * o, y + 7, p.z + dx * o, dx, dz, 120)); this.slots[k] = { id, fade: 0, ready: false, light: NaN, x: p.x, y: y + 5, z: p.z, box: boxFrom(p.x, p.z, [rays(-1, 0), rays(1, 0), rays(0, -1), rays(0, 1)]) }; }
+      if (id !== undefined && (k = this.slots.findIndex((s) => s.id < 0)) >= 0) { const p = this.points[id], y = this.host.ground(p.x, p.z), rays = (dx: number, dz: number) => [-9, -4.5, 0, 4.5, 9].map((o) => this.host.free(p.x + dz * o, y + 7, p.z + dx * o, dx, dz, 120)); const box = boxFrom(p.x, p.z, [rays(-1, 0), rays(1, 0), rays(0, -1), rays(0, 1)]); if (openAllRound(p.x, p.z, box)) { this.crossings.add(id); this.clock = 0; return; }
+        this.slots[k] = { id, fade: 0, ready: false, light: NaN, x: p.x, y: y + 5, z: p.z, box }; }
       else k = this.want.map((q) => this.slots.findIndex((s) => s.id === q)).find((q) => q >= 0 && this.slots[q].light !== L) ?? -1; // the light has changed: nearest first
       if (k < 0) return; this.job = { slot: k, face: 0 }; this.slots[k].light = L;
     }

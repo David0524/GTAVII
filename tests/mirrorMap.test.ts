@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { MIRROR_ATLAS, MIRROR_LEVELS, boxFrom, fold, toward, unfold, wanted, type V3 } from '../src/render/own/mirrorMap';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { MIRROR_ATLAS, MIRROR_LEVELS, belongs, boxFrom, fold, openAllRound, toward, unfold, wanted, type V3 } from '../src/render/own/mirrorMap';
 const close = (a: V3, b: V3, e = 1e-6) => a.every((v, k) => Math.abs(v - b[k]) < e);
 test('folding the sphere and back', () => { for (let i = 0; i < 500; i++) { const a = i * 2.4, y = 1 - (2 * i + 1) / 500, q = Math.sqrt(1 - y * y), d: V3 = [q * Math.cos(a), y, q * Math.sin(a)], [u, v] = fold(d); assert.ok(u >= 0 && u <= 1 && v >= 0 && v <= 1); assert.ok(close(unfold(u, v), d)); } });
 test('over the edge of the square it goes on without a step', () => { for (let i = 1; i < 20; i++) { const v = i / 20; for (const [a, b] of [[[1e-4, v], [-1e-4, v]], [[1 - 1e-4, v], [1 + 1e-4, v]], [[v, 1e-4], [v, -1e-4]], [[v, 1 - 1e-4], [v, 1 + 1e-4]]]) assert.ok(close(unfold(a[0], a[1]), unfold(b[0], b[1]), 2e-3), `${a}`); } });
@@ -6,3 +6,8 @@ test('a pane shows what stands across from it, not from the mirror point', () =>
 test('the box ignores a lamp post and a gap', () => assert.deepEqual(boxFrom(5, 0, [[2, 15, 15.2], [14, 13.8, 90], [70, 80, 150], [60, 61, 62]]), [-10, -80, 19, 61]));
 test('levels lie side by side in the atlas', () => { assert.deepEqual([...MIRROR_ATLAS], [1536, 1536]); for (const a of MIRROR_LEVELS) for (const b of MIRROR_LEVELS) if (a !== b) assert.ok(a[0] + a[2] <= b[0] || b[0] + b[2] <= a[0] || a[1] + a[2] <= b[1] || b[1] + b[2] <= a[1]); });
 test('nearest points first', () => assert.deepEqual(wanted([{ x: 0, z: 0 }, { x: 40, z: 0 }, { x: 300, z: 0 }, { x: -10, z: 0 }], 2, 0), [0, 3, 1]));
+test('a pane at the corner is served by its own street: across 23rd it sees the tall house, not the sky over the crossing', () => {
+  const street = { x: -60, y: 5, z: -31, box: [-180, -47, 60, -15] as const, ground: 0 }, avenue = { x: -18, y: 5, z: -80, box: [-33, -200, -4, 40] as const, ground: 0 }, pane: V3 = [-38, 10, -15.5], r: V3 = [-0.84, 0.38, -0.39];
+  assert.ok(belongs(street, pane) > 0.99 && belongs(avenue, pane) < 0.1); const d = toward(street, pane, r), top = street.y + d[1]; assert.ok(Math.abs(street.z + d[2] + 47) < 1e-6 && top > 35 && top < 45, );
+  assert.ok(openAllRound(-18, -31, [-138, -151, 102, 89])); assert.ok(!openAllRound(-18, -80, [-33, -200, 100, 40]));
+});
