@@ -1,0 +1,288 @@
+From 23c544b7fcf8b545a9611a5eb6a58a1285f03a58 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 08:38:26 +0000
+Subject: [PATCH] Fronts' shadows shared by squares of 96 m: one draw a kind
+ and square, not one a kind and house
+
+What casts is the same house by house: a house, or a part of its ironwork, is a run of the index that is written or left out. ?herocells=0: each its own.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ52TcBDp8z541BmvaN
+---
+ src/world/ExteriorHeroes.ts      | 25 ++++++---
+ src/world/exteriors/castCells.ts | 93 ++++++++++++++++++++++++++++++++
+ tests/castCells.test.ts          | 51 ++++++++++++++++++
+ tests/heroInstall.test.ts        |  2 +-
+ 4 files changed, 163 insertions(+), 8 deletions(-)
+ create mode 100644 src/world/exteriors/castCells.ts
+ create mode 100644 tests/castCells.test.ts
+
+diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
+index 9ff1505d0..9de5dd10e 100644
+--- a/src/world/ExteriorHeroes.ts
++++ b/src/world/ExteriorHeroes.ts
+@@ -17,6 +17,7 @@ import { LOW as LOW_GLOW, TowerSignal } from './exteriors/towerSignal';
+ import { EXT_MATS, extAtlas } from './exteriors/materials';
+ import { buildExtMaterial } from './exteriors/nodes';
+ import { mergeHeroes, type MergedHeroes } from './exteriors/heroMerge';
++import { CastCells } from './exteriors/castCells';
+ import type { Arrays, MatKey } from './exteriors/kit';
+ import { placedGroups, buildPlacedProps } from './exteriors/props';
+ import { heightAt, loadTerrain } from '../shared/terrain';
+@@ -108,6 +109,8 @@ const MILE_ON = typeof location !== 'undefined' && new URLSearchParams(location.
+ const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchParams(location.search).get('heroshadow') !== 'full'), CAST_NEAR = 26, CAST_FAR = 30,
+   /** past this even the simple fire escapes cast nothing: a rail's shadow at that distance is less than a texel of the shadow map (99 houses' escapes were half of all casters) */
+   IRON_END = 110, IRON_BACK = 100;
++/** the houses' casters shared by squares of this many meters, one draw a kind and square instead of one a kind and house (castCells.ts). ?herocells=0: each its own (A/B) */
++const CAST_CELL = !LIGHT_CAST || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('herocells') === '0') ? 0 : 96;
+ /** a caster whose parts (houses) come and go with the distance: index runs [start, count, x0, x1, z0, z1] */
+ interface ByPart { mesh: THREE.Mesh; full: Uint32Array; parts: Float32Array; on: Uint8Array; /** cast the parts near the camera, the others, or (split layers) every part within reach */ want: 'near' | 'far' | 'reach' }
+ 
+@@ -154,6 +157,8 @@ export class ExteriorHeroes {
+   floodlit: () => boolean = () => false;
+ 
+   constructor(private host: HeroHost) {
++    this.castCells = CAST_CELL && host.shadows !== false ? new CastCells(host.parent, (k) => this.casterMesh(new THREE.BufferGeometry(), k),
++      (k, parts) => (!parts || k === 'stand' ? 'always' : k === 'near' ? 'near' : NEAR_LAYER === undefined ? 'far' : 'reach'), CAST_CELL, { on: CAST_NEAR, off: CAST_FAR, end: IRON_END, back: IRON_BACK }) : null;
+     this.worker = new Worker(new URL('./heroWorker.ts', import.meta.url), { type: 'module' });
+     this.worker.onmessage = (ev: MessageEvent<HeroResult>) => { void this.onResult(ev.data); };
+     // the materials (and their textures) start loading now, not when the first hero's arrays arrive: a hero's chunk
+@@ -238,6 +243,7 @@ export class ExteriorHeroes {
+     { const p = sunPosition(worldClock.date, exactMinutes()); compassToWorld(p.azimuth, p.elevation, SUN.value); }
+     if (cam) this.updateNear(cam);
+     for (const h of this.heroes.values()) { const now = (h.group?.visible ? 1 : 0) | (h.farShown ? 2 : 0) | (h.nearShown ? 4 : 0) | (h.pending !== undefined ? 8 : 0) | (h.arrays ? 16 : 0) | (h.nearReady ? 32 : 0) | (h.mileShown ? 64 : 0) | (h.behind ? 128 : 0); if (now !== h.was) { h.was = now; this.rev++; this.poolsDirty = true; } }
++    this.castCells?.update(cam, (id) => { const h = this.heroes.get(id); return !!h?.group?.visible && h.casts !== false; });
+     this.showMerged();
+     // (the mesh, not the material: the warm-up still has to link these programs by day)
+     const lit = (this.host.lightsOn?.value ?? 1) > 0.002;
+@@ -297,7 +303,7 @@ export class ExteriorHeroes {
+         // a shadow is as long as the sun is low: at noon in June a third of the building's height, four times it with the sun 14 degrees up. A front that stands
+         // farther off than 110 m and its own shadow casts nothing one can see
+         const sy = Math.min(0.999, Math.max(0.2425, SUN.value.y)), reach = 110 + this.tallOf(h) * Math.sqrt(1 / (sy * sy) - 1); h.casts = d < (h.casts === false ? reach : reach + 25);
+-        for (const o of h.group.children) if (o.userData.whole) o.visible = h.casts;
++        if (!CAST_CELL) for (const o of h.group.children) if (o.userData.whole) o.visible = h.casts;
+         for (const c of h.byPart ?? []) { this.writeParts(c, cam, CAST_NEAR, CAST_FAR); if (!h.casts) c.mesh.visible = false; else c.mesh.visible = c.mesh.geometry.drawRange.count > 0; }
+       }
+       else { const now = h.mileShown ? 2 : h.farShown ? 1 : 0; for (const o of h.group.children) o.visible = (o.userData.far ?? 0) === now; }
+@@ -431,7 +437,7 @@ export class ExteriorHeroes {
+     const g = h.group!; h.group = null;
+     this.free(g);
+     this.host.parent.remove(g);
+-    this.heroes.delete(h.id); this.rev++;
++    this.heroes.delete(h.id); this.castCells?.remove(h.id); this.rev++;
+     h.nearArrays = null; h.nearReady = h.nearShown = false;
+     if (h.arrays) { this.showMerged(); void this.rebuild(); }
+     if (this.heroIds.delete(h.id)) this.changed();
+@@ -505,13 +511,17 @@ export class ExteriorHeroes {
+     return group;
+   }
+ 
++  private castCells: CastCells | null;
+   /** the light casters: two-sided, so no sun comes through a front lit from behind */
+-  private caster(a: CastArrays, layers: (number | undefined)[]): THREE.Mesh {
+-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a.position, 3)); g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.computeBoundingSphere(); g.computeBoundingBox();
+-    const m = new THREE.Mesh(g, casterMaterial(THREE.DoubleSide)); m.name = 'ext_caster'; m.castShadow = true; m.receiveShadow = false;
++  private casterMesh(g: THREE.BufferGeometry, k: keyof HeroCast): THREE.Mesh {
++    const m = new THREE.Mesh(g, casterMaterial(THREE.DoubleSide)), layers = k === 'near' ? [NEAR_LAYER] : k === 'iron' ? [FAR_LAYER] : [NEAR_LAYER, FAR_LAYER]; m.name = 'ext_caster'; m.castShadow = true; m.receiveShadow = false;
+     if (NEAR_LAYER === undefined || FAR_LAYER === undefined) m.layers.set(SHADOW_ONLY_LAYER); else { m.layers.set(layers[0]!); for (const l of layers) m.layers.enable(l!); }
+     return m;
+   }
++  private caster(a: CastArrays, k: keyof HeroCast): THREE.Mesh {
++    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a.position, 3)); g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.computeBoundingSphere(); g.computeBoundingBox();
++    return this.casterMesh(g, k);
++  }
+   private byPart(mesh: THREE.Mesh, a: CastArrays, want: ByPart['want']): ByPart {
+     mesh.geometry.index!.setUsage(THREE.DynamicDrawUsage); mesh.geometry.setDrawRange(0, 0); mesh.visible = false;
+     return { mesh, full: a.index.slice(), parts: a.parts!, on: new Uint8Array(a.parts!.length / 6).fill(3), want };
+@@ -520,7 +530,7 @@ export class ExteriorHeroes {
+     const group = new THREE.Group(), byPart: ByPart[] = []; group.name = name;
+     for (const [k, a] of Object.entries(cast) as [keyof HeroCast, CastArrays | undefined][]) {
+       if (!a) continue;
+-      const m = this.caster(a, k === 'near' ? [NEAR_LAYER] : k === 'iron' ? [FAR_LAYER] : [NEAR_LAYER, FAR_LAYER]); group.add(m);
++      const m = this.caster(a, k); group.add(m);
+       // (with one layer for every cascade a house casts either its real ironwork or the simple one. The stand-in always casts: without it the sun came
+       // through every window of the houses within 26 m)
+       // (with engine's split layers the simple ironwork also stays while its house is near, for the farther cascades; past IRON_END it goes all the same)
+@@ -558,8 +568,9 @@ export class ExteriorHeroes {
+     }
+     h.building = false;
+     if (h.gone) { this.heroes.delete(r.id); return; } // its chunks left while it was building
+-    const light = r.cast && this.casters(`exteriors_${r.id}`, r.cast), group = light ? light.group : this.merging && !this.shade ? new THREE.Group() : await this.meshes(`exteriors_${r.id}`, r.arrays, false); h.byPart = light?.byPart;
++    const light = r.cast && !this.castCells && this.casters(`exteriors_${r.id}`, r.cast), group = light ? light.group : r.cast || (this.merging && !this.shade) ? Object.assign(new THREE.Group(), { name: `exteriors_${r.id}` }) : await this.meshes(`exteriors_${r.id}`, r.arrays, false); h.byPart = light ? light.byPart : undefined;
+     if (h.gone || this.heroes.get(r.id) !== h) { group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }); return; }
++    if (r.cast && this.castCells) { const b = (h.box ??= this.boxOf(r.id)); this.castCells.add(r.id, r.cast, (b[0] + b[1]) / 2, (b[2] + b[3]) / 2); }
+     group.visible = !!this.host.shown && !MERGE; // update() shows it with its chunks' lod0
+     if (this.host.shown) { h.pending = 0; if (!MERGE) group.traverse((o) => { o.frustumCulled = false; }); }
+     if (this.merging) {
+diff --git a/src/world/exteriors/castCells.ts b/src/world/exteriors/castCells.ts
+new file mode 100644
+index 000000000..e2a56a110
+--- /dev/null
++++ b/src/world/exteriors/castCells.ts
+@@ -0,0 +1,93 @@
++/**
++ * The fronts' shadow casters, shared by area (15X, 2026-12-31). Every house brought its own stand-in, simple ironwork and near ironwork, each a draw in every
++ * shadow map that saw it, so shadow draws grew with every finished block. Here all houses whose middle lies in one square of CELL meters share one mesh per kind.
++ * A house (or a part of it, for the ironwork) is a run of the index that is written or left out, so what casts is the same, house by house, as before.
++ *
++ * The mesh is rebuilt when a house comes or goes, at most one a frame; the index is written again only when a run changes sides.
++ */
++import * as THREE from 'three/webgpu';
++
++export interface CastSource { position: Float32Array; index: Uint32Array; /** six numbers a part: index start, index count, x0, x1, z0, z1 */ parts?: Float32Array }
++export interface CastRun { start: number; count: number; box: [number, number, number, number] | null; on: boolean; /** 1 near, 0 farther off, 2 out of reach (as ExteriorHeroes.writeParts) */ state: number }
++interface House { id: string; v0: number; nv: number; i0: number; ni: number; runs: CastRun[] }
++/** the merged arrays of one kind in one square; plain data, tested without a renderer */
++export interface CastStore { position: Float32Array; index: Uint32Array; houses: House[] }
++
++export const emptyStore = (): CastStore => ({ position: new Float32Array(0), index: new Uint32Array(0), houses: [] });
++export function addHouse(s: CastStore, id: string, a: CastSource): CastStore {
++  const v0 = s.position.length / 3, nv = a.position.length / 3, i0 = s.index.length, ni = a.index.length, position = new Float32Array(s.position.length + a.position.length), index = new Uint32Array(i0 + ni);
++  position.set(s.position); position.set(a.position, s.position.length); index.set(s.index); for (let i = 0; i < ni; i++) index[i0 + i] = a.index[i] + v0;
++  const runs: CastRun[] = [], P = a.parts;
++  if (P) for (let o = 0; o < P.length; o += 6) runs.push({ start: i0 + P[o], count: P[o + 1], box: [P[o + 2], P[o + 3], P[o + 4], P[o + 5]], on: false, state: 3 }); else runs.push({ start: i0, count: ni, box: null, on: false, state: 3 });
++  return { position, index, houses: [...s.houses, { id, v0, nv, i0, ni, runs }] };
++}
++export function removeHouse(s: CastStore, id: string): CastStore {
++  const h = s.houses.find((q) => q.id === id); if (!h) return s;
++  const position = new Float32Array(s.position.length - h.nv * 3), index = new Uint32Array(s.index.length - h.ni);
++  position.set(s.position.subarray(0, h.v0 * 3)); position.set(s.position.subarray((h.v0 + h.nv) * 3), h.v0 * 3);
++  index.set(s.index.subarray(0, h.i0)); for (let i = h.i0 + h.ni, k = h.i0; i < s.index.length; i++, k++) index[k] = s.index[i] - h.nv; // (whatever comes after it sits that much lower)
++  return { position, index, houses: s.houses.filter((q) => q !== h).map((q) => (q.i0 < h.i0 ? q : { ...q, v0: q.v0 - h.nv, i0: q.i0 - h.ni, runs: q.runs.map((r) => ({ ...r, start: r.start - h.ni })) })) };
++}
++/** the index of the runs that are on, packed to the front; returns how many */
++export function writeRuns(s: CastStore, out: Uint32Array): number {
++  let k = 0; for (const h of s.houses) for (const r of h.runs) if (r.on) { out.set(s.index.subarray(r.start, r.start + r.count), k); k += r.count; }
++  return k;
++}
++/** near, farther off or out of reach, with room to stand on both sides of each border */
++export const reachState = (was: number, d: number, on: number, off: number, end: number, back: number) => (d < (was === 1 ? off : on) ? 1 : d > (was === 2 ? back : end) ? 2 : 0);
++
++export type CastKind = 'stand' | 'iron' | 'near';
++/** which runs of a kind cast: the near ironwork by the camera, the simple one everywhere in reach (split shadow layers) or only beyond the near one */
++export type Want = 'always' | 'near' | 'far' | 'reach';
++const wanted = (w: Want, state: number) => (w === 'always' ? true : w === 'near' ? state === 1 : w === 'reach' ? state !== 2 : state === 0);
++
++interface Cell { kind: CastKind; want: Want; store: CastStore; mesh: THREE.Mesh; wait: { id: string; a: CastSource | null }[]; dirty: boolean }
++
++export class CastCells {
++  private cells = new Map<string, Cell>(); private of = new Map<string, Cell[]>();
++  stats = { rebuilds: 0, writes: 0 };
++  constructor(private parent: THREE.Object3D, private make: (kind: CastKind) => THREE.Mesh, private want: (kind: CastKind, parts: boolean) => Want, private size: number, private range: { on: number; off: number; end: number; back: number }) {}
++
++  add(id: string, cast: Partial<Record<CastKind, CastSource>>, x: number, z: number) {
++    this.remove(id); const mine: Cell[] = [];
++    for (const [kind, a] of Object.entries(cast) as [CastKind, CastSource | undefined][]) {
++      if (!a?.index.length) continue;
++      const want = this.want(kind, !!a.parts), key = `${kind}:${want}:${Math.floor(x / this.size)}:${Math.floor(z / this.size)}`; let c = this.cells.get(key);
++      if (!c) { const mesh = this.make(kind); mesh.visible = false; this.cells.set(key, c = { kind, want, store: emptyStore(), mesh, wait: [], dirty: false }); this.parent.add(mesh); }
++      c.wait.push({ id, a }); mine.push(c);
++    }
++    this.of.set(id, mine);
++  }
++  /** gone from the shadows with the next frame; its room is given back when the square is rebuilt */
++  remove(id: string) {
++    for (const c of this.of.get(id) ?? []) { c.wait = c.wait.filter((w) => w.id !== id); const h = c.store.houses.find((q) => q.id === id); if (h) { for (const r of h.runs) if (r.on) { r.on = false; c.dirty = true; } h.runs = []; c.wait.push({ id, a: null }); } }
++    this.of.delete(id);
++  }
++  /** once a frame. `casts`: does this house cast now? */
++  update(cam: { x: number; z: number } | undefined, casts: (id: string) => boolean) {
++    let built = false; const R = this.range;
++    for (const [key, c] of this.cells) {
++      if (c.wait.length && !built) { built = true; this.rebuild(c); if (!c.store.houses.length) { this.parent.remove(c.mesh); c.mesh.geometry.dispose(); this.cells.delete(key); continue; } }
++      for (const h of c.store.houses) {
++        const yes = casts(h.id);
++        for (const r of h.runs) {
++          if (cam && r.box) { const b = r.box; r.state = reachState(r.state, Math.hypot(Math.max(b[0] - cam.x, 0, cam.x - b[1]), Math.max(b[2] - cam.z, 0, cam.z - b[3])), R.on, R.off, R.end, R.back); }
++          const on = yes && (r.box ? r.state !== 3 && wanted(c.want, r.state) : true); if (on !== r.on) { r.on = on; c.dirty = true; }
++        }
++      }
++      if (!c.dirty) continue;
++      c.dirty = false; this.stats.writes++; const ix = c.mesh.geometry.index!, k = writeRuns(c.store, ix.array as Uint32Array);
++      if (k) { ix.clearUpdateRanges(); ix.addUpdateRange(0, k); ix.needsUpdate = true; } c.mesh.geometry.setDrawRange(0, k); c.mesh.visible = k > 0;
++    }
++  }
++  private rebuild(c: Cell) {
++    this.stats.rebuilds++; const old = c.mesh.geometry;
++    for (const w of c.wait.splice(0)) c.store = w.a ? addHouse(c.store, w.id, w.a) : removeHouse(c.store, w.id);
++    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.store.position, 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(c.store.index.length), 1)); g.index!.setUsage(THREE.DynamicDrawUsage);
++    if (c.store.position.length) { g.computeBoundingSphere(); g.computeBoundingBox(); }
++    c.mesh.geometry = g; old.dispose(); c.dirty = true;
++  }
++  /** the squares' meshes, for tests and counts */
++  get meshes() { return [...this.cells.values()].map((c) => c.mesh); }
++  get draws() { return this.meshes.filter((m) => m.visible).length; }
++}
+diff --git a/tests/castCells.test.ts b/tests/castCells.test.ts
+new file mode 100644
+index 000000000..8d2071d91
+--- /dev/null
++++ b/tests/castCells.test.ts
+@@ -0,0 +1,51 @@
++// The fronts' shadow casters shared by area must cast, house by house, what each house cast by itself.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { addHouse, removeHouse, emptyStore, writeRuns, reachState, CastCells, type CastSource, type CastKind, type Want } from '../src/world/exteriors/castCells';
++
++/** n triangles at x, each its own three corners; in parts of one triangle when asked */
++const house = (x: number, n: number, parts = false): CastSource => ({
++  position: Float32Array.from({ length: n * 9 }, (_, i) => (i % 3 === 0 ? x : i % 3 === 1 ? i : 0)), index: Uint32Array.from({ length: n * 3 }, (_, i) => i),
++  ...(parts ? { parts: Float32Array.from(Array.from({ length: n }, (_, k) => [k * 3, 3, x + k * 50, x + k * 50, 0, 0]).flat()) } : {}),
++});
++/** the corners a mesh draws, as text */
++const drawn = (m: THREE.Mesh) => { const g = m.geometry, p = g.getAttribute('position').array, ix = g.index!.array; return m.visible ? Array.from({ length: g.drawRange.count }, (_, i) => [...p.slice(ix[i] * 3, ix[i] * 3 + 3)].join()).sort() : []; };
++const corners = (a: CastSource, from = 0, n = a.index.length) => Array.from(a.index.slice(from, from + n), (i) => [...a.position.slice(i * 3, i * 3 + 3)].join());
++
++test('a store keeps every house intact when one leaves from the middle', () => {
++  let s = emptyStore(); const A = house(1, 2), B = house(2, 3), C = house(3, 1); s = addHouse(addHouse(addHouse(s, 'a', A), 'b', B), 'c', C); s = removeHouse(s, 'b');
++  for (const h of s.houses) for (const r of h.runs) r.on = true;
++  const out = new Uint32Array(s.index.length), k = writeRuns(s, out); assert.equal(k, 9);
++  assert.deepEqual(Array.from(out, (i) => [...s.position.slice(i * 3, i * 3 + 3)].join()).sort(), [...corners(A), ...corners(C)].sort());
++  assert.equal(removeHouse(s, 'nobody'), s);
++});
++test('near, farther off, out of reach: each border has two sides', () => {
++  assert.equal(reachState(0, 25, 26, 30, 110, 100), 1); assert.equal(reachState(1, 29, 26, 30, 110, 100), 1); assert.equal(reachState(0, 29, 26, 30, 110, 100), 0);
++  assert.equal(reachState(0, 105, 26, 30, 110, 100), 0); assert.equal(reachState(2, 105, 26, 30, 110, 100), 2); assert.equal(reachState(2, 99, 26, 30, 110, 100), 0);
++});
++const cells = (want: (k: CastKind, p: boolean) => Want = (k, p) => (!p || k === 'stand' ? 'always' : k === 'near' ? 'near' : 'reach')) => { const root = new THREE.Group(); return { root, c: new CastCells(root, () => new THREE.Mesh(), want, 96, { on: 26, off: 30, end: 110, back: 100 }) }; };
++const settle = (c: CastCells, cam: { x: number; z: number }, casts: (id: string) => boolean = () => true) => { for (let i = 0; i < 12; i++) c.update(cam, casts); };
++
++test('houses of one square share a draw, others do not; a house that does not cast is left out', () => {
++  const { root, c } = cells(), A = house(1, 2), B = house(2, 3), F = house(500, 1); c.add('a', { stand: A }, 1, 0); c.add('b', { stand: B }, 2, 0); c.add('f', { stand: F }, 500, 0); settle(c, { x: 0, z: 0 });
++  assert.equal(c.draws, 2); assert.equal(root.children.length, 2); assert.deepEqual(c.meshes.flatMap(drawn).sort(), [A, B, F].flatMap((q) => corners(q)).sort());
++  settle(c, { x: 0, z: 0 }, (id) => id !== 'a'); assert.deepEqual(c.meshes.flatMap(drawn).sort(), [B, F].flatMap((q) => corners(q)).sort());
++});
++test('ironwork goes by its parts and the camera', () => {
++  const { c } = cells(), I = house(0, 4, true); c.add('a', { iron: I, near: I }, 0, 0); settle(c, { x: 0, z: 0 }); const [iron, near] = c.meshes; // parts at 0, 50, 100 and 150 m
++  assert.deepEqual(drawn(near), corners(I, 0, 3).sort()); assert.deepEqual(drawn(iron), corners(I, 0, 9).sort());
++  settle(c, { x: 150, z: 0 }); assert.deepEqual(drawn(near), corners(I, 9, 3).sort()); assert.deepEqual(drawn(iron), corners(I, 3, 9).sort());
++});
++test('a house that leaves stops casting at once, and an empty square is taken down', () => {
++  const { root, c } = cells(), A = house(1, 2), B = house(2, 3); c.add('a', { stand: A }, 1, 0); c.add('b', { stand: B }, 2, 0); settle(c, { x: 0, z: 0 });
++  c.remove('a'); c.update({ x: 0, z: 0 }, () => true); assert.deepEqual(c.meshes.flatMap(drawn).sort(), corners(B).sort());
++  c.remove('b'); settle(c, { x: 0, z: 0 }); assert.equal(root.children.length, 0);
++  c.add('a', { stand: A }, 1, 0); settle(c, { x: 0, z: 0 }); assert.deepEqual(c.meshes.flatMap(drawn).sort(), corners(A).sort());
++});
++test('come back before the square was rebuilt: it stands once', () => {
++  const { c } = cells(), A = house(1, 2); c.add('a', { stand: A }, 1, 0); settle(c, { x: 0, z: 0 }); c.remove('a'); c.add('a', { stand: A }, 1, 0); settle(c, { x: 0, z: 0 }); assert.deepEqual(c.meshes.flatMap(drawn).sort(), corners(A).sort());
++});
++test('nothing is written while nothing changes', () => {
++  const { c } = cells(); c.add('a', { stand: house(1, 2) }, 1, 0); settle(c, { x: 0, z: 0 }); const w = c.stats.writes; settle(c, { x: 3, z: 0 }); assert.equal(c.stats.writes, w);
++});
+diff --git a/tests/heroInstall.test.ts b/tests/heroInstall.test.ts
+index 8e27d4b0b..5027daaec 100644
+--- a/tests/heroInstall.test.ts
++++ b/tests/heroInstall.test.ts
+@@ -130,7 +130,7 @@ test('the closed stand-in casts at any distance; real ironwork takes over from t
+   const t = setup(true), b = t.h.cuts.find((c) => c.id === A)!.detailRects[0], one = () => ({ position: new Float32Array([b[0], 0, b[2], b[1], 0, b[2], b[0], 9, b[3]]), index: new Uint32Array([0, 1, 2]), parts: new Float32Array([0, 3, b[0], b[1], b[2], b[3]]) });
+   t.h.chunkFull('c', [A]); reply({ ...result(A), cast: { stand: one(), iron: one(), near: one() } }); await soon(); t.step(); t.whole.add(t.sets()[0]); t.step(); await soon();
+   const split = 'SHADOW_NEAR_LAYER' in (await import('../src/render/warmup'));
+-  const g = t.parent.children.find((o) => o.name === `exteriors_${A}`)!, casts = () => (g.children as THREE.Mesh[]).map((m) => m.visible && m.geometry.drawRange.count > 0);
++  const casts = () => (t.parent.children.filter((o) => o.name === 'ext_caster') as THREE.Mesh[]).map((m) => m.visible && m.geometry.drawRange.count > 0);
+   t.step({ x: b[0], z: b[2] }); assert.deepEqual(casts(), [true, split, true], 'close: stand-in and real ironwork (with engine\'s split layers the simple one stays too: only the farther cascades see it)');
+   t.step({ x: b[0] - 60, z: b[2] }); assert.deepEqual(casts(), [true, true, false], 'farther off: stand-in and simple ironwork');
+   t.step({ x: b[0] - 130, z: b[2] }); assert.deepEqual(casts(), [true, false, false], 'past 110 m: the stand-in alone');
+-- 
+2.43.0
+
