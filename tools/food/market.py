@@ -4,7 +4,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from simready import *
 src, out = sys.argv[1:3]; want = sys.argv[3:]; reset(); sheet = np.ones((2048, 2048, 3)) * .5
 M_ = {'bass': ('food_fish_stripedBass_a01', (0, 0, 512), .66, .12), 'sardine': ('food_fish_spottedSardine_a01', (512, 0, 512), .92, .12), 'trout': ('food_fish_rainbowTrout_a01', (1024, 0, 512), .84, .12), 'chop': ('food_prepared_steak_c01', (1536, 0, 512), 1.18, .30), 'steak': ('food_prepared_steak_h01', (0, 512, 512), .74, .30),
-      'sausage': ('food_sausage_cured_a01', (512, 512, 512), 1.12, .18), 'long': ('food_prepared_baguette_d01', (1024, 512, 512), 1., .15), 'round': ('food_prepared_bread_panDiCasa_a01', (1536, 512, 512), 1., .12)}
+      'sausage': ('food_sausage_cured_a01', (512, 512, 512), 1.12, .18), 'long': ('food_prepared_baguette_d01', (1024, 512, 512), 1.38, .15), 'round': ('food_prepared_bread_panDiCasa_a01', (1536, 512, 512), 1., .12)}
 setup(src, sheet, M_); OWN, OWN2 = (0, 1024, 512), (512, 1024, 512); Q = lambda i, j: box(i / 2, j / 2, .5, .5); ICE, ENAMEL, PAPER, WOOD = Q(0, 0), Q(1, 0), Q(0, 1), Q(1, 1); LINK, LEAF, STEEL, STRING = Q(0, 0), Q(1, 0), Q(0, 1), Q(1, 1)
 f4 = lambda a, b, c, d: np.vstack([np.hstack([a[::2, ::2], b[::2, ::2]]), np.hstack([c[::2, ::2], d[::2, ::2]])])[::-1]
 ic = L(flat_(224, 233, 237), C(248, 251, 252), smooth(.35, .7, ns(40, 1500))); ic = L(ic, C(178, 198, 210), smooth(.58, .75, ns(52, 1501)) * .75); wd = lines(L(flat_(176, 136, 90), C(146, 106, 66), smooth(.3, .7, ns(4, 1502))), 200, C(120, 84, 50), 200, 500, 2, 1503, ang=(-.05, .05), a=.5); wd = L(wd, C(236, 224, 200), smooth(.6, .8, ns(8, 1504)) * .5)
@@ -47,10 +47,11 @@ def links(k):
     for i in range(6): r.append(piece(G_('sausage'), (640, 104, 14)[k], (.150 + i * .062 + q.normal(0, .005), 0, .008), math.pi / 2 * (1 if i % 2 else -1) + q.normal(0, .14), 0, 0, (1., .8, 1.1, .92, 1.05, .85)[i]))
     return r
 def loaves(k):
-    r = [(spun(grid(np.stack([*np.meshgrid(np.linspace(-.5, .5, 2), np.linspace(-.20, .20, 2), indexing='ij'), np.full((2, 2), .012)], -1), WOOD(*np.meshgrid([0, 1], [0, 1], indexing='ij')), 'board'), (0, 0, 0)), P1, .2, 0, None)]; upward(r[0][0]); e = [(-.5, -.2), (.5, -.2), (.5, .2), (-.5, .2), (-.5, -.2)]; r.append((outward(grid([[(x, y, z) for x, y in e] for z in (0, .012)], [WOOD(np.linspace(0, 1, 5), np.full(5, v)) for v in (.0, .06)], 'board'), (0, 0, .006)), P1, .2, 0, None)); q = np.random.default_rng(1580)
-    for i in range(6): r.append(piece(G_('long'), (520, 84, 11)[k], (-.445 + i * .064, q.normal(0, .008), .012), q.normal(0, .04), 0, 0))
-    for i in range(pk(k, 3, 3, 0)): r.append(piece(G_('long'), (520, 84, 11)[k], (-.400 + i * .100, q.normal(0, .012), .056), q.normal(0, .12), 0, 0))
-    for x, y, z in ((.040, -.088, 0), (.040, .100, 0), (.225, -.090, 0), (.225, .098, 0), (.405, -.086, 0), (.405, .100, 0), (.135, .004, .078), (.315, .010, .078))[:pk(k, 8, 8, 6)]: r.append(piece(G_('round'), (700, 120, 16)[k], (x, y, .012 + z), q.uniform(0, 6), q.normal(0, .05) * (z > 0), 0))
+    r = [(spun(grid(np.stack([*np.meshgrid(np.linspace(-.5, .5, 2), np.linspace(-.15, .15, 2), indexing='ij'), np.full((2, 2), .012)], -1), WOOD(*np.meshgrid([0, 1], [0, 1], indexing='ij')), 'board'), (0, 0, 0)), P1, .2, 0, None)]; upward(r[0][0]); e = [(-.5, -.15), (.5, -.15), (.5, .15), (-.5, .15), (-.5, -.15)]; r.append((outward(grid([[(x, y, z) for x, y in e] for z in (0, .012)], [WOOD(np.linspace(0, 1, 5), np.full(5, v)) for v in (.0, .06)], 'board'), (0, 0, .006)), P1, .2, 0, None)); q = np.random.default_rng(1580)
+    # long ones along the board, three side by side and two on top; round ones beside them. Nothing reaches past the board's 0.30 m
+    for i in range(3): r.append(piece(G_('long'), (720, 130, 22)[k], (-.262 + q.normal(0, .010), -.096 + i * .096, .012), math.pi / 2 + q.normal(0, .03), 0, 0))
+    for i in range(2): r.append(piece(G_('long'), (720, 130, 22)[k], (-.262 + q.normal(0, .014), -.050 + i * .098, .072), math.pi / 2 + q.normal(0, .05), 0, 0))
+    for x, z in ((.075, 0), (.245, 0), (.412, 0), (.160, .070), (.330, .068)): r.append(piece(G_('round'), (900, 170, 26)[k], (x, q.normal(0, .010), .012 + z), q.uniform(0, 6), q.normal(0, .06) * (z > 0), 0))
     return r
 D_ = dict(market_fish=crate_fish(0), market_fish_b=crate_fish(1), market_cuts=cuts, market_links=links, market_loaves=loaves)
 [G_(k) for k in M_]; save_png(f'{out}/market.png', sheet[::-1])

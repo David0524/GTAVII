@@ -68,3 +68,7 @@ test('light from behind the eater is swung to his side and keeps its strength on
   assert.ok(Math.abs(Math.hypot(...q.dir) - 1) < 1e-6 && q.dir[2] < -0.5 && Math.abs(q.dir[0]) < 0.25, 'to the side it was nearer to'); assert.ok(Math.abs(q.key[0] * q.dir[1] / (m.key[0] * m.dir[1]) - 1) < 0.01);
   assert.equal(sideLight(m, [-1, 0]), m); assert.equal(sideLight(m, [0, 0]), m, 'people all round, or a piece in a hand');
 });
+test('a piece on a slab leans back: its far side rises, its top turns toward the customer', () => {
+  const d = load('market_cuts'), flat = mergeDishes([{ d, p: { dish: '', x: 0, y: 0, z: 0, yaw: 0 }, step: 2 }]), t = 0.4, lean = mergeDishes([{ d, p: { dish: '', x: 0, y: 0, z: 0, yaw: 0, tilt: t }, step: 2 }]);
+  for (let i = 0; i < flat.pos.length / 3; i++) { const y = flat.pos[i * 3 + 1], z = flat.pos[i * 3 + 2]; assert.ok(Math.abs(lean.pos[i * 3 + 1] - (y * Math.cos(t) - z * Math.sin(t))) < 1e-5); if (flat.nrm[i * 4 + 1] > 120) assert.ok(lean.nrm[i * 4 + 2] > 30); }
+});
