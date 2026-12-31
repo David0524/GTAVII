@@ -149,6 +149,8 @@ export function rightOf(fwd: { x: number; z: number }): THREE.Vector3 { return n
 export const SIT_CLIP = /^(Sitting_|sit_)/;
 /** seated: the hips this far behind the seat point (m), and the recline per bone (rad; + leans back), the neck and head
  * turning the other way so the head ends upright (tools/characters/scratch/sitprobe.ts measured the clips) */
+/** rad a meter the nose goes down as the head comes up: judged, half a degree a centimeter, a place some 1.1 m ahead. ?oldnod */
+const NOD = 0.87, OLD_NOD = typeof location !== 'undefined' && location.search.includes('oldnod');
 const SIT_BACK = 0.11;
 /** sitting down: the feet stand this far ahead of the seated body's root (m); onto a counter's stool: turned this far from the counter (150 degrees: the knees pass the next stool's edge, his back is to the seat) */
 export const SIT_AHEAD = 0.36, STOOL_TURN = 2.62;
@@ -1360,7 +1362,7 @@ export class Character {
     this.wheelHands(); this.gripHand(dt);
     this.pairIK(dt);
     this.handIK();
-    this.lookAtLayer(dt); this.levelHead();
+    this.headSteady(dt); this.lookAtLayer(dt); this.levelHead();
     this.faceLayer(dt);
     this.skirt?.update(this.bones, dt);
     if (this.skirtSeat && this.skirt) { const S = this.skirtSeat, l = this.skirt.lapNow, sit = S.sit ? l > 0.25 : l > 0.6; if (sit !== S.sit) { S.sit = sit; seatSkirt(S.geo, S.rig, sit, S.hung); } }
@@ -1888,6 +1890,18 @@ export class Character {
    */
   private gaze = { on: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, goalY: 0, goalP: 0, chest: 0, vc: 0, ownY: 0, ownP: 0, eye: new THREE.Quaternion(), fresh: true };
   private get stoutness() { return (this.appearance.body.macro as { weight?: number }).weight ?? 0.5; }
+  /**
+   * Walking, the head is not carried like a cup: as it comes up the nose goes down, so that the face stays on one place ahead (Hirasaki 1999: above 1.2 m/s closely, below hardly).
+   * The captured heads nodded at any moment. What they do slowly stays theirs, the quick part follows how high the head is just now, stairs and slopes included.
+   */
+  private headOn = { w: 0, p: 0, y: 0 };
+  private headSteady(dt: number) {
+    const S = this.headOn, v = Math.hypot(this.loco.velocity[0], this.loco.velocity[2]), t = Math.min(1, Math.max(0, (v - 0.8) / 0.5)), on = OLD_NOD || this.sat || this.seat || this.ride || this.climb || !this.loco.grounded || v > 2.6 ? 0 : t * t * (3 - 2 * t), head = this.bones[JI.Head];
+    head.updateMatrixWorld(true); const f = _v.set(0, 0, 1).applyQuaternion(head.getWorldQuaternion(_cq)), p = -Math.asin(Math.max(-1, Math.min(1, f.y))), y = head.matrixWorld.elements[13];
+    if (S.w < 0.001) { S.p = p; S.y = y; } const k = 1 - Math.exp(-dt / 0.6); S.p += (p - S.p) * k; S.y += (y - S.y) * k; S.w += (on - S.w) * Math.min(1, dt * 4); if (S.w < 0.001) return;
+    const d = Math.max(-0.12, Math.min(0.12, S.p + NOD * Math.max(-0.08, Math.min(0.08, y - S.y)) - p)) * S.w * 0.85, left = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+    for (const [j, w] of [[JI.neck_01, 0.4], [JI.Head, 0.6]] as const) rotateWorld(this.bones[j], _cq.setFromAxisAngle(left, d * w));
+  }
   private lookAtLayer(dt: number) {
     if (this.mealLooked) { this.mealLooked = false; return; } // (eating looks first, so that the fork goes to the mouth where it is)
     const G = this.gaze, head = this.bones[JI.Head], T = this.lookTarget, still = !T && Math.abs(G.yaw) + Math.abs(G.pitch) + Math.abs(G.chest) + Math.abs(G.vy) < 0.004;

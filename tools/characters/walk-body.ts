@@ -1,5 +1,5 @@
 /** The hips, the shoulders and the head in the walk, in numbers against what is measured in people: npx tsx tools/characters/walk-body.ts [--who char.teddy_arce,1,2] [--speed 1.3] [--json]
- *  Ranges over a stride (highest less lowest, degrees; the median of ten strides): rot about the vertical, tip to the side, pitch; sway and rise in cm; phase: how far the shoulders' turn is behind the hips' (180: against them). */
+ *  Ranges over a stride (highest less lowest, degrees; the median of ten strides): rot about the vertical, tip to the side, pitch; sway and rise in cm; nod: how the head's nod goes with its height (degrees a cm, + nose down as it rises), nodWith how closely (-1..1); phase: how far the shoulders' turn is behind the hips' (180: against them). */
 import fs from 'node:fs';
 (globalThis as { fetch: unknown }).fetch = async (u: string) => new Response(fs.readFileSync(u));
 const THREE = await import('three/webgpu'), args = process.argv.slice(2), opt = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; }; THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
@@ -21,6 +21,8 @@ for (const w of opt('who', 'char.teddy_arce,char.nick_varelas,char.delphine_moor
   // the first harmonic's angle, shoulders against hips
   const angle = (k: string, a: number, b: number) => { let re = 0, im = 0; for (let i = a; i < b; i++) { const t = (2 * Math.PI * (i - a)) / (b - a); re += S[k][i] * Math.cos(t); im -= S[k][i] * Math.sin(t); } return Math.atan2(im, re); };
   const ph = med(strides.map(([a, b]) => { let d = (angle('pr', a, b) - angle('tr', a, b)) * 57.3; while (d < 0) d += 360; return d % 360; }));
-  rows.push({ who: w, walk: (c.animator as unknown as { walkName: string }).walkName, hipRot: range('pr'), hipTip: range('po'), chestRot: range('tr'), chestTip: range('to'), phase: +ph.toFixed(0), headRot: range('hr'), headTip: range('ho'), headPitch: range('hp'), sway: range('x'), rise: range('y'), headRise: range('hy') }); c.dispose();
+  // the head's nod against its height: the part of the nod that goes with the height at step rate (degrees a cm; people: the nose goes down as the head comes up), and how closely
+  const nods = strides.map(([a, b]) => { const n = b - a, mean = (x: number[]) => x.reduce((p, q) => p + q, 0) / n, P = S.hp.slice(a, b), Y = S.hy.slice(a, b), mp = mean(P), my = mean(Y); let xy = 0, yy = 0, pp = 0; for (let i = 0; i < n; i++) { xy += (P[i] - mp) * (Y[i] - my); yy += (Y[i] - my) ** 2; pp += (P[i] - mp) ** 2; } return [xy / yy, xy / Math.sqrt(yy * pp)]; });
+  rows.push({ who: w, nod: +med(nods.map((x) => x[0])).toFixed(2), nodWith: +med(nods.map((x) => x[1])).toFixed(2), walk: (c.animator as unknown as { walkName: string }).walkName, hipRot: range('pr'), hipTip: range('po'), chestRot: range('tr'), chestTip: range('to'), phase: +ph.toFixed(0), headRot: range('hr'), headTip: range('ho'), headPitch: range('hp'), sway: range('x'), rise: range('y'), headRise: range('hy') }); c.dispose();
 }
 if (args.includes('--json')) console.log(JSON.stringify(rows)); else console.table(rows);

@@ -475,6 +475,7 @@ Ours stood 13 to 16 degrees out on everybody: a rule that kept hands out of the 
 | Trunk against the hips | 13.7 ± 4.9 | mostly along with them | against them (not the old walk) | same |
 | Shoulders behind the hips | 20 degrees of a stride at 0.3 m/s, 150 at 1.5 | mostly 16 to 41 or 297 to 351 | 147 to 209 | [thorax and pelvis](https://www.nature.com/articles/s41598-018-37549-9), from the search result |
 
+- **The nod.** Above 1.2 m/s the head's nod in people is highly coherent with its rise and fall and keeps the face on one place ahead; below, the nod in space is small ([Hirasaki 1999](https://doi.org/10.1007/s002210050781), read from the abstract). In ours the two had nothing to do with each other (correlation -0.5 to 0.2); now 0.44 to 0.81 (`Character.headSteady`, `?oldnod`). [Est] Half a degree a centimeter; what the head does slowly stays the captured person's.
 - Ours at 1.3 m/s, thirteen people: `npx tsx tools/characters/walk-body.ts`. The shoulders are measured at the joints, so the collarbones count along.
 - `Animator.weigh` adds what a captured walk lacks of the first swing of each, in time with its own left foot; legs, feet and head stay as filmed. `?oldhips` shows the walks as they came.
 - Past 58 the correction fades, past 74 there is none: the captured old walk sways in its own way.
