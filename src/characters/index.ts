@@ -225,7 +225,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   anims.wantAmbient = () => { loadAmbientClips().catch((e) => console.warn(e)); };
   /** Low: heads for the three nearest people, maps at half size, a third of the hair (setHairLow), nothing fetched before somebody is near */
   const lowLibrary = async () => {
-    setGroomHalf(true); const lib = await new HeadLibrary(base + 'rb/', null, null, { half: true, cap: 5 }).init(), asked = new Set<string>();
+    setGroomHalf(typeof location !== 'undefined' && location.search.includes('halfgroom')); const lib = await new HeadLibrary(base + 'rb/', null, null, { half: true, cap: 5 }).init(), asked = new Set<string>();
     lib.grows = (app) => SHELL_STYLES.has(app.hair.style) || !!cutFor('', app); // (the photographed heads bring painted hair: a gray woman came near and turned brunette)
     lib.cutReady = (app) => { const c = cutFor('', app); if (!c) return false; if (readyGroom(c.cut) && readyShapes()) return true; if (!asked.has(c.cut)) { asked.add(c.cut); Promise.all([loadGroom(base, c.cut), loadFaceShapes(base + 'rb/')]).catch(() => { asked.delete(c.cut); }); } return false; };
     return lib;
@@ -453,7 +453,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (!(await r.ch.buildAsync(o?.signal, r.cine ? undefined : remoteAssemble))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
       r.finish(); if (!desc.hero && desc.overrides?.rbHead && LIVE_STRANGERS) { r.ch.setFace({}); await loadFaceShapes(base + 'rb/').catch(() => undefined); } return r.ch;
     },
-    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, lateHeads: LOW_HEADS && opts.quality === 'low' ? lowLibrary : undefined, pictures: ktx2P, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
+    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: LOW_HEADS && opts.quality === 'low' ? 1 : pedLod, heads, lateHeads: LOW_HEADS && opts.quality === 'low' ? lowLibrary : undefined, pictures: ktx2P, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
     registerArchetypes(defs) { archetypes.register(defs); },
     registerCast(entries) {
       for (const e of entries) cast.set(e.id, e);

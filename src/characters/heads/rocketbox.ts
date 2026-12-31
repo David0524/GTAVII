@@ -222,6 +222,13 @@ function seamNormals(qp: Uint16Array, idx: ArrayLike<number>, ext: number[]) {
  *  wrong colour and left them orange. Median of the skin in the map itself (Teddy's a little less than
  *  all the way: the full correction left his forehead mauve). */
 const SKIN_AS_IS: Record<string, number[]> = { lead_teddy: [199, 137, 93], lead_nick: [203, 150, 115] };
+/** Low: a passer-by's 10k triangles as about 5k, the same choice for every head of the shared topology; seams, the neck's edge and every vertex stay where they are */
+const thinned = new Map<string, Promise<Uint32Array>>();
+async function thin(key: string, pos: Float32Array, uv: Float32Array, idx: ArrayLike<number>, skin: number, tris = 5000): Promise<Uint32Array> {
+  let p = thinned.get(key); if (p) return p;
+  p = (async () => { const { MeshoptSimplifier: M } = await import('meshoptimizer'); await M.ready; const [a] = M.simplifyWithAttributes(Uint32Array.from({ length: skin }, (_, i) => idx[i]), pos, 3, uv, 2, [0.5, 0.5], null, tris * 3, 0.02, ['LockBorder']); return a; })();
+  thinned.set(key, p); return p;
+}
 /** a picture at half its width and height, a quarter of the memory (Low). Its alpha stays apart from its colour, as a texture's must */
 export async function halfTexture(url: string, k = 0.5): Promise<THREE.Texture> {
   const r = await fetch(url); if (!r.ok) throw new Error(`${url} ${r.status}`); const blob = await r.blob(), whole = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
@@ -246,6 +253,8 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
     if (t > 0) for (let k = 0; k < 4; k++) sw[v * 4 + k] /= t;
     kind[v] = kd[v];
   }
+  let index = B('idx');
+  if (half && meta.shared) { const a = await thin(meta.shared, pos, uvs, index, meta.skinIdx), all = new (n > 65535 ? Uint32Array : Uint16Array)(a.length + index.length - meta.skinIdx); all.set(a); all.set(index.subarray(meta.skinIdx), a.length); index = all; meta.skinIdx = a.length; }
   const tl = new THREE.TextureLoader();
   const load = async (f: string, srgb: boolean) => {
     // KTX2 when shipped and a transcoder is up (pre-flipped in the file: flipY stays false)
@@ -272,8 +281,8 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
     for (let v = 0; v < n; v++) { if (kind[v]) continue; const y = pos[v * 3 + 1]; if (y > top) top = y; if (Math.abs(pos[v * 3] - cx) < 0.012 && pos[v * 3 + 2] > ez - 0.012 && y > ey - 0.17 && y < chin) chin = y; }
     if (top - chin > 0.15 && top - chin < 0.35) meta.face.tall = top - chin;
   }
-  if (!meta.neckRing) meta.neckRing = neckRingOf(meta.landmarks.Neck, pos, kind, B('idx'), meta.skinIdx);
-  const asset: HeadAsset = { id, meta, pos, nrm, uv: uvs, sj, sw, kind, idx: B('idx'), color, normal, opacity, bytes: buf.byteLength, hair: c.blobs.get('hair') as Uint8Array | undefined, brow: c.blobs.get('brow') as Uint8Array | undefined };
+  if (!meta.neckRing) meta.neckRing = neckRingOf(meta.landmarks.Neck, pos, kind, index, meta.skinIdx);
+  const asset: HeadAsset = { id, meta, pos, nrm, uv: uvs, sj, sw, kind, idx: index, color, normal, opacity, bytes: buf.byteLength, hair: c.blobs.get('hair') as Uint8Array | undefined, brow: c.blobs.get('brow') as Uint8Array | undefined };
   owned.add(asset);
   return asset;
 }
