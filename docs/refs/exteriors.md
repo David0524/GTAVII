@@ -284,6 +284,24 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
 **Confidence B** for masses and walls, **C** for the ground floor. **Assumed:** size of the arches, shops, how dull the steel was in 1974.
 
+### Lincoln Building, 60 East 42nd Street (block 1276 in the research; map pieces 4177-4186, 5693-5736)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| Library of Congress cph.3b30580, https://www.loc.gov/pictures/item/2002712594/ | about 1930 | study only, not copied | Slab with light piers, three groups of tall pointed windows on the broad side and one on the narrow, bands, parapet, wings |
+| Building research, block 1276 | 2026 | project record | Shops at the street, two rows of small square windows over them |
+
+**Confidence B** for the masses and the head, **C** for the street floors. **Assumed:** color, the arch of the lobby, the shops (SHIRTMAKER, TOBACCO, LUNCH, TRAVEL, BARBER, STAMPS: placeholders).
+
+### Grand Central Post Office, 450 Lexington Avenue (block 1280, lot 90; map piece 3950)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| Landmarks Preservation Commission, report LP-2554, photograph of Lexington Avenue south from E 45th Street | 2016 | study only, not copied | From the south: a run of tall windows between piers, a plain block with small windows, giant columns, carved heads over the doors, lanterns, LEXINGTON AVENUE cut in the ledge, green crest. The tower on it is later (1989-92) and left out |
+| Building research, block 1280 | 2026 | project record | Height of 27 m, the wrong pieces in the older map |
+
+**Confidence B** for the avenue's south half and the foot, **C** for the rest. **Assumed:** six bays of piers and five of columns, E 45th Street's side, the back, the middle of the attic.
+
 ### Graybar Building, 420 Lexington Avenue (block 1280, lot 7501; map pieces 5549-5585, and 396 for the covered line of E 43rd Street)
 
 | Source | Date | License | What it shows |
