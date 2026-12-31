@@ -73,4 +73,9 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   w31_curb: { at: [-420, 0.5, -660.6], to: [-430, 0.05, -662.6] },
   w31_eye: { at: [-440, 1.7, -659.6], to: [-456, 0.2, -664] },
   w31_drive: { at: [-390, 1.25, -667.5], to: [-440, 0.6, -666.5] },
+  w34_sun: { at: [-560, 1.65, -909.4], to: [-640, 1.6, -909.4] },     // the look critic's W 34th, west into the evening sun (20:17), over the trench repair
+  fifth_38: { at: [-10.5, 1.7, -1190], to: [-12, 1.2, -1230] },       // Fifth's east sidewalk at W 38th, up the street
+  fifth_38w: { at: [-33, 1.7, -1210], to: [-33.5, 1.0, -1250] },      // the west sidewalk, before the houses of 1974 the map step put back
+  fifth_drive: { at: [-21.5, 1.25, -1150], to: [-22.5, 0.9, -1230] }, // driving north through the forties
+  herald_34: { at: [-300, 1.7, -905], to: [-318, 1.0, -885] },        // Herald Square's corner at W 34th
 };

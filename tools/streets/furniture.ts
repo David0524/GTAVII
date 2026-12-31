@@ -4,6 +4,8 @@
  *  Run after tools/pipeline/build.ts, which writes the file from scratch. */
 import fs from 'node:fs'; import { placeStreetLights } from '../../src/world/StreetLights'; import { GroundKind, readChunk } from '../../src/shared/chunkFormat';
 const F = 'public/data/furniture.json', furn = JSON.parse(fs.readFileSync(F, 'utf8')) as { items: [string, number, number, number][]; signals: number[][]; signs: [number, number, number, string, string][] };
+// set out by hand, always from the same place, so that the tool can run again on any map: Greeley Square's stand (on maps from before the engine's 381563dd0 a house is in the way, and the rules below step it aside)
+for (const [t, x, z, yaw] of [['newsstand', -314.85, -755.4, 0]] as [string, number, number, number][]) { const q = furn.items.find((i) => i[0] === t && Math.hypot(i[1] - x, i[2] - z) < 6); if (q) { q[1] = x; q[2] = z; q[3] = yaw; } else furn.items.push([t, x, z, yaw]); }
 const world = JSON.parse(fs.readFileSync('public/data/world.json', 'utf8')), S = world.chunkSize as number;
 const inRing = (x: number, z: number, r: ArrayLike<number>) => { let s = false; for (let i = 0, n = r.length / 2, j = n - 1; i < n; j = i++) { const a = r[2 * i + 1], b = r[2 * j + 1]; if (a > z !== b > z && x < ((r[2 * j] - r[2 * i]) * (z - a)) / (b - a) + r[2 * i]) s = !s; } return s; };
 const cache = new Map<string, ReturnType<typeof readChunk> | null>();
