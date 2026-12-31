@@ -13,5 +13,7 @@ export const FOOD_SPOTS: Record<string, FoodSpot[]> = {
   'interior.iron_gate': [at(5.6, 0.75, 2.47, 0, 0.7, 0.5)],
   'interior.hanyang_house': [at(6.42, 0.75, 2.92, 0, 0.7, 0.7), at(3.8, 0.75, 6.8, 0, 0.7, 0.7)],
 };
+/** what food has standing about besides: no marker, but nothing of the room's on it. x, z, half widths */
+const KEPT: Record<string, [number, number, number, number][]> = { 'interior.herald_lunch_counter': [[1.79, 4.81, 0.16, 0.16], [1.99, 4.62, 0.09, 0.09]] };
 /** is this place kept free for food? r: how far the thing reaches */
-export const foodHere = (unit: string, x: number, z: number, r = 0.05) => !!FOOD_SPOTS[unit]?.some((s) => { const side = Math.abs(Math.sin(s.yaw)) > 0.7, hx = (side ? s.d : s.w) / 2 + r, hz = (side ? s.w : s.d) / 2 + r; return Math.abs(x - s.x) < hx && Math.abs(z - s.z) < hz; });
+export const foodHere = (unit: string, x: number, z: number, r = 0.05) => !!KEPT[unit]?.some(([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r) || !!FOOD_SPOTS[unit]?.some((s) => { const side = Math.abs(Math.sin(s.yaw)) > 0.7, hx = (side ? s.d : s.w) / 2 + r, hz = (side ? s.w : s.d) / 2 + r; return Math.abs(x - s.x) < hx && Math.abs(z - s.z) < hz; });

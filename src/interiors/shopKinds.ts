@@ -4,7 +4,7 @@
  */
 /** the display trade of each SHOP_KIND_ID (goodsWindow.ts): 0 none, 1 bottles, 2 groceries, 3 clothes, 4 bakery and lunch, 5 flowers, 6 newsstand,
  *  7 radios and cameras, 8 shoes, 9 toys, 10 jewelry, 11 hardware, 12 wholesale, 13 books, 14 records, 15 services, 16 drugstore */
-export const GOODS_CAT = [2, 0, 16, 16, 2, 3, 4, 2, 4, 5, 15, 1, 6, 0, 7, 0, 8, 3, 0, 9, 6, 11, 10, 16, 12, 15, 0, 3, 13, 14];
+export const GOODS_CAT = [2, 0, 0, 0, 2, 3, 4, 2, 4, 5, 15, 1, 6, 0, 7, 0, 8, 3, 0, 9, 6, 11, 10, 16, 12, 15, 0, 3, 13, 14];
 /** a shop has this many window displays: floor(seed * 4). Whoever lays out a front never gives one kind the same one twice */
 export const WINDOW_VARIANTS = 4;
 export const KIND_EMPTY = 26, KIND_CLOSING = 27;

@@ -118,8 +118,7 @@ export function genZelnicks(c: GenCtx) {
   P.counter(k, back, L, { top: SS, front: tint(M.steel, '#9a9a92'), h: 0.92, d: 0.6, overhang: 0.02, kick: M.black });
   slicer(k, back, L - 5.2, 0.92); for (const q of [0, 1]) { bb(k, back, 2.5 + q * 0.05, 0.92 + q * 0.03, 0.08 + q * 0.03, 2.95 + q * 0.05, 0.935 + q * 0.03, 0.44 + q * 0.03, SS, 0.004); rod(k, back, [2.66 + q * 0.05, 0.95 + q * 0.03, 0.26], [2.8 + q * 0.05, 0.95 + q * 0.03, 0.26], 0.008, M.black); }   // the steam box's two lids LC.urn(k, { ...back, z: back.z - (L - 0.55) }, 0.92);
   for (const [n, y] of [1.62, 2.0, 2.38].entries()) pantry(k, { ...back, x: s.x1 - 0.27 }, L - (n === 2 ? 0 : 0.1), y, n * 17 + 3);
-  // rye loaves in a row and a pile of butcher paper sheets
-  for (let q = 0; q < 6; q++) { const [x, z] = P.toWorld(back, 1.2 + q * 0.15, 0.34); k.loft([-0.15, -0.12, 0, 0.12, 0.15].map((d, i) => Array.from({ length: 10 }, (_, j): V3 => { const a = -(j / 10) * Math.PI * 2, r = [0.02, 0.055, 0.066, 0.055, 0.02][i]; return [x + d, 0.92 + 0.05 + Math.sin(a) * r * 0.76, z + Math.cos(a) * r]; })), tint(M.paper, q % 2 ? '#7a4a22' : '#8a5a2c'), { capStart: true, capEnd: true }); }
+  // a pile of butcher paper sheets; the bread beside it is food's (frame x 1.05 to 2.2 of the back counter)
   bb(k, back, 0.2, 0.92, 0.1, 0.62, 0.97, 0.5, tint(M.paper, '#c9b48c'), 0.002);
   // salamis: on a rail over the front of the line's view, and in the right-hand window
   { const rx = s.x1 - 0.52, y = s.H - 0.24; for (const [z0, z1] of [[end - L + 0.3, end - 0.2]]) { k.tube([rx, y, z0], [rx, y, z1], 0.011, POL, 8); for (let z = z0 + 0.1; z < z1; z += 1.9) k.tube([rx, y, z], [rx, s.H, z], 0.006, POL, 6); hang(z0 + 0.12, z1 - 0.1, 3, (z, i, kd) => salami(k, rx, y, z, i + 5, kd)); } }

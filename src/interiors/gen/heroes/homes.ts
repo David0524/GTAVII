@@ -410,6 +410,12 @@ function diningRoom(k: Kit, d: R4, y0: number, H: number, fin: HomeSpec['finishe
   void fin;
 }
 
+/** the lamp over a dining table that pulls down on its spring: a cream enamel dome with a green rim, a ball to pull it by; it lights the table and little else */
+function pullLamp(k: Kit, x: number, z: number, ceil: number, y: number) {
+  const f = { x, z, yaw: 0 }, BR = tint(M.chrome, '#9a7a42'), S = k.low ? 12 : 28; LC.lathe(k, f, 0, 0, [[0.055, ceil - 0.05], [0.06, ceil - 0.02], [0.062, ceil]], BR, S); LC.lathe(k, f, 0, 0, [[0.001, ceil - 0.2], [0.03, ceil - 0.19], [0.036, ceil - 0.14], [0.03, ceil - 0.09], [0.012, ceil - 0.075]], BR, 14); k.tube([x, ceil - 0.08, z], [x, ceil - 0.02, z], 0.006, BR, 6); k.tube([x, y + 0.2, z], [x, ceil - 0.19, z], 0.0045, M.black, 6);
+  LC.lathe(k, f, 0, 0, [[0.215, y], [0.2, y + 0.05], [0.155, y + 0.115], [0.09, y + 0.155], [0.04, y + 0.17], [0.032, y + 0.2], [0.012, y + 0.215]], tint(M.enamelCream, '#e6dcc0'), S); LC.lathe(k, f, 0, 0, [[0.2165, y - 0.004], [0.218, y + 0.004], [0.2135, y + 0.012]], tint(M.enamelGreen, '#2e5a44'), S, { cap: false }); LC.lathe(k, f, 0, 0, [[0.21, y + 0.002], [0.196, y + 0.047], [0.15, y + 0.11], [0.06, y + 0.15]], tint(M.bulb, '#ffdca4', { e: 0.55 }), S, { inner: true, cap: false });
+  LC.lathe(k, f, 0, 0, [[0.001, y + 0.02], [0.022, y + 0.026], [0.032, y + 0.05], [0.026, y + 0.08], [0.014, y + 0.11]], tint(M.bulb, '#fff0cf', { e: 1.7 }), 14); k.tube([x, y - 0.03, z], [x, y + 0.02, z], 0.0025, BR, 5); LC.lathe(k, f, 0, 0, [[0.001, y - 0.05], [0.009, y - 0.045], [0.011, y - 0.038], [0.001, y - 0.028]], BR, 10); k.light(x, y - 0.07, z, [1.0, 0.8, 0.53], 2.5, 'shade', undefined, 3);
+}
 /** A maple hutch, 1.2 m wide, its back to the wall at frame z = 0 and the room at -z: drawers and doors below, plates standing on two open shelves above */
 function hutch(k: Kit, f: P.Frame, W: Mat) {
   const D = 0.42, bb = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: Mat, r = 0.004, o = {}) => G.bb(k, f, x0, y0, z0, x1, y1, z1, m, r, { occlude: false, ...o }), DK = tint(W, '#4e2f1a'), KN = tint(M.chrome, '#a8864a');
@@ -471,7 +477,7 @@ function diningAlcove(k: Kit, d: R4, y0: number, H: number, oldCal = false, clot
     k.rawMesh(shadow, 0, y0, 0, 0, 1, 25 as Mat['pat']);
     k.rawMesh(flap, 0, y0, 0, 0, 1, 25 as Mat['pat']);
   }
-  P.globeLight(k, cx, cz, y0 + H, 1.5);
+  if (cloth.pat === Pat.Oilcloth) pullLamp(k, cx, cz, y0 + H, y0 + 1.66); else P.globeLight(k, cx, cz, y0 + H, 1.5);
 }
 
 // ---------------------------------------------------------------- Delphine Moore, Penn South 7th floor (kept)
@@ -696,12 +702,16 @@ export function genCarmen(c: GenCtx) {
           k.slot('carmen_table', tx - 0.75, y0, tz, Math.PI / 2, sit); k.slot('carmen_guest', tx, y0, tz + 0.6, Math.PI, sit); k.slot('carmen_visitor', tx, y0, tz - 0.6, 0, sit);
           // Food's plates and the roast stand where foodSpots.ts says; the room lays the cutlery, napkins and glasses round them, a pitcher, salt and pepper
           const y = y0 + 0.7652, T: P.Frame = { x: tx, z: tz, yaw: 0 };
-          for (const [px, pz, yaw, gx, gz] of [[-0.28, 0, -Math.PI / 2, -0.415, 0.29], [0, 0.25, 0, 0.19, 0.3], [0, -0.25, Math.PI, 0.19, -0.3]]) { const [wx, wz] = [tx + px, tz + pz], F: P.Frame = { x: wx, z: wz, yaw };
-            if (!k.low) { const u = 0.142; LC.napkin(k, F, -u, y, 0.02, 0.12 + px); LC.cutlery(k, F, -u, y + 0.005, 0, 'fork', 0.05); LC.cutlery(k, F, u - 0.006, y, 0.005, 'knife', -0.04); LC.footShade(k, T, gx, gz + 0.008, 0.1, 0.1, y); }
+          for (const [px, pz, yaw, gx, gz] of [[-0.28, 0, -Math.PI / 2, -0.415, 0.29], [0, 0.25, 0, 0.19, 0.3], [0, -0.25, Math.PI, -0.205, -0.32]]) { const [wx, wz] = [tx + px, tz + pz], F: P.Frame = { x: wx, z: wz, yaw };
+            if (!k.low) { const u = 0.152, v = 0.19, back = px ? 0.07 : 0.01; LC.napkin(k, F, -v, y, 0.02 + back, 0.12 + px * 0.3, undefined, 0.054); LC.cutlery(k, F, -v + 0.004, y + 0.005, back, 'fork', 0.05); LC.cutlery(k, F, u, y, back, 'knife', -0.04); LC.footShade(k, F, u + 0.004, back, 0.045, 0.25, y - 0.0004); LC.footShade(k, F, -v + 0.004, 0.02 + back, 0.13, 0.15, y - 0.0004); /* clear of a plate 0.125 round its middle (food) */ LC.footShade(k, T, gx, gz + 0.012, 0.125, 0.13, y); }
             LC.tumbler(k, T, gx, y, gz, 0.35 + gz, '#cfdcdc'); }
           if (!k.low) { LC.footShade(k, T, 0.42, 0.3, 0.19, 0.17, y); LC.footShade(k, T, 0.44, -0.24, 0.09, 0.13, y); }
           LC.pitcher(k, T, 0.42, y, 0.29, 2.4); for (const [z, col] of [[-0.265, '#efe9da'], [-0.215, '#4a4038']] as [number, string][]) { LC.lathe(k, T, 0.44, z, [[0.0155, y + 0.003], [0.0145, y + 0.045]], tint(M.paper, col), 12); LC.lathe(k, T, 0.44, z, [[0.018, y], [0.0165, y + 0.055]], tint(M.glass, '#e0e8e4'), 14, { glass: true, cap: false }); LC.lathe(k, T, 0.44, z, [[0.0175, y + 0.054], [0.0175, y + 0.064], [0.01, y + 0.073]], tint(M.chrome, '#b8b8b0'), 14); }
           DR.wallFrames(k, { x: tx - 0.75, z: p.dining[3] - 0.02, yaw: 0 }, 1.5, y0 + 1.62, 2);
+          // the wall by the kitchen door: a switch in a halo of thumbs, a nail left in the plaster, scrapes from chair backs
+          if (!k.low) { const wz = p.dining[3], wx = (K[0] + K[2]) / 2 - 0.72, wear = (x: number, yy: number, w: number, h: number, c: [number, number, number]) => k.quad([x - w / 2, yy - h / 2, wz - 0.004], [w, 0, 0], [0, h, 0], [0, 0, -1], { c, pat: Pat.Wear, p: h / 2, wear: 0, e: w } as Mat, { glass: true, tess: 99, uv0: [0, -h / 2] });
+            k.box(wx - 0.036, y0 + 1.16, wz - 0.012, wx + 0.036, y0 + 1.28, wz - 0.004, tint(M.vinylBrown, '#cfc3a2', { p: 0 }), { occlude: false }); k.box(wx - 0.005, y0 + 1.21, wz - 0.024, wx + 0.005, y0 + 1.234, wz - 0.012, tint(M.vinylBrown, '#b8ab8a', { p: 0 }), { occlude: false }); for (const q of [-0.045, 0.045]) k.tube([wx, y0 + 1.22 + q, wz - 0.012], [wx, y0 + 1.22 + q, wz - 0.0135], 0.004, tint(M.chrome, '#9a917c'), 8);
+            wear(wx, y0 + 1.2, 0.5, 0.55, [0.62, 0.52, 0.4]); wear(wx + 0.05, y0 + 1.17, 0.5, 0.4, [0.5, 0.42, 0.32]); k.tube([tx + 0.93, y0 + 1.72, wz], [tx + 0.93, y0 + 1.722, wz - 0.012], 0.0022, tint(M.black, '#3a342c'), 6); wear(tx - 0.2, y0 + 0.82, 1.3, 0.4, [0.55, 0.47, 0.38]); wear(tx + 1.0, y0 + 0.5, 1.1, 0.5, [0.5, 0.42, 0.33]); }
           // on the hutch: the radio, a candle to the saint, oranges in a bowl, letters behind the bowl
           { const D0 = p.dining, H: P.Frame = { x: D0[0] + 0.05, z: tz, yaw: -Math.PI / 2 }, hy = y0 + 0.87, w = (x: number, z: number) => P.toWorld(H, x, z), [rx, rz] = w(-0.33, -0.2), [bx, bz] = w(0.3, -0.24), [vx, vz] = w(0.02, -0.2);
             P.tableRadio(k, rx, hy, rz, H.yaw); LC.lathe(k, { x: bx, z: bz, yaw: 0 }, 0, 0, [[0.05, hy], [0.055, hy + 0.012], [0.11, hy + 0.05], [0.13, hy + 0.075], [0.126, hy + 0.076], [0.1, hy + 0.05], [0.001, hy + 0.02]], tint(M.porcelain, '#4a7a86'), 22, { cap: false });

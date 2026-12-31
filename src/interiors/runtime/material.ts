@@ -464,7 +464,11 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const cr = abs(fract(uvv.div(vec2(0.31, 0.27)).add(0.5)).sub(0.5)).mul(vec2(0.31, 0.27)), fold = smoothstep(0.004, 0.0008, min(cr.x, cr.y)), ridge = smoothstep(0.016, 0.0, min(cr.x, cr.y));
       const rub = smoothstep(0.5, 0.78, fbm(uvv.mul(4.3).add(7.7)).add(ridge.mul(0.1))).mul(pat.z), weave = sin(uvv.x.mul(3800)).mul(sin(uvv.y.mul(3800))).mul(0.1).mul(near).add(0.92);
       const o2 = mix(mix(mean, pr, near.mul(0.85).add(0.15)), vec3(0.62, 0.57, 0.46).mul(weave), rub.mul(0.8).add(fold.mul(0.4).mul(near)).clamp(0, 0.9));
-      col.assign(o2.mul(fbm(uvv.mul(2.1)).mul(0.16).add(0.92)).mul(float(1).sub(ridge.sub(fold).mul(0.1).clamp(0, 1))));
+      // the lamp hangs 0.9 m over the middle of the cloth: its soft image in the glaze, dull where the print is rubbed, broken at the creases
+      const p1 = dFdx(positionWorld), p2 = dFdy(positionWorld), u1 = dFdx(uvv), u2 = dFdy(uvv), dt = u1.x.mul(u2.y).sub(u2.x.mul(u1.y)), sg = select(dt.greaterThan(0), float(1), float(-1)).div(max(abs(dt), float(1e-12))), TX = p1.mul(u2.y).sub(p2.mul(u1.y)).mul(sg), BX = p2.mul(u1.x).sub(p1.mul(u2.x)).mul(sg);
+      const toL = normalize(vec3(0, 0.9, 0).sub(TX.mul(uvv.x)).sub(BX.mul(uvv.y))), wob = vec3(noise2(uvv.mul(23)).sub(0.5), 0, noise2(uvv.mul(19).add(5)).sub(0.5)).mul(0.07).add(vec3(ridge.mul(0.05), 0, 0)), rrO = reflect(normalize(positionWorld.sub(cameraPosition)), normalize(normalize(normalWorld).add(wob))), sp = max(dot(rrO, toL), float(0));
+      const gz = pow(sp, float(70)).mul(0.5).add(pow(sp, float(11)).mul(0.13)).mul(step(0.9, normalWorld.y)).mul(float(1).sub(rub.mul(0.75)));
+      col.assign(o2.mul(fbm(uvv.mul(2.1)).mul(0.16).add(0.92)).mul(float(1).sub(ridge.sub(fold).mul(0.1).clamp(0, 1))).add(vec3(1, 0.9, 0.72).mul(gz)));
     });
     If(id.equal(46), () => {
       const px = length(fwidth(uvv)), near = float(1).sub(smoothstep(0.006, 0.03, px)), q = uvv.div(0.2286).add(64), cl = floor(q), e = abs(fract(q).sub(0.5)), odd = mod(cl.x.add(cl.y), 2), hq = h21(cl.add(0.7));
@@ -914,7 +918,7 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   // broken up by mid-frequency noise, faded at the ends; darker and matte, and stronger at grazing angles where it
   // cancels the floor's polish (reduced sheen where worn)
   const isWear = floor(patG.x.add(0.5)).equal(30), isFoot = floor(patG.x.add(0.5)).equal(44);
-  const footOp = float(1).sub(smoothstep(0.3, 1.0, vec2(uvG.x.div(patG.w.mul(0.5).max(0.001)).sub(1), uvG.y.div(patG.y.max(0.001))).length())).mul(0.55);
+  const footOp = float(1).sub(smoothstep(0.3, 1.0, vec2(uvG.x.div(patG.w.mul(0.5).max(0.001)).sub(1), uvG.y.div(patG.y.max(0.001))).length())).mul(0.88);
   const wHw = max(patG.y, float(0.2)), wLen = max(patG.w, float(0.5));
   const nLo = (Fn(() => fbm(wq.mul(0.22)))()), nMid = (Fn(() => fbm(wq.mul(0.9).add(7.3)))());
   const wAcross = uvG.y.div(wHw).add(nLo.sub(0.5).mul(0.9)).div(nMid.mul(0.5).add(0.75));
