@@ -8,7 +8,6 @@ import { fireEscape } from '../fireEscape';
 import type { Kit, MatKey } from '../kit';
 import { begin, paint, storey, type Group } from '../herald/mercys';
 import { tower } from '../herald/west';
-import { SHOP_SIGNS as SS } from './bills';
 import { even, runs, shopRow, type Sign } from './deuce';
 import { cornice, roof, single } from './eighth';
 import { column } from './terminal';
