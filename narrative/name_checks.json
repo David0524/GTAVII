@@ -7614,6 +7614,102 @@
    "link": "",
    "query": "\"Weigh My Thumb\" New York",
    "query2": "\"Weigh My Thumb\" butcher meat market"
+  },
+  {
+   "name": "BIG TIPPER",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Big Tipper\" Broadway musical show New York",
+   "query2": "\"Big Tipper\" musical OR play OR film title"
+  },
+  {
+   "name": "NEPHEW!",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Nephew!\" musical Broadway 1970s New York",
+   "query2": ""
+  },
+  {
+   "name": "DUCKTAIL",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Ducktail\" musical OR play New York stage show title",
+   "query2": ""
+  },
+  {
+   "name": "SIX IN TWO ROOMS",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Six in Two Rooms\" play OR musical New York",
+   "query2": ""
+  },
+  {
+   "name": "MIND THE DOORS",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Mind the Doors\" musical OR play Broadway New York",
+   "query2": ""
+  },
+  {
+   "name": "THE SILENT SUPPER",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"The Silent Supper\" play New York theater",
+   "query2": ""
+  },
+  {
+   "name": "RARE TO NEVER",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Rare to Never\" New York steak restaurant",
+   "query2": "\"Rare to Never\" steakhouse"
+  },
+  {
+   "name": "INK ON YOUR HANDS",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Ink on Your Hands\" New York newsstand magazine shop",
+   "query2": "\"Ink on Your Hands\" newsstand shop name"
+  },
+  {
+   "name": "ONE SMALL FLAW",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"One Small Flaw\" New York store",
+   "query2": "\"One Small Flaw\" discount shop"
+  },
+  {
+   "name": "WORTH A LOOK",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Worth a Look\" store New York gifts shop",
+   "query2": "\"Worth a Look\" discount variety store chain"
+  },
+  {
+   "name": "TWO LEFT GLOVES",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Two Left Gloves\" New York store",
+   "query2": "\"Two Left Gloves\" work clothes hardware shop"
+  },
+  {
+   "name": "MISSED MY BUS",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Missed My Bus\" bar New York",
+   "query2": "\"Missed My Bus\" bar tavern pub name"
   }
  ]
 }
