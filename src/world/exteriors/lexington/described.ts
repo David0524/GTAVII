@@ -6,7 +6,7 @@ import { face, joints, paint, pane, pool } from '../fifth/fifth277';
 import { BRONZE, FAR, K, L, M, doors, flat, shopWindow, start, surface, terraces, windows } from './parts';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
-/** kind, height (m), and by kind: floors in it (wide, slim, row), how far it stands out (ledge) */
+/** kind, height (m), and by kind: floors in it (wide, slim, row), how far it stands out (ledge), 1 for the color of the wall (plain) */
 export type Band = ['shop' | 'arch' | 'wide' | 'slim' | 'row' | 'small' | 'plain' | 'ledge' | 'rounds', number, number?];
 export interface House {
   id: string; name: string; address: string; gameId: number; covers?: number[]; ring: number[]; seat: [P2, P2];
@@ -15,15 +15,16 @@ export interface House {
   wall: V3; stone: V3; pier?: V3; base: Band[]; /** another base on one side */ baseOn?: { n?: Band[]; e?: Band[]; s?: Band[]; w?: Band[] };
   body: { /* ribbon: glass from corner to corner between bands of wall */ kind: 'pair' | 'single' | 'close' | 'ribbon'; bay: number; piers?: boolean; floor?: number }; /** the top floors of the walls that rise from the street, from below */ head?: Band[];
   bay?: number; /** glazed square panels under the edge of every step above 60 m, their color */ tiles?: V3; /** signs over the shops, in order from the left of each front: [what lies in the window, sign, line on the glass] */ shops?: [number, string?, string?][]; roof?: (oy: number) => void;
+  /** what this house alone has on a wall (its frame set, left to right from outside), drawn after its windows; `y0`: a floor line of the grid, `G`: a floor's height */ over?: (l: number, lo: number, hi: number, side: 0 | 1 | 2 | 3, y0: number, G: number) => void;
 }
 const DARK: V3 = [0.035, 0.034, 0.036], GLASSY: V3 = [0.05, 0.05, 0.055];
 const box = (c: V3, a: number, b: number, y0: number, y1: number, d0: number, d1: number, g = 1) => { paint(c, g); K.box(M(), a, b, y0, y1, d0, d1, ['back'], 1.08 * g, 0.62 * g); };
 
 /** one band of a front `l` wide from height y up; `c` its stone */
-function band([kind, h, k]: Band, l: number, y: number, c: V3, bay: number, H: House, lobby: number) {
+export function band([kind, h, k]: Band, l: number, y: number, c: V3, bay: number, H: House, lobby: number) {
   const n = Math.max(1, Math.round(l / bay)), w = l / n, near = !FAR && L < 2;
   if (kind === 'ledge') { const out = k ?? 0.35; box(c, FAR ? 0 : -out * 0.9, FAR ? l : l + out * 0.9, y, y + h, 0, out, 1.03); if (near && out > 0.5) { paint(c, 0.85); for (let i = 0, m = Math.round(l / 0.9); i < m; i++) { const s = ((i + 0.5) * l) / m; K.box(M(), s - 0.16, s + 0.16, y - 0.32, y, 0, out * 0.75, ['back', 'top'], 0.95, 0.55); } } return; }
-  if (kind === 'plain') { flat(c, 0, l, y, y + h); return; }
+  if (kind === 'plain') { flat(k ? H.wall : c, 0, l, y, y + h); return; } // (1: the house's own wall)
   if (FAR) { const f = k ?? 1; if (kind === 'shop') windows(0, l, y, y + h, 1, n, 0.78, 0.8, 0.02, c); else if (kind === 'row' || kind === 'small') windows(0, l, y, y + h, f, n * 2, 0.45, 0.55, 0.02, c); else { flat(c, 0, l, y, y + h); for (let i = 0; i < n; i++) flat(GLASSY, (i + 0.18) * w, (i + 0.82) * w, y + 0.3, y + h - 0.5, 0.04); } return; }
   flat(c, 0, l, y, y + h); const rows = k ?? 1, fh = h / rows;
   if (kind === 'shop') { flat(DARK, 0, l, y - 1.2, y + 0.25, 0.02); let j = 0; for (let i = 0; i < n; i++) { const a = i * w + 0.45, b = (i + 1) * w - 0.45; if (i === lobby) { paint(BRONZE, 0.9); K.wall(M(), a, b, -0.6, h - 0.5, 0.012); doors(a + 0.2, b - 0.2, 4, Math.min(3.4, h - 0.7), 0.02); if (near) box(BRONZE, a - 0.1, b + 0.1, h - 0.65, h - 0.3, 0, 1.6); pool(a, b); continue; } const t = H.shops?.[j++]; shopWindow(a, b, h - 0.4, t?.[0] ?? (i * 3 + H.gameId) % 8, t?.[1], t?.[2]); } return; }
@@ -52,6 +53,7 @@ export function described(H: House): BuildingSpec {
   const build = (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => { start(k, oy, lod, t, !!part, H.gameId, H.wall);
     terraces(H.boxes, -1.5, (l, lo, hi, side, at) => { if (l < 0.3) return; const street = lo < 0 && Math.abs((line[side] ?? 1e9) - at) < 1.3, /* (small jogs in the building line are the same front) */ base = street ? H.baseOn?.[KEY[side]] ?? H.base : [], y = street ? tall(base) : lo, head = street && H.head && hi > B0 + 25 ? H.head : [], top = hi - tall(head) - (head.length ? 0.6 : 1.6);
       if (street) { flat(H.stone, 0, l, -1.5, 0); const [m0, m1] = H.seat, main = m0[0] === m1[0] ? side % 2 === 1 && Math.abs(at - m0[0]) < 1.3 : side % 2 === 0 && Math.abs(at - m0[1]) < 1.3; bands(base, l, 0, H.stone, H.bay ?? 5.6, main ? H : { ...H, shops: undefined } /* (a name hangs once, on the front with the door) */, l > 12 ? Math.floor(Math.round(l / (H.bay ?? 5.6)) / 2) : -1); joints(0, l, 0.2, Math.min(7, y), J, 0, () => false); } flat(H.wall, 0, l, y, hi, 0, street ? 1 : 0.93); body(H, l, street ? y : Math.max(lo, 5), top, B0); if (head.length) { flat(H.stone, 0, l, top, hi, 0.004); bands(head, l, top + 0.3, H.stone, H.bay ?? 5.6, H); }
+      H.over?.(l, lo, hi, side, B0, H.body.floor ?? 3.6);
       if (H.tiles && hi > 60 && hi < 160 && l > 3) { const m = Math.max(2, Math.round(l / 2.1)), q = l / m; for (let i = 0; i < m; i++) { const c = (i + 0.5) * q; if (!FAR && L < 2) box(H.stone, c - 0.75, c + 0.75, hi - 2.15, hi - 0.6, 0, 0.09); flat(H.tiles, c - 0.58, c + 0.58, hi - 2, hi - 0.75, FAR || L === 2 ? 0.06 : 0.095); } }
       if (hi > 12) box(H.stone, 0, l, hi - 0.35, hi + 0.85, -0.2, FAR ? 0.03 : 0.12, 1); });
     H.roof?.(oy); k.resetState(); };
