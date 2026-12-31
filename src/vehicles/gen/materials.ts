@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { min, dFdx, dFdy, faceDirection, fwidth, normalView, normalViewGeometry, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
+import { modelWorldMatrixInverse, min, dFdx, dFdy, faceDirection, fwidth, normalView, normalViewGeometry, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
 import { noise, fractal } from './noiseTex';
 import { SLOTS, type Slot } from './builder';
 import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property, cameraViewMatrix, positionWorld } from 'three/tsl';
@@ -172,6 +172,8 @@ export interface WearShape {
   seams?: number[]; belt?: number;
   /** Windscreen base (belt height, z) and half width: the wiper pivots, for the wiped arcs. */
   screen?: { y: number; z: number; hw: number };
+  /** The cabin over the belt, for its mirror image in hood and deck: windshield foot and top (z), rear glass top and foot (z), belt and roof (y). */
+  cabin?: { f0: number; f1: number; r1: number; r0: number; belt: number; roof: number };
   /** Tyre outer radius and rim radius: the moulded sidewall lettering band and kerb scuffs. */
   wheel?: { r: number; rim: number };
   /** 0..1: working enamel on flat steel (trucks, vans, buses): a soft sheen, never a mirror of the street. */
@@ -608,10 +610,23 @@ export function crownNormal(p: N, base: N = normalView, up: N = normalWorld.y): 
   const flat: N = smoothstep(float(0.7), float(0.92), up), side: N = smoothstep(float(0.6), float(0.3), abs(up));
   const lx: N = (dFdx(p) as N).xz, ly: N = (dFdy(p) as N).xz, wx: N = (dFdx(positionWorld) as N).xz, wy: N = (dFdy(positionWorld) as N).xz;
   const turn: N = vec2(lx.dot(wx).add(ly.dot(wy)), lx.x.mul(wx.y).sub(lx.y.mul(wx.x)).add(ly.x.mul(wy.y).sub(ly.y.mul(wy.x)))), t: N = turn.div(max(turn.length(), 1e-12));
-  const c: N = vec2(p.x.div(3), p.z.div(12)).mul(flat), dy: N = p.y.sub(0.66);
+  // the raised middle of a hood or deck: a fold either side of it, where the mirrored sky breaks off
+  const fold: N = smoothstep(float(0.075), float(0), abs(abs(p.x).sub(0.44))).mul(p.x.sign()).mul(smoothstep(float(1.2), float(1.08), p.y)).mul(0.13);
+  const c: N = vec2(p.x.div(3).add(fold), p.z.div(12)).mul(flat), dy: N = p.y.sub(0.66);
   const lift: N = dy.mul(float(1.6)).mul(smoothstep(float(0.75), float(0.5), abs(dy))).mul(side);
   const w: N = vec3(c.x.mul(t.x).sub(c.y.mul(t.y)), lift, c.x.mul(t.y).add(c.y.mul(t.x)));
   return base.add((cameraViewMatrix as N).mul(vec4(w, 0)).xyz).normalize();
+}
+const SELF_MIRROR = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehself') !== '0'; } catch { return true; } })();
+/** 1 where the panel's mirrored look meets the car's own glass: the ray against the sloped pane in car space, inside its width and height. */
+function cabinInHood(p: N, F: N, R: N): N {
+  const r: N = (modelWorldMatrixInverse as N).mul(vec4(mirrored(crownNormal(p)), 0)).xyz;
+  const pane = (z0: N, z1: N, dir: number): N => {
+    const m: N = z1.sub(z0).div(max(F.w.sub(F.z), 0.05)), d: N = r.z.sub(m.mul(r.y)).mul(dir), t: N = z0.add(m.mul(p.y.sub(F.z))).sub(p.z).mul(dir).div(max(d, 1e-3));
+    const h: N = p.y.add(r.y.mul(t)), x: N = abs(p.x.add(r.x.mul(t))), half: N = mix(float(0.78), float(0.6), clamp(h.sub(F.z).div(max(F.w.sub(F.z), 0.05)), 0, 1)), soft: N = t.mul(0.03).add(0.015);
+    return step(1e-3, d).mul(step(0, t)).mul(smoothstep(half.add(soft), half.sub(soft), x)).mul(smoothstep(F.w.sub(0.05).add(soft), F.w.sub(0.05).sub(soft), h));
+  };
+  return max(pane(F.x, F.y, 1), pane(R.x, R.y, -1)).mul(R.z).mul(smoothstep(float(0.6), float(0.85), normalLocal.y)).mul(step(p.y, F.z.add(0.12)));
 }
 /** The normal glass mirrors with: a windshield curves across the car, a side window leans out a little below its middle. */
 export function paneNormal(p: N, nx: N = normalLocal.x): N {
@@ -640,6 +655,8 @@ const lacquerK = frameUniform(1), dayK = frameUniform(1);
  */
 const REFLECTED: N = property('float', 'vehReflected');
 const SHADE = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehshade') !== '0'; } catch { return true; } })();
+/** `?vehcoat=0..1`: how much of a building's shade the lacquer's own mirror is spared by day. */
+const OPEN_COAT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehcoat') ?? 0.75) : 0.75;
 /** Reads that dimming off the lighting model: whatever scales the reflections it is given also scales the 1 handed to it here. */
 function readsReflected(m: THREE.Material) {
   const mm = m as unknown as { setupLightingModel(b: unknown): N; setupLighting(b: unknown): N; emissiveNode: N }, make = mm.setupLightingModel.bind(m), light = mm.setupLighting.bind(m);
@@ -653,7 +670,13 @@ function readsReflected(m: THREE.Material) {
     let probing = false, got: N = null, slot: N = null;
     model.start = (builder: N) => {
       // the slot three hands a clearcoat's reflection to; without a clearcoat, one that keeps nothing
-      const wrap = (c: N): N => { const add = c.addAssign?.bind(c); c.addAssign = (x: N) => { if (probing) { got = x; return x; } return add ? add(x) : x; }; return c; };
+      const wrap = (c: N): N => { const add = c.addAssign?.bind(c); c.addAssign = (x: N) => { if (probing) { got = x; return x; } if (!add) return x;
+        if (!(SHADE && OPEN_COAT > 0)) return add(x);
+        // the lacquer's own mirror: the panorama already holds this street's walls and its strip of sky, so the shade the baked
+        // light takes off (`x` comes with it) is mostly given back by day; along a hood paint mirrors over half of what is there
+        const was = got; probing = true; c.addAssign(float(1)); probing = false; const k: N = got; got = was;
+        return add(x.mul(mix(k, float(1), (dayK as N).mul(OPEN_COAT)).div(max(k, 0.02))));
+      }; return c; };
       const coat = !!model.clearcoat;
       if (!coat) slot = model.clearcoatRadiance = wrap({});
       else { let v: N = null; Object.defineProperty(model, 'clearcoatRadiance', { configurable: true, get: () => v, set: (x: N) => { v = slot = x ? wrap(x) : x; } }); }
@@ -899,6 +922,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
   const seamU = [cu(new THREE.Vector4(sz(0), sz(1), sz(2), sz(3))), cu(new THREE.Vector4(sz(4), sz(5), sz(6), sz(7)))];
   const beltU = cu(sh?.belt ?? 0.9);
   const screenU = cu(new THREE.Vector4(sh?.screen?.y ?? 0, sh?.screen?.z ?? 0, sh?.screen?.hw ?? 0.6, sh?.screen ? 1 : 0));
+  const cb = sh?.cabin, cabF = cu(new THREE.Vector4(cb?.f0 ?? 0, cb?.f1 ?? 0, cb?.belt ?? 0, cb?.roof ?? 0)), cabR = cu(new THREE.Vector4(cb?.r0 ?? 0, cb?.r1 ?? 0, cb ? 1 : 0, 0));
   const fleetU: N = cu(sh?.fleet ?? 0);
   const partZ: N = cu(o.cabin?.partZ ?? -99); // the partition's plane (car local z)
   const wheelU = cu(new THREE.Vector2(sh?.wheel?.r ?? 0.36, sh?.wheel?.rim ?? 0.22));
@@ -935,7 +959,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       dullN = (u.age as N).mul(float(0.35).add(blot.mul(0.75)).add(panelN.mul(0.3))).mul(float(0.75).add(up.mul(0.45)));
       const luma: N = (base as N).dot(vec3(0.3, 0.55, 0.15));
       const chalk: N = mix(base, vec3(luma, luma, luma).add(float(0.03)), 0.45); // paler, still its own color (a dark paint stays dark: 0.14 of white turned every brown car pink)
-      wearCol = mix(base, chalk, clamp(ageN, 0, 0.85));
+      wearCol = mix(base, chalk, clamp(ageN, 0, 0.85).mul(float(1).sub(fleetU.mul(0.6)))); // (cabs were resprayed often: their yellow stays full)
       // rust: bubbling along the arch lips (a band just outside each opening) and the rockers
       const sideV: N = sideU;
       // on the sides only (fender and rocker faces, not the hood or deck tops)
@@ -1145,11 +1169,14 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       const pm = p as THREE.MeshPhysicalNodeMaterial;
       // a thin film of dust still lets the street through; only thick dirt kills the mirror
       const film: N = smoothstep(float(0.35), float(0.95), g.mask);
-      pm.clearcoatRoughnessNode = mix(float(0.035).add(dullN.mul(float(0.4))).add(film.mul(0.3)).add(fleetU.mul(0.24)), float(0.02).add(fleetU.mul(0.08)), wet); // new: a mirror; a hard-run cab: a broad soft sheen (0.2-0.35)
+      pm.clearcoatRoughnessNode = mix(float(0.035).add(dullN.mul(float(0.2))).add(film.mul(0.3)).add(fleetU.mul(0.045)), float(0.02).add(fleetU.mul(0.02)), wet); // new: a mirror; a hard-run cab still shows the street, a little soft (at 0.2-0.35 its hood mirrored nothing: blind test, 6 of 100)
       // old lacquer is gone in patches (chalky), rust has none
       // the clearcoat carries the sharp sky and city reflection; old lacquer is gone in patches
       // (chalky), rust has none, and road dirt and spray kill it locally
-      pm.clearcoatNode = coat.mul(float(1).sub(clamp(dullN.mul(0.45), 0, 0.5))).mul(float(1).sub(rustM)).mul(float(1).sub(film.mul(0.85))).mul(float(1).sub(fleetU.mul(0.5)));
+      pm.clearcoatNode = coat.mul(float(1).sub(clamp(dullN.mul(0.45), 0, 0.5))).mul(float(1).sub(rustM)).mul(float(1).sub(film.mul(0.85))).mul(float(1).sub(fleetU.mul(0.15)));
+      // seen low from the front, a hood mirrors the car's own windshield, seen from behind the deck its rear window: dark, with
+      // the street only beside and above it. Without that the whole hood stood under one pale film of sky. `?vehself=0`
+      if (q !== 'medium' && SELF_MIRROR) pm.clearcoatNode = (pm.clearcoatNode as N).mul(float(1).sub(cabinInHood(pl, cabF, cabR).mul(0.85)));
       // the pigment lies in the lacquer, with no air above it: a second 4% mirror under the coat greyed every dark color
       pm.specularIntensityNode = mix(float(0.25), float(1), clamp(rustM.add(film), 0, 1));
       // orange peel (subtle, only in reflections) + water beads
@@ -1175,8 +1202,8 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
           .mul(float(0.55).add(smoothstep(float(0.3), float(0.8), dN).mul(0.45))).mul(float(1).sub(wet.mul(0.85))).mul(float(1).sub(u.burnt as N));
         p.colorNode = mix(p.colorNode as N, color(0x9a907f), dust.mul(float(0.07)));
         p.roughnessNode = mix(p.roughnessNode as N, float(0.7), dust.mul(0.6));
-        pm.clearcoatNode = (pm.clearcoatNode as N).mul(float(1).sub(dust.mul(0.3)));
-        pm.clearcoatRoughnessNode = max(pm.clearcoatRoughnessNode as N, mix(pm.clearcoatRoughnessNode as N, float(0.14), dust));
+        pm.clearcoatNode = (pm.clearcoatNode as N).mul(float(1).sub(dust.mul(0.15)));
+        pm.clearcoatRoughnessNode = max(pm.clearcoatRoughnessNode as N, mix(pm.clearcoatRoughnessNode as N, float(0.08), dust));
       }
     }
     if (q === 'medium' && MEDIUM_FAKE) {
@@ -1196,7 +1223,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       // the upright panels show the street more than a 4% mirror would: the panorama's walls are far below a lit wall's
       // real range, so doors came out one smooth color
       const upright: N = smoothstep(float(0.75), float(0.35), abs(normalWorld.y));
-      const lobe = lacquerLobe(CROWN ? float(COAT_GAIN) : upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), max(pm.clearcoatRoughnessNode as N, float(1).sub(upright).mul(float(0.12))), pm.clearcoatNode as N, crownNormal(pl));
+      const lobe = lacquerLobe(CROWN ? float(COAT_GAIN) : upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), max(pm.clearcoatRoughnessNode as N, float(1).sub(upright).mul(float(0.045))), pm.clearcoatNode as N, crownNormal(pl));
       if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
     }
     withLodMask(p); reflective(p);

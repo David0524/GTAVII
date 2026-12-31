@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scanStreet, paintStreet, azimuth, COLS, type StreetRay } from '../src/vehicles/gen/streetScan';
+import { scanStreet, paintStreet, azimuth, COLS, dayHaze, type StreetRay } from '../src/vehicles/gen/streetScan';
 
 // a street along z: walls at x = +-10, 30 m tall on +x and 12 m on -x, open at both ends; flat ground
 const ray: StreetRay = (ox, oy, oz, dx, dy, dz, max) => {
@@ -34,4 +34,11 @@ test('the painted panorama: sky over walls over ground, sun side brighter, finit
   assert.ok(sky > 0.9 && tall < sky * 0.6 && low < tall && road < 0.05, `sky ${sky} tall ${tall} low ${low} road ${road}`);
   assert.ok(mean(night, 0, 2, 12) > 0.05, 'shops and windows lit at night');
   assert.ok(Math.abs(azimuth(0.5)) < 1e-9);
+});
+
+test('the mirrored day sky takes the scene\'s hue and keeps its brightness', () => {
+  const lum = (c: readonly number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const gold = dayHaze([0.84, 0.75, 0.67]), dim = dayHaze([0.11, 0.108, 0.107]);
+  assert.ok(gold[0] > gold[2] * 1.2, 'gold before sunset');
+  for (const c of [gold, dim, dayHaze(null)]) assert.ok(Math.abs(lum(c) - 0.855) < 0.02, `${lum(c)}`);
 });

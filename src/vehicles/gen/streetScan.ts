@@ -84,6 +84,11 @@ export const EYE = 1;
 
 /** 0 outside, 1 inside, over a band `w` wide around the edge. */
 const soft = (d: number, w: number) => { const t = Math.min(1, Math.max(0, d / w + 0.5)); return t * t * (3 - 2 * t); };
+/** The day's sky at the horizon in the scene's own hue (gold before sunset), always as bright: how bright the day is comes from the car's `lacquerK`. */
+export function dayHaze(haze: readonly [number, number, number] | null): [number, number, number] {
+  const l = haze ? 0.2126 * haze[0] + 0.7152 * haze[1] + 0.0722 * haze[2] : 0;
+  return l > 1e-3 ? [0.855 * haze![0] / l, 0.855 * haze![1] / l, 0.855 * haze![2] / l] : [0.86, 0.86, 0.82];
+}
 /**
  * Rows are stored bottom-up, as a DataTexture is. `sunK`: how strong the sun is (0 overcast or night, 1 clear). `haze`: the
  * scene's own sky at the horizon; by night the sky and the walls it lights are painted at that level. A fixed night
@@ -93,7 +98,7 @@ export function* paintStreet(s: StreetScan, night: number, sunK: number, W = 102
   const f = new Float32Array(W * H * 4), col = new Uint16Array(W), ca = new Float32Array(W);
   for (let x = 0; x < W; x++) { col[x] = Math.min(COLS - 1, Math.floor(((x + 0.5) / W) * COLS)); ca[x] = azimuth((x + 0.5) / W); }
   const real = night > 0.5 && haze ? haze : null, realL = real ? real[0] * 0.2126 + real[1] * 0.7152 + real[2] * 0.0722 : 0;
-  const skyA = real ?? (night > 0.5 ? [0.84, 0.39, 0.14] : [0.86, 0.86, 0.82]), skyB = real ? [real[0] * 0.5, real[1] * 0.55, real[2] * 0.7] : night > 0.5 ? [0.021, 0.034, 0.117] : [0.3, 0.45, 0.67], skyK = real ? 1 : night > 0.5 ? 0.25 : 1;
+  const skyA = real ?? (night > 0.5 ? [0.84, 0.39, 0.14] : dayHaze(haze)), skyB = real ? [real[0] * 0.5, real[1] * 0.55, real[2] * 0.7] : night > 0.5 ? [0.021, 0.034, 0.117] : [0.3, 0.45, 0.67], skyK = real ? 1 : night > 0.5 ? 0.25 : 1;
   // a sky is dimmer towards the horizon (CIE overcast: a third of the zenith), and the more of it shows the less of it
   // counts, so a car in an open square is lit like one in a street (the scene's own fill doesn't know the difference)
   let open = 0; for (const t of s.top) open += Math.cos(t) ** 2 / COLS;
