@@ -6,6 +6,7 @@
   "timesnorth": {"box": [-720, -488, -1868, -1676], "what": "Times Square, 43rd to 46th St"},
   "grandcentral": {"box": [216, 472, -1756, -1504], "what": "Grand Central, 42nd St front"},
   "herald": {"box": [-440, -120, -980, -808], "what": "Herald Square, Mercy's, W 34th St"},
+  "empire": {"box": [-120, 72, -980, -740], "what": "Fifth Ave, W 32nd to W 35th, the Empire State Building"},
   "penn": {"box": [-712, -440, -980, -632], "what": "Seventh Ave to Sixth, W 30th to W 35th"},
   "garden": {"box": [-1064, -712, -980, -632], "what": "the Garden, Penn, the post office"},
   "garment_e": {"box": [-712, -440, -1328, -980], "what": "Garment District, Sixth to Seventh"},
