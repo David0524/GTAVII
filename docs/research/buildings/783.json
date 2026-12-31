@@ -14,7 +14,9 @@
   "footprint": null,
   "use": "Offices",
   "front": {
-   "all": "Dark tower on lower steps. In the 1980s photos the lower part reads as even horizontal bands, dark glass and lighter panels by turns; from W 34th the tower reads almost black."
+   "all": "Dark tower on lower steps. In the 1980s photos the lower part reads as even horizontal bands, dark glass and lighter panels by turns; from W 34th the tower reads almost black.",
+   "tower": "Even level bands from the bottom to the top, one to a floor: dark glass, then a lighter gray, metal-looking band, unbroken around the tower. In daylight the bands look silver-gray to white (photographs of lots 809-75 and 783-48), against the light they look dark gray (lot 70).",
+   "lowerSteps": "The wings on W 34th have the same bands crossed by close thin upright bars. At the foot on W 34th, for several floors, close pale upright fins with dark slots between them."
   },
   "sides": null,
   "shops1974": [],
@@ -43,6 +45,14 @@
     "date": "1983-88",
     "shows": "The lower step on W 34th with its tall ground floor columns",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 75",
+    "date": "1983-88",
+    "shows": "The tower in the light, right edge, all its bands",
+    "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
   "records": [
@@ -53,10 +63,10 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "Tone of the bands in daylight"
+   "Exact tone of the light bands: silver-gray in two daylight pictures, both somewhat pale in themselves"
   ],
-  "verdict": "ok",
-  "verdictWhy": "Shape and dark glass agree. Check the lighter bands on the lower steps.",
+  "verdict": "wrong front",
+  "verdictWhy": "Shape right. The Herald branch (de0dfe7d3) draws dark brown bands between the panes; the photographs show bands clearly lighter than the glass and silver-gray in daylight.",
   "grade": 3,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."

@@ -286,7 +286,7 @@
    "1974": "1-809-53",
    "today": "1-809-53"
   },
-  "gameId": "5326 to 5339",
+  "gameId": "5326 to 5339, 5341",
   "address": "112-122 West 34th Street",
   "name": null,
   "built": "1954 (city tax record, not checked)",
@@ -296,7 +296,8 @@
   "footprint": null,
   "use": "Offices over a store",
   "front": {
-   "west34th": "Modern slab on a wide low part: closely set upright metal or stone fins over dark glass, a blank pale band above the shop windows."
+   "west34th": "Modern slab on a wide low part: closely set upright metal or stone fins over dark glass, a blank pale band above the shop windows.",
+   "westEnd": "A low wing of the same building, about four floors, between the slab and No. 124 (outline 5341, x -431.9 to -437.8, 14.4 m high, 1954 in the city data): one smooth pale frame around the whole front, inside it large panes in two or three wide panels, dark green glass with pale blinds, no brick and no single windows (left edge of the 1980s photograph of lot 59)."
   },
   "sides": null,
   "shops1974": [],
