@@ -42,6 +42,8 @@ export function createAudio(o: { quality: QualityName; streets: unknown; sim: Si
   audio.followWeather(weather);
   let loaded = false;
   audio.whenReady().then(() => audio.load({ streets: o.streets })).then(() => { loaded = true; if (o.sim) audio.bindSim(o.sim as never); applyVolumes();
+      // M9: the man she follows down Eighth is heard by his shoes (sim's mission agent on foot, role 'tail')
+      if (o.sim) { const A = o.sim as unknown as { agents?: { list: { spec: { role: string }; p: unknown; view: { agentId: number; x: number; z: number; speed: number } }[] } }; audio.followSteps(() => { const a = A.agents?.list.find((q) => q.spec.role === 'tail' && q.p); return a ? { id: a.view.agentId, x: a.view.x, z: a.view.z, speed: a.view.speed } : null; }); }
       audio.followStorm(storm); audio.setSteamVents(STEAM_VENTS, steamAmount); if (o.gust) audio.followWind(o.gust);
       // audio 32 and 34: what the tyres roll on, the covers one sees, W 28th Street's flower market
       audio.setManholes(coversNear); void loadRoadNoise(`${import.meta.env.BASE_URL}data/roadnoise.bin`).then(() => audio.setRoadBlocks(blockShowing)).catch((e) => console.warn('road surface', e));
