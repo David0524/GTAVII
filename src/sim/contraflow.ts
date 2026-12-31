@@ -102,7 +102,8 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
   for (let i = 1; i < cum.length; i++) cum[i] = cum[i - 1] + hyp(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]);
   const len = cum[cum.length - 1];
   const left = net.len[v.link] - v.s;
-  v.contra = { fade: left > 6 ? -6 : -left, over: left > 6 ? 6 : 8, pts, cum, len, slow: [[0, cum[sJ1 - 1] + 6], [cum[sJ2i - 1] - 15, len]], exitLane: best.exit, exitS: 3, stuck: 0 };
+  const aside = Math.abs(v.lat) > 1; // (out beside the queue: it comes back only past the nose of the first at the line, or each stands waiting for the other)
+  v.contra = { fade: aside ? 3 : left > 6 ? -6 : -left, over: aside ? 9 : left > 6 ? 6 : 8, pts, cum, len, slow: [[0, cum[sJ1 - 1] + 6], [cum[sJ2i - 1] - 15, len]], exitLane: best.exit, exitS: 3, stuck: 0 };
   occRemoveV(S, v);
   (v as any).clat = v.lat; // (out in the gutter beside the queue: it stays there until it swings out, not snapped onto the lane line beside a car)
   v.state = 'contraflow'; v.next = -1; v.want = -1; v.latTarget = 0; // (v.lat stays till it rejoins: the pose is worked out once more this step)

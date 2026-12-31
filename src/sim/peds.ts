@@ -1903,6 +1903,7 @@ function walk(S: SimCore, p: Ped, every: number) {
   // a knot of walkers stalled on each other (two-way traffic in a narrow throat): after a few seconds people squeeze
   // past ("excuse me"): the body push keeps them apart while they edge through, so the corner always clears
   { const jt = p.jamT; p.jamT = speed < 0.3 || (p.got < 0.15 && p.v > 0.3) ? Math.min(jt + dt, 8) : Math.max(0, jt - dt * 2); const by = p.scriptId ? 1.2 : 3; if (want > 0.05 && (p.scriptId || !p.goal && !behind) && (jt > by && !nose || jt > by + 1.5)) speed = Math.max(speed, jt > by + 1.5 && !nose ? 0.5 : jt > by + 1.5 ? 0.25 : 0.35); } // (not someone standing still on purpose: a companion waiting beside the player crept off and was turned back each re-plan)
+  let inWay = 0, wayL = 0, wayR = 0, wayOther = 0; // (someone standing in the way: how wide, and the side not taken)
   const nAct = S.actors.length, racks = S.racks, nAll = nAct + (racks ? racks.length : 0);
   for (let i_a = 0; i_a < nAll; i_a++) {
     const a = i_a < nAct ? S.actors[i_a] : racks![i_a - nAct]; if (i_a >= nAct && (a as unknown as { owner: number }).owner === p.id) continue; // (not my own rack)
@@ -1912,7 +1913,8 @@ function walk(S: SimCore, p: Ped, every: number) {
     if (ahead > 0 && ahead < look && Math.abs(side) < 0.6 + a.radius) {
       const at = r0 + side, L = Math.max(loR, at - a.radius - 0.7), R = Math.min(hiR, at + a.radius + 0.7);
       const left = side > 0 ? at - L > a.radius + 0.3 || at - L >= R - at : R - at <= a.radius + 0.3 && at - L > R - at; // (the nearer side, unless there's no room that way and there is the other)
-      goalR = (p.goal?.balked === 2 && p.jamT > 0.5 ? side > 0 === p.jamT <= 4 : left !== (p.goal?.balked === 1)) ? Math.min(hiR, L) : Math.max(loR, R); // (no way through there after all, a mailbox or a wall: the other side)
+      goalR = (p.goal?.balked === 2 && p.jamT > 0.5 ? side > 0 === p.jamT <= 4 : left !== (p.goal?.balked === 1)) ? Math.min(hiR, L) : Math.max(loR, R);
+      if (ahead < 2 && a.vx * a.vx + a.vz * a.vz < 0.1) { inWay = 1; wayL = at - a.radius - 0.3; wayR = at + a.radius + 0.3; wayOther = goalR <= at ? Math.max(loR, R) : Math.min(hiR, L); } // (no way through there after all, a mailbox or a wall: the other side)
     }
     // right in front and no room to get round yet: wait for the gap rather than walk into them
     if (ahead > 0 && ahead < a.radius + 0.75 && Math.abs(side) < a.radius + 0.35) speed = dash || p.goal?.balked === 2 ? Math.max(speed, want * 0.5) : Math.min(speed, Math.abs(goalR - myRight) < 0.1 ? 0.25 : 0);
@@ -1924,6 +1926,8 @@ function walk(S: SimCore, p: Ped, every: number) {
   //  other; big ones are stepped round quicker; no gap anywhere across the sidewalk: stop short)
   OB[0] = goalR; OB[1] = speed; OB[2] = myRight; OB[3] = fx; OB[4] = fz; OB[5] = loR; OB[6] = hiR; OB[7] = 0.5;
   const obsLat = clearOfObstacles(S, p, false) ? 1.8 : dash ? 2.6 : 0.9;
+  // a hydrant or a mailbox on the side they'd take sent them back to where they were, square behind whoever's standing there: the other side then
+  if (inWay && OB[0] > wayL && OB[0] < wayR && (wayOther <= wayL || wayOther >= wayR)) { const g0 = OB[0]; OB[0] = wayOther; clearOfObstacles(S, p, false); if (OB[0] > wayL && OB[0] < wayR) OB[0] = g0; }
   goalR = OB[0]; speed = OB[1];
   goalR = Math.max(loR - WIDE[0], Math.min(hiR + WIDE[1], goalR));
   // a car stopped across the crosswalk (caught in the box, waiting on us): step out round the end of it, the way
@@ -2045,6 +2049,10 @@ export function dodge(S: SimCore, x: number, z: number, vx: number, vz: number, 
           p.state = 'flee'; p.fleeX = x; p.fleeZ = z; p.fleeSpeed = 4.5; p.timer = S.rng.range(2, 4);
           const E = S.net.g.walkEdges[p.edge], A = S.net.g.walkNodes[E.a], B = S.net.g.walkNodes[E.b];
           p.dir = hyp(B.x - x - vx, B.z - z - vz) > hyp(A.x - x - vx, A.z - z - vz) ? 1 : -1;
+          if (pushing) { // out of its way by the near side (to the far end it was across its bumper: they stood there against it, and it waited for them)
+            const tx = B.x - A.x, tz = B.z - A.z, out = (tx * uz - tz * ux) / (hyp(tx, tz) || 1), at = rx * uz - rz * ux;
+            if (Math.abs(out) > 0.4) p.dir = (at >= 0) === (out > 0) ? 1 : -1;
+          }
           S.emit('dodge', { id: p.id, x: p.x, z: p.z, actor: id });
         }
       }
