@@ -526,7 +526,7 @@
       "character": "char.ray_bauer",
       "name": "Ray Bauer",
       "where": "Lucky Quarter arcade, 42nd & 8th",
-      "note": "Bauer. Three arcades, the Arden bar. Let me hide in his back room.",
+      "note": "Bauer. Three arcades, the Arden bar. Let me hide behind the pinball.",
       "when": {
         "missionOpen": "mission.back_stairs"
       }

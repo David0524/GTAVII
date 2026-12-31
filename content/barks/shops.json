@@ -1131,6 +1131,396 @@
       "context": "lobby_wait.bad_driving",
       "emotion": "dry",
       "text": "I was hoping something would come through that door. Not that."
+    },
+    {
+      "context": "bartender.greet",
+      "emotion": "dry",
+      "text": "What'll it be? The clean glasses are for beer."
+    },
+    {
+      "context": "bartender.greet",
+      "emotion": "easy",
+      "text": "Any stool. That one's taken. He's in the men's room. Since six."
+    },
+    {
+      "context": "bartender.greet",
+      "emotion": "gruff",
+      "text": "Beer's cold, the peanuts are old. What are you having?"
+    },
+    {
+      "context": "bartender.idle",
+      "emotion": "dry",
+      "text": "Everybody's leaving after this one. That's four hours ago."
+    },
+    {
+      "context": "bartender.idle",
+      "emotion": "weary",
+      "text": "I hear eleven confessions a night. No collar, and no days off."
+    },
+    {
+      "context": "bartender.idle",
+      "emotion": "wry",
+      "text": "The jukebox has one good song. Somebody just played the other one."
+    },
+    {
+      "context": "bartender.idle",
+      "emotion": "low",
+      "text": "He's not asleep. He's resting his forehead."
+    },
+    {
+      "context": "bartender.wanted",
+      "emotion": "low",
+      "text": "Back door's past the men's room. I never told you, and I never do."
+    },
+    {
+      "context": "bartender.bruised",
+      "emotion": "dry",
+      "text": "Whiskey or a bag of ice? The ice is extra."
+    },
+    {
+      "context": "bartender.sharp",
+      "emotion": "approving",
+      "text": "Look at that. I'd better wipe the bar."
+    },
+    {
+      "context": "bartender.bad_driving",
+      "emotion": "dry",
+      "text": "That was my neon. It said BEER. Now it says BEE."
+    },
+    {
+      "context": "barber.greet",
+      "emotion": "brisk",
+      "text": "You're next. Sit. Don't tell me short, everybody tells me short."
+    },
+    {
+      "context": "barber.greet",
+      "emotion": "easy",
+      "text": "Shave, trim, or just the ballgame? The ballgame's free."
+    },
+    {
+      "context": "barber.idle",
+      "emotion": "dry",
+      "text": "He wants to look like the fella in the magazine. I told him, bring the fella's head."
+    },
+    {
+      "context": "barber.idle",
+      "emotion": "weary",
+      "text": "Long hair. Ten years of long hair. It's killing me by the inch."
+    },
+    {
+      "context": "barber.idle",
+      "emotion": "proud",
+      "text": "Same chair, same razor, thirty-one years. Never lost an ear."
+    },
+    {
+      "context": "shopkeeper.greet",
+      "emotion": "easy",
+      "text": "Look around. If you break it, I remember your face."
+    },
+    {
+      "context": "shopkeeper.greet",
+      "emotion": "brisk",
+      "text": "Prices are on the tag. If there's no tag, it's more."
+    },
+    {
+      "context": "shopkeeper.idle",
+      "emotion": "weary",
+      "text": "Rent's up. Everything's up. Me, I'm down since four o'clock."
+    },
+    {
+      "context": "shopkeeper.idle",
+      "emotion": "dry",
+      "text": "They come in for the fan. They stand in front of the fan. They go home."
+    },
+    {
+      "context": "shopkeeper.idle",
+      "emotion": "wry",
+      "text": "Final sale, I tell them. They bring it back and ask when the final sale ends."
+    },
+    {
+      "context": "soda_jerk.greet",
+      "emotion": "bright",
+      "text": "Egg cream? No egg, no cream. Don't ask me, ask Brooklyn."
+    },
+    {
+      "context": "soda_jerk.greet",
+      "emotion": "friendly",
+      "text": "What flavor? We've got nine. Well, six and three colors."
+    },
+    {
+      "context": "soda_jerk.idle",
+      "emotion": "wry",
+      "text": "Two straws, one malted. They've been here since lunch."
+    },
+    {
+      "context": "soda_jerk.idle",
+      "emotion": "weary",
+      "text": "My right arm's twice the left. That's the vanilla. It's frozen solid."
+    },
+    {
+      "context": "clerk.greet",
+      "emotion": "flat",
+      "text": "Help you find something? I'll say yes, and then we'll both look."
+    },
+    {
+      "context": "clerk.greet",
+      "emotion": "polite",
+      "text": "Be right with you. I'm only counting."
+    },
+    {
+      "context": "clerk.idle",
+      "emotion": "weary",
+      "text": "Inventory. We're short one, or we're long eleven."
+    },
+    {
+      "context": "clerk.idle",
+      "emotion": "dry",
+      "text": "They ask if we have it in the back. The back's a wall."
+    },
+    {
+      "context": "waiter.greet",
+      "emotion": "formal",
+      "text": "One? Follow me. It's by the kitchen, but it's yours."
+    },
+    {
+      "context": "waiter.greet",
+      "emotion": "dry",
+      "text": "The fish is good today. I didn't say that yesterday."
+    },
+    {
+      "context": "waiter.idle",
+      "emotion": "weary",
+      "text": "Table nine wants the check. Table nine wanted a lot of things."
+    },
+    {
+      "context": "waiter.idle",
+      "emotion": "wry",
+      "text": "He sent back the water. In my whole life. The water."
+    },
+    {
+      "context": "cook.greet",
+      "emotion": "gruff",
+      "text": "Kitchen's hot, I'm hotter. Talk to the front."
+    },
+    {
+      "context": "cook.greet",
+      "emotion": "brisk",
+      "text": "Out of the way or grab a plate."
+    },
+    {
+      "context": "cook.idle",
+      "emotion": "weary",
+      "text": "Forty eggs an hour. I see them when I close my eyes."
+    },
+    {
+      "context": "cook.idle",
+      "emotion": "dry",
+      "text": "They want it rare. They want it fast. They send it back rare."
+    },
+    {
+      "context": "guard.greet",
+      "emotion": "flat",
+      "text": "Sign in. Anywhere on the page. Nobody reads it."
+    },
+    {
+      "context": "guard.greet",
+      "emotion": "wary",
+      "text": "You got business here, or just feet?"
+    },
+    {
+      "context": "guard.idle",
+      "emotion": "dry",
+      "text": "Eight hours watching a door. So far it's been honest."
+    },
+    {
+      "context": "guard.idle",
+      "emotion": "weary",
+      "text": "They gave me a flashlight. The batteries are my responsibility."
+    },
+    {
+      "context": "ticket_clerk.greet",
+      "emotion": "formal",
+      "text": "Next window, please."
+    },
+    {
+      "context": "ticket_clerk.greet",
+      "emotion": "friendly",
+      "text": "Lost? Everybody's lost here. Information's by the clock."
+    },
+    {
+      "context": "ticket_clerk.idle",
+      "emotion": "weary",
+      "text": "They ask me what track. I say it's posted. They ask me where."
+    },
+    {
+      "context": "ticket_clerk.idle",
+      "emotion": "dry",
+      "text": "One way or round trip. You'd be surprised who has to think."
+    },
+    {
+      "context": "bellhop.greet",
+      "emotion": "friendly",
+      "text": "Any bags? Any at all? I'm paid by the bag."
+    },
+    {
+      "context": "bellhop.greet",
+      "emotion": "tired",
+      "text": "Elevator's slow. Stairs are slower. Pick your poison."
+    },
+    {
+      "context": "bellhop.idle",
+      "emotion": "wry",
+      "text": "Biggest suitcase I ever carried, smallest tip. I still think about it."
+    },
+    {
+      "context": "bellhop.idle",
+      "emotion": "proud",
+      "text": "Thirty years. I know every guest by their shoes."
+    },
+    {
+      "context": "porter.greet",
+      "emotion": "easy",
+      "text": "Mind the wet spot. It's all wet spot."
+    },
+    {
+      "context": "porter.greet",
+      "emotion": "gruff",
+      "text": "Watch your back! Coming through with a trunk!"
+    },
+    {
+      "context": "porter.idle",
+      "emotion": "weary",
+      "text": "They pack like the ocean's rising. One weekend, five trunks."
+    },
+    {
+      "context": "porter.idle",
+      "emotion": "dry",
+      "text": "Handle's always the first to go. Then my back."
+    },
+    {
+      "context": "teller.greet",
+      "emotion": "formal",
+      "text": "Good to see you. Deposit or withdrawal?"
+    },
+    {
+      "context": "teller.greet",
+      "emotion": "dry",
+      "text": "The pen's on a chain. We trust you with everything else."
+    },
+    {
+      "context": "teller.idle",
+      "emotion": "weary",
+      "text": "Payday Friday. The line goes out the door, and so does the money."
+    },
+    {
+      "context": "teller.idle",
+      "emotion": "dry",
+      "text": "I count other people's money all day. It never adds up to mine."
+    },
+    {
+      "context": "manager.greet",
+      "emotion": "formal",
+      "text": "I'm the manager. If it's a complaint, I'm the cousin."
+    },
+    {
+      "context": "manager.greet",
+      "emotion": "smooth",
+      "text": "Is somebody taking care of you? Somebody will be. Shortly."
+    },
+    {
+      "context": "manager.idle",
+      "emotion": "low",
+      "text": "Two called in sick. I saw them both at the ballgame."
+    },
+    {
+      "context": "manager.idle",
+      "emotion": "weary",
+      "text": "Everybody wants the manager. Until they get him."
+    },
+    {
+      "context": "usher.greet",
+      "emotion": "whispering",
+      "text": "Aisle's on the left. So is the loose carpet."
+    },
+    {
+      "context": "usher.greet",
+      "emotion": "flat",
+      "text": "It's half over. You can stay for the other half twice."
+    },
+    {
+      "context": "usher.idle",
+      "emotion": "weary",
+      "text": "I've seen this one ninety times. He still opens the door."
+    },
+    {
+      "context": "usher.idle",
+      "emotion": "dry",
+      "text": "Gum, mostly. Nine years with a flashlight, and it's mostly gum."
+    },
+    {
+      "context": "nurse.greet",
+      "emotion": "brisk",
+      "text": "Take a number. Sit where I can see you."
+    },
+    {
+      "context": "nurse.greet",
+      "emotion": "kind",
+      "text": "Are you hurt, or are you with somebody who is?"
+    },
+    {
+      "context": "nurse.idle",
+      "emotion": "weary",
+      "text": "Two more hours. Then six more hours."
+    },
+    {
+      "context": "nurse.idle",
+      "emotion": "dry",
+      "text": "He says he fell. They all fell. It's a very slippery city."
+    },
+    {
+      "context": "triage_nurse.greet",
+      "emotion": "brisk",
+      "text": "Can you walk? Can you count to ten? Then you can wait."
+    },
+    {
+      "context": "triage_nurse.greet",
+      "emotion": "calm",
+      "text": "Point to where it hurts. One place at a time."
+    },
+    {
+      "context": "triage_nurse.idle",
+      "emotion": "weary",
+      "text": "Full moon, heat, and payday. All three. Of course."
+    },
+    {
+      "context": "orderly.greet",
+      "emotion": "easy",
+      "text": "Doors swing both ways. So keep to the right."
+    },
+    {
+      "context": "orderly.idle",
+      "emotion": "dry",
+      "text": "One wheel squeaks on every gurney. I think they order them that way."
+    },
+    {
+      "context": "doctor.greet",
+      "emotion": "tired",
+      "text": "Are you the ankle? No? Then who's the ankle?"
+    },
+    {
+      "context": "doctor.idle",
+      "emotion": "weary",
+      "text": "Thirty hours. I just said good morning to a coat rack."
+    },
+    {
+      "context": "bellhop.idle",
+      "emotion": "wry",
+      "text": "Convention in the ballroom. Thousand guests, ten tips."
+    },
+    {
+      "context": "guard.idle",
+      "emotion": "wry",
+      "text": "Building's quiet at night. Too quiet. I sing."
     }
   ]
 }
