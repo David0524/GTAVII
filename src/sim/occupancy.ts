@@ -30,6 +30,8 @@ export interface OccSlot {
   tag?: string; walk?: string[]; booth?: boolean;
   /** pose 'sit': seat height above y (y is the floor at the seat; interiors 2f140621). Passed through, never added to y. */
   seat?: number;
+  /** as built, WORLD heights: the seat's top, where the feet can stand, the table or counter in front (interiors 2: kit/seats.ts). `seat` and y mean different things in different rooms; this doesn't */
+  sitting?: { top: number; floor: number; table?: number };
 }
 /** An occupant for the crowd renderer (the AgentView fields) plus what the slot says about them. yaw: sim/ped
  *  convention, forward = (-sin yaw, -cos yaw). */
@@ -42,6 +44,7 @@ export interface OccupantView {
   booth: boolean;
   /** seated: seat height above y (y stays the floor: the seated clip's root) */
   seat?: number;
+  /** OccSlot.sitting, handed on */ sitting?: OccSlot['sitting'];
   /** just startled: an upper-body flinch for 0.6 s */ startled?: boolean;
 }
 export type OccTier = 'low' | 'medium' | 'high';
@@ -391,7 +394,7 @@ export class InteriorOccupancy {
       for (const p of H.people.values()) if (p.shown) {
         const s = p.slot;
         this.views.push({ id: p.id, archetype: archetypeFor(s.role), variant: p.variant, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, state: p.state, carry: s.role === 'traveler' ? TRAVELER_BAGS[strHash(s.id) % TRAVELER_BAGS.length] : '',
-          interior: H.id, slot: s.id, role: s.role, pose: s.pose ?? 'stand', tag: s.tag ?? '', booth: !!s.booth, order: p.order, seat: s.seat, startled: this.t - p.startT < 0.6 });
+          interior: H.id, slot: s.id, role: s.role, pose: s.pose ?? 'stand', tag: s.tag ?? '', booth: !!s.booth, order: p.order, seat: s.seat, sitting: s.sitting, startled: this.t - p.startT < 0.6 });
       }
     }
   }

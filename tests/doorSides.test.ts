@@ -1,0 +1,10 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { doorSides } from '../src/interiors/runtime/doorSides';
+const box = (x0: number, z0: number, x1: number, z1: number, y0 = 0) => ({ box: [x0, y0, z0, x1, y0 + 3, z1] as [number, number, number, number, number, number] });
+const cells = [box(0, 0, 4, 4), box(0, 4.15, 4, 8), box(0, 0, 4, 4, 3.2), { ...box(0, 0, 4, 4), variant: { of: 0, when: {} } }] as never[];
+const door = (o: object) => ({ hinge: [1, 0, 4.07] as [number, number, number], w: 0.9, yaw: 0, cellA: 1, cellB: -1, ...o });
+test('a door that records one room is seen from the room on its other side too', () => assert.deepEqual(doorSides(door({}), cells).sort(), [0, 1]));
+test('the floor above does not count', () => assert.ok(!doorSides(door({}), cells).includes(2)));
+test('a door built in a story variant belongs to the room it stands in', () => assert.deepEqual(doorSides(door({ cellA: 3 }), cells).sort(), [0, 1]));
+test('a door with no room near it lists none (it is then always drawn)', () => assert.deepEqual(doorSides(door({ cellA: -1, hinge: [50, 0, 50] }), cells), []));
+test('a door turned a quarter', () => assert.deepEqual(doorSides({ hinge: [4.05, 0, 2], w: 0.9, yaw: Math.PI / 2, cellA: -1, cellB: -1 }, [box(0, 0, 4, 4), box(4.1, 0, 8, 4)] as never[]).sort(), [0, 1]));

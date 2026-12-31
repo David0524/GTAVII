@@ -10,6 +10,7 @@
  *   skyB     sky light after 1..n bounces, RGB
  *   sun0..   bounced sun at each keyframe hour, RGB, for a sun of unit irradiance (its direct light stays real-time)
  *   lamps    bounced street-lamp light, RGB, for the lamp field at full power (the lamps' direct light stays real-time)
+ *   shops    bounced light of lit shop windows and signs; shopsDirect: their direct light (files before 2026-12-30: both in `shops`)
  * An open, level surface under a full sky gets E_sky = 1, so `sky` × (hemisphere colour × intensity) keeps the levels the
  * hemisphere light had in the open.
  *
