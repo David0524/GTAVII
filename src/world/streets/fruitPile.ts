@@ -110,7 +110,7 @@ export function leaf(k: Kit, x: number, z: number, turn: number, size: number, c
     B.p.push(...k.w(...p)); B.n.push(...k.wd(n[0] * face, n[1] * face, n[2] * face)); B.uv.push(((cell % 4) + u0 + (u1 - u0) * (j / M)) / 4, 1 - (Math.floor(cell / 4) + v1 + (v0 - v1) * (i / N)) / 8); B.c.push(tint[0] * g, tint[1] * g, tint[2] * g);
   }
   const L = (N + 1) * (M + 1); for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = V + id(i, j), b = a + 1, d = a + M + 1, e = d + 1; B.idx.push(a, b, e, a, e, d); if (!fine) continue; const o = L; B.idx.push(a + o, e + o, b + o, a + o, d + o, e + o); }
-  touch(k, x, 0.003, z, size * 0.68, 0.85);
+  touch(k, x, 0.003, z, size * 0.62, 0.42); // (they lie in heaps: several of these add up)
 }
 /** the dark where something touches the sidewalk: soft, from its foot outward. `rim` in order round it, `r` how far it fades */
 export function touch(k: Kit, x: number, y: number, z: number, r: number, deep: number, sx = 1) {
