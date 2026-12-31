@@ -108,3 +108,9 @@ The bake kept the sun's bounced light for six moments, three hours apart, and bl
 | 16:30 | down | 74% | 35% |
 
 Both times lie midway between hourly positions, so they are the worst case for them. A block's file doubles (Madison 3.3 to 6.4 MB, boot file 0.25 to 0.49 MB). In the game nothing changes: the relight worker still unpacks only the two positions round the clock, and the texture is the same size. The file says which positions it has, so old and new files work side by side.
+
+## The eye by day, lamps between their posts, signs on the wall behind them (2026-12-30)
+
+- **Eye by day** (`src/render/dayEye.ts`, every tier, with or without baked light): over shaded ground ahead it opens by up to one stop on top of what it does anyway, with the sun from 15 to 40 degrees; down to 0.4 at 65, under half a stop at 19:40 in June, nothing under cloud or at night. Six rays toward the sun, 4 to 45 m ahead, five times a second; it follows over about 2 seconds. `?dayeye=0` turns it off.
+- **Lamps reach 34 m** instead of 20 (`LAMP_RANGE`, `?lamprange=20`). The middle of the crossing at Fifth and W 23rd got 0.00 lux; the lamps' own distribution gives 1.9. The nearest lamps are real spots, cones that end 69 degrees out; what they throw farther now stays in the field.
+- **Direct light of signs** leaked onto the wall behind them. The file fades out the direction of weak light to hide ray noise, by a share of the layer's peak; right at a sign's glass that peak is huge. Now next to nothing for this layer (`calmOf`). At six points over the neon on W 23rd the wall got 71 to 337% too much, now 25 to 40%.

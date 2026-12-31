@@ -26,8 +26,8 @@ export function neckRise(f: NeckForm, x: number, y: number, z: number): number {
   let h = k * (0.0021 * bell(s, 0.0075) - 0.0027 * bell(s + 0.018, 0.0105));
   // between jaw and collar a neck draws in at the sides
   h -= (0.0015 + 0.0013 * f.man) * (0.5 + 0.5 * f.lean) * bell(d - 0.035, 0.03) * sm(0.7, 1.3, a) * (1 - sm(2, 2.5, a));
-  if (f.man > 0) { const v = d - 0.036; h += f.man * ((0.0036 + 0.0012 * f.lean) * bell(x, 0.0085) * bell(v, v < 0 ? 0.008 : 0.015) - 0.0012 * bell(Math.abs(x) - 0.018, 0.007) * bell(v, 0.02)) * sm(1.2, 0.6, a); }
-  h += f.old * 0.0016 * bell(Math.abs(x) - 0.012, 0.0045) * (1 - sm(0.05, 0.085, d)) * sm(1, 0.5, a);
+  if (f.man > 0) { const v = d - 0.036; h += f.man * ((0.0036 + 0.0012 * f.lean) * bell(x, 0.0105) * bell(v, v < 0 ? 0.008 : 0.015) - 0.001 * bell(Math.abs(x) - 0.021, 0.011) * bell(v, 0.02)) * sm(1.2, 0.6, a); }
+  h += f.old * 0.0013 * bell(Math.abs(x) - 0.014, 0.0085) * (1 - sm(0.05, 0.085, d)) * sm(1, 0.5, a);
   return h * on;
 }
 /** where lines lie across a neck: two or three, lower in front than at the sides (0..1; the skin's own line relief is drawn there) */
@@ -37,14 +37,15 @@ export function neckLines(f: NeckForm, x: number, y: number, z: number): number 
 }
 
 type At = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
-/** moves a mesh's skin by the form; `skin` says which vertices are skin, `limit` how far out a point may stand (a collar); `lines`: the head's lower edge, below which lines are drawn */
-export function carveNeck(g: THREE.BufferGeometry, f: NeckForm, skin: (v: number) => boolean, limit?: (x: number, y: number, z: number) => number, lines?: (x: number, z: number) => number): number {
+/** moves a mesh's skin by the form; `skin` says which vertices are skin, `limit` how far out a point may stand (a collar); `rim`: the head's lower edge; `lines`: draw lines, well below it */
+export function carveNeck(g: THREE.BufferGeometry, f: NeckForm, skin: (v: number) => boolean, limit?: (x: number, y: number, z: number) => number, lines = false, rim?: (x: number, z: number) => number): number {
   const P = g.attributes.position as At, N = g.attributes.normal as At, U = g.attributes.uv as At, e = 0.0015; let n = 0;
   for (let v = 0; v < P.count; v++) {
     const y = P.getY(v); if (y > f.y || y < f.y - 0.14 || !skin(v)) continue;
     const x = P.getX(v), z = P.getZ(v), dz = z - f.z, r = Math.hypot(x, dz); if (r > 0.1 || r < 0.02) continue;
-    if (lines && U) U.setX(v, neckLines(f, x, y, z) * sm(0.004, 0.016, lines(x, z) - y)); // (only well under the head's edge: the strip above it has its own relief, and the skin must match across)
-    const h = neckRise(f, x, y, z), gx = (neckRise(f, x + e, y, z) - neckRise(f, x - e, y, z)) / (2 * e), gy = (neckRise(f, x, y + e, z) - neckRise(f, x, y - e, z)) / (2 * e), gz = (neckRise(f, x, y, z + e) - neckRise(f, x, y, z - e)) / (2 * e);
+    const join = rim ? rim(x, z) - y : 1; if (lines && U) U.setX(v, neckLines(f, x, y, z) * sm(0.01, 0.026, join)); // (only well under the head's edge: the strip above it has its own relief, and the skin must match across)
+    const calm = 1 - 0.55 * bell(join, 0.012); /* (flatter where head and body meet: across a cord the two edges parted, Marjorie) */
+    const h = neckRise(f, x, y, z) * calm, gx = (neckRise(f, x + e, y, z) - neckRise(f, x - e, y, z)) / (2 * e) * calm, gy = (neckRise(f, x, y + e, z) - neckRise(f, x, y - e, z)) / (2 * e) * calm, gz = (neckRise(f, x, y, z + e) - neckRise(f, x, y, z - e)) / (2 * e) * calm;
     if (!h && !gx && !gy && !gz) continue;
     let q = r + h; if (limit && h > 0) { const m = limit(x, y, z); if (m > 0) q = Math.max(r, Math.min(q, m)); }
     P.setXYZ(v, (x / r) * q, y, f.z + (dz / r) * q);

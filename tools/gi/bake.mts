@@ -16,7 +16,7 @@ import os from 'node:os';
 import { Worker } from 'node:worker_threads';
 import { buildScene, LEAF, ROOT, TWO_SIDED } from './scene.mts';
 import { buildBvh } from './bvh';
-import { CURB_HEIGHT, heightAt } from '../../src/shared/terrain';
+import { heightAt } from '../../src/shared/terrain';
 import { makeTable, surfelLookup } from './surfels';
 import { GI_DATE, GI_SUN_KEYS, sunVector } from '../../src/render/gi/sunKeys';
 import { encodeBoth } from './encode.mts';
@@ -72,10 +72,9 @@ log(`${ns} surfels`);
 
 // ---- lights
 const suns = GI_SUN_KEYS.map((m) => sunVector(GI_DATE, m)), layerNames = ['skyB', ...GI_SUN_KEYS.map((_, k) => `sun${k}`), 'lamps', 'shops', 'shopsDirect'], L = layerNames.length;
-const { placeStreetLights, lampsOf } = await import('../../src/world/StreetLights');
-const J = (f: string) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data', f), 'utf8'));
+const { allLamps } = await import('./lamps.mts');
 const TINT = [[0.73, 0.87, 0.83], [1, 0.56, 0.2], [1, 0.72, 0.42]], inR = (x: number, z: number) => x > REGION[0] - 70 && x < REGION[1] + 70 && z > REGION[2] - 70 && z < REGION[3] + 70;
-const lamps = [...lampsOf(placeStreetLights(J('streets.json'))), ...(J('parks.json').lamps as number[][]).map(([x, z]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 }))]
+const lamps = (await allLamps())
   .filter((l) => inR(l.x, l.z)).map((l) => [l.x, l.y, l.z, l.kind, l.ax, l.az, ...TINT[l.kind].map((v) => v * 520)]);
 log(`${lamps.length} lamps, ${suns.length} sun keys`);
 

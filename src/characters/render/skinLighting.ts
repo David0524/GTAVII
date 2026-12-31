@@ -26,7 +26,7 @@ const SKIN_NR = 0.1;
 /** ?darkspec0: no dark-skin specular lift (A/B) */
 /** ?deepwrap=: the deep-skin wrap's strength (0 = off) */
 const DEEP_WRAP = typeof location !== 'undefined' && location.search.includes('deepwrap=') ? +new URLSearchParams(location.search).get('deepwrap')! : 0.5;
-const DARK_SPEC = typeof location !== 'undefined' && location.search.includes('darkspec0') ? 0 : 0.25; // 0.6 read as oiled plastic on Odessa (board 101)
+const DARK_SPEC = typeof location !== 'undefined' && location.search.includes('darkspec0') ? 0 : 0.42; // 0.6 read as oiled plastic on Odessa (board 101)
 /** ?orangeedge: the narrow red wrap. It drew an orange line round every shadow under a lamp; light carried through skin is wider and, at arm's length,
  *  only a little redder than the skin itself (docs/refs/faces.md 2.3: 1.8 mm red against 1.0 and 0.65) */
 const OLD_EDGE = typeof location !== 'undefined' && location.search.includes('orangeedge');
@@ -66,7 +66,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     if (SHEEN_K && m.skinWeightNode) {
       const v: N = normalView.dot(positionViewDirection).clamp(0, 1), up = (d: N) => d.y.mul(0.5).add(0.5).mul(0.7).add(0.3), rw: N = (positionViewDirection as N).negate().reflect(normalView).transformDirection(cameraWorldMatrix), nw: N = (normalView as N).transformDirection(cameraWorldMatrix);
       const open: N = ((m.specularIntensityNode ?? float(0.62)) as N).mul(1.6).clamp(0, 1), f: N = (float(1).sub(v).pow(4) as N).mul(0.1).add(0.032);
-      reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(1 / Math.PI).mul(up(rw).div(up(nw))).mul(f).mul(open).mul(mix(float(1.9), float(0.45), smoothstep(0.34, 0.6, roughness))) /* oily forehead, nose and lids, matte cheeks */.mul(m.skinWeightNode).mul(sheenU).mul(smoothstep(0.15, 0.6, eyeLight)));
+      reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(1 / Math.PI).mul(up(rw).div(up(nw))).mul(f).mul(open).mul(mix(float(1.9), float(0.45), smoothstep(0.34, 0.6, roughness))) /* oily forehead, nose and lids, matte cheeks */.mul(float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1)))).mul(0.8).add(1)) /* deep skin shows its form by this shine: it is as strong as on fair skin and its own colour is not */.mul(m.skinWeightNode).mul(sheenU).mul(smoothstep(0.15, 0.6, eyeLight)));
     }
     if (!NIGHT_RIM || !m.skinWeightNode) return;
     const sw: N = m.skinWeightNode;
@@ -99,11 +99,11 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     // skin shows as soft form in the shade rather than a red edge). Without it Odessa's shadow side went flat black
     // while the lit side was fine (oversight on board 113/114). Weighted to dark albedo: light skin is unchanged
     const darkW = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1)))).mul(sw);
-    const wrap = c01.mul(c01).mul(OLD_EDGE ? vec3(0.12, 0.04, 0.015) : vec3(0.13, 0.08, 0.06)).add((OLD_EDGE ? vec3(0.05, 0.018, 0.008) : vec3(0.11, 0.075, 0.06)).mul(sw)).mul(skinPost.mul(-0.6).add(1)).add(vec3(1, 0.9, 0.81).mul(darkW).mul(DEEP_WRAP));
+    const wrap = c01.mul(c01).mul(OLD_EDGE ? vec3(0.12, 0.04, 0.015) : vec3(0.11, 0.085, 0.07)).add((OLD_EDGE ? vec3(0.05, 0.018, 0.008) : vec3(0.09, 0.078, 0.07)).mul(sw)).mul(skinPost.mul(-0.6).add(1)).add(vec3(1, 0.9, 0.81).mul(darkW).mul(DEEP_WRAP));
     const pre0 = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
     // the body's skin is coarse: at the edge of its own shade the shadow map calls one triangle lit and the next not, and the light carried
     // past the edge drew them as red wedges down a throat (low sun, board 2 of Delphine). There it is gone before that edge. ?facets
-    const pre: N = m.facetGuard && !FACETS ? pre0.mul(mix(float(1), smoothstep(0.0, 0.2, normalViewGeometry.dot(L)), sw)) : pre0;
+    const pre: N = m.facetGuard && !FACETS ? pre0.mul(mix(float(1), smoothstep(0.02, 0.22, normalViewGeometry.dot(L)), sw.mul(m.facetGuard))) : pre0;
     // keep the lit side's energy (wrapping lightens the whole surface slightly): at N·L = 1 it's 1
     const diffIrr: N = pre.mul(lightColor);
     const halfDir = L.add(positionViewDirection).normalize();
@@ -120,6 +120,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     const dark = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1)))).mul(sw);
     const spec = spec0.mul(dark.mul(DARK_SPEC).add(1));
     reflectedLight.directSpecular.addAssign(dotNL.mul(lightColor).mul(spec).mul((this as any).multiScatteringCompensation));
+    // (never through a neck or a chest: it drew red squiggles down every throat with the sun behind)
     // transmission through thin parts (ears, nostrils): light from behind, scaled by thickness colour
     if (m.thicknessColorNode) {
       const sh: N = L.add(normalView.mul(m.thicknessDistortionNode)).normalize();
@@ -127,7 +128,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
       // no thickness map: thin parts are where the surface curves tightly (ear rims, nostrils, lid edges). Uniform over the
       // face, a back light glowed red through the chin and under the lower lip
       const thin: N = mix(float(1), c01.mul(0.85).add(0.15), sw);
-      reflectedLight.directDiffuse.addAssign(vec3(sd.add(m.thicknessAmbientNode).mul(m.thicknessColorNode)).mul(m.thicknessAttenuationNode.mul(lightColor)).mul(thin));
+      reflectedLight.directDiffuse.addAssign(vec3(sd.add(m.thicknessAmbientNode).mul(m.thicknessColorNode)).mul(m.thicknessAttenuationNode.mul(lightColor)).mul(thin).mul(m.facetGuard ? float(1).sub(m.facetGuard) : float(1)));
     }
   }
 }
@@ -193,7 +194,7 @@ export class SkinNodeMaterial extends THREE.MeshSSSNodeMaterial {
   /** the eye's catch-light mask (render/materials.ts), added as sky reflection in the indirect pass */
   eyeCatchNode: N = null;
   /** a coarse mesh: no direct light at the very edge of its own shade (direct) */
-  facetGuard = false;
+  facetGuard: N = null;
   /** flags skin pixels for the SSS pass (an `sss` MRT output; ignored when the pass has no such target) */
   setup(builder: any) {
     if (skinMRT.enabled && this.skinWeightNode && !(this as any).mrtNode) (this as any).mrtNode = mrt({ output, sss: vec4(this.skinWeightNode, 0, 0, 1) });

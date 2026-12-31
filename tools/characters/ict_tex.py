@@ -174,7 +174,7 @@ lipC *= (1 + 0.12 * (fbm(p + 1.7, 900, 2) - 0.5))[:, None]
 if SK_: # the upper lip darker (it faces down), the colour uneven along both, the lower one's middle paler
     lipC *= (1 - (.10 + .10 * (1 - fair)) * lipU + .06 * blob(u, v, .5, .43, .05, .02) + .22 * (fbm(p + 13, 190, 2) - .5))[:, None]
 # a drier, lighter rim and fine upright lines
-lipC *= (1 - 0.10 * np.clip(np.sin(2 * np.pi * (u - 0.5) / 0.0026 + 3 * vnoise(p * 600)), 0, 1) * (0.4 + 0.6 * vnoise(p * 300)))[:, None]
+lipC *= (1 - float(job.get('lipLine', .10)) * np.clip(np.sin(2 * np.pi * (u - 0.5) / 0.0026 + 3 * vnoise(p * 600)), 0, 1) * (0.4 + 0.6 * vnoise(p * 300)))[:, None]
 # blood under the skin: cheeks, nose, chin, ears, round the eyes; broken up, uneven from side to side; less seen on deep skin
 fl = float(job.get('flush', 0.35)); sideK = 1 + 0.25 * (fbm(p * np.array([1, 0, 0]) + rng_seed, 6, 1) - 0.5)
 bloodM = np.clip(0.9 * np.maximum(blob(u, v, 0.31, 0.6, 0.09, 0.075), blob(u, v, 0.69, 0.6, 0.09, 0.075)) + 0.62 * blob(u, v, 0.5, 0.6, 0.062, 0.062) + 0.45 * blob(u, v, 0.5, 0.3, 0.07, 0.04) + (1.0 if SK_ else 0.55) * ss(0.15, 0.06, np.minimum(u, 1 - u)) * ss(0.42, 0.5, v) * ss(0.73, 0.65, v) + (0.5 * noseM if SK_ else 0) + 0.3 * eyeM, 0, 1.4)
@@ -229,8 +229,17 @@ sl = np.where(u < 0.5, tL, tR)
 strand = vnoise(np.stack([sl * 70 + v * 900, (v - np.where(u < 0.5, vbL, vbR)) * 260 + sl * 6, np.zeros_like(u)], 1))
 bd = browM * np.clip(0.45 + 0.75 * strand, 0, 1)
 if SK_: bd = np.clip(SK_['brow'], 0, 1) ** .8 * isF; browM = np.maximum(browM * 0, np.clip(bd * 2, 0, 1))
-BK = float(job.get('browK', .9)) if SK_ else 0.4 if job.get('grown', True) else 0.92  # (the brows are grown, face/groom.ts: this is the shade under them)
-col = col * (1 - BK * bd[:, None]) + (lin(job['brow']) * (1.5 if SK_ else 1))[None] * BK * bd[:, None]
+lt_ = float(np.clip((lin(job['brow']) @ np.array([.3, .6, .1]) - .1) / .12, 0, 1))     # (white or gray brows)
+bh_ = float(job.get('browHair') or .85 * (lt_ > .3))
+if SK_ and bh_: # a photographed brow that came out as one smear: parted into hairs lying outward and up, a few beside it, its hooked end gone
+    sd_ = np.where(u < .5, -1.0, 1.0); s1_ = (np.abs(u - .5) - .075) ; q1_ = s1_ * .62 - (v - .76) * 1.0; q2_ = s1_ + (v - .76) * .62   # (across the hairs, along them)
+    hr_ = vnoise(np.stack([q1_ * 900 + sd_ * 7, q2_ * 70, np.zeros_like(u)], 1)); hr2_ = vnoise(np.stack([q1_ * 1500 + 31, q2_ * 90, sd_ * 3], 1))
+    near_ = np.clip(SK_['brow'] * 1.0, 0, 1) ** .35 * isF
+    k_ = bh_; bd = np.clip(bd * (1 - k_ * .75 * ss(.62, .3, hr_)) + k_ * .5 * near_ * ss(.62, .78, hr2_), 0, 1) * ss(.216, .204, np.abs(u - .5)); browM = np.clip(bd * 2, 0, 1)
+if SK_ and lt_ > 0: # the photo's own dark hairs lay under them as a black core: lifted to the skin first
+    cl_ = np.clip(bd * 1.5, 0, 1) * lt_; ll_ = col @ np.array([.3, .6, .1]); lb_ = float(base @ np.array([.3, .6, .1])) if np.ndim(base) == 1 else base @ np.array([.3, .6, .1]); col = col * (1 + cl_ * np.clip(lb_ / np.maximum(ll_, 1e-3) - 1, 0, 6))[:, None]
+BK = float(job.get('browK', .9 - .3 * lt_)) if SK_ else 0.4 if job.get('grown', True) else 0.92  # (the brows are grown, face/groom.ts: this is the shade under them)
+col = col * (1 - BK * bd[:, None]) + (lin(job['brow']) * (1.5 - .4 * lt_ if SK_ else 1))[None] * BK * bd[:, None]
 # stubble (job 'stubble' 0..1): a shadow over the beard area of the face tile (upper lip, chin,
 # jaw, up to the sideburns at the sides; the lips left clear) with a fine stipple of hair tips
 if job.get('stubble'):
@@ -261,6 +270,9 @@ col *= (1 - 0.1 * np.maximum(0, pr_ - 0.62) / 0.38 * (skinMask & ~isF if SK_ els
 fh = blob(u, v, 0.5, 0.875, 0.24, 0.035) * isF + np.maximum(blob(u, v, 0.2, 0.75, 0.06, 0.08), blob(u, v, 0.8, 0.75, 0.06, 0.08)) * isF
 col *= (1 - 0.1 * fh)[:, None]
 col *= (1 + 0.05 * np.maximum(blob(u, v, 0.36, 0.6, 0.05, 0.04), blob(u, v, 0.64, 0.6, 0.05, 0.04)) * isF)[:, None]
+# deep skin is no more even than fair: it varies in depth over a few millimetres, darker in the pores (it came out smooth beside Nick's)
+if SK_ and fair < .45:
+    dp_ = (1 - fair / .45) * skinMask * (1 - lipM) * (1 - hairM); col *= np.exp(dp_ * (.34 * (fbm(p + 41, 330, 3) - .5) + .20 * (fbm(p + 53, 120, 2) - .5) - .22 * np.maximum(0, vnoise(p * 1050 + 17) - .66) / .34))[:, None]
 # a few small round moles, each a point on the skin (thresholded noise drew them as streaks)
 rm = np.random.default_rng(int(rng_seed) * 7919 + len(tris)); fi = np.nonzero(isF & (hairM < 0.1) & (lipM < 0.1) & (v > 0.2))[0]; mac = np.zeros(N)
 for c_ in p[rm.choice(fi, int(job.get('moles', 9)))]:
@@ -337,12 +349,15 @@ k = np.nonzero(r == EYE)[0]
 if len(k):
     eu, ev = o[k, 0] - 0.5, o[k, 1] - 0.5
     rr = np.hypot(eu, ev) / (1.13 if SK_ else 1); ang = np.arctan2(ev, eu)   # (the coloured ring is 11.8 mm across in life; ours stood at 10.4)
-    scl = lin('#bcae9b')[None] * np.ones((len(k), 1))
-    red = ss(0.15, 0.3, rr)
-    scl *= (1 - red[:, None] * (1 - np.array([0.96, 0.84, 0.8])[None]))
+    scl = lin('#b0a391')[None] * np.ones((len(k), 1))
+    red = ss(0.135, 0.235, rr)
+    scl *= (1 - red[:, None] * (1 - np.array([0.66, 0.49, 0.45])[None]))   # (toward the corners the white is redder and darker)
     vein = vnoise(np.stack([ang * 9, rr * 40, np.zeros_like(rr)], 1))
     scl *= 1 - (0.12 * red * ss(0.62, 0.8, vein))[:, None] * np.array([0, 1, 1])[None]
+    v2_ = vnoise(np.stack([ang * 16 + 2.2 * vnoise(np.stack([ang * 5, rr * 26, np.full_like(rr, 9.0)], 1)), rr * 9, np.full_like(rr, 2.0)], 1)); scl *= 1 - (.5 * np.clip(red + .15, 0, 1) * np.clip(1 - np.abs(v2_ - .5) * 16, 0, 1))[:, None] * np.array([.25, 1, .95])[None]   # (fine vessels from the corners in)
     ic_ = lin(job['iris']); il_ = float(ic_ @ np.array([.3, .6, .1])); ic_ = ic_ * max(1.0, 0.042 / max(il_, 1e-4)) # (the darkest brown still parts from the pupil)
+    if SK_: hu_ = np.random.default_rng(int(rng_seed) * 7 + 11).uniform(-1, 1, 3); ic_ = ic_ * (1 + .28 * hu_[0]) * (1 + np.array([.10, .02, -.12]) * hu_[1])   # (no two pairs the same brown)
+    if SK_: gl_ = float(ic_ @ np.array([.3, .6, .1])); ic_ = gl_ + (ic_ - gl_) * .68   # (a brown iris is a dull brown: at full strength it stood orange)
     iris = ic_[None] * np.ones((len(k), 1))
     fib = vnoise(np.stack([ang * 38, rr * 18, np.zeros_like(rr)], 1)) - 0.5
     fib2 = vnoise(np.stack([ang * 90, rr * 6 + 3, np.zeros_like(rr)], 1)) - 0.5
@@ -351,7 +366,8 @@ if len(k):
     iris *= (1 - 0.65 * ss(0.102, 0.125, rr))[:, None]  # limbal ring
     if SK_:   # the fibres: light spokes over a darker ground, a paler ring half way out, no two sectors alike
         f3 = vnoise(np.stack([ang * 24 + 3 * vnoise(np.stack([rr * 60, ang * 3, np.zeros_like(rr)], 1)), rr * 9, np.full_like(rr, 4.0)], 1)); iris *= (.72 + .75 * ss(.35, .8, f3) * ss(.03, .06, rr) + .35 * np.exp(-((rr - .085) / .02) ** 2))[:, None] * np.array([1.0, .97, .92])[None]
-    pupil = 1 - ss(0.028, 0.034, rr)
+    if SK_: iris *= (1 - .42 * ss(-.03, .09, ev) + .3 * ss(.01, -.085, ev))[:, None]   # (the lid and lashes shade its top; light bent through the cornea falls on the bottom)
+    pupil = 1 - ss(0.034, 0.04, rr)
     iris = iris * (1 - pupil[:, None]) + np.array([0.006, 0.005, 0.005])[None] * pupil[:, None]
     wI = 1 - ss(0.1225, 0.131, rr)  # (the iris 11.7 mm across: it filled half the opening)
     col[k] = scl * (1 - wI[:, None]) + iris * wI[:, None]
@@ -378,11 +394,22 @@ if len(k):
     # (both eyes share this cell, so a lid's shadow painted here lies wrong on the other one: headMesh lays it on the eyeball itself)
     if not SK_: col[k] *= shade[:, None]
 
+# the face's map and the scalp's meet in a line from the ear down the neck, and the photograph's tones ended on it: a straight seam. Over the last
+# centimetres of the face's side its colour, height by height, goes over into what the scalp's side has
+if SK_:
+    sc_ = (r == SCALP) & (hairM < .15) & (p[:, 1] < eyeY - .03) & (skinMask > .5)
+    if sc_.sum() > 200:
+        e_ = np.minimum(u, 1 - u); w_ = ss(.115, .012, e_) * isF * ss(eyeY - .02, eyeY - .045, p[:, 1]) * skinMask; bn_ = lambda y: np.clip(((y - p[sc_, 1].min()) / .006).astype(int), 0, None)
+        k_ = bn_(p[sc_, 1]); m_ = k_.max() + 1; cn_ = np.bincount(k_, minlength=m_); have_ = np.nonzero(cn_ > 5)[0]; idx_ = np.clip((p[:, 1] - p[sc_, 1].min()) / .006, 0, m_ - 1)
+        tg_ = np.stack([np.interp(idx_, have_, (np.bincount(k_, col[sc_][:, c_], minlength=m_) / np.maximum(cn_, 1))[have_]) for c_ in range(3)], 1)
+        lo_ = np.array([.3, .6, .1]); fine_ = np.clip((col @ lo_) / np.maximum(1e-4, float(np.median((col @ lo_)[w_ > .3])) if (w_ > .3).any() else 1), .75, 1.3)
+        col = col * (1 - w_[:, None]) + tg_ * (1 + (fine_ - 1) * .5)[:, None] * w_[:, None]
+
 # --- height field -> normals -----------------------------------------------------------------
 H = np.zeros(N); RELIEF = float(job.get('relief', 1.0))
 pores = vnoise(p * 1100) ; pores2 = vnoise(p * 1700 + 5)
 poreDen = (0.55 + 0.6 * np.maximum(noseM, cheekM * 0.8) + 0.2 * blob(u, v, 0.5, 0.86, 0.2, 0.05)) * (1 - lipM) * (1 - 0.7 * eyeM) * (1 - hairM) * skinMask
-H -= poreDen * (np.where(isF, 0.35, 1.0) if SK_ else 1.0) * (0.9 * np.maximum(0, pores - 0.62) + 0.35 * np.maximum(0, pores2 - 0.6))
+H -= poreDen * (np.where(isF, 0.35 * float(job.get('pores', 1.7)), 1.0) if SK_ else 1.0) * (0.9 * np.maximum(0, pores - 0.62) + 0.35 * np.maximum(0, pores2 - 0.6))
 H += 0.06 * (fbm(p + 2.2, 700, 2) - 0.5) * skinMask
 lipLines = np.sin(2 * np.pi * (u - 0.5) / 0.0022 + 3 * vnoise(p * 600)) * lipM * (0.6 + 0.4 * ss(0.002, 0.015, np.maximum(dv, 0)))
 H += 0.12 * lipLines

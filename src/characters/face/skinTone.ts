@@ -2,7 +2,7 @@
  * The cast sheets give a person's skin as it looks in a well-lit picture; the renderer wants what skin reflects. Used as they were,
  * the fairest (L* 84) came out as plaster and the deepest (L* 23) as near-black: skin reflects less light than the one and more than
  * the other. The colour chart's two skin patches, made to match real skin, are the anchors: light skin L* 66 a* 18 b* 18, dark skin
- * L* 38 a* 14 b* 14. Lightness is drawn in about them (84 -> 72, 23 -> 33), and the hue is moved half way to skin's own, where all tones
+ * L* 38 a* 14 b* 14. Lightness is drawn in about them (84 -> 71, 23 -> 35), and the hue is moved half way to skin's own, where all tones
  * share much the same red and yellow; the sheet still orders and tells people apart. No light or display change. ?sheettone: as before.
  */
 export const SHEET_TONE = typeof location !== 'undefined' && location.search.includes('sheettone');
@@ -22,6 +22,6 @@ export function skinAlbedo(sheet: string, flush = 0): string {
   if (SHEET_TONE) return sheet; const [L, a, b] = hexToLab(sheet);
   // deep skin holds less red and yellow than the chart's dark patch, or it reads as terracotta in daylight (NIST's darkest measured arms,
   // docs/refs/faces.md 2.2: about a* 12, b* 13 at L* 43, and falling below that). ?terracotta: as before
-  const L2 = 17.5 + 0.655 * L, k = typeof location !== 'undefined' && location.search.includes('terracotta') ? 1 : 1 - 0.2 * Math.min(1, Math.max(0, (50 - L2) / 15));
+  const L2 = 21.5 + 0.593 * L, k = typeof location !== 'undefined' && location.search.includes('terracotta') ? 1 : 1 - 0.2 * Math.min(1, Math.max(0, (50 - L2) / 15));
   return labToHex(L2, (a * 0.5 + 6.5) * k + 4 * flush, (b * 0.5 + 8.5) * (1 - (1 - k) * 0.7));
 }

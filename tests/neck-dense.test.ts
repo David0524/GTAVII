@@ -1,7 +1,7 @@
 /** The finer neck (build/neckDense.ts): no gap at the region's border or at a seam of doubled vertices, no triangle turned over, old numbers kept. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { denseNeck } from '../src/characters/build/neckDense';
+import { denseNeck, easeNormals } from '../src/characters/build/neckDense';
 import type { GeoArrays } from '../src/characters/build/MeshBuilder';
 
 test('a neck halved twice stays closed, round and turned outward', () => {
@@ -20,5 +20,6 @@ test('a neck halved twice stays closed, round and turned outward', () => {
   }
   for (const [k, c] of sides) if (c === 1) assert.ok(k.split('|').every((e) => ['0', '20000'].includes(e.split(',')[1])), `open side ${k}`);
   for (let v = n; v < g.vertexCount; v++) if (g.position[v * 3 + 1] > 0.07 && g.position[v * 3 + 1] < 0.13) worst = Math.max(worst, Math.abs(Math.hypot(g.position[v * 3], g.position[v * 3 + 2]) - R));
+  g.normal[(5 * 13 + 3) * 3 + 1] = 2; easeNormals(g, 0, (_x, y) => y > 0.05 && y < 0.15, 10); assert.ok(Math.abs(g.normal[(5 * 13 + 3) * 3 + 1]) < 0.15, 'a stray normal eased'); assert.ok(Math.hypot(...g.normal.slice(600, 603)) > 0.99);
   assert.ok(worst < 0.0007, `off the round by ${worst * 1000} mm`);
 });

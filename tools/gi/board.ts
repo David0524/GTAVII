@@ -44,6 +44,9 @@ const STAGE: Record<string, { car?: [string, number, number, number]; people: [s
 };
 Object.assign(SHOTS, {
   // integration's six spots (tools/integration/six.ts on claude/integration-74), so boards compare
+  h_eye: { label: 'W 34th St by the McAlpin, nothing baked here', from: [-285, 1.7, -907], to: [-340, 9, -907] },
+  e_jam: { label: 'Fifth and W 23rd', from: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31] },
+  e_best: { label: 'the Flatiron from the square', from: [6, 1.65, -84], to: [6, 13, -2] },
   f_lead: { label: 'Fifth and W 23rd, looking west', from: [-13, 1.7, -30], to: [-60, 4, -27] },
   f_sign: { label: 'the lit sign band at Fifth and W 23rd', from: [-24, 1.6, -26], to: [-36, 3, -17] },
   s_23rd: { label: 'W 23rd St, looking west', from: [-22, 1.7, -33], to: [-60, 5, -30] },
@@ -130,7 +133,7 @@ async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: s
   for (const s of shots) for (const time of times) for (const w of weathers) {
     if (has('stage')) await stage(s);
     const S = SHOTS[s], d = S.to.map((v, i) => v - S.from[i]);
-    await page.evaluate(({ from, yaw, pitch, m, w }) => { const T = (window as any).__T74; T.setCamera(from[0], from[1] + 0.15 + (T.surfaceAt?.(from[0], from[2]) ?? 0), from[2], yaw, pitch); T.worldClock.minutes = m; T.worldClock.weather = w; T.atmosphere.overcast = w === 'clear' ? 0 : 1; if (T.gi) T.gi.slices = 9999; },
+    await page.evaluate(({ from, yaw, pitch, m, w }) => { const T = (window as any).__T74; T.setCamera(from[0], from[1] + 0.15 + (T.surfaceAt?.(from[0], from[2]) ?? 0), from[2], yaw, pitch); { const r = (yaw * Math.PI) / 180, px = from[0] + Math.sin(r) * 3, pz = from[2] + Math.cos(r) * 3; T.player?.teleport?.(px, (T.surfaceAt?.(px, pz) ?? 0) + 0.2, pz); } /* the houses' colliders, and with them where the sun falls, are kept round the player only */ T.worldClock.minutes = m; T.worldClock.weather = w; T.atmosphere.overcast = w === 'clear' ? 0 : 1; if (T.gi) T.gi.slices = 9999; },
       { from: S.from, yaw: (Math.atan2(-d[0], -d[2]) * 180) / Math.PI, pitch: (Math.atan2(d[1], Math.hypot(d[0], d[2])) * 180) / Math.PI, m: Number(time.slice(0, 2)) * 60 + Number(time.slice(3)), w });
     // settled: weather eased, light volume uploaded, every program linked, then some more frames (TAA, cascades)
     const tick = setInterval(() => { void page.evaluate(() => { const T = (window as any).__T74; return `overcast ${T.atmosphere.overcast.toFixed(2)}, links ${T.links.pending()}, world ${T.world.idle}, gi ${T.gi ? `${T.gi.stats.ready}/${T.gi.busy}/${T.gi.stats.relights}` : '-'}, frames ${T.drawnFrames}`; }).then((x) => say(`gi=${gi}: waiting: ${x}`)).catch(() => undefined); }, 15_000);

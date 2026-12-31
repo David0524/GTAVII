@@ -30,7 +30,7 @@ import { hairOverClothesSteps } from './build/hairOverClothes';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
 import { beardMeshSteps, hairMeshSteps, hairSheet, pedSheet } from './hair';
 import { BEARDS, earFront } from './hair/beard';
-import { NO_JAW, jawShade, beardShade, SHELL_STYLES, acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type HeadMeshOpts, type NeckData } from './heads/rocketbox';
+import { NO_JAW, jawShade, beardShade, chinDrop, SHELL_STYLES, acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type HeadMeshOpts, type NeckData } from './heads/rocketbox';
 import { PLAIN_NECK, beardOf, carveNeck, type NeckForm } from './face/neck';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
@@ -42,7 +42,8 @@ import { Meal, type MealMoment, type MealPlace } from './Meal';
 import { LEAD_WALK, LEAD_RESTS, LEAD_HABITS, carries } from './anim/walks';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { snapRim } from './heads/rimSnap';
-import { denseNeck } from './build/neckDense';
+import { lensMesh } from './build/lensMesh';
+import { denseNeck, easeNormals } from './build/neckDense';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
 import { strapOver } from './build/strapOver';
@@ -428,8 +429,9 @@ export class Character {
     const merge = !grown && !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     // a finer neck where a written head sits on it: twice halved for the cast, once for a passer-by near you. ?coarseneck
     if (packedRB && this.rbFit && this.lod === 0 && !(typeof location !== 'undefined' && location.search.includes('coarseneck')) && !(this.asm.main as { dense?: boolean }).dense) {
-      const F = this.rbFit, L = rb!.meta.landmarks, e = F.map(L.LEye[0], L.LEye[1], L.LEye[2]), y1 = e[1] + this.asm.lift - 0.1 * F.s, zc = F.map(L.Head[0], L.Head[1], L.Head[2])[2]; (this.asm.main as { dense?: boolean }).dense = true;
-      for (let k = this.desc.hero ? 2 : 1, d = 0.2; k > 0; k--, d -= 0.03) this.asm.stats.tris += denseNeck(this.asm.main, KIND.skin, (x, y, z) => y < y1 && y > y1 - d && Math.abs(x) < 0.11 && z > zc - 0.09);
+      const F = this.rbFit, L = rb!.meta.landmarks, e = F.map(L.LEye[0], L.LEye[1], L.LEye[2]), y1 = e[1] + this.asm.lift - (chinDrop(rb!) - 0.01) * F.s, zc = F.map(L.Head[0], L.Head[1], L.Head[2])[2]; (this.asm.main as { dense?: boolean }).dense = true;
+      const near = (d: number) => (x: number, y: number, z: number) => y < y1 && y > y1 - d && Math.abs(x) < 0.11 && z > zc - 0.09;
+      for (let k = this.desc.hero ? 2 : 1, d = 0.2; k > 0; k--, d -= 0.03) this.asm.stats.tris += denseNeck(this.asm.main, KIND.skin, near(d)); easeNormals(this.asm.main, KIND.skin, near(0.2), this.desc.hero ? 10 : 4);
     }
     // a skirt drawn in the body's own mesh (the near ring's kits and our pieces): on skirt bones of its own (build/skirtRig.ts)
     this.skirt?.skeleton.dispose(); this.skirt = null;
@@ -451,7 +453,7 @@ export class Character {
       if (A && B && M1 && nl.every(Number.isFinite)) for (let v = 0; v < P.count; v++) {
         if (M1.getX(v) !== 0) continue; // skin only
         const y = P.getY(v); if (y < y0) continue;
-        const w = Math.min(1, (y - y0) / (y1 - y0)), ws = w * w * (3 - 2 * w), jaw = 1 - NECK_SHADE * Math.max(0, Math.min(1, (y - y1 + 0.045) / 0.045)); // (jaw: the head's own neck lies in the shade its jaw is baked with; ours eases out of it)
+        const w = Math.min(1, (y - y0) / (y1 - y0)), ws = w * w * (3 - 2 * w), jaw = 1 - (packedRB && !NO_JAW ? 0 : NECK_SHADE) * Math.max(0, Math.min(1, (y - y1 + 0.045) / 0.045)); // (jaw: the head's own neck lies in the shade its jaw is baked with; ours eases out of it)
         A.setXYZ(v, (A.getX(v) + (nl[0] - A.getX(v)) * ws) * jaw, (A.getY(v) + (nl[1] - A.getY(v)) * ws) * jaw, (A.getZ(v) + (nl[2] - A.getZ(v)) * ws) * jaw);
         B.setX(v, B.getX(v) * (1 - ws)); M1.setW(v, M1.getW(v) * (1 - 0.7 * ws));
         if (band && M0 && M0.getW(v) <= 0) M0.setW(v, -ws);
@@ -521,7 +523,7 @@ export class Character {
     }
     const hopts: HeadMeshOpts & { hairTight: number } = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair || (!!grown && !packedRB), bareScalp: !!grown, roots: passer && cutOn ? new THREE.Color(this.appearance.hair.color).lerp(new THREE.Color(0xb8b4ae), this.appearance.hair.grey * 0.8).toArray() : undefined, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     if (packedRB && this.rbFit && !NO_JAW) { // the jaw's shade on the neck, on the body's skin and on the head's strip alike
-      const F = this.rbFit, up = this.asm.lift, L = rb!.meta.landmarks, e = F.map(L.LEye[0], L.LEye[1], L.LEye[2]), h = F.map(L.Head[0], L.Head[1], L.Head[2]), jaw: [number, number, number, number, number] = [e[1] + up - 0.11 * F.s, h[2] - 0.005, e[2], 0.5, beardOf(this.desc.hero, this.appearance)]; hopts.jaw = jaw;
+      const F = this.rbFit, up = this.asm.lift, L = rb!.meta.landmarks, e = F.map(L.LEye[0], L.LEye[1], L.LEye[2]), h = F.map(L.Head[0], L.Head[1], L.Head[2]), jaw: [number, number, number, number, number] = [e[1] + up - chinDrop(rb!) * F.s, h[2] - 0.005, e[2], this.appearance.sex < 0.5 ? 0.36 : 0.5, beardOf(this.desc.hero, this.appearance)]; hopts.jaw = jaw;
       const P = main.geometry.attributes.position, M1 = main.geometry.attributes.m1, C = main.geometry.attributes.cA;
       if (P && M1 && C) { for (let v = 0; v < P.count; v++) { if (Math.round(M1.getX(v)) !== KIND.skin) continue; const y = P.getY(v); if (y > jaw[0] + 0.02 || y < jaw[0] - 0.22) continue; const k = jawShade(jaw, y, P.getZ(v)), b = beardShade(jaw, y); if (k < 0.999 || b[0] < 0.999) C.setXYZ(v, C.getX(v) * k * b[0], C.getY(v) * k * b[1], C.getZ(v) * k * b[2]); } C.needsUpdate = true; }
       yield;
@@ -539,10 +541,16 @@ export class Character {
       if (packedRB && hopts.jaw && !PLAIN_NECK) { // cords, throat and lines of the neck, on the body's skin and on the head's strip alike (before their rims are joined)
         const j = hopts.jaw, A = this.appearance, M1 = main.geometry.attributes.m1, lift = this.asm.lift, ringOf = this.rbFit.ringY, form: NeckForm = { y: j[0], z: j[1], man: A.sex > 0.5 ? 1 : 0, old: Math.min(1, Math.max(0, (A.age - 30) / 35)), lean: Math.min(1, Math.max(0, 1 - ((A.body.macro.weight ?? 0.5) - 0.3) / 0.4)), uneven: ((this.desc.seed >>> 3) % 200) / 100 - 1 };
         const rim = collarS && ((x: number, y: number, z: number) => { const c = collarS(x, y - lift, z); return c.r > 0 ? c.r - 0.0015 : 0; }), kind = rb.kind;
-        if (M1) carveNeck(main.geometry, form, (v) => Math.round(M1.getX(v)) === KIND.skin, rim, (x, z) => ringOf(x, z) + lift); carveNeck(hm.geometry, form, (v) => !kind[v], rim); yield;
+        if (M1) carveNeck(main.geometry, form, (v) => Math.round(M1.getX(v)) === KIND.skin, rim, true, (x, z) => ringOf(x, z) + lift); carveNeck(hm.geometry, form, (v) => !kind[v], rim, false, (x, z) => ringOf(x, z) + lift); yield;
       }
       if (packedRB && neckS && (UNDER_HEAD.has(rb.id) || (typeof location !== 'undefined' && location.search.includes('underhead')))) { tag('under head'); clampUnderHead(main.geometry, hm.geometry, neckS, this.asm.lift, this.rbFit.ringY); }
       if (packedRB && neckS && !(typeof location !== 'undefined' && location.search.includes('oldrim'))) { const ring = this.rbFit.ringY, lift = this.asm.lift; snapRim(main.geometry, hm.geometry, (x, y, z) => neckS(x, y - lift, z) as { cx: number; cz: number }, (x, z) => ring(x, z) + lift + 0.012); }
+      if (packedRB) { // the head's edge dissolves over the body's skin; where none lies behind it (the sides, inside a collar) it stays whole, or the blouse shows through
+        const H = hm.geometry.attributes.hedge as THREE.BufferAttribute | undefined, Q = hm.geometry.attributes.position, B = main.geometry.attributes.position, M1 = main.geometry.attributes.m1;
+        if (H && M1) { let lo = 9, hi = -9; const e: number[] = []; for (let v = 0; v < H.count; v++) if (H.getX(v) < 0.999) { e.push(v); lo = Math.min(lo, Q.getY(v)); hi = Math.max(hi, Q.getY(v)); }
+          const near: number[] = []; for (let v = 0; v < B.count; v++) if (B.getY(v) > lo - 0.01 && B.getY(v) < hi + 0.03 && Math.round(M1.getX(v)) === KIND.skin) near.push(B.getX(v), B.getY(v), B.getZ(v));
+          for (const v of e) { const x = Q.getX(v), y = Q.getY(v), z = Q.getZ(v); let up = 0, by = 0; for (let i = 0; i < near.length; i += 3) { const d = Math.hypot(near[i] - x, near[i + 2] - z), h = near[i + 1] - y; if (d < 0.009 && Math.abs(h) < 0.012) { by++; if (h > 0.002) up++; } } if (!up || by < 2) H.setX(v, 1); } H.needsUpdate = true; }
+      }
       yield; // (the head)
       { // brows, moustache, sideburns: grown like the hair, moving with the face (FaceRig.ride)
         const fh0 = packedRB && this.lod <= 1 ? faceHairFor(this.desc.hero, this.appearance) : null, fh = fh0 && grown ? { ...fh0, grow: fh0.grow.filter((g) => !/^(sideburns|moustache|beard)$/.test(g)) } : fh0, gs = fh?.grow.map(readyGroom), S = readyShapes();
@@ -681,6 +689,7 @@ export class Character {
     tag('pack'); yield;
     for (const m of this.meshes) { yield* packVertexBuffersSteps(m.geometry); this.object.add(m); yield; }
     if (this.faceOn && this.lod === 0) { const l = lashMesh(this.faceOn.mesh, this.faceOn.head); if (l) { this.meshes.push(l); this.object.add(l); } }
+    if (this.lod === 0 && (this.outfit.glasses?.tint ?? 0) >= 0.25) { const l = lensMesh(main); if (l) { this.meshes.push(l); this.object.add(l); } }
     if (ROOM_PEOPLE) for (const m of this.meshes) for (const q of [m.material].flat()) roomLit(q as THREE.Material);   // before their first draw: no compile when one walks in
     const p = bones[JI.pelvis].position;
     this.restPelvis = [p.x, p.y, p.z];

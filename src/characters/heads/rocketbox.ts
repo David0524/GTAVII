@@ -27,7 +27,7 @@ export interface HeadTag { sex: 0 | 1; age: [number, number]; anc: [number, numb
 export interface HeadIndexEntry { id: string; source: string; bytes: number; tag: HeadTag | null; skinRGB: number[]; lead: string | null; ownHair?: boolean; /** maps also shipped as KTX2 (tools/characters/ktx2.ts) */ ktx2?: string[]; /** lighter LOD of another head: textures are that head's */ tex?: string; lodOf?: string; /** maps shipped as KTX2 quality tiers (<tex>_<m>.{512,1024,2048}.ktx2 + .json, tools/characters/head-ktx2.ts) */ tiers?: string[] }
 export interface HeadAsset {
   id: string;
-  meta: { bbox: { min: number[]; max: number[] }; skinIdx: number; cardIdx: number; skinRGB: number[]; neckRGB: number[]; neckMinY: number; neckRing?: number[]; face?: { browZ: number; hx: number; zmin: number; zmax: number; /** crown to chin (m, head space): pool heads only, for fitHead's size */ tall?: number }; landmarks: Record<string, number[]>; tag: HeadTag | null; lead: string | null };
+  meta: { bbox: { min: number[]; max: number[] }; skinIdx: number; cardIdx: number; skinRGB: number[]; neckRGB: number[]; neckMinY: number; neckRing?: number[]; face?: { /** where the arms of glasses run, right and left: head-space points from beside the eye to the top of the ear */ arms?: number[][][]; browZ: number; hx: number; zmin: number; zmax: number; /** crown to chin (m, head space): pool heads only, for fitHead's size */ tall?: number }; landmarks: Record<string, number[]>; tag: HeadTag | null; lead: string | null };
   pos: Float32Array; nrm: Float32Array; uv: Float32Array; sj: Uint16Array; sw: Float32Array; kind: Float32Array; idx: Uint16Array | Uint32Array;
   /** ICT heads: per-vertex scalp-hair weight (0..255) for the runtime coil shells. */
   hair?: Uint8Array;
@@ -246,6 +246,7 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
   const [color, normal, opacity] = await Promise.all([load(`${tex}_c.webp`, true), load(`${tex}_n.webp`, false), meta.cardIdx > 0 ? load(`${tex}_o.webp`, true).catch(() => null) : Promise.resolve(null)]); // a missing card map (Nick ships none) must not take down the head
   if (SKIN_AS_IS[id] && !(typeof location !== 'undefined' && location.search.includes('sheettone'))) meta.skinRGB = SKIN_AS_IS[id];
   meta.face = faceOf(pos, kind, meta.landmarks);
+  if (meta.face) meta.face.arms = armsOf(pos, kind, meta.landmarks);
   if (!meta.lead) { // (the leads and the cast's own heads are sized by their sheets: body.head)
     const L = meta.landmarks.LEye, R = meta.landmarks.REye, ey = (L[1] + R[1]) / 2, ez = (L[2] + R[2]) / 2, cx = (L[0] + R[0]) / 2; let top = -Infinity, chin = Infinity;
     for (let v = 0; v < n; v++) { if (kind[v]) continue; const y = pos[v * 3 + 1]; if (y > top) top = y; if (Math.abs(pos[v * 3] - cx) < 0.012 && pos[v * 3 + 2] > ez - 0.012 && y > ey - 0.17 && y < chin) chin = y; }
@@ -255,6 +256,17 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
   const asset: HeadAsset = { id, meta, pos, nrm, uv: uvs, sj, sw, kind, idx: B('idx'), color, normal, opacity, bytes: buf.byteLength, hair: c.blobs.get('hair') as Uint8Array | undefined, brow: c.blobs.get('brow') as Uint8Array | undefined };
   owned.add(asset);
   return asset;
+}
+
+/** The arms of glasses lie on the head's own temples (they ran straight to a guess and sank into the skin half way: Marjorie, cast board of 30 December). */
+function armsOf(pos: Float32Array, kind: ArrayLike<number>, lm: Record<string, number[]>): number[][][] | undefined {
+  const L = lm.LEye, R = lm.REye; if (!L || !R) return undefined; const mx = (L[0] + R[0]) / 2, ey = (L[1] + R[1]) / 2, ez = (L[2] + R[2]) / 2, STEP = 0.01, N = 11;
+  return [1, -1].map((s) => {
+    const hi = new Float32Array(N), lo = new Float32Array(N); // widest skin by depth: just over the ear, and across its top
+    for (let v = 0; v < pos.length / 3; v++) { if (kind[v]) continue; const x = (pos[v * 3] - mx) * s, y = pos[v * 3 + 1] - ey, i = Math.round((ez - pos[v * 3 + 2]) / STEP); if (x <= 0 || i < 0 || i >= N) continue; if (Math.abs(y - 0.012) < 0.007) hi[i] = Math.max(hi[i], x); if (Math.abs(y) < 0.008) lo[i] = Math.max(lo[i], x); }
+    let ear = 7; for (let i = 5; i < N; i++) if (hi[i] && lo[i] > hi[i] + 0.005) { ear = i; break; }
+    const out: number[][] = []; let w = 0; for (let i = 2; i <= ear + 1 && i < N; i++) { if (!hi[i]) continue; w = Math.max(w, Math.min(hi[i], (hi[i - 1] || hi[i]) + 0.008)); out.push([mx + s * (w + 0.0022), ey + 0.01, ez - i * STEP]); } return out;
+  });
 }
 
 const RING = 16;
@@ -388,7 +400,7 @@ const ICT_TRIM = typeof location !== 'undefined' && location.search.includes('ic
 const EDGE_DITHER = !(typeof location !== 'undefined' && location.search.includes('edgeblend')); // ?edgeblend: alpha blending (no visible fade with the skin material yet)
 /** hair weight from which a head's painted crop is covered with plain skin (0: from its first trace, a finger's breadth down a real forehead, which went smooth). ?bare0 */
 const BARE_FROM = typeof location !== 'undefined' && location.search.includes('bare0') ? 0 : 0.3;
-const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('edgefade=') ? +new URLSearchParams(location.search).get('edgefade')! : 8) / 1000; // 8 mm: at 4 the dither's band read as a speckled necklace (Odessa, board 113); 12 read best but took Mei-lin's open seam ΔE from 8.4 to 10.2 (8 mm: 8.96)
+const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('edgefade=') ? +new URLSearchParams(location.search).get('edgefade')! : 6) / 1000; // 8 mm: at 4 the dither's band read as a speckled necklace (Odessa, board 113); 12 read best but took Mei-lin's open seam ΔE from 8.4 to 10.2 (8 mm: 8.96)
 const NAPE_OUT = (typeof location !== 'undefined' && location.search.includes('napeout=') ? +new URLSearchParams(location.search).get('napeout')! : 6) / 1000;
 const NECK_DROP = (typeof location !== 'undefined' && location.search.includes('neckdrop=') ? +new URLSearchParams(location.search).get('neckdrop')! : 10) / 1000;
 const DROP_W = (typeof location !== 'undefined' && location.search.includes('dropw=') ? +new URLSearchParams(location.search).get('dropw')! : 14) / 1000;
@@ -418,7 +430,7 @@ export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Par
   const z = (v: number) => fit.map(0, 0, v)[2];
   // the head's own eyes (glasses sit on them: placed on our hidden head's eyes they rode low on Carmen's face, board 84)
   const lm = h.meta.landmarks, eye = (k: string) => (lm?.[k] ? fit.map(lm[k][0], lm[k][1], lm[k][2]) as [number, number, number] : undefined);
-  return { browZ: z(f.browZ), hx: f.hx * fit.s, hz: ((f.zmax - f.zmin) / 2) * fit.s, cz: z((f.zmax + f.zmin) / 2), eyeL: eye('LEye'), eyeR: eye('REye') };
+  return { browZ: z(f.browZ), hx: f.hx * fit.s, hz: ((f.zmax - f.zmin) / 2) * fit.s, cz: z((f.zmax + f.zmin) / 2), eyeL: eye('LEye'), eyeR: eye('REye'), arms: f.arms?.map((a) => a.map((p) => fit.map(p[0], p[1], p[2]) as [number, number, number])) };
 }
 export type HeadFace = NonNullable<ReturnType<typeof headFaceExtents>>;
 
@@ -748,7 +760,8 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   // (off by default since the level neck top: our neck now runs continuous, matched in colour and normal, under the head's
   // edge, and the dither's stipple read as a pale grainy line under the jaw at 50 mm (oversight on board 149: Carl, Augie,
   // Bernard, Sam, Ricky, Gordon, Otto) where a plain edge reads as skin. ?edgedissolve: the dissolve; ?noedgefade: off)
-  const EDGE_DISSOLVE = typeof location !== 'undefined' && location.search.includes('edgedissolve');
+  // (31 Dec: on again. Blended now, not dithered, it is smooth; the plain edge showed its triangles' teeth on Delphine's neck in low sun. ?hardedge)
+  const EDGE_DISSOLVE = !(typeof location !== 'undefined' && location.search.includes('hardedge'));
   if ((h.meta as { packed?: boolean }).packed && o.neck && EDGE_DISSOLVE && !(typeof location !== 'undefined' && location.search.includes('noedgefade'))) {
     // from the head's own lowest skin point at each angle round the neck (48 bins; its front edge can sit well above the
     // ring: Mi-sook's open collar), dissolving over EDGE_FADE
@@ -828,7 +841,7 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
     }
   }
   const geo = new THREE.BufferGeometry(); if ((h.meta as { packed?: boolean }).packed) geo.userData.faceMoves = true;
-  // the lids' shadow on the eyeball (packed heads): dark under the upper lid's edge, a thin line over the lower one, deeper in the corners.
+  // the lids' shadow on the eyeball (packed heads): dark under the upper lid's edge, hardly any over the lower one, where the wet line lies, deeper in the corners.
   // Measured from each eye's own opening; without it the whites stood flat and bright. ?noeyeshade
   if ((h.meta as { packed?: boolean }).packed && lmA.LEye && lmA.REye && !(typeof location !== 'undefined' && location.search.includes('noeyeshade'))) for (const k of ['LEye', 'REye']) {
     const E = fit.map(lmA[k][0], lmA[k][1], lmA[k][2]), s = fit.s, B = 17, W = 0.017 * s, up = new Float32Array(B).fill(9), lo = new Float32Array(B).fill(-9);
@@ -840,8 +853,8 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
     const at = (a: Float32Array, x: number, none: number) => { const f = ((x / W + 1) / 2) * (B - 1), i = Math.max(0, Math.min(B - 2, Math.floor(f))), t = f - i, p = Math.abs(a[i]) > 1 ? none : a[i], q = Math.abs(a[i + 1]) > 1 ? none : a[i + 1]; return p * (1 - t) + q * t; };
     for (let v = 0; v < n; v++) {
       if (h.kind[v] || cell(v) !== 1) continue; const x = MP[v * 3] - E[0], y = MP[v * 3 + 1] - E[1]; if (Math.abs(x) > W || Math.abs(y) > 0.02 * s) continue;
-      const u = Math.max(0, at(up, x, 0.004 * s) - y) / (0.0032 * s), d = Math.max(0, y - at(lo, x, -0.004 * s)) / (0.0016 * s), c = Math.max(0, Math.abs(x) / (0.0135 * s) - 0.55) / 0.45;
-      hage[v] = Math.min(0.8, 0.74 * Math.exp(-u * u) + 0.3 * Math.exp(-d * d) + 0.32 * Math.min(1, c * c));
+      const u = Math.max(0, at(up, x, 0.004 * s) - y) / (0.0038 * s), d = Math.max(0, y - at(lo, x, -0.004 * s)) / (0.0016 * s), c = Math.max(0, Math.abs(x) / (0.0135 * s) - 0.4) / 0.6;
+      hage[v] = Math.min(0.8, 0.76 * Math.exp(-u * u) + 0.08 * Math.exp(-d * d) + 0.55 * Math.min(1, c * c));
     }
   }
   geo.setAttribute('hage', new THREE.BufferAttribute(hage, 1));
@@ -945,10 +958,18 @@ const SCLERA_MAX = 0.34;
 
 /** Skin and cards in one material: the per-vertex kind picks the texture set. */
 const sm01 = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const chins = new WeakMap<HeadAsset, number>();
+/** how far under the eyes a head's chin ends (head units, m), measured on it: 100 to 150 mm, a heavy man's lowest. It was 110 for all, so half the
+ *  men wore the jaw's shade, the end of their beard and the cords of the neck across the chin itself */
+export function chinDrop(h: HeadAsset): number {
+  let d = chins.get(h); if (d !== undefined) return d; const L = h.meta.landmarks, ey = (L.LEye[1] + L.REye[1]) / 2, ez = (L.LEye[2] + L.REye[2]) / 2, mx = (L.LEye[0] + L.REye[0]) / 2; let y = ey - 0.09;
+  for (let v = 0; v < h.pos.length / 3; v++) if (!h.kind[v] && Math.abs(h.pos[v * 3] - mx) < 0.012 && h.pos[v * 3 + 2] > ez - 0.012 && h.pos[v * 3 + 1] < y) y = h.pos[v * 3 + 1];
+  chins.set(h, (d = ey - Math.max(y, h.meta.neckMinY + 0.01))); return d;
+}
 /** how much light a jaw leaves on the neck under it (1 = all): most just below it, in front, gone a hand's breadth lower. The neck stood as bright
  *  as the chin, which no neck does; measured openness covers the head alone (Nick, board 1). ?nojaw */
 export const NO_JAW = typeof location !== 'undefined' && location.search.includes('nojaw');
-export function jawShade(j: readonly number[], y: number, z: number): number { const d = j[0] - y; return 1 - j[3] * sm01(-0.012, 0.006, d) * Math.exp(-Math.max(0, d - 0.012) / 0.05) * (0.45 + 0.55 * sm01(-0.03, 0.03, z - j[1])) * (1 - sm01(-0.045, -0.02, z - j[2])); }
+export function jawShade(j: readonly number[], y: number, z: number): number { const d = j[0] - y; return 1 - j[3] * sm01(-0.02, 0.014, d) * Math.exp(-Math.max(0, d - 0.012) / 0.05) * (0.45 + 0.55 * sm01(-0.03, 0.03, z - j[1])) * (1 - sm01(-0.045, -0.02, z - j[2])); }
 /** a shaved beard's shade goes on down the throat, gone at the Adam's apple: what is taken from the skin's red, green and blue */
 const BEARD_TAKES = [0.27, 0.2, 0.13] as const;
 export function beardShade(j: readonly number[], y: number): [number, number, number] { const w = (j[4] ?? 0) * (1 - sm01(0.035, 0.08, j[0] - y)); return BEARD_TAKES.map((k) => 1 - k * w) as [number, number, number]; }
@@ -1021,9 +1042,10 @@ export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'o
   const deepC: any = CARVED ? cavity : mix(cavity, float(1), smoothstep(0.28, 0.72, cavity).mul(0.8));
   if (packed && !CARVED) (m as any).aoNode = isCard.select(float(1), mix(cavity.div(deepC.max(0.05)).pow(1.7), float(1), fadeW));
   // (the head's own strip of neck: the same shade as on the body's, jawShade)
-  const jU: any = own('jaw', new THREE.Vector3()), jK: any = own('jawK', 0), pg: any = positionGeometry, jd: any = jU.x.sub(pg.y), jawN: any = packed ? float(1).sub(jK.mul(smoothstep(-0.012, 0.006, jd)).mul(jd.sub(0.012).max(0).div(-0.05).exp()).mul(smoothstep(-0.03, 0.03, pg.z.sub(jU.y)).mul(0.55).add(0.45)).mul(float(1).sub(smoothstep(-0.045, -0.02, pg.z.sub(jU.z))))) : float(1);
+  const jU: any = own('jaw', new THREE.Vector3()), jK: any = own('jawK', 0), pg: any = positionGeometry, jd: any = jU.x.sub(pg.y), jawN: any = packed ? float(1).sub(jK.mul(smoothstep(-0.02, 0.014, jd)).mul(jd.sub(0.012).max(0).div(-0.05).exp()).mul(smoothstep(-0.03, 0.03, pg.z.sub(jU.y)).mul(0.55).add(0.45)).mul(float(1).sub(smoothstep(-0.045, -0.02, pg.z.sub(jU.z))))) : float(1);
+  if (packed && onBody) m.facetGuard = fadeW; // (the strip as the body it lies on, so no step where they meet)
   const beardW: any = packed ? own('beard', 0).mul(float(1).sub(smoothstep(0.035, 0.08, jd))) : float(0), hairs: any = packed ? smoothstep(0.05, 0.5, mx_noise_float(pg.mul(1500))).mul(smoothstep(0.0011, 0.0004, fwidth(pg).length())) : float(0); // (cut hairs, a point each, gone before they are smaller than a pixel)
-  const beardN: any = packed ? vec3(1).sub(vec3(...BEARD_TAKES).mul(beardW).mul(hairs.mul(1.6).add(0.8))).max(0.2) : vec3(1); // (on the strip that has the body's tone; above it the map has the beard)
+  const beardN: any = packed ? vec3(1).sub(vec3(...BEARD_TAKES).mul(beardW).mul(hairs.mul(0.8).add(0.85))).max(0.2) : vec3(1); // (on the strip that has the body's tone; above it the map has the beard)
   m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(deepC), hairC, hairM), seamC.mul(beardN), fadeW).mul(jawN));
   // ?ictdbg=eye: the ICT eye texels in magenta (are the eyeballs drawn, and where)
   if (typeof location !== 'undefined' && location.search.includes('ictdbg=eye') && packed) m.colorNode = mix(m.colorNode as any, vec3(1, 0, 1), smoothstep(0.12, 0.08, to.r));
@@ -1065,7 +1087,7 @@ export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'o
   // transparent pass, still writing depth (one mesh: no sorting between its parts that matters at this fade)
   if (packed && !EDGE_DITHER) { m.transparent = true; m.depthWrite = true; }
   m.alphaTest = packed && !EDGE_DITHER ? 0.01 : 0.4;
-  m.alphaToCoverage = true;
+  m.alphaToCoverage = !(packed && !EDGE_DITHER); // (with it the blended edge broke into specks)
   m.normalNode = isCard.select(normalView, normalMap(tn));
   // the neck (the 6.5 cm fade band above the seam) is matte: lit at 0.5 the nape under the hairline glowed (Teddy at 85 mm)
   // packed heads' seam band: the ICT roughness (glossier than our neck's 0.64) moves to our skin's along the same fade as the

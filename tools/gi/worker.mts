@@ -3,6 +3,7 @@ import { parentPort, workerData } from 'node:worker_threads';
 import { Tracer, type Bvh } from './bvh';
 import { LEAF, TWO_SIDED } from './scene.mts';
 import { surfelLookup, type SurfelTable } from './surfels';
+import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE } from '../../src/world/lampField'; // (the game's own reach: a bake with another one gives back light the lamps don't throw)
 
 export interface Shared {
   bvh: Bvh; flags: Uint8Array; normal: Float32Array; table: SurfelTable;
@@ -72,9 +73,9 @@ function surfels(a: number, b: number) {
         if (tr.closest(x + nx * 0.02, y + ny * 0.02, z + nz * 0.02, d[0], d[1], d[2], 1e9, true) < 0) S.sSun[s * K + k] += c0 / c;
       }
       for (const l of S.lamps) { // lampLight.ts's distribution: [x, y, z, kind, ax, az, r, g, b (tint × intensity)]
-        const lx = l[0] - x, ly = l[1] - y, lz = l[2] - z, park = l[3] === 2, range = park ? 10 : 20, d2 = Math.max(0.3, lx * lx + ly * ly + lz * lz); if (d2 > range * range) continue;
+        const lx = l[0] - x, ly = l[1] - y, lz = l[2] - z, park = l[3] === 2, range = park ? INCANDESCENT_RANGE : LAMP_RANGE, d2 = Math.max(0.3, lx * lx + ly * ly + lz * lz); if (d2 > range * range) continue;
         const d = Math.sqrt(d2), ux = lx / d, uy = ly / d, uz = lz / d, ndl = leaf ? 0.5 : nx * ux + ny * uy + nz * uz; if (ndl <= 0) continue;
-        const ct = Math.max(uy, 0), e = Math.min(1, Math.max(0, (uy + 0.08) / 0.38)), D = park ? (0.5 + 0.5 * ct * ct) * 0.1 : (0.05 + 0.95 * ct * ct) * e * e * (3 - 2 * e);
+        const ct = Math.max(uy, 0), e = Math.min(1, Math.max(0, (uy + 0.08) / 0.38)), D = park ? (0.5 + 0.5 * ct * ct) * INCANDESCENT_GAIN : (0.05 + 0.95 * ct * ct) * e * e * (3 - 2 * e);
         const hl = Math.hypot(lx, lz) || 1, A = 1 + ((-lx / hl) * l[4] + (-lz / hl) * l[5]) * 0.6 * (1 - ct), r4 = (d / range) ** 4, W = (1 - r4) ** 2;
         if (tr.closest(x + nx * 0.02, y + ny * 0.02, z + nz * 0.02, ux, uy, uz, d - 0.45, true) >= 0) continue; // stop short of the fixture
         const E = (D * A * ndl * W) / d2 / c; for (let q2 = 0; q2 < 3; q2++) S.sLamp[s * 3 + q2] += E * l[6 + q2];
