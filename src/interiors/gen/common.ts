@@ -127,7 +127,11 @@ export interface ShopShell {
  */
 /** shops behind a front whose windows are clear glass on the real room (exteriors' ShopDress.open) */
 export const OPEN_FRONTS = new Set(['b1896u7', 'interior.zelnicks']);
+/** shops whose show windows are closed boxes of exteriors' own (541 to 547 Ninth Avenue, garment/longRow.ts: 1.42 m behind the wall line): how deep that strip is.
+ *  The room starts behind it; a short passage leads in from the street door. */
+export const BOXED_FRONTS: Record<string, number> = { b1122u1: 1.5, b1122u2: 1.5, b1122u3: 1.5 };
 export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | false; noWindows?: boolean; wall?: Mat; floor?: Mat; ceil?: Mat; /** a bar on High: bare brick is smoked brown or painted over */ smoky?: boolean } = {}): ShopShell {
+  const boxed = BOXED_FRONTS[c.unit.id] ?? 0; if (boxed) o = { ...o, noWindows: true };
   const { k, unit: u, r } = c, top = Math.max(0, ...facadeOpenings(u, c.b.year, c.b.fh).map((q) => q.y1));
   // lunch counters and bars hang their tin low, just clear of the show windows (look critic: "as high and wide as a hall"); what is above it is nobody's business
   const H = kind === 'diner' || kind === 'coffee_shop' || kind === 'bar' ? Math.min(c.H, Math.max(3.1, top + 0.12)) : c.H;
@@ -245,6 +249,12 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     k.portalRect(main, backCell, bdx + 0.9, zb, bdx, zb, 0, 2.1);
     k.door(`${u.id}:back`, bdx, 0, zb + 0.06, 0.9, 2.05, 0, 1, { cellA: main, cellB: backCell, locked: r.chance(0.35), mat: M.woodDark });
     k.use(main);
+  }
+  if (boxed) {   // the backs of the window boxes, and the passage between them
+    const a = Math.max(x0, dt - dw / 2 - 0.12), b = Math.min(x1, dt + dw / 2 + 0.12); k.wall(x0, boxed, x1, boxed, 0, H, wall, 1, [{ s0: a - x0, s1: b - x0, y0: 0, y1: H - 0.35, depth: 0 }]);
+    for (const [x, n] of [[a, 1], [b, -1]]) k.quad([x, 0, WALL_T], [0, 0, boxed - WALL_T], [0, H, 0], [n, 0, 0], wall);
+    for (const [p, q] of [[x0, a], [b, x1]]) if (q - p > 0.05) k.collider({ c: [(p + q) / 2, H / 2, (WALL_T + boxed) / 2], h: [(q - p) / 2, H / 2, (boxed - WALL_T) / 2], yaw: 0 });
+    return { cell: main, x0, x1, z0: boxed, z1: zb, H, doorX: dt, doorZ: boxed + 0.9, windows: [], backCell, backDoorX, wall, floor, ceil: ceilS };
   }
   return { cell: main, x0, x1, z0, z1: zb, H, doorX: dt, doorZ: doorZ + 1.4, windows, backCell, backDoorX, wall, floor, ceil: ceilS };
 }
