@@ -29,10 +29,13 @@ export const PODIUM = 17.4;
 
 /** the glass shader draws a room from its seed: hotel rooms take the seeds with cream side drapes or nets and, when lit, a bulb of some strength
  *  (nodes.ts: ck, fab, kind, bright), the windows of the 1949 photograph */
-const SEEDS = (() => { const fr = (v: number) => v - Math.floor(v), dark: number[] = [], lit: number[] = [];
-  for (let i = 1; i < 2000; i++) { const s = i / 2000, ck = fr(s * 7.3) * 0.75 + 0.25, fab = fr(s * 13.7), kind = fr(s * 37.13), drapes = ck > 0.47 && ck < 0.63 && fab > 0.62 && fab < 0.83, net = ck > 0.8 && ck < 0.88;
-    if (!drapes && !net) continue; dark.push(s); if ((kind < 0.6 || (kind > 0.66 && kind < 0.85 && i % 3 === 0) /* a cool tube */ || (kind > 0.88 && i % 2 === 0) /* only the television */) && fr(s * 91.7) > (kind > 0.88 ? 0 : 0.5)) lit.push(s); } return { dark, lit }; })();
-const seed = (on: boolean) => { const p = on ? SEEDS.lit : SEEDS.dark; return p[Math.floor(rnd() * p.length)]; };
+const fr1 = (v: number) => v - Math.floor(v);
+const SEEDS = (() => { const dark: number[] = [], bulb: number[] = [], dim: number[] = [], tube: number[] = [], tv: number[] = [];
+  for (let i = 1; i < 4000; i++) { const s = i / 4000, ck = fr1(s * 7.3) * 0.75 + 0.25, fab = fr1(s * 13.7), kind = fr1(s * 37.13), b = fr1(s * 91.7), drapes = ck > 0.47 && ck < 0.63 && fab > 0.62 && fab < 0.83, net = ck > 0.8 && ck < 0.88;
+    if (drapes || net) dark.push(s); if (kind < 0.62) { if (b > 0.5) bulb.push(s); else if (b > 0.12) dim.push(s); } else if (kind > 0.66 && kind < 0.85) { if (b > 0.3 && b < 0.85) tube.push(s); } else if (kind > 0.88) tv.push(s); }
+  return { dark, bulb, dim, tube, tv }; })();
+/** of the lit rooms nearly half have every lamp on, a third one weak bulb somewhere, one in eight a cool tube, one in twelve only the television */
+const seed = (on: boolean) => { const q = on ? rnd() : 0, p = !on ? SEEDS.dark : q < 0.46 ? SEEDS.bulb : q < 0.79 ? SEEDS.dim : q < 0.915 ? SEEDS.tube : SEEDS.tv; return p[Math.floor(rnd() * p.length)]; };
 /** the big rooms behind the arches (lobby, lounge, dining room): bulbs, never tubes, a shaded lamp somewhere; two in three with only a few lamps on */
 const HALL = (() => { const fr = (v: number) => v - Math.floor(v), all = Array.from({ length: 3999 }, (_, i) => (i + 1) / 4000).filter((s) => fr(s * 37.13) < 0.6 && fr(s * 5.9) > 0.45 && s < 0.8), of = (a: number, b: number) => all.filter((s) => fr(s * 91.7) > a && fr(s * 91.7) < b); return { low: of(0.3, 0.52), high: of(0.64, 0.9) }; })();
 const hall = () => { const p = rnd() < 0.68 ? HALL.low : HALL.high; return p[Math.floor(rnd() * p.length)]; };
@@ -48,7 +51,27 @@ function drapes(k: Kit, c: number, y0: number, y1: number, d: number) {
       const z: V3[] = [at(q, t0, w0), at(q + 1, t0, w0), at(q + 1, t1, w1), at(q, t1, w1)]; paint(deep, v); k.poly('roofkit', e < 0 ? z : [...z].reverse(), [0, 0, 1]); } }
 }
 /** (the sashes stand 11 cm in: at 22 cm the flat view along W 34th lost every window behind its own jamb) */
-const ROOMS = { lit: 0.42, blinds: 0.42, seed, glow: 2.6 }, SASH = 0.11;
+/** cloth with a lamp behind it: parchment, cream, a red-shaded lamp's orange, tobacco, pale green, rose */
+const BACKLIT: V3[] = [[1.0, 0.66, 0.31], [1.05, 0.84, 0.55], [1.0, 0.47, 0.15], [0.62, 0.36, 0.13], [0.66, 0.74, 0.42], [0.9, 0.42, 0.28]];
+/** what hangs behind a lit pane, a hand behind the glass and between the sash's own bars: a shade pulled down to any height, brightest where the lamp stands behind it, or drapes in folds
+ *  with a bright gap; half the panes keep the shader's bare room (critics' first giveaway: every window one cream card) */
+let K0: Kit | null = null;
+const hang = (s0: number, s1: number, y0: number, y1: number, d: number, lit: boolean, sd: number, l: Lod) => {
+  const kind = fr1(sd * 37.13), q = rnd(); if (!lit || kind > 0.62 || q > 0.6 || fr1(sd * 61.7) >= 0.75 /* (its sash is pushed up) */ || s1 - s0 < 0.6 || y1 - y0 > 2.7 || !K0) return;
+  const k = K0, H = y1 - y0, e = 0.075, a = s0 + e, b = s1 - e, rail = y0 + 0.52 * H, halves: [number, number][] = l === 2 ? [[y0 + 0.05, y1 - 0.05]] : [[y0 + 0.055, rail - 0.04], [rail + 0.04, y1 - 0.075]];
+  const c = BACKLIT[Math.floor(rnd() ** 1.35 * BACKLIT.length)], f = 0.3 + rnd() ** 1.5 * 0.85, lx = a + (b - a) * (0.1 + rnd() * 0.8), ly = y0 + H * (0.12 + rnd() * 0.3), hot = rnd() < 0.7 ? 0.5 + rnd() * 0.9 : 0.12, wide = 0.26 + rnd() * 0.22;
+  const at = (s: number, y: number, v = 1): V3 => { const g = v * f * (0.5 + 0.18 * ((y0 + H - y) / H) + hot * Math.exp(-((s - lx) ** 2 + (y - ly) ** 2) / (wide * wide))); return [Math.min(1.5, c[0] * g), Math.min(1.35, c[1] * g * (1 + 0.12 * g)), Math.min(1.2, c[2] * g * (1 + 0.3 * g))]; };
+  const sheet = (p0: number, p1: number, lo: [number, number], hi: [number, number], nx: number, ny: number, v: (n: number) => number) => { for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const u0 = i / nx, u1 = (i + 1) / nx, y = (u: number, w: number) => { const g = lo[0] + (lo[1] - lo[0]) * u, h = hi[0] + (hi[1] - hi[0]) * u; return g + (h - g) * w; }, x0 = p0 + (p1 - p0) * u0, x1 = p0 + (p1 - p0) * u1, P: V3[] = [[x0, y(u0, j / ny), d], [x1, y(u1, j / ny), d], [x1, y(u1, (j + 1) / ny), d], [x0, y(u0, (j + 1) / ny), d]];
+    k.lit('globe', P, P.map((): V3 => [0, 0, 1]), P.map((z, n) => at(z[0], z[1], v(i + (n === 1 || n === 2 ? 1 : 0))))); } };
+  const um = k.uvMap; k.uvMap = () => [0, 2500]; // (marked as a tube: by day the lamp is off and the cloth plain gray)
+  if (q < 0.36) { // a shade: to the sill, or to anywhere; hung crooked, now and then torn along its foot
+    const drop = rnd() < 0.27 ? 1 : 0.22 + rnd() * 0.66, foot = y1 - H * drop, tilt = drop === 1 ? 0 : (rnd() - 0.5) * (rnd() < 0.2 ? 0.26 : 0.05); for (const [lo, hi] of halves) { const f0 = Math.max(lo, foot - tilt), f1 = Math.max(lo, foot + tilt); if (Math.min(hi - f0, hi - f1) > 0.03) sheet(a, b, [f0, f1], [hi, hi], l === 2 ? 1 : 3, l === 2 ? 1 : 3, () => 1); }
+  } else { // drapes, thicker than a shade: the lamp shows as a glow in the folds
+    const w = 0.2 + rnd() * 0.26, only = rnd() < 0.2 ? (rnd() < 0.5 ? 0 : 1) : 2; for (const [lo, hi] of halves) for (const z of [0, 1]) { if (only !== 2 && only !== z) continue; const v = w * (0.85 + rnd() * 0.3) * (b - a); sheet(z ? b - v : a, z ? b : a + v, [lo, lo], [hi, hi], l === 2 ? 1 : 4, l === 2 ? 1 : 2, (n) => (n % 2 ? 0.34 : 0.62)); }
+  }
+  k.uvMap = um;
+};
+const ROOMS = { lit: 0.42, blinds: 0.3, seed, glow: 2.6, hang }, SASH = 0.11;
 
 /** window columns along a front, P for a pair. North: metres from the Broadway corner, off the plate with its perspective taken out; the last four are the extension's */
 type Col = { c: number; pair: boolean };
@@ -95,7 +118,7 @@ const PODIUM_FRONTS: { arches: (L: number) => number[]; court?: number }[] = [
 export const podiumBuild = (base: P2[]): BuildingSpec['build'] => (k, oy, lod, t, part) => {
   const lift = 4.7, H = PODIUM + 0.2 - lift, BELT = 1.35;
   for (let i = 0; i + 1 < base.length; i++) {
-    begin(k, lod, t, 5652 + i * 17); const { fr, L } = t.frameFor(base[i], base[i + 1], oy); k.f = fr; const F = PODIUM_FRONTS[i], court = F.court, arches = [...F.arches(L), ...(court ? [court] : [])], flat = F.arches(L);
+    begin(k, lod, t, 5652 + i * 17); K0 = k; const { fr, L } = t.frameFor(base[i], base[i + 1], oy); k.f = fr; const F = PODIUM_FRONTS[i], court = F.court, arches = [...F.arches(L), ...(court ? [court] : [])], flat = F.arches(L);
     if (part === 'distant') { k.col = FAR_STONE; k.uvMap = (s, y) => [64 * (i + 1) + (s / L) * arches.length, 400 + (y / H) * 2]; k.wall('farwall', 0, L, -0.1, H); k.uvMap = null; k.col = null; continue; }
     // the belt under the arches, a balustrade let into it below each
     paint(null, 0.95); if (lod === 2) k.box(STONE, -0.05, L + 0.05, 0, BELT, 0, 0.24, ['back'], 1, 0.4); else { // a niche behind the balusters, 21 cm deep, its back in their shade
@@ -140,7 +163,7 @@ export const shaftFaces = (ring: P2[]): FaceSpec[] => facesFromRing(outward(ring
 export const isFront = (f: FaceSpec) => { const mx = (f.a[0] + f.b[0]) / 2, mz = (f.a[1] + f.b[1]) / 2; return mz < -892 || mz > -832.5 || (mx < -302 && Math.abs(f.b[1] - f.a[1]) > 8); };
 export const shaftBuild = (ring: P2[]): BuildingSpec['build'] => (k, oy, lod, t, part) => {
   shaftFaces(ring).forEach((f, i) => {
-    const front = isFront(f), l: Lod = part === 'distant' || !front ? 2 : lod; begin(k, l, t, 5656 + i * 13); const { fr, L: len } = t.frameFor(f.a, f.b, oy); k.f = fr; if (len < 0.05) return;
+    const front = isFront(f), l: Lod = part === 'distant' || !front ? 2 : lod; begin(k, l, t, 5656 + i * 13); K0 = k; const { fr, L: len } = t.frameFor(f.a, f.b, oy); k.f = fr; if (len < 0.05) return;
     const cols = colsFor(len, front);
     if (part === 'distant') { // the drawn-window material past 260 m
       const nb = Math.max(1, cols.reduce((a, q) => a + (q.pair ? 2 : 1), 0)), run = (y0: number, y1: number, n: number, c: V3) => { k.col = c; k.grime = 1; k.uvMap = (s, y) => [64 * (i + 1) + (s / len) * nb, 400 + ((y - y0) / (y1 - y0)) * n]; k.wall('farwall', 0, len, y0, y1); k.uvMap = null; };
@@ -223,7 +246,7 @@ const rect = (x0: number, x1: number, z0: number, z1: number): P2[] => outward([
 /** a brick block with round windows in white frames, a white band and cornice; a balustrade, or a tiled hip, on top */
 function pavilion(k: Kit, oy: number, lod: Lod, t: FacadeTools, ring: P2[], h: number, o: { rail?: boolean; hip?: number; eyes?: number; y0?: number }, far: boolean) {
   const y0 = o.y0 ?? 0; facesFromRing(ring, { minStreet: 1 }).forEach((f, i) => {
-    begin(k, lod ? 2 : 0, t, 91 + i * 7 + ring.length); const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; if (L < 0.05) return;
+    begin(k, lod ? 2 : 0, t, 91 + i * 7 + ring.length); K0 = k; const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; if (L < 0.05) return;
     if (far) { k.col = FAR_BRICK; k.uvMap = () => [0, -5]; k.wall('farwall', 0, L, y0, h); k.uvMap = null; k.col = null; return; }
     paint(null, 0.9); k.wall('brick', 0, L, y0, h - 0.9); paint(null, 1); k.box(TERRA, -0.05, L + 0.05, h - 0.9, h - 0.4, 0, 0.1, ['back'], 1, 0.6); k.box(TERRA, -0.4, L + 0.4, h - 0.4, h, -0.3, 0.42, [], 1, 0.4);
     if (o.eyes) { const n = Math.max(1, Math.round(L / o.eyes)); for (let q = 0; q < n; q++) { const c = ((q + 0.5) * L) / n, y = y0 + (h - 0.9 - y0) * 0.58, r = 0.52; paint(null, 1); for (const [a, b] of [[r + 0.02, r + 0.26]]) { const A: V3[] = [], B: V3[] = []; for (let e = 0; e <= 16; e++) { const g = Math.PI - (e / 16) * Math.PI * 2; A.push([c + a * Math.cos(g), y + a * Math.sin(g), 0.07]); B.push([c + b * Math.cos(g), y + b * Math.sin(g), 0.07]); } k.strip(TERRA, A, B); } k.box(TERRA, c - 0.3, c + 0.3, y - r - 0.4, y - r - 0.12, 0, 0.12, ['back']); paint([0.03, 0.032, 0.036], 1); disc(k, 'roofkit', c, y, 0.03, r + 0.04, r + 0.04, 16); } }
@@ -251,6 +274,6 @@ export function roofSpec(o: { id: number; h: number; ring: P2[] }, tint: Buildin
     cut: { ring: o.ring.flat(), h: o.h }, build: (k, oy, lod, t, part) => R.parts(k, oy, part === 'distant' ? 2 : lod, t, part === 'distant'), proxy: (k, oy, t) => { for (const f of faces) { const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; k.wall('shadow', 0, L, -0.3, R.h - 0.1, -0.25); } } };
 }
 /** the letter band of the corner store on its white ground (ppmsca 70777 shows one there, and a color postcard of the 1950s a pale band with a clothier's letters round the W 33rd corner): the trade, no real name */
-export function letterBand(k: Kit, len: number, a: number, b: number, text: string, lod: Lod) {
-  const y0 = 4.78, y1 = 5.98; void len; k.resetState(); paint([0.4, 0.365, 0.295], 0.95); k.box('roofkit', a, b, y0, y1, 0.2, 0.44, ['back'], 0.8, 0.95); /* the stone's own tone, sooted from above */ paint([0.05, 0.04, 0.035], 1); letters(k, 'roofkit', text, (a + b) / 2, y0 + 0.22, 0.45, 0.76, 0.1, lod ? 2 : 0, 0.24); k.resetState();
+export function letterBand(k: Kit, len: number, a: number, b: number, text: string, lod: Lod, soot = 1) {
+  const y0 = 4.78, y1 = 5.98; void len; k.resetState(); paint([0.4 * soot, 0.365 * soot, 0.295 * soot], 0.95); k.box('roofkit', a, b, y0, y1, 0.2, 0.44, ['back'], 0.8, 0.95); /* the stone's own tone, sooted from above */ paint([0.05, 0.04, 0.035], 1); letters(k, 'roofkit', text, (a + b) / 2, y0 + 0.22, 0.45, 0.76, 0.1, lod ? 2 : 0, 0.24); k.resetState();
 }
