@@ -171,6 +171,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   };
   let lastR = -1, lastL = -1;
   h.set = (r, l, speed, wet) => {
+    speed = Math.abs(speed); // a car backing up: (-0.4) ** 0.85 is not a number, and the whole sound stopped for that frame (M15, W 30th St)
     rpm.value = r; load.value = l; rlp.frequency.setTargetAtTime(250 + speed * 35, ctx.currentTime, 0.1);
     if (grains && (Math.abs(r - lastR) > 2 || Math.abs(l - lastL) > 0.01)) {
       lastR = r; lastL = l; const t = ctx.currentTime, rate = r / 60 * grains.order, ratio = rate / grains.f0;
