@@ -27,7 +27,7 @@ export const LANE_VERSION = 1;
 export const CURB_STEP = 0.1, CURB_LAT = Array.from({ length: 37 }, (_, i) => (i - 18) * CURB_STEP);
 
 export const enum RoadFlag { Avenue = 1, BusRoute = 2, Link = 4, Wide = 8 }
-export const enum JuncFlag { Signal = 1, Continuation = 2, Synthesized = 4, DeadEnd = 8 }
+export const enum JuncFlag { Signal = 1, Continuation = 2, Synthesized = 4, DeadEnd = 8, /** timed by hand with its neighbors: the runtime leaves its offset alone */ Timed = 16 }
 export const enum LinkKind { Lane = 0, Connector = 1 }
 export const enum Turn { Straight = 0, Right = 1, Left = 2 }
 /** RightKerbRoom/LeftKerbRoom: the parking lane beside this kerb-side lane is on roadway ground along its whole length

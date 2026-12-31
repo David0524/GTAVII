@@ -92,8 +92,8 @@ function headState(net: Network, h: SignalHead, t: number): SignalState {
   const ph = net.g.junctions[h.junction].arms[h.arm].phase;
   const s = net.phaseState(h.junction, ph, t);
   if (h.kind === 'vehicle') return s === Sig.Green ? SignalState.Green : s === Sig.Yellow ? SignalState.Yellow : SignalState.Red;
-  if (s !== Sig.Red) return SignalState.DontWalk;
-  return net.timeToGreen(h.junction, ph, t) >= clearance(net, h) ? SignalState.Walk : SignalState.DontWalkFlash;
+  const left = net.walkLeft(h.junction, h.arm, t); if (left <= 0) return SignalState.DontWalk;
+  return left >= clearance(net, h) ? SignalState.Walk : SignalState.DontWalkFlash;
 }
 /** seconds to green a walker needs to start across: the crossing plus 2 s */
 const clearance = (net: Network, h: SignalHead) => net.walkLen[net.crosswalkOfJunctionArm.get(h.junction * 16 + h.arm)!] / PED_SPEED + 2;
@@ -139,6 +139,7 @@ export class SignalWriter {
       if (!net.isSignal(h.junction)) continue; // dark until the dark set changes
       const ph = net.g.junctions[h.junction].arms[h.arm].phase; if (ph < 0) continue; // no phase: never changes
       left = Math.min(left, net.steadyFor(h.junction, ph, t, eps, h.kind === 'ped' ? clearance(net, h) : undefined));
+      if (h.kind === 'ped') for (const f of net.walkToo.get(h.junction * 16 + h.arm) ?? []) left = Math.min(left, net.steadyFor(h.junction, f, t, eps, clearance(net, h)));
     }
     g.until = left > 0 ? t + left - eps : t;
   }

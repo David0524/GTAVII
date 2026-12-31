@@ -393,6 +393,15 @@ for (const [sx, sz] of signals) {
   for (let j = 0; j < jArms.length; j++) if (jArms[j].length >= 3) { const d = Math.hypot(jCentre[j][0] - sx, jCentre[j][1] - sz); if (d < bd) { bd = d; best = j; } }
   if (best >= 0) sigAt.add(best);
 }
+/** Times Square's lights as one set. At W 45th Seventh and Broadway cross each other and W 45th wants its turn too: three phases, a third of the time each. The
+ *  lights above let twice as many through and Broadway's came half a minute off, so everybody stopped at every one of them. Now each street's group of cars has its
+ *  own time at W 45th, comes down to it from W 47th without a stop (8 to 9 s a block), and both groups find W 44th and W 43rd open. Above, the cross streets and
+ *  the people crossing the avenues get what's left, which is more than half. x, z, start of the avenue's green (s), greens in order: avenue(s), cross street. */
+const TIMES_SQ_LIGHTS: [number, number, number, number[]][] = [
+  [-609, -1954, -18, [34, 46]], [-659, -1954, 15, [24, 56]], [-609, -1874, -9, [34, 46]], [-634, -1874, 24, [24, 56]], [-613, -1794, 0, [28, 24, 23]],
+  [-610, -1714, 7, [60, 20]], [-592, -1714, 7, [60, 20]], [-608, -1634, 16, [56, 24]], [-579, -1634, 16, [56, 24]],
+];
+let timedLights = 0;
 for (let j = 0; j < jArms.length; j++) {
   const arms = jArms[j], n = arms.length;
   let flags = n === 1 ? JuncFlag.DeadEnd : n === 2 ? JuncFlag.Continuation : 0;
@@ -436,11 +445,14 @@ for (let j = 0; j < jArms.length; j++) {
       }
     }
   }
+  const T = flags & JuncFlag.Signal ? TIMES_SQ_LIGHTS.find((q) => Math.hypot(q[0] - jCentre[j][0], q[1] - jCentre[j][1]) < 9 && q[3].length === phases.length) : undefined;
+  if (T) { offset = ((T[2] % CYCLE) + CYCLE) % CYCLE; phases.forEach((p, i) => { p.green = T[3][i]; }); flags |= JuncFlag.Timed; if (phases.reduce((s, p) => s + p.green + p.yellow + p.allRed, 0) !== CYCLE) throw new Error('Times Square lights: not one cycle'); timedLights++; }
   junctions.push({ x: jCentre[j][0], z: jCentre[j][1], flags, cycle: CYCLE, offset, phases, arms: arms.map((a, k) => ({ road: a.road, atStart: a.atStart ? 1 : 0, phase: armPhase[k], dirX: a.dx, dirZ: a.dz })) });
 }
 log(`junctions ${junctions.length}: signals ${junctions.filter((j) => j.flags & JuncFlag.Signal).length} (${fromPoi} from OSM POIs, ${synthesized} synthesized), dead ends ${junctions.filter((j) => j.flags & JuncFlag.DeadEnd).length}`);
 
 // ------------------------------------------------------------------ 4. lanes
+if (timedLights !== TIMES_SQ_LIGHTS.length) log(`Times Square lights: ${timedLights} of ${TIMES_SQ_LIGHTS.length} found`);
 let links: Link[] = [];
 const groupLanes: number[][] = []; // group -> lane link ids (index = laneIndex)
 const roadGroups: [number, number][] = roads.map(() => [-1, -1]); // [forward group, backward group]

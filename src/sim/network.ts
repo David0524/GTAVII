@@ -2,7 +2,7 @@
  * Runtime view of the lane graph: cached arc lengths, signal timing, adjacency, spatial lookups.
  */
 import { cumLengths, projectOnPoly, sampleAt } from './geom';
-import { JuncFlag, LinkKind, RoadFlag, WalkKind, type LaneGraph, CURB_LAT, CURB_STEP } from './laneFormat';
+import { JuncFlag, LinkKind, RoadFlag, Turn, WalkKind, type LaneGraph, CURB_LAT, CURB_STEP } from './laneFormat';
 
 export const enum Sig { Green = 0, Yellow = 1, Red = 2, None = 3 }
 
@@ -17,7 +17,7 @@ export class DarkSet extends Set<number> {
 const CN = CURB_LAT.length;
 /** (a curb running along the crosswalk: one side of it or the other) */
 /** to the curb between two samples; where it jumps (a corner cut square) one of the two, the nearer curb a little sooner: down in time, never in the road at the sidewalk's height */
-const down = (C: ArrayLike<number>, i: number, t: number) => { const a = C[i], b = C[i + 1]; return Math.abs(b - a) > 0.12 ? (b < a ? (t > 0.25 ? b : a) : t < 0.75 ? a : b) : a + (b - a) * t; };
+const down = (C: ArrayLike<number>, i: number, t: number) => { const a = C[i], b = C[i + 1]; return Math.abs(b - a) > 0.12 ? (b < a ? (t > 0.12 ? b : a) : t < 0.88 ? a : b) : a + (b - a) * t; };
 const between = (C: ArrayLike<number>, i: number, t: number) => { const a = C[i], b = C[i + 1]; return Math.abs(b - a) > 0.6 ? (t < 0.5 ? a : b) : a + (b - a) * t; };
 
 export class Network {
@@ -89,7 +89,7 @@ export class Network {
       } else this.crosswalkOfJunctionArm.set(e.owner * 16 + e.arm, i);
     });
     this.phaseStart = g.junctions.map((j) => { let t = 0; return j.phases.map((p) => { const s = t; t += p.green + p.yellow + p.allRed; return s; }); });
-    this.coordinateShortLinks(); this.findDeadTurns();
+    this.coordinateShortLinks(); this.findDeadTurns(); this.findWalkToo();
   }
 
   private findDeadTurns() {
@@ -135,7 +135,7 @@ export class Network {
     });
     const done = new Set<number>();
     for (let pass = 0; pass < 4; pass++) for (const pr of pairs) {
-      if (done.has(pr.d) || !pr.feed.size) continue;
+      if (done.has(pr.d) || !pr.feed.size || J[pr.d].flags & JuncFlag.Timed) continue;
       if (pairs.some((q) => q.d === pr.u && !done.has(q.u) && q.u !== pr.d && !done.has(pr.u) && pass < 3)) continue; // settle the upstream junction first
       const U = J[pr.u], D = J[pr.d], pd = D.arms[pr.arm].phase; if (pd < 0) continue;
       const fs = [...pr.feed].sort((a, b) => a - b);
@@ -221,22 +221,42 @@ export class Network {
   laneSignalAt(l: number, clock: { t: number }): Sig { return this.laneSignal(l, clock.t); }
   /** walkAllowed at clock.t, crossing time in NQ[0] (numbers through scratch, not arguments) */
   walkAllowedQ(j: number, arm: number, clock: { t: number }): boolean { return this.walkAllowed(j, arm, clock.t, NQ[0]); }
+  /** Phases, besides the arm's own, whose cars drive straight on over the crosswalk of an arm (junction * 16 + arm): where three streets meet. At W 45th
+   *  people had WALK over Seventh's south side while Broadway had green right through it: neither got across. */
+  readonly walkToo = new Map<number, number[]>();
+  private findWalkToo() {
+    const arms = new Map<number, number>(); for (const [k, e] of this.crosswalkOfJunctionArm) arms.set(e, k);
+    for (const C of this.g.links) {
+      if (C.kind !== LinkKind.Connector || C.turn !== Turn.Straight || C.startJ < 0 || !this.isSignalled(C.startJ)) continue; const J = this.g.junctions[C.startJ]; if (J.phases.length < 3) continue;
+      const f = J.arms[C.startArm].phase; if (f < 0) continue;
+      for (const cr of C.crossings) { const k = arms.get(cr.walkEdge); if (k === undefined || k >> 4 !== C.startJ) continue; const own = J.arms[k & 15].phase, l = this.walkToo.get(k) ?? []; if (own < 0 || f === own || l.includes(f) || l.length + 2 >= J.phases.length) continue; l.push(f); this.walkToo.set(k, l); }
+    }
+    // (never a crosswalk with no time left to cross: there the cars go on yielding)
+    for (const k of [...this.walkToo.keys()]) { let most = 0; for (let t = 0; t < 120; t++) most = Math.max(most, this.walkLeft(k >> 4, k & 15, t)); if (most < this.walkLen[this.crosswalkOfJunctionArm.get(k)!] / 1.1 + 4) this.walkToo.delete(k); }
+  }
+  /** Seconds left to walk over this arm's crosswalk: till the first street that drives over it gets green; 0 while one has green or yellow. */
+  walkLeft(j: number, arm: number, t: number): number {
+    const ph = this.g.junctions[j].arms[arm].phase; if (this.phaseState(j, ph, t) !== Sig.Red) return 0;
+    let left = this.timeToGreen(j, ph, t); const too = this.walkToo.get(j * 16 + arm);
+    if (too) for (let i = 0; i < too.length; i++) { if (this.phaseState(j, too[i], t) !== Sig.Red) return 0; left = Math.min(left, this.timeToGreen(j, too[i], t)); }
+    return left;
+  }
   /** Pedestrian signal for the crosswalk across arm k of junction j: may a ped START crossing now, given crossing time? */
   walkAllowed(j: number, arm: number, t: number, crossTime: number): boolean {
     if (!this.isSignal(j)) return true;
     const ph = this.g.junctions[j].arms[arm].phase;
     if (ph < 0) return true;
-    if (this.phaseState(j, ph, t) !== Sig.Red) return false;
     // Turning traffic from other phases yields; just make sure we finish before our arm turns green.
-    return this.timeToGreen(j, ph, t) >= crossTime + 2;
+    return this.walkLeft(j, arm, t) >= crossTime + 2;
   }
 
   /** Seconds since this arm's crossing went red for traffic (its walk began), at clock.t; 0 if not red now. */
   walkElapsed(j: number, arm: number, clock: { t: number }): number {
     const J = this.g.junctions[j], ph = J.arms[arm].phase; if (ph < 0) return 0;
-    const t = clock.t; if (this.phaseState(j, ph, t) !== Sig.Red) return 0;
-    const p = J.phases[ph];
-    return J.cycle - p.green - p.yellow - this.timeToGreen(j, ph, t);
+    const t = clock.t; if (this.walkLeft(j, arm, t) <= 0) return 0;
+    const p = J.phases[ph]; let since = J.cycle - p.green - p.yellow - this.timeToGreen(j, ph, t);
+    const too = this.walkToo.get(j * 16 + arm); if (too) for (let i = 0; i < too.length; i++) { const q = J.phases[too[i]]; since = Math.min(since, J.cycle - q.green - q.yellow - this.timeToGreen(j, too[i], t)); }
+    return since;
   }
   roadName(r: number) { return this.g.names[this.g.roads[r].name]; }
   isAvenue(r: number) { return (this.g.roads[r].flags & RoadFlag.Avenue) !== 0; }

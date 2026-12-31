@@ -3135,3 +3135,14 @@ round one and takes to the gutter. Not looked at in a browser yet.
 **Cars at the curbs beyond the traffic map (31 Dec).** W 20th, W 21st, the next blocks east, west and north had no parked cars, because the traffic map ends before them (its south edge is z 92). `npm run data:edgeparking` measures their curbs on the drawn road into `public/data/edgeparking.json` (about 6,000 places, 30 KB); `src/sim/edgeParking.ts` fills seven of ten by day. They come out of `sim.parkedCars()` with `lane: -1`; nothing drives or walks there. The place behind an 8 m truck now stays empty: before, its bumper stood inside the next car, on the map's own curbs too. `tests/edgeParking.test.ts` checks every car: on the road, none inside another.
 
 *Beside GTA V / VI / RDR2 (from memory, not measured):* GTA V parks cars all over the map, but fewer than a real New York curb of 1974 would hold; our two in three is nearer the photos. Its parked cars can all be driven; so should these, through the same call (not tried in the browser yet).
+
+**Times Square moves (31 Dec).** Broadway, Seventh and the cross streets from W 42nd to W 47th averaged 3.6 mph at 19:30 (seed 7, six minutes, 180 cars, cars at a red counted); now 5.5 to 5.9 on two seeds, and 5.5 to 6.0 at 14:00. The causes, in the order found:
+- W 45th has three phases, so each avenue gets a third of the time there; the lights around gave them half, and Broadway's green came 30 s off. The nine lights from W 47th to W 43rd are one set now (`TIMES_SQ_LIGHTS` in tools/pipeline/lanes.ts, flag `Timed`).
+- People had WALK over Seventh's south side at W 45th while Broadway's cars had green through it (`Network.walkToo`).
+- Cars and an ambulance drove onto the 3 m pieces of W 44th and W 46th between the two avenues and stood there, across Broadway, for up to two minutes (`stubShut`).
+- Cars that come into the picture now do so in step with their first light (`onTheWave`), everywhere on the map.
+A siren car set down 85 to 190 m away reached a call in the square in 13 to 30 s (12 of 12 runs, 19:30 and 21:30).
+
+**Nobody is swept from the side (31 Dec).** A car pulling over to the curb or changing lanes slid over a player standing beside it (missions 2, Penn Station's cab line). It holds its line until it is past (`someoneBeside`); `tests/besideCar.test.ts`: a car over the player in 690 samples before, 0 after.
+
+*Beside GTA V / VI / RDR2 (from memory, not measured):* GTA V's traffic also stops at lights, but its lights aren't timed as a set, and its cars turn up in mid-block. Here a group of cars comes down the avenue together and the street is empty behind it, as on a real one-way avenue.
