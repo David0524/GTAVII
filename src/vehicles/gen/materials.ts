@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { modelWorldMatrixInverse, min, dFdx, dFdy, faceDirection, fwidth, normalView, normalViewGeometry, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
 import { noise, fractal } from './noiseTex';
 import { SLOTS, type Slot } from './builder';
-import { sign, texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property, cameraViewMatrix, positionWorld } from 'three/tsl';
+import { sign, texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property, cameraViewMatrix, positionWorld, transformNormalToView } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
 import { MAX_PARTS } from './join';
@@ -637,6 +637,8 @@ export function crownNormal(p: N, base: N = normalView, up: N = normalWorld.y, r
   const w: N = vec3(c.x.mul(t.x).sub(c.y.mul(t.y)), lift, c.x.mul(t.y).add(c.y.mul(t.x)));
   return base.add((cameraViewMatrix as N).mul(vec4(w, 0)).xyz).normalize();
 }
+/** `?vehlensnight=0`: unlit headlamps as silver by night as by day. */
+const NIGHT_LENS = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehlensnight') !== '0'; } catch { return true; } })();
 /** `?vehtrim=0`: window strips mirror as sharply far off as from near. */
 const FINE_TRIM = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehtrim') !== '0'; } catch { return true; } })();
 /** `?vehkeep=0..1`: how much of its own color paint keeps under the mirror at a flat angle. */
@@ -726,6 +728,8 @@ export function vehicleSkyNode(): N { return dayK as N; }
 const LACQUER_GAIN = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehlacq') ?? 2.2) : 2.2;
 /** With the crown: how much more than a 4% mirror the lacquer gives (the sky's own range is put back in `ranged`). */
 export const COAT_GAIN = 1.4;
+/** The same by night: shop windows and signs are many times a wall's light, and slid over the doors of every car on the street. `?vehnightcoat=1.4`: as by day. */
+const NIGHT_COAT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehnightcoat') ?? 3.5) : 3.5;
 /** More of it on doors and fenders. */
 const SIDE_GAIN = 3.2;
 /**
@@ -1263,7 +1267,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       // the upright panels show the street more than a 4% mirror would: the panorama's walls are far below a lit wall's
       // real range, so doors came out one smooth color
       const upright: N = smoothstep(float(0.75), float(0.35), abs(normalWorld.y));
-      const lobe = lacquerLobe(CROWN ? float(COAT_GAIN) : upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), max(pm.clearcoatRoughnessNode as N, float(1).sub(upright).mul(float(SHARP ? 0.02 : 0.045))), pm.clearcoatNode as N, crownNormal(pl, normalView, normalWorld.y, (cabR as N).w));
+      const lobe = lacquerLobe(CROWN ? mix(float(NIGHT_COAT), float(COAT_GAIN), dayK as N) : upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), max(pm.clearcoatRoughnessNode as N, float(1).sub(upright).mul(float(SHARP ? 0.02 : 0.045))), pm.clearcoatNode as N, crownNormal(pl, normalView, normalWorld.y, (cabR as N).w));
       if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
       if (KEEP > 0 && CROWN) {
         // Seen flat, lacquer trades over half of the paint's color for what it mirrors, mostly gray fronts in the shade: a yellow
@@ -1551,6 +1555,9 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       rough = mix(float(0.04), float(0.015), fres);
       opac = mix(opac, float(0.95), fres);
     }
+    // the silver above stands for the sky in the bowl: with the sky gone it is dark glass (it stood there as a pink disc under the
+    // street lamps), and what shines in it is the street's own lights
+    if (NIGHT_LENS) lensCol = lensCol.mul(mix(float(0.22), float(1), dayK as N));
     headlamp.colorNode = mix(color(0x141312), lensCol, intact);
     headlamp.roughnessNode = mix(float(0.6), rough, intact);
     // up close: a hot filament image at the center, the fluted glass falling to a dim rim; from down the street the
@@ -1567,6 +1574,12 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
     // it throws its light ahead: the brightest thing in the street from the front, a dim lens from the side
     const throwK: N = float(0.45).add(pow((normalViewGeometry as N).dot(positionViewDirection).clamp(0, 1), float(6)).mul(1.8));
     headlamp.emissiveNode = emis.mul(mix(all0, float(0.03).add(bowl.mul(bowl).mul(0.7)).add(hot.mul(hot).mul(9)), close)).mul(flutes).mul(throwK);
+    if (NIGHT_LENS && vehEnv) {
+      // the bowl by night: a hollow mirror, so the lights come back turned over and small, cut up by the flutes
+      const hollow: N = (transformNormalToView(vec3(dn.x.mul(-2.2), dn.y.mul(-2.2), dn.z)) as N).normalize();
+      const lights: N = (pmremTexture(vehEnv, mirrored(hollow), float(0.08)) as N).rgb;
+      headlamp.emissiveNode = (headlamp.emissiveNode as N).add(lights.mul(float(0.35).add(prism.mul(0.7))).mul(float(1).sub(ringD.mul(0.7))).mul(float(1).sub(dayK as N)).mul(0.6).mul(intact).mul(lacquerK));
+    }
     headlamp.transparent = true; headlamp.depthWrite = false;
     headlamp.opacityNode = max(mix(float(0.95), opac, intact), lit.mul(0.8));
   } // glassy lens over a silvered reflector
