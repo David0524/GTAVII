@@ -68,6 +68,8 @@ export interface IndexFile {
  */
 /** heroes whose street door keeps hours (the others are open whenever a scene needs them): Abend works 10:00 to 02:00 */
 export const HERO_HOURS: Record<string, [string, string]> = { 'interior.abend_bail': ['10:00', '02:00'], 'interior.mad_telegraph': ['07:00', '01:00'] /* Frankly Orange */, 'interior.western_reunion': ['08:00', '20:00'] };
+/** ordinary shops with hours of their own, by unit: the Penny Lantern Diner never shuts (the side job Night Owl Special plays there between midnight and five) */
+export const UNIT_HOURS: Record<string, [string, string]> = { b1294u1: ['00:00', '24:00'] };
 export interface WireIndex { v: 2; streets: string[]; kinds: string[]; districts: string[]; coverage: Record<string, number>; b: unknown[][] }
 const r2 = (v: number, p = 100) => Math.round(v * p) / p;
 export function encodeIndex(f: IndexFile, kindHours: (k: string) => [string, string] | undefined): WireIndex {
@@ -95,7 +97,7 @@ export function decodeIndex(w: WireIndex, kindHours: (k: string) => [string, str
       const kind = w.kinds[u[0]] as UnitRec['kind'];
       const ux = Math.cos(u[3]), uz = Math.sin(u[3]); const left = (u[11] & 4) !== 0;
       return { id: unitId(id, u, w.kinds, k), kind, ox: u[1], oz: u[2], ux, uz, nx: left ? -uz : uz, nz: left ? ux : -ux, w: u[4], d: u[5],
-        door: { t: u[6], w: u[7], recess: u[8] }, y: u[9], street: u[10], avenue: (u[11] & 1) !== 0, locked: (u[11] & 2) !== 0, roofAccess: (u[11] & 8) !== 0, seed: u[12], ...(u[13] ? { hero: u[13] as unknown as string } : {}), ringU: (u[14] as number) ?? 0, ringDir: (u[15] as number) ?? 1, hours: HERO_HOURS[u[13] as unknown as string] ?? kindHours(kind) };
+        door: { t: u[6], w: u[7], recess: u[8] }, y: u[9], street: u[10], avenue: (u[11] & 1) !== 0, locked: (u[11] & 2) !== 0, roofAccess: (u[11] & 8) !== 0, seed: u[12], ...(u[13] ? { hero: u[13] as unknown as string } : {}), ringU: (u[14] as number) ?? 0, ringDir: (u[15] as number) ?? 1, hours: HERO_HOURS[u[13] as unknown as string] ?? UNIT_HOURS[unitId(id, u, w.kinds, k)] ?? kindHours(kind) };
     }).filter((_, k) => !(us[k][11] & GONE));
     const facadeDoors: FacadeDoor[] = (fd ?? []).map((q) => ({ x: q[0] as number, z: q[1] as number, y: q[2] as number, yaw: q[3] as number, w: q[4] as number, h: q[5] as number, style: q[6] as DoorStyle, street: q[7] as number, rise: q[8] as number, ...(q[9] ? { via: q[9] as number } : {}) }));
     return { id, i, j, use, style, year, floors, fh, top, gAvg, cond: cond ?? 2, facadeDoors, district: w.districts[d], roof: roof === 1, units, frontage, ...(address ? { address } : {}) };

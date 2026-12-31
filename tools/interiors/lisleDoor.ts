@@ -11,4 +11,6 @@ const F = path.resolve(import.meta.dirname, '../../public/data/interiors/index.j
 for (const b of I.b as unknown[][]) if ([1364, 1036, 1623].includes(b[0] as number)) for (const u of b[14] as (number | string)[][]) { if (u[13] === ID) { if (u[6] !== T) { u[6] = T; moved++; } } else if (!u[13] && !((u[11] as number) & GONE)) { u[11] = (u[11] as number) | GONE; out++; } }
 /** the door waits in its old place until exteriors 3's six bays are in the same tree: then 8.48 (the arch's bay), and the tools above again */
 const ARCADE = 6; let arcade = 0; for (const b of I.b as unknown[][]) if (b[0] === 2821) for (const u of b[14] as (number | string)[][]) if (u[13] === 'interior.varelas_office' && u[6] !== ARCADE) { u[6] = ARCADE; arcade++; }
+// the Penny Lantern Diner (b1294u1, W 23rd and Ninth) reaches 9 m into its house, whose hall gives up its last 2 m: the side job Night Owl Special plays in there
+for (const b of I.b as unknown[][]) if (b[0] === 1294) { const u = b[14] as number[][]; u[0][5] = 14; u[1][5] = 9; }
 fs.writeFileSync(F, JSON.stringify(I) + (raw.endsWith('\n') ? '\n' : '')); console.log(`Lisle's street door ${moved ? 'moved to' : 'is at'} ${T} m along the front; ${out} generated rooms taken out; Varelas & Co.'s ${arcade ? 'moved' : 'in place'}`);

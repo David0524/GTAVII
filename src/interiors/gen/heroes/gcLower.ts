@@ -93,7 +93,15 @@ export function gcLower(k: Kit, f: GcFrame) {
       for (const s of [-1, 1]) k.box(cx + s * 0.52 - 0.31, yL + 1.02, zr + 0.0805, cx + s * 0.52 + 0.31, yL + 1.72 + s * 0.05, zr + 0.0825, tint(M.paper, '#4a3a26'), { occlude: false });
       card('CLOSED|REOPENING THIS FALL|UNDER NEW MANAGEMENT');
     });
-    k.collider({ c: [cx, yL + 1.2, zr + 0.02], h: [A, 1.2, 0.08], yaw: 0 }); }
+    k.collider({ c: [cx, yL + 1.2, zr + 0.02], h: [A, 1.2, 0.08], yaw: 0 });
+    // the end counter: an oak ledge under the east window on brass brackets, two stools, what stands on every oyster counter (the side job The Last Pan Roast is served here)
+    { const w0 = cx + 2.05, w1 = cx + 3.75, y = yL + 1.03, zf = zr + 0.44; k.box(w0, y - 0.045, zr + 0.1, w1, y, zf, OAK, { collide: 'cover' }); k.box(w0, y - 0.075, zf - 0.03, w1, y - 0.045, zf, BRASS, { occlude: false });
+      for (const x of [w0 + 0.18, w1 - 0.18]) { k.tube([x, y - 0.05, zf - 0.08], [x, y - 0.4, zr + 0.04], 0.014, BRASS, low ? 5 : 8); k.box(x - 0.02, y - 0.44, zr + 0.03, x + 0.02, y - 0.05, zr + 0.05, BRASS, { occlude: false }); }
+      for (const [q, x] of [cx + 2.48, cx + 3.3].entries()) { k.at(yL, () => P.stool(k, x, zr + 0.78, tint(M.vinylBrown, '#5a2a1c'), 0.74)); k.slot(`oyster_stool_${q + 1}`, x, yL, zr + 0.78, Math.PI, { pose: 'sit', seat: 0.74, tag: 'eating' }); }
+      k.slot('oyster_counterman', cx + 1.5, yL, zr + 0.5, Math.PI / 2);
+      const m = cx + 2.89, z = zr + 0.2; k.cyl(m, y, z, 0.05, 0.05, tint(M.enamelWhite, '#ece6d6'), 14, { r1: 0.075 }); k.cyl(m, y + 0.035, z, 0.062, 0.02, tint(M.paper, '#d8b878'), 10, { r1: 0.05 });   // oyster crackers in their bowl
+      k.cyl(m - 0.16, y, z, 0.022, 0.09, tint(M.glass, '#b04a2a'), 10); k.cyl(m - 0.16, y + 0.09, z, 0.012, 0.04, tint(M.enamelWhite, '#e8e4d8'), 8); k.box(m + 0.1, y, z - 0.05, m + 0.2, y + 0.13, z + 0.05, tint(M.chrome, '#a8aaa8'), { occlude: false }); k.box(m + 0.115, y + 0.02, z + 0.05, m + 0.185, y + 0.11, z + 0.053, M.paper, { occlude: false }); }
+  }
   // light: a bronze and opal lantern under the crown, bare lamps at the crown of each arch, and at every pier enough for a face
   k.asArch(() => { const y = yL + 2.62; k.cyl(cx, y + 0.3, cz, 0.012, YS + RA * 1.19 - y - 0.3, BRONZE, 6, { top: false }); k.cyl(cx, y + 0.24, cz, 0.23, 0.05, BRONZE, 8, { r1: 0.06 }); k.cyl(cx, y, cz, 0.19, 0.24, tint(M.bulb, '#ffe6bd', { e: 1.7 }), 8, { r1: 0.21 }); k.cyl(cx, y - 0.03, cz, 0.21, 0.03, BRONZE, 8); for (let q = 0; q < 8; q++) { const a = (q + 0.5) / 8 * Math.PI * 2; k.tube([cx + Math.cos(a) * 0.2, y, cz + Math.sin(a) * 0.2], [cx + Math.cos(a) * 0.215, y + 0.24, cz + Math.sin(a) * 0.215], 0.008, BRONZE, 3); }
     k.light(cx, y - 0.15, cz, P.TUNGSTEN, 3.4, 'bulb'); });   // (asArch: the validator knows flat ceilings only, not the vault they hang from)
