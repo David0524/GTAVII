@@ -150,8 +150,13 @@ loading's patch is in.
 
 ## Next steps, in order (oversight, 12-31)
 
-(in) KIT, small step 1, the crowd with small step 2. Then: vehicles fc837f1c5 (timing, corrected: frame -5.1%, main thread -0.6%) - shared materials for people (characters; hair's two repairs with it) - weather's half-size rain smear 7bf2b9e56 - map (engine's third batch, Herald, Garment, kit e8ff41dcc, interiors 960318eca; tests and WebGPU High pass) - LIGHT 75469d307 or newer (its cost is open) - sim d40a7ed20 with its lanes.bin - audio 799fde144 with narrative's hours for spoken lines, together - shops 61b92a6b6 or newer - 42nd St - Fifth 6ba45d279 - engine's next map with Greeley Square and Chelsea 7656a861e - Times Square 1e6fa070d with streets' ground north of W 46th.
-Small step 3 (322 to 354 MB less) in between. Kit 5ba1d1efe after the map. Then vegetation, weather, the four cutscenes.
+(in) KIT, small step 1, the crowd with small step 2, ladders repaired. Then, one at a time:
+1. crowd's clothing colors on Low (one commit to come) 2. vehicles fc837f1c5 (timing, corrected: frame -5.1%, main thread -0.6%) 3. shared materials for people (characters; hair's two repairs with it) 4. weather's half-size rain smear 7bf2b9e56
+5. MAP: engine's third batch, Herald, Garment, kit e8ff41dcc, interiors 960318eca 6. walls: rooms closed toward the next room, interiors aff9e5f8ae 7. LIGHT: baked light 75469d307 or newer, baked on the map (its cost is open) 8. sim d40a7ed20 with its lanes.bin
+9. STORY: one mission branch (mission play leads the merge), UI's shops, narrative, audio 799fde144; five missions are played on the joined build before it is pushed
+10. 42nd St 11. Fifth 12. streets' new road 13. Times Square 1e6fa070d with streets' ground north of W 46th 14. engine's next map with Garment's new fronts, exteriors 3, Greeley Square and Chelsea.
+Small step 3 (322 to 354 MB less) and kit 5ba1d1efe in between, after the map. Then vegetation, weather, the four cutscenes.
+Every step: the merge read with tools/integration/lostLines.py, all tests, New Games on WebGPU High and WebGL2 High and Low, and the hands run.
 Not to be taken: exteriors 1's new window panes (cfe203936, lost a side-by-side); gameplay 82a797134 and 3c1d288b2, any gameplay or UI state without 7e42f57c6 (F gets nobody out of a car).
 
 ## Waiting, not tied to an area
