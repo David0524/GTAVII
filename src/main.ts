@@ -2390,6 +2390,8 @@ async function main() {
     // his plate is empty and she sits beside him: she begins, he need not get up for it
     if (meal.at && lunch && meal.done && !lunchDue() && missions?.wantsMark?.key) missions.talkNow();
     if (!meal.at) return; const mv = Math.hypot(input.move.x, input.move.y) > 0.3 || input.pressed('jump') || input.pressed('use') || input.pressed('crouch');
+    // the talk over the empty plate is a film: he keeps his stool and the picture its place until it is over (for a moment the lens stood behind the wall, the house without its front: M12)
+    const A = missions?.active, talks = lunch && meal.done && !!A && `${A.def.id}#${A.idx - 1}` === lunchDone && A.def.objectives[A.idx]?.type === 'dialogue'; if (talks && (A.busy || uiRef.ui?.state === 'cutscene')) return;
     const rush = !!driving?.driving || mode !== 'onfoot' || uiRef.ui?.state === 'cutscene' || !!missions?.active?.busy || !!gp?.g.inFight || (!insideWhere && !mealAt?.out);
     for (const e of meal.update(dt, mv, () => !!gp?.g.counterMeal(mealAt!.shop, lunch ? PIE : undefined), rush)) {
       if (e.kind === 'plate') dishes(0); else if (e.kind === 'stage') dishes(e.n); else if (e.kind === 'bite') gp?.g.mealBite(e.share, lunch ? PIE : undefined);
