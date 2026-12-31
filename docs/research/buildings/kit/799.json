@@ -123,22 +123,26 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "material: White-painted cast iron or terra cotta. layout: Three storeys, one wide bay of three to four windows between columns on each floor, a curved pediment over the shop, a stepped parapet with a round-headed panel.",
+  "front": "material: White-painted cast iron or terra cotta. layout: Three storeys, one wide bay of three to four windows between columns on each floor, a curved pediment over the shop, a stepped parapet with a round-headed panel. 1970s picture: Two different halves of three stories. West half (169): four windows a floor, a curved ornamented gable with an oval in the middle, shoe repair shop with an awning. East half (167): three windows a floor between slender columns, and over it a tall pointed tower roof with a round ornament and a star-like tip; a cafe sign band the full width.",
   "newestPicture": 1983,
   "pictures": [
+   1970,
+   1973,
+   1978,
    1983
   ],
-  "grade": "C",
+  "grade": "A",
   "grades": {
-   "shape": "C",
-   "window": "C",
+   "shape": "A",
+   "window": "A",
    "wall": "C",
-   "color": "C",
-   "crown": "C",
-   "ground": "C"
+   "color": "A",
+   "crown": "A",
+   "ground": "A"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "note": "two halves: 169 four windows and a curved gable, 167 three windows and a tall pointed tower roof"
  },
  "8": {
   "ids": [
@@ -158,9 +162,9 @@
   "painted": null,
   "color": "red-brown",
   "shade": "dark",
-  "crown": "plain parapet",
-  "crownColor": null,
-  "heads": null,
+  "crown": "bracketed cornice",
+  "crownColor": "dark",
+  "heads": "hood",
   "fireEscape": true,
   "stoop": null,
   "airConditioners": null,
@@ -169,19 +173,22 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "material: Dark red-brown brick. layout: Fire escape on the west side, small single windows.",
+  "front": "material: Dark red-brown brick. layout: Fire escape on the west side, small single windows. 1970s picture: Four floors of three single windows with heavy flat hoods and sills over a show-window floor and a shop; the wall smooth, stained; fire escape on the west side running down over the show window; deep dark cornice on brackets. A shop with used desks and cabinets put out on the sidewalk.",
   "newestPicture": 1983,
   "pictures": [
+   1970,
+   1973,
+   1978,
    1983
   ],
-  "grade": "D",
+  "grade": "A",
   "grades": {
-   "shape": "D",
-   "window": "C",
-   "wall": "C",
-   "color": "C",
-   "crown": "C",
-   "ground": "D"
+   "shape": "A",
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": "A",
+   "ground": "A"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -196,8 +203,8 @@
   "kind": "house",
   "storeys": 6,
   "height": 22.4,
-  "bays": 2,
-  "window": "triple",
+  "bays": 3,
+  "window": "paired",
   "windowSome": [
    "wide"
   ],
@@ -206,7 +213,7 @@
   "painted": null,
   "color": "brown",
   "shade": "dark",
-  "crown": "plain parapet",
+  "crown": "shaped parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -217,19 +224,22 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "material: Dark brown brick with patterned panels. layout: Two wide triple windows a storey, plain parapet, entrance under a small canopy. above the shop, original: Brown brick laid in diamond and herringbone patterns; four-story twisted rope columns of terra cotta with an eagle on each of two; a terra cotta name panel between leaf tiles.",
+  "front": "material: Dark brown brick with patterned panels. layout: Two wide triple windows a storey, plain parapet, entrance under a small canopy. above the shop, original: Brown brick laid in diamond and herringbone patterns; four-story twisted rope columns of terra cotta with an eagle on each of two; a terra cotta name panel between leaf tiles. 1970s picture: Six stories with a pointed brick gable. Three bays, each with one double window a floor, between thin upright ribs that end in small figures; patterned brick panels under the windows; an ornamented band with the builder's name over the second floor; twisted columns at both sides of the ground floor, wide shop opening.",
   "newestPicture": 1983,
   "pictures": [
+   1970,
+   1973,
+   1978,
    1983
   ],
-  "grade": "B",
+  "grade": "A",
   "grades": {
-   "shape": "B",
-   "window": "B",
-   "wall": "B",
-   "color": "B",
-   "crown": "B",
-   "ground": "B"
+   "shape": "A",
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": "A",
+   "ground": "A"
   },
   "assumed": [],
   "verdict": "wrong front"

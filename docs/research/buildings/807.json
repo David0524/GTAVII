@@ -387,9 +387,10 @@
   "front": {
    "west31st": "Three-bay loft, three windows to a bay. Three-story stone base with pilasters and a cornice, brick shaft, two-story top with stone pilasters between cornices, penthouse.",
    "west32nd": "The same three-part design on W 32nd. A green copper three-level skybridge to Gimbels leaves the east bay at floors 10 to 12.",
-   "cornice": "Shallow stone cornice above floor 13, projecting metal cornice at floor 15"
+   "cornice": "Shallow stone cornice above floor 13, projecting metal cornice at floor 15",
+   "1976 picture": "Over the low houses of W 32nd the whole west wall is seen: dark gray-brown brick, small windows in rows, the name of the department store painted in white along the top and down both edges, half worn away."
   },
-  "sides": "East wall in plain brick with a painted Gimbels sign.",
+  "sides": "west: dark gray-brown brick with worn white painted store names along the top and down both edges (1976)",
   "shops1974": [
    {
     "what": "Gimbel Brothers offices",
@@ -422,6 +423,14 @@
     "date": "about 2021",
     "shows": "The skybridge and the front beside it",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://seeoldnyc.com/manhattan-1970s-colored-photos/",
+    "archive": "See Old NYC, 1970s in color",
+    "callNumber": "No. 35 on the page",
+    "date": "1976 (page caption)",
+    "shows": "Along W 32nd Street eastward from Seventh Avenue: the south side to the Gimbels bridge",
+    "rights": "photographer's or archive's copyright; study only"
    }
   ],
   "records": [
@@ -430,7 +439,7 @@
     "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf"
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [],
   "verdict": "wrong front",
   "verdictWhy": "The game draws all 16 floors in smooth limestone, 6 bays. Real: brick shaft between a stone base and stone top, 3 wide bays; the skybridge over W 32nd should also be there.",
@@ -716,9 +725,10 @@
   "footprint": null,
   "use": "Offices over shops",
   "front": {
-   "west32nd": "Modern or refaced front: flat gray bands alternating with strip windows, a shop with a dark sign band."
+   "west32nd": "Modern or refaced front: flat gray bands alternating with strip windows, a shop with a dark sign band.",
+   "1976 picture": "Dark brick loft of seven stories with wide windows. On the bare west wall, high up, a painted camera shop advertisement: a wide band at the roof and a narrow field under it, red, blue and black letters on cream, with an orange arrow below. Orange and white camera signs over the sidewalk. The pale flat front of the 1980s picture came later."
   },
-  "sides": null,
+  "sides": "west: bare dark brick with a painted camera advertisement (1976)",
   "shops1974": [],
   "changes": "",
   "photos": [
@@ -729,10 +739,18 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://seeoldnyc.com/manhattan-1970s-colored-photos/",
+    "archive": "See Old NYC, 1970s in color",
+    "callNumber": "No. 35 on the page",
+    "date": "1976 (page caption)",
+    "shows": "Along W 32nd Street eastward from Seventh Avenue: the south side to the Gimbels bridge",
+    "rights": "photographer's or archive's copyright; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
    "Whether the flat banded front was there in 1974"
   ],
@@ -758,7 +776,8 @@
   "footprint": null,
   "use": "Shops",
   "front": {
-   "west32nd": "Two stories of dark brown brick with three tall upper windows, a plain brick parapet with a little corbelling; low neighbor shop front to the east in the same picture."
+   "west32nd": "Two stories of dark brown brick with three tall upper windows, a plain brick parapet with a little corbelling; low neighbor shop front to the east in the same picture.",
+   "1976 picture": "Low dark front. Along the shops of 138 to 142: a tall upright RESTAURANT sign in white letters, a square pub sign framed with bulbs, a red and white curved canopy of a Chinese restaurant."
   },
   "sides": null,
   "shops1974": [],
@@ -771,10 +790,18 @@
     "date": "1983-88",
     "shows": "Both shop fronts",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://seeoldnyc.com/manhattan-1970s-colored-photos/",
+    "archive": "See Old NYC, 1970s in color",
+    "callNumber": "No. 35 on the page",
+    "date": "1976 (page caption)",
+    "shows": "Along W 32nd Street eastward from Seventh Avenue: the south side to the Gimbels bridge",
+    "rights": "photographer's or archive's copyright; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
    "Which part of the picture is which house number"
   ],
@@ -800,7 +827,8 @@
   "footprint": null,
   "use": "Lofts over a shop",
   "front": {
-   "west32nd": "Very narrow dark brick house, two windows and an air vent on the top floors, stepped flat top."
+   "west32nd": "Very narrow dark brick house, two windows and an air vent on the top floors, stepped flat top.",
+   "1976 picture": "Dark narrow house with fire escapes, taller than both neighbors."
   },
   "sides": null,
   "shops1974": [],
@@ -813,10 +841,18 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://seeoldnyc.com/manhattan-1970s-colored-photos/",
+    "archive": "See Old NYC, 1970s in color",
+    "callNumber": "No. 35 on the page",
+    "date": "1976 (page caption)",
+    "shows": "Along W 32nd Street eastward from Seventh Avenue: the south side to the Gimbels bridge",
+    "rights": "photographer's or archive's copyright; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
    "The tax record says 3 stories"
   ],
@@ -842,7 +878,8 @@
   "footprint": null,
   "use": "Shop",
   "front": {
-   "west32nd": "Cream stone or terracotta front: three round-arched windows upstairs under a tiled or bracketed cornice, a wide shop opening below."
+   "west32nd": "Cream stone or terracotta front: three round-arched windows upstairs under a tiled or bracketed cornice, a wide shop opening below.",
+   "1976 picture": "Cream two-story front with a low sloping tile roof edge; three round-arched windows close together upstairs, one large dark opening below; a white sign board of the church in W 31st on a bracket."
   },
   "sides": null,
   "shops1974": [],
@@ -855,10 +892,18 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://seeoldnyc.com/manhattan-1970s-colored-photos/",
+    "archive": "See Old NYC, 1970s in color",
+    "callNumber": "No. 35 on the page",
+    "date": "1976 (page caption)",
+    "shows": "Along W 32nd Street eastward from Seventh Avenue: the south side to the Gimbels bridge",
+    "rights": "photographer's or archive's copyright; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [],
   "verdict": "wrong front",
   "verdictWhy": "Two stories as in the game. The game draws two bays of painted brick and terracotta; real: a pale front with three arched windows.",

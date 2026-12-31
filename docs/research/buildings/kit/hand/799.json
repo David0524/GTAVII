@@ -213,11 +213,13 @@
   "bays": 4,
   "color": "white",
   "crown": "shaped parapet",
+  "grade": "A",
   "grade.color": "C",
-  "grade.crown": "C",
-  "grade.shape": "C",
+  "grade.crown": "A",
+  "grade.shape": "A",
   "grade.wall": "C",
-  "grade.window": "C",
+  "grade.window": "A",
+  "note": "two halves: 169 four windows and a curved gable, 167 three windows and a tall pointed tower roof",
   "shade": "light",
   "wall": "limestone",
   "window": "single"
@@ -291,15 +293,26 @@
  "8": {
   "bays": 3,
   "color": "red-brown",
-  "crown": "plain parapet",
+  "crown": "bracketed cornice",
   "fireEscape": true,
+  "grade": "A",
   "grade.color": "C",
-  "grade.crown": "C",
-  "grade.shape": "D",
+  "grade.crown": "A",
+  "grade.shape": "A",
   "grade.wall": "C",
-  "grade.window": "C",
+  "grade.window": "A",
+  "heads": "hood",
   "shade": "dark",
   "wall": "brick",
   "window": "single"
+ },
+ "9": {
+  "bays": 3,
+  "crown": "shaped parapet",
+  "grade": "A",
+  "grade.crown": "A",
+  "grade.shape": "A",
+  "grade.window": "A",
+  "window": "paired"
  }
 }

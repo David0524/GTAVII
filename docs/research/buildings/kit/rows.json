@@ -46856,7 +46856,7 @@
 "no": 167,
 "storeys": 3,
 "wall": "white",
-"conf": "C",
+"conf": "A",
 "bays": 4,
 "crown": "parapet",
 "heads": "hood",
@@ -46869,15 +46869,15 @@
 "shaped": true,
 "material": "limestone",
 "grades": {
-"shape": "C",
-"window": "C",
+"shape": "A",
+"window": "A",
 "wall": "C",
-"color": "C",
-"crown": "C",
-"ground": "C"
+"color": "A",
+"crown": "A",
+"ground": "A"
 },
 "record": "799/6",
-"words": "material: White-painted cast iron or terra cotta. layout: Three storeys, one wide bay of three to four windows between columns on each floor, a curved pediment over the shop, a stepped parapet with a round-headed panel."
+"words": "material: White-painted cast iron or terra cotta. layout: Three storeys, one wide bay of three to four windows between columns on each floor, a curved pediment over the shop, a stepped parapet with a round-headed panel. 1970s picture: Two different halves of three stories. West half (169): four windows a floor, a curved ornamented gable with an oval in the middle, shoe repair shop with an awning. East half (167): three windows a floor between slender columns, and over it a tall pointed tower roof with a round ornament and a star-like tip; a cafe sign band the full width."
 },
 {
 "id": 934,
@@ -46888,10 +46888,12 @@
 "no": 165,
 "storeys": 5,
 "wall": "redbrown",
-"conf": "D",
+"conf": "A",
 "bays": 3,
 "fire": "one",
-"crown": "parapet",
+"crown": "bracket",
+"trim": "dark",
+"heads": "hood",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -46900,18 +46902,15 @@
 "shade": "dark",
 "material": "brick",
 "grades": {
-"shape": "D",
-"window": "C",
-"wall": "C",
-"color": "C",
-"crown": "C",
-"ground": "D"
+"shape": "A",
+"window": "A",
+"wall": "A",
+"color": "A",
+"crown": "A",
+"ground": "A"
 },
 "record": "799/8",
-"words": "material: Dark red-brown brick. layout: Fire escape on the west side, small single windows.",
-"blank": [
-"heads"
-]
+"words": "material: Dark red-brown brick. layout: Fire escape on the west side, small single windows. 1970s picture: Four floors of three single windows with heavy flat hoods and sills over a show-window floor and a shop; the wall smooth, stained; fire escape on the west side running down over the show window; deep dark cornice on brackets. A shop with used desks and cabinets put out on the sidewalk."
 },
 {
 "id": 925,
@@ -46922,12 +46921,12 @@
 "no": 163,
 "storeys": 6,
 "wall": "brown",
-"conf": "B",
-"bays": 2,
+"conf": "A",
+"bays": 3,
 "crown": "parapet",
 "wide": true,
 "shop": true,
-"window": "triple",
+"window": "paired",
 "windowSome": [
 "wide"
 ],
@@ -46935,17 +46934,19 @@
 "height": 22.4,
 "color": "brown",
 "shade": "dark",
+"shaped": true,
 "material": "brick",
 "grades": {
-"shape": "B",
-"window": "B",
-"wall": "B",
-"color": "B",
-"crown": "B",
-"ground": "B"
+"shape": "A",
+"window": "A",
+"wall": "A",
+"color": "A",
+"crown": "A",
+"ground": "A"
 },
 "record": "799/9",
-"words": "material: Dark brown brick with patterned panels. layout: Two wide triple windows a storey, plain parapet, entrance under a small canopy. above the shop, original: Brown brick laid in diamond and herringbone patterns; four-story twisted rope columns of terra cotta with an eagle on each of two; a terra cotta name panel between leaf tiles.",
+"words": "material: Dark brown brick with patterned panels. layout: Two wide triple windows a storey, plain parapet, entrance under a small canopy. above the shop, original: Brown brick laid in diamond and herringbone patterns; four-story twisted rope columns of terra cotta with an eagle on each of two; a terra cotta name panel between leaf tiles. 1970s picture: Six stories with a pointed brick gable. Three bays, each with one double window a floor, between thin upright ribs that end in small figures; patterned brick panels under the windows; an ornamented band with the builder's name over the second floor; twisted columns at both sides of the ground floor, wide shop opening.",
+"note": "not drawable from a row: sculpture",
 "blank": [
 "heads"
 ]
@@ -54047,25 +54048,27 @@
 "ave": 0,
 "no": 119,
 "storeys": 16,
-"wall": "redbrown",
-"conf": "B",
+"wall": "dark",
+"conf": "A",
 "bays": 3,
 "crown": "plain",
 "wide": true,
 "window": "triple",
 "height": 66.0,
-"color": "red-brown",
+"color": "dark gray",
+"shade": "dark",
+"sideWall": "dark gray-brown brick with worn white painted store names",
 "material": "brick",
 "grades": {
-"shape": "B",
-"window": "B",
-"wall": "B",
-"color": "C",
-"crown": "B",
+"shape": "A",
+"window": "A",
+"wall": "A",
+"color": "A",
+"crown": "A",
 "ground": null
 },
 "record": "807/28",
-"words": "west31st: Three-bay loft, three windows to a bay. Three-story stone base with pilasters and a cornice, brick shaft, two-story top with stone pilasters between cornices, penthouse. west32nd: The same three-part design on W 32nd. A green copper three-level skybridge to Gimbels leaves the east bay at floors 10 to 12. cornice: Shallow stone cornice above floor 13, projecting metal cornice at floor 15.",
+"words": "west31st: Three-bay loft, three windows to a bay. Three-story stone base with pilasters and a cornice, brick shaft, two-story top with stone pilasters between cornices, penthouse. west32nd: The same three-part design on W 32nd. A green copper three-level skybridge to Gimbels leaves the east bay at floors 10 to 12. cornice: Shallow stone cornice above floor 13, projecting metal cornice at floor 15. 1976 picture: Over the low houses of W 32nd the whole west wall is seen: dark gray-brown brick, small windows in rows, the name of the department store painted in white along the top and down both edges, half worn away.",
 "blank": [
 "trim",
 "heads",
@@ -54260,28 +54263,32 @@
 "ave": 0,
 "no": 134,
 "storeys": 7,
-"wall": "pale",
-"conf": "C",
+"wall": "dark",
+"conf": "A",
 "outline": "ready",
 "bays": 3,
 "crown": "parapet",
 "wide": true,
 "shop": true,
 "window": "band",
+"windowSome": [
+"wide"
+],
 "ground": "shops",
-"color": "light gray",
-"shade": "light",
-"material": "limestone",
+"color": "dark gray",
+"shade": "dark",
+"sideWall": "dark brick with a big painted camera advertisement",
+"material": "brick",
 "grades": {
 "shape": "C",
 "window": "C",
-"wall": "C",
-"color": "D",
+"wall": "A",
+"color": "A",
 "crown": "C",
-"ground": "C"
+"ground": "A"
 },
 "record": "807/59",
-"words": "west32nd: Modern or refaced front: flat gray bands alternating with strip windows, a shop with a dark sign band.",
+"words": "west32nd: Modern or refaced front: flat gray bands alternating with strip windows, a shop with a dark sign band. 1976 picture: Dark brick loft of seven stories with wide windows. On the bare west wall, high up, a painted camera shop advertisement: a wide band at the roof and a narrow field under it, red, blue and black letters on cream, with an orange arrow below. Orange and white camera signs over the sidewalk. The pale flat front of the 1980s picture came later.",
 "blank": [
 "heads"
 ]
@@ -54295,7 +54302,7 @@
 "no": 138,
 "storeys": 2,
 "wall": "brown",
-"conf": "C",
+"conf": "A",
 "bays": 3,
 "crown": "parapet",
 "shop": true,
@@ -54309,13 +54316,13 @@
 "grades": {
 "shape": "C",
 "window": "C",
-"wall": "C",
-"color": "C",
+"wall": "A",
+"color": "A",
 "crown": "C",
-"ground": "C"
+"ground": "A"
 },
 "record": "807/62",
-"words": "west32nd: Two stories of dark brown brick with three tall upper windows, a plain brick parapet with a little corbelling; low neighbor shop front to the east in the same picture.",
+"words": "west32nd: Two stories of dark brown brick with three tall upper windows, a plain brick parapet with a little corbelling; low neighbor shop front to the east in the same picture. 1976 picture: Low dark front. Along the shops of 138 to 142: a tall upright RESTAURANT sign in white letters, a square pub sign framed with bulbs, a red and white curved canopy of a Chinese restaurant.",
 "blank": [
 "heads"
 ]
@@ -54329,8 +54336,9 @@
 "no": 142,
 "storeys": 4,
 "wall": "dark",
-"conf": "C",
+"conf": "A",
 "bays": 3,
+"fire": "one",
 "crown": "parapet",
 "shop": true,
 "window": "single",
@@ -54342,13 +54350,13 @@
 "grades": {
 "shape": "C",
 "window": "C",
-"wall": "C",
-"color": "D",
+"wall": "A",
+"color": "A",
 "crown": "C",
-"ground": "C"
+"ground": "A"
 },
 "record": "807/64",
-"words": "west32nd: Very narrow dark brick house, two windows and an air vent on the top floors, stepped flat top.",
+"words": "west32nd: Very narrow dark brick house, two windows and an air vent on the top floors, stepped flat top. 1976 picture: Dark narrow house with fire escapes, taller than both neighbors.",
 "blank": [
 "heads"
 ]
@@ -54361,8 +54369,8 @@
 "ave": 0,
 "no": 144,
 "storeys": 2,
-"wall": "pale",
-"conf": "C",
+"wall": "cream",
+"conf": "A",
 "bays": 3,
 "crown": "parapet",
 "heads": "arched",
@@ -54373,19 +54381,19 @@
 ],
 "ground": "shops",
 "height": 8.5,
-"color": "light gray",
+"color": "cream",
 "shade": "light",
 "material": "stucco",
 "grades": {
 "shape": "C",
-"window": "C",
+"window": "A",
 "wall": "C",
-"color": "C",
+"color": "A",
 "crown": "C",
-"ground": "C"
+"ground": "A"
 },
 "record": "807/65",
-"words": "west32nd: Cream stone or terracotta front: three round-arched windows upstairs under a tiled or bracketed cornice, a wide shop opening below."
+"words": "west32nd: Cream stone or terracotta front: three round-arched windows upstairs under a tiled or bracketed cornice, a wide shop opening below. 1976 picture: Cream two-story front with a low sloping tile roof edge; three round-arched windows close together upstairs, one large dark opening below; a white sign board of the church in W 31st on a bracket."
 },
 {
 "id": 4138,

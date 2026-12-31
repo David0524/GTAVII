@@ -105,7 +105,8 @@
   "use": "Shop, workshops above",
   "front": {
    "material": "White-painted cast iron or terra cotta",
-   "layout": "Three storeys, one wide bay of three to four windows between columns on each floor, a curved pediment over the shop, a stepped parapet with a round-headed panel"
+   "layout": "Three storeys, one wide bay of three to four windows between columns on each floor, a curved pediment over the shop, a stepped parapet with a round-headed panel",
+   "1970s picture": "Two different halves of three stories. West half (169): four windows a floor, a curved ornamented gable with an oval in the middle, shoe repair shop with an awning. East half (167): three windows a floor between slender columns, and over it a tall pointed tower roof with a round ornament and a star-like tip; a cafe sign band the full width."
   },
   "sides": "Brown brick side wall of the corner house at the west.",
   "shops1974": [],
@@ -118,14 +119,20 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://seeoldnyc.com/manhattan-1973-edmund-gillon/",
+    "archive": "See Old NYC, pictures by Edmund V. Gillon",
+    "callNumber": "No. 56 on the page",
+    "date": "1970s (the page says 1973, but it says so of every picture, also of one that must be from 1978)",
+    "shows": "Straight on: five houses in a row, 161 to 171, sharp, black and white",
+    "rights": "photographer's or archive's copyright; study only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
-  ],
+  "confidence": "A",
+  "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "Height right; the front is a small ornamental one, not a plain shop.",
+  "verdictWhy": "Height right; the front is a small ornamental one, not a plain shop. The tall pointed tower over the east half is missing from the older description.",
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
@@ -147,7 +154,8 @@
   "use": "Tenement over a shop",
   "front": {
    "material": "Dark red-brown brick",
-   "layout": "Fire escape on the west side, small single windows"
+   "layout": "Fire escape on the west side, small single windows",
+   "1970s picture": "Four floors of three single windows with heavy flat hoods and sills over a show-window floor and a shop; the wall smooth, stained; fire escape on the west side running down over the show window; deep dark cornice on brackets. A shop with used desks and cabinets put out on the sidewalk."
   },
   "sides": "-",
   "shops1974": [],
@@ -160,15 +168,20 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://seeoldnyc.com/manhattan-1973-edmund-gillon/",
+    "archive": "See Old NYC, pictures by Edmund V. Gillon",
+    "callNumber": "No. 56 on the page",
+    "date": "1970s (the page says 1973, but it says so of every picture, also of one that must be from 1978)",
+    "shows": "Straight on: five houses in a row, 161 to 171, sharp, black and white",
+    "rights": "photographer's or archive's copyright; study only"
    }
   ],
-  "confidence": "D",
-  "openQuestions": [
-   "Mostly hidden by a tree and shade",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
-  ],
+  "confidence": "A",
+  "openQuestions": [],
   "verdict": "wrong front",
-  "verdictWhy": "Rhythm only guessed.",
+  "verdictWhy": "Rhythm only guessed. Bays now counted in a picture of the 1970s.",
   "grade": 2,
   "visibility": null
  },
@@ -190,7 +203,8 @@
   "front": {
    "material": "Dark brown brick with patterned panels",
    "layout": "Two wide triple windows a storey, plain parapet, entrance under a small canopy",
-   "above the shop, original": "Brown brick laid in diamond and herringbone patterns; four-story twisted rope columns of terra cotta with an eagle on each of two; a terra cotta name panel between leaf tiles."
+   "above the shop, original": "Brown brick laid in diamond and herringbone patterns; four-story twisted rope columns of terra cotta with an eagle on each of two; a terra cotta name panel between leaf tiles.",
+   "1970s picture": "Six stories with a pointed brick gable. Three bays, each with one double window a floor, between thin upright ribs that end in small figures; patterned brick panels under the windows; an ornamented band with the builder's name over the second floor; twisted columns at both sides of the ground floor, wide shop opening."
   },
   "sides": "-",
   "shops1974": [
@@ -208,15 +222,22 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://seeoldnyc.com/manhattan-1973-edmund-gillon/",
+    "archive": "See Old NYC, pictures by Edmund V. Gillon",
+    "callNumber": "No. 56 on the page",
+    "date": "1970s (the page says 1973, but it says so of every picture, also of one that must be from 1978)",
+    "shows": "Straight on: five houses in a row, 161 to 171, sharp, black and white",
+    "rights": "photographer's or archive's copyright; study only"
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [
-   "The number of storeys is from the tax record; it cannot be counted in the photograph",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "The number of storeys is from the tax record; it cannot be counted in the photograph"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Storeys right.",
+  "verdictWhy": "Storeys right. The top is a gable, not a flat parapet: corrected December 31, 2026.",
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",

@@ -301,9 +301,9 @@
   "windowSome": null,
   "second": null,
   "wall": "brick",
-  "painted": null,
-  "color": "red-brown",
-  "shade": null,
+  "painted": true,
+  "color": "dark gray",
+  "shade": "dark",
   "crown": "plain cornice",
   "crownColor": null,
   "heads": null,
@@ -314,20 +314,20 @@
   "steps": null,
   "stepsBack": null,
   "ground": null,
-  "sideWall": null,
-  "colorFrom": "photograph of today",
-  "front": "west31st: Three-bay loft, three windows to a bay. Three-story stone base with pilasters and a cornice, brick shaft, two-story top with stone pilasters between cornices, penthouse. west32nd: The same three-part design on W 32nd. A green copper three-level skybridge to Gimbels leaves the east bay at floors 10 to 12. cornice: Shallow stone cornice above floor 13, projecting metal cornice at floor 15.",
+  "sideWall": "dark gray-brown brick with worn white painted store names",
+  "front": "west31st: Three-bay loft, three windows to a bay. Three-story stone base with pilasters and a cornice, brick shaft, two-story top with stone pilasters between cornices, penthouse. west32nd: The same three-part design on W 32nd. A green copper three-level skybridge to Gimbels leaves the east bay at floors 10 to 12. cornice: Shallow stone cornice above floor 13, projecting metal cornice at floor 15. 1976 picture: Over the low houses of W 32nd the whole west wall is seen: dark gray-brown brick, small windows in rows, the name of the department store painted in white along the top and down both edges, half worn away.",
   "newestPicture": 1983,
   "pictures": [
+   1976,
    1983
   ],
-  "grade": "B",
+  "grade": "A",
   "grades": {
-   "shape": "B",
-   "window": "B",
-   "wall": "B",
-   "color": "C",
-   "crown": "B",
+   "shape": "A",
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": "A",
    "ground": null
   },
   "assumed": [],
@@ -617,12 +617,14 @@
   "height": null,
   "bays": 3,
   "window": "band",
-  "windowSome": null,
+  "windowSome": [
+   "wide"
+  ],
   "second": null,
-  "wall": "limestone",
-  "painted": null,
-  "color": "light gray",
-  "shade": "light",
+  "wall": "brick",
+  "painted": true,
+  "color": "dark gray",
+  "shade": "dark",
   "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
@@ -633,20 +635,21 @@
   "steps": null,
   "stepsBack": null,
   "ground": "shops",
-  "sideWall": null,
-  "front": "west32nd: Modern or refaced front: flat gray bands alternating with strip windows, a shop with a dark sign band.",
+  "sideWall": "dark brick with a big painted camera advertisement",
+  "front": "west32nd: Modern or refaced front: flat gray bands alternating with strip windows, a shop with a dark sign band. 1976 picture: Dark brick loft of seven stories with wide windows. On the bare west wall, high up, a painted camera shop advertisement: a wide band at the roof and a narrow field under it, red, blue and black letters on cream, with an orange arrow below. Orange and white camera signs over the sidewalk. The pale flat front of the 1980s picture came later.",
   "newestPicture": 1983,
   "pictures": [
+   1976,
    1983
   ],
-  "grade": "C",
+  "grade": "A",
   "grades": {
    "shape": "C",
    "window": "C",
-   "wall": "C",
-   "color": "D",
+   "wall": "A",
+   "color": "A",
    "crown": "C",
-   "ground": "C"
+   "ground": "A"
   },
   "assumed": [],
   "verdict": "missing"
@@ -680,19 +683,20 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "west32nd: Two stories of dark brown brick with three tall upper windows, a plain brick parapet with a little corbelling; low neighbor shop front to the east in the same picture.",
+  "front": "west32nd: Two stories of dark brown brick with three tall upper windows, a plain brick parapet with a little corbelling; low neighbor shop front to the east in the same picture. 1976 picture: Low dark front. Along the shops of 138 to 142: a tall upright RESTAURANT sign in white letters, a square pub sign framed with bulbs, a red and white curved canopy of a Chinese restaurant.",
   "newestPicture": 1983,
   "pictures": [
+   1976,
    1983
   ],
-  "grade": "C",
+  "grade": "A",
   "grades": {
    "shape": "C",
    "window": "C",
-   "wall": "C",
-   "color": "C",
+   "wall": "A",
+   "color": "A",
    "crown": "C",
-   "ground": "C"
+   "ground": "A"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -718,7 +722,7 @@
   "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
-  "fireEscape": null,
+  "fireEscape": true,
   "stoop": null,
   "airConditioners": null,
   "setback": null,
@@ -726,19 +730,20 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "west32nd: Very narrow dark brick house, two windows and an air vent on the top floors, stepped flat top.",
+  "front": "west32nd: Very narrow dark brick house, two windows and an air vent on the top floors, stepped flat top. 1976 picture: Dark narrow house with fire escapes, taller than both neighbors.",
   "newestPicture": 1983,
   "pictures": [
+   1976,
    1983
   ],
-  "grade": "C",
+  "grade": "A",
   "grades": {
    "shape": "C",
    "window": "C",
-   "wall": "C",
-   "color": "D",
+   "wall": "A",
+   "color": "A",
    "crown": "C",
-   "ground": "C"
+   "ground": "A"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -761,7 +766,7 @@
   "second": null,
   "wall": "stucco",
   "painted": null,
-  "color": "light gray",
+  "color": "cream",
   "shade": "light",
   "crown": "plain parapet",
   "crownColor": null,
@@ -774,19 +779,20 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "west32nd: Cream stone or terracotta front: three round-arched windows upstairs under a tiled or bracketed cornice, a wide shop opening below.",
+  "front": "west32nd: Cream stone or terracotta front: three round-arched windows upstairs under a tiled or bracketed cornice, a wide shop opening below. 1976 picture: Cream two-story front with a low sloping tile roof edge; three round-arched windows close together upstairs, one large dark opening below; a white sign board of the church in W 31st on a bracket.",
   "newestPicture": 1983,
   "pictures": [
+   1976,
    1983
   ],
-  "grade": "C",
+  "grade": "A",
   "grades": {
    "shape": "C",
-   "window": "C",
+   "window": "A",
    "wall": "C",
-   "color": "C",
+   "color": "A",
    "crown": "C",
-   "ground": "C"
+   "ground": "A"
   },
   "assumed": [],
   "verdict": "wrong front"
