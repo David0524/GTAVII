@@ -3,7 +3,7 @@
  *  - load(streets) once; update(dt, listener) every frame from the camera (velocity for Doppler);
  *  - world feeds: setClock(minutes, date), setWeather; the sim for traffic and crowd sound;
  *  - settings: the UI's volume keys onto the buses (squared taper is inside audio);
- *  - suspend while a menu holds the game, resume on play.
+ *  - while a menu holds the game its sound stands still, and the city goes on softly (audio/ui/menu.ts).
  * The context unlocks itself on the first user gesture (iOS); the title's first tap is that gesture.
  */
 import * as THREE from 'three/webgpu';
@@ -68,7 +68,7 @@ export function createAudio(o: { quality: QualityName; streets: unknown; sim: Si
     audio,
     update(dt, camera, w, held, who) {
       if (!loaded) return;
-      if (held !== suspended) { suspended = held; if (held) audio.suspend(); else audio.resume(); }
+      if (held !== suspended) { suspended = held; audio.holdForMenu(held); }
       if (held) return;
       if ((clockT -= dt) <= 0) { clockT = 1; if (audio.debug.ambience) audio.debug.ambience.autoThunder = false; audio.setClock(w.minutes, w.date); audio.setWeather(w.weather, weather.intensity); }
       const [ex, ez] = earsAt(camera.position, who), p = ear.set(ex, camera.position.y, ez);
