@@ -7358,6 +7358,62 @@
    "found": "",
    "link": "",
    "query": "\"Waiter Number Two\" film title"
+  },
+  {
+   "name": "HAT IN HAND",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Hat in Hand\" New York, any trade",
+   "query2": "\"Hat in Hand\" hat store"
+  },
+  {
+   "name": "OTHER SHOE",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Other Shoe\" New York, any trade",
+   "query2": "\"Other Shoe\" shoe store"
+  },
+  {
+   "name": "ALMOST QUIT",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Almost Quit\" New York, any trade",
+   "query2": "\"Almost Quit\" pipe tobacco shop"
+  },
+  {
+   "name": "NEARLY YOURS",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Nearly Yours\" New York, any trade",
+   "query2": "\"Nearly Yours\" shirtmaker OR clothing shop"
+  },
+  {
+   "name": "GO ON THEN",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Go On Then\" New York, any trade",
+   "query2": "\"Go On Then\" travel agency"
+  },
+  {
+   "name": "DEAR SIR OR",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Dear Sir Or\" New York, any trade",
+   "query2": "\"Dear Sir Or\" stationery shop name"
+  },
+  {
+   "name": "SHE HAS ONE",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"She Has One\" New York, any trade",
+   "query2": "\"She Has One\" gift shop name"
   }
  ]
 }

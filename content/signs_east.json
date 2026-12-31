@@ -1941,6 +1941,36 @@
    "days": "mon-fri"
   },
   {
+   "id": "shopsign.east_dear_sir_or",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "389 Fifth Avenue",
+   "trade": "stationery",
+   "sure": "assumed",
+   "sign": "DEAR SIR OR",
+   "window": "STATIONERY / MADAM, TOO",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_she_has_one",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "391 Fifth Avenue",
+   "trade": "gifts",
+   "sure": "assumed",
+   "sign": "SHE HAS ONE",
+   "window": "GIFTS / GET TWO",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
    "id": "shopsign.east_never_sweats",
    "builder": "exteriors 6",
    "mapIds": [
@@ -1996,6 +2026,81 @@
    "sure": "assumed",
    "sign": "BREAK THEM IN",
    "window": "LADIES' SHOES · BANDAGES",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_hat_in_hand",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "420 Lexington Avenue, E 43rd to E 44th St",
+   "trade": "hats",
+   "sure": "assumed",
+   "sign": "HAT IN HAND",
+   "window": "HATS",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_other_shoe",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "122 East 42nd Street, Lexington side",
+   "trade": "shoes",
+   "sure": "assumed",
+   "sign": "OTHER SHOE",
+   "window": "SHOES / SOLD IN PAIRS",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_almost_quit",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "122 East 42nd Street, 42nd St side",
+   "trade": "pipes and tobacco",
+   "sure": "assumed",
+   "sign": "ALMOST QUIT",
+   "window": "PIPES / TOBACCO",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_nearly_yours",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "60 East 42nd Street, 42nd St side",
+   "trade": "shirtmaker",
+   "sure": "assumed",
+   "sign": "NEARLY YOURS",
+   "window": "SHIRTMAKER / TWO FITTINGS",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_go_on_then",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "60 East 42nd Street, 42nd St side",
+   "trade": "travel agency",
+   "sure": "assumed",
+   "sign": "GO ON THEN",
+   "window": "TRAVEL / ONE WAY OR BOTH",
    "hours": [
     "09:30",
     "18:00"
