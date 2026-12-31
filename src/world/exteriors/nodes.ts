@@ -432,7 +432,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const v1: N = vein(P.x.mul(0.55).add(P.y.mul(0.8)).add(w), 0.09).mul(smoothstep(0.35, 0.75, c2)), v2: N = vein(P.x.mul(1.7).sub(P.y.mul(1.1)).add(w.mul(1.6)), 0.028).mul(smoothstep(0.3, 0.7, vn(P.mul(1.4).add(43))));
     const stone: N = mix(mix(vc.mul(c1.mul(0.5).add(0.72)).mul(c2.mul(0.3).add(0.85)), vc.mul(vec3(1.25, 0.62, 0.42)), v1.mul(0.7)), vc.mul(1.7).add(0.05), v2.mul(0.75)), slab: N = smoothstep(0.012, 0.004, min(abs(fract(P.x.div(1.55)).sub(0.5)).mul(1.55), abs(fract(P.y.div(2.4)).sub(0.5)).mul(2.4))).mul(0.45);
     // the luminous ceiling lies in every polished face: on the floor in full, broken by the terrazzo's grain, on the walls as a sheen toward the top
-    const sheen: N = vec3(1.2, 1.12, 0.94).mul(F).mul(mix(float(0.35), vn(P.mul(6)).mul(0.25).add(0.8), up)), inside: N = mix(stone.mul(float(1).sub(slab)), vc.mul(vn(P.mul(55)).mul(0.35).add(0.82)), up).add(sheen.mul(mix(float(0.6), float(1), ctx.lightsOn)));
+    const sheen: N = vec3(1.2, 1.12, 0.94).mul(F).mul(mix(float(0.35), vn(P.mul(6)).mul(0.25).add(0.8), up)), inside: N = mix(stone.mul(float(1).sub(slab)), stone.mul(vn(P.mul(55)).mul(0.2).add(0.92)), up).add(sheen.mul(mix(float(0.6), float(1), ctx.lightsOn)));
     const brush: N = vn(vec2(q.x.mul(9), q.y.mul(140))).sub(0.5), speck: N = step(0.86, vn(q.mul(160))).mul(smoothstep(9, 2, positionWorld.sub(cameraPosition).length()));
     const isMetal: N = float(1).sub(max(gran, hallQ)), wave: N = vn(P.mul(0.8)).sub(0.5).mul(0.012).mul(gran);
     pm.normalNode = normalize(T.cameraViewMatrix.mul(T.vec4(nG.add(vec3(0, 1, 0).mul(brush.mul(0.07).mul(isMetal).add(wave))), 0)).xyz);
@@ -441,14 +441,14 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return pm;
   }
   if (def.kind === 'nickel') {
-    // upright metal on a tower: strips that throw the sky and the sun back, and between the windows cast aluminum gone dull, pressed with two mirrored lightning bolts that make a chevron. No two panels hang
+    // upright metal on a tower: strips that throw the sky and the sun back, and between the windows cast aluminum gone dull, pressed in upright pleats with three zigzag bolts at each side, and streaked by rain. No two panels hang
     // quite true, so on a sunny side some flash and their neighbors stay gray (as in the landmark report's photograph of 1981)
     const nm = new THREE.MeshStandardNodeMaterial({ side }), q: N = uv(), sp: N = step(900, q.x), id: N = floor(q), f: N = fract(q), away: N = positionWorld.sub(cameraPosition).length();
     const h1: N = hash(id.x.mul(7.31).add(id.y.mul(131.7))), h2: N = hash(id.x.mul(3.17).add(id.y.mul(57.3)).add(11)), h3: N = hash(id.x.mul(19.7).add(id.y.mul(91.1)).add(5)), nG: N = normalize(T.normalWorldGeometry), tu: N = normalize(cross(vec3(0, 1, 0), nG).add(vec3(1e-5, 0, 0)));
-    const X: N = f.x.sub(0.5).mul(1.5), bolt: N = abs(fract(f.y.mul(1.5)).sub(0.5)).mul(2), ph: N = abs(X).mul(4.4).add(f.y.mul(1.6)).add(bolt.mul(0.75)), near: N = smoothstep(120, 35, away).mul(step(0.1, f.x)).mul(step(f.x, 0.9)), fold: N = step(0.5, fract(ph)).mul(2).sub(1).mul(near).mul(0.3), up: N = step(0.7, abs(nG.y));
+    const X: N = f.x.sub(0.5).mul(1.5), mid: N = step(abs(X), 0.36), arm: N = abs(X).sub(0.36).div(0.39), ph: N = mix(f.y.mul(3).add(arm.mul(0.9)).add(abs(fract(arm.mul(1.5)).sub(0.5)).mul(0.8)), abs(X).mul(9), mid), near: N = smoothstep(120, 35, away).mul(step(0.1, f.x)).mul(step(f.x, 0.9)), fold: N = step(0.5, fract(ph)).mul(2).sub(1).mul(near).mul(0.3), up: N = step(0.7, abs(nG.y));
     const lean: N = tu.mul(h1.sub(0.5).mul(0.11).add(fold.mul(T.sign(X)).mul(0.94))).add(vec3(0, 1, 0).mul(h2.sub(0.5).mul(0.13).add(fold.mul(0.34)))).mul(sp).mul(float(1).sub(up));
     nm.normalNode = normalize(T.cameraViewMatrix.mul(T.vec4(normalize(nG.add(lean)), 0)).xyz);
-    const dull: N = h3.mul(0.34).add(0.8).mul(float(1).sub(smoothstep(0.32, 0, f.y).mul(0.22))); // (each oxidized a little its own way; dirt lies along the foot)
+    const col: N = floor(q.x.mul(17)), dull: N = h3.mul(0.34).add(0.8).mul(hash(col.add(id.y.mul(71))).mul(0.5).add(0.62)).mul(float(1).sub(smoothstep(0.32, 0, f.y).mul(0.22))); // (each oxidized a little its own way; dirt lies along the foot)
     nm.colorNode = vc.mul(mix(float(1), dull, sp)); nm.metalnessNode = mix(K(def.metalness ?? 0.88), float(0.62), sp); nm.roughnessNode = mix(K(def.roughness ?? 0.34), h2.mul(0.16).add(0.4), sp);
     nm.emissiveNode = vc.mul(ctx.lampE).mul(0.6);
     return nm;

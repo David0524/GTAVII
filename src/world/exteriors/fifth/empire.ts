@@ -53,13 +53,13 @@ const FLOORS: { y: number; h: number }[] = LEVELS.flatMap(([a, b, n]) => Array.f
 /** the tower's own slabs (tools/exteriors/church_textures.py); Low and the far version keep the kit's limestone */
 const STONE = (): MatKey => (L === 2 || FAR ? 'limestone_smooth' : 'esbstone');
 /** linear reflectance: aluminium spandrels gone dull, the chrome-nickel strips beside the windows, polished black granite, the metal of the mast */
-const SPANDREL: V3 = [0.105, 0.107, 0.11], /** the same as metal, near by */ ALUMINUM: V3 = [0.5, 0.505, 0.51], STEEL: V3 = [0.46, 0.455, 0.44], GRANITE: V3 = [0.03, 0.03, 0.032], ALU: V3 = [0.4, 0.4, 0.39], METAL: V3 = [0.74, 0.73, 0.7], /** window and spandrel together, from far off */ MEAN: V3 = [0.085, 0.087, 0.092], MAST: V3 = [0.34, 0.345, 0.35], /** its cladding near by: aluminum, pale in the photograph of 1981 */ SKIN: V3 = [0.62, 0.625, 0.63], ANTENNA: V3 = [0.13, 0.12, 0.115];
+const SPANDREL: V3 = [0.105, 0.107, 0.11], /** the same as metal, near by */ ALUMINUM: V3 = [0.33, 0.335, 0.34], STEEL: V3 = [0.46, 0.455, 0.44], GRANITE: V3 = [0.03, 0.03, 0.032], ALU: V3 = [0.4, 0.4, 0.39], METAL: V3 = [0.92, 0.91, 0.88], /** window and spandrel together, from far off */ MEAN: V3 = [0.085, 0.087, 0.092], MAST: V3 = [0.34, 0.345, 0.35], /** its cladding near by: aluminum, pale in the photograph of 1981 */ SKIN: V3 = [0.62, 0.625, 0.63], ANTENNA: V3 = [0.13, 0.12, 0.115];
 /** the aluminum spandrels: 'paint' chips to rust at close range, which aluminum does not */
 const SHEET = (): MatKey => (FAR ? 'paint' : 'nickel');
 /** cast spandrels between a and b, one a window: `row` numbers the floor, which tells the shader one panel from the next */
 function spandrel(a: number, b: number, y0: number, y1: number, d: number, n: number, row: number, col = 0) { if (FAR) { paint(SPANDREL, 0.95); K.wall('paint', a, b, y0, y1, d); return; } paint(ALUMINUM, 1); K.uvMap = (s, y) => [1000 + col + ((s - a) / (b - a)) * n, row + (y - y0) / (y1 - y0) * 0.999]; K.wall('nickel', a, b, y0, y1, d); K.uvMap = null; }
 /** strip widths by the number of windows side by side */
-const WIDTH = [0, 1.5, 3.04, 4.66], MULL = 0.2;
+const WIDTH = [0, 1.5, 3.04, 4.66], MULL = 0.27;
 
 let K: Kit, T: FacadeTools, L: Lod, FAR = false, n0 = 1, W: ReturnType<typeof farOnly> | null = null;
 const rnd = () => { n0 = (Math.imul(n0 ^ (n0 >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((n0 ^ (n0 >>> 13)) >>> 0) / 4294967296; };
@@ -91,7 +91,7 @@ function streak(a: number, b: number, y: number, len: number, str: number) { K.r
 
 /** a strip of windows from `from` to `top`: panes, aluminium spandrels, steel on both sides, a pointed cap */
 function strip(c: number, n: number, from: number, top: number, crown: boolean): P2 {
-  const w = WIDTH[n], fine = L < 2 && from < 60, e = FAR ? 0 : 0.11, a = c - w / 2 + (fine ? 0 : e), b = c + w / 2 - (fine ? 0 : e), d = fine ? 0.05 : 0, fl = FLOORS.filter((f) => f.y > from - 0.6 && f.y + f.h < top + 0.6);
+  const w = WIDTH[n], fine = L < 2 && from < 100, e = FAR ? 0 : 0.11, a = c - w / 2 + (fine ? 0 : e), b = c + w / 2 - (fine ? 0 : e), d = fine ? 0.05 : 0, fl = FLOORS.filter((f) => f.y > from - 0.6 && f.y + f.h < top + 0.6);
   if (!fl.length) return [from, from];
   if (W) { // from afar: one quad a level, the shader draws its floors
     const end = fl[fl.length - 1].y + fl[fl.length - 1].h; K.col = SPANDREL; K.grime = 1;
@@ -103,7 +103,7 @@ function strip(c: number, n: number, from: number, top: number, crown: boolean):
   const capH = crown ? 3.4 : 1.05, last = fl[fl.length - 1], yEnd = last.y + last.h - (crown ? 0 : 0.5); let y = from, run = 0;
   for (const f of fl) {
     const clean = CLEAN[SIDE].includes(FLOORS.indexOf(f)) && rnd() < 0.8;
-    const s0 = Math.max(from, f.y) + 0.82, s1 = f.y + f.h - 0.78; if (run <= 0) run = rnd() < 0.045 ? 1 + Math.floor(rnd() * 3) : 0; const suite = run-- > 0;
+    const s0 = Math.max(from, f.y) + 0.75, s1 = f.y + f.h - 0.7; if (run <= 0) run = rnd() < 0.045 ? 1 + Math.floor(rnd() * 3) : 0; const suite = run-- > 0;
     if (fine) { rnd(); spandrel(a, b, y, s0, d, n, FLOORS.indexOf(f), Math.round(c * 3)); } y = s1;
     if (!fine) pane(a, b, s0, s1, d, clean || suite || rnd() < 0.09 * n, 0, clean);
     else for (let i = 0; i < n; i++) pane(a + (w * i) / n, a + (w * (i + 1)) / n, s0, s1, d, clean || suite || rnd() < 0.09, 0, clean);
@@ -118,6 +118,9 @@ function strip(c: number, n: number, from: number, top: number, crown: boolean):
   // close by: steel up both sides and between the panes, standing 12 cm proud of the stone
   for (const x of [a, b]) K.box('nickel', x - 0.09, x + 0.09, from, yEnd, 0, 0.13, ['back', 'top', 'bottom']);
   for (let i = 1; i < n; i++) { const x = a + (w * i) / n; K.box('nickel', x - MULL / 2, x + MULL / 2, from, yEnd, d, 0.13, ['back', 'top', 'bottom']); }
+  // a small collar on the post once a floor; at the top the post opens like a tulip (Park Service photograph of 1978)
+  for (let i = 1; i < n; i++) { const x = a + (w * i) / n; paint(METAL, 0.8); for (const f of fl) if (f.y > from + 1) K.box('nickel', x - MULL * 0.62, x + MULL * 0.62, f.y - 0.05, f.y + 0.05, 0.13, 0.17, ['back', 'left', 'right']);
+    const y0 = yEnd - 0.5, H = capH + 0.95; for (const [q, g] of [[-1, 0.85], [1, 1], [0, 1.05]] as P2[]) { paint(METAL, g); const P: V3[] = q ? [[x + q * 0.05, y0, 0.16], [x + q * 0.2, y0 + H * 0.45, 0.2], [x + q * 0.52, y0 + H * 0.82, 0.22], [x + q * 0.3, y0 + H * 0.8, 0.2], [x + q * 0.05, y0 + H * 0.4, 0.18]] : [[x - 0.09, y0, 0.19], [x + 0.09, y0, 0.19], [x + 0.17, y0 + H * 0.72, 0.24], [x, y0 + H, 0.24], [x - 0.17, y0 + H * 0.72, 0.24]]; K.uvMap = () => [0, 0]; K.poly('nickel', q > 0 ? P : q < 0 ? P.reverse() : P, [q * 0.3, 0, 0.95]); K.uvMap = null; } }
   // the cap: fans of metal, the middle one tallest
   const m = n * 2 + 1; for (let i = 0; i < m; i++) { const u = Math.abs(i - (m - 1) / 2) / ((m - 1) / 2), x0 = a - 0.09 + ((w + 0.18) * i) / m; paint(METAL, i % 2 ? 0.75 : 1); K.box('nickel', x0, x0 + (w + 0.18) / m, yEnd, yEnd + capH * (1 - 0.45 * u), 0, 0.13 + (i % 2 ? 0 : 0.05), ['back', 'bottom']); }
   return [from, yEnd];
@@ -139,7 +142,7 @@ function side(st: Step, s: Side, oy: number) {
     if (st.small && !W) for (const q of [-0.8, 0.8]) pane(c + q - 0.45, c + q + 0.45, st.h - 4.6, st.h - 2.9, 0.12, rnd() < 0.2, rnd()); // (stone over the strips, a row of small windows in it)
   });
   // high up and far off the spandrels are one sheet of metal a hand behind the panes, showing between them (a quad a wall, not one a floor)
-  if (!FAR && strips.length) cuts.forEach((q, i) => { if (q.h < st.h - 0.8 && (L === 2 || q.h >= 60)) { const p0 = q.s + 0.02, p1 = (cuts[i + 1]?.s ?? len) - 0.02, lo = q.h - 0.3, hi = st.h + 0.5; paint(ALUMINUM, 1); for (const [l0, l1, m] of LEVELS) { const y0 = l0 === LEVELS[0][0] ? lo : Math.max(lo, l0), y1 = l1 >= st.h - 0.6 ? hi : Math.min(hi, l1); if (y1 - y0 < 0.1 || l0 >= st.h - 0.6) continue; K.uvMap = (s, y) => [1000 + s / 1.5, 0.45 + Math.round(l0) + (y - l0) / ((l1 - l0) / m)]; K.wall('nickel', p0, p1, y0, y1, L === 2 ? -0.16 : -0.12); K.uvMap = null; } } });
+  if (!FAR && strips.length) cuts.forEach((q, i) => { if (q.h < st.h - 0.8 && (L === 2 || q.h >= 100)) { const p0 = q.s + 0.02, p1 = (cuts[i + 1]?.s ?? len) - 0.02, lo = q.h - 0.3, hi = st.h + 0.5; paint(ALUMINUM, 1); for (const [l0, l1, m] of LEVELS) { const y0 = l0 === LEVELS[0][0] ? lo : Math.max(lo, l0), y1 = l1 >= st.h - 0.6 ? hi : Math.min(hi, l1); if (y1 - y0 < 0.1 || l0 >= st.h - 0.6) continue; K.uvMap = (s, y) => [1000 + s / 1.5, 0.45 + Math.round(l0) + (y - l0) / ((l1 - l0) / m)]; K.wall('nickel', p0, p1, y0, y1, L === 2 ? -0.16 : -0.12); K.uvMap = null; } } });
   // stone, column by column
   const xs = [...new Set([0, len, ...cuts.map((q) => q.s), ...strips.flatMap((q) => [q.a, q.b])])].sort((p, q) => p - q);
   for (let i = 0; i + 1 < xs.length; i++) {
@@ -148,6 +151,8 @@ function side(st: Step, s: Side, oy: number) {
     for (const [y0, y1] of parts) {
       if (y1 - y0 < 0.05) continue; const cutsY = FAR || y1 - y0 < 30 ? 1 : Math.ceil((y1 - y0) / 28);
       for (let j = 0; j < cutsY; j++) { const c0 = y0 + ((y1 - y0) * j) / cutsY, c1 = y0 + ((y1 - y0) * (j + 1)) / cutsY, g0 = tone * (j ? 1 : 0.86), g1 = tone * (j === cutsY - 1 ? 0.9 : 1); K.col = null; K.wall(STONE(), xs[i], xs[i + 1], c0, c1, 0, [g0, g0, g1, g1]); }
+      if (L < 2 && !q && y1 - y0 > 8 && h < 100 && xs[i + 1] - xs[i] > 0.95) { // a bundle of four slim round reeds up the middle of every pier
+        const w = xs[i + 1] - xs[i], t = Math.min(0.17, w * 0.13), N3: V3[] = [[-0.8, 0, 0.6], [-0.33, 0, 0.94], [0.33, 0, 0.94], [0.8, 0, 0.6]], X = [-0.5, -0.24, 0.24, 0.5], D = [0.002, 0.062, 0.062, 0.002]; for (let e = 0; e < 4; e++) { const c = m + (e - 1.5) * t * 1.12, g = (k: number) => tone * (k === 0 || k === 3 ? 0.66 : 1.02); for (let k = 0; k < 3; k++) { const P: V3[] = [[c + X[k] * t, y0 + 0.3, D[k]], [c + X[k + 1] * t, y0 + 0.3, D[k + 1]], [c + X[k + 1] * t, top - 1.5, D[k + 1]], [c + X[k] * t, top - 1.5, D[k]]]; K.lit(STONE(), P, [N3[k], N3[k + 1], N3[k + 1], N3[k]], [k, k + 1, k + 1, k].map((v): V3 => [g(v), g(v), g(v)]), P.map((v) => [v[0], v[1]])); } } }
       if (L < 2 && !q && y1 - y0 > 12 && xs[i + 1] - xs[i] > 0.8 && rnd() < 0.7) streak(xs[i] + 0.1, xs[i + 1] - 0.1, top - 0.35, 5 + rnd() * 9, 0.25 + rnd() * 0.35); // rain carries the parapet's dirt down the piers
     }
   }
@@ -402,12 +407,13 @@ function flood(oy: number) {
     const [a, b] = ends(st, s), { fr, L: len } = T.frameFor(a, b, oy); K.f = fr; const at = (q: number) => under(fr.ox + fr.tx * q + fr.nx * 0.45, fr.oz + fr.tz * q + fr.nz * 0.45);
     const bays = st.bays?.[s] ?? '', bw = (len - 1.2) / Math.max(1, bays.length), xs = [0, ...[...bays].flatMap((ch, i) => { const c = 0.6 + (i + 0.5) * bw, w = WIDTH[+ch] / 2; return [c - w, c + w]; }), len];
     for (let i = 0; i + 1 < xs.length; i++) { const m = (xs[i] + xs[i + 1]) / 2, from = Math.max(264, at(m)); if (from >= st.h - 0.8) continue; const top = st.h + 1.1;
-      if (i % 2) quad(xs[i], xs[i + 1], st.h - 0.3, top, 0.3, 0.26, P); else { const mid = from + (top - from) * 0.4; quad(xs[i], xs[i + 1], from, mid, 0.72, 0.42, P); quad(xs[i], xs[i + 1], mid, top, 0.42, 0.26, P); } } } }
+      if (i % 2) quad(xs[i], xs[i + 1], st.h - 0.3, top, 0.46, 0.44, P); else { const mid = from + (top - from) * 0.4; quad(xs[i], xs[i + 1], from, mid, 0.95, 0.66, P); quad(xs[i], xs[i + 1], mid, top, 0.66, 0.44, P); } } } }
   // the mast: its foot, the shaft's corners and wings, the cone
-  for (const [hx, hz, y0, y1] of [[17.7, 10.5, 326.4, 328], [11.4, 8.4, 328, 331.2], [9.2, 7.6, 331.2, 334]]) for (const s of ['E', 'W', 'N', 'S'] as const) { const [a, b] = ends({ x0: CX - hx, x1: CX + hx, z0: CZ - hz, z1: CZ + hz }, s), { fr, L: len } = T.frameFor(a, b, oy); K.f = fr; quad(0, len, y0, y1, 0.6, 0.5, 0.4); }
+  for (const [hx, hz, y0, y1] of [[17.7, 10.5, 326.4, 328], [11.4, 8.4, 328, 331.2], [9.2, 7.6, 331.2, 334]]) for (const s of ['E', 'W', 'N', 'S'] as const) { const [a, b] = ends({ x0: CX - hx, x1: CX + hx, z0: CZ - hz, z1: CZ + hz }, s), { fr, L: len } = T.frameFor(a, b, oy); K.f = fr; quad(0, len, y0, y1, y0 > 330 ? 0.4 : 0.07, y0 > 330 ? 0.25 : 0.05, 0.4); } // (the deck and the first metal steps stay a dark band)
   K.f = frame(CX, oy, CZ, 1, 0, 0, 1); K.col = glow(1); const N = 16, ring = (r: number, y: number): V3[] => Array.from({ length: N + 1 }, (_, i) => [Math.cos((i / N) * Math.PI * 2) * r, y, Math.sin((i / N) * Math.PI * 2) * r]);
-  for (const [r0, r1, y0, y1, v] of [[5.95, 5.8, 374.6, 375.6, 0.5], [4.7, 4.75, 375.6, 377.5, 0.4], [4.75, 5.65, 377.5, 380.6, 0.3]]) { K.grime = v; K.strip('globe', ring(r0, y0), ring(r1, y1), true); }
-  for (let i = 0; i < N; i++) if (Math.round(((i + 0.5) / N) * 8) % 2) { const p = ring(5.6, 334), q = ring(5.6, 371.4); K.grime = 0.5; K.strip('globe', p.slice(i, i + 2), q.slice(i, i + 2), true); }
+  for (const [r0, r1, y0, y1, v] of [[5.95, 5.8, 374.6, 375.6, 0.5], [4.7, 4.75, 375.6, 377.5, 0.14], [4.75, 5.65, 377.5, 380.6, 0.1]]) { K.grime = v; K.strip('globe', ring(r0, y0), ring(r1, y1), true); }
+  for (let i = 0; i < N; i++) { const metal = Math.round(((i + 0.5) / N) * 8) % 2, p = ring(5.6, 334), q = ring(5.6, 371.4); K.grime = metal ? 0.13 : 0.9; // (the four glass walls glow from inside, the metal between them only takes some of it)
+    K.strip('globe', p.slice(i, i + 2), q.slice(i, i + 2), true); }
   for (let c = 0; c < 4; c++) { const a = Math.PI / 4 + (c * Math.PI) / 2; K.f = frame(CX, oy, CZ, Math.sin(a), -Math.cos(a), Math.cos(a), Math.sin(a)); for (const [w, d, y] of [[2.3, 6.2, 357], [1.7, 7.4, 351.5], [1.1, 8.7, 345]] as V3[]) K.box('globe', -w / 2 - 0.3, w / 2 + 0.3, 334, y + 0.3, 3.6, d + 0.35, ['back', 'bottom'], 0.4, 0.7); }
 }
 /** shadows: the steps as plain boxes */
