@@ -5,7 +5,7 @@
 import * as THREE from 'three/webgpu';
 import type { Rest } from './rest';
 import { addMix, EXPR_MIX, VISEME_MIX, type Mix } from './shapes';
-export interface FaceInput { visemes?: Record<string, number>; expr?: Record<string, number>; blinks?: boolean }
+export interface FaceInput { visemes?: Record<string, number>; expr?: Record<string, number>; blinks?: boolean; /** shapes by their own names, on top (chewing: the jaw goes behind closed lips) */ mix?: Record<string, number> }
 const slow = /^brow|^cheek|^eyeSquint|^eyeWide|^nose/, jaw = /^jaw/, _q = new THREE.Quaternion(), _e = new THREE.Euler();
 export class FaceActor {
   private now: Mix = {}; private t = 0; private blinkAt: number; private blinkT = -1; private blinkDeep = 1; private dartAt = 0; private dart = [0, 0]; private dartTo = [0, 0];
@@ -20,6 +20,7 @@ export class FaceActor {
     const { visemes = {}, expr = {}, blinks = true } = this.input, want: Mix = {}; this.t += dt; const ease = (x: number, to: number, tau: number) => x + (to - x) * (1 - Math.exp(-dt / tau));
     let open = 0; for (const v in visemes) { const m = VISEME_MIX[v]; if (!m) continue; addMix(want, m, visemes[v], this.gain); if (/^(aa|E|O)$/.test(v)) open += visemes[v]; }
     for (const e in expr) if (EXPR_MIX[e]) addMix(want, EXPR_MIX[e], expr[e], this.gain);
+    if (this.input.mix) addMix(want, this.input.mix, 1, this.gain);
     // the person's own face under it all; a played expression takes over from it, and the lips need some of it back to speak
     let played = 0; for (const e in expr) if (!/^blink/.test(e)) played = Math.max(played, expr[e]); addMix(want, this.rest.mix, (1 - 0.7 * Math.min(1, played)) * (1 - 0.35 * this.talk), this.gain);
     const speaking = Object.values(visemes).some((x) => x > 0.05); this.talk = ease(this.talk, speaking ? 1 : 0, speaking ? 0.12 : 0.5);
