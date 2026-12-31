@@ -614,11 +614,11 @@ export function crownNormal(p: N, base: N = normalView, up: N = normalWorld.y): 
   return base.add((cameraViewMatrix as N).mul(vec4(w, 0)).xyz).normalize();
 }
 /** The normal glass mirrors with: a windshield curves across the car, a side window leans out a little below its middle. */
-function paneNormal(p: N): N {
+export function paneNormal(p: N, nx: N = normalLocal.x): N {
   if (!CROWN) return normalView;
   const lx: N = (dFdx(p) as N).xz, ly: N = (dFdy(p) as N).xz, wx: N = (dFdx(positionWorld) as N).xz, wy: N = (dFdy(positionWorld) as N).xz;
   const turn: N = vec2(lx.dot(wx).add(ly.dot(wy)), lx.x.mul(wx.y).sub(lx.y.mul(wx.x)).add(ly.x.mul(wy.y).sub(ly.y.mul(wy.x)))), t: N = turn.div(max(turn.length(), 1e-12));
-  const end: N = smoothstep(float(0.6), float(0.3), abs(normalLocal.x)), cx: N = p.x.mul(end).mul(float(0.35)), cz: N = p.z.mul(float(1).sub(end)).mul(0.06);
+  const end: N = smoothstep(float(0.6), float(0.3), abs(nx)), cx: N = p.x.mul(end).mul(float(0.35)), cz: N = p.z.mul(float(1).sub(end)).mul(0.06);
   const w: N = vec3(cx.mul(t.x).sub(cz.mul(t.y)), p.y.sub(1.15).mul(float(0.5)), cx.mul(t.y).add(cz.mul(t.x)));
   return normalView.add((cameraViewMatrix as N).mul(vec4(w, 0)).xyz).normalize();
 }

@@ -63,7 +63,10 @@ try {
     say(`sky and eye: ${await page.evaluate(`(() => { const T = __T74, h = T.atmosphere?.hemi, f = T.scene.fog.color, n = (x) => +x.toFixed(4); return JSON.stringify({ fog: [f.r, f.g, f.b].map(n), hemi: h && [h.color.r, h.color.g, h.color.b, h.intensity].map(n), exposure: n(T.renderer.toneMappingExposure) }); })()`)}`);
     await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(4);
     const ran = await page.evaluate('__T74.backend'); if (ran !== 'webgl2') throw new Error(`the game runs on ${ran}`);
-    await page.screenshot({ path: path.join(OUT, `${s.name}.png`) }); say(`${s.name} done`); await page.setViewportSize({ width: 192, height: 108 });
+    await page.screenshot({ path: path.join(OUT, `${s.name}.png`) }); say(`${s.name} done`);
+    // --js=file.json: { name: code }, each run in the page at full size and pictured (what draws this pixel?)
+    if (opt.js) for (const [n, code] of Object.entries(JSON.parse(fs.readFileSync(opt.js, 'utf8')) as Record<string, string>)) { say(`${n}: ${await page.evaluate(code)}`); await frames(3); await page.screenshot({ path: path.join(OUT, `${s.name}_${n}.png`) }); }
+    await page.setViewportSize({ width: 192, height: 108 });
   }
 } catch (e) { failed = 1; say(`FAILED ${(e as Error).message.slice(0, 600)}`); }
 for (const l of log.slice(0, 8)) say(`  ${l}`);
