@@ -136,6 +136,10 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
 /** The scene's sky-fill level (0..~1), set per frame by rocketbox.updateEyeLight: 1 by day and under the studio set,
  *  ~0.07 at night. The eye fill and the skin's night sheen scale with it. */
 export const eyeLight = uniform(1);
+/** the strip of open sky over the street, as a broad soft shine across the top of each wet iris: how high (x), half its width and height (y, z)
+ *  and how strong (w; none where the sun is the light, whose own glint is small and hard). ?noeyesky; window.__eyeSky sets it live */
+export const eyeSky: N = uniform(new THREE.Vector4(0.2, 0.36, 0.15, 0.45)), eyeSkyOn: N = uniform(1);
+if (typeof window !== 'undefined') Object.defineProperty(window, '__eyeSky', { configurable: true, get: () => eyeSky.value, set: (a: number[]) => { eyeSky.value.fromArray(a); } });
 /** ?nightrim0: no sky-fill sheen on skin (A/B) */
 const NIGHT_RIM = !(typeof location !== 'undefined' && location.search.includes('nightrim0'));
 /** The catch-light's window (view space), set per frame by updateCatchLight: its centre direction, its half-extent across and up
@@ -174,6 +178,7 @@ export function updateCatchLight(scene: THREE.Object3D, camera: THREE.Camera, fr
     _t.lerp(_l, sunW).normalize();
   }
   const x = Math.min(0.3, Math.max(-0.3, _t.x)), y = Math.min(0.06 - 0.022 * (1 - sunW), Math.max(-0.04, _t.y)); // (0.15 put a high sun under the upper lid)
+  eyeSkyOn.value = (1 - 0.7 * sunW / 0.6) * Math.min(1, eyeLight.value);
   if (OLD_CATCH) return;
   catchDir.value.set(x, y, Math.sqrt(Math.max(0.5, 1 - x * x - y * y))).normalize();
   // a broad sky window, soft and dimmer per area; a sun window smaller and a little brighter

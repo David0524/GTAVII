@@ -58,6 +58,8 @@ import { pickNear, TurnGate, DWELL_MS, type NearCand } from './nearPick';
 let simplifierReady = false;
 void MeshoptSimplifier.ready.then(() => { simplifierReady = true; }).catch(() => {});
 /** far-ring triangle budget per person (sim's profile: LOD3's ~1.8k tris at 9-30 px tall were mostly sub-pixel). ?fartris= */
+/** ?nofaces: walkers at the scan's neutral, as before 31 Dec */
+const NO_LINES = {}, LIVE_FACES = !(typeof location !== 'undefined' && location.search.includes('nofaces'));
 const MID_ALL = typeof location !== 'undefined' && location.search.includes('midall');
 const FAR_ALL = typeof location !== 'undefined' && location.search.includes('farall');
 const FAR_GENERAL = typeof location !== 'undefined' && location.search.includes('fargen=') ? +new URLSearchParams(location.search).get('fargen')! : 2;
@@ -1114,6 +1116,8 @@ export class CrowdRenderer {
           const own = !g1 && st.atTable && a.sitting?.table !== undefined, up = own && (this.clock * 0.11 + st.phase * 7) % 1 > 0.72, side = (((st.phase * 97) | 0) % 2 ? 0.45 : -0.45);
           if (own) st.near.lookAt(up ? GAZE.set(a.x + Math.sin(facing + side) * 3, a.sitting!.top + 0.72, a.z + Math.cos(facing + side) * 3) : GAZE.set(a.x + Math.sin(facing) * 0.42, a.sitting!.table!, a.z + Math.cos(facing) * 0.42));
           else if (g1) st.near.lookAt(GAZE.set(a.x + Math.sin(facing + g1) * 4, a.y + T.height * 0.93, a.z + Math.cos(facing + g1) * 4)); else if (g0 || st.ate) st.near.lookAt(null); st.ate = own;
+          // a living face on whoever is near enough to look at (lids, blinks, the eyes' small jumps, a look of their own): without it they walked by as masks
+          if (LIVE_FACES) { const at = this.q.near < 5 ? 5 : 8; if (d < at && !st.near.faceRig) st.near.setFace(NO_LINES); st.near.faceStill = d > at + 1; }
           if (visible) { const tn = performance.now(); st.near.update(dt); nearMs += performance.now() - tn; if (a.umbrella && st.nearAction === 'umbrella' && this.batch) { const h = st.near.jointWorld('hand_r'), m = st.near.jointWorld('middle_01_r'); this.umbrellaAt(a.id, h.x * 0.35 + m.x * 0.65, h.y * 0.35 + m.y * 0.65, h.z * 0.35 + m.z * 0.65); } }
           st.near.object.visible = visible;
           near++; if (visible) shown++;

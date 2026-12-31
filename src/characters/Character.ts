@@ -50,7 +50,7 @@ import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig'
 import { strapOver } from './build/strapOver';
 import { clearCollar } from './build/collarClear';
 import { FaceActor, type FaceInput } from './face/FaceActor';
-import { restOf } from './face/rest';
+import { restOf, restOfSeed } from './face/rest';
 import { FaceRig, loadFaceShapes, readyShapes } from './face/FaceRig';
 import { groomMesh, joinGrooms, readyGroom, type Groom } from './face/groom';
 import { cutFor, faceHairFor } from './face/cuts';
@@ -973,7 +973,7 @@ export class Character {
   /** speech, expression and blinks (docs/CUTSCENE_PERFORMANCE.md: ActorFrame.visemes, expr, blinks). The first call loads the face shapes;
    *  heads without them (Rocketbox, generated) ignore it. Cutscene bodies start by themselves, so nobody stares. ?noface */
   setFace(f: FaceInput) {
-    (this.faceActor ??= new FaceActor(this.desc.seed, restOf(this.desc.hero))).input = f;
+    (this.faceActor ??= new FaceActor(this.desc.seed, this.desc.hero ? restOf(this.desc.hero) : restOfSeed(this.desc.seed))).input = f;
     const on = this.faceOn; if (!on || this.faceFor === on.mesh || !(on.head.meta as { packed?: boolean }).packed || NO_FACE) return;
     this.faceFor = on.mesh; this.faceRig = null;
     void loadFaceShapes(import.meta.env.BASE_URL + 'characters/rb/').then((S) => {
@@ -985,7 +985,10 @@ export class Character {
   get faceWeights(): Readonly<Record<string, number>> | null { return this.faceRig?.weights ?? null; }
   private faceOn: { mesh: THREE.SkinnedMesh; head: HeadAsset; scale: number } | null = null; private faceFor: THREE.SkinnedMesh | null = null;
   private faceActor: FaceActor | null = null; faceRig: FaceRig | null = null;
+  /** too far off for a face to be read: it holds its last look, once the eyes are open, and costs nothing */
+  faceStill = false;
   private faceLayer(dt: number) {
+    if (this.faceStill && this.faceRig && (this.faceRig.weights.eyeBlink_L ?? 1) < 0.35) return;
     if (this.desc.cine && this.faceOn && this.faceFor !== this.faceOn.mesh) this.setFace(this.faceActor?.input ?? {});
     if (this.faceActor && this.faceRig && this.faceFor === this.faceOn?.mesh) {
       const w = this.faceActor.update(dt, [this.bones[JI.eye_l], this.bones[JI.eye_r]]); this.faceRig.set(w);

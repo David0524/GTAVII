@@ -40,7 +40,7 @@ export function land(c: ReturnType<typeof crowd>, id: number) {
   const st = c.r.agents.get(id); if (!st?.pending) return;
   st.pending = false; const l = (s: string) => c.log.push(`${id} ${s}`);
   st.headId = [null, 'ict_3', 'rb_2'][id % 3];
-  st.near = { object: new THREE.Object3D(), stats: { draws: 1 + (id % 3), tris: 5000 + id }, setLocomotion: (o: any) => l(JSON.stringify(o)), animator: { play: (a: string) => { l(`play ${a}`); return Promise.resolve(); }, stop: () => l('stop') }, holdProp: (p: any) => l(`prop ${p}`), setDrunk: () => {}, update: (dt: number) => l(`update ${dt}`), dispose: () => l('dispose') };
+  st.near = { object: new THREE.Object3D(), stats: { draws: 1 + (id % 3), tris: 5000 + id }, setLocomotion: (o: any) => l(JSON.stringify(o)), animator: { play: (a: string) => { l(`play ${a}`); return Promise.resolve(); }, stop: () => l('stop') }, holdProp: (p: any) => l(`prop ${p}`), setDrunk: () => {}, setFace: () => {}, update: (dt: number) => l(`update ${dt}`), dispose: () => l('dispose') };
 }
 /** a street that walks, streams in and out, and now and then teleports or lists an id twice */
 export function street(seed: number) {

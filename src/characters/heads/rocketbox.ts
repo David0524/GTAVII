@@ -942,8 +942,9 @@ export function lashMesh(hm: THREE.SkinnedMesh, h: HeadAsset): THREE.SkinnedMesh
  * the eye fill and catchlight scale with it, so at night the eyes take the scene's light like the skin does (board 110:
  * a constant fill made every sclera a bright disc in the night row, on Odessa the only thing visible).
  */
+const NO_EYE_SKY = typeof location !== 'undefined' && location.search.includes('noeyesky');
 export { eyeLight } from '../render/skinLighting';
-import { eyeLight } from '../render/skinLighting';
+import { eyeLight, eyeSky, eyeSkyOn } from '../render/skinLighting';
 const hemiOf = new WeakMap<THREE.Object3D, THREE.HemisphereLight[]>();
 let eyeLightFrame = -1;
 export function updateEyeLight(scene: THREE.Object3D, frame: number) {
@@ -954,7 +955,7 @@ export function updateEyeLight(scene: THREE.Object3D, frame: number) {
   eyeLight.value = hs.length ? Math.min(1, f / 1.0) : 1;
 }
 /** Sclera albedo cap (linear luminance): ~0.62 sRGB, a real sclera's 0.55-0.65; the ICT texels were 0.9+ */
-const SCLERA_MAX = 0.34;
+const SCLERA_MAX = 0.44;
 
 /** Skin and cards in one material: the per-vertex kind picks the texture set. */
 const sm01 = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -1113,7 +1114,9 @@ export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'o
     const R = reflect(positionViewDirection.negate(), normalView), L = vec3(-0.3, 0.42, 1).normalize();
     // the window or sky each wet eye mirrors, broad and soft like the photo heads' (a pinpoint alone read as glass), where the light really is
     const Lc = catchDir, tx = vec3(Lc.z, 0, Lc.x.negate()).normalize(), ty = Lc.cross(tx), off = R.sub(Lc.mul(dot(R, Lc))), wu = dot(off, tx).div(catchSize.x.mul(1.5)), wv = dot(off, ty).div(catchSize.y.mul(1.7));
-    m.eyeCatchNode = isCard.select(float(0), float(1).sub(smoothstep(0.55, 1.1, wu.mul(wu).mul(wu).mul(wu).add(wv.mul(wv).mul(wv).mul(wv)).sqrt())).mul(step(0, dot(R, Lc))).mul(eyeP).mul(1.6));
+    // the sky's strip above the houses: wide and soft, brightest at its top, cut off below by the roofs
+    const sx = R.x.div(eyeSky.y), sy = R.y.sub(eyeSky.x).div(eyeSky.z), skyW: any = float(1).sub(smoothstep(0.5, 1, sx.mul(sx))).mul(float(1).sub(smoothstep(0.35, 1, sy.mul(sy)))).mul(step(0, R.z)).mul(eyeSky.w).mul(eyeSkyOn);
+    m.eyeCatchNode = isCard.select(float(0), float(1).sub(smoothstep(0.55, 1.1, wu.mul(wu).mul(wu).mul(wu).add(wv.mul(wv).mul(wv).mul(wv)).sqrt())).mul(step(0, dot(R, Lc))).mul(1.6).add(NO_EYE_SKY ? float(0) : skyW).mul(eyeP));
     const glint = pow(max(dot(R, L), float(0)), float(120)).mul(0.9).add(pow(max(dot(R, L), float(0)), float(12)).mul(0.04));
     // and an eye fill: a floor of light on the eye (≈0.1 of its albedo), what a film eye light adds; nothing next to
     // daylight, but in a dim house the sclera no longer drops below the skin

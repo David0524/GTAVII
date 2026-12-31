@@ -223,7 +223,7 @@ if SK_:
     wv_ = SK_['wide']; wl_ = (wv_ @ np.array([.3, .6, .1]))[:, None]; wd = wl_ * (1.5 - .5 * fair) + (wv_ - wl_) * np.array([1, .8, .7]) * (0.07 + 0.93 * fair); hv_ = SK_['hi']; hl2 = (hv_ @ np.array([.3, .6, .1]))[:, None]; hv_ = hl2 + (hv_ - hl2) * (.12 + .88 * fair)   # (a fair skin's red and violet flecks do not show through a deep one)
     col = col * np.exp(np.clip(wd, -.5, .4) + np.clip(hv_, -.9, .6) * (1 - 0.0 * lipM[:, None]) * (1 - .5 * hairM[:, None]))
     lipC = lipC * np.exp(np.clip(SK_['hi'], -.5, .4))
-lipC *= (1 - (.42 * np.where(inner, .6, np.exp(-(np.maximum(dv, 0) / .0022) ** 2)) if SK_ else 0 * dv))[:, None]
+lipC *= (1 - (.28 * np.where(inner, .6, np.exp(-(np.maximum(dv, 0) / .0022) ** 2)) if SK_ else 0 * dv))[:, None]
 col = col * (1 - lipM[:, None]) + lipC * lipM[:, None]
 # brows: strands along the arc
 sl = np.where(u < 0.5, tL, tR)
@@ -350,7 +350,7 @@ k = np.nonzero(r == EYE)[0]
 if len(k):
     eu, ev = o[k, 0] - 0.5, o[k, 1] - 0.5
     rr = np.hypot(eu, ev) / (1.13 if SK_ else 1); ang = np.arctan2(ev, eu)   # (the coloured ring is 11.8 mm across in life; ours stood at 10.4)
-    scl = lin('#b0a391')[None] * np.ones((len(k), 1))
+    scl = lin('#bfb4a4')[None] * np.ones((len(k), 1))
     red = ss(0.135, 0.235, rr)
     scl *= (1 - red[:, None] * (1 - np.array([0.66, 0.49, 0.45])[None]))   # (toward the corners the white is redder and darker)
     vein = vnoise(np.stack([ang * 9, rr * 40, np.zeros_like(rr)], 1))
@@ -463,7 +463,7 @@ if SK_ and os.path.exists(job['cavity']):   # measured (tools/faces/cavity.py)
     lipZ_ = blob(u, v, .5, .43, .115, .075) > .3; ao_ = np.where(lipZ_, np.maximum(ao_, .55), ao_); cav = np.where(isF, np.clip(.04 + .96 * ao_ ** 1.5, 0, 1), 1.0)
 else: cav -= 0.25 * alarM
 lipSlit = np.where(inner, .8, np.exp(-(np.maximum(dv, 0) / .0022) ** 2)) * isF * inX   # where the lips touch: the darkest line of the mouth, no sky in it
-if SK_: cav *= 1 - .7 * lipSlit
+if SK_: cav *= 1 - .55 * lipSlit
 cav[r == MOUTH] = 0.45; cav[r == SOCKET] = 0.7
 skw = np.where(skinMask | (r == GUMS) | (r == MOUTH) | (r == SOCKET), 1.0, 0.0)
 pk = np.zeros((W, W, 3)); pk[ii] = np.stack([rough, cav, skw], 1)

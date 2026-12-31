@@ -34,6 +34,22 @@ const R: Record<string, Rest> = {
 };
 /** ICT holds its eyes wide open: at rest the upper lid lies over the top of the iris (docs/refs/faces.md), the lower one a little up */
 const LIDS: Mix = { eyeBlink_: 0.09, eyeSquint_: 0.04, mouthSmile_: 0.11 };
+/** a person's own habit, further from the neutral than first written: at 1 m all 37 read as one closed mouth (oversight, 31 Dec); the lids' settings stay */
+for (const q of Object.values(R)) for (const k in q.mix) if (/^(mouth|brow|cheek|jaw)/.test(k)) q.mix[k] = Math.min(0.5, q.mix[k] * 1.5);
 for (const r of [...Object.values(R).map((q) => q.mix), AT_EASE]) for (const k in LIDS) r[k] = Math.min(0.42, (r[k] ?? 0) + LIDS[k]);
+/** what a stranger's face does by itself: passers-by had none and stood at the scan's neutral, eyes held open (the look critic's "mask with blank eyes") */
+const HABITS: Mix[] = [
+  { mouthPress_: 0.2, browDown_: 0.12 }, { browDown_: 0.26, eyeSquint_: 0.14, mouthShrugLower: 0.1 }, { mouthSmile_: 0.12, cheekRaiser_: 0.1, eyeSquint_: 0.05 },
+  { browInnerUp_: 0.24, mouthRollLower: 0.12 }, { browOuterUp_: 0.18, mouthPress_: 0.14 }, { mouthFrown_: 0.16, browDown_: 0.08, eyeBlink_: 0.07 },
+  { jawOpen: 0.035, mouthLowerDown_: 0.05, eyeBlink_: 0.05 }, { mouthPucker: 0.14, browDown_: 0.1 }, { eyeSquint_: 0.24, cheekSquint_: 0.12, browDown_: 0.1 }, { eyeBlink_: 0.1, mouthShrugLower: 0.08, browInnerUp_: 0.08 },
+];
+/** the resting face of a passer-by, from the seed: one habit, and the two halves never the same */
+export function restOfSeed(seed: number): Rest {
+  let s = (seed ^ 0x51ed270b) >>> 0; const rnd = () => { s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x297a2d39) >>> 0; s ^= s >>> 12; return (s >>> 0) / 4294967296; }; rnd();
+  const mix: Mix = {}, h = HABITS[Math.floor(rnd() * HABITS.length)], k = 0.75 + rnd() * 0.5, put = (n: string, x: number) => { mix[n] = Math.min(0.42, (mix[n] ?? 0) + x); };
+  for (const n in h) put(n, h[n] * k); for (const n in LIDS) put(n, LIDS[n] * (0.8 + rnd() * 0.6));
+  const S = () => (rnd() < 0.5 ? 'L' : 'R'); put(`browOuterUp_${S()}`, rnd() * 0.16); put(`browDown_${S()}`, rnd() * 0.12); put(`mouthSmile_${S()}`, 0.03 + rnd() * 0.09); put(`eyeBlink_${S()}`, 0.02 + rnd() * 0.05); put(`mouthPress_${S()}`, rnd() * 0.12); put(`cheekSquint_${S()}`, rnd() * 0.08);
+  return { mix, blink: 0.7 + rnd() * 0.7 };
+}
 /** ?samerest: everyone at the bare neutral */
 export function restOf(hero: string | undefined): Rest { return typeof location !== 'undefined' && location.search.includes('samerest') ? { mix: {} } : R[(hero ?? '').replace(/^char\./, '')] ?? { mix: AT_EASE }; }
