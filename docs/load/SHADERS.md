@@ -59,6 +59,11 @@ The lamps, lamp spots and car lights are written out one by one in every lit sha
 
 The text falls to about half, the time only by 11 to 41 %, and nearly all of that comes with the lamp spots and car lights. The rooms' shader has none of these lights.
 
+**As one loop** (T, 31 Dec, three's own DynamicLighting; two rounds in one session): the 80 materials that both recordings hold in the same number take **28.8 and 29.1 s as
+they are, 18.6 and 18.4 s with the loop**, 36 % less. Cop's skin 4.7 to 3.9 (two shaders), crowd 3.1 to 2.7, hair 2.6 to 1.7, ground 1.6 to 1.4, traffic 1.2 to 0.8.
+three's loop as it comes needs 14 uniform buffers and WebGPU allows 12: the browser refused 135 of 179 shaders. With each kind of light packed into one buffer all are accepted
+(light-loop.patch, `?lights=loop`; for measuring only, not in the game). **Not tested: frame time and whether the picture stays the same.**
+
 ## Compiled twice for one object
 A material is compiled again when one of its meshes takes sun shadows and another does not. On my branch the police belt did that to the skin (2.9 s) and `hairCap` to the hair (1.5 s).
 **On bb24f472e both are gone already**; letting belt and cap take shadows changed nothing measurable there, so that change was dropped. What is left is on purpose: `lod1`, the far
