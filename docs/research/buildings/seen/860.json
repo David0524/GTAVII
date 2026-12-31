@@ -282,9 +282,12 @@
    "address": "32-34 East 31st Street",
    "storeys": 12,
    "use": "offices",
-   "front": "Dark brick shaft with a grid of windows; the lower storeys have a large light-colored rectangular frame around two floors of wide windows.",
+   "front": "Dark brick loft in three groups of windows: a pair, a wide group of about four, a pair. The second and third floors sit in one large pale stone frame, two bands of wide windows with a pale panel between; dark shop floor under it.",
    "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Read again December 31, 2026 from the enlarged 1980s photograph."
+   ]
   },
   "57": {
    "address": "30 East 31st Street",

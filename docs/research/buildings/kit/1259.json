@@ -224,8 +224,8 @@
   "kind": "house",
   "storeys": 20,
   "height": 78.6,
-  "bays": null,
-  "window": "single",
+  "bays": 4,
+  "window": "paired",
   "windowSome": null,
   "second": null,
   "wall": "brick",
@@ -251,8 +251,8 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
-   "window": "C",
+   "shape": "D",
+   "window": "D",
    "wall": "C",
    "color": "C",
    "crown": null,
@@ -260,7 +260,7 @@
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  },
  "25": {
   "ids": [
@@ -276,7 +276,7 @@
   "kind": "house",
   "storeys": 11,
   "height": 47.6,
-  "bays": null,
+  "bays": 7,
   "window": "single",
   "windowSome": null,
   "second": null,
@@ -303,16 +303,16 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
+   "shape": "D",
    "window": "C",
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  },
  "29": {
   "ids": [

@@ -25,9 +25,11 @@
   "readFrom": "tax photograph, about 1982-87"
  },
  "19": {
-  "window": "single",
-  "grade.window": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "window": "paired",
+  "grade.window": "D",
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead",
+  "bays": 4,
+  "grade.shape": "D"
  },
  "25": {
   "window": "single",
@@ -37,7 +39,11 @@
   "grade.color": "C",
   "grade.window": "C",
   "grade.crown": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead",
+  "bays": 7,
+  "ground": "lobby",
+  "grade.shape": "D",
+  "grade.ground": "D"
  },
  "29": {
   "window": "single",

@@ -33,5 +33,18 @@
   "fireEscape": true,
   "grade.window": "C",
   "readFrom": "tax photograph, about 1982-87"
+ },
+ "7501": {
+  "windowSome": [
+   "wide"
+  ],
+  "crown": "plain parapet",
+  "ground": "shops",
+  "color": "brown",
+  "shade": "dark",
+  "grade.crown": "C",
+  "grade.ground": "D",
+  "grade.color": "D",
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  }
 }

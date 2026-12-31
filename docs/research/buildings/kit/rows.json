@@ -137,16 +137,17 @@
 5373,
 5380
 ],
+"bays": 4,
 "wide": true,
-"window": "single",
+"window": "paired",
 "height": 78.6,
 "color": "tan",
 "shade": "middle",
 "sideWall": "bare brick",
 "material": "brick",
 "grades": {
-"shape": null,
-"window": "C",
+"shape": "D",
+"window": "D",
 "wall": "C",
 "color": "C",
 "crown": null,
@@ -155,7 +156,6 @@
 "record": "1259/19",
 "words": "Tan brick shaft with a regular grid of small windows over a white stone base of about four floors with small windows; plain light side wall toward the east; the top is stepped.",
 "blank": [
-"bays",
 "crown",
 "heads",
 "ground"
@@ -178,6 +178,7 @@
 5389,
 5388
 ],
+"bays": 7,
 "crown": "parapet",
 "wide": true,
 "window": "single",
@@ -188,17 +189,16 @@
 "shaped": true,
 "material": "masonry",
 "grades": {
-"shape": null,
+"shape": "D",
 "window": "C",
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "D"
 },
 "record": "1259/25",
 "words": "Light masonry front with small square windows in a plain grid and a stepped zigzag roof line; base of larger windows under a thin string course, with flags and two projecting poles over the entrance.",
 "blank": [
-"bays",
 "heads"
 ]
 },
@@ -1526,6 +1526,53 @@
 "bays",
 "heads",
 "ground"
+]
+},
+{
+"id": 4349,
+"address": "230 Park Avenue",
+"street": 0,
+"ave": "Park",
+"no": 230,
+"storeys": 34,
+"wall": "pale",
+"conf": "B",
+"ids": [
+4349,
+4347,
+4353,
+4351,
+4350,
+4352,
+4346,
+4348,
+4344,
+4345,
+4343
+],
+"crown": "bracket",
+"wide": true,
+"shop": true,
+"window": "paired",
+"ground": "shops",
+"height": 144.3,
+"shade": "light",
+"material": "limestone",
+"grades": {
+"shape": null,
+"window": "B",
+"wall": "B",
+"color": null,
+"crown": "B",
+"ground": "B"
+},
+"record": "1300/1",
+"words": "Three-storey base of pale Indiana limestone on pink granite: large bronze-framed shop and display windows with a relief band above them, low windows, single windows on the third floor; on the Park Avenue sides two tall road tunnels and two walkers' passages under a big clock with sculpture. Above it an H-shaped block to the 15th floor of large buff brick, paired sash windows over metal panels, the wings on the north side curving back from the middle; a cornice with bison heads, a stone balustrade. Then a slender, nearly square tower (about 44 x 37 m) with the same paired windows on all four sides: at the 28th floor a heavy bracketed cornice carrying columns three floors high, scroll brackets, an open balustrade at the 33rd, a last floor of framed windows with a chimney at each corner, a steep metal roof with three rows of oval windows and an ornate open lantern with a copper dome.",
+"note": "not drawable from a row: turret or dome, sculpture",
+"blank": [
+"bays",
+"trim",
+"heads"
 ]
 },
 {
@@ -9520,29 +9567,32 @@
 "storeys": 12,
 "wall": "dark",
 "conf": "C",
+"bays": 3,
 "wide": true,
+"shop": true,
+"window": "paired",
 "windowSome": [
 "wide"
 ],
+"second": "show window",
+"ground": "shops",
 "height": 47.1,
 "shade": "dark",
 "material": "brick",
 "grades": {
-"shape": null,
-"window": null,
+"shape": "C",
+"window": "C",
 "wall": "C",
 "color": null,
 "crown": null,
-"ground": null
+"ground": "C",
+"second": "C"
 },
 "record": "860/55",
-"words": "Dark brick shaft with a grid of windows; the lower storeys have a large light-colored rectangular frame around two floors of wide windows.",
+"words": "Dark brick loft in three groups of windows: a pair, a wide group of about four, a pair. The second and third floors sit in one large pale stone frame, two bands of wide windows with a pale panel between; dark shop floor under it.",
 "blank": [
-"bays",
 "crown",
-"heads",
-"window",
-"ground"
+"heads"
 ]
 },
 {
@@ -10281,7 +10331,7 @@
 "material": "brick",
 "grades": {
 "shape": null,
-"window": "C",
+"window": "D",
 "wall": "C",
 "color": null,
 "crown": "C",
@@ -11620,32 +11670,34 @@
 "ave": 0,
 "no": 11,
 "storeys": 12,
-"wall": "pale",
+"wall": "brown",
 "conf": "C",
+"crown": "parapet",
 "wide": true,
+"shop": true,
 "windowSome": [
-"arched"
+"wide"
 ],
+"ground": "shops",
 "height": 49.4,
-"shade": "light",
+"color": "brown",
+"shade": "dark",
 "sideWall": "bare brick",
 "material": "limestone",
 "grades": {
 "shape": null,
 "window": null,
 "wall": "C",
-"color": null,
-"crown": null,
-"ground": null
+"color": "D",
+"crown": "C",
+"ground": "D"
 },
 "record": "866/7501",
-"words": "Loft of about eight visible floors: a dark grid of large windows across the whole front, over a light stone ground floor with arched openings; bare light side wall.",
+"words": "Dark brown or nearly black grid: wide windows and narrow single ones by turns, set in deep dark frames, flat dark top edge; a dark glass shop floor at one side, at the other a pale stone house front two floors high with a door, built in under the dark floors or standing before them. Bare pale side wall with a row of tiny windows.",
 "blank": [
 "bays",
-"crown",
 "heads",
-"window",
-"ground"
+"window"
 ]
 },
 {
@@ -11656,28 +11708,27 @@
 "ave": 0,
 "no": 9,
 "storeys": 12,
+"wall": "pale",
 "conf": "C",
+"bays": 3,
+"crown": "parapet",
 "wide": true,
-"shop": true,
-"ground": "shops",
+"window": "band",
 "height": 47.1,
-"material": null,
+"material": "terracotta",
 "grades": {
-"shape": null,
-"window": null,
-"wall": null,
+"shape": "C",
+"window": "C",
+"wall": "D",
 "color": null,
-"crown": null,
-"ground": "C"
+"crown": "C",
+"ground": null
 },
 "record": "867/9",
-"words": "Loft of dark windows and spandrels between continuous thin light piers, five strips up the front; wide shop or entrance floor under a dark band.",
+"words": "Three dark strips of metal windows and dark panels, narrow, wide, narrow, between four thin unbroken white piers from the third floor to the flat top. The wide strip has about four lights, the side strips two. Under a dark ledge one very wide opening with a row of transom lights.",
 "blank": [
-"wall",
-"bays",
-"crown",
 "heads",
-"window"
+"ground"
 ]
 },
 {
@@ -11793,30 +11844,34 @@
 "ave": "Madison",
 "no": 240,
 "storeys": 14,
-"wall": "pale",
+"wall": "white",
 "conf": "C",
+"bays": 4,
 "crown": "plain",
+"trim": "dark",
 "wide": true,
 "shop": true,
+"window": "single",
+"windowSome": [
+"wide"
+],
 "height": 59.8,
+"color": "white",
 "shade": "light",
 "stepsBack": true,
 "material": null,
 "grades": {
-"shape": null,
-"window": null,
+"shape": "C",
+"window": "C",
 "wall": null,
-"color": null,
+"color": "C",
 "crown": "C",
 "ground": null
 },
 "record": "867/18#1",
-"words": "Narrow light-colored front with a regular grid of small windows, a cornice near the top and a small set-back floor above.",
+"words": "Narrow white or pale front with four large double-hung windows a floor, evenly spaced, flat wall between, no trim; a balcony-like ledge with ornament across the middle at about the fourth floor; a deep dark flat cornice and a small set-back floor above it.",
 "blank": [
-"bays",
-"trim",
 "heads",
-"window",
 "ground"
 ]
 },
@@ -12345,31 +12400,33 @@
 "ave": 0,
 "no": 14,
 "storeys": 14,
-"wall": "pale",
 "conf": "C",
+"bays": 3,
 "wide": true,
+"shop": true,
+"window": "band",
 "windowSome": [
 "many panes"
 ],
+"second": "show window",
+"ground": "shops",
 "height": 52.4,
-"shade": "light",
 "material": null,
 "grades": {
-"shape": null,
-"window": null,
+"shape": "C",
+"window": "C",
 "wall": null,
 "color": null,
 "crown": null,
-"ground": null
+"ground": "D",
+"second": "D"
 },
 "record": "867/62",
-"words": "Tall light loft front that is nearly all window: wide many-paned strips floor over floor between thin frames, above a tall white-framed showroom storey.",
+"words": "Tall front that is nearly all window: gray metal, many small panes from side to side in three groups, the middle one widest, thin flat bands between the floors. Under it a white frame, one tall floor of three large show windows, then a dark band and the shop floor.",
 "blank": [
-"bays",
+"wall",
 "crown",
-"heads",
-"window",
-"ground"
+"heads"
 ]
 },
 {
@@ -12386,6 +12443,7 @@
 "trim": "dark",
 "wide": true,
 "shop": true,
+"window": "paired",
 "ground": "shops",
 "height": 46.3,
 "color": "brown",
@@ -12393,7 +12451,7 @@
 "material": "brick",
 "grades": {
 "shape": null,
-"window": null,
+"window": "D",
 "wall": "C",
 "color": "C",
 "crown": "C",
@@ -12403,8 +12461,7 @@
 "words": "Brown brick loft with rows of windows and a dark projecting cornice, light stone at the street floors.",
 "blank": [
 "bays",
-"heads",
-"window"
+"heads"
 ]
 },
 {
@@ -12454,27 +12511,33 @@
 "storeys": 12,
 "wall": "pale",
 "conf": "C",
+"bays": 6,
 "crown": "plain",
 "wide": true,
 "shop": true,
-"window": "paired",
+"window": "single",
+"windowSome": [
+"wide"
+],
+"second": "show window",
 "ground": "shops",
 "height": 46.5,
 "color": "light gray",
 "shade": "light",
-"material": "masonry",
+"sideWall": "bare brick",
+"material": "brick",
 "grades": {
-"shape": null,
+"shape": "D",
 "window": "C",
 "wall": "C",
 "color": "C",
-"crown": "C",
-"ground": "C"
+"crown": "D",
+"ground": "C",
+"second": "C"
 },
 "record": "868/8",
-"words": "Light masonry loft building: a base of large windows, a shaft of closely spaced paired windows with thin piers, horizontal cornice bands; shop signs at the street.",
+"words": "Pale loft front (white or light gray, the picture is too bright to tell), one wide bay between narrow end piers. Shop with a sign band; a second floor of three very wide windows under a dark ledge; two floors held together in one frame with rounded upper corners, about six close windows each; then even floors of about six close windows, a thin ledge under every floor, a stronger ledge near the top. Bare gray-brown brick side wall with small windows above the low house to the west.",
 "blank": [
-"bays",
 "trim",
 "heads"
 ]
@@ -12489,27 +12552,31 @@
 "storeys": 12,
 "wall": "pale",
 "conf": "C",
-"crown": "parapet",
+"bays": 5,
+"crown": "plain",
 "wide": true,
 "shop": true,
 "window": "single",
+"windowSome": [
+"many panes"
+],
 "ground": "shops",
 "height": 45.5,
 "color": "light gray",
 "shade": "light",
-"material": "masonry",
+"material": null,
 "grades": {
-"shape": null,
+"shape": "C",
 "window": "C",
-"wall": "C",
+"wall": null,
 "color": "C",
 "crown": "C",
 "ground": "C"
 },
 "record": "868/10",
-"words": "Light masonry loft building: a tall base of large windows between piers over the shop front, a band floor above it, then a shaft of small windows in vertical rows running to a flat top.",
+"words": "Pale loft front (white or light gray, the picture is too bright to tell), five windows wide. Ornate shop front; above it one opening two floors high, divided by five or six slim pilasters with small capitals and a dark band between the floors; a cornice; one floor of five windows; a ledge; then even floors of five single windows between plain flat piers to a small flat cornice.",
 "blank": [
-"bays",
+"trim",
 "heads"
 ]
 },
@@ -12521,32 +12588,36 @@
 "ave": 0,
 "no": 9,
 "storeys": 12,
-"wall": "white",
+"wall": "pale",
 "conf": "C",
+"bays": 3,
+"crown": "plain",
 "wide": true,
+"shop": true,
+"window": "paired",
 "windowSome": [
 "wide"
 ],
+"second": "show window",
+"ground": "shops",
 "height": 43.6,
-"color": "white",
+"color": "light gray",
 "shade": "light",
-"material": "masonry",
+"material": "glass",
 "grades": {
-"shape": null,
-"window": null,
+"shape": "C",
+"window": "C",
 "wall": "C",
 "color": "C",
-"crown": null,
-"ground": null
+"crown": "C",
+"ground": "C",
+"second": "C"
 },
 "record": "868/12",
-"words": "Light masonry loft building: a two-storey base of wide windows, a ledge, then vertical rows of small windows between continuous piers to the top.",
+"words": "Pale loft front (white or light gray, the picture is too bright to tell), three bays. Shop floor; second floor nearly all glass, one very wide window and a narrower one; third floor of three wide windows; a ledge; then even floors of three close pairs of windows between slim flat piers, a deep plain cornice on top.",
 "blank": [
-"bays",
-"crown",
-"heads",
-"window",
-"ground"
+"trim",
+"heads"
 ]
 },
 {
@@ -13711,23 +13782,6 @@
 ],
 "716 Third Avenue, SW corner of E 45th St",
 "storeys 1"
-],
-[
-[
-4349,
-4347,
-4353,
-4351,
-4350,
-4352,
-4346,
-4348,
-4344,
-4345,
-4343
-],
-"230 Park Avenue, between E 45th and E 46th St",
-"no description"
 ],
 [
 [

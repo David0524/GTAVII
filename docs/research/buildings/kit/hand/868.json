@@ -5,13 +5,32 @@
   "shade": "light",
   "grade.color": "C",
   "grade.window": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead",
+  "bays": 5,
+  "crown": "plain cornice",
+  "ground": "shops",
+  "grade.shape": "C",
+  "grade.crown": "C",
+  "grade.ground": "C"
  },
  "12": {
-  "color": "white",
+  "color": "light gray",
   "shade": "light",
   "grade.color": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead",
+  "bays": 3,
+  "window": "paired",
+  "windowSome": [
+   "wide"
+  ],
+  "second": "show window",
+  "crown": "plain cornice",
+  "ground": "shops",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "grade.second": "C",
+  "grade.crown": "C",
+  "grade.ground": "C"
  },
  "27": {
   "wall": "masonry",
@@ -88,6 +107,19 @@
   "color": "light gray",
   "shade": "light",
   "grade.color": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead",
+  "bays": 6,
+  "window": "single",
+  "windowSome": [
+   "wide"
+  ],
+  "second": "show window",
+  "crown": "plain cornice",
+  "ground": "shops",
+  "grade.shape": "D",
+  "grade.window": "C",
+  "grade.second": "C",
+  "grade.crown": "D",
+  "grade.ground": "C"
  }
 }

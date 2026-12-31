@@ -104,11 +104,64 @@
   "kind": "house",
   "storeys": 12,
   "height": 46.5,
-  "bays": null,
-  "window": "paired",
-  "windowSome": null,
+  "bays": 6,
+  "window": "single",
+  "windowSome": [
+   "wide"
+  ],
+  "second": "show window",
+  "wall": "brick",
+  "painted": null,
+  "color": "light gray",
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": "bare brick",
+  "front": "Pale loft front (white or light gray, the picture is too bright to tell), one wide bay between narrow end piers. Shop with a sign band; a second floor of three very wide windows under a dark ledge; two floors held together in one frame with rounded upper corners, about six close windows each; then even floors of about six close windows, a thin ledge under every floor, a stronger ledge near the top. Bare gray-brown brick side wall with small windows above the low house to the west.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "D",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "D",
+   "ground": "C",
+   "second": "C"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
+ },
+ "10": {
+  "ids": [
+   1650
+  ],
+  "record": "868",
+  "address": "7 East 38th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 12,
+  "height": 45.5,
+  "bays": 5,
+  "window": "single",
+  "windowSome": [
+   "many panes"
+  ],
   "second": null,
-  "wall": "masonry",
+  "wall": null,
   "painted": null,
   "color": "light gray",
   "shade": "light",
@@ -123,7 +176,7 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "Light masonry loft building: a base of large windows, a shaft of closely spaced paired windows with thin piers, horizontal cornice bands; shop signs at the street.",
+  "front": "Pale loft front (white or light gray, the picture is too bright to tell), five windows wide. Ornate shop front; above it one opening two floors high, divided by five or six slim pilasters with small capitals and a dark band between the floors; a cornice; one floor of five windows; a ledge; then even floors of five single windows between plain flat piers to a small flat cornice.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -131,64 +184,16 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
+   "shape": "C",
    "window": "C",
-   "wall": "C",
+   "wall": null,
    "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
- },
- "10": {
-  "ids": [
-   1650
-  ],
-  "record": "868",
-  "address": "7 East 38th Street",
-  "covers": null,
-  "kind": "house",
-  "storeys": 12,
-  "height": 45.5,
-  "bays": null,
-  "window": "single",
-  "windowSome": null,
-  "second": null,
-  "wall": "masonry",
-  "painted": null,
-  "color": "light gray",
-  "shade": "light",
-  "crown": "plain parapet",
-  "crownColor": null,
-  "heads": null,
-  "fireEscape": null,
-  "stoop": null,
-  "airConditioners": null,
-  "setback": null,
-  "steps": null,
-  "stepsBack": null,
-  "ground": "shops",
-  "sideWall": null,
-  "front": "Light masonry loft building: a tall base of large windows between piers over the shop front, a band floor above it, then a shaft of small windows in vertical rows running to a flat top.",
-  "newestPicture": 1987,
-  "pictures": [
-   1982,
-   1987
-  ],
-  "grade": "C",
-  "grades": {
-   "shape": null,
-   "window": "C",
-   "wall": "C",
-   "color": "C",
-   "crown": "C",
-   "ground": "C"
-  },
-  "assumed": [],
-  "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  },
  "12": {
   "ids": [
@@ -200,17 +205,17 @@
   "kind": "house",
   "storeys": 12,
   "height": 43.6,
-  "bays": null,
-  "window": null,
+  "bays": 3,
+  "window": "paired",
   "windowSome": [
    "wide"
   ],
-  "second": null,
-  "wall": "masonry",
+  "second": "show window",
+  "wall": "glass",
   "painted": null,
-  "color": "white",
+  "color": "light gray",
   "shade": "light",
-  "crown": null,
+  "crown": "plain cornice",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -219,9 +224,9 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
-  "front": "Light masonry loft building: a two-storey base of wide windows, a ledge, then vertical rows of small windows between continuous piers to the top.",
+  "front": "Pale loft front (white or light gray, the picture is too bright to tell), three bays. Shop floor; second floor nearly all glass, one very wide window and a narrower one; third floor of three wide windows; a ledge; then even floors of three close pairs of windows between slim flat piers, a deep plain cornice on top.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -229,16 +234,17 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
-   "window": null,
+   "shape": "C",
+   "window": "C",
    "wall": "C",
    "color": "C",
-   "crown": null,
-   "ground": null
+   "crown": "C",
+   "ground": "C",
+   "second": "C"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  },
  "16": {
   "ids": [

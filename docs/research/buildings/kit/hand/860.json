@@ -51,5 +51,17 @@
   "shade": "dark",
   "grade.color": "D",
   "readFrom": "tax photograph, about 1982-87"
+ },
+ "55": {
+  "bays": 3,
+  "window": "paired",
+  "windowSome": [
+   "wide"
+  ],
+  "second": "show window",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "grade.second": "C",
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  }
 }

@@ -285,14 +285,15 @@
   "grade": "C",
   "grades": {
    "shape": null,
-   "window": "C",
+   "window": "D",
    "wall": "C",
    "color": null,
    "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  },
  "13": {
   "ids": [

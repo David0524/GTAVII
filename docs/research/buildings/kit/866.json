@@ -728,14 +728,14 @@
   "bays": null,
   "window": null,
   "windowSome": [
-   "arched"
+   "wide"
   ],
   "second": null,
   "wall": "limestone",
   "painted": null,
-  "color": null,
-  "shade": "light",
-  "crown": null,
+  "color": "brown",
+  "shade": "dark",
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -744,9 +744,9 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": "bare brick",
-  "front": "Loft of about eight visible floors: a dark grid of large windows across the whole front, over a light stone ground floor with arched openings; bare light side wall.",
+  "front": "Dark brown or nearly black grid: wide windows and narrow single ones by turns, set in deep dark frames, flat dark top edge; a dark glass shop floor at one side, at the other a pale stone house front two floors high with a door, built in under the dark floors or standing before them. Bare pale side wall with a row of tiny windows.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -757,12 +757,13 @@
    "shape": null,
    "window": null,
    "wall": "C",
-   "color": null,
-   "crown": null,
-   "ground": null
+   "color": "D",
+   "crown": "C",
+   "ground": "D"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  },
  "7502": {
   "ids": [

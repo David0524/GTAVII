@@ -102,6 +102,47 @@
  "64": {
   "ground": "shops",
   "grade.ground": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead",
+  "window": "paired",
+  "crown": "plain cornice",
+  "grade.window": "D",
+  "grade.crown": "C"
+ },
+ "18#1": {
+  "bays": 4,
+  "window": "single",
+  "windowSome": [
+   "wide"
+  ],
+  "crown": "plain cornice",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
+ },
+ "62": {
+  "bays": 3,
+  "window": "band",
+  "windowSome": [
+   "many panes"
+  ],
+  "second": "show window",
+  "ground": "shops",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "grade.second": "D",
+  "grade.ground": "D",
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
+ },
+ "9": {
+  "bays": 3,
+  "window": "band",
+  "wall": "terracotta",
+  "crown": "plain parapet",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "grade.wall": "D",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  }
 }

@@ -991,7 +991,7 @@
   "storeys": 12,
   "footprint": "as in the game",
   "use": "offices",
-  "front": "Dark brick shaft with a grid of windows; the lower storeys have a large light-colored rectangular frame around two floors of wide windows.",
+  "front": "Dark brick loft in three groups of windows: a pair, a wide group of about four, a pair. The second and third floors sit in one large pale stone frame, two bands of wide windows with a pale panel between; dark shop floor under it.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1006,7 +1006,9 @@
    }
   ],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "Read again December 31, 2026 from the enlarged 1980s photograph."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },
