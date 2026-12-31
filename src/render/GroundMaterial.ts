@@ -108,7 +108,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   // the old stones have had eighty years of wheels: level with the road, their edges gone round. A low lamp or a headlight still finds them, but no longer a white rim
   const nd: any = V(nraw.mul(mix(float(1), float(0.46).div(steep.mul(1.5).add(1)), old))); // x east, y north (-z)
   // where the wheels run the stones are ground flat and quiet; between them they stand rough, more in some stretches than in others, and a few big ones look out
-  const drops: any = V(lite ? float(0) : det.sample(vec2(z, x).div(1.35), FEATURES).b), rough_: any = mix(float(0.95), float(0.55), track).mul(mix(float(0.62), float(1.12), smoothstep(0.34, 0.66, mid.b))), pebble: any = smoothstep(0.5, 0.85, drops).mul(float(1).sub(track)).mul(select(bit.r.greaterThan(0.47), float(0.75), float(-0.4))).mul(smoothstep(0.03, 0.012, px));
+  const drops: any = V(lite ? float(0) : det.sample(vec2(z, x).div(1.35), FEATURES).b), rough_: any = mix(float(1.08), float(0.62), track).mul(mix(float(0.66), float(1.15), smoothstep(0.34, 0.66, mid.b))), pebble: any = smoothstep(0.5, 0.85, drops).mul(float(1).sub(track)).mul(select(bit.r.greaterThan(0.47), float(0.75), float(-0.4))).mul(smoothstep(0.03, 0.012, px));
   const far: any = smoothstep(0.34, 0.06, px).mul(det.ready); // the road's stones are lost later than the rest: 40 % of a street picture lies between 5 and 20 m
   const grain: any = V(mix(float(1), select(onRoad, stones(d.r, px, rough_).add(pebble), stones(d.r, px, float(0.62))), far.mul(select(onRoad, mix(float(1), float(0.3), bare), float(1))))), height: any = V(mix(float(0.5), d.a, near)), n3 = height;
 
@@ -129,7 +129,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   // how old a stretch looks changes over many meters; the mask that joins the two photographs is far too sharp for it
   const newer: any = smoothstep(0.34, 0.66, big.g.mul(0.93).add(mid.g.mul(0.07)));
   const roadTone: any = mix(float(1.34), float(0.96), newer).mul(float(0.93).add(big.r.mul(0.14))).mul(float(0.98).add(n2.mul(0.04)));
-  const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(polish))), vec3(0.106, 0.104, 0.1), bare.mul(0.8))
+  const asphalt: any = mix(vec3(0.087, 0.0833, 0.0791) /* old asphalt is a brownish gray: red over blue 1.10, the most the brief allows; photographs of streets have 1.13 and more (look critic, 31 December) */.mul(roadTone).mul(float(1).add(track.mul(polish))), vec3(0.109, 0.104, 0.098), bare.mul(0.8))
     .mul(float(1).sub(oil.mul(0.5))).mul(float(1).sub(drips.mul(0.52)))
     .mul((mix(vec3(1), mix(vec3(0.61, 0.6, 0.575), vec3(1.23, 1.2, 1.14), smoothstep(0.5, 0.75, low.a)), gutter) as any)) // and right at the curb it never quite dries: a dark ragged line with grit in it
     .mul(float(1).sub(smoothstep(0.5, 0.06, kerb.add(low.g.sub(0.5).mul(0.6)).add(bit.r.sub(0.5).mul(0.2))).mul(inside).mul(B(isRoad)).mul(0.5))).mul(float(1).add(gutter.mul(smoothstep(0.25, 0.6, drops)).mul(1.1)));

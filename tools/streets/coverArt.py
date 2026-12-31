@@ -17,6 +17,8 @@ def save(name, h, lum, alpha, size, depth, soft=0.8):
     h = blur(h, soft); g = depth / (size / M); gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2 * g; gy = (np.roll(h, 1, 0) - np.roll(h, -1, 0)) / 2 * g; n = np.sqrt(gx * gx + gy * gy + 1)
     ch = np.stack([np.sqrt(np.clip(lum, 0, 1)), 0.5 - 0.5 * gx / n, 0.5 - 0.5 * gy / n, np.clip(alpha, 0, 1)], -1).reshape(N, K, N, K, 4).mean((1, 3))
     Image.fromarray((ch * 255 + 0.5).astype(np.uint8), 'RGBA').save(f'{out}/{name}.png')
+g2 = np.random.default_rng(23) # dice of its own, so that no other picture moves
+def field2(lo, slope, hi=300): a = np.fft.ifft2(np.fft.fft2(g2.normal(size=(M, M))) * np.where((F >= lo) & (F < hi), np.maximum(F, 1) ** -slope, 0)).real; return a / a.std()
 wear, rust, grit = field(3, 1.3), field(6, 1.0), field(40, 0.3)
 def iron(h, dirtlow=0.62):  # tops rubbed bright by tires and shoes, dirt packed in the low places
     return np.clip(0.085 + 0.075 * h * (0.8 + 0.25 * wear) + 0.012 * rust + 0.01 * grit, 0.02, 1) * (dirtlow + (1 - dirtlow) * h)
@@ -26,9 +28,7 @@ p = 1 / 15; sq = st(0.16, 0.24, np.minimum(1 - np.abs((X / p) % 1 * 2 - 1), 1 - 
 h = sq * inner * 0.8 + ring(0.418, 0.436) * 0.6 + ring(0.464, 0.495) * 0.75
 for s in (-1, 1): h *= st(0.014, 0.02, np.hypot(cx - s * 0.36, cy * 0.6))
 # tires strike the rim and the squares' tops: bare bright metal there, most on the outer rim, not all the way round
-shine = lambda: (ring(0.468, 0.49) * 0.09 + ring(0.42, 0.434) * 0.04) * np.clip(0.75 + 0.35 * np.sin(th + 0.8) + 0.12 * wear, 0.15, 1.3)
-g2 = np.random.default_rng(23) # dice of its own, so that no other picture moves
-def field2(lo, slope, hi=300): a = np.fft.ifft2(np.fft.fft2(g2.normal(size=(M, M))) * np.where((F >= lo) & (F < hi), np.maximum(F, 1) ** -slope, 0)).real; return a / a.std()
+shine = lambda: (ring(0.47, 0.488) * 0.24 * st(-0.3, 0.9, field2(2, 1.0, 12)) + ring(0.42, 0.434) * 0.05) * np.clip(0.75 + 0.35 * np.sin(th + 0.8) + 0.12 * wear, 0.15, 1.3)
 def used(h, lum): # forty years in the road: the low places packed with street dirt, more on one side; the joint between lid and frame full of it, open and black in places; tops worn bright only where the wheels go
     side_, crumbs = field2(1, 1.7, 14), field2(40, 0.2); pack = st(-0.7, 0.9, side_) * (1 - np.clip(h, 0, 1)); joint_ = ring(0.443, 0.456); open_ = st(0.1, 0.9, field2(3, 1.2, 40))
     lum = lum * (0.82 + 0.16 * field2(2, 1.5, 30)) + 0.10 * np.clip(h, 0, 1) * st(0.2, 1.3, side_ * -1) * st(-0.4, 0.8, field2(8, 0.9))
