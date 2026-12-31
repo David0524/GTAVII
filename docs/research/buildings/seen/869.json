@@ -222,13 +222,15 @@
    "address": "10-14 East 40th Street",
    "storeys": "48 by the records; tower not in the photograph",
    "use": "offices, shops",
-   "front": "Slender Renaissance tower of tan to sandy brick with stone trim, 48 floors. Three-storey stone base of tall piers with dark metal and glass; a wide lower block of grouped sash windows with two or three shallow steps back and thin stone ledges; then a square shaft: plain edges of single windows and in the middle of each side three dark upright strips of windows and panels running about twenty floors. Near the top a floor of carved shields with animal figures at the corners, three giant round-arched windows four floors high on the street side (one on the narrow sides), a heavy cornice, corner finials, a smaller set-back storey with a row of small arched windows, and a steep hipped metal roof with small round dormers, flat ridge and two spikes.",
+   "front": "Slender Renaissance tower of tan to sandy brick with stone trim, 48 floors, narrow to E 40th and E 39th, long to east and west. Three-storey stone base of tall piers with dark metal and glass. NARROW SIDE to E 40th: three steps back between the base and the shaft, thin stone ledges, windows in pairs at both sides and a close group in the middle; in the shaft two columns of paired windows and between them one group of three dark upright strips; above a band of square plaques and animal figures ONE giant round-arched window with two single windows a floor beside it; a heavy cornice with corner finials; a smaller set-back storey with four small round-arched windows. The narrow south side seen at a slant in 1929 agrees as far as it can be seen. LONG WEST SIDE: paired windows at both edges, three wide dark strips up the middle, THREE giant arches side by side near the top. Steep hipped metal roof with small round dormers and a short flat ridge.",
    "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
     "Tax record says altered 2008.",
     "Roof pale green-blue copper in the picture from above (about 2024); it was dark when new. 1974 between the two: green is likely, an ASSUMPTION.",
-    "Grade B: same tower in 1929 and today; no picture of 1974."
+    "Grade B: same tower in 1929 and today; no picture of 1974.",
+    "Sides told apart by a picture of about 2024 looking south-west (the green glass library roof at Fifth and E 40th lies to the right) and one of 1929 looking east over the old Union League club at Fifth and E 39th.",
+    "Ornament at the top is of colored terra cotta, red-brown in the recent picture."
    ],
    "extraPhotos": [
     {
@@ -241,7 +243,8 @@
    ],
    "name": "10 East 40th Street",
    "built": "1928-1929",
-   "builtSource": "Daytonian in Manhattan (Ludlow & Peabody)"
+   "builtSource": "Daytonian in Manhattan (Ludlow & Peabody)",
+   "sides": "LONG EAST SIDE (toward Madison): not like the west. A broad blind brick field up the whole middle, with the strips and round arches only drawn in shallow relief in the brick; columns of windows near both edges only; at the top a plain square brick block with a few round openings stands flush with the wall beside the roof."
   },
   "74": {
    "address": "453-457 Fifth Avenue, SE corner of E 40th St",
