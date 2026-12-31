@@ -278,9 +278,12 @@
    "address": "40-42 East 29th Street",
    "storeys": 10,
    "use": "offices, shop below",
-   "front": "Light tan masonry loft with wide dark multi-pane windows in a regular grid over a light two-storey base; plain light side wall shows at the side.",
+   "front": "Light tan masonry frame, three wide bays, each filled by one many-paned metal window from pier to pier on eight even floors; two strong rounded ledges, over the second floor and over the shop floor; shops between square piers; flat top. The bare pale side wall to the west has a single column of small windows high up.",
    "confidence": "C",
-   "verdict": "mass ok, front not compared"
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Read again December 31, 2026 from the enlarged 1980s photograph."
+   ]
   },
   "52": {
    "address": "36 East 29th Street",
@@ -323,12 +326,14 @@
    "address": "28 East 29th Street",
    "storeys": 3,
    "use": "offices or residence",
-   "front": "Low modern front: white ground floor with a door, above it two floors of black wall with white-framed many-paned windows; flat top.",
+   "front": "Low front between taller houses: a smooth white street floor, blank at the left, a white double door with small panes and narrow side lights at the right, a lamp over it; above it two floors of black wall: five many-paned windows side by side in one white frame, then two wide many-paned windows with black shutters; flat top without a cornice.",
    "confidence": "C",
    "verdict": "wrong front",
    "why": "The game has 7 storeys and 25.2 m; the photograph shows 3 storeys.",
    "open": [
-    "Built 1970 and 7 floors today (altered 2000): probably raised later. Height in 1974 about 3 storeys, not measured."
+    "Built 1970 and 7 floors today (altered 2000): probably raised later. Height in 1974 about 3 storeys, not measured.",
+    "Read again December 31, 2026 from the enlarged 1980s photograph.",
+    "When this modern front was made is not known; it may be later than 1974."
    ]
   },
   "58": {

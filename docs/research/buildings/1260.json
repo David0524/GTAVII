@@ -238,7 +238,7 @@
   "storeys": 9,
   "footprint": "as in the game",
   "use": "hotel or offices",
-  "front": "Light masonry (pale in the sun) with single windows in at least 3 vertical rows, one floor of round-arched windows with hoods over a band course, heavy bracketed cornice; lower storeys in shadow.",
+  "front": "Pale masonry front (white or cream, bright sun), three bays: three single windows a floor with thin ledges under them; at the foot of the shaft a floor of tall round-arched windows with small balconies, standing on a strong ledge; under it an ornamented floor; heavy bracketed cornice on top. The street floor is in shade.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -254,7 +254,8 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "The base and shop front cannot be read."
+   "The base and shop front cannot be read.",
+   "Read again December 31, 2026 from the enlarged 1980s photograph."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -932,7 +933,7 @@
   "storeys": "about 13",
   "footprint": "as in the game",
   "use": "apartment hotel",
-  "front": "Red-brown brick with three vertical stacks of projecting windows, over a three-storey base of light stone in horizontal stripes with paired windows and an arched entrance.",
+  "front": "Hotel or apartment front, three bays: red-brown brick with three upright stacks of close window pairs, pale panels under each pair; base of three floors of pale stone in horizontal stripes with paired windows, a wreath over an arched entrance at the left, a ledge above the second floor and small stone frames on the floor over it; flat top.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -947,7 +948,9 @@
    }
   ],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "Read again December 31, 2026 from the enlarged 1980s photograph."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

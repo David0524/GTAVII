@@ -985,17 +985,18 @@
   "kind": "house",
   "storeys": 10,
   "height": 36.4,
-  "bays": null,
+  "bays": 3,
   "window": "triple",
   "windowSome": [
+   "wide",
    "many panes"
   ],
-  "second": null,
+  "second": "show window",
   "wall": "masonry",
   "painted": null,
   "color": "tan",
   "shade": "middle",
-  "crown": null,
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -1006,7 +1007,7 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": "bare brick",
-  "front": "Light tan masonry loft with wide dark multi-pane windows in a regular grid over a light two-storey base; plain light side wall shows at the side.",
+  "front": "Light tan masonry frame, three wide bays, each filled by one many-paned metal window from pier to pier on eight even floors; two strong rounded ledges, over the second floor and over the shop floor; shops between square piers; flat top. The bare pale side wall to the west has a single column of small windows high up.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -1014,16 +1015,17 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
+   "shape": "C",
    "window": "C",
    "wall": "C",
    "color": "C",
-   "crown": null,
-   "ground": "C"
+   "crown": "C",
+   "ground": "C",
+   "second": "C"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  },
  "52": {
   "ids": [],
@@ -1174,10 +1176,11 @@
   "kind": "house",
   "storeys": 3,
   "height": 25.2,
-  "bays": null,
-  "window": null,
+  "bays": 5,
+  "window": "band",
   "windowSome": [
-   "many panes"
+   "many panes",
+   "wide"
   ],
   "second": null,
   "wall": "masonry",
@@ -1195,7 +1198,7 @@
   "stepsBack": null,
   "ground": "house door",
   "sideWall": null,
-  "front": "Low modern front: white ground floor with a door, above it two floors of black wall with white-framed many-paned windows; flat top.",
+  "front": "Low front between taller houses: a smooth white street floor, blank at the left, a white double door with small panes and narrow side lights at the right, a lamp over it; above it two floors of black wall: five many-paned windows side by side in one white frame, then two wide many-paned windows with black shutters; flat top without a cornice.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -1203,8 +1206,8 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
-   "window": null,
+   "shape": "C",
+   "window": "C",
    "wall": "C",
    "color": "D",
    "crown": "C",
@@ -1212,7 +1215,7 @@
   },
   "assumed": [],
   "verdict": "wrong front",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  },
  "58": {
   "ids": [

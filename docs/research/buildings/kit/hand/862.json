@@ -22,7 +22,11 @@
   "shade": "dark",
   "grade.color": "D",
   "grade.crown": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead",
+  "bays": 2,
+  "window": "triple",
+  "grade.shape": "D",
+  "grade.window": "D"
  },
  "11": {
   "window": "paired",

@@ -209,8 +209,8 @@
   "kind": "house",
   "storeys": 9,
   "height": 35.3,
-  "bays": null,
-  "window": "single",
+  "bays": 2,
+  "window": "triple",
   "windowSome": null,
   "second": null,
   "wall": "masonry",
@@ -236,8 +236,8 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
-   "window": "C",
+   "shape": "D",
+   "window": "D",
    "wall": "C",
    "color": "D",
    "crown": "C",
@@ -245,7 +245,7 @@
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  },
  "11": {
   "ids": [

@@ -394,7 +394,7 @@
 "ave": 6,
 "no": 1140,
 "storeys": 20,
-"wall": "dark",
+"wall": "tan",
 "conf": "C",
 "ids": [
 5151,
@@ -402,26 +402,27 @@
 5150,
 5149
 ],
+"crown": "parapet",
 "wide": true,
 "shop": true,
 "window": "band",
 "height": 79.2,
-"shade": "dark",
+"color": "tan",
+"shade": "middle",
 "stepsBack": true,
 "material": null,
 "grades": {
 "shape": null,
 "window": "C",
 "wall": null,
-"color": null,
-"crown": null,
+"color": "D",
+"crown": "C",
 "ground": null
 },
 "record": "1260/1#1",
 "words": "Dark setback tower: narrow vertical window strips between piers, stepped-back top storeys, seen against the sky. Lower part and base are lost in shadow.",
 "blank": [
 "bays",
-"crown",
 "heads",
 "ground"
 ]
@@ -514,31 +515,33 @@
 "ave": 0,
 "no": 59,
 "storeys": 12,
-"wall": "pale",
+"wall": "buff",
 "conf": "C",
 "ids": [
 1694,
 1764
 ],
+"bays": 7,
+"crown": "plain",
 "wide": true,
+"window": "single",
 "height": 46.9,
+"color": "buff",
 "shade": "light",
 "material": null,
 "grades": {
-"shape": null,
-"window": null,
+"shape": "D",
+"window": "C",
 "wall": null,
-"color": null,
-"crown": null,
+"color": "C",
+"crown": "D",
 "ground": null
 },
 "record": "1260/7#1",
 "words": "Tall light-colored hotel front with many small windows in regular vertical rows, seen at a slant in sun; the lower floors are in black shadow.",
 "blank": [
-"bays",
-"crown",
+"trim",
 "heads",
-"window",
 "ground"
 ]
 },
@@ -552,10 +555,11 @@
 "storeys": 9,
 "wall": "cream",
 "conf": "C",
+"bays": 3,
 "crown": "bracket",
-"heads": "hood",
+"heads": "arched",
 "wide": true,
-"window": "arched",
+"window": "single",
 "windowSome": [
 "arched"
 ],
@@ -564,7 +568,7 @@
 "shade": "light",
 "material": "masonry",
 "grades": {
-"shape": null,
+"shape": "C",
 "window": "C",
 "wall": "C",
 "color": "C",
@@ -572,9 +576,8 @@
 "ground": null
 },
 "record": "1260/10",
-"words": "Light masonry (pale in the sun) with single windows in at least 3 vertical rows, one floor of round-arched windows with hoods over a band course, heavy bracketed cornice; lower storeys in shadow.",
+"words": "Pale masonry front (white or cream, bright sun), three bays: three single windows a floor with thin ledges under them; at the foot of the shaft a floor of tall round-arched windows with small balconies, standing on a strong ledge; under it an ornamented floor; heavy bracketed cornice on top. The street floor is in shade.",
 "blank": [
-"bays",
 "trim",
 "ground"
 ]
@@ -730,6 +733,8 @@
 "storeys": 13,
 "wall": "redbrown",
 "conf": "C",
+"bays": 3,
+"crown": "parapet",
 "wide": true,
 "window": "paired",
 "windowSome": [
@@ -741,18 +746,16 @@
 "shade": "dark",
 "material": "brick",
 "grades": {
-"shape": null,
+"shape": "C",
 "window": "C",
 "wall": "C",
 "color": "C",
-"crown": null,
+"crown": "C",
 "ground": "C"
 },
 "record": "1260/56",
-"words": "Red-brown brick with three vertical stacks of projecting windows, over a three-storey base of light stone in horizontal stripes with paired windows and an arched entrance.",
+"words": "Hotel or apartment front, three bays: red-brown brick with three upright stacks of close window pairs, pale panels under each pair; base of three floors of pale stone in horizontal stripes with paired windows, a wreath over an arched entrance at the left, a ledge above the second floor and small stone frames on the floor over it; flat top.",
 "blank": [
-"bays",
-"crown",
 "heads"
 ]
 },
@@ -8607,12 +8610,16 @@
 "storeys": 10,
 "wall": "tan",
 "conf": "C",
+"bays": 3,
+"crown": "parapet",
 "wide": true,
 "shop": true,
 "window": "triple",
 "windowSome": [
+"wide",
 "many panes"
 ],
+"second": "show window",
 "ground": "shops",
 "height": 36.4,
 "color": "tan",
@@ -8620,18 +8627,17 @@
 "sideWall": "bare brick",
 "material": "masonry",
 "grades": {
-"shape": null,
+"shape": "C",
 "window": "C",
 "wall": "C",
 "color": "C",
-"crown": null,
-"ground": "C"
+"crown": "C",
+"ground": "C",
+"second": "C"
 },
 "record": "858/49",
-"words": "Light tan masonry loft with wide dark multi-pane windows in a regular grid over a light two-storey base; plain light side wall shows at the side.",
+"words": "Light tan masonry frame, three wide bays, each filled by one many-paned metal window from pier to pier on eight even floors; two strong rounded ledges, over the second floor and over the shop floor; shops between square piers; flat top. The bare pale side wall to the west has a single column of small windows high up.",
 "blank": [
-"bays",
-"crown",
 "heads"
 ]
 },
@@ -8645,9 +8651,13 @@
 "storeys": 3,
 "wall": "nearblack",
 "conf": "C",
+"bays": 5,
 "crown": "parapet",
+"wide": true,
+"window": "band",
 "windowSome": [
-"many panes"
+"many panes",
+"wide"
 ],
 "ground": "house door",
 "height": 25.2,
@@ -8655,19 +8665,17 @@
 "shade": "dark",
 "material": "masonry",
 "grades": {
-"shape": null,
-"window": null,
+"shape": "C",
+"window": "C",
 "wall": "C",
 "color": "D",
 "crown": "C",
 "ground": "C"
 },
 "record": "858/56",
-"words": "Low modern front: white ground floor with a door, above it two floors of black wall with white-framed many-paned windows; flat top.",
+"words": "Low front between taller houses: a smooth white street floor, blank at the left, a white double door with small panes and narrow side lights at the right, a lamp over it; above it two floors of black wall: five many-paned windows side by side in one white frame, then two wide many-paned windows with black shutters; flat top without a cornice.",
 "blank": [
-"bays",
-"heads",
-"window"
+"heads"
 ]
 },
 {
@@ -10289,17 +10297,18 @@
 "storeys": 9,
 "wall": "dark",
 "conf": "C",
+"bays": 2,
 "crown": "parapet",
 "wide": true,
-"window": "single",
+"window": "triple",
 "height": 35.3,
 "color": "dark gray",
 "shade": "dark",
 "sideWall": "bare brick",
 "material": "masonry",
 "grades": {
-"shape": null,
-"window": "C",
+"shape": "D",
+"window": "D",
 "wall": "C",
 "color": "D",
 "crown": "C",
@@ -10308,7 +10317,6 @@
 "record": "862/9",
 "words": "Narrow dark masonry front with a regular row of windows on each floor between piers; plain light tan side wall above the neighbor.",
 "blank": [
-"bays",
 "heads",
 "ground"
 ]

@@ -3,7 +3,14 @@
   "color": "cream",
   "shade": "light",
   "grade.color": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead",
+  "bays": 3,
+  "window": "single",
+  "windowSome": [
+   "arched"
+  ],
+  "grade.shape": "C",
+  "grade.window": "C"
  },
  "16": {
   "bays": 3,
@@ -57,5 +64,34 @@
   "bays": 3,
   "grade.shape": "D",
   "readFrom": "tax photograph, about 1982-87"
+ },
+ "1#1": {
+  "crown": "plain parapet",
+  "color": "tan",
+  "shade": "middle",
+  "grade.crown": "C",
+  "grade.color": "D",
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
+ },
+ "7#1": {
+  "bays": 7,
+  "window": "single",
+  "crown": "plain cornice",
+  "color": "buff",
+  "shade": "light",
+  "grade.shape": "D",
+  "grade.window": "C",
+  "grade.crown": "D",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
+ },
+ "56": {
+  "bays": 3,
+  "window": "paired",
+  "crown": "plain parapet",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
  }
 }

@@ -60,7 +60,17 @@
  "49": {
   "window": "triple",
   "grade.window": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead",
+  "bays": 3,
+  "windowSome": [
+   "wide",
+   "many panes"
+  ],
+  "crown": "plain parapet",
+  "second": "show window",
+  "grade.shape": "C",
+  "grade.second": "C",
+  "grade.crown": "C"
  },
  "56": {
   "wall": "masonry",
@@ -70,6 +80,14 @@
   "grade.color": "D",
   "grade.wall": "C",
   "grade.ground": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead",
+  "bays": 5,
+  "window": "band",
+  "windowSome": [
+   "many panes",
+   "wide"
+  ],
+  "grade.shape": "C",
+  "grade.window": "C"
  }
 }
