@@ -68,8 +68,10 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
 
   /** On foot to a point. `stop`: over early (the step went on by itself). */
   const walkTo = async (t, { radius = 2, budget = null, run = true, stop = null, route = true } = {}) => {
-    // on foot means out of the car: with W held in it he drove 100 m down W 30th into a wall and over somebody (M15 a15)
-    const atWheel = () => ev(() => !!window.__T74.driving?.driving); for (let i = 0; i < 8 && (await atWheel()) === true; i++) { await p.keyboard.down('KeyS'); await sleep(900); await p.keyboard.up('KeyS'); await tap('KeyF'); await sleep(2500); } if ((await atWheel()) === true) return { ok: false, why: 'still in the car', path: 0 };
+    // on foot means out of the car: with W held in it he drove 100 m down W 30th into a wall and over somebody (M15 a15). One F, and time for the car to stand: a second one takes the wish back
+    const wheel = () => ev(() => { const D = window.__T74.driving, v = D?.car?.v; return D?.driving ? { v: +(v?.speed ?? 0).toFixed(2), gear: v?.gear, leaving: D.leaving, held: D.held, hot: D.hotwiring, at: v && [Math.round(v.object.position.x), Math.round(v.object.position.z)], key: window.__T74.host.interactable()?.label ?? null, screen: window.__T74.screen } : null; });
+    for (let i = 0, q; i < 8 && (q = await wheel()) && !q.__err; i++) { console.log('  out of the car', i, JSON.stringify(q)); if (!q.leaving) await tap('KeyF'); for (let k = 0; k < 16 && (await wheel()); k++) await sleep(500); }
+    { const q = await wheel(); if (q && !q.__err) return { ok: false, why: `still in the car ${JSON.stringify(q)}`, path: 0 }; }
     await install(); budget ??= Math.max(420, Math.round(1.5 * Math.hypot(t.x - (await where()).x, t.z - (await where()).z))); // the time a long way takes: Delroy stands 940 m off as the crow flies, and 420 s ran out 101 m before him
     await draw(false); const g0 = await gameT(), w0 = Date.now();
     await ev(([q, r, u]) => { const A = window.__pilot, P = window.__T74.player.pos; Object.assign(A, { on: true, target: q, radius: r, path: 0, moved: 0, done: false, turnUntil: 0, side: 1, useRoute: u, pts: null, street: null, nearT: 0, arrived: false }); if (window.__T74.interiors?.inside(P.x, P.y, P.z)) A.pts = A.way(q, r); }, [t, radius, route]);
