@@ -150,3 +150,26 @@ test('two men a step apart in a corridor 1.6 m wide: the one who speaks is seen 
   const walls: Ray = (x, _y, _z, dx, _dy, _dz, len) => { const t = dx > 0 ? (0.8 - x) / dx : dx < 0 ? (-0.8 - x) / dx : 1e9; return t < len ? Math.max(0, t) : null; };
   for (const D of [0.6, 0.7, 0.9, 1.3]) { const s: Talker = { x: 0, y: 0, z: 0, head: 1.65 }, l: Talker = { x: 0, y: 0, z: D, head: 1.6 }, q = talkShot(walls, s, l, 1); assert.ok(q, `${D} m`); const t = (l.x * q!.eye.x + l.z * q!.eye.z) / (q!.eye.x ** 2 + q!.eye.z ** 2); assert.ok(Math.hypot(q!.eye.x * t - l.x, q!.eye.z * t - l.z) >= 0.16, `${D} m`); }
 });
+/** walls that come and go */
+const gate = (f: () => ((x: number, y: number, z: number, dx: number, dy: number, dz: number, len: number) => number | null) | null) => (...a: [number, number, number, number, number, number, number]) => f()?.(...a) ?? null;
+test('no picture for a line: the face of who listens stays, and the next line has the picture that was right before (M14, Yiannis in the vault)', () => {
+  const c = createTalkCuts(), place = (w: string) => (w === 'a' ? A : B), go = (s: string, l: string) => c.update(1, 9, s, l, place, open, () => crowd); let crowd: { x: number; y: number; z: number; id: number }[] = [];
+  const a = go('a', 'b')!; assert.ok(a);
+  // the scene's own people all round b: no picture of him, and none of a that is looked for anew
+  crowd = Array.from({ length: 24 }, (_, i) => ({ x: Math.sin(i / 24 * 6.283) * 0.9, y: 0, z: 1.4 + Math.cos(i / 24 * 6.283) * 0.9, id: -1 - i })); assert.equal(talkShot(open, B, A, 1, crowd), null);
+  assert.equal(go('b', 'a'), a, 'the camera went back to the player'); for (let i = 0; i < 4; i++) assert.equal(go('b', 'a'), a);
+  crowd = Array.from({ length: 48 }, (_, i) => ({ x: Math.sin(i / 24 * 6.283) * 0.9, y: 0, z: (i < 24 ? 0 : 1.4) + Math.cos(i / 24 * 6.283) * 0.9, id: -1 - i })); assert.equal(talkShot(open, A, B, 1, crowd), null);
+  assert.equal(go('a', 'b'), a, 'the picture that was right is not taken again');
+});
+test('a door leaf swings across the picture beside her face: she is shown from elsewhere (M1, Mrs. Pruitt)', () => {
+  let shut = false; const c = createTalkCuts(), place = (w: string) => (w === 'a' ? A : B); let first: { x: number; z: number } | null = null;
+  // a leaf 0.6 m before the lens, from beside her face on outwards
+  const leaf = (x: number, _y: number, z: number, dx: number, dy: number, dz: number, len: number) => { if (!first || Math.abs(dy) > 0.5) return null; const L = Math.hypot(first.x, first.z), nx = -first.x / L, nz = -first.z / L, d = dx * nx + dz * nz; if (Math.abs(d) < 1e-6) return null; const px = first.x + nx * 0.6, pz = first.z + nz * 0.6, t = ((px - x) * nx + (pz - z) * nz) / d; if (t < 0 || t > len) return null; const o = (x + dx * t - px) * -nz + (z + dz * t - pz) * nx; return o > 0.06 && o < 0.8 ? t : null; };
+  const ray = gate(() => (shut ? leaf : null)), go = () => c.update(0.3, 9, 'a', 'b', place, ray, () => []); const a = go()!; first = { ...a.eye }; go(); assert.equal(c.shot, a); shut = true;
+  let b = a; for (let i = 0; i < 6; i++) b = go() ?? b; assert.notEqual(b, a, 'the leaf stays in the picture');
+});
+test('she moves a little and her long hair is before half of his face: another picture (M22, Nora before Nick)', () => {
+  let b = { ...B }; const c = createTalkCuts(), place = (w: string) => (w === 'a' ? A : b), go = () => c.update(0.3, 9, 'a', 'b', place, open, () => []), a = go()!; assert.ok(a.over);
+  const L = Math.hypot(a.eye.x, a.eye.z), t = B.z * a.eye.z / L; b = { ...B, x: a.eye.x / L * t + (B.x - a.eye.x / L * t) * 0.6, z: a.eye.z / L * t + (B.z - a.eye.z / L * t) * 0.6 };
+  let q = a; for (let i = 0; i < 6; i++) q = go() ?? q; const d = Math.abs(b.x * q.eye.z - b.z * q.eye.x) / Math.hypot(q.eye.x, q.eye.z); assert.ok(!q.over || d > 0.21, `${d.toFixed(2)} m beside the line`);
+});
