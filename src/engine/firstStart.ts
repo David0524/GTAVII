@@ -2,7 +2,8 @@ import { preparePipelines, type Held, type PipelineDevice, type PipelineList } f
 
 /**
  * The game's shaders, prepared from the first moment on (preparePipelines.ts), and the first start of a version: then the opening picture (index.html's #loading)
- * stays until they are done, says why, and its line shows how far it is. Any other start prepares beside the rest and nobody waits.
+ * stays until they are done, says why, and its line shows how far it is. Any other start
+ * prepares nothing: the list has no order of need, and went ahead of what the player waits for (docs/load/DESKTOP.md: 38 s from the click to play instead of 24 to 30).
  * The list is made after each build: `npx tsx tools/load/pipelines.ts --dist=dist --into=dist`. Without one all is as before. ?prepare=0: off.
  */
 export const SKIP_MS = 10_000;
@@ -29,8 +30,9 @@ export class FirstStart {
   private async run() {
     if (!this.h.device) return; const list = await this.h.load().catch(() => null); if (!list?.pipes.length) { this.known(); return; }
     let had: string | null = null; try { had = this.h.store.getItem(MARK); } catch { /* storage blocked: every start is a first one, and a key ends it */ }
-    this.first = had !== list.id; this.all = list.pipes.length; const undo = this.first ? this.show() : null; this.known();
-    try { this.held = await preparePipelines(this.h.device, list, { onProgress: (p) => { this.done = p.done + p.failed; this.draw(); } }); } finally { undo?.(); }
+    this.first = had !== list.id; if (!this.first) { this.known(); return; }
+    this.all = list.pipes.length; const undo = this.show(); this.known();
+    try { this.held = await preparePipelines(this.h.device, list, { onProgress: (p) => { this.done = p.done + p.failed; this.draw(); } }); } finally { undo(); }
     try { this.h.store.setItem(MARK, list.id); } catch { /* as above */ }
   }
   private line: HTMLElement | null = null; private count: HTMLElement | null = null;

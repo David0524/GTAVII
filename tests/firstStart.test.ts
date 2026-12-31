@@ -22,7 +22,7 @@ test('a key goes on after a while, not before; the shaders come all the same', a
   const r = rig(); await rest(); r.key(); await rest(); assert.equal(r.over(), false); await rest(40); assert.equal(r.span.innerText, `${WORDS.firstStart.title}\n${WORDS.firstStart.skipPad}`); r.key(); await rest(); assert.equal(r.over(), true); assert.equal(r.store.size, 0); r.land(); await rest(); assert.equal(r.f.held!.held.length, 2);
 });
 test('any other start, WebGL2, no list, a list that never comes: nobody waits', async () => {
-  for (const o of [{ mark: 'v2' }, { gl: true }, { list: false }, { hang: true }]) { const r = rig(o); await rest(110); assert.equal(r.over(), true, JSON.stringify(o)); assert.equal(r.cls.size, 0); }
+  for (const o of [{ mark: 'v2' }, { gl: true }, { list: false }, { hang: true }]) { const r = rig(o); await rest(110); assert.equal(r.over(), true, JSON.stringify(o)); assert.equal(r.cls.size, 0); assert.equal(r.f.held, null); r.land(); await rest(); assert.equal(r.f.held, null, 'nothing is prepared'); }
 });
 test('the list has each pipeline once, whatever it was called, and only the texts it needs', () => {
   const l = listOf({ texts: ['x', 'a', 'b'], pipes: [{ label: '1', t: 1, layout: 'auto', vertex: { text: 1 } }, { label: '2', t: 9, layout: 'auto', vertex: { text: 1 } }, { label: '3', t: 9, layout: 'auto', vertex: { text: 2 } }] });
