@@ -40,9 +40,19 @@ So, in this order: **1.** do it at build time, **2.** do it once at first start 
   | later start, prepares alongside | 17 + 45, 16 + 35 | 19 + 51, 16 + 64 |
 
   On four slow cores and a software card the compiling is the bottleneck, whoever asks for it. A real driver may keep its work; nobody has measured that.
-- The **first start** of a version therefore waits behind a card that says so and shows how far it is (firstStart.ts): an honest wait instead of a hidden one. Later starts
-  prepare alongside: no gain here and no harm.
-- Not understood yet: without the list, time at the menu did not shorten the wait after the click.
+- **In the desktop shell** (T, 31 Dec, WebGPU, High, 10 s at the menu, draw calls off, one profile folder, three starts in a row; seconds to the menu + from click to play):
+
+  | | first | second | third |
+  |---|---|---|---|
+  | without the list | 15.8 + 27.2 | 15.7 + 30.2 | 15.3 + 24.2 |
+  | list, later starts prepare alongside | 45.0 + 11.8 | 17.1 + 38.8 | 16.5 + 37.4 |
+  | list, later starts prepare nothing | 46.8 + 11.6 | 15.4 + 28.1 | 14.9 + 24.7 |
+
+  One series each. What the shell keeps on disk (27 to 29 MB) gives no clear gain between starts here.
+- So **only the first start** of a version prepares, behind a card that says so and shows how far it is (firstStart.ts). Alongside, the list has no order of need and goes
+  ahead of what the player waits for; that was dropped on 31 Dec.
+- **The list does not go into integration yet**: with it the first start is about 15 s longer in sum (58 s against 43). Oversight's condition is that it is no longer.
+- Time at the menu shortens the wait after the click since the programs are made in order of need (30 Dec, 4bd3a5bba): 27 and 29 s clicked at once, 18 and 22 after 10 s, 15 and 16 after 30 s.
 - What would really shorten it: fewer and shorter shaders (180; half their texts are under 7,500 characters, the largest, the rooms', has 685,000), and those the opening needs first in the list.
 - The list is recorded from the game, not typed (tools/load/pipelines.ts). Shader texts are the same word for word in every start: 310 of 310 (T). It must be recorded
   anew for each version and tier; a stale list does no harm, the game makes what is missing.
