@@ -113,6 +113,12 @@ In: a drawing the graphics device refuses is built anew (engine eceaaff90), the 
 Measured: 2,401 unit and 405 gameplay tests, 0 fail; 8,846 rooms known in every start; 0 refused pipelines on WebGPU. The New Game check now also gets into a parked car, drives, gets out with F and walks.
 Seen, still wrong: trash bags read as glass on WebGPU High (streets). Frame times: timing measures it. Pictures: shots/integration/step1.
 
+## The crowd step (12-31; PASSED: WebGPU High and Ultra, WebGL2 High and Low; released by oversight)
+
+In: crowd d662845d1 (194 people, all of them read as adults; long coats only from 1.70 m up; real shoes), hair 5dac7624d, movement e7a51d3fe, night light for four blocks (fe11c97b7), the Arden's and the Corwin's traced light, smooth street steam (weather), round curb corners at Fifth and W 23rd, grown mannequins, no flash between a front and its house (small step 2, engine's shell swap).
+Measured: 2,528 unit, 405 gameplay, 10 neck tests, 0 fail; 0 WebGPU errors, 0 refused pipelines. Frame times: timing measures it. Pictures: shots/integration/crowd.
+Known faults: loose tufts off short dark curls at 1 m; a bald man (seed 2400497856) with a gray sideburn alone on the cheek (both hair). The cream dress on the Corwin's sofa ends at the knee with a ragged edge (crowd). Greeley Square: a walker comes within 1 m of the camera (sim). Low in rain: one dress like a cone, torn white cuffs on a checked coat (crowd). Pink neon light on the walls at Broadway and W 29th at night (baked light).
+
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
 | step | commit | frame against 9.4 | main thread against 9.4 | against the step before |
@@ -144,9 +150,9 @@ loading's patch is in.
 
 ## Next steps, in order (oversight, 12-31)
 
-(in) KIT, small step 1. Then: crowd d662845d1 with hair 5dac7624d (tests pass; waits for oversight's yes) - map (engine's third batch, Herald, Garment, kit e8ff41dcc, interiors 960318eca; tests pass, pictures run) - audio (with narrative's hours for spoken lines, together) - shops 61b92a6b6 or newer - 42nd St - Fifth 6ba45d279 - engine's next map with Greeley Square and Chelsea 7656a861e - Times Square e3df2e73a with streets' ground north of W 46th.
-Small steps 2 and 3 (no flash between front and house; 320 MB less) one by one in between. Vehicles fc837f1c5 as soon as timing's repeated number is there. After that sim, vegetation, weather, then the four cutscenes.
-Not to be taken: exteriors 1's new window panes (lost a side-by-side), any gameplay or UI state without 7e42f57c6 (F gets nobody out of a car).
+(in) KIT, small step 1, the crowd with small step 2. Then: vehicles fc837f1c5 (timing: frame -3.5%, main thread -0.6%) - shared materials for people (characters; hair's two repairs with it) - weather's half-size rain smear 7bf2b9e56 - map (engine's third batch, Herald, Garment, kit e8ff41dcc, interiors 960318eca; tests and WebGPU High pass) - sim 4964e35dc with its lanes.bin - audio 556e77850 with narrative's hours for spoken lines, together - shops 61b92a6b6 or newer - 42nd St - Fifth 6ba45d279 - engine's next map with Greeley Square and Chelsea 7656a861e - Times Square e3df2e73a with streets' ground north of W 46th.
+Small step 3 (322 to 354 MB less) in between. Kit 5ba1d1efe after the map. Then vegetation, weather, the four cutscenes.
+Not to be taken: exteriors 1's new window panes (cfe203936, lost a side-by-side); gameplay 82a797134 and 3c1d288b2, any gameplay or UI state without 7e42f57c6 (F gets nobody out of a car).
 
 ## Waiting, not tied to an area
 
