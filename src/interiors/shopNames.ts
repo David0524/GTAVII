@@ -54,6 +54,7 @@ export function planShopfronts(buildings: BuildingIdx[], streets: string[], writ
   const shops = buildings.flatMap((b) => b.units.filter((u) => u.kind === 'hero' || SHOP(u.kind)).map((u) => ({ b, u })));
   // 1 the story's rooms
   for (const { b, u } of shops) if (u.kind === 'hero') { const id = (u as { hero?: string }).hero ?? u.id, w = written.find((q) => q.mapIds?.includes(b.id) && STORY_SIGN[id] === q.id); if (w) { add(b, u, 'hero', text(w), w.id, w); used.add(w.id); } else { const o = STORY_SHOP[id], n = o?.name ?? story.get(id); if (n) add(b, u, 'hero', n.toUpperCase(), 'story', o); } }
+  for (const { b, u } of shops) { const o = UNIT_SHOP[u.id]; if (o && !done.has(u.id)) add(b, u, u.kind, o.name!, o.id, o); }
   // 2 what narrative put into a house, 3 what it wrote for a street
   const place = (w: WrittenShop, list: typeof shops) => { const k = kindOfTrade(w.trade), name = text(w); if (!k || !name || used.has(w.id)) return; for (const kinds of [[k], NEAR[k] ?? []]) { const at = list.filter(({ u }) => !done.has(u.id) && kinds.includes(u.kind) && free(name, u.ox, u.oz)).sort((p, q) => hash(p.u.seed, 3) - hash(q.u.seed, 3))[0]; if (at) { add(at.b, at.u, at.u.kind, name, w.id, w); used.add(w.id); return; } } };
   const inHouse = new Map<number, typeof shops>(); for (const s of shops) (inHouse.get(s.b.id) ?? inHouse.set(s.b.id, []).get(s.b.id)!).push(s);
@@ -74,4 +75,6 @@ export function planShopfronts(buildings: BuildingIdx[], streets: string[], writ
 export const STORY_SIGN: Record<string, string> = { 'interior.mad_telegraph': 'shopsign.east_frankly_orange' };
 /** story rooms whose board narrative gave in a message, until it stands in content/signs_*.json */
 export const STORY_SHOP: Record<string, WrittenShop> = { 'interior.western_reunion': { id: 'story', name: 'WESTERN REUNION', window: 'TELEGRAMS · MONEY ORDERS · KEEP IT TO TEN WORDS', days: 'mon-sat' }, 'interior.teletrack': { id: 'story', name: 'EIGHTH AVENUE TELEHOOF' } };
+/** ordinary shops that are a business of the script (content/businesses.json), by unit: the place it names has one shop of that trade */
+export const UNIT_SHOP: Record<string, WrittenShop> = { b1294u1: { id: 'biz.penny_lantern', name: 'PENNY LANTERN DINER', window: 'BREAKFAST ALL DAY' } };
 export const OWNER_NAMES = new Set(OWNERS);
