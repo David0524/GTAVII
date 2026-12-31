@@ -33,10 +33,13 @@ export function paletteIndex(u: number, avoid = -1): number {
   return Math.min(n - 1, k);
 }
 const CLOTH_COLOURS = [...CROWD_PALETTE, ...FAR_CLOTH].map((h) => linOf(h)), Y = (c: RGB) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-/** the next palette entry that is no skin colour on this skin (outfit.ts dressed: such cloth is none from afar) */
-export function offSkin(i: number, skin: RGB, far: number, avoid = -1): number {
-  for (let n = 0; n < CROWD_PALETTE.length; n++) { const k = (i + n) % CROWD_PALETTE.length; if (k !== avoid && apart(linOf(CROWD_PALETTE[k]), skin) >= far) return k; } return i;
+/** the next palette entry that is no skin colour on this skin (outfit.ts dressed: such cloth is none from afar), and none on anybody's when the garment above it is */
+export function offSkin(i: number, skin: RGB, far: number, above = -1): number {
+  const anyones = above >= 0 && likeSkin(above);
+  for (let n = 0; n < CROWD_PALETTE.length; n++) { const k = (i + n) % CROWD_PALETTE.length; if (k !== above && apart(linOf(CROWD_PALETTE[k]), skin) >= far && !(anyones && likeSkin(k))) return k; } return i;
 }
+const SKINS = ['#e0bfa8', '#c69b80', '#a87c60', '#876042', '#634738'].map(linOf), LIKE_SKIN = CROWD_PALETTE.map((h) => SKINS.some((t) => apart(linOf(h), t) < 18));
+export const likeSkin = (k: number) => LIKE_SKIN[k];
 /** a known person's cloth in the far ring, which has only the palette: the entry nearest in colour, and how much lighter or darker */
 export function farCloth(c: RGB): [number, number] {
   let best = 0, bv = 1, bd = Infinity;

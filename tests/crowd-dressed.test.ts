@@ -11,7 +11,7 @@ import type { Outfit } from '../src/characters/wardrobe/outfit';
 import { generateAppearance } from '../src/characters/body/appearance';
 import { grownSeed, outfitOf } from '../src/characters/crowd/behind';
 import { ONE, personSeed } from '../src/characters/persons';
-import { farCloth, offSkin } from '../src/characters/crowd/CrowdRenderer';
+import { farCloth, likeSkin, offSkin } from '../src/characters/crowd/CrowdRenderer';
 import { CROWD_PALETTE, FAR_CLOTH } from '../src/characters/crowd/crowdMaterial';
 
 const pool = JSON.parse(fs.readFileSync('public/characters/crowd/pool.json', 'utf8')).people as { i: number; seed: number; archetype: string; sex: number }[];
@@ -44,4 +44,7 @@ test('people made up on the spot: every trade on the street and everybody seated
 });
 test('the far palette passes over skin colours', () => {
   for (const h of ['#d8b49c', '#99715a', '#5d4033']) for (let i = 0; i < CROWD_PALETTE.length; i++) assert.ok(apart(linOf(CROWD_PALETTE[offSkin(i, linOf(h), 20)]), linOf(h)) >= 20);
+  // tan above and tan below is a bare body from fifty metres, whoever wears it
+  const tan = CROWD_PALETTE.map((_, k) => k).filter(likeSkin); console.log(`skin colours in the palette: ${tan.map((k) => CROWD_PALETTE[k]).join(' ')}`); assert.ok(tan.length >= 3 && tan.length <= 10);
+  for (const a of tan) for (let i = 0; i < CROWD_PALETTE.length; i++) assert.ok(!likeSkin(offSkin(i, linOf('#99715a'), 17, a)));
 });
