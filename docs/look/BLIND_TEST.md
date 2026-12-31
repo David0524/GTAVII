@@ -41,3 +41,23 @@ All four found at once; all five photographs right. Certainty: McAlpin 94 %, W 2
 | park | leaves as flat cut-outs; crowns like paper scraps; lawn without blades; benches all alike | the bark of the big trunk, the haze between trunks, the mood |
 
 Common to all: people and cars too simple; glass without real reflections; too little between the darkest and the brightest; surfaces too clean or evenly dirty.
+
+## Test 3: single things, first round
+
+Eight crops of ours among nine photographs of the same things (list below), a third new helper. 0 = computer-made, 100 = photograph. All seventeen named right; the photographs got 93 to 99.
+The two crops with FRANKLY ORANGE on them share a source and may have given each other away; next time one of them only.
+
+| thing | number | whose | what gave it away, first things first |
+| --- | --- | --- | --- |
+| house by night (McAlpin) | 22 | exteriors 2 | lit windows one cream color, flat as cards; letters evenly orange, no glow on the brick; brick without stains or street light fading upward |
+| road, wet | 18 | streets, weather | soft smeared blotches without edges; no stones where it is nearest; reflections with ragged borders that follow nothing |
+| road, dry | 15 | streets | the crack a soft gray drawing without depth; blobs along it at even distances; no stones, gum, litter; stripy light under the tree |
+| trees | 14 | vegetation | leaves as large flat clusters; bark in regular ridges with a smooth outline; branches like tubes, few twigs |
+| shop front | 8 | exteriors 1, interiors | large blank planes with perfect edges; glass with a simple flat image; blotches on the pillar instead of wear at corners and foot |
+| car (cab at 6 m) | 6 | vehicles | hood mirrors nothing; lamps as evenly glowing disks; the white van behind flat panels; tire pasted on the road |
+| house by day (186 Fifth) | 6 | exteriors 1 | brick one even tone; windows alike, no depth, no sky in them; no crisp shadows under sills and cornice |
+| people at 4 m, from behind | 4 | crowd, characters | stiff waxy hands; print flat over the dress, thick hem; trousers with a plastic sheen; weak shadows at the feet |
+
+Crops: road wet after_rain join9 (.36,.68,.72,1); road dry flatiron join8 (.10,.72,.42,1); house night mcalpin_island join8 (.33,0,.68,.62); house day flatiron join8 (.72,.24,1,.62);
+car walk_23rd join9 (.74,.52,1,.80); person walk_fifth join8 (.20,.48,.45,.98); tree park_across join8 (.60,0,.95,.66); shop walk_fifth join8 (0,0,.32,.62).
+Photographs: 11b, 08a (road); 01a, 03a (house); 06a, 06b (car); 08a (person); 09a (tree); 02a (shop).
