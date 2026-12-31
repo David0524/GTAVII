@@ -2827,7 +2827,7 @@ async function main() {
         // one button of a controller for two offers: the first at a tap, the other held (input/sharedButton.ts). Before, only the first could be had
         const two = !inCar && input.sharesButton('use', 'vehicle') && (elevPrompt ? !!sitPrompt : !!carPrompt && !!gpContext), took = two ? oneBtn.update(input.isHeld('use'), input.pressed('use'), dt) : (oneBtn.drop(), oneBtn.update(input.isHeld('use'), false, dt)), lead1 = useIsFirst() ? 'use' : 'vehicle';
         const goUse = two ? took !== null && (took === 'tap') === (lead1 === 'use') : input.pressed('use'), goCar = two ? took !== null && (took === 'tap') === (lead1 === 'vehicle') : input.pressed('vehicle');
-        if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') { outAt = performance.now(); carPrompt = null; /* a second press is no wish to get in again */ orbit.snap(player.pos, player.heading); } }
+        if (inCar) { if (goCar /* (read once: a press asked for twice is gone the second time, and nobody got out of a car) */ && driving!.useInCar() === 'exited') { outAt = performance.now(); carPrompt = null; /* a second press is no wish to get in again */ orbit.snap(player.pos, player.heading); } }
         else if (elevPrompt && goUse) useElevOrRest();
         else if (sitPrompt && goCar) { sitPrompt = elevPrompt = null; sitDown(); stool = shopSpot = null; }
         else if (carPrompt && goCar) driving!.tryEnter();
