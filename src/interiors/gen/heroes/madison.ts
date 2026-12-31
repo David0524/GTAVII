@@ -254,7 +254,8 @@ export function genProwCigar(c: GenCtx) {
   // the wedge in unit-local coordinates: the Fifth Ave flank (the front, x 0..w), the rounded nose, the Broadway flank,
   // and the back wall on the line where the tower's shops begin (world z = -10)
   const P8 = SLICE.flatiron.faces[8], P33 = SLICE.flatiron.faces[33];
-  const nose: V2[] = []; for (let i = 1; i < 8; i++) { const a = Math.PI + (Math.PI * i) / 8; nose.push(local(c, [-2.3 + Math.cos(a), -15.2 + Math.sin(a)])); }
+  // (the round wall stands inside the stone column outside: a metre round -2.3 it came out beside it, and from Broadway's walk its edge was a bright line down the tower's corner)
+  const nose: V2[] = []; for (let i = 0; i < 8; i++) { const a = Math.PI + (Math.PI * i) / 8; nose.push(local(c, [-2.05 + Math.cos(a) * 0.75, -15.2 + Math.sin(a) * 0.75])); }
   const fA = local(c, P8.b), fB = local(c, P8.a), bA = local(c, P33.b), bB = local(c, P33.a);   // front: fA (x 0) .. fB (tip side); Broadway: bA (tip) .. bB (back)
   const ring: V2[] = [fA, fB, ...nose, bA, bB];
   const flat: number[] = []; for (const p of ring) flat.push(p[0], p[1]);
@@ -301,7 +302,7 @@ export function genProwCigar(c: GenCtx) {
       else for (let h = 0; h < stack; h++) SL.cigarBox(k, at(1.0 + q * 0.25, 0.29), open && h === stack - 1, lab, fld, y + h * 0.059);
     } } }
   // the humidor in the nose: a mahogany cabinet glazed toward the room, boxes on its shelves; a magazine rack by the door
-  const tip = nose[3];
+  const tip = nose[4];
   { const C: V2 = [tip[0] - 0.85, tip[1] + 0.05], dx = cxm - C[0], dz = czm - C[1], yaw = Math.atan2(-dx, -dz), hw = 0.38, hd = 0.22;
     const X: V2 = [Math.cos(yaw), -Math.sin(yaw)], Z: V2 = [Math.sin(yaw), Math.cos(yaw)];
     SL.humidor(k, { x: C[0] - X[0] * hw - Z[0] * hd, z: C[1] - X[1] * hw - Z[1] * hd, yaw }, hw * 2, hd * 2, 2.0, MAHOG); }

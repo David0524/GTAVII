@@ -1365,7 +1365,12 @@ export class Vehicle implements Lightable {
       this.groundY = gy;
       const h = t.y - gy;
       this.rideH = this.rideH < 0 ? h : this.rideH + (h - this.rideH) * 0.05;
-    } else _n.set(0, 1, 0);
+    } else {
+      _n.set(0, 1, 0);
+      // it has not stood anywhere yet: a car being built 400 m down for the player (prepare.ts) laid its shadow on the street all the same, a black
+      // patch on the crossing at the end of the opening film, where the car above it was hidden
+      if (this.rideH < 0) this.groundY = t.y;
+    }
     // airborne / rolled: fade with height above the last ground seen
     const lift = Math.max(0, t.y - this.groundY - Math.max(0, this.rideH));
     const up = _v2.set(0, 1, 0).applyQuaternion(this.object.quaternion);
