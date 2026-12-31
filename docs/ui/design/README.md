@@ -127,3 +127,19 @@ the letters it could belong to a good magazine rather than to this game. On the 
 ## Lettering
 All free licenses. League Spartan, Gloock, Galada and League Gothic are OFL; the reading text is TeX Gyre Heros, already in the game (GUST license).
 We compared about 90 families. A typeface goes into `docs/licenses/ASSETS.md` when it goes into the game.
+
+## The Line in the game (December 31)
+Code: `src/ui/line/` (`look.ts` holds every number you may want to turn: lead colors, width, speed, wave; `pose.ts` the shapes; `LineStage.ts` which screen gets which
+shape; `line.css` the pages). It is loaded last and only where the page has the class `line` (not on touch, not under 480 px of height).
+
+| Done | Picture |
+|---|---|
+| Title, pause, settings | `shots/ui/line/step2_title_pause.jpg` |
+| Map, telephone | `shots/ui/line/step3_map_phone.jpg` |
+| Shop, passed, failed with Retry, hospital, booking | `shots/ui/line/step4_shop_cards.jpg` |
+| Display in play, police in five steps | `shots/ui/line/step5_play.jpg` (top left: the running game on Low; the others: the real display over a still of the game) |
+
+- **Still in the old layout:** Pockets, Business, Paper, Cars, garage, clothes, choice of lead, sleep and wait, travel, car lot, home, weapon wheel, answers, street cart, loading card.
+- **Other than in the film:** the map is the game's own, seen from above in night colors, not the tilted city.
+- **Not tried:** a real Steam Deck, a controller in the hand, reduced motion by eye, Low on real hardware. In the software-drawn game on Low the whole interface
+  takes 0.0 to 0.1 ms per frame (95 of 100 frames: 0.2 or less); that is script time only, without the browser's painting.

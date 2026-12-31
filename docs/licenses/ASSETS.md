@@ -371,4 +371,5 @@ placed on one sheet, a printed maker's name removed from the coffee pot, two pin
 | public/fonts/T74Line.woff2 | our own drawing (`tools/ui/design/type/build.py`) | ours | 2026-12-31 | headlines, names, figures |
 | public/ui/line/asphalt.webp, brick.webp, concrete.webp | ambientCG Asphalt025C, Bricks097, Concrete031, lit and painted by `tools/ui/design/plates.py` | CC0 1.0 | 2026-12-31 | ground of the pause pages |
 | public/ui/line/title.webp | a frame of our own game, the line painted on by `tools/ui/design/titlerain.py` | ours | 2026-12-31 | title |
+| public/ui/line/laminate.webp, phone.webp | our own Blender renders (tools/ui/design) | ours | 2026-12-31 | counter of the shop; the telephone |
 | public/ui/line/worn.webp | made by us from noise | ours | 2026-12-31 | wear of the painted line |

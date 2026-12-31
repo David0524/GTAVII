@@ -65,6 +65,8 @@ export class GameHud {
   private locT = 0;
   private loc = { district: '', crossing: '' };
   visible = true;
+  /** what the line round the small map shows: health and breath, 0..1; null while the small map is away */
+  get ring() { const h = this.hp; return h && this.visible && !this.minimap.el.classList.contains('dim') ? { hp: Math.max(0, Math.min(1, h.hp / h.max)), breath: Math.max(0, Math.min(1, h.stamina / h.staminaMax)) } : null; }
   readonly cost = { frame: 0 };
 
   private mcard = new MissionCard(() => this.host ? { input: this.host.input, retry: this.host.retryCheckpoint ? () => { this.mtitle.retry(this.lastJob); this.host.retryCheckpoint!(); } : undefined, skip: this.host.skipObjective ? () => this.host.skipObjective!() : undefined } : null);
@@ -361,7 +363,7 @@ export class GameHud {
     const el = this.q('.u-stars'); setClass(el, 'hush', !!this.host.talkShot?.()); // faces and words have the picture while a talk is cut like a film's; the radio and the map still tell
     const k = `${n}|${lost}|${word}|${frac.toFixed(2)}`; if (k === this.starsKey) return; this.starsKey = k;
     const ring = frac > 0 ? `<svg class="cool" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/></svg>` : '';
-    el.innerHTML = n ? `${ring}<span class="mtr">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="height:${40 + i * 15}%"></i>`).join('')}</span><span class="wd">${esc(word)}</span>` : '';
+    el.innerHTML = n ? `${ring}<span class="mtr">${Array.from({ length: 5 }, (_, i) => `<i class="${i >= 5 - n ? 'on' : ''}" style="height:${40 + (4 - i) * 15}%"></i>`).join('')}</span><span class="wd">${esc(word)}</span>` : '';
     setClass(el, 'lost', lost);
   }
 

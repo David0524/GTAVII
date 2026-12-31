@@ -87,6 +87,14 @@
         "line": "ours: old branches only, removed from the game"
       },
       {
+        "path": "public/fonts/T74Line\\.woff2$",
+        "line": "ours: our own headline letters, drawn by tools/ui/design/type/build.py"
+      },
+      {
+        "path": "public/ui/line/(asphalt|brick|concrete)\\.webp$",
+        "line": "ambientCG and Poly Haven"
+      },
+      {
         "path": "public/(icons/|ui/|art/|[^/]+$)",
         "line": "ours: icons, wordmark and pictures made for the game"
       },

@@ -6,7 +6,8 @@
 import { LOOK, ease, leadColor } from './look';
 import { N, arc, between, bezier, clamp, elbow, even, level, type Pt } from './pose';
 
-export interface LineHost { /** the screen in front: 'title', 'hub:settings', … or null for none */ front(): string | null; lead(): string; calm(): boolean; /** the way on the map, in the window's pixels */ way?(): { pts: number[][]; at: [number, number]; yaw: number } | null; /** the map leaves its own way out while the line is it */ takesWay?(yes: boolean, along: number[][]): void }
+export interface LineHost { /** the screen in front: 'title', 'hub:settings', … or null for none */ front(): string | null; lead(): string; calm(): boolean; /** the way on the map, in the window's pixels */ way?(): { pts: number[][]; at: [number, number]; yaw: number } | null; /** the map leaves its own way out while the line is it */ takesWay?(yes: boolean, along: number[][]): void; ring?(): { hp: number; breath: number } | null }
+const foot0 = (H: number) => H - 100;
 interface Mark { x: number; y: number; big: boolean; goal?: boolean }
 
 /** the list whose rows are the stops of the upright, per page of the pause menu */
@@ -47,6 +48,7 @@ export class LineStage {
   private at(e: Element) { const b = e.getBoundingClientRect(); return { x: (b.left + b.width / 2) / this.u, y: (b.top + b.height / 2) / this.u, l: b.left / this.u, seen: b.height > 0 && b.width > 0 }; }
 
   /** the player's arrow over the line on the map */
+  private loop: { x: number; y: number; r: number; hp: number; breath: number } | null = null; private hp = 1;
   private lastCard = 0; private bars: CanvasPattern | null = null;
   private me: { x: number; y: number; yaw: number } | null = null;
 
@@ -65,6 +67,13 @@ export class LineStage {
       return { p: even([[-w2, foot, w2], [x, foot, w2], ...arc(x, y, r, 90, -270, w2, 90), ...(x + r < turn - 130 ? [[turn - 120, foot, w2] as Pt, ...arc(turn - 120, foot - 120, 120, 90, 0, w2, 30), [turn, -w2, w2] as Pt] : [[W + w2, foot, w2] as Pt])]), marks, chosen: m, bare: true };
     }
     if (front === 'pass') { const y = H - 150, r = 118, x = W - 470; return { p: even([[-w, y, w], [x, y, w], ...arc(x, y - r, r, 90, -270, w, 120)]), marks: [{ x, y: y - r, big: true }], chosen: { x, y: y - r, big: true } }; }
+    this.loop = null;
+    if (front === 'play') { // in from the left, and round the small map: what is there of the loop is what is left of him
+      const e = document.querySelector('.u-hud .t74-minimap'), r = this.host.ring?.() ?? { hp: 1, breath: 1 }; if (!e) return { p: level(foot0(H), W, 22), marks, chosen };
+      const b = e.getBoundingClientRect(), x = (b.left + b.width / 2) / this.u, y = (b.top + b.height / 2) / this.u, R = b.width / 2 / this.u + 10, d = r.hp - this.hp; this.hp = Math.abs(d) < .002 ? r.hp : this.hp + d * .16;
+      this.loop = { x, y, r: R, hp: this.hp, breath: r.breath };
+      return { p: even([[-22, y + R, 22], [x, y + R, 22], ...arc(x, y, R, 90, 90 - 360 * Math.max(.004, this.hp), 22, 110)]), marks, chosen };
+    }
     if (front === 'reel') return { p: level(H - 190, W, w), marks, chosen };
     if (front === 'hospital') { const y = H - 330, x = W * .62; return { p: even([[-26, y, 26], [x, y, 26], [x + 42, y - 100, 26], [x + 96, y + 122, 26], [x + 142, y - 40, 26], [x + 166, y, 26], [W + 26, y, 26]]), marks, chosen }; }
     if (front === 'custody') { const y = 334; return { p: even([[-w, y, w], [W * .37, y, w]]), marks, chosen }; }
@@ -98,14 +107,14 @@ export class LineStage {
       const first = this.front === null || !this.now; this.front = f; this.since = this.t;
       if (f) { this.from = first ? null : this.now; this.go = first || calm ? 1 : 0; this.shown = first && !calm ? 0 : 1; this.wear = 0; this.disc.on = false; }
     }
-    if (!f) { if (this.drawn !== 'none') { this.g.clearRect(0, 0, this.canvas.width, this.canvas.height); this.drawn = 'none'; this.now = null; } return; }
+    if (!f) { if (this.drawn !== 'none') { this.g.setTransform(1, 0, 0, 1, 0, 0); /* else a small screen is only wiped in part */ this.g.clearRect(0, 0, this.canvas.width, this.canvas.height); this.drawn = 'none'; this.now = null; } return; }
     const { p, marks, chosen, bare } = this.pose(f);
     this.go = calm ? 1 : Math.min(1, this.go + dt / LOOK.travel); this.shown = calm ? 1 : Math.min(1, this.shown + dt / .75);
     this.now = this.from && this.go < 1 ? between(this.from, p, this.go, LOOK.wave, ease) : p;
     const still = this.go >= 1 && this.shown >= 1; this.wear = WORN.has(f) && still ? (calm ? 1 : Math.min(1, this.wear + dt / .35)) : 0;
     // the disc runs along to the chosen stop on a spring
     const D = this.disc; if (chosen) { const c = chosen as Mark; if (!D.on || calm) { D.x = c.x; D.y = c.y; D.vx = D.vy = 0; D.on = true; } else { const [k, r] = LOOK.spring; for (let i = 0; i < 4; i++) { const h = Math.min(dt, .05) / 4; D.vx += ((c.x - D.x) * k - D.vx * r) * h; D.vy += ((c.y - D.y) * k - D.vy * r) * h; D.x += D.vx * h; D.y += D.vy * h; } } }
-    const e = p[N - 1], sig = `${f}|${f === 'fail' ? Math.min(1.2, this.t - this.since).toFixed(2) : ''}|${this.me ? `${this.me.x.toFixed(1)},${this.me.y.toFixed(1)},${this.me.yaw.toFixed(2)},${e[0].toFixed(1)},${e[1].toFixed(1)}` : ''}|${this.go}|${this.shown}|${this.wear}|${this.host.lead()}|${D.x.toFixed(1)},${D.y.toFixed(1)}|${marks.map((m) => `${m.x.toFixed(0)},${m.y.toFixed(0)}${m.big ? '*' : ''}`).join()}`;
+    const e = p[N - 1], lp = this.loop as { hp: number; breath: number } | null, sig = `${lp ? `${lp.hp.toFixed(3)},${lp.breath.toFixed(2)},${lp.hp < .3 && !calm ? this.t.toFixed(2) : ''}` : ''}${f}|${f === 'fail' ? Math.min(1.2, this.t - this.since).toFixed(2) : ''}|${this.me ? `${this.me.x.toFixed(1)},${this.me.y.toFixed(1)},${this.me.yaw.toFixed(2)},${e[0].toFixed(1)},${e[1].toFixed(1)}` : ''}|${this.go}|${this.shown}|${this.wear}|${this.host.lead()}|${D.x.toFixed(1)},${D.y.toFixed(1)}|${marks.map((m) => `${m.x.toFixed(0)},${m.y.toFixed(0)}${m.big ? '*' : ''}`).join()}`;
     if (sig === this.drawn) return; this.drawn = sig; this.draw(marks, !!chosen && !bare, still);
   }
 
@@ -114,8 +123,15 @@ export class LineStage {
     // as one shape, both edges: no seams between pieces
     const n = Math.max(2, Math.round(N * ease(this.shown))), L: number[][] = [], R: number[][] = [];
     for (let i = 0; i < n; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / d, y = (b[0] - a[0]) / d, h = P[i][2] / 2; L.push([P[i][0] + x * h, P[i][1] + y * h]); R.push([P[i][0] - x * h, P[i][1] - y * h]); }
+    const Q = this.loop, low = !!Q && Q.hp < .3; if (Q && this.go > .4) { // what is gone stays as a dark track; breath is the thin inner ring, only when it is short
+      g.lineWidth = 22; g.strokeStyle = 'rgba(7,10,18,.66)'; g.globalAlpha = clamp((this.go - .4) / .3); g.beginPath(); g.arc(Q.x, Q.y, Q.r, 0, 7); g.stroke();
+      if (Q.breath < .985) { g.lineWidth = 7; g.strokeStyle = LOOK.cream; g.beginPath(); g.arc(Q.x, Q.y, Q.r - 21, Math.PI / 2, Math.PI / 2 - Math.PI * 2 * Q.breath, true); g.stroke(); } g.globalAlpha = 1;
+    }
     g.fillStyle = leadColor(this.host.lead()); g.beginPath(); L.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); for (let i = n - 1; i >= 0; i--) g.lineTo(R[i][0], R[i][1]); g.closePath(); g.fill();
     if (this.wear > 0 && this.worn) { g.globalCompositeOperation = 'destination-out'; g.globalAlpha = this.wear; g.fillStyle = this.worn; g.fillRect(0, 0, this.W, this.H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    if (low && this.go >= 1) { // nearly gone: the rest of the loop comes apart into pieces, and they beat (they stand still with reduced motion)
+      const w = this.host.calm() ? .5 : .5 + .5 * Math.sin(this.t * 7), n = 12, a = Math.PI * 2 / 60; g.globalCompositeOperation = 'destination-out'; g.lineWidth = 26; for (let i = 0; i < n; i++) { const q = Math.PI / 2 - (i + .7) * a * 2; g.beginPath(); g.arc(Q!.x, Q!.y, Q!.r, q, q - a * (.45 + .5 * w), true); if (q > Math.PI / 2 - Math.PI * 2 * Q!.hp) g.stroke(); } g.globalCompositeOperation = 'source-over';
+    }
     if (this.front === 'custody' && this.shown >= 1) { // his line runs into theirs: the sawhorse, stripes and square stops
       const x = this.W * .37 + 12, y = 334; if (!this.bars) { const c = document.createElement('canvas'); c.width = c.height = 56; const q = c.getContext('2d')!; q.fillStyle = LOOK.cream; q.fillRect(0, 0, 56, 56); q.fillStyle = LOOK.police; for (const o of [-56, 0, 56]) { q.beginPath(); q.moveTo(o + 56, 0); q.lineTo(o + 86, 0); q.lineTo(o + 30, 56); q.lineTo(o, 56); q.fill(); } this.bars = g.createPattern(c, 'repeat'); }
       g.fillStyle = LOOK.ink; g.fillRect(x + 40, y - 26, this.W, 52); g.fillStyle = this.bars!; g.fillRect(x + 40, y - 21, this.W, 42); g.fillStyle = LOOK.ink; g.fillRect(x - 5, y - 53, 106, 106); g.fillStyle = LOOK.cream; g.fillRect(x, y - 48, 96, 96); g.fillStyle = LOOK.ink; g.fillRect(x + 26, y - 22, 44, 44);

@@ -123,6 +123,7 @@ COVER = [  # (path pattern, the words of the credit line that covers it) or (pat
  (r"public/fonts/T74(Heros|HerosCn|Schola|Cursor)-", "TeX Gyre"), (r"public/fonts/LibreFranklin-", "Libre Franklin"), (r"public/fonts/PatrickHand-", "Patrick Hand"), (r"public/fonts/Caveat-", "Caveat"), (r"public/fonts/CedarvilleCursive-", "Cedarville Cursive"),
  (r"public/fonts/[^/]+\.(txt|md|css)$", "ours: license texts and our own style sheet"),
  (r"public/fonts/(Archivo|CourierPrime|Fraunces|LeagueGothic)-", "ours: old branches only, removed from the game"),
+ (r"public/fonts/T74Line\.woff2$", "ours: our own headline letters, drawn by tools/ui/design/type/build.py"), (r"public/ui/line/(asphalt|brick|concrete)\.webp$", "ambientCG and Poly Haven"),
  (r"public/(icons/|ui/|art/|[^/]+$)", "ours: icons, wordmark and pictures made for the game"), (r"public/models/interiors/", "ambientCG and Poly Haven"),
  (r"public/textures/exteriors/(signs|window_variants)/", "ours: drawn by our own tools"), (r"public/textures/interiors/views/", "ours: pictures of our own city"), (r"public/textures/interiors/salon", "Microsoft Rocketbox"),
  (r"public/textures/(materials|exteriors|interiors|sky|streets)/", "ambientCG and Poly Haven"), (r"public/(vegetation|vehicles)/", "ambientCG and Poly Haven"), (r"art/", "ours: made with ChatGPT by the owner; see CREDITS_AUDIT.md")]

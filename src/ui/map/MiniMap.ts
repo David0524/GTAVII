@@ -11,6 +11,7 @@
  * Per frame the main thread writes a few CSS transforms and rasterises nothing; the compositor rotates
  * the layers. Budget: HUD + minimap <= 0.5 ms CPU per frame on mobile Low (UI_PROGRESS has the numbers).
  */
+import { leadColor } from '../line/look';
 import { PLAYABLE } from '../../shared/bounds';
 import { playablePath } from './playablePath';
 import type { StreetRec } from './grid';
@@ -21,7 +22,6 @@ import { iconSprite, type IconName } from '../icons';
 import { loadAerial, drawAerial, onAerialTile, type AerialManifest } from './aerialTiles';
 import { PAPER, PAPER_SHADE, INK, TABLE } from './ink';
 /** The minimap's print tone (multiply): white pavement becomes the cream of the period plates. */
-const PRINT_TONE = '#d9d1c0';
 /** How far unexplored ground is hazed (0..1). */
 const FOG_ALPHA = 0.58;
 
@@ -31,7 +31,7 @@ const ZOOM_CLOSEST = 140;
 const MARGIN = 60; // printed margin beyond the playable edge
 
 /** Meaning-only blip colour (DESIGN_A §5). */
-const MM_COLOUR: Partial<Record<string, string>> = { mission: '#e8a317', home: '#e8a317', safehouse: '#e8a317', property: '#e8a317', crime: '#ef7a64', callbox: '#ef7a64', police: '#9cc0ee', hospital: '#ef7a64' };
+const MM_COLOUR: Partial<Record<string, string>> = { mission: '#ffbe14', home: '#ffbe14', safehouse: '#ffbe14', property: '#ffbe14', crime: '#ef7a64', callbox: '#ef7a64', police: '#9cc0ee', hospital: '#ef7a64' };
 
 export interface MiniMapFrame { x: number; z: number; yaw: number; heading?: number; speed: number; inVehicle: boolean; heat: HeatView; objective: ObjectiveView | null; /** where a job of the story can be begun */ starts?: readonly { x: number; z: number }[]; t: number }
 
@@ -210,7 +210,7 @@ export class MiniMap {
       }
       // printed, not lit: the aerial's pale pavement read as a blown-out white square on the HUD (oversight, the black-world
       // board), so the window is toned once into cream ink: white becomes the period cream, the darks barely move
-      wg.globalCompositeOperation = 'multiply'; wg.fillStyle = PRINT_TONE; wg.fillRect(0, 0, tp * 3, tp * 3); wg.globalCompositeOperation = 'source-over';
+      for (const [op, c] of [['difference', '#ffffff'], ['color', '#3f628f'], ['multiply', '#93a5c4']] as const) { wg.globalCompositeOperation = op; wg.fillStyle = c; wg.fillRect(0, 0, tp * 3, tp * 3); } wg.globalCompositeOperation = 'source-over'; // the night city of the big map: dark streets, pale roofs
     }
     this.prefetch(ci, cj);
     const ox0 = (ci - 1) * TILE_M, oz0 = (cj - 1) * TILE_M, scale = k / s;
@@ -348,7 +348,7 @@ export class MiniMap {
       }
       // the route (DESIGN_A): amber on a dark casing, as on the pause map
       const line = () => { g.beginPath(); for (let q = 0; q < pts.length; q += 2) (q ? g.lineTo : g.moveTo).call(g, pts[q], pts[q + 1]); };
-      g.lineCap = g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = 8 * d; line(); g.stroke(); g.strokeStyle = '#e8a317'; g.lineWidth = 4.4 * d; line(); g.stroke();   /* HUD pass 2: heavier, reads at a glance */
+      g.lineCap = g.lineJoin = 'round'; g.strokeStyle = 'rgba(7,10,18,.8)'; g.lineWidth = 13 * d; line(); g.stroke(); g.strokeStyle = leadColor(document.documentElement.dataset.lead ?? 'teddy'); g.lineWidth = 9 * d; line(); g.stroke();   /* HUD pass 2: heavier, reads at a glance */
     }
     if (m.waypoint) { const sp = iconSprite('waypoint', 18, 1, { colour: '#e8a317' }); g.drawImage(sp, X(m.waypoint.x) - sp.width / 2 + 3 * d, Z(m.waypoint.z) - sp.height + 4 * d, sp.width * d, sp.height * d); }
   }
