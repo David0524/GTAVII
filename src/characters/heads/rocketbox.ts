@@ -907,13 +907,15 @@ export function lashMesh(hm: THREE.SkinnedMesh, h: HeadAsset): THREE.SkinnedMesh
   g.setIndex(new THREE.BufferAttribute(h.idx.slice(h.meta.skinIdx), 1)); g.boundingSphere = hm.geometry.boundingSphere;
   // unlit and nearly black: hairs this thin are dark in any light, and lit they turned white under the baked light's fill. The cards' own
   // edges fade out (six strips lie close together in the map: a neighbour's roots drew an outline)
-  const t = texture(h.opacity, uv()), m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false }); m.fog = false;
+  const m = (LASHES ??= (() => {
+  const t = ownTexture('o', h.opacity!), m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false }); m.fog = false;
   // (and at the tips and the ends, by a pixel more than the card: an edge pixel reads past the card, where the map is solid skin, and
   // drew a hairline loop round each eye at three quarters)
   const sv: any = uv().y.sub(0.25).mul(4).sub(0.006).div(0.988).mul(6), su: any = uv().x.sub(0.75).mul(4).sub(0.006).div(0.988), pv: any = fwidth(sv).min(0.35), pu: any = fwidth(su).min(0.2), strip: any = fract(sv);
   const edge: any = smoothstep(pv.add(0.03), pv.add(0.16), strip).mul(smoothstep(float(0.985).sub(pv.mul(0.8)), float(0.84).sub(pv.mul(0.8)), strip)).mul(smoothstep(pu, pu.add(0.02), su)).mul(smoothstep(pu, pu.add(0.02), float(1).sub(su))).mul(step(0, sv)).mul(step(sv, 6));
   m.colorNode = t.rgb.mul(0.08); m.opacityNode = t.a.mul(1.25).min(0.95).mul(edge);
-  const r = new THREE.SkinnedMesh(g, m); r.name = 'lashes'; r.bind(hm.skeleton, hm.bindMatrix); r.frustumCulled = false; r.renderOrder = 1; return r;
+  return m; })()); // (one for every head: its picture comes from the mesh)
+  const r = new THREE.SkinnedMesh(g, m); r.name = 'lashes'; r.userData.maps = { o: h.opacity }; r.bind(hm.skeleton, hm.bindMatrix); r.frustumCulled = false; r.renderOrder = 1; return r;
 }
 
 /**
@@ -962,6 +964,7 @@ export function setHeadColour(h: HeadAsset, t: THREE.Texture) {
   requestAnimationFrame(() => requestAnimationFrame(() => old.dispose())); // (a frame may be on its way with the old one)
 }
 const HEAD_MATS = new Map<string, SkinNodeMaterial>();
+let LASHES: THREE.MeshBasicNodeMaterial | null = null;
 let WHITE: THREE.DataTexture | null = null;
 /** what a head without cards has in their place; sampled like the real ones (warmPicture below) */
 const opaque = () => (WHITE ??= smoothPixel([255, 255, 255, 255]));
