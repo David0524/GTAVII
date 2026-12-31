@@ -1,1 +1,1 @@
-{"kind":"color","codec":"uastc","tiers":[512,1024,2048],"bytes":{"512":105848,"1024":306151,"2048":891905},"gpuBytes":{"512":174763,"1024":699051,"2048":2796203},"src":"public/textures/exteriors/signs/upperletters.png","size":[2048,1024]}
+{"kind":"color","codec":"uastc","tiers":[512,1024,2048],"bytes":{"512":105831,"1024":305895,"2048":891181},"gpuBytes":{"512":174763,"1024":699051,"2048":2796203},"src":"public/textures/exteriors/signs/upperletters.png","size":[2048,1024]}

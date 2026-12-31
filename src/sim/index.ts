@@ -295,7 +295,7 @@ export class Simulation {
     core.hydrantsNear = (x, z, r) => this.parking.hydrantsNear(x, z, r);
     core.parking = this.parking;
     this.bags = new Bags(core);
-    this.memory = new Memory(core, (x, z) => this.blockAt(x, z));
+    this.memory = new Memory(core, (x, z) => this.blockAt(x, z)); if (this.lookEarly) { this.memory.setLook(...this.lookEarly); this.lookEarly = undefined; }
     this.incidents = new Incidents(core);
     this.horses = new Horses(core);
     this.on('honk', (e: any) => this.horses.onHonk(e.x, e.z));
@@ -313,7 +313,7 @@ export class Simulation {
     this.regulars = new Regulars(core, this.vendors);
     this.parked = new ParkedCars(core, this.parking);
     core.parked = this.parked;
-    core.onThreat = (x, z, r) => this.vendors.onThreat(x, z, r); core.react = new Reactions(core);
+    core.onThreat = (x, z, r) => this.vendors.onThreat(x, z, r); core.react = new Reactions(core); if (this.occ) this.wireRooms(this.occ);
     core.doorArrived = (p, id) => this.doors.arrived(p, id);
     core.doorStepIn = (p) => this.doors.stepIn(p);
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
@@ -689,7 +689,8 @@ export class Simulation {
    * at a time, 12 s to 2 min apart). The first that holds of wanted | bad_driving | bruised | sharp, or null. `quiet`: a mission scene or line is
    * playing, and nobody on the street says anything. Call it when either changes, or every second.
    */
-  setPlayerLook(look: PlayerLook | null, quiet = false) { this.memory.setLook(look, quiet); }
+  setPlayerLook(look: PlayerLook | null, quiet = false) { if (this.memory) this.memory.setLook(look, quiet); else this.lookEarly = [look, quiet]; }
+  /** told before the lanes were loaded */ private lookEarly?: [PlayerLook | null, boolean];
   /** The player's standing on the block at (x, z): `{score, last, ago}` (score < 0 = feared/resented). */
   reputation(x: number, z: number) { return this.memory.reputation(x, z); }
   /** This person's grudge against the player (0..3). */
@@ -1265,11 +1266,13 @@ export class Simulation {
   interiorHidden(interiorId: string): void { this.occ?.hide(interiorId); }
   private rooms(): InteriorOccupancy {
     if (this.occ) return this.occ;
-    const S = this.core, o = this.occ = new InteriorOccupancy(this.opts.seed >>> 0); o.others = S.react!.others;
+    const o = this.occ = new InteriorOccupancy(this.opts.seed >>> 0); if (this.core) this.wireRooms(o); return o; // (rooms can be built before the lanes are loaded: kept, and wired up in init)
+  }
+  private wireRooms(o: InteriorOccupancy) {
+    const S = this.core; o.others = S.react!.others;
     o.onReact = (id, act, cause, x, z, archetype) => S.react!.tellAll(id, act, cause, x, z, archetype, true);
     o.onSay = (id, context, who, x, z, archetype) => S.emit('pedGreets', { id, pool: 'barks.indoor_fear', context, who, mood: 'afraid', recall: null, archetype, x, z, react: true, indoors: true });
     o.onFled = (x, z, fx, fz, id) => S.react!.outOf(x, z, fx, fz, S.reg.list.find((a) => a.def.id === id) ?? S.reg.pick((a) => a.behaviour === 'commuter' || a.behaviour === 'walker', x, z, S.minute, 0.4) ?? null);
-    return o;
   }
   /** How many occupants are drawn per hero: low 10 (8-12 asked), medium 20, high 40. */
   setInteriorTier(tier: OccTier): void { this.rooms().tier = tier; }

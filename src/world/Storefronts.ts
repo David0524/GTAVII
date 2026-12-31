@@ -89,7 +89,8 @@ export class Storefronts {
     this.aLet = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
     body.setAttribute('sCell', this.aCell); body.setAttribute('sBoard', this.aCol); body.setAttribute('sLetters', this.aLet);
 
-    const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.55, metalness: 0.05 });
+    // (street dust on the paint: at a flat angle it throws back a third of what clean gloss would, or a low sun turns every board to brass and no name can be read)
+    const mat = new THREE.MeshPhysicalNodeMaterial({ roughness: 0.6, metalness: 0.05 }); mat.specularIntensityNode = float(0.35);
     const cell = attribute('sCell', 'vec4'), board = attribute('sBoard', 'vec4').xyz, lett = attribute('sLetters', 'vec4').xyz;
     const face = attribute('face', 'float');
     const C = 8; // atlas cell aspect
