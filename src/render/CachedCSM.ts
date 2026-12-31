@@ -49,8 +49,18 @@ export class CachedCSM extends CSMShadowNode {
   /** Force the far cascades to re-render next frame (time skip, teleport, interior exit). */
   invalidate() { for (const c of this.cascadeCache) if (c) c.valid = false; } // sparse: cascade 0 is never cached
 
+  private held: { auto: boolean; need: boolean }[] | null = null; private near = [0, 0, 0];
+  /** Keeps every map as it is while another camera draws (own/mirrors.ts). The nearest cascade holds only what the player sees: meanwhile the next one stands in for it */
+  hold(on: boolean) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const s = this as any, L = s.lights as THREE.DirectionalLight[], c = s._cascades as THREE.Vector2[]; if (!L?.length || on === !!this.held) return;
+    if (on) { this.held = L.map((l) => ({ auto: l.shadow.autoUpdate, need: l.shadow.needsUpdate })); for (const l of L) { l.shadow.autoUpdate = false; l.shadow.needsUpdate = false; } if (c.length > 1) { this.near = [c[0].x, c[0].y, c[1].x]; c[0].set(-9, -8); c[1].x = 0; } }
+    else { L.forEach((l, i) => { l.shadow.autoUpdate = this.held![i].auto; l.shadow.needsUpdate = this.held![i].need; }); if (c.length > 1) { c[0].set(this.near[0], this.near[1]); c[1].x = this.near[2]; } this.held = null; }
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   override updateBefore(builder: any): boolean | undefined {
+    if (this.held) return undefined;
     super.updateBefore(builder); // places every cascade to the frustum (the near one keeps this)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const self = this as any;

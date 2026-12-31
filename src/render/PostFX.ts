@@ -136,6 +136,9 @@ export class PostFX {
     this.build(q.bloom, q.halation);
   }
 
+  /** the scene pass's target and settings, for pictures its materials are already compiled for (own/mirrors.ts) */
+  get like(): { renderTarget: THREE.RenderTarget; mrt: unknown; context: unknown } { const sp = this.scenePass; return { renderTarget: sp.renderTarget, mrt: sp._mrt ?? null, context: sp.contextNode ? (sp._getContextNode ? sp._getContextNode(this.renderer) : sp.contextNode) : null }; }
+
   /** Vehicles 23(b): compile `object` for the scene pass's own render context (its target, MRT and context node), so the
    *  NodeBuilderState cache key matches the frame's and the first real draw finds the programs built. three's
    *  compileAsync takes the renderer's target/MRT synchronously when called, so they are set, the compile started and the
