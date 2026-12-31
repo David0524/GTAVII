@@ -27,7 +27,7 @@ const pose = (m: number, back: boolean) => { let left = Math.max(0, Math.min(LEN
 
 const server = await chromium.launchServer({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] }), root = server.process().pid!, browser = await chromium.connect(server.wsEndpoint());
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } }); page.setDefaultTimeout(900_000);
-let crashed = false; page.on('crash', () => { crashed = true; say('PAGE CRASHED'); }); const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message.slice(0, 200)));
+let crashed = false; page.on('crash', () => { crashed = true; say('PAGE CRASHED'); void server.kill(); setTimeout(() => process.exit(1), 5000); }); const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message.slice(0, 200)));
 await page.addInitScript('globalThis.__name = (f) => f; globalThis.__perfGL = true; Element.prototype.requestPointerLock = function () { return Promise.resolve(); };');
 await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
 await page.addInitScript(() => { const G = WebGL2RenderingContext.prototype as any, g = globalThis as any; for (const m of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) { const o = G[m]; G[m] = function (...a: unknown[]) { return g.__drop ? undefined : o.apply(this, a); }; } });
