@@ -3913,7 +3913,6 @@
 {"unit":"b4079s7","b":4079,"kind":"barber","name":"BARBER SHOP","hours":["08:00","19:00"],"x":-1190.87,"z":-1219.84,"yaw":-3.1409,"w":3.62,"door":[-1190.52,-1219.84],"bays":[["row4079_n",0,5,5]],"from":"made"},
 {"unit":"b4079s8","b":4079,"kind":"bodega","name":"FRUITS & VEGETABLES","hours":["07:00","23:00"],"x":-1198.35,"z":-1219.83,"yaw":-3.1409,"w":4.07,"door":[-1197.09,-1219.83],"bays":[["row4079_n",0,7,7]],"from":"made"},
 {"unit":"b50u1","b":50,"kind":"pool_hall","name":"TORRES BILLIARD ACADEMY","hours":["11:00","02:00"],"x":-1082.15,"z":-1473.14,"yaw":0.0039,"w":3,"door":[-1082.15,-1473.14],"from":"made"},
-{"unit":"b984","b":984,"kind":"garage","name":"STELLA'S GARAGE","hours":["06:00","23:00"],"x":-1128.83,"z":-1475.96,"yaw":-0.2806,"w":14,"door":[-1128.83,-1475.96],"from":"made"},
 {"unit":"b1122u1","b":1122,"kind":"deli","name":"MAX'S APPETIZING","hours":["06:30","21:00"],"x":-1171.37,"z":-1413.78,"yaw":1.5815,"w":7.48,"door":[-1171.4,-1416.6],"from":"made"},
 {"unit":"b1122u2","b":1122,"kind":"bodega","name":"WEISS BODEGA","hours":["07:00","23:00"],"x":-1171.29,"z":-1406.3,"yaw":1.5815,"w":7.48,"door":[-1171.29,-1405.85],"from":"made"},
 {"unit":"b1122u3","b":1122,"kind":"diner","name":"LEE'S LUNCHEONETTE","hours":["05:30","01:00"],"x":-1171.21,"z":-1399.11,"yaw":1.5815,"w":6.88,"door":[-1171.21,-1398.81],"from":"made"},
