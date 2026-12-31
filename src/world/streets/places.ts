@@ -25,6 +25,8 @@ export const PLACES: Place[] = [
   // the Deuce, both walks from Seventh to Eighth; Eighth Avenue from 39th to 44th
   { kind: 'worn', x0: -866, z0: -1538.6, x1: -620, z1: -1532.4, filth: 3 }, { kind: 'worn', x0: -866, z0: -1563.4, x1: -620, z1: -1557.4, filth: 3 },
   { kind: 'worn', x0: -873, z0: -1706, x1: -867.6, z1: -1312, filth: 2.2 }, { kind: 'worn', x0: -889.4, z0: -1706, x1: -884, z1: -1312, filth: 2.2 },
+  // the Hotel McAlpin's door on W 34th: a hotel's evening traffic, cabs and cigarettes (its carpet and mat are exteriors' and lie on top)
+  { kind: 'stains', x: -274, z: -896.2, rx: 8.5, rz: 2.9, n: 46 },
   // W 28th Street's flower market, both walls
   { kind: 'damp', ax: -592, az: -438.2, bx: -345, bz: -438.2, w: 2.2, n: 150 }, { kind: 'damp', ax: -592, az: -421.9, bx: -345, bz: -421.9, w: 2.2, n: 150 },
 ];

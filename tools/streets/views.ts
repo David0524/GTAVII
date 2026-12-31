@@ -78,4 +78,5 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   fifth_38w: { at: [-33, 1.7, -1210], to: [-33.5, 1.0, -1250] },      // the west sidewalk, before the houses of 1974 the map step put back
   fifth_drive: { at: [-21.5, 1.25, -1150], to: [-22.5, 0.9, -1230] }, // driving north through the forties
   herald_34: { at: [-300, 1.7, -905], to: [-318, 1.0, -885] },        // Herald Square's corner at W 34th
+  near_road: { at: [-14.6, 1.65, -24.6], to: [-20, 0.4, -31] },       // the look critic's test piece: the road at one's feet, Fifth and W 23rd
 };
