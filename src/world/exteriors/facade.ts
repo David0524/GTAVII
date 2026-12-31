@@ -226,16 +226,24 @@ let RELIEF = false;
 export function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: number, y1: number, holes: Hole[], d = 0) {
   const hs = holes.filter((h) => h.s1 > s0 && h.s0 < s1).sort((a, b) => a.s0 - b.s0);
   if (RELIEF && m !== 'relief') { const c = [k.col, k.rgb, k.uvMap] as const; k.col = k.rgb = k.uvMap = null; wallWithHoles(k, 'relief', s0, s1, y0, y1, holes, d - 0.02); [k.col, k.rgb, k.uvMap] = c; }
+  // a storey laps a centimeter over the one below: their quads end at different places along the seam, and hairline sparks of sky showed there
+  if (m !== 'relief' && y0 > 1) y0 -= 0.01;
   let s = s0;
   if ((HIGH || m === 'relief') && hs.length > 1 && hs.every((h) => !h.arch && h.y0 === hs[0].y0 && h.y1 === hs[0].y1)) {
-    k.wall(m, s0, s1, y0, hs[0].y0, d); k.wall(m, s0, s1, hs[0].y1, y1, d);
+    k.wall(m, s0, s1, hs[0].y1, y1, d);
+    // below the sills: soot thickest right under each (a pair counts as one), gone a meter down
+    if (m === 'relief' || LOD === 2 || hs[0].y0 - y0 < 0.5) k.wall(m, s0, s1, y0, hs[0].y0, d);
+    else { const g = k.grime, runs: [number, number][] = []; for (const h of hs) { const e = runs[runs.length - 1]; if (e && h.s0 - e[1] < 0.6) e[1] = h.s1; else runs.push([h.s0, h.s1]); }
+      let q = s0; for (const [a, b] of runs) { k.wall(m, q, a, y0, hs[0].y0, d); k.wall(m, a, b, y0, hs[0].y0, d, [g, g, g * 0.5, g * 0.5]); q = b; } k.wall(m, q, s1, y0, hs[0].y0, d); }
     const lap = m === 'relief' ? 0 : 0.01; // the piers run 1 cm into the strips: edges that only meet leave hairline sparks a kilometre from the origin
     for (const h of hs) { k.wall(m, s, h.s0, h.y0 - lap, h.y1 + lap, d); s = h.s1; }
     k.wall(m, s, s1, hs[0].y0 - lap, hs[0].y1 + lap, d); return;
   }
   for (const h of hs) {
     k.wall(m, s, h.s0, y0, y1, d);
-    k.wall(m, h.s0, h.s1, y0, h.y0, d); // below the sill
+    // below the sill: soot and shade are thickest right under it and gone a meter down (in the vertex colors)
+    const under = m !== 'relief' && LOD < 2 && h.y0 - y0 > 0.4 ? h.y0 - 0.2 : 0, g = k.grime;
+    if (under) { k.wall(m, h.s0, h.s1, under, h.y0, d, [g * 0.8, g * 0.8, g * 0.42, g * 0.42]); k.wall(m, h.s0, h.s1, y0, under, d, [g, g, g * 0.8, g * 0.8]); } else k.wall(m, h.s0, h.s1, y0, h.y0, d);
     if (!h.arch) k.wall(m, h.s0, h.s1, h.y1, y1, d);
     else {
       const r = (h.s1 - h.s0) / 2, cx = h.s0 + r, N = 10;

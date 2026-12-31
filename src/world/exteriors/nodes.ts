@@ -74,10 +74,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const V: N = normalize(positionWorld.sub(cameraPosition)), Nh: N = normalize(vec3(T.normalWorldGeometry.x, 0, T.normalWorldGeometry.z)), vn: N = dot(V, Nh), R: N = V.sub(Nh.mul(vn.mul(2)));
     const cosV: N = abs(vn), tF: N = float(28).div(max(cosV, 0.1)), tip: N = hash(pane.mul(3).add(5)).sub(0.5), tipY: N = hash(pane.mul(3).add(6)).sub(0.5);
     const wave: N = sin(h.mul(2.3).add(pane.mul(1.7))); // drawn plate glass is never flat
-    const fy: N = h.add(R.y.add(tipY.mul(0.05)).mul(tF)).add(wave.mul(0.15)), along: N = dot(positionWorld.add(R.mul(tF)), vec3(Nh.z, 0, Nh.x.negate())).add(tip.mul(tF).mul(0.12)).add(wave.mul(0.12)).add(4000);
+    const fy: N = h.add(R.y.add(tipY.mul(0.11)).mul(tF)).add(wave.mul(0.15)), along: N = dot(positionWorld.add(R.mul(tF)), vec3(Nh.z, 0, Nh.x.negate())).add(tip.mul(tF).mul(0.3)).add(wave.mul(0.12)).add(4000);
     const c: N = along.div(8.5), i: N = floor(c), e: N = smoothstep(0.48, 0.52, fract(c)), at = (k: number): N => mix(hash(i.mul(7).add(k)), hash(i.add(1).mul(7).add(k)), e); // one front after another
-    const tone: N = at(2), roofY: N = at(3).mul(12).add(12), wall: N = mix(vec3(0.12, 0.085, 0.07), vec3(0.2, 0.185, 0.165), at(5)).mul(tone.mul(1.3).add(0.9)); // (the far side stands in the sun as often as not)
-    const front: N = mix(vec3(0.045, 0.045, 0.045), wall, smoothstep(3.2, 6, fy)), ground: N = mix(vec3(0.03, 0.03, 0.031), vec3(0.075, 0.073, 0.07), smoothstep(-6, -1, fy));
+    // how much of the sun the houses across get: they face the other way than this wall; at a low sun only their upper floors
+    const sunF: N = ctx.sunDir ? max(dot(ctx.sunDir, vec3(Nh.x.negate(), 0, Nh.z.negate())), 0).mul(smoothstep(0.02, 0.2, ctx.sunDir.y)) : float(0.3), reach: N = ctx.sunDir ? smoothstep(-2, 2, fy.sub(float(18).sub(ctx.sunDir.y.div(max(sunF, 0.05)).mul(20)))) : float(1), far1: N = sunF.mul(reach).mul(6.5).add(1.15);
+    const tone: N = at(2), roofY: N = at(3).mul(12).add(12), wall: N = mix(vec3(0.12, 0.085, 0.07), vec3(0.2, 0.185, 0.165), at(5)).mul(tone.mul(1.3).add(0.9)).mul(far1); // (a wall across the street in the sun is ten times as bright as the same wall in shade)
+    const front: N = mix(vec3(0.045, 0.045, 0.045), wall, smoothstep(3.2, 6, fy)), ground: N = mix(vec3(0.05, 0.05, 0.052), vec3(0.12, 0.117, 0.112), smoothstep(-6, -1, fy)).mul(ctx.sunDir ? smoothstep(0.35, 0.8, ctx.sunDir.y).mul(2.2).add(1) : float(1));
     // the sky in the glass: pale at the roofs, a deep blue overhead that is darker than a sunlit wall, and clouds brighter than anything; each pane, leaning its own way, holds another piece of it
     const el: N = R.y.add(tipY.mul(0.22)), vno = (x: N, y: N, k: number): N => { const a: N = floor(x), b: N = floor(y), u: N = smoothstep(0, 1, fract(x)), w: N = smoothstep(0, 1, fract(y)), h = (p: number, q: number): N => hash(a.add(p).add(b.add(q).mul(61)).add(k)); return mix(mix(h(0, 0), h(1, 0), u), mix(h(0, 1), h(1, 1), u), w); };
     const cloud: N = smoothstep(0.5, 0.72, vno(along.div(17).add(tip.mul(1.6)), el.mul(5).add(pane.mul(0.37)), 900).mul(0.65).add(vno(along.div(5), el.mul(13), 1700).mul(0.35)));
@@ -116,10 +118,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
     m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2;
     const u: N = uv().x, v: N = clamp(uv().y, 0, 1), width: N = vc.g, strength: N = vc.r, rust: N = step(4, vc.b), seed: N = vc.b.sub(rust.mul(8)); // (seed + 8: rust)
-    const col: N = floor(u.mul(width).mul(9).add(seed.mul(57)));     // ~11 cm columns of run-off
-    const run: N = hash(col).mul(0.75).add(0.25);                    // how far each column runs
-    const dens: N = hash(col.add(13.1)).mul(0.7).add(0.3);
-    const fall: N = smoothstep(run, run.mul(0.55), v);               // ends ragged, column by column
+    // run-off gathers every ten centimetres or so and melts into its neighbors: hard columns read as print
+    const cx0: N = u.mul(width).mul(8).add(seed.mul(57)), ci: N = floor(cx0), cf: N = smoothstep(0, 1, fract(cx0)), lane = (k: number): N => mix(hash(ci.add(k)), hash(ci.add(1 + k)), cf);
+    const run: N = lane(0).pow(1.6).mul(0.8).add(0.2);                    // how far each column runs
+    const dens: N = lane(131).mul(0.8).add(0.2);
+    const fall: N = smoothstep(run, run.mul(0.2), v);               // ends ragged, column by column
     const top: N = float(1).sub(v).pow(0.6);
     const edges: N = smoothstep(0, 0.12, u).mul(smoothstep(1, 0.88, u));
     const fine: N = hash(floor(u.mul(width).mul(40)).add(floor(v.mul(30)).mul(3.7))).mul(0.25).add(0.75);
@@ -428,8 +431,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       // never hang true: each tips a little its own way, so one catches sky and the next brick
       const pane: N = floor(seed.mul(997)).mul(2).add(step(H.mul(0.52), py)).add(L ? L.on.mul(max(is(L.form, 1), max(is(L.form, 2), is(L.form, 4)))).mul(floor(px.add(halfW).div(0.44)).mul(13).add(floor(py.div(0.46)).mul(31))) : float(0)), M = mirror(positionWorld.y.sub(8), pane);
       // by day one pane in five leans the way that shows it the open sky, sharp-edged against the roofs opposite; the others hold dark house fronts and street
-      const flash: N = step(hash(pane.mul(3).add(21)), 0.2).mul(M.open), day: N = float(1).sub(ctx.lightsOn);
-      refl = mix(mix(M.low.mul(0.38).add(M.sky.mul(M.open).mul(0.1)), M.sky.mul(4.4), flash), refl, ctx.lightsOn);
+      const lot: N = hash(pane.mul(3).add(21)), flash: N = M.open.mul(mix(float(0.07), float(1), smoothstep(0.3, 0.42, lot))), day: N = float(1).sub(ctx.lightsOn);
+      refl = mix(mix(M.low.mul(mix(float(0.35), float(1.25), smoothstep(0.12, 0.3, hash(pane.mul(3).add(22))))), M.sky.mul(lot.mul(2.6).add(1.7)), flash), refl, ctx.lightsOn);
       m.aoNode = mix(float(1), max(flash, cover), day); // (the scene's own sky reflection only where the pane shows sky; a dark pane was lifted to gray by it)
       // the pane itself leans, up to a degree and a half, and old drawn glass bellies: sun and sky in it (the scene's own reflections) land differently in each
       const tl = (k: number): N => hash(pane.mul(3).add(k)).sub(0.5).mul(0.05), bel: N = sin(py.mul(3.1).add(pane)).mul(0.006);
@@ -836,20 +839,22 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       // (runs gather in places a few bays wide and die out: even from edge to edge they looked brushed on; gone by 110 m, where they wove a cloth of tall blank walls)
       const streaks: N = wn(vec2(hz.mul(2.2), y.mul(0.11))).sub(0.5).mul(smoothstep(0.42, 0.78, wn(vec2(hz.mul(0.16).add(3.7), y.mul(0.075))))).mul(smoothstep(110, 45, positionWorld.sub(cameraPosition).length()));
       const storey: N = wn(vec2(hz.mul(0.06), y.div(3.4))).sub(0.5); // (soft: hard steps every storey and every 20 m crossed the streaks into a weave on tall blank walls)
-      const wf: N = float(1).add(blot.sub(0.5).mul(grain ? -0.14 : -0.5)).add(streaks.mul(0.32)).add(storey.mul(0.16));
+      const wf: N = float(1).add(blot.sub(0.5).mul(grain ? -0.14 : -0.5)).add(streaks.mul(grain && grain[0] > 0.3 ? 0.1 : 0.24)).add(storey.mul(0.16));
       alb = alb.mul(mix(float(1), clamp(wf, 0.5, 1.35), K(def.weather)));
       // soot settles in patches and takes the colour with it: the same wall runs from its own red to a grey-brown
       if (grain) {
         // Measured on real brick about 100 m off (Poly Haven's rotes_rathaus panorama): 16% spread from pixel to pixel, still 10% over 8 pixels. So: every
         // brick its own shade, then runs of a few bricks, then the bricklayer's days; each goes only when a pixel covers it, the broad ones never
         const [gu, gv] = grain, far: N = positionWorld.sub(cameraPosition).length(), pxm: N = far.mul(0.0011), U: N = uv();
-        const ro: N = floor(U.y.div(gv)), col: N = floor(U.x.div(gu).add(fract(ro.mul(0.5)))), b1: N = hash(ro.mul(131.0).add(col)).sub(0.5), b2: N = hash(ro.mul(131.0).add(col).add(7919.0)).sub(0.5);
+        const ro: N = floor(U.y.add(wn(vec2(U.x.mul(0.55), U.y.mul(0.2))).mul(gv * 0.35)).div(gv)), col: N = floor(U.x.div(gu).add(fract(ro.mul(0.5)))), b1: N = hash(ro.mul(131.0).add(col)).sub(0.5), b2: N = hash(ro.mul(131.0).add(col).add(7919.0)).sub(0.5);
         const one: N = smoothstep(2.4, 0.9, pxm.div(gv)), runs: N = wn(vec2(U.x.div(gu * 1.5), U.y.div(gv * 3.3))).sub(0.5), lay: N = wn(vec2(U.x.div(gu * 4.1).add(17), U.y.div(gv * 10.7))).sub(0.5), days: N = wn(vec2(U.x.div(3.9), U.y.div(2.6).add(9))).sub(0.5);
         // mended places: a panel of newer or older brick, cut along the courses
         const pc: N = vec2(U.x.div(6.1), U.y.div(4.3)), pi: N = floor(pc), pf: N = fract(pc), ph: N = pi.x.mul(37.0).add(pi.y.mul(113.0)), pa: N = vec2(hash(ph.add(1)), hash(ph.add(2))).mul(0.35).add(0.05), pb: N = pa.add(vec2(hash(ph.add(3)), hash(ph.add(4))).mul(0.4).add(0.12));
         const jag: N = b1.mul(0.03), patch: N = step(pa.x.add(jag), pf.x).mul(step(pf.x, pb.x.add(jag))).mul(step(pa.y, pf.y)).mul(step(pf.y, pb.y)).mul(step(hash(ph.add(5)), 0.17)), pt: N = hash(ph.add(6)).sub(0.45);
-        const spread: N = b1.mul(one).mul(0.36).add(runs.mul(0.17)).add(lay.mul(0.12)).add(days.mul(0.12)).add(patch.mul(pt).mul(0.3)).mul(K(def.grainAmp ?? 1));
-        const seen: N = plainFar ? plainFar.mul(0.75).add(0.25) : float(1), hue: N = b2.mul(one).mul(0.16).add(lay.mul(0.06)).add(patch.mul(pt).mul(-0.1)).mul(seen).mul(K(def.grainAmp ?? 1));
+        // (one brick in fourteen burnt nearly black, one in ten a clear orange: a kiln never gave one tone)
+        const clay = gu < 0.3, b3: N = hash(ro.mul(131.0).add(col).add(3301.0)), burnt: N = clay ? step(0.93, b3).mul(one) : float(0), light: N = clay ? step(b3, 0.1).mul(one) : float(0);
+        const spread: N = b1.mul(one).mul(clay ? 0.56 : 0.4).sub(burnt.mul(0.42)).add(light.mul(0.3)).add(runs.mul(clay ? 0.26 : 0.17)).add(lay.mul(0.2)).add(days.mul(0.2)).add(patch.mul(pt).mul(0.3)).mul(K(def.grainAmp ?? 1));
+        const seen: N = plainFar ? plainFar.mul(0.75).add(0.25) : float(1), hue: N = b2.mul(one).mul(0.24).sub(light.mul(0.12)).add(lay.mul(0.06)).add(patch.mul(pt).mul(-0.1)).mul(seen).mul(K(def.grainAmp ?? 1));
         alb = alb.mul(float(1).add(spread.mul(seen)).max(0.35)).mul(vec3(1, float(1).add(hue.mul(0.6)), float(1).add(hue))); }
       const grey: N = smoothstep(0.42, 0.8, wn(vec2(hz.mul(0.35).add(7.1), y.mul(0.22))).mul(0.6).add(wn(vec2(hz.mul(1.7), y.mul(1.1).add(3.3))).mul(0.4)));
       alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.59, 0.11))).mul(vec3(0.86, 0.78, 0.7)), grey.mul(K(def.weather)).mul(grain ? 0.12 : 0.6));
