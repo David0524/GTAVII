@@ -1115,7 +1115,7 @@ export class MissionRuntime {
     // and one who runs: half way to safety, or well off the ground (M8: from the Arden's fire escape she sees them walked to the wagon)
     if (c.kind === 'shake' && !a.thought && o.dialogue?.length && a.chaseT > 4) {
       a.from ??= { x: p.x, z: p.z }; const q = refuge(c), from = a.from, all = q ? Math.hypot(q.x - from.x, q.z - from.z) : 0, y = this.host.player().y, up = y !== undefined && y > (this.host.streetY?.() ?? Infinity) + 5;
-      if (up || (q && all > 30 && Math.hypot(q.x - p.x, q.z - p.z) < all * 0.6)) { a.thought = true; void this.runDialogue(o.dialogue[0], a); }
+      if (up || (!a.roofs && q && all > 30 && Math.hypot(q.x - p.x, q.z - p.z) < all * 0.6)) { /* (where her way is over the roofs she says it up there, where she sees it, not on the run to the ladder: M8, every run until now) */ a.thought = true; void this.runDialogue(o.dialogue[0], a); }
     }
     let end = judgeChase(c, o, s, p, a.chaseT, minds);
     // up on the ironwork or the roof nobody has him from the sidewalk under it (how far off he is is counted flat)
