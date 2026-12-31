@@ -4,7 +4,7 @@
  * second round tells growth from streets that are merely loaded. GL draws are dropped (textures and buffers still go up), so it moves in real time.
  * Every 15 s: memory of the page and of the drawing process (ps), JS heap, array buffers, GL textures and buffers (4 bytes a texel; texcat.py has the real formats).
  * At each end of the route: garbage collected first, and the fronts complete. At the last end: textures by size, allocators of both processes, a heap snapshot.
- *   npx tsx tools/perf/memwalk.ts --dist=<dist> --out=perf-out/<name> [--quality=high] [--pace=2.5] [--rounds=2] [--no-snap]
+ *   npx tsx tools/perf/memwalk.ts --dist=<dist> --out=perf-out/<name> [--quality=high] [--pace=2.5] [--rounds=2] [--no-snap] [--snap-homes=1,3 (snapshots at these returns, to compare: heapgrow.py)]
  *   then: python3 tools/perf/texcat.py <out>; python3 tools/perf/memdump.py <out>/memdump.json; npx tsx tools/perf/heap.ts <out>/heap.heapsnapshot
  * Software rendering: the drawing process keeps textures in ordinary memory, unpacked if need be; a graphics card holds them in its own.
  */
@@ -44,7 +44,8 @@ const sample = async (where: string, gc = false) => {
     const d = [...new Set([...now.keys(), ...had.keys()])].map((k) => [k, (now.get(k) ?? 0) - (had.get(k) ?? 0)] as const).filter((e) => e[1]); if (had.size) say('textures since the last end: ' + d.map(([k, n]) => `${n > 0 ? '+' : ''}${n} ${k}`).join('; ')); had = now; }
 };
 const fronts = async () => { const end = Date.now() + 300_000; for (let n = 0; n < 3;) { const f = await page.evaluate(FRONTS) as { ready: boolean }; n = f.ready ? n + 1 : 0; if (Date.now() > end) { say('fronts not complete after 5 min ' + JSON.stringify(f).slice(0, 300)); return false; } await new Promise((r) => setTimeout(r, 1000)); } return true; };
-let failed = false;
+let failed = false; const SNAPS = arg('snap-homes', '').split(',').filter(Boolean).map(Number);
+const snap = async (name: string) => { const fd = fs.openSync(path.join(OUT, name), 'w'), on = (e: { chunk: string }) => { fs.writeSync(fd, e.chunk); }; cdp.on('HeapProfiler.addHeapSnapshotChunk', on); await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false }); cdp.off('HeapProfiler.addHeapSnapshotChunk', on); fs.closeSync(fd); say(name + ' written'); };
 try {
   await page.goto(`${base}/?webgl=1&quality=${Q}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&time=13:00&cam=${pose(0, false).join(',')}`);
   await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await page.evaluate('window.__drop = true'); await page.evaluate('Promise.race([__T74.whenIdle(), new Promise((r) => setTimeout(r, 120000))])');
@@ -52,7 +53,7 @@ try {
   for (let n = 1; n <= ROUNDS; n++) for (const back of [false, true]) {
     const a = Date.now(); let next = a + 15_000;
     for (;;) { const m = (Date.now() - a) / 1000 * PACE; if (m >= LEN) break; await page.evaluate((p) => (window as any).__T74.setCamera(...p), pose(back ? LEN - m : m, back)); await new Promise((r) => setTimeout(r, 100)); if (Date.now() > next) { next += 15_000; await sample(`${n}${back ? ' back' : ' out'} ${Math.round(back ? LEN - m : m)} m`); } }
-    await page.evaluate((p) => (window as any).__T74.setCamera(...p), pose(back ? 0 : LEN, back)); await new Promise((r) => setTimeout(r, 15_000)); await fronts(); await sample(`${n} ${back ? 'home' : 'far end'}`, true);
+    await page.evaluate((p) => (window as any).__T74.setCamera(...p), pose(back ? 0 : LEN, back)); await new Promise((r) => setTimeout(r, 15_000)); await fronts(); await sample(`${n} ${back ? 'home' : 'far end'}`, true); if (back && SNAPS.includes(n)) await snap(`heap-home${n}.heapsnapshot`);
   }
   const notes = await page.evaluate(() => { const P = (window as any).__perf, G = P.gl, by = (o: any, k: number) => Object.entries(o ?? {}).sort((a: any, b: any) => (b[1][k] ?? b[1]) - (a[1][k] ?? a[1])); return { texNames: JSON.stringify(Object.entries(P.texNames ?? {}).sort((a: any, b: any) => b[1] - a[1])), gl: JSON.stringify({ created: G.created, deleted: G.deleted, texMB: G.texBytes / 1048576, bufMB: G.bufBytes / 1048576, arrays: G.arraySummary(), arrayList: G.arrayList(), tex2d: by(G.tex2d, 1).filter((e: any) => e[1][0] > 0), texOwner: by(G.texOwner, 1).slice(0, 60) }) }; });
   fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify({ meta: { build: { dist: DIST }, notes, errors } }));

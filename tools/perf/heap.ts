@@ -178,7 +178,8 @@ let det = 0, detN = 0; for (const [k, r] of groups) if (k.startsWith('DETACHED')
 out.push('## three RenderObjects by object (DETACHED = the object is no longer under the Scene: removed without geometry.dispose())', '', `Detached: ${detN} render objects, ${MB(det)} MB of geometry buffers (each geometry counted once per group).`, '');
 out.push(...[...groups].sort((a, b) => b[1].s - a[1].s).slice(0, Math.max(18, TOP)).map(([k, r]) => `- ${MB(r.s)} MB · ${r.n} RO · ${r.geos.size} geometries · ${k}`), '');
 fs.writeFileSync(path.join(path.dirname(file), 'heap.md'), out.join('\n') + '\n');
-fs.writeFileSync(path.join(path.dirname(file), 'heap.json'), JSON.stringify({ totalMB: +MB(total), arrayBuffersMB: +MB(totalAb), unattributedMB: +MB(un.s), streams: Object.fromEntries(streams), owners: rows }, null, 1));
+const kinds: Record<string, [number, number]> = {}; for (let i = 1; i < N; i++) { if (post[i] < 0) continue; const t = type(i), k = `${t}:${t === 'string' || t === 'concatenated string' || t === 'sliced string' ? '' : name(i).slice(0, 60)}`, e = (kinds[k] ??= [0, 0]); e[0]++; e[1] += self(i); } // for heapgrow.py
+fs.writeFileSync(path.join(path.dirname(file), path.basename(file).replace(/^heap-?|\.heapsnapshot$/g, '').replace(/^(?=.)/, 'heap-').replace(/^$/, 'heap') + '.json'), JSON.stringify({ kinds, totalMB: +MB(total), arrayBuffersMB: +MB(totalAb), unattributedMB: +MB(un.s), streams: Object.fromEntries(streams), owners: rows }, null, 1));
 console.log(out.slice(0, 40).join('\n'));
 
 // --path=<substring>: shortest strong-edge paths from the GC roots to Object3Ds whose name contains <substring>
