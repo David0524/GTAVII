@@ -456,7 +456,4 @@ export function buildSignalArm(side: 1 | -1): PoleSteps {
 export const darkHeads = (x: number, z: number) => Math.hypot(x + 3, z + 32) < 48;
 export const buildPedSignal = (): PoleSteps => ({ near: pedNear(), mid: pedMid(), far: pedFar() });
 export const buildSignPole = (): PoleSteps => ({ near: signNear(), mid: signMid(), far: signFar() });
-
-let material: THREE.MeshStandardMaterial | null = null;
-/** the one material of every pole and step (paint is vertex color) */
-export function poleMaterial() { return (material ??= Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.2 }), { name: 'streetPoles' })); }
+export { poleMaterial } from './poleSkin';
