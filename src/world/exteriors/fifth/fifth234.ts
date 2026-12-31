@@ -18,9 +18,9 @@ import { bags, towels } from './stock';
 import { noRelief } from './windows';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
-const STONE: MatKey = 'limestone_smooth', BRICK: MatKey = 'brick', DARK: V3 = [0.035, 0.034, 0.033], ALU: V3 = [0.36, 0.37, 0.37], WOOD: V3 = [0.09, 0.07, 0.055];
+const STONE: MatKey = 'limestone_smooth', BRICK: MatKey = 'brick', PAINTED: MatKey = 'brick_paint', DARK: V3 = [0.035, 0.034, 0.033], ALU: V3 = [0.36, 0.37, 0.37], WOOD: V3 = [0.09, 0.07, 0.055];
 /** paint and brick as shares of their textures' own average */
-const BUFF: V3 = [0.92, 1.28, 1.35], GRAYISH: V3 = [0.82, 1.4, 2.05], CREAM: V3 = [1.02, 0.98, 0.86], TAN: V3 = [0.98, 1.38, 1.5], UMBER: V3 = [0.25, 0.29, 0.36], SLATE: V3 = [0.5, 0.56, 0.68];
+const BUFF: V3 = [0.92, 1.28, 1.35], GRAYISH: V3 = [3.0, 2.75, 2.95], CREAM: V3 = [1.02, 0.98, 0.86], TAN: V3 = [0.98, 1.38, 1.5], UMBER: V3 = [0.25, 0.29, 0.36], SLATE: V3 = [0.5, 0.56, 0.68];
 let K: Kit, T: FacadeTools, L: Lod;
 /** (`arch`: round-headed, `y1` its crown; the kit wants the height where the round begins) */
 const hole = (c: number, w: number, y0: number, y1: number, arch = false): Hole => ({ s0: c - w / 2, s1: c + w / 2, y0, y1: arch ? y1 - w / 2 : y1, arch }), crown = (h: Hole) => h.y1 + (h.arch ? (h.s1 - h.s0) / 2 : 0);
@@ -45,9 +45,9 @@ function no234(len: number, side: boolean) {
 }
 /** 240: painted brick, three rows of three windows under low arches, a black front with a big sign over two floors of shop */
 function no240(len: number) {
-  const F: P2[] = [[12, 14.3], [15.2, 17.1], [18.4, 19.9]], cs = [0.19, 0.5, 0.81].map((q) => q * len); floors(BRICK, GRAYISH, len, 11.2, 21.4, F.map(([u, v]) => cs.map((c) => hole(c, 1.15, u, v)))); for (const [u, v] of F) for (const c of cs) { const h = hole(c, 1.15, u, v); win(BRICK, GRAYISH, h, 1, [0.42, 0.42, 0.4], 0.2); if (L < 2) { paint(GRAYISH, 0.72); const A = (d: number): V3[] => Array.from({ length: 7 }, (_, i) => { const t = (i / 6) * 2 - 1; return [c + t * 0.68, v + 0.02 + d + 0.16 * (1 - t * t), 0.035]; }); K.strip(BRICK, A(0), A(0.2)); box('roofkit', [0.4, 0.4, 0.38], 1, c - 0.55, c + 0.55, (u + v) / 2 - 0.03, (u + v) / 2 + 0.04, -0.24, -0.17); } }
+  const F: P2[] = [[12, 14.3], [15.2, 17.1], [18.4, 19.9]], cs = [0.19, 0.5, 0.81].map((q) => q * len); floors(PAINTED, GRAYISH, len, 11.2, 21.4, F.map(([u, v]) => cs.map((c) => hole(c, 1.15, u, v)))); for (const [u, v] of F) for (const c of cs) { const h = hole(c, 1.15, u, v); win(PAINTED, GRAYISH, h, 1, [0.42, 0.42, 0.4], 0.2); if (L < 2) { paint(GRAYISH, 0.72); const A = (d: number): V3[] => Array.from({ length: 7 }, (_, i) => { const t = (i / 6) * 2 - 1; return [c + t * 0.68, v + 0.02 + d + 0.16 * (1 - t * t), 0.035]; }); K.strip(PAINTED, A(0), A(0.2)); box('roofkit', [0.4, 0.4, 0.38], 1, c - 0.55, c + 0.55, (u + v) / 2 - 0.03, (u + v) / 2 + 0.04, -0.24, -0.17); } }
   box(STONE, [0.7, 0.72, 0.74], 1, -0.02, len + 0.02, 21.25, 21.45, -0.25, 0.08, []); soot(0.2, len - 0.2, 21.2, 7, 7, 1.3); paint(DARK, 1); K.wall(P(), 0, len, 4.9, 11.3); paint(DARK, 1.2); K.wall(P(), 0, len, 8.7, 11.2, 0.05); paint(DARK, 1); K.wall(P(), 0, len, 4.9, 8.72, 0.02); wide(0.5, len - 0.5, 6.35, 8.45, [0.25, 0.5, 0.75], ALU, 0.03, 0.8); if (L < 2) { box('roofkit', [0.55, 0.54, 0.5], 1, 0, len, 11.12, 11.28, 0, 0.14); board(0.1, len - 0.1, 8.8, 11.1, 0.05, [0.1, 0.1, 0.1]); sign('NOTIONS', len / 2, 9.55, 0.055, 1.0, [0.66, 0.65, 0.6], JOSEFIN, 0.06, 0.24, 'roofkit', [0.01, 0.01, 0.01], len - 1.4); }
-  street(len, 4.95, [0.5, 0.49, 0.45], len - 1.6, 9, 'THREAD · TAPE · HOOKS', '', JOSEFIN, [0.06, 0.055, 0.05], [BRICK, GRAYISH], towels);
+  street(len, 4.95, [0.5, 0.49, 0.45], len - 1.6, 9, 'THREAD · TAPE · HOOKS', '', JOSEFIN, [0.06, 0.055, 0.05], [PAINTED, GRAYISH], towels);
 }
 /** 242: cream paint over stone and iron: shop, a floor of plate glass as high as two, one arch from side to side, five small ones, a pediment */
 function no242(len: number) {
