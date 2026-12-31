@@ -86,7 +86,9 @@
           "at": 0.35,
           "script": "dlg.m06_walk_back"
         }
-      ]
+      ],
+      "cutTo": "8th Ave & W 38th St",
+      "cutAt": 0.5
     },
     {
       "id": "o5",

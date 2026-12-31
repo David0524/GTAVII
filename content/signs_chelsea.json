@@ -1022,6 +1022,72 @@
    "small": "HEARING AIDS · BATTERIES"
   },
   {
+   "id": "shopsign.chelsea_the_bosss_old_desk",
+   "mapIds": [
+    934
+   ],
+   "address": "165 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 1,
+   "sign": "THE BOSS'S OLD DESK",
+   "small": "DESKS · FILES · CHAIRS THAT STILL TURN"
+  },
+  {
+   "id": "shopsign.chelsea_stir_it_yourself",
+   "mapIds": [
+    1950
+   ],
+   "address": "167 West 23rd Street",
+   "sign": "STIR IT YOURSELF",
+   "small": "COFFEE 20¢ · SPOON ON REQUEST"
+  },
+  {
+   "id": "shopsign.chelsea_one_more_winter",
+   "mapIds": [
+    1983
+   ],
+   "address": "169 West 23rd Street",
+   "sign": "ONE MORE WINTER",
+   "small": "SOLES · HEELS · HONEST OPINIONS"
+  },
+  {
+   "id": "shopsign.chelsea_wobbles_a_little",
+   "mapIds": [
+    925
+   ],
+   "address": "163 West 23rd Street",
+   "sign": "WOBBLES A LITTLE",
+   "small": "TABLES · STOOLS · RESTAURANT SUPPLY"
+  },
+  {
+   "id": "shopsign.chelsea_box_is_dented",
+   "mapIds": [
+    4108
+   ],
+   "address": "256-262 West 23rd Street",
+   "sign": "BOX IS DENTED",
+   "small": "APPLIANCES · THE REST IS FINE"
+  },
+  {
+   "id": "shopsign.chelsea_one_bad_wheel",
+   "mapIds": [
+    1099
+   ],
+   "address": "328-334 Eighth Avenue",
+   "sign": "ONE BAD WHEEL",
+   "small": "GROCERIES · CARTS PULL LEFT"
+  },
+  {
+   "id": "shopsign.chelsea_weigh_my_thumb",
+   "mapIds": [
+    3071
+   ],
+   "address": "183 Ninth Avenue",
+   "sign": "WEIGH MY THUMB",
+   "small": "MEATS · POULTRY · IT'S FREE"
+  },
+  {
    "id": "shopsign.chelsea_every_other_lamp",
    "mapIds": [
     920055
@@ -1289,6 +1355,13 @@
    "firstBay": 1,
    "bays": 2,
    "trade": "AWNINGS"
+  },
+  {
+   "mapIds": [
+    3740
+   ],
+   "address": "187 Ninth Avenue",
+   "trade": "LAUNDRY"
   }
  ]
 }
