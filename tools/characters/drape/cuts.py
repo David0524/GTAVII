@@ -10,8 +10,9 @@ SUIT = dict(
     LP=(0.158, -0.098), outer=((0.150, -0.20), (0.075, 0.09)), collar=((0.126, -0.050), (0.040, -0.014), 0.034), stand=0.027, pockets='flap', sleeve_buttons=True, shirt_cuffs=True, vent=True, dart=True, rib=0.0, belt=False, long=False, fab=0)
 C = lambda **k: {**SUIT, **k}
 CUTS = dict(
-    suit=C(ease=(0.21, 0.245, 0.115), sleeve=(0.200, 0.170, 0.124), sleeve_len=0.060, cuff_up=0.044, arm_bend=0.22, front_bend=0.5),
-    belly=C(ease=(0.19, 0.265, 0.33), sleeve=(0.200, 0.170, 0.124), sleeve_len=0.060, cuff_up=0.044, arm_bend=0.22, front_bend=0.5), # (Nick is a heavy man: the hem as wide as the belly, so it hangs straight)
+    # suit, belly: collar and lapel meet at the collarbone, 10 cm down (at 6 the notch lay on the shoulder and stood up as a point); front_low: the fronts overlap nearly to the hem
+    suit=C(G=(0.052, -0.098), LP=(0.155, -0.148), outer=((0.152, -0.24), (0.075, 0.09)), collar=((0.112, -0.098), (0.040, -0.014), 0.034), front_low=True, ease=(0.21, 0.245, 0.115), sleeve=(0.200, 0.170, 0.124), sleeve_len=0.060, cuff_up=0.044, arm_bend=0.22, front_bend=0.5),
+    belly=C(front_drop=0.115, G=(0.052, -0.098), LP=(0.155, -0.148), outer=((0.152, -0.24), (0.075, 0.09)), collar=((0.112, -0.098), (0.040, -0.014), 0.034), front_low=True, ease=(0.19, 0.265, 0.33), sleeve=(0.200, 0.170, 0.124), sleeve_len=0.060, cuff_up=0.044, arm_bend=0.22, front_bend=0.5), # (Nick is a heavy man: the hem as wide as the belly, so it hangs straight)
     # Delphine's pantsuit: a woman's jacket of 1974, waisted, narrow high sleeves, wide lapels, no shirt cuffs
     pantsuit=C(ease=(0.135, 0.125, 0.055), ah=-0.215, hem=('thigh_l', -0.06), sleeve=(0.166, 0.140, 0.112), sleeve_len=0.052, cuff_up=0.030, arm_bend=0.3, front_bend=0.5, over=0.020, pad=0.003, sx=0.010, cap=1.012, shirt_cuffs=False, # (sx: the shoulder seam's end past the joint; cap: the sleeve head's fullness)
         LP=(0.140, -0.092), outer=((0.134, -0.19), (0.068, 0.085)), collar=((0.114, -0.048), (0.038, -0.014), 0.032)),

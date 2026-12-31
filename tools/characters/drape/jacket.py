@@ -26,6 +26,8 @@ def side(k=0.): w_ = WW - k; return np.concatenate([bez((W, ah), (w_ + 0.004, ah
 Fa = bez((sx, -sy), (sx - 0.036, ah * 0.5), (sx - 0.026, ah), (W, ah)); Ba = bez((sx, -sy), (sx - 0.016, ah * 0.5), (sx - 0.012, ah - 0.002), (W, ah))
 F = dict(neck=bez(G, (nx - 0.001, -0.03), (nx, 0)), sh=bez((nx, 0), (sx, -sy)), armf=Fa, side=side(), **({} if cut['round'] else dict(hem=bez((HW, hem), (-ov, hem)), edge=bez((-ov, hem), B))))
 if cut['round']: F['hem'] = np.concatenate([bez((HW, hem), (0.10, hem - 0.004)), bez((0.10, hem - 0.004), (0.028, hem - 0.004), (0.004, hem + 0.045))[1:]]); F['edge'] = bez((0.004, hem + 0.045), (-ov + 0.002, low_button[1] - 0.03), (-ov, low_button[1]), B)
+if cut.get('front_low'): # (front_drop: a heavy man's front is cut longer, or the belly takes the length and the hem climbs)
+    fd = cut.get('front_drop', 0); h0 = hem - 0.002 - fd; F['hem'] = np.concatenate([bez((HW, hem), (HW * 0.7, hem - fd * 0.25), (0.13, h0), (0.07, h0)), bez((0.07, h0), (-ov + 0.012, h0), (-ov + 0.004, h0 + 0.057))[1:]]); F['edge'] = bez((-ov + 0.004, h0 + 0.057), (-ov, low_button[1] - 0.03), (-ov, low_button[1]), B)
 F['roll'] = bez(B, G + [0.004, -0.10], G) if cut['roll'] else bez(B, G + np.array(cut['roll_c']), G)
 Bk = dict(neck=bez((0, -0.018), (nx * 0.72, -0.018), (nx, -0.010), (nx, 0)), sh=bez((nx, 0), (sx, -sy + 0.002)), armb=Ba, side=side(cut['back_in']), hem=bez((HW, hem), (0, hem)))
 Lf, Lb = length(Fa), length(Ba); bw, ew, cw = cut['sleeve']; Ls = np.linalg.norm(el - ua) + np.linalg.norm(ha - el) + cut['sleeve_len']

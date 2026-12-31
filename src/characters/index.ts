@@ -30,7 +30,7 @@ import { registerAuthored } from './anim/authored';
 import { Character, type CharacterDesc, type GroundFn } from './Character';
 import { HEROES } from './heroes';
 import { CrowdRenderer, type AgentView } from './crowd/CrowdRenderer';
-import { charUniforms, setFabricMaps, setSkinMaps, hairStrandsReady } from './render/materials';
+import { charUniforms, setFabricMaps, setSkinMaps, setHandMap, hairStrandsReady } from './render/materials';
 import { ArchetypeRegistry, personSeed, type ArchetypeDef } from './archetypes';
 import { castBuild, type CastEntry } from './cast';
 import { cutFor, faceHairFor } from './face/cuts';
@@ -155,6 +155,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     const layers = Math.round((t.image as { height: number }).height / (t.image as { width: number }).width);
     setSkinMaps(t, layers);
   }).catch((e) => console.warn('characters: skin maps', e));
+  const handP = opts.quality === 'low' ? Promise.resolve() : tl.loadAsync(`${base}hand_skin.webp`).then((t) => { t.name = 'characters:hand skin'; t.colorSpace = THREE.NoColorSpace; t.flipY = true; t.generateMipmaps = true; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; setHandMap(t); }).catch((e) => console.warn('characters: hand skin', e));
   // Rocketbox / ICT heads (Medium and above): the leads' heads are preloaded; the near-ring pool
   // loads on demand. Low keeps our generated heads everywhere.
   // one KTX2 loader for heads and garments (needs the initialised renderer; none on Low)
@@ -204,7 +205,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   // WebP is ~21 MB of VRAM each; ETC1S ~2.7 MB)
   // (Low: no authored hair either: its cards cut hard there too; the loader stays unset, so none ever loads)
   if (opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards'))) setMhHairLoader(async (id) => { const k = await ktx2P; return loadGarment(base + 'rbh/', id, { quality: opts.quality, renderer: k && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }); });
-  const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP, hairStrandsReady()]);
+  const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP, hairStrandsReady(), handP]);
   registerAuthored(anims);
   const leadOf = (hero: string) => (/teddy/.test(hero) ? 'teddy' : /delphine/.test(hero) ? 'delphine' : /nick/.test(hero) ? 'nick' : '');
   let ground: GroundFn | null = null;

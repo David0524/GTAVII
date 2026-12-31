@@ -227,19 +227,6 @@
    ]
   },
   {
-   "id": "mh_teddy_khaki",
-   "source": "own cut and drape (tools/characters/drape), trousers toigo_male_suit_tie_and_jacket",
-   "kind": "mh",
-   "licence": "CC0 (MRT: toigo_male_suit_tie_and_jacket), MakeHuman community assets",
-   "bytes": 265208,
-   "tris": 6417,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
    "id": "mh_h_polo",
    "source": "own cut and drape (tools/characters/drape), trousers too",
    "kind": "mh",
@@ -389,19 +376,6 @@
    "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
    "bytes": 216272,
    "tris": 4935,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
-   "id": "mh_h_shift",
-   "source": "own cut and drape (tools/characters/drape)",
-   "kind": "mh",
-   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
-   "bytes": 155424,
-   "tris": 3411,
    "ktx2": [
     "c",
     "n",
@@ -565,32 +539,6 @@
    ]
   },
   {
-   "id": "mh_nick_navy",
-   "source": "own cut and drape (tools/characters/drape)",
-   "kind": "mh",
-   "licence": "own work of this project; no outside asset",
-   "bytes": 552088,
-   "tris": 14465,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
-   "id": "mh_nick_suit74",
-   "source": "own cut and drape (tools/characters/drape)",
-   "kind": "mh",
-   "licence": "own work of this project; no outside asset",
-   "bytes": 545068,
-   "tris": 14253,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
    "id": "mh_delphine_dress74",
    "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
@@ -623,6 +571,58 @@
    "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
    "bytes": 362664,
    "tris": 8514,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_nick_navy",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 541832,
+   "tris": 14155,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_nick_suit74",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 550928,
+   "tris": 14400,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_shift",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 174616,
+   "tris": 3815,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_teddy_khaki",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 284440,
+   "tris": 6980,
    "ktx2": [
     "c",
     "n",
