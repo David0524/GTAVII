@@ -1,0 +1,13 @@
+{
+ "_": "Settings of the side street tool (../faces.ts) for one area. avenues: number, name, middle of the roadway (x). lines: the streets' building lines (z), which way the houses on it look (1 = south, toward +z), the street's number. tiles: chunks to read (i0, i1, j0, j1). box: where houses without a record get a typical front (x0, x1, z0, z1); `also`: lines whose houses count although they lie outside the box. lofts_east_of: east of this x a middle-sized house without a record is taken for a loft with shops. not: houses never drawn from the table, and why see docs/exteriors/CHELSEA.md. ranges: whole runs of ids that are pieces of big buildings, with exceptions. prefix: of the fronts this table makes.",
+ "prefix": "cs",
+ "avenues": [[6, "Sixth", -398], [7, "Seventh", -602], [8, "Eighth", -877], [9, "Ninth", -1150], [10, "Tenth", -1424]],
+ "lines": [[197, 1, 20], [120, 1, 21], [142, -1, 21], [43, 1, 22], [63, -1, 22], [-47, 1, 23], [-16, -1, 23], [-125, 1, 24], [-107, -1, 24], [-203, 1, 25], [-185, -1, 25], [-282, 1, 26], [-264, -1, 26], [-361, 1, 27], [-343, -1, 27], [-520.5, 1, 29], [-577, -1, 30], [216, -1, 20]],
+ "side": "West",
+ "tiles": [-8, -2, -3, 2],
+ "box": [-1412, -399, -350, 198],
+ "also": [216],
+ "lofts_east_of": -620,
+ "not": [45, 76, 160, 177, 271, 272, 323, 334, 408, 438, 595, 596, 649, 775, 896, 1023, 1083, 1120, 1200, 1212, 1295, 1351, 1357, 1538, 1629, 1654, 1712, 1771, 1917, 1975, 2056, 2208, 2390, 2408, 2409, 2445, 2727, 2756, 2811, 2826, 3037, 3054, 3071, 3171, 3424, 3444, 3548, 3915, 3919, 3991, 4027, 4072, 4073, 4074, 4076, 4078, 4110, 4121, 5617, 5618, 5737, 5738],
+ "ranges": [[4303, 4333, []], [4750, 5699, [5247, 5249, 5547]]]
+}
