@@ -272,6 +272,7 @@ export function genCinemaLobby(c: GenCtx) {
   k.wall(s.x1, za, s.x0, za, 0, H, tint(M.wallpaper, '#6a2a24'), 1, ops);
   const aud = k.cell('auditorium', [s.x0, 0, za + 0.15, s.x1, H, s.z1], 0);
   k.wall(s.x0, za + 0.15, s.x1, za + 0.15, 0, H, M.black, 1, [{ s0: 1.0, s1: 1.0 + dw, y0: 0, y1: 2.3 }, { s0: W - 1.0 - dw, s1: W - 1.0, y0: 0, y1: 2.3 }], { collide: false });
+  for (const a of [s.x0 + 1.0, s.x1 - 1.0 - dw]) { for (const x of [a - 0.05, a + dw]) k.box(x, 0, za - 0.02, x + 0.05, 2.35, za + 0.17, M.woodDark, { occlude: false }); k.box(a, 2.3, za - 0.02, a + dw, 2.35, za + 0.17, M.woodDark, { occlude: false }); }   // the openings' frames: without them one looked into the wall
   k.portalRect(s.cell, aud, s.x0 + 1.0, za, s.x0 + 1.0 + dw, za, 0, 2.3);
   k.portalRect(s.cell, aud, s.x1 - 1.0 - dw, za, s.x1 - 1.0, za, 0, 2.3);
   const ad = s.z1 - za - 0.15;
@@ -327,8 +328,11 @@ export function genUpstairs(c: GenCtx, kind: 'pool_hall' | 'gym') {
   const mid = (x0 + x1) / 2, wide = x1 - x0 > sw + 1, sx0 = wide ? mid - sw / 2 - 0.05 : x0, sx1 = wide ? mid + sw / 2 + 0.05 : x1, yc = wide ? fh - 0.12 : fh + 2.6;
   k.wall(x1, WALL_T, x1, zStart, 0, yc, M.dadoHall, 1); k.wall(x0, zStart, x0, WALL_T, 0, yc, M.dadoHall, 1); k.ceiling(x0, WALL_T, x1, zStart, yc, M.ceilingPlaster);
   if (wide) { k.wall(x1, zStart, sx1, zStart, 0, yc, M.dadoHall, 1); k.wall(sx0, zStart, x0, zStart, 0, yc, M.dadoHall, 1); }
-  k.wall(sx1, zStart, sx1, top, 0, fh - 0.02, M.dadoHall, 1); k.wall(sx0, top, sx0, zStart, 0, fh - 0.02, M.dadoHall, 1);
+  { const zt = fits ? top : Math.min(top, u.d - PARTY); k.wall(sx1, zStart, sx1, zt, 0, fh - 0.02, M.dadoHall, 1); k.wall(sx0, zt, sx0, zStart, 0, fh - 0.02, M.dadoHall, 1); }
   P.bareBulb(k, mid, zStart - 0.5, yc, 1.6);
+  // a house too shallow for a room up there: behind the locked door the flight goes up to a wall, under a ceiling (one looked over its top, out of the house)
+  if (!fits) { const zb = Math.min(top, u.d - PARTY), y2 = Math.max(yc, fh + 2.6); if (wide) k.wall(sx0, zStart, sx1, zStart, yc, y2, M.dadoHall, 1);
+    k.wall(sx1, zb, sx0, zb, 0, y2, M.dadoHall, 1); k.wall(sx1, zStart, sx1, zb, fh - 0.02, y2, M.dadoHall, 1); k.wall(sx0, zb, sx0, zStart, fh - 0.02, y2, M.dadoHall, 1); k.ceiling(sx0, zStart, sx1, zb, y2, M.ceilingPlaster); }
   // hand-painted sign at the foot of the stair
   k.box(x0 + 0.05, 2.4, zStart + 0.5, x0 + 0.08, 2.9, zStart + 1.6, tint(M.sign, kind === 'gym' ? '#d8c8a0' : '#c84a3a'), { occlude: false });
   // the room upstairs: grow over the neighbours' ceilings within the footprint
