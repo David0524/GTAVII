@@ -1,0 +1,31 @@
+{
+ "1": {
+  "bays": 7,
+  "color": "brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "tower with balconies",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "paired"
+ },
+ "75": {
+  "bays": 3,
+  "color": "red-brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "sideWall": "bare brick",
+  "stoop": true,
+  "wall": "brick",
+  "window": "single"
+ }
+}

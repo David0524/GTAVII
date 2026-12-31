@@ -1,0 +1,21 @@
+{
+ "1": {
+  "bays": 3,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "bank: one floor under a wide flat dark roof edge",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "band"
+ },
+ "5": {
+  "crown": "plain parapet",
+  "grade.crown": "C",
+  "note": "modern church: plain folded brick walls, few slits"
+ }
+}

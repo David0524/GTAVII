@@ -1,0 +1,16 @@
+{
+ "1": {
+  "bays": 7,
+  "color": "brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "tower with balconies",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "paired"
+ }
+}

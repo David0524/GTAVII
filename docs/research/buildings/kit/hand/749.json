@@ -1,0 +1,61 @@
+{
+ "1": {
+  "bays": 7,
+  "color": "brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "tower with balconies",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "paired"
+ },
+ "15": {
+  "bays": 3,
+  "color": "tan",
+  "crown": "bracketed cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "stoop": true,
+  "wall": "limestone",
+  "window": "single"
+ },
+ "23": {
+  "bays": 5,
+  "color": "cream",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "brick",
+  "window": "paired"
+ },
+ "24#1": {
+  "bays": 7,
+  "color": "brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "tower with balconies",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "paired"
+ },
+ "69": {
+  "crown": "shaped parapet",
+  "grade.crown": "C"
+ }
+}
