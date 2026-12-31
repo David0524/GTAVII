@@ -57222,6 +57222,8 @@
 "windows": "same",
 "words": "the same grid"
 },
+"bands": "thin ledges over the lower floors",
+"trait": "plain tan grid, wide windows from the third floor up to the flat top",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -57229,13 +57231,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "809/1",
-"words": "Narrow tan brick tower, wide windows in even bays with thin brick piers, plain top, nearly every window with an air conditioner in the 1980s.",
-"blank": [
-"heads"
-]
+"words": "Narrow tan brick tower, wide windows in even bays with thin brick piers, plain top, nearly every window with an air conditioner in the 1980s."
 },
 {
 "id": 2401,
@@ -57257,6 +57257,7 @@
 "ground": "shops",
 "color": "dark gray",
 "shade": "dark",
+"trait": "dark front, signs hide it in the 1980s",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -57264,13 +57265,11 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "809/5",
-"words": "seventhAvenue: Dark modern front with a large red sign and yellow arches in the 1980s.",
-"blank": [
-"heads"
-]
+"words": "seventhAvenue: Dark modern front with a large red sign and yellow arches in the 1980s."
 },
 {
 "id": 1521,
@@ -57282,6 +57281,7 @@
 "conf": "C",
 "shop": true,
 "ground": "shops",
+"trait": "white panels and glass of the 1980s, front of 1974 not seen",
 "material": null,
 "grades": {
 "shape": null,
@@ -57289,7 +57289,8 @@
 "wall": null,
 "color": null,
 "crown": null,
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "809/82",
 "words": "seventhAvenue: Glass and white panel front, tall, modern.",
@@ -57297,7 +57298,6 @@
 "wall",
 "bays",
 "crown",
-"heads",
 "window"
 ]
 },
@@ -57323,6 +57323,8 @@
 "ground": "shops",
 "color": "red-brown",
 "shade": "dark",
+"bands": "dark upright strips between the bays",
+"trait": "dark red-brown front with a heavy cornice, tall upright sign, long sign band",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -57331,13 +57333,11 @@
 "color": "C",
 "crown": "B",
 "ground": "B",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "809/80",
-"words": "seventhAvenue: Dark loft with large grouped windows between slim piers, a deep cornice, a tall upright sign running over three floors, a yellow sign band over the shops. shape, 1951: An L: it wraps round the low corner house and comes out on W 34th with one narrow bay. Flat roof with three roof lights. seventhAvenue, 1951: Three bays of grouped dark windows, the middle one widest, between four pale piers that run from the shop floor to the roof edge; about five rows of windows over the shops. west34th, 1951: One bay of the same dark windows with a pale pier at the corner house.",
-"blank": [
-"heads"
-]
+"words": "seventhAvenue: Dark loft with large grouped windows between slim piers, a deep cornice, a tall upright sign running over three floors, a yellow sign band over the shops. shape, 1951: An L: it wraps round the low corner house and comes out on W 34th with one narrow bay. Flat roof with three roof lights. seventhAvenue, 1951: Three bays of grouped dark windows, the middle one widest, between four pale piers that run from the shop floor to the roof edge; about five rows of windows over the shops. west34th, 1951: One bay of the same dark windows with a pale pier at the corner house."
 },
 {
 "id": 2148,
@@ -57357,6 +57357,7 @@
 "ground": "shops",
 "color": "mid gray",
 "shade": "middle",
+"trait": "slim gray tower of twelve floors, five plain windows a floor, one floor like the next",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -57364,13 +57365,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "809/49",
-"words": "west34th: Tall narrow building, single windows with stone frames in tight rows, richer at the bottom floors.",
-"blank": [
-"heads"
-]
+"words": "west34th: Tall narrow building, single windows with stone frames in tight rows, richer at the bottom floors."
 },
 {
 "id": 5326,
@@ -57394,6 +57393,7 @@
 "ground": "shops",
 "color": "mid gray",
 "shade": "middle",
+"trait": "long glass and metal front, upright strips from the second floor to the top",
 "material": "metal",
 "grades": {
 "shape": null,
@@ -57401,13 +57401,13 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "809/53",
 "words": "west34th: Modern slab on a wide low part: closely set upright metal or stone fins over dark glass, a blank pale band above the shop windows. westEnd: A low wing of the same building, about four floors, between the slab and No. 124 (outline 5341, x -431.9 to -437.8, 14.4 m high, 1954 in the city data): one smooth pale frame around the whole front, inside it large panes in two or three wide panels, dark green glass with pale blinds, no brick and no single windows (left edge of the 1980s photograph of lot 59).",
 "blank": [
-"bays",
-"heads"
+"bays"
 ]
 },
 {
@@ -57427,6 +57427,7 @@
 "ground": "shops",
 "color": "light gray",
 "shade": "light",
+"trait": "blank wall of rough white stone over three small windows",
 "material": "terracotta",
 "grades": {
 "shape": "C",
@@ -57434,13 +57435,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "809/59",
-"words": "west34th: Blank wall of pale square tiles from the third floor up, one strip of windows under it, a sign panel, open shop.",
-"blank": [
-"heads"
-]
+"words": "west34th: Blank wall of pale square tiles from the third floor up, one strip of windows under it, a sign panel, open shop."
 },
 {
 "id": 2938,
@@ -57459,6 +57458,7 @@
 "ground": "shops",
 "color": "light gray",
 "shade": "light",
+"trait": "closed front of ribbed gray panels, white tile top, big sign wall",
 "material": "metal",
 "grades": {
 "shape": "C",
@@ -57466,13 +57466,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "809/60",
-"words": "west34th: Upright ribbed pale metal screen over all upper floors in a plain frame, a wide white sign band.",
-"blank": [
-"heads"
-]
+"words": "west34th: Upright ribbed pale metal screen over all upper floors in a plain frame, a wide white sign band."
 },
 {
 "id": 603,
@@ -57491,6 +57489,7 @@
 "ground": "shops",
 "color": "cream",
 "shade": "light",
+"trait": "closed front in cream square tiles, raised letters at the top",
 "material": "terracotta",
 "grades": {
 "shape": "C",
@@ -57498,13 +57497,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "B"
+"ground": "B",
+"heads": "C"
 },
 "record": "809/61",
-"words": "west34th: Blank front of pale square panels with thin joints. At the top the name A.S. BECK in tall thin capitals the full width, gold today; under it three round studs, a short ribbed ledge and a middle field of upright strips. Below in 1940 a dark sign band with the name again over the show windows.",
-"blank": [
-"heads"
-]
+"words": "west34th: Blank front of pale square panels with thin joints. At the top the name A.S. BECK in tall thin capitals the full width, gold today; under it three round studs, a short ribbed ledge and a middle field of upright strips. Below in 1940 a dark sign band with the name again over the show windows."
 },
 {
 "id": 547,
@@ -57523,6 +57520,7 @@
 "ground": "shops",
 "color": "green",
 "shade": "middle",
+"trait": "thin pale posts, green glass between, sign boxes over the shops",
 "material": "glass",
 "grades": {
 "shape": "C",
@@ -57530,13 +57528,13 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "809/62",
 "words": "west34th: Bands of green glass between pale upright metal strips, about five wide bays, sign bands below.",
 "blank": [
-"wall",
-"heads"
+"wall"
 ]
 },
 {
@@ -57556,6 +57554,7 @@
 "ground": "shops",
 "color": "light gray",
 "shade": "light",
+"trait": "closed gray wall, large ribbed pale panel above, all in a dark frame",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -57563,13 +57562,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "809/64",
-"words": "west34th: Upright white metal ribs at the top, blank gray brick below, a purple and white sign.",
-"blank": [
-"heads"
-]
+"words": "west34th: Upright white metal ribs at the top, blank gray brick below, a purple and white sign."
 },
 {
 "id": 1323,
@@ -57590,6 +57587,7 @@
 "ground": "shops",
 "color": "light gray",
 "shade": "light",
+"trait": "pink-white painted brick with dark flat arches, three windows a floor",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -57598,7 +57596,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "809/65",
 "words": "west34th: Pink painted brick, three windows a floor, curved heads on the third and fourth floors with heavy sills, small windows at the top."
@@ -57622,6 +57621,7 @@
 "ground": "shops",
 "color": "dark gray",
 "shade": "dark",
+"trait": "dark gray narrow old house, heavy heads, cornice",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -57630,7 +57630,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "809/66",
 "words": "west34th: Dark old front with heavy window heads and a deep bracketed cornice."
@@ -57657,6 +57658,7 @@
 "ground": "shops",
 "color": "dark gray",
 "shade": "dark",
+"trait": "dark cornice, white arched frames on the top floor, the floors below under a painted sign (1980s)",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -57664,7 +57666,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "809/67",
 "words": "west34th: Old top floor with three arched windows under a dark cornice; the floors below hidden by a painted board."
@@ -57687,6 +57690,7 @@
 "ground": "shops",
 "color": "tan",
 "shade": "middle",
+"trait": "blank tan brick wall, two glazed shop floors",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -57694,13 +57698,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "809/68",
-"words": "west34th: Blank tan brick wall over a two-story glass shop front, big slanted letters on the wall.",
-"blank": [
-"heads"
-]
+"words": "west34th: Blank tan brick wall over a two-story glass shop front, big slanted letters on the wall."
 },
 {
 "id": 1958,
@@ -57718,11 +57720,13 @@
 },
 "bays": 3,
 "crown": "parapet",
+"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
 "color": "light gray",
 "shade": "light",
+"trait": "gray plaster, three plain windows, red sign wall over the shop (1980s)",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -57730,13 +57734,13 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "D"
 },
 "record": "809/69",
 "words": "west34th: Gray painted brick, three windows a floor, a red sign band.",
 "blank": [
-"part",
-"heads"
+"part"
 ]
 },
 {
@@ -57760,6 +57764,13 @@
 "color": "white",
 "shade": "light",
 "sideWall": "sign painted on it",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same white front and signs"
+},
+"trait": "white front with few windows, big signs at the corner",
 "material": "stucco",
 "grades": {
 "shape": "D",
@@ -57767,13 +57778,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "B"
+"ground": "B",
+"heads": "C"
 },
 "record": "809/79",
-"words": "corner: Low white painted corner house. In the 1980s the upper walls were a painted advertisement with a few windows left in it, over a dark sign band round the corner. 1951: Low box, about 12 m along W 34th and 8 m along Seventh, about two thirds as high as the loft behind it. No windows: smooth sign wall with a slanted script name toward W 34th, upright ribs toward Seventh, over a dark and a pale sign band and the shops.",
-"blank": [
-"heads"
-]
+"words": "corner: Low white painted corner house. In the 1980s the upper walls were a painted advertisement with a few windows left in it, over a dark sign band round the corner. 1951: Low box, about 12 m along W 34th and 8 m along Seventh, about two thirds as high as the loft behind it. No windows: smooth sign wall with a slanted script name toward W 34th, upright ribs toward Seventh, over a dark and a pale sign band and the shops."
 },
 {
 "id": 1958,
@@ -57802,6 +57811,8 @@
 "color": "light gray",
 "shade": "light",
 "sideWall": "sign painted on it",
+"bands": "rows of upright pale piers",
+"trait": "long low front, wide dark windows, many small shops and upright signs",
 "material": "limestone",
 "grades": {
 "shape": "A",
@@ -57809,13 +57820,13 @@
 "wall": "A",
 "color": "C",
 "crown": "A",
-"ground": "A"
+"ground": "A",
+"heads": "C"
 },
 "record": "809/70",
 "words": "west33rd: Long loft front of nine even bays, very wide dark windows between slim pale upright piers, flat top; shops, awnings and an upright restaurant sign. side: Bare side wall toward the low bars at 139 and 137 W 33rd, with a painted advertisement. west34th: 150, 1976: smooth pale stone slabs. In the middle an arched entrance two floors high to an arcade that runs through to W 33rd: dark half-round board with the arcade's name in white neon letters round a clock, THRU TO 33rd ST below; inside hang small signs (chop suey restaurant, optometrist, locksmith). At the left a snack bar open to the sidewalk under a white and black soft drink board, at the right a shop with a dark band and a thin neon script. Wide modern windows on the second floor.",
 "blank": [
-"part",
-"heads"
+"part"
 ]
 },
 {
@@ -57876,6 +57887,7 @@
 "height": 8.7,
 "color": "red",
 "shade": "middle",
+"trait": "windowless red ribbed sign wall over the shop (1980s)",
 "material": "metal",
 "grades": {
 "shape": "C",
@@ -57883,13 +57895,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "809/8",
-"words": "west33rd: A low building about 7.6 m wide. In the 1980s the whole front above the shop is one tall red ribbed sign screen with Burger King lettering; no windows show.",
-"blank": [
-"heads"
-]
+"words": "west33rd: A low building about 7.6 m wide. In the 1980s the whole front above the shop is one tall red ribbed sign screen with Burger King lettering; no windows show."
 },
 {
 "id": 5350,
@@ -57907,6 +57917,7 @@
 "height": 66.0,
 "color": "light gray",
 "shade": "light",
+"trait": "pale upright strips without a break",
 "stepsBack": true,
 "material": "metal",
 "grades": {
@@ -57915,13 +57926,13 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "809/18",
 "words": "west33rd: A wide, tall office slab with a dark metal and glass curtain wall: closely set thin vertical mullions running the whole height, with setbacks near the top.",
 "blank": [
 "bays",
-"heads",
 "ground"
 ]
 },
@@ -57945,6 +57956,7 @@
 "height": 46.7,
 "color": "brown",
 "shade": "dark",
+"trait": "narrow brown loft of nine floors, dark cornice, free pale side wall",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -57952,13 +57964,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"heads": "C"
 },
 "record": "809/75",
-"words": "west34th: Tall narrow-looking loft of brown brick: about eight even rows of windows with stone sills over a two-story shop front, a dark cornice; its east side is a high bare pale wall that shows far down the street. west side, 1951: Bare wall with a painted fur advertisement above the loft next door, a few windows farther back, then a deep recess; chimney and a very large roof tank behind.",
-"blank": [
-"heads"
-]
+"words": "west34th: Tall narrow-looking loft of brown brick: about eight even rows of windows with stone sills over a two-story shop front, a dark cornice; its east side is a high bare pale wall that shows far down the street. west side, 1951: Bare wall with a painted fur advertisement above the loft next door, a few windows farther back, then a deep recess; chimney and a very large roof tank behind."
 },
 {
 "id": 680,
