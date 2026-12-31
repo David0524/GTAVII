@@ -2294,7 +2294,7 @@ async function main() {
     });
     if (playing && !frozen && (shopT += dt) >= 0.25) { const t = shopT; shopT = 0; guard.run('shop talk', () => talkShop(t)); }
     // sim b4ed07d3 (gameplay ask): no delivery truck stops within 40 m of a live mission marker; sent on change, twice a second
-    if (missions && sim && (keepClearT -= dt) <= 0) {
+    if (missions && sim && simReady && (keepClearT -= dt) <= 0) {
       keepClearT = 0.5;
       worldClock.nextPinnedDate = missions.pinnedDate(); // the calendar waits for the story
       const pts = missions.keepClearPoints(), key = pts.map((q) => `${q.x.toFixed(0)},${q.z.toFixed(0)}`).join(';');

@@ -43,3 +43,9 @@ test('lists: ours in its order, less what went, plus what came; a second time ch
   assert.deepEqual(mergeList([1, 2, 3, 3, 4], [1, 3, 5, 5], r.list).list.filter((v) => v === 5), [5, 5]);
   const n: string[] = []; assert.deepEqual(mergeJson({ a: [1], b: 1 }, { a: [1, 2], b: 1 }, { a: [0, 1], b: 3 }, 'x', n), { a: [0, 1, 2], b: 3 }); assert.throws(() => mergeJson({ b: 1 }, { b: 2 }, { b: 3 }, 'x', n), /x\.b/);
 });
+test('ground changed on both sides: both get their polygon, one changed twice stops it', () => {
+  const g = parts(tile).get('GRND')!, n = g.readUInt32LE(0), poly = (x: number) => { const p = Buffer.alloc(3 + 2 + 12); p[0] = 3; p.writeUInt16LE(1, 1); p.writeUInt16LE(3, 3); p.writeInt16LE(x, 5); return p; };
+  const plus = (x: number) => { const m: Parts = new Map(parts(tile)), c = Buffer.concat([g, poly(x)]); c.writeUInt32LE(n + 1, 0); m.set('GRND', c); return join(m); };
+  const m = parts(mergeTile(tile, plus(1), plus(2))).get('GRND')!; assert.equal(m.readUInt32LE(0), n + 2); assert.equal(m.length, g.length + 34);
+  assert.throws(() => mergeTile(tile, edit(tile, 'GRND', 1), edit(tile, 'GRND', 2)), /GRND/);
+});

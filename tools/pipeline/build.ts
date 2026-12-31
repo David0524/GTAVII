@@ -413,7 +413,7 @@ for (const r of RESTORED_BUILDINGS) {
   const DIR = path.join(ROOT, 'tools/pipeline/massing'), LEDGER = path.join(ROOT, 'data/building_ids.json');
   const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8')) as { next: number; ids: Record<string, number> };
   type Part = { id?: string; keepsId?: boolean; /** a number exteriors already use for this part */ gid?: number; top: number; bottom?: number; year?: number; floors?: number; ring: P[] };
-  type Entry = { building: number; /** why it isn't taken yet */ waits?: string; with?: number; top?: number; floors?: number; remove?: boolean; /** a house the map doesn't have, of the kind of `like` */ add?: boolean; like?: number; parts?: Part[]; ground?: { kind: string; ring?: P[] }[] };
+  type Entry = { building: number; /** why it isn't taken yet */ waits?: string; with?: number; top?: number; floors?: number; remove?: boolean; /** what is left is a bare lot (parked cars, a gas station's ground, a house torn down), not sidewalk */ lot?: boolean; /** a house the map doesn't have, of the kind of `like` */ add?: boolean; like?: number; parts?: Part[]; ground?: { kind: string; ring?: P[] }[] };
   const ids: Record<string, Record<string, number>> = {}; let changed = 0, made = 0, gone = 0;
   const was = new Map(buildings.map((b) => [b.id, b])), low: { poly: Poly; top: number }[] = []; let added = 0;
   for (const f of fs.readdirSync(DIR).filter((n) => n.endsWith('.json')).sort()) for (const e of (JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) as { buildings: Entry[] }).buildings) {
@@ -426,7 +426,7 @@ for (const r of RESTORED_BUILDINGS) {
       continue;
     }
     const k = buildings.findIndex((b) => b.id === e.building); if (k < 0) throw new Error(`massing ${f}: no building ${e.building}`);
-    if (e.remove || (e.top !== undefined && e.top - buildings[k].minHeight < 1)) { low.push({ poly: buildings[k].poly, top: 0 }); buildings.splice(k, 1); gone++; continue; }
+    if (e.remove || (e.top !== undefined && e.top - buildings[k].minHeight < 1)) { low.push({ poly: buildings[k].poly, top: 0 }); if (e.lot) lots.push(buildings[k].poly); buildings.splice(k, 1); gone++; continue; }
     const b = buildings[k], fh = (b.height - b.minHeight) / Math.max(1, b.floors), storeys = (h: number) => Math.max(1, Math.round(h / Math.min(4.6, Math.max(3, fh))));
     if (!e.parts) { if (e.top! < b.height) low.push({ poly: b.poly, top: e.top! }); b.height = e.top!; b.floors = e.floors ?? storeys(e.top! - b.minHeight); changed++; continue; }
     e.parts.forEach((p, i) => { p.id ??= `part${i}`; }); if (!e.parts.some((p) => p.keepsId || p.gid)) e.parts[0].keepsId = true;

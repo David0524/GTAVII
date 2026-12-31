@@ -109,7 +109,7 @@ export class World {
   frontOpen: [number, number, number, number][] = [];
   /** Interiors hookup: cut facades at doors and storefronts (set before the first update). */
   interiorCuts = false;
-  readonly plugMat = createPlugMaterial();
+  readonly plugMat: ReturnType<typeof createPlugMaterial>;
   /** Units whose interior is streamed in: their plugs are hidden (kept across chunk reloads). */
   private liveUnits = new Set<string>();
   private unitChunk = new Map<string, string>();
@@ -143,6 +143,7 @@ export class World {
   private lastCam = new THREE.Vector3(1e9, 0, 1e9);
 
   constructor(private quality: QualitySettings, private base = import.meta.env.BASE_URL + 'data/') {
+    this.plugMat = createPlugMaterial(quality.name !== 'low');
     this.root.name = 'world';
   }
 

@@ -66,6 +66,13 @@ function mergeAll(b: Parts, e: Parts, o: Parts): [Buffer, Buffer] | null {
   return [counted(H.size, H.values()), counted(H.size, ao)];
 }
 const same = (a?: Buffer, b?: Buffer) => (a && b ? a.equals(b) : a === b);
+/** the ground's polygons (kind 1 byte, rings) as a bag: ours, less what the engine took away, plus what it added; null where the engine took away one that is different here */
+export function mergeGround(b: Buffer, e: Buffer, o: Buffer): Buffer | null {
+  const list = (g: Buffer) => { const l: Buffer[] = []; let at = 4; for (let k = g.readUInt32LE(0); k > 0; k--) { const from = at, n = g.readUInt16LE(at + 1); at += 3; for (let r = 0; r < n; r++) at += 2 + 4 * g.readUInt16LE(at); l.push(g.subarray(from, at)); } if (at !== g.length) throw new Error('ground not understood'); return l; };
+  const [B, E, O] = [b, e, o].map(list), take = (l: Buffer[], x: Buffer) => { const k = l.findIndex((y) => y.equals(x)); if (k >= 0) l.splice(k, 1); return k >= 0; };
+  const gone = [...B], added = E.filter((x) => !take(gone, x)); for (const x of gone) if (!take(O, x)) return null; for (const x of added) if (!O.some((y) => y.equals(x))) O.push(x);
+  return counted(O.length, O);
+}
 /** one tile; throws with the names of the parts both sides changed differently */
 export function mergeTile(base: Buffer, engine: Buffer, ours: Buffer): Buffer {
   const [b, e, o] = [base, engine, ours].map(parts), tags = [...new Set([...o.keys(), ...e.keys()])], groups = new Map<string, string[]>(), out: Parts = new Map(o), bad: string[] = [];
@@ -78,6 +85,7 @@ export function mergeTile(base: Buffer, engine: Buffer, ours: Buffer): Buffer {
     if (g === 'BLDG' && same(b.get(g), e.get(g)) && [b, e, o].every((x) => x.has('WAO '))) { const w = mergeShadows([b, e, o].map((x) => x.get(g)!) as [Buffer, Buffer, Buffer], [b, e, o].map((x) => x.get('WAO ')!) as [Buffer, Buffer, Buffer]); if (w) { out.set('WAO ', w); continue; } }
     if (!ts.every((t) => same(b.get(t), o.get(t)))) { // both sides
       if (g === 'BLDG') { const m = mergeAll(b, e, o); if (m) { out.set(g, m[0]); out.set('WAO ', m[1]); continue; } }
+      else if (g === 'GRND' && [b, e, o].every((x) => x.has(g))) { const m = mergeGround(b.get(g)!, e.get(g)!, o.get(g)!); if (m) { out.set(g, m); continue; } }
       else if (RECORD[g] && [b, e, o].every((x) => x.has(g))) { const n = RECORD[g], m = mergeById(byHouse(b.get(g)!, n), byHouse(e.get(g)!, n), byHouse(o.get(g)!, n)); if (m) { const l = [...m.values()]; out.set(g, counted(l.reduce((a, r) => a + r.length / n, 0), l)); continue; } }
     }
     if (!ts.every((t) => same(b.get(t), o.get(t)))) { bad.push(g || 'head'); continue; }
