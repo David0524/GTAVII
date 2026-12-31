@@ -105,7 +105,7 @@ Pictures: shots/integration/kit/high.jpg, low.jpg, new_game.jpg, ultra.jpg.
 WebGPU Ultra at noon in four places from W 23rd to Times Square: 0 graphics errors, 0 refused, 0 wrong shaders. Broadway north of Greeley Square, where fronts stayed away on Low after a visit to the
 square: complete in all four visits. The empty picture at the start: loading's test says cured; not called so before playtest's eight High starts.
 The parking lot at Broadway and W 31st is not in yet: its houses go with engine's third batch.
-Low against c96fa64fc in six pictures here (software renderer, not a timing): draws 215 to 254 against 221 to 259, triangles -4% to +6%, main-thread drawing no slower. Timing of Low and High: to come.
+Low against c96fa64fc in six pictures here (software renderer, not a timing): draws 215 to 254 against 221 to 259, triangles -4% to +6%, main-thread drawing no slower. Timing (timing chat, against c96fa64fc): Low standing -2.2% a frame, -3.0% main thread, on a walk -1.6% and -1.6%: passes. High -0.4% and +1.0%: passes; Sixth Avenue at W 30th on High main thread +5.0%, two visits only, to be measured again.
 
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
@@ -130,15 +130,17 @@ loading's patch is in.
 | seated guests in the diner look too small | the diner | crowd | in the making 12-25; no pictures with seated people until then |
 | too much shop light at night on High: the bake reads the kit's shop hours as window width | Madison, W 23rd, Corwin, W 28th; W 23rd's sidewalk about 174 where 100 to 130 is wanted | baked light | bakes the four blocks again on this commit |
 | the Corwin's lobby is lit by its simple light: its traced light no longer fits the room ("stale or missing file for interior.corwin_lobby") | near the Hotel Corwin, High | interiors | told 12-30; to be baked again with the map step |
+| some mannequins in short flared dresses can be taken for girls (hard rule: no children) | show windows on Fifth | exteriors 2 | fixed (f8813dd96), in the next push |
+| a plume of steam from the street breaks into a coarse checker pattern at the right edge of the first view | New Game, High; also in c96fa64fc | weather | their newest Steam.ts alone doesn't cure it (shots/integration/people/plume_checker_4x.png) |
 | the low hoop fence is gray at noon on Low; a plane tree stands on the fence line | Greeley Square, camera greeley | vegetation | told 12-30 |
-| the hot dog cart's steam is a large round gray ball | New Game, Madison Square; shots/integration/kit/new_game.jpg | weather | told 12-30 |
+| the hot dog cart's steam is a large round gray ball | New Game, Madison Square; shots/integration/kit/new_game.jpg | vehicles | cured in the crowd step, seen in a New Game on High |
 | New Game on a machine without a graphics card: the wait for the near street gave up after 60 s; the pictures were complete all the same | WebGPU High | engine | to be seen on a real card |
 
 ## Next steps, in order (oversight, 12-30)
 
 1. (in) KIT. 2. The crowd (6b19e6c30, then the owner's rule for short adults; no build is called done before that rule is in) with the small step: camera, loading, hair, movement, level hems on Low.
-3. Engine's third batch of houses with Herald 1e044b9c3 and Garment cf808c931, kit 2ac365a16 and interiors' fitted rooms. Then Fifth (final commit to come; Low within its limit, WebGPU to be seen). 4. Shops: gameplay and UI joined in fae2b2be7. 5. 42nd St. 6. Chelsea 3ba57f88f. 7. Times Square.
-8. Sim. 9. Weather 4a1411423 with streets to d2cee346e (moves up if a step before it is blocked). Then the four cutscenes.
+3. Engine's third batch of houses with Herald 1e044b9c3 and Garment cf808c931, kit 2ac365a16 and interiors' fitted rooms. Then Fifth (final commit to come; Low within its limit, WebGPU to be seen). 4. Shops: gameplay and UI joined in fae2b2be7. 5. 42nd St. 6. Chelsea 5bc3fdc0f. 7. Times Square.
+8. Sim 37f250703. 9. Weather 4a1411423 with streets to d2cee346e (moves up if a step before it is blocked). Then the four cutscenes.
 
 ## Waiting, not tied to an area
 
