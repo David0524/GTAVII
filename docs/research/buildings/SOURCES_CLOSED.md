@@ -14,3 +14,7 @@ Read a site's robots.txt BEFORE the first fetch by script. A closed site may sti
 | Library of Congress | item pages are open, five seconds between calls; `/search` is closed; some pictures only as thumbnails, for rights |
 
 Open and good: archive.org (among it The Architectural Forum and Pencil Points of 1930-31), npgallery.nps.gov, the city's landmark reports on s-media.nyc.gov, 80snyc.bdon.org, OldNYC.
+
+**archive.org, exactly:** its robots.txt (read again December 31, 2026) closes only `/control/` and `/report/`. This side reads only free magazines there, no lending books and no search inside them: that search refused research 2 with 403 on December 25. A 403 on anything else there: stop. Whether the west side uses the site is for oversight to say.
+
+**West side's list**, with many more sites, valid here too: `SOURCES_CLOSED_WEST.md` on branch `claude/building-research-74-west`.
