@@ -2048,6 +2048,112 @@
    "days": "mon-sat"
   },
   {
+   "id": "shopsign.east_all_brim",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "254 Fifth Avenue, black front, white letters",
+   "trade": "sun hats",
+   "sure": "assumed",
+   "sign": "ALL BRIM",
+   "window": "SUN HATS / ROOM FOR ONE UNDER",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_dim_view",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "306 Fifth Avenue",
+   "trade": "lamps",
+   "sure": "assumed",
+   "sign": "DIM VIEW",
+   "window": "LAMPS / BRIGHTER AT HOME",
+   "hours": [
+    "09:30",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
+   "id": "shopsign.east_cc_everybody",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign",
+   "trade": "office stationery",
+   "sure": "assumed",
+   "sign": "CC EVERYBODY",
+   "window": "CARBONS · ENVELOPES / ALIBIS",
+   "hours": [
+    "08:30",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_stand_still",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign",
+   "trade": "shoeshine and heels",
+   "sure": "assumed",
+   "sign": "STAND STILL",
+   "window": "SHINES 50¢ / OTHER FOOT",
+   "hours": [
+    "07:30",
+    "18:00"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_to_go_already",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign",
+   "trade": "coffee, takeout",
+   "sure": "assumed",
+   "sign": "TO GO ALREADY",
+   "window": "COFFEE 20¢ / LID EXTRA",
+   "hours": [
+    "06:30",
+    "17:00"
+   ],
+   "days": "mon-fri",
+   "food": true
+  },
+  {
+   "id": "shopsign.east_ten_to_five",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign",
+   "trade": "watches and repairs",
+   "sure": "assumed",
+   "sign": "TEN TO FIVE",
+   "window": "WATCHES / STILL TEN TO FIVE",
+   "hours": [
+    "09:00",
+    "17:30"
+   ],
+   "days": "mon-fri"
+  },
+  {
+   "id": "shopsign.east_line_four",
+   "builder": "exteriors 6",
+   "mapIds": [],
+   "address": "Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign",
+   "trade": "optician",
+   "sure": "assumed",
+   "sign": "LINE FOUR",
+   "window": "EYEGLASSES / TRY LINE THREE",
+   "hours": [
+    "09:00",
+    "18:00"
+   ],
+   "days": "mon-sat"
+  },
+  {
    "id": "shopsign.east_other_shoe",
    "builder": "exteriors 6",
    "mapIds": [],

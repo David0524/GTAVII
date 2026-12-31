@@ -7534,6 +7534,62 @@
    "link": "",
    "query": "\"Hack Owners Hall\" New York taxi",
    "query2": "\"hack owners\" association OR union OR benevolent New York taxi 1970s"
+  },
+  {
+   "name": "ALL BRIM",
+   "verdict": "clear",
+   "found": "Brimmz, 208 Brim Co., The Brim Bar: other names, hats",
+   "link": "",
+   "query": "\"All Brim\" New York shop",
+   "query2": "\"All Brim\" hats store"
+  },
+  {
+   "name": "DIM VIEW",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Dim View\" New York shop",
+   "query2": "\"Dim View\" lamps lighting store"
+  },
+  {
+   "name": "CC EVERYBODY",
+   "verdict": "clear",
+   "found": "Everybody, a New York clothing label; another trade",
+   "link": "",
+   "query": "\"CC Everybody\" New York company",
+   "query2": "\"CC Everybody\" stationery office supplies"
+  },
+  {
+   "name": "STAND STILL",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Stand Still\" New York shoe shine",
+   "query2": "\"Stand Still\" shoe repair shop"
+  },
+  {
+   "name": "TO GO ALREADY",
+   "verdict": "clear",
+   "found": "5 To Go, a coffee chain; another name",
+   "link": "",
+   "query": "\"To Go Already\" New York coffee",
+   "query2": "\"To Go Already\" coffee shop name"
+  },
+  {
+   "name": "TEN TO FIVE",
+   "verdict": "clear",
+   "found": "Forty Five Ten, a clothing store; another name and trade",
+   "link": "",
+   "query": "\"Ten to Five\" New York shop",
+   "query2": "\"Ten to Five\" watches watch repair store"
+  },
+  {
+   "name": "LINE FOUR",
+   "verdict": "clear",
+   "found": "Line of Sight, a present-day eye practice on W 29th St; another name",
+   "link": "",
+   "query": "\"Line Four\" New York optician",
+   "query2": "\"Line Four\" eyewear eyeglasses brand"
   }
  ]
 }
