@@ -24,3 +24,20 @@ Just outside: `updateMatrixWorld` 2.2 everywhere (engine: things that never move
 `updateByType` 3.4) and 5 ms on node updates (`Nodes.updateForRender`). That is the new renderer's subject; until then every draw less saves about 0.06 ms here.
 
 **First two: rows 1 and 2.** Row 1 goes over in the first minutes, but falls exactly when the player starts to play. Row 2 comes with every walk through a crowd, and one build in one piece is a long frame.
+
+## Rows 1 to 3 cured: crowd's 0507e7ad1 (12-31)
+
+Old and new ways in the same build (`?nearwhole=1&wholeatlas=1` against none), WebGL2, High, 13:00, three fresh starts a side, rooms up, order old new new old old new. ms a frame, middle of three starts, all three in brackets.
+
+| | old way | new way |
+|---|---|---|
+| **Madison Square, 1.5 to 2 min after the start: typical frame callback** | 69.5 (67.3, 74.1, 69.5) | **48.2** (45.8, 48.2, 57.8) |
+| sending textures (`texSubImage2D`) | 19.1 | 1.3 |
+| finishing figures (`finishTemplate`; packing is in the worker on both sides) | 3.0 | 2.4 |
+| **Times Square: building near bodies** (`buildSteps`) | 8.8, in the worker's message | 11.8, inside the frame |
+| longest single task there | 324, 323, 178 | 233, 259, 210 |
+| typical frame callback there | 28.0 | 45.4 (the building now counts inside it) |
+
+- **The walk table: done.** 19 ms down to 1.3; together with finishing the figures 3.7, target 4 met. The whole frame there is about 30% shorter.
+- **Near bodies: spread, not cheaper, and that is what the change is for.** The same work is done in slices. My target of 3 ms a frame cannot be checked here: on a slow machine the slice is a fifteenth of the frame, and this
+  machine is slow. The longest tasks are shorter in two of three starts, but most of what is left in them is not the crowd's. A verdict on smoothness needs a graphics card.
