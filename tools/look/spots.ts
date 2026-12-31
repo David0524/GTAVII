@@ -79,6 +79,10 @@ const place = (n: string) => page.evaluate(async (S) => {
   if (!S.room && T.player?.teleport) { const px = S.at[0] - dx / dist * 8, pz = S.at[2] - dz / dist * 8; T.player.teleport(px, g(px, pz) + 0.05, pz, yaw * Math.PI / 180); }
   for (const c of Object.values(C.cars) as any[]) c.object.position.y = -50;
   for (const b of Object.values(C.people) as any[]) b.object.position.y = -50;
+  // reference views: the sim's own people and moving cars near the lens are left out, through the lists the drawing reads
+  C.empty = null; C.wish = S.empty ? [S.at[0], S.at[2], S.empty] : null; // switched on only while the street is held still: the sim itself must find its full lists
+  if (T.sim && !C.lists) { C.lists = true; for (const key of ['peds', 'vehicles']) { let p = T.sim, d: any; while (p && !(d = Object.getOwnPropertyDescriptor(p, key))) p = Object.getPrototypeOf(p); if (!d) continue; const own = p === T.sim && 'value' in d ? d.value : undefined;
+    Object.defineProperty(T.sim, key, { configurable: true, get() { const all = d.get ? d.get.call(this) : own ?? d.value, E = C.empty; return E ? all.filter((v: any) => { const q = v.pos ?? v.position ?? v; return Math.hypot((q.x ?? v.x) - E[0], (q.z ?? v.z) - E[1]) > E[2]; }) : all; }, set(v) { if (d.set) d.set.call(this, v); } }); } }
   if (S.car) {
     const k = `${S.car.cls}${S.car.variant}`; let c = C.cars[k];
     if (!c) { c = C.cars[k] = T.createStaticCar(T.scene, S.car.cls === 'taxi' ? 'bancroft_cab' : S.car.cls === 'step_van' ? 'walkin' : 'bancroft', { x: 0, y: 0, z: 0, yaw: 0 }, { onGround: true, quality: T.quality, merged: true, share: true, variant: S.car.variant, closeUp: true /* the finer mesh the game draws within 9 m (vehicles, 2026-12-31) */ }); c.__up = c.object.position.y; }
@@ -115,11 +119,13 @@ const shoot = async (list: string[], tag = '') => { for (const n of list) try {
   // cars within 15 m and people within 13 m get their detailed form over some 60 frames; the first pictures were taken before that (simple cars with a faceless driver named first by
   // three of three blind helpers, 2026-12-31): hold the street still and let the detail come
   await page.setViewportSize(SMALL); { const h = await holdStill(page); say(`${n}${tag}: held still ${h.frames} frames${h.ready ? '' : ', NOT READY'}`); }
+  if (SPOTS[n].empty) { await page.evaluate(() => { const C = (window as any).__look; if (C) C.empty = C.wish; }); await frames(12); }
   await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(4);
   const f = path.join(OUT, `${n}${tag}.png`);
   if (GPU) fs.writeFileSync(f, Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64')); else await page.screenshot({ path: f, timeout: 240_000 });
   const info = await page.evaluate(() => { const T = (window as any).__T74, r = T.renderer.info; return { clock: T.worldClock.minutes, weather: T.worldClock.weather, rain: T.weather.rain, wet: T.weather.wet, sun: T.atmosphere.state?.sunElevation ?? null, exposure: T.renderer.toneMappingExposure, gi: T.gi ? { mix: T.gi.mix } : null, draws: r.render.drawCalls, tris: r.render.triangles, frameErrors: T.frameGuard?.total ?? 0 }; });
   const gpu = GPU ? await page.evaluate('({ errors: __wgpu.errorCount, refused: __wgpu.failed.length, lost: __wgpu.lost.length })') : null;
+  if (SPOTS[n].empty) await page.evaluate(() => { const C = (window as any).__look; if (C) C.empty = null; });
   await letGo(page); await page.setViewportSize(SMALL); const bad = log.filter((l) => !/404|deprecat|GPU stall|ReadPixels/i.test(l)); log = [];
   fs.writeFileSync(f.replace('.png', '.json'), JSON.stringify({ name: n, label: SPOTS[n].label, tier: TIER, backend: GPU ? 'webgpu' : 'webgl2', settled: ok && ok2, at, ...info, gpu, log: bad.slice(0, 12) }, null, 1));
   say(`${n}${tag}${ok && ok2 ? '' : ' NOT SETTLED'} ${((Date.now() - t) / 1000).toFixed(0)} s, ${info.draws} draws, ${(info.tris / 1e6).toFixed(2)}M tris${gpu ? ` gpu ${JSON.stringify(gpu)}` : ''}${bad.length ? ` | ${bad[0].slice(0, 160)}` : ''}`);
