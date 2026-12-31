@@ -867,10 +867,11 @@ export class CrowdRenderer {
   private queue(m: any, st: AgentState, ch: Character, whole: () => void) { const kit = m.outfit?.modelled?.id as string | undefined; if (kit) acquireKit(kit); this.raising.push({ ch, st, id: m.id, req: m.req, kit, whole }); if (NEAR_WHOLE) this.raise(1e9); }
   private raise(ms: number) {
     const until = performance.now() + ms, off = () => { const q = this.raising.shift()!; if (q.kit) releaseKit(q.kit); }, live = (q: (typeof this.raising)[number]) => this.agents.get(q.id) === q.st && q.st.req === q.req && (q.st.pending || q.st.upgrading);
+    for (const q of this.raising) if (q.st.req === q.req) q.st.pendingAt = performance.now(); // (the worker has answered: its time limit is not for the wait here)
     while (this.raising.length) {
       const q = this.raising[0]; if (!live(q)) { q.ch.dispose(); off(); continue; } // (left the ring, or asked again)
       const t = performance.now(); let done = false; try { done = q.ch.buildFor(Math.max(0, until - t)); } catch (e) { console.warn(`characters: near body ${q.id} failed`, e); off(); this.stats.nearFailed++; q.st.pending = q.st.upgrading = false; q.st.retryAt = performance.now() + 5000; try { q.ch.dispose(); } catch { /* half a body */ } continue; }
-      q.st.pendingAt = performance.now(); this.stats.nearSliceMaxMs = Math.max(this.stats.nearSliceMaxMs, +(performance.now() - t).toFixed(1));
+      this.stats.nearSliceMaxMs = Math.max(this.stats.nearSliceMaxMs, +(performance.now() - t).toFixed(1));
       if (done) { off(); q.whole(); } if (performance.now() >= until) return;
     }
   }
