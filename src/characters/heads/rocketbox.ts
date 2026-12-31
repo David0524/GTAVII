@@ -400,7 +400,7 @@ const ICT_TRIM = typeof location !== 'undefined' && location.search.includes('ic
 const EDGE_DITHER = !(typeof location !== 'undefined' && location.search.includes('edgeblend')); // ?edgeblend: alpha blending (no visible fade with the skin material yet)
 /** hair weight from which a head's painted crop is covered with plain skin (0: from its first trace, a finger's breadth down a real forehead, which went smooth). ?bare0 */
 const BARE_FROM = typeof location !== 'undefined' && location.search.includes('bare0') ? 0 : 0.3;
-const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('edgefade=') ? +new URLSearchParams(location.search).get('edgefade')! : 8) / 1000; // 8 mm: at 4 the dither's band read as a speckled necklace (Odessa, board 113); 12 read best but took Mei-lin's open seam ΔE from 8.4 to 10.2 (8 mm: 8.96)
+const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('edgefade=') ? +new URLSearchParams(location.search).get('edgefade')! : 6) / 1000; // 8 mm: at 4 the dither's band read as a speckled necklace (Odessa, board 113); 12 read best but took Mei-lin's open seam ΔE from 8.4 to 10.2 (8 mm: 8.96)
 const NAPE_OUT = (typeof location !== 'undefined' && location.search.includes('napeout=') ? +new URLSearchParams(location.search).get('napeout')! : 6) / 1000;
 const NECK_DROP = (typeof location !== 'undefined' && location.search.includes('neckdrop=') ? +new URLSearchParams(location.search).get('neckdrop')! : 10) / 1000;
 const DROP_W = (typeof location !== 'undefined' && location.search.includes('dropw=') ? +new URLSearchParams(location.search).get('dropw')! : 14) / 1000;
@@ -760,7 +760,8 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   // (off by default since the level neck top: our neck now runs continuous, matched in colour and normal, under the head's
   // edge, and the dither's stipple read as a pale grainy line under the jaw at 50 mm (oversight on board 149: Carl, Augie,
   // Bernard, Sam, Ricky, Gordon, Otto) where a plain edge reads as skin. ?edgedissolve: the dissolve; ?noedgefade: off)
-  const EDGE_DISSOLVE = typeof location !== 'undefined' && location.search.includes('edgedissolve');
+  // (31 Dec: on again. Blended now, not dithered, it is smooth; the plain edge showed its triangles' teeth on Delphine's neck in low sun. ?hardedge)
+  const EDGE_DISSOLVE = !(typeof location !== 'undefined' && location.search.includes('hardedge'));
   if ((h.meta as { packed?: boolean }).packed && o.neck && EDGE_DISSOLVE && !(typeof location !== 'undefined' && location.search.includes('noedgefade'))) {
     // from the head's own lowest skin point at each angle round the neck (48 bins; its front edge can sit well above the
     // ring: Mi-sook's open collar), dissolving over EDGE_FADE
@@ -1086,7 +1087,7 @@ export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'o
   // transparent pass, still writing depth (one mesh: no sorting between its parts that matters at this fade)
   if (packed && !EDGE_DITHER) { m.transparent = true; m.depthWrite = true; }
   m.alphaTest = packed && !EDGE_DITHER ? 0.01 : 0.4;
-  m.alphaToCoverage = true;
+  m.alphaToCoverage = !(packed && !EDGE_DITHER); // (with it the blended edge broke into specks)
   m.normalNode = isCard.select(normalView, normalMap(tn));
   // the neck (the 6.5 cm fade band above the seam) is matte: lit at 0.5 the nape under the hairline glowed (Teddy at 85 mm)
   // packed heads' seam band: the ICT roughness (glossier than our neck's 0.64) moves to our skin's along the same fade as the

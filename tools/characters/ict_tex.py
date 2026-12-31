@@ -394,6 +394,17 @@ if len(k):
     # (both eyes share this cell, so a lid's shadow painted here lies wrong on the other one: headMesh lays it on the eyeball itself)
     if not SK_: col[k] *= shade[:, None]
 
+# the face's map and the scalp's meet in a line from the ear down the neck, and the photograph's tones ended on it: a straight seam. Over the last
+# centimetres of the face's side its colour, height by height, goes over into what the scalp's side has
+if SK_:
+    sc_ = (r == SCALP) & (hairM < .15) & (p[:, 1] < eyeY - .03) & (skinMask > .5)
+    if sc_.sum() > 200:
+        e_ = np.minimum(u, 1 - u); w_ = ss(.115, .012, e_) * isF * ss(eyeY - .02, eyeY - .045, p[:, 1]) * skinMask; bn_ = lambda y: np.clip(((y - p[sc_, 1].min()) / .006).astype(int), 0, None)
+        k_ = bn_(p[sc_, 1]); m_ = k_.max() + 1; cn_ = np.bincount(k_, minlength=m_); have_ = np.nonzero(cn_ > 5)[0]; idx_ = np.clip((p[:, 1] - p[sc_, 1].min()) / .006, 0, m_ - 1)
+        tg_ = np.stack([np.interp(idx_, have_, (np.bincount(k_, col[sc_][:, c_], minlength=m_) / np.maximum(cn_, 1))[have_]) for c_ in range(3)], 1)
+        lo_ = np.array([.3, .6, .1]); fine_ = np.clip((col @ lo_) / np.maximum(1e-4, float(np.median((col @ lo_)[w_ > .3])) if (w_ > .3).any() else 1), .75, 1.3)
+        col = col * (1 - w_[:, None]) + tg_ * (1 + (fine_ - 1) * .5)[:, None] * w_[:, None]
+
 # --- height field -> normals -----------------------------------------------------------------
 H = np.zeros(N); RELIEF = float(job.get('relief', 1.0))
 pores = vnoise(p * 1100) ; pores2 = vnoise(p * 1700 + 5)

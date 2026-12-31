@@ -452,7 +452,7 @@ export class Character {
       if (A && B && M1 && nl.every(Number.isFinite)) for (let v = 0; v < P.count; v++) {
         if (M1.getX(v) !== 0) continue; // skin only
         const y = P.getY(v); if (y < y0) continue;
-        const w = Math.min(1, (y - y0) / (y1 - y0)), ws = w * w * (3 - 2 * w), jaw = 1 - NECK_SHADE * Math.max(0, Math.min(1, (y - y1 + 0.045) / 0.045)); // (jaw: the head's own neck lies in the shade its jaw is baked with; ours eases out of it)
+        const w = Math.min(1, (y - y0) / (y1 - y0)), ws = w * w * (3 - 2 * w), jaw = 1 - (packedRB && !NO_JAW ? 0 : NECK_SHADE) * Math.max(0, Math.min(1, (y - y1 + 0.045) / 0.045)); // (jaw: the head's own neck lies in the shade its jaw is baked with; ours eases out of it)
         A.setXYZ(v, (A.getX(v) + (nl[0] - A.getX(v)) * ws) * jaw, (A.getY(v) + (nl[1] - A.getY(v)) * ws) * jaw, (A.getZ(v) + (nl[2] - A.getZ(v)) * ws) * jaw);
         B.setX(v, B.getX(v) * (1 - ws)); M1.setW(v, M1.getW(v) * (1 - 0.7 * ws));
         if (band && M0 && M0.getW(v) <= 0) M0.setW(v, -ws);
@@ -544,6 +544,12 @@ export class Character {
       }
       if (packedRB && neckS && (UNDER_HEAD.has(rb.id) || (typeof location !== 'undefined' && location.search.includes('underhead')))) { tag('under head'); clampUnderHead(main.geometry, hm.geometry, neckS, this.asm.lift, this.rbFit.ringY); }
       if (packedRB && neckS && !(typeof location !== 'undefined' && location.search.includes('oldrim'))) { const ring = this.rbFit.ringY, lift = this.asm.lift; snapRim(main.geometry, hm.geometry, (x, y, z) => neckS(x, y - lift, z) as { cx: number; cz: number }, (x, z) => ring(x, z) + lift + 0.012); }
+      if (packedRB) { // the head's edge dissolves over the body's skin; where none lies behind it (the sides, inside a collar) it stays whole, or the blouse shows through
+        const H = hm.geometry.attributes.hedge as THREE.BufferAttribute | undefined, Q = hm.geometry.attributes.position, B = main.geometry.attributes.position, M1 = main.geometry.attributes.m1;
+        if (H && M1) { let lo = 9, hi = -9; const e: number[] = []; for (let v = 0; v < H.count; v++) if (H.getX(v) < 0.999) { e.push(v); lo = Math.min(lo, Q.getY(v)); hi = Math.max(hi, Q.getY(v)); }
+          const near: number[] = []; for (let v = 0; v < B.count; v++) if (B.getY(v) > lo - 0.01 && B.getY(v) < hi + 0.03 && Math.round(M1.getX(v)) === KIND.skin) near.push(B.getX(v), B.getY(v), B.getZ(v));
+          for (const v of e) { const x = Q.getX(v), y = Q.getY(v), z = Q.getZ(v); let up = 0, by = 0; for (let i = 0; i < near.length; i += 3) { const d = Math.hypot(near[i] - x, near[i + 2] - z), h = near[i + 1] - y; if (d < 0.009 && Math.abs(h) < 0.012) { by++; if (h > 0.002) up++; } } if (!up || by < 2) H.setX(v, 1); } H.needsUpdate = true; }
+      }
       yield; // (the head)
       { // brows, moustache, sideburns: grown like the hair, moving with the face (FaceRig.ride)
         const fh0 = packedRB && this.lod <= 1 ? faceHairFor(this.desc.hero, this.appearance) : null, fh = fh0 && grown ? { ...fh0, grow: fh0.grow.filter((g) => !/^(sideburns|moustache|beard)$/.test(g)) } : fh0, gs = fh?.grow.map(readyGroom), S = readyShapes();

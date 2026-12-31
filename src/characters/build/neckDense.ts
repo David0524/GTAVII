@@ -12,8 +12,8 @@ export function denseNeck(g: GeoArrays, skin: number, inside: (x: number, y: num
   const n = g.vertexCount, P = g.position, N = g.normal, on = new Uint8Array(n);
   for (let v = 0; v < n; v++) if (Math.round(g.m1[v * (g.m1.length / n)]) === skin && inside(P[v * 3], P[v * 3 + 1], P[v * 3 + 2])) on[v] = 1;
   // one normal for a place, however many vertices stand there (at the maps' seams), or the seam would open
-  const at = new Map<string, number>(), id = new Int32Array(n).fill(-1), sum: number[] = [];
-  for (let v = 0; v < n; v++) { if (!on[v]) continue; const k = `${Math.round(P[v * 3] * 1e5)},${Math.round(P[v * 3 + 1] * 1e5)},${Math.round(P[v * 3 + 2] * 1e5)}`; let i = at.get(k); if (i === undefined) { i = sum.length; at.set(k, i); sum.push(0, 0, 0); } id[v] = i; for (let c = 0; c < 3; c++) sum[i + c] += N[v * 3 + c]; }
+  const at = new Map<string, number>(), id = new Int32Array(n).fill(-1), sum: number[] = [], rep: number[] = [];
+  for (let v = 0; v < n; v++) { if (!on[v]) continue; const k = `${Math.round(P[v * 3] * 1e5)},${Math.round(P[v * 3 + 1] * 1e5)},${Math.round(P[v * 3 + 2] * 1e5)}`; let i = at.get(k); if (i === undefined) { i = sum.length; at.set(k, i); sum.push(0, 0, 0); rep.push(v); } id[v] = i; for (let c = 0; c < 3; c++) sum[i + c] += N[v * 3 + c]; }
   for (let i = 0; i < sum.length; i += 3) { const l = Math.hypot(sum[i], sum[i + 1], sum[i + 2]) || 1; for (let c = 0; c < 3; c++) sum[i + c] /= l; }
   const pairs: number[] = [], mid = new Map<number, number>();
   const half = (a: number, b: number) => { if (!on[a] || !on[b]) return -1; const lo = Math.min(a, b), hi = Math.max(a, b), k = lo * n + hi; let m = mid.get(k); if (m === undefined) { m = n + pairs.length / 2; pairs.push(lo, hi); mid.set(k, m); } return m; };
@@ -35,12 +35,15 @@ export function denseNeck(g: GeoArrays, skin: number, inside: (x: number, y: num
   }
   const Q = g.position, M = g.normal, J = g.skinIndex, W = g.skinWeight;
   for (let i = 0; i < add; i++) {
-    const v = n + i, a = pairs[i * 2], b = pairs[i * 2 + 1], x = Q[v * 3], y = Q[v * 3 + 1], z = Q[v * 3 + 2]; let ox = 0, oy = 0, oz = 0;
-    for (const e of [a, b]) { const q = id[e], nx = sum[q], ny = sum[q + 1], nz = sum[q + 2], h = (P[e * 3] - x) * nx + (P[e * 3 + 1] - y) * ny + (P[e * 3 + 2] - z) * nz; ox += nx * h; oy += ny * h; oz += nz * h; }
+    const v = n + i, a = pairs[i * 2], b = pairs[i * 2 + 1];
+    // (worked out from the places, in one order, not from this copy of them: a rounding apart, the copies went separate ways at the next halving and a
+    // line of black dots opened down the breastbone)
+    const two = [id[a], id[b]].sort((p, q) => p - q), [ra, rb] = [rep[two[0] / 3], rep[two[1] / 3]], x = (P[ra * 3] + P[rb * 3]) / 2, y = (P[ra * 3 + 1] + P[rb * 3 + 1]) / 2, z = (P[ra * 3 + 2] + P[rb * 3 + 2]) / 2; let ox = 0, oy = 0, oz = 0;
+    for (const q of two) { const e = rep[q / 3], nx = sum[q], ny = sum[q + 1], nz = sum[q + 2], h = (P[e * 3] - x) * nx + (P[e * 3 + 1] - y) * ny + (P[e * 3 + 2] - z) * nz; ox += nx * h; oy += ny * h; oz += nz * h; }
     Q[v * 3] = x + ox * 0.25; Q[v * 3 + 1] = y + oy * 0.25; Q[v * 3 + 2] = z + oz * 0.25;
     const l = Math.hypot(M[v * 3], M[v * 3 + 1], M[v * 3 + 2]) || 1; for (let c = 0; c < 3; c++) M[v * 3 + c] /= l;
-    const m = new Map<number, number>(); for (const e of [a, b]) for (let c = 0; c < 4; c++) { const w = W[e * 4 + c]; if (w > 0) m.set(J[e * 4 + c], (m.get(J[e * 4 + c]) ?? 0) + w); }
-    const top = [...m].sort((p, q) => q[1] - p[1]).slice(0, 4), tot = top.reduce((s, q) => s + q[1], 0) || 1; for (let c = 0; c < 4; c++) { J[v * 4 + c] = top[c]?.[0] ?? 0; W[v * 4 + c] = (top[c]?.[1] ?? 0) / tot; }
+    const m = new Map<number, number>(); for (const e of [ra, rb]) /* (one source for all copies here too, or they part when the body moves) */ for (let c = 0; c < 4; c++) { const w = W[e * 4 + c]; if (w > 0) m.set(J[e * 4 + c], (m.get(J[e * 4 + c]) ?? 0) + w); }
+    const top = [...m].sort((p, q) => q[1] - p[1] || p[0] - q[0]).slice(0, 4), tot = top.reduce((s, q) => s + q[1], 0) || 1; for (let c = 0; c < 4; c++) { J[v * 4 + c] = top[c]?.[0] ?? 0; W[v * 4 + c] = (top[c]?.[1] ?? 0) / tot; }
   }
   g.index = Uint32Array.from(out); g.vertexCount = n + add; g.triangleCount = out.length / 3; return g.triangleCount - T0;
 }
