@@ -1513,6 +1513,10 @@ Follow-ups: bottle rim highlights from the green tubes; a less uniform top-shelf
 
 ## Rooms on the new map (30 Dec)
 
+After the chain, by hand (31 Dec): `shopsOff.ts 1599 3851` (St. John's convent and church stand back from the old line). `CAP` and `TRADE` in fitBays.ts hold the corner
+houses 2154 and 4044 and W 34th St's trades. `ARCADE` in lisleDoor.ts: 6 until exteriors 3's six-bay front of 2821 is in the tree, then 8.48, together with missions 2's
+m15_vault_door layout. Checks: `closed.ts` (holes in walls), `outside.ts` (things on the sidewalk), `clearance.ts` (ways), tests/roomsWhole.test.ts.
+
 - `tools/exteriors/heraldbays.ts '.'` lists every front that has shops; without the department stores and offices that is `docs/exteriors/all_bays.json`. `tools/interiors/fitBays.ts`
   puts a room behind each of its doors. A house with several fronts is fitted as one house, and its old shops on streets without a new front stay.
 - Order, on an index that has not been fitted: `heraldFronts.ts --rooms`, `addRooms.ts`, `m8Roofs.ts`, `fitBays.ts docs/exteriors/all_bays.json`, `clearHeroes.ts`, `shopsOff.ts 3486`,
