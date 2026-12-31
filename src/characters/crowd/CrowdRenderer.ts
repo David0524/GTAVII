@@ -22,7 +22,7 @@ import { crowdJoint } from '../rig';
 import { packVertexBuffers } from '../render/meshes';
 import { CROWD_INDEX, NB, CROWD_SET, boneTexels, SKIRT_SLOTS, type BakeClip } from './bake';
 import { computeTemplate, templateKit, type TemplateSpec, type TemplateResult } from './templateBuild';
-import { apart, dyesOf, loudOf, linOf, packGain, wearDye, type Dye, type RGB } from '../wardrobe/dye';
+import { apart, dyesOf, lendDye, loudOf, linOf, packGain, wearDye, type Dye, type RGB } from '../wardrobe/dye';
 import { crowdMaterial, ATLAS_ROWS, BONE_TEXELS, CROWD_PALETTE, FAR_CLOTH, PALETTE_ACCENTS } from './crowdMaterial';
 import { occupantClass, OCCUPANT_CLASS_ROLE } from '../wardrobe/outfit';
 /** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 5% in all, the rest even; not `avoid`. */
@@ -202,7 +202,7 @@ interface AgentState { /** waiting for the cut on their head since */ cutSince?:
   /** near build: request number, when it was asked for, and not before (after a failure) */ req?: number; pendingAt?: number; retryAt?: number;
   /** per-frame caches (sim's crowd profile: setAgents did all of this every frame): the wanted template, the clip for a
    *  (state, speed band, carry, hold, template) key, and the instance colours for the current template */
-  want?: number; /** the colour of their clothes (wardrobe/dye.ts): which, packed for the batch, and for whom it was picked */ dyeK?: number; dye?: Dye | null; dyeU?: number; dyeL?: number; dyeFor?: number; kOk?: boolean; kState?: string; kBand?: number; kCarry?: string | null; kHold?: string | null; kTpl?: number; colTpl?: number; col?: Float32Array; frame?: number }
+  want?: number; /** the colour of their clothes (wardrobe/dye.ts): which, packed for the batch, and for whom it was picked */ dyeK?: number; dye?: Dye | null; dyeU?: number; dyeL?: number; dyeFor?: number; /** in a borrowed body: whose, and what makes its clothes theirs (dye.ts lendDye) */ lentBy?: number; lentU?: number; lentL?: number; kOk?: boolean; kState?: string; kBand?: number; kCarry?: string | null; kHold?: string | null; kTpl?: number; colTpl?: number; col?: Float32Array; frame?: number }
 
 // templates: distinct baked people (body, face, outfit, animation set); per-instance tints (iC/iD) vary each further.
 // Oversight: 12 templates for 247 peds read as clones. 20 on phones (low), 40 / 60 / 72 on desktop tiers.
@@ -589,6 +589,15 @@ export class CrowdRenderer {
     let l = this.dyeCache.get(i); if (l) return l; const p = this.personOf(i);
     l = p?.cloth && (!p.job || p.job === 'npc.rain_pedestrian') && DYES ? dyesOf(generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }), p.seed, p.sex < 0.5, generateAppearance(p.seed).skin.tone) : []; this.dyeCache.set(i, l); return l;
   }
+  /** what somebody of the pool wears, with the dye on it: for the time they stand in another's body. null: nobody of the pool */
+  private clothesOf(st: AgentState): Outfit | null {
+    const p = this.personOf(st.want ?? -1); return p && wearDye(generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }), st.dye);
+  }
+  /** the dye for the body they are drawn as: their own, or on a borrowed one what gives it their colours */
+  private lend(st: AgentState, T: Template) {
+    if (st.lentBy === T.index) return; st.lentBy = T.index; st.lentU = st.dyeU; st.lentL = st.dyeL; if (T.index === st.want) return;
+    const o = DYES && this.personOf(T.index)?.cloth ? this.clothesOf(st) : null, d = o && lendDye(T.outfit, o, T.appearance?.skin.tone); st.lentU = packGain(d?.upper); st.lentL = packGain(d?.lower);
+  }
   /** copies of one person near each other wear different colours */
   private loudCache = new Map<number, string[]>();
   /** the loud colour of each of their clothes: their own first, then the dyes */
@@ -605,7 +614,7 @@ export class CrowdRenderer {
       if (L[st.dyeK] && near.has(L[st.dyeK])) for (let k = 1; k <= l.length; k++) { const c = (st.dyeK + k) % (l.length + 1); if (!near.has(L[c])) { st.dyeK = c; break; } }
       st.loud = L[st.dyeK] ?? '';
     } else st.loud = '';
-    st.dye = st.dyeK ? l[st.dyeK - 1] : null; st.dyeU = packGain(st.dye?.upper); st.dyeL = packGain(st.dye?.lower);
+    st.lentBy = undefined; st.dye = st.dyeK ? l[st.dyeK - 1] : null; st.dyeU = packGain(st.dye?.upper); st.dyeL = packGain(st.dye?.lower);
   }
   /** where someone is going: measured, or for a newcomer the way they face at their speed */
   private walkOf(a: AgentView, st: AgentState | undefined): [number, number] { if (st) return [st.vx, st.vz]; const f = a.yaw + this.yawOff; return [Math.sin(f) * a.speed, Math.cos(f) * a.speed]; }
@@ -1153,7 +1162,8 @@ export class CrowdRenderer {
       const off = TD.clipOff[cD];
       const fp = cc.loop ? st.phase * cc.frames : Math.min(st.phase, 1) * (cc.frames - 1), f0 = Math.floor(fp) % cc.frames, f1 = cc.loop ? (f0 + 1) % cc.frames : Math.min(f0 + 1, cc.frames - 1);
       if (inBatch) {
-        if (this.batch!.push(T.shape!, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped || c.name === 'sit_high' || withBag(c.name, !!T.bag) === 'tuck' ? 1 + EMPTY_HANDS : 1, st.dyeU, st.dyeL)) { mid++; this.serve(a); if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
+        this.lend(st, T);
+        if (this.batch!.push(T.shape!, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped || c.name === 'sit_high' || withBag(c.name, !!T.bag) === 'tuck' ? 1 + EMPTY_HANDS : 1, st.lentU, st.lentL)) { mid++; this.serve(a); if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
         continue;
       }
       let lod = own ? T.baked! : TD.lods[isMid ? 0 : 1];
@@ -1172,7 +1182,7 @@ export class CrowdRenderer {
         st.col = Float32Array.of(top, 0.82 + h(2) * 0.32, bot, 0.82 + h(4) * 0.3, coat, 0.82 + h(6) * 0.3, (h(7) - 0.5) * 0.25, 0, 1 + (h(9) - 0.5) * 0.05);
         // a pool person keeps their own clothes, skin and height far away: with colours by chance a man in a navy suit came nearer and was in brown
         if (this.poolIdx.has(T.index) && !uni && !OLD_FAR) {
-          const o = st.dye ? wearDye({ ...T.outfit }, st.dye) : T.outfit, c = (f?: { color: string }) => (f ? farCloth(linOf(f.color)) : null), tp = c(o.top.fabric)!, bt = c(o.bottom.fabric)!, ot = c((o.outer ?? o.top).fabric)!;
+          const lent = T.index !== st.want ? this.clothesOf(st) : null, o = (lent && wearDye({ ...T.outfit }, lendDye(T.outfit, lent, T.appearance?.skin.tone))) || (st.dye && T.index === st.want ? wearDye({ ...T.outfit }, st.dye) : T.outfit), c = (f?: { color: string }) => (f ? farCloth(linOf(f.color)) : null), tp = c(o.top.fabric)!, bt = c(o.bottom.fabric)!, ot = c((o.outer ?? o.top).fabric)!;
           const tone = (q: Template) => Y(linOf(q.appearance.skin.tone)); st.col.set([tp[0], tp[1], bt[0], bt[1], ot[0], ot[1], Math.min(2.5, Math.max(0.25, tone(T) / Math.max(1e-3, tone(TD)))) - 1, 0, T.height / TD.height]);
         }
         st.colTpl = T.index;

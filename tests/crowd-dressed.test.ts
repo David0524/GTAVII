@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { apart, dyesOf, linOf, wearDye, type RGB } from '../src/characters/wardrobe/dye';
+import { apart, dyesOf, lendDye, linOf, wearDye, type RGB } from '../src/characters/wardrobe/dye';
 import type { Outfit } from '../src/characters/wardrobe/outfit';
 import { generateAppearance } from '../src/characters/body/appearance';
 import { grownSeed, outfitOf } from '../src/characters/crowd/behind';
@@ -29,6 +29,11 @@ test('every person of the pool, in every colour of theirs, near and in the far r
     const skin = generateAppearance(p.seed).skin.tone, own = () => ({ ...outfitOf(p.seed, p.archetype) }), dyes = [null, ...dyesOf(own(), p.seed, p.sex < 0.5, skin)];
     dyes.forEach((d, k) => { const o = wearDye(own(), d), n = bad(offSkinOf(o, skin)), f = bad(offSkinOf(o, skin, far), { upper: 13, lower: 11 }); if (n || f) out.push(`${p.i} (${p.archetype}, dye ${k}): ${n}${f ? ` far: ${f}` : ''}`); });
   }
+  assert.deepEqual(out, []);
+});
+test('in a borrowed body, while their own is loading', () => {
+  const out: string[] = [], civil = pool.filter((p) => !outfitOf(p.seed, p.archetype).uniform);
+  for (const b of civil.slice(0, 40)) { const skin = generateAppearance(b.seed).skin.tone, body = () => ({ ...outfitOf(b.seed, b.archetype) }); for (const p of civil) { const theirs = outfitOf(p.seed, p.archetype), n = bad(offSkinOf(wearDye(body(), lendDye(body(), theirs, skin)), skin), { upper: 16, lower: 14 }); if (n) out.push(`${p.i} in ${b.i}: ${n}`); } }
   assert.deepEqual(out, []);
 });
 test('people made up on the spot: every trade on the street and everybody seated or working indoors', () => {
