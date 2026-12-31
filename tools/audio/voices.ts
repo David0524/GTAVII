@@ -26,7 +26,7 @@ import { MARCH_VOICES, chantCaller, chantVoice } from '../../src/audio/world/mar
 import EspeakModule from '@echogarden/espeak-ng-emscripten';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
-import { voiceKey, castVoice, fearSpeaker, shotSpeaker, DOOR_MEN, roleSpeaker, type VoiceCast } from '../../src/audio/dialogue/voiceKey';
+import { voiceKey, castVoice, leadSpeaker, fearSpeaker, shotSpeaker, DOOR_MEN, roleSpeaker, type VoiceCast } from '../../src/audio/dialogue/voiceKey';
 import { measure, truePeak } from './loudness';
 import { packer } from './pack-voices';
 import { dispatchVocab, templateFragments } from '../../src/audio/dialogue/dispatchText';
@@ -180,7 +180,7 @@ for (const f of readdirSync(join(CONTENT, 'barks')).filter((x) => x.endsWith('.j
   // Doormen on 42nd Street: three men, whoever stands at a door keeps his voice (doorSpeaker: by the place).
   if (pool === 'door_calls') { DOOR_MEN.forEach((s, i) => { cast.set(s, { age: [46, 62, 54][i], pron: 'he' }); for (const l of d.lines ?? []) add(s, l.emotion, l.text, `barks.${pool}:${l.context}`); }); continue; }
   if (pool === 'shot_street') { for (const [s, pron] of [['man', 'he'], ['woman', 'she']] as const) { mixed.add(`npc.street_${s}`); cast.set(`npc.phone_${s}`, { pron }); for (const l of d.lines ?? []) add(shotSpeaker(String(l.context), s === 'woman'), l.emotion, l.text, `barks.${pool}:${l.context}`, s); } continue; }
-  for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(LEAD_MARK[/^\((\w+)\)/.exec(l.text ?? '')?.[1] ?? ''] ?? (pool === 'shops' || pool === 'daily_change' ? roleSpeaker(String(l.context)) : pool === 'indoor_fear' ? fearSpeaker(String(l.context), l.who) : poolSpk), l.emotion, l.text, `barks.${pool}:${l.context}`, l.voice === 'man' || l.voice === 'woman' ? l.voice : undefined);
+  for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(LEAD_MARK[/^\((\w+)\)/.exec(l.text ?? '')?.[1] ?? ''] ?? leadSpeaker(l.lead) ?? (pool === 'shops' || pool === 'daily_change' ? roleSpeaker(String(l.context)) : pool === 'indoor_fear' ? fearSpeaker(String(l.context), l.who) : poolSpk), l.emotion, l.text, `barks.${pool}:${l.context}`, l.voice === 'man' || l.voice === 'woman' ? l.voice : undefined);
   // Pools where two people trade lines (an argument between drivers) also get a second voice, `npc.<pool>.b`.
   if (TWO_VOICE.has(pool)) for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(`npc.${pool}.b`, l.emotion, l.text, `barks.${pool}:${l.context}`);
 }

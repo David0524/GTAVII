@@ -101,6 +101,8 @@ export class Dispatch {
    * the open report, sex/build/clothes/car/plate from the witness description gameplay filed, direction from narrative's
    * slot list. Lines needing a slot we can't fill truthfully are skipped. The line's `voice` says who speaks.
    */
+  /** Is a subway station within a block of here? (Only then can he be lost in one.) */
+  nearStation: (x: number, z: number) => boolean = () => false;
   sayPool(pool: string, context: string, at: [number, number] | null, o: { voice?: Voice; urgent?: boolean; car?: number; priority?: number; alert?: boolean } = {}) {
     const fills = this.fills(at ?? this.lastAt), solemn = this.env.ctx.currentTime < this.solemnUntil;
     const all = (this.pools[pool] ?? []).filter((l) => l.context === context && !(solemn && l.emotion === 'wry') && [...l.text.matchAll(/\{(\w+)\}/g)].every((m) => !!fills[m[1]]));
@@ -165,7 +167,7 @@ export class Dispatch {
       switch (e.kind) {
         case 'dispatched': if (r.next() < 0.6) this.sayPool('police_radio', r.next() < 0.6 ? 'responding' : 'ack', this.lastAt, { voice: 'car', car }); break;
         case 'pursuit': this.sayPool('police_radio', this.desc?.vehicle ? 'pursuit_car' : 'pursuit_foot', this.lastAt, { voice: 'car', car, urgent: true, priority: 2 }) || this.say(`Central, car ${carWords(car)}, in pursuit.`, { voice: 'car', car, urgent: true, priority: 2 }); break;
-        case 'lost': this.sayPool('police_radio', 'lost', e.at ?? null, { voice: 'car', car }); break;
+        case 'lost': (e.at && this.nearStation(e.at[0], e.at[1]) && r.next() < 0.6 && this.sayPool('police_radio', 'lost_station', e.at, { voice: 'car', car })) || this.sayPool('police_radio', 'lost', e.at ?? null, { voice: 'car', car }); break;
         case 'investigate': if (r.next() < 0.4) this.sayPool('police_radio', 'search', e.at ?? null, { voice: 'car', car }); break;
         case 'roadblock': this.say(`Central, car ${carWords(car)}, roadblock at ${this.place(e.x ?? 0, e.z ?? 0)}.`, { voice: 'car', car }); break;
         case 'cleared':

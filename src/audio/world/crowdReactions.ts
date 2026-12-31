@@ -96,6 +96,8 @@ export class CrowdReactions {
       const next: Record<string, string[]> = { shot: ['fear'], gun: ['shot', 'fear'], punch: ['collision'], body: ['worried', 'fear'], bad_driving: ['fear'] };
       setTimeoutAudio(this.env, wait, () => void (async () => { for (const [p, c] of [[pool, ctx], ['passerby', ctx], ...(next[ctx] ?? []).map((x) => [pool, x])]) if (await this.bark(p, c, () => head)) { this.stats.reacts++; return; } })()); return;
     }
+    // The one you play, bumped by a car in the road (`who`: teddy, delphine, nick; whoever decides it keeps the 20 s between them).
+    if (/^(barks\.)?lead_traffic$/.test(e?.pool ?? '') && e.context && e.who) { void this.bark('lead_traffic', e.context, () => this.at(e, 1.6), undefined, e.who.replace(/^char\.(\w+?)_.*$/, '$1')); return; }
     // A doorman on 42nd St calls to whoever goes by (sim/strip.ts, every 12 to 20 s a door): the line fits his house, and he takes nobody's turn to speak.
     if (/^(barks\.)?door_calls$/.test(e?.pool ?? '') && e.context) {
       const t = this.env.ctx.currentTime; if (!this.near(e, 35) || t - this.lastDoor < 5) return; this.lastDoor = t; const head: Vec3 = [e.x, this.ground(e.x, e.z) + 1.65, e.z];
