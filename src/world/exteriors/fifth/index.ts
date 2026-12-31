@@ -58,7 +58,7 @@ function big(spec: BuildingSpec): BuildingSpec {
   const top = MAP_953 ? 70.7 : 60.4, up = floors.reduce((n, q) => n + q.h, 0), cornice = { h: Math.max(1.6, top - up), proj: 1.5, frieze: S, corbel: S, cap: 'paint' as MatKey }; return { ...spec, floors, cornice, crown: 'corbel', roofH: top, lots: spec.lots?.map((q) => ({ ...q, plain: true })) /* (its walls toward the block: seen from no street close by) */, tint: { ...spec.tint, brick: [0.74, 0.8, 0.78], limestone_smooth: [0.72, 0.7, 0.68], paint: [0.1, 0.12, 0.1] }, piers: { fromFloor: 3, toFloor: MAP_953 ? 15 : 12, mat: B, w: 0.85, proj: 0.16 }, faces: spec.faces.map((q) => ({ ...q, bay: 4.7, shopBay: 4.7 })) };
 }
 /** built elsewhere (chat 3 keeps the two corners of W 32nd it has already) or a landmark of its own to come */
-const SKIP = new Set([738, 1508, 4030, 494, 3981, 3317, 3325, 4908, 4910, /* gone, moved or redrawn in engine 9.4.6, not fitted yet: */ 2834, 4130, 319, 3934, 2835]), /** one face of a building: chat 3 draws 276 Fifth's W 30th St side */ SKIP_FACE = new Set(['2740_1']);
+const SKIP = new Set([5025 /* the Lancaster Hotel, whole in ../lexington/midtown.ts */, 738, 1508, 4030, 494, 3981, 3317, 3325, 4908, 4910, /* gone, moved or redrawn in engine 9.4.6, not fitted yet: */ 2834, 4130, 319, 3934, 2835]), /** one face of a building: chat 3 draws 276 Fifth's W 30th St side */ SKIP_FACE = new Set(['2740_1']);
 const whole = new Map<number, BuildingSpec>();
 for (const [run, list] of Object.entries(FIFTH_ROWS)) {
   let prev: RowPrev | undefined; const ids: string[] = [], built: { id: number; spec: BuildingSpec; i: number }[] = [];

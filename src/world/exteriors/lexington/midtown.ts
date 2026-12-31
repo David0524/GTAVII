@@ -49,6 +49,8 @@ const HOUSES: Text[] = [
   { id: 'lex437', address: '437 Lexington Avenue', gameId: 5800, on: ['w', 's'], wall: [0.13, 0.1, 0.082], stone: PALE, base: [['slim', 11.4, 3], ['ledge', 0.5, 0.45]], body: { kind: 'pair', bay: 3.4 }, bay: 5 },
   { id: 'third708', address: '708 Third Avenue', gameId: 6089, on: ['e', 's'], wall: [0.26, 0.16, 0.11], stone: GRAY, base: [['shop', 5], ['wide', 25.2, 7], ['ledge', 0.4, 0.3]], body: { kind: 'close', bay: 2.2 }, bay: 4.6 },
   { id: 'lex459', address: '459 Lexington Avenue', gameId: 5790, on: ['w', 's'], wall: CREAM, stone: CREAM, base: [['shop', 4.4], ['slim', 7.4, 2]], body: { kind: 'pair', bay: 3.6 }, bay: 4.4 },
+  // 241 Madison Avenue, corner of E 38th (block 867, lot 55; Fraternities Clubs Building of 1924, in 1974 the Lancaster Hotel): red-brown rough brick on brown rusticated stone, no shops
+  { id: 'madison241', address: '241 Madison Avenue', gameId: 5025, on: ['w', 'n'], wall: [0.2, 0.12, 0.082], stone: [0.22, 0.165, 0.12], base: [['small', 4.2], ['ledge', 0.3, 0.2], ['arch', 6.8, 1], ['ledge', 0.4, 0.35], ['row', 3.8]], body: { kind: 'close', bay: 2.4, floor: 3.45 }, head: [['ledge', 0.4, 0.35], ['rounds', 4.6], ['ledge', 0.5, 0.45]], bay: 4.6 },
 ];
 export const MIDTOWN = Object.fromEntries(HOUSES.map((h) => [h.id, described(from(h))]));
 export const MIDTOWN_PIECES = HOUSES.flatMap((h) => BOXES[h.id].pieces);
