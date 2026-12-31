@@ -390,7 +390,7 @@
    "1974": "1-778-16",
    "today": "1-778-18"
   },
-  "gameId": 4064,
+  "gameId": "4062, 4063, 4064, 4065, 4066",
   "address": "247 West 28th Street",
   "name": null,
   "built": "not known",
@@ -418,7 +418,8 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "Deeds and leases of 1966 to 1985 in the city register (ACRIS, data.cityofnewyork.us) looked through on December 31, 2026: they show sales but no building or its end, so 1974 stays open. The game's houses 4060 and 4062 to 4066 are inventions of the map for lots empty today."
   ],
   "verdict": "should not exist",
   "verdictWhy": "The map has a low block of 4.7 m over lots 16 to 18; this part was an open car park in the 1980s.",
@@ -431,7 +432,7 @@
    "1974": "1-778-18",
    "today": "1-778-18"
   },
-  "gameId": 4064,
+  "gameId": 920234,
   "address": "241-243 West 28th Street",
   "name": null,
   "built": "not known",
@@ -468,7 +469,8 @@
   "confidence": "C",
   "openQuestions": [
    "Exact story count",
-   "Which part of the lot the loft covered"
+   "Which part of the lot the loft covered",
+   "Deeds and leases of 1966 to 1985 in the city register (ACRIS, data.cityofnewyork.us) looked through on December 31, 2026: they show sales but no building or its end, so 1974 stays open. The game's houses 4060 and 4062 to 4066 are inventions of the map for lots empty today."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The photos of lots 18 and 20 show a red brick loft of about seven stories next to 239; the map has only a 4.7 m block.",
@@ -671,7 +673,8 @@
   "confidence": "C",
   "openQuestions": [
    "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
-   "House number is read from position"
+   "House number is read from position",
+   "Deeds and leases of 1966 to 1985 in the city register (ACRIS, data.cityofnewyork.us) looked through on December 31, 2026: they show sales but no building or its end, so 1974 stays open. The game's houses 4060 and 4062 to 4066 are inventions of the map for lots empty today."
   ],
   "verdict": "should not exist",
   "verdictWhy": "The map has a building of 32.7 m here; the lot was an open car park in the 1980s.",
@@ -713,7 +716,8 @@
   "confidence": "C",
   "openQuestions": [
    "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
-   "House number is read from position"
+   "House number is read from position",
+   "Deeds and leases of 1966 to 1985 in the city register (ACRIS, data.cityofnewyork.us) looked through on December 31, 2026: they show sales but no building or its end, so 1974 stays open. The game's houses 4060 and 4062 to 4066 are inventions of the map for lots empty today."
   ],
   "verdict": "should not exist",
   "verdictWhy": "The map has a building of 32.7 m here; the lot was an open car park in the 1980s.",
@@ -726,7 +730,7 @@
    "1974": "1-778-31",
    "today": "1-778-7502"
   },
-  "gameId": 4060,
+  "gameId": 920042,
   "address": "215 West 28th Street (number by position)",
   "name": null,
   "built": "not known",
@@ -751,7 +755,12 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "what": "City footprint records: built about 1920, gone 2015, 12.2 m, rear part 10.7 m",
+    "link": "https://data.cityofnewyork.us/resource/5zhs-2jue"
+   }
+  ],
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong building",
@@ -765,7 +774,7 @@
    "1974": "1-778-32",
    "today": "1-778-7502"
   },
-  "gameId": 4060,
+  "gameId": 920043,
   "address": "213 West 28th Street (number by position)",
   "name": null,
   "built": "not known",
@@ -790,7 +799,12 @@
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "what": "City footprint records: built about 1901, gone 2018, 16.8 m",
+    "link": "https://data.cityofnewyork.us/resource/5zhs-2jue"
+   }
+  ],
   "confidence": "C",
   "openQuestions": [],
   "verdict": "wrong building",
@@ -1222,17 +1236,17 @@
    "1974": "1-778-66",
    "today": "1-778-18"
   },
-  "gameId": 4063,
+  "gameId": 920235,
   "address": "250 West 29th Street",
   "name": null,
   "built": "not known",
   "demolished": null,
   "heightM": null,
-  "storeys": 0,
+  "storeys": "2 tall ones",
   "footprint": null,
   "use": "Car park",
   "front": {
-   "all": "Parking lot with a large board of parking signs on the blank back wall."
+   "all": "Narrow old brick house between the car park and 252-258: shop floor bricked up, on the upper floor one wide window of five or six pale panes, plain top. Its bare east wall toward the car park carries a large board of parking signs. The car park beside it (240 to 248) runs through to W 28th."
   },
   "sides": null,
   "shops1974": [],
@@ -1250,10 +1264,11 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "Deeds and leases of 1966 to 1985 in the city register (ACRIS, data.cityofnewyork.us) looked through on December 31, 2026: they show sales but no building or its end, so 1974 stays open. The game's houses 4060 and 4062 to 4066 are inventions of the map for lots empty today."
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The map has a 36.2 m building here; this was a car park in the 1980s.",
+  "verdictWhy": "The map has a 36.2 m stand-in here; a low house and a car park in the 1980s. (Earlier this record called the whole lot a car park; the photograph shows the small house.)",
   "grade": 1,
   "visibility": 0.011,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."

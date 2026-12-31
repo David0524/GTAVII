@@ -2,11 +2,24 @@
  "note": "Block 779: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/779.json",
  "buildings": [],
- "open": [
+ "open": [],
+ "carParks": [
   {
-   "building": 3948,
+   "replaces": [
+    3948
+   ],
+   "x": [
+    -671,
+    -657.1
+   ],
+   "z": [
+    -539,
+    -518.3
+   ],
    "address": "211 West 29th Street",
-   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+   "grade": "guess for 1974, C for the 1980s",
+   "why": "invented by the map's generator for an empty lot of today (standIn in the lot data): no source shows it. The 1980s photograph shows a car park here. For 1974 a car park is the better GUESS; proven it is not",
+   "looks": "asphalt between tall side walls, in deep shade, wooden booth at the east, sandwich board on the sidewalk"
   }
  ]
 }

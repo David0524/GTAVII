@@ -159,14 +159,14 @@ December 31, 2026. For exteriors 4 (block 1032 tower, Eighth Avenue W 43rd to W 
 - all: Light tan brick tower with close piers and many window rows, two-story stone base.
 - pictures: [1983-88](https://80snyc.bdon.org/photos/1/00778/0020.jpg)
 
-**241-243 West 28th Street** — game 4064, lot 18, grade **C**, floors: about 7, height: not in the record, verdict: wrong building
+**241-243 West 28th Street** — game 920234, lot 18, grade **C**, floors: about 7, height: not in the record, verdict: wrong building
 - all: Dark red brick loft, windows paired under arches, fire escape; blank party wall with parking signs beside it (1980s).
-- open: Exact story count Which part of the lot the loft covered
+- open: Exact story count Which part of the lot the loft covered Deeds and leases of 1966 to 1985 in the city register (ACRIS, data.cityofnewyork.us) looked through on December 31, 2026: they show sales but no building or its end, so 1974 stays open. The game's houses 4060 and 4062 to 4066 are inventions of the map for lots empty today.
 - pictures: [1983-88](https://80snyc.bdon.org/photos/1/00778/0018.jpg); [1983-88](https://80snyc.bdon.org/photos/1/00778/0020.jpg)
 
-**247 West 28th Street** — game 4064, lot 16, grade **C**, floors: not known, height: not in the record, verdict: should not exist
+**247 West 28th Street** — game 4062, 4063, 4064, 4065, 4066, lot 16, grade **C**, floors: not known, height: not in the record, verdict: should not exist
 - all: Open parking lot in the 1980s.
-- open: Whether the lot was already cleared in summer 1974: the photo is from the 1980s
+- open: Whether the lot was already cleared in summer 1974: the photo is from the 1980s Deeds and leases of 1966 to 1985 in the city register (ACRIS, data.cityofnewyork.us) looked through on December 31, 2026: they show sales but no building or its end, so 1974 stays open. The game's houses 4060 and 4062 to 4066 are inventions of the map for lots empty today.
 - pictures: [1983-88](https://80snyc.bdon.org/photos/1/00778/0016.jpg)
 
 **251 West 28th Street** — game none, lot 13, grade **C**, floors: not known, height: not in the record, verdict: ok
@@ -179,24 +179,24 @@ December 31, 2026. For exteriors 4 (block 1032 tower, Eighth Avenue W 43rd to W 
 - open: Tax record says 7 stories, photo shows 5 Date of the mural
 - pictures: [1983-88](https://80snyc.bdon.org/photos/1/00778/0007.jpg)
 
-**213 West 28th Street (number by position)** — game 4060, lot 32, grade **C**, floors: 5, height: not in the record, verdict: wrong building
+**213 West 28th Street (number by position)** — game 920043, lot 32, grade **C**, floors: 5, height: not in the record, verdict: wrong building
 - all: Pale gray painted front, three bays, five stories, banded second floor, pedimented windows, dark cornice, fire escape.
 - changes: Replaced by a newer building (city tax record: 2019).
 - pictures: [1983-88](https://80snyc.bdon.org/photos/1/00778/0032.jpg)
 
-**215 West 28th Street (number by position)** — game 4060, lot 31, grade **C**, floors: 4, height: not in the record, verdict: wrong building
+**215 West 28th Street (number by position)** — game 920042, lot 31, grade **C**, floors: 4, height: not in the record, verdict: wrong building
 - all: Light painted brick, three bays, four stories, flat lintels, bracketed cornice, fire stair across the front.
 - changes: Replaced by a newer building (city tax record: 2019).
 - pictures: [1983-88](https://80snyc.bdon.org/photos/1/00778/0031.jpg)
 
 **217 West 28th Street (number by position)** — game 4060, lot 30, grade **C**, floors: 1, height: not in the record, verdict: should not exist
 - all: Open parking lot with a small attendant's hut at the back.
-- open: Whether the lot was already cleared in summer 1974: the photo is from the 1980s House number is read from position
+- open: Whether the lot was already cleared in summer 1974: the photo is from the 1980s House number is read from position Deeds and leases of 1966 to 1985 in the city register (ACRIS, data.cityofnewyork.us) looked through on December 31, 2026: they show sales but no building or its end, so 1974 stays open. The game's houses 4060 and 4062 to 4066 are inventions of the map for lots empty today.
 - pictures: [1983-88](https://80snyc.bdon.org/photos/1/00778/0030.jpg)
 
 **219 West 28th Street (number by position)** — game 4060, lot 29, grade **C**, floors: not known, height: not in the record, verdict: should not exist
 - all: Open parking lot.
-- open: Whether the lot was already cleared in summer 1974: the photo is from the 1980s House number is read from position
+- open: Whether the lot was already cleared in summer 1974: the photo is from the 1980s House number is read from position Deeds and leases of 1966 to 1985 in the city register (ACRIS, data.cityofnewyork.us) looked through on December 31, 2026: they show sales but no building or its end, so 1974 stays open. The game's houses 4060 and 4062 to 4066 are inventions of the map for lots empty today.
 - pictures: [1983-88](https://80snyc.bdon.org/photos/1/00778/0029.jpg)
 
 **221 West 28th Street (number by position)** — game 4036, lot 28, grade **C**, floors: 6, height: not in the record, verdict: wrong building
@@ -237,9 +237,9 @@ December 31, 2026. For exteriors 4 (block 1032 tower, Eighth Avenue W 43rd to W 
 - changes: The tax lot now holds a newer building at 232 W 29th (city tax record: 2005).
 - pictures: [1983-88](https://80snyc.bdon.org/photos/1/00778/0057.jpg)
 
-**250 West 29th Street** — game 4063, lot 66, grade **C**, floors: not known, height: not in the record, verdict: wrong building
-- all: Parking lot with a large board of parking signs on the blank back wall.
-- open: Whether the lot was already cleared in summer 1974: the photo is from the 1980s
+**250 West 29th Street** — game 920235, lot 66, grade **C**, floors: 2 tall ones, height: not in the record, verdict: wrong building
+- all: Narrow old brick house between the car park and 252-258: shop floor bricked up, on the upper floor one wide window of five or six pale panes, plain top. Its bare east wall toward the car park carries a large board of parking signs. The car park beside it (240 to 248) runs through to W 28th.
+- open: Whether the lot was already cleared in summer 1974: the photo is from the 1980s Deeds and leases of 1966 to 1985 in the city register (ACRIS, data.cityofnewyork.us) looked through on December 31, 2026: they show sales but no building or its end, so 1974 stays open. The game's houses 4060 and 4062 to 4066 are inventions of the map for lots empty today.
 - pictures: [1983-88](https://80snyc.bdon.org/photos/1/00778/0066.jpg)
 
 **252-258 West 29th Street** — game 1340, lot 70, grade **C**, floors: 7, height: not in the record, verdict: not compared
