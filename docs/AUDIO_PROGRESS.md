@@ -1444,7 +1444,242 @@ The target was 0.15 on High at rush hour. It isn't met.
 - **`tools/audio/stall-check.ts`**, main thread blocked for real: 1 s, untouched; 5 s and 30 s, silent (-120 dBFS) from 1.7 s in and back at level; 50 suspend/resume cycles, no click above the scene's own.
 - **Limits.** A story line playing when a freeze starts runs on unheard and isn't repeated. What froze the screen is the engine's to find.
 
+## Voices for the story (narrative fc5e99247, 2026-12-23)
+- **Coverage.** `npx tsx tools/audio/voices.ts --list` prints every spoken line in the content that has no render, by script. Of 7,331 lines, 125 had none and none of those were in missions 1-9; 4 were new dialogue lines. The other 121 sat where the renderer didn't look: blocked-street barks (78), landlords (24), street-event shouts (19). All are rendered now. The deploy build renders the eSpeak set itself from the content, so a new line needs no hand-off.
+- **Delivery.** About 200 of narrative's finer emotions (steady, shaken, breathless, pleading...) weren't in the table and came out neutral. Each now takes the closest delivery (`EMO_LIKE`); 1,254 lines re-rendered.
+- **Whisper** is a real one: the speaker's own render with the voiced excitation replaced by breath noise (linear prediction per 25 ms frame). 0% voiced frames against 79% for the same speaker's normal line. In both voice sets.
+- **Subtitle-only by narrative's choice:** the seven `call_*` phone scripts (29 lines).
+
+**Update, narrative 12e1a61a2.** 8,241 lines, all voiced in eSpeak. Now covered: `content/fails.json` (311) and `barks.shops` (225, spoken by `npc.occupant.<role>`; a role with nothing to say falls back to the service or passer-by pool).
+- **Stage directions are no longer spoken.** 29 lines began with "(Teddy)", "(Payphone)" and so on, and the renders said it aloud. "(Teddy)" in a shared pool now picks his voice; "(Payphone)" and "(Radio)" put the line on that filter.
+- **Written silences:** a second before Delphine's "No." (M32) and after "That's not the gun, kid." (M07).
+- **Kokoro:** narrative's 27 pronunciations are in `lexicon_names.json`; adding a word re-renders only the lines that say it. `pace.json` has their speeds by emotion.
+- **Files:** part-full voice banks are shared, to stay under 400 audio files with both sets.
+
+## Story sounds (2026-12-23)
+`tools/audio/story-sounds-check.ts`; listen: shots/audio/story_sounds.ogg (+ key).
+- **Foot chase** (`world/chase.ts`): the player's breath after about 4 s of running, in and out, deeper to 15 s, got back over 6 s; never over a scene line. Tackles from gameplay's `tackle` event: two bodies on the pavement, or a sprawl and a skid.
+- **Cameras:** `audio.camera('slr' | 'instant', at)`. The instant camera already plays on gameplay's evidence photo. Rita's needs a call (ENGINE_REQUESTS 26).
+- **Penn Station, 1974:** its own low hall (T30 1.4 s), crowd by Penn's hours (6 dB down at 3 a.m., never closed), the board, tube hum, trains under the floor. No announcer: Grand Central's copy names Grand Central's trains. Narrative would write `barks/pa_penn_station.json`.
+- **Grand Central lower level:** T30 1.9 s, crowd and steps, the PA through the ramps. Interiors has built only its landing, so the id isn't live yet.
+- **The whispering arches:** T30 1.1 s, nearly empty. A line from more than 4 m away runs along the tile and arrives in front of your face, thin and bright: 22 dB louder than the same line 9 m off in the lower level. Someone beside you sounds normal. The room isn't built yet: retune when it is.
+
+## Voices: who sounds like whom (23 December)
+
+Oversight noticed that Hollis and Teddy shared a Kokoro voice. Checking every pair turned up three faults; the first two
+were in the default eSpeak set as well.
+
+1. **The 14 side-quest characters had lost their pronouns and ages.** Their file moved to `cast/side.json` and
+   `voices.ts` still read the old path. In eSpeak, Lou Ferraro, Ezekiel Barber and Walter Feeney had women's voices.
+   It now reads every file in `cast/`.
+2. **Eight more had pronouns only deep in their entry** (Tina Mercado, Ray Bauer, Vic Prentiss, Marcus Teague, Gordon
+   Whitlock, Maureen Kehoe, the bondsman, Ida Lorne). They got a neutral voice in eSpeak (Whitlock a woman's, Ida a
+   man's) and in Kokoro **a different voice on every line**. They are now listed in `tools/audio/casting.json`
+   `pronouns` with the words in the content that say so; none is taken from a name. Narrative confirmed all eight
+   and gave Dr. Osei's (288167365), which the content had nowhere; their cast check now requires the field.
+3. **Pairs sharing a base voice in a scene:** 16 in Kokoro (Nick and Teddy, two leads, in 5 scenes; Tina and Delphine
+   in 12), 7 in eSpeak. Now 0 in both.
+
+Hollis is `am_onyx`, the deepest stock voice (89 Hz median on two of his lines, against 125 for Teddy's `am_michael`).
+Onyx has a lower quality grade from the model's authors than the voices used elsewhere, so it is kept to three men. The
+pitch is measured; how he sounds has not been judged by anyone's ear.
+
+`npx tsx tools/audio/voices.ts [--engine kokoro] --cast` prints every character's voice, unknown pronouns and shared
+pairs, and exits 1 if two people in a scene share a voice.
+
+## Rain and wet streets follow the game's one weather state (23 December)
+
+Weather asked whether the sound follows the shared `rain` and `wet` (`followWeather`, claude/weather-74). Measured by
+`weather-check` part I through that same call, each sound alone, home theatre profile:
+
+| Sound | Result |
+|---|---|
+| Rain on the street | silent at 0; -47.7 / -37.9 / -35.6 dB at rain 0.2 / 0.7 / 1; rain gone within 1.5 s of stopping, a few last drips for ~10 s |
+| Car roof, from the driver's seat | silent at 0; -30.9 / -20.9 dB at 0.2 / 0.7 |
+| Tyres (3-6 kHz, 12 m/s) | same with and without rain at wet 0.9; +6 dB over dry, +2 dB at wet 0.4 |
+| Drips | with `wet`: full near 1, gone at 0.75 |
+| Under an awning | canvas overhead about 1 dB under the street rain, which drops 3.6 dB |
+
+Three things were wrong and are fixed:
+
+- **Drips after rain were almost never heard.** The wait for the first one was drawn while their level was still near
+  zero, which put it minutes away. They also ran on their own two-minute timer instead of the street's wetness.
+- **Wet tyres were only 2.8 dB over dry.** The spray is 5 dB louder now. That level is a judgement, not a measurement of
+  a real car, and nobody has listened to it.
+- **Being under an awning made no difference.** The canvas sound only counted awnings nearby. New:
+  `audio.setCover(amount, 'canvas' | 'solid')`. The game doesn't call it yet (engine request 28), so in play this is
+  still silent.
+
+## Engines: the firing note no longer cancels (23 December)
+
+The random start phase added earlier the same day (to stop a whole class being loud or quiet together) had its own
+fault: the recorded and synthesised layers could cancel at the firing note. Two identical small V8s differed by 11 dB
+there. The synthesis now has a dip at that note which follows the rpm, so the recording carries it alone.
+
+- Firing note across six cars of a class at 2,000 rpm: 0.5 to 3 dB apart (now a test, limit 5).
+- Car-to-car loudness at full load: 0.4 to 1.5 dB (5.8 dB before for the worn six).
+- The small V8 was re-matched; all classes are within 2 dB of the all-synthesis engine.
+- `shots/audio/engine_ab.ogg` and `vehicles.ogg` are re-rendered with it. The engine clips in the ear pack are older.
+
+The Kokoro set is complete: 8,241 lines in 53 banks, none missing, 398 audio files with both sets. It stays off.
+`shots/audio/voice_compare/names_kokoro.mp3` (+ `.txt`) has the lexicon's names, each in a real game line; 25 of the 27
+are spoken somewhere. Nobody has checked them by ear.
+
+## Kokoro names, checked without ears (23 December)
+
+Each lexicon word's pronunciation was compared with CMUdict (English names) and eSpeak's own Spanish, Greek, Korean,
+Hungarian, French, Italian and German voices. Then a speech-to-phoneme model (wav2vec2-lv-60-espeak-cv-ft, Apache-2.0,
+run locally, never shipped) wrote down what it heard in up to four game lines per word. It reports sounds, not stress,
+so stress was only checked on paper. 20 of the 25 spoken words came out as intended. The other five, decided from the
+references (24 December):
+
+| Word | Decision |
+|---|---|
+| Baek | kept: lands between "beck" and "back", and both are used by Korean-Americans |
+| kye | respelled with a soft g (Korean 계): heard as one syllable in 5 of 6 test lines, "kee-ay" before in about half |
+| Ahora | respelled: all three syllables are heard now |
+| Kallis | kept, KAL-iss: the Greek name is Κάλλης, stressed on the first syllable |
+| Kehoe | kept, KEE-oh: the usual Irish-American form (CMUdict has KEH-hoh) |
+
+## Steam, wet streets and people (23 December)
+
+Measured by `weather-check` part J, home theatre profile, each sound alone.
+
+- **Steam vents:** `audio.setSteamVents(STEAM_VENTS, steamAmount)` puts the hiss and a low rumble at weather's vents and
+  drops the ones audio had placed itself. Against the 3 a.m. side street, in the hiss's own band (2-5 kHz): a manhole is
+  12.5 dB over at 2 m, 2.6 dB over at 8 m, 9 dB under at 12 m and off at 18 m. A stack is about 5 dB louder and adds a
+  low pipe note. Rain makes them 4 dB stronger.
+- **Footsteps:** a film of water under every sole outdoors, growing with `wet` (+2.3 dB at 2-6 kHz half wet, +4.8 dB
+  soaked), on top of the puddle splashes there already.
+- **Heavy rain hushes the traffic:** the distant roar and traffic beds drop 3 dB in a downpour and nothing up to steady
+  rain. Cars close by are unchanged.
+- **After the rain:** downspouts and drains already ran on; a nearby drain now gurgles too (14 times in 50 s at a corner).
+- **Umbrellas:** opening and closing. The player's plays with `setUmbrella`; the crowd's is `audio.umbrella(open, at)`.
+
+## A voice clip that is missing or late (23 December)
+
+`scene-fallback-check` plays a whole mission scene (`m02_notice`, 7 lines, 37 s) with its voices missing, stalled or late.
+
+| | Before | Now |
+|---|---|---|
+| Clip missing | subtitles up to 1.2 s short, scene 2.6 s shorter | same timing as normal |
+| Download never answers | 2 s wait before every line, scene 11.3 s longer | one 2 s wait, 2.6 s longer |
+| Voices arrive 7 s in | first subtitle short | real voices from the second line on |
+
+A line without its clip is a subtitle alone: the synthetic mumble that stood in for it is gone everywhere (scenes, barks,
+overheard talk, the PA), because beside real voices it sounded like a fault. Also fixed: when the first audio
+format timed out, the second format's download was forgotten and started again.
+
+## Horns, compared with real ones (24 December)
+
+Five CC0 recordings from the USC sound library (Freesound, craigsmith; used to measure, not shipped): 438609 "1941 Buick
+Horn", 438616 "Car Horn Beeps", 438617 "Assorted Car Horns", 675207 "Impatient car horns", 675263 "Car drive by with
+horn". Only the Buick is dated; the rest are American studio-library horns of unknown year.
+
+| | Recordings | Ours before | Ours now |
+|---|---|---|---|
+| Single notes | 278, 378 Hz | 300, 380, 470, 760 | 278, 378, 440 |
+| Pairs | 334+405, 344+419 | 294+370, 415+520, 523+659 | 292+346, 340+412, 366+446, 405+492 |
+| Triple | 292+346+453 | none | 292+346+453 (police) |
+| Time to speak | 15 to 65 ms | 8 to 10 ms | 12 to 28 ms |
+| Tone | the peak differs: 1.2 kHz, 2 kHz, or the note itself | the note itself | same three kinds |
+
+The two horns of a pair are now two sources; they used to share one distortion stage, which added a growl of difference
+tones that no real pair makes. Each is 1 to 4 dB quieter than it was at 10 m. Trucks and buses are unchanged. The match is
+by measurement; nobody has listened.
+
+## The mix at 23rd and Fifth, four times of day (24 December)
+
+`mix-check`: one minute each, standing at the Flatiron's prow, home theatre profile, three scene lines per minute. The
+traffic and walkers are the test's stand-ins, not the game's sim. Clip: `shots/audio/mix_23rd.ogg` (12 s of each).
+
+| | Noon | Rush hour | 9:50 p.m., rain | 3 a.m. |
+|---|---|---|---|---|
+| Loudness without the lines (LUFS) | -24.0 | -23.8 | -26.2 | -33.6 |
+| With them | -21.4 | -21.3 | -22.6 | -23.1 |
+| True peak (dBTP) | -1.5 | -1.5 | -1.5 | -1.7 |
+| Speech index, worst line (0.45 is fair, pass 0.6) | 0.94 | 0.91 | 0.96 | 1.00 |
+| Most it repeats itself (pass 0.15) | 0.05 | 0.05 | 0.05 | 0.04 |
+
+- **Loops, found and fixed.** The city roar and wind ran on 2.5 s noise loops and the recorded beds on 5 to 9 s ones; at
+  3 a.m. the street matched itself 0.40 to 0.49. These beds now play random, crossfaded pieces of the same buffers
+  (`Drift` in `synth/live.ts`): no more memory, about 0.006 of a core more on the 3 a.m. street.
+- **Sounds with nothing to make them, removed.** A jackhammer, hand carts, dock bangs, a garbage compactor and chess
+  players were drawn at random points round the listener. Now a tailgate bangs only at a delivery in progress, a cart
+  rattles only when the sim's driver has a hand truck (he carries a box today, so never yet), the compactor runs on a
+  standing garbage truck, and the jackhammer and chess are gone. Park talk needs people on the benches.
+- **Still heard without being seen**, as in any city: far sirens (600 m), planes, a freight train, ship horns, thunder,
+  church bells, and birds, whose calls aren't tied to a visible bird.
+
+## Rooms sound like who is in them (24 December)
+
+M1 to M4 play in the Corwin's lobby and 11th floor and in Feld's loft; the bar, the cafeteria and the lunch counter come at
+M6 to M12. Registers, bells, phones and footsteps used to play at a random point round the player every time. Now, in the
+furnished rooms, they come from the sim's occupants: talk is as thick as the people there, sewing machines run only with
+staff at them, a till or a typewriter sounds where a member of staff is, footsteps where someone walks. What belongs to the
+building (radiator, elevator) keeps one place. New recipes for the cops' bar, the cafeteria and Carmen's kitchen.
+
+`rooms-check` part E, June, home theatre, LUFS; clip `shots/audio/story_rooms.ogg` (8 s of each with a line):
+
+| Room | Empty | With its people | Speech index (pass 0.6) |
+|---|---|---|---|
+| Corwin lobby | -38.0 | -36.2 (8) | 1.00 |
+| Feld's loft | -41.0 | -34.8 (10) | 0.99 |
+| Arden bar | -44.0 | -32.1 (16) | 1.00 |
+| Cops' bar | -43.9 | -30.0 (18) | 0.95 |
+| Cafeteria | -40.0 | -33.0 (28) | 1.00 |
+| Lunch counter | -33.6 | -31.7 (17) | 0.99 |
+
+Nobody there means no talk, till, typing or steps. The people here are the test's; in the game they are the sim's, and this
+has not been heard there. Small shops, where the sim doesn't say who is in, keep their sounds at fixed places. Fans and
+machines no longer loop either.
+
+## Cars: crashes, damage, tyres and starting (24 December)
+
+The vehicles stream already reported all of this; audio used three of its events. New: `vehicles/carEvents.ts`, tested by
+`crash-check`, clip `shots/audio/crashes.ogg` (the car 6 m off, home theatre).
+
+- **Crashes follow the speed lost** and what was hit. A 1 m/s tap is a bumper's knock at -42 dB; at 16 m/s it is mostly
+  folding metal with pieces landing after, about -18 dB. A wall adds masonry and grit.
+- **New sounds from events that were silent:** glass shattering and cracking, lamps, tyre bursts, parts coming off, scrapes,
+  a smashed window, door locks, the starter, a stall. A flat tyre slaps once a turn of the wheel.
+- **Fixed: every skid had one strength.** Audio looked for a field the event doesn't have; now it adds up the wheels' slip
+  (13 dB from a slight slide to four locked wheels).
+- **Fixed: an engine that was off kept chugging.** The synthesis never went below half its idle speed.
+
+Not done: tyre noise by road surface. The game doesn't tell audio what is under the wheels (engine request 30).
+
+## Fights and broken street furniture (24 December)
+
+Gameplay reported every punch, block, grab, slam, fall and broken bottle, and audio played none of them. New:
+`world/fights.ts`, tested by `fights-check`, clip `shots/audio/fights.ogg` (2 m in front of the camera, home theatre).
+
+- A punch is mostly a thud under cloth: -37 dB to the body, -30 for a heavy, -45 blocked. Heads are harder and shorter.
+  The swing's air is 15 dB under the blow and arrives with it.
+- Bats, pipes, bottles and knives each sound unlike a fist; a body into a wall, a car, wood or glass sounds like it.
+- Broken street furniture (shop windows, phone booths, meters, trash cans, newsstands, mailboxes) is heard, and a broken
+  hydrant's jet starts and stops with gameplay's `geyser`.
+- No voices: grunts are left to gameplay's barks. Nobody has listened to it yet.
+
+## Echo, floors and doors (24 December)
+
+- **Echo by street width** (`echo-check`, six places): the first echo arrives within 5 ms of what the nearer wall's
+  distance says, a street rings 0.9 to 1.5 s, and Bryant Park echoes 20 dB less. Fixed: the build-up ignored width. With
+  the same 20 m buildings, streets 12, 18, 30 and 45 m wide now go -9, -12, -17 and -21 dB. A tall avenue still echoes
+  about as much as a low side street, because its buildings are taller.
+- **Fixed: the player's steps were concrete everywhere.** The game reports 'concrete' for every floor (main.ts
+  `setGround`), and audio believed it: on grass, on the road, over subway gratings and in every room. Audio now looks the
+  surface up. The furnished rooms use the floor they are built with; carpet and linoleum are new; tile is no longer
+  quieter than wood.
+- **Doors:** opening, shutting and locked, in wood, plate glass, steel and a car's, with old hinges or a shop bell
+  (`audio.door()`). No door makes a sound in the game yet: it needs the call (engine request 31).
+
+`doors-floors-check` covers the rooms of M1 to M12; clip `shots/audio/doors_floors.ogg`.
+
+Narrative's 190 street lines are in both voice sets: 8,427 lines each, none missing. Banks now hold up to 380 s.
+
 ## Known issues / next
+- Steam vents, crowd umbrellas and awning cover wait for a call from the game (engine requests 28 and 29).
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).
 - Real-device checklist not yet run (iOS unlock, interruptions, silent switch, Bluetooth).

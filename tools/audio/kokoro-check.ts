@@ -36,7 +36,7 @@ console.log('B. pauses at sentence ends (150 multi-sentence lines)');
     const big = gaps.filter((g) => g >= 0.22).length; n++; if (big < ends) short++; const top = gaps.sort((a, b) => b - a).slice(0, ends); if (top.length) minGap = Math.min(minGap, top[top.length - 1]); }
   console.log(`  ${n} lines: ${short} with fewer >= 220 ms silences than sentence ends; shortest sentence-end gap ${(minGap * 1000).toFixed(0)} ms`); if (short > n * 0.03) fail(`${short} lines missing sentence pauses`); }
 console.log('C. files');
-{ const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; }); const all = walk('public/audio'), mb = (fs: string[]) => fs.reduce((s, f) => s + statSync(f).size, 0) / 1048576;
+{ const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; }); const all = walk('public/audio').filter((f) => !f.endsWith('.pack')), mb = (fs: string[]) => fs.reduce((s, f) => s + statSync(f).size, 0) / 1048576;
   const ko = all.filter((f) => f.includes('/voice_kokoro/')), es = all.filter((f) => f.includes('/voice/'));
   console.log(`  all audio ${all.length} files, ${mb(all).toFixed(1)} MB; eSpeak set ${es.length} files ${mb(es).toFixed(1)} MB; Kokoro set ${ko.length} files ${mb(ko).toFixed(1)} MB (${Object.keys(man.banks).length} banks)`); if (all.length >= 400) fail(`${all.length} audio files (want < 400)`); }
 console.log(fails ? `kokoro check FAILED (${fails})` : 'kokoro check passed'); process.exit(fails ? 1 : 0);

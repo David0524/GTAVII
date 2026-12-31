@@ -26,7 +26,7 @@ interface Bark { context: string; emotion?: string; text: string; voice?: 'dispa
 interface Desc { subject?: { v: string }; sex?: { v: string }; clothes?: { v: string }[]; vehicle?: { vclass?: { v: string }; colour?: { v: string }; plate?: { v: string } } }
 
 const SPEAKER: Record<Voice, string> = { central: 'dispatch.central', car: 'dispatch.car', sergeant: 'dispatch.sergeant' };
-const GAP = -0.045, PAUSE = 0.16, GARBLE = 0.24, STALE = 18;
+const GAP = -0.045, PAUSE = 0.16, GARBLE = 0.24, STALE = 18, SOLEMN_S = 300;
 
 /** A transmission: buffers at fixed offsets through one radio chain (start/offset-aware, so it can resume). */
 class Transmission implements SourceGraph {
@@ -59,6 +59,7 @@ export class Dispatch {
   private noise: AudioBuffer; private kerchunk: AudioBuffer; private tail: AudioBuffer; private alertTone: AudioBuffer;
   private hotUntil = 0; private openReports = new Set<number>(); private nextIdle = 0;
   private slots: Record<string, string[]> = {}; private desc: Desc | null = null; private crime = ''; private lastAt: [number, number] | null = null;
+  /** No jokes on the band until then (a shot, a blow that landed, an officer down: SOLEMN_S from the last of them). */ private solemnUntil = -1; private echoes: { context: string; from: number }[] = [];
   private tier = 0; private lastShift = -1; private heard = new Map<string, number>();
   contentEnabled = true;
   /** Scanner level: measured -22 LUFS while talking against a -14 LUFS street on the heat_8th scene (stems tool). */
@@ -104,9 +105,11 @@ export class Dispatch {
    */
   /** the man they are after is up over the street: only then does anybody speak of roofs and fences (it was said on a flat sidewalk) */
   aloft: () => boolean = () => false;
+  /** Is a subway station within a block of here? (Only then can he be lost in one.) */
+  nearStation: (x: number, z: number) => boolean = () => false;
   sayPool(pool: string, context: string, at: [number, number] | null, o: { voice?: Voice; urgent?: boolean; car?: number; priority?: number; alert?: boolean } = {}) {
-    const fills = this.fills(at ?? this.lastAt);
-    const all = (this.pools[pool] ?? []).filter((l) => l.context === context && (!/\b(fence|roofs?)\b/i.test(l.text) || this.aloft()) && [...l.text.matchAll(/\{(\w+)\}/g)].every((m) => !!fills[m[1]]));
+    const fills = this.fills(at ?? this.lastAt), solemn = this.env.ctx.currentTime < this.solemnUntil;
+    const all = (this.pools[pool] ?? []).filter((l) => l.context === context && (!/\b(fence|roofs?)\b/i.test(l.text) || this.aloft()) && !(solemn && l.emotion === 'wry') && [...l.text.matchAll(/\{(\w+)\}/g)].every((m) => !!fills[m[1]]));
     if (!all.length) return false;
     // Don't repeat a line heard in the last 90 s while another would do.
     const now = this.env.ctx.currentTime, fresh = all.filter((l) => now - (this.heard.get(l.text) ?? -1e9) > 90), ok = fresh.length ? fresh : all;
@@ -156,6 +159,7 @@ export class Dispatch {
   /** Gameplay's events (src/gameplay/index.ts): radio, police, copKilled, reportFiled. */
   bindGameplay(gp: { on(type: string, cb: (e: any) => void): void }) {
     { const g = gp as unknown as { suspect?(): { pos: Vec3 } | null; world?: { ground(x: number, z: number): number } }; this.aloft = () => { const s = g.suspect?.(); return !!s && !!g.world && s.pos[1] - g.world.ground(s.pos[0], s.pos[2]) > 2.5; }; }
+    const grave = () => { this.solemnUntil = this.env.ctx.currentTime + SOLEMN_S; }; gp.on('shot', (e: { jammed?: boolean }) => { if (!e?.jammed) grave(); }); gp.on('hit', (e: { blocked?: boolean }) => { if (!e?.blocked) grave(); }); gp.on('copKilled', grave);
     gp.on('radio', (e: { text?: string; at?: [number, number] }) => { if (e?.at) this.lastAt = e.at; const cm = e?.text?.match(/, (.+?) at /); if (cm) this.crime = cm[1]; if (e?.text) this.say(e.text, { voice: 'central', priority: 2, urgent: /officer down|shots fired|shooting|homicide|gunpoint|pursuit/i.test(e.text) }); });
     gp.on('copKilled', (e: { at?: Vec3 | [number, number] }) => { const a = e?.at; if (a) this.officerDown(a.length === 3 ? [a[0], (a as Vec3)[2]] : [a[0], a[1]]); });
     gp.on('reportFiled', (e: { id?: number; severity?: number; description?: Desc; lastKnown?: [number, number] }) => {
@@ -168,7 +172,7 @@ export class Dispatch {
       switch (e.kind) {
         case 'dispatched': if (r.next() < 0.6) this.sayPool('police_radio', r.next() < 0.6 ? 'responding' : 'ack', this.lastAt, { voice: 'car', car }); break;
         case 'pursuit': this.sayPool('police_radio', this.desc?.vehicle ? 'pursuit_car' : 'pursuit_foot', this.lastAt, { voice: 'car', car, urgent: true, priority: 2 }) || this.say(`Central, car ${carWords(car)}, in pursuit.`, { voice: 'car', car, urgent: true, priority: 2 }); break;
-        case 'lost': this.sayPool('police_radio', 'lost', e.at ?? null, { voice: 'car', car }); break;
+        case 'lost': (e.at && this.nearStation(e.at[0], e.at[1]) && r.next() < 0.6 && this.sayPool('police_radio', 'lost_station', e.at, { voice: 'car', car })) || this.sayPool('police_radio', 'lost', e.at ?? null, { voice: 'car', car }); break;
         case 'investigate': if (r.next() < 0.4) this.sayPool('police_radio', 'search', e.at ?? null, { voice: 'car', car }); break;
         case 'roadblock': this.say(`Central, car ${carWords(car)}, roadblock at ${this.place(e.x ?? 0, e.z ?? 0)}.`, { voice: 'car', car }); break;
         case 'cleared':
@@ -189,6 +193,11 @@ export class Dispatch {
   /** Tour changes on the band (8 a.m., 4 p.m., midnight), once each. */
   clock(minutes: number) { const k = Math.floor(((minutes % 1440) + 1440) % 1440 / 480); if (this.lastShift >= 0 && k !== this.lastShift && (this.openReports.size || this.env.rng.next() < 0.5)) this.sayPool('police_radio', 'shift', null); this.lastShift = k; }
 
+  /** What the player did at a side quest comes back over the air once, some time in the next day, as idle talk: narrative's `echo_<quest>` lines. */
+  questDone(id: string) { const context = `echo_${id.replace(/^mission\.(side_)?/, '')}`; if ((this.pools.police_radio ?? []).some((l) => l.context === context) && !this.echoes.some((e) => e.context === context)) this.echoes.push({ context, from: this.env.ctx.currentTime + this.env.rng.range(240, 1500) }); }
+  /** Quiet on the band: nobody looked for, nothing violent lately, nothing waiting to be said. */
+  private get calm() { const t = this.env.ctx.currentTime; return !this.tier && !this.openReports.size && t >= this.hotUntil && t >= this.solemnUntil && !this.queue.length && !this.speaking && t >= this.busyUntil; }
+
   /** The brownout call (once per outage). */
   brownout() { this.sayPool('police_radio', 'brownout', null, { urgent: true, priority: 2 }); }
 
@@ -196,6 +205,7 @@ export class Dispatch {
     const now = this.env.ctx.currentTime;
     if (!this.env.live) return;
     if (this.waits?.()) { this.nextIdle = Math.max(this.nextIdle, now + 4); return; } // a scene is being spoken: the car's coffee stood over Mrs. Pruitt's words (M1), and over Augie's (M4). What is stale by then is dropped below
+    if (this.echoes.length && now >= this.echoes[0].from && this.calm && !this.env.vm.speaking()) this.sayPool('police_radio', this.echoes.shift()!.context, null, { voice: 'central' });
     // Idle chatter while a report is open (or the channel is hot).
     if ((this.openReports.size || now < this.hotUntil) && now >= this.nextIdle) { this.nextIdle = now + this.env.rng.range(25, 60); if (!this.queue.length) (now < this.hotUntil && this.sayPool('police_radio', 'hot', this.lastAt, { priority: 2 })) || this.sayPool('police_radio', now < this.hotUntil ? 'search' : 'idle', null, { voice: this.env.rng.next() < 0.5 ? 'car' : 'central', car: this.env.rng.range(3, 40) | 0 }); }
     if (this.speaking || now < this.busyUntil || !this.queue.length) return;

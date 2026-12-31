@@ -65,6 +65,8 @@ export class Gunfire {
   stats = { shells: 0, cracks: 0, shots: 0, echoes: 0, blocked: 0, whiz: 0, impacts: 0, lastShot: null as ShotReport | null };
   private lastWhiz = -1; private lastShotT = -1; private lastTailT = -1; private ejectN = 0;
   constructor(private env: Env, private hdr: (db: number) => void) {}
+  /** A shot within the last `s` seconds. */
+  recent(s = 45) { return this.lastShotT >= 0 && this.env.ctx.currentTime - this.lastShotT < s; }
 
   /** Image sources for a shot at s in canyon c (2D in x/z; the height stays the muzzle's). */
   images(s: Vec3, c: CanyonState, maxN: number): Image[] {

@@ -175,6 +175,7 @@ import { setHairWind } from './characters/hair';
 import { STEAM_VENTS } from './world/steamVents';
 import { Lightning } from './render/Lightning';
 import { storm, stormy, updateStorm } from './world/storm';
+import { coverOf } from './engine/audioHooks';
 import { airAt, climate, heatOf, holdClimate, updateClimate, wetAt } from './world/climate';
 import { mirrorSky } from './render/WetReflections';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
@@ -368,7 +369,7 @@ async function main() {
   const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps, ...doorLamps];
   setLampGrid(buildLampGrid(outdoorLamps)); if (gi) { gi.lamps = outdoorLamps; poleMaterial().customProgramCacheKey = () => 'under-lamps'; } if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null && crownLight(x, y, z, d) > 0.4; if (contact && (quality.name === 'high' || quality.name === 'ultra')) contact.sunAt = /* Low has no sun shadows, Medium's are too coarse for a person */ (x, y, z) => { const d = atmosphere.sunDir; return atmosphere.state.sunElevation > 1 && atmosphere.overcast < 0.5 && physics.ray(x, y, z, d.x, d.y, d.z, 250) === null; };
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
-  const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
+  const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1, coverT = 0, coverBusy = false; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
   const windblown = new Windblown(streets as unknown as { p: number[]; w: number }[], quality.name === 'low' ? 8 : quality.name === 'medium' ? 16 : 26, () => storefronts.list); if (params.get('wind') !== '0') scene.add(windblown.object);
   weatherParams(params);
   const spray = new Spray(quality.name === 'low' ? 0 : quality.name === 'medium' ? 240 : 480); if (quality.name !== 'low') scene.add(spray.object);
@@ -531,7 +532,7 @@ async function main() {
       quality: quality.name, physics, scene, input, player, camera: director.gameplay as THREE.PerspectiveCamera, factory: vf, sim,
       gameplay: () => gp?.g ?? null, lead: () => party.activeId,
       parked: () => parkedList,
-      attachAudio: (v, vclass) => audioGlue?.audio.attachVehicle({ id: v.id, rpm: () => v.rpm, load: () => v.load, speed: () => v.speed, position: () => { const p = v.object.position; return [p.x, p.y, p.z]; }, on: (t, cb) => v.on(t as never, cb) }, vclass),
+      attachAudio: (v, vclass) => audioGlue?.audio.attachVehicle({ id: v.id, rpm: () => v.rpm, load: () => v.load, speed: () => v.speed, position: () => { const p = v.object.position; return [p.x, p.y, p.z]; }, on: (t, cb) => v.on(t as never, cb), brake: () => (v.brakeLight ? v.physics.input.brake : 0), doorOpen: (seat) => v.doorOpen(seat) }, vclass),
       // seated (characters 396a88c): setSeat with the hip seat point starts the drive loop and places the root
       seat: (m, passenger) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }) => void }).setSeat?.(m, { hip: true, ...(passenger ? { clip: 'sit' } : {}) }); },
       wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
@@ -569,7 +570,7 @@ async function main() {
     if (vw) registerWarmup('vehicles', (g, ctx) => vw.call(vf, g, { scene, shadows: false, signal: ctx.signal }));
   }).finally(() => { vehiclesWarmRegistered = true; });
   // ---------------------------------------------------------------- audio (wiring step 7); ?sound=0 leaves it out (?audio= is the audio test scene)
-  const audioGlue = params.get('sound') === '0' ? null : createAudio({ quality: quality.name, streets, sim });
+  const audioGlue = params.get('sound') === '0' ? null : createAudio({ quality: quality.name, streets, sim, gust: () => windblown.gust });
   // audio f2e41f7f: the bark banks of where play starts (the Flatiron prow: commuters, the garment blocks, Chelsea) load
   // during the title, so the first bark isn't the placeholder voice on a slow network (optional until that merge)
   void (audioGlue?.audio as unknown as { preloadBarks?(p: string[]): Promise<void> } | undefined)?.preloadBarks?.(['commuter', 'garment', 'chelsea'])?.catch?.(() => undefined);
@@ -929,6 +930,7 @@ async function main() {
     // hero interior occupancy (sim 8f27893b, interiors 58edfceb): the sim staffs and fills a built hero from its slots
     // and leaves by its street doors; the crowd renderer draws occupants with the street peds
     sim?.setInteriorTier(quality.name === 'low' ? 'low' : quality.name === 'medium' ? 'medium' : 'high');
+    it.onDoor.add((e) => audioGlue?.door(e)); // audio 31
     it.onBuilt.add((id) => { try { sim?.interiorShown(id, it.slots(id) as never, it.streetDoors(id)); } catch (e) { guard.report('occupancy', e); } });
     it.onUnloaded.add((id) => sim?.interiorHidden(id));
     if (params.get('food') !== '0') { const rf = roomFood = new RoomFood(scene, (x, y, z, q) => it.lightAt(x, y, z, q), personLight, { low: quality.name === 'low', sky: atmosphere, shut: sunBlocked, look: (id) => it['live'].get(id)?.look }); it.onBuilt.add((id, b) => { rf.shown(id, b.frame, b.cells); roomFrames.set(id, b.frame); }); it.onUnloaded.add((id) => rf.hidden(id)); }   // food on the tables (src/food)
@@ -1445,6 +1447,7 @@ async function main() {
   // title or UI's veil (black, or its card); one caught in play waits for the next veil (the framework enforces it, so no
   // provider can regress it). UI's veil is the .t74-veil.on element (src/ui/index.ts).
   let veilEl: Element | null = null;
+  let cardSound = false;
   const warmHidden = () => ui.state === 'title' || !!(veilEl ??= document.querySelector('.t74-veil'))?.classList.contains('on');
   // oversight 9.3.1: a provider aborted at the 6 s cap is not dropped: it runs again behind the next veil (its programs
   // already compiled stay compiled, so the rerun resumes where it stopped). Up to 3 reruns a provider. These do not
@@ -1910,6 +1913,7 @@ async function main() {
     },
     prompts: () => (driving?.driving && !driving.car ? [] : driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [...(sitPrompt ? [['vehicle', sitPrompt] as [ButtonAction, string]] : []), ['use', elevPrompt] as [ButtonAction, string]].sort(useFirst) : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext ? [['use', gpContext] as [ButtonAction, string]] : [])].sort(useFirst)), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
+    cardSound: (on) => { cardSound = on; audioGlue?.audio.card(on); },
     newGame: () => {
       // how the leads feel about people when the story opens (narrative's relationship_seeds.json; every trust gate counts from these)
       narrativeState.relationships = { ...(RELATIONSHIP_SEEDS.seeds ?? {}), ...narrativeState.relationships };
@@ -2527,7 +2531,7 @@ async function main() {
     if (A?.say) void A.say(l.speaker, l.text, l.at, { subtitle: false, emotion: l.emotion }).catch(() => undefined);
     uiEvents.emit('subtitle', { speaker: speakerName(l.speaker), text: l.text, channel: 'ambient' as never, seconds: Math.max(2, l.text.length / 14) });
   };
-  let lastRenderT = -1e9;
+  let lastRenderT = -1e9, holidaySet = false;
   const TITLE_RADIUS = 300; // m around the title camera's target
   let shaderWarm: Promise<void> | null = null, shadersReady = false;
   const simFwd = new THREE.Vector3();
@@ -2651,12 +2655,16 @@ async function main() {
     else if (warmedArrival && resumeWarm.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') { const ids = new Set(resumeWarm); resumeWarm.clear(); startWarm('resume', ids); }
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
+    { warmHidden(); const up = !!veilEl?.classList.contains('card');
+      if (up !== cardSound && (up ? ui.state === 'title' : !document.querySelector('.t74-veil.on'))) { cardSound = up; (audioGlue?.audio as unknown as { card?(on: boolean): void } | undefined)?.card?.(up); } }
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
     // where the film will hand over: the lens of play is put there now, so that a last shot can land on it (a post stood in the first picture of the game); once more on the first frame of play, for a skipped scene sets him down only then
     if ((ui.state === 'cutscene' || lastUiState === 'cutscene') && mode === 'onfoot' && !driving?.driving && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) {
       const key = `${player.pos.x.toFixed(1)},${player.pos.z.toFixed(1)},${player.heading.toFixed(1)}`; if (key !== handOver) { handOver = key; orbit.snap(player.pos, arrivalYaw(aroundHim, player.pos, player.heading, orbit.distance)); orbit.update(1 / 60, player.pos, { ...player.loco(), aiming: false }); }
     } else if (ui.state !== 'cutscene') handOver = '';
     if (ui.state !== lastUiState) loadReport.mark(`ui:${ui.state}`); // phase timeline (oversight: title → card → opening → control)
+    if (audioGlue && !holidaySet) { holidaySet = true; audioGlue.audio.setHoliday(() => { const a = missions?.active; return a?.def.id !== 'mission.independence_day' ? null : ['o8b', 'o9', 'o10'].includes(a.def.objectives[a.idx]?.id) ? 'go' : 'hold'; }); } // M9: the first bang over the river falls with the first shot
+    if ((ui.state === 'cutscene') !== (lastUiState === 'cutscene')) audioGlue?.scene(ui.state === 'cutscene');
     lastUiState = ui.state;
     // the stand-in capsule must never be on screen in play (castReady holds the card); report it once if it is
     if (!standInSeen && ui.state === 'play' && mode !== 'photo' && !skipTitle && body instanceof StandInBody && body.drawn && body.object.visible) { standInSeen = true; loadReport.mark('standin-in-play'); console.warn('[cast] the stand-in capsule was drawn in play'); }
@@ -2699,6 +2707,8 @@ async function main() {
       updateWetSurfaces(wet);
       world.ground.update(world.root, scene, wet, atmosphere.overcast, frameCount < 2, (o) => compileInFrame(o));
       if (wet > 0 && frameCount > 1) shelter.update(renderer, camera.position, (x, z, r) => world.stamp(x, z, r));
+      // audio 28: what is over the player's head while it rains, three times a second
+      if (audioGlue && (coverT -= dt) <= 0) { coverT = 0.33; if (!(weather.rain > 0.02) || insideKind || driving?.driving) audioGlue.cover({ amount: 0, kind: 'canvas' }); else if (!coverBusy) { coverBusy = true; const y = player.pos.y; shelter.canopyTops(renderer, player.pos.x, player.pos.z).then((t) => audioGlue.cover(coverOf(t ?? [], y)), () => undefined).finally(() => { coverBusy = false; }); } }
       if (wet > 0 && wetU.ssr.value > 0) streetGlow.update(dt, camera, storefronts.list, lightsOnLevel, light.lightsOn);
       rain.update(rainOutside, wetU.sky.value as THREE.Color, 0.8);
       if (steam.enabled && rainOutside > 0.5) {
@@ -3108,7 +3118,7 @@ async function main() {
     // city behind it: same picture, a fraction of the GPU and battery (and the canvas keeps its last
     // presented frame). Render again on any resize, which clears the drawing buffer.
     const hold = ui.hub.open || (ui.state === 'play' && ui.paused) || (ui.state === 'cutscene' && ui.cinema.paused);
-    guard.run('audio', () => audioGlue?.update(dt, camera, worldClock, hold));
+    guard.run('audio', () => audioGlue?.update(dt, camera, worldClock, hold, player.pos));
     prof.mark('audio');
     const vw = view.width, vh = view.height;
     // Battery on phones (engine): the title drift renders at 24 fps on touch devices.

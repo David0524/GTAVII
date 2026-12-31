@@ -1,0 +1,9 @@
+/** Speech and street under each loudness profile: a scene line on an avenue and on a side street, 14:00.   npx tsx tools/audio/profile-levels.ts */
+import { createServer } from 'vite'; import { chromium } from 'playwright'; import { measure } from './loudness';
+const server = await createServer({ server: { port: 5241, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen(); const b = await chromium.launch(), p = await b.newPage(); p.setDefaultTimeout(900_000); await p.goto('http://127.0.0.1:5241/?audio=offline'); await p.waitForFunction(() => (window as any).__T74AUDIO?.ready);
+const LINE = [8, 13, 18].map((t) => ({ t, play: "line:char.teddy_arce|I kept quiet and lost a badge. You talked and kept yours. So. It's a job.|dry" }));
+for (const scene of ['avenue_2pm', 'garment_10am']) for (const profile of ['mobile', 'desktop', 'homeTheatre']) { const L: number[] = [], P: number[] = [];
+  for (const only of ['^dlg', '^(?!dlg)', undefined]) for (const events of only === '^(?!dlg)' ? [[], LINE] : [LINE]) { const r = await p.evaluate(([s, q, o, e]) => (window as any).__T74AUDIO.render(s, { seconds: 24, still: true, profile: q, only: o, events: e, voiceSet: 'kokoro', content: true }), [scene, profile, only, events] as const);
+    const u = Buffer.from(r.pcm, 'base64'), f = new Float32Array(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength)), n = f.length / 2, l = new Float32Array(n), q = new Float32Array(n); for (let i = 0; i < n; i++) { l[i] = f[2 * i]; q[i] = f[2 * i + 1]; } const a = 7 * r.sr, m = measure(l.subarray(a), q.subarray(a), r.sr); L.push(m.integrated); P.push(m.truePeak); }
+  console.log(`${scene.padEnd(13)} ${profile.padEnd(12)} speech ${L[0].toFixed(1)}, street before a line ${L[1].toFixed(1)}, under it ${L[2].toFixed(1)}, all ${L[3].toFixed(1)} LUFS; true peak ${P[3].toFixed(1)}`); }
+await b.close(); await server.close(); process.exit(0);
