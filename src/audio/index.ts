@@ -272,7 +272,7 @@ export class AudioSystem {
     await Promise.all(RESIDENT_GROUPS.map((g) => this.bank.loadGroup(g)));
     this.ambience = new Ambience(this.env, REGION, this.radio.system);
     this.dogs = new Dogs(this.env, () => this.insideA >= 0.5);
-    this.footsteps = new Footsteps(this.env, this.ambience.subway.gratings);
+    this.footsteps = new Footsteps(this.env, this.ambience.subway.gratings); if (this.followedBy) this.footsteps.followed = this.followedBy;
     this.gunfire = new Gunfire(this.env, (db) => this.mixer.hdr(db));
     if (this.gpBound) this.gunfire.bindGameplay(this.gpBound); // bound before load: combat events start now
     this.vendors.groundFn = heightAt; this.crowd.ground = heightAt;
@@ -611,6 +611,9 @@ export class AudioSystem {
   }
 
   /** Footstep from the characters' animation events (player or NPC). */
+  /** The person the player is following on foot (null: nobody): his steps are heard from far off (footsteps.ts). */
+  followSteps(who: Footsteps['followed']) { this.followedBy = who; if (this.footsteps) this.footsteps.followed = who; }
+  private followedBy: Footsteps['followed'] | null = null;
   footstep(e: Parameters<Footsteps['footstep']>[0]) { this.footsteps?.footstep(e); if (e.who === 'player') this.chase?.step(!!e.run); }
   private chaseBound = false; private fights: Fights | null = null;
   private bindChase(gp: { on(type: string, cb: (e: any) => void): void }) {

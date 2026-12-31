@@ -135,7 +135,7 @@ const LEAD_MARK: Record<string, string> = { Teddy: 'char.teddy_arce', Delphine: 
 /** What is actually said: a stage direction in front ("(Payphone) No good.") is for the player's ear or the reader, never spoken. */
 const spoken = (t: string) => t.replace(/^\s*\([^)]*\)\s*/, '');
 /** Silence written into a line where the scene turns on it (narrative/voice_notes.json), seconds before and after. */
-const BEATS: Record<string, [number, number]> = { 'dlg.m32_prow/l2c': [1, 0], 'dlg.m07_revolver/l5': [0, 1], 'dlg.m07_yes/l1b': [0.85, 0] /* the bartender's two raps (dialogue.ts RAPS) */ };
+const BEATS: Record<string, [number, number]> = { 'dlg.m32_prow/l2c': [1, 0], 'dlg.m07_revolver/l5': [0, 1], 'dlg.m09_tail_shoes/l1': [0, 0.8], 'dlg.m07_yes/l1b': [0.85, 0] /* the bartender's two raps (dialogue.ts RAPS) */ };
 const beatOf = (j: Job) => j.refs.map((r) => BEATS[r]).find(Boolean);
 for (const r of ['waitress', 'beautician']) cast.set(`npc.occupant.${r}`, { pron: 'she' });
 // Behind a counter there is one person, not another one with every line: a role that isn't a customer keeps one voice.
