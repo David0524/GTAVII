@@ -21,6 +21,6 @@ test('a doorman calls what fits his house, does not take a turn from others, and
 });
 test('who works in a room is heard: the sim\'s staff_teller finds the teller\'s lines, and the general ones', async () => {
   const { recordedAs, voiceKey } = await import('../src/audio/dialogue/voiceKey'); assert.deepEqual(recordedAs('npc.occupant.staff_teller'), ['npc.occupant.staff_teller', 'npc.occupant.teller', 'npc.service', 'npc.passerby']); assert.deepEqual(recordedAs('char.nick_varelas'), ['char.nick_varelas']);
-  const M = 'public/audio/voice_kokoro/manifest.json'; if (!existsSync(M)) return; const files = JSON.parse(readFileSync(M, 'utf8')).files, L = JSON.parse(readFileSync('public/content/barks/shops.json', 'utf8')).lines.filter((l: any) => /^desk_clerk\./.test(l.context));
-  if (Object.values<any>(files).some((f) => f.speaker === 'npc.occupant.desk_clerk')) assert.ok(L.some((l: any) => recordedAs('npc.occupant.staff_desk_clerk').some((s) => files[voiceKey(s, l.emotion ?? 'neutral', l.text)])));
+  const M = 'public/audio/voice_kokoro/manifest.json'; if (!existsSync(M)) return; const files = JSON.parse(readFileSync(M, 'utf8')).files, L = JSON.parse(readFileSync('public/content/barks/shops.json', 'utf8')).lines.filter((l: any) => /^bartender\./.test(l.context));
+  if (Object.values<any>(files).some((f) => f.speaker === 'npc.occupant.bartender')) assert.ok(L.some((l: any) => recordedAs('npc.occupant.staff_bartender').some((s) => files[voiceKey(s, l.emotion ?? 'neutral', l.text)])));
 });
