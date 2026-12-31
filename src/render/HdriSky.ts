@@ -55,7 +55,7 @@ export class HdriSky {
   /** 1: a sun is up (or just down), and round it the photograph covers the analytic sky altogether */
   readonly ownSun = uniform(0);
   /** the moon: where, and how bright its lit part stands on the screen (0: none) */
-  readonly moonDir = uniform(new THREE.Vector3(0, -1, 0)); readonly moonK = uniform(0); /** its light against the full moon's: the glare goes with it */ readonly moonLit = uniform(0);
+  readonly moonDir = uniform(new THREE.Vector3(0, -1, 0)); readonly moonK = uniform(0); /** its light's hue: amber near the horizon */ readonly moonC = uniform(new THREE.Color(1, 0.96, 0.87)); /** its light against the full moon's: the glare goes with it */ readonly moonLit = uniform(0);
   /** the light the air round it scatters, added to the photograph */
   readonly goldC = uniform(new THREE.Color(0, 0, 0)); goldK = 4; discK = 14;
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
@@ -142,7 +142,7 @@ export class HdriSky {
       });
       return k;
     })();
-    return { rgb: mix(eve, cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc).mul(cl.z)).add(vec3(1, 0.96, 0.87).mul(moon)), band };
+    return { rgb: mix(eve, cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc).mul(cl.z)).add(vec3(this.moonC as any).mul(moon)), band };
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private nodeA: any; private nodeB: any; private none: THREE.Texture;

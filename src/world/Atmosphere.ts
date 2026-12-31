@@ -285,7 +285,8 @@ export class Atmosphere {
       // the twilight dome makes up what the analytic sky lacks of the evening's level, no more (skyModel.duskSky)
       if (dusk.hold > 0 && this.domeMean > 0) this.twilight.amount.value += (Math.max(0, dusk.level / seen - this.bareMean) / this.domeMean - this.twilight.amount.value) * dusk.hold;
       this.hdri.sunDir.value.copy(this.sunDir);
-      this.hdri.moonDir.value.copy(this.moonDir); this.hdri.moonLit.value = Math.pow(this.moon.lit, 2.5) * (1 - smooth(-9, -2, el)); this.hdri.moonK.value = this.moon.elevation > -1 && this.moon.lit > 0.01 ? 0.9 / seen * (1 - this.overcast) * Math.min(1, 0.25 + Math.max(0, this.moon.elevation) / 12) : 0;
+      this.hdri.moonDir.value.copy(this.moonDir); this.hdri.moonLit.value = Math.pow(this.moon.lit, 2.5) * (1 - smooth(-9, -2, el)); this.hdri.moonK.value = this.moon.elevation > -1 && this.moon.lit > 0.01 ? 0.9 / seen * (1 - this.overcast) * Math.min(1, 0.5 + Math.max(0, this.moon.elevation) / 18) : 0;
+      { const m = Math.max(0, this.moon.elevation), air = 1 / (Math.sin(m * Math.PI / 180) + 0.50572 * (m + 6.07995) ** -1.6364); this.hdri.moonC.value.setRGB(1, 0.98 * Math.exp(-0.022 * air), 0.92 * Math.exp(-0.055 * air)); } // the air takes the blue first: amber at the end of a cross street, cream overhead
       // by day the photograph alone (the analytic noon is bleached); at twilight and night 45% of the analytic sky's
       // colour (its violet dusk, the twilight dome's blue) shows through the photograph's structure
       this.hdri.maxAmount = 0.55 + 0.45 * Math.max(smooth(-1, 10, el), this.overcast); // (a cloud deck hides the open evening behind it)

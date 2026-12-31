@@ -64,7 +64,7 @@ export const wetMapAt = (xz: any): any => wetMap.sample(xz.sub(wetU.origin).div(
  *   z  how much of the damp ground is under a film that shines: all of it while it rains, afterwards only round standing water; the rest is dull
  * `stones`: the photographed grain's height, 0..1 (streets); n2, n4: the ground's slow noises (11 m, 3 m), here only to fray; `fine` how much of the grain is seen
  */
-export function groundWater(o: { low: any; hold: any; stones: any; n2: any; n4: any; fine: any; onRoad: any; /** 0..1 the wheel tracks as the dry asphalt draws them (streets): the same two lines dry first */ track: any; /** 0..1 joints and gutters, which dry last */ late: any; /** 0..1 this flag's own thirst: some lie damp long after their neighbours */ slab: any }): any {
+export function groundWater(o: { low: any; hold: any; stones: any; n2: any; n4: any; /** a noise of centimeters */ fray: any; fine: any; onRoad: any; /** 0..1 the wheel tracks as the dry asphalt draws them (streets): the same two lines dry first */ track: any; /** 0..1 joints and gutters, which dry last */ late: any; /** 0..1 this flag's own thirst: some lie damp long after their neighbours */ slab: any }): any {
   return Fn(() => {
     const out: any = vec3(0, 0, 0).toVar();
     If(wetU.wet.greaterThan(0.001), () => {
@@ -75,14 +75,14 @@ export function groundWater(o: { low: any; hold: any; stones: any; n2: any; n4: 
       // how far the hollow lies under the waterline, meters: full after a shower, down to nothing at a third of the wetness
       const deep: any = (o.hold as any).sub(mix(float(0.03), float(0.0045), smoothstep(0.25, 1, w))).add(raining.mul(0.0015)).toVar();
       // the edge goes through the stones: over a hand's width or three their tops stand out of the shallow water, one by one. Where they are too small to be seen it is their average, a soft edge, never a cut
-      const rim: any = deep.add(o.n4.sub(0.5).mul(0.0035)).toVar();
+      const rim: any = deep.add(o.n4.sub(0.5).mul(0.0045)).add(o.fray.sub(0.5).mul(0.0045)).toVar();
       const pool: any = mix(smoothstep(-0.0022, 0.0026, rim), smoothstep(-0.0014, 0.0018, rim.sub(stone.mul(0.0065))), o.fine).mul(step(cover, 0.5)).toVar();
       // the order of drying: 0 the gutter .. 1 the crown
       const h: any = clamp(float(0.3).sub(o.low.mul(5)).add(o.n2.sub(0.5).mul(0.3)).add(o.n4.sub(0.5).mul(0.16)).add(stone.mul(0.5)).add(select(o.onRoad, o.track.mul(0.42), (o.slab as any).mul(0.5).sub(0.42))).sub(o.late.mul(0.4)), 0, 1.3).toVar();
       // while it rains the whole street is damp within seconds, high spots too; the relief decides only what stays wet after
       const falling: any = clamp(w.mul(4), 0, 1).mul(smoothstep(0, 0.25, wetU.rain)).mul(0.65);
       out.x.assign(max(pool, open.mul(max(falling, clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.52), 0, 1).mul(float(1).sub(smoothstep(0.08, 0.3, stone).mul(clamp(float(1.05).sub(w).mul(2.4), 0, 0.8)))) /* (the stones' tops are dry, matt and lighter soon after the rain) */))));
-      out.z.assign(clamp(max(mix(mix(float(0.16), float(0.62), smoothstep(0.45, 0.95, w)), float(0.72), raining), smoothstep(-0.012, 0.002, rim).mul(wetU.ssr) /* (without the mirror a rim that shines is a pale cut-out) */).sub(select(o.onRoad, o.track.mul(0.25), float(0))), 0.1, 1));
+      out.z.assign(clamp(max(mix(mix(float(0.14), float(0.46), smoothstep(0.45, 0.95, w)), float(0.72), raining), smoothstep(-0.012, 0.002, rim).mul(wetU.ssr) /* (without the mirror a rim that shines is a pale cut-out) */).sub(select(o.onRoad, o.track.mul(0.25), float(0))), 0.1, 1));
       // a puddle is its mirror image: without the pass (Low, Medium) it is a pale cut-out, so only a hint of it stays
       // a skin of water over the stones mirrors in pieces, a few millimeters of it cleanly
       out.y.assign(pool.mul(mix(float(0.5), float(1), smoothstep(0, 0.0045, rim))).mul(mix(float(0.1), float(1), wetU.ssr)));

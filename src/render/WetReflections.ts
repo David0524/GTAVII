@@ -204,7 +204,7 @@ export class WetReflectionNode extends Base {
           const refl: any = raw.mul(mix(float(1), float(1).div(L.mul(0.3).add(1)), sharp)), F: any = waterFresnel(dir.y.negate(), rough).mul(mix(coverOf(m), coverOf(m).sqrt(), graze)) /* (at a slant one looks over the stones' dry tops into the wet between them: far off even a damp road shines) */.mul(smoothstep(0, 0.25, soft.a)).mul(mix(float(1), float(0.55), sharp.mul(graze)))
             // looked at from above, the grit stands out of a thin film and only specks of it mirror: the sky's band ends a few metres before the feet. Standing water keeps it
             .mul(mix(float(1).sub(smoothstep(0.1, 0.45, dir.y.negate()).mul(mix(float(0.7), float(0.35), lampUniforms.on))), float(1), sharp));
-          c.assign(mix(c, refl, min(F.mul(float(1).add(foot.mul(2.6))), 0.85))); // (close to a thing the grain has no room to scatter its image: the film mirrors it nearly as water does)
+          c.assign(mix(c, refl, min(F.mul(float(1).add(foot.mul(4))), 0.85))); // (close to a thing the grain has no room to scatter its image: the film mirrors it nearly as water does)
         });
       });
       return vec4(c, 1);

@@ -201,7 +201,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   // of the shine (grass and dirt drink it), but it does darken
   // no two lanes carry the same traffic, and none carries it evenly: each lane's two lines dry in their own time, broken and frayed along the way
   const busy: any = float(0.35).add(hash(floor(kerb.div(laneW)).add(floor(turn.mul(37)).mul(13)).add(5000)).mul(0.65)), fray: any = smoothstep(0.3, 0.68, mid.a.mul(0.5).add(low.b.mul(0.5)));
-  const water: any = V(groundWater({ low: m.relief.low, hold: m.relief.hold, stones: height, n2, n4, fine: near, onRoad, track: track.mul(busy).mul(float(0.45).add(fray.mul(0.55))), late: max(max(joint, smoothstep(-0.9, -0.15, kerb).mul(low.g.mul(0.6).add(0.5))).mul(isWalk), gutter), slab: h1.mul(0.7).add(run.mul(0.3)) }));
+  const water: any = V(groundWater({ low: m.relief.low, hold: m.relief.hold, stones: height, n2, n4, fray: bit.r, fine: near, onRoad, track: track.mul(busy).mul(float(0.45).add(fray.mul(0.55))), late: max(max(joint, smoothstep(-0.9, -0.15, kerb).mul(low.g.mul(0.6).add(0.5))).mul(isWalk), gutter), slab: h1.mul(0.7).add(run.mul(0.3)) }));
   // the more porous, the darker when it drinks: old open asphalt to a third, worn wheel paths to half, flags to 55 %, granite and paint a little
   const drunk: any = select(isPark, float(0.62), float(1).sub((m.relief.porosity as any).mul(select(onRoad, float(1).sub((wetU.dark as any).x).mul(1.56), float(1).sub((wetU.dark as any).y).mul(1.4)))));
   const shine: any = select(isPark, float(0), select(isCurb, float(0.5), float(1)));
@@ -219,7 +219,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   groundShape(float(1).sub(water.x.mul(0.45)).mul(float(1).sub(water.y)), float(1).sub(water.y), h1, h2);
   // what the reflection pass reads back: 1 dry .. 1 - FILM_MASK a shiny film .. 0 standing water
   // close by one sees the stones stand out of the film, matt, and the water between them shine
-  const grit: any = mix(float(1), smoothstep(0.72, 0.36, height).mul(1.5), fine.mul(near).mul(select(onRoad, float(0.8), float(0.45))));
+  const grit: any = mix(float(1), smoothstep(0.62, 0.36, height).mul(1.7), fine.mul(near).mul(select(onRoad, float(1), float(0.45))));
   const mask: any = max(water.x.mul(water.z).mul(grit).min(1).mul(FILM_MASK), water.y).mul(shine).mul(step(0.5, normalWorld.y)).mul(wetU.ssr);
   if (!lite) m.outputNode = vec4((output as any).rgb, float(1).sub(mask)); // (Low never has the pass)
   // the lamps' own highlight, broken by the grit standing out of the film; a puddle leaves it to the mirror image
