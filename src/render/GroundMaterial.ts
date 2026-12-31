@@ -132,7 +132,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(polish))), vec3(0.106, 0.104, 0.1), bare.mul(0.8))
     .mul(float(1).sub(oil.mul(0.5))).mul(float(1).sub(drips.mul(0.52)))
     .mul((mix(vec3(1), mix(vec3(0.61, 0.6, 0.575), vec3(1.23, 1.2, 1.14), smoothstep(0.5, 0.75, low.a)), gutter) as any)) // and right at the curb it never quite dries: a dark ragged line with grit in it
-    .mul(float(1).sub(smoothstep(0.34, 0.04, kerb.add(low.g.sub(0.5).mul(0.35))).mul(inside).mul(B(isRoad)).mul(0.34))).mul(float(1).add(gutter.mul(smoothstep(0.25, 0.6, drops)).mul(1.1)));
+    .mul(float(1).sub(smoothstep(0.5, 0.06, kerb.add(low.g.sub(0.5).mul(0.6)).add(bit.r.sub(0.5).mul(0.2))).mul(inside).mul(B(isRoad)).mul(0.5))).mul(float(1).add(gutter.mul(smoothstep(0.25, 0.6, drops)).mul(1.1)));
   // dirt lies in the pores and along the joints and thins out over a hand's width: a hard edge on soft noise reads as camouflage
   const pores: any = clamp(float(1.15).sub(height.mul(1.1)), 0.25, 1);
   const dirt: any = smoothstep(0.4, 0.74, n2.mul(0.34).add(low.g.mul(0.36)).add(bit.r.mul(0.3))).mul(pores).mul(0.34).add(smoothstep(0.2, 0.0, jd).mul(low.a).mul(fine).mul(0.16)).add(smoothstep(0.4, 0.75, bit.a).mul(pores).mul(0.07));
@@ -152,7 +152,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const steel: any = B(isStone.and(fac.w.lessThan(0))), nose: any = V(smoothstep(0.075, 0.0, abs(fac.z.sub(CURB_TOP + 0.005)))), face: any = smoothstep(CURB_TOP + 0.03, CURB_TOP + 0.19, fac.z);
   const tone: any = fract(fac.w.abs()), scrape: any = smoothstep(0.5, 0.62, low.r.mul(0.5).add(height.mul(0.5))).mul(nose);
   const iron: any = V(steel.mul(smoothstep(0.055, 0.05, abs(fac.z.sub(CURB_TOP + 0.012)))));
-  const granite: any = vec3(0.25, 0.245, 0.236).mul(float(0.9).add(tone.mul(0.24))).mul(float(0.8).add(low.r.mul(0.4))).mul(float(1).add(scrape.mul(0.35))).mul(float(1).sub(face.mul(low.g.mul(0.35).add(0.32)))).mul(float(1).sub(line(fract(fac.y.div(10)).mul(10), 0.018).mul(0.6)));
+  const granite: any = vec3(0.25, 0.245, 0.236).mul(float(0.9).add(tone.mul(0.24))).mul(float(0.8).add(low.r.mul(0.4))).mul(float(1).add(scrape.mul(0.35))).mul(float(1).sub(face.mul(low.g.mul(0.35).add(0.42)))).mul(float(1).sub(line(fract(fac.y.div(10)).mul(10), 0.018).mul(0.6)));
   const cement: any = B(isStone.and(tone.greaterThan(0.95))); // broken out and poured
   const curb: any = select(isStone, mix(mix(mix(granite, vec3(0.33, 0.325, 0.31).mul(float(0.8).add(low.r.mul(0.4))).mul(float(1).sub(face.mul(0.3))), cement), concrete.mul(0.8).mul(float(1).sub(face.mul(0.45))), steel), mix(vec3(0.088, 0.078, 0.07), vec3(0.16, 0.156, 0.15), scrape), iron), vec3(0.178, 0.17, 0.16).mul(float(0.75).add(low.r.mul(0.5))));
   // paint: thin, scuffed to the stones where tires cross it, cracked with the road

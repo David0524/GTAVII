@@ -23,10 +23,10 @@ def iron(h, dirtlow=0.62):  # tops rubbed bright by tires and shoes, dirt packed
 ring = lambda a, b, s=0.004: st(a - s, a, r) * (1 - st(b, b + s, r))
 # 0 waffle cover: raised squares inside two rims, a pick hole at each side
 p = 1 / 15; sq = st(0.16, 0.24, np.minimum(1 - np.abs((X / p) % 1 * 2 - 1), 1 - np.abs((Y / p) % 1 * 2 - 1))); inner = 1 - st(0.405, 0.41, r)
-h = sq * inner * 0.8 + ring(0.415, 0.44) * 0.85 + ring(0.458, 0.495) * 1.0
+h = sq * inner * 0.8 + ring(0.418, 0.436) * 0.6 + ring(0.464, 0.495) * 0.75
 for s in (-1, 1): h *= st(0.014, 0.02, np.hypot(cx - s * 0.36, cy * 0.6))
 # tires strike the rim and the squares' tops: bare bright metal there, most on the outer rim, not all the way round
-shine = lambda: (ring(0.462, 0.492) * 0.17 + ring(0.418, 0.438) * 0.09) * np.clip(0.75 + 0.35 * np.sin(th + 0.8) + 0.12 * wear, 0.15, 1.3)
+shine = lambda: (ring(0.468, 0.49) * 0.09 + ring(0.42, 0.434) * 0.04) * np.clip(0.75 + 0.35 * np.sin(th + 0.8) + 0.12 * wear, 0.15, 1.3)
 g2 = np.random.default_rng(23) # dice of its own, so that no other picture moves
 def field2(lo, slope, hi=300): a = np.fft.ifft2(np.fft.fft2(g2.normal(size=(M, M))) * np.where((F >= lo) & (F < hi), np.maximum(F, 1) ** -slope, 0)).real; return a / a.std()
 def used(h, lum): # forty years in the road: the low places packed with street dirt, more on one side; the joint between lid and frame full of it, open and black in places; tops worn bright only where the wheels go
@@ -40,7 +40,7 @@ for a, b in ((0.05, 0.075), (0.155, 0.175), (0.265, 0.285), (0.375, 0.395)): h =
 h = np.maximum(h, ((np.abs(((th / (2 * np.pi) * 12) % 1) - 0.5) * 2 * np.pi / 12 * r < 0.006) & (r > 0.075) & (r < 0.375)) * 1.0); dark = np.ones_like(r)
 for R, n in ((0.115, 6), (0.22, 12), (0.33, 24)):
     t = ((th / (2 * np.pi) * n + 0.5) % 1 - 0.5) * 2 * np.pi / n * R; hole = 1 - st(0.018, 0.022, np.hypot(r - R, t)); h *= 1 - hole; dark *= 1 - 0.93 * hole
-h = np.where(r > 0.405, ring(0.42, 0.445) * 0.8 + ring(0.46, 0.495), h); save('1_cover_vented', h, used(h, iron(h) + shine()) * dark, 1 - st(0.494, 0.499, r), 0.84, 0.008)
+h = np.where(r > 0.405, ring(0.424, 0.44) * 0.55 + ring(0.466, 0.495) * 0.75, h); save('1_cover_vented', h, used(h, iron(h) + shine()) * dark, 1 - st(0.494, 0.499, r), 0.84, 0.008)
 # 2 subway grating, repeats every 0.5 m: bearing bars on edge, round ties across; dark below
 bar = 1 - st(0.17, 0.24, np.abs((X * 16) % 1 - 0.5)); tie = 1 - st(0.05, 0.08, np.abs((Y * 5) % 1 - 0.5)); h = np.maximum(bar, tie * 0.75)
 save('2_grating', h, np.clip(0.012 + h * (0.12 + 0.02 * wear + 0.02 * rust), 0, 1), np.ones_like(r), 0.5, 0.012, 0.6)
@@ -89,7 +89,7 @@ save('13_drips', np.zeros_like(r), np.where(halo * 0.5 > dr, 0.5, 0.11 + 0.02 * 
 gm = blobs(46, 0.0125, 0.46, 0.55, 0.75); save('14_gum', gm * 0.4, np.clip(0.075 + 0.05 * rng.random() + 0.01 * run, 0.03, 1), gm * 0.85, 1.2, 0.001)
 # 15 worn patch: no outline, edges feathered into the old road, sagging in the middle. 16 sawn patch: straight edges, a hairline joint, one side lipped with tar
 wob = 0.030 * field(2, 1.7, 30) + 0.006 * field(12, 0.9); e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) + wob - 0.02; body = st(0.0, 0.075, e); save('15_patch_worn', 1 - 0.8 * st(0.0, 0.28, e), np.clip(0.30 + 0.014 * wear + 0.01 * grit + 0.05 * st(0.1, 0.0, e), 0.05, 1), body * (0.80 + 0.08 * field(4, 1.0)), 1.6, 0.014, 3)
-e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) - 0.006 + 0.0012 * field(8, 1.0); joint = st(0, 0.003, e) * (1 - st(0.005, 0.009, e)); side = st(0.012, 0.0, np.abs(0.5 + cx + 0.0 - 0.012 - 0.007 * wave(2, 40, 0.9).T)) ; save('16_patch_sawn', 1 - joint - 0.5 * st(0.0, 0.22, e), np.clip(0.30 + 0.009 * wear + 0.01 * grit - 0.24 * np.maximum(joint, side), 0.04, 1), np.maximum(st(0, 0.004, e) * 0.95, side * 0.9), 1.6, 0.010, 1.0)
+e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) - 0.010 + 0.0035 * field(8, 1.0); joint = st(0, 0.003, e) * (1 - st(0.005, 0.009, e)); side = st(0.012, 0.0, np.abs(0.5 + cx + 0.0 - 0.012 - 0.007 * wave(2, 40, 0.9).T)) ; save('16_patch_sawn', 1 - joint - 0.5 * st(0.0, 0.22, e), np.clip(0.30 + 0.009 * wear + 0.01 * grit - 0.24 * np.maximum(joint, side), 0.04, 1), np.maximum(st(0, 0.004, e) * 0.95, side * 0.9), 1.6, 0.010, 1.0)
 def gutter_trash():
     """17: four separate groups side by side, each 0.275 x 0.55 m (dressing.ts deals them out), real sizes: a torn newspaper sheet, a flattened cup, cigarette packs, crumpled wrappers, caps, butts, crumbs.
     No lettering. Its own dice, so that the other pictures stay as they are."""
@@ -180,6 +180,6 @@ u25 = lambda lo, hi, s: (lambda q: q / q.std())(np.fft.ifft(np.fft.fft(rng.norma
 up_, dn_ = 0.25 + 0.03 * u25(2, 40, .6), 0.25 + 0.03 * u25(2, 40, .6); q25 = np.where(cy > 0, cy / up_, -cy / dn_); dome = np.sqrt(np.clip(1 - q25 ** 2, 0, 1)); thin_ = np.clip(0.8 + 0.25 * u25(1, 9, .4), 0.35, 1)
 save('25_tar_bead', dome * thin_ + 0.05 * field(60, 0.3) * dome, np.clip(0.075 + 0.02 * dome + 0.012 * field(40, 0.4), 0.03, 0.14), st(1.06, 0.9, q25) * np.clip(thin_ + 0.25, 0, 1), 0.16, 0.0045, 0.8)
 
-# 26 the ring of newer asphalt round a cover, 1.5 times as wide as the cover: cut out by hand, so ragged outside, sunk toward the iron, tar where the two meet
-out_ = 0.452 + 0.012 * wob / 0.036 + 0.006 * field(9, 1.0); ins = st(0.0, 0.010, out_ - r)
-save('26_collar', st(0.325, 0.43, r), np.clip(0.30 + 0.01 * wear + 0.01 * grit - 0.22 * st(0.352, 0.338, r + 0.004 * field(6, 1.0)) - 0.17 * st(0.0, 0.012, out_ - r) * st(0.02, 0.008, out_ - r), 0.04, 1), ins * 0.94, 1.26, 0.022, 1.0)
+# 26 the ring of newer asphalt round a cover, 1.75 times as wide as the cover: cut out by hand, so ragged outside, sunk toward the iron, tar where the two meet
+out_ = 0.425 + 0.024 * field2(2, 1.3, 14) + 0.008 * field2(12, 1.0); ins = st(0.0, 0.010, out_ - r)
+save('26_collar', st(0.28, 0.40, r), np.clip(0.30 + 0.01 * wear + 0.01 * grit - 0.16 * st(0.306, 0.288, r + 0.005 * field2(6, 1.0)) - 0.06 * st(0.0, 0.012, out_ - r) * st(0.02, 0.008, out_ - r), 0.04, 1), ins * 0.94, 1.47, 0.022, 1.0)
