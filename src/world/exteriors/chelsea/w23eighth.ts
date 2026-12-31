@@ -4,13 +4,13 @@
  *  350-352 W 23rd (271) five storeys, not 32 m. */
 import type { BuildingSpec } from '../facade';
 import type { Kit } from '../kit';
-import { fit, OUT, paint, plain, ring, soot, wallWith, win, type Lod, type P2, type V3, type Win } from './parts';
+import { BATCH3, fit, OUT, paint, plain, ring, soot, wallWith, win, type Lod, type P2, type V3, type Win } from './parts';
 import { coping, drawn, row, shops, sills } from './pending';
 import { BLACK, CORNICE, f, FE, one, shop } from './seventh';
 import { house, onBrick, up } from './w23south';
 
 /** true when 4072, 4073 and 4074 are as low as 4075 */
-const LOW_ROW_IN = false;
+const LOW_ROW_IN = BATCH3;
 const X8 = -861.4, board = (k: Kit, l: Lod, a: number, b: number, y0: number, y1: number, bg: V3, ink: V3, big: string, small = '') => {
   paint(bg, 0.95); k.box('paint', a, b, y0, y1, 0.02, 0.2, ['back'], 1, 0.7); if (!big) return; const h = y1 - y0, c = (a + b) / 2; paint(ink, 1); fit(k, plain(), big, c, y0 + h * (small ? 0.42 : 0.26), 0.204, h * (small ? 0.42 : 0.48), b - a - 0.4, l === 0 ? 1 : 2); if (small && l < 2) fit(k, plain(), small, c, y0 + h * 0.13, 0.204, h * 0.17, b - a - 0.6, 2);
 };

@@ -2,13 +2,13 @@
  *  Waiting for the map: 124-128 (469, one storey, 46.7 m on the map), 322-324 (3548, a stone bank of about 17 m, 29.9 m), 336 (1975, four storeys of about 15 m, 25.1 m), 350-352 (271), 204 (1212).
  *  No photograph: 116-120 (3076), 129 (399), 158 (293), 344 (1447), 168 (1950), so they keep the plain house. */
 import type { BuildingSpec } from '../facade';
-import { fit, OUT, paint, plain, ring, soot, wallWith, win, type V3, type Win } from './parts';
+import { BATCH3, fit, OUT, paint, plain, ring, soot, wallWith, win, type V3, type Win } from './parts';
 import { drawn, row, shops, sills } from './pending';
 import { bands, BLACK, CORNICE, f, FE, FLAT, one, shop } from './seventh';
 import { house, onBrick, up } from './w23south';
 
 /** true when 136-140 (3424) has five floors, 21.5 m, on the map: its sixth floor is of 1990 */
-const LOWER_IN = false;
+const LOWER_IN = BATCH3;
 const GRAY: V3 = onBrick([0.36, 0.355, 0.335]), PALE: V3 = onBrick([0.42, 0.405, 0.36]), foot = (h: number, mat: 'brick' | 'brick_paint' = 'brick_paint') => ({ kind: 'single' as const, h, mat, w: 1.1, sill: 0.95, head: h - 0.75, courseAbove: 0.22 });
 const S = (id: number, no: string, x0: number, z0: number, x1: number, z1: number, n: number, q: Partial<Parameters<typeof house>[0]> & Pick<Parameters<typeof house>[0], 'h' | 'cornice' | 'crown' | 'tint' | 'floors'>, face: Partial<ReturnType<typeof f>> = {}): BuildingSpec => house({ id, name: `${no} West 23rd Street`, faces: [f([x0, z0], [x1, z1], n, face)], ...q });
 
@@ -104,7 +104,7 @@ const N123 = { ...drawn(5548, '123-131 West 23rd Street', 19.3, [[[CHX0, -45.83]
 const N115 = drawn(1520, '115-117 West 23rd Street', 20.4, [[[-397.14, -46.59], [-382.03, -46.6]]], { brick_paint: onBrick([0.2, 0.15, 0.1]), shopfront: [0.7, 0.55, 0.4] }, (k, l, t, L) => { const f0 = k.f, w = L / 2; for (const i of [0, 1]) { k.f = { ...f0, ox: f0.ox + f0.tx * i * w, oz: f0.oz + f0.tz * i * w }; bands({ wall: [0, 0, 0], m: 'brick_paint', shop: 4.1, rows: [[4.8, 6.6], [7.9, 9.7], [10.9, 12.7], [13.9, 15.7], [16.7, 18.2]], top: 19.0, inset: [0.6, 0.6], n: 4, frame: [0.4, 0.4, 0.37] })(k, l, t, w, i); } k.f = f0; paint(null, 0.9); for (const [a, b] of [[0, 0.32], [w - 0.32, w + 0.32], [L - 0.32, L]]) k.box('brick_paint', a, b, -1.2, 4.1, -0.35, 0.03, ['back'], 1, 0.7); paint([0.36, 0.27, 0.14], 0.95); k.wall('paint', 0, L, 18.4, 19.0, 0.012); k.box('paint', 0, L, 19.0, 19.75, -0.3, 0.012, ['bottom']); k.box('paint', L * 0.28, L * 0.72, 19.75, 20.35, -0.3, 0.012, ['bottom']); }, undefined, 18.95);
 
 /** 256-262: one flat gray painted front without a cornice, wide and narrow windows, over a dark showroom storey and shops (772/75, C). In the photograph its west part is a little higher; the map has one height */
-const S256 = S(4108, '256-262', -796.95, 0.02, -825.9, 0.02, 10, { h: 20, cornice: { h: 0.7, proj: 0.05, frieze: 'brick_paint', corbel: 'brick_paint', cap: 'stone' }, crown: 'parapet', heads: 'brick', tint: { brick_paint: onBrick([0.235, 0.23, 0.205]), paint: [0.05, 0.048, 0.045], stone: [0.8, 0.78, 0.7], shopfront: [0.45, 0.45, 0.45] },
+const S256 = S(BATCH3 ? 920104 : 4108, '256-262', BATCH3 ? -800.9 : -796.95, BATCH3 ? -15.7 : 0.02, BATCH3 ? -829.1 : -825.9, BATCH3 ? -15.7 : 0.02, 10, { h: 20, cornice: { h: 0.7, proj: 0.05, frieze: 'brick_paint', corbel: 'brick_paint', cap: 'stone' }, crown: 'parapet', heads: 'brick', tint: { brick_paint: onBrick([0.235, 0.23, 0.205]), paint: [0.05, 0.048, 0.045], stone: [0.8, 0.78, 0.7], shopfront: [0.45, 0.45, 0.45] },
   floors: [{ kind: 'shop', h: 4.4, mat: 'paint', courseAbove: 0.3 }, { kind: 'triple', h: 3.7, mat: 'paint', trim: 'paint', w: 0.82, sill: 0.6, head: 3.1, surround: false, courseAbove: 0.15 }, ...[0, 1, 2].map(() => ({ kind: 'single' as const, h: 3.7, mat: 'brick_paint' as const, w: 1.35, sill: 0.8, head: 2.85, surround: false })), ] });
 /** 158: only in words (798): two storeys of stone, four of beige brick, a white terracotta top with shields and a blind battlement */
 const S158 = S(293, '158', -527.08, -16, -533.62, -16, 2, { h: 24.3, cornice: { h: 1.2, proj: 0.16, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, crown: 'corbel', heads: 'brick', tint: { brick_paint: onBrick([0.34, 0.285, 0.2]), limestone_smooth: [0.92, 0.91, 0.85], limestone: [0.68, 0.64, 0.56], stone: [1.2, 1.15, 1.0], shopfront: [0.6, 0.6, 0.55] },

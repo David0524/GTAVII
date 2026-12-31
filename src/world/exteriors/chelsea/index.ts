@@ -3,6 +3,7 @@
 import type { BuildingSpec } from '../facade';
 import { SIDE, SIDE_GROUPS } from './side';
 import { TERRACE, TERRACE_GROUPS } from './terrace';
+import { MAP66, MAP66_GROUPS } from './map66';
 import { NINTH22, NINTH22_GROUPS } from './ninth22';
 import { MASSES, MASS_GROUPS } from './masses';
 import { W23_REST, W23_REST_GROUPS } from './w23rest';
@@ -23,6 +24,6 @@ import { withNames } from './names';
 
 /** two groups of one name would hide each other's houses (it happened on December 30) */
 const join = (...parts: Record<string, string[]>[]) => { const out: Record<string, string[]> = {}; for (const p of parts) for (const [k, v] of Object.entries(p)) { if (out[k]) throw new Error(`Chelsea: group ${k} is there twice`); out[k] = v; } return out; };
-const NAMED = withNames([HOTEL_CHELSEA, ...W23_SOUTH, ...EIGHTH, ...W23_NORTH, ...PENN_SOUTH, ...PENN_LOW, ...SIXTH, ...SEVENTH, ...NINTH, ...COLUMBA, ...AVENUES30, ...W23_EIGHTH, ...W23_REST, ...SIDE, ...TERRACE, ...MASSES, ...NINTH22, ...(MASSES_IN ? PENDING : [])], join(HOTEL_GROUPS, W23_SOUTH_GROUPS, EIGHTH_GROUPS, W23_NORTH_GROUPS, PENN_GROUPS, PENN_LOW_GROUPS, SIXTH_GROUPS, SEVENTH_GROUPS, NINTH_GROUPS, COLUMBA_GROUPS, AVENUES30_GROUPS, W23_EIGHTH_GROUPS, W23_REST_GROUPS, SIDE_GROUPS, TERRACE_GROUPS, MASS_GROUPS, NINTH22_GROUPS, (MASSES_IN ? PENDING_GROUPS : {})));
+const NAMED = withNames([HOTEL_CHELSEA, ...W23_SOUTH, ...EIGHTH, ...W23_NORTH, ...PENN_SOUTH, ...PENN_LOW, ...SIXTH, ...SEVENTH, ...NINTH, ...COLUMBA, ...AVENUES30, ...W23_EIGHTH, ...W23_REST, ...SIDE, ...TERRACE, ...MASSES, ...NINTH22, ...MAP66, ...(MASSES_IN ? PENDING : [])], join(HOTEL_GROUPS, W23_SOUTH_GROUPS, EIGHTH_GROUPS, W23_NORTH_GROUPS, PENN_GROUPS, PENN_LOW_GROUPS, SIXTH_GROUPS, SEVENTH_GROUPS, NINTH_GROUPS, COLUMBA_GROUPS, AVENUES30_GROUPS, W23_EIGHTH_GROUPS, W23_REST_GROUPS, SIDE_GROUPS, TERRACE_GROUPS, MASS_GROUPS, NINTH22_GROUPS, MAP66_GROUPS, (MASSES_IN ? PENDING_GROUPS : {})));
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries(NAMED.specs.map((s) => [s.id, s]));
 export const AREA_GROUPS: Record<string, string[]> = NAMED.groups;

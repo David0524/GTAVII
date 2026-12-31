@@ -77,11 +77,12 @@ Canopy (dark and white stripes, scallops, poles in clusters) and porch columns (
 The canopy's dark color is a guess. The sign's light on the brick are additive quads; no lamps are added (baked light may bake the sign itself; then they go).
 
 ## Switches
-- `parts.ts` BATCH3: off until engine's third batch (9.4.7 or later) is in the data this branch holds. It turns on St. Columba's church and school, 1629 with 6379, the Penny Lantern (5617), the cinema (3171), 397 to 401 Eighth with 302 W 30th, and
-  352 Ninth. All tried on engine's data on 12-30.
-- `w23eighth.ts` LOW_ROW_IN: off until 4072, 4073 and 4074 are as low as 4075 (asked of engine on 12-30).
-- `pending.ts` MASSES_IN: on.
-- The Penny Lantern's menu has its place in DINER_MENU (`ninth.ts`).
+One switch: `parts.ts` BATCH3, off until the city data this branch holds is engine's map of December 30 with "Chelsea: ten houses give way…" (a8c5f39fe on claude/tenderloin-74-engine-qi54lt) or later. To turn it on, after that map is in:
+1. set BATCH3 to true; 2. write the side street table again (`side.py`, `side_faces.ts`, see its head); 3. write `docs/exteriors/chelsea_bays.json` again (`tools/exteriors/chelsea/bays.ts`); 4. run areaOwners, heroShellLeft, heroCut, heroInstall, exteriorsClosed.
+Tried on that data on 12-31: every Chelsea front passes; what failed there were tl fronts of exteriors 3 (3466, 3467, 3878, 3879, 3978 to 3980, 4059, 366), whose houses that map also changes.
+It turns on `map66.ts` (204, 254, 265 to 269, 322-324, 336, 350-352 W 23rd, 229-233 and 232 to 236 Seventh, 139 to 145 W 22nd), St. Columba's church and school, 1629 with 6379, the Penny Lantern (5617), the cinema (3171), 397 to 401 Eighth with 302 W 30th, 352 Ninth,
+the low row at 258-278 Eighth, 136-140 W 23rd, and gives 250-252 and 256-262 W 23rd and the seminary library their new ids.
+- `pending.ts` MASSES_IN: on. The Penny Lantern's menu has its place in DINER_MENU (`ninth.ts`).
 
 ## Already seen in the 1980s photographs (not evidence for 1974 by itself)
 - 142-146 W 23rd (798/66): a parking lot between bare walls; the game has a two-storey stand-in.

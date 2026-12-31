@@ -3,7 +3,7 @@
  *  Not here yet: No. 204 (height to settle) and No. 254-262 (invented buildings on the map: they need a new outline). */
 import type { BuildingSpec, FaceSpec, FloorSpec } from '../facade';
 import type { MatKey } from '../kit';
-import { begin, OUT, paint, ring, soot, wallWith, win, type P2, type V3, type Win } from './parts';
+import { BATCH3, begin, OUT, paint, ring, soot, wallWith, win, type P2, type V3, type Win } from './parts';
 
 /** real reflectances turned into multipliers on the painted-brick set (rowKit.ts does the same) */
 export const onBrick = (c: V3): V3 => [c[0] / 0.095, c[1] / 0.105, c[2] / 0.08];
@@ -70,7 +70,7 @@ const SYNAGOGUE: BuildingSpec = {
 /** No. 250-252, 1948: a hall behind a blank gray stone front with one tall glazed opening */
 const HX0 = -777.71, HX1 = -792.48, HZ = -15.43, HL = HX0 - HX1;
 const HALL: BuildingSpec = {
-  id: 'ch4094', name: '250-252 West 23rd Street', address: '250-252 West 23rd Street', gameId: 4094, bbox: [HX1, HX0, HZ - 0.1, HZ + 0.1], collapse: 'faces', floors: [{ kind: 'single', h: 18 }], cornice: { h: 0, proj: 0 }, roofH: 18.7, reveal: 0.5, blades: [], ownSigns: true, tint: { limestone_smooth: [0.5, 0.52, 0.55] }, faces: [{ a: [HX0, HZ], b: [HX1, HZ], kind: 'street' }],
+  id: 'ch4094', name: '250-252 West 23rd Street', address: '250-252 West 23rd Street', gameId: BATCH3 ? 920102 : 4094, bbox: [HX1, HX0, HZ - 0.1, HZ + 0.1], collapse: 'faces', floors: [{ kind: 'single', h: 18 }], cornice: { h: 0, proj: 0 }, roofH: 18.7, reveal: 0.5, blades: [], ownSigns: true, tint: { limestone_smooth: [0.5, 0.52, 0.55] }, faces: [{ a: [HX0, HZ], b: [HX1, HZ], kind: 'street' }],
   build: (k, oy, l, t) => {
     begin(k, l, t, 250); k.f = t.frameFor([HX0, HZ], [HX1, HZ], oy).fr; const M: MatKey = 'limestone_smooth', c = 7.0, w = 5.2, y0 = 0.2, y1 = 11.2, dp = 0.9, a = c - w / 2, b = c + w / 2, g = l === 2 ? 0.02 : -dp;
     paint(null, 0.95); wallWith(M, 0, HL, -1.2, 18.7, [{ c, w, y0, y1 }]); paint(null, 1); k.box(M, 0, HL, 18.7, 18.95, -0.4, 0.1, ['bottom'], 1, 0.6);

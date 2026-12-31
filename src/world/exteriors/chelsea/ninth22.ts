@@ -4,7 +4,7 @@
  *  Shops of the 1980s are not copied. The boarded front of 189 is of the 1980s: here it has its window. Guessed: depths, the church's nave behind its front, the library's glass under the piers. */
 import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
-import { OUT, paint, ring, soot, wallWith, win, type Lod, type P2, type V3, type Win } from './parts';
+import { BATCH3, OUT, paint, ring, soot, wallWith, win, type Lod, type P2, type V3, type Win } from './parts';
 import { drawn, shops } from './pending';
 import { onBrick } from './w23south';
 
@@ -57,7 +57,7 @@ const WOOD: BuildingSpec[] = [
   wood({ id: 1182, name: '189 Ninth Avenue', h: 7.5, a: [-1165.44, 103.8], b: [-1165.46, 98.0], back: -1185.86, wall: [0.15, 0.115, 0.07], trim: [0.075, 0.055, 0.035], shut: [0.22, 0.155, 0.065], wins: 3, bracket: true, seed: 9 })];
 
 // ---- 175 Ninth Avenue: brick floors on square piers, six white bays
-const YELLOW: V3 = [0.33, 0.245, 0.125], PANEL: V3 = [0.47, 0.46, 0.41], H175 = 15.2, SOF = 4.1;
+const YELLOW: V3 = [0.33, 0.245, 0.125], PANEL: V3 = [0.47, 0.46, 0.41], H175 = BATCH3 ? 13.4 : 15.2, SOF = BATCH3 ? 3.6 : 4.1;
 function under(k: Kit, l: Lod, L: number, n: number, t: FacadeTools) { // the open ground floor: ceiling, a glass wall deep in the shade, piers, a low planted edge
   const D = 2.1, m = 'limestone_smooth' as const; if (l < 2) { paint([0.3, 0.29, 0.26], 0.7); k.poly('paint', [[0, SOF, 0], [0, SOF, -D], [L, SOF, -D], [L, SOF, 0]], [0, -1, 0], 0.5); paint([0.28, 0.27, 0.25], 0.8); k.poly('paint', [[0, 0.03, 0], [L, 0.03, 0], [L, 0.03, -D], [0, 0.03, -D]], [0, 1, 0]); }
   if (l < 2) { paint([0.24, 0.2, 0.13], 0.7); k.poly('paint', [[0.02, -0.6, 0], [0.02, -0.6, -D], [0.02, SOF, -D], [0.02, SOF, 0]], [1, 0, 0]); k.poly('paint', [[L - 0.02, -0.6, -D], [L - 0.02, -0.6, 0], [L - 0.02, SOF, 0], [L - 0.02, SOF, -D]], [-1, 0, 0]); }
@@ -67,7 +67,7 @@ function under(k: Kit, l: Lod, L: number, n: number, t: FacadeTools) { // the op
 const LIB_A: P2 = [-1166.35, 187.85], LIB_B: P2 = [-1165.9, 142.62], LIB_C: P2 = [-1192.86, 142.25], LIB_D: P2 = [-1212.6, 187.85];
 const libWall = (part: 0 | 1): (k: Kit, l: Lod, t: FacadeTools, L: number, n: number) => void => (k, l, t, L, n) => {
   const m = 'brick_paint' as const, top = H175 - 0.1, FL = (H175 - 0.9 - SOF) / 3, cap = () => { paint([0.36, 0.35, 0.31], 1); k.box('paint', 0, L, H175 - 0.12, H175 + 0.06, -0.3, 0.06, ['bottom'], 1, 0.6); k.box('paint', 0, L, SOF - 0.02, SOF + 0.2, 0, 0.1, ['back'], 1, 0.6); };
-  if (n === 0) { under(k, l, L, Math.max(1, Math.round(L / 7.6)), t); paint(null, 0.95); k.wall(m, 0, L, SOF, top, 0); cap(); const at = part === 0 ? [11.2] : L > 15 ? [2.6, 8.9, 15.2] : L > 7 ? [L / 2] : [];
+  if (n === 0) { under(k, l, L, Math.max(1, Math.round(L / 7.6)), t); paint(null, 0.95); k.wall(m, 0, L, SOF, top, 0); cap(); const at = L > 50 ? [12, 20, 28, 36, 44, 52] : part === 0 ? [11.2] : L > 15 ? [2.6, 8.9, 15.2] : L > 7 ? [L / 2] : [];
     if (part === 0) { paint(null, 0.72); const c = 5.0; k.box(m, c - 0.09, c + 0.09, SOF + 4.1, SOF + 8.2, 0, 0.09, ['back']); k.box(m, c - 1.1, c + 1.1, SOF + 6.7, SOF + 6.88, 0, 0.09, ['back']); }
     for (const c of at) { // a bay: two slanted cheeks and a flat face, panels under four lights a floor, a low arched top
       const w = 1.7, o = 0.42, i = 1.25, y1 = H175 - 1.15; for (const [a, da, b, db] of [[c - w, 0, c - i, o], [c - i, o, c + i, o], [c + i, o, c + w, 0]]) { const nx = -(db - da), nz = b - a, u = Math.hypot(nx, nz), Q = (ya: number, yb: number, e = 0): V3[] => [[a, ya, da + e], [b, ya, db + e], [b, yb, db + e], [a, yb, da + e]]; paint(PANEL, 0.98); k.poly('paint', Q(SOF + 0.05, y1), [nx / u, 0, nz / u]); }
@@ -80,7 +80,8 @@ const LIBTINT = { brick_paint: onBrick(YELLOW), limestone_smooth: [0.72, 0.7, 0.
 const chain = (...p: P2[]): [P2, P2][] => p.slice(1).map((b, i) => [p[i], b]);
 /** what each wall is: 0 on the avenue, 1 on a side street, 2 behind and the cheeks of the part that stands out on the avenue */
 const lib = (kinds: number[], part: 0 | 1) => { const w = libWall(part); return (k: Kit, l: Lod, t: FacadeTools, L: number, n: number) => w(k, l, t, L, kinds[n] ?? 2); };
-const LIBRARY: BuildingSpec[] = [
+/** the engine's map of December 30 has it as one house of its true height, 13.4 m */
+const LIBRARY: BuildingSpec[] = BATCH3 ? [drawn(920095, '175 Ninth Avenue', H175, chain([-1167.6, 197.7], [-1167.6, 141.5], [-1192.9, 141.5], [-1192.9, 152.1], [-1194.1, 152.1], [-1194.1, 155.3], [-1196.5, 155.3], [-1196.5, 184.4], [-1213.4, 184.3], [-1213.4, 197.6], [-1167.6, 197.7]), LIBTINT, lib([0, 1, 2, 2, 2, 2, 2, 2, 2, 1], 0))] : [
   drawn(176, '175 Ninth Avenue, W 20th Street', H175, [[LIB_A, [-1166.32, ZM]], [LIB_D, LIB_A], ...chain([-1198.05, ZM], [-1198.07, 180.19], [-1208.28, 180.14], [-1208.29, 182.47], [-1212.59, 182.44], LIB_D)], LIBTINT, lib([0, 1], 0)),
   drawn(175, '175 Ninth Avenue, W 21st Street', H175, chain([-1166.32, ZM], [-1166.28, 154.89], [-1163.92, 154.9], [-1163.9, 147.28], [-1165.9, 147.27], LIB_B, LIB_C, [-1192.87, 152.07], [-1187.76, 152.09], [-1187.76, 154.88], [-1185.86, 154.88], [-1185.87, 159.91], [-1190.72, 159.89], [-1198.03, 161.63], [-1198.05, ZM]), LIBTINT, lib([0, 2, 0, 2, 0, 1], 1))];
 
@@ -134,4 +135,4 @@ const CHAPEL = drawn(2390, '348 West 26th Street, chapel house', 13.3, [[CA, CB]
 /** closed up to the eaves; the gables and roofs over them are slopes */
 const upTo = (s: BuildingSpec, a: number, ...b: number[]): BuildingSpec => ({ ...s, solid: s.faces.map((_, i) => [a, b[i] ?? b[b.length - 1]]) });
 export const NINTH22: BuildingSpec[] = [{ ...H183, solid: [[0, EAVE - 0.1], [0, EAVE - 0.1], [0, EAVE - 0.1], [6.5, EAVE - 0.1]] }, ...WOOD, ...LIBRARY, ...CHURCH.map((s) => (s === NAVE ? { ...upTo(s, 0, EV - 0.1), solid: [[0, EV - 0.1], [8, EV - 0.1], [8, EV - 0.1], [0, EV - 0.1]] as [number, number][] } : s.id === 'ch4862' ? upTo(s, 17, 20.2) : s.id === 'ch4863' ? upTo(s, 17, 19) : s)), upTo(CHAPEL, 0, EC - 0.1)];
-export const NINTH22_GROUPS: Record<string, string[]> = { ch_9_183: ['ch3071', 'ch2208', 'ch3740', 'ch1182'], ch_9_library: ['ch175', 'ch176'], ch_22_church: CHURCH.map((s) => s.id), ch_26_chapel: ['ch2390'] };
+export const NINTH22_GROUPS: Record<string, string[]> = { ch_9_183: ['ch3071', 'ch2208', 'ch3740', 'ch1182'], ch_9_library: LIBRARY.map((s) => s.id), ch_22_church: CHURCH.map((s) => s.id), ch_26_chapel: ['ch2390'] };
