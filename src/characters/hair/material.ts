@@ -13,7 +13,7 @@
 import * as THREE from 'three/webgpu';
 import {
   attribute, texture, uv, uniform, float, vec2, vec3, vec4, mix, smoothstep, exp, sqrt, asin, cos, abs, max, pow, fwidth, log2, exp2, floor, fract, sin, dot, normalize, select,
-  normalView, normalViewGeometry, normalWorldGeometry, positionWorld, positionViewDirection, positionGeometry, positionLocal, normalLocal, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float, min, step } from 'three/tsl';
+  normalView, normalViewGeometry, normalWorldGeometry, positionWorld, positionViewDirection, positionGeometry, positionLocal, normalLocal, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float, min, step, frameId } from 'three/tsl';
 
 import { charUniforms } from '../render/materials';
 
@@ -116,7 +116,11 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   m.opacityNode = a0.add(ign.sub(0.5).mul(select(cap, float(0.25), mix(float(0.05), float(0.25), fine))).mul(a0.mul(a0.oneMinus()).mul(4).clamp(0, 1))).clamp(0, 1);
   // no alphaTest: with alpha to coverage three.js turns everything just over the test value fully solid (NodeMaterial.setupDiffuseColor),
   // which threw away every part-covered edge. A mask drops the empty texels; shadows keep the solid part
-  m.alphaTest = 0; m.alphaToCoverage = true; (m as N).maskNode = a0.greaterThan(0.02); (m as N).maskShadowNode = a0.greaterThan(0.4);
+  m.alphaTest = 0; m.alphaToCoverage = true; (m as N).maskNode = a0.greaterThan(0.02); solidMask = (m as N).maskNode;
+  // Ultra: no samples to share a pixel out among, but every frame is blended into the last ones (TRAA). A hair is there or not by a threshold
+  // that is another one each frame, and what the eye gets is the average (three's own alphaHash stands still: soft edges stayed dots)
+  const f = (frameId as N).mod(64).toFloat(), noise = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715)))).add(f.mul(0.61803399))); // (golden steps: each pixel runs evenly through the thresholds)
+  hashedMask = a0.greaterThan(noise.mul(0.96).add(0.03)); (m as N).maskShadowNode = a0.greaterThan(0.4);
   // ---- colour: strand tone, locks a shade apart, darker at the root and deep inside, single grey strands
   const id = t.b.add(streak.mul(0.42)).clamp(0, 1), w = mip.mul(0.14).add(0.05), temple = smoothstep(0.045, 0.062, P.x.mul(POS_SCALE).abs()).mul(smoothstep(0.05, 0.012, P.y.mul(POS_SCALE))).mul(smoothstep(-0.035, 0.015, P.z.mul(POS_SCALE))), g = uL.x.add(uL.w.mul(temple)).clamp(0, 1) as N, wg = w.mul(g.mul(7).clamp(0.1, 1)), /* (a few gray hairs are a few: a wide step made one in ten of them) */ gk = smoothstep(g.oneMinus().sub(wg), g.oneMinus().add(wg), id.mul(0.98)).mul(smoothstep(0, 0.03, g));
   const grey = select(cap, g, gk) as N, 
@@ -151,4 +155,5 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   return (mat = m);
 }
 /** Ultra draws without samples under a temporal AA: noise that changes each frame resolves there, coverage can't */
-export function setHairHashed(on: boolean) { const m = groomMaterial(); if ((m as any).alphaHash === on) return; (m as any).alphaHash = on; m.alphaToCoverage = !on; m.needsUpdate = true; }
+let solidMask: N = null, hashedMask: N = null, hashed = false;
+export function setHairHashed(on: boolean) { const m = groomMaterial(); if (hashed === on) return; hashed = on; (m as N).maskNode = on ? hashedMask : solidMask; m.alphaToCoverage = !on; m.needsUpdate = true; }
