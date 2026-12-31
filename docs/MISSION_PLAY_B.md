@@ -3,6 +3,23 @@
 Branch `claude/mission-play-74-b`, on the set of `claude/mission-play-74` a368d8d9 (see MISSION_PLAY.md). "Passed" means one single run with no skipped step, no
 jump, and every picture looked at and right.
 
+## Christmas Day runs (sets 8 and 9 with the fixes of this branch)
+
+The bot now photographs every spoken line in the page itself (`line_*.jpg`, `lines.jsonl` in a run's folder) and draws all through films and talks.
+
+| Mission | Run | Verdict |
+|---|---|---|
+| M17 | d17 (b5ca14fbb), docs/bot_runs/m17_d17 | Passed: 17 of 17 steps, no jump; quit and Continue in o7. Every picture looked at; both people in all six film shots. Retry was seen in an earlier run (a17), not in this one. Small: Tina's first line plays while Delphine is still walking up, from behind; Delphine's head tilts in one line (characters) Played again with the reworded lines (w17): 16 of 16, no jump, talks and film right. |
+| M14 | f14 (set of a99adf6fd without the chase change), docs/bot_runs/m14_f14 | Passed: 13 of 13 steps, no jump; quit and Continue in o5; every picture looked at. Retry after the lost fight seen in d14. Who is down lies there without his gun |
+| M16 | k16, docs/bot_runs/m16_k16 | Passed: no jump, every speaker in the picture, Whitlock's office drawn; the chase lost by standing still, Retry, then won. Retry sets him down where the step began, at the salon's door, 14 m from where he had waited. Quit and Continue seen in z16a, the other choice in h16 |
+| M20 | h20 | Passed: no jump; quit and Continue in o5; a real failure in o5b with Retry, then the chase won; film and call right. Small: Nick's two reading lines are said while he still walks up. Narrative has added a line for Lisle since (86548cf6e): that scene is to be looked at again Played again with the new lines (w20): complete, no jump, film right. |
+| M13 | r13, docs/bot_runs/m13_r13 | Passed: 14 of 14 in one run, no jump; Earl at his stand though a side job had begun on the way; seen by Wurtz in o6, Retry to the very spot, then the picture; quit and Continue in o7. Small: Delphine's face at Rita's bar is small and dim (Low) |
+| M22 | q22, burned branch b22 | Passed: no jump, quit and Continue in o9; Tina at the payphone, Nick's face during Lisle's call. The bot's one FAIL (o3, 'not in any room') is its own mistake: the pictures show the bar. No step can be lost except by death or arrest. Small: Rita half behind Delphine in one line, Ray partly behind a lamp post |
+| M15 | n15 | Ballroom, vault, ice house, the fight lost and retried, quit and Continue in o7: seen. Not yet: the drive behind the truck (bot and Retry changed, p15) |
+| M18 | r18, docs/bot_runs/m18_r18 | Passed: 17 of 17, no jump, quit and Continue in o6; Brannock, Yiannis and Delphine on the sidewalk, the photo taken. The lost fight with Retry was seen in c18. Small: in o10b the talk begins while Nick still walks out of the door, and its first two lines have no shot of their own |
+| M19 | n19, other choice p19 | Passed: 13 of 13 both times, no jump, quit and Continue in o4; cellar, shaft, hoist, switch and stair tower by the keys. No step can be lost except by death or arrest. Small, only in p19: a slab of the cellar before Teddy for one line, Vic's one line from behind |
+| M21 | q21, burned branch b21 | Passed: 17 of 17 and 16 of 16, no jump, quit and Continue in o7; Teddy's face at the copier and at the ledger. The lost fight with Retry was seen in p21. Small: Nick's first line at dinner from behind his head |
+
 ## Where a run begins
 
 `docs/bot_saves/before_M<n>_<wire|burned>.json`, made by `tools/gameplay/startSaves.cjs`. The missions before are NOT PLAYED in them: each was closed by the game's own
@@ -29,6 +46,12 @@ player stands 0.47 m up (on furniture, it seems) and the opponent on the floor. 
 | `main.ts` frameSpeaker | the lead turns to whom he talks with again (the line stood behind a comment) | yes |
 | `engine/sceneFrame.ts` | the camera shows the speaker from the side of its own shoulder | not yet |
 | `main.ts`, `CastStage.leadSpot` | a lead switched to in a room stands in it | not yet |
+| `interiors/runtime/Interiors.ts` letsThrough | a locked room lets out who is in it also where the room is one cell with only its name (M21's records) | not yet |
+| `interiors/runtime/Interiors.ts` cull | a room inside another is drawn (Whitlock's office) | yes, k16 |
+| `interiors/kit/Kit.ts` stair | the collision box of a stair rail ends at the foot of the flight | yes, probe |
+| `mission/MissionRuntime.ts` pursue | a truck that is to be driven behind waits until he is back in his own car, 180 s at most (M15 o7) | not yet |
+| `main.ts` cutTalk | a passer-by at a speaker's elbow is not drawn during the shot (M13, seen); no picture of him with the other: his face alone; his face to a wall: he takes a step round to the room | first yes, k13; others not yet |
+| `engine/CastStage.ts` | the payphone nearest to where the scene stands, not to the middle of the crossing (M22) | not yet |
 | `interiors/runtime/Interiors.ts` | a locked inner door opens for the job that needs the room, and from inside | not yet |
 
 On Low no lamp lights a person (`LAMP_SPOT_BUDGET.low` is 0), so night scenes are looked at on Medium.

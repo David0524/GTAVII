@@ -106,6 +106,8 @@ export class VendorProps {
   private emit<K extends keyof EventMap>(type: K, e: EventMap[K]) { this.listeners.get(type)?.forEach((cb) => (cb as (x: EventMap[K]) => void)(e)); }
 
   get count() { return this.items.size; }
+  /** goods lying about on this ground are gone (a film is made there) */
+  sweep(on: (x: number, z: number) => boolean) { this.goods = this.goods.filter((g) => { const p = g.body.translation(); if (!on(p.x, p.z)) return true; this.world.removeRigidBody(g.body); return false; }); }
   get liveGoods() { return this.goods.length; }
 
   // ------------------------------------------------------------------ sim sync
@@ -197,9 +199,8 @@ export class VendorProps {
       }
       if (it.steam) {
         const hot = it.view.open && !it.tipped;
-        const sp = it.object.localToWorld(_v.set(0, it.spec.h + 0.1, it.view.prop === 'cart_nuts' ? -0.38 : -0.2));
-        it.steam.darkness = 0;
-        it.steam.update(dt, sp, hot ? 4 : 0, new THREE.Vector3());
+        const sp = it.object.localToWorld(_v.set(0, it.spec.h + (it.view.prop === 'cart_nuts' ? 0.1 : 0.02), it.view.prop === 'cart_nuts' ? -0.38 : Math.random() < 0.5 ? -0.35 : 0.05));
+        it.steam.update(dt, sp, hot ? 7 : 0, new THREE.Vector3());
       }
     }
     // goods: write instances, fade and remove old ones
@@ -404,7 +405,7 @@ export class VendorProps {
       .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS);
     if (!spec.fixed) cd.setMass(spec.mass);
     const collider = this.world.createCollider(cd, body);
-    const steam = ['cart_hot_dog', 'cart_nuts', 'cart_coffee'].includes(v.prop) ? new Emitter(this.scene, 'smoke', 14) : null;
+    const steam = ['cart_hot_dog', 'cart_nuts', 'cart_coffee'].includes(v.prop) ? new Emitter(this.scene, 'steam', 14) : null;
     let bulb: Item['bulb'] = null;
     if (v.prop === 'cart_hot_dog' || v.prop === 'cart_nuts') {
       const mat = new THREE.MeshStandardNodeMaterial({ color: 0xfff2d0, emissive: 0xffc070, emissiveIntensity: 0, roughness: 0.2 });

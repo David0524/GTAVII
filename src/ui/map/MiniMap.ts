@@ -229,6 +229,7 @@ export class MiniMap {
     // ---- screen layer (DOM): pictograms upright, "new" rings, star, N, player
     const seenNow: string[] = [], rr = this.rangeM * 1.5, live = new Set<string>();
     for (const p of m.knownNear(f.x, f.z, rr)) {
+      if (p.front) continue; // a front with no door that works: on the big map only
       const [sx, sy] = toScreen(p.x, p.z);
       if (sx < -10 || sy < -10 || sx > W + 10 || sy > H + 10) continue;
       live.add(p.id);

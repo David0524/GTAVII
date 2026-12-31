@@ -11,6 +11,8 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 - `barks.shops` · years i pray for a: 40 (barks.shops[184])
 - `barks.shops` · years i've looked at feet: 40 (barks.shops[67])
 - `barks.shops` · years of dues: 22 (barks.shops[202])
+- `barks.shops` · years of long hair: 10 (barks.shops[239])
+- `barks.shops` · years with a flashlight: 9 (barks.shops[289])
 - `barks.sro` · years in  city: 50 (barks.sro[3])
 - `barks.sro` · years of them: 3 (barks.sro[63])
 - `barks.wholesaler` · years here: 30 (barks.wholesaler[96])
@@ -50,9 +52,10 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 
 Errors: 0
 
-Warnings: 5
+Warnings: 6
 - dlg.amb_street_fm_doorman:l1: unknown name 'Mr. Four-C'
 - dlg.amb_street_fm_doorman:l1: unknown name 'Mrs. Four-C'
+- dlg.m01_lobby:l4b: unknown name 'Miss Opal'
 - dlg.room_corwin_floor11_bathroom:l2: unknown name 'Mrs. Abel'
 - dlg.side_desk_requests_2:l2: unknown name 'Mrs. Abel'
 - barks.hells_kitchen[111]: unknown name 'Mrs. Doyle'

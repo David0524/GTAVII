@@ -40,28 +40,39 @@ export function carTalk(ray: Ray, c: P, at: P): P | null {
   const dx = at.x - c.x, dz = at.z - c.z, D = Math.hypot(dx, dz); if (D < 1) return null; const ux = dx / D, uz = dz / D, back = Math.min(NEAR_SPEAKER, D + 1.5);
   // from right beside the car it has to clear the bonnet: 2.6 m from its middle, else a step to the side is enough
   const aside = D - back < 2.6 ? 2.9 : 1.4; let best: P | null = null, top = 0;
-  for (const s of [1, -1]) for (const k of [1, 0.7, 1.4]) {
+  for (const s of [1, -1]) for (const k of [1, 0.7, 1.4, 0.4]) {
     const q = { x: at.x - ux * back - uz * aside * s * k, y: Math.max(c.y, at.y) + 1.75, z: at.z - uz * back + ux * aside * s * k }, vx = at.x - q.x, vz = at.z - q.z, V = Math.hypot(vx, vz), vy = at.y + 1.45 - q.y;
-    const L = Math.hypot(V, vy), free = ray(at.x, at.y + 1.45, at.z, -vx / L, -vy / L, -vz / L, L) ?? L, score = free / L - (k === 1 ? 0 : 0.05); if (score > top + 0.02) { top = score; best = q; }
+    const L = Math.hypot(V, vy), free = Math.min(...[0, 0.3, -0.3].map((o) => { const sx = at.x + vz / V * o, sz = at.z - vx / V * o, bx = q.x - sx, bz = q.z - sz, B = Math.hypot(bx, vy, bz); return (ray(sx, at.y + 1.45, sz, bx / B, -vy / B, bz / B, B) ?? B) / B * L; })) /* (all of him: a lamp post covered half of Delroy) */, score = free / L - (k === 1 ? 0 : 0.05); if (score > top + 0.02) { top = score; best = q; }
   }
   return top > 0.9 ? best : null;
 }
 const NEAR_SPEAKER = 4.6;
+/** And when the player answers from behind the wheel: his face through the windshield, from over the hood on the side of the one he speaks to (in M3 Teddy's lines ran
+ *  over a picture of Navarro). `eye`: his eyes, `fwd`: the way the car points (level). `ray` leaves his own car out. Null: something stands before the car. */
+export function driverTalk(ray: Ray, eye: P, fwd: { x: number; z: number }, to: { x: number; z: number }): P | null {
+  const side = Math.sign((to.x - eye.x) * -fwd.z + (to.z - eye.z) * fwd.x) || 1;
+  for (const [f, s] of [[2.4, 0.7], [2.4, -0.7], [2, 1.3], [2, -1.3]]) {
+    const dx = fwd.x * f - fwd.z * s * side, dz = fwd.z * f + fwd.x * s * side, L = Math.hypot(dx, 0.22, dz), room = L + 0.3;
+    if ((ray(eye.x, eye.y, eye.z, dx / L, 0.22 / L, dz / L, room) ?? room) >= room) return { x: eye.x + dx, y: eye.y + 0.22, z: eye.z + dz };
+  }
+  return null;
+}
 /** Where the camera looks when he has been set down somewhere (out of an elevator: a wall or the car's doors at his back): the way he faces, or as
  *  little off it as gives the lens room to have him in the picture. */
 /** `reach`: how far behind him the lens will hang (m) */
 export function arrivalYaw(ray: Ray, p: P, heading: number, reach = 3): number {
   let best = heading, top = -1;
   for (const k of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.57, -1.57, 2, -2, 2.6, -2.6]) {
-    const y = heading + k, arm = Math.min(...[-0.12, 0, 0.12].map((o) => ray(p.x, p.y + 1.45, p.z, Math.sin(y + o), 0.05, Math.cos(y + o), reach) ?? reach)), score = Math.min(3, arm) - Math.abs(k) * 0.35 - (arm > 1.2 ? Math.min(1, beside(ray, p, y, arm)) : 1.2);
+    const y = heading + k, arm = Math.min(...[-0.12, 0, 0.12].map((o) => ray(p.x, p.y + 1.45, p.z, Math.sin(y + o), 0.05, Math.cos(y + o), reach) ?? reach)), score = Math.min(3, arm) - Math.abs(k) * 0.35 - (arm > 1.2 ? Math.min(1, beside(ray, p, y, reach)) : 1.2);
     if (score > top + 0.05) { top = score; best = y; }
   }
   return best;
 }
 /** what stands at the sides of the lens, near enough to fill part of the picture: 0 for nothing, 0.4 for each of six looks that is blocked within 2.4 m
  *  (the opening gave the player a view whose left sixth was the pale column beside the lens) */
-function beside(ray: Ray, p: P, y: number, arm: number): number {
-  const r = arm - 0.15, x = p.x + Math.sin(y) * r + Math.cos(y) * 0.4, z = p.z + Math.cos(y) * r - Math.sin(y) * 0.4; let n = 0;
+function beside(ray: Ray, p: P, y: number, reach: number): number {
+  // the lens hangs over his shoulder, not behind his head: that line went past the column which stopped the other one, and ended right beside it
+  const sx = p.x + Math.cos(y) * 0.45, sz = p.z - Math.sin(y) * 0.45, r = (ray(sx, p.y + 1.55, sz, Math.sin(y), 0, Math.cos(y), reach) ?? reach) - 0.15, x = sx + Math.sin(y) * r, z = sz + Math.cos(y) * r; let n = 0;
   for (const a of [0.35, 0.6, 0.85, -0.35, -0.6, -0.85]) if (ray(x, p.y + 1.55, z, -Math.sin(y + a), 0, -Math.cos(y + a), 2.4) !== null) n++; return n * 0.4;
 }
 /** how far apart the lead and the other stand in the picture (tangent; to the right is plus), by a lens `r` behind the lead and `sh` over his right
@@ -82,6 +93,18 @@ export function frameSide(ray: Ray, p: P, at: P, yaw: number, bad: readonly numb
     if (score > top + 0.4) { top = score; best = q; } if (q.whole && q.lead && q.arm >= 2.4) break;
   }
   return best ?? look(ray, p, at, to, s * want(s));
+}
+
+/** A fight: the camera's yaw past the line to `at` from which he is in the picture beside the lead, free of walls, posts and the lead's back. Never farther round
+ *  than keeps him well inside the frame. Null: there is none, and the camera had better stay where it is than go looking for one. */
+export function fightSide(ray: Ray, p: P, at: P, yaw: number, bad: readonly number[] = [], sh = 0): number | null {
+  const dx = at.x - p.x, dz = at.z - p.z, to = Math.atan2(-dx, -dz), L = Math.hypot(dx, dz) || 1, now = Math.atan2(Math.sin(yaw - to), Math.cos(yaw - to)); let best: number | null = null, top = -1;
+  for (const a of [0.3, 0.42, 0.54, 0.66, 0.8]) for (const k of [a, -a]) {
+    if (bad.some((b) => Math.abs(b - k) < 0.2)) continue; const q = look(ray, p, at, to, k), r = Math.max(0.4, Math.min(q.arm, 2.8) - 0.2); if (!q.clear || q.arm < 0.9) continue;
+    const y = to + k, cam = { x: p.x + Math.sin(y) * r + Math.cos(y) * sh, z: p.z + Math.cos(y) * r - Math.sin(y) * sh }; if (hides(cam, p, at) || Math.abs(apartBy(L, k, sh, r)) < 0.12) continue;
+    const score = Math.min(2.4, q.arm) + (q.whole ? 0.6 : 0) - Math.abs(k - now) * 0.5; if (score > top) { top = score; best = k; }
+  }
+  return best;
 }
 
 /** a ray (flat, from x, z along ax, az; `hit`: what the walls gave) against thin upright things: metres to the first, else `hit` */

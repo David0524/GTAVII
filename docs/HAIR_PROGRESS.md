@@ -1,5 +1,23 @@
 # HAIR_PROGRESS
 
+## 30 December: the whole written cast looked at, 0.6-0.7 m, noon, High
+
+- Nick: stubble as single 2 mm hairs (4,712 triangles at 1 m, about 1,500 at 3 m, none beyond). Every hair moves with the skin at its root (`FaceRig.ride(mesh, from)`). The painted shadow under it is the faces chat's.
+- Sideburns on heads with grown hair: grown (`beard.ts`), placed from the measured front of the ear.
+- Claudette: cornrows, plaited row by row (`groom.ts` `rows`). 16,592 triangles close up.
+- Tightly coiled hair: atlas tile 7 is now small curls in loose tufts, always shown in true proportion; flat flakes are gone.
+- Light and red hair: darker strands and roots (`material.ts` `fair`); white hair is unchanged.
+- Sets: soft round curls. Balding men: a full ring above the ears. Hairline hairs are 13-28 mm and run into the hair behind.
+- Pictures: shots/hair/ C1, D1, E1, F1, G1-G3, N3.
+
+Known faults:
+- Anna and Tina (borrowed heads): the head's own blond hair is painted on the skin before the ear.
+- Manny: a few dark strands across the top of the ear.
+- Jimmy's moustache (older cards) has a saw-toothed edge.
+
+Not checked: WebGPU and Ultra for anything new in this list; frame time (no GPU here); wind seen in motion.
+
+
 Branch `claude/characters-74-hair` (from `claude/characters-74-faces` 43804e7d). Hair of the head only: brows, lashes and beards
 belong to the faces chat (`docs/FACES_PROGRESS.md`), hats and clothes to the first characters chat.
 

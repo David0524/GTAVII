@@ -45,20 +45,22 @@ export function buildCorwinShaft(s: ShaftCtx) {
   k.wall(stairX0 - 0.35, zl + 0.1, stairX1, zl + 0.1, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), 1, [{ s0: 0.35, s1: 0.35 + stairX1 - stairX0, y0: -0.05, y1: 2.1 }], { collide: false });
   k.box(bx1, yb, zl + 0.41, sx0, yb + 2.04, zl + 0.45, M.steel, { occlude: false }); k.box(bx1, yb, zl + 1.25, sx0, yb + 2.04, zl + 1.29, M.steel, { occlude: false }); k.box(bx1, yb + 2.0, zl + 0.41, sx0, yb + 2.04, zl + 1.29, M.steel, { occlude: false });   // the pit door's frame
   k.ceiling(stairX0 - 0.35, zl + 0.1, stairX1, zl + 4.3, 2.4, tint(M.ceilingPlaster, '#6a6458'));
-  k.stair((stairX0 + stairX1) / 2, zl + 0.15, 0, 1, stairX1 - stairX0, 0, yb, tint(M.concrete, '#6a665e'), { run: 0.25, rail: 'right', railMat: M.steel });
+  // (its first figure is the flight's right-hand edge: with the middle there it lay half beside its door, the rail across the doorway and a drop next to it)
+  k.stair(stairX1, zl + 0.15, 0, 1, stairX1 - stairX0, 0, yb, tint(M.concrete, '#6a665e'), { run: 0.22, rail: 'right', railMat: M.steel });
   k.at(yb, () => {
     // Gus's switch room: a wall of old knife switches and fuse boxes, a cot, a hot plate, a calendar
     for (let q = 0; q < 6; q++) { const z = zl + 1.6 + q * 0.5; bb(k, { x: x0 + 0.12, z, yaw: -Math.PI / 2 }, -0.2, 1.1, -0.06, 0.2, 1.6, 0.06, tint(M.paintGrey, '#5a5a50', { wear: 0.7 }), 0.01); k.tube([x0 + 0.2, 1.35, z - 0.1], [x0 + 0.2, 1.5, z + 0.05], 0.012, M.black, 4); }
     k.tube([x0 + 0.1, 1.7, zl + 1.4], [x0 + 0.1, 1.7, zl + 4.6], 0.03, GREASE, 6);
-    bb(k, { x: bx1 - 0.6, z: bz1 - 1.2, yaw: 0 }, -0.4, 0, -0.95, 0.4, 0.4, 0.95, tint(M.fabricOlive, '#4a4a32'), 0.03, { collide: 'cover' });
-    bb(k, { x: x0 + 0.6, z: bz1 - 0.4, yaw: 0 }, -0.3, 0, -0.25, 0.3, 0.8, 0.25, tint(M.woodDark, '#3a2e22'), 0.01, { collide: 'cover' });
-    k.cyl(x0 + 0.5, 0.8, bz1 - 0.4, 0.1, 0.06, M.steel, 10);
+    // the cot across the back wall: lengthwise it shut the way from the foot of the stair to the pit door
+    bb(k, { x: bx1 - 0.99, z: bz1 - 0.42, yaw: 0 }, -0.95, 0, -0.4, 0.95, 0.4, 0.4, tint(M.fabricOlive, '#4a4a32'), 0.03, { collide: 'cover' });
+    bb(k, { x: x0 + 0.31, z: bz1 - 0.4, yaw: 0 }, -0.29, 0, -0.25, 0.3, 0.8, 0.25, tint(M.woodDark, '#3a2e22'), 0.01, { collide: 'cover' });
+    k.cyl(x0 + 0.3, 0.8, bz1 - 0.4, 0.1, 0.06, M.steel, 10);
     k.artSlot('calendar', bx1 - 0.02, 1.6, zl + 3.5, 0.26, 0.39, -1, 0, undefined, undefined, 'int.corwin_gus_calendar');   // July 1974, 1-28 crossed off, 29 ringed
     D.litter(k, x0 + 0.3, zl + 0.5, bx1 - 0.3, bz1 - 0.3, 0, 20);
   });
   P.bareBulb(k, (x0 + bx1) / 2 + 0.3, zl + 2.8, -0.05, 0.9);
-  k.slot('gus', bx1 - 0.6, yb + 0.4, bz1 - 1.6, Math.PI);
-  k.marker('wait', bx1 - 0.6, yb + 0.4, bz1 - 1.2, "Gus's cot (M19: find Gus)");
+  k.slot('gus', bx1 - 0.3, yb, bz1 - 0.72, Math.PI, { pose: 'sit', seat: 0.42 });   // on the edge of his cot
+  k.marker('wait', bx1 - 0.7, yb + 0.4, bz1 - 0.5, "Gus's cot (M19: find Gus)");
   boilerRoom(s, base, yb, bdx0, bdx1);
   // ------------------------------------------------ the shaft
   const shaft = k.cell('interior.corwin_elevator_shaft', [sx0, yb, sz0, sx1, s.roofY, sz1], -1);
@@ -99,9 +101,10 @@ export function buildCorwinShaft(s: ShaftCtx) {
   k.box(sx0, fh - 0.05, sz0, sx0 + 0.5, fh, sz0 + 0.9, GREASE, { collide: true });   // the floor-2 sill ledge (a hoistway beam)
   rungs(fh, deadY + 2.4 + 0.6);
   rungs(deadY + 2.4, hatchY + 0.4);
-  k.traversal.push({ kind: 'ladder', a: [lx, yb, lz], b: [lx, fh, lz], w: 0.4, n: [1, 0], name: 'tv.corwin_shaft_ladder' });
-  k.traversal.push({ kind: 'ladder', a: [lx, fh, lz], b: [ex, deadY + 2.4, sz0 + 0.75], w: 0.4, n: [1, 0], name: 'tv.corwin_car_roof' });
-  k.traversal.push({ kind: 'ladder', a: [lx, deadY + 2.4, lz], b: [lx, hatchY, lz], w: 0.4, n: [1, 0], name: 'tv.corwin_shaft_upper' });
+  // b = where one stands after getting off (movement's Ladders.ts): the ledge at floor 2, the car's roof, the hatch's sill (the drop to the machine room's floor is the hatch mark's)
+  k.traversal.push({ kind: 'ladder', a: [lx, yb, lz], b: [sx0 + 0.25, fh, sz0 + 0.6], w: 0.4, n: [1, 0], first: 0.25, rung: 0.3, name: 'tv.corwin_shaft_ladder' });
+  k.traversal.push({ kind: 'ladder', a: [lx, fh, lz], b: [ex, deadY + 2.4, sz0 + 0.75], w: 0.4, n: [1, 0], first: 0.25, rung: 0.3, name: 'tv.corwin_car_roof' });
+  k.traversal.push({ kind: 'ladder', a: [lx, deadY + 2.4, lz], b: [sx0 - 0.4, hatchY, sz0 + 0.75], w: 0.4, n: [1, 0], first: 0.25, rung: 0.3, name: 'tv.corwin_shaft_upper' });
   k.traversal.push({ kind: 'hatch', a: [sx0 + 0.1, hatchY, zl + 0.8], b: [sx0 - 0.6, 4 * fh, zl + 0.8], w: 0.8, h: 0.9, n: [-1, 0], flags: 4, name: 'tv.corwin_machine_room' });
   k.marker('prop', ex, deadY + 2.4, sz0 + 0.75, 'the stalled car (engine cab at deadY while dead): its roof is the resting point');
   // the only light: a dead caged lamp per landing; the player's torch does the rest (narrative: heat, dark, dust)
@@ -117,12 +120,13 @@ export function buildCorwinShaft(s: ShaftCtx) {
     { x1: [{ s0: 0.35, s1: 1.15, y0: hatchY, y1: hatchY + 0.9 }], z0: [{ s0: 0.4, s1: 1.3, y0: my0, y1: my0 + 2.05 }] }, { trim: false });
   k.at(my0, () => {
     // the hoist machine: motor, gearbox, the drive sheave over the shaft wall, a brake drum; grease and drips
-    const hx = (mx0 + mx1) / 2 + 0.2, hz = mz0 + 1.5;
-    k.tube([hx - 0.6, 0.55, hz], [hx + 0.1, 0.55, hz], 0.32, tint(M.paintDarkGreen, '#2a3a2a', { wear: 0.7 }), 14);
-    bb(k, { x: hx + 0.45, z: hz, yaw: 0 }, -0.3, 0, -0.35, 0.3, 0.8, 0.35, tint(M.paintDarkGreen, '#2a3a2a', { wear: 0.7 }), 0.03, { collide: 'cover' });
-    k.tube([hx + 0.8, 0.95, hz - 0.18], [hx + 0.8, 0.95, hz + 0.18], 0.4, GREASE, 16);
-    k.collider({ c: [hx, 0.5, hz], h: [0.9, 0.5, 0.45], yaw: 0, cover: true });
-    k.cyl(hx, 0.001, hz + 0.6, 0.45, 0.005, { c: [0.1, 0.09, 0.08], pat: 17, p: 0, wear: 0.2 } as never, 12);
+    // lengthwise along the shaft wall, between the hatch and the switch: across the room it left 0.49 m, and the way from the hatch to the switch was over the top of it (M19)
+    const hx = mx1 - 0.5, hz = mz0 + 1.85;
+    k.tube([hx, 0.55, hz - 0.5], [hx, 0.55, hz + 0.05], 0.32, tint(M.paintDarkGreen, '#2a3a2a', { wear: 0.7 }), 14);
+    bb(k, { x: hx, z: hz + 0.3, yaw: 0 }, -0.35, 0, -0.27, 0.35, 0.8, 0.27, tint(M.paintDarkGreen, '#2a3a2a', { wear: 0.7 }), 0.03, { collide: 'cover' });
+    k.tube([hx - 0.18, 0.95, hz + 0.55], [hx + 0.18, 0.95, hz + 0.55], 0.33, GREASE, 16);
+    k.collider({ c: [hx, 0.5, hz + 0.17], h: [0.35, 0.5, 0.7], yaw: 0, cover: true });
+    k.cyl(hx - 0.55, 0.001, hz, 0.35, 0.005, { c: [0.1, 0.09, 0.08], pat: 17, p: 0, wear: 0.2 } as never, 12);
     // the controller: a slate board of relays and contactors behind a mesh guard
     k.box(mx0 + 0.02, 0.4, mz1 - 1.9, mx0 + 0.06, 2.2, mz1 - 0.3, tint(M.black, '#1e1e1a'), { occlude: false });
     for (let q = 0; q < 24; q++) k.box(mx0 + 0.06, 0.55 + Math.floor(q / 6) * 0.4, mz1 - 1.8 + (q % 6) * 0.25, mx0 + 0.14, 0.75 + Math.floor(q / 6) * 0.4, mz1 - 1.65 + (q % 6) * 0.25, tint(M.steel, '#8a8070'), { occlude: false });
@@ -130,7 +134,8 @@ export function buildCorwinShaft(s: ShaftCtx) {
     // MAIN POWER: the panel with the big knife switch thrown down (Prentiss's cut); the objective
     const px = mx1 - 0.05, pz = mz1 - 0.9;
     k.box(px - 0.15, 0.9, pz - 0.4, px, 2.0, pz + 0.4, tint(M.paintGrey, '#5a5a50', { wear: 0.6 }), { collide: true });
-    k.tube([px - 0.18, 1.25, pz], [px - 0.45, 1.0, pz], 0.025, M.black, 6);          // the handle, thrown down (off)
+    const OFF = { none: ['flag.corwin_power_restored'] }, ON = { all: ['flag.corwin_power_restored'] };   // the handle hangs down until the player throws it (M19 o2b), then it stands up
+    k.variant('main_power_off', OFF, () => k.tube([px - 0.18, 1.25, pz], [px - 0.45, 1.0, pz], 0.025, M.black, 6)); k.variant('main_power_on', ON, () => k.tube([px - 0.18, 1.25, pz], [px - 0.42, 1.52, pz], 0.025, M.black, 6));
     k.artSlot('notice', px - 0.16, 1.82, pz, 0.48, 0.24, -1, 0, undefined, undefined, 'int.corwin_main_power_sign');   // MAIN POWER / DANGER 600 V (enamel plate, 2:1)
     D.workLight(k, (mx0 + mx1) / 2, mz0 + 2.8, mH, 0.8, 0.0);                          // dead: the torch only, until the power is back
   });

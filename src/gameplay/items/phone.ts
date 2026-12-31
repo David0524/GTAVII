@@ -10,7 +10,7 @@ import type { Inventory } from './inventory';
  *    calls land in the answering service, so nothing is ever missed.
  */
 export const CALL_CENTS = 10, RING_RADIUS = 90, RING_TIME = 30;
-export interface Payphone { id: string; x: number; z: number; broken: boolean }
+export interface Payphone { id: string; x: number; z: number; broken: boolean; /** the room it hangs in, and its floor */ room?: string; y?: number }
 export interface PendingCall { id: string; lead: string; from: string; script?: string; ringing: string | null; t: number }
 export interface PhoneEvents extends Record<string, unknown> {
   ring: { phone: string; call: string; lead: string; x: number; z: number };
@@ -28,6 +28,13 @@ export class Phones extends Emitter<PhoneEvents> {
 
   add(p: Payphone) { this.phones.set(p.id, p); }
   setBroken(id: string, b: boolean) { const p = this.phones.get(id); if (p) p.broken = b; if (b) this.stopRinging(id); }
+  /** The one he can use from where he stands: a booth in the street within 2.5 m; one that hangs in a room only from right before it, inside (playtest: "Phone 10¢" at a coffee shop's door,
+   *  for the telephone behind the wall, in place of the door). */
+  inReach(p: readonly number[], indoors: boolean, ground: (x: number, z: number) => number): Payphone | null {
+    let best: Payphone | null = null, bd = Infinity;
+    for (const q of this.phones.values()) { if (q.broken || (q.room && !indoors)) continue; const d = Math.hypot(q.x - p[0], q.z - p[2]); if (d < bd && d < (q.room ? 1.2 : 2.5) && Math.abs(p[1] - (q.y ?? ground(q.x, q.z))) < (q.room ? 1.5 : 2.5)) { bd = d; best = q; } }
+    return best;
+  }
   nearest(x: number, z: number, max = Infinity) {
     let best: Payphone | null = null, bd = max;
     for (const p of this.phones.values()) { if (p.broken) continue; const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; best = p; } }

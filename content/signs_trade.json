@@ -1,0 +1,104 @@
+{
+  "_note": "Times Square's sex trade on its fronts, Broadway and Seventh, W 42nd to 47th, by hand (narrative). Words only: no pictures, no figures, nobody young. All names and titles invented. By the end of 1973 the city had closed most unlicensed massage parlors, so one is open, one is shut and one has a new name.",
+  "shops": [
+    {
+      "id": "shopsign.trade_the_peacock_row",
+      "sign": "THE PEACOCK ROW",
+      "trade": "adult movie house",
+      "adultsOnly": true,
+      "marquee": [
+        "OVERTIME FOR WANDA",
+        "THE NAUGHTY NOTARY",
+        "THE OFFICE CHRISTMAS"
+      ],
+      "under": "ADULTS ONLY · $3 · CONTINUOUS FROM 10 A.M."
+    },
+    {
+      "id": "shopsign.trade_the_little_midnight",
+      "sign": "THE LITTLE MIDNIGHT",
+      "trade": "adult movie house",
+      "adultsOnly": true,
+      "marquee": [
+        "TWO WIVES IN YONKERS",
+        "THE PLUMBER STAYED",
+        "HOTEL MANAGER NO. 9"
+      ],
+      "under": "ADULTS ONLY · TILL 4 A.M. · NO REFUNDS"
+    },
+    {
+      "id": "shopsign.trade_the_harlan_tiller",
+      "sign": "THE HARLAN TILLER",
+      "trade": "adult movie house, 124 W 43rd St (exteriors 4)",
+      "adultsOnly": true,
+      "marquee": [
+        "THE LANDLADY'S AFTERNOON",
+        "HUSBANDS BY THE HOUR"
+      ],
+      "under": "ADULTS ONLY · AIR-CONDITIONED · NOBODY KNOWS YOU HERE"
+    },
+    {
+      "id": "shopsign.trade_the_warm_towel",
+      "sign": "THE WARM TOWEL",
+      "trade": "massage parlor, open",
+      "adultsOnly": true,
+      "window": "MASSAGE · SAUNA · WALK UP",
+      "door": "ONE FLIGHT UP · $15 · ADULTS"
+    },
+    {
+      "id": "shopsign.trade_sweden_on_seventh",
+      "sign": "SWEDEN ON SEVENTH",
+      "trade": "massage parlor, shut by the city, lights off",
+      "adultsOnly": true,
+      "window": "SWEDISH MASSAGE. NOBODY IS SWEDISH",
+      "door": "CLOSED BY ORDER · TRY US MONDAY"
+    },
+    {
+      "id": "shopsign.trade_tranquil_acres",
+      "sign": "TRANQUIL ACRES",
+      "trade": "massage parlor that now calls itself a health club",
+      "adultsOnly": true,
+      "window": "HEALTH CLUB · MEN WELCOME",
+      "door": "NEW NAME · SAME STAIRS"
+    },
+    {
+      "id": "shopsign.trade_the_copper_garter",
+      "sign": "THE COPPER GARTER",
+      "trade": "go-go bar",
+      "adultsOnly": true,
+      "neon": [
+        "GO-GO",
+        "COCKTAILS"
+      ],
+      "door": "NO COVER. TWO-DRINK MINIMUM. BE NICE"
+    },
+    {
+      "id": "shopsign.trade_the_tall_heel",
+      "sign": "THE TALL HEEL",
+      "trade": "go-go bar",
+      "adultsOnly": true,
+      "neon": [
+        "DANCING",
+        "TILL 4"
+      ],
+      "door": "THEY DANCE. YOU SIT. THAT'S THE SHOW"
+    },
+    {
+      "id": "shopsign.trade_quarter_past",
+      "sign": "QUARTER PAST",
+      "trade": "peep arcade, beside MOVIES 25¢",
+      "adultsOnly": true,
+      "glass": [
+        "25¢ A LOOK",
+        "CHANGE INSIDE",
+        "YOU WERE NEVER HERE"
+      ]
+    }
+  ],
+  "handbills": [
+    "MASSAGE · 1 FLIGHT UP",
+    "LONELY? BRING $15",
+    "TAKE ONE. TELL NO ONE",
+    "FREE PASS · COSTS $2"
+  ],
+  "barkerBoard": "SHOW STARTS NOW. IT ALWAYS STARTS NOW"
+}

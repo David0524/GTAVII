@@ -1,8 +1,8 @@
 /**
  * World clock and calendar (narrative N1/N10, TIME.md). One game day ≈ 48 real minutes by default
  * (settings.dayLengthMinutes, UI-owned key). Pauses whenever the caller doesn't tick it (menus, cutscenes).
- * Dates run 1974-06-21 .. 1974-09-02, epilogue 1974-10-01. Free roam never pushes the date past
- * `nextPinnedDate` (the next dated story mission) until that mission starts (N10 date hold).
+ * Dates run 1974-06-21 .. 1974-09-02, epilogue 1974-10-01. The hour always runs; the date waits for a few days the story is tied to
+ * (content/calendar.json, world/calendar.ts), and nowhere else.
  *
  * Period detail: 1974 ran on year-round Daylight Saving Time (Emergency Daylight Saving Time Energy
  * Conservation Act, from 1974-01-06), so New York clocks were UTC-4 all summer.
@@ -15,8 +15,6 @@ export const worldClock = {
   weather: 'clear' as 'clear' | 'overcast' | 'rain',
   /** Game minutes per real second. 1440 / (48 * 60) = 0.5 by default; 0 freezes the clock. */
   scale: 1440 / (48 * 60),
-  /** Story date hold (N10): the day may roll over but the date never passes this until the mission starts. */
-  nextPinnedDate: null as string | null,
 };
 export const UTC_OFFSET_HOURS_1974 = -4; // EDT, year-round in 1974
 
@@ -26,6 +24,8 @@ export function onClock(ev: ClockEvent, cb: (c: typeof worldClock) => void) {
   (listeners.get(ev) ?? listeners.set(ev, new Set()).get(ev)!).add(cb);
   return () => listeners.get(ev)!.delete(cb);
 }
+/** may the date go on at midnight? (engine: the story's waiting days) */
+export const calendar = { passes: (_today: string): boolean => true };
 const emit = (ev: ClockEvent) => listeners.get(ev)?.forEach((cb) => cb(worldClock));
 
 export function addDays(date: string, n: number) {
@@ -46,16 +46,28 @@ export function advance(gameMinutes: number) {
   let m = before + whole;
   while (m >= 1440) {
     m -= 1440;
-    const next = addDays(worldClock.date, 1);
-    if (!worldClock.nextPinnedDate || next <= worldClock.nextPinnedDate) { worldClock.date = next; emit('day'); }
+    if (calendar.passes(worldClock.date)) worldClock.date = addDays(worldClock.date, 1); emit('day');
   }
   worldClock.minutes = m;
   if (Math.floor(m) !== Math.floor(before)) emit('minute');
   if (Math.floor(m / 60) !== Math.floor(before / 60)) emit('hour');
 }
 
+/**
+ * A night job stays in its night: an 18 minute mission is nine hours of this clock, and one begun at midnight met its last scene in broad
+ * daylight (M15). While `on` says so the running clock stops at 4 AM, before first light; sleep, waits and set hours are not held,
+ * nor is a job begun after half past four.
+ */
+export const nightHold = { on: (): boolean => false, until: 4 * 60 };
+
 /** Real-time tick. Call only while gameplay runs (not in menus/cutscenes). */
-export function tickClock(realSeconds: number) { if (worldClock.scale > 0) advance(realSeconds * worldClock.scale); }
+export function tickClock(realSeconds: number) {
+  if (!(worldClock.scale > 0)) return;
+  let add = realSeconds * worldClock.scale; const now = exactMinutes();
+  // (half an hour's grace: Continue is a minute past the hour before the job is running again, and it is still night at half past four)
+  if (now < nightHold.until + 30 && now + add > nightHold.until && nightHold.on()) add = Math.max(0, nightHold.until - now);
+  if (add > 0) advance(add);
+}
 
 /** Minutes until a given HH:MM (wraps to tomorrow). */
 export function minutesUntil(hhmm: string) {

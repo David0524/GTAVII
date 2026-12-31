@@ -8,7 +8,7 @@
  * Street names are normalised ("W 31st St" = "West 31st Street", "7th Ave" = "7th Avenue").
  */
 export interface StreetRec { n: string; p: number[] }
-export interface PlaceRec { id: string; name: string; at: string; between?: [string, string]; side?: string; kind?: string; /** the shop that is this place, if it is not named like it (loc.baek_wholesale is interior.seoul_star) */ interior?: string; discovery?: { via?: string[]; mission?: string; hiddenUntilIntroduced?: boolean; notify?: 'silent' | 'toast' } }
+export interface PlaceRec { id: string; name: string; at: string; /** its exact point (x, z), before any corner or block: a door in the middle of a front */ world?: [number, number]; between?: [string, string]; side?: string; kind?: string; /** the shop that is this place, if it is not named like it (loc.baek_wholesale is interior.seoul_star) */ interior?: string; discovery?: { via?: string[]; mission?: string; hiddenUntilIntroduced?: boolean; notify?: 'silent' | 'toast' } }
 export interface Resolved { x: number; z: number; name: string }
 
 export function normStreet(s: string): string {
@@ -40,6 +40,7 @@ export class Places {
     if (ref.startsWith('lm.')) { const l = this.landmarks.get(ref); return l ? { x: l.x, z: l.z, name: l.name } : this.miss(ref); }
     if (ref.startsWith('loc.')) {
       const p = this.places.get(ref); if (!p) return this.miss(ref);
+      if (p.world) return { x: p.world[0], z: p.world[1], name: p.name };
       const r = p.between ? this.midBlock(p.at, p.between, p.side) : this.intersection(p.at);
       return r ? { ...r, name: p.name } : this.miss(ref);
     }
@@ -102,6 +103,10 @@ export class Places {
       const q = closestOnPoly(b, a[i], a[i + 1]);
       if (q.d < best) { best = q.d; bx = onA ? a[i] : q.x; bz = onA ? a[i + 1] : q.z; }
     }
+    // a wide gap: the corner lies on the numbered street, whichever is named first. 'Broadway & W 34th St' was the end of Broadway at 33rd, a block short of
+    // 'W 34th St & Broadway' (M28: the march and Mrs. Pruitt stopped there)
+    const numbered = (q: string) => /\b\d+(st|nd|rd|th) St(reet)?\b/i.test(q);
+    if (best > 50 && best < 100 && !numbered(parts[0]) && numbered(parts[1])) return this.cross(`${parts[1]} & ${parts[0]}`);
     return best < 100 ? { x: bx, z: bz } : null;
   }
 

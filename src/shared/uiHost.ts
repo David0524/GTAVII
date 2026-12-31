@@ -188,6 +188,8 @@ export interface ActorHost {
   joint?(id: string, joint: string): [number, number, number] | null;
   /** Draw this body or not (it stands on the set either way). */
   show?(id: string, on: boolean): void;
+  /** Behind black before the first picture (on), and when it is over (off): everybody is drawn wherever the camera looks, so that their shaders are there. */
+  warm?(on: boolean): void;
   /** The body's skin tone ('#rrggbb'): a cutscene's face light is set for it. */
   skin?(id: string): string | undefined;
   /** Before the first frame: load the cast's cutscene (hero) detail (characters preloadCine), so the speaking cast draw at
@@ -315,12 +317,15 @@ export interface UiHost {
   witnesses?(): { id: string; x: number; y: number; z: number; state: 'heading' | 'calling'; to?: { kind: 'callbox' | 'payphone' | 'unit'; x: number; y?: number; z: number } }[];
   /** The set of the cutscene playing now, each frame (engine 506672a1 accepted): ambient pedestrians inside the set's
    *  radius or the camera-to-subject corridor are hidden (not despawned) so strangers don't stand in a scene; null clears. */
+  /** The street a whole film needs, from behind black before its first picture until it is over (null): carts, their sellers and lines, and street steam are
+   *  away from it, and come back when the player does not look. */
+  cutsceneGround?(g: import('./filmGround').FilmGround | null): void;
   cutsceneSet?(set: { center: { x: number; z: number }; radius: number; /** the player's first look after the film, lens to lead: kept clear from the last shot on */ landing?: [[number, number, number], [number, number, number]]; corridor: [[number, number, number], [number, number, number]];
     /** crowd 'marks' (a populated interior, oversight P1): people are hidden only within markRadius of the cast's marks
      *  (where each actor stands this frame) or in the corridor; seated, lying, booth and queue occupants only in the
      *  corridor or right on a mark. center/radius still hold traffic. Unset: everyone inside radius, as before. */
     crowd?: 'marks'; marks?: { x: number; z: number }[]; markRadius?: number } | null): void;
-  /** Story-state decor flags raised while a cutscene plays (interiors' variants, e.g. cine.m02_crullers: the bakery box on
+  /** Story-state decor flags raised while a cutscene plays (interiors' variants, e.g. cine.m02_box: the bakery box on
    *  the Corwin desk ledge); null clears them at the end. Transient: never written to the save. */
   cutsceneFlags?(flags: string[] | null): void;
   /** a talk on foot is running in cut shots (engine/talkShot.ts): the HUD keeps out of the faces */
@@ -337,6 +342,8 @@ export interface UiHost {
   drawnFrames?(): number;
   /** Shader programs still compiling/linking (main.ts links.pending()): the warm-up hold also lets go once few are left. */
   pendingLinks?(): number;
+  /** of them, those a film's own people wait for: they are invisible until then */
+  pendingCast?(): number;
   /** Set dressing for the cutscene playing now (engine 5ce60b10 accepted): placed at play, cleared at the end. */
   cutsceneProps?(props: import('../cinematics/schema').CutsceneProp[]): void;
   clearCutsceneProps?(): void;
@@ -378,9 +385,15 @@ export interface UiHost {
   cutsceneCast?(castIds: string[] | null): void;
   /** missionEnd's `canSkip`: restore as Retry does, then carry on from the objective after the one that kept failing. */
   skipObjective?(): void;
-  /** the player is ahead of the story: nothing of it is open before `date` (YYYY-MM-DD). Null: something is, or a job is on */
-  storyGap?(): { date: string; minutes: number; mission: string } | null;
-  /** "Later that week": move the calendar on to that day, to when the next job opens. Does nothing without a gap. */
+  /** the person or thing the step of the job asks for (feet, or as far under it as feet are under a head): a mark over it; null when he is near enough for the key */
+  talkMark?(): { x: number; y: number; z: number } | null;
+  /** turns no car can finish (sim); null while the streets are still loading */
+  deadTurns?(): { x: number; z: number; ix: number; iz: number; ox: number; oz: number }[] | null;
+  /** a place as content names it ('interior.corwin_lobby', 'W 41st St & 8th Ave') */
+  placeAt?(ref: string): { x: number; z: number } | null;
+  /** the player is ahead of the story: nothing of it is open before `date` (YYYY-MM-DD), `minutes`; `where` it goes on. Null: something is open, or a job is on */
+  storyGap?(): { date: string; minutes: number; mission: string; where?: string } | null;
+  /** "Later that week", "later this morning": move the clock on to when the next job opens. Does nothing without a gap. */
   skipToStory?(): void;
   /** Distance along a ray to the first wall, floor or building (static world only, not people or cars); null if clear.
    *  Cinematics pull the camera in front of whatever stands between it and the subject. */

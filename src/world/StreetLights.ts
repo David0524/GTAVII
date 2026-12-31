@@ -26,8 +26,9 @@ import { PoleSet, poleMatrices } from './streets/poleSet';
 import { FIELDS } from './streets/roadFields';
 import { islandDistance } from './streets/islands';
 import { frameUniform } from '../render/frameUniform';
+type FNode = THREE.Node<'float'>;
 
-export const streetLightUniforms = { lightsOn: frameUniform(0) };
+export const streetLightUniforms = { lightsOn: frameUniform(0), /** how much of a lamp's glare the eye sees against the sky: hardly any before sunset (weather) */ dark: frameUniform(1) };
 
 const AVENUE = /Avenue|Broadway|^(East|West) (14|23|34|42)(st|nd|rd|th) Street/;
 /** share of the avenues already converted to sodium by 1974 (whole avenues, by name) */
@@ -97,6 +98,9 @@ export function updateStreetLightShadows(g: StreetLightsGroup, cam: THREE.Vector
 
 /** the round bowl shows within this (m, plus the 3 m the camera may move before it is looked at again), on at most this many lamps */
 const BOWL_NEAR = 33, BOWL_CAP = 32;
+/** how much of the way from the eye to its lamp the glare stands: half a meter short of it. Everything in view space is multiplied by this, never the depth alone. For the shader and for numbers (tests) */
+export function glareScale(depth: FNode): FNode; export function glareScale(depth: number): number;
+export function glareScale(depth: FNode | number) { return typeof depth === 'number' ? 1 - 0.5 / Math.max(depth, 1) : float(1).sub(float(0.5).div(max(depth, 1))); }
 /** the round bowl's plain stand-in, lying wholly inside it */
 export function farBowlGeometry(): THREE.BufferGeometry { return new THREE.SphereGeometry(0.97, 5, 2, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(0.165, 0.11, 0.36).translate(0, HEAD_Y + 0.1, -HEAD_OUT); }
 export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
@@ -126,10 +130,12 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   const view = cameraViewMatrix.mul(vec4(gPos, 1));
   const dist = max(view.z.negate(), 0.1);
   const size = float(1.6).add(dist.mul(0.012));
-  glareMat.vertexNode = cameraProjectionMatrix.mul(vec4(view.xy.add(positionGeometry.xy.mul(size)), view.z.add(0.5), 1));
+  // half a meter nearer, out of its own bowl, ALONG the line of sight: moved in depth alone it slid off its lens, up to 26 cm away from the picture's middle (until 30 December 2026)
+  const near = glareScale(view.z.negate());
+  glareMat.vertexNode = cameraProjectionMatrix.mul(vec4(view.xy.add(positionGeometry.xy.mul(size)).mul(near), view.z.mul(near), 1));
   const r = length(uv().sub(vec2(0.5, 0.5))).mul(2);
   const glow = exp(r.mul(r).mul(-28)).add(exp(r.mul(r).mul(-5)).mul(0.22)).mul(clamp(float(1).sub(r), 0, 1));
-  glareMat.colorNode = vec3(lampColor).mul(glow).mul(on).mul(1.6);
+  glareMat.colorNode = vec3(lampColor).mul(glow).mul(on).mul(1.6).mul(streetLightUniforms.dark);
   const glare = new THREE.InstancedMesh(glareGeo, glareMat, n);
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
@@ -140,7 +146,7 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
     bowls.setMatrixAt(i, m); glare.setMatrixAt(i, m);
     const c = pt.sodium ? SODIUM_RGB : MERCURY_RGB; colors.set([c.r, c.g, c.b], i * 3);
     jitters[i] = lamps[i].jitter;
-    gp.set([lamps[i].x, lamps[i].y + 0.02, lamps[i].z], i * 3);
+    gp.set([lamps[i].x, lamps[i].y + 0.045, lamps[i].z], i * 3); // the middle of the bowl
   });
   for (const mesh of [bowls, glare]) {
     mesh.geometry.setAttribute('lampColor', new THREE.InstancedBufferAttribute(colors, 3));

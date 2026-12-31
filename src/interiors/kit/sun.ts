@@ -18,7 +18,9 @@ export function sunPatches(k: Kit) {
     if (p.b !== -1 || p.a < 0) continue;
     const cell = k.cells[p.a]; if (!cell || cell.variant || cell.outdoor) continue;
     const ys = p.pts.map((q) => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), floorY = cell.box[1];
-    const sill = y0 - floorY, top = y1 - floorY;
+    let sill = y0 - floorY, top = y1 - floorY, side = 0;
+    // a glazed street door lets the sun in through its upper panel (Kit.door: glass from 42% of the leaf up), inside its stiles
+    if (sill < 0.25) { const m = [0, 2].map((a) => (Math.min(...p.pts.map((q) => q[a])) + Math.max(...p.pts.map((q) => q[a]))) / 2), d = k.doors.find((q) => q.street && q.glazed && Math.abs(q.hinge[1] - y0) < 0.3 && Math.hypot(q.hinge[0] - m[0], q.hinge[2] - m[1]) < q.w + 0.4); if (d) { sill = d.h * 0.42 + 0.1; top = Math.min(top, d.h - 0.12); side = 0.1; } }
     if (sill < 0.25 || top - sill < 0.5 || sill > 3) continue;   // doors (they start at the floor) and clerestories are skipped
     // the bottom edge: the two lowest corners
     const bot = [...p.pts].sort((a, b) => a[1] - b[1]).slice(0, 2);
@@ -39,7 +41,7 @@ export function sunPatches(k: Kit) {
     };
     const D = Math.min(5, reach(cx, cz, nx, nz) - 0.02), sP = Math.min(W / 2 + 3, reach(cx, cz, lx, lz) - 0.02), sN = Math.min(W / 2 + 3, reach(cx, cz, -lx, -lz) - 0.02);
     if (D < 0.3 || sP + sN < 0.4) continue;
-    const mat = { c: [1, 1, 1], pat: Pat.SunPatch, p: W / 2, wear: 0, e: Math.floor(top * 100) * 10 + sill } as unknown as Mat;
+    const mat = { c: [1, 1, 1], pat: Pat.SunPatch, p: W / 2 - side, wear: 0, e: Math.floor(top * 100) * 10 + sill } as unknown as Mat;
     const mb = (cell.sun ??= new MeshB());
     const o: [number, number, number] = [cx - lx * sN + nx * 0.02, floorY + 0.024, cz - lz * sN + nz * 0.02];
     mb.quad(o, [lx * (sN + sP), 0, lz * (sN + sP)], [nx * D, 0, nz * D], [nx, 0, nz], mat, 99, [-sN, 0.02]);

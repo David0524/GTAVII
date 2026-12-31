@@ -92,14 +92,14 @@ for id, name, trade, where, sign in [
     ("papadakis", "Papadakis Pelts", "Fur skins dealer", "W 29th St & 7th Ave", "PAPADAKIS PELTS · MINK · FOX · PERSIAN"),
     ("zissis", "Zissis Cold Storage", "Fur storage", "W 28th St & 8th Ave", "ZISSIS · FUR COLD STORAGE · BONDED"),
     ("velvet_moon", "The Velvet Moon", "Grindhouse cinema", "W 42nd St, 7th–8th Aves", "VELVET MOON · 3 FEATURES · CONTINUOUS · $1"),
-    ("orbit", "The Orbit Lounge", "Bar", "8th Ave & W 41st St", "ORBIT LOUNGE · COCKTAILS"),
+    ("orbit", "The Re-Entry Lounge", "Bar", "8th Ave & W 41st St", "RE-ENTRY LOUNGE · COCKTAILS"),
     ("mr_lucky", "Mr. Lucky's Lunch", "Lunch counter", "8th Ave & W 41st St", "MR. LUCKY'S LUNCH · HOT DOGS · PAPAYA DRINK"),
     ("ludwick", "Ludwick Opticians", "Optician", "Madison Ave & E 25th St", "LUDWICK OPTICIANS · EYES EXAMINED"),
     ("penny_lantern", "The Penny Lantern Diner", "Diner", "W 23rd St & 9th Ave", "PENNY LANTERN DINER · BREAKFAST ALL DAY"),
     ("krause", "Krause Hardware", "Hardware store (Gus's)", "6th Ave & W 31st St", "KRAUSE HARDWARE · KEYS MADE · FANS IN STOCK")]:
     biz(f"biz.{id}", name, trade, where, "Ambient shopfront for signage variety.", [sign], BATCH, story=False)
 for id, name, trade, where, sign in [
-    ("botanica", "Botánica San Lázaro", "Botanica (religious goods)", "8th Ave & W 25th St", "BOTÁNICA SAN LÁZARO · HIERBAS · VELAS"),
+    ("botanica", "Botánica Siete Velas", "Botanica (religious goods)", "8th Ave & W 25th St", "BOTÁNICA SIETE VELAS · HIERBAS · SANTOS"),
     ("bodega_25", "Bodega La Esquina", "Bodega", "8th Ave & W 25th St", "BODEGA LA ESQUINA · CAFÉ · CERVEZA FRÍA"),
     ("pawn_8th", "Eighth Avenue Loan Office", "Pawnshop", "8th Ave & W 37th St", "LOANS · 8TH AVE LOAN OFFICE · WE BUY GOLD"),
     ("cormorant", "The Cormorant", "Grindhouse cinema (ex-legit house)", "W 42nd St, 7th–8th Aves (north side)", "CORMORANT · KUNG FU · HORROR · CONTINUOUS"),

@@ -112,10 +112,10 @@ W("cast_service.json", {"_note": "Service-tier characters for systems (precincts
 
 # ------------------------------------------------------------------ items: weapons (invented makers), ammo, consumables, keys, evidence
 weapons = {"_note": "Invented makers and models by tier (street / service / quality). No real makers, models or trademarks. Stats are Gameplay's; narrative gives names, period price, flavour and where it's found. No functional or instructional detail (content rule 6).",
- "makers": [{"name": n, "check": WEAK} for n in ["Hartwell Arms", "Ferrante Arms", "Lyle-Brandt", "Akers", "Halvorsen", "Boone", "Delacroix"]],
+ "makers": [{"name": n, "check": WEAK} for n in ["Hartwell Arms", "Ferrante Arms", "Lyle-Brandt", "Akers", "Halvorsen", "Tuckett", "Delacroix"]],
  "weapons": [
   {"id": "item.akers_25_vestpocket", "name": "Akers .25 “Vestpocket”", "tier": "street", "class": "pocket pistol", "price": 25, "where": ["fences", "the Deuce (street sale)"], "flavour": "Fits in a sock. Misses in a sock."},
-  {"id": "item.boone_22_parlor", "name": "Boone .22 “Parlor”", "tier": "street", "class": "small revolver", "price": 30, "where": ["pawnshops"], "flavour": "Grandfather's target gun, pawned twice."},
+  {"id": "item.boone_22_parlor", "name": "Tuckett .22 “Parlor”", "tier": "street", "class": "small revolver", "price": 30, "where": ["pawnshops"], "flavour": "Grandfather's target gun, pawned twice."},
   {"id": "item.mercer_38_pocketbook", "name": "Halvorsen .38 “Pocketbook”", "tier": "street", "class": "snub-nose revolver", "price": 45, "where": ["fences", "Delphine's bag (start of game)"], "flavour": "Delphine's. Five shots, short barrel, heavy for its size."},
   {"id": "item.revolver_service", "name": "Hartwell .38 “Patrolman”", "tier": "service", "class": "service revolver", "price": 110, "where": ["M7 (Mayhew returns Teddy's)", "the gun shop on W 38th St"], "flavour": "Six shots, four-inch barrel. Teddy's old service piece, oiled by Mayhew for two years."},
   {"id": "item.ferrante_12_farmhand", "name": "Ferrante 12-gauge “Farmhand”", "tier": "service", "class": "pump shotgun", "price": 95, "where": ["the gun shop", "the Carriers' garage (looted)"], "flavour": "Built for Ohio barns, sold on Ninth Avenue."},
@@ -178,7 +178,7 @@ shops = {"_note": "Shops and 1974 prices (narrative content; Gameplay builds the
   {"id": "shop.krause_hardware", "biz": "biz.krause", "type": "hardware", "sells": ["item.crowbar", "item.tire_iron", "item.candles", "flashlight $3", "bolt cutters $9", "fan $16"]},
   {"id": "shop.newsstand_herald", "name": "Herald Square newsstand", "at": "W 34th St & Broadway", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "street map 50¢", "chewing gum 10¢"], "check": GEN},
   {"id": "shop.drugstore_34", "name": "All-night drugstore", "at": "W 34th St & 7th Ave", "type": "drugstore", "sells": ["item.first_aid", "item.aspirin", "item.film_pack"], "check": GEN},
-  {"id": "shop.liquor_9th", "name": "Ninth Avenue Wines & Liquors", "at": "W 38th St & 9th Ave", "type": "liquor", "sells": ["bottle of rye $4.50", "bottle of wine $2.50", "item.ice"], "check": GEN},
+  {"id": "shop.liquor_9th", "name": "Bent Cork Wines & Liquors", "at": "W 38th St & 9th Ave", "type": "liquor", "sells": ["bottle of rye $4.50", "bottle of wine $2.50", "item.ice"], "check": GEN},
   {"id": "shop.gun_shop_38", "name": "Wexler Sporting Arms", "at": "W 38th St & 8th Ave", "type": "guns", "sells": ["item.revolver_service", "item.ferrante_12_farmhand", "item.hartwell_30_longshot", "ammo"], "check": WEAK, "note": "A licensed dealer; New York's strict permit law is flavor (a permit card is needed)."},
   # counters keyed by interiors' markers (UI/interiors ask, 10 Dec)
   {"id": "shop.newsstand_herald_mezz", "name": "Herald Square station newsstand", "at": "interior.herald_sq_station", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "candy bar 15¢", "chewing gum 10¢"], "check": GEN},
@@ -242,7 +242,7 @@ W("economy.json", {"_note": "Free-roam money (user: 'Make sure there's a way for
   {"id": "econ.fences", "who": "The Eighth Avenue Loan Office; Marty the fence (invented, W 39th & 9th)", "where": ["biz.pawn_8th", "W 39th St & 9th Ave"], "pays": "30–50% of value", "wants": "a weekly want list: watches, radios, a fur (!), cameras"},
   {"id": "econ.chop_shop", "who": "The Dyer Avenue Dukes' chop shop", "where": "W 36th St & 9th Ave (garage)", "pays": "$100–600 per car on the weekly list", "note": "Car theft is Gameplay's system; narrative gives the list and the owner, 'Cuffs' Delaney (invented)."},
   {"id": "econ.numbers", "who": "char.earl_poole", "where": "loc.poole_shine", "pays": "runner pay $10 a day; the street number is the last three digits of the track handle printed in the paper (no legal daily number until 1980)", "links": "activity.numbers_slips"},
-  {"id": "econ.otb", "name": "Eighth Avenue Teletrack", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
+  {"id": "econ.otb", "name": "Eighth Avenue Telehoof", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
   {"id": "econ.card_games", "where": ["Kafeneio Kastoria (tavli and cards)", "the Shamrock Rail back room (poker, cops)", "a pool hall over a W 40th St storefront (invented: Corner Pocket Billiards)"], "pays": "stake-based"},
   {"id": "econ.fight_cards", "where": "Madison Square Garden (invented fighters)", "pays": "bets; Teddy can work the door", "fighters": ["'Iron' Eddie Mallory", "Benny 'The Bell' Okoro", "Ray 'Sailor' Dempster", "Luis 'Cha-Cha' Ortiz"]},
   {"id": "econ.businesses_for_sale", "items": [
@@ -333,8 +333,11 @@ pool("barks.police_radio", "Dispatch ('Central') and car chatter: the main heat 
  ("heat4", "urgent", "Central: sawhorses at {avenue} and {street}. Nobody in or out."),
  ("heat5", "urgent", "Central to all precincts, all units: Midtown is closed. Every car. Every man."),
  ("heat5", "grave", "Central: the captain's on the air. Find this one. I don't care how."),
- ("pursuit_foot", "breathless", "Car six, on foot! He's going {direction} on {street}! Over the fence!"),
- ("pursuit_foot", "breathless", "Central, I lost him on the roofs. He's up top somewhere. Send a car to {street}."),
+ ("pursuit_fence", "breathless", "Car six, on foot! He's going {direction} on {street}! Over the fence!"),
+ ("pursuit_roof", "breathless", "Central, I lost him on the roofs. He's up top somewhere. Send a car to {street}."),
+ ("pursuit_foot", "breathless", "Central, foot pursuit, {street}! This one runs like the rent's due!"),
+ ("pursuit_foot", "breathless", "On foot, {street}! Lost my hat, Central! Not the suspect. Just the hat!"),
+ ("pursuit_foot", "breathless", "I'm on foot, {street}! This one's younger than me, Central! Send somebody younger!"),
  ("pursuit_car", "urgent", "Car eleven in pursuit, {carColor} {carType}, {direction} on {avenue}! Clear the crossings!"),
  ("pursuit_car", "urgent", "He went the wrong way on {street}! Wrong way! Central, warn the sector!"),
  ("responding", "flat", "Car one-four responding. Two minutes."),

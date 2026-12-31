@@ -24,3 +24,6 @@ export function buildingAt(x: number, z: number, y = 0) { return load().B.find((
 export function groundAt(x: number, z: number) { const k = load().G.filter((q) => inside(x, z, q.r)).map((q) => q.k); return k.includes(GroundKind.Sidewalk) ? 'sidewalk' : k.includes(GroundKind.Plaza) ? 'plaza' : k.includes(GroundKind.Park) ? 'park' : k.includes(GroundKind.Road) ? 'road' : null; }
 /** metres to the nearest wall */
 export function wallDistance(x: number, z: number) { let d = Infinity; for (const { r, m } of load().B) if (m < 2.5) for (let i = 0; i < r.length; i++) { const [a, b] = [r[i], r[(i + 1) % r.length]], ex = b[0] - a[0], ez = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez || 1))); d = Math.min(d, Math.hypot(x - a[0] - ex * t, z - a[1] - ez * t)); } return d; }
+
+/** a building's outline as interiors' worker hands it to the room builder (x, z, x, z, ..): rooms on upper floors are fitted into it, and stand elsewhere without it */
+export function outlineOf(id: number): number[] | null { const b = load().B.find((q) => q.id === id); return b ? b.r.flat() : null; }

@@ -101,10 +101,10 @@ S("dlg.m11_tina", "M11 o3. Royal Cafeteria. Tina picks at pie and won't look up.
   (LON, "smooth", "Del, baby. A bank needs a guard. I'm offering to be the guard."),
   (D, "cold", "Rule seven: nobody guards my money but me. Excuse me."),
   (D, "inner", "Lose him in the crowd at Seventh, then double back. Ray Bauer has an arcade."))
-S("dlg.m11_bauer", "M11 o5. Bauer's office above the arcade. Fluorescent hum. Bauer sweats.",
-  (BAU, "nervous", "Del! Ha! Running from Lonnie? Everybody runs from Lonnie. Sit, sit."),
+S("dlg.m11_bauer", "M11 o5. The arcade's doorway on 42nd Street, pinball and cold air behind him. Bauer sweats.",
+  (BAU, "nervous", "Del! Ha! Running from Lonnie? Everybody runs from Lonnie. In the doorway, quick."),
   (BAU, "nervous", "I sell quarters. What people watch for a quarter is between them and God."),
-  (D, "cool", "You're sweating, Ray. Sixty degrees in here. I count two drops. Three."),
+  (D, "cool", "You're sweating, Ray. The cold air's right behind you. I count two drops. Three."),
   (BAU, "low", "Somebody downtown keeps asking about Wurtz. Asking me. Why me?"),
   (D, "cool", "Maybe because you answer, Ray. Every time. I've kept count."),
   (BAU, "nervous", "Legit. That's the word. I'm gonna be so legit you'll be bored."))
@@ -210,7 +210,8 @@ S("dlg.m15_ballroom", "M15 o1. Hotel Pennsylvania ballroom, a furriers' trade di
   (N, "expansive", "I am a beaver. You are all beavers. We work. Somebody else gets warm."),
   (KAL, "cutting", "Niko, the lights. Even the hotel is losing faith in you."),
   (N, "joking", "The lights are applauding, Stavros. In Morse code."),
-  (N, "alarmed", "…The lights are applauding all over Thirtieth Street. Excuse me."))
+  (N, "alarmed", "…The lights are applauding all over Thirtieth Street. Excuse me."),
+  (KAL, "cutting", "Go, Niko. I'll finish your chicken. One of us should get something out of tonight."))
 S("dlg.m15_compressors", "M15 o4. Varelas vaults, emergency lantern. Yiannis with a thermometer. Silence where the hum should be.",
   (YIA, "urgent", "Compressors stopped twenty minutes ago. Forty-one degrees. Climbing."),
   (N, "urgent", "How long before damage?"),
@@ -226,6 +227,11 @@ S("dlg.m15_ice_house", "M15 o6. The ice house, W 37th St & Ninth. Steam off the 
   (N, "charming", "My friend, my brother. All the ice you have. In Kastoria we'd call this a dowry."),
   (N, "charming", "Three thousand, cash, and your wife gets a fox stole in October. Wholesale."),
   (N, "low", "Five minutes ago I was at a banquet. Now I'm buying ice. America."))
+S("dlg.m15_ice_drive", "M15 o7, half way. Nick alone in his car on Ninth Avenue, the ice truck behind him. It plays while he drives.",
+  (N, "low", "Slowly, my friend. Every hole in this street costs me a block of ice."),
+  (N, "low", "There. The lights stop, like somebody drew a line with a pencil. We live under the line."),
+  (N, "grim", "Three thousand dollars, dripping down Ninth Avenue. I can hear it from here."),
+  (N, "inner", "They gave me their coats and I promised them winter. In July. So. I bring it by truck."))
 S("dlg.m15_teddy_at_door", "M15 o8. Vault loading dock, W 30th St, after midnight. Ice steaming. A man in a tan sport coat at the door.",
   (T, "flat", "Mr. Varelas? Mayhew sent me. The lieutenant wants a second envelope this month."),
   (N, "incredulous", "Tonight? Look around you. I'm wet to the elbow, I'm buying ice by the ton."),
@@ -287,8 +293,8 @@ S("dlg.m17_agent", "M17 o2. The papered window on W 37th. A rental agent with a 
   ("npc.rental_agent", "smooth", "Then I'm afraid it's no. Have a nice day, miss."),
   (D, "inner", "Rule ten: when the clerk says no, find the man who owns the clerk."))
 S("dlg.m17_two_bankers", "M17 o4. Nick's penthouse office. Delphine across the desk. Two bankers, one table.",
-  (N, "charming", "Miss Moore. My agent says you're persistent. My agent is right."),
-  (D, "brisk", "Twenty women. Five dollars a week. Seven years. Not one default."),
+  (N, "charming", "Miss Moore. My agent says you work on Eighth Avenue."),
+  (D, "brisk", "I do. Your agent knows the way. Twenty women, five a week, seven years. Not one default."),
   (N, "impressed", "Seven years without a default. My bank should hire you."),
   (D, "cool", "Your bank wouldn't let me in the door, Mr. Varelas. Neither would your agent."),
   (N, "honest", "Then we have something in common. My bank won't let me in the door either."))
@@ -385,6 +391,7 @@ S("dlg.m20_meeting", "M20 o3. Lisle's conference room. Augie, Villalba, Wurtz in
   (N, "startled", "Every hotel?"),
   (WUR, "amused", "The Commission was weather. Weather passes. Paperwork's climate. Right, counselor?"),
   (LIS, "soft", "Notwithstanding the lieutenant's metaphors. Yes. Every hotel."),
+  {"id": "l6b", "speaker": LIS, "emotion": "soft", "text": "And two theaters on Forty-Second. They pay best. We don't discuss what's playing."},
   L("l7", LIS, "soft", "And your fee, Nicholas. Six thousand. For the use of the name."))
 S("dlg.m20_washroom", "M20 gated stealth variant (o4s/o5s bluff). Nick, caught in Lisle's corridor. The choice decides resolveBluff(ok): 'washroom' or 'Marjorie' pass; 'wandering' fails.",
   ("npc.office_lunch_crowd", "suspicious", "Mr. Varelas? The meeting's that way. Can I help you find something?"),
@@ -436,7 +443,7 @@ S("dlg.m21_marjorie", "M21 o3 (wire branch). Lisle's building lobby. Marjorie Ke
   (MAR, "flat", "He never set up my pension. People forget the people who type."))
 S("dlg.m21_delroy", "M21 o3b (burned branch). Delroy's cab idling on W 37th.",
   (DEL, "easy", "Night man's a drinker. Nine-oh-five he goes to the deli for 'coffee.' Twenty minutes."),
-  (DEL, "easy", "Freight stairs come out on Thirty-Seventh. I'll be here. Meter off."),
+  (DEL, "easy", "Freight stairs come out on Thirty-Sixth. I'll be here. Meter off."),
   (T, "warm", "How do you know his habits?"),
   (DEL, "wry", "I drive Lisle weekends. I wait out front a lot. Man tips like a tax collector."))
 S("dlg.m21_dinner", "M21 o5. (Nick.) The Iron Gate. Lisle checks his watch. Nick orders another course.",
@@ -458,7 +465,8 @@ S("dlg.m21_steal", "M21 o8b (burned branch). Lisle's office, lamplight. Teddy li
   (T, "inner", "Whoever holds this owns the Tenderloin. Tonight that's me."))
 S("dlg.m21_bernard", "M21 o10. Corwin lobby, midnight. Bernard reads with a magnifying glass. Hollis's radio plays softly.",
   (BER, "precise", "Notwithstanding. Heretofore. Consideration. It's him. Every page is his voice."),
-  (BER, "grave", "Twenty hotels, Mr. Arce. Ours is page nine. Mrs. Pruitt is a 'unit'."),
+  {"id": "l1b", "speaker": BER, "emotion": "dry", "text": "Twenty hotels. Two theaters. One massage parlor. He filed it under Health."},
+  (BER, "grave", "Ours is page nine, Mr. Arce. Mrs. Pruitt is a 'unit'."),
   (ODE, "steady", "Then we're not a unit. We're a page. Pages can be read in court."),
   (T, "quiet", "And the first page is Carl's. And mine. I was in the car."))
 

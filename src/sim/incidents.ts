@@ -163,6 +163,10 @@ export class Incidents {
   private tickIncident(inc: Incident) {
     const S = this.S, el = S.t - inc.t0;
     const gone = !inc.a.alive || !inc.b.alive || inc.a.state !== 'incident' || inc.b.state !== 'incident';
+    if (inc.phase < 9 && !gone && S.react && inc.drivers.some((p) => p.alive && p.state !== 'act' && p.rk === 'shot')) { // (shots: they run; their cars stand there till they come back for them)
+      for (const v of [inc.a, inc.b]) { const p = inc.drivers.find((q) => (q as any).incidentCar === v.id); S.react.leftCar(v, p?.id ?? -1); if (p && p.alive && p.state === 'act') { p.goal = null; if (!p.rk) p.state = 'walk'; } }
+      S.emit('fenderBenderEnd', { incident: inc.id, x: inc.x, z: inc.z }); inc.phase = 9; return;
+    }
     if (inc.phase === 0 && el > 5) { inc.phase = 1; for (const p of inc.drivers) this.act(inc, p, 'argue'); this.bystander(inc.x, inc.z, 'barks.fender_bender', inc.drivers); }
     if (inc.phase === 1 && el > 14) {
       inc.phase = 2;

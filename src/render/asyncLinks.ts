@@ -17,6 +17,8 @@ import * as THREE from 'three/webgpu';
  *      only once complete; WebGPU awaits createRenderPipelineAsync);
  *      WebGL without the extension (SwiftShader, some old drivers): synchronous links until SYNC_BUDGET_MS has been
  *      spent, at least one a frame, so a frame carries one link's cost, not a pass's.
+ * A full-screen pass never waits: it is linked on the spot, on either backend. Left out of one frame, the last of them leaves the canvas empty (B31,
+ * playtest 25 Dec: the post chain rebuilt in play, its passes one frame in the queue, the HUD over nothing). A hitch is the lesser evil.
  * Renders outside run() (one-shot thumbnails, environment captures) keep three's synchronous links: they need a complete
  * image at once. ?asynclink=0 turns the whole thing off.
  */
@@ -25,14 +27,18 @@ export interface AsyncLinks {
   run<T>(f: () => T): T;
   /** links queued or in flight (warm passes wait for 0 before they count as drawn) */
   pending(): number;
+  /** links still wanted by what stands under an object with userData.cineCast (a film's people): it is not drawn until they are done */
+  castPending(): number;
   /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
   setFocus(p: THREE.Vector3): void;
+  /** nobody sees the picture now (a scene still behind black): link for half a second a frame, not a few milliseconds */
+  hurry: boolean;
   /** what a frame may spend on synchronous links (no parallel compile). 6 ms suits a playable frame; behind a card, or where a frame takes a
    *  second anyway, it is far too little: 80 programs of 14 ms each waited for more than a minute (24 Dec). frameBudget() sets it */
   syncMs: number;
-  /** pipelines someone waits for (buildBudget.ts `wanted`, for engine/nearStreet.ts): next after the full-screen passes */
+  /** pipelines someone waits for (buildBudget.ts `wanted`, for engine/nearStreet.ts): before everything else in the queue */
   first: { has(o: object): boolean } | null;
-  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; /** the last 32 links as [ms, material @ object], for probes */ recent: [number, string][]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
+  stats: { started: number; done: number; queued: number; pending: number; /** full-screen passes linked on the spot */ screen: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; /** both sides of the first pipelines the device refused */ /** refused pipelines taken down and built anew */ rebuilt: number; refusals: Record<string, unknown>[]; /** the last 32 links as [ms, material @ object], for probes */ recent: [number, string][]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
 }
 
 type Pl = { usedTimes?: number };
@@ -43,29 +49,32 @@ type Backend = {
 };
 
 const PARALLEL_PER_FRAME = 12;
-const SYNC_BUDGET_MS = 6;
-const STALE_MS = 15_000;
+const SYNC_BUDGET_MS = 6, HURRY_MS = 500;
+const STALE_MS = 15_000, STALE_RUNS = 40; // both: at 3 s a frame 15 s are 5 frames, 80 links on their way counted as done and the street's gates opened (oversight, 25 Dec)
 
 /** the share of a frame that links may take: a quarter where nobody sees it, a tenth in play, never under 6 ms nor over 250 (50 in play) */
 export const frameBudget = (frameMs: number, hidden: boolean) => Math.max(SYNC_BUDGET_MS, Math.min(hidden ? 250 : 50, frameMs * (hidden ? 0.25 : 0.1)));
 
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
-  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
-  const inFlight = new Map<Promise<unknown>, number>();
+  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, screen: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], refusals: [], rebuilt: 0, dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
+  const inFlight = new Map<Promise<unknown>, { t: number; run: number }>(), whose = new Map<Promise<unknown>, unknown>(); let runs = 0;
+  const ofCast = (ro: unknown) => { for (let o = (ro as { object?: THREE.Object3D | null }).object ?? null, n = 0; o && n < 32; o = o.parent, n++) if (o.userData?.cineCast) return true; return false; };
   type Entry = { ro: unknown; pl: Pl | undefined; layouts: [object, unknown][] };
   const queue: Entry[] = [];
   let depth = mode === 'all' ? 1 : 0, draining = false;
   const count = () => (stats.pending = inFlight.size + queue.length);
   let focus = new THREE.Vector3();
   const links: AsyncLinks = {
-    run<T>(f: () => T): T { depth++; try { if (depth === 1 || mode === 'all') drain(); return f(); } finally { depth--; } },
+    run<T>(f: () => T): T { depth++; runs++; try { if (depth === 1 || mode === 'all') drain(); return f(); } finally { depth--; } },
     pending: () => {
       const now = performance.now();
-      for (const [p, t0] of inFlight) if (now - t0 > STALE_MS) { inFlight.delete(p); stats.stale++; }
+      for (const [p, f] of inFlight) if (now - f.t > STALE_MS && runs - f.run > STALE_RUNS) { inFlight.delete(p); whose.delete(p); stats.stale++; }
       return count();
     },
+    castPending: () => queue.filter((e) => ofCast(e.ro)).length + [...whose.values()].filter(ofCast).length,
     setFocus: (p) => { focus = p; },
+    hurry: false,
     syncMs: SYNC_BUDGET_MS, first: null,
     stats,
   };
@@ -91,7 +100,41 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
   // WebGPU refuses an invalid pipeline without throwing. three then never submits it (it checks the error flag, or finds no
   // pipeline), so the object is left out of the frame; name it here, or it is simply missing (oversight 23 Dec)
   const refused = (ro: unknown, pl: Pl | undefined) => {
-    if (pl && (backend.get?.(pl) as { error?: boolean } | undefined)?.error) fail(ro, new Error('the graphics device refused the pipeline; the object is not drawn'));
+    if (!pl || !(backend.get?.(pl) as { error?: boolean } | undefined)?.error) return;
+    fail(ro, new Error('the graphics device refused the pipeline; the object is not drawn'));
+    if (stats.refusals.length < 5) { const d = describe(ro, pl); stats.refusals.push(d); console.warn('[asyncLinks] refused:', JSON.stringify(d)); }
+    rebuild(ro, pl);
+  };
+  /**
+   * The cure for a refused pipeline, whichever material it is (30 Dec: the cart's lettering, shaders and binding layout of one object did not fit each other, once in five
+   * starts, the cause not found). three keeps the shaders, the bindings and the pipeline of an object for good, and hands them to every other object with the same key, so
+   * whoever got them is missing until the end of the game. Here all of them are taken down together, and three builds them anew, from the nodes on, at the next draw. Twice a
+   * material at most: one that is wrong in itself stays out, as before. Only what is not drawn anyway is touched.
+   */
+  const tries = new Map<string, number>();
+  const rebuild = (ro: unknown, pl: Pl) => {
+    type RO = { pipeline?: Pl; material?: THREE.Material; _nodeBuilderState?: unknown; dispose(): void };
+    const all = (renderer as unknown as { _objects?: { _renderObjects?: Set<RO> } })._objects?._renderObjects; if (!all) return;
+    const r = ro as RO, m = r.material, name = m ? m.name || `${m.type} ${m.id}` : '?', n = tries.get(name) ?? 0; if (n >= 2) return;
+    const state = r._nodeBuilderState, bad = [...all].filter((o) => o.pipeline === pl || (state && o._nodeBuilderState === state && !(o.pipeline && linked(o.pipeline) && !broken(o.pipeline))));
+    if (!bad.length) { console.warn(`[asyncLinks] ${name}: nobody draws with it any more`); return; } // (the warm-up's object, already gone: the next one gets its own)
+    tries.set(name, n + 1); for (const o of bad) o.dispose();
+    // (held by a sound object too, three would hand the same nodes out again)
+    const kept = (renderer as unknown as { _nodes?: { nodeBuilderCache?: Map<unknown, unknown> } })._nodes?.nodeBuilderCache; if (kept && state) for (const [k, v] of kept) if (v === state) kept.delete(k);
+    stats.rebuilt++; console.warn(`[asyncLinks] ${name}: built anew for ${bad.length} objects`);
+  };
+  const broken = (pl: Pl) => !!(backend.get?.(pl) as { error?: boolean } | undefined)?.error;
+  /** both sides of a refused pipeline: what its shaders declare, and what the object it was linked through holds */
+  const describe = (ro: unknown, pl: Pl) => {
+    type Bind = { name?: string; visibility?: number; isSampler?: boolean; isSampledTexture?: boolean; isUniformsGroup?: boolean };
+    const r = ro as { id?: number; pipeline?: Pl; getBindings?(): { name: string; bindings: Bind[] }[]; getNodeBuilderState?(): { vertexShader?: string; fragmentShader?: string } }, p = pl as { vertexProgram?: { code?: string }; fragmentProgram?: { code?: string } };
+    const decl = (code?: string) => [...(code ?? '').matchAll(/@binding\(\s*(\d+)\s*\)\s*@group\(\s*(\d+)\s*\)\s*var(?:<[^>]*>)?\s+(\w+)\s*:\s*([^;]+);/g)].map((m) => `${m[2]}.${m[1]} ${m[3]}: ${m[4].trim()}`);
+    const d: Record<string, unknown> = { vertex: decl(p.vertexProgram?.code), fragment: decl(p.fragmentProgram?.code), moved: r.pipeline !== pl };
+    try {
+      const st = r.getNodeBuilderState?.(); d.sameVertex = st?.vertexShader === p.vertexProgram?.code; d.sameFragment = st?.fragmentShader === p.fragmentProgram?.code;
+      d.layout = r.getBindings?.().map((g, i) => g.bindings.map((b, k) => `${i}.${k} ${g.name} ${b.name}: ${b.isSampler ? 'sampler' : b.isSampledTexture ? 'texture' : b.isUniformsGroup ? 'uniforms' : 'buffer'} v${b.visibility}`)).flat();
+    } catch (e) { d.layout = String(e); }
+    return d;
   };
   // The bind group layouts are kept from when the link was queued. If the object that queued it is disposed meanwhile
   // three drops them with its bindings, but another object can share the pipeline and waits on this link: bloom and
@@ -130,8 +173,8 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       const ps: Promise<unknown>[] = [], pl = (ro as { pipeline?: Pl }).pipeline;
       try { orig.call(backend, ro, ps); } catch (e) { stats.stale++; fail(ro, e); return; }
       for (const p of ps) {
-        stats.started++; inFlight.set(p, performance.now());
-        p.then(() => undefined, () => undefined).then(() => { refused(ro, pl); stats.done++; inFlight.delete(p); count(); });
+        stats.started++; inFlight.set(p, { t: performance.now(), run: runs }); whose.set(p, ro);
+        p.then(() => undefined, () => undefined).then(() => { refused(ro, pl); stats.done++; inFlight.delete(p); whose.delete(p); count(); });
       }
     } else {
       const t0 = performance.now();
@@ -159,8 +202,6 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
   const rank = (ro: unknown, pl?: object) => {
     const o = (ro as { object?: THREE.Object3D & { geometry?: THREE.BufferGeometry } }).object;
     if (!o) return 1e12;
-    // the full-screen passes before everything: without the last of them there is no picture at all (black for 50 frames behind 77 other links)
-    if ((o as { isQuadMesh?: boolean }).isQuadMesh) return -1e12;
     if (pl && links.first?.has(pl)) return -1e10;
     const pr = priority(o);
     if (pr > 0) return -1e6 * pr;
@@ -186,15 +227,19 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       const t0 = performance.now();
       if (queue.length > 1) sortNearestFirst();
       for (let n = 0; queue.length; n++) {
-        if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= links.syncMs) break;
+        if (parallel() ? n >= PARALLEL_PER_FRAME * (links.hurry ? 4 : 1) : n > 0 && performance.now() - t0 >= (links.hurry ? HURRY_MS : links.syncMs)) break;
         issue(queue.shift()!);
       }
     } finally { draining = false; count(); }
   }
 
   backend.createRenderPipeline = function (ro, promises) {
-    if (promises !== null || depth === 0 || draining) {
-      const r = orig.call(this, ro, promises), pl = (ro as { pipeline?: Pl }).pipeline;
+    const screen = (ro as { object?: { isQuadMesh?: boolean } }).object?.isQuadMesh === true;
+    if (promises !== null || depth === 0 || draining || screen) {
+      if (screen && depth > 0 && promises === null) stats.screen++;
+      const from = promises?.length ?? 0, r = orig.call(this, ro, promises), pl = (ro as { pipeline?: Pl }).pipeline;
+      // (three's compileAsync, the warm-up behind the title: the caller waits for these, and three only logs a refusal)
+      if (promises && backend.isWebGPUBackend) for (const p of promises.slice(from)) p.then(() => refused(ro, pl), () => refused(ro, pl));
       if (promises === null && backend.isWebGPUBackend) setTimeout(() => refused(ro, pl), 3000); // the verdict comes later
       return r;
     }

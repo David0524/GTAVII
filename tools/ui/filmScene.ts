@@ -26,6 +26,8 @@ await withServer(async (base) => {
   await p.waitForFunction((s) => { const c = (window as any).__T74.ui.cinema; return c.playing && c.scene?.id === `cut.${s}`; }, id, { polling: 50 }); const at = () => p.evaluate(() => { const q = (window as any).__T74.player.pos; return [q.x, q.y, q.z].map((v: number) => +v.toFixed(2)); }); log(`scene; the player at ${await at()}`);
   // the first shot held while the street round it is loaded and drawn (a slow machine would film its own loading)
   await p.evaluate(async () => { const T = (window as any).__T74, c = T.ui.cinema, t0 = (window as any).__film.real(); let ok = 0; while (ok < 6 && (window as any).__film.real() - t0 < 240_000) { c.seek(0); await new Promise((r) => setTimeout(r, 400)); ok = T.world?.idle && !(T.links?.pending?.() > 0) ? ok + 1 : 0; } c.warmUntil = 0; c.seek(0); (window as any).__film.hold(); }); log('first shot ready');
+  // when each line is spoken and each shot cut, for the sound (rendered apart, to these times: the picture is filmed slower than life)
+  fs.writeFileSync(path.join(OUT, 'timeline.json'), JSON.stringify(await p.evaluate(() => { const t = (window as any).__T74.ui.cinema.tl; return { duration: t.duration, shots: t.shots.map((q: any, i: number) => ({ id: q.id, at: t.shotStart[i] })), lines: t.lines, events: t.events }; }), null, 1));
   const rows: unknown[] = []; let n = 0, tail = Math.round(+arg('after', '1.5') * FPS);
   for (;; n++) {
     const r = await p.evaluate(async (ms) => { const W2 = window as any, T = W2.__T74, c = T.ui.cinema, f = T.drawnFrames; W2.__film.step(ms); const t0 = W2.__film.real(); let asked = W2.__film.real(); while (T.drawnFrames < f + 1 && W2.__film.real() - t0 < 120_000) { await new Promise((q) => setTimeout(q, 4)); if (W2.__film.real() - asked > 1500) { asked = W2.__film.real(); W2.__film.go(); } }
@@ -36,4 +38,5 @@ await withServer(async (base) => {
   }
   log(`end; the player at ${await at()}`); const spawn = await p.evaluate(() => (window as any).__T74.world.manifest.spawn); log(`his mark: ${spawn.x}, ${spawn.z}`); fs.writeFileSync(path.join(OUT, 'film.json'), JSON.stringify(rows)); await b.close();
 });
-execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(OUT, 'f%05d.jpg'), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', path.join(OUT, `${id}.mp4`)]); log(`${id}.mp4`); process.exit(0);
+const SOUND = arg('sound', ''); // --sound FILE: laid under it from the first picture on
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(OUT, 'f%05d.jpg'), ...(SOUND ? ['-i', SOUND, '-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', path.join(OUT, `${id}.mp4`)]); log(`${id}.mp4`); process.exit(0);

@@ -379,9 +379,9 @@ S("dlg.m31_count", "M31 o1. Saturday, the Arden's back table. Claudette with her
   L("l3b", TIN, "brave", "My mistake, not Del's. I'll pay it back. Every week. You can count it.", requires={"all": ["flag.tina_stays"], "none": ["flag.club_count_settled"]}, setFlags=["flag.club_count_settled"]),
   (RIT, "warm", "Sit down, sugar. Nobody makes a good decision standing up. Vote."),
   (CLA, "firm", "Not here. At the shop. I want to see the sink we're voting on."))
-S("dlg.m31_twenty", "M31 o2a. The sidewalk outside the shop, W 37th. Lonnie and two of his men in the doorway; then the club comes round the corner behind Delphine.",
+S("dlg.m31_twenty", "M31 o2a. The sidewalk outside the shop, W 37th. Lonnie and two of his men in the doorway; then Claudette comes round the corner behind Delphine, alone and in no hurry.",
   (LON, "smug", "Del, baby. Nobody signs a lease on my avenue without me."),
-  (CLA, "steady", "Twenty of us, Lonnie. You always wanted to know who's in the club. Count."),
+  (CLA, "steady", "Hello, boys. I know both your mothers. So do nineteen other women."),
   ("npc.lonnie_crew", "nervous", "…I got a thing, Lonnie. Across town. We both got a thing."),
   (D, "cold", "One and one. My favorite kind of count."))
 S("dlg.m31_lease", "M31 o3. The shop on W 37th. A key on a string in Delphine's palm, or an empty hand.",

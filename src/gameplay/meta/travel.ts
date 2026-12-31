@@ -39,6 +39,6 @@ export function subwayStops(t: Trains, here: Station): Stop[] {
 export const wayUp = (s: Station, to?: { x: number; z: number }) => (s.entrances.length ? [...s.entrances].sort((a, b) => (to ? Math.hypot(a.x - to.x, a.z - to.z) - Math.hypot(b.x - to.x, b.z - to.z) : 0))[0] : { x: s.x, z: s.z });
 /** What a cab is told: the mark on the map, the job, his own room, places he knows; the same address once, and none within 200 m. */
 export function cabStops(p: readonly number[], places: { id: string; name: string; x: number; z: number; note?: string }[]): Stop[] {
-  const out: Stop[] = []; for (const q of places) { const m = Math.abs(q.x - p[0]) + Math.abs(q.z - p[2]); if (m < 200 || out.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 60)) continue; out.push({ id: `cab:${q.id}`, name: q.name, x: q.x, z: q.z, ...(q.note ? { note: q.note } : {}), minutes: Math.max(1, Math.ceil(rideMinutes(p[0], p[2], q.x, q.z))), cents: cabFare(m) }); }
+  const out: Stop[] = []; for (const q of places) { const m = Math.abs(q.x - p[0]) + Math.abs(q.z - p[2]); if (m < 200 || out.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 60)) continue; out.push({ id: `cab:${q.id}`, name: q.name.replace(/ \([^)]*\)$/, ''), x: q.x, z: q.z, ...(q.note ? { note: q.note } : {}), minutes: Math.max(1, Math.ceil(rideMinutes(p[0], p[2], q.x, q.z))), cents: cabFare(m) }); }
   return out;
 }

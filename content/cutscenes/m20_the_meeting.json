@@ -106,9 +106,10 @@
         "l6; Marjorie's look sets up o4",
         "l7"
       ],
-      "durationSec": 8,
+      "durationSec": 10.6,
       "dialogue": [
         "dlg.m20_meeting#l6",
+        "dlg.m20_meeting#l6b",
         "dlg.m20_meeting#l7"
       ]
     }

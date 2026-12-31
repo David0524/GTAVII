@@ -24,9 +24,8 @@ SECTIONS = [
  ("Characters", [
   L("Microsoft Rocketbox. Copyright (c) 2020 Microsoft. MIT License.", "Faces, clothes and movement", "https://github.com/microsoft/Microsoft-Rocketbox", "MIT"),
   L("ICT-FaceKit. Copyright (c) 2020 USC Institute for Creative Technologies. MIT License.", "Faces and expressions", "https://github.com/ICT-VGL/ICT-FaceKit", "MIT"),
-  L("MakeHuman system and community assets. CC0, except the two works named below.", "Bodies, clothes and hair", "http://www.makehumancommunity.org"),
+  L("MakeHuman system and community assets. CC0, except the work named below.", "Bodies, clothes and hair", "http://www.makehumancommunity.org"),
   L("\"Winter coat\" by punkduck. CC BY 3.0. Modified: refitted and recolored.", None, BY3, "CC BY 3.0"),
-  L("\"Elvs Male Shirt w/tie tucked1\" by Elvaerwyn, MakeHuman community asset 1799. CC BY. Modified: refitted, recolored and combined into the patrol uniform.", None, BY4, "CC BY"),
   L("Poly Haven fabric scans. CC0.", "Cloth"),
   L("The authors of these works do not endorse this game.", None, None, "CC BY")]),
  ("Movement", [
@@ -101,12 +100,12 @@ CLOSING = [
 ]
 # ------------------------------------------------------------------ the audit
 AUDIT = """
-characters | "Elvs Male Shirt w/tie tucked1" by Elvaerwyn (patrol uniform) | The author wrote "CC_by" with no version. Allowed for this one asset on 10 Dec. The old asset page no longer opens. | Keep a dated copy of the .mhclo header in docs/licenses, or replace the shirt with one of our own patterns (there are eleven now). Replacing it is the safe answer.
+characters | "Elvs Male Shirt w/tie tucked1" by Elvaerwyn (old patrol uniform) | Settled 30 Dec: the license named no version, so the shirt was taken out. In the characters, crowd and integration branches no garment comes from it (index.json read 31 Dec); police and guards wear our own. The credit line went with it. | Never release a build older than the crowd step (integration 4ce397cad): it still holds the shirt.
 characters, movement | 100STYLE (CC BY 4.0) and ACCAD (CC BY 3.0) walks in public/characters/moves.bin | They ship on the characters, crowd and movement branches. The credits screen names 100STYLE on one branch only and ACCAD on none; ASSETS.md still lists both as "approved to adopt". | Move both rows to "In use". UI: read content/credits.json. Do not release a build with moves.bin before the screen names them.
 engine | earcut (ISC) and meshoptimizer (MIT) | Both run in the game, but sit in devDependencies, so tools/ui/credits.ts leaves their notices out. | UI adds the two license texts to licences.json.
 interiors, exteriors | Liberation Sans Bold outlines in src/world/exteriors/glyphs.ts (OFL 1.1) | The letter shapes ship as code. The license text does not ship. | Add the OFL text with Liberation's copyright lines under public/fonts.
 engine | Street data in public/data, built from OpenStreetMap | ODbL asks that a changed database be offered under the same license if it is used publicly. The credit is there; the offer is not. | Say in DATA_SOURCES.md and on the credits screen where the changed street data can be had. A question for counsel, not urgent before release.
-engine | NYC Open Data (footprints, PLUTO, boroughs) | Our notes say "terms of use, free use". The page they link to now redirects to one that states no terms. | Save a dated copy of the dataset terms from the data portal in docs/licenses.
+engine | NYC Open Data (footprints, PLUTO, boroughs) | Settled 25 Dec: the city's FAQ says "There are no restrictions on the use of Open Data" (nyc.gov/opendata/get-started/FAQs). | Save a dated copy of that page in docs/licenses.
 owner | Pictures in art/ (signs, notices, vendor carts) made with ChatGPT by the project owner | Not CC0 or MIT: the owner holds them under OpenAI's terms. The vendor carts and umbrellas ship; the rest are swapped in only on a test page, as far as the code shows. docs/ART_SOURCES.md has no entry for them, though the brief asks for one. | Engine adds the entry. Whether the credits mention image generation is the owner's decision; nothing says so now.
 audio | Kokoro-82M voices (Apache-2.0) | The model's card says some training audio came from commercial speech services. Oversight accepted this on 9 Dec. | Nothing now; counsel should know. docs/AUDIO_SOURCES.md still says no voice model is used: correct it.
 characters | Quaternius animations | Our copies say CC0. The site's license, dated 28 Aug 2026, is now its own and bars redistribution as a stand-alone pack; use inside a finished game is allowed. | Keep the license file that came with our download. Do not download newer packs as CC0.
@@ -119,7 +118,7 @@ COVER = [  # (path pattern, the words of the credit line that covers it) or (pat
  (r"public/characters/(rb|rbg|rbh|crowd|hair)/", "Microsoft Rocketbox"), (r"public/characters/moves\.bin", "100STYLE"), (r"public/characters/anims\w*\.bin", "Quaternius"),
  (r"public/characters/fabric_", "Poly Haven fabric scans"), (r"public/characters/body\w*\.bin|public/characters/hair_(locks|clumps)", "MakeHuman"), (r"public/characters/(skins_|hair_strands|[^/]+\.(json|md|txt)$)", "ours: made by our own tools"),
  (r"public/characters/", "MakeHuman"),
- (r"public/data/(chunks/|streets\.json|world\.json|skyline\.bin|parks\.json|furniture\.json|lanes\.bin|curbtrash\.json|shopwork\.json|ui/places\.json|roadnoise\.bin|interiors/)", "OpenStreetMap"),
+ (r"public/data/(chunks/|streets\.json|world\.json|skyline\.bin|parks\.json|furniture\.json|lanes\.bin|busstops\.json|curbtrash\.json|shopwork\.json|ui/places\.json|roadnoise\.bin|interiors/)", "OpenStreetMap"),
  (r"public/data/terrain\.bin", "NYC Open Data"), (r"public/data/(gi/|ui/licences\.json)", "ours: light baked from our own scene; the license texts themselves"), (r"public/map/", "OpenStreetMap"),
  (r"public/fonts/T74(Heros|HerosCn|Schola|Cursor)-", "TeX Gyre"), (r"public/fonts/LibreFranklin-", "Libre Franklin"), (r"public/fonts/PatrickHand-", "Patrick Hand"), (r"public/fonts/Caveat-", "Caveat"), (r"public/fonts/CedarvilleCursive-", "Cedarville Cursive"),
  (r"public/fonts/[^/]+\.(txt|md|css)$", "ours: license texts and our own style sheet"),
@@ -151,7 +150,7 @@ def main():
             if l.get("if") and l["if"] not in flags: err.append(f"{c['who']}: no flag {l['if']}")
             if len(l["text"]) > 170: err.append(f"{c['who']}: {len(l['text'])} characters")
     al = " ".join(l["text"] for _, s in SECTIONS for l in s)
-    for need in ("OpenStreetMap", "punkduck", "Elvaerwyn", "100STYLE", "ACCAD", "Microsoft", "USC Institute", "Binomial", "Dimforge", "GUST", "Kokoro", "do not endorse", "Modified"):
+    for need in ("OpenStreetMap", "punkduck", "100STYLE", "ACCAD", "Microsoft", "USC Institute", "Binomial", "Dimforge", "GUST", "Kokoro", "do not endorse", "Modified"):
         if need not in al: err.append(f"missing: {need}")
     for w, l in [*COVER, *LIBS.items()]:
         if not l.startswith("ours: ") and l not in al: err.append(f"covers {w}: no credit line says {l}")

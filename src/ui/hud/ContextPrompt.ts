@@ -25,7 +25,9 @@ export function contextPromptFor(h: UiHost, style: string): PromptView | null {
 /** A car in reach is always offered, on its own key, above whatever else the spot has (M3: at Delroy's cab the only words were "Take cover"). */
 function current(h: UiHost): PromptView | null {
   const c = currentUse(h); if (h.player().inVehicle || (c && (c.key ?? 'use') === 'vehicle')) return c;
-  const car = h.prompts?.().find(([a]) => a === 'vehicle'); if (!car) return c;
+  const both = h.prompts?.() ?? [], car = both.find(([a]) => a === 'vehicle'); if (!car) return c;
+  // one button for both on a controller (input/sharedButton.ts): the list's first is the tap, the other is held
+  if (c && h.input?.sharesButton?.('use', 'vehicle')) return both.find(([a]) => a === 'vehicle' || a === 'use')![0] === 'use' ? { ...c, alt: { kind: 'enterVehicle', label: car[1] } } : { kind: 'enterVehicle', label: car[1], key: 'vehicle', alt: { kind: c.kind, label: c.label } };
   return { kind: 'enterVehicle', label: car[1], key: 'vehicle', ...(c ? { also: { key: (c.key ?? 'use') as ButtonAction, label: c.label } } : {}) };
 }
 function currentUse(h: UiHost): PromptView | null {

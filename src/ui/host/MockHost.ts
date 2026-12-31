@@ -183,6 +183,7 @@ export class MockHost implements UiHost {
     };
   }
   objective() { return this.obj; }
+  placeAt(ref: string) { return { x: ref.length * 7, z: -ref.length * 11 }; }
   /** The Pocketbook in the lab: Teddy's first three story missions done, the fourth open, two side jobs found. */
   missionState(id: string): 'locked' | 'open' | 'done' {
     const story = ['mission.dusk_on_broadway', 'mission.night_desk', 'mission.hack', 'mission.surcharge', 'mission.contact_sheet'];
@@ -257,7 +258,7 @@ export class MockHost implements UiHost {
         { cls: 'Full-size sedan', colour: 'Maroon', condition: 'Clean', pays: 400 }, { cls: 'Two-door hardtop', colour: 'Harvest gold', condition: 'Any', pays: 320 },
         { cls: 'Box truck', colour: 'White', condition: 'Running', pays: 650 }, { cls: 'Station wagon', colour: 'Avocado', condition: 'Any', pays: 220 },
       ],
-      ads: [{ text: 'KAPLAN HARDWARE · keys cut while u wait · W 37 St', placeId: 'ui.shop.0' }, { text: 'FOR SALE: going laundromat, owner retiring. LO 4-1500', placeId: 'ui.forsale.0' }, { text: 'TONY\'S BARBER · razor cut $3', placeId: 'ui.service.0' }],
+      ads: [{ text: 'KRAUSE HARDWARE · keys cut while u wait · 6 Av & W 31 St', placeId: 'map.krause_hardware' }, { text: 'FOR SALE: going laundromat, owner retiring. LO 4-1500', placeId: 'ui.forsale.0' }, { text: 'TONY\'S BARBER · razor cut $3', placeId: 'ui.service.0' }],
     };
   }
 
@@ -518,7 +519,7 @@ export class MockHost implements UiHost {
     },
   };
   skipObjective() { this.emit('notify', { kind: 'toast', text: 'On to the next part of the job' }); }
-  gapState: { date: string; minutes: number; mission: string } | null = null; storyGap() { return this.gapState; } skipToStory() { this.gapState = null; this.emit('notify', { kind: 'toast', text: 'On to the next job' }); }
+  gapState: { date: string; minutes: number; mission: string; where?: string } | null = null; storyGap() { return this.gapState; } skipToStory() { this.gapState = null; this.emit('notify', { kind: 'toast', text: 'On to the next job' }); }
   retryCheckpoint() { this.emit('notify', { kind: 'toast', text: 'Retry from the checkpoint' }); }
   /** lab ?ctx=greet: the greet/antagonize context (alt verb on hold). */
   greet = false;

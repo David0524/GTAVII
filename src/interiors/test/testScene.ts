@@ -40,12 +40,15 @@ import { roofHatchesWorld } from '../layout';
 import { validateBuilt } from '../validate';
 import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
+import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP, viewInside } from '../runtime/material';
 import { startFineTextures, fineStats } from '../../render/fineTextures';
-import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
 import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign, paperFontsReady } from '../runtime/artCards';
+import { picOf, picVerts, acquireSheet } from '../runtime/roomArt';
+import { loadTexture } from '../../render/Textures';
+import { pageTextures } from '../runtime/cardPainter';
 import { atlasCard, cardVerts, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin, nearAtlasStart, nearAtlasStep } from '../runtime/cardAtlas';
-import type { MeshArrays } from '../spec';
+import type { BuiltInterior, MeshArrays } from '../spec';
 import { hm, isOpen } from '../catalog';
 import { isCoreKind } from '../indexFormat';
 
@@ -72,7 +75,7 @@ export async function runInteriorsTest() {
   const base = import.meta.env.BASE_URL + 'data/';
   await loadTerrain();
 
-  useLightBlocks(renderer);
+  useLightBlocks(renderer); pageTextures();   // (this page paints its own cards)
   useCompressedRooms(renderer);
   const interiors = createInteriors({ quality: quality.name, content: { interiors: null, places: null }, propModels: !params.has('noModels') });
   await interiors.ready;
@@ -96,7 +99,7 @@ export async function runInteriorsTest() {
       const g = new THREE.PlaneGeometry(bw, bh), m = new THREE.MeshBasicNodeMaterial();
       const uvA = T.uv(), px = uvA.x.sub(0.5).mul(bw), py = uvA.y.mul(bh);
       const V = T.normalize(T.positionWorld.sub(T.cameraPosition));
-      m.colorNode = shopRoomNode({ px, py, view: T.vec3(V.x, V.y, V.z.negate()), halfW: T.float(bw / 2), seed: T.float((i * 0.137) % 1), kind: T.float(kd), lit: T.float(open), daylight: T.float(day) });
+      m.colorNode = shopRoomNode({ px, py, view: T.vec3(V.x, V.y, V.z.negate()), halfW: T.float(bw / 2), seed: T.float(params.has('variants') ? ((i % 4) + 0.37) / 4 : (i * 0.137) % 1), kind: T.float(kd), lit: T.float(open), daylight: T.float(day) });
       const me = new THREE.Mesh(g, m); me.position.set((i - (kinds.length - 1) / 2) * (bw + 0.5), 0.55 + bh / 2, 0); scene.add(me);
       const pier = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4, 0.3), new THREE.MeshBasicMaterial({ color: 0x3a2e26 })); pier.position.set(me.position.x + (bw + 0.5) / 2, 2, 0.1); scene.add(pier);
     });
@@ -124,6 +127,7 @@ export async function runInteriorsTest() {
     const fly = new FlyCamera(camera, new Input(renderer.domElement));
     let label = '';
     /** Show seeded interior n (0..29) of `kind`; picks are spread evenly across the city's units of that kind. */
+    let foodRoom: BuiltInterior | null = null, foodLook: InteriorLook | null = null;   // food (src/food): what stands on this room's tables
     const show = async (kind: string, n: number, view: 'door' | 'back' | 'cam' | string = 'door', cond?: number) => {
       const list: { b: BuildingIdx; u: UnitRec }[] = [];
       for (const { b, u } of interiors.allUnits()) if (u.kind === kind) list.push({ b, u });
@@ -153,7 +157,7 @@ export async function runInteriorsTest() {
       const vIssues = params.has('validate') ? validateBuilt(built) : null;
       if (vIssues) { console.log('[validate]', vIssues); (debug as Record<string, unknown>).validate = vIssues; }
       if (built.tv) { look.tv = new THREE.Vector4(built.tv[0], built.tv[1], built.tv[2], 1); look.tvDir = new THREE.Vector3(built.tv[3], 0, built.tv[4]).normalize(); }
-      if (isTraced(built.cells)) windowLight(look.window, day, true);
+      if (isTraced(built.cells)) { windowLight(look.window, day, true); viewInside.value = 1; }
       look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);
       const ms = performance.now() - t0;
       let tris = 0;
@@ -221,6 +225,7 @@ export async function runInteriorsTest() {
       // Ultra: the interior's lightmap atlas through its own material instance (?lm=0 shows the vertex bake for comparison)
       const ultraG = quality.name === 'ultra' || quality.name === 'high', lmLayer = ultraG && built.lightmap && params.get('lm') !== '0' ? allocLightmap('gallery', built.lightmap) : -1, matI = mat, lmMat = ultraG;
       for (const c of built.cells) for (const [m, mt] of [[c.opaque, matI], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && shown(c.variant?.when)) { const me = new THREE.Mesh(geom(m, lmMat && mt === matI), mt); me.userData.lmLayer = lmLayer; me.userData.interior = c.lampDay !== undefined ? dayLampLook(c.screenLit ? screenLook(look) : look, c.lampDay, c) : c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === matI) cellMeshes.push(me); }
+      foodRoom = built; foodLook = look;
       debug.installMs = +(performance.now() - tI0).toFixed(1);   // perf trace: the synchronous main-thread slice of entering
       if (!params.has('noModels') && built.models.length) {
         setDayLights(cellLights(built, cellMeshes), day); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes);
@@ -243,10 +248,13 @@ export async function runInteriorsTest() {
         (window as unknown as { __nearStep: () => [number, boolean] }).__nearStep = () => { const t0 = performance.now(), m = nearAtlasStep(3); return [performance.now() - t0, !!m]; };
         return nearAtlasBegin(texs); })() : new Map();
       const merged = new Map<THREE.Material, { pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
+      const pics = new Map<string, { pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
       for (const a of built.art) {
         if (!shown(a.when)) continue;
         if (useAtlas) {
           if (!cardAtlasInfo().pages) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);   // after any Interiors ctor has set its own
+          const pic = picOf(a);   // the owner's picture, as the game hangs it
+          if (pic) { let acc = pics.get(pic.page); if (!acc) pics.set(pic.page, acc = { pos: [], uv: [], nrm: [], col: [] }); picVerts(a, pic, acc, quality.name !== 'low'); continue; }
           const t = acquireCardTexture(a), at = t && atlasCard(t, isLitSign(a.art)); if (!at) continue;
           const nearAt = params.has('near') && !isLitSign(a.art) ? nearCards.get(t!) : undefined;   // &near=1: the 9.5 near page (as the runtime does inside a unit)
           const mt = (nearAt ?? at).mat; let acc = merged.get(mt); if (!acc) merged.set(mt, acc = { pos: [], uv: [], nrm: [], col: [] }); cardVerts(a, (nearAt ?? at).uv, acc);   // merged per page, as the runtime does
@@ -259,6 +267,7 @@ export async function runInteriorsTest() {
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         holder.add(me);
       }
+      await Promise.all([...pics].map(async ([page, acc]) => { merged.set(await acquireSheet(page, (b) => loadTexture(renderer, b, { quality: quality.name as never, kind: 'color', fallbackExt: [] })), acc); }));
       for (const [mt, acc] of merged) {
         const pg = new THREE.BufferGeometry(); for (const [nm, arr, n] of [['position', acc.pos, 3], ['uv', acc.uv, 2], ['normal', acc.nrm, 3], ['color', acc.col, 3]] as [string, number[], number][]) pg.setAttribute(nm, new THREE.Float32BufferAttribute(arr, n));
         const me = new THREE.Mesh(pg, mt), c0 = built.cells[0]; me.userData.cardLook = c0?.lampDay !== undefined ? dayLampLook(look, c0.lampDay, c0) : look; holder.add(me);
@@ -296,7 +305,8 @@ export async function runInteriorsTest() {
       const col = pass(scene, camera).getTextureNode('output'), sum = col.add(bloom(min(vec4(col), vec4(3, 3, 3, 1)), 1, 0.45, 1.2).mul(+(params.get('bloomK') ?? (hdr ? 0.228 : 0.38))));
       if (hdr) { post.outputColorTransform = false; const c = renderOutput(sum).rgb.clamp(0, 1).pow(vec3(1.2)); post.outputNode = vec4(mix(vec3(luminance(c)), c, 1.25).clamp(0, 1), 1); } else post.outputNode = sum;
     }
-    renderer.setAnimationLoop(() => { fly.update(1 / 60); if (useAtlas) syncCardAtlas(); if (post) post.render(); else renderer.render(scene, camera); const i = renderer.info.render; hud.textContent = `${label}\ndraws ${i.drawCalls}${useAtlas ? `  card atlas ${cardAtlasInfo().size}² x${cardAtlasInfo().pages}` : ''}`; frames.push(16); });
+    if (foodRoom && !params.has('noFood')) debug.food = await (await import('../../food/gallery')).galleryFood(foodRoom, foodLook!, String(params.get('unit')), holder, quality.name === 'low');
+    renderer.setAnimationLoop(() => { fly.update(1 / 60); (debug.food as { update(dt: number, eye: THREE.Vector3): void } | undefined)?.update(1 / 60, camera.position); if (useAtlas) syncCardAtlas(); if (post) post.render(); else renderer.render(scene, camera); const i = renderer.info.render; hud.textContent = `${label}\ndraws ${i.drawCalls}${useAtlas ? `  card atlas ${cardAtlasInfo().size}² x${cardAtlasInfo().pages}` : ''}`; frames.push(16); });
     debug.ready = true;
     return;
   }

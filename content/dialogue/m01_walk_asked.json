@@ -1,0 +1,36 @@
+{
+  "id": "dlg.m01_walk_asked",
+  "context": "M1 o2, W 29th St. Somebody has asked about Teddy.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.carl_mayhew",
+      "emotion": "casual",
+      "text": "Fella asked me about you last week. Nice manners. Clean desk."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "wary",
+      "text": "Asked what?"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.carl_mayhew",
+      "emotion": "casual",
+      "text": "If you can still keep your mouth shut. I said it's your one talent."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "What fella, Carl?"
+    },
+    {
+      "id": "l5",
+      "speaker": "char.carl_mayhew",
+      "emotion": "evasive",
+      "text": "The kind that doesn't walk. That's why he's got me. Two more blocks."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# Shops for the new houses east of Broadway
+# Shops for the new houses east of Broadway, and W 23rd Street to Sixth
 
 > Built by `narrative/tools/build_east.py`; don't edit by hand. For programs: `content/signs_east.json`.
 
@@ -11,7 +11,7 @@ Every name is invented and every shop is assumed; where it says *later*, the tra
 | 3109 | 168 Fifth Avenue | handbags, wholesale | **CLASP & HANDLE** | NOTHING IN THEM YET | 09:00-17:30, mon-fri |
 | 2560 | 1115 Broadway, W 25th St | novelties, wholesale | **GAG ORDER NOVELTY** | TWELVE LAUGHS MINIMUM | 09:00-17:30, mon-fri |
 | 4355 | 1107 Broadway, W 24th St | cigars and papers, under the toy showrooms | **THE SHOWROOM SMOKE** | FOR BUYERS WHO NEED A MINUTE | 07:30-18:30, mon-fri |
-| 2852 | 1141-1143 Broadway, W 26th St | luncheonette | **ELBOW ROOM LUNCH** | FOURTEEN STOOLS. TWELVE ELBOWS | 06:30-17:00, mon-sat |
+| 2852 | 1141-1143 Broadway, W 26th St | luncheonette | **ELBOWS IN LUNCH** | FOURTEEN STOOLS. TWELVE ELBOWS | 06:30-17:00, mon-sat |
 | 357 | 20 East 23rd Street | stationery and artists' supplies | **BLOT & BLOTTER** | INK · PENS · SECOND THOUGHTS | 09:00-18:00, mon-sat |
 | 358 | 22 East 23rd Street | coffee shop *(later)* | **CHOCK FULL O' NERVES** | COFFEE. SLEEP LATER | 06:30-20:00, mon-sat |
 | 245 | 21 East 26th Street | tailor | **HEM & HAW TAILORS** | HEMS TODAY · HAWS TOMORROW | 08:30-18:00, mon-sat |
@@ -63,10 +63,22 @@ No shop: 424-434 Fifth Avenue (1850): LORDLING & TAILOR, already named; 5 East 4
 | 900036 | 296 Fifth Avenue | china figures | **THE CHINA SPANIEL** | HE SITS. HE STAYS. $6 | 09:00-17:30, mon-sat |
 | 900038 | 314 Fifth Avenue | pizza *(later)* | **THE LEANING SLICE** | SLICE 40¢ · EAT IT STANDING | 10:00-21:00, daily |
 | 2835 | 321 Fifth Avenue | umbrellas | **THE DRY SPELL** | BUY IT BEFORE IT RAINS | 09:30-18:00, mon-sat |
+| 2834 | 323-325 Fifth Avenue, first of three fronts | sweaters | **MOTH DIVIDENDS** | WOOL IN AUGUST / YOU'LL SEE | 09:30-18:00, mon-sat |
+| 2834 | 323-325 Fifth Avenue, second of three fronts | shoes | **HALF SIZE OFF** | THEY STRETCH / SO DO WE | 09:30-18:00, mon-sat |
+| 2834 | 323-325 Fifth Avenue, third of three fronts | notions | **NO BIG IDEAS** | BUTTONS · PINS / SMALL THINGS | 09:00-17:30, mon-sat |
 | 900068 | 329 Fifth Avenue | Oriental rugs | **THE COMBED FRINGE** | WE COMB THEM. EVERY MORNING | 09:30-18:00, mon-sat |
 | 4130 | 335-339 Fifth Avenue, E 33rd St | souvenirs | **LOOK UP GIFTS** | THE BUILDING, IN EIGHT SIZES | 09:00-21:00, daily |
-| 190 | 1-3 East 35th Street | buttons and trimmings | **THE SPARE BUTTON** | ONE MISSING? WE HAVE IT | 09:00-17:30, mon-sat |
+| 190 | 1-3 East 35th Street | buttons and trimmings | **POPPED OFF BUTTONS** | ONE MISSING? WE HAVE IT | 09:00-17:30, mon-sat |
 | 3137 | 373 Fifth Avenue, E 35th St | coffee shop | **THE ELEVEN O'CLOCK** | COFFEE 20¢ · SOMETHING WITH IT 35¢ | 06:30-19:00, mon-sat |
+| 1556 | 375 Fifth Avenue | shirts | **OFF HIS BACK** | SHIRTS / HE HAS OTHERS | 09:30-18:00, mon-sat |
+| 1925 | 377 Fifth Avenue | handbags | **NOTHING IN IT** | HANDBAGS / LOOK INSIDE | 09:30-18:00, mon-sat |
+| 662 | 379 Fifth Avenue | fabrics, by the yard and remnants | **SHORT MEASURE** | BY THE YARD / OR NEARLY | 09:30-18:00, mon-sat |
+| 1441 | 384 Fifth Avenue, black band two stories up | records and tapes | **SKIPS A LITTLE** | RECORDS · TAPES / SO DOES LIFE | 10:00-19:00, mon-sat |
+| 940064 | 406 Fifth Avenue, W 37th St, white corner store | curtains | **NO PEEKING** | CURTAINS / ALL LENGTHS | 09:30-18:00, mon-sat |
+| 1364 | 385 Fifth Avenue, E 36th St, the corner | luggage | **LOST IN TRENTON** | BAGS THAT GET THERE / YOU MIGHT NOT | 09:30-18:00, mon-sat |
+| 1623 | 381-385 Fifth Avenue, white modern front | umbrellas | **LEFT IN CAB** | BUY TWO / LEAVE ONE | 09:30-18:00, mon-sat |
+| 1036 | 381-385 Fifth Avenue, dark iron front | lamps and shades | **ONE BULB SHORT** | LAMPS · SHADES / BULBS EXTRA | 09:30-18:00, mon-sat |
+| 1364 | 385 Fifth Avenue, over the bronze house door | office building (Lisle & Associates, 11th floor) | **PROBITY BLDG** | OFFICES | 08:00-18:00, mon-fri |
 | 4102 | 6-8 East 37th Street | lamps | **SHADES STRAIGHTENED** | WHILE YOU HOLD THE LAMP | 09:30-18:00, mon-sat |
 | 3947 | 16-18 East 30th Street | giftware importer | **CRATE OF BELLS** | TO THE TRADE · EVERY ONE RINGS | 09:00-17:00, mon-fri |
 | 4080 | 273 Fifth Avenue | silverplate | **SILVER PLATITUDES** | TRAYS · CUPS · CONGRATULATIONS | 09:30-17:30, mon-sat |
@@ -79,7 +91,7 @@ No shop: 424-434 Fifth Avenue (1850): LORDLING & TAILOR, already named; 5 East 4
 | 900041 | 44 East 29th Street | sign painter *(later)* | **THE SMALL SIGN SHOP** | WE MEANT TO MAKE OURS BIGGER | 08:30-17:00, mon-fri |
 | 900042 | 36 East 29th Street | rubber stamps and seals *(later)* | **PAID IN FULL STAMPS** | ALSO: VOID · RUSH · SORRY | 08:30-17:00, mon-fri |
 | 900043 | 34 East 29th Street | carpets *(later)* | **WALL TO ALMOST WALL** | REMNANTS, MEASURED TWICE | 09:00-18:00, mon-sat |
-| 900044 | 30 East 29th Street | small hotel *(later)* | **HOTEL TUCKAWAY** | ROOMS · QUIET AFTER TEN | 00:00-23:59, daily |
+| 900044 | 30 East 29th Street | small hotel *(later)* | **HOTEL TIPTOE** | ROOMS · QUIET AFTER TEN | 00:00-23:59, daily |
 | 3517 | 414 Park Avenue South | used office furniture | **DESKS BY THE POUND** | DRAWERS CHECKED FOR LETTERS | 09:00-17:30, mon-fri |
 | 3518 | 416 Park Avenue South | typewriter repairs | **THE STUCK KEY** | TYPEWRITERS M NDED | 08:30-17:30, mon-fri |
 | 900039 | 418 Park Avenue South | delicatessen | **PAPER PLATE DELI** | HEAVY SANDWICH? TAKE TWO PLATES | 06:30-18:00, mon-sat |
@@ -98,6 +110,59 @@ No shop: 424-434 Fifth Avenue (1850): LORDLING & TAILOR, already named; 5 East 4
 | 900087 | 218 Madison Avenue, E 36th St | tearoom | **THE SMALL TEAPOT** | SANDWICHES CUT IN FOUR | 08:00-17:00, mon-sat |
 
 No shop: 281 Fifth Avenue (4030): NOSHMAN, already named; 15-19 East 30th Street (3934, 900046), 43-45 East 30th Street (237), 30 East 31st Street (3943), 20 and 22 East 31st Street (900050, 900049): offices or not known; East 35th Street houses (4090, 4091, 900085, 900086, 4092) and 56-58 Park Avenue (3835, 900108): no shops.
+
+## exteriors 1, W 23rd Street from Fifth to Sixth
+
+| Map id | Address | Trade | Sign | In the window | Open |
+|---|---|---|---|---|---|
+| 3742 | 186 Fifth Avenue, W 23rd St, the corner | frankfurter and juice counter *(later)* | **FRANKLY ORANGE** | EAT IT HERE. HERE IS THE SIDEWALK | 07:00-01:00, daily |
+| 669 | 12 West 23rd Street | marbles and small toys, wholesale | **LOSE YOUR MARBLES** | BY THE SACK · BY THE GROSS | 09:00-17:30, mon-fri |
+| 1197 | 14 West 23rd Street | upholstery cloth | **THE PLUMP CUSHION** | SPRINGS TIED WHILE YOU SIT | 09:00-18:00, mon-sat |
+| 2442 | 16 West 23rd Street | copying and printing *(later)* | **SAME THING AGAIN** | COPIES 10¢ · COPIES 10¢ | 08:30-18:00, mon-fri |
+| 1923 | 20 West 23rd Street | trusses and canes | **STAND UP STRAIGHT** | CANES · BRACES · ENCOURAGEMENT | 09:00-17:30, mon-sat |
+| 3409 | 22 West 23rd Street | hamburgers *(later)* | **SQUASHED & SERVED** | BURGER 45¢ · PRESSED WHILE YOU WAIT | 07:00-22:00, daily |
+| 3651 | 24 West 23rd Street | pianos, secondhand | **MOST OF THE KEYS** | UPRIGHTS FROM $90 · STOOLS EXTRA | 10:00-18:00, mon-sat |
+| 3242 | 26 West 23rd Street | dance and theater shoes | **TAP TWICE** | TAPS PUT ON · TAPS TAKEN OFF | 10:00-18:00, mon-sat |
+| 1462 | 28-30 West 23rd Street | office paper, wholesale | **REAM & REASON** | FIVE HUNDRED SHEETS. COUNT THEM | 09:00-17:00, mon-fri |
+| 2395 | 32-46 West 23rd Street, one of its shops | bargain housewares | **LIDS WITHOUT POTS** | POTS WITHOUT LIDS: IN BACK | 09:00-19:00, mon-sat |
+| 3715 | 23 West 23rd Street | stamps and coins | **LICKED ONCE STAMPS** | STAMPS · COINS · PLEASE DON'T BLOW | 10:00-17:30, mon-sat |
+| 3272 | 25 West 23rd Street | bar | **DOWN FOR NINE** | BEER 50¢ · FIGHTS ON FRIDAY | 11:00-03:00, daily |
+| 3782 | 27-33 West 23rd Street, one of its shops | luggage | **SIT ON IT LUGGAGE** | IT CLOSES. SIT HARDER | 09:30-18:30, mon-sat |
+| 3675 | 43-47 West 23rd Street | artificial flowers | **NEVER NEEDS WATER** | ROSES 15¢ · DUST THEM SUNDAYS | 09:00-17:30, mon-fri |
+| 1287 | 61-65 West 23rd Street | sewing machines | **BOBBIN'S ON BACKWARD** | REPAIRED · RENTED · FORGIVEN | 09:00-18:00, mon-sat |
+| 3330 | 69 West 23rd Street | coffee shop | **THE SECOND BREAKFAST** | EGGS ANY WAY. PICK ONE | 06:00-20:00, daily |
+
+**FRANKLY ORANGE**, light band: FRANKLY ORANGE · FRANKFURTERS · HAMBURGERS · COLD DRINKS. Price board: FRANK 35¢ · WITH KRAUT 40¢ · HAMBURGER 45¢ · ORANGE DRINK 20¢ · LARGE 30¢ · GRAPE, SAME PRICE · COFFEE 20¢. Cards: THE FRANK IS FRANK · THE ORANGE IS MOSTLY ORANGE · NO STOOLS. NO WAITING. A light box band runs round the corner, orange letters on cream; bulbs over an open counter, two drink tanks turning, a roller grill in the window. Its own colors: never orange with white and green, never a checkered band.
+
+No shop: 39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research; 35-37 (3905), 48-54 (263), 49-51 (1408), 53-57 (2951) and 71 West 23rd Street (1722): office lobbies, a plain door; 18 and 67 West 23rd Street are named above.
+
+## exteriors 6, fourteen more on Fifth
+
+| Map id | Address | Trade | Sign | In the window | Open |
+|---|---|---|---|---|---|
+| 900109 | 446 Fifth Avenue | radios, records and stereo | **WOOFER & SON** | HEAR IT HERE. NEIGHBORS LATER | 09:30-19:00, mon-sat |
+| 900110 | 448 Fifth Avenue | leather goods | **TANNED INDOORS** | BELTS · WALLETS · CASES | 09:30-18:00, mon-sat |
+| 494 | 275 Fifth Avenue | cloth, by the yard and the bolt | **SELVAGE RIGHTS** | WOOLENS · LININGS · FINDERS KEEPERS | 09:00-17:30, mon-fri |
+| 2066 | 271 Fifth Avenue | Oriental rugs | **PULLED FROM UNDER** | RUGS · PLEASE STEP OFF FIRST | 09:30-17:30, mon-sat |
+| 536 | 386-390 Fifth Avenue, W 36th St | ladies' coats and suits | **DART & LAPEL** | LADIES' COATS · JULY PRICES | 09:30-18:00, mon-sat |
+| 3317 | 282 Fifth Avenue, W 30th St; one name over two boards: FULL SET and LESS ONE | china and crystal | **FULL SET LESS ONE** | SERVICE FOR ELEVEN, $48 | 09:00-17:30, mon-sat |
+| 2655 | 290 Fifth Avenue | handbags | **KEYS IN THERE** | SOMEWHERE. KEEP LOOKING | 09:30-18:00, mon-sat |
+| 3325 | 255-257 Fifth Avenue, left shop | trophies and cups | **SECOND PLACE** | ENGRAVED: YOU NEARLY HAD IT | 09:00-17:30, mon-fri |
+| free | 255-257 Fifth Avenue, right shop | small gifts and novelties | **SHOULDN'T HAVE** | GIFTS · NOVELTIES · RECEIPTS | 09:30-18:00, mon-sat |
+| free | 255-257 Fifth Avenue, second floor, gold on the glass | bookkeepers | **TALLY & TALLY** | BOOKKEEPERS | 09:00-17:00, mon-fri |
+| free | 389 Fifth Avenue | stationery | **DEAR SIR OR** | STATIONERY / MADAM, TOO | 09:30-18:00, mon-sat |
+| free | 391 Fifth Avenue | gifts | **SHE HAS ONE** | GIFTS / GET TWO | 09:30-18:00, mon-sat |
+| 947 | 392 Fifth Avenue, W 36th St | ladies' sportswear | **NEVER SWEATS** | SPORTSWEAR FOR SITTING | 09:30-18:00, mon-sat |
+| free | 394 Fifth Avenue, a very narrow house | hosiery | **LEG ROOM** | STOCKINGS · 3 PAIRS $2 | 09:30-18:00, mon-sat |
+| free | 396 Fifth Avenue | cameras | **HEADS CUT OFF** | CAMERAS · FILM · ADVICE | 09:30-18:30, mon-sat |
+| free | 398 Fifth Avenue | ladies' shoes | **BREAK THEM IN** | LADIES' SHOES · BANDAGES | 09:30-18:00, mon-sat |
+| free | 420 Lexington Avenue, E 43rd to E 44th St | hats | **HAT IN HAND** | HATS | 09:30-18:00, mon-sat |
+| free | 122 East 42nd Street, Lexington side | shoes | **OTHER SHOE** | SHOES / SOLD IN PAIRS | 09:30-18:00, mon-sat |
+| free | 122 East 42nd Street, 42nd St side | pipes and tobacco | **ALMOST QUIT** | PIPES / TOBACCO | 09:30-18:00, mon-sat |
+| free | 60 East 42nd Street, 42nd St side | shirtmaker | **NEARLY YOURS** | SHIRTMAKER / TWO FITTINGS | 09:30-18:00, mon-sat |
+| free | 60 East 42nd Street, 42nd St side | travel agency | **GO ON THEN** | TRAVEL / ONE WAY OR BOTH | 09:30-18:00, mon-sat |
+
+No shop: the two five-and-tens at E 39th and W 39th Street are brands, WOOLGATHER'S (2433) and EGRESS (900111), in content/brands.json. The small shops beside LOOK UP GIFTS (4130) keep plain trade boards: LUGGAGE, NECKTIES, CHINA, STATIONERY.
 
 ## Something to eat
 

@@ -1,0 +1,207 @@
+From a07da47741094df385f004c47cd23be6b6539ddc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 22:51:17 +0000
+Subject: [PATCH] People of a scene can hold things (staging's carries): the
+ firebug's cans, a typewriter, a birdcage, a suit, a radio, a hot plate (M26)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ content/missions/fire_watch.json  |  1 +
+ content/scene_staging.json        | 28 ++++++++++++++++--
+ src/characters/props/castProps.ts | 49 +++++++++++++++++++++++++++++--
+ src/engine/CastStage.ts           |  3 +-
+ src/mission/MissionRuntime.ts     |  4 +--
+ src/mission/staging.ts            |  2 +-
+ 6 files changed, 77 insertions(+), 10 deletions(-)
+
+diff --git a/content/missions/fire_watch.json b/content/missions/fire_watch.json
+index 00adcb7b3..03ac9ccad 100644
+--- a/content/missions/fire_watch.json
++++ b/content/missions/fire_watch.json
+@@ -71,6 +71,7 @@
+       "id": "o5",
+       "type": "photo",
+       "text": "Photograph the man with the cans",
++      "carries": ["gas_can", "gas_can"],
+       "subject": "npc.hired_firebug",
+       "minScreenFraction": 0.14,
+       "at": "W 31st St & 6th Ave, SW corner"
+diff --git a/content/scene_staging.json b/content/scene_staging.json
+index 2796e8800..c9a470196 100644
+--- a/content/scene_staging.json
++++ b/content/scene_staging.json
+@@ -2228,8 +2228,31 @@
+         {
+           "who": "char.bernard_ostrow",
+           "spot": "on the sidewalk barefoot with a typewriter",
++          "pose": "fold_arms",
++          "faces": "player",
++          "carries": [
++            "typewriter"
++          ]
++        },
++        {
++          "who": "char.walter_hollis",
++          "spot": "on the sidewalk in his undershirt",
+           "pose": "stand",
+-          "faces": "player"
++          "faces": "player",
++          "carries": [
++            "table_radio",
++            "hot_plate"
++          ]
++        },
++        {
++          "who": "npc.sro_resident",
++          "spot": "on the sidewalk",
++          "pose": "stand",
++          "faces": "player",
++          "carries": [
++            "birdcage",
++            "suit_hanger"
++          ]
+         }
+       ],
+       "placeNotEntered": true,
+@@ -2713,8 +2736,7 @@
+           "faces": "player"
+         }
+       ],
+-      "placeNotEntered": true,
+-      "lead_slot": "kye_guest"
++      "placeNotEntered": true
+     },
+     {
+       "mission": "mission.labor_day",
+diff --git a/src/characters/props/castProps.ts b/src/characters/props/castProps.ts
+index bdcc57b00..accc887fa 100644
+--- a/src/characters/props/castProps.ts
++++ b/src/characters/props/castProps.ts
+@@ -13,14 +13,15 @@ import { handAxes } from '../weaponRig';
+ 
+ export type CastPropId =
+   | 'bills' | 'potted_palm' | 'hose_nozzle' | 'wristwatch' | 'notice' | 'bank_envelope' | 'magnifier'
+-  | 'spectacles' | 'ledger_open' | 'ledger_closed' | 'phone_handset' | 'newspaper' | 'key_on_string' | 'sample_bag' | ClubKind;
++  | 'spectacles' | 'ledger_open' | 'ledger_closed' | 'phone_handset' | 'newspaper' | 'key_on_string' | 'sample_bag'
++  | 'gas_can' | 'typewriter' | 'hot_plate' | 'birdcage' | 'suit_hanger' | 'table_radio' | ClubKind;
+ /** what a fighter has in his fist: gripped across the palm, the long end past the thumb */
+ export type ClubKind = 'tire_iron' | 'pipe' | 'bat' | 'nightstick' | 'knife' | 'bottle';
+-export const CAST_PROPS: CastPropId[] = ['bills', 'potted_palm', 'hose_nozzle', 'wristwatch', 'notice', 'bank_envelope', 'magnifier', 'spectacles', 'ledger_open', 'ledger_closed', 'phone_handset', 'newspaper', 'key_on_string', 'sample_bag', 'tire_iron', 'pipe', 'bat', 'nightstick', 'knife', 'bottle'];
++export const CAST_PROPS: CastPropId[] = ['bills', 'potted_palm', 'hose_nozzle', 'wristwatch', 'notice', 'bank_envelope', 'magnifier', 'spectacles', 'ledger_open', 'ledger_closed', 'phone_handset', 'newspaper', 'key_on_string', 'sample_bag', 'gas_can', 'typewriter', 'hot_plate', 'birdcage', 'suit_hanger', 'table_radio', 'tire_iron', 'pipe', 'bat', 'nightstick', 'knife', 'bottle'];
+ /** where each prop goes when the caller names no bone */
+ export const PROP_DEFAULT_BONE: Record<CastPropId, string> = {
+   bills: 'hand_r', potted_palm: 'spine_03', hose_nozzle: 'hand_r', wristwatch: 'hand_l', notice: 'spine_03', bank_envelope: 'hand_r', magnifier: 'hand_r',
+-  spectacles: 'Head', ledger_open: 'hand_l', ledger_closed: 'hand_l', phone_handset: 'hand_l', newspaper: 'hand_r', key_on_string: 'hand_r', sample_bag: 'hand_r', tire_iron: 'hand_r', pipe: 'hand_r', bat: 'hand_r', nightstick: 'hand_r', knife: 'hand_r', bottle: 'hand_r',
++  spectacles: 'Head', ledger_open: 'hand_l', ledger_closed: 'hand_l', phone_handset: 'hand_l', newspaper: 'hand_r', key_on_string: 'hand_r', sample_bag: 'hand_r', gas_can: 'hand_r', typewriter: 'spine_03', hot_plate: 'hand_r', birdcage: 'hand_r', suit_hanger: 'hand_r', table_radio: 'hand_r', tire_iron: 'hand_r', pipe: 'hand_r', bat: 'hand_r', nightstick: 'hand_r', knife: 'hand_r', bottle: 'hand_r',
+ };
+ 
+ const MATS = new Map<string, THREE.Material>();
+@@ -123,6 +124,48 @@ function build(id: CastPropId): THREE.Group {
+     case 'nightstick': rod(add, 'ns', 0.1, -0.44, 0.0155, 0.0165, mat('cocobolo', 0x2a1510, 0.35)); break;
+     case 'knife': rod(add, 'kh', 0.05, -0.06, 0.0095, 0.0095, mat('kniHandle', 0x2b1d14, 0.5)); add('kblade', () => box(0.09, 0.0022, 0.017, -0.105, 0.022, 0), mat('blade', 0xc8ccd0, 0.22, 1)); break;
+     case 'bottle': rod(add, 'bn', 0.05, -0.06, 0.0125, 0.0155, mat('beerGlass', 0x3a2410, 0.12)); rod(add, 'bs', -0.06, -0.1, 0.0155, 0.031, mat('beerGlass', 0x3a2410, 0.12)); rod(add, 'bo', -0.1, -0.22, 0.031, 0.031, mat('beerGlass', 0x3a2410, 0.12)); break;
++    // what people carry out of a hotel, and what a hired man carries in (M26): each hangs from the fist by its handle, along the fingers (+z is down)
++    case 'gas_can': { // a two-gallon can: red, dented lid, spout, wire handle
++      const red = mat('canRed', 0x8e241c, 0.55, 0.3), dark = mat('canDark', 0x2a2422, 0.6, 0.4);
++      add('gcbody', () => { const c = new THREE.CylinderGeometry(0.115, 0.115, 0.25, 18); c.rotateX(Math.PI / 2); c.translate(0, 0.02, 0.26); return c; }, red);
++      add('gcshoulder', () => { const c = new THREE.CylinderGeometry(0.115, 0.045, 0.05, 18); c.rotateX(Math.PI / 2); c.translate(0, 0.02, 0.11); return c; }, red);
++      for (const s of [0.16, 0.375]) add(`gcrim${s}`, () => { const t = new THREE.TorusGeometry(0.116, 0.004, 6, 20); t.translate(0, 0.02, s); return t; }, dark);
++      add('gcspout', () => { const c = new THREE.CylinderGeometry(0.016, 0.02, 0.13, 10); c.rotateX(Math.PI / 2 - 0.6); c.translate(0.09, 0.02, 0.09); return c; }, dark);
++      add('gchandle', () => { const t = new THREE.TorusGeometry(0.07, 0.006, 6, 16, Math.PI); t.rotateX(-Math.PI / 2); t.translate(0, 0.02, 0.09); return t; }, dark);
++      for (const o of g.children) o.position.y = -0.1; break;
++    }
++    case 'typewriter': { // a portable, out of its case, a sheet still in it: on his folded arms against the chest (on spine_03, with the act fold_arms), keys away from him
++      const shell = mat('typeShell', 0x4c5a55, 0.5, 0.2), key = mat('typeKey', 0x15130f, 0.5), steel = mat('steel', 0xc8c8c8, 0.3, 1);
++      add('twbase', () => box(0.3, 0.09, 0.27, 0, 0.0, 0.16), shell); add('twhood', () => box(0.29, 0.07, 0.12, 0, 0.075, 0.09), shell);
++      add('twroll', () => { const c = new THREE.CylinderGeometry(0.02, 0.02, 0.35, 12); c.rotateZ(Math.PI / 2); c.translate(0, 0.12, 0.05); return c; }, key);
++      for (const s of [-1, 1]) add(`twknob${s}`, () => { const c = new THREE.CylinderGeometry(0.017, 0.017, 0.02, 10); c.rotateZ(Math.PI / 2); c.translate(s * 0.185, 0.12, 0.05); return c; }, steel);
++      for (let r = 0; r < 4; r++) for (let q = 0; q < 10; q++) add(`twkey${r}.${q}`, () => box(0.016, 0.008, 0.016, -0.112 + q * 0.025, 0.066 - r * 0.004, 0.17 + r * 0.029), key);
++      add('twsheet', () => box(0.21, 0.13, 0.002, 0, 0.195, 0.03), paper); for (const o of g.children) o.position.set(0, 0.02, 0.2); break;
++    }
++    case 'hot_plate': { // one ring on four feet, the cord wound round it
++      const enamel = mat('plateEnamel', 0xd8d2bd, 0.45), coil = mat('plateCoil', 0x3a2a24, 0.8), cord = mat('cord', 0x3b2a1c, 0.95);
++      add('hpbody', () => box(0.24, 0.06, 0.24, 0, 0.02, 0.17), enamel); for (const r of [0.035, 0.06, 0.085]) add(`hpcoil${r}`, () => { const t = new THREE.TorusGeometry(r, 0.006, 6, 20); t.rotateX(Math.PI / 2); t.translate(0, 0.054, 0.17); return t; }, coil);
++      add('hpcord', () => { const t = new THREE.TorusGeometry(0.045, 0.008, 6, 14); t.translate(0.02, 0.02, 0.33); return t; }, cord); add('hpknob', () => { const c = new THREE.CylinderGeometry(0.016, 0.016, 0.02, 10); c.rotateX(Math.PI / 2); c.translate(0.07, 0.02, 0.3); return c; }, coil); for (const o of g.children) o.position.y = -0.02; break;
++    }
++    case 'birdcage': { // brass wire, a domed top, a perch and whoever sits on it
++      const wire = mat('brass', 0xb08d42, 0.35, 0.9), bird = mat('canary', 0xe2c23a, 0.8);
++      add('bcfloor', () => { const c = new THREE.CylinderGeometry(0.14, 0.14, 0.03, 18); c.rotateX(Math.PI / 2); c.translate(0, 0.02, 0.43); return c; }, wire);
++      for (let q = 0; q < 14; q++) { const a = (q / 14) * Math.PI * 2; add(`bcwire${q}`, () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.004, 0.05], [0.09, 0.08], [0.137, 0.16], [0.137, 0.42]].map(([r, z]) => new THREE.Vector3(Math.cos(a) * r, 0.02 + Math.sin(a) * r, z))), 8, 0.0022, 4), wire); }
++      for (const z of [0.18, 0.3]) add(`bcring${z}`, () => { const t = new THREE.TorusGeometry(0.137, 0.0026, 5, 22); t.translate(0, 0.02, z); return t; }, wire);
++      add('bcperch', () => { const c = new THREE.CylinderGeometry(0.004, 0.004, 0.26, 6); c.rotateZ(Math.PI / 2); c.translate(0, 0.02, 0.33); return c; }, mat('ink', 0x2a2a2a, 0.8));
++      add('bcbird', () => { const c = new THREE.SphereGeometry(0.026, 10, 8); c.scale(0.9, 0.9, 1.5); c.translate(0.03, 0.02, 0.3); return c; }, bird); add('bchook', () => { const t = new THREE.TorusGeometry(0.022, 0.003, 5, 14); t.rotateY(Math.PI / 2); t.translate(0, 0.02, 0.028); return t; }, wire); for (const o of g.children) o.position.y = -0.13; break;
++    }
++    case 'suit_hanger': { // his one good suit, jacket over trousers, by the hook
++      const wool = mat('suitWool', 0x33384a, 0.9), shirt = mat('suitShirt', 0xe8e4d8, 0.85), steel = mat('steel', 0xc8c8c8, 0.3, 1);
++      add('shhook', () => { const t = new THREE.TorusGeometry(0.024, 0.003, 5, 14, Math.PI * 1.4); t.translate(0, 0.02, 0.03); return t; }, steel);
++      const side = (k: string, pts: [number, number][], d: number, m: THREE.Material, y = 0) => add(k, () => { const s = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z))); const e = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); e.rotateX(Math.PI / 2); e.translate(0, 0.02 + d / 2 + y, 0); return e; }, m);
++      side('shjacket', [[-0.05, 0.07], [0.05, 0.07], [0.22, 0.14], [0.25, 0.62], [0.16, 0.62], [0.17, 0.78], [-0.17, 0.78], [-0.16, 0.62], [-0.25, 0.62], [-0.22, 0.14]], 0.06, wool); side('shshirt', [[-0.04, 0.072], [0.04, 0.072], [0, 0.34]], 0.064, shirt); side('shpants', [[-0.12, 0.76], [0.12, 0.76], [0.11, 0.98], [-0.11, 0.98]], 0.03, wool); for (const o of g.children) o.position.y = -0.07; break;
++    }
++    case 'table_radio': { // a bakelite table set, by the strap on its back
++      const shell = mat('radioShell', 0x5a2f1c, 0.4), cloth = mat('radioCloth', 0xb39a68, 0.95), dial = mat('dial', 0xf2eee2, 0.4);
++      add('trbody', () => box(0.3, 0.14, 0.19, 0, 0.02, 0.15), shell); add('trcloth', () => box(0.16, 0.004, 0.14, -0.055, 0.092, 0.15), cloth); add('trdial', () => { const c = new THREE.CylinderGeometry(0.045, 0.045, 0.008, 20); c.translate(0.09, 0.093, 0.13); return c; }, dial);
++      for (const s of [-1, 1]) add(`trknob${s}`, () => { const c = new THREE.CylinderGeometry(0.012, 0.012, 0.016, 10); c.translate(0.09 + s * 0.028, 0.096, 0.215); return c; }, shell); add('trstrap', () => box(0.13, 0.02, 0.016, 0, 0.02, 0.03), mat('bagLeather', 0x3b2417, 0.6)); for (const o of g.children) o.position.y = -0.06; break;
++    }
+     case 'sample_bag': { // a garment house's sample case: canvas over board, leather corners, a strap handle in the fist; hangs along the fingers (+z)
+       const canvas = mat('bagCanvas', 0x6b6248, 0.95), leather = mat('bagLeather', 0x3b2417, 0.6);
+       add('sbbody', () => box(0.44, 0.15, 0.33, 0, 0.02, 0.27), canvas);
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index 99a8a67b6..c30913ddf 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -20,7 +20,7 @@ export function talkerOf(ch: { object: THREE.Object3D; jointWorld?(n: string, ou
+   const o = ch.object.position; if (!ch.jointWorld) return { x: o.x, y: o.y, z: o.z, head: 1.6, yaw }; const l = ch.jointWorld('eye_l', eyeL), r = ch.jointWorld('eye_r', eyeR), y = (l.y + r.y) / 2;
+   return { x: (l.x + r.x) / 2, y: o.y, z: (l.z + r.z) / 2, head: y - o.y > 0.2 && y - o.y < 2.2 ? y - o.y : 1.6, yaw };
+ }
+-export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; stopAct?(name: string): void; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void; /** a body keeps its own heading and writes it over object.rotation at every update: the way he faces goes in here */ setLocomotion(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: 'walk' }): void; teleport(x: number, y: number, z: number, yaw?: number): void }
++export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; stopAct?(name: string): void; attachProp?(id: string | null, bone?: string): unknown; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void; /** a body keeps its own heading and writes it over object.rotation at every update: the way he faces goes in here */ setLocomotion(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: 'walk' }): void; teleport(x: number, y: number, z: number, yaw?: number): void }
+ export interface StageSlot { role: string; x: number; y: number; z: number; yaw: number; pose?: string; seat?: number; /** inside a kiosk whose solid part covers it */ booth?: boolean }
+ export interface CastStageDeps {
+   /** the character factory is up */
+@@ -227,6 +227,7 @@ export function createCastStage(d0: CastStageDeps) {
+       else if (a.at.seat !== undefined) ch.setSeat(new THREE.Matrix4().makeRotationY(a.at.yaw).setPosition(a.at.x, a.at.y + a.at.seat, a.at.z), { hip: true, clip: 'sit' });
+       else if (a.at.phone) ch.act(POSE.phone);
+       else if (a.person.pose && a.person.pose !== 'sit' && POSE[a.person.pose] && !(a.person.pose === 'lean' && !a.scene.room && d.street && !a.at.wall)) ch.act(POSE[a.person.pose]);
++      for (const [i, p] of (a.person.carries ?? []).slice(0, 2).entries()) ch.attachProp?.(p, i ? 'hand_l' : undefined);
+       a.cast = d.bind(a.who, ch);
+     }).catch((e) => { a.ac = null; if ((e as Error)?.name !== 'AbortError') { actors.delete(a); console.error(`[stage] ${a.who} failed to build`, e); } });
+   };
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index b6fde0d9d..cbb6704bc 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -72,7 +72,7 @@ export interface Objective { /** where it happens when no marker, to or at says
+   /** the job goes on without it: walking away from it is an answer */
+   optional?: boolean;
+   /** dialogue: speakers on a telephone or a radio (never brought), and where the others sit */
+-  offstage?: string[]; seats?: Record<string, string>;
++  offstage?: string[]; seats?: Record<string, string>; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[];
+   /** dialogue: all of it on the telephone */
+   voice?: boolean;
+   /** switch_to: the change of lead happens by itself, as this kind of cut */
+@@ -919,7 +919,7 @@ export class MissionRuntime {
+       // whoever is being chased or followed until then comes along himself
+       const chased = O.slice(Math.max(a.idx, i - 1), i).filter((x) => x.type === 'chase' || x.type === 'follow').map((x) => x.target);
+       const present = new Set([lead, this.heldWho, who, this.heldAgent, ...(this.host.agentBegin ? chased : [])].filter((x): x is string => !!x));
+-      const list = o.type === 'photo' ? [{ who: o.subject!, faces: o.with ?? 'away' }, ...(o.with ? [{ who: o.with, faces: o.subject }] : [])].filter((p) => p.who && !present.has(p.who))
++      const list = o.type === 'photo' ? [{ who: o.subject!, faces: o.with ?? 'away', ...(o.carries ? { carries: o.carries } : {}) }, ...(o.with ? [{ who: o.with, faces: o.subject }] : [])].filter((p) => p.who && !present.has(p.who))
+         : peopleFor(st, speakers, o.offstage ?? [], present, this.walkState(a)).map((p) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p));
+       this.letPeopleGo();
+       if (st?.car && !this.sceneCars.has(key)) {
+diff --git a/src/mission/staging.ts b/src/mission/staging.ts
+index b96e372ca..02d3d8dc3 100644
+--- a/src/mission/staging.ts
++++ b/src/mission/staging.ts
+@@ -4,7 +4,7 @@
+  */
+ import { lineIf, linePlays, type WalkLine, type WalkState } from './dialogueWalk';
+ 
+-export interface StagePerson { who: string; /** the room's own place for them (interiors' slot role) */ slot?: string; /** where, in words */ spot?: string; pose?: string; /** 'player', someone else in the scene, or a thing */ faces?: string; if?: string }
++export interface StagePerson { who: string; /** the room's own place for them (interiors' slot role) */ slot?: string; /** where, in words */ spot?: string; pose?: string; /** 'player', someone else in the scene, or a thing */ faces?: string; if?: string; /** what they hold, first the right hand, then the left (characters/props/castProps: 'typewriter') */ carries?: string[] }
+ export interface SceneStaging { mission: string; objective: string; place?: string; /** voice: a telephone or a radio, nobody to see */ mode?: string; people?: StagePerson[]; offstage?: string[];
+   /** the room's place the lead takes for the talk, if it is a seat: "Sit and eat with Mi-sook" (interiors' slot role) */ lead_slot?: string;
+   /** the lead watches them from this far off (m) and does not come up to them: a stakeout */ watch?: number;
+-- 
+2.43.0
+

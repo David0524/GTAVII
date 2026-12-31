@@ -9,6 +9,7 @@ export type AgentCommand =
   | { type: 'flee'; fromX: number; fromZ: number }
   | { type: 'cower' }
   | { type: 'anim'; name: string }  // 'use_callbox', 'use_payphone', 'flag_down', 'hands_up', 'point', 'talk'
+  | { type: 'knockOut'; seconds: number; fromX: number; fromZ: number }  // out cold, then up and away
   | { type: 'face'; x: number; z: number }
   | { type: 'release' };            // hand the agent back to ambient sim behaviour
 

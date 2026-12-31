@@ -81,3 +81,16 @@ test('every walkable cell off the ground has a physics floor (gameplay 10 Dec: T
     assert.ok(ly - top < 1.0, `no floor within 1 m under (${x}, ${y}, ${z}): highest collider top ${top.toFixed(2)} vs local y ${ly.toFixed(2)}`);
   }
 });
+
+/** every unit of the city, not a sample: over a minute, so only with SLOW=1 (nightly, and before a joint commit) */
+test('every unit of the city has a floor wherever one can walk', { skip: process.env.SLOW ? false : 'SLOW=1 runs it' }, async () => {
+  const { spawnSync } = await import('node:child_process'), r = spawnSync(process.execPath, ['--import', 'tsx', 'tools/interiors/everyUnit.ts'], { encoding: 'utf8', maxBuffer: 1e8 });
+  assert.equal(r.status, 0, r.stdout.slice(-3000) || r.stderr.slice(-800));
+});
+
+/** a room's baked light is ignored by the game when the room has changed since: found on four rooms at once after a merge (25 Dec) */
+test('the baked story rooms fit their light', async () => {
+  const { spawnSync } = await import('node:child_process'), list = Object.keys(JSON.parse(fs.readFileSync('src/interiors/roomLight.json', 'utf8')) as object); assert.ok(list.length >= 3);
+  const bad = list.map((id) => spawnSync(process.execPath, ['--import', 'tsx', 'tools/interiors/bakeRooms.ts', id, '--check'], { encoding: 'utf8' }).stdout.trim()).filter((l) => !/ fits$/.test(l));
+  assert.deepEqual(bad, []);
+});

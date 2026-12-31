@@ -19,11 +19,14 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 ## Missions
 | Mission | State |
 |---|---|
-| M23 | run 14 (set 5): reached the end, not passed. o3 and o8 skipped by the bot, Brannock beside her in o4, no train in o8, head cut off in o12. Chase in o6 works |
-| M24 | run 12 (set 5): reached the end, not passed. o3 skipped by the bot, fight in o5b lost twice, then skipped. The rest looks right |
-| M26 | played (run 1), not passed: 2 steps skipped, nobody in the picture after the switch in o6 |
-| M25 | run 2 (set 5): start to end, no step skipped. Not passed: Kearney hidden behind his desk in o2 (gameplay's talk camera), the film's car without a body in its first two shots (UI). Rain not drawn |
-| M27 to M32 | not played yet |
+| **M23** | **passed**, Low: run 22 (set aa67fdcd0), every step played, quit on Penn's platform and Continue, second choice; first choice in run 20 |
+| **M24** | **passed**, Low: run 19 (set 8), every step played, fight won at the first try with the guard, every picture right. "Refuse", Retry, quit in o3 and Continue: run 18 |
+| **M26** | **passed**, Low: run 14, every step played, fight and chase won at the first try, every speaker in the picture. Quit and Continue: run 8; arrested, Retry: run 12 |
+| M25 | run 4: every step played, Kearney seen. Not passed: the film's car without a body in s1 and s2 (UI has fixed it, 788efcfa6), rain not in the set |
+| **M27** | **passed**, Low: run 11, every step played, locker fight won at the first try (health 90 to 61). Other choice, quit at the lockers and Continue: run 7; Retry: runs 5, 8, 10. On Low Delphine stays dark indoors (no spare lamp there); on Medium she can be read (run m27_med) |
+| M28 | run 7 (Low): every step in one run, fight won at the first try, the march passes Nick, the square is full. Second choice: run 5; Retry: runs 2, 3, 5, 6. Still to play: quit and Continue |
+| M29 | "keep it" (run b3) and "the paper" (b2) right. "Burn it" and "Calloway" to be played again after c55 and c56. Quit in the fight and Continue: run 2; Retry: run 1 |
+| M30 to M32 | not played yet |
 
 ## Found so far (24 Dec)
 - M23 runs 1 and 2: the job did not begin, and the fault was in my save: M23 had begun by itself while the save was being made, so it was saved as "active" with
@@ -110,6 +113,53 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
 - Run 2: every step walked, the film watched to the end, first choice. img/m25_o2_kearney_hidden_run2.jpg, img/m25_film_car_without_body_run2.jpg, img/m25_film_right_run2.jpg.
   A second car shadow and a red glow in the film's last shot (img/m25_film_shadow_beside_run2.jpg): the mission's own car, hidden without its shadow (c23).
 - Run 3: quit in o3, Continue: the job goes on, but from o1, 20 game minutes back. The game saved only every 90 s and as the page goes away (c24: at every step).
+
+## M24 runs 13 to 15 and three tries of its fight (set 5), M26 runs 4 and 5 (set 6), Low
+
+- M24 13, 15: every step up to the fight o5b walked. o5b (three drivers, tire irons, hard; Nick with fists) lost by the bot in both, also after Retry; Retry itself put him back to the step each time.
+- The fight alone, from o4, with a bot that strikes at once and never blocks: won with 22 health left, won with 26, lost (one overhead swing to the head took 56 of 110). Run 14, also from o4: won with 50.
+- **Nobody could block or dodge in the game**: only gameplay's test scene called `g.block()` and `g.dodge()`. The guard is the aim button now (c29, tested, not yet seen); the dodge is with gameplay.
+- "Refuse" at the arches, and quit and Continue in the middle: not played yet.
+- M26 5: o1 to o8b walked, the tail held for 249 m. o8c: first try no "Tackle" (Teddy out of breath, c27), caught on the second. o9: could not be finished, the police stayed on him
+  because the revolver the step had drawn stayed in his hand (c28). c27 and c28 not yet seen. In o8 the man wears no tan jacket and carries no gas cans (characters).
+
+## Night of 24 to 25 December: M24 runs 16 to 18, M26 runs 6 to 9, M23 run 15
+
+- **Continue could lose the story** (M24 run 17): a street job had begun before the saved job was taken up, and kept it out for good. c35; run 18 and M26 run 8 go on where they were left.
+- The guard works (img/m24_o5b_guard_run16.jpg). The fight in o5b: won 1 (48 health left), lost 2 since then. In the lost ones the bot guarded once each time.
+- "Six drivers": there are three. Text changed. The hole in the garage ceiling was the dark underside of the booth's roof: painted, on posts. Augie's chalk board: img/m24_o4_chalk_board_run18.jpg.
+- M26 o8b: a frightened man fell back without end (c31), seen fixed. o9 played 90 m from Prentiss while Teddy stood in a lobby (c32), seen fixed.
+- M26: things in people's hands (c33): img/m26_o8_tenants_carry_run8.jpg, img/m26_o7_bernard_typewriter_run9.jpg. Mrs. Pruitt's face is black at night on Low: no talk light there (gameplay).
+- M26 o9: a truck stopped before the lens (img/m26_o9_truck_before_lens_run9.jpg), c36, not yet seen.
+- M23 o4 played at the top of the station stairs, the token clerk 13 m below: Brannock no longer counts as somebody she has walked up to (c35, `aside`). The way down, over the turnstile and into the
+  passage was walked by itself in the lab.
+- Bot faults that spoiled runs: pressed E in a door it was through, looked for an elevator where there are stairs, hung on a parked car in a chase, walked straight at people 77 m off. All changed.
+
+## 25 December: M27 runs 5 and 6, M26 run 11, M28 run 1, Low
+
+- M27 5: died in the locker fight (o7b), Retry put her back to the step. 6: won, health 78 to 1. In o3b the step was over while the bot was still on its way out of the loft; it then
+  jumped to the dock as Delphine. Bot fault, changed: a step that is over is not walked to any more.
+- M27 o4: Brannock leans at the wall beside the door Nick comes out of and showed him, and the picture, his back all through the talk. o7: a small back at the lockers for five lines. Both c49.
+- M26 11: fire engine not in that build (c47). A payphone line had nobody in the picture; a lamp post stood before the lens in o7. Both c49.
+- M28 1: Broadway is an ordinary street with cars; the step says a march. Ordered from sim, signs and banner from characters.
+
+## 25 to 30 December: M26 runs 12 to 14, M27 runs 7 to 11, M28 run 2, Low
+
+- M27 o7b: won 3 times in 7 with four men, then lost twice more with three. The next man stood 5 m before her, firing, in the moment the last one fell. Now two seconds between them and they come from
+  up to 14 m (c52); run 11 won at the first try. A step that was lost is one level easier the next time.
+- M27 run 9: Retry under Penn Station put her on top of the concourse, because a slow machine had not built it within 20 s (c51, not yet seen).
+- M26 run 13: "Tackle" stayed away with Teddy 0.1 m from the firebug. Four chases since then: caught at the first press. Cause not known; the bot logs it.
+- Faces indoors had no light at all in normal play (c50). Bars or a counter right before a face: shown from the side (c50).
+- M28 2: sim's march is in. Two movers had Mrs. Pruitt down in 4 s (c53: a third of the harm). The column began a street away from Nick, whose corner was 50 m from Broadway (c53: he stands at Broadway and
+  W 32nd, the line waits for them, they are in the square before him).
+
+## 30 December: M28 runs 3 to 7, M29 runs 1 to 4 and b2, b3, M25 runs 5 and 6 (rain copy), Low
+
+- "Broadway & W 34th St" was the end of Broadway at 33rd (a gap in the street data): the march and Mrs. Pruitt stopped a block short of the square, and the crowd gathered 80 m from her (c57).
+- The column counted Nick's place while the player was still Delphine, and began past him (run 3). Signs, banner and bedsheet: src/engine/marchSigns.ts, 40 marchers on Low.
+- M28 o2b: crowbars against fists at "hard" was won once in five first tries; the step has a level of its own now ("normal").
+- M29 o4 happened "here", wherever he stood: Lisle in the dark street, Gus on the sidewalk, nobody at the Shamrock. It is in the room of the ending he chose now (c56). Calloway stands by her sedan (c55).
+- M25 with weather's rain of 23 December (testcopy/): streaks in the film. Kearney was behind his typewriter for four lines (c54, c56, playing now).
 
 ## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each; before set 5, whose rules changed them)
 

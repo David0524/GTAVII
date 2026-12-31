@@ -54,17 +54,25 @@
       "waitRadius": 12,
       "route": [
         "loc.flatiron_prow",
+        "loc.flatiron_prow",
+        "Broadway & W 24th St",
+        "Broadway & W 25th St",
         "Broadway & W 26th St",
         "Broadway & W 28th St",
+        "Broadway & W 29th St",
         "Broadway & W 30th St",
         "Broadway & W 31st St"
       ],
       "dialogue": [
+        "dlg.m01_walk_start",
         "dlg.m01_walk_a",
+        "dlg.m01_walk_desk",
+        "dlg.m01_walk_songs",
         "dlg.m01_walk_b",
+        "dlg.m01_walk_asked",
         "dlg.m01_walk_c"
       ],
-      "fallback": "Chain of goto objectives at each route point, each starting its leg's dialogue on arrival (ENGINE_REQUESTS 4)",
+      "fallback": "The step's talk k starts on reaching route point k+1. The prow stands twice so the first piece starts at once. One piece at a time: a new one waits for the one before.",
       "text": "Walk up Broadway with Mayhew",
       "teach": [
         "move",
@@ -128,7 +136,7 @@
     {
       "id": "o7b",
       "type": "chase",
-      "target": "npc.sro_resident",
+      "target": "char.mr_lefkowitz",
       "catchDistanceM": 3,
       "vehicleAllowed": false,
       "text": "Stop Mr. Lefkowitz, or let him call",
@@ -163,7 +171,7 @@
             "Mr. Arce! Lefkowitz is running for the police box! They'll want your name!"
           ],
           "run": [
-            "npc.sro_resident",
+            "char.mr_lefkowitz",
             "Police! I'm getting the police! In my own lobby!"
           ],
           "intimidate": [
@@ -175,11 +183,11 @@
             "Here. Buy yourself new slippers. You were asleep."
           ],
           "caught": [
-            "npc.sro_resident",
+            "char.mr_lefkowitz",
             "All right! All right! I was going for the newspaper."
           ],
           "called": [
-            "npc.sro_resident",
+            "char.mr_lefkowitz",
             "Yes, the Corwin. The night man hit him. Hit him good."
           ]
         }
@@ -225,7 +233,10 @@
     "o7"
   ],
   "rewards": {
-    "money": 0,
+    "money": 8,
+    "moneyByLead": {
+      "char.teddy_arce": 8
+    },
     "setFlags": [],
     "unlock": [
       "mission.night_desk"
@@ -233,11 +244,12 @@
     "items": [
       "item.corwin_master_keys"
     ],
-    "payNote": "Exception: Teddy refuses the offer. Nothing is paid."
+    "payNote": "The residents passed a hat after the stick-up: eight dollars and a button. Teddy refused Mayhew's thousand a week and takes this."
   },
   "npcs": [
     "char.carl_mayhew",
-    "char.odessa_pruitt"
+    "char.odessa_pruitt",
+    "char.mr_lefkowitz"
   ],
   "archetypes": [
     "npc.wholesaler",

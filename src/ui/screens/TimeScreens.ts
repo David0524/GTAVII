@@ -10,6 +10,7 @@ import type { Input } from '../../input/Input';
 import type { NavItem } from '../MenuNav';
 import { Modal } from './Modal';
 import { esc } from '../util';
+import { freeHours, hoursYours } from '../freeHours';
 
 /** 'HH:MM' -> minutes after midnight. */
 export function toMinutes(t: string) { const [h, m] = t.split(':').map(Number); return ((h || 0) * 60 + (m || 0) + 1440) % 1440; }
@@ -20,6 +21,8 @@ export function clock12(t: string, full = false) {
   const m = toMinutes(t), h = Math.floor(m / 60), mm = m % 60;
   return `${((h + 11) % 12) + 1}${full || mm ? `:${String(mm).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`;
 }
+/** Is it within these hours now? */
+export function openNow(minutes: number, [from, to]: readonly [string, string]) { const s = toMinutes(from), span = (toMinutes(to) - s + 1440) % 1440; return (minutes - s + 1440) % 1440 <= (span || 1440); }
 /** "Night only · 9 PM–3 AM": names the part of the day the window opens in. */
 export function windowLabel(start: string, end: string) {
   const s = toMinutes(start), e = toMinutes(end), span = (e - s + 1440) % 1440;
@@ -35,6 +38,8 @@ function duration(mins: number) {
 }
 
 export class WaitPrompt extends Modal {
+  /** he would rather go somewhere meanwhile: a pin on the map */
+  onPlace?: (at: { x: number; z: number }) => void;
   private res: ((accept: boolean) => void) | null = null;
   constructor(input: Input, private host: UiHost) { super(input, 'dimbg u-wait'); }
 
@@ -46,9 +51,9 @@ export class WaitPrompt extends Modal {
     const at = clock12(e.windowStart, true).split(' ');
     // DESIGN_A: a band across the held frame; the hero is the hour you'd wait for
     this.root.innerHTML = `<div class="ts-center ts-a"><div class="ts-card">
-        <div class="ts-job"><div class="ts-eyebrow">Not yet</div><div class="ts-mission"><span>Job</span><b>${esc(e.title)}</b></div><div class="ts-window">${esc(windowLabel(e.windowStart, e.windowEnd))}</div></div>
+        <div class="ts-job"><div class="ts-eyebrow">Not yet</div><div class="ts-mission"><span>Job</span><b>${esc(e.title)}</b></div>${windowLabel(e.windowStart, e.windowEnd) === 'Any hour' ? '' : `<div class="ts-window">${esc(windowLabel(e.windowStart, e.windowEnd))}</div>`}</div>
         <div class="ts-hero"><span class="a-label">Wait until</span><h2 class="a-num">${esc(at[0])}<small>${esc(at[1] ?? '')}</small></h2>
-          <p class="ts-line">${esc(duration(wait))} to kill. It's ${esc(clock12(toHHMM(now), true))} now.</p></div>
+          <p class="ts-line">${esc(hoursYours(wait))} It's ${esc(clock12(toHHMM(now), true))} now.</p><div class="ts-free"></div></div>
         <div class="ts-btns"></div>
       </div></div>`;
     const items: NavItem[] = [];
@@ -57,6 +62,10 @@ export class WaitPrompt extends Modal {
       const b = document.createElement('button'); b.className = `u-btn ts-big${yes ? ' primary' : ''}`; b.textContent = label; btns.appendChild(b);
       items.push({ el: b, activate: () => this.finish(yes) });
     }
+    const p = this.host.player(), free = this.root.querySelector('.ts-free')!;
+    if (wait >= 60) for (const r of freeHours(e.mission, now, p, (ref) => this.host.placeAt?.(ref) ?? null, (m) => !!this.host.sideComplete?.(m))) {
+      const b = document.createElement('button'); b.className = 'u-btn ts-place'; b.textContent = r.text; free.appendChild(b); items.push({ el: b, activate: () => { this.finish(false); this.onPlace?.({ x: r.x, z: r.z }); } });
+    }
     this.setNav(items);
   }
   private finish(accept: boolean) { const r = this.res; this.res = null; this.hide(true); r?.(accept); }
@@ -64,20 +73,20 @@ export class WaitPrompt extends Modal {
   hide(silent = false) { const r = this.res; this.res = null; super.hide(silent); r?.(false); }
 }
 
-/** "Later that week": nothing of the story opens before a later day. Go there now, or keep the days (ui/storyGap.ts). */
+/** "Later that week", "this morning": nothing of the story is open yet. Where and when it goes on; go straight there, or keep the time (ui/storyGap.ts). */
 export class GapPrompt extends Modal {
   private res: ((go: boolean) => void) | null = null;
   constructor(input: Input) { super(input, 'dimbg u-wait u-gap'); }
-  ask(w: { when: string; day: string; date: string }, at: string, resolve: (go: boolean) => void) {
+  ask(w: { when: string; day: string; date: string }, at: string, o: { today: boolean; where?: string }, resolve: (go: boolean) => void) {
     this.res = resolve; this.show();
     this.root.innerHTML = `<div class="ts-center ts-a"><div class="ts-card">
-        <div class="ts-job"><div class="ts-eyebrow">Nothing doing today</div><div class="ts-mission"><b>The next job is on ${esc(w.day)}.</b></div></div>
-        <div class="ts-hero"><span class="a-label">${esc(w.when)}</span><h2 class="a-num">${esc(w.date)}<small>${esc(at)}</small></h2>
-          <p class="ts-line">Go straight there, or keep the time for yourself.</p></div>
+        <div class="ts-job"><div class="ts-eyebrow">${o.today ? 'Nothing doing yet' : 'Nothing doing today'}</div><div class="ts-mission"><b>The next job is ${o.today ? `at ${esc(at)}` : `on ${esc(w.day)}`}.</b></div>${o.where ? `<div class="ts-window">${esc(o.where)}</div>` : ''}</div>
+        <div class="ts-hero"><span class="a-label">${esc(w.when)}</span><h2 class="a-num">${o.today ? `${esc(at.split(' ')[0])}<small>${esc(at.split(' ')[1] ?? '')}</small>` : `${esc(w.date)}<small>${esc(at)}</small>`}</h2>
+          <p class="ts-line">${o.today ? 'Wait until then, or keep the time for yourself. Home and a diner are good places to sit it out.' : 'Go straight there, or keep the time for yourself.'}</p></div>
         <div class="ts-btns"></div>
       </div></div>`;
     const items: NavItem[] = [], btns = this.root.querySelector('.ts-btns')!;
-    for (const [label, yes] of [['Go there now', true], ['Stay here', false]] as const) {
+    for (const [label, yes] of [[o.today ? 'Wait until then' : 'Go there now', true], ['Stay here', false]] as [string, boolean][]) {
       const b = document.createElement('button'); b.className = 'u-btn ts-big'; b.textContent = label; btns.appendChild(b); items.push({ el: b, activate: () => this.finish(yes) });
     }
     this.setNav(items); this.nav.focus(1); // a press meant for the street keeps him where he is

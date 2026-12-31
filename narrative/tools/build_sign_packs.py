@@ -74,7 +74,7 @@ commuter_hats|Bannermoor Hats|hats|Broadway-6th|BANNERMOOR HATS · CLEANED|BANNE
 penn_luggage|Track Nine Luggage|luggage|6th-7th|TRACK NINE LUGGAGE · REPAIRS|TRACK NINE LUGGAGE/HANDLES · LOCKS · STRAPS/YOU HAVE SIX MINUTES|wall
 korean_ginseng|Baekdusan Ginseng|ginseng|5th-Broadway|BAEKDUSAN GINSENG · 인삼|인삼/BAEKDUSAN GINSENG/ASK MY MOTHER-IN-LAW|awning
 hosiery_row|Legwork Hosiery|hosiery|Broadway-6th|LEGWORK HOSIERY · IRREGULARS|LEGWORK/STOCKINGS · IRREGULARS/ONE LEG LONGER? SO ARE YOU|wall
-terminal_barber|Terminal Barbers|barber|6th-7th|TERMINAL BARBERS · 6 CHAIRS|TERMINAL BARBERS/SHAVE · HAIRCUT · SHINE/IT'S THE STATION WE MEAN|wall
+terminal_barber|Trim Before Train|barber|6th-7th|TRIM BEFORE TRAIN · 6 CHAIRS|TRIM BEFORE TRAIN/SHAVE · HAIRCUT · SHINE/WE KNOW THE TIMETABLE|wall
 sleepwell|The Dunhaven|hotel|5th-Broadway|THE DUNHAVEN · MEN ONLY|THE DUNHAVEN/BEDS · LOCKERS/BRING A LOCK|ghost
 costume_jewel|Glitterbaum Jewelry|costume jewelry|5th-Broadway|GLITTERBAUM · COSTUME JEWELRY|GLITTERBAUM/COSTUME JEWELRY/WHO'S GOING TO CHECK?|wall
 W 33rd St
@@ -87,7 +87,7 @@ hotel_corsair|Hotel Corsham|hotel|5th-Broadway|HOTEL CORSHAM · SINGLES $8|HOTEL
 typewriter_row|Carriage Return Typewriters|typewriters|5th-Broadway|CARRIAGE RETURN · TYPEWRITERS|CARRIAGE RETURN/TYPEWRITERS RENTED/QWICK REPAIRS|wall
 Broadway
 lampkin_lamps|Lampkowitz Lamps|lamps|27th-28th|LAMPKOWITZ LAMPS & SHADES|LAMPKOWITZ/LAMPS · SHADES/COME IN, WE'RE ON|wall
-rex_watch|Tick & Talk Watches|watches|28th-29th|TICK & TALK · WATCHES WHOLESALE|TICK & TALK/WATCHES BY THE DOZEN/RIGHT TWICE A DAY|wall
+rex_watch|Slow by Five Watches|watches|28th-29th|SLOW BY FIVE · WATCHES WHOLESALE|SLOW BY FIVE/WATCHES BY THE DOZEN/RIGHT TWICE A DAY|wall
 oriental_brass|Caravanette Imports|imports|29th-30th|CARAVANETTE IMPORTS · RATTAN|CARAVANETTE/RATTAN · BRASS · BAMBOO/FELL OFF A BOAT, LEGALLY|wall
 dollar_doll|Madigan Dolls|dolls|30th-31st|MADIGAN DOLLS · WHOLESALE|MADIGAN DOLLS/SHELF DOLLS · GLASS EYES/THEY SEE YOU SAVING|wall
 sunglass_sam|Shady Sam|sunglasses|31st-32nd|SHADY SAM · SUNGLASSES|SHADY SAM/SUNGLASSES/WHOLESALE. MOSTLY|wall
@@ -140,7 +140,7 @@ lace_place|Valenciano Lace|lace|7th-8th|VALENCIANO LACE|VALENCIANO/LACE · VEILI
 pattern_makers|Tracewell Patterns|patterns|7th-8th|TRACEWELL PATTERNS · 4TH FL.|TRACEWELL/PATTERNS · GRADING/CUT ONCE. PRAY TWICE|wall
 machine_mart|Bobbin & Sons|sewing machines|8th-9th|BOBBIN & SONS · MACHINES|BOBBIN & SONS/SEWING MACHINES/REPAIRED BY EAR|wall
 W 38th St
-lining_man|Silver Lining Co.|linings|7th-8th|SILVER LINING CO.|SILVER LINING/LININGS · INTERFACING/EVERY COAT HAS ONE|wall
+lining_man|Nobody Sees It Co.|linings|7th-8th|NOBODY SEES IT CO.|NOBODY SEES IT/LININGS · INTERFACING/EVERY COAT HAS ONE|wall
 wool_exchange|Baaker Woolens|woolens|7th-8th|BAAKER WOOLENS|BAAKER/WOOLENS/NO SHEEP WAS CONSULTED|wall
 sequin_mile|Dazzelman Sequins|sequins|6th-7th|DAZZELMAN SEQUINS|DAZZELMAN/SEQUINS · RHINESTONES/YOU'LL FIND THEM FOR YEARS|wall
 shoulder_pads|Broadshoulder Pads|shoulder pads|7th-8th|BROADSHOULDER PADS|BROADSHOULDER/PADS/THEY'LL BE BACK|ghost
@@ -212,7 +212,7 @@ levelmann|Levelmann Tables|cutting tables|7th-8th|LEVELMANN CUTTING TABLES|LEVEL
 muskratsky|Muskratsky Skins|skins|7th-8th|MUSKRATSKY · FURS & SKINS|MUSKRATSKY/FURS · SKINS/SEAL. MOSTLY|wall
 pincushion_pearl|Pincushion Pearl|notions|7th-8th|PINCUSHION PEARL · NOTIONS|PINCUSHION PEARL/PINS · NEEDLES · OPINIONS|wall
 figure_ate|Figure Ate Forms|dress forms|7th-8th|FIGURE ATE · DRESS FORMS|FIGURE ATE/DRESS FORMS/ADJUSTABLE AFTER LUNCH|wall
-standing_room|The Standing Room|lunch counter|7th-8th|THE STANDING ROOM · LUNCH|STANDING ROOM/LUNCH 95¢/STOOLS ARE FOR CLOSERS|awning
+standing_room|Eat Upright|lunch counter|7th-8th|EAT UPRIGHT · LUNCH|EAT UPRIGHT/LUNCH 95¢/STOOLS ARE FOR CLOSERS|awning
 ash_wednesday|Ash Wednesday Cigars|cigar store|7th-8th|ASH WEDNESDAY · CIGARS|ASH WEDNESDAY/CIGARS · PIPES/OPEN THURSDAYS TOO|awning
 '''
 
@@ -237,7 +237,7 @@ TURNPIKE NUNS|Exact change. No mercy.|biker|new_rotterdam
 HELL HAS NO HUBCAPS|He went to Newark for parts. He came back in them.|car chase|little_valor
 RENALDO COLLECTS|God forgives. Renaldo has a list.|western|little_valor
 A COFFIN FULL OF LIRA|Everybody digs for something.|western|little_valor
-THE TOLL COLLECTOR|Fifty cents. Or else.|thriller|new_rotterdam
+EXACT CHANGE ONLY|Fifty cents. Or else.|thriller|new_rotterdam
 SWEDISH FILING CLERKS|They put everything in order. Slowly.|foreign|pharaoh
 STOCKHOLM NIGHT SCHOOL|The class nobody cuts.|foreign|pharaoh
 THE MUMMY'S LANDLORD|Three thousand years behind on the rent.|horror|comet
@@ -256,6 +256,8 @@ HOUSE CALLS ONLY|The doctor is out. Way out.|adult|glee
 THE WRONG ROBE|It was hanging there.|adult|boudoir
 ROOM WITH A DRAFT|Somebody should shut that.|adult|boudoir
 THE LANDLADY KNOWS|She always knew.|adult|boudoir
+THIRD COP FROM THE LEFT|He had one line. He said it with a gun.|crime|bit_part
+WAITER NUMBER TWO|He took their orders. Now he gives them.|thriller|bit_part
 '''
 # theater | marquee face (at most 24 characters a row: capitals, digits, ' & - . only) | small board
 MARQUEES = '''
@@ -268,13 +270,14 @@ ballyhoo|HOT ASPHALT/SWITCHYARD/MOTORCYCLE WIDOWS|FIRST RUN · SECOND THOUGHTS
 little_valor|HELL HAS NO HUBCAPS/RENALDO COLLECTS/A COFFIN FULL OF LIRA|ACTION · WESTERNS · ALL SEATS $1
 madrigal|THE BRASS FIST/THE 37TH BUCKET/DRAGON MEETS DENTIST|3 KUNG FU HITS · CONTINUOUS
 daphne|BLOOD MOON OVER BAYONNE/WIDOW OF WEEHAWKEN/THE CRAWLING LAUNDRY|3 HORROR HITS · NURSE ON DUTY
-new_rotterdam|SHERIFF OF PARAMUS/TURNPIKE NUNS/THE TOLL COLLECTOR|BALCONY OPEN · MOSTLY
+new_rotterdam|SHERIFF OF PARAMUS/TURNPIKE NUNS/EXACT CHANGE ONLY|BALCONY OPEN · MOSTLY
 palisade|THE GIANT CLAM/BRAIN WON'T MOVE OUT/ACCOUNTANT WITH ONE FIST|3 FEATURES · SLEEP AT OWN RISK
 equality|ONE-LUNG BOXER OF NYACK/BULLETS DON'T TIP/NO PARKING ON SUNDAY|SECOND RUN · SAME BULLETS
 glee|THE NIGHT PLUMBER/OVERTIME AT THE OFFICE/HOUSE CALLS ONLY|ADULTS ONLY · NO REFUNDS
 boudoir|THE WRONG ROBE/ROOM WITH A DRAFT/THE LANDLADY KNOWS|ADULTS ONLY · MIND THE STEP
+bit_part|THIRD COP FROM THE LEFT/WAITER NUMBER TWO|2 HITS · NOBODY YOU KNOW
 '''
-# nine more houses: id | name | sign | where
+# ten more houses: id | name | sign | where
 HOUSES = '''
 ballyhoo|The Ballyhoo|BALLYHOO|north side, corner of 7th Ave (plain 1930s front)
 little_valor|The Little Valor|LITTLE VALOR|north side, no. 207 (narrow)
@@ -285,6 +288,7 @@ palisade|The Palisade|PALISADE|south side, no. 254, near 8th Ave
 equality|The Equality|EQUALITY|south side, no. 234 (one bay, a gabled picture board over the marquee)
 glee|The Glee 42nd|GLEE 42ND|south side, nos. 244 to 248, one double marquee with the Rococo Burlesk; text only, no pictures
 boudoir|The Boudoir|BOUDOIR|north side, no. 249 (4 stories, arched windows; white on a black band); text only, no pictures
+bit_part|The Bit Part|THE BIT PART|8th Ave, west side, nos. 693 to 697, north of W 43rd St (a low house with one great arch); not on the 42nd St block and not counted on its painted sign
 '''
 # side.marquee_letters: the message the player picks | menu text | rows
 MESSAGES = '''
@@ -317,7 +321,7 @@ grandee_cafeteria|The Grandee Cafeteria|cafeteria|GRANDEE CAFETERIA · ALL NIGHT
 steam_table|Steam Table Sam's|cafeteria|STEAM TABLE SAM'S · HOT MEALS|ROAST BEEF $1.65/IT WAS WARM AT NOON
 deuce_donut|Dunkmore Donuts|cafeteria|DUNKMORE DONUTS · COFFEE|COFFEE 20¢/HOLES FREE WITH ATTITUDE
 papaya_pete|Papaya Pete's|cafeteria|PAPAYA PETE'S · FRANKS 35¢|GOOD FOR THE STOMACH/WHOSE, WE DON'T SAY
-slice_heaven|Slice of Naples|cafeteria|SLICE OF NAPLES · PIZZA|SLICE 35¢/FOLD IT LIKE AN ADULT
+slice_heaven|Mount Mozzarella|cafeteria|MOUNT MOZZARELLA · PIZZA|SLICE 35¢/FOLD IT LIKE AN ADULT
 chop_suey_loft|Golden Ladle|cafeteria|GOLDEN LADLE · CHOW MEIN · 2ND FL.|LUNCH $1.35/STAIRS ARE THE APPETIZER
 wax_drawer|The Wax Drawer|record shop|THE WAX DRAWER · 45s · LPs|45s 79¢/NO, WE WON'T HUM IT
 soul_shelf|Soul Shelf|record shop|SOUL SHELF · R&B · GOSPEL|SPEAKER'S OUTSIDE/CASH IS INSIDE
@@ -325,9 +329,9 @@ ritmo_discos|Discos Ritmo Alto|record shop|DISCOS RITMO ALTO · SALSA|LO ÚLTIMO
 scratch_n_save|Scratch 'n' Save|record shop|SCRATCH 'N' SAVE · USED RECORDS|LPs $1.50/B SIDES ARE NOBODY'S FAULT
 spindle_hole|The Spindle|record shop|THE SPINDLE · 8-TRACKS · TAPES|8-TRACKS $4.95/THEY CLICK. THEY ALL CLICK
 hotel_fennimont|Hotel Fennimont|hotel|HOTEL FENNIMONT · ROOMS|WEEKLY RATES/HOURLY REGRETS
-hobarts_museum|Hobart's Museum|museum|HOBART'S MUSEUM · WONDERS BELOW|THE FLEAS HAVE RETIRED/THE SIGN HAS NOT
+hobarts_museum|Humdinger's Museum|museum|HUMDINGER'S MUSEUM · WONDERS BELOW|THE FLEAS HAVE RETIRED/THE SIGN HAS NOT
 rococo_burlesk|Rococo Burlesk|burlesque house|ROCOCO BURLESK · 5 SHOWS DAILY|LIVE ON STAGE/THE BAND IS ON TAPE
-teletrack_42nd|Teletrack, 42nd Street|betting office|TELETRACK · 42ND ST BRANCH|HORSES BY WIRE/REGRETS IN PERSON
+teletrack_42nd|Telehoof, 42nd Street|betting office|TELEHOOF · 42ND ST BRANCH|HORSES BY WIRE/REGRETS IN PERSON
 back_issue_books|Back Issue Books|bookshop|BACK ISSUE BOOKS · MAGAZINES|BROWSING 50¢/MEANING TO IS FREE
 frugal_savings|Frugal Savings Bank|closed bank|FRUGAL SAVINGS BANK|THIS OFFICE IS CLOSED/THE MONEY LEFT FIRST
 muddles|Muddle's|sporting goods|MUDDLE'S · SPORTING GOODS|ARMY SURPLUS/IT'S IN HERE SOMEWHERE
@@ -392,6 +396,7 @@ penn.menu|loc.hotel_pennsylvania|menu|Carmine Room tables|0.22x0.34|THE CARMINE 
 penn.tent_card|loc.hotel_pennsylvania|table card|lobby tables|0.12x0.16|THIS TABLE IS RESERVED/FOR GUESTS OF THE HOTEL./WE CAN TELL.|always|printed
 penn.staff_door|loc.hotel_pennsylvania|notice|staff entrance, W 33rd|0.30x0.40|EMPLOYEES ONLY/BAGS WILL BE LOOKED IN/SMILE BEGINS AT THIS DOOR|M6|stencil
 penn.staff_rota|loc.hotel_pennsylvania|rota|inside the staff entrance|0.28x0.40|HOUSEKEEPING — SUN. JUNE 30/FL. 6 . . . CLAUDETTE/FL. 7 . . . BERNICE/FL. 8 . . . CLAUDETTE/FL. 9 . . . SEE CLAUDETTE|M6|typed
+arden.car_list|interior.arden_lobby|handwritten card|behind the bar, beside the register|0.13x0.20|DON'T GET IN/BLUE SEDAN, JERSEY, SMILES/GREEN WAGON, NO BACK HANDLES/TAN COUPE, SAYS HE'S A COP/ASK RITA|always|many hands, two pens
 arden.prices|interior.arden_lobby|bar prices|behind the bar|0.40x0.50|BEER 50¢/WHISKEY $1/HIGHBALL $1.25/CLUB SODA 50¢/OPINIONS EXTRA|always|chalk, Rita
 arden.no_credit|interior.arden_lobby|sign|over the register|0.30x0.14|NO CREDIT — RITA/NOT YOU EITHER|always|Rita, lipstick pencil
 arden.back_table|interior.arden_lobby|reserved card|the back table|0.12x0.08|RESERVED/SUNDAYS/SEWING CIRCLE|M6|Rita
@@ -493,7 +498,7 @@ grudges|GRUDGE'S/A NICKEL, IF WE MUST|Roof of 1515 Broadway: lit capitals 6 m hi
 mono|MONO/STEREO NEXT YEAR|Roof of 1600 Broadway, behind the north end: four white capitals on black, again upright on both sides. The second line only small.
 gold_squeal|GOLD SQUEAL/ALMOST FRENCH|Seventh Ave at W 46th, over the shoe store: rose script tubes, bottle, saucer glass. The bubbles go down.
 sheep_board|SHEEP BOARD OF AMERICA/IT ITCHES BECAUSE IT CARES|Broadway at W 46th, beside the Victoria: black board, white capitals, one unamused sheep.
-winceton|WINCETON/SOMEBODY HAD TO|A painted face 9 m high, mouth in an O. Nothing comes out: the ring machine has been broken for years. Spare: the hotel with the real smoking sign was gone by 1974, so put it elsewhere or leave it out.
+winceton|WINCETON/SOMEBODY HAD TO|A painted face 9 m high, mouth in an O. A steam box behind it blows a ragged white ring about once a minute, which drifts off over the square; one in five is only a cough. Over the clothier, W 44th St: a real smoking sign still worked there around 1974 (building research 2).
 marlbrawl|MARLBRAWL/SMOKE FIRST, SWING LATER|A cowboy with a black eye, cut out against the sky. The hat brim is outlined in bulbs, four of them dead.
 ghoul|GHOUL MENTHOLS/COLDER THAN YOU|Pale green neon round a pale man, smiling. The smile flickers.
 seagrumps|SEAGRUMP'S CANADIAN/NORTH OF SORRY|Top of the north end at W 47th: script tubes drawn fresh on blue-gray. A moose looks away; every minute its eye moves back.
@@ -527,8 +532,8 @@ street front
 howard_yawnson|HOWARD YAWNSON'S|ONE FLAVOR, MANY COLORS|the big sign at 46th: tomato and cream, not orange and turquoise (brands.json)
 flapjack_flats|FLAPJACK FLATS|STACK OF 3, $1.10. OF 9, YOUR FAULT|pancake house, open all night, brown and butter yellow
 papaya_baron|PAPAYA BARON|FRANK AND A JUICE 65¢. NO CHAIRS|stand open to the sidewalk, yellow and green tile
-two_left_feet|TWO LEFT FEET BALLROOM|WE LEAD. YOU APOLOGIZE|dance hall, second floor, pink neon couple; ADULTS on the door
-b_side|THE B SIDE|WE HAVE THE OTHER ONE|record store, black and orange, sleeves in the window from our own artists
+two_left_feet|STEP ON MINE BALLROOM|WE LEAD. YOU APOLOGIZE|dance hall, second floor, pink neon couple; ADULTS on the door
+b_side|FLIP IT OVER|WE HAVE THE OTHER ONE|record store, black and orange, sleeves in the window from our own artists
 last_gasp|LAST GASP CAMERAS|EVERYTHING MUST GO. ASK HOW LONG|cameras and electronics, paper banners over older paper banners
 grand_finale|GRAND FINALE RADIO|FINAL WEEK · 11TH YEAR|cameras and electronics, a clock counting nothing
 movies_25|MOVIES 25¢|ADULTS ONLY · CHANGE INSIDE|arcade by its letters only: red on white, painted-out glass, no picture and no figure
@@ -540,23 +545,23 @@ recruiting|U.S. ARMED FORCES/RECRUITING|.|booth on the 43rd Street island: plain
 '''
 # real houses keep their names (user, 2 Dec 2026: iconic places stay). name | kind | sign | summer 1974 | rule
 REALHOUSES = '''
-Palace|stage|PALACE|Lorelei, January 27 to November 3 (exteriors 8)|.
+Palace|stage|PALACE|BIG TIPPER (invented; the real show ran January 27 to November 3)|big board: BIG TIPPER · SHE LEAVES THEM TWENTY PER CENT; painted picture, see the note on shows
 Astor|movie house, closed|ASTOR|closed since May 30, 1972; FLEA MARKET on the old marquee, in photographs|the block-long board stands above it
 Victoria|movie house|VICTORIA|open, in photographs|invented films only
 Criterion|movie house|CRITERION|not researched|invented films only
 Loew's State|movie house|STATE|not researched|only STATE on the sign: the first word is a company
 Embassy|movie house|EMBASSY|a kung fu double bill, in photographs|ours: Seven Slow Punches and Crane Owes Tiger
 DeMille|movie house|DEMILLE|not researched|name of a real person: plain letters, no picture, no joke
-Morosco|stage|MOROSCO|A Moon for the Misbegotten; break July 13 to September 3|.
+Morosco|stage|MOROSCO|THE SILENT SUPPER (invented); dark July 13 to September 3 like the real one|.
 Bijou|stage|BIJOU|not found|.
 Helen Hayes|stage|HELEN HAYES|not found|name of a real person, living in 1974: plain letters, no picture, no joke
 Music Box|stage|MUSIC BOX|nothing listed February to October 1974|dark
-Imperial|stage|IMPERIAL|Pippin|.
-Plymouth Theater|stage|PLYMOUTH|Good Evening; its end wasn't checked|.
-Royale|stage|ROYALE|Grease|.
+Imperial|stage|IMPERIAL|NEPHEW! (invented)|.
+Plymouth Theater|stage|PLYMOUTH|MIND THE DOORS (invented)|.
+Royale|stage|ROYALE|DUCKTAIL (invented)|.
 Booth|stage|BOOTH|not researched|.
 Shubert|stage|SHUBERT|not researched|the theater's name only, never the company's
-46th Street|stage|46TH STREET|Raisin|.
+46th Street|stage|46TH STREET|SIX IN TWO ROOMS (invented)|.
 Hotel Piccadilly|hotel|HOTEL PICCADILLY|not researched|plain letters, no crest
 '''
 # Broadway and Seventh Ave round Times Square, sidewalk to roof (oversight, 24 Dec). kind lines have one field.
@@ -564,8 +569,8 @@ Hotel Piccadilly|hotel|HOTEL PICCADILLY|not researched|plain letters, no crest
 SQUARE = '''
 theater
 the_solitaire|SOLITAIRE|LOGE SEATS $3 · BRING A SWEATER|1920s palace, vertical sign with chaser bulbs, wide canopy
-the_marigold|MARIGOLD|FIRST RUN · FIRST TWELVE ROWS CLOSED|gold sheet metal, half the bulbs out
-the_bellwether|BELLWETHER|RESERVED SEATS · RESERVED STAFF|white porcelain, red script, the cleanest front here
+the_marigold|BRASS TULIP|FIRST RUN · FIRST TWELVE ROWS CLOSED|gold sheet metal, half the bulbs out
+the_bellwether|CHINA SWAN|RESERVED SEATS · RESERVED STAFF|white porcelain, red script, the cleanest front here
 the_little_encore|LITTLE ENCORE|ART FILMS · ACTUAL ART IN LOBBY|small black glass front, white letters
 film
 the_man_from_the_ninth_floor|THE MAN FROM FLOOR NINE|He took the stairs. They took the elevator.|thriller, blue and black
@@ -616,15 +621,23 @@ dubbing_window|TWO TONGUES DUBBING|LIPS STOP. WORDS DON'T|white letters, a film 
 shop front
 souvenir|BIG APPLESAUCE GIFTS|LIBERTY, 6 SIZES. ALL LEAN|crowded window, pennants, snow globes
 luggage|ONE WAY LUGGAGE|LEAVING SALE. WHO ISN'T|cases stacked to the ceiling
-tickets|NOSEBLEED TICKETS|TWO ON THE AISLE. WHICH SHOW?|a booth, chalkboard of shows
+tickets|ROW ZZ TICKETS|TWO ON THE AISLE. WHICH SHOW?|a booth, chalkboard of shows
 novelties|SNEEZE & SONS NOVELTIES|RUBBER CHICKEN 79¢. FRESH|masks, card tricks, whoopee cushions
 newspapers|OUT OF TOWN PAPERS|YOUR HOMETOWN. STILL THERE|racks to the curb, one bare bulb
 shirts|COLLAR & HOLLER|LOUD, LOUDER, FINAL SALE|wide collars on headless forms
 cameras|FLASH IN THE PAN|IF IT'S IN THE WINDOW, IT WORKED|price cards on every camera
 nuts|HOT CASHEW HARRIET|SHE ROASTS. YOU PAY|copper kettle in the window, steam
-records|SPIN CYCLE RECORDS|NOW PLAYING: TOO LOUD|speaker over the door
+records|SKIP & REPEAT|NOW PLAYING: TOO LOUD|speaker over the door
 books|BACK ROOM BOOKS|ADULTS ONLY. THE FRONT IS COOKBOOKS|painted-over glass, a plain card
 juice_stand|THE LONG STRAW|COCONUT 30¢. NO COCONUTS SEEN|a counter open to the street, paper palm trees
+burlesk_house|LAST GLOVE|LIVE ON STAGE · IT TAKES HOURS|1555 Broadway (game house 920210), live burlesque; upright sign BURLESK. Bulbs round the name, letters and a long glove in neon, no figure
+five_and_ten_square|NICKELS & SENSE|5 · 10 · 25 · IT ADDS UP|1514 Broadway (game house 1440), under the clothier's wall, a five-and-ten
+dead_shoe_store|LACED & LOST|GONE. LETTERS STAYED|game house 1440, W 44th St end: a shoe store long closed, old black letters never taken down, the E fallen off
+shoe_corner|LOOSE LACES|PAIRS $9.95. SINGLES, ASK|1552 Broadway, W 46th St corner, under the champagne sign (game house 920203), blue neon
+savings_corner|MATTRESS SAVINGS BANK|NOW WITHOUT THE LUMPS. 5 1/4%|1568 Broadway, W 47th St corner (game house 920214), bronze capitals on stone
+cuckoo_house|HALF PAST VEAL|SCHNITZEL · BEER · CLOCK|Broadway, beside the Embassy (exteriors 8, after a picture of 1975): dark red front, a gable in yellow neon, a big carved cuckoo clock. The bird comes out ten minutes late
+bumpers_arcade|BUMPERS|SOUVENIRS · SKILL · CHANGE|1565 Broadway (game house 920216), amusement arcade; the name three times side by side in outlined letters with bulbs
+heel_thyself|HEEL THYSELF|TWO FLOORS OF SHOES|1567 Broadway, W 47th St corner (game house 920212), a shoe shop, the name on two dark bands
 wall poster
 lost_dog_act|MISSING: ONE DOG ACT/4 POODLES, 1 LADDER/ASK AT STAGE DOOR|hand-lettered, taped|on hoardings and stage doors
 revival_bill|THE BUTLER'S OTHER WIFE/A PLAY IN THREE ACTS/STAY FOR TWO|two-color window card|on hoardings
@@ -642,7 +655,7 @@ Inseam Tailor|tailor|INSEAM TAILOR|INSEAM/ALTERATIONS/IN BY 9, OUT AN INCH|wall|
 Zip It Again|zipper repair|ZIP IT AGAIN · REPAIRS|ZIP IT AGAIN/ZIPPERS FIXED/BRING THE PANTS|wall|notions
 Sprocketman Parts|machine parts|SPROCKETMAN PARTS|SPROCKETMAN/SEWING MACHINE PARTS/IT'S NEVER THE BELT|ghost|any
 Eye of the Needle|thread, needles|EYE OF THE NEEDLE|EYE OF THE NEEDLE/THREAD · NEEDLES/CAMELS ASK INSIDE|wall|notions
-Plain Goods|dry goods|PLAIN GOODS · DRY GOODS|PLAIN GOODS/SHEETS · TOWELS · TICKING/NOTHING FANCY|ghost|fabric
+Dull & Durable|dry goods|DULL & DURABLE · LINENS|DULL & DURABLE/SHEETS · TOWELS · TICKING/NOTHING FANCY|ghost|fabric
 Double Time Messengers|messenger service|DOUBLE TIME MESSENGERS|DOUBLE TIME/MESSENGERS/HE JUST LEFT|wall|any
 Smudge & Co. Printers|printer|SMUDGE & CO. PRINTERS|SMUDGE & CO./FORMS · CARDS · TAGS/LET IT DRY|ghost|printer
 Second Key Locksmith|locksmith|SECOND KEY LOCKSMITH|SECOND KEY/LOCKS · KEYS/YOUR WIFE HAS THE FIRST|wall|hardware
@@ -657,8 +670,8 @@ Two Slice Sal's|pizza|TWO SLICE SAL'S PIZZA|TWO SLICE SAL'S/PIZZA/NOBODY HAS ONE
 Surplus of Surplus|army and navy goods|SURPLUS OF SURPLUS|SURPLUS OF SURPLUS/ARMY & NAVY GOODS/WE WON TOO MUCH|wall|clothing
 Strapped Luggage|luggage|STRAPPED LUGGAGE|STRAPPED/TRUNKS · CASES/THE BUSES ARE THAT WAY|wall|luggage
 Lobby Card Larry|movie posters|LOBBY CARD LARRY|LOBBY CARD LARRY/MOVIE POSTERS · STILLS/HE'S SEEN THEM ALL|wall|souvenirs
-The Refill|coffee shop|THE REFILL · COFFEE SHOP|THE REFILL/COFFEE SHOP/THE FIRST CUP IS PRACTICE|neon|coffee_shop
-The Long Pour|bar|THE LONG POUR · BAR|THE LONG POUR/COCKTAILS/SHORT CONVERSATION|neon|bar
+Cup & Complaint|coffee shop|CUP & COMPLAINT · COFFEE|CUP & COMPLAINT/COFFEE SHOP/THE FIRST CUP IS PRACTICE|neon|coffee_shop
+The Heavy Hand|bar|THE HEAVY HAND · BAR|THE HEAVY HAND/COCKTAILS/SHORT CONVERSATION|neon|bar
 7th Ave / Broadway
 Thriftwood Savings|savings and loan|THRIFTWOOD SAVINGS|THRIFTWOOD/SAVINGS & LOAN/WE KEEP IT. YOU VISIT IT|wall|any
 Lapel & Nephew|men's shop|LAPEL & NEPHEW · MEN'S|LAPEL & NEPHEW/SUITS · SHIRTS · TIES/WIDER EVERY YEAR|wall|clothing
@@ -666,7 +679,7 @@ Tipped Brim Millinery|millinery|TIPPED BRIM MILLINERY|TIPPED BRIM/LADIES' HATS/F
 Run Stopper Hosiery|hosiery|RUN STOPPER HOSIERY|RUN STOPPER/STOCKINGS · TIGHTS/NAIL POLISH IN BACK|awning|clothing
 The Steam Table|cafeteria|THE STEAM TABLE|THE STEAM TABLE/CAFETERIA/POINT AND PAY|neon|diner
 Page Missing Books|bookstall|PAGE MISSING BOOKS|PAGE MISSING/USED BOOKS · MAPS/ENDINGS EXTRA|awning|books
-Elsewhere Travel|travel agent|ELSEWHERE TRAVEL|ELSEWHERE/AIR · STEAMSHIP · BUS/ANYWHERE BUT HERE|wall|travel
+Not Here Travel|travel agent|NOT HERE TRAVEL|NOT HERE/AIR · STEAMSHIP · BUS/ANYWHERE BUT HERE|wall|travel
 Second Look Opticians|optician|SECOND LOOK OPTICIANS|SECOND LOOK/EYES EXAMINED/READ THIS LINE|neon|optician
 6th Ave
 Fern & Frond|flowers, plants|FERN & FROND · PLANTS|FERN & FROND/CUT FLOWERS · PLANTS/TALK TO THEM OUTSIDE|awning|florist
@@ -677,8 +690,8 @@ Eggs Any Way|luncheonette|EGGS ANY WAY · LUNCH|EGGS ANY WAY/LUNCHEONETTE/EXCEPT
 9th Ave
 Spin & Sit|laundromat|SPIN & SIT LAUNDROMAT|SPIN & SIT/COIN LAUNDRY/ONE SOCK COMES HOME|wall|laundromat
 La Buena Hora|bodega|LA BUENA HORA GROCERY|LA BUENA HORA/BODEGA · CERVEZA FRIA/THE CAT IS STAFF|awning|bodega
-Bent Nail Hardware|hardware|BENT NAIL HARDWARE|BENT NAIL/PAINT · PIPE · KEYS/WE SELL STRAIGHT ONES TOO|wall|hardware
-Who's Next Barbers|barber|WHO'S NEXT BARBERS|WHO'S NEXT/HAIRCUTS · SHAVES/HE IS. SIT DOWN|wall|barber
+Third Thumb Hardware|hardware|THIRD THUMB HARDWARE|THIRD THUMB/PAINT · PIPE · KEYS/WE SELL GLOVES TOO|wall|hardware
+Mind the Ears Barbers|barber|MIND THE EARS BARBERS|MIND THE EARS/HAIRCUTS · SHAVES/WE DO, MOSTLY|wall|barber
 San Olvido Social Club|social club|SAN OLVIDO SOCIAL CLUB|SAN OLVIDO/SOCIAL CLUB/MEMBERS AND THEIR COUSINS|wall|any
 '''
 def rows(s, n):
@@ -710,7 +723,7 @@ films = [dict(id='film.' + re.sub(r'[^a-z0-9]+', '_', t.lower().replace("'", '')
 marq = [dict(theater=theater(t), face=f.split('/'), board=b) for t, f, b in rows(MARQUEES, 3)]
 houses = [dict(id='house.' + i, name=n, sign=g, where=w) for i, n, g, w in rows(HOUSES, 4)]
 messages = [dict(id='marqueeMessage.' + i, choice=c.strip('"'), rows=[] if r == '.' else r.split('/')) for i, c, r in rows(MESSAGES, 3)]
-BLOCK = dict(id='sign.deuce_block', kind='tall painted sign', where='east side wall of the New Rotterdam, 214 W 42nd St', text=['42ND STREET', f'{len(marq)} THEATERS', '100 FISTS', 'NO WAITING', 'NO SLEEPING'],
+BLOCK = dict(id='sign.deuce_block', kind='tall painted sign', where='east side wall of the New Rotterdam, 214 W 42nd St', text=['42ND STREET', f"{sum(m['theater'] != 'house.bit_part' for m in marq)} THEATERS", '100 FISTS', 'NO WAITING', 'NO SLEEPING'],
              look='1950s paint, dark and red on a pale wall, first line largest, one line under another. The number is the count of working marquees.')
 stores = [dict(real=r, name=n, sign=g, note=w) for r, n, g, w in rows(STORES, 4)]
 deuce = [dict(id='shopsign.' + i, name=n, kind=k, sign=s, window=w.split('/')) for i, n, k, s, w in rows(DEUCE, 5)]
@@ -739,7 +752,7 @@ for r in rows(SQUARE2, 4):
     north.append(dict(id='square.' + r[0], kind=kd, text=r[1].split('/'), small='' if r[2] == '.' else r[2], look=r[3]))
 realhouses = [dict(name=n, kind=k, sign=g, summer1974=w, rule='' if u == '.' else u) for n, k, g, w, u in rows(REALHOUSES, 5)]
 NORTH_RULES = ['Real theaters and the hotel keep their names, in plain letters drawn fresh: no copied logo, marquee design or photograph. Movie house chains and film companies are never named.',
-               'Real plays (Raisin, Grease, Pippin, Good Evening, Lorelei, A Moon for the Misbegotten): the title in plain capitals and the name of the house, as facts. No logo, no artwork, no names of people, no quotes from reviews, no prizes.',
+               'Shows have invented titles, like films: BIG TIPPER at the Palace, NEPHEW! at the Imperial, DUCKTAIL at the Royale, SIX IN TWO ROOMS at the 46th Street, MIND THE DOORS at the Plymouth Theater, THE SILENT SUPPER at the Morosco. The houses keep their real names. No names of people, no quotes from reviews, no prizes, no lettering or picture after a real show.',
                'Movie houses show our invented films only, each on one house. No adult film at a house with a real name.',
                'A house marked `not found` or `not researched`: name and lights only, no title and no claim that it is closed.',
                'Slogans and jokes stand on our own brands only.']
@@ -749,7 +762,7 @@ OUT = {
  'signs_fifth.json': dict(_note=NOTE + 'Fifth and Madison Aves and E 31st St. `sign` is the name over the shop, 16 characters or fewer; `window` is a small card in the window. The department store from Fifth to Madison, 34th to 35th, is B. Alderman & Co. (brands.json).', shops=fifth),
  'signs_tenderloin.json': dict(_note=NOTE + 'W 27th to W 33rd, and the tackle shop by the Chelsea Hotel on W 23rd (a tall upright neon sign). `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team\'s choice within `block` (avenues; streets for Broadway). Joke lines are small print.', shops=shops),
  'signs_garment.json': dict(_note=NOTE + 'W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign\'s last line is the sign painter\'s joke; set it small. `repeat`: a plain neighborhood shop that may stand more than once, at least three blocks from its twin; `block` is empty, `street` is an area, and the exteriors of other districts may use it too. `windowCards`: its trade in window_cards.json.', shops=garment),
- 'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: nine more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, blockSign=BLOCK, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
+ 'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: ten more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, blockSign=BLOCK, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
  'room_papers.json': dict(_note=NOTE + 'Papers for the Corwin and the other story rooms: notices, racing forms and newspaper inside pages. A front page belongs to newspapers.json; the inside pages here fit any issue. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.', papers=papers),
 }
 err = []

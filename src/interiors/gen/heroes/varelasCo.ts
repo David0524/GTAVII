@@ -88,7 +88,7 @@ export function genVarelasCo(c: GenCtx) {
   k.marker('stash', vx1 - 0.4, 0, vz1 - 0.4, 'the unlisted rack at the back');
   k.marker('hide', vx0 + 0.4, 0, vz1 - 0.4, 'between the coat racks');
   // places for scenes only (M14, M15, M18): between the racks, inside the door on either side
-  k.slot('vault_racks', vx0 + (vx1 - vx0) * 0.31, 0, vz0 + 4.4, Math.PI); k.slot('vault_door', vx0 + 2.35, 0, vz0 + 1.9, -Math.PI / 2); k.slot('vault_door_second', vx0 + 0.45, 0, vz0 + 1.9, Math.PI / 2);
+  k.slot('vault_racks', vx0 + (vx1 - vx0) * 0.31, 0, vz0 + 3.4, Math.PI); k.slot('vault_door', vx0 + 2.35, 0, vz0 + 1.9, -Math.PI / 2); k.slot('vault_door_second', vx0 + 0.45, 0, vz0 + 1.9, Math.PI / 2);
   // compressor room, beside the vault
   const cx0 = vx1 + 0.15, cx1 = Math.min(ex - 1.2, cx0 + 3.0);
   if (cx1 - cx0 > 1.8) {
@@ -172,6 +172,7 @@ export function genVarelasCo(c: GenCtx) {
   });
   k.slot('nick_desk', (x0 + mid) / 2, y0 + 0.36, pz + 2.4, Math.PI, { pose: 'sit', seat: 0.47 });   // y0 + 0.36 is the platform's floor
   k.slot('eleni_desk', (mid + L.x0 - 0.2) / 2, y0 + 0.36, pz + 2.2, Math.PI, { pose: 'sit', seat: 0.5 });
+  k.slot('beside_eleni', L.x0 - 0.75, y0 + 0.36, pz + 1.7, Math.PI);   // Yiannis, M18: 'beside her' put him in the doorway to Nick's office, the jamb across his face
   k.marker('prop', (x0 + mid) / 2, y0 + 1.15, pz + 1.6, "Nick's desk (the ledger, the phone)");
   k.marker('prop', (mid + L.x0 - 0.2) / 2, y0 + 1.1, pz + 1.5, "Eleni's glass office");
   k.marker('burglary', x0 + 0.35, y0 + 0.36, zEnd - 0.4, 'office files (the books)');

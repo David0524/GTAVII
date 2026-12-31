@@ -1,0 +1,467 @@
+commit 683275f939a6821bc3124819742af213ef6d642b
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 20:46:27 2026 +0000
+
+    Mrs. Pruitt never dies: hurt, the crowd closes round her, Retry; a mixed march with one clergyman; Claudette comes to the shop; the ledger burns at the boiler; Penn Station may take its time
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+
+diff --git a/content/missions/the_ledger.json b/content/missions/the_ledger.json
+index a3e82db15..cbf48ec3d 100644
+--- a/content/missions/the_ledger.json
++++ b/content/missions/the_ledger.json
+@@ -110,7 +110,8 @@
+       "text": "The Corwin boiler. Open the door.",
+       "marker": "interior.corwin_basement",
+       "if": "flag.ledger_burned",
+-      "requireNoHeat": true
++      "requireNoHeat": true,
++      "room": "corwin_boiler_room"
+     },
+     {
+       "id": "o4",
+diff --git a/content/missions/the_march.json b/content/missions/the_march.json
+index fa669991e..f50740fa4 100644
+--- a/content/missions/the_march.json
++++ b/content/missions/the_march.json
+@@ -74,7 +74,22 @@
+           "Broadway & W 32nd St",
+           "Broadway & W 33rd St",
+           "Broadway & W 34th St"
+-        ]
++        ],
++        "mix": [
++          "npc.parish_priest",
++          "npc.barman",
++          "npc.counterwoman",
++          "npc.kafeneio_widow",
++          "npc.sro_resident",
++          "npc.hk_tenant",
++          "npc.chelsea_resident",
++          "npc.stoop_wife",
++          "npc.stoop_husband",
++          "npc.garment_cutter",
++          "npc.fur_worker",
++          "npc.marcher"
++        ],
++        "once": 4
+       }
+     },
+     {
+@@ -103,9 +118,25 @@
+           "Broadway & W 32nd St",
+           "Broadway & W 33rd St",
+           "Broadway & W 34th St"
+-        ]
++        ],
++        "mix": [
++          "npc.parish_priest",
++          "npc.barman",
++          "npc.counterwoman",
++          "npc.kafeneio_widow",
++          "npc.sro_resident",
++          "npc.hk_tenant",
++          "npc.chelsea_resident",
++          "npc.stoop_wife",
++          "npc.stoop_husband",
++          "npc.garment_cutter",
++          "npc.fur_worker",
++          "npc.marcher"
++        ],
++        "once": 4
+       },
+-      "level": "normal"
++      "level": "normal",
++      "hurtText": "Mrs. Pruitt got hurt"
+     },
+     {
+       "id": "o3",
+@@ -138,7 +169,22 @@
+           "Broadway & W 33rd St",
+           "Broadway & W 34th St"
+         ],
+-        "ahead": 26
++        "ahead": 26,
++        "mix": [
++          "npc.parish_priest",
++          "npc.barman",
++          "npc.counterwoman",
++          "npc.kafeneio_widow",
++          "npc.sro_resident",
++          "npc.hk_tenant",
++          "npc.chelsea_resident",
++          "npc.stoop_wife",
++          "npc.stoop_husband",
++          "npc.garment_cutter",
++          "npc.fur_worker",
++          "npc.marcher"
++        ],
++        "once": 4
+       }
+     },
+     {
+@@ -157,7 +203,22 @@
+           "Broadway & W 34th St"
+         ],
+         "near": 16,
+-        "ahead": 26
++        "ahead": 26,
++        "mix": [
++          "npc.parish_priest",
++          "npc.barman",
++          "npc.counterwoman",
++          "npc.kafeneio_widow",
++          "npc.sro_resident",
++          "npc.hk_tenant",
++          "npc.chelsea_resident",
++          "npc.stoop_wife",
++          "npc.stoop_husband",
++          "npc.garment_cutter",
++          "npc.fur_worker",
++          "npc.marcher"
++        ],
++        "once": 4
+       }
+     },
+     {
+@@ -175,7 +236,22 @@
+           "Broadway & W 34th St"
+         ],
+         "ahead": 26,
+-        "meet": true
++        "meet": true,
++        "mix": [
++          "npc.parish_priest",
++          "npc.barman",
++          "npc.counterwoman",
++          "npc.kafeneio_widow",
++          "npc.sro_resident",
++          "npc.hk_tenant",
++          "npc.chelsea_resident",
++          "npc.stoop_wife",
++          "npc.stoop_husband",
++          "npc.garment_cutter",
++          "npc.fur_worker",
++          "npc.marcher"
++        ],
++        "once": 4
+       }
+     },
+     {
+@@ -192,7 +268,22 @@
+           "Broadway & W 32nd St",
+           "Broadway & W 33rd St",
+           "Broadway & W 34th St"
+-        ]
++        ],
++        "mix": [
++          "npc.parish_priest",
++          "npc.barman",
++          "npc.counterwoman",
++          "npc.kafeneio_widow",
++          "npc.sro_resident",
++          "npc.hk_tenant",
++          "npc.chelsea_resident",
++          "npc.stoop_wife",
++          "npc.stoop_husband",
++          "npc.garment_cutter",
++          "npc.fur_worker",
++          "npc.marcher"
++        ],
++        "once": 4
+       }
+     }
+   ],
+diff --git a/src/engine/CastBodies.ts b/src/engine/CastBodies.ts
+index ba64daab4..db328409c 100644
+--- a/src/engine/CastBodies.ts
++++ b/src/engine/CastBodies.ts
+@@ -10,7 +10,7 @@ import { applyHit, type GameplayHit } from '../characters/gameplayHooks';
+ export interface CastBody { object: THREE.Object3D; setDowned(mode: 'lie' | null): void }
+ interface GameplayLike {
+   bindCast?(id: string, body: { pos(): [number, number, number]; yaw(): number }): () => void;
+-  on(type: 'hit' | 'essentialKilled', cb: (e: never) => void): unknown;
++  on(type: 'hit' | 'essentialKilled' | 'essentialDown', cb: (e: never) => void): unknown;
+ }
+ export interface CastHandle { readonly down: boolean; release(): void }
+ interface Entry { id: string; ch: CastBody; down: boolean; unbind: (() => void) | null }
+@@ -23,6 +23,8 @@ export function createCastBodies(gameplay: () => GameplayLike | null, onDeath: (
+     if (wired !== g) {
+       wired = g;
+       g.on('hit', ((e: GameplayHit & { target: string; killed?: boolean }) => { for (const x of live) if (x.id === e.target && !x.down && !e.killed) hit(x.ch, e); }) as never);
++      // hurt, not dead: he lies there, and nobody is told of a death (the fight's own failure says it)
++      g.on('essentialDown', ((e: { id: string }) => { for (const x of live) if (x.id === e.id && !x.down) { x.down = true; x.ch.setDowned('lie'); } }) as never);
+       g.on('essentialKilled', ((e: { id: string }) => {
+         let any = false;
+         for (const x of live) if (x.id === e.id && !x.down) { x.down = any = true; x.ch.setDowned('lie'); }
+diff --git a/src/engine/marchGlue.ts b/src/engine/marchGlue.ts
+index aee3065e7..4597ab6f5 100644
+--- a/src/engine/marchGlue.ts
++++ b/src/engine/marchGlue.ts
+@@ -10,8 +10,9 @@ export interface MarchWish {
+   /** its head begins this far (m) short of the player instead of at the start of its way: he sees it come */ ahead?: number;
+   /** a talk of the step waits until its head is this near him (m) */ near?: number;
+   /** he hurries on to where it ends: once he is well before it, it is there already */ meet?: boolean;
++  /** who walks in it (npc archetypes), the first `once` of them one time each */ mix?: string[]; once?: number;
+   /** it comes together round this person */ gather?: string; /** how wide the half circle is (m) */ r?: number }
+-export interface MarchSim { begin(o: { route: P[] }): number; lead(x: number, z: number): void; walk(speed: number): void; gather(x: number, z: number, r?: number, yaw?: number): void; end(): void; view?(): { front: P }; readonly running: boolean; /** how many there are; those too far from the player are taken away */ readonly size?: number }
++export interface MarchSim { begin(o: { route: P[]; mix?: string[]; once?: number }): number; lead(x: number, z: number): void; walk(speed: number): void; gather(x: number, z: number, r?: number, yaw?: number): void; end(): void; view?(): { front: P }; readonly running: boolean; /** how many there are; those too far from the player are taken away */ readonly size?: number }
+ const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z);
+ /** how far along the line the point nearest to q is, how far q is off it, and the length of all */
+ function along(R: P[], q: P) { let s = 0, best = 0, bd = Infinity; for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i], L = dist(a, b) || 1, t = Math.max(0, Math.min(1, ((q.x - a.x) * (b.x - a.x) + (q.z - a.z) * (b.z - a.z)) / (L * L))), d = Math.hypot(q.x - a.x - (b.x - a.x) * t, q.z - a.z - (b.z - a.z) * t); if (d < bd) { bd = d; best = s + t * L; } s += L; } return { s: best, total: s, off: bd }; }
+@@ -20,7 +21,7 @@ export function rest(R: P[], from: number): P[] { let s = 0; for (let i = 1; i <
+ /** the player is this far before its head: he will be there first */
+ const BEFORE = 30, STOP_SHORT = 12, /** nearer than this to the end when they are moved there: people farther off are not kept */ SEEN = 80;
+ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: string): P | null; who(id: string): P | null; player(): P }) {
+-  let way = '', gathered = '', tryAt = 0, met = false, round: P | null = null;
++  let way = '', gathered = '', tryAt = 0, met = false, round: P | null = null, led: string | undefined, closing = 0;
+   const head = () => { const m = d.sim(); return way && m?.running ? m.view?.().front ?? null : null; };
+   return {
+     /** how far its head is from the player (m); Infinity: there is none */
+@@ -28,7 +29,9 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
+     /** each frame: the active step's wish and its key; null when no job runs or the step has none */
+     update(dt: number, key: string, wish: MarchWish | null | undefined) {
+       const m = d.sim(); if (!m) return; tryAt -= dt; const off = () => { m.end(); way = gathered = ''; met = false; tryAt = 0; };
+-      if (!wish) { if (way) off(); return; }
++      // the fight is lost and the job with it: they close round her for the seconds till the card, and are gone after that
++      if (!wish) { if (!way) return; const q = !key && led ? d.who(led) : null; if (q && !closing && !gathered) { closing = 8; gathered = 'closing'; m.gather(q.x, q.z, 8); return; } if (!key && closing > 0 && (closing -= dt) > 0) return; off(); closing = 0; led = undefined; return; }
++      closing = 0; led = wish.lead;
+       const w = wish.route.join('|'), all = wish.route.map((r) => d.place(r)).filter((q): q is P => !!q);
+       // a column that has gathered does not form up again by itself: the next way, or the same one tried again, is a new one. And one that is still far off when it is to stand round her is brought there
+       const late = !!wish.gather && gathered !== key && !!head() && all.length > 1 && dist(head()!, all[all.length - 1]) > 45;
+@@ -39,7 +42,7 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
+         // (the lead is being switched: the player is still the one before, at 34th and Seventh, and the column began past Nick)
+         else if (wish.ahead && T.off > 45) { tryAt = 0; return; }
+         else if (wish.ahead) at = rest(at, Math.max(0, Math.min(T.total - 14, T.s - wish.ahead)));
+-        if (!m.begin({ route: at })) return; way = w;
++        if (!m.begin({ route: at, ...(wish.mix ? { mix: wish.mix, once: wish.once ?? 0 } : {}) })) return; way = w;
+       }
+       if (wish.gather) { const q = d.who(wish.gather); /* (she is put on the sidewalk a moment later than the step begins, and not where its place is) */ if (q && (gathered !== key || !round || dist(q, round) > 3)) { gathered = key; round = { x: q.x, z: q.z }; m.gather(q.x, q.z, wish.r ?? 12); } return; }
+       if (wish.lead) { const q = d.who(wish.lead); if (q) m.lead(q.x, q.z); return; }
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index c481d462a..dfdbda1d7 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -102,7 +102,7 @@ import { TUNE, SessionRecorder } from './tuning';
+ export type Quality = 'low' | 'medium' | 'high' | 'ultra';
+ export type GameplayEventType = 'travel' | 'relationship' | 'teach' | 'taught' | 'quest' | 'take' | 'race' | 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
+   | 'impact' | 'bark' | 'radio' | 'witness' | 'police' | 'melee' | 'money' | 'pickup' | 'ring' | 'call' | 'wear' | 'geyser' | 'tyreShot' | 'notice'
+-  | 'copKilled' | 'essentialKilled' | 'cleared' | 'released' | 'fire' | 'context' | 'cab' | 'tackle' | 'notebook';
++  | 'copKilled' | 'essentialKilled' | 'essentialDown' | 'cleared' | 'released' | 'fire' | 'context' | 'cab' | 'tackle' | 'notebook';
+ 
+ /** Per-quality budgets (brief: 12 combatants on High within 1.5 ms; 6 on mobile Low). */
+ /** How much a drink goes to your head (0..1 scale; effects stay modest and wear off in a few minutes). */
+@@ -590,7 +590,7 @@ export class Gameplay {
+   /** `exact`: a hold-up's man stands on the anchor itself (a spot by the desk), not 3 m from it: that was the player, and he stood on his head */
+   beginCombatObjective(o: CombatObjective, anchor: V3, yaw = 0, exact = false): string | null {
+     if (!this.player) return null;
+-    this.endCombatObjective();
++    this.endCombatObjective(); this.wardDown = null;
+     const squad = `obj.${o.id ?? 'combat'}.${Math.round(this.time * 10)}`;
+     // the player's weapons for this fight (narrative item ids); the first melee one is in hand for a melee fight
+     const lead = this.player.lead; let inHand: string | null = null;
+@@ -1065,6 +1065,8 @@ export class Gameplay {
+    * (the movers beat Teddy from 60 to 17 behind the elevator's black). The engine sets it every frame.
+    */
+   setUnseen(on: boolean) { if (on === this.unseen) return; this.unseen = on; if (!on) { this.fairUntil = Math.max(this.fairUntil, this.time + Gameplay.BACK_S); if (this.combatObj) this.ai.freshFight(Gameplay.BACK_S); } }
++  /** whom the step protects, down and hurt */
++  private wardDown: string | null = null;
+   private combatObj: { /** the next wave comes at this time */ breathT?: number; o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean; /** fighters of this wave that found room, when it spawned, and the retries of one that found none */ waveIds?: number; waveAt?: number; retryAt?: number; firstTry?: number } | null = null;
+   /** narrative's archetype combat blocks (id → {weapon, hp, nerve, surrender, style}); the loader passes them in content */
+   readonly archetypeCombat = new Map<string, NarrativeCombat>();
+@@ -1245,7 +1247,7 @@ export class Gameplay {
+       return this.combatObjectiveState();
+     }
+     if (!C.done && !C.failed) {
+-      if (C.o.protect && (this.healthSys.state(C.o.protect)?.dead)) C.failed = 'protect_down';
++      if (C.o.protect && (this.wardDown === C.o.protect || this.healthSys.state(C.o.protect)?.dead)) C.failed = 'protect_down';
+       else if (alive === 0 && C.wave + 1 < C.waves.length && !(C.o.mode === 'survive' && C.o.durationSec && elapsed >= C.o.durationSec)) {
+         // a breath before the next ones come, and they take a moment to find him, like the first (M27: the next man stood 5 m before her, firing, as the last one fell)
+         if (this.time >= (C.breathT ??= this.time + WAVE_BREATH_S)) { C.breathT = undefined; C.wave++; this.ai.freshFight(FAIR_START_S); this.fairUntil = this.time + FAIR_START_S; this.spawnWave(); }
+@@ -2897,6 +2899,8 @@ export class Gameplay {
+   private applyDamage(id: string, d: { amount: number; region?: string; source?: string; type: DamageType; bleed?: number; power?: number; /** bare hands: he is out cold, not dead */ fists?: boolean }) {
+     // whom the step says to protect goes down in a quarter of a minute, not in four seconds: he has to have the time to come between (M28: two movers had Mrs. Pruitt down before the first was out)
+     if (this.combatObj?.o.protect === id && this.cast.has(id) && d.source !== this.player?.id) d = { ...d, amount: d.amount * WARD_HURT };
++    // and whom he protects never dies (oversight, 30 Dec): she goes down hurt, and that loses the fight
++    if (this.combatObj?.o.protect === id && this.cast.has(id)) { const h = this.healthSys.state(id); if (h && !h.dead && h.hp - d.amount < 1) { if (this.wardDown !== id) { this.wardDown = id; this.emit('essentialDown', { id, by: d.source ?? null }); } return null; } }
+     { const ag = this.ai.agents.get(id); if (ag && ag.holdUp) ag.holdUp = false; }
+     if (this.childPeds.has(id) || (id === this.player?.id && (this.unseen || (this.time < this.fairUntil && d.source && this.ai.agents.has(d.source))))) return null;
+     // a story fight, and somebody of the scene stands in it (Yiannis between his coats, M14): the other side's stray shots do not kill him, before the
+@@ -3380,7 +3384,7 @@ export class Gameplay {
+     const p = this.player;
+     if (p && !this.healthSys.state(p.id)?.dead && !this.pc.surrendered) { const pp = p.position(); out.push({ id: p.id, pos: pp, vel: [0, 0], team: 'player', alive: true, inCover: !!this.pc.cover, stance: this.playerStance(), noise: this.footstepNoise(), light: this.light(pp[0], pp[2]) }); }
+     const ward = this.combatObj?.o.protect, w = ward ? this.cast.get(ward) : undefined;
+-    if (w && !this.healthSys.state(ward!)?.dead) out.push({ id: ward!, pos: w.pos(), vel: [0, 0], team: 'player', alive: true, inCover: false, stance: 'stand' });
++    if (w && this.wardDown !== ward && !this.healthSys.state(ward!)?.dead) out.push({ id: ward!, pos: w.pos(), vel: [0, 0], team: 'player', alive: true, inCover: false, stance: 'stand' });
+     for (const a of this.ai.agents.values()) if (a.alive && a.faction !== 'muscle' && a.state !== 'surrender' && a.state !== 'flee') out.push({ id: a.id, pos: a.pos, vel: a.vel, team: 'enemy', alive: true, inCover: a.state === 'inCover', stance: a.stance });
+     return out;
+   }
+diff --git a/src/gameplay/tests/cast_bodies.test.ts b/src/gameplay/tests/cast_bodies.test.ts
+index 65469c068..6e92516b2 100644
+--- a/src/gameplay/tests/cast_bodies.test.ts
++++ b/src/gameplay/tests/cast_bodies.test.ts
+@@ -37,11 +37,13 @@ test('the enemy goes for the one the player must protect, and only then', () =>
+   assert.ok(!r.g.combatTargets().some((t) => t.id === ODESSA));
+   r.g.beginCombatObjective({ id: 'o2b', mode: 'defend', protect: ODESSA, targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [0, 0, 0], 0);
+   assert.equal(r.g.combatTargets().find((t) => t.id === ODESSA)?.team, 'player');
++  const said: string[] = []; r.g.on('essentialKilled', () => { said.push('killed'); }); r.g.on('essentialDown', () => { said.push('down'); });
+   for (let i = 0; i < 8; i++) hurt(r.g, ODESSA, 60);
+   assert.equal(r.g.combatObjectiveState()?.failed, null, 'eight blows: he has had time to come between (M28)');
+   for (let i = 0; i < 6; i++) hurt(r.g, ODESSA, 60);
+   assert.ok(!r.g.combatTargets().some((t) => t.id === ODESSA), 'not once she is dead');
+   assert.equal(r.g.combatObjectiveState()?.failed, 'protect_down');
++  assert.deepEqual(said, ['down'], 'hurt, never dead (oversight, 30 Dec)'); assert.equal(r.g.healthSys.state(ODESSA)!.dead, false);
+ });
+ 
+ test('a fight whose people found no room is not won: they are brought in anyway', () => {
+diff --git a/src/main.ts b/src/main.ts
+index 76dd24207..1da673490 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1897,7 +1897,7 @@ async function main() {
+           // a place's mark is its door, in the line of the front: he was set down between the jambs, the camera in the wall behind him (M26 o6, the Corwin)
+           if (ok && to && !room && player.active) { const p = player.pos, out = (q: { x: number; y: number; z: number }) => !castStage.somebodyAt(q) && !interiors?.inside(q.x, q.y + 0.1, q.z) && physics.ray(q.x, q.y + 1.8, q.z, 0, 1, 0, 60, player.collider) === null; const q = street.open({ x: p.x, y: p.y, z: p.z }, out); if (q) { player.teleport(q.x, q.y, q.z, party.active.at.heading); Object.assign(party.active.at, q); } }
+           // the story has him in a room: at his own place there, once it is built (Nick was shown out on 30th Street a second after he had sat at his desk)
+-          if (ok && room) { let q: { x: number; y: number; z: number; yaw: number } | null = null; for (let t = 0; !(q = castStage.leadSpot(room, lead)) && t < 8000; t += 100) await wait(100);
++          if (ok && room) { let q: { x: number; y: number; z: number; yaw: number } | null = null; for (let t = 0; !(q = castStage.leadSpot(room, lead)) && t < 30_000; t += 100) await wait(100); /* (a slow machine builds Penn Station for more than 8 s: Delphine was left at its street door, M32) */
+             if (q) { player.teleport(q.x, q.y + 0.05, q.z, q.yaw); placeAt(); floorWait = { y: q.y, t: 0 }; for (let t = 0; !player.active && t < 10_000; t += 100) await wait(100); } else console.warn(`[mission] ${lead} has no place in ${room}: he stays at its door`); }
+           return ok;
+         } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index c14201ebc..2cb71d381 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -76,6 +76,7 @@ export interface Objective { /** where it happens when no marker, to or at says
+   /** the job goes on without it: walking away from it is an answer */
+   optional?: boolean;
+   /** dialogue: speakers on a telephone or a radio (never brought), and where the others sit */
++  /** the card's words when whom he protects goes down: 'Mrs. Pruitt got hurt' */ hurtText?: string;
+   /** how hard this fight is, where the mission's number would make it harder or easier than it is meant (M28: fists against crowbars, and somebody to protect) */ level?: 'easy' | 'normal' | 'hard';
+   /** the march up Broadway in this step (engine/marchGlue.ts) */ march?: import('../engine/marchGlue').MarchWish;
+   offstage?: string[]; seats?: Record<string, string>; /** the thing in the room at which this scene plays (interiors' marker): he has to have walked up to it. 'coin locker' */ beside?: string; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[]; /** and where he stands, in staging's words: 'under the street lamp' */ spot?: string;
+@@ -886,6 +887,12 @@ export class MissionRuntime {
+     if (a.said !== room) { a.said = room; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: goInto(name), target: { x: at.x, z: at.z, label: name }, mission: a.def.id }); }
+     return true;
+   }
++  /** the very room of a step: its own, or that of the entrance before it, where the talk names no place (M29: 'burn it' is said at the boiler, not at the head of its stairs) */
++  private cellOf(m: MissionDef, i: number): string | undefined {
++    const o = m.objectives[i]; if (!o || o.room) return o?.room; if (o.type !== 'dialogue' || o.marker || o.at || o.to || o.place) return undefined;
++    for (let k = i - 1; k >= 0; k--) { const q = m.objectives[k]; if (q.if && !this.host.state().flags[q.if]) continue; if (q.type === 'enter_interior') return q.room; if (q.type !== 'dialogue') return undefined; }
++    return undefined;
++  }
+   /** the very room (interiors' cell) that the next step in this building names, if one of the two after this one does */
+   private roomNext(a: NonNullable<MissionRuntime['active']>, room: string): string | undefined {
+     for (const q of a.def.objectives.slice(a.idx + 1, a.idx + 4)) { if ((q.marker ?? q.place ?? q.at) !== room) return undefined; if (q.room && (!q.if || this.host.state().flags[q.if])) return q.room; }
+@@ -901,10 +908,10 @@ export class MissionRuntime {
+   /** On the right floor but not in the very room the step names (Mr. Hollis's 1112, not the corridor): the marker is on whoever waits in it.
+    *  A minute and a half of that and it plays: a cell this build calls something else must not stop the story. */
+   private roomsApart(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
+-    const cell = p.where?.ids[2], home = this.roomHere(a.def, a.idx); if (!o.room || !cell || cell === o.room || p.where!.ids.includes(o.room)) return false;
+-    if (home && this.otherFloor(a, home, o.room, p, dt)) return true;
++    const cell = p.where?.ids[2], home = this.roomHere(a.def, a.idx), want = this.cellOf(a.def, a.idx); if (!want || !cell || cell === want || p.where!.ids.includes(want)) return false;
++    if (home && this.otherFloor(a, home, want, p, dt)) return true;
+     if ( (a.heldT = (a.heldT ?? 0) + dt) > 90) return false;
+-    if (a.said !== o.room) { a.said = o.room; const w = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who].map((x) => ({ x, at: this.host.stagedAt?.(x) })).find((q) => q.at) : undefined; this.host.objective({ text: o.text ?? '', target: w?.at ? { x: w.at.x, z: w.at.z, label: this.host.nameOf?.(w.x) } : this.host.cellSpot?.(this.roomHere(a.def, a.idx) ?? '', o.room) ?? undefined, mission: a.def.id }); }
++    if (a.said !== want) { a.said = want; const w = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who].map((x) => ({ x, at: this.host.stagedAt?.(x) })).find((q) => q.at) : undefined; this.host.objective({ text: o.text ?? '', target: w?.at ? { x: w.at.x, z: w.at.z, label: this.host.nameOf?.(w.x) } : this.host.cellSpot?.(this.roomHere(a.def, a.idx) ?? '', want) ?? undefined, mission: a.def.id }); }
+     return true;
+   }
+   /** In the room, but in its doorway or across it from everybody: the scene waits until he has come up to one of them, with the marker
+@@ -1019,6 +1026,8 @@ export class MissionRuntime {
+       const lead = leadAt(a.def, i) ?? this.host.player().lead, who = this.companionFor(a.def, i);
+       // whoever is being chased or followed until then comes along himself
+       const chased = O.slice(Math.max(a.idx, i - 1), i).filter((x) => x.type === 'chase' || x.type === 'follow').map((x) => x.target);
++      // who gave him the job stands where he gave it: when the scene is somewhere else he comes there like the others (M31: Claudette was still at her table in the Arden, and Lonnie was told to count nobody)
++      { const w = this.heldWho, q = w ? this.host.stagedAt?.(w) : null; if (w && q && Math.hypot(q.x - at.x, q.z - at.z) > 40) this.releaseHeldGiver(); }
+       const present = new Set([lead, this.heldWho, who, this.heldAgent, ...(this.host.agentBegin ? chased : [])].filter((x): x is string => !!x));
+       const list: StagePerson[] = o.type === 'photo' ? [{ who: o.subject!, faces: o.with ?? 'away', ...(o.carries ? { carries: o.carries } : {}), ...(o.spot ? { spot: o.spot } : {}) }, ...(o.with ? [{ who: o.with, faces: o.subject }] : [])].filter((p) => p.who && !present.has(p.who))
+         : peopleFor(st, speakers, o.offstage ?? [], present, this.walkState(a)).map((p) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p));
+@@ -1030,7 +1039,7 @@ export class MissionRuntime {
+       }
+       // nobody is there twice: who waits hereabouts with a job of his own to offer belongs to the scene now (M10: two Mrs. Baeks at the shop door)
+       for (const [id, g] of [...this.givers]) if (g.who && list.some((q) => q.who === g.who)) { g.remove(); this.givers.delete(id); }
+-      if (list.length) this.staged = { key, who: new Set(list.map((p) => p.who)), near: new Set((list.some((p) => !p.aside) ? list.filter((p) => !p.aside) : list).map((p) => p.who)), release: this.host.stage!(list, { x: at.x, z: at.z }, place?.startsWith('interior.') ? place : null, o.room) };
++      if (list.length) this.staged = { key, who: new Set(list.map((p) => p.who)), near: new Set((list.some((p) => !p.aside) ? list.filter((p) => !p.aside) : list).map((p) => p.who)), release: this.host.stage!(list, { x: at.x, z: at.z }, place?.startsWith('interior.') ? place : null, this.cellOf(a.def, i)) };
+     };
+     if (o.type === 'photo' || st?.people || !o.script) go([]);
+     else void this.host.loadDialogue(o.script).then((d) => go(d ? speakersOf(d.lines, this.walkState(a)) : []));
+@@ -1056,7 +1065,7 @@ export class MissionRuntime {
+   get scenePartner(): string | null { return this.active?.busy ? this.facing : null; }
+   /** The room the running job needs the player in now: its door stays open to him whatever the hour. */
+   /** the very room in that building the step, or the one he goes in for, is played in */
+-  get cellWanted(): string | null { const a = this.active, o = a ? this.current() : null, e = o?.type === 'enter_interior' ? [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')) : undefined; return o?.room ?? (a && e ? this.roomNext(a, e) ?? null : null); }
++  get cellWanted(): string | null { const a = this.active, o = a ? this.current() : null, e = o?.type === 'enter_interior' ? [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')) : undefined; return (a ? this.cellOf(a.def, a.idx) : undefined) ?? (a && e ? this.roomNext(a, e) ?? null : null); }
+   /** narrative's staging of the step he is at */
+   get stagingNow(): SceneStaging | null { const a = this.active, o = a ? this.current() : null; return a && o?.type === 'dialogue' ? this.host.staging?.(a.def.id, o.id) ?? null : null; }
+   get roomWanted(): string | null { const a = this.active, o = a ? this.current() : null; if (!a || !o) return null; const e = o.type === 'enter_interior' ? o.marker ?? o.to ?? o.at : null; return e?.startsWith('interior.') ? e : this.roomHere(a.def, a.idx); }
+@@ -1355,7 +1364,7 @@ export class MissionRuntime {
+     switch (o.type) {
+       case 'goto': done = near(o.radius ?? 15); break;
+       // the room the step names, not also the building it is in: the front door of Grand Central was "the whispering arches" (M24 o1b), the Arden's lobby its boiler room
+-      case 'enter_interior': { if (o.use) { done = !!a.used; break; } const room = [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')); done = room ? this.inInterior(room, p) && !this.otherFloor(a, room, this.roomNext(a, room), p, dt) : this.inAnyInterior([o.to, o.marker, o.at], p); break; }
++      case 'enter_interior': { if (o.use) { done = !!a.used; break; } const room = [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')); done = room ? this.inInterior(room, p) && !this.otherFloor(a, room, o.room ?? this.roomNext(a, room), p, dt) : this.inAnyInterior([o.to, o.marker, o.at], p); break; }
+       case 'wait':
+         if (!a.asked && this.outside(a, o, p, dt)) return; // waiting at the desk is done at the desk
+         if (!o.until && o.seconds) { done = this.waited(a, o, p, dt); break; }
+@@ -1383,7 +1392,7 @@ export class MissionRuntime {
+             this.combatLive = this.host.combatBegin({ ...o, level: this.fightLevel(a.def, a.idx), ...(spots.length ? { spots } : {}) } as Objective, spot ?? this.nudged(a, room ? p : tgt));
+           }
+           const cs = this.combatLive ? this.host.combatState?.() : null;
+-          if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? `${o.protect ? this.host.nameOf?.(o.protect) ?? o.protect : 'They'} went down` : 'Failed'); return; }
++          if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? o.hurtText ?? `${o.protect ? this.host.nameOf?.(o.protect) ?? o.protect : 'They'} got hurt` : 'Failed'); return; }
+           if (!this.combatLive && a.t >= SPAWN_GIVE_UP_S) { // no fight is not a fight won: call it off, with a retry (and a skip after SKIP_AFTER)
+             console.warn(`[mission] ${a.def.id} ${o.id}: the squad could not be placed in ${a.spawnTries} more tries`); this.fail('They never showed'); return;
+           }
+diff --git a/src/sim/march.ts b/src/sim/march.ts
+index f35c2f89b..e9fa27c1a 100644
+--- a/src/sim/march.ts
++++ b/src/sim/march.ts
+@@ -19,6 +19,7 @@ export interface MarchSpec {
+   abreast?: number; count?: number;
+   /** who marches (default npc.marcher) */
+   archetype?: string;
++  /** a mixed crowd: these in turn, the first `once` of them only one time each (M28: one clergyman, not three) */ mix?: string[]; once?: number;
+ }
+ interface Marcher { p: Ped; row: number; col: number; jit: number; s: number; l: number; v: number; /** gathering: where to, and when they set off */ tx: number; tz: number; go: number; there: boolean }
+ /** ahead of the first row (m), between rows, side by side at the most, how fast they can go */
+@@ -49,10 +50,12 @@ export class March {
+     this.lay(R, Math.ceil(n / abreast) * ROW + GAP + 4);
+     this.clear(); this.makeRoom(n);
+     const w = Math.min(ABREAST_W, (this.half * 2 - 1.6) / Math.max(1, abreast - 1));
++    const byId = (id: string) => S.reg.list.find((a) => a.def.id === id), solo = (o.mix ?? []).slice(0, o.once ?? 0).map(byId).filter((a) => !!a), rest = (o.mix ?? []).slice(o.once ?? 0).map(byId).filter((a) => !!a);
++    const who = (i: number) => (i >= 4 && (i - 4) % 5 === 0 && solo[(i - 4) / 5]) || (rest.length && i % 5 !== 0 ? rest[Math.floor(h01(i, 17) * rest.length)] : null) || arch;
+     for (let i = 0; i < n; i++) {
+       // two carry the banner between them in front; everybody else in rows behind it
+       const k = i - 2, row = i < 2 ? 0 : 1 + Math.floor(k / abreast), col = i < 2 ? i : k % abreast, inRow = i < 2 ? 2 : Math.min(abreast, n - 2 - (row - 1) * abreast), jit = h01(i, 3), s = this.s - GAP - row * ROW - (i < 2 ? 0 : (jit - 0.5) * 0.7), l = i < 2 ? (i ? 1 : -1) * SIGNS.banner.sizeM[0] / 2 : (col - (inRow - 1) / 2) * w + (h01(i, 5) - 0.5) * 0.35;
+-      this.at(s, l); const x = o4[0], z = o4[1], p = spawnPedNear(S, x, z, arch, 60); if (!p) break;
++      this.at(s, l); const x = o4[0], z = o4[1], p = spawnPedNear(S, x, z, who(i), 60); if (!p) break;
+       p.scriptId = 'march'; p.state = 'external'; p.goal = null; p.x = p.px = x; p.z = p.pz = z; p.y = 0; p.onRoad = true; p.yaw = p.pyaw = Math.atan2(-o4[2], -o4[3]); p.v = 0;
+       p.carry = i < 2 ? SIGNS.banner.id : this.signFor(i - 2, n - 2); p.carryUntil = Infinity;
+       this.list.push({ p, row, col, jit, s, l, v: 0, tx: x, tz: z, go: 0, there: false });
+diff --git a/tests/contentFields.test.ts b/tests/contentFields.test.ts
+index 7fff521e2..1fb113ec6 100644
+--- a/tests/contentFields.test.ts
++++ b/tests/contentFields.test.ts
+@@ -14,7 +14,7 @@ const READ = {
+   objective: set(`car indoors id type text to at marker radius hint teach script if when route dialogue who target character protect mode targets weapons
+     enemyWeapons waves requireNoHeat durationSec witness catchDistanceM vehicle vehicleOptional seconds until calm herd pickup item
+     onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint cut subject with minScreenFraction avoidSpottedM optional offstage seats place room
+-    race from vehicleAllowed invert loseDistanceM keepWithinM breakDistanceM caughtDistanceM safeZones indoors car power use stray carries spot beside march level`),
++    race from vehicleAllowed invert loseDistanceM keepWithinM breakDistanceM caughtDistanceM safeZones indoors car power use stray carries spot beside march level hurtText`),
+   reward: set('money moneyByLead moneyIf setFlags setRelationships items vendorPerks deferred setDate act relationships'),
+   effects: set('setFlags setRelationships relationships items'),
+   line: set('id speaker emotion text pause choices goto if requires ifRelationship ifGrade repeatOnly setFlags setRelationships voice tell'),
+diff --git a/tests/marchGlue.test.ts b/tests/marchGlue.test.ts
+index a220d0abe..938d6b720 100644
+--- a/tests/marchGlue.test.ts
++++ b/tests/marchGlue.test.ts
+@@ -51,3 +51,9 @@ test('he went so far that they were taken away: it forms up anew', () => {
+ test('she stands somewhere else than the step said at first: they come round her, not round an empty spot (M28 runs 2 to 5)', () => {
+   const r = rig(), end = { route, gather: 'char.odessa_pruitt' }; r.move(-160); r.g.update(0.1, 'o7', end); r.move(-190); r.g.update(0.1, 'o7', end); r.g.update(0.1, 'o7', end); assert.deepEqual(r.log.slice(-2), ['gather -160 12', 'gather -190 12']);
+ });
++
++test('the fight is lost: they close round her till the card is up, then they are gone; a step without a march ends it at once', () => {
++  const r = rig(); r.move(-30); r.g.update(0.1, 'o2b', lead); r.g.update(0.1, '', null); assert.equal(r.log.at(-1), 'gather -30 8'); r.g.update(4, '', null); assert.equal(r.log.at(-1), 'gather -30 8'); r.g.update(5, '', null); assert.equal(r.log.at(-1), 'end');
++  const q = rig(); q.g.update(0.1, 'o2b', lead); q.g.update(0.1, 'o3', null); assert.equal(q.log.at(-1), 'end');
++  const t = rig(); t.move(-30); t.g.update(0.1, 'o2b', lead); t.g.update(0.1, '', null); t.g.update(0.1, 'o2b', lead); assert.deepEqual(t.log.slice(-3), ['end', 'begin 0 -80 -160', 'lead -30'], 'Retry: a column again');
++});

@@ -46,7 +46,7 @@ async function main() {
   if (disc === 'some' || disc === 'all') {
     // a believable first evening: walk Broadway from 23rd to 31st, plus a few tips
     for (let z = -40; z > -700; z -= 20) { model.discovery.now = 20 * 60 + 40 + (-z / 80) | 0; model.discovery.tick(18 - z * 0.03, z); }
-    for (const id of ['loc.cop_bar', 'loc.penn_hack_stand', 'ui.crime.0', 'ui.job.0', 'loc.kafeneio']) model.discovery.reveal(id, 'tip');
+    for (const id of ['loc.cop_bar', 'loc.penn_hack_stand', 'map.marty_back_room', 'map.ticker_bureau', 'loc.kafeneio']) model.discovery.reveal(id, 'tip');
     for (const p of [...model.discovery.known()].slice(0, Math.floor(model.discovery.counts.known * 0.6))) model.discovery.markSeen([p.id]);
   }
   if (disc === 'all') for (const p of model.discovery.all) model.discovery.reveal(p.id, 'mission', true);
@@ -124,7 +124,7 @@ async function main() {
   if (cart) setTimeout(() => host.emit('vendorMenu', { vendor: 'v1', kind: 'hot_dog', open: cart !== 'closed', refuses: cart === 'refuses', regular: cart === 'regular',
     goods: [{ id: 'hot_dog.frank', name: 'Frank, mustard and onions', cents: 35 }, { id: 'hot_dog.knish', name: 'Potato knish', cents: 40, listCents: 50, perk: cart === 'regular' }, { id: 'hot_dog.soda', name: 'Celery soda', cents: 25 }, { id: 'hot_dog.two', name: 'Two franks and a soda', cents: 9500 /* deliberately unaffordable: the short row */ }] }), 400);
   // ?gap=5: nothing of the story opens for that many days (with &mission=pass: the offer after the card)
-  if (q.get('gap')) host.gapState = { date: new Date(Date.parse(`${host.clock().date}T00:00:00Z`) + Number(q.get('gap')) * 86_400_000).toISOString().slice(0, 10), minutes: 1230, mission: 'mission.x' };
+  if (q.get('gap')) host.gapState = { date: new Date(Date.parse(`${host.clock().date}T00:00:00Z`) + Number(q.get('gap')) * 86_400_000).toISOString().slice(0, 10), minutes: 1230, mission: 'mission.x', where: 'Feld Frocks, 9th floor loft' };
   const mEnd = q.get('mission');
   if (mEnd) setTimeout(() => host.emit('missionEnd', mEnd === 'fail'
     ? { result: 'failed', title: 'Walk with Me', reason: 'Mayhew got into a cab without you.', ...(q.get('canskip') === '1' ? { canSkip: true } : {}) }

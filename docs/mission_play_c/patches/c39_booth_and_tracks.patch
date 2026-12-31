@@ -1,0 +1,98 @@
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index 769298f1b..5bec8c8ef 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -66,7 +66,7 @@ const OFF_CORNER = 22;
+ const KERB: [number, number] = [0.08, 0.4];
+ const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms', phone: 'phone' };
+ 
+-interface Actor { /** his body for the next scene, on its way: he is seen until then */ until?: Actor; /** on his way out of a scene that is over */ walk?: { t: number; yaw: number; off: number }; who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean; /** at the wheel, or beside it */ car?: boolean; /** at a payphone, its receiver in the hand */ phone?: boolean }) | null; ending: boolean; scene: Scene; /** down with his arms over his head */ ducks?: boolean; /** the way he has been told to face */ yaw?: number; /** on his way round to face the player */ turning?: boolean }
++interface Actor { /** his body for the next scene, on its way: he is seen until then */ until?: Actor; /** on his way out of a scene that is over */ walk?: { t: number; yaw: number; off: number }; who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean; /** at the wheel, or beside it */ car?: boolean; /** at a payphone, its receiver in the hand */ phone?: boolean; /** in a booth, a kiosk */ booth?: boolean }) | null; ending: boolean; scene: Scene; /** down with his arms over his head */ ducks?: boolean; /** the way he has been told to face */ yaw?: number; /** on his way round to face the player */ turning?: boolean }
+ interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; /** where one of them was in the scene before: he comes from there (Mr. Hollis from his bed to his door) */ from?: V3; actors: Actor[] }
+ 
+ /** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
+@@ -141,7 +141,7 @@ export function createCastStage(d0: CastStageDeps) {
+   /** him in that place: on its chair if he is to sit, whether or not the room says it is one; beside the furniture if he is to stand */
+   const into = (a: Actor, q: StageSlot, slots: StageSlot[]): NonNullable<Actor['at']> => {
+     const y = d.ground(q.x, q.z, q.y + 1.7), h = y === null ? 0 : y - q.y, sits = q.pose === 'sit' || a.person.pose === 'sit', at = { x: q.x, y: q.y, z: q.z, yaw: q.yaw };
+-    if (q.booth) return at;
++    if (q.booth) return { ...at, booth: true };
+     if (sits && (q.seat !== undefined || (h > 0.25 && h < 0.65))) return { ...at, seat: q.seat ?? h };
+     if (h <= 0.15) return at;
+     const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.5, 0.7, 0.9, 1.2, 1.6])[0]; return by ? { ...at, ...by } : at;
+@@ -308,6 +308,8 @@ export function createCastStage(d0: CastStageDeps) {
+     },
+     /** somebody of a scene stands (or is about to) within `r` m of there, on about that floor */
+     somebodyAt(q: V3, r = 0.9) { for (const a of actors) { const p = a.ch && !a.ending ? a.ch.object.position : a.at; if (p && Math.abs(p.y - q.y) < 1.5 && Math.hypot(p.x - q.x, p.z - q.z) < r) return true; } return false; },
++    /** whoever is there sits or stands in a booth: seen through its window, though what is round him is solid */
++    inBooth(q: V3) { for (const a of actors) if (a.at?.booth && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.5 && Math.abs(a.at.y - q.y) < 1.5) return true; return false; },
+     /** where one of them stands; null: not in the world (yet) */
+     where(who: string) { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
+     /** his eyes and the way he faces, for the camera of a talk (engine/talkShot); who stands turns to whom he talks with, so only a seat fixes it */
+diff --git a/src/main.ts b/src/main.ts
+index 34228b67d..f04bc447c 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1833,7 +1833,7 @@ async function main() {
+       setWeather: (w) => { worldClock.weather = w; },
+       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
+       power: (zone, state, seconds) => power.set(zone, state, seconds),
+-      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), fightSpots: (r, who) => castStage.fightSpots(r, who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return eyeToEye(ray, player.pos, at) && frameSide(ray, player.pos, at, orbit.yaw, [], orbit.shoulder).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
++      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), fightSpots: (r, who) => castStage.fightSpots(r, who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { if (castStage.inBooth(at)) return true; /* behind his window: the booth is solid, and nobody would ever have sold a token (M23) */ const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return eyeToEye(ray, player.pos, at) && frameSide(ray, player.pos, at, orbit.yaw, [], orbit.shoulder).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
+       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
+         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
+         hit: () => tackling.hit,
+diff --git a/src/player/PlayerController.ts b/src/player/PlayerController.ts
+index 12a643611..46529fe82 100644
+--- a/src/player/PlayerController.ts
++++ b/src/player/PlayerController.ts
+@@ -84,7 +84,10 @@ export class PlayerController {
+     this.heading = heading;
+   }
+ 
++  /** where he last stood on a floor, twice a second */
++  private stood: { x: number; y: number; z: number } | null = null; private stoodN = 0;
+   teleport(x: number, y: number, z: number, heading = this.heading) {
++    this.stood = null; this.stoodN = 0;
+     Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos); this.footDrop = 0;
+     this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.rungs = null; this.step = null; this.guide = null; this.rush = null; this.grounded = true; this.airTime = 0; this.rise = 0; this.run = 1e-3; this.pace = this.gives = 1;
+     this.body.setTranslation({ x, y: y + FOOT_TO_CENTER, z }, true);
+@@ -203,7 +206,10 @@ export class PlayerController {
+     // safety: never fall through the world
+     const g = heightAt(this.pos.x, this.pos.z);
+     // through the ground, with nothing under him: back on top. Somebody on the stairs of a subway station is as deep, and has a floor
+-    if (this.pos.y < g - 3 && this.physics.ray(this.pos.x, this.pos.y + 1, this.pos.z, 0, -1, 0, 15, this.collider) === null) { this.pos.y = g + 0.2; this.vel.y = 0; }
++    if (this.pos.y < g - 3 && this.physics.ray(this.pos.x, this.pos.y + 1, this.pos.z, 0, -1, 0, 15, this.collider) === null) {
++      // off a platform onto a track bed without a floor: back to where he last stood, not up into the building over the station (Herald Square, M23)
++      const s = this.stood, near = s && s.y < g - 1.5 && Math.hypot(s.x - this.pos.x, s.z - this.pos.z) < 30; if (!near || this.pos.y < s.y - 1.1) { if (near) Object.assign(this.pos, s); else this.pos.y = g + 0.2; this.vel.x = this.vel.y = this.vel.z = 0; }
++    } else if (this.grounded && ++this.stoodN > 30) { this.stoodN = 0; this.stood = { x: this.pos.x, y: this.pos.y, z: this.pos.z }; }
+     this.body.setNextKinematicTranslation({ x: this.pos.x, y: this.pos.y + FOOT_TO_CENTER, z: this.pos.z });
+ 
+     // face movement direction
+diff --git a/tests/castStage.test.ts b/tests/castStage.test.ts
+index f55162474..89deb448c 100644
+--- a/tests/castStage.test.ts
++++ b/tests/castStage.test.ts
+@@ -232,3 +232,8 @@ test('spoken to out of a car in the traffic lane, 12 m off: he turns to it while
+   Object.assign(r.player, { x: p.x, z: p.z - 12 }); const off = () => { const w = Math.atan2(r.player.x - p.x, r.player.z - p.z) - b.rotation.y; return Math.abs(Math.atan2(Math.sin(w), Math.cos(w))); };
+   await r.tick(20); assert.ok(off() > 1.5, 'nobody turns to every car'); r.s.talk({ by: 'char.a', to: 'char.t', lead: 'char.t' }); await r.tick(20); assert.ok(off() < 0.3, `${off().toFixed(2)} off`);
+ });
++
++test('whoever sits in a booth is known to, for the sight check', async () => {
++  const r = rig([{ role: 'token_clerk', x: 52, y: 1, z: 3, yaw: 1, booth: true }]); Object.assign(r.player, { x: 52, y: 1, z: 1 }); r.w.built = r.w.inside = true; r.s.stage([{ who: 'npc.token_clerk', slot: 'token_clerk', pose: 'sit' }, { who: 'char.a' }], { x: 50, z: 0 }, 'interior.r'); await r.tick();
++  const at = (w: string) => r.s.where(w)!; assert.equal(r.s.inBooth(at('npc.token_clerk')), true); assert.equal(r.s.inBooth(at('char.a')), false);
++});
+diff --git a/tests/stairs.test.ts b/tests/stairs.test.ts
+index 68e5f9349..9a1c73322 100644
+--- a/tests/stairs.test.ts
++++ b/tests/stairs.test.ts
+@@ -39,3 +39,9 @@ test('a kerb is stepped up at the usual pace', async () => {
+   const p = new PlayerController(ph, 0, 0.05, 2, 0); p.active = true; let slow = 1; for (let k = 0; k < 240; k++) { p.fixedUpdate(1 / 60, stick(0.6), 0, false); ph.world.step(); if (k > 40) slow = Math.min(slow, p.pace); }
+   assert.ok(p.pos.z < -1, 'over it'); assert.ok(slow > 0.9, `pace fell to ${slow.toFixed(2)}`);
+ });
++
++test('off a platform onto a track bed without a floor: back on the platform, not up on top of the ground (Herald Square, M23)', async () => {
++  const { heightAt } = await import('../src/shared/terrain'); const ph = await Physics.create(), y = heightAt(0, 0) - 6; ph.world.createCollider(RAPIER.ColliderDesc.cuboid(3, 0.5, 3).setTranslation(0, y - 0.5, 0).setCollisionGroups(GROUPS.world)); ph.world.step(); // (known to rays after a step)
++  const p = new PlayerController(ph, 0, y + 0.05, 0, 0); p.active = true; let low = 0, high = -1e9; for (let k = 0; k < 900; k++) { p.fixedUpdate(1 / 60, stick(0.6), 0, false); ph.world.step(); low = Math.min(low, p.pos.y - y); high = Math.max(high, p.pos.y - y); }
++  assert.ok(low < -0.5, `he never fell (${low.toFixed(2)})`); assert.ok(high < 1, `put up ${high.toFixed(1)} m above the platform`); assert.ok(p.pos.y > y - 12, 'and does not fall for good');
++});

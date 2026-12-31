@@ -28,6 +28,7 @@ import { HelpTab } from './screens/HelpTab';
 import { EndRoll } from './screens/EndRoll';
 import { BoothDial, SlipView } from './screens/Phone';
 import { WaitPrompt, SleepMenu, GapPrompt, clock12, toHHMM } from './screens/TimeScreens';
+import { MouseBack } from './mouseBack';
 import { GapOffer, gapWords, type Gap } from './storyGap';
 import { CarLot, MyCarsTab, NoticeCard } from './screens/CarScreens';
 import { CustodyScreen, ReceiptSlip, ReelCard } from './screens/Outcomes';
@@ -160,7 +161,9 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const leads = new LeadPicker(input, host);
   const weapons = new WeaponSelect(input, host);
   const choices = new Choices(input);
+  let deadTold = false; // the turns no car can finish, for the line on the map
   const waitPrompt = new WaitPrompt(input, host), gapPrompt = new GapPrompt(input), gap = new GapOffer(() => host.storyGap?.() ?? null);
+  const mouseBack = new MouseBack();
   host.on('missionEnd', (e) => { if (e.result === 'passed') gap.jobDone(); });
   const sleep = new SleepMenu(input, host); sleep.onToast = toast; sleep.onSlept = () => gap.woke();
   const carLot = new CarLot(input, host); carLot.onToast = toast;
@@ -172,6 +175,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const endRoll = new EndRoll(input, host, extras.cutscenesSeen);
   const modals: Modal[] = [endRoll, shop, cart, travel, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, gapPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
+  waitPrompt.onPlace = (at) => { const p = host.player(); o.model.setWaypoint(at, { x: p.x, z: p.z, inVehicle: p.inVehicle }); };
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
 
@@ -184,7 +188,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     ['garage', (p) => garage.openGarage(p.car)],
     ['leads', (p) => leads.openPicker(p.reason === 'bail' ? 'bail' : 'switch')],
     ['weapons', () => weapons.openSelect()],
-    ['wait', () => waitPrompt.ask({ mission: 'm.demo', title: 'Dusk on Broadway: meet Mayhew at the Flatiron', windowStart: '21:00', windowEnd: '03:00' }, () => {})],
+    ['wait', () => waitPrompt.ask({ mission: 'mission.night_desk', title: 'Night Desk', windowStart: '23:00', windowEnd: '03:00' }, () => {})],
     ['sleep', () => sleep.openMenu()],
     ['carlot', (p) => carLot.openLot(p.lot ?? 'sal')],
     ['home', () => home.openHome()],
@@ -213,7 +217,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     playCutscene(id, opts = {}) {
       return new Promise<boolean>((res) => {
         const prev = root.state === 'cutscene' ? 'play' : root.state;
-        root.state = 'cutscene'; hub.hide(); hud.setVisible(false);
+        root.state = 'cutscene'; hub.hide(); Modal.current?.hide(); document.body.classList.remove('u-menu'); hud.setVisible(false); // a question left open lay over the whole film
         void cinema.play(id, { ...opts, onEnd: (skipped) => { extras.cutscenesSeen.add(id); root.state = prev === 'title' ? 'play' : prev; opts.onEnd?.(skipped); res(skipped); } })
           .catch((e) => { console.error(e); if (!(e as { superseded?: boolean }).superseded) root.state = prev === 'title' ? 'play' : prev; opts.onError?.(e); res(true); });
         root.state = 'cutscene'; // a scene it cut short has just handed the screen back
@@ -248,6 +252,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     // the opening's own cast loads while the title is up, so New game does not wait for it
     titleReady: (l) => { title?.setReady(l); if (!openingAsked && hasCutscene('m01_opening')) { openingAsked = true; void cinema.prepare('m01_opening'); } },
     update(dt) {
+      mouseBack.update(dt, { free: (root.state === 'play' || root.state === 'cutscene') && !Modal.current && !hub.open && !tool, held: !!document.pointerLockElement, kbm: input.activeDevice === 'kbm' }, () => { if (document.hasFocus()) input.capture(); });
       if (tool) { tool.update(dt); hud.setVisible(false); return; }
       if (root.state !== 'play') touch?.setVisible(false);
       if (root.state === 'cutscene') { cinema.update(dt); choices.update(dt); hud.setVisible(false); return; }
@@ -257,6 +262,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       for (const m of modals) m.update(dt);
       endRoll.watch(dt, root.state === 'play' && !Modal.current && !hud.asking && !hud.cardUp && !host.objective());
       // the Pocketbook's pencil tick: a line written since the book was last opened (checked every 2 s; silent otherwise)
+      if (!deadTold) { const l = host.deadTurns?.(); if (l) { deadTold = true; o.model.setDeadTurns(l); } }
       if ((pbT -= dt) <= 0) { pbT = 2; document.body.classList.toggle('pb-unread', pocketbook.unread() > 0); }
       if (root.state === 'play' && !Modal.current && !hud.asking) { // a failed job's Retry / Carry on keeps Esc for itself
         if (input.pressed('pause') || input.pressed('map')) root.show('map');
@@ -278,8 +284,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   };
   /** the offer; taken: black, the day in the house type, and the city on that day */
   function askGap(g: Gap) {
-    const w = gapWords(host.clock().date, g), at = clock12(toHHMM(g.minutes), true);
-    gapPrompt.ask(w, at, (go) => { if (!go) { gap.notNow(g); return; } void (async () => { await veil.cover(); host.skipToStory?.(); await veil.say(w.when, w.day, `${w.date}, ${at}`); veil.lift(); })(); });
+    const now = host.clock().date, w = gapWords(now, g), at = clock12(toHHMM(g.minutes), true);
+    gapPrompt.ask(w, at, { today: g.date === now, where: g.where }, (go) => { if (!go) { gap.notNow(g); return; } void (async () => { await veil.cover(); host.skipToStory?.(); await veil.say(w.when, w.day, `${w.date}, ${at}`); veil.lift(); })(); });
   }
   savesTab.onLoaded = () => { hub.hide(); title?.close(); root.state = 'play'; };
   const veil = (() => {

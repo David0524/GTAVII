@@ -1,4 +1,5 @@
 import { FIGHT, type FightLevel } from '../missions/combat';
+import { type Lesson } from './lesson';
 import { Emitter } from '../core/events';
 import type { Rng } from '../core/rng';
 import { clamp, wrapAngle, type V3 } from '../core/vec';
@@ -44,6 +45,8 @@ export const FACTIONS: Record<Faction, FactionSpec> = {
 };
 /** a stair or a curb he takes in his stride (m); higher is furniture */
 const STEP_UP = 0.45;
+/** s a hold-up lasts when nobody moves, and when he says so */
+export const PATIENCE = 20, PATIENCE_WARN = 7, /** where it is learned (M1): and there he says so 14 s before (oversight: 12 to 15) */ PATIENCE_LEARN = 24, LEARN_WARN = 14, /** what a blow struck at the air before him costs of it */ PATIENCE_MISS = 6;
 export const TOKENS_BASE = 2, TOKENS_MAX = 4;
 
 export interface Agent {
@@ -58,6 +61,7 @@ export interface Agent {
   /** unaware agents build suspicion before they notice someone (stealth) */
   suspicion: number; knockedOut: boolean;
   /** the story's level for his fight (missions/combat.ts FIGHT), */
+  /** a fight in which the player learns: rounds (lesson.ts) */ lesson?: Lesson;
   level?: FightLevel; /** which way he goes round while another strikes */ round?: number; /** his last blow */ swungAt?: number;
   /** where he was, up to 2 s ago, while running away */
   fleeBox?: { t: number; x: number; z: number };
@@ -65,12 +69,17 @@ export interface Agent {
   gaveUpFor?: number;
   /** a hold-up: gun on you, not firing, until hit, drawn on, or disarmed (missions/combat.ts takedown) */
   holdUp?: boolean;
+  /** s he will still hold the gun on somebody who stands there and does nothing */
+  patience?: number; warnAt?: number;
   /** narrative's `surrender: false`: at the end of his nerve he runs, he never puts his hands up */
   noSurrender?: boolean;
+  /** he has fallen back to cover for want of nerve */
+  fellBack?: boolean;
 }
 export interface CombatTarget { id: string; pos: V3; vel: [number, number]; team: 'player' | 'enemy'; alive: boolean; inCover: boolean; stance: 'stand' | 'crouch' | 'down'; /** footstep noise radius (m) this frame */ noise?: number; /** 0..1 light at their position */ light?: number }
 
 export interface AiEvents extends Record<string, unknown> {
+  /** the one blow of a round is on its way (lesson.ts) */ lessonSwing: { id: string; n: number };
   bark: { id: string; bark: Bark; at: V3 };
   fire: { id: string; origin: V3; dir: V3; gun: Gun };
   meleeStart: { id: string };
@@ -218,6 +227,12 @@ export class CombatAI extends Emitter<AiEvents> {
   /** a fight has begun: nobody strikes in the first moment, and a new one's turn starts afresh */
   freshFight(wait: number) { this.turns.clear(); this.opening = this.clock + wait; this.began = this.clock; }
   private opening = 0; private began = -1e9;
+  /** one of his own stands between him and what he aims at: he holds his fire (two stick-up men shot each other over Teddy) */
+  private mateInLine(a: Agent, at: V3): boolean {
+    const dx = at[0] - a.pos[0], dz = at[2] - a.pos[2], L = Math.hypot(dx, dz) || 1;
+    for (const b of this.agents.values()) { if (b === a || !b.alive || b.squad !== a.squad || Math.abs(b.pos[1] - a.pos[1]) > 2) continue; const x = b.pos[0] - a.pos[0], z = b.pos[2] - a.pos[2], k = (x * dx + z * dz) / L; if (k > 0.2 && k < L + 1.5 && Math.abs(x * dz - z * dx) / L < 0.7) return true; }
+    return false;
+  }
   private meleeTurn(a: Agent, tgt: CombatTarget, d: number) {
     let t = this.turns.get(tgt.id); if (!t) this.turns.set(tgt.id, t = { id: a.id, next: Math.max(this.opening, this.clock + 0.35), swung: -1, since: this.clock });
     if (t.id === a.id) return t;
@@ -227,6 +242,24 @@ export class CombatAI extends Emitter<AiEvents> {
     // he has had his blow and it is over, or he can't, or he has not got there in four seconds: the next one
     if (!h || !h.alive || h.knockedOut || h.wounded || h.state !== 'charge' || (t.swung >= t.since && this.clock - t.swung > 0.95) || (this.clock - t.since > 4 && far > 1.6 && d < far)) { t.id = a.id; t.since = this.clock; t.next = Math.max(t.next, this.clock + 0.25); }
     return t;
+  }
+  /** a round of the lesson; false: another of them has the player now, and he goes round them as in any fight */
+  private rounds(a: Agent, L: Lesson, tgt: CombatTarget, dt: number, ctx: AiCtx): boolean {
+    const f = ctx.melee.fighters.get(a.id); if (!f) return true;
+    let turn = this.turns.get(tgt.id); const first = [...this.agents.values()].find((b) => b.lesson && b.squad === a.squad && b.alive && !b.knockedOut && !b.wounded);
+    if (!turn) this.turns.set(tgt.id, turn = { id: a.id, next: 0, swung: -1, since: this.clock }); if (first) turn.id = first.id;
+    if (first && first !== a) { f.blocking = false; return false; }
+    const d = Math.hypot(tgt.pos[0] - a.pos[0], tgt.pos[2] - a.pos[2]), idle = f.state === 'idle' || (f.state === 'recover' && ctx.melee.canAct(f)); f.pos = a.pos;
+    const was = L.phase, { swing } = L.step(dt, d < 1.35, idle); if (was !== L.phase && L.phase === 'swing') this.emit('lessonSwing', { id: a.id, n: L.swings });
+    if (L.phase === 'back') { // both hands up, and out of reach
+      f.blocking = f.state === 'idle' || f.state === 'recover'; f.blockStart = -1e9; this.face(a, tgt.pos, dt);
+      if (d < 2.6 && f.state !== 'down' && f.state !== 'stagger') { const u = d || 1; this.moveTo(a, [tgt.pos[0] + ((a.pos[0] - tgt.pos[0]) / u) * 3, tgt.pos[2] + ((a.pos[2] - tgt.pos[2]) / u) * 3], 3.2, dt, ctx); } this.face(a, tgt.pos, dt); f.yaw = a.yaw; return true;
+    }
+    f.blocking = false; f.steady = L.phase === 'swing' && (!L.swung || f.state === 'windup' || f.state === 'active'); // (his one blow is not lost to a slap)
+    if (d > 1.25 && f.state === 'idle') this.moveTo(a, [tgt.pos[0], tgt.pos[2]], d > 3.2 ? 4.4 : L.phase === 'swing' ? 2.8 : 1.4, dt, ctx); else this.face(a, tgt.pos, dt);
+    f.yaw = a.yaw;
+    if (swing) { a.swungAt = turn.swung = this.clock; ctx.melee.attack(a.id, L.swings % 2 ? 'light' : 'heavy'); this.emit('meleeStart', { id: a.id }); }
+    return true;
   }
   private hostileTargets(a: Agent, ctx: AiCtx) { return ctx.targets.filter((t) => t.alive && (a.faction === 'muscle' ? t.team === 'enemy' : t.team === 'player')); }
 
@@ -275,20 +308,28 @@ export class CombatAI extends Emitter<AiEvents> {
     // --- a hold-up: the gun stays on you and nobody fires until it's broken. It comes before the morale gates: a man
     // with the drop on you doesn't wander off to cover because he's nervous (first-hour bot: the Corwin stick-up man
     // 'retreated' out of the open lobby door while still holding Teddy up, and was 39 m away when the bot reached the desk)
+    if (a.holdUp && a.patience !== undefined && sees) { const was = a.patience; a.patience -= 0.25; const w = a.warnAt ?? PATIENCE_WARN; if (was > w && a.patience <= w) this.bark(a, 'charge', 0); if (a.patience <= 0) { a.holdUp = false; this.began = this.clock; } }
     if (a.holdUp) { a.firing = false; if (st !== 'alert') this.setState(a, 'alert'); return; }
+    if (a.lesson) { a.firing = false; if (st !== 'charge') this.setState(a, 'charge'); return; } // (he neither runs nor shoots: he is there to be learned from)
     // --- morale gates (surrender / flee / retreat)
     const size = this.squadSize.get(a.squad) ?? 1;
     const alive = this.squadAlive.get(a.squad) ?? 1;
     const outnumbered = alive / size;
     const m = a.morale * (0.6 + 0.4 * outnumbered) * (0.5 + 0.5 * hpFrac);
     const F = FACTIONS[a.faction];
-    if (a.faction !== 'muscle' && (m < 0.12 || (hpFrac < 0.18 && legs >= 1))) {
+    // no fear without a reason: he is hurt, his partner is out of it, or he is shot at. By nerve alone the muggers of 42nd Street went behind a parked car and
+    // back again for three minutes and never struck (playtest B24), and the stick-up man put his hands up after one slap
+    const cause = hpFrac < 0.75 || alive < size || a.suppressed > 0.2 || legs >= 1;
+    if (cause && a.faction !== 'muscle' && (m < 0.12 || (hpFrac < 0.18 && legs >= 1))) {
       if (dist < 18 && !a.noSurrender && this.rng.chance(F.surrenders)) { this.setState(a, 'surrender'); a.firing = false; this.bark(a, 'surrender', 99); ctx.cover.release(a.id); this.emit('surrendered', { id: a.id }); return; }
       this.setState(a, 'flee'); a.firing = false; this.bark(a, 'run', 99); ctx.cover.release(a.id); this.emit('fled', { id: a.id }); return;
     }
-    if (m < 0.3 && st !== 'retreat' && a.faction !== 'muscle') {
+    if (cause && m < 0.3 && st !== 'retreat' && a.faction !== 'muscle') {
+      // he has fallen back once and his nerve is no better: he runs, and is out of it. (From cover to cover, each further off, he led the player 140 m
+      // through the streets and the fight had no end: M26 o8b.) The police only fall back.
+      if (a.fellBack && a.faction !== 'police') { this.setState(a, 'flee'); a.firing = false; this.bark(a, 'run', 99); ctx.cover.release(a.id); this.emit('fled', { id: a.id }); return; }
       const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, prefer: 'away', maxDist: 22, minThreatDist: dist + 4, reachable: ctx.reachable && ((ax: number, az: number, bx: number, bz: number) => ctx.reachable!(ax, az, bx, bz, a.pos[1])) });
-      if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'retreat'); this.bark(a, 'cease', 8); return; }
+      if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'retreat'); a.fellBack = true; this.bark(a, 'cease', 8); return; }
     }
 
     // --- melee: no gun, out of ammo, or they're right on top of you
@@ -368,7 +409,7 @@ export class CombatAI extends Emitter<AiEvents> {
         // rocked by a blow, on the floor or in a hold: no shot (the melee system owns those states)
         { const mf = ctx.melee.fighters.get(a.id); if (mf && (mf.state === 'stagger' || mf.state === 'down' || mf.state === 'grappled')) { a.firing = false; break; } }
         const eyeOk = a.state === 'suppress' || this.los(ctx, a.pos, EYE, aimAt);
-        if (!eyeOk) break;
+        if (!eyeOk || this.mateInLine(a, aimAt)) break;
         if (a.gun.canFire) {
           a.track = Math.min(3, a.track + dt * 4);
           const dir = this.aimWithError(a, aimAt, tgt, a.state === 'suppress');
@@ -381,6 +422,7 @@ export class CombatAI extends Emitter<AiEvents> {
       case 'charge': {
         if (!tgt) break;
         a.stance = 'stand';
+        if (a.lesson && this.rounds(a, a.lesson, tgt, dt, ctx)) break;
         const d = Math.hypot(tgt.pos[0] - a.pos[0], tgt.pos[2] - a.pos[2]), turn = this.meleeTurn(a, tgt, d);
         if (turn.id !== a.id && d < 4.5) { // not his turn: he keeps out of reach and goes round, towards the side where there is room
           this.face(a, tgt.pos, dt); const k = Math.atan2(a.pos[0] - tgt.pos[0], a.pos[2] - tgt.pos[2]) + (a.round ??= this.rng.next() < 0.5 ? -1 : 1) * 0.45, q: [number, number] = [tgt.pos[0] + Math.sin(k) * 2.5, tgt.pos[2] + Math.cos(k) * 2.5];

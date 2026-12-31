@@ -8,18 +8,21 @@
  * No flat flakes with a hard edge: rust is darker than it is orange, about 7% reflectance.
  */
 import * as THREE from 'three/webgpu';
-import { Fn, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max, min, mix, positionGeometry, positionWorld, smoothstep, uv, varying, vec2, vec3, vec4, vertexColor } from 'three/tsl';
-import { applyLampLight } from '../../render/lampLight';
+import { Fn, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max, min, mix, positionGeometry, positionWorld, smoothstep, step, uv, varying, vec2, vec3, vec4, vertexColor } from 'three/tsl';
+import { applyLampLight, lampUniforms } from '../../render/lampLight';
+import { facadeUniforms } from '../../render/FacadeMaterial';
+import { IN_LIGHT, standLight } from './standLight';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type N = any;
 export function ironPaint(): THREE.Material {
   const m = new THREE.MeshStandardNodeMaterial({ vertexColors: false }); m.name = 'streetPaint';
   const vn = (p: N, k: number): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)), h = (a: number, b: number): N => hash(i.x.add(a + k + 200000).add(i.y.add(b).mul(57.0))) /* hash() wants no negative seed */; return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
+  const lit: N = step(IN_LIGHT / 2, (uv() as N).x); // a piece of the newsstand, in reach of its lamp
   const parts: N = Fn(() => {
     const vc: N = vec3(vertexColor() as N).toVar(), tall: N = varying((positionGeometry as N).y) /* the raw height: positionLocal of an instance is already in the world */, at: N = varying(vec2((positionWorld as N).x.mul(0.37).add((positionWorld as N).z.mul(0.53)), 0));
     // the piece's own place shifts the pattern, so no two cans wear alike
-    const q: N = (uv() as N).add(vec2(floor((at as N).x.mul(0.6)).mul(7.3), 0)).toVar(), near: N = smoothstep(14, 4, (positionWorld as N).sub(cameraPosition).length()).toVar();
+    const q: N = (uv() as N).sub(vec2(lit.mul(IN_LIGHT), 0)).add(vec2(floor((at as N).x.mul(0.6)).mul(7.3), 0)).toVar(), near: N = smoothstep(14, 4, (positionWorld as N).sub(cameraPosition).length()).toVar();
     const lum: N = dot(vc, vec3(0.2126, 0.7152, 0.0722)).toVar(), hue: N = max(max(abs(vc.r.sub(vc.g)), abs(vc.g.sub(vc.b))), abs(vc.r.sub(vc.b))).div(max(lum, 0.02));
     const bare: N = smoothstep(0.14, 0.24, lum).mul(smoothstep(0.3, 0.14, hue)).toVar(), low: N = smoothstep(0.32, 0.0, tall).toVar(), foot: N = smoothstep(0.09, 0.0, tall);
     const cloud: N = vn(q.mul(3.1), 0).mul(0.6).add(vn(q.mul(11), 40).mul(0.4)).toVar(), fine: N = vn(q.mul(46), 80).toVar(), grit: N = vn(q.mul(150), 120);
@@ -37,6 +40,6 @@ export function ironPaint(): THREE.Material {
   })();
   const col: N = parts.xyz, worn: N = parts.w;
   m.colorNode = col; m.roughnessNode = mix(float(0.52), float(0.9), min(worn, 1)); m.metalnessNode = float(0.08);
-  applyLampLight(m, col);
+  applyLampLight(m, col); m.emissiveNode = (m.emissiveNode as N).add(col.mul(standLight(facadeUniforms.minutes, lampUniforms.on)).mul(lit));
   return m;
 }

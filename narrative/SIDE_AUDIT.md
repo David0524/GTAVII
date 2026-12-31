@@ -35,7 +35,7 @@ This covers 60 side pieces: 52 ranked pieces, plus the vendor, Grand Central, sy
 | Bulldog Edition | Weekly front pages that include news the player made | UI (newspapers) |
 | The Last Telegrams | Bicycle riding | Vehicles (Wexford bicycles) |
 | Mrs. Cho's Late Husband | A film screening on a cinema screen (a cutscene inside an interior) | UI & cinematics + interiors |
-| Teletrack Tip / Fight Night / Earl's Runner / Murray Hill Wagers | A betting system (odds, stakes, payouts) | Gameplay |
+| Telehoof Tip / Fight Night / Earl's Runner / Murray Hill Wagers | A betting system (odds, stakes, payouts) | Gameplay |
 | The Buyers' Banquet | Social stealth (table management, spotting the saboteur) | Gameplay |
 | Corner Pocket / Three-Card Monte / Buyers' Banquet | "Read the Room" tells | Gameplay (Delphine's special) |
 | The Three A.M. Phone | Answerable ringing payphones on a schedule | Interiors (phone markers) + gameplay |

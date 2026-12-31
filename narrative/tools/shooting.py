@@ -7,6 +7,9 @@ Pacing is RDR2 tempo: a 0.6-1.2 s hold after a line before the cut (already in d
 silent breath shot per scene. Written by the lead writer."""
 import json, re
 from pathlib import Path
+import sys
+if "--write" not in sys.argv:  # the films were edited by hand since; a plain run would undo that (it did once, 30 Dec)
+    sys.exit("shooting.py rewrites hand-edited films. Nothing done. Use --write only if you mean it, and read the diff.")
 ROOT = Path(__file__).resolve().parents[2]
 CUT = ROOT / "content" / "cutscenes"
 DLG = ROOT / "content" / "dialogue"
@@ -160,9 +163,10 @@ PERF.update({
   "s2": ("lineEnd", [pf(DL, "breathless, pleased", "on Teddy", "arriving fast on foot", "full"),
                      pf(N, "tired; a happy kind", "on his own car, half on the kerb", "leans on the fender", "full")]),
   "s3": ("lineEnd", [pf(T, "per ending: quiet / quiet / cold / tired", "uptown, then on them", "where he stood in the first shot of the game", "full")]),
+  "s3p": ("beat", [pf(N, "out of frame", "out of frame", "hands only: tears slowly, a furrier's thumbs", "none")]),
   "s4": ("lineEnd", [pf(DL, "per resolution: warm / warm / steady", "on Teddy", "", "full"),
                      pf(N, "per resolution: warm / firm / ashamed", "on Teddy", "", "full")]),
-  "s5": ("lineEnd", [pf(T, "the opening's line, older", "up at the Flatiron", "hands in pockets, the same hip as the opening", "full")]),
+  "s5": ("lineEnd", [pf(T, "the opening's line, older", "up at the Flatiron", "hands in pockets, the same hip as the opening; the pretzel is gone", "full")]),
   "s6a": ("beat", [pf(T, "decided; lighter than we've seen him", "downtown, ahead", "walks downtown beside Delphine", "full")]),
   "s6b": ("beat", [pf(T, "decided; a small private smile", "up Broadway", "walks uptown, as in the first shot", "full")]),
   "s6c": ("beat", [pf(T, "cold; nothing behind the eyes", "the sedan's back door", "gets in the back without looking round", "full")]),

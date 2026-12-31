@@ -43,7 +43,7 @@
         "line": "MakeHuman"
       },
       {
-        "path": "public/data/(chunks/|streets\\.json|world\\.json|skyline\\.bin|parks\\.json|furniture\\.json|lanes\\.bin|curbtrash\\.json|shopwork\\.json|ui/places\\.json|roadnoise\\.bin|interiors/)",
+        "path": "public/data/(chunks/|streets\\.json|world\\.json|skyline\\.bin|parks\\.json|furniture\\.json|lanes\\.bin|busstops\\.json|curbtrash\\.json|shopwork\\.json|ui/places\\.json|roadnoise\\.bin|interiors/)",
         "line": "OpenStreetMap"
       },
       {
@@ -375,18 +375,13 @@
         },
         {
           "role": "Bodies, clothes and hair",
-          "text": "MakeHuman system and community assets. CC0, except the two works named below.",
+          "text": "MakeHuman system and community assets. CC0, except the work named below.",
           "href": "http://www.makehumancommunity.org"
         },
         {
           "text": "\"Winter coat\" by punkduck. CC BY 3.0. Modified: refitted and recolored.",
           "href": "https://creativecommons.org/licenses/by/3.0/",
           "required": "CC BY 3.0"
-        },
-        {
-          "text": "\"Elvs Male Shirt w/tie tucked1\" by Elvaerwyn, MakeHuman community asset 1799. CC BY. Modified: refitted, recolored and combined into the patrol uniform.",
-          "href": "https://creativecommons.org/licenses/by/4.0/",
-          "required": "CC BY"
         },
         {
           "role": "Cloth",

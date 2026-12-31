@@ -1,7 +1,7 @@
 import RAPIER from '../shared/rapier';
 import { loadReport } from '../engine/debug/LoadReport';
 import type * as THREE from 'three/webgpu';
-import { GROUPS } from '../shared/physicsGroups';
+import { GROUPS, NOT_GLASS } from '../shared/physicsGroups';
 
 /**
  * Physics world (Rapier, WASM). Fixed 60 Hz step with an accumulator.
@@ -113,6 +113,13 @@ export class Physics {
       const rot = { w: cy * cp, x: cy * sp, y: sy * cp, z: -sy * sp };
       this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation(rot).setFriction(0.8).setCollisionGroups(GROUPS.world));
     }
+  }
+
+  /** Fixed boxes that come and go (fire escapes near the player): returns what takes them away again. */
+  addBoxes(boxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; roll?: number }[]): () => void {
+    const made = boxes.map((b) => { const cy = Math.cos(b.yaw / 2), sy = Math.sin(b.yaw / 2), cr = Math.cos((b.roll ?? 0) / 2), sr = Math.sin((b.roll ?? 0) / 2); // yaw (about y) * roll (about its own length's horizontal normal)
+      return this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation({ w: cy * cr, x: sy * sr, y: sy * cr, z: cy * sr }).setFriction(0.8).setCollisionGroups(GROUPS.world)); });
+    return () => this.drop(made);
   }
 
   /** Advance physics; `fixed` runs once per fixed step (before world.step) for kinematic controllers. */
@@ -250,13 +257,17 @@ export class Physics {
   /** Ray cast against the static city; returns distance or null. */
   ray(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, exclude?: RAPIER.Collider, /** a whole body: a truck is more than one collider */ excludeBody?: RAPIER.RigidBody): number | null {
     const r = this.rayObj; r.origin.x = ox; r.origin.y = oy; r.origin.z = oz; r.dir.x = dx; r.dir.y = dy; r.dir.z = dz;   // reused (per-frame rays: perf P0 churn)
-    const hit = this.world.castRay(r, max, true, undefined, undefined, exclude, excludeBody);
+    const hit = this.world.castRay(r, max, true, undefined, NOT_GLASS, exclude, excludeBody);
     return hit ? hit.timeOfImpact : null;
+  }
+  /** The same for a lens: shop glass counts (a talk on the sidewalk was filmed from inside the butcher's, through the sausages: M6) */
+  look(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, exclude?: RAPIER.Collider): number | null {
+    const r = this.rayObj; r.origin.x = ox; r.origin.y = oy; r.origin.z = oz; r.dir.x = dx; r.dir.y = dy; r.dir.z = dz; const hit = this.world.castRay(r, max, true, undefined, undefined, exclude); return hit ? hit.timeOfImpact : null;
   }
   /** Straight-down ray: distance and the surface normal's y (1 on flat ground), or null. */
   rayDownNormal(ox: number, oy: number, oz: number, max: number, exclude?: RAPIER.Collider): { d: number; ny: number } | null {
     const r = this.rayObj; r.origin.x = ox; r.origin.y = oy; r.origin.z = oz; r.dir.x = 0; r.dir.y = -1; r.dir.z = 0;
-    const hit = this.world.castRayAndGetNormal(r, max, true, undefined, undefined, exclude);
+    const hit = this.world.castRayAndGetNormal(r, max, true, undefined, NOT_GLASS, exclude);
     return hit ? { d: hit.timeOfImpact, ny: hit.normal.y } : null;
   }
 }

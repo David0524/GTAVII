@@ -72,12 +72,16 @@ function padMap(preset: [Btn, ButtonAction][], bindings: Record<string, { keys: 
   for (const [a, b] of Object.entries(bindings)) for (const btn of b.pad) out.push([btn as Btn, a as ButtonAction]);
   return out;
 }
+/** The look stick's click looks behind; while he aims it locks on (main.ts asks for the aim). The developers' free camera has its key only. */
 export const PAD_PRESETS: Record<'standard' | 'classic' | 'lefthanded', [Btn, ButtonAction][]> = {
-  standard: [[Btn.L3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.R3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.RB, 'cover'], [Btn.Left, 'crouch'], ...MENU_PAD],
-  classic: [[Btn.A, 'sprint'], [Btn.X, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.R3, 'photo'], [Btn.B, 'reload'], [Btn.RB, 'melee'], [Btn.L3, 'cover'], [Btn.Left, 'crouch'], ...MENU_PAD],
+  standard: [[Btn.L3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.R3, 'lookBehind'], [Btn.R3, 'lock'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.RB, 'cover'], [Btn.Left, 'crouch'], ...MENU_PAD],
+  classic: [[Btn.A, 'sprint'], [Btn.X, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.R3, 'lookBehind'], [Btn.R3, 'lock'], [Btn.B, 'reload'], [Btn.RB, 'melee'], [Btn.L3, 'cover'], [Btn.Left, 'crouch'], ...MENU_PAD],
   // left-handed: same face buttons as standard; sticks (and stick clicks) are swapped in poll()
-  lefthanded: [[Btn.R3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.L3, 'photo'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.RB, 'cover'], [Btn.Left, 'crouch'], ...MENU_PAD],
+  lefthanded: [[Btn.R3, 'sprint'], [Btn.A, 'jump'], [Btn.Y, 'use'], [Btn.Y, 'vehicle'], [Btn.L3, 'lookBehind'], [Btn.L3, 'lock'], [Btn.X, 'reload'], [Btn.B, 'melee'], [Btn.RB, 'cover'], [Btn.Left, 'crouch'], ...MENU_PAD],
 };
+
+/** the controller button an action is on now, the layout and the player's own changes counted */
+export function padButton(action: string): Btn | null { const s = settings.data; return padMap(PAD_PRESETS[s.controlPreset] ?? PAD_PRESETS.standard, s.bindings).find(([, a]) => a === action)?.[0] ?? null; }
 
 const MAX_YAW_RATE = 2.8; // rad/s at full stick, sensitivity 1
 const MAX_PITCH_RATE = 1.9;
@@ -169,6 +173,8 @@ export class Input {
     const names: Record<number, string> = ps ? { 0: '✕', 1: '○', 2: '□', 3: '△' } : { 0: 'A', 1: 'B', 2: 'X', 3: 'Y' };
     return names[b] ?? ['LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', 'Up', 'Down', 'Left', 'Right'][b - 4] ?? null;
   }
+  /** a controller in hand, and these two are on one button of it */
+  sharesButton(a: ButtonAction, b: ButtonAction): boolean { const d = this.activeDevice; if (d === 'kbm' || d === 'touch') return false; const k = padButton(a); return k !== null && k === padButton(b); }
   /** Which glyph set prompts should use (respects the settings override). */
   get promptStyle(): 'xbox' | 'playstation' | 'keyboard' | 'touch' {
     const o = settings.get('buttonPrompts');

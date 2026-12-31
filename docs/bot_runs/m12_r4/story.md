@@ -1,0 +1,14 @@
+Story run: missions 12 to 12, seed 1974. Jumps, clock changes and rigged fights are the bot's; see the script's header.
+
+| t (s) | step | result | notes | errors | MB |
+|---|---|---|---|---|---|
+| 102 | New Game to play | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} | Failed to load resource: the server responded with a status of 404 (Not Found); Failed to load resource: the server responded with a status of 404 (Not Found); warn characters: cine spawn of npc.park_sleeper:0 before preloadCine resolved: Low detail | 3155 |
+| 309 | M12 lunch_counter begins | PASS | CLOCK set by the bot, 1974-06-21 20:16 to 1974-07-15 10:05; waypoint on the map; to its start: WALKED 792 m in 189 game s; available, act 2, 1974-07-15; NOT played before it, closed with their pay, things and flags: 8,5,1,10,3,9,2,4,11,6,7 | warn [mission] unresolved place here | 3770 |
+| 419 | M12.o1 enter_interior: Herald Square store, lunch counter | PASS | to interior.herald_lunch_counter: WALKED in 353 m in 84 game s; in by the door ("null"); HUD "Take a stool, Mercy's. Wait for 12:30" [99 game s] |  | 3730 |
+| 520 | M12.o2 cutscene: m12_lunch_counter | PASS | watched to the end, 7 of 7 shots photographed, 67 s long |  | 3748 |
+| 523 | M12.o2 dialogue: Talk to the woman at the counter | PASS | HUD "Talk to the woman at the counter"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 8 m; played as a cutscene |  | 3751 |
+| 547 | M12.o3 switch_to: Switch to Delphine | PASS | char.delphine_moore → char.delphine_moore by itself in 2 s, at -284,-890 [1 game s] |  | 3797 |
+| 552 | M12.o3b dialogue: Watch Teddy from two stools down | PASS | heard, over by itself |  | 3807 |
+| 635 | M12.o4 photo: Photograph who Teddy's talking to | PASS | WALKED in 0 m in 0 game s; already in it; (6 m short after 60 game s) in the picture: [["char.ruth_calloway","x 357 y 333, 6 m"],["char.teddy_arce","x 425 y 330, 6 m"]]; char.ruth_calloway with char.teddy_arce: photographed with E [66 game s] |  | 3849 |
+| 808 | M12.o5 QUIT and Continue | FAIL | Continue "ContinueW 34th St & 6th Ave — Mon Jul 15, 1:08 PM"; before {"mission":"mission.lunch_counter","step":"o5","at":[-280,-883],"inCar":false,"indoors":true,"clock":"1974-07-15 13:15","money":267500}; after {"mission":"mission.side_platform_dip","step":"o2","at":[-280,-883],"inCar":false,"indoors":true,"clock":"1974-07-15 13:39","money":267500} | Failed to load resource: the server responded with a status of 404 (Not Found); warn [mission] unresolved place interior.penn_ind_platform | 2611 |
+| 813 | M12 lunch_counter ends | FAIL | FAILED; steps with a fault: M12.o5 QUIT; the clock was set by the bot at its start; before anyone has looked at the pictures; {"status":"gone after Continue"} |  | 2564 |

@@ -1,0 +1,78 @@
+From 39a089b5344f19f1bb90f3e00a1d0753b4360c50 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 09:33:39 +0000
+Subject: [PATCH] The story's open jobs are on the map and in the notebook; a
+ giver who waits in a room is marked at its door (M27)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/main.ts                   |  1 +
+ src/mission/MissionRuntime.ts | 14 +++++++++++++-
+ tests/missionSaved.test.ts    |  9 +++++++++
+ 3 files changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/src/main.ts b/src/main.ts
+index 0939791f0..6027c4743 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1516,6 +1516,7 @@ async function main() {
+     },
+     stealth: () => (gp?.g as unknown as { stealthView?(): ReturnType<NonNullable<UiHost['stealth']>> } | undefined)?.stealthView?.() ?? null,
+     objective: () => byLift ?? objective,
++    missionMarkers: () => missions?.markers() ?? [],
+     location: () => loc,
+     // a street vendor's cart (gameplay notice vendorMenu → UI VendorCart): buy and eat or pocket it on the spot
+     // the 1974 phone (gameplay 01fb4e7a phoneHost): the booth's dial, the call, the channel read back, kept slips
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 566321925..2f7e536f6 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -640,7 +640,7 @@ export class MissionRuntime {
+       if (side && !isMain(was)) continue;
+       const m = this.freshShift(was), st = this.status(m.id);
+       if (st === 'available' && !this.opened.has(m.id)) { this.opened.add(m.id); this.host.story?.('missionOpen', m.id); }
+-      const at = m.start.type === 'phone' ? (st === 'available' ? this.host.nearestPhone?.(p.x, p.z, 25) ?? null : null) : this.where(m.start.at ?? m.start.marker);
++      const at = m.start.type === 'phone' ? (st === 'available' ? this.host.nearestPhone?.(p.x, p.z, 25) ?? null : null)  : this.startSpot(m);
+       const giver = this.givers.get(m.id);
+       if (st !== 'available' || !at) { if (giver) { giver.remove(); this.givers.delete(m.id); } continue; }
+       const d = Math.hypot(at.x - p.x, at.z - p.z);
+@@ -1094,6 +1094,18 @@ export class MissionRuntime {
+     const o = m.objectives[0], q = o?.type === 'dialogue' ? this.host.staging?.(m.id, o.id)?.people?.find((x) => x.who === who) : undefined; return q && (room || LIT.test(q.spot ?? '')) ? q : undefined;
+   }
+   /** Whoever gives a job at a building's address but tells it in a room there waits in the room: Mr. Feld in his loft, not on the sidewalk below it. */
++  /** The story's jobs that are open today, for the map and the notebook: where each begins, its hours, whose it is. None while a story job runs. (Nothing told
++   *  them: the map had no story mark at all, and the notebook's "Set waypoint" was missing) */
++  markers(): { id: string; title: string; x: number; z: number; window?: [string, string]; lead?: string }[] {
++    if (this.active && isMain(this.active.def)) return []; const st = this.host.state().missions, out: ReturnType<MissionRuntime['markers']> = [];
++    for (const m of this.missions.values()) {
++      if (!isMain(m) || isDone(st[m.id]) || !this.requirementsMet({ ...m, requires: { ...(m.requires ?? {}), timeWindow: undefined } })) continue;
++      const at = this.startSpot(m); if (at) out.push({ id: m.id, title: m.title, x: at.x, z: at.z, ...(m.requires?.timeWindow ? { window: m.requires.timeWindow } : {}), ...(m.playAs ? { lead: m.playAs } : {}) });
++    }
++    return out;
++  }
++  /** Where a job begins: the door of the room its giver waits in. (Wurtz sits in the Arden's lobby, and the mark stood on the crossing 36 m from its door, with nobody there: M27) */
++  startSpot(m: MissionDef) { return this.where((m.start.type === 'talk' ? this.giverRoom(m) : null) ?? m.start.at ?? m.start.marker); }
+   private giverRoom(m: MissionDef): string | null {
+     const o = m.objectives[0], room = o?.type === 'dialogue' ? this.roomHere(m, 0) : null, st = room ? this.host.staging?.(m.id, o.id) : null, a = this.where(m.start.at), b = this.where(room ?? undefined);
+     return room && this.host.room && a && b && Math.hypot(a.x - b.x, a.z - b.z) < 90 && (!st?.people || st.people.some((q) => q.who === m.start.who)) ? room : null;
+diff --git a/tests/missionSaved.test.ts b/tests/missionSaved.test.ts
+index 36a686157..620edd146 100644
+--- a/tests/missionSaved.test.ts
++++ b/tests/missionSaved.test.ts
+@@ -71,3 +71,12 @@ test('a side story whose place is not built yet (blockedOn) is not offered, and
+   assert.equal(a.rt.status(side.id), 'available'); assert.equal(b.rt.status(side.id), 'locked');
+   assert.equal(b.rt.beginTriggered(side.id, { x: 0, z: 0 }), false); assert.equal(b.rt.active, null); assert.equal(a.rt.beginTriggered(side.id, { x: 0, z: 0 }), true);
+ });
++
++test('the map and the notebook are told where the open jobs of the story begin; a giver who waits in a room is marked at its door', () => {
++  const talk = { id: 'mission.t', title: 'Exposure', number: 27, playAs: 'char.delphine_moore', start: { type: 'talk', who: 'char.w', at: 'loc.arden_hotel' }, requires: { timeWindow: ['20:00', '02:00'] }, objectives: [{ id: 'o1', type: 'dialogue', script: 'dlg.x', text: 'x', marker: 'interior.arden_lobby' }] } as unknown as MissionDef;
++  const shut = { ...talk, id: 'mission.s', requires: { missionsDone: ['mission.t'] } } as unknown as MissionDef, a = make({}, 720, [talk, shut]);
++  const corner = a.rt.markers(); assert.deepEqual(corner.map((m) => m.id), ['mission.t'], 'open, though not at this hour; the next one is not'); assert.deepEqual(corner[0].window, ['20:00', '02:00']); assert.equal(corner[0].lead, 'char.delphine_moore');
++  const host = (a.rt as unknown as { host: Record<string, unknown> }).host; host.room = (id: string) => (id === 'interior.arden_lobby' ? { x: corner[0].x - 31, z: corner[0].z + 7, exact: true } : null);
++  const b = a.rt.markers()[0]; assert.deepEqual([b.x, b.z], [corner[0].x - 31, corner[0].z + 7]);
++  a.rt.begin(talk); assert.deepEqual(a.rt.markers(), []);
++});
+-- 
+2.43.0
+

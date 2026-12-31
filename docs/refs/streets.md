@@ -201,3 +201,30 @@ More on wet surfaces:
 - **NARA catalog:** pages came back empty without a browser. The DOCUMERICA row comes from NARA's own Flickr account.
 - **NYC Municipal Archives:** not searched. Its 1980s tax photos would be a good next step for curbs, lamps and trash.
 - **NYC Parks:** its pages on bench types and on the Madison Square Park work refused to open (405 and 401). Try them for bench models.
+
+## 1411 Broadway's plazas (W 39th to W 40th)
+- Aerial photograph, summer 1970, https://www.tumblr.com/vintagemanhattanskyline/182461305608/ (black and white, largest size 848 x 1550), found by exteriors 5. LOOKED AT 25 December 2026: very pale
+  paving in large fields, thin dark strips across it square to the building and one lengthwise, small trees along the outer edge, no beds, no border. This overrules the photograph of 1990 below.
+- Site plan and profile, Privately Owned Public Space (APOPS), https://apops.mas.org/pops/m050063/ : plaza of 1968, 14,851 sq ft on both avenues, flush with the side-street walls; the planters
+  and seating are of 1998, "The Garment Worker" of 1984, the kiosk later still. LOOKED AT 24 December 2026.
+- Photograph on the same page (Kayden et al., about 1990): large dark slabs in a square grid with pale joints, at an angle to Broadway. It also shows a stepped concrete platform with trees;
+  whether that stood in 1974 is NOT KNOWN, so it is not built. For content only, no color taken.
+
+### Fruit and vegetable stand, 541-547 Ninth Avenue (25 December 2026)
+
+- **Proven, from text:** National Register form for Paddy's Market Historic District (New York State), read by building research 2: an open-air fruit and vegetable stand along the whole front, seen from 1938 to 1995, the goods kept in the cellar.
+- **Guessed, no picture of this stand seen:** three stepped rows of open crates on a bed of empty ones, prices by hand on sticks, two ways in between three runs, out from 7:00 to 19:30, what is sold (July's goods) and every price.
+- Captions found, pictures NOT looked at, so they prove nothing here: [greengrocer in Midtown, circa 1977, and a stall outside Balducci's, circa 1970](https://www.gettyimages.com/photos/fruit-stand-nyc); [stall in Harlem, 1974](https://www.pinterest.com/pin/337488565799840636/); ["Fruit Stand", 1976](https://digitalcollections.nypl.org/items/c60160c0-c53c-012f-3475-58d385a7bc34). Still short of the five references we ask for.
+- The heaps are drawn by our own program (`tools/streets/produceArt.py`), no photograph in them.
+
+### Phone stalls, Broadway at 34th (25 December 2026)
+
+- **Proven:** [Phone Stalls at Broadway and 34th Street](https://www.flickr.com/photos/usnationalarchives/3769849984), Erik Calonius, National Archives 412-DA-5782, May 1973, no known copyright restrictions; seen and described by building research 2, not opened by us: three stalls in a row without doors, dark side walls ending above the knee, pale metal edges, a lit white box with the word over each.
+- **Guessed:** the measures, capitals instead of the small letters in the picture, which way the row looks. The company's bell is left out on purpose.
+- 23 payphones that faced the gutter now face the sidewalk.
+
+### Block corners (25 December 2026)
+
+- **Seen, today's rule:** New York City DOT, [Street Design Manual, geometry](https://www.nycstreetdesign.info/geometry/roadway-design-vehicle-swept-path-analysis-emergency-access) and [instructions for filing plans](https://www.nyc.gov/html/dot/downloads/pdf/instfilingplan.pdf), read as search extracts, not page by page: 12 feet (3.66 m) is the usual corner radius; other radii need a reason.
+- **Guessed:** that it was the same in 1974, on avenues and side streets alike. No dated drawing or photograph measured yet. No dropped curbs are built.
+- `tools/streets/corners.ts` rounds any stretch, or the whole map, by one rule. Laid so far: Fifth Avenue and W 23rd only.

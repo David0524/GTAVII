@@ -1,0 +1,156 @@
+commit 701399e28dec1af1122ca065f08c8445e6c630d6
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 10:19:56 2026 +0000
+
+    Fights in turns: two seconds between one man and the next, who comes from farther off; a step lost once is a level easier
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+
+diff --git a/content/scene_staging.json b/content/scene_staging.json
+index 5b9279ac1..2c9e6193e 100644
+--- a/content/scene_staging.json
++++ b/content/scene_staging.json
+@@ -2466,6 +2466,12 @@
+           "spot": "at the center of the crowd",
+           "pose": "stand",
+           "faces": "player"
++        },
++        {
++          "who": "npc.marcher",
++          "spot": "around her",
++          "pose": "stand",
++          "faces": "player"
+         }
+       ],
+       "placeNotEntered": true
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index 702aec5d3..4efa2a66d 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -34,7 +34,7 @@ import { eaten } from './items/edible';
+ import { Regulars, type FoodFile } from './meta/regulars';
+ import { CityAnswers, type DeedKind, type NextDay } from './meta/cityAnswers';
+ import type { GunState } from './items/guns';
+-import { BLADE, FIGHT, FAIR_START_S, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
++import { BLADE, FIGHT, FAIR_START_S, WAVE_BREATH_S, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
+ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+ import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
+ import { CoverSystem, type CoverPoint } from './combat/cover';
+@@ -637,11 +637,14 @@ export class Gameplay {
+   private clearSpotsAhead(n: number, wave = 0): V3[] {
+     const p = this.player!.position(), a = this.player!.aim(), L = Math.hypot(a.dir[0], a.dir[2]);
+     const fx = L > 1e-3 ? a.dir[0] / L : 0, fz = L > 1e-3 ? a.dir[2] / L : -1, base = Math.atan2(fx, fz);
+-    const out: V3[] = [], free: { ang: number; r: number }[] = [];
++    // who comes later comes from farther off, where the place allows it, and is not suddenly there
++    const far = wave ? 14 : 5, out: V3[] = [], free: { ang: number; r: number }[] = [];
+     for (const off of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, Math.PI, Math.PI - 0.6, -(Math.PI - 0.6)]) {
+       const ang = base + off, dx = Math.sin(ang), dz = Math.cos(ang);
+-      let t = 5.8; for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [dx, 0, dz], 5.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
+-      if (t >= 2.4) free.push({ ang, r: Math.min(5, t - 0.8) - (wave % 2) * 0.4 });
++      let t = far + 0.8; for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [dx, 0, dz], far + 0.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
++      let R = Math.min(far, t - 0.8) - (wave % 2) * 0.4;
++      while (wave && R > 5 && this.bodyRoom(p[0] + dx * R, p[1], p[2] + dz * R) === null) R -= 0.7; // (not on a bench, and not over a stairwell)
++      if (t >= 2.4) free.push({ ang, r: R });
+     }
+     for (let i = 0; i < n; i++) {
+       const f = free[i % Math.max(1, free.length)];
+@@ -1062,7 +1065,7 @@ export class Gameplay {
+    * (the movers beat Teddy from 60 to 17 behind the elevator's black). The engine sets it every frame.
+    */
+   setUnseen(on: boolean) { if (on === this.unseen) return; this.unseen = on; if (!on) { this.fairUntil = Math.max(this.fairUntil, this.time + Gameplay.BACK_S); if (this.combatObj) this.ai.freshFight(Gameplay.BACK_S); } }
+-  private combatObj: { o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean; /** fighters of this wave that found room, when it spawned, and the retries of one that found none */ waveIds?: number; waveAt?: number; retryAt?: number; firstTry?: number } | null = null;
++  private combatObj: { /** the next wave comes at this time */ breathT?: number; o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean; /** fighters of this wave that found room, when it spawned, and the retries of one that found none */ waveIds?: number; waveAt?: number; retryAt?: number; firstTry?: number } | null = null;
+   /** narrative's archetype combat blocks (id → {weapon, hp, nerve, surrender, style}); the loader passes them in content */
+   readonly archetypeCombat = new Map<string, NarrativeCombat>();
+   loadArchetypeCombat(m: Record<string, unknown>) { for (const [id, v] of Object.entries(m)) if (v && typeof v === 'object') this.archetypeCombat.set(id, v as NarrativeCombat); }
+@@ -1093,7 +1096,7 @@ export class Gameplay {
+       this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
+       a.level = C.o.level; if (C.o.mode === 'takedown' && a.gun) { a.holdUp = true; a.patience = (C.o as { tutorial?: unknown }).tutorial ? PATIENCE_LEARN : PATIENCE; if ((C.o as { tutorial?: unknown }).tutorial) a.warnAt = LEARN_WARN; }
+       // they have come for him: they face him and know he is there (M2's movers stood with their backs to him, and let him stand)
+-      { const p = this.player!.position(), dx = p[0] - a.pos[0], dz = p[2] - a.pos[2]; if (Math.hypot(dx, dz) < (marked ? 30 : 9) && Math.abs(a.pos[1] - p[1]) < 3) { a.yaw = Math.atan2(-dx, -dz); a.lastKnown = [p[0], p[2]]; if (a.state === 'idle') a.state = 'alert'; } }
++      { const p = this.player!.position(), dx = p[0] - a.pos[0], dz = p[2] - a.pos[2]; if (Math.hypot(dx, dz) < (marked || C.wave ? 30 : 9) && Math.abs(a.pos[1] - p[1]) < 3) { a.yaw = Math.atan2(-dx, -dz); a.lastKnown = [p[0], p[2]]; if (a.state === 'idle') a.state = 'alert'; } }
+       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
+       if (f.noSurrender) a.noSurrender = true;
+       C.ids.push(id);
+@@ -1243,7 +1246,10 @@ export class Gameplay {
+     }
+     if (!C.done && !C.failed) {
+       if (C.o.protect && (this.healthSys.state(C.o.protect)?.dead)) C.failed = 'protect_down';
+-      else if (alive === 0 && C.wave + 1 < C.waves.length) { C.wave++; this.spawnWave(); }
++      else if (alive === 0 && C.wave + 1 < C.waves.length && !(C.o.mode === 'survive' && C.o.durationSec && elapsed >= C.o.durationSec)) {
++        // a breath before the next ones come, and they take a moment to find him, like the first (M27: the next man stood 5 m before her, firing, as the last one fell)
++        if (this.time >= (C.breathT ??= this.time + WAVE_BREATH_S)) { C.breathT = undefined; C.wave++; this.ai.freshFight(FAIR_START_S); this.fairUntil = this.time + FAIR_START_S; this.spawnWave(); }
++      }
+       else if (alive === 0 || (C.o.mode === 'survive' && C.o.durationSec && elapsed >= C.o.durationSec)) {
+         C.done = true; this.emit('notice', { kind: 'combatObjectiveDone', squad: C.squad, objective: C.o.id ?? null });
+       }
+diff --git a/src/gameplay/missions/combat.ts b/src/gameplay/missions/combat.ts
+index ec02015f6..fd93a4c98 100644
+--- a/src/gameplay/missions/combat.ts
++++ b/src/gameplay/missions/combat.ts
+@@ -35,6 +35,8 @@ export const FIGHT: Record<FightLevel, { pause: [number, number]; damage: number
+ export const BLADE = 1.6;
+ /** nobody of theirs can hurt him for this long after a fight, or a Retry, begins (s) */
+ export const FAIR_START_S = 1.2;
++/** between one wave down and the next (s) */
++export const WAVE_BREATH_S = 2;
+ export interface Archetype { faction: Faction; gun: string | null; melee: string; hp: number; ammo?: number }
+ 
+ /** What narrative's archetypes fight with, until narrative's archetype data carries it (asked 2026-12-02). */
+diff --git a/src/gameplay/tests/combat_objective.test.ts b/src/gameplay/tests/combat_objective.test.ts
+index f9c716f42..72c0b2dbd 100644
+--- a/src/gameplay/tests/combat_objective.test.ts
++++ b/src/gameplay/tests/combat_objective.test.ts
+@@ -62,6 +62,7 @@ test('survive is won on the clock; defend is lost if the one you protect goes do
+   q.g.beginCombatObjective({ mode: 'defend', targets: [{ archetype: 'npc.prentiss_mover', count: 4 }], protect: 'char.odessa_pruitt', waves: [2, 2] }, [0, 0, 0]);
+   const s = q.g.combatObjectiveState()!; assert.equal(s.waves, 2); assert.equal(s.alive, 2, 'the first wave');
+   for (const a of q.g.ai.agents.values()) q.g.ai.knockOut(a.id);
++  { const b = q.g.combatObjectiveState()!; assert.deepEqual([b.wave, b.alive, b.done], [1, 0, false], 'a breath first'); q.step(2.1); }
+   const s2 = q.g.combatObjectiveState()!; assert.equal(s2.wave, 2); assert.equal(s2.alive, 2, 'the second wave is in');
+   q.g.healthSys.state('char.odessa_pruitt')!.dead = true;
+   assert.equal(q.g.combatObjectiveState()!.failed, 'protect_down');
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index c8c28e95b..870966f92 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -1054,6 +1054,9 @@ export class MissionRuntime {
+   get roomWanted(): string | null { const a = this.active, o = a ? this.current() : null; if (!a || !o) return null; const e = o.type === 'enter_interior' ? o.marker ?? o.to ?? o.at : null; return e?.startsWith('interior.') ? e : this.roomHere(a.def, a.idx); }
+   /** how hard its chases and its fights are */
+   private levelOf(m: MissionDef): 'easy' | 'normal' | 'hard' { const n = m.number; return n === undefined || m.kind === 'side' ? (m.acts?.includes(1) ? 'easy' : 'normal') : n <= 9 ? 'easy' : n >= 24 ? 'hard' : 'normal'; }
++  /** how often the step he is at has been lost: the next try is a little easier (a level down), from the third two (oversight, 25 Dec) */
++  private lost = { key: '', n: 0 };
++  private fightLevel(m: MissionDef, idx: number): 'easy' | 'normal' | 'hard' { const L = ['easy', 'normal', 'hard'] as const, n = this.lost.key === `${m.id}#${idx}` ? this.lost.n : 0; return L[Math.max(0, L.indexOf(this.levelOf(m)) - n)]; }
+   /**
+    * A chase, tail, escape or race with someone really in it. False: there can be nobody (a hat, a build without the
+    * sim's agents), and the old rules hold.
+@@ -1369,7 +1372,7 @@ export class MissionRuntime {
+             a.spawnT ??= a.t + SPAWN_RETRY_S;
+             const room = this.roomHere(a.def, a.idx), spot = room && o.mode === 'takedown' && !a.spawnTries ? this.host.holdUpSpot?.(room) ?? null : null;
+             const spots = room && !a.spawnTries ? this.host.fightSpots?.(room, (o.targets ?? []).map((q) => (q as { archetype?: string }).archetype ?? '')) ?? [] : [];
+-            this.combatLive = this.host.combatBegin({ ...o, level: this.levelOf(a.def), ...(spots.length ? { spots } : {}) } as Objective, spot ?? this.nudged(a, room ? p : tgt));
++            this.combatLive = this.host.combatBegin({ ...o, level: this.fightLevel(a.def, a.idx), ...(spots.length ? { spots } : {}) } as Objective, spot ?? this.nudged(a, room ? p : tgt));
+           }
+           const cs = this.combatLive ? this.host.combatState?.() : null;
+           if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? `${o.protect ? this.host.nameOf?.(o.protect) ?? o.protect : 'They'} went down` : 'Failed'); return; }
+@@ -1531,6 +1534,7 @@ export class MissionRuntime {
+     this.active = null;
+     // retry from the last checkpoint reached (the player chooses to start it again by walking back to it; MVP: restart there)
+     if (cp) { const idx = a.def.objectives.findIndex((o) => o.id === cp); this.resumeAt = { id: a.def.id, idx }; }
++    { const key = `${a.def.id}#${a.idx}`; this.lost = { key, n: this.lost.key === key ? this.lost.n + 1 : 1 }; }
+     this.lastFailed = a.def.id; if (isMain(a.def)) this.askedT = 25;
+     this.retrying = false; // retry() and skip() set it again; carried on from here, the next job starts fresh (its own checkpoint)
+     { const p = this.host.player(); this.carryOn.decline(a.def.id, p.x, p.z, this.absMinute()); } // retry() → begin() clears it
+diff --git a/tests/contentFields.test.ts b/tests/contentFields.test.ts
+index 65ba25926..40621332c 100644
+--- a/tests/contentFields.test.ts
++++ b/tests/contentFields.test.ts
+@@ -14,7 +14,7 @@ const READ = {
+   objective: set(`car indoors id type text to at marker radius hint teach script if when route dialogue who target character protect mode targets weapons
+     enemyWeapons waves requireNoHeat durationSec witness catchDistanceM vehicle vehicleOptional seconds until calm herd pickup item
+     onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint cut subject with minScreenFraction avoidSpottedM optional offstage seats place room
+-    race from vehicleAllowed invert loseDistanceM keepWithinM breakDistanceM caughtDistanceM safeZones indoors car power use stray carries spot beside`),
++    race from vehicleAllowed invert loseDistanceM keepWithinM breakDistanceM caughtDistanceM safeZones indoors car power use stray carries spot beside march`),
+   reward: set('money moneyByLead moneyIf setFlags setRelationships items vendorPerks deferred setDate act relationships'),
+   effects: set('setFlags setRelationships relationships items'),
+   line: set('id speaker emotion text pause choices goto if requires ifRelationship ifGrade repeatOnly setFlags setRelationships voice tell'),

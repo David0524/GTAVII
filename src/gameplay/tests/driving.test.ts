@@ -56,3 +56,14 @@ test('driving: sim traffic hitting the player on foot hurts; sim\'s {vehicle, ac
   r2.sim.emit({ type: 'collision', vehicle: 18, actor: 'player', x: 0, z: 0, speed: 16 });
   assert.equal(r2.g.health.get('player')!.hp, h4, 'the same contact reported by both is counted once');
 });
+test('on foot the car\'s own speed hurts, not his: running into one that stands is no accident (M10)', () => {
+  const r = rig(); const hp = () => r.g.hud()!.hp, h0 = hp();
+  r.sim.emit({ type: 'collision', vehicle: 17, actor: 'player', x: 0, z: 0, speed: 6, own: 0 } as never); assert.equal(hp(), h0, 'a parked fender');
+  r.sim.emit({ type: 'collision', vehicle: 18, actor: 'player', x: 0, z: 0, speed: 9, own: 8 } as never); assert.ok(hp() < h0 - 30, `run over: ${hp()}`);
+});
+
+test('one death under his wheels is a hit and run; a second soon after is a killing', () => {
+  const r = rig(), kinds: string[] = [], c = r.g.crime.bind(r.g); (r.g as unknown as { crime: unknown }).crime = (k: string, o: object) => { kinds.push(k); return c(k as never, o as never); };
+  const a = (r.sim as any).add('ped_a', 0, -6, { nerve: 0.5 }), b = (r.sim as any).add('ped_b', 0, -9, { nerve: 0.5 }); void a; void b; r.step(0.1); const hit = (ped: string) => (r.g as any).onVehicleImpact({ ped, speed: 15, driver: r.g.suspect()!.id, vehicleId: 'car1' });
+  hit('ped_a'); r.step(1); hit('ped_b'); assert.deepEqual(kinds, ['hit_and_run', 'homicide']);
+});

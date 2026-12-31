@@ -14,7 +14,7 @@ import { TUNE } from '../tuning';
  * longer call), or flagging down a patrol car. The player can stop a report by catching the witness
  * first (intimidate or pay them), by breaking the call box, or by simply not being where they say.
  */
-export interface ReportPoint { id: string; kind: 'callbox' | 'payphone'; x: number; z: number; broken: boolean }
+export interface ReportPoint { id: string; kind: 'callbox' | 'payphone'; x: number; z: number; broken: boolean; /** the room it hangs in, and its floor: a telephone indoors is no use to a man on the sidewalk */ room?: string; y?: number }
 export type WitnessState = 'shock' | 'flee' | 'toReport' | 'calling' | 'filed' | 'silenced' | 'bystander' | 'dead';
 export interface Witness {
   ped: string; perp: string; crimes: Set<number>; kinds: CrimeKind[]; kindIds: number[]; desc: Description; saw: boolean;

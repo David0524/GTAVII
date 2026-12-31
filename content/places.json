@@ -36,12 +36,20 @@
         "hiddenUntilIntroduced": true,
         "mission": "mission.dusk_on_broadway",
         "notify": "silent"
-      }
+      },
+      "world": [
+        -282.1,
+        -673.2
+      ]
     },
     {
       "id": "loc.station_house",
       "name": "Midtown Central station house",
       "at": "W 31st St",
+      "world": [
+        -780.4,
+        -658.6
+      ],
       "between": [
         "7th Ave",
         "8th Ave"
@@ -63,6 +71,10 @@
       "id": "loc.cop_bar",
       "name": "The Shamrock Rail",
       "at": "W 31st St & 8th Ave",
+      "world": [
+        -855.4,
+        -658.9
+      ],
       "side": "se_corner",
       "invented": true,
       "kind": "bar",
@@ -97,7 +109,11 @@
       "id": "loc.lisle_office",
       "name": "Lisle & Associates, 11th floor",
       "at": "5th Ave & W 36th St",
-      "side": "west",
+      "world": [
+        -8.0,
+        -1055.1
+      ],
+      "side": "east",
       "invented": true,
       "kind": "office",
       "discovery": {
@@ -140,7 +156,11 @@
       "id": "loc.carriers_garage",
       "name": "Seventh Avenue Carriers' Association garage",
       "at": "W 38th St & 9th Ave",
-      "side": "nw_corner",
+      "world": [
+        -1117.2,
+        -1241.6
+      ],
+      "side": "ne_corner",
       "invented": true,
       "kind": "garage",
       "discovery": {
@@ -205,7 +225,11 @@
       "id": "loc.steakhouse",
       "name": "The Iron Gate Chop House",
       "at": "W 36th St & 7th Ave",
-      "side": "ne_corner",
+      "world": [
+        -671.9,
+        -1078.8
+      ],
+      "side": "nw_corner",
       "invented": true,
       "kind": "restaurant",
       "discovery": {
@@ -223,6 +247,10 @@
       "id": "loc.kafeneio",
       "name": "Kafeneio Kastoria",
       "at": "W 29th St & 8th Ave",
+      "world": [
+        -904.3,
+        -515.6
+      ],
       "side": "nw_corner",
       "invented": true,
       "kind": "cafe",
@@ -300,6 +328,10 @@
       "id": "loc.arden_hotel",
       "name": "Hotel Arden",
       "at": "W 39th St & 8th Ave",
+      "world": [
+        -912.0,
+        -1299.7
+      ],
       "side": "sw_corner",
       "invented": true,
       "kind": "sro",
@@ -317,6 +349,10 @@
       "id": "loc.eighth_ave_cafeteria",
       "name": "Royal Cafeteria",
       "at": "8th Ave & W 41st St",
+      "world": [
+        -895.6,
+        -1502.0
+      ],
       "side": "west",
       "invented": true,
       "kind": "diner",
@@ -335,6 +371,10 @@
       "id": "loc.beauty_shop",
       "name": "Closed beauty shop",
       "at": "W 37th St",
+      "world": [
+        -708.9,
+        -1157.4
+      ],
       "between": [
         "7th Ave",
         "8th Ave"
@@ -356,6 +396,10 @@
       "id": "loc.bauer_arcade",
       "name": "Lucky Quarter Amusements",
       "at": "W 42nd St & 8th Ave",
+      "world": [
+        -854.6,
+        -1535.0
+      ],
       "side": "se_corner",
       "invented": true,
       "kind": "shop",
@@ -413,6 +457,10 @@
       "id": "loc.feld_loft",
       "name": "Feld Frocks, 9th floor loft",
       "at": "W 37th St",
+      "world": [
+        -760.6,
+        -1142.8
+      ],
       "between": [
         "7th Ave",
         "8th Ave"
@@ -456,7 +504,11 @@
       "id": "loc.kallis_furs",
       "name": "Kallis Fur Salon",
       "at": "W 29th St & 7th Ave",
-      "side": "ne_corner",
+      "world": [
+        -585.7,
+        -502.1
+      ],
+      "side": "se_corner",
       "invented": true,
       "kind": "shop",
       "discovery": {
@@ -474,9 +526,13 @@
       "id": "loc.baek_wholesale",
       "name": "Seoul Star Imports",
       "at": "W 29th St",
+      "world": [
+        -232.9,
+        -494.4
+      ],
       "between": [
-        "5th Ave",
-        "Broadway"
+        "Broadway",
+        "6th Ave"
       ],
       "side": "south",
       "invented": true,
@@ -496,11 +552,15 @@
       "id": "loc.korean_restaurant",
       "name": "Hanyang House",
       "at": "W 32nd St",
+      "world": [
+        -236.0,
+        -728.2
+      ],
       "between": [
         "5th Ave",
         "Broadway"
       ],
-      "side": "north",
+      "side": "south",
       "invented": true,
       "kind": "restaurant",
       "discovery": {
@@ -535,7 +595,11 @@
       "id": "loc.bank_branch",
       "name": "Ashgrove Trust, 34th St branch",
       "at": "5th Ave & W 34th St",
-      "side": "east",
+      "world": [
+        -34.7,
+        -942.7
+      ],
+      "side": "west",
       "invented": true,
       "kind": "office",
       "discovery": {
@@ -601,11 +665,15 @@
       "id": "loc.penn_south_delphine",
       "name": "Delphine's building, Penn South",
       "at": "W 27th St",
+      "world": [
+        -908.0,
+        -379.2
+      ],
       "between": [
         "8th Ave",
         "9th Ave"
       ],
-      "side": "south",
+      "side": "north",
       "invented": false,
       "kind": "residence",
       "discovery": {
@@ -622,6 +690,10 @@
       "id": "loc.varelas_apartment",
       "name": "The Varelas apartment building",
       "at": "Madison Ave & E 37th St",
+      "world": [
+        122.0,
+        -1116.3
+      ],
       "side": "west",
       "invented": true,
       "kind": "residence",
@@ -676,7 +748,11 @@
       "id": "loc.bail_bonds",
       "name": "Abend Bail Bonds",
       "at": "W 31st St & 8th Ave",
-      "side": "nw_corner",
+      "world": [
+        -840.4,
+        -658.9
+      ],
+      "side": "se_corner",
       "invented": true,
       "kind": "shop",
       "discovery": {

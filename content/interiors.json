@@ -180,7 +180,7 @@
     },
     {
       "id": "interior.lisle_office",
-      "address": "5th Ave & W 36th St, west side",
+      "address": "5th Ave & W 36th St, east side",
       "facade": "avenue",
       "name": "Lisle & Associates, 11th floor",
       "kind": "shop",
@@ -192,12 +192,12 @@
         "Marjorie's outer office",
         "Lisle's office",
         "ledger cabinet",
-        "freight stairs to W 37th St"
+        "freight stairs to E 36th St"
       ]
     },
     {
       "id": "interior.bank_branch",
-      "address": "5th Ave & W 34th St, east side",
+      "address": "5th Ave & W 34th St, west side",
       "facade": "avenue",
       "name": "Ashgrove Trust, 34th St branch",
       "kind": "shop",
@@ -212,7 +212,7 @@
     },
     {
       "id": "interior.kallis_salon",
-      "address": "W 29th St & 7th Ave, NE corner",
+      "address": "W 29th St & 7th Ave, SE corner",
       "facade": "avenue",
       "name": "Kallis Fur Salon",
       "kind": "shop",
@@ -258,7 +258,7 @@
     },
     {
       "id": "interior.hanyang_house",
-      "address": "W 32nd St, 5th Ave–Broadway, north side",
+      "address": "W 32nd St, 5th Ave–Broadway, south side",
       "facade": "street",
       "name": "Hanyang House",
       "kind": "diner",
@@ -273,7 +273,7 @@
     },
     {
       "id": "interior.carriers_garage",
-      "address": "W 38th St & 9th Ave, NW corner",
+      "address": "W 38th St & 9th Ave, NE corner",
       "facade": "street",
       "name": "Seventh Avenue Carriers' Association garage",
       "kind": "shop",
@@ -537,7 +537,7 @@
       "id": "interior.teletrack",
       "address": "8th Ave & W 37th St, west side",
       "facade": "street",
-      "name": "Eighth Avenue Teletrack",
+      "name": "Eighth Avenue Telehoof",
       "kind": "shop",
       "hours": [
         "11:00",
@@ -642,7 +642,7 @@
     },
     {
       "id": "interior.abend_bail",
-      "address": "W 31st St & 8th Ave, NW corner",
+      "address": "W 31st St & 8th Ave, SE corner",
       "facade": "street",
       "name": "Abend Bail Bonds",
       "kind": "shop",
@@ -884,7 +884,7 @@
     },
     {
       "id": "interior.seoul_star",
-      "address": "W 29th St, 5th Ave–Broadway, south side",
+      "address": "W 29th St, Broadway–6th Ave, south side",
       "facade": "street",
       "name": "Seoul Star Imports",
       "kind": "shop",

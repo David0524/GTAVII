@@ -1,0 +1,24 @@
+{
+  "id": "dlg.m08_roofs",
+  "context": "M8 o4, on the roofs of W 39th. Below, on Eighth, a police wagon and six women walking to it. It plays while she climbs. Delphine's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "The wagon. They're walking them out. Coats on, heads up."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Four, five, six. For one picture. Six."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Look at her. Still arguing. Good."
+    }
+  ]
+}

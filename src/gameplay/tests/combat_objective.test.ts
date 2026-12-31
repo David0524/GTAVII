@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { rig } from './harness';
 import { SPRINT_TEACH_M } from '../meta/teach';
 
-const M1_STICKUP = { id: 'o7', mode: 'takedown' as const, targets: [{ archetype: 'npc.stickup_man', count: 1 }], nonLethalAllowed: true };
+const M1_STICKUP = { id: 'o7', mode: 'takedown' as const, targets: [{ archetype: 'npc.stickup_man', count: 1 }], nonLethalAllowed: true, /** as in content/missions/dusk_on_broadway.json */ tutorial: 'melee + disarm' };
 
 test('a melee objective: the targets spawn without guns, the player gets the objective\'s weapon, it\'s won when they\'re all out', () => {
   const r = rig();
@@ -62,6 +62,7 @@ test('survive is won on the clock; defend is lost if the one you protect goes do
   q.g.beginCombatObjective({ mode: 'defend', targets: [{ archetype: 'npc.prentiss_mover', count: 4 }], protect: 'char.odessa_pruitt', waves: [2, 2] }, [0, 0, 0]);
   const s = q.g.combatObjectiveState()!; assert.equal(s.waves, 2); assert.equal(s.alive, 2, 'the first wave');
   for (const a of q.g.ai.agents.values()) q.g.ai.knockOut(a.id);
+  { const b = q.g.combatObjectiveState()!; assert.deepEqual([b.wave, b.alive, b.done], [1, 0, false], 'a breath first'); q.step(2.1); }
   const s2 = q.g.combatObjectiveState()!; assert.equal(s2.wave, 2); assert.equal(s2.alive, 2, 'the second wave is in');
   q.g.healthSys.state('char.odessa_pruitt')!.dead = true;
   assert.equal(q.g.combatObjectiveState()!.failed, 'protect_down');
@@ -377,4 +378,11 @@ test('two men in a gap between counters: neither steps up onto one to make room 
   const men = [...r.g.ai.agents.values()]; assert.equal(men.length, 2); men.forEach((a, k) => { a.pos = [k * 0.3, 0, -5 - k * 0.2]; a.state = 'charge'; }); let high = 0, near = 9;
   for (let i = 0; i < 240; i++) { r.step(1 / 30); for (const a of men) { high = Math.max(high, a.pos[1]); near = Math.min(near, Math.hypot(a.pos[0], a.pos[2])); } }
   assert.ok(high < 0.1, `up at ${high} m`); assert.ok(near < 1.8, `nearest ${near} m`);
+});
+
+test('a hold-up man does not stand there for good: after twenty seconds of nothing he comes or shoots; in M1, where it is learned, he waits a little longer; blows at the air shorten it', () => {
+  const stand = (o: object, s = 8) => { const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear(); r.g.beginCombatObjective({ ...M1_STICKUP, ...o } as never, [0, 0, 0], 0); const a = [...r.g.ai.agents.values()][0]; let shots = 0; r.g.on('shot', (e) => { if (e.shooter === a.id) shots++; }); r.step(14); assert.ok(a.holdUp, 'not before'); assert.equal(shots, 0); r.step(s); return a; };
+  assert.equal(stand({ tutorial: undefined }).holdUp, false); assert.ok(stand({ tutorial: 'melee + disarm' }).holdUp); assert.equal(stand({ tutorial: 'melee + disarm' }, 12).holdUp, false, 'and there 24 s, 14 after he has said so');
+  const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear(); r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0); const a = [...r.g.ai.agents.values()][0]; r.step(1); a.pos[2] = -4; const was = a.patience!; r.g.meleeAttack('light'); r.step(1); assert.ok(was - a.patience! > 5, `${was} to ${a.patience}`);
+  let down = false; r.g.on('wasted', () => { down = true; }); r.step(90); assert.ok(down, 'and who does nothing at all goes down in the end');
 });

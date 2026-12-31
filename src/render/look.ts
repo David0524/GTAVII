@@ -1,5 +1,5 @@
 /**
- * The look as one switch (HDR audit, 2026-12-23). 'hdr' is the default since 2026-12-25, but for Low (lookName.ts); 'film', the 1974
+ * The look as one switch (HDR audit, 2026-12-23). 'hdr' is the default since 2026-12-25 (lookName.ts); 'film', the 1974
  * look the game shipped with, is there with ?look=film. 'hdr' takes out everything that imitates film stock or pre-compensates for it:
  *   - PostFX grade (split tone, rose mids, lifted warm black, cream roll-off), grain, vignette, red halation;
  *   - ACES filmic, which shifts hue and clips yellow in bright skies -> AgX with a little contrast and saturation ('hdr') or Khronos Neutral ('hdr-neutral');
@@ -20,7 +20,7 @@ const P = postUniforms;
 const FILM = { grade: P.gradeAmount.value, bloom: P.bloomStrength.value, vignette: P.vignette.value, halation: P.halation.value, grain: P.grain.value };
 const NEUTRAL = { grade: 0, bloom: 0.05 /* what the eye itself scatters round neon and lamps: more lays a veil over the whole front, none looks painted (docs/look/bloom.jpg) */, vignette: 0, halation: 0, grain: 0 };
 const MERCURY_FILM = MERCURY_RGB.clone();
-const MERCURY_TRUE = new THREE.Color(0.66, 0.9, 0.84); // coated mercury vapour, same luminance as the pre-cooled one
+const MERCURY_TRUE = new THREE.Color(0.75, 0.88, 0.82); // coated mercury vapour as an eye half adapted to it sees it, same luminance as the pre-cooled one (0.66, 0.9, 0.84 left the asphalt green)
 const LOOKS = {
   film: { post: FILM, tone: THREE.ACESFilmicToneMapping, punch: null },
   hdr: { post: NEUTRAL, tone: THREE.AgXToneMapping, punch: { pow: 1.2, sat: 1.25 } },

@@ -5,8 +5,8 @@
  * (`teach: [verb]`); UI de-duplicates by verb. Persisted in the save so a verb is taught once per save.
  */
 export type Verb =
-  | 'sprint' | 'alt_talk' | 'melee' | 'heavy' | 'disarm' | 'lock_on' | 'cover' | 'drive' | 'witness' | 'heat' | 'crouch' | 'pick_up' | 'wound' | 'reload';
-export const VERBS: readonly Verb[] = ['sprint', 'alt_talk', 'melee', 'heavy', 'disarm', 'lock_on', 'cover', 'drive', 'witness', 'heat', 'crouch', 'pick_up', 'wound', 'reload'];
+  | 'sprint' | 'alt_talk' | 'melee' | 'heavy' | 'disarm' | 'lock_on' | 'cover' | 'drive' | 'witness' | 'heat' | 'crouch' | 'pick_up' | 'wound' | 'reload' | 'guard';
+export const VERBS: readonly Verb[] = ['sprint', 'alt_talk', 'melee', 'heavy', 'disarm', 'lock_on', 'cover', 'drive', 'witness', 'heat', 'crouch', 'pick_up', 'wound', 'reload', 'guard'];
 /** metres walked without sprinting before "push to the rim to run" */
 export const SPRINT_TEACH_M = 20;
 

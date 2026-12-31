@@ -146,7 +146,7 @@ S("dlg.m05_herald", "M5 o5d. 34th & Sixth, the lunch crowd. Lisle comes along th
 S("dlg.m06_payout_table", "M6 o1. Sunday, the Arden's lobby bar. Rita behind the bar. Four women at the back table.",
   (RIT, "warm", "Sit down, sugar. Nobody makes a good decision standing up."),
   (D, "brisk", "Rule one: I don't hold money I can't count. Rule two: I count everything."),
-  (D, "brisk", "Twenty of us, five a week. Every Sunday, one of us gets the pot. Tonight, Claudette."),
+  (D, "brisk", "Six make beds, four carry trays, ten work the avenue. One pot. Tonight it's Claudette's."),
   (TIN, "funny", "Del, that cop's so cheap he tips in subway tokens. I'm short this week."),
   (D, "noticing", "Two dollars short, and powder on your cheek in this heat. Who did that, honey?"),
   (TIN, "deflecting", "The door. The door did it. Big mean door. Can we do the money?"),
@@ -190,7 +190,10 @@ S("dlg.m07_dinner_sideways", "M7 o2b. Comedy beat (variety pass, 2 Dec). Carmen'
   (CAR, "alarmed", "The pernil! Ay, the pernil! Open a window! Open all the windows!"),
   ("npc.penn_south_neighbor", "amused", "I'll get the fire escape. You get the smoke alarm. Oh, you don't have one."),
   (T, "deadpan", "Ma, the cousins are at the door. With a fur coat. In July."),
-  (CAR, "triumphant", "Rafi got it wholesale! Sit, everybody sit! We eat it burnt, it's crispy!"))
+  (CAR, "triumphant", "Rafi got it wholesale! Sit, everybody sit! We eat it burnt, it's crispy!"),
+  # she and the cousins leave: the talk about Carl's money (o3) is for Teddy and Ma alone
+  ("npc.penn_south_neighbor", "warm", "I'm on nights, Mrs. Arce. He's tall. Wrap me a crispy piece."),
+  (CAR, "bossy", "Rafi! Walk the nurse to the elevator! And take that coat, it's sweating!"))
 S("dlg.m07_carmen", "M7 o3. Carmen's table, Penn South. Rice, beans, the fan on high. She sees everything.",
   (CAR, "warm", "Mijo, you look like a man who hasn't eaten since the Korean War. Sit."),
   (T, "tired", "Notices under the doors, Ma. Thirty days. To viejitos."),
@@ -226,7 +229,12 @@ S("dlg.m08_spotted", "M8 o3. 8th & W 38th. The flash goes off. Brannock turns.",
   (BRA, "angry", "Hey! Hey, you with the bag! What was that?"),
   (LON, "alarmed", "That's Del! She's got a camera, Jimmy!"),
   (D, "inner", "Rule three."),
-  (BRA, "angry", "Stop right there! Police!"))
+  (BRA, "angry", "Stop right there! Police!"),
+  {"id": "l4b", "speaker": BRA, "emotion": "angry", "text": "Get the wagon! Everybody on this block goes in! Everybody!"})
+S("dlg.m08_roofs", "M8 o4, on the roofs of W 39th. Below, on Eighth, a police wagon and six women walking to it. It plays while she climbs. Delphine's inner voice.",
+  (D, "inner", "The wagon. They're walking them out. Coats on, heads up."),
+  (D, "inner", "Four, five, six. For one picture. Six."),
+  (D, "inner", "Look at her. Still arguing. Good."))
 S("dlg.m08_rita", "M8 o6. Rita's bar. Delphine slides onto a stool, breathing hard. Brannock bursts in a beat later.",
   (RIT, "calm", "Sugar, you've been on that stool an hour. Haven't you?"),
   {"id": "l1b", "speaker": RIT, "emotion": "calm", "text": "Your ashtray's full and your egg's half gone. Look at the mess you made."},
@@ -235,8 +243,10 @@ S("dlg.m08_rita", "M8 o6. Rita's bar. Delphine slides onto a stool, breathing ha
   (RIT, "dry", "Officer, every woman in here is tall in the right light. You drinking or leaving?"),
   (BRA, "flat", "I'll find the camera, Delphine. I'll find the film."),
   (D, "cold", "Film? Honey, I can't work a toaster."),
+  {"id": "l6b", "speaker": RIT, "emotion": "low", "text": "They took six of ours, sugar. For your picture. Night court. Fifteen dollars each, or sit."},
+  {"id": "l6c", "speaker": D, "emotion": "cold", "text": "Ninety. The club pays. Count it out before I change my mind and go myself."},
   (RIT, "low", "Ten years behind this bar, sugar. I don't see a thing till you show me."),
-  (RIT, "warm", "The club passed a hat. Six hundred, for film. Don't stop at one picture."))
+  (RIT, "warm", "The club passed a hat. Those six put in first. Six hundred, for film. Don't stop at one."))
 # ------------------------------------------------------------------ M9 Independence Day
 S("dlg.m09_earl", "M9 o2. 42nd & Seventh, July 4th night, the street nearly empty. Earl closes up his shine stand.",
   (EAR, "slow", "Shine's a dollar. Advice is free. The number today is seven-four-one."),
@@ -249,6 +259,7 @@ S("dlg.m09_envelope", "M9 o4. Royal Cafeteria, Eighth & 41st. The woman in the o
   (D, "cool", "You're new. The old collector smelled like aftershave and debt."),
   (T, "flat", "Mayhew sent me. I don't like it any more than you do."),
   (D, "cool", "I have something for whoever Mayhew sends. Tonight, apparently, a gentleman."),
+  {"id": "l3b", "speaker": D, "emotion": "wry", "text": "Let me finish. It's the Fourth, and it's apple. I'm being patriotic."},
   (D, "cool", "Fifty. In an envelope I'd like back. Rule four: never give them the envelope."),
   C(ch("Count it in front of her.", "l_count", setRelationships=rel(T, D, -1)),
     ch("Take it without counting.", "l_trust", setRelationships=rel(T, D, 1))),
@@ -279,6 +290,27 @@ S("dlg.m09_concourse", "M9 o10. Penn Station concourse, under the Garden. Firewo
   {"id": "l_end2", "speaker": T, "emotion": "warm", "text": "Teddy. Happy Fourth, Delphine."})
 
 # ---------------- COMBAT REWORK additions (26 Nov 2026)
+# The walk up Broadway, 30 Dec 2026 (playtest: a minute and a half without a word). Four short pieces between the older walk_a, _b and _c, one per block.
+S("dlg.m01_walk_start", "M1 o2, as the walk begins at the prow. The badge.",
+  (MAY, "warm", "Your first week on this corner, that badge was so clean I could see me in it."),
+  (T, "dry", "My mother shined it. Sundays. With toothpaste."),
+  (MAY, "careful", "She still got it?"),
+  (T, "flat", "They kept the badge, Carl. She kept the shirt."))
+S("dlg.m01_walk_desk", "M1 o2, W 25th St. What Mayhew got for talking.",
+  (MAY, "wry", "Know what I got for keeping mine? A desk by the toilet."),
+  (MAY, "low", "I walk in, the room goes quiet. Like church. Only nobody's praying for me."),
+  (T, "even", "You got a pension, Carl."),
+  (MAY, "tired", "Two more years. I count 'em like a guy upstate."))
+S("dlg.m01_walk_songs", "M1 o2, W 26th St. The block ahead where the songs were written once.",
+  (MAY, "sentimental", "Up at Twenty-Eighth they used to write songs. A piano in every window."),
+  (T, "dry", "Now it's wigs."),
+  (MAY, "wry", "Nobody ever hummed a wig, kid."))
+S("dlg.m01_walk_asked", "M1 o2, W 29th St. Somebody has asked about Teddy.",
+  (MAY, "casual", "Fella asked me about you last week. Nice manners. Clean desk."),
+  (T, "wary", "Asked what?"),
+  (MAY, "casual", "If you can still keep your mouth shut. I said it's your one talent."),
+  (T, "flat", "What fella, Carl?"),
+  (MAY, "evasive", "The kind that doesn't walk. That's why he's got me. Two more blocks."))
 S("dlg.m01_stray", "M1 o2. The player has left the walk. One line at a time, each a while after the one before; with the last he goes on alone.",
   {"id": "l1", "speaker": "char.carl_mayhew", "emotion": "dry", "text": "Take your time. It's only my evening."},
   {"id": "l2", "speaker": "char.carl_mayhew", "emotion": "gruff", "text": "Broadway's this way, kid. It hasn't moved."},
@@ -291,7 +323,17 @@ S("dlg.m01_stickup_after", "M1 o8. After the stick-up and the witness run (o7b).
   {"id": "l2s", "speaker": T, "emotion": "inner", "text": "No call box, no description, no report. For the record, there is no record.", "if": "flag.m01_witness_stopped"},
   {"id": "l3", "speaker": T, "emotion": "flat", "text": "He was a trucker out of work, Mrs. Pruitt. He'll sleep it off at Midtown Central.", "if": "!flag.m01_witness_stopped"},
   {"id": "l3s", "speaker": T, "emotion": "flat", "text": "He was a trucker out of work, Mrs. Pruitt. I put him on the crosstown bus. Minus the gun.", "if": "flag.m01_witness_stopped"},
-  {"id": "l4", "speaker": ODE, "emotion": "dry", "text": "And you'll sleep it off behind the glass. Master keys. Manny has days, and no memory."})
+  {"id": "l4", "speaker": ODE, "emotion": "dry", "text": "And you'll sleep it off behind the glass. Master keys. Manny has days, and no memory."},
+  # the night off (30 Dec): the hours till Mission 2 are a gift, and three people's worth of places to spend them
+  {"id": "l5", "speaker": ODE, "emotion": "firm", "text": "Starting tomorrow. Tonight Mr. Lefkowitz and I mind the desk. We're awake now."},
+  # the first pay (30 Dec): he refused Mayhew's thousand; this is small, clean, and spent on supper
+  {"id": "l5b", "speaker": ODE, "emotion": "gruff", "text": "The third floor passed a hat. Eight dollars and a button. Get yourself some supper."},
+  {"id": "l5c", "speaker": T, "emotion": "moved", "text": "I turned down a thousand tonight, Mrs. Pruitt."},
+  {"id": "l5d", "speaker": ODE, "emotion": "dry", "text": "That was his money. This is ours. The button is Mr. Lefkowitz's."},
+  {"id": "l6", "speaker": ODE, "emotion": "warm", "text": "Your mother rang at nine. She says eat something. She didn't say please."},
+  {"id": "l7", "speaker": "char.mr_lefkowitz", "emotion": "eager", "text": "Takis is open, Ninth and Twenty-Third. Some fella squeezes him nights. Help him, you eat."},
+  {"id": "l8", "speaker": ODE, "emotion": "firm", "text": "Or your own bed, nine floors up. Be at this desk by nine tomorrow night. Go."},
+  {"id": "l9", "speaker": T, "emotion": "inner", "text": "Twenty hours with nobody's name on them. I forgot they made those."})
 S("dlg.m02_movers_after", "M2 o4c. The 11th-floor corridor after Prentiss's two 'movers' have been thrown down the stairs.",
   (HOL, "cheerful", "Shipmate! Two of 'em! Like the old days in Marseille!"),
   (T, "breathless", "They said they were moving your furniture, Mr. Hollis."),
@@ -324,7 +366,7 @@ S("dlg.m07_revolver", "M7 o8. The Shamrock Rail, after the yes. Mayhew slides a 
   (T, "cold", "I gave that up, Carl."),
   (MAY, "serious", "You gave up the badge. The streets didn't give up anything. Take it."),
   (T, "quiet", "It's heavier than I remember."),
-  (MAY, "wry", "That's not the gun, kid."))
+  {"id": "l5", "speaker": MAY, "emotion": "wry", "text": "That's not the gun, kid.", "pause": 1})
 S("dlg.m08_stairwell", "M8 o3a. 8th & W 38th. Lonnie steps into her path, one hand out for the camera. The fight starts when they finish.",
   (LON, "smooth", "Del, baby. Give me the film and we're square."),
   (D, "cold", "Rule two, Lonnie. I count everything. Including what you owe."))

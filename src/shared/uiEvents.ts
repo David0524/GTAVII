@@ -17,7 +17,7 @@ export interface UiEvents {
    *  had control (`saved` is that save's label, or null). The UI shows the 'picture went out' card and reloads on a tap. */
   graphicsLost: { reason: string; saved: string | null };
   heat: { phase: HeatView['phase']; radio?: string };
-  damage: { amount: number; region?: string };
+  damage: { amount: number; region?: string; /** what cost him health when it was no fight, in words: 'Hit by a car' */ why?: string };
   inventory: { lead: LeadId };
   achievement: { id: string };
   lead: { id: LeadId };

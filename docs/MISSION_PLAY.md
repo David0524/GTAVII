@@ -35,12 +35,48 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 
 | Mission | Verdict | What is wrong or missing | Record |
 |---|---|---|---|
-| M3 Hack | plays through, **not passed** | Played start to end in one run with quit and Continue in the race; race won and lost; Retry seen. Three looks open: the fare hidden behind Teddy at o6c, Delroy's gray hair through his cap, Navarro's pale trousers | run 7, `m03_r7` |
-| M5 Contact Sheet | plays through, **not passed** | Run 7: 15 of 15 steps, no jump, the escape won. Run 8: quit and Continue in the middle of the tail works. The hotel picture failed there: Lisle went round by three crossings instead of up to Mayhew (measured, fixed, tested in the real street, not yet seen). Lisle's lunch has no window counter | run 7, `m05_r7`; run 9 plays |
-| M6 The Club | plays through, **not passed** | Brannock without shoes, coat and car; Marcus not seen at the service door; Tina inside Brannock (fixed, not yet seen); second answer not played | run 1, `m06_r1` |
-| M7 Yes | plays through, **not passed** | Vic Prentiss (o1) and Kearney (o5) not seen while they talk; answers 2 and 3 not played | run 1, `m07_r1` |
-| M8 Back Stairs | not played | The roof chase cannot be climbed yet; list with engine and interiors since 24 Dec, 11:46 UTC | |
-| M9 Independence Day | plays through, **not passed** | Run 2: every step in one run, no jump, no Retry; the shootout is won with the gun. Pictures: faces nearly black in the night talks (o2, o7); Delphine hidden behind the booth's back (o4); Lonnie stood at Delphine's elbow in the scene she watches from afar (fixed, waits for content's `watch`, not yet seen); the last scene's card says 10:40 P.M. at 4:37 in the morning. Second answers, quit and Retry still to play | run 2, `m09_r2` |
-| M10 Five A.M. | **not passed** | Checked from the van on (run 4, not a full run): the van stands 2 m from where he needs it and the camera is behind it, not inside (both seen); lost brawl, Retry back at its start with the money as it was; to the end. Two Mrs. Baeks at the shop, and faces tiny when he talks out of the van (both fixed, not yet seen). A full run, and winning the race, still to play | run 3, `m10_r3`; `m10_r4_van` |
-| M11 Tax Day | plays through, **not passed** | A side job was in the way at the start; the escape (o4) was very short, 35 m | run 1, `m11_r1` |
-| M12 Lunch Counter | plays through, **not passed** | Run 2: all steps, with one Retry: Delphine was knocked out on the walk, cause unknown. Calloway's hair (hair chat); camera behind her while she speaks at the curb. The other answer not played | run 2, `m12_r2` |
+| M3 Hack | **PASSED**, 25 December | Run v10, whole on Medium, set 9: no help, no Retry; the film, Navarro, the caught fare and Delroy are right in every line, Teddy is seen at the wheel. The rival won the race in it and drove on; runs 11 and v9 won it. Known and not of the mission: gray hair at Delroy's cap (hair's fix waits for a set); while he drives, the fare in the back is heard, not seen | `m03_v10`, runs 7, 8, 11, `m03_v9` |
+| M5 Contact Sheet | **PASSED**, 30 December | Run 17, whole on Low, no help, no Retry: the bill paid at once (card $500), and the escape won by a clumsy player (stands 3 s, stops dead, runs the wrong way). Run 14 put the bill off (card $20). Pictures on Medium in v9. Known, characters': Bernard without a neck in some shots | `m05_r17`, `m05_r14`, `m05_v9`, runs 8, 9 |
+| M6 The Club | **PASSED**, 25 December | Run v10, whole on Medium, no Retry: every line and scene looked at. Brannock is gone while the women count (o5c), Marcus stands at his service door. Second answer, Retry and quit in runs 1 to 4. Known and not of the mission: the strap of Delphine's handbag sinks into her chest when she leans over the table (cutscene s4, s6; characters told) | `m06_v10`, runs 1 to 4 |
+| M7 Yes | **PASSED**, 31 December | Whole on Low (run 9) and Medium (s3), no help; all three answers, quit and Continue in runs 1, 2 and 5; no step of it can be lost. Ma's dinner on High (h3, o2b and o3): both on their chairs at full height, the door leaf out of the way, 16 of 17 lines right; the seventeenth ("Sit.": Teddy sat down before her face) fixed and seen on Low (c1, 0 of 17). Known and not of the mission: the dishes are stand-ins until food's dinner comes with the new city; Moretti's van says MERCY'S (vehicles) | `m07_r9`, `m07_s3`, `m07_h3`, `m07_c1` |
+| M8 Back Stairs | whole on Low with the roofs, **on the test copy, not passed yet** | t14 (test copy 6e75a481: this branch + integration c96fa64fc + the Garment fronts): whole, no Retry, no jump: ladder, four flights, leap, stairhead, 17.7 m down the stair, out by the street door, in at the Arden, the talk at the bar with every speaker in his shot. Found and fixed, to be seen in c1: from the foot of the stair one saw the street through the building (the roof's cell stood before the stair's, so stair and hall were not drawn); "Talk" to somebody on the sidewalk from the roof. Open: a fall and its Retry (f1), quit and Continue over the roofs, pictures on Medium | `m08_t14` |
+| M9 Independence Day | **PASSED**, 25 December | Run v4, whole on Medium (set 8), no help, no Retry: every line right but two in the ambush; these two taken again on set 9 (s4): Lonnie and Teddy face us. Second answers, Retry and quit in runs 2 and 3. Known and not of the mission: dark hair gray under a lamp, Earl's borrowed head (hair, characters) | `m09_v4`, `m09_s4`, runs 2, 3 |
+| M10 Five A.M. | **PASSED**, 30 December | Run 17, whole on Low: no help, no jump, no Retry; the race was won, so the brawl was not played in it (it only follows a lost race). The brawl, its Retry, the quit and both answers were seen in earlier runs. Runs 13 to 16 and 18 (the race lost on purpose) lost the brawl because the bot never pressed F there: its getting out stood in the wrong branch. That F was ignored in a rolling van was a guess of ours about run 16, not seen; F brakes and lets him out now all the same. Run 19, the race lost on purpose: out of the van with one press, the two men beaten, health 88, on to the Baeks | `m10_r17`, earlier runs |
+| M11 Tax Day | **PASSED**, 30 December | Run 6, whole on Low, no help, no Retry; run 7, whole on Medium: every line right, Tina in her booth, Lonnie at the window, Delphine on her stool at Rita's. Retry in run 2, quit in run 4. The pie stood on the wrong table; put before Tina's seat since, not seen yet | `m11_r6`, `m11_r7`, runs 2, 4 |
+| M12 Lunch Counter | **PASSED**, 25 December | Run v9, whole on Medium, every line right; the last picture (o3b) taken again: Teddy and Ruth sit at the end of the counter while Delphine speaks of them (s2). Second answers, Retry and quit in runs 2, 3 and 5 | `m12_v9`, `m12_s2`, runs 2, 3, 5 |
+
+## Passed
+
+A later set reruns these. Each with the build it was passed on.
+
+| Mission | Date | Build | Run |
+|---|---|---|---|
+| M3 Hack | 25 December 2026 | f2a5dc091 (set 9 and this branch) | `docs/bot_runs/m03_v10`; again on the new city (KIT ec4861d42 with this branch, a test copy that is not pushed), whole on Low, 30 December: `m03_k1` |
+| M9 Independence Day | 25 December 2026 | 0969630e4 (set 8, whole run); ee070e18a (set 9, the ambush alone); 39afb3603, whole on Low, no Retry | `docs/bot_runs/m09_v4`, `m09_s4`, `m09_r5` |
+| M6 The Club | 25 December 2026 | ee070e18a (set 9 and this branch), whole on Medium; 39afb3603, whole on Low | `docs/bot_runs/m06_v10`, `m06_r11`; o1's film again with its changed line, Medium, 30 December: `m06_s1` |
+| M5 Contact Sheet | 25 December 2026 (played), 30 December (looked at) | dddc986a, whole on Low | `docs/bot_runs/m05_r17` |
+| M11 Tax Day | 25 December 2026 (played), 30 December (looked at) | 39afb3603, whole on Low; 64d52cff0, whole on Medium | `docs/bot_runs/m11_r6`, `m11_r7` |
+| M10 Five A.M. | 30 December 2026 | f492a610f, whole on Low, the race won; e276992e2, the race lost and the brawl | `docs/bot_runs/m10_r17`, `m10_r19` |
+| M7 Yes | 31 December 2026 | whole on Low and on Medium earlier; f81ff93ba, Ma's dinner on High; ef80d9fea, the same on Low with the last shot fixed | `docs/bot_runs/m07_r9`, `m07_h3`, `m07_c1` |
+| M12 Lunch Counter | 25 December 2026 | whole run on set 8; 581c8088b (o3 to o4) | `docs/bot_runs/m12_v9`, `m12_s2` |
+
+To take again once a set stands on integration's new look (oversight, 25 December): M9 o7, Delphine's and Teddy's lines, whose faces are nearly black before the lit shops; if they still are, they go to the look critic.
+
+## What a pass still needs (25 December, 13:55 UTC)
+
+A pass: one full run without help, all answers, a failure with Retry, quit and Continue, pictures right on Medium.
+
+| Mission | Full run without help | All answers | Failure and Retry | Quit and Continue | Pictures on Medium |
+|---|---|---|---|---|---|
+| M3 | runs 8, 11, v9, v10 | none to choose | yes | run 7 | **v10** |
+| M5 | run 10 | none to choose | run 9 | run 8 | v6 waits |
+| M6 | runs 3 and 4 | runs 1 and 3 | run 2 | run 4 | all but Marcus (o7) seen in v5 |
+| M7 | runs 2, 5, 9 and s3 | runs 1, 2 and 5 | no step of it can be lost | run 5 | s3; the dinner on High in h3 |
+| M9 | runs 2, 3 and v4 | runs 2 and 3 | run 3 | run 3 | **v4, s4** |
+| M10 | open (one Retry each time) | open | runs 5, 6 and 7 | run 6 | open |
+| M11 | runs 4 and 5 | none to choose | run 2 | run 4 | open |
+| M12 | runs 3, 5 and v9 | runs 2 and 3 | run 2 | run 5 | v9, all but o3b |
+| M8 | t14 (test copy) | none to choose | f1 | open | open |
+
+To place once a set stands on the new city (food-74, 30 December): Ma's dinner in M7 o2b and o3, `interior.carmen_apartment`, table top y 11.586: `pernil` (-0.27, 6.43, yaw 1.75), `pernil_plate` at (-0.88, 6.43, yaw -1.57), (-0.60, 6.68, yaw 0), (-0.60, 6.18, yaw 3.14); `pernil_plate_end` after the talk. The room's own plates and blue pot must be off the table then (interiors 2).
+Food, 30 December 22:00 (54c0f3edb on claude/food-74): place them under the name `'#table'`, `roomFood.place('interior.carmen_apartment', '#table', [...])`. Three clean plates lie there when no scene is on; under that name the dinner replaces them, and `null` brings them back. Positions unchanged; the room's gray plates are gone in interiors 2's newest. Food saw it on the room page, not in the mission.

@@ -27,7 +27,7 @@ import type { MissionCar } from '../mission/MissionRuntime';
 export const parkedId = (x: number, z: number) => Math.round(x * 10) * 100003 + Math.round(z * 10);
 
 type Quality = 'low' | 'medium' | 'high' | 'ultra';
-export interface ParkedRef { id: number; vclass: string; variant: number; x: number; z: number; yaw: number }
+export interface ParkedRef { id: number; vclass: string; variant: number; x: number; y?: number; z: number; yaw: number }
 interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void; /** left by this lead when the story went over to another: kept where it stands for him */ keptFor?: string; /** where it last stood on the street */ stood?: { x: number; z: number; yaw: number } }
 
 export interface DrivingDeps {
@@ -75,6 +75,9 @@ export function chaseEye(s: { top: number; half: number }, speed: number) {
   return { roof, up, back: Math.max(6.2, s.half + 3.6) + Math.min(2.5, speed * 0.06), look: Math.max(1.1, s.top * 0.6) };
 }
 
+export interface SavedCar { model: string; vclass: string; x: number; z: number; paint?: number; owner: string | null; stolenBy?: string }
+const LEFT = 'left_by_him';
+
 export class Driving {
   /** the car being driven, or null on foot */
   car: Owned | null = null;
@@ -89,6 +92,10 @@ export class Driving {
   hotwiring = false;
 
   /** `use` while in the car: retry a stalled hot-wire, else get out. Returns 'started' | 'exited' | 'stalled' | 'moving'. */
+  /** he wants out of a car that still rolls: F was simply ignored above 3 m/s */
+  leaving = false;
+  /** out by himself, once it stood: the camera has to be told (main) */
+  onLeft: (() => void) | null = null;
   useInCar(): 'started' | 'exited' | 'stalled' | 'moving' {
     const o = this.car; if (!o) return 'moving';
     if (this.hotwiring) {
@@ -96,7 +103,8 @@ export class Driving {
       if (!h || h.ok) { this.hotwiring = false; o.v.hotwire(); o.v.ignition(true); return 'started'; }
       return 'stalled';
     }
-    return this.tryExit() ? 'exited' : 'moving';
+    if (this.tryExit()) { this.leaving = false; return 'exited'; }
+    this.leaving = !this.leaving; return 'moving'; // still rolling: it brakes, and he is out when it stands (update); a second press, or gas, and he drives on
   }
 
   constructor(private d: DrivingDeps) {
@@ -127,15 +135,15 @@ export class Driving {
   }
   /** Takeable cars within `r` (edge distance), nearest first, at most `n` (vehicles request 24). */
   private candidates(r: number, n: number): Cand[] {
-    const p = this.d.player.pos, out: { c: Cand; d: number }[] = [];
-    for (const o of this.cars) { if (this.isScene(o)) continue; const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r) out.push({ c: { kind: 'own', o }, d: dd }); }
+    const p = this.d.player.pos, out: { c: Cand; d: number }[] = [], here = (y: number | undefined) => !(Math.abs((y ?? p.y) - p.y) >= 2.5); // (down on Penn's platform the cars of Eighth Avenue were offered, through nine metres of ground: M23)
+    for (const o of this.cars) { if (this.isScene(o)) continue; const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r && here(q.y)) out.push({ c: { kind: 'own', o }, d: dd }); }
     for (const v of this.d.sim?.vehicles ?? []) {
       const dd = Math.hypot(v.x - p.x, v.z - p.z) - 1.2;
-      if (dd < r && v.speed < 6 && !TWO_WHEELS.has(v.vclass) && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
+      if (dd < r && here(v.y) && v.speed < 6 && !TWO_WHEELS.has(v.vclass) && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
     }
     for (const q of this.d.parked()) {
       if (this.takenParked.has(q.id) || TWO_WHEELS.has(q.vclass)) continue;
-      const dd = Math.hypot(q.x - p.x, q.z - p.z) - 1.2; if (dd < r) out.push({ c: { kind: 'parked', p: q }, d: dd });
+      const dd = Math.hypot(q.x - p.x, q.z - p.z) - 1.2; if (dd < r && here(q.y)) out.push({ c: { kind: 'parked', p: q }, d: dd });
     }
     return out.sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.c);
   }
@@ -202,7 +210,7 @@ export class Driving {
    */
   private roleCars = new Map<string, Owned>();
   /** model: an exact model id (narrative's content/vehicle_roles.json), else the class's model for the slot's variant. */
-  placeRole(role: string, vclass: string, x: number, z: number, model?: string, yaw?: number): string | null {
+  placeRole(role: string, vclass: string, x: number, z: number, model?: string, yaw?: number, /** the car of somebody: the same one every time (Nick's black sedan came back white after a Retry, M15) */ look?: { variant?: number; paint?: number }): string | null {
     const have = this.roleCars.get(role); if (have && this.cars.includes(have)) return have.v.id;
     const spot = yaw === undefined ? this.roleSpot(vclass, x, z, model) : { x, z, yaw, variant: 0, taken: (this.d.sim?.parkedCars(x, z, 5) ?? []).map((c) => parkedId(c.x, c.z)) };
     const modelId = model ?? this.d.factory.resolve(vclass as VehicleClass, spot.variant).modelId;
@@ -210,7 +218,7 @@ export class Driving {
     const pose = { x: spot.x, y: heightAt(spot.x, spot.z) + 0.25, z: spot.z, yaw: spot.yaw };
     this.clearKerb(pose, Math.max(1.35, W / 2 + 0.25));
     for (const id of spot.taken) this.takenParked.add(id);
-    const v = this.d.factory.spawn(this.d.physics.world, this.d.scene, modelId, pose, spot.variant);
+    const v = this.d.factory.spawn(this.d.physics.world, this.d.scene, modelId, pose, look?.variant ?? spot.variant); if (look?.paint !== undefined) v.respray(look.paint);
     v.setParked(true);
     const owned: Owned = { v, vclass }; this.cars.push(owned); this.wire(v); owned.detachAudio = this.d.attachAudio?.(v, vclass);
     this.roleCars.set(role, owned); this.roleOf.set(owned, role); this.roleSlot.set(owned, spot.taken);
@@ -226,9 +234,21 @@ export class Driving {
    * A car that belongs to a scene (gameplay, M25 "Get in the car"): parked at the free kerb place nearest (x, z), or exactly there with `yaw`. It is
    * nobody's to take and stays till `sceneCarGone`. Who sits in it: `scenePose`; the player: `ride` and `getOut`.
    */
-  sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number; paint?: number } = {}): string | null { const v = this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); if (v && o.paint !== undefined) this.roleCars.get(SCENE + id)?.v.respray(o.paint); return v; }
+  sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number; paint?: number; lights?: string[] } = {}): string | null { const v = this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); if (v && o.lights?.length) this.roleCars.get(SCENE + id)?.v.setLights(Object.fromEntries(o.lights.map((l) => [l, true]))); if (v && o.paint !== undefined) this.roleCars.get(SCENE + id)?.v.respray(o.paint); return v; }
   sceneCarGone(id: string) { if (this.riding(id)) this.getOut(); this.releaseRole(SCENE + id); }
   private isScene(o: Owned) { return !!this.roleOf.get(o)?.startsWith(SCENE); }
+  /**
+   * For a save: the car he is driving, or has just left within `near` m. It comes back parked at the nearest free curb, whose it was and in its color (playtest, twice:
+   * quit at the wheel, back on foot, the car gone). A job's own car is the job's to bring back.
+   */
+  captureCar(near = 25): SavedCar | null {
+    const p = this.d.player.pos, o = this.car ?? this.cars.filter((q) => !this.roleOf.has(q) || this.roleOf.get(q) === LEFT).find((q) => Math.hypot(q.v.object.position.x - p.x, q.v.object.position.z - p.z) < near); if (!o || (this.roleOf.has(o) && this.roleOf.get(o) !== LEFT)) return null;
+    const q = o.v.object.position, rec = this.d.gameplay()?.cars.cars.get(o.v.id) as { owner?: string | null; stolenBy?: string } | undefined; return { model: o.v.modelId, vclass: o.vclass, x: q.x, z: q.z, paint: (o.v as unknown as { paint?: number }).paint, owner: rec?.owner ?? null, ...(rec?.stolenBy ? { stolenBy: rec.stolenBy } : {}) };
+  }
+  restoreCar(c: SavedCar): string | null {
+    if (!MODEL_BY_ID.has(c.model)) return null; const id = this.placeRole(LEFT, c.vclass, c.x, c.z, c.model); if (!id) return null; if (c.paint !== undefined) this.roleCars.get(LEFT)?.v.respray(c.paint);
+    const rec = this.d.gameplay()?.cars.cars.get(id) as { owner?: string | null; stolenBy?: string } | undefined; if (rec) { rec.owner = c.owner; if (c.stolenBy) rec.stolenBy = c.stolenBy; } return id;
+  }
   /** a seat of a scene car, in the world (Character.setSeat with the hip point); null: no such car */
   scenePose(id: string, seat: 'driver' | 'passenger'): THREE.Matrix4 | null { const o = this.roleCars.get(SCENE + id); return o && this.cars.includes(o) ? seatFacing(o.v, seat) : null; }
   /** a cutscene with a car of its own: ours is not drawn beside it */
@@ -389,7 +409,7 @@ export class Driving {
     const door = o.v.entryPoints().doors.find((e) => e.seat === 'driver')?.door ?? o.v.object.position.clone();
     o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true }); o.v.ignition(false); o.v.setParked(true);
     o.v.isPlayer = false;
-    this.car = null;
+    this.car = null; this.leaving = false;
     this.d.wheel?.(null, 0);
     this.d.seat(null);
     const y = heightAt(door.x, door.z) + 0.2;
@@ -426,7 +446,10 @@ export class Driving {
     for (const o of this.cars) {
       if (o === this.car && !this.held) {
         const raw = { throttle: i.gas, brake: i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
-        o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
+        // somebody talks to him at the window: the car stands till he gives gas. In Drive it crept on at 2 m/s, out of Navarro's talk (M3)
+        if (this.listens && i.gas < 0.05 && Math.abs(o.v.speed) < 4) o.v.setInput(standStill(o.v.gear));
+        else if (this.leaving && i.gas < 0.05) o.v.setInput(Math.abs(o.v.speed) > GET_OUT_SPEED ? { throttle: 0, brake: 1, steer: i.move.x, handbrake: false } : standStill(o.v.gear));
+        else o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
       } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
       o.v.update(h);
     }
@@ -440,6 +463,7 @@ export class Driving {
       this.d.gameplay()?.setContext({ vehicle: { id: r.v.id, vclass: r.vclass, seat: 'passenger' } as never, speed: 0, vehicleYaw: r.v.object.rotation.y }); this.chase(dt, cam, r.v);
     } else if (o) {
       const p = o.v.object.position;
+      if (this.leaving && this.d.input.gas > 0.05) this.leaving = false; else if (this.leaving && Math.abs(o.v.speed) < 1 && this.tryExit()) { this.leaving = false; this.onLeft?.(); return; }
       const seat = seatFacing(o.v, 'driver');
       this.d.seat(seat);
       // hands on the real rim (vehicles steeringWheelPose: centre/axis/up/radius in world space; the rim turns with steer)
@@ -482,14 +506,19 @@ export class Driving {
 
   /** who speaks to the player in his car, and from where the camera shows him (engine/sceneFrame carTalk); null: behind the car as ever */
   talk: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null;
+  /** somebody outside is talking to him */
+  listens = false;
+  private spoke: { x: number; z: number } | null = null;
   private sizes = new WeakMap<object, { top: number; half: number }>();
-  /** how high and how long (half) he is, measured once on the body that is drawn */
+  /** how high and how long (half) he is, measured once on his solid body */
   private sizeOf(v: Vehicle) {
     let s = this.sizes.get(v); if (s) return s;
-    const box = new THREE.Box3(), b = new THREE.Box3(), inv = v.object.matrixWorld.clone().invert(), m = new THREE.Matrix4();
-    v.object.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (!(o as THREE.Mesh).isMesh || !g || !o.visible) return; if (!g.boundingBox) g.computeBoundingBox(); if (g.boundingBox && !g.boundingBox.isEmpty()) box.union(b.copy(g.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld))); });
-    const spec = MODEL_BY_ID.get((v as unknown as { modelId?: string }).modelId ?? ''), ok = !box.isEmpty() && box.max.y < 6 && box.max.z < 9;
-    s = { top: Math.max(1.4, ok ? box.max.y : 0), half: Math.max(2, ok ? box.max.z : 0, (spec?.L ?? 0) / 2) }; if (ok) this.sizes.set(v, s); return s;
+    // from what is solid of him, not from what is drawn: since a car is one mesh (vehicles 353bc314) its bounds are far larger than the car, and the
+    // cab was driven looking down on its own roof from 5 m (M3 run 9)
+    let top = 0, half = 0; const solid = (v as unknown as { physics?: { colliders?: RAPIER.Collider[] } }).physics?.colliders ?? [], H = v.body.translation().y - v.object.position.y;
+    for (const c of solid) { const h = c.halfExtents?.(), t = c.translationWrtParent?.(); if (h && t) { top = Math.max(top, t.y + h.y + H); half = Math.max(half, Math.abs(t.z) + h.z); } }
+    const spec = MODEL_BY_ID.get((v as unknown as { modelId?: string }).modelId ?? ''), ok = top > 1 && top < 5 && half < 9;
+    s = { top: Math.max(1.4, ok ? top : 0), half: Math.max(2, ok ? half : 0, (spec?.L ?? 0) / 2) }; if (ok) this.sizes.set(v, s); return s;
   }
   private chase(dt: number, cam: THREE.PerspectiveCamera, v = this.car!.v) {
     const p = v.object.position;
@@ -503,6 +532,8 @@ export class Driving {
     if (hit !== null) want.set(p.x + (dx / L) * Math.max(1.2, hit - 0.3), roofY + (dy / L) * Math.max(1.2, hit - 0.3), p.z + (dz / L) * Math.max(1.2, hit - 0.3));
     const look = new THREE.Vector3().copy(p).addScaledVector(this.fwd, 4 + speed * 0.15); look.y = p.y + at.look;
     if (this.talk && speed < 1) { want.set(this.talk.from.x, this.talk.from.y, this.talk.from.z); look.set(this.talk.to.x, this.talk.to.y + 1.35, this.talk.to.z); }
+    // from one speaker to the other it cuts, as on foot: gliding, it went through the windshield
+    const cut = this.talk && this.spoke && speed < 1 && Math.hypot(this.talk.from.x - this.spoke.x, this.talk.from.z - this.spoke.z) > 1; this.spoke = this.talk && speed < 1 ? this.talk.from : null; if (cut) this.camInit = false;
     const k = this.camInit ? 1 - Math.exp(-dt * (this.talk ? 3 : 6)) : 1;
     this.camPos.lerp(want, k); this.camLook.lerp(look, this.camInit ? 1 - Math.exp(-dt * 9) : 1); this.camInit = true;
     cam.position.copy(this.camPos); cam.lookAt(this.camLook); this.lens(cam, dt, !!this.talk && speed < 1);
@@ -516,5 +547,8 @@ export class Driving {
     cam.fov = Math.abs(f - to) < 0.1 ? to : f; cam.updateProjectionMatrix(); if (!close && cam.fov === to) this.wide = null;
   }
 }
+/** The pedals that keep it standing. The brake is reverse too when it is held down hard at a standstill (the cab backed 50 m down 34th Street during a talk), so
+ *  it is pressed lightly; and out of reverse with a touch of gas, which is the brake there. */
+export const standStill = (gear: number) => (gear < 0 ? { throttle: 0.15, brake: 0, steer: 0, handbrake: true } : { throttle: 0, brake: 0.4, steer: 0, handbrake: true });
 /** the lens for a talk out of the car, 3 to 6 m off (degrees, vertical) */
 export const TALK_FOV = 30;

@@ -8,6 +8,8 @@
 const FOOD = 'food/items/', GOODS = 'ui/goods/';
 /** [words, picture]. Add food's lines above the dashes, ours below. */
 export const PICTURES: [RegExp, string][] = [
+  [/grilled cheese/, `${FOOD}grilled_cheese`], [/ham on rye/, `${FOOD}ham_rye`], [/ham on a roll/, `${FOOD}ham_roll`], [/cruller/, `${FOOD}cruller`], [/doughnut/, `${FOOD}doughnut`], [/potato salad/, `${FOOD}potato_salad`], [/pickled egg/, `${FOOD}pickled_egg`], [/cold noodles/, `${FOOD}cold_noodles`],
+  [/beef soup/, `${FOOD}beef_soup`], [/mung bean/, `${FOOD}mung_pancake`], [/barley tea/, `${FOOD}barley_tea`],
   [/kraut/, `${FOOD}frank_kraut`], [/hot dog|frank\b|franks\b|red hot/, `${FOOD}hot_dog`], [/pretzel/, `${FOOD}pretzel`], [/knish/, `${FOOD}knish`], [/pizza|slice, plain|plain slice/, `${FOOD}pizza_slice`],
   [/egg cream/, `${FOOD}egg_cream`], [/bialy/, `${FOOD}bialy`], [/buttered roll/, `${FOOD}buttered_roll`], [/souvlaki/, `${FOOD}souvlaki`], [/meatball/, `${FOOD}hero_meatball`], [/salami|hero\b/, `${FOOD}hero_salami`], [/pastelillo/, `${FOOD}pastelillos`],
   [/cheesecake/, `${FOOD}cheesecake`], [/pickles?$|dill pickle|half sour/, `${FOOD}pickles`], [/ice pop/, `${FOOD}ice_pop`], [/reuben/, `${FOOD}reuben`], [/pastrami/, `${FOOD}pastrami`], [/tuna/, `${FOOD}tuna`], [/porterhouse/, `${FOOD}porterhouse`],

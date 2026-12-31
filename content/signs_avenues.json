@@ -2,12 +2,12 @@
  "_note": "Built by narrative/tools/build_avenues.py; edit there. One shop for each address whose trade the research knows. All names invented. `sure`: firm = proven for 1974, likely, later = the trade is known from the 1980s only. `sign` goes over the shop, `small` on glass or awning; a `small` in lower case describes the look and isn't lettered. Where a story place already stands, the story place wins.",
  "shops": [
   {
-   "id": "shopsign.second_helping_thrift",
+   "id": "shopsign.third_owner_thrift",
    "street": "8th Ave",
    "address": "208-210",
    "trade": "thrift store",
    "sure": "later",
-   "sign": "SECOND HELPING THRIFT",
+   "sign": "THIRD OWNER THRIFT",
    "small": "SOMEBODY LOVED THIS ONCE"
   },
   {
@@ -236,12 +236,12 @@
    "small": "25¢ · ADULTS ONLY · MIND THE STEP"
   },
   {
-   "id": "shopsign.out_of_focus_camera",
+   "id": "shopsign.blurred_vision_camera",
    "street": "8th Ave",
    "address": "699",
    "trade": "cameras",
    "sure": "later",
-   "sign": "OUT OF FOCUS CAMERA",
+   "sign": "BLURRED VISION CAMERA",
    "small": "BOUGHT · SOLD · NO QUESTIONS DEVELOPED"
   },
   {
@@ -308,12 +308,12 @@
    "small": "A DIME FOR EVERY DOLLAR. EVENTUALLY"
   },
   {
-   "id": "shopsign.tomato_brothers",
+   "id": "shopsign.three_salvatores",
    "street": "9th Ave",
    "address": "235",
    "trade": "pizza",
    "sure": "later",
-   "sign": "TOMATO BROTHERS",
+   "sign": "THREE SALVATORES",
    "small": "THREE BROTHERS, ONE OVEN"
   },
   {
@@ -398,12 +398,12 @@
    "small": "MOZZARELLA MADE WHILE YOU TALK"
   },
   {
-   "id": "shopsign.four_winds_coffee_tea",
+   "id": "shopsign.downwind_coffee_tea",
    "street": "9th Ave",
    "address": "486",
    "trade": "coffee and tea merchant",
    "sure": "likely",
-   "sign": "FOUR WINDS COFFEE & TEA",
+   "sign": "DOWNWIND COFFEE & TEA",
    "small": "ROASTED TODAY · SMELL IS FREE"
   },
   {
@@ -434,12 +434,12 @@
    "small": "FERNS · FIGS · GOOD LUCK"
   },
   {
-   "id": "shopsign.hook_cleaver",
+   "id": "shopsign.thumb_cleaver",
    "street": "9th Ave",
    "address": "515",
    "trade": "butcher",
    "sure": "later",
-   "sign": "HOOK & CLEAVER",
+   "sign": "THUMB & CLEAVER",
    "small": "WE KNOW YOUR SUNDAY"
   },
   {
@@ -578,12 +578,12 @@
    "small": "SFOGLIATELLE SATURDAYS · LINE FORMS LEFT"
   },
   {
-   "id": "shopsign.just_fruit",
+   "id": "shopsign.bruised_but_sweet",
    "street": "9th Ave",
    "address": "547",
    "trade": "plain fruit market",
    "sure": "firm",
-   "sign": "JUST FRUIT",
+   "sign": "BRUISED BUT SWEET",
    "small": "NO SIGNS. NO SONG. JUST FRUIT"
   },
   {

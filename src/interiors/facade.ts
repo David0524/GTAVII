@@ -41,8 +41,11 @@ const HERO_WINDOWS: Record<string, { sill: number; w: number; gap: number }> = {
 };
 /** Street doors wider than the unit door's record: the arena's 8th Ave entrance (exteriors builds doors, canopy and lettering to this size) */
 export const HERO_DOORS: Record<string, { w: number; h: number; transom: [number, number] }> = { 'interior.velvet_moon_lobby': { w: 1.6, h: 2.25, transom: [2.33, 2.7] }, 'interior.penn_station_concourse': { w: 3.6, h: 2.6, transom: [2.68, 3.1] } };
+/** units nobody walks into: a counter open to the street. No door, no opening, no 'Go in' */
+export const OPEN_COUNTERS = new Set(['interior.perla_canton']);
 export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpening[] {
   const sl = sliceUnit(u); if (sl) return sliceOpenings(sl, groundCeiling(fh));
+  if (OPEN_COUNTERS.has(u.id)) return [];   // a counter window, drawn whole by exteriors' front
   const H = groundCeiling(fh), era = unitEra(u, year);
   const dt = u.door.t, dw = u.door.w, recess = u.door.recess;
   const winTop = Math.min(H - 0.35, 2.9);

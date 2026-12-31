@@ -519,7 +519,7 @@
     {
       "rank": 20,
       "id": "side.otb_tips",
-      "title": "The Teletrack Tip",
+      "title": "The Telehoof Tip",
       "kind": "job",
       "leads": [
         "any"
@@ -528,9 +528,9 @@
         2,
         3
       ],
-      "where": "Eighth Avenue Teletrack",
+      "where": "Eighth Avenue Telehoof",
       "hook": "Cab fares and barflies whisper tips on invented races.",
-      "twist": "Cross-system: tips overheard in cab fares, bar barks and the subway grates. Bet on them at the Teletrack. Some tips are fixes, and Wurtz's unit knows which.",
+      "twist": "Cross-system: tips overheard in cab fares, bar barks and the subway grates. Bet on them at the Telehoof. Some tips are fixes, and Wurtz's unit knows which.",
       "systems": [
         "overheard dialogue",
         "betting",

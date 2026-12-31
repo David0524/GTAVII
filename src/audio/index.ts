@@ -435,6 +435,8 @@ export class AudioSystem {
     if (!this.dialogue) return; const buf = this.voiceLib ? await this.voiceLib.get(speaker, o.emotion, text, 0.8) : null;
     this.dialogue.system.bark(text, at, speaker, o.subtitle ?? true, o.emotion ?? 'neutral', buf);
   }
+  /** whoever is speaking stops: the player has been carried off, and the scene of it with him */
+  hushLines() { this.dialogue?.system.cut(); }
   attachVehicle(v: AttachedVehicle, profile: string): () => void { return this.vehicles.attach(v, profile); }
 
   /**
@@ -497,6 +499,8 @@ export class AudioSystem {
     });
   }
   private gpBound: { on(type: string, cb: (e: any) => void): void } | null = null;
+  /** the police radio waits while the story speaks */
+  radioWaits(f: () => boolean) { this.dispatch.waits = f; }
   dispatchSay(text: string, o: { voice?: 'central' | 'car'; urgent?: boolean; car?: number } = {}) { this.dispatch.say(text, o); }
   officerDown(at: [number, number]) { this.dispatch.officerDown(at); }
   /** Side-quest state for environmental foreshadowing (content/foreshadow.json): 'before' (default), 'discovered', 'after'. */

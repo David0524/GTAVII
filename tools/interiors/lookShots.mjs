@@ -27,7 +27,9 @@ try {
     await page.evaluate(() => window.__T74.whenIdle()); say(time, 'idle');
     for (const c of CAMS) {
       // the player stands on the same floor, behind the camera and a step aside: people take their places only around the player
-      { const [x, y, z, yaw] = world(c), a = (yaw * Math.PI) / 180, bx = Math.sin(a) * 0.7 + Math.cos(a) * 0.5, bz = Math.cos(a) * 0.7 - Math.sin(a) * 0.5; await page.evaluate(([X, Y, Z, h]) => window.__T74.teleport?.(X, Y, Z, h), [x + bx, y - 1.6, z + bz, yaw]); }
+      // "who": [x, z, yaw] in the room's frame stands the player there instead (face close-ups)
+      if (c.who) { const [x, , z, yaw] = world({ ...c, at: [c.who[0], c.at[1], c.who[1]], yaw: c.who[2] }), y = world(c)[1]; await page.evaluate(([X, Y, Z, h]) => window.__T74.teleport?.(X, Y, Z, h), [x, y - 1.6, z, yaw]); }
+      else { const [x, y, z, yaw] = world(c), a = (yaw * Math.PI) / 180, bx = Math.sin(a) * 0.7 + Math.cos(a) * 0.5, bz = Math.cos(a) * 0.7 - Math.sin(a) * 0.5; await page.evaluate(([X, Y, Z, h]) => window.__T74.teleport?.(X, Y, Z, h), [x + bx, y - 1.6, z + bz, yaw]); }
       const st = await page.evaluate(async ([p, wait, wantList]) => {
         const t = window.__T74; t.setCamera(...p);
         const until = performance.now() + wait; let n = 0; while (performance.now() < until || n < 12) { await new Promise((q) => requestAnimationFrame(q)); n++; }

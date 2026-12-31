@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { overCars, type CarBox } from './overCars';
 import RAPIER from '../shared/rapier';
 import type { Input } from '../input/Input';
 import type { Physics } from '../physics/Physics';
@@ -92,6 +93,8 @@ const fs0 = (t: CamTune) => Math.min(1, Math.max(0.1, t.follow)) / 0.6;
 
 /** the shortest arm the lens is given to be in the room with him (m) */
 const INDOOR_ARM = 1.1;
+/** cars between lens and him: how often it looks (s), how fast the lens goes there (1/s), the nearest it comes (share of the arm) */
+const CARS = { every: 0.12, rate: 5, least: 0.3 };
 export class ThirdPersonCamera {
   yaw = 0;
   pitch = -0.05;
@@ -105,6 +108,10 @@ export class ThirdPersonCamera {
   talking = false; private talk = 0;
   /** he is on the telephone: nearer still */
   calling = false;
+  /** the street's cars, which have no collider (engine/lensCars.ts): how far the lens gets along `d`, now and where they will be in a moment */
+  cars: { reach(o: { x: number; y: number; z: number }, d: { x: number; y: number; z: number }, max: number, r: number): { hard: number; soft: number }; list(): readonly CarBox[] } | null = null;
+  /** over a car that hides him (camera/overCars): how far up and how near the lens is now, and where that is going */
+  private lift = 0; private near = 1; private carsT = 0; private round = { lift: 0, reach: 1 };
   /** Preferred side: 1 = right shoulder (settings `shoulderDefault`). */
   side: 1 | -1 = 1;
   tune: CamTune = { follow: 0.6, shake: 1, reduceMotion: false, mobile: false };
@@ -149,8 +156,8 @@ export class ThirdPersonCamera {
   private readonly ball = new RAPIER.Ball(RADIUS);
   private readonly lensBall = new RAPIER.Ball(LENS.radius);
   private readonly rot = { x: 0, y: 0, z: 0, w: 1 };
-  /** Static world and parked cars only: pedestrians and props never pull the camera in. */
-  private readonly filter = groups(G.PLAYER, G.WORLD | G.VEHICLE);
+  /** Static world, shop glass and parked cars only: pedestrians and props never pull the camera in. */
+  private readonly filter = groups(G.PLAYER, G.WORLD | G.VEHICLE | G.GLASS);
   private readonly v = { flat: new THREE.Vector3(), head: new THREE.Vector3(), origin: new THREE.Vector3(), back: new THREE.Vector3(), right: new THREE.Vector3(), pos: new THREE.Vector3() };
 
   constructor(public camera: THREE.PerspectiveCamera, private input: Input | null, private physics: Physics, private exclude?: RAPIER.Collider) {}
@@ -309,8 +316,11 @@ export class ThirdPersonCamera {
     const max = want + 0.3;
     const armFree = (dir: { x: number; y: number; z: number }) => {
       const h = ph.world.castShape(origin, this.rot, dir, this.ball, 0, max, true, undefined, this.filter, this.exclude);
-      const fb = h ? Math.max(0, h.time_of_impact - 0.02) : want;
+      let fb = h ? Math.max(0, h.time_of_impact - 0.02) : want;
       let f = fb, by = h && f < want ? 'ball' : '';
+      const car = this.cars?.reach(origin, dir, max, RADIUS);
+      if (car && car.hard < fb) { fb = f = car.hard; by = 'car'; }
+      if (car && car.soft < f) { f = car.soft; by = 'car-'; }
       for (const s0 of [-SIDE, SIDE]) {
         // the ray starts this side of a wall he stands at: started in it, it was always blocked and the arm fell to its shortest
         const w = ph.world.castRay(new RAPIER.Ray(origin, { x: right.x * Math.sign(s0), y: 0, z: right.z * Math.sign(s0) }), SIDE, true, undefined, this.filter, this.exclude);
@@ -321,7 +331,7 @@ export class ThirdPersonCamera {
       // in a room the lens is in it too: glass stops nobody's look, and he was in the cigar store while the picture was of its window from the street. Near the
       // door, where there is no room for it yet, it stays outside until he is a step farther in
       if (this.indoors?.(origin.x, origin.y - 1.5, origin.z)) for (let t = 0.6; t < f + 0.3; t += 0.3) if (!this.indoors(origin.x + dir.x * t, origin.y + dir.y * t - 1.5, origin.z + dir.z * t)) { if (t - 0.4 >= INDOOR_ARM && t - 0.4 < f) { f = t - 0.4; by = 'room'; } break; }
-      return { f, fb, hit: !!h, by };
+      return { f, fb, hit: !!h || by === 'car', by };
     };
     let arm = armFree(back), dirArm: THREE.Vector3 = back;
     if (this.aim > 0.05 || this.behind > 0) this.slideTo = 1;
@@ -354,6 +364,15 @@ export class ThirdPersonCamera {
     // a hard floor: even at minimum arm, never let the lens end up past the hit
     const lens = hit && free < MIN_ARM ? Math.max(0.05, free) : this.armLen;
     pos.copy(origin).addScaledVector(dirArm, Math.min(this.armLen, lens));
+    // ---- a car between the lens and him: over its roof, or in front of it (mission play)
+    if (!this.cars || this.aim >= 0.05 || this.climb >= 0.05) this.round = { lift: 0, reach: 1 };
+    else if ((this.carsT -= dt) <= 0) {
+      this.carsT = CARS.every; const h0 = { x: head.x, y: feet.y + 1.55, z: head.z };
+      this.round = overCars(h0, pos, this.cars.list(), (q) => { const x = q.x - h0.x, y = q.y - h0.y, z = q.z - h0.z, L = Math.hypot(x, y, z) || 1; return ph.world.castRay(new RAPIER.Ray(h0, { x: x / L, y: y / L, z: z / L }), L + RADIUS, true, undefined, this.filter, this.exclude) === null; }) ?? { lift: 0, reach: CARS.least };
+    }
+    { const r = this.lensT > 0 ? 1 : k(CARS.rate, dt); this.lift += (this.round.lift - this.lift) * r; this.near += (this.round.reach - this.near) * r; if (Math.abs(this.lift) < 0.005) this.lift = 0; if (this.near > 0.995) this.near = 1; }
+    if (this.near < 1) pos.sub(origin).multiplyScalar(this.near).add(origin);
+    pos.y += this.lift;
     // landing dip
     if (this.dipAge < 1) pos.y -= this.dip * Math.sin(Math.PI * this.dipAge);
     // terrain floor: only while the lead is at grade. heightAt knows nothing of subway wells or areaway stairs cut through
@@ -379,7 +398,7 @@ export class ThirdPersonCamera {
           } }
       }
     }
-    this.euler.set(pitch, yaw, 0);
+    this.euler.set(pitch - Math.atan2(this.lift, Math.max(1.5, this.armLen * this.near)), yaw, 0); // (raised over a car: down at him)
     this.camera.quaternion.setFromEuler(this.euler);
 
     // ---- player fade when the lens is close

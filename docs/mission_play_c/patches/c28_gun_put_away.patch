@@ -1,0 +1,65 @@
+From 593a47d9daa8c9757a7e7c23d0317d99137a4b39 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 18:29:48 +0000
+Subject: [PATCH] The gun a fight of the story drew is put away when it is over
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/gameplay/index.ts                 | 8 +++++++-
+ src/gameplay/tests/give_items.test.ts | 7 +++++++
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index 671077234..c56f402b8 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -600,7 +600,7 @@ export class Gameplay {
+       if (w.class !== 'melee' && w.ammo && this.inv.weapons(lead).includes(wid)) { const mag = w.magazine ?? 6, short = mag * 3 - this.inv.count(lead, w.ammo); if (!l.loaded.get(wid)) { l.loaded.set(wid, mag); this.guns.delete(wid); } if (short > 0) this.inv.give(lead, w.ammo, short); }
+       if (!inHand && (o.mode !== 'melee' || this.reg.weapon(wid).class === 'melee')) inHand = wid;
+     }
+-    if (inHand) this.equip(inHand);
++    const was = this.pc.weapon; if (inHand) this.equip(inHand);
+     // a firefight the story sends him into: the gun it puts in his hand is loaded, with three cylinders to spare. (Teddy's revolver comes back to him
+     // empty in M7 with one loose round, and he stood before three and four armed men in M14 and M18 with a gun that clicked)
+     if (inHand && (o.mode === 'firefight' || o.mode === 'survive')) this.roundsFor(inHand);
+@@ -611,6 +611,7 @@ export class Gameplay {
+     const onPlayer = Math.hypot(anchor[0] - pp[0], anchor[2] - pp[2]) < 2;
+     if (exact && !onPlayer && o.mode === 'takedown') { const dx = anchor[0] - pp[0], dz = anchor[2] - pp[2], L = Math.hypot(dx, dz); yaw = Math.atan2(-dx, -dz); anchor = [anchor[0] - (dx / L) * 3, anchor[1], anchor[2] - (dz / L) * 3]; }
+     else if (onPlayer && o.mode === 'takedown') ({ anchor, yaw } = this.inFrontOfPlayer(3, true));
++    this.drew = inHand && inHand !== was ? { now: inHand, was } : null;
+     this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0, onPlayer: onPlayer && o.mode !== 'takedown' };
+     this.ai.freshFight(FAIR_START_S); this.fairUntil = this.time + FAIR_START_S; this.spawnWave();
+     const drawn = this.reg.weapon(this.pc.weapon).class !== 'melee'; // (aiming is taught to who has a gun in his hand)
+@@ -1243,8 +1244,13 @@ export class Gameplay {
+       remaining: C.o.mode === 'survive' && C.o.durationSec ? Math.max(0, +(C.o.durationSec - elapsed).toFixed(1)) : null, done: C.done, failed: C.failed };
+   }
+   /** Clear the objective. Fighters still standing (not down, not surrendered) leave the scene. */
++  /** the weapon the step put in his hand, and what he had there before */
++  private drew: { now: string; was: string } | null = null;
+   endCombatObjective() {
+     const C = this.combatObj; if (!C) return;
++    // what was drawn for him is put away for him: Teddy walked on with the revolver out, everybody on the street reported it, and the police never let go
++    // (mission play: M26, after the firebug's crew)
++    if (this.drew && this.pc.weapon === this.drew.now) { this.setAiming(false); this.setFiring(false); this.equip(this.drew.was); } this.drew = null;
+     for (const id of C.ids) {
+       const a = this.ai.agents.get(id);
+       if (a && a.alive && !this.fighterOut(id)) { this.ai.remove(id); this.melee.remove(id); this.healthSys.remove(id); this.actors.delete(id); }
+diff --git a/src/gameplay/tests/give_items.test.ts b/src/gameplay/tests/give_items.test.ts
+index 58db75d5f..f97e3636b 100644
+--- a/src/gameplay/tests/give_items.test.ts
++++ b/src/gameplay/tests/give_items.test.ts
+@@ -47,3 +47,10 @@ test('a gunfight the story hands him a gun for: it is in his hand, loaded, with
+     assert.equal(g.pc.weapon, 'weapon.revolver_service'); assert.equal(g.currentGun()?.loaded, 6); assert.ok(g.inv.reserve(lead, 'weapon.revolver_service') >= 18);
+   }
+ });
++
++test('the gun a step drew for him is put away when the fight is over; one he had out himself, or changed to, stays', () => {
++  const lead = 'char.teddy_arce', gun = 'weapon.revolver_service', o = { id: 'o8b', mode: 'firefight', targets: [{ archetype: 'npc.stickup_man', count: 1 }], weapons: ['item.revolver_service'] } as never;
++  const a = game(); a.beginCombatObjective(o, [0, 0, 0]); a.setAiming(true); assert.equal(a.pc.weapon, gun); a.endCombatObjective(); assert.equal(a.pc.weapon, 'weapon.fists'); assert.equal(a.pc.aiming, false); assert.ok(a.inv.has(lead, 'item.revolver_service'), 'in his pocket');
++  const b = game(); b.giveItem(lead, 'item.revolver_service', 1); b.equip(gun); b.beginCombatObjective(o, [0, 0, 0]); b.endCombatObjective(); assert.equal(b.pc.weapon, gun, 'it was his own idea');
++  const c = game(); c.beginCombatObjective(o, [0, 0, 0]); c.giveItem(lead, 'item.straight_razor', 1); c.equip('weapon.straight_razor'); c.endCombatObjective(); assert.equal(c.pc.weapon, 'weapon.straight_razor');
++});
+-- 
+2.43.0
+

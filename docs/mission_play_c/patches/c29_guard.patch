@@ -1,0 +1,89 @@
+From fc24c10a359d7dcb1f5f03b48286a630ac3a3b1c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 18:34:48 +0000
+Subject: [PATCH] The aim button is the guard of a man without a gun: in the
+ game nobody could block
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/engine/GameplayGlue.ts | 13 ++++++++++++-
+ src/main.ts                |  4 ++--
+ tests/guard.test.ts        | 18 ++++++++++++++++++
+ 3 files changed, 32 insertions(+), 3 deletions(-)
+ create mode 100644 tests/guard.test.ts
+
+diff --git a/src/engine/GameplayGlue.ts b/src/engine/GameplayGlue.ts
+index 0b468628f..6dc5953b8 100644
+--- a/src/engine/GameplayGlue.ts
++++ b/src/engine/GameplayGlue.ts
+@@ -49,6 +49,17 @@ export interface GameplayGlue {
+   lastMs: number;
+ }
+ 
++/**
++ * The aim button: with a gun it aims, with his fists or a club it is his guard, up while it is held. Only gameplay's own test scene did that; in the game
++ * nobody could block a blow, and a tire iron to the head took half his health (mission play: M24, Villalba's drivers). Returns what is held now.
++ */
++export function aimOrGuard(g: { pc: { weapon: string }; reg: { weapon(id: string): { class: string } }; setAiming(on: boolean): void; block(on: boolean): void }, held: boolean, was: boolean): boolean {
++  const gun = g.reg.weapon(g.pc.weapon).class !== 'melee';
++  if (held !== was && (gun || !held)) g.setAiming(held);
++  if (held && !gun) g.block(true); else if (was || held) g.block(false); // each frame: a blow of his own opens the guard, and it comes up again after it
++  return held;
++}
++
+ /**
+  * Gameplay's content (module + narrative JSON) is network-only work: no GPU, a few small parses. Started at
+  * boot it loads during the title instead of queueing behind frames after it (headless: ~25 s of waits).
+@@ -118,7 +129,7 @@ export async function createGameplay(o: { quality: Quality; seed?: number; physi
+     context() { return g.contextPrompt(); },
+     doContext() { g.doContextAction(null); },
+     combat(i) {
+-      if (i.aim !== aiming) { aiming = i.aim; g.setAiming(i.aim); }
++      aiming = aimOrGuard(g as never, i.aim, aiming);
+       if (i.fire !== firing) { firing = i.fire; g.setFiring(i.fire); }
+       if (i.reload) g.reload();
+       if (i.melee) g.meleeAttack(i.melee === 'heavy' ? 'heavy' : 'light');
+diff --git a/src/main.ts b/src/main.ts
+index ee6e019da..396c4cd24 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -2239,9 +2239,9 @@ async function main() {
+         if (ch.setHeldWeapon && gp && !inCar) {
+           const w = (gp.g.pc as { weapon?: string } | undefined)?.weapon ?? null;
+           if (w !== heldWeapon) { heldWeapon = w; ch.setHeldWeapon(w && !/fists/.test(w) ? w : null); (body as unknown as { holdClub?(k: string | null): void }).holdClub?.(clubOf(w)); }
+-          ch.setAim!(aimingNow, aimingNow ? orbit.pitch : 0);
++          const gunOut = clubGun(heldWeapon), aims = aimingNow && gunOut; ch.setAim!(aims, aims ? orbit.pitch : 0); // without a gun the button is his guard (GameplayGlue aimOrGuard)
+           if (playing && !frozen && !elevFrozen) {
+-            (body as unknown as { setGuard?(on: boolean): void }).setGuard?.(!!gp.g.inFight && !clubGun(heldWeapon) && !aimingNow);
++            (body as unknown as { setGuard?(on: boolean): void }).setGuard?.((!!gp.g.inFight || aimingNow) && !gunOut);
+             loadingShown = showReload(ch as never, gp.g.currentGun(), loadingShown);
+           }
+         }
+diff --git a/tests/guard.test.ts b/tests/guard.test.ts
+new file mode 100644
+index 000000000..d68c9e6fc
+--- /dev/null
++++ b/tests/guard.test.ts
+@@ -0,0 +1,18 @@
++/** The aim button is the guard of a man without a gun: held, a club takes a fifth; let go, all of it. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { rig } from '../src/gameplay/tests/harness';
++import { aimOrGuard } from '../src/engine/GameplayGlue';
++
++const beaten = (guard: boolean) => {
++  const r = rig('char.nick_varelas', { armed: false }), g = r.g; g.beginCombatObjective({ id: 'x', mode: 'melee', level: 'hard', targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] } as never, [0, 0, 0]);
++  let held = false, took = 0; g.on('hit', (e: { target: string; damage: number }) => { if (e.target === 'player') took += e.damage; });
++  for (let t = 0; t < 9; t += 1 / 30) { const foe = [...g.ai.agents.values()][0]; if (foe) { const dx = foe.pos[0] - r.pos[0], dz = foe.pos[2] - r.pos[2], L = Math.hypot(dx, dz) || 1; r.dir[0] = dx / L; r.dir[1] = 0; r.dir[2] = dz / L; } held = aimOrGuard(g as never, guard, held); r.step(1 / 30); }
++  return took;
++};
++test('fists: the button held is his guard, and most of a blow stays in it', () => { const open = beaten(false), shut = beaten(true); assert.ok(open > 30, `open ${open}`); assert.ok(shut < open * 0.6, `${shut} of ${open}`); });
++test('with a gun it aims and is no guard; let go, both are down', () => {
++  const log: string[] = [], g = (cls: string) => ({ pc: { weapon: 'w' }, reg: { weapon: () => ({ class: cls }) }, setAiming: (on: boolean) => log.push(`aim ${on}`), block: (on: boolean) => log.push(`guard ${on}`) });
++  let h = aimOrGuard(g('handgun'), true, false); h = aimOrGuard(g('handgun'), true, h); assert.deepEqual([...new Set(log)], ['aim true', 'guard false']); log.length = 0; aimOrGuard(g('handgun'), false, h); assert.deepEqual(log, ['aim false', 'guard false']); log.length = 0;
++  h = aimOrGuard(g('melee'), true, false); assert.deepEqual(log, ['guard true']); aimOrGuard(g('melee'), false, h); assert.deepEqual(log.slice(1), ['aim false', 'guard false']); log.length = 0; aimOrGuard(g('melee'), false, false); assert.deepEqual(log, []);
++});
+-- 
+2.43.0
+

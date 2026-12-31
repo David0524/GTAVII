@@ -19,14 +19,28 @@ import { inWindow, parseTime, type ArchetypeRt } from './archetypes';
 import { sampleAt, hyp, projectOnPoly } from './geom';
 import { SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
-import { SPOT_FURNITURE } from './state';
+import { hiddenSpawn, SPOT_FURNITURE } from './state';
 import { despawnPed, inCut, spawnPedNear } from './peds';
+import { onFilmGround } from '../shared/filmGround';
 
+/** and where none ever sets up: the first ground the player stands on (a cart stood between Teddy and Mayhew in the first picture of the game) */
+export const CLEAR: readonly { x: number; z: number; r: number }[] = [{ x: -2, z: -20, r: 9 }];
 /** vendors that are always at one place (oversight's Madison Square slice): nearest spot of that kind within r m */
-const PINS: { x: number; z: number; r: number; spot: SpotKind; kind: VendorKind }[] = [
+const PINS: { x: number; z: number; r: number; spot: SpotKind; kind: VendorKind; /** other hours than its kind keeps */ hours?: [string, string] }[] = [
   { x: -347, z: -1244, r: 6, spot: SpotKind.Storefront, kind: 'hot_dog' }, // W 38th & 6th, NW corner (gameplay: side_hat_wind's hat lands on it)
   { x: 25, z: -32, r: 45, spot: SpotKind.Subway, kind: 'newsstand' }, // 23rd St BMT, Broadway / 5th Ave / 23rd
   { x: 1.3, z: -17.8, r: 6, spot: SpotKind.Storefront, kind: 'shoeshine' }, // the Flatiron's prow, by the cigar store (regulars.ts: reg.shine_prow)
+  // Fifth Avenue, where the counters are few: coffee and rolls for the offices in the morning, franks from before lunch to the evening
+  { x: -31.7, z: -413.6, r: 5, spot: SpotKind.Storefront, kind: 'coffee_cart', hours: ['06:00', '11:00'] }, // W 28th
+  { x: -6.1, z: -607.5, r: 5, spot: SpotKind.Storefront, kind: 'coffee_cart', hours: ['06:00', '11:00'] }, // W 30th
+  { x: -32.1, z: -607.5, r: 5, spot: SpotKind.Storefront, kind: 'hot_dog', hours: ['10:30', '21:00'] },
+  { x: -6.9, z: -889.3, r: 5, spot: SpotKind.Storefront, kind: 'coffee_cart', hours: ['06:00', '11:00'] }, // W 34th
+  { x: -33.1, z: -934.6, r: 5, spot: SpotKind.Storefront, kind: 'hot_dog', hours: ['10:30', '21:00'] },
+  { x: -9, z: -1249.1, r: 5, spot: SpotKind.Storefront, kind: 'coffee_cart', hours: ['06:00', '11:00'] }, // W 38th
+  { x: -34.7, z: -1212.1, r: 5, spot: SpotKind.Storefront, kind: 'hot_dog', hours: ['10:30', '21:00'] },
+  { x: -36, z: -1433.9, r: 5, spot: SpotKind.Storefront, kind: 'hot_dog', hours: ['10:30', '21:00'] }, // the Library, beside its steps (the way up stays free)
+  { x: -35.7, z: -1507.1, r: 5, spot: SpotKind.Storefront, kind: 'pretzel_knish', hours: ['10:30', '20:00'] },
+  { x: -9.9, z: -1426.9, r: 5, spot: SpotKind.Storefront, kind: 'coffee_cart', hours: ['06:00', '11:00'] },
 ];
 export type VendorKind = 'coffee_van' | 'hot_dog' | 'pretzel_knish' | 'italian_ice' | 'nut_roaster' | 'coffee_cart' | 'fruit_stand' | 'flower_stand' | 'newsstand' | 'shoeshine' | 'peddler' | 'monte';
 
@@ -70,6 +84,10 @@ export const VENDOR_KINDS: Record<VendorKind, KindDef> = {
 };
 const KIND_LIST = Object.keys(VENDOR_KINDS) as VendorKind[];
 /** Footprint radius (m) of each prop for pedestrian avoidance (vehicles' prop sizes: W x L, about half the length). */
+/** across a cart or stand (m), and the ones without a seller's and a customers' side */
+const PROP_W: Record<string, number> = { cart_hot_dog: 0.8, cart_pretzel: 0.75, cart_ices: 0.7, cart_nuts: 0.7, cart_coffee: 0.8, stand_fruit: 1.0, stand_flowers: 0.9, stand_news: 1.2 };
+/** from the middle of the walking strip to a cart's middle: its seller stands between it and the curb */
+const kl0 = (pathOff: number, wide: number) => Math.max(0, pathOff - 0.95 - wide / 2);
 const PROP_R: Record<string, number> = {
   cart_hot_dog: 0.8, cart_pretzel: 0.7, cart_ices: 0.65, cart_nuts: 0.6, cart_coffee: 0.75, stand_fruit: 1.0,
   stand_flowers: 0.85, stand_news: 1.15, stand_shoeshine: 0.55, peddler_case: 0.35, monte_box: 0.3,
@@ -92,7 +110,7 @@ export interface VendorView {
 }
 
 interface Vendor {
-  id: string; kind: VendorKind; def: KindDef; spot: number;
+  id: string; kind: VendorKind; def: KindDef; spot: number; /** its seller at the curb, its customers on the sidewalk */ cart: boolean;
   dress?: Record<string, unknown>; dressVariant?: number;
   /** the stall's place on the sidewalk graph: edge, arc position, cart offset toward the kerb */
   edge: number; s: number; kl: number;
@@ -101,10 +119,16 @@ interface Vendor {
   queue: Ped[]; serving: Ped | null; nextCall: number; shoutCd: number;
   closeAt: number; variant: number; goods: string; licensed: boolean;
   watchers: Ped[]; reopenT: number;
+  /** a newsstand the city's furniture draws: where one stands at its counter, and the way along it; null where that's out in the road */ front?: { x: number; z: number; ax: number; az: number } | null;
 }
+/** numbers of the drawn newsstands among the stalls, clear of the spots' own */
+const STAND = 1e6;
 
 const tmp = [0, 0, 0, 0];
 function hash(a: number, b: number) { let h = (Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h ^ (h >>> 16)) >>> 0; }
+
+/** the drawn stand is its own prop */
+const STAND_DEF: KindDef = { ...VENDOR_KINDS.newsstand, prop: null };
 
 export class Vendors {
   private list = new Map<string, Vendor>();
@@ -118,7 +142,7 @@ export class Vendors {
   obsDirty = false;
   sales = 0; scatters = 0; movedOn = 0; calls = 0;
 
-  private pins: Map<number, VendorKind> | null = null;
+  private pins: Map<number, VendorKind> | null = null; private pinHours = new Map<number, [string, string]>();
   constructor(private S: SimCore, private dayOf: () => number) {}
 
   private kindFor(spot: number): VendorKind | null {
@@ -130,6 +154,7 @@ export class Vendors {
     // pinned (the Madison Square slice): the newsstand at the 23rd St BMT stairs by Broadway, every day
     this.pinned(spot);
     if (this.pins!.has(spot)) { this.plan.set(spot, this.pins!.get(spot)!); return this.pins!.get(spot)!; }
+    if (CLEAR.some((c) => hyp(sp.x - c.x, sp.z - c.z) < c.r)) { this.plan.set(spot, null); return null; }
     const r = (hash(spot * 31 + day, 977) % 100000) / 100000;
     let acc = 0;
     for (const k of KIND_LIST) {
@@ -150,7 +175,7 @@ export class Vendors {
   private trading(k: VendorKind, spot: number): boolean {
     const d = VENDOR_KINDS[k], S = this.S;
     const j = (hash(spot, this.dayOf() + 7) % 41) - 20; // ±20 min
-    if (!inWindow(S.minute, parseTime(d.hours[0]) + j, parseTime(d.hours[1]) + j)) return false;
+    const hours = this.pinHours.get(spot) ?? d.hours; if (!inWindow(S.minute, parseTime(hours[0]) + j, parseTime(hours[1]) + j)) return false;
     if (S.weather === 'rain' && d.rain === 'close') return false;
     return true;
   }
@@ -179,33 +204,63 @@ export class Vendors {
 
   /** a slice-pinned stall's spot (its own regular sets the cart out beside the spot: furniture never takes it) */
   pinned(spot: number): boolean {
-    if (!this.pins) { const S = this.S; this.pins = new Map(); for (const pin of PINS) { let best = -1, bd = pin.r; S.net.g.spots.forEach((q, i) => { if (q.kind !== pin.spot) return; const d = Math.hypot(q.x - pin.x, q.z - pin.z); if (d < bd) { bd = d; best = i; } }); if (best >= 0) this.pins.set(best, pin.kind); } }
+    if (!this.pins) { const S = this.S; this.pins = new Map(); for (const pin of PINS) { let best = -1, bd = pin.r; S.net.g.spots.forEach((q, i) => { if (q.kind !== pin.spot) return; const d = Math.hypot(q.x - pin.x, q.z - pin.z); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { this.pins.set(best, pin.kind); if (pin.hours) this.pinHours.set(best, pin.hours); } } }
     return this.pins.has(spot);
   }
 
   /** nobody sets up where people couldn't get by behind him: on a narrow side street the cart and the vendor filled the whole strip, and the corner behind them jammed */
   private roomToPass(spot: number, k: VendorKind): boolean {
-    const def = VENDOR_KINDS[k]; if (k === 'monte' || k === 'newsstand' || def.kerbside) return true; // (a game that folds up; a fixed stand; a van in the parking lane)
+    const def = VENDOR_KINDS[k]; if (k === 'monte' || def.kerbside) return true; // (a game that folds up; a van in the parking lane)
     const net = this.S.net, e = net.g.spots[spot].edge, E = net.g.walkEdges[e]; if (!E) return true;
-    const pathOff = Math.max(1.0, Math.min(2.4, net.g.roads[E.owner].sidewalk * 0.42)), kl = Math.max(0, pathOff - 0.8); // (as in create)
+    const pathOff = Math.max(1.0, Math.min(2.4, net.g.roads[E.owner].sidewalk * 0.42)), kl = Math.max(0, pathOff - 0.8), wide = PROP_W[def.prop ?? '']; // (as in create)
+    if (wide !== undefined && (E.side > 0 ? net.walkHi[e] : -net.walkLo[e]) + kl0(pathOff, wide) - PROP_R[def.prop!] < 1.2) return false; // (two abreast get by the box)
     return (E.side > 0 ? net.walkHi[e] : -net.walkLo[e]) + kl - 1 - 0.3 >= 0.6;
   }
 
+  private stands: { x: number; z: number; yaw: number }[] = [];
+  /** The newsstands that are drawn (furniture.json 'newsstand': x, z, yaw; the open side is (sin yaw, cos yaw)): each has its man inside while it's open. */
+  setStands(list: { x: number; z: number; yaw: number }[], inRoad: (x: number, z: number) => boolean) { this.stands = list; this.inRoad = inRoad; }
+  private inRoad: (x: number, z: number) => boolean = () => false;
+  private standsStep() {
+    const S = this.S, f = S.focus, R = Math.min(70, S.ringP[1]);
+    this.stands.forEach((q, i) => {
+      const d = hyp(q.x - f.x, q.z - f.z), id = `vendor:${STAND + i}`, v = this.list.get(id); if (d > R + 25) { if (v && v.state !== 'released') this.remove(v, ''); return; } if (d > R) return;
+      const open = this.trading('newsstand', STAND + i);
+      if (v) { if (!open && (v.state === 'open' || v.state === 'serving') && (d > 40 || hiddenSpawn(S, q.x, q.z, 20))) this.remove(v, 'closed'); return; } // (he's gone home when nobody looks)
+      if (!open || (this.closed.get(STAND + i) ?? 0) > S.t || (this.closedDays.get(STAND + i) ?? -1) >= this.dayCount || !(d > 40 || S.t < 1 || hiddenSpawn(S, q.x, q.z, 20))) return;
+      const sn = Math.sin(q.yaw), cs = Math.cos(q.yaw), x = q.x + 0.05 * cs + 0.26 * sn, z = q.z - 0.05 * sn + 0.26 * cs, arch = this.arch('npc.news_vendor', 'npc.vendor'), p = arch && spawnPedNear(S, x, z, arch, 14); if (!p) return;
+      const near = this.stands.findIndex((o, k) => k < i && hyp(o.x - q.x, o.z - q.z) < 60), hv = hash(i, 4243) % 1000, variant = near < 0 ? hv : hv - (hv % 2) + 1 - (hash(near, 4243) % 2); // (two stands in one view: two different men)
+      const cx = q.x + sn * 1.5, cz = q.z + cs * 1.5, back = [-0.7, 0.2, 1.2].some((k) => this.inRoad(cx + sn * 0.7 + cs * k, cz + cs * 0.7 - sn * k)) ? null : { x: cx, z: cz, ax: cs, az: -sn };
+      p.vendor = id; p.spot = -1; p.state = 'vendor'; p.v = 0; p.timer = Infinity; p.onRoad = false; p.variant = variant; p.yOff = 0.06; p.stool = true; p.x = p.px = x; p.z = p.pz = z; p.yaw = p.pyaw = Math.atan2(-sn, -cs);
+      this.list.set(id, { id, kind: 'newsstand', def: STAND_DEF, spot: STAND + i, edge: p.edge, s: p.s, kl: 0, cart: false, x, z, yaw: p.yaw, cx: q.x, cz: q.z, cyaw: q.yaw, ped: p, crew: [], state: 'open', timer: 0, queue: [], serving: null, nextCall: S.t + S.rng.range(5, 25), shoutCd: 0, closeAt: 0, variant, goods: '', licensed: true, watchers: [], reopenT: 0, front: back });
+      S.emit('vendorSpawned', { id, kind: 'newsstand', pedId: p.id, crew: [], x, z, cart: null, licensed: true, goods: '', variant, arriving: false });
+    });
+  }
+
+  /** spots a film has cleared (S.film: its whole ground, shared/filmGround.ts): back when it is over and nobody looks */
+  private filmed = new Set<number>();
+  /** the film's ground is free of carts, sellers and lines, the story's own too; also of one that is just being pushed across it */
+  clearFilm(now = false) { const S = this.S; if (S.film) this.clearLine((x, z) => onFilmGround(S.film, x, z, 0.6), true); if (now) this.writeViews(); }
+
   private scan() {
-    const S = this.S, f = S.focus, g = S.net.g, R = S.ringP[1];
+    const S = this.S, f = S.focus, g = S.net.g, R = S.ringP[1]; this.clearFilm(); if (this.stands.length) this.standsStep();
     // drop vendors far away (they carry on off-screen; we just stop simulating them)
     for (const v of [...this.list.values()]) if (hyp(v.x - f.x, v.z - f.z) > R + 25 && v.state !== 'released') this.remove(v, '');
     if (!g.spots.length) return;
     for (let i = 0; i < g.spots.length; i++) {
       const sp = g.spots[i];
       if (Math.abs(sp.x - f.x) > R || Math.abs(sp.z - f.z) > R || hyp(sp.x - f.x, sp.z - f.z) > R) continue;
-      const k = this.kindFor(i); if (!k || !this.roomToPass(i, k)) continue;
+      const k = this.kindFor(i); if (!k || !this.roomToPass(i, k)) continue; if (k === 'newsstand' && !this.pinned(i) && this.stands.some((q) => hyp(q.x - sp.x, q.z - sp.z) < 40)) continue; // (there's one standing here already)
       const id = `vendor:${i}`;
       const cl = this.closed.get(i);
       if (cl !== undefined && S.t < cl) continue;
       if ((this.closedDays.get(i) ?? -1) >= this.dayCount) continue; // (closed for days: burnt out, the permit pulled)
       const v = this.list.get(id);
       const trading = this.trading(k, i);
+      if (!v && k !== 'newsstand') {
+        if (S.film && onFilmGround(S.film, sp.x, sp.z, 1.6)) { this.filmed.add(i); continue; } // (the cart stands up to 1.6 m beside its spot)
+        if (this.filmed.has(i)) { if (S.film || !(hyp(sp.x - f.x, sp.z - f.z) > 60 || hiddenSpawn(S, sp.x, sp.z, 20))) continue; this.filmed.delete(i); }
+      }
       if (!v && trading) {
         // a loiterer standing on the spot steps aside for the stall
         const own = S.spotOwner[i];
@@ -214,7 +269,7 @@ export class Vendors {
         // arriving only in the first minutes of the shift (otherwise the stall is simply there)
         const j = (hash(i, this.dayOf() + 7) % 41) - 20, from = parseTime(VENDOR_KINDS[k].hours[0]) + j;
         const justOpened = ((S.minute - from + 1440) % 1440) < 12 && VENDOR_KINDS[k].pushed;
-        this.create(i, k, justOpened);
+        this.create(i, k, justOpened); if (S.film) this.clearFilm(); // (its cart may stand farther from the spot than one thinks)
       } else if (v && !trading && (v.state === 'open' || v.state === 'serving')) { v.state = 'closing'; v.timer = 15; }
     }
   }
@@ -229,6 +284,7 @@ export class Vendors {
   private create(spot: number, kind: VendorKind, arrive: boolean) {
     const S = this.S, g = S.net.g, net = S.net, sp = g.spots[spot], def = VENDOR_KINDS[kind];
     if (!def.licensed && this.copNear(sp.x, sp.z, 20, true)) return; // nobody sets up a game under a cop's nose
+    if (kind === 'monte' && this.shotNear(sp.x, sp.z)) return; // (nor where there has just been shooting)
     const E = g.walkEdges[sp.edge];
     if (!E || E.kind !== WalkKind.Sidewalk) return;
     const elen = net.walkLen[sp.edge];
@@ -245,6 +301,13 @@ export class Vendors {
     let vx = cx + dz * kerb * 1.0, vz = cz - dx * kerb * 1.0;
     let toKerbYaw = Math.atan2(-(cx - vx), -(cz - vz));
     let cyaw = Math.atan2(-dx, -dz);
+    // A cart as vehicles built it: its seller at the curb behind it, its customers on the sidewalk before it (local +x to them)
+    const wide = def.kerbside ? undefined : PROP_W[def.prop ?? ''], cart = wide !== undefined && kl0(pathOff, wide) + wide / 2 + 0.45 <= (kerb < 0 ? -net.walkLo[sp.edge] : net.walkHi[sp.edge]) + 0.1; // (where the curb comes in along the block he'd stand in the road: the old way round, he on the wall's side)
+    if (cart) {
+      const k = kl0(pathOff, wide), at = k + wide / 2 + 0.45; // (he stands half a meter from the curb)
+      cx = tmp[0] - dz * kerb * k; cz = tmp[1] + dx * kerb * k; vx = tmp[0] - dz * kerb * at; vz = tmp[1] + dx * kerb * at;
+      toKerbYaw = Math.atan2(-(cx - vx), -(cz - vz)); cyaw = Math.atan2(dx * kerb, dz * kerb);
+    }
     if (def.kerbside) {
       // the van in the parking lane, hatch (its right side) to the kerb; the vendor inside at the hatch, facing out
       const off = pathOff + 1.25;
@@ -261,7 +324,7 @@ export class Vendors {
     const variant = hash(spot, 4242) % 1000;
     const goods = kind === 'peddler' ? (S.weather === 'rain' ? 'umbrellas' : ['watches', 'sunglasses', 'trinkets', 'records'][variant % 4]) : '';
     const v: Vendor = {
-      id: `vendor:${spot}`, kind, def, spot, edge: sp.edge, s, kl, x: vx, z: vz, yaw: toKerbYaw, cx, cz, cyaw,
+      id: `vendor:${spot}`, kind, def, spot, edge: sp.edge, s, kl: cart ? kl0(pathOff, wide) : kl, cart, x: vx, z: vz, yaw: toKerbYaw, cx, cz, cyaw,
       ped: p, crew: [], state: 'open', timer: 0, queue: [], serving: null, nextCall: S.t + S.rng.range(5, 25), shoutCd: 0,
       closeAt: 0, variant, goods, licensed: def.licensed, watchers: [], reopenT: 0,
     };
@@ -276,7 +339,7 @@ export class Vendors {
       p.x = p.px = vx; p.z = p.pz = vz; p.yaw = p.pyaw = toKerbYaw;
     }
     p.state = 'vendor'; p.v = 0; p.timer = Infinity; p.onRoad = !!def.kerbside; // (in the van, at the hatch)
-    if (def.kerbside) S.parking?.reserve(`vendor:${spot}`, cx, cz, 5.5);
+    if (def.kerbside) S.parking?.reserve(`vendor:${spot}`, cx, cz, 7);
     if (def.kerbside) p.yOff = 0.8; // on the box floor at the hatch (vehicles: van_coffee floor 0.8 m)
     // monte: dealer + shills around the box, a lookout up the block
     if (kind === 'monte') {
@@ -359,9 +422,10 @@ export class Vendors {
       }
       case 'open': case 'serving': {
         p.v = 0; p.x = v.x; p.z = v.z;
+        if (v.cart) for (let i = 0; i < v.queue.length; i++) { const q = v.queue[i]; if (q.state !== 'queue') continue; const o = i ? v.queue[i - 1] : null, d = Math.atan2(-((o ? o.x : v.cx) - q.x), -((o ? o.z : v.cz) - q.z)) - q.yaw, a = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(a) > 0.15) q.yaw += Math.sign(a) * Math.min(Math.abs(a), 4 * dt); } // (the first looks at the cart, the others at who is before them)
         if (v.state === 'open' && v.queue.length && v.queue[0].state === 'queue') { v.serving = v.queue[0]; v.state = 'serving'; v.timer = S.rng.range(v.def.serve[0], v.def.serve[1]); p.yaw = v.yaw; S.emit('vendorServing', { id: v.id, kind: v.kind, pedId: p.id, customer: v.serving.id, sec: v.timer }); } // customer pays; shoeshine: shine until vendorServed
         if (v.state === 'serving') {
-          if (!v.serving || !v.serving.alive || v.serving.state !== 'queue') { v.serving = null; v.state = 'open'; v.queue = v.queue.filter((q) => q.alive && q.state === 'queue'); break; }
+          if (!v.serving || !v.serving.alive || v.serving.state !== 'queue') { v.serving = null; v.state = 'open'; v.queue = v.queue.filter((q) => this.inLine(v, q)); break; }
           if ((v.timer -= dt) <= 0) this.sell(v);
         }
         // calls when people are about
@@ -387,7 +451,7 @@ export class Vendors {
       }
       case 'leaving': { // pushing the cart away along the sidewalk, then gone
         const E = S.net.g.walkEdges[p.edge], dir = hash(v.spot, 3) % 2 ? 1 : -1;
-        sampleAt(E.pts, S.net.walkCum[p.edge], Math.max(0, Math.min(S.net.walkLen[p.edge], S.net.g.spots[v.spot].s + dir * 40)), tmp);
+        sampleAt(E.pts, S.net.walkCum[p.edge], Math.max(0, Math.min(S.net.walkLen[p.edge], v.s + dir * 40)), tmp);
         const dx = tmp[0] - p.x, dz = tmp[1] - p.z, d = hyp(dx, dz);
         if (d < 0.3 || (v.timer -= dt) <= 0) { this.remove(v, 'closed'); break; }
         p.x += (dx / d) * dt; p.z += (dz / d) * dt; p.yaw = Math.atan2(-dx, -dz); p.v = 1;
@@ -408,21 +472,23 @@ export class Vendors {
   }
 
   /** A film needs this ground: whoever waits in line on it is gone, and a vendor whose own pitch it is has moved on, cart and all (a newsstand stays: it is a building). */
-  clearLine(on: (x: number, z: number) => boolean) {
+  clearLine(on: (x: number, z: number) => boolean, film = false) {
     for (const v of [...this.list.values()]) {
       for (const q of v.queue) if (q.alive && on(q.x, q.z)) { q.vendor = undefined; despawnPed(this.S, q); }
       if (v.serving && !v.serving.alive) { v.serving = null; if (v.state === 'serving') v.state = 'open'; }
       const n = v.queue.length; v.queue = v.queue.filter((q) => q.alive); if (v.queue.length !== n) this.placeQueue(v);
-      if (v.kind !== 'newsstand' && !this.pinned(v.spot) && (on(v.x, v.z) || on(v.cx, v.cz))) { this.closed.set(v.spot, this.S.t + 600); this.remove(v, 'movedOn'); }
+      if (v.kind !== 'newsstand' && (film || !this.pinned(v.spot)) && (on(v.x, v.z) || on(v.cx, v.cz))) { if (film) this.filmed.add(v.spot); else this.closed.set(v.spot, this.S.t + 600); this.remove(v, 'movedOn'); }
     }
   }
 
+  /** in the line, or on the way to it (dropped from it while still walking over, they came all the same and stood about) */
+  private inLine(v: Vendor, q: Ped): boolean { return q.alive && q.vendor === v.id && (q.state === 'queue' || (q.state === 'free' && q.then === 'queue')); }
   private sell(v: Vendor) {
     const S = this.S, q = v.serving!;
     const good = v.def.goods.length ? v.def.goods[S.rng.int(v.def.goods.length)] : '';
     q.carry = good.split('.')[1] ?? good; q.carryUntil = S.t + S.rng.range(25, 60); q.buyCd = S.t + 600;
     q.vendor = undefined; q.timer = 0; // back to walking next step
-    v.queue = v.queue.filter((x) => x !== q && x.alive && x.state === 'queue');
+    v.queue = v.queue.filter((x) => x !== q && this.inLine(v, x));
     v.serving = null; v.state = 'open'; this.sales++;
     S.emit('vendorServed', { id: v.id, kind: v.kind, pedId: q.id, good });
     // the rest shuffle up
@@ -439,6 +505,11 @@ export class Vendors {
     return [tmp[0] - tmp[3] * kerb * l, tmp[1] + tmp[2] * kerb * l];
   }
   private queueSlot(v: Vendor, i: number): [number, number] {
+    if (v.cart) { // where there's room to get by behind them: the first before the cart, the others in a line along it. Else at the cart's end
+      const net = this.S.net, E = net.g.walkEdges[v.edge], wall = E.side > 0 ? net.walkHi[v.edge] : -net.walkLo[v.edge], lat = v.kl - PROP_W[v.def.prop!] / 2 - 0.55;
+      return wall + lat - 0.3 >= 1.3 ? this.onStallSidewalk(v, i * 0.85, lat) : this.onStallSidewalk(v, (v.kind === 'newsstand' ? 1.7 : 1.3) + i * 0.85, Math.max(0, v.kl - 0.5));
+    }
+    if (v.front) { const k = i ? 0.75 : -0.25; return [v.front.x + v.front.ax * k, v.front.z + v.front.az * k]; } // (side by side at the counter)
     return this.onStallSidewalk(v, 1.3 + i * 0.85, Math.max(0, v.kl - 0.5));
   }
   private placeQueue(v: Vendor) {
@@ -465,8 +536,9 @@ export class Vendors {
     const S = this.S, h = S.minute / 60;
     for (const v of this.list.values()) {
       if (v.state !== 'open' && v.state !== 'serving') continue;
-      if (v.kind === 'monte') continue;
+      if (v.kind === 'monte' || v.front === null) continue;
       if (v.queue.length >= v.def.queue) continue;
+      if (S.cut) { const [x, z] = this.queueSlot(v, v.queue.length); if (inCut(S, x, z, 0.5)) continue; } // (the line would stand in a cutscene's shot)
       const rush = v.kind === 'coffee_cart' ? (h >= 6 && h < 9 ? 3 : 1) : (h >= 11.5 && h < 14 ? 2.5 : h >= 17 && h < 19 ? 1.6 : 1);
       S.pGrid.query(v.x, v.z, 7, (i) => {
         if (v.queue.length >= v.def.queue) return;
@@ -501,14 +573,16 @@ export class Vendors {
     for (const q of v.watchers) if (q.state === 'watch') q.yaw = Math.atan2(-(v.cx - q.x), -(v.cz - q.z));
   }
 
+  /** shooting around here that people still keep away from */
+  private shotNear(x: number, z: number): { x: number; z: number } | null { for (const q of this.S.react?.scares ?? []) if (hyp(q.x - x, q.z - z) < 110) return q; return null; }
   /** Police near unlicensed trade: peddlers pack up and move on; monte crews bolt. */
   private copCheck(v: Vendor) {
     if (v.licensed) return;
     const S = this.S, R = v.kind === 'monte' ? 25 : 15;
     const lookout = v.kind === 'monte' ? v.crew[v.crew.length - 1] ?? v.ped! : v.ped!;
-    const cop = this.copNear(lookout.x, lookout.z, R);
+    const shot = v.kind === 'monte' ? this.shotNear(v.cx, v.cz) : null, cop = shot ?? this.copNear(lookout.x, lookout.z, R); // (shots: the game is over, and they run from those)
     // a peddler only packs up when the cop lingers (a passing beat cop sometimes looks the other way)
-    if (!cop || !S.rng.chance(v.kind === 'monte' ? 0.02 : 0.08)) return; // ~0.6 s for the lookout to call it
+    if (!cop || (!shot && !S.rng.chance(v.kind === 'monte' ? 0.02 : 0.08))) return; // ~0.6 s for the lookout to call it
     const c = cop as { x: number; z: number };
     if (v.kind === 'monte') {
       this.scatters++;
@@ -552,7 +626,7 @@ export class Vendors {
       }
       for (const q of v.queue) if (q.alive) { q.vendor = undefined; if (q.state === 'queue') q.timer = 0; }
       v.queue = []; v.serving = null;
-      if (v.ped.nerve > 0.5 || (v.def.prop && S.rng.chance(0.5))) { // duck behind the cart
+      if (v.front !== undefined || v.ped.nerve > 0.5 || (v.def.prop && S.rng.chance(0.5))) { // duck behind the cart
         v.state = 'cower'; v.timer = S.rng.range(8, 16); v.ped.state = 'cower';
         v.ped.x = v.x + (v.x - v.cx) * 0.3; v.ped.z = v.z + (v.z - v.cz) * 0.3;
         S.emit('vendorCower', { id: v.id });

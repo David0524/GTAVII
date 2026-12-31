@@ -89,3 +89,10 @@ test('user rule: no child characters exist or spawn; the defensive guard still h
   assert.ok(!r.g.bodies.list.has('ped_kid'));
   assert.equal(r.g.health.get('ped_kid').injuries[0], 'unknown', 'never registered in health');
 });
+
+test('bodies: found after a change of lead, the killing is still the one who did it, and is waiting for her when she is back', () => {
+  const r = rig('char.delphine_moore'), g = r.g as unknown as { swapLead(a: string, b: string, id: string): void }; kill(r, 'v1', 20, -20); const id = r.g.bodies.list.get('v1')!.killer!;
+  g.swapLead('char.delphine_moore', 'char.nick_varelas', id); assert.equal(r.g.bodies.list.get('v1')!.killer, `${id}@char.delphine_moore`); r.step(DISCOVERY.empty + 30, 1);
+  const rep = () => r.g.policeSys.reports.find((x) => x.kinds.includes('homicide')); assert.equal(rep()?.perp, `${id}@char.delphine_moore`);
+  g.swapLead('char.nick_varelas', 'char.delphine_moore', id); assert.equal(rep()?.perp, id);
+});

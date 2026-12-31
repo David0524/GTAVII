@@ -1,0 +1,17 @@
+Story run: missions 7 to 7, seed 1974. Jumps, clock changes and rigged fights are the bot's; see the script's header.
+
+| t (s) | step | result | notes | errors | MB |
+|---|---|---|---|---|---|
+| 110 | New Game to play | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} | Failed to load resource: the server responded with a status of 404 (Not Found); Failed to load resource: the server responded with a status of 404 (Not Found); Failed to load resource: the server responded with a status of 404 (Not Found) | 2877 |
+| 314 | M7 yes begins | PASS | CLOCK set by the bot, 1974-06-21 20:16 to 1974-07-01 16:05; waypoint on the map; to its start: WALKED 762 m in 179 game s; available, act 1, 1974-07-01; NOT played before it, closed with their pay, things and flags: 5,1,3,2,4,6 |  | 3790 |
+| 373 | M7.o1 dialogue: Talk to Prentiss by the elevator | PASS | HUD "Walk up Broadway with Mayhew"; WALKED in 32 m in 9 game s; in by the door ("Go in"); the scene waited; walked up from 2 m; char.vic_prentiss 2 m, char.walter_hollis 1.5 m; room corwin_lobby (interior.corwin_lobby): 96 m2, 10 places, 0 m above the street;  [23 game s] |  | 3720 |
+| 657 | M7.o2 goto: Dinner at Ma's, Penn South | PASS | to loc.penn_south: WALKED 962 m in 249 game s; HUD "Go into Carmen's apartment" [255 game s] |  | 3917 |
+| 752 | M7.o2b dialogue: Go up to Ma's apartment for dinner | PASS | HUD "Go into Carmen's apartment"; WALKED in 79 m in 19 game s; in by the door ("Go in"); to them by the stairs; char.carmen_arce 2.2 m, npc.penn_south_neighbor 1.7 m; room home_dining (interior.carmen_apartment): 16 m2, 3 places, 10.9 m above the street;  [55 game s] |  | 4000 |
+| 791 | M7.o3 dialogue: Sit down. Eat. Talk to Ma | PASS | char.carmen_arce 2.2 m; room home_dining (interior.carmen_apartment): 16 m2, 3 places, 10.9 m above the street;  [8 game s] |  | 3532 |
+| 988 | M7.o4 enter_interior: Find Mayhew: station house, W 31st | PASS | to interior.station_house_desk: WALKED in 545 m in 143 game s; up on foot; in by the door ("Go in"); HUD "Ask Kearney at the front desk" [168 game s] |  | 3632 |
+| 1028 | M7.o5 dialogue: Ask Kearney at the front desk | PASS | HUD "Ask Kearney at the front desk"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 5 m; char.pat_kearney 1.4 m; room precinct_front (interior.station_house_desk): 83 m2, 19 places, 0 m above the street;  [19 game s] |  | 3601 |
+| 1069 | M7.o6 enter_interior: The Shamrock Rail, 31st & Eighth | PASS | to interior.shamrock_rail: WALKED in 84 m in 21 game s; in by the door ("Go in"); HUD "Tell Mayhew yes" [31 game s] |  | 3719 |
+| 1308 | M7.o7 cutscene: m07_yes | PASS | watched to the end, 6 of 6 shots photographed, 37 s long |  | 3933 |
+| 1313 | M7.o7 dialogue: Tell Mayhew yes | PASS | HUD "Tell Mayhew yes"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 8 m; played as a cutscene |  | 3937 |
+| 1345 | M7.o8 dialogue: Talk to Mayhew again at the bar | PASS | char.carl_mayhew 2.7 m; room shop (interior.shamrock_rail): 77 m2, 13 places, 0 m above the street;  [3 game s] |  | 4056 |
+| 1353 | M7 yes ends | PASS | PLAYED; the clock was set by the bot at its start; 0 of 24 lines with somebody in the wrong place; before anyone has looked at the pictures; {"status":"done","act":1} |  | 4085 |

@@ -152,7 +152,7 @@ export const LEADS: LeadProfile[] = [
     aim: { revolver: 1.15, pistol: 1.15, long: 1.6, auto: 1.3, default: 1.15 }, recoilControl: 1.05, reloadSpeed: 0.95,
     melee: { damage: 1.15, speed: 1.3, parryWindow: 0.22, dodgeIframes: 0.32 }, sprint: 1.12, evasion: 0.42, bribeSkill: 0.05, hiresMuscle: false, regenCeiling: 0.6,
     skills: { stamina: 80, strength: 55, shooting: 50, driving: 30, stealth: 85, lockwork: 40 }, crowdCover: 0.9, perception: 0.9, abilities: ['evidence', 'disappear'],
-    startMoney: 2500, startItems: [{ id: 'item.knife', qty: 1 }, { id: 'item.snub', qty: 1 }, { id: 'item.ammo_38', qty: 10 }, { id: 'item.handbag', qty: 1 }, { id: 'item.film_pack', qty: 1 }, { id: 'item.bandage', qty: 1 }], // narrative canon: razor + the Halvorsen .38 Pocketbook in her handbag from M6 (M27 hands it to her as the player weapon)
+    startMoney: 2500, startItems: [{ id: 'item.knife', qty: 1 }, { id: 'item.snub', qty: 1 }, { id: 'item.ammo_38', qty: 10 }, { id: 'item.handbag', qty: 1 }, { id: 'item.film_pack', qty: 1 }, { id: 'item.bandage', qty: 2 }], // narrative canon: razor + the Halvorsen .38 Pocketbook in her handbag from M6 (M27 hands it to her as the player weapon)
     startOutfits: ['outfit.delphine_strip', 'outfit.delphine_day'], home: 'loc.arden_hotel', homeAt: [-860, -1180],
   },
   {
