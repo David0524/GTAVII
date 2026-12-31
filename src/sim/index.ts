@@ -356,12 +356,13 @@ export class Simulation {
     S.focus.x = focus.x; S.focus.z = focus.z;
     const jump = !this.started || hyp(focus.x - this.lastFocus.x, focus.z - this.lastFocus.z) > 150;
     this.lastFocus = { x: focus.x, z: focus.z };
-    if (jump) { this.clockAndWeather(); /* (this hour's crowd, not the one from before the jump) */ resetStepTimes(); this.clearFar(); this.started = true; rebuildOcc(S); spawnVehicles(S, 1000, true); spawnPeds(S, 1000, true); evictFromSolids(S); }
+    if (jump) { this.clockAndWeather(); /* (this hour's crowd, not the one from before the jump) */ resetStepTimes(); this.clearFar(); this.started = true; rebuildOcc(S); spawnVehicles(S, 1000, true); spawnPeds(S, 1000, true); evictFromSolids(S); this.spread(8); }
     this.acc += Math.min(dt, 0.25);
     let steps = 0;
     const DT = this.dt;
     this.standing(Math.min(dt, 0.25));
     while (this.acc >= DT && steps < 6) { this.step(DT); this.acc -= DT; steps++; }
+    if (jump) this.spread(6); // (and the ones the street's own scenes have set down since)
     if (steps === 6) this.acc = 0;
     this.writeViews(this.acc / DT);
     if (this.occ?.shown().length) { const v = S.view; this.occ.wet = S.weather === 'rain'; this.occ.update(Math.min(dt, 0.25), this.calDay * 1440 + this.minute, this.calWeekday, v ? { x: v.x, y: this.camY, z: v.z, dx: v.dx, dz: v.dz } : { x: focus.x, z: focus.z }); }
@@ -1272,6 +1273,8 @@ export class Simulation {
     if (now.length === was.length && now.every((c, i) => Math.abs(c.x - was[i].x) < 0.15 && Math.abs(c.z - was[i].z) < 0.15 && Math.abs(c.yaw - was[i].yaw) < 0.05)) return;
     S.standCars = now.map((c) => ({ ...c })); this.applyObstacles(); S.shutWalks = walkBlocks(S, S.standCars);
   }
+  /** a street just filled: people are set down by chance, some half inside each other, and drift apart over the next steps. With the clock stopped for a picture they never did: apart at once. */
+  private spread(passes: number): void { const S = this.core; for (let k = 0; k < passes; k++) { buildGrids(S); separatePeds(S); } for (const p of S.peds) { p.px = p.x; p.pz = p.z; } }
   private hydrantObs: { x: number; z: number; r: number }[] = [];
   private clockAndWeather(): void { const S = this.core; S.minute = this.minute; S.weather = this.weather; S.rain = this.rainLevel ?? (this.weather === 'rain' ? 0.7 : 0); S.reg.weather = S.rain > 0.15 ? 'rain' : this.weather === 'rain' ? 'overcast' : this.weather; }
   setClock(minutesSinceMidnight: number): void { this.minute = ((minutesSinceMidnight % 1440) + 1440) % 1440; }

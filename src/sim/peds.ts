@@ -1256,7 +1256,14 @@ function cutEscape(S: SimCore, node: number, via: number): boolean {
 const goRound = (S: SimCore, p: Ped) => (x: number, z: number, legs: number[], s: number) => { void S; p.toEdge = p.edge; p.toS = s; p.legs = legs; p.jaywalking = true; p.onRoad = false; goFree(p, x, z, 'attach'); };
 /** (standingCars.ts) */
 export function outFromUnderCars(S: SimCore, dt: number) {
-  stepOut(S, dt, (x, z) => kerbside(S, x, z) && !inSolid(S, x, z), (p, mx, mz) => nudge(S, p, mx, mz), (p, x, z) => { if (p.spot >= 0 && S.spotOwner[p.spot] === p.id) S.spotOwner[p.spot] = -1; p.spot = -1; p.goalSpot = -1; p.legs = null; p.jaywalking = false; p.toEdge = p.edge; p.toS = p.s; goFree(p, x, z, 'attach'); });
+  stepOut(S, dt, (p, x, z) => { const E = S.net.g.walkEdges[p.edge], q = projectOnPoly(E.pts, x, z); if (E.kind === WalkKind.Sidewalk) { sampleAt(E.pts, S.net.walkCum[p.edge], q.s, tmp); const lat = (z - tmp[1]) * tmp[2] - (x - tmp[0]) * tmp[3]; if (lat < S.net.walkLo[p.edge] - 0.05 || lat > S.net.walkHi[p.edge] + 0.05) return false; /* (past the edge of the walking strip they'd be set back, into the car again) */ } return kerbside(S, x, z) && !inSolid(S, x, z); }, (p, mx, mz) => nudge(S, p, mx, mz), (p, x, z, leaving) => {
+    const E = S.net.g.walkEdges[p.edge], to = projectOnPoly(E.pts, x, z).s, along = E.kind === WalkKind.Sidewalk && Math.abs(to - p.s) > 0.2; if (leaving && !along) return false;
+    if (p.spot >= 0 && S.spotOwner[p.spot] === p.id) S.spotOwner[p.spot] = -1; p.spot = -1; p.goalSpot = -1; p.legs = null; p.jaywalking = false;
+    if (along) { // (on along the sidewalk, away from it: a push across, back in, was what the walkers' own spacing made of it)
+      p.state = 'walk'; p.then = ''; p.s += Math.sign(to - p.s) * Math.min(Math.abs(to - p.s), 1.4 * dt); if (!p.goal) p.dir = to > p.s ? 1 : -1; p.v = 1.2; placeOnEdge(S, p); return true;
+    }
+    p.toEdge = p.edge; p.toS = to; goFree(p, x, z, 'attach'); return true;
+  });
 }
 function cutPause(S: SimCore, p: Ped, fx: number, fz: number) {
   const g = S.net.g;
@@ -1281,7 +1288,9 @@ const sliceBox = new WeakMap<object, { minX: number; maxX: number; minZ: number;
 function windowShop(S: SimCore, p: Ped) {
   if (p.goal || p.onRoad || p.cop || p.cop2 || p.castId || p.scriptId || p.vendor || p.carry || p.mate !== undefined || p.mates || p.jaywalking) return;
   const h = S.minute / 60; if (h < 10 || h >= 20 || (h >= 16.5 && h < 18 && p.arch.behaviour === 'commuter')) return;
-  const g = S.net.g;
+  const g = S.net.g, E = g.walkEdges[p.edge];
+  // only someone already walking along the glass, and not in a squeeze: people held up beside a window stopped to look at it, in the middle of the sidewalk, and plugged it for fifty others (Herald, 17:30)
+  if (p.jamT > 0.3 || p.v < 0.5 || (E.side > 0 ? S.net.walkHi[p.edge] - p.lat : p.lat - S.net.walkLo[p.edge]) > 0.8) return;
   let m = shopSpots.get(g); if (!m) { m = new Map(); g.spots.forEach((q, i) => { if (q.kind === SpotKind.Storefront) { const l = m!.get(q.edge) ?? []; l.push(i); m!.set(q.edge, l); } }); shopSpots.set(g, m); }
   const list = m.get(p.edge); if (!list) return;
   for (const i of list) {
@@ -1289,7 +1298,7 @@ function windowShop(S: SimCore, p: Ped) {
     if (q.s < 5 || q.s > S.net.walkLen[p.edge] - 5 || Math.abs(q.s - p.s) > 1.5 || hyp(q.x - p.x, q.z - p.z) > 2.4 || (S.spotOwner[i] ?? -1) >= 0) continue;
     let A = sliceBox.get(S); if (A === undefined) { A = S.reg.areas.resolve('madison square') ?? null; sliceBox.set(S, A); }
     const slice = !!A && q.x >= A.minX && q.x <= A.maxX && q.z >= A.minZ && q.z <= A.maxZ; // (the Madison Square slice's shopfronts: Ladies' Mile browsing)
-    if (!S.rng.chance((h >= 12 && h < 14 || h >= 15 && h < 17 ? 0.08 : 0.05) * (slice ? 1.8 : 1))) return; // (about one person in 15 on a shopping block at 15:00)
+    if (!S.rng.chance((h >= 12 && h < 14 || h >= 15 && h < 17 ? 0.26 : 0.16) * (slice ? 1.8 : 1))) return; // (about one person in 15 on a shopping block at 15:00)
     p.state = 'act'; p.actName = 'windowShop'; p.actPrev = 'walk'; p.timer = S.rng.range(4, 11); p.v = 0;
     p.faceYaw = Math.atan2(-(q.x - p.x), -(q.z - p.z)); // (facing the glass: turned to over the first moments, stepAct)
     S.emit('windowShop', { id: p.id, x: p.x, z: p.z, spot: i, bay: S.shopBay?.(i) ?? '', unit: S.shopUnit?.(i) ?? '' }); // (bay: exteriors' / interiors' shopfront id, when they've given the table)
