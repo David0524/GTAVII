@@ -49,10 +49,22 @@ any front, E 38th-40th St|Madison Avenue, a front without a sign|delicatessen|as
 900036|296 Fifth Avenue|china figures|assumed|THE CHINA SPANIEL|HE SITS. HE STAYS. $6|09:00-17:30|mon-sat|
 900038|314 Fifth Avenue|pizza|later|THE LEANING SLICE|SLICE 40¢ · EAT IT STANDING|10:00-21:00|daily|Fifth 32
 2835|321 Fifth Avenue|umbrellas|assumed|THE DRY SPELL|BUY IT BEFORE IT RAINS|09:30-18:00|mon-sat|
+2834|323-325 Fifth Avenue, first of three fronts|sweaters|assumed|MOTH DIVIDENDS|WOOL IN AUGUST / YOU'LL SEE|09:30-18:00|mon-sat|
+2834|323-325 Fifth Avenue, second of three fronts|shoes|assumed|HALF SIZE OFF|THEY STRETCH / SO DO WE|09:30-18:00|mon-sat|
+2834|323-325 Fifth Avenue, third of three fronts|notions|assumed|NO BIG IDEAS|BUTTONS · PINS / SMALL THINGS|09:00-17:30|mon-sat|
 900068|329 Fifth Avenue|Oriental rugs|assumed|THE COMBED FRINGE|WE COMB THEM. EVERY MORNING|09:30-18:00|mon-sat|
 4130|335-339 Fifth Avenue, E 33rd St|souvenirs|assumed|LOOK UP GIFTS|THE BUILDING, IN EIGHT SIZES|09:00-21:00|daily|
 190|1-3 East 35th Street|buttons and trimmings|assumed|POPPED OFF BUTTONS|ONE MISSING? WE HAVE IT|09:00-17:30|mon-sat|
 3137|373 Fifth Avenue, E 35th St|coffee shop|assumed|THE ELEVEN O'CLOCK|COFFEE 20¢ · SOMETHING WITH IT 35¢|06:30-19:00|mon-sat|Fifth 35
+1556|375 Fifth Avenue|shirts|assumed|OFF HIS BACK|SHIRTS / HE HAS OTHERS|09:30-18:00|mon-sat|
+1925|377 Fifth Avenue|handbags|assumed|NOTHING IN IT|HANDBAGS / LOOK INSIDE|09:30-18:00|mon-sat|
+662|379 Fifth Avenue|fabrics, by the yard and remnants|assumed|SHORT MEASURE|BY THE YARD / OR NEARLY|09:30-18:00|mon-sat|
+1441|384 Fifth Avenue, black band two stories up|records and tapes|assumed|SKIPS A LITTLE|RECORDS · TAPES / SO DOES LIFE|10:00-19:00|mon-sat|
+940064|406 Fifth Avenue, W 37th St, white corner store|curtains|assumed|NO PEEKING|CURTAINS / ALL LENGTHS|09:30-18:00|mon-sat|
+1364|385 Fifth Avenue, E 36th St, the corner|luggage|assumed|LOST IN TRENTON|BAGS THAT GET THERE / YOU MIGHT NOT|09:30-18:00|mon-sat|
+1623|381-385 Fifth Avenue, white modern front|umbrellas|assumed|LEFT IN CAB|BUY TWO / LEAVE ONE|09:30-18:00|mon-sat|
+1036|381-385 Fifth Avenue, dark iron front|lamps and shades|assumed|ONE BULB SHORT|LAMPS · SHADES / BULBS EXTRA|09:30-18:00|mon-sat|
+1364|385 Fifth Avenue, over the bronze house door|office building (Lisle & Associates, 11th floor)|assumed|PROBITY BLDG|OFFICES|08:00-18:00|mon-fri|
 4102|6-8 East 37th Street|lamps|assumed|SHADES STRAIGHTENED|WHILE YOU HOLD THE LAMP|09:30-18:00|mon-sat|
 3947|16-18 East 30th Street|giftware importer|assumed|CRATE OF BELLS|TO THE TRADE · EVERY ONE RINGS|09:00-17:00|mon-fri|
 4080|273 Fifth Avenue|silverplate|assumed|SILVER PLATITUDES|TRAYS · CUPS · CONGRATULATIONS|09:30-17:30|mon-sat|
@@ -141,7 +153,8 @@ words = lambda n: " ".join(re.findall(r"[a-z0-9]+", n.lower())[:3])
 near = {words(n): n for n in have if len(words(n).split()) > 1}
 err += [f"too near: {n} / {near[words(n)]}" for n in seen if n != "CHOCK FULL O' NERVES" and words(n) in near]
 err += [f"like: {n} / {m[0]}" for n in seen if n != "CHOCK FULL O' NERVES" for m in [difflib.get_close_matches(n.lower(), have, 1, 0.8)] if m]
-err += [f"map id twice: {i}" for i in set(ids) if ids.count(i) > 1]
+TWICE = {2834, 1364}  # one house, several fronts (exteriors 6, 30 Dec)
+err += [f"map id twice: {i}" for i in set(ids) - TWICE if ids.count(i) > 1]
 err += [f"long: {x['sign']} / {x['window']}" for x in shops if len(x["sign"]) > 21 or len(x["window"]) > 36]
 gaps = []
 for av, (a, b) in END.items():
@@ -158,4 +171,4 @@ md += ["## Something to eat", ""] + [f"- **{av} Avenue, {a}th to {b}th Street:**
 md = "\n".join(md)
 if "--check" in sys.argv: err += [f"{p.name} is out of date" for p, t in ((F, out), (P, md)) if not p.exists() or p.read_text() != t]
 elif not err: F.write_text(out); P.write_text(md)
-print(*err, sep="\n"); print(f"east: {len(shops)} shops for {len(ids)} houses, {sum(bool(x.get('food')) for x in shops)} with food; {gaps}; {len(err)} errors"); sys.exit(bool(err))
+print(*err, sep="\n"); print(f"east: {len(shops)} shops for {len(set(ids))} houses, {sum(bool(x.get('food')) for x in shops)} with food; {gaps}; {len(err)} errors"); sys.exit(bool(err))

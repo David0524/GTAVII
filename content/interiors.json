@@ -180,7 +180,7 @@
     },
     {
       "id": "interior.lisle_office",
-      "address": "5th Ave & W 36th St, west side",
+      "address": "5th Ave & W 36th St, east side",
       "facade": "avenue",
       "name": "Lisle & Associates, 11th floor",
       "kind": "shop",
@@ -192,12 +192,12 @@
         "Marjorie's outer office",
         "Lisle's office",
         "ledger cabinet",
-        "freight stairs to W 37th St"
+        "freight stairs to E 36th St"
       ]
     },
     {
       "id": "interior.bank_branch",
-      "address": "5th Ave & W 34th St, east side",
+      "address": "5th Ave & W 34th St, west side",
       "facade": "avenue",
       "name": "Ashgrove Trust, 34th St branch",
       "kind": "shop",
@@ -273,7 +273,7 @@
     },
     {
       "id": "interior.carriers_garage",
-      "address": "W 38th St & 9th Ave, NW corner",
+      "address": "W 38th St & 9th Ave, NE corner",
       "facade": "street",
       "name": "Seventh Avenue Carriers' Association garage",
       "kind": "shop",

@@ -298,7 +298,7 @@
     },
     {
       "type": "essential_died",
-      "note": "Shown as '<Name> died'. Retry from checkpoint; offer a skip after repeated failures."
+      "note": "Nobody dies: the card says 'Mrs. Pruitt got hurt' (o2b hurtText, missions 3, 30 Dec). Retry from checkpoint; offer a skip after repeated failures."
     }
   ],
   "checkpoints": [

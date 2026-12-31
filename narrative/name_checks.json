@@ -7232,6 +7232,102 @@
    "link": "",
    "query": "\"Good Cry\" New York, any trade",
    "query2": "\"Good Cry\" onions brand farm growers"
+  },
+  {
+   "name": "MOTH DIVIDENDS",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Moth Dividends\" New York, any trade",
+   "query2": "\"Moth Dividends\" sweaters knitwear shop"
+  },
+  {
+   "name": "HALF SIZE OFF",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Half Size Off\" New York, any trade",
+   "query2": "\"Half Size Off\" shoe store name"
+  },
+  {
+   "name": "NO BIG IDEAS",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"No Big Ideas\" New York, any trade",
+   "query2": "\"No Big Ideas\" notions sewing buttons shop"
+  },
+  {
+   "name": "LOST IN TRENTON",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Lost in Trenton\" New York, any trade",
+   "query2": "\"Lost in Trenton\" luggage store OR band OR brand"
+  },
+  {
+   "name": "LEFT IN CAB",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Left in Cab\" New York, any trade",
+   "query2": "\"Left in Cab\" umbrellas shop"
+  },
+  {
+   "name": "ONE BULB SHORT",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"One Bulb Short\" New York, any trade",
+   "query2": "\"One Bulb Short\" lamps lighting store"
+  },
+  {
+   "name": "PROBITY BLDG",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Probity Building\" OR \"Probity Bldg\" New York Fifth Avenue office building",
+   "query2": "\"Probity Building\" law offices real estate"
+  },
+  {
+   "name": "OFF HIS BACK",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Off His Back\" New York, any trade",
+   "query2": "\"Off His Back\" shirts store"
+  },
+  {
+   "name": "NOTHING IN IT",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Nothing In It\" New York, any trade",
+   "query2": "\"Nothing In It\" handbags shop"
+  },
+  {
+   "name": "SHORT MEASURE",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Short Measure\" New York, any trade",
+   "query2": "\"Short Measure\" fabric store"
+  },
+  {
+   "name": "SKIPS A LITTLE",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Skips a Little\" New York, any trade",
+   "query2": "\"Skips a Little\" record store OR label"
+  },
+  {
+   "name": "NO PEEKING",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"No Peeking\" New York, any trade",
+   "query2": "\"No Peeking\" curtains window treatments store"
   }
  ]
 }
