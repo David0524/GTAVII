@@ -1,5 +1,22 @@
 # Blind tests
 
+## Where every piece stands (0 computer-made, 100 photograph; photographs of the same things get 93 to 99)
+
+| piece | date | score | version | whose |
+| --- | --- | --- | --- | --- |
+| house by night | 31 Dec | 22 | join8, exteriors-herald ac4dc6d8b and newer | exteriors 2 |
+| road, wet | 31 Dec | 18 | join9, streets 50420983c, weather 4589d276d | streets, weather |
+| road, dry | 31 Dec | 15 | join8, streets eb78fae7d | streets |
+| trees | 31 Dec | 14 | join8, vegetation 6ae1773d7 | vegetation |
+| shop front | 31 Dec | 8 | join8, madison 833f3064c | exteriors 1, interiors |
+| car | 31 Dec | 6 | join9, vehicles 1f994e0b4 | vehicles |
+| house by day | 31 Dec | 6 | join8, madison 833f3064c | exteriors 1 |
+| people | 31 Dec | 4 | join8, crowd 854efbbe4 | crowd, characters |
+| whole pictures | 31 Dec | 5 of 5 found at once | rain, McAlpin (nearest), W 34th, park, W 23rd | all |
+
+A new line for every new test, the old ones stay. Now and then one of our older pictures goes along, to see that the scale stays the same.
+Priorities (oversight, 31 December): 1 near road, 2 people, 3 mirrored surroundings with the house by day.
+
 Rules (oversight and look critic, 31 December). Whole pictures: ours hidden among photographs of streets, a NEW helper each time who knows nothing; a pass is a picture taken for a
 photograph, or found out only by searching. Single things: crops of one road, house, car, person, tree, shop among photographs of the same thing; the helper gives each a number from 0
 (computer-made) to 100 (photograph), so that every chat sees its own number move. Film and sensor grain, lens blur and compression don't count, for or against, and are never added to
