@@ -258,14 +258,14 @@ export function navyNotPurple(hex: string): string {
 /** What nobody goes out in, sellers included: a short skirt, shoes one doesn't see */
 function decent(o: Outfit, seed: number, male: boolean, age: number) {
   // shoes the colour of the skin over them look like bare feet from across the street (oversight, 30 Dec): such a pair is black. (The body's seed is this one's: every caller mixes it so)
-  const s = o.shoes, who = generateAppearance((seed ^ 0x5bd1e995) >>> 0);
+  const s = o.shoes, who = generateAppearance((seed ^ 0x5bd1e995) >>> 0), bare = o.bottom.kind === 'skirt' || o.bottom.kind === 'shorts';
   // a skirt ends below the knee: a woman of fifty, 1.75 m, in a short dress on a hotel's sofa could be taken for a girl from the side (integration, 30 Dec)
   if (!male && o.bottom.kind === 'skirt' && o.bottom.length < 0.11) o.bottom = { ...o.bottom, length: 0.11 + ((seed >>> 9) % 64) / 1000 };
   // a long coat hangs on the small like a borrowed one, and makes a youth of them from behind (the board of 31 Dec)
   if (who.stature < 1.7 && /raincoat|trench|overcoat/.test(o.outer?.kind ?? '')) o.outer = null;
   { const t = hexToLab(who.skin.tone), q = hexToLab(s.color), d = Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]); if (d < 18) s.color = LEATHER.black;
     // thin straps show less than a shoe: tan sandals on a fair foot were a bare foot
-    if (s.kind === 'sandal' && d < 45) Object.assign(s, { kind: male ? 'loafer' : o.bottom.kind === 'skirt' && age < 60 ? 'pump' : 'slipOn', color: t[0] < 45 ? LEATHER.white : LEATHER.brown, color2: '#2a2018', sole: 0.01, heel: male ? 0.024 : o.bottom.kind === 'skirt' && age < 60 ? 0.05 : 0.02, strap: false }); }
+    if (s.kind === 'sandal' && d < 45) Object.assign(s, { kind: male ? 'loafer' : bare && age < 60 ? 'pump' : 'slipOn', color: t[0] < 45 ? LEATHER.white : LEATHER.brown, color2: '#2a2018', sole: 0.01, heel: male ? 0.024 : bare && age < 60 ? 0.05 : 0.02, strap: false }); }
 }
 /**
  * Everyday 1974: one loud outfit in ten at most, and then one loud piece with quiet ones; half of the shirts that give up their colour
