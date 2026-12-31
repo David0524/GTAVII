@@ -66,12 +66,31 @@
   "footprint": null,
   "use": "Seminary: chapel, halls and dormitories",
   "front": {
-   "west21st": "A continuous Gothic range of dark red brick with brownstone trim and slate roofs, about three stories with gables and chimneys, the square chapel tower rising near the middle (from the 1970 report)."
+   "west21st": "Long low wall of dark red brick with brownstone bands and window frames: a cellar row and three rows of windows with stone crossbars, then a line of steep brick gables with small windows, one after another; slate roof; tall brick chimneys in groups with stone caps; flat buttresses between the windows.",
+   "chapel": "Orange-red brick gable to the south, an eight-sided brick turret at each side, one great pointed window in stone, a deep pointed doorway with two bronze doors under a carved panel, up a flight of steps.",
+   "tower": "Square, orange-red brick with brownstone; two tall pointed openings side by side on each side of the bell floor, with tracery and louvers; a battlement edge on small stone brackets; four eight-sided brownstone corner turrets with pointed caps."
   },
   "sides": null,
   "shops1974": [],
   "changes": "",
-  "photos": [],
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#710335f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710335f-a",
+    "date": "1928",
+    "shows": "The north range along W 21st from Ninth Avenue, with the bell tower behind; the old library at the corner in front (gone since about 1960)",
+    "rights": "study only"
+   },
+   {
+    "link": "https://www.architakes.com/?p=2988",
+    "archive": "ArchiTakes, The Seminary Block of West 20th Street",
+    "callNumber": null,
+    "date": "October 2009",
+    "shows": "Tower from the west, chapel front, west end from Tenth Avenue, buttresses of the range",
+    "rights": "photographer's copyright; study only"
+   }
+  ],
   "records": [
    {
     "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
@@ -81,15 +100,21 @@
    {
     "source": "city footprint record",
     "says": "36.8 m and 23.8 m today"
+   },
+   {
+    "what": "Vertical Access, inspection of tower and turrets: 130-foot bell tower, brick with brownstone, eight-sided corner turrets",
+    "link": "https://vertical-access.com/projects/general-theological-seminary-chapel-turrets-and-tower/",
+    "page": null
    }
   ],
-  "confidence": "D",
+  "confidence": "B",
   "openQuestions": [
    "No 1980s or dated photo of the Gothic buildings was found",
-   "The West Building and faculty houses are on other lots, not in this list"
+   "The West Building and faculty houses are on other lots, not in this list",
+   "Tower height: 161 feet in the report of 1970, 130 feet in two later sources. The measured 36.8 m (121 feet) to the edge fits 130."
   ],
   "verdict": "not compared",
-  "verdictWhy": "The map has buildings of 36.8 and 23.8 m here, without a front of their own yet. No photo was found to count stories; the report's tower is 161 ft (49 m).",
+  "verdictWhy": "The map has buildings of 36.8 and 23.8 m here, without a front of their own yet. No photo was found to count stories; the report's tower is 161 ft (49 m). 36.8 m is the tower alone: see masses/718.json for the parts.",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": null
@@ -245,12 +270,22 @@
   "footprint": null,
   "use": "Seminary dormitories, refectory and gymnasium",
   "front": {
-   "all": "Seminary ranges closing the west end of the quadrangle: brick with brownstone trim and slate roofs, Gothic (1970 report). Hoffman Hall (1899-1900) stands at the northwest corner."
+   "all": "Seminary ranges closing the west end of the quadrangle: brick with brownstone trim and slate roofs, Gothic (1970 report). Hoffman Hall (1899-1900) stands at the northwest corner.",
+   "tenthAvenue": "Red brick, four rows of windows in twos and threes with brown stone bands, green frames in 2009, steep slate roof with small dormers and two broad brick gables, chimneys in rows."
   },
   "sides": null,
   "shops1974": [],
   "changes": "",
-  "photos": [],
+  "photos": [
+   {
+    "link": "https://www.architakes.com/?p=2988",
+    "archive": "ArchiTakes, The Seminary Block of West 20th Street",
+    "callNumber": null,
+    "date": "October 2009",
+    "shows": "Tower from the west, chapel front, west end from Tenth Avenue, buttresses of the range",
+    "rights": "photographer's copyright; study only"
+   }
+  ],
   "records": [
    {
     "source": "Landmarks Preservation Commission, Chelsea Historic District report (1970)",
@@ -263,7 +298,7 @@
     "says": "Built 1895 as a seminary dormitory, Hoffman Hall finished 1899 (seen only as a search summary)"
    }
   ],
-  "confidence": "D",
+  "confidence": "B",
   "openQuestions": [
    "Which of the halls fall inside today's lot 7502 is not proven",
    "No photo of the Tenth Avenue front was found"

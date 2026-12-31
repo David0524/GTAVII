@@ -14538,7 +14538,7 @@
 "ground": "B"
 },
 "record": "721/7501",
-"words": "ninthAvenue: Tall end towers with stacked setbacks and loggias at the top, over the shops. Dark red-brown brick with pale stone trim in a North Italian Romanesque dress: a continuous row of big round arches in the pale stone base, long walls of plain sash windows with many air conditioners, arched windows and corbelled bands near the top, stepped-back roofs.",
+"words": "ninthAvenue: Tall end towers with stacked setbacks and loggias at the top, over the shops. Dark red-brown brick with pale trim in a North Italian Romanesque dress; long walls of plain sash windows, arched windows and corbelled bands near the top, stepped-back roofs. arcade: Base of two floors in **smooth pale gray-white stone, flat, large blocks. No columns, no half columns, no capitals.** Ground floor: a row of equal round arches cut straight into the wall, each filled with a shop window or door, the piers between them about a third of an arch wide; a very thin raised line round each arch. Over every arch one **pair of small round-headed windows** with one thin round shaft between them, here and there a pair closed with stone. At the top a narrow ledge with a row of tiny blocks under it, then the brick begins. On the avenue the arches run the whole front; on W 23rd and W 24th they go round the corner for the length of the end tower only.",
 "blank": [
 "bays",
 "crown"
@@ -14579,7 +14579,7 @@
 ],
 "bays": 12,
 "crown": "parapet",
-"heads": "arched",
+"heads": "hood",
 "wide": true,
 "window": "paired",
 "windowSome": [
@@ -14599,7 +14599,7 @@
 "ground": "B"
 },
 "record": "721/7",
-"words": "west23rd: Dark red-brown brick with pale stone trim in a North Italian Romanesque dress: a continuous row of big round arches in the pale stone base, long walls of plain sash windows with many air conditioners, arched windows and corbelled bands near the top, stepped-back roofs. west24th: The same brick walls behind small front gardens, with round-headed entrance porches. ninthAvenue: See the end towers (lot 7501)."
+"words": "west23rd: Red-brown brick, behind a narrow planted strip with a low iron fence. **No arcade here** (an earlier text of this record said so; the arches seen in the 1980s picture belong to the end tower). Every building has an entrance part four floors high in stripes of red brick and yellow-tan terra cotta: in the middle a tall gabled porch of yellow-tan terra cotta with a round arch on two small carved capitals, a rope molding round the arch, a hanging lamp, two small windows and a row of tiny arches under the gable; at both sides pairs of tall windows in dark, almost black brick with a pale diamond between the floors and two small arches on top; on the fourth floor groups of three round-headed windows with yellow-tan shafts, single ones beside them; a ledge of small arches over it all. Thin yellow-tan upright lines run up the wall above. Other entrances have a round hood on columns. west24th: The same brick walls behind small front gardens, with round-headed entrance porches. ninthAvenue: See the end towers (lot 7501)."
 },
 {
 "id": 953,
@@ -18869,6 +18869,39 @@
 "record": "737/41",
 "words": "west40th: Modern front: mixed red brick on floor 1 under a stone band, blue-glazed brick above, three window bays, plain brick parapet. Dark upper floors over a light base in the 1980s photo. windows: Plain sash with blue-brick soldier sills and lintels. cornice: none; brick parapet. base: Door and two windows. architect: not known; alteration ALT 1306-58.",
 "blank": [
+"ground"
+]
+},
+{
+"id": 3795,
+"address": "346 West 20th Street",
+"street": 20,
+"side": "W",
+"ave": 0,
+"no": 346,
+"storeys": 2,
+"wall": "gray",
+"conf": "B",
+"crown": "parapet",
+"heads": "lintel",
+"height": 11.7,
+"color": "mid gray",
+"shade": "middle",
+"shaped": true,
+"material": "brick",
+"grades": {
+"shape": null,
+"window": null,
+"wall": "B",
+"color": "B",
+"crown": "B",
+"ground": null
+},
+"record": "743/72",
+"words": "west20th: Like a small Greek temple front in brick: two tall floors of gray-brown brick, flat brick pilasters from the ground to the top between the windows, a broad plain white band across the whole width above them, a low flat gable with a white edge. Plain sash windows with pale lintels, taller below. Stone post and iron fence in front.",
+"blank": [
+"bays",
+"window",
 "ground"
 ]
 },
@@ -59405,7 +59438,7 @@
 1712
 ],
 "180 Tenth Avenue: west end of the General Theological Seminary",
-"no description"
+"storeys None"
 ],
 [
 [
@@ -59985,6 +60018,21 @@
 [
 [],
 "413-421 West 39th Street",
+"no game number"
+],
+[
+[
+4853,
+4854,
+4855,
+4856
+],
+"336-344 West 20th Street",
+"a shape of its own: own model"
+],
+[
+[],
+"336 West 20th Street",
 "no game number"
 ],
 [

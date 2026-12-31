@@ -1,5 +1,5 @@
 {
- "note": "Block 718: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "note": "Block 718: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source. The General Theological Seminary, one map building of 36.8 m over everything. 36.8 m is only the bell tower. Meters above the sidewalk, rings in world x, z.",
  "source": "docs/research/buildings/718.json",
  "buildings": [
   {
@@ -113,6 +113,131 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 438,
+   "new": false,
+   "replaces": [
+    438
+   ],
+   "lot": "718/1 (seminary lot)",
+   "name": "General Theological Seminary, north range with chapel and bell tower",
+   "address": "West 21st Street, south side",
+   "built": "1883 to 1931",
+   "storeys": "3 to 4 and a roof floor",
+   "confidence": "B",
+   "outlineFrom": "city footprint record, divided: the chapel is the part that juts south; the tower is the small step in the corner between chapel and range, 7.6 m wide in the outline. Its depth is assumed equal to its width",
+   "heightFrom": "tower: city record 36.8 m, corner points above it about 3.5 m by proportion in two photographs, together about 40 m, which agrees with the 130 feet two sources give (the report of 1970 says 161 feet: does not fit the measured height). Range: 15.8 m, as the city record gives for the like-built west range (map 1357). Chapel: by eye",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "range east of the chapel",
+     "top": 15.8,
+     "ring": [
+      [
+       -1273.7,
+       141.8
+      ],
+      [
+       -1192.9,
+       141.8
+      ],
+      [
+       -1192.9,
+       151.9
+      ],
+      [
+       -1273.7,
+       151.9
+      ],
+      [
+       -1273.7,
+       141.8
+      ]
+     ]
+    },
+    {
+     "id": "range west of the chapel",
+     "top": 15.8,
+     "ring": [
+      [
+       -1314.3,
+       141.8
+      ],
+      [
+       -1273.7,
+       141.8
+      ],
+      [
+       -1273.7,
+       154.3
+      ],
+      [
+       -1314.3,
+       154.3
+      ],
+      [
+       -1314.3,
+       141.8
+      ]
+     ]
+    },
+    {
+     "id": "chapel",
+     "top": 20,
+     "ring": [
+      [
+       -1285,
+       154.3
+      ],
+      [
+       -1273.7,
+       154.3
+      ],
+      [
+       -1273.7,
+       171.6
+      ],
+      [
+       -1285,
+       171.6
+      ],
+      [
+       -1285,
+       154.3
+      ]
+     ]
+    },
+    {
+     "id": "tower",
+     "top": 36.8,
+     "ring": [
+      [
+       -1273.7,
+       146.7
+      ],
+      [
+       -1266.1,
+       146.7
+      ],
+      [
+       -1266.1,
+       154.3
+      ],
+      [
+       -1273.7,
+       154.3
+      ],
+      [
+       -1273.7,
+       146.7
+      ]
+     ]
+    }
+   ],
+   "ready": true,
+   "note": "Tower corner points: four slender eight-sided turrets with pointed caps, about 3.5 m above the edge. Range: slate roof, eaves about 13 m, ridge about 18 m, both assumed. West of x -1304.5 the range is 1.3 m deeper still."
   }
  ],
  "open": []

@@ -1,0 +1,170 @@
+[
+ {
+  "lot": {
+   "1974": "1-743-70",
+   "today": "1-743-70"
+  },
+  "gameId": "4853, 4854, 4855, 4856",
+  "address": "336-344 West 20th Street",
+  "name": "St. Peter's Church",
+  "built": "1836-38",
+  "demolished": null,
+  "heightM": 34.7,
+  "heightSource": "city footprint record",
+  "storeys": "tower; church of one tall floor",
+  "footprint": null,
+  "use": "Episcopal church",
+  "front": {
+   "tower": "Square tower in front of the gable, right at the middle of the church, rough gray-tan stone in small uneven blocks (local schist), darker where wet or shaded; heavier stepped corner buttresses of the same stone. From below: a small pointed door, painted red, up a few steps; a long blank wall; a stone ledge; a tall pointed window in three parts with tracery and small square panes, wooden, painted pale; a band of open zigzag stonework; a square stone panel with a white clock face and black numerals on each side; a ledge; the bell floor with one pointed opening on each side, three parts, pale wooden louvers. **Flat top, a plain thin edge between the buttress heads. No pinnacles, no battlements in 1974:** the wooden corner turrets of 1838 had been taken off before.",
+   "church": "Lower gabled body behind and to both sides of the tower, same gray stone, pointed windows, paired chimney-like stone piers at the front corners. **The wooden porches beside the tower were already gone in 1970.**",
+   "fence": "Black wrought iron fence of about 1790 along the whole front, with high scrolled gates before the tower, a small garden with shrubs and trees behind it."
+  },
+  "sides": "same stone; pointed windows between plain buttresses",
+  "shops1974": [],
+  "changes": "Clock of 1888 on the tower. In the 1980s picture the panel is pale and the clock cannot be read.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00743/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 743 lot 70",
+    "date": "1983-88",
+    "shows": "The tower from the east, trees in leaf before its foot",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://6tocelebrate.org/site/st-peters-church/",
+    "archive": "Historic Districts Council, Six to Celebrate",
+    "callNumber": null,
+    "date": "about 2019",
+    "shows": "Tower, church and iron fence from the east, sharp, in sun",
+    "rights": "photographer's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970, pages 7 and 8",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "7-8"
+   },
+   {
+    "what": "Six to Celebrate: the turrets and porches of wood were lost; the fence is of the 1790s",
+    "link": "https://6tocelebrate.org/site/st-peters-church/",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Whether the clock ran in 1974",
+   "Exact year the corner turrets came off (before the 1980s picture; the report of 1970 says only that the porches had to be removed)"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No front of its own seen in the builders' code yet; the map outlines agree with the city record.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "The pictures are of 1983-88 and about 2019 and agree with the report of 1970, so shape and stone are safe for 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-743-72",
+   "today": "1-743-72"
+  },
+  "gameId": "3795",
+  "address": "346 West 20th Street",
+  "name": "Rectory of St. Peter's, the former chapel",
+  "built": "1831-32",
+  "demolished": null,
+  "heightM": 11.7,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Rectory",
+  "front": {
+   "west20th": "Like a small Greek temple front in brick: two tall floors of gray-brown brick, flat brick pilasters from the ground to the top between the windows, a broad plain white band across the whole width above them, a low flat gable with a white edge. Plain sash windows with pale lintels, taller below. Stone post and iron fence in front."
+  },
+  "sides": "Bare brick, one chimney at the west side",
+  "shops1974": [],
+  "changes": "The report says the brick pilasters stand where columns were planned.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00743/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 743 lot 72",
+    "date": "1983-88",
+    "shows": "Front nearly complete, church at the left edge",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970, pages 7 and 8",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "7-8"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "How many bays: three to be seen, a tree hides the east part"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No front of its own seen in the builders' code yet; the map outlines agree with the city record.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "The pictures are of 1983-88 and about 2019 and agree with the report of 1970, so shape and stone are safe for 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-743-70",
+   "today": "1-743-70"
+  },
+  "gameId": null,
+  "address": "336 West 20th Street",
+  "name": "Parish hall of St. Peter's",
+  "built": "1871, begun 1854",
+  "demolished": null,
+  "heightM": 9.4,
+  "heightSource": "city footprint record",
+  "storeys": 1,
+  "footprint": null,
+  "use": "Parish hall; a theater company used it later (not checked for 1974)",
+  "front": {
+   "west20th": "Red brick with darker stone trim, Victorian Gothic: pointed windows, a steep roof with the gable to the street, small doorways, stepped brick buttresses with sloped caps at the corner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00743/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 743 lot 70",
+    "date": "1983-88",
+    "shows": "Its roof points at the left edge",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://6tocelebrate.org/site/st-peters-church/",
+    "archive": "Historic Districts Council, Six to Celebrate",
+    "callNumber": null,
+    "date": "about 2019",
+    "shows": "Its brick corner and buttresses at the left edge",
+    "rights": "photographer's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Chelsea Historic District designation report, 1970, pages 7 and 8",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0666.pdf",
+    "page": "7-8"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The whole front: only its west corner was seen"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No front of its own seen in the builders' code yet; the map outlines agree with the city record.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "The pictures are of 1983-88 and about 2019 and agree with the report of 1970, so shape and stone are safe for 1974."
+ }
+]

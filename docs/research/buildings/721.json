@@ -15,7 +15,8 @@
   "footprint": null,
   "use": "Apartment houses with shops",
   "front": {
-   "ninthAvenue": "Tall end towers with stacked setbacks and loggias at the top, over the shops. Dark red-brown brick with pale stone trim in a North Italian Romanesque dress: a continuous row of big round arches in the pale stone base, long walls of plain sash windows with many air conditioners, arched windows and corbelled bands near the top, stepped-back roofs."
+   "ninthAvenue": "Tall end towers with stacked setbacks and loggias at the top, over the shops. Dark red-brown brick with pale trim in a North Italian Romanesque dress; long walls of plain sash windows, arched windows and corbelled bands near the top, stepped-back roofs.",
+   "arcade": "Base of two floors in **smooth pale gray-white stone, flat, large blocks. No columns, no half columns, no capitals.** Ground floor: a row of equal round arches cut straight into the wall, each filled with a shop window or door, the piers between them about a third of an arch wide; a very thin raised line round each arch. Over every arch one **pair of small round-headed windows** with one thin round shaft between them, here and there a pair closed with stone. At the top a narrow ledge with a row of tiny blocks under it, then the brick begins. On the avenue the arches run the whole front; on W 23rd and W 24th they go round the corner for the length of the end tower only."
   },
   "sides": null,
   "shops1974": [],
@@ -44,6 +45,14 @@
     "date": "1983-88",
     "shows": "The long walls, seen along the street",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://6tocelebrate.org/site/london-terrace/",
+    "archive": "Historic Districts Council, Six to Celebrate",
+    "callNumber": null,
+    "date": "about 2019",
+    "shows": "The avenue end tower and its arcade, sharp",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [
@@ -83,7 +92,7 @@
   "footprint": null,
   "use": "Apartment houses around a private garden",
   "front": {
-   "west23rd": "Dark red-brown brick with pale stone trim in a North Italian Romanesque dress: a continuous row of big round arches in the pale stone base, long walls of plain sash windows with many air conditioners, arched windows and corbelled bands near the top, stepped-back roofs.",
+   "west23rd": "Red-brown brick, behind a narrow planted strip with a low iron fence. **No arcade here** (an earlier text of this record said so; the arches seen in the 1980s picture belong to the end tower). Every building has an entrance part four floors high in stripes of red brick and yellow-tan terra cotta: in the middle a tall gabled porch of yellow-tan terra cotta with a round arch on two small carved capitals, a rope molding round the arch, a hanging lamp, two small windows and a row of tiny arches under the gable; at both sides pairs of tall windows in dark, almost black brick with a pale diamond between the floors and two small arches on top; on the fourth floor groups of three round-headed windows with yellow-tan shafts, single ones beside them; a ledge of small arches over it all. Thin yellow-tan upright lines run up the wall above. Other entrances have a round hood on columns.",
    "west24th": "The same brick walls behind small front gardens, with round-headed entrance porches.",
    "ninthAvenue": "See the end towers (lot 7501)."
   },
@@ -114,6 +123,14 @@
     "date": "1983-88",
     "shows": "Along the street, the arched base at right",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://forgotten-ny.com/2016/02/london-terrace-chelsea/",
+    "archive": "Forgotten New York",
+    "callNumber": null,
+    "date": "2016",
+    "shows": "W 23rd middle buildings, the entrance at No. 435 straight on, a stone lion",
+    "rights": "photographer's copyright; study only"
    }
   ],
   "records": [
