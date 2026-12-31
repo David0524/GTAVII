@@ -15,6 +15,10 @@
   "texel": 0.05,
   "hash": "2f1d2bbc"
  },
+ "interior.iron_gate": {
+  "texel": 0.05,
+  "hash": "caab48d5"
+ },
  "interior.mcalpin_lobby": {
   "texel": 0.1,
   "hash": "ef1fcd1e"

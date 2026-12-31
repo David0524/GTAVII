@@ -278,7 +278,7 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     k.box(ex - 0.06, topY, z - 0.07, ex + 0.06, topY + 0.13, z + 0.07, CHROME);
     k.box(ex - 0.055, topY + 0.02, z - 0.071, ex + 0.055, topY + 0.11, z - 0.07, tint(M.paper, '#f0ece0'), { occlude: false });   // the napkins showing
     k.cyl(ex + sx * 0.0, topY, z + 0.16, 0.035, 0.11, M.glass, 8, { glass: true }); k.cyl(ex, topY + 0.11, z + 0.16, 0.036, 0.035, CHROME, 8, { r1: 0.012 });   // sugar pourer
-    k.cyl(ex - sx * 0.08, topY, z + 0.26, 0.028, 0.17, KETCH, 8, { r1: 0.012 }); if (h(i, 1) > 0.4) k.cyl(ex - sx * 0.14, topY, z + 0.27, 0.026, 0.15, MUST, 8, { r1: 0.012 });
+    const kept = foodHere(c.unit.id, ex - sx * 0.11, z + 0.265, 0.07); if (!kept) k.cyl(ex - sx * 0.08, topY, z + 0.26, 0.028, 0.17, KETCH, 8, { r1: 0.012 }); if (!kept && h(i, 1) > 0.4) k.cyl(ex - sx * 0.14, topY, z + 0.27, 0.026, 0.15, MUST, 8, { r1: 0.012 });
     for (const dz of [-0.2, -0.26]) k.cyl(ex, topY, z + dz, 0.016, 0.07, dz < -0.22 ? tint(M.glass, '#6a6a6a') : M.glass, 6, { glass: true });
   }
   // cups and saucers, a plate with a fork, ashtrays: at about half the stools, set back from the edge
