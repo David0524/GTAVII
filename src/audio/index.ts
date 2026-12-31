@@ -282,7 +282,7 @@ export class AudioSystem {
     this.trade = new Trade(this.env); if (this.sim) this.trade.bindSim(this.sim as never); if (this.marquees) this.trade.setMarquees(...this.marquees); this.trade.setMarket(this.market);
     this.vehicles.blocksAt = this.roadBlocks; this.vehicles.coversNear = this.covers; this.ambience.start(); this.vehicles.start();
     if (this.sim) { this.vehicles.bindSim(this.sim); this.ambience?.bindSim(this.sim); this.dogs?.bindSim(this.sim as never); this.roomTone?.bindSim(this.sim); }
-    this.loaded = true;
+    this.loaded = true; this.menu.prepare();
     this.loadStats.loadMs = performance.now() - t0;
   }
   readonly loadStats = { loadMs: 0, hrtfLatencyMs: 0 };

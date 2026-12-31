@@ -15,6 +15,10 @@ export type MenuSoundName = (typeof MENU_SOUNDS)[number];
 const RANK: Record<MenuSoundName, number> = { settle: 0, move: 1, close: 2, open: 3, back: 4, choose: 5, refuse: 6 };
 /** Seconds during which a weaker sound keeps quiet after a stronger one. */
 const COVER = 0.12;
+/** The city behind a held game: this much of its level in play, and only its low half, so that it lies under the menu sounds and not over them. */
+const CITY = 0.32, CITY_HZ = 1000, CITY_INSIDE_HZ = 350;
+/** All seven together, against the city and the voices (tools/audio/menu-check.ts). */
+const LEVEL = 2;
 
 /** The rules without the sound, so they can be tested: what is played, how loud, which take. */
 export class MenuRules {
@@ -37,7 +41,7 @@ export class MenuSound {
   private ctx: AudioContext | null = null; private out!: GainNode; private master!: GainNode; private ui!: GainNode; private city!: GainNode; private bufs = new Map<string, AudioBuffer[]>();
   private rules = new MenuRules(); private vol = { master: 1, ui: 1, ambience: 1 }; private trim = LOUDNESS.mobile.trimDb as number; private held = false; private sleepT: ReturnType<typeof setTimeout> | null = null;
   private bed: { src: AudioBufferSourceNode; g: GainNode } | null = null;
-  readonly stats = { played: {} as Record<string, number>, kept: 0, bakeMs: 0 };
+  readonly stats = { played: {} as Record<string, number>, kept: 0, bakeMs: 0, bakeMaxMs: 0 };
   private onHide = () => { if (!this.ctx) return; if (document.hidden) void this.ctx.suspend(); else if (this.held) void this.ctx.resume(); };
   /** `context`: tests, or an offline render. */
   constructor(private given?: BaseAudioContext) {}
@@ -49,12 +53,13 @@ export class MenuSound {
     if (!this.given) document.addEventListener('visibilitychange', this.onHide);
     return c;
   }
-  /** Every take, some 10 ms of work: call it when nobody waits (the loading card); otherwise the first sound does it. */
-  prepare() {
-    if (this.bufs.size) return; const c = this.ready(), t0 = performance.now();
-    for (const n of MENU_SOUNDS) { const B = BAKERS[`ui.menu.${n}`]; this.bufs.set(n, Array.from({ length: B.variants ?? 1 }, (_, k) => { const d = B.bake(1974 + k * 7919, c.sampleRate), b = c.createBuffer(1, d.length, c.sampleRate); b.copyToChannel(d as Float32Array<ArrayBuffer>, 0); return b; })); }
-    this.stats.bakeMs = performance.now() - t0;
+  private bake(n: MenuSoundName) {
+    if (this.bufs.has(n)) return; const c = this.ready(), t0 = performance.now(), B = BAKERS[`ui.menu.${n}`];
+    this.bufs.set(n, Array.from({ length: B.variants ?? 1 }, (_, k) => { const d = B.bake(1974 + k * 7919, c.sampleRate), b = c.createBuffer(1, d.length, c.sampleRate); b.copyToChannel(d as Float32Array<ArrayBuffer>, 0); return b; }));
+    const ms = performance.now() - t0; this.stats.bakeMs += ms; this.stats.bakeMaxMs = Math.max(this.stats.bakeMaxMs, ms);
   }
+  /** Makes the sounds one by one while the game loads, so that the first menu does not wait for them. */
+  prepare() { const next = MENU_SOUNDS.find((n) => !this.bufs.has(n)); if (!next) return; setTimeout(() => { this.bake(next); this.prepare(); }, 30); }
   private levels(now = false) {
     if (!this.ctx) return; const t = this.ctx.currentTime, set = (p: AudioParam, v: number) => { if (now) p.value = v; else p.setTargetAtTime(v, t, 0.03); };
     set(this.out.gain, Math.pow(10, this.trim / 20)); set(this.master.gain, this.vol.master ** 2); set(this.ui.gain, this.vol.ui ** 2); set(this.city.gain, this.vol.ambience ** 2);
@@ -63,8 +68,8 @@ export class MenuSound {
   setLoudness(p: LoudnessProfile) { this.trim = LOUDNESS[p].trimDb; this.levels(); }
 
   play(name: MenuSoundName, delay = 0): boolean {
-    this.prepare(); const c = this.ready(); this.wake(); const B = this.bufs.get(name)!, a = this.rules.ask(name, performance.now() / 1000 + delay, B.length); if (!a) { this.stats.kept++; return false; }
-    const s = c.createBufferSource(), g = c.createGain(); s.buffer = B[a.take]; s.playbackRate.value = a.rate; g.gain.value = a.gain * (BAKERS[`ui.menu.${name}`].gain ?? 1); s.connect(g).connect(this.ui); s.onended = () => { s.disconnect(); g.disconnect(); }; s.start(delay ? c.currentTime + delay : 0);
+    this.bake(name); const c = this.ready(); this.wake(); const B = this.bufs.get(name)!, a = this.rules.ask(name, performance.now() / 1000 + delay, B.length); if (!a) { this.stats.kept++; return false; }
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = B[a.take]; s.playbackRate.value = a.rate; g.gain.value = a.gain * (BAKERS[`ui.menu.${name}`].gain ?? 1) * LEVEL; s.connect(g).connect(this.ui); s.onended = () => { s.disconnect(); g.disconnect(); }; s.start(delay ? c.currentTime + delay : 0);
     this.stats.played[name] = (this.stats.played[name] ?? 0) + 1; return true;
   }
 
@@ -72,8 +77,8 @@ export class MenuSound {
   hold(on: boolean, city?: { buffer: AudioBuffer; gain: number; inside: boolean } | null) {
     if (on === this.held) return; this.held = on;
     if (on) {
-      if (!city) return; const c = this.ready(); this.wake(); const src = c.createBufferSource(), g = c.createGain(), lp = c.createBiquadFilter(); src.buffer = city.buffer; src.loop = true; lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = city.inside ? 450 : 1800;
-      g.gain.setValueAtTime(0, c.currentTime); g.gain.setTargetAtTime(city.gain, c.currentTime + 0.05, 0.35); src.connect(lp).connect(g).connect(this.city); src.start(0, Math.random() * city.buffer.duration); this.bed = { src, g };
+      if (!city) return; const c = this.ready(); this.wake(); const src = c.createBufferSource(), g = c.createGain(), lp = c.createBiquadFilter(); src.buffer = city.buffer; src.loop = true; lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = city.inside ? CITY_INSIDE_HZ : CITY_HZ;
+      g.gain.setValueAtTime(0, c.currentTime); g.gain.setTargetAtTime(city.gain * CITY, c.currentTime + 0.05, 0.35); src.connect(lp).connect(g).connect(this.city); src.start(0, Math.random() * city.buffer.duration); this.bed = { src, g };
     } else { this.dropBed(); this.sleep(); }
   }
   private dropBed() { const b = this.bed; if (!b || !this.ctx) return; this.bed = null; const t = this.ctx.currentTime; b.g.gain.cancelScheduledValues(t); b.g.gain.setTargetAtTime(0, t, 0.08); b.src.stop(t + 0.6); b.src.onended = () => { b.src.disconnect(); b.g.disconnect(); }; }
