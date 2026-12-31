@@ -891,6 +891,9 @@ async function main() {
   saves.provideSection({ name: 'weather', capture: saveWeather, restore: (d) => loadWeather(d as WeatherSave | null, worldClock.weather) }); // (after the save's clock)
   // the running mission's objective; a save from before this section has none and starts its mission again
   saves.provideSection({ name: 'mission', capture: () => missions?.capture() ?? null, restore: (d) => { savedMission = d as SavedMission | null; missions?.loaded(savedMission); } });
+  // the building he was in: a big one is fetched by its street doors, and in the middle of Penn Station they are 40 m off, so its floor never came (M32, Continue)
+  let roomBack: string | null = null, roomAsked = -Infinity; registerSection<string | null>({ name: 'room', version: 1, migrations: {}, empty: () => null });
+  saves.provideSection({ name: 'room', capture: () => insideWhere?.ids[0] ?? null, restore: (d) => { roomBack = typeof d === 'string' ? d : null; roomAsked = -Infinity; } });
   let carBack: SavedCar | null = null; registerSection<SavedCar | null>({ name: 'car', version: 1, migrations: {}, empty: () => null }); saves.provideSection({ name: 'car', capture: () => driving?.captureCar() ?? carBack, restore: (d) => { carBack = d as SavedCar | null; } });
   registerSection<PowerSave>({ name: 'power', version: 1, migrations: {}, empty: () => ({ zones: [] }) }); // (older saves: the lights are on)
   saves.provideSection({ name: 'power', capture: () => power.capture(), restore: (d) => power.restore(d as PowerSave) });
@@ -1404,7 +1407,7 @@ async function main() {
   const HANDS_OFF = { move: { x: 0, y: 0 }, isHeld: () => false } as unknown as Input;
   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
-  const debug = {
+  const debug = { heightAt,
     frameState: frameState.stats, builds, kept, shaderOutputs, get carts() { return carts; }, get ladders() { return ladders; }, get ladderMarks() { return ladderDebug; }, power, fineTextures: fineStats, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     /** staging for picture boards (tools/gi/board.ts): the character factory and parked cars */
     get chars() { return chars; }, createStaticCar, surfaceAt,
@@ -2160,7 +2163,7 @@ async function main() {
           if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
           rec.shown = performance.now();
           // a Retry on the spot: the one it let go of may still be walking away in the picture, and there would be two of him
-          noTwin(castId);
+          noTwin(castId); castStage.joins(castId);
           const h = player.heading; ch.object.position.set(player.pos.x + Math.cos(h) * 1.6, player.pos.y, player.pos.z - Math.sin(h) * 1.6);
           c = { ch, vx: 0, vz: 0, cast: castBodies.add(castId, ch) }; companions.push(c);
         }).catch((e) => { clearTimeout(late); if ((e as Error)?.name !== 'AbortError') { rec.error = String((e as Error)?.message ?? e); console.error(`[characters] companion ${castId} failed to build`, e); } });
@@ -2265,7 +2268,7 @@ async function main() {
   const RECEIVER = { at: [0.022, 0.045, -0.012], turn: [0.3, -0.9, 0.7] } as const;
   /** where somebody of the story stands, whoever has him: the stage, at the player's side, or the sim (a man who has just been caught) */
   const whereIs = (who: string): { x: number; y: number; z: number } | null => {
-    const w = castStage.where(who) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position; if (w) return w;
+    const w = companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position ?? castStage.where(who); if (w) return w;
     const q = (gp?.g as unknown as { photoFind?(id: string): { pos: readonly number[] } | null } | undefined)?.photoFind?.(who)?.pos; return q ? { x: q[0], y: q[1], z: q[2] } : null;
   };
   const carTalked = { who: '', from: null as { x: number; y: number; z: number } | null, looks: false };
@@ -2312,9 +2315,9 @@ async function main() {
   const walkResume = async () => { const s = besideHim.resume(); if (s) await (missions as unknown as { host: { say(l: object, script: string): Promise<void> } }).host.say({ id: s.id, speaker: s.who, text: s.text, emotion: s.emotion }, 'companions').catch(() => undefined); };
   // "Press F to get out": the car stands where a step goes on on foot (a help card that nobody had ever asked for)
   /** the march of M28 as its steps want it (engine/marchGlue) */
-  const marchGlue = createMarchGlue({ sim: () => (sim as unknown as { march?: MarchSim } | null)?.march, place: (r) => { const q = missions?.where(r); return q ? { x: q.x, z: q.z } : null; }, who: (w) => whereIs(w), player: () => player.pos });
+  const marchGlue = createMarchGlue({ sim: () => simReady ? (sim as unknown as { march?: MarchSim }).march : undefined, place: (r) => { const q = missions?.where(r); return q ? { x: q.x, z: q.z } : null; }, who: (w) => whereIs(w), player: () => player.pos });
   const marchTick = (dt: number) => { const a = missions?.active, o = a?.def.objectives[a.idx]; marchGlue.update(dt, a && o ? `${a.def.id}#${o.id}` : '', o?.march);
-    const M = (sim as unknown as { march?: { running: boolean; list: { p: Bearer & { alive: boolean }; row: number; col: number }[] } } | null)?.march, L = M?.running ? M.list.filter((q) => q.p.alive) : []; const two = L.filter((q) => q.row === 2 && (q.col === 2 || q.col === 4)).map((q) => bearer(q.p)); marchSigns.update(L.length ? held(L.map((q) => bearer(q.p)), two.length === 2 ? [two[0], two[1]] : null) : []); };
+    if (!simReady) return; /* (a loaded save asks for it before the streets are there) */ const M = (sim as unknown as { march?: { running: boolean; list: { p: Bearer & { alive: boolean }; row: number; col: number }[] } } | null)?.march, L = M?.running ? M.list.filter((q) => q.p.alive) : []; const two = L.filter((q) => q.row === 2 && (q.col === 2 || q.col === 4)).map((q) => bearer(q.p)); marchSigns.update(L.length ? held(L.map((q) => bearer(q.p)), two.length === 2 ? [two[0], two[1]] : null) : []); };
   const bearer = (q: Bearer): Bearer => ({ x: q.x, y: surfaceAt(q.x, q.z), z: q.z, yaw: q.yaw, carry: q.carry }), marchSigns = new MarchSigns(scene);
   const exitCard = () => { const T = gp?.g.teach as { need(v: string): void; did(v: string): void } | undefined, a = missions?.active, o = a?.def.objectives[a.idx], q = objective?.target; if (!T) return; if (!driving?.driving) { if (exitAsked) { exitAsked = false; T.did('exit'); } return; }
     if (driving.car && Math.abs(driving.car.v.speed) < 1 && o && q && !/^(drive|deliver|chase|race|evade|enter_vehicle|follow|escort)/.test(o.type) && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 25) { exitAsked = true; T.need('exit'); } }; let exitAsked = false;
@@ -2763,11 +2766,12 @@ async function main() {
       const solid = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize), wait = ui.state === 'play' && !driving?.driving;
       // a save made indoors stands on the room's floor, which comes after the street's: released early he fell through to the ground below
       // (playtest: Continue in the Corwin). 4 s of game time at most (a save made in mid-air has no floor)
-      const landMost = landY === null ? 0 : landWaitS(landY, surfaceAt(player.pos.x, player.pos.z)), landed = landY === null || physics.ray(player.pos.x, landY + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null || (solid && (landT += waitStep(dt)) > landMost);
+      if (landY !== null && interiors && ui.state === 'play' && performance.now() - roomAsked > 30_000) { const id = roomBack ?? (landWaitS(landY, surfaceAt(player.pos.x, player.pos.z)) > 4 ? missions?.roomWanted : null); if (id) { roomAsked = performance.now(); void interiors.ensure(id); } }
+      const landMost = landY === null ? 0 : landWaitS(landY, surfaceAt(player.pos.x, player.pos.z)), landed = landY === null || physics.ray(player.pos.x, landY + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null || (solid && ui.state === 'play' /* (behind the title no room is built: he was let go there and lifted to the street, M32) */ && (landT += waitStep(dt)) > landMost);
       // (the street is asked last: its yes counts once, asked again it starts over)
       const ready = solid && landed && (!wait || nearStreet.done()); if (ready && wait) nearMark(cover.on ? 'after a jump' : 'before control');
       // a chunk that never comes (a lost download) may not hold him for ever; only play counts, not a title on a slow line
-      if (ui.state === 'play' && !driving?.driving) streetWait += dt;
+      if (ui.state === 'play' && !driving?.driving) streetWait += waitStep(dt); // (in pictures: a slow machine builds Penn Station for longer than half a minute)
       const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
       if (ready || lost) {
         // saved under the street, with no floor there (a save from when he could sink into it): on top of it, or he is stuck in the ground for good
