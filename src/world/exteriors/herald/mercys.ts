@@ -408,7 +408,7 @@ function strips(from: number, to: number, y0: number, floors: number[], cs: numb
 }
 const singles = (from: number, to: number, ys: number[], w: number, m: MatKey, c: V3 | null, sill: MatKey | null = null, top = 0.9) => { for (let i = 0; i + 1 < ys.length; i++) { paint(c, 0.95); storey(m, to, ys[i], ys[i + 1], [{ c: (from + to) / 2, w, n: 1, y0: ys[i] + 1.1, y1: ys[i + 1] - top }], 0.24, { sill, lit: 0.2 }, 0, from); } };
 /** forty years of soot and rain on pale stone: runs from under a ledge at `y`, each its own length and strength, thickest beside the piers; and blocks that were cut out and replaced */
-function runs(from: number, to: number, y: number, len: number, d: number, str = 0.6) {
+export function runs(from: number, to: number, y: number, len: number, d: number, str = 0.6) {
   // no two alike: here a hand's breadth, there two meters, most of them short, one in eight long, and clean stretches between
   if (L === 2) return; for (let s = from + rnd() * 1.4; s < to - 0.15; s += 0.15 + (rnd() < 0.3 ? 1.5 + rnd() * 3.5 : rnd() * (L ? 1.3 : 0.9))) { const w = Math.min(to - s, 0.12 + rnd() ** 1.8 * 1.9), h = len * (rnd() < 0.13 ? 0.7 + rnd() * 0.5 : 0.08 + rnd() ** 1.6 * 0.5), a = s; for (let q = 0; q < 2; q++) { const l = q ? h * (0.35 + rnd() * 0.3) : h, e = d + q * 0.003; K.rgb = [Math.min(1.6, str * (1.3 + rnd() * 0.7)), w, rnd()]; K.uvMap = (x, v) => [(x - a) / w, (y - v) / l]; K.wall('streak', a, a + w, y - l, y, e); } } K.rgb = null; K.uvMap = null;
 }

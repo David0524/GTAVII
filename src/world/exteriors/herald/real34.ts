@@ -8,7 +8,8 @@ import type { BuildingSpec, FaceSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { farOnly } from '../farKit';
 import { letters, lettersWidth } from '../props';
-import { archRing, begin, paint, storey, type Group } from './mercys';
+import { archRing, begin, paint, storey, type Group, runs } from './mercys';
+import { brickTones, loftPane } from './loftwear';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 export interface C { k: Kit; L: number; H: number; lod: Lod; t: FacadeTools; i: number; rnd: () => number }
@@ -236,10 +237,11 @@ const tan421: Real = { out: 0.3, far: (i) => ({ c: [0.33, 0.27, 0.2], rows: 13, 
  *  grouped dark windows, the middle one widest, between four piers from the shops to the roof edge, five rows. Pale piers in 1951, brown in the 1980s: brown */
 const loft433: Real = { out: 0.85, far: () => ({ c: [0.14, 0.1, 0.085], rows: 5, cols: 7, y1: 15 }), draw: (c) => {
   const { k, L, H, lod } = c, W: V3 = [0.42, 0.44, 0.52], M: MatKey = 'brick', T: V3 = [0.075, 0.055, 0.047], e = 0.3, S = L - 2 * e, arm = c.i === 0 /* the arm on W 34th: one bay, a pier at each end */, E = (arm ? [0, 1] : [0, 0.3, 0.7, 1]).map((q) => e + q * S), B = E.slice(1).map((_, q) => q), top = H - 1.5, h = top / 5;
-  for (let f = 0; f < 5; f++) { const y = f * h; paint(W, 0.95); storey(M, L, y, y + h, B.map((q): Group => ({ c: (E[q] + E[q + 1]) / 2, w: E[q + 1] - E[q] - 0.62, n: arm ? 7 : q === 1 ? 4 : 3, y0: y + (f ? 0.6 : 1.1), y1: y + h - 0.42 })), 0.32, { lit: 0.28, blinds: 0.4, mull: 'paint' });
+  for (let f = 0; f < 5; f++) { const y = f * h; paint(W, 0.95); storey(M, L, y, y + h, B.map((q): Group => ({ c: (E[q] + E[q + 1]) / 2, w: E[q + 1] - E[q] - 0.62, n: arm ? 7 : q === 1 ? 4 : 3, y0: y + (f ? 0.6 : 1.1), y1: y + h - 0.42 })), 0.38, { lit: 0.28, blinds: 0, mull: 'paint', hang: loftPane(k) });
     if (lod < 2) { paint(T, 1); for (const q of B) k.box('paint', E[q] + 0.31, E[q + 1] - 0.31, y + h - 1.05, y + h - 0.95, -0.3, -0.22, ['back', 'left', 'right']); k.box('paint', 0, L, y + h - 0.36, y + h - 0.08, 0, 0.13, ['back'], 1, 0.45); } }
-  if (lod < 2) for (const q of E) { const s = Math.min(L - 0.28, Math.max(0.28, q)); paint(W, 1); k.box(M, s - 0.28, s + 0.28, 0, top, 0, 0.24, ['back', 'top', 'bottom'], 1, 0.8); }
-  streaks(c, top, 4, 0.012); bracketed(c, 1.5, 0.85, T, 0.9);
+  if (lod < 2) for (const q of E) { const s = Math.min(L - 0.28, Math.max(0.28, q)); paint(W, 1); k.box(M, s - 0.28, s + 0.28, 0, top, 0, 0.24, ['back', 'top', 'bottom'], 1, 0.8); brickTones(k, lod, M, W, [[s - 0.28, s + 0.28, 0, top, 0.24]], 1.3); }
+  for (let f = 0; f <= 5; f++) { const y = f * h; for (const q of B) { const a = E[q] + 0.31, b = E[q + 1] - 0.31, lo = f ? y - 0.05 : 0.05, hi = f === 5 ? H - 1.5 : y + (f ? 0.6 : 1.1); if (hi - lo > 0.3) brickTones(k, lod, M, W, [[a, b, lo, hi, 0]], 1.2); runs(a, b, y + (f ? 0.6 : 1.1) - 0.02, 0.9, 0.012, 0.8); runs(a, b, y + h - 0.36, 0.5, 0.014, 0.7); } }
+  streaks(c, top, 4, 0.016); bracketed(c, 1.5, 0.85, T, 0.9);
 } };
 
 /** the low west wing of 112 W 34th beside No. 124 (1954 by the records): one smooth pale frame round the whole front, inside it large panes in three wide panels, dark green glass, pale
