@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_nb_bench_vote",
+  "volume": {
+    "at": "W 25th St & 9th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "10:00",
+      "18:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_bench_vote",
+      "at": "W 25th St & 9th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

@@ -68,6 +68,14 @@ def seat(o, prof=None, reach=.011):
         for k in p.edge_keys: e[k] = e.get(k, 0) + 1
     b = np.unique([v for k, n in e.items() if n == 1 for v in k]).astype(int); V = co(o); z = plate_z(np.hypot(V[b, 0], V[b, 1]), prof or RESTAURANT); low = V[b, 2] - z < reach; V[b[low], 2] = np.minimum(V[b[low], 2], z[low] - .0012); set_co(o, V)
 
+def skirt(o, reach=.011, prof=None):
+    """like seat, for scans with gappy lower edges: a closed hem from every low open edge down to our plate"""
+    import bmesh
+    b = bmesh.new(); b.from_mesh(o.data); gz = lambda v: float(plate_z(math.hypot(v.co.x, v.co.y), prof or RESTAURANT)); e = [q for q in b.edges if q.is_boundary and all(v.co.z - gz(v) < reach for v in q.verts)]; g = bmesh.ops.extrude_edge_only(b, edges=e)['geom']
+    for v in g:
+        if isinstance(v, bmesh.types.BMVert): v.co.z = gz(v) - .0010
+    b.to_mesh(o.data); b.free(); o.data.update(); o.data.shade_smooth()
+
 def face_out(o, up=False):
     """every piece faces outward (closed shapes, piece by piece) or, for a skin seen from above, upward"""
     import bmesh
@@ -106,6 +114,11 @@ def openness(tree, P, N, off=6e-4, far=.25):
         w = np.clip(c, 0, 1); out[i] = [q(UP), (hit * w).sum() / max(1e-6, w.sum()) if f.any() else 0, *(q(s) for s in SIDE)]
     return out
 
+def in_air(tree):
+    """for a piece in a hand: openness only knows the sky's half, so what faces down would come out black"""
+    def f(P, N): o = openness(tree, P, N); d = np.clip(-N[:, 2], 0, 1); o[:, 1] = np.maximum(o[:, 1], d * .72); o[:, 2:] = np.maximum(o[:, 2:], (d > .15)[:, None] * .5); return o
+    return f
+
 def plate(profile, seg, uv_r):
     """lathe: profile = [(r, z)...] from the middle of the top round the lip to the foot. Top uv is flat from above; the underside reads the rim"""
     V, F, UV = [], [], []
@@ -138,7 +151,7 @@ def arrays(o, tile, tree, wet, sss, open_override=None, full=None):
     N = np.zeros_like(P); np.add.at(N, li, nr); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
     if full: N = borrow(full, P, N)
     op = open_override(P, N) if open_override else openness(tree, P, N)
-    if o.name.startswith('plate'): t = N[:, 2] > .2; op[t, 1] = 1; op[np.ix_(t, [0, 2, 3, 4, 5])] = .5 + .5 * op[np.ix_(t, [0, 2, 3, 4, 5])]   # its picture already carries the food's soft shadow, finer than its few points can
+    if o.name.startswith('plate'): t = N[:, 2] > .2; op[t, 1] = 1; op[t, 0] = .5 + .5 * op[t, 0]; op[np.ix_(t, [2, 3, 4, 5])] = .1 + .9 * op[np.ix_(t, [2, 3, 4, 5])]   # its picture already carries the food's soft shadow, finer than its few points can
     # wetness of exactly 1 means polished steel (material.ts); food stops short of it
     wet = np.broadcast_to(wet if np.isscalar(wet) and wet == 1 else np.minimum(wet, .972), len(P)); sss = np.broadcast_to(sss, len(P))
     T = np.empty(len(me.loop_triangles) * 3, int); me.loop_triangles.foreach_get('loops', T)

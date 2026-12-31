@@ -1,0 +1,131 @@
+[
+ {
+  "t": 233,
+  "step": "Continue from before_M16_wire.json",
+  "ok": true,
+  "notes": "debug handles {\"missions\":true,\"player\":true,\"party\":true,\"driving\":true,\"interiors\":true,\"gameplay\":true,\"sim\":true,\"physics\":true,\"orbit\":true,\"worldClock\":true}",
+  "shot": "002_Continue_from_before_M16_wire_json.jpg",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "mb": 2749
+ },
+ {
+  "t": 274,
+  "step": "M16 margin_call begins",
+  "ok": true,
+  "notes": "waypoint on the map; to its start: WALKED 1 m in 1 game s; eleni_varelas stands 4 m off; WALKED up to him, 2 m; context talk; available, act 2, 1974-07-22",
+  "shot": "003_M16_margin_call_begins.jpg",
+  "errors": [],
+  "mb": 2838
+ },
+ {
+  "t": 504,
+  "step": "M16.o1 enter_interior: Ashgrove Trust, 34th St branch",
+  "ok": true,
+  "notes": "to interior.bank_branch: WALKED in 814 m in 181 game s; in by the door (\"Go in\"); HUD \"Talk to Whitlock at the bank\" [186 game s]",
+  "shot": "004_M16_o1_enter_interior_Ashgrove_Trust_34th_St_bra.jpg",
+  "errors": [],
+  "mb": 3367
+ },
+ {
+  "t": 560,
+  "step": "M16.o2 dialogue: Talk to Whitlock at the bank",
+  "ok": true,
+  "notes": "HUD \"Talk to Whitlock at the bank\"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 5 m; char.gordon_whitlock 1.9 m; room ashgrove_whitlock_office (interior.bank_branch): 23 m2, 1 places, 0 m above the street;  [15 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 3428
+ },
+ {
+  "t": 886,
+  "step": "M16.o3 enter_interior: Kallis wants a word, 29th & Seventh",
+  "ok": true,
+  "notes": "to interior.kallis_salon: WALKED in 1004 m in 212 game s; in by the door (\"Go in\"); HUD \"Hear Kallis's 'fair' price\" [223 game s]",
+  "shot": "007_M16_o3_enter_interior_Kallis_wants_a_word_29th_S.jpg",
+  "errors": [],
+  "mb": 3552
+ },
+ {
+  "t": 944,
+  "step": "M16.o4 dialogue: Hear Kallis's 'fair' price",
+  "ok": true,
+  "notes": "HUD \"Hear Kallis's 'fair' price\"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 10 m; char.stavros_kallis 1.7 m; room shop (interior.kallis_salon): 87 m2, 3 places, 0 m above the street;  [15 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 3179
+ },
+ {
+  "t": 995,
+  "step": "M16.o4b left alone on purpose",
+  "ok": true,
+  "notes": "failed after 14 game s, as meant",
+  "shot": "010_M16_o4b_left_alone_on_purpose.jpg",
+  "errors": [],
+  "mb": 3339
+ },
+ {
+  "t": 1020,
+  "step": "Retry of M16.o4b",
+  "ok": false,
+  "notes": "before {\"at\":[-585.5,-2,-505.4],\"clock\":\"1974-07-22 12:54\",\"lead\":\"char.nick_varelas\",\"money\":30000,\"step\":\"o4b\",\"hp\":null}, after Retry {\"at\":[-583.4,-1.9,-491.2],\"clock\":\"1974-07-22 12:49\",\"lead\":\"char.nick_varelas\",\"money\":30000,\"step\":\"o4b\",\"hp\":null}, 14.4 m apart",
+  "shot": "011_Retry_of_M16_o4b.jpg",
+  "errors": [],
+  "mb": 3365
+ },
+ {
+  "t": 1072,
+  "step": "M16.o4b chase: Kallis's men are tailing you. Lose them.",
+  "ok": true,
+  "notes": "out to the street; shake: he is there, 39 m; up to 39 m off after 3 game s; RAN to a safe place, 51 m; LOST him without a jump in 14 game s;  [27 game s]",
+  "shot": "013_M16_o4b_chase_Kallis_s_men_are_tailing_you_Lose_.jpg",
+  "errors": [],
+  "mb": 3414
+ },
+ {
+  "t": 1198,
+  "step": "M16.o5 goto: The Baeks' shop, W 29th St",
+  "ok": true,
+  "notes": "to loc.baek_wholesale: WALKED 290 m in 80 game s; HUD \"Hear the Baeks' offer at their shop\" [81 game s]",
+  "shot": "014_M16_o5_goto_The_Baeks_shop_W_29th_St.jpg",
+  "errors": [],
+  "mb": 3632
+ },
+ {
+  "t": 1281,
+  "step": "M16.o6 dialogue: Hear the Baeks' offer at their shop",
+  "ok": true,
+  "notes": "the scene waited; walked up from 14 m; char.jung_ho_baek 2.9 m, char.mi_sook_baek 1.8 m;  [22 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 3299
+ },
+ {
+  "t": 1545,
+  "step": "M16.o7 enter_interior: Lisle's office, Fifth & 36th",
+  "ok": true,
+  "notes": "to interior.lisle_office: WALKED in 825 m in 178 game s; in by the door (\"Go in\"); ; \"Talk to Lisle in his office\": elevator to 11; HUD \"Talk to Lisle in his office\" [193 game s]",
+  "shot": "017_M16_o7_enter_interior_Lisle_s_office_Fifth_36th.jpg",
+  "errors": [],
+  "mb": 3697
+ },
+ {
+  "t": 1597,
+  "step": "M16.o8 dialogue: Talk to Lisle in his office",
+  "ok": true,
+  "notes": "spoken to on the way there; HUD \"Talk to Lisle in his office\"; WALKED in 0 m in 0 game s; already in it; char.howard_lisle 2.7 m, char.marjorie_kell 2.6 m; room lisle_private_office (interior.lisle_office): 48 m2, 1 places, 43.4 m above the street;  [13 game s]",
+  "shot": null,
+  "errors": [],
+  "mb": 3513
+ },
+ {
+  "t": 1604,
+  "step": "M16 margin_call ends",
+  "ok": true,
+  "notes": "PLAYED; before anyone has looked at the pictures; {\"status\":\"done\",\"act\":2}",
+  "shot": "020_M16_margin_call_ends.jpg",
+  "errors": [],
+  "mb": 3527
+ }
+]

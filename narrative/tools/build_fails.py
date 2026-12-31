@@ -432,7 +432,7 @@ flat: Still breathing. I'm late for work.
 worried: Give 'em air! Well, give 'em what we got!
 dry: Don't touch anything. Especially not the wallet.
 scared: I didn't see anything. I didn't see any of it.
-helpful: Hospital's on First Avenue. Everything's always on the other side of town.
+helpful: Hospital's on Ninth Avenue. Everything's always on the other side of town.
 weary: Second one on this block since lunch.
 concerned: Honey? Can you hear me? What's your insurance?"""),
     "arrested": ("npc.beat_cop", """

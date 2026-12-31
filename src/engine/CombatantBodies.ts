@@ -15,6 +15,7 @@
  * Heading: gameplay yaw is the engine convention (forward = (-sin h, -cos h)); a Character's rest pose faces +Z, so its
  * heading is yaw + π (main.ts faceOffset).
  */
+import { partAt } from '../cinematics/extras';
 import { npcSeed } from './npcSeed';
 import * as THREE from 'three/webgpu';
 import type { Character, CharacterDesc } from '../characters/Character';
@@ -33,7 +34,9 @@ interface GameplayLike {
 }
 interface UnitLike { id: string; kind: string; x: number; z: number; yaw: number; state: string; speed: number; /** in a room (police.ts moveInside) */ inside?: { y: number; leg: number } }
 interface PoliceLike {
-  policeSys: { units: Map<string, UnitLike> };
+  policeSys: { units: Map<string, UnitLike>; gunsOut?(u: UnitLike): boolean };
+  /** what the player holds: a gun in his hand brings theirs out, whatever he is wanted for */
+  pc?: { weapon: string }; reg?: { weapon(id: string): { class: string } | undefined };
   healthSys: { state(id: string): { dead?: boolean } | undefined };
   mirror?: { agentOf?: Map<string, number> } | null;
 }
@@ -86,6 +89,8 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
     if (C && a.squad === C.squad) {
       const m = /\.(\d+)\.(\d+)$/.exec(a.id), t = m ? C.waves[+m[1]]?.[+m[2]] : C.waves.flat().find((w) => w.character === a.id);
       if (t?.character) return { seed: hashSeed(a.id), hero: t.character };
+      const part = t?.archetype && m ? partAt(t.archetype, C.waves.slice(0, +m[1]).flat().concat(C.waves[+m[1]].slice(0, +m[2])).filter((w) => w.archetype === t.archetype).length) : null;
+      if (part) return { seed: hashSeed(a.id), hero: part }; // (more of them than the film has: from the first again)
       if (t?.archetype) return { seed: npcSeed(t.archetype, hashSeed(a.id)), archetype: t.archetype };
     }
     if (a.faction === 'police' || a.faction === 'corrupt_cop') return { seed: hashSeed(a.id), archetype: 'npc.beat_cop' };
@@ -131,8 +136,8 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
       const speed = foot ? u.speed : 0;
       c.setLocomotion({ velocity: [fwd.x * speed, 0, fwd.z * speed], grounded: true, heading: u.yaw + Math.PI, mode: speed > 3 ? 'run' : 'walk' });
       const dead = !!P.healthSys?.state(u.id)?.dead || u.state === 'down';
-      // the revolver comes out at a stop that's gone wrong, and goes back in after
-      const draw = !dead && u.state === 'encounter';
+      // the revolver comes out at a stop over something grave, or when he has a gun in his hand himself; over a fistfight it stays on the hip
+      const armed = !!P.pc && (P.reg?.weapon(P.pc.weapon)?.class ?? 'melee') !== 'melee', draw = !dead && u.state === 'encounter' && (armed || (P.policeSys.gunsOut?.(u) ?? true));
       if (draw !== b.drawn) { b.drawn = draw; if (draw) void c.draw().catch(() => undefined); else void c.holster().catch(() => undefined); }
       if (draw) { aimAt.copy(pp).setY(pp.y + 1.3); c.setAim(aimAt); } else c.setAim(null);
       const downed = dead ? 'lie' : null;
@@ -145,8 +150,11 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
     return seen;
   }
 
+  const named = new Map<string, string>();
   return {
     object: group,
+    /** this character of the cast is in the picture as a fighter */
+    fights(who: string) { for (const [id, h] of named) if (h === who && bodies.has(id)) return true; return false; },
     get count() { return bodies.size; },
     update(dt: number) {
       const seen = new Set<string>();
@@ -159,7 +167,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
           if (bodies.size >= MAX) continue;
           const c = acquire(a.id, descFor(a));
           if (!c) continue;
-          b = { c, weapon: null, downed: null }; bodies.set(a.id, b);
+          b = { c, weapon: null, downed: null }; bodies.set(a.id, b); { const h = (descFor(a) as { hero?: string }).hero; if (h) named.set(a.id, h); }
         }
         const c = b.c;
         c.object.position.set(a.pos[0], Math.max(a.pos[1], o.ground(a.pos[0], a.pos[2])), a.pos[2]);

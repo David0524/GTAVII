@@ -55,7 +55,7 @@
     "money": -25,
     "payNote": "A cost: the licence fee. Pays back as +50% fares."
   },
-  "where": "Taxi bureau (invented), Kehoe's office, a doctor, a photo booth",
+  "where": "The taxi bureau, Kehoe's office, a doctor, a photo booth",
   "systems": [
     "bribes",
     "interiors",

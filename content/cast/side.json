@@ -197,7 +197,7 @@
   {
     "id": "char.pier17_detective",
     "tier": "side",
-    "name": "Det. Lt. Joe Mulvaney (the film's hero)",
+    "name": "Det. Lt. Joe Mulvaney",
     "age": 40,
     "born": 1909,
     "pronouns": "he",
@@ -1323,6 +1323,108 @@
       "mannerisms": [
         "checks his watch against the clock",
         "answers before you finish asking"
+      ]
+    }
+  },
+  {
+    "id": "char.mr_lefkowitz",
+    "tier": "side",
+    "name": "Mr. Lefkowitz",
+    "age": 71,
+    "born": 1903,
+    "pronouns": "he",
+    "origin": "Rivington Street; a presser in Garment District shops 1921–68",
+    "occupation": "Retired presser; Corwin resident, third floor",
+    "want": "Be the one who tells it at breakfast.",
+    "need": "Be asked how he slept.",
+    "secret": "He gave the hat a button because he had no dollar until the first of the month, and he wanted no one to know.",
+    "speech": {
+      "pattern": "Loud when frightened, brisk when caught. Every small thing is an event.",
+      "samples": [
+        "Police! I'm getting the police! In my own lobby!",
+        "All right! All right! I was going for the newspaper.",
+        "Yes, the Corwin. The night man hit him. Hit him good."
+      ]
+    },
+    "home": "loc.corwin_hotel",
+    "haunts": [
+      {
+        "at": "loc.corwin_hotel",
+        "why": "The lobby, beside Mrs. Pruitt's chair"
+      },
+      {
+        "at": "W 31st St & Broadway",
+        "why": "The newspaper, and the police call box"
+      }
+    ],
+    "schedule": [
+      {
+        "from": "00:00",
+        "to": "07:00",
+        "at": "loc.corwin_hotel",
+        "activity": "sleep"
+      },
+      {
+        "from": "07:00",
+        "to": "08:00",
+        "at": "W 31st St & Broadway",
+        "activity": "errand"
+      },
+      {
+        "from": "08:00",
+        "to": "21:00",
+        "at": "loc.corwin_hotel",
+        "activity": "socialize"
+      },
+      {
+        "from": "21:00",
+        "to": "00:00",
+        "at": "loc.corwin_hotel",
+        "activity": "home"
+      }
+    ],
+    "edges": [
+      {
+        "to": "char.odessa_pruitt",
+        "kind": "neighbor",
+        "weight": 2
+      },
+      {
+        "to": "char.teddy_arce",
+        "kind": "knows",
+        "weight": 1
+      }
+    ],
+    "arc": "The Corwin's first witness (M1): runs for the call box in his slippers, then minds the desk with Mrs. Pruitt so Teddy can have the night off.",
+    "visual": {
+      "palette": [
+        "#E9E4D6",
+        "#6E2F2A",
+        "#4A4E55"
+      ],
+      "silhouette": "Thin and tilted to one side, elbows out, slippers slapping.",
+      "wardrobe": "White ribbed undershirt, dark red suspenders over gray pajama-striped trousers, brown felt slippers worn flat at the heel. The same outfit in the lobby and on the street.",
+      "props": [
+        "yesterday's newspaper"
+      ]
+    },
+    "missions": [
+      1
+    ],
+    "sideQuests": [],
+    "appearance": {
+      "build": "Thin, narrow-chested, a small round belly; a presser's strong forearms",
+      "heightCm": 168,
+      "skinTone": "Fair, pink at the nose and scalp, age spots",
+      "skinHex": "#E6C3AC",
+      "hair": "Thin white hair, combed back over a bald crown, standing up on one side from the pillow",
+      "hairHex": "#ECEAE4",
+      "face": "Long, lined face, large ears, white eyebrows, a day's white stubble; clearly past seventy",
+      "posture": "Leans off his bad right hip, chin forward",
+      "gait": "A fast, short-stepped shuffle with a limp on the right; he can't run",
+      "mannerisms": [
+        "hitches up his suspenders before he speaks",
+        "points with his whole hand"
       ]
     }
   }

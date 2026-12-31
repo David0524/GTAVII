@@ -1473,6 +1473,280 @@
     "l2": "other"
    }
   },
+  "dlg.amb_street_nb_bench_vote": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_both_lost": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_client_lunch": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_cloth_coat": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_eight_nothing": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_fan_or_window": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_five_in_a_row": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_grace": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_hot_water": {
+   "to": {
+    "l1": "npc.chelsea_stoop",
+    "l2": "npc.chelsea_resident"
+   }
+  },
+  "dlg.amb_street_nb_just_home": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_labor_day": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_nb_looks_up": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_new_car": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_new_law": {
+   "to": {
+    "l1": "npc.chelsea_resident",
+    "l2": "npc.chelsea_stoop",
+    "l3": "npc.chelsea_resident"
+   }
+  },
+  "dlg.amb_street_nb_nobody_asks": {
+   "to": {
+    "l1": "npc.office_cleaner",
+    "l2": "npc.cab_driver",
+    "l3": "npc.office_cleaner"
+   }
+  },
+  "dlg.amb_street_nb_nobody_hired": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_own_tape": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_past_the_hats": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_penny_more": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_nb_pressing_table": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_proud_lamb": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_ran_too": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_nb_roof_lamp": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_say_hello": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_shoreline": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_nb_ten_steps": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_the_air": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_nb_the_fold": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_the_forest": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_the_roof": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_the_schedule": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_three_accounts": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_twelve_days": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_two_clocks": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_two_dozen": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_two_lions": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_walk_home": {
+   "to": {
+    "l1": "npc.chelsea_stoop",
+    "l2": "npc.chelsea_resident",
+    "l3": "npc.chelsea_stoop"
+   }
+  },
+  "dlg.amb_street_nb_which_friday": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_whole_line": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_nb_won_one": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
   "dlg.amb_street_next_year": {
    "to": {
     "l1": "other",
@@ -2214,6 +2488,7 @@
     "l2": "char.odessa_pruitt",
     "l3": "char.teddy_arce",
     "l4": "char.teddy_arce",
+    "l4b": "char.teddy_arce",
     "l5": "char.odessa_pruitt",
     "l6": "char.teddy_arce"
    }
@@ -2247,12 +2522,20 @@
   "dlg.m01_stickup_after": {
    "to": {
     "l1": "char.teddy_arce",
-    "l2": "char.odessa_pruitt",
+    "l2": "self",
     "l1s": "char.teddy_arce",
-    "l2s": "char.odessa_pruitt",
+    "l2s": "self",
     "l3": "char.odessa_pruitt",
     "l3s": "char.odessa_pruitt",
-    "l4": "char.teddy_arce"
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce",
+    "l5b": "char.teddy_arce",
+    "l5c": "char.odessa_pruitt",
+    "l5d": "char.teddy_arce",
+    "l6": "char.teddy_arce",
+    "l7": "char.teddy_arce",
+    "l8": "char.teddy_arce",
+    "l9": "self"
    }
   },
   "dlg.m01_stray": {
@@ -2272,6 +2555,15 @@
     "l5": "char.carl_mayhew"
    }
   },
+  "dlg.m01_walk_asked": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l4": "char.carl_mayhew",
+    "l5": "char.teddy_arce"
+   }
+  },
   "dlg.m01_walk_b": {
    "to": {
     "l1": "char.teddy_arce",
@@ -2288,6 +2580,29 @@
     "l3": "char.teddy_arce",
     "l4": "char.teddy_arce",
     "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.m01_walk_desk": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.carl_mayhew",
+    "l4": "char.teddy_arce"
+   }
+  },
+  "dlg.m01_walk_songs": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce"
+   }
+  },
+  "dlg.m01_walk_start": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l4": "char.carl_mayhew"
    }
   },
   "dlg.m02_carmen_phone": {
@@ -2552,7 +2867,9 @@
     "l4": "all",
     "l5": "char.teddy_arce",
     "l6": "char.carmen_arce",
-    "l7": "all"
+    "l7": "all",
+    "l8": "char.carmen_arce",
+    "l9": "all"
    }
   },
   "dlg.m07_kearney": {
@@ -2606,8 +2923,17 @@
     "l4": "char.jimmy_brannock",
     "l5": "char.delphine_moore",
     "l6": "char.jimmy_brannock",
+    "l6b": "char.delphine_moore",
+    "l6c": "char.rita_haines",
     "l7": "char.delphine_moore",
     "l8": "char.delphine_moore"
+   }
+  },
+  "dlg.m08_roofs": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self"
    }
   },
   "dlg.m08_spotted": {
@@ -2615,7 +2941,8 @@
     "l1": "char.delphine_moore",
     "l2": "char.jimmy_brannock",
     "l3": "self",
-    "l4": "char.delphine_moore"
+    "l4": "char.delphine_moore",
+    "l4b": "char.lonnie_gage"
    }
   },
   "dlg.m08_stairwell": {
@@ -2674,6 +3001,7 @@
     "l1": "char.teddy_arce",
     "l2": "char.delphine_moore",
     "l3": "char.teddy_arce",
+    "l3b": "char.teddy_arce",
     "l4": "char.teddy_arce",
     "l_count": "char.teddy_arce",
     "l_trust": "char.teddy_arce",
@@ -2892,7 +3220,8 @@
     "l2": "char.stavros_kallis",
     "l3": "char.nick_varelas",
     "l4": "char.stavros_kallis",
-    "l5": "char.stavros_kallis"
+    "l5": "char.stavros_kallis",
+    "l6": "char.nick_varelas"
    }
   },
   "dlg.m15_compressors": {
@@ -2905,6 +3234,14 @@
     "l6": "char.yiannis_doukas",
     "l_str": "char.nick_varelas",
     "l_end": "char.yiannis_doukas"
+   }
+  },
+  "dlg.m15_ice_drive": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self",
+    "l4": "self"
    }
   },
   "dlg.m15_ice_house": {
@@ -3150,6 +3487,7 @@
     "l4": "char.howard_lisle",
     "l5": "char.howard_lisle",
     "l6": "char.dennis_wurtz",
+    "l6b": "char.nick_varelas",
     "l7": "char.nick_varelas"
    }
   },
@@ -3175,6 +3513,7 @@
   "dlg.m21_bernard": {
    "to": {
     "l1": "char.teddy_arce",
+    "l1b": "char.teddy_arce",
     "l2": "char.teddy_arce",
     "l3": "char.bernard_ostrow",
     "l4": "char.bernard_ostrow"
@@ -5135,6 +5474,14 @@
     "l1": "char.delphine_moore",
     "l2": "char.maureen_kehoe",
     "l3": "char.delphine_moore"
+   }
+  },
+  "dlg.m15_ice_drive": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self",
+    "l4": "self"
    }
   },
   "dlg.sys_lawyer_n": {

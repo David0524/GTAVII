@@ -1,0 +1,31 @@
+{
+  "id": "trigger.street_nb_client_lunch",
+  "volume": {
+    "at": "5th Ave & W 36th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "15:30",
+      "17:30"
+    ],
+    "weather": [
+      "clear",
+      "overcast",
+      "rain"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_client_lunch",
+      "at": "5th Ave & W 36th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

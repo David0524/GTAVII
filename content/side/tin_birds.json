@@ -57,7 +57,7 @@
     "money": 8,
     "payNote": "Small stranger (density pass): $8 and a tin bird for a lead's home"
   },
-  "where": "Importers' storefronts, E 31st St (novelty wholesale, the early Korean shops on 32nd)",
+  "where": "Importers' storefronts, E 31st St",
   "systems": [
     "pickups (proposed `collect`)",
     "traffic"

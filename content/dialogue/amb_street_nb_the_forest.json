@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_the_forest",
+  "context": "Outside a florist with a walk-in cooler.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "confessing",
+      "text": "I go in for the cold, and I come out with a fern.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "amused",
+      "text": "How many is that?",
+      "voice": "male",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.shopper",
+      "emotion": "calm",
+      "text": "I live in a forest.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

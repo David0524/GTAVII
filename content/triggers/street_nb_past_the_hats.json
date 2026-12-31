@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_nb_past_the_hats",
+  "volume": {
+    "at": "W 35th St & 6th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "10:00",
+      "18:30"
+    ],
+    "weather": [
+      "clear",
+      "overcast",
+      "rain"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_nb_past_the_hats",
+      "at": "W 35th St & 6th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

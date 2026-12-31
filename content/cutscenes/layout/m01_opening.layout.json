@@ -11,7 +11,8 @@
   "teddy": {
    "cast": "char.teddy_arce",
    "colour": "#8a6a4a",
-   "height": 1.78
+   "height": 1.78,
+   "after": "player"
   },
   "mayhew": {
    "cast": "char.carl_mayhew",
@@ -26,6 +27,14 @@
   "sleeper2": {
    "cast": "npc.park_sleeper",
    "height": 1.74
+  },
+  "fan1": {
+   "cast": "npc.ball_fan",
+   "height": 1.76
+  },
+  "fan2": {
+   "cast": "npc.ball_fan",
+   "height": 1.7
   }
  },
  "props": [
@@ -40,6 +49,18 @@
    "shots": [
     "s4"
    ]
+  },
+  {
+   "kind": "prop:radio",
+   "at": {
+    "x": 7.72,
+    "y": 0.45,
+    "z": -135.95
+   },
+   "heading": -1.36,
+   "shots": [
+    "s1"
+   ]
   }
  ],
  "shots": {
@@ -50,97 +71,111 @@
      {
       "t": 0,
       "pos": [
-       92,
-       86,
+       -10,
+       78,
+       -262
+      ],
+      "look": [
+       14,
+       42,
+       0
+      ],
+      "lensMm": 35,
+      "focusM": 260,
+      "fStop": 8
+     },
+     {
+      "t": 3.8,
+      "pos": [
+       -24,
+       58,
        -232
       ],
       "look": [
-       -22,
-       40,
-       -55
+       4,
+       22,
+       -60
       ],
       "lensMm": 35,
-      "focusM": 250,
-      "fStop": 8,
-      "ease": "in"
+      "focusM": 180,
+      "fStop": 8
      },
      {
-      "t": 4,
+      "t": 6.6,
       "pos": [
-       58,
-       58,
-       -214
+       -24,
+       19,
+       -159
       ],
       "look": [
-       -10,
-       20,
-       -85
+       -8,
+       2,
+       -122
       ],
-      "lensMm": 35,
-      "focusM": 150,
-      "fStop": 8,
-      "ease": "in"
+      "lensMm": 33,
+      "focusM": 45,
+      "fStop": 8
      },
      {
-      "t": 7.6,
+      "t": 8.5,
       "pos": [
-       10,
-       27,
-       -177
+       -7,
+       8,
+       -156.5
       ],
       "look": [
-       -4,
-       3,
-       -128
+       1.5,
+       2,
+       -130
       ],
-      "lensMm": 32,
-      "focusM": 50,
-      "fStop": 8,
-      "ease": "linear"
+      "lensMm": 31,
+      "focusM": 20,
+      "fStop": 8
      },
      {
-      "t": 10,
+      "t": 10.6,
       "pos": [
-       4.3,
+       4.5,
        1.9,
-       -151.8
+       -153
       ],
       "look": [
-       0.7,
-       0.72,
-       -146.6
+       2.3,
+       1.75,
+       -140
       ],
-      "lensMm": 30,
-      "focusM": 6,
-      "fStop": 8,
-      "ease": "out"
+      "lensMm": 28,
+      "focusM": 8,
+      "fStop": 8
      }
     ],
     "sees": [
      {
       "at": [
-       -6,
-       12,
-       -18
+       8,
+       60,
+       10
       ],
       "name": "the Flatiron",
       "from": 0,
-      "until": 4
+      "until": 3.5
      },
      {
       "at": [
-       -18,
+       -14,
        1,
-       -125
+       -60
       ],
-      "name": "Fifth Avenue",
-      "from": 5
+      "name": "the crossing",
+      "from": 3,
+      "until": 6
      },
      {
       "actor": "sleeper1",
-      "from": 9.2
+      "from": 9
      }
-    ]
+    ],
+    "glide": true
    },
    "actors": {
     "teddy": [
@@ -198,6 +233,44 @@
       }
      ],
      "lips": "off"
+    },
+    "fan1": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 7.8,
+       "y": -0.07,
+       "z": -135.55,
+       "heading": -1.36
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "lips": "off"
+    },
+    "fan2": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 7.64,
+       "y": -0.07,
+       "z": -136.35,
+       "heading": -1.1
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "lips": "off"
     }
    },
    "cards": [
@@ -222,8 +295,8 @@
     "fadeIn": 1.2,
     "exposureEV": 1.1
    },
-   "notes": "the crane comes down over Madison Square Park into the clearing by Fifth Avenue, onto the benches (clear of the park's trees: tools/ui/cineLint.ts checks every tenth of a second).",
-   "durationSec": 10
+   "notes": "the crane starts over the park's north end, the Flatiron ahead with Broadway and Fifth going south on either side of it under the last of the light, glides down over the street, crosses the hedge high and comes to rest on the park walk: the sleeper's bench at the right, two men with the ball game on the radio on the next one, the Flatiron over the trees (camera.glide: one curve; tools/ui/cineLint.ts checks trees and walls every tenth of a second).",
+   "durationSec": 10.6
   },
   "s2": {
    "camera": {
@@ -399,6 +472,13 @@
        "w": 0.4,
        "blend": 0.4
       }
+     ],
+     "props": [
+      {
+       "t": 0,
+       "prop": "wristwatch",
+       "attach": "hand_l"
+      }
      ]
     }
    },
@@ -531,6 +611,18 @@
        "name": "lip_press",
        "w": 0.25,
        "blend": 0.5
+      }
+     ],
+     "props": [
+      {
+       "t": 0,
+       "prop": "hand:hold",
+       "attach": "hand_r"
+      },
+      {
+       "t": 0,
+       "prop": "wristwatch",
+       "attach": "hand_l"
       }
      ]
     }
@@ -952,8 +1044,22 @@
        "t": 1.2,
        "x": -2.15,
        "z": -19.4,
-       "heading": 0.26,
+       "heading": 0.27,
        "anim": "idle"
+      },
+      {
+       "t": 1.8,
+       "x": -2.15,
+       "z": -19.4,
+       "heading": 0.1,
+       "anim": "walk"
+      },
+      {
+       "t": 4,
+       "x": -2.25,
+       "z": -22.2,
+       "heading": 0.27,
+       "anim": "walk"
       }
      ],
      "look": [
@@ -968,6 +1074,19 @@
        "t": 1.4,
        "at": null,
        "blend": 0.6
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      },
+      {
+       "t": 1.75,
+       "clip": "Walk_Loop",
+       "blend": 0.35,
+       "loop": true
       }
      ]
     },

@@ -1,0 +1,215 @@
+diff --git a/src/world/exteriors/facade.ts b/src/world/exteriors/facade.ts
+index 15fe1557..ab1eba46 100644
+--- a/src/world/exteriors/facade.ts
++++ b/src/world/exteriors/facade.ts
+@@ -35,6 +35,8 @@ export interface FaceSpec {
+   kind: 'street' | 'party' | 'corner';
+   /** street faces: bay target width (m) and end margins (m) */
+   bay?: number; margin?: number;
++  /** the margin at the b end when it differs (windows on a grid the rooms behind already have) */
++  marginB?: number;
+   /** shop storey: its own bay width (a narrow walk-up has two or three windows over one shop window and a door) */
+   shopBay?: number;
+   /** shop storey: pier centres (m from a) when its bays aren't even, e.g. a stair door beside one wide shop; wins over shopBay */
+@@ -61,7 +63,7 @@ export interface BuildingSpec {
+   cornice: { h: number; proj: number; frieze?: MatKey; corbel?: MatKey; cap?: MatKey };
+   /** flat roof polygon (world x, z; convex) at the cornice top, when there is no mansard */
+   roof?: [number, number][];
+-  mansard?: { h: number; inset: number; dormers: boolean };
++  mansard?: { h: number; inset: number; dormers: boolean; /** the flat top is drawn by another part (a footprint that is no rectangle) */ open?: boolean };
+   roofH: number;
+   faces: FaceSpec[];
+   /** reveal depth (m) */
+@@ -70,7 +72,7 @@ export interface BuildingSpec {
+   billboard?: { face: number; s: number; w: number };
+   /** bare lot-line walls over the neighbours' roofs, and the front's own short returns (`fill`): not faces, so no index moves. They stand
+    *  5 cm off engine's shell, which keeps the roof and closes the back */
+-  lots?: { a: [number, number]; b: [number, number]; from: number; fill?: boolean }[];
++  lots?: { a: [number, number]; b: [number, number]; from: number; fill?: boolean; /** a sign of its own covers it: no windows, no stock ad */ plain?: boolean }[];
+   /** a painted wall ad on a party wall (face index) */
+   wallAd?: { face: number };
+   /** the whole building never builds finer than this LOD (massing passes outside the eight) */
+@@ -624,7 +626,7 @@ function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec['lots']
+   const soot = (spec.gameId ?? 0) % 3 === 0, M: MatKey = 'brick', tone = 0.75 + h(8) * 0.4, C: [number, number, number] = soot ? [tone * 0.62, tone * 0.72, tone * 0.78] : [tone, tone * 0.97, tone * 0.92];
+   k.col = C; k.wall(M, 0, L, y0, top, 0, [0.92, 0.92, 0.8, 0.8]); k.col = null;
+   k.grime = 0.75; k.box(h(1) < 0.5 ? 'stone' : 'terracotta', -0.05, L + 0.05, top, top + 0.16, -0.3, 0.05, ['back'], 0.9, 0.5);
+-  if (L < 4 || H < 3.5) return;
++  if (L < 4 || H < 3.5 || w.plain) return;
+   // the painted sign first: windows keep off it
+   const ad = L > 9 && H > 7 && h(2) < (w.from > 0 ? 0.6 : 0.2), aw = Math.min(L - 1.6, 13, (H - 2) * 1.9), ah = aw / 2, a0 = h(3) < 0.5 ? 0.8 : L - 0.8 - aw, ay = top - 1.1 - ah;
+   if (ad) { const e = Math.floor(h(4) * 8); k.rgb = [1, 1, 1]; k.uvMap = (s, y) => [((e % 2) + (s - a0) / aw) / 2, 1 - (Math.floor(e / 2) + 1 - (y - ay) / ah) / 4]; k.wall('ghostad', a0, a0 + aw, ay, ay + ah, 0.012); k.rgb = null; k.uvMap = null; }
+@@ -682,7 +684,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
+   {
+     const F = spec.faces, n = F.length, cornerLen = (f: FaceSpec) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
+     for (let i = 0; i < n; i++) {
+-      if (F[i].kind !== 'corner' || F[(i - 1 + n) % n].kind === 'corner') continue;
++      if (F[i].kind !== 'corner' || (F[(i - 1 + n) % n].kind === 'corner' && !(i === 0 && F.every((f) => f.kind === 'corner')))) continue; // (a part that is all round corner starts at its first segment)
+       const run: FaceSpec[] = []; for (let j = i; F[j % n].kind === 'corner' && run.length < n; j++) run.push(F[j % n]);
+       const len = run.reduce((t, f) => t + cornerLen(f), 0); let off = 0;
+       for (const f of run) { runOf.set(f, { off, len }); off += cornerLen(f); }
+@@ -747,7 +749,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
+       continue;
+     }
+     const margin = face.margin ?? 0.8, bayT = face.bay ?? 3.7;
+-    const n = Math.max(1, Math.round((L - 2 * margin) / bayT)), bw = (L - 2 * margin) / n;
++    const span = L - margin - (face.marginB ?? margin), n = Math.max(1, Math.round(span / bayT)), bw = span / n;
+     const edges = Array.from({ length: n + 1 }, (_, i) => margin + i * bw);
+     const centers = edges.slice(0, -1).map((e) => e + bw / 2);
+     let y = 0; let topHoles: Hole[] = [];
+@@ -943,7 +945,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
+   (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState();
+   LOD = lod0;
+   // flat roof (tar) inside the mansard
+-  if (spec.mansard) {
++  if (spec.mansard && !spec.mansard.open) {
+     const [x0, x1, z0, z1] = spec.bbox, ins = spec.mansard.inset, yt = oy + yc + spec.mansard.h;
+     const streetN = spec.faces.some((f) => f.kind === 'street' && f.a[1] === f.b[1] && f.a[1] === z0);
+     const streetE = spec.faces.some((f) => f.kind === 'street' && f.a[0] === f.b[0] && f.a[0] === x1);
+diff --git a/src/world/exteriors/materials.ts b/src/world/exteriors/materials.ts
+index 4daf1187..9e38ac41 100644
+--- a/src/world/exteriors/materials.ts
++++ b/src/world/exteriors/materials.ts
+@@ -41,7 +41,7 @@ export function extAtlas<T extends { name: string }>(def: ExtMat, load: (base: s
+ export const EXT_MATS: Record<MatKey, ExtMat> = {
+   brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.86, 2.49, 2.62], normalScale: 1.2, weather: 1 },
+   brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [2.82, 3.85, 3.95], weather: 1 },
+-  stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05 },
++  stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05, normalScale: 0.5 },
+   terracotta: { set: 'textures/exteriors/terracotta_unglazed', tile: 0.9, tint: [0.75, 0.62, 0.55], roughness: 0.8 },
+   slate: { set: 'textures/exteriors/slate_roof', tile: 3.0, tint: [0.379, 0.43, 0.481] },
+   iron: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [3.2, 3.15, 2.85], roughMul: 0.9, doubleSide: true },
+@@ -56,8 +56,8 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
+   brownstone: { set: 'textures/materials/brownstone', tile: 1.6, tint: [2.73, 3.38, 3.48], roughMul: 1.0, weather: 0.9 }, // 1850s Italianate fronts: weathered, spalled
+   brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.293, 0.389, 0.555], roughMul: 0.95, weather: 0.6 },
+   lettering: { set: null, tile: 1, png: 'textures/exteriors/signs/lettering.png', roughness: 0.25, metalness: 0.8, kind: 'lettering' },
+-  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.37, 1.43, 1.53], roughMul: 1.0, kind: 'rustic' },
+-  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.4, 1.46, 1.53], roughMul: 1.0 },
++  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.37, 1.43, 1.53], roughMul: 1.0, normalScale: 0.5 /* the same concrete scan as limestone_smooth: half its relief, or cut blocks look crumpled */, kind: 'rustic' },
++  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.4, 1.46, 1.53], roughMul: 1.0, normalScale: 0.35 }, // dressed stone: the set is a cast concrete scan, at full depth its relief read as crumpled paper
+   terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, weather: 0.8, tint: [0.78, 0.8, 0.96], roughness: 0.55 }, // cream to light buff glaze, clean 0.58 / 0.54 / 0.46 (red/blue 1.27, beside the limestone's 1.29); it was ochre at 2.4
+   roadgrime: { set: null, tile: 1, color: [0.025, 0.022, 0.02], kind: 'roadgrime' },
+   roadpatch: { set: 'textures/exteriors/asphalt_patched', tile: 2.2, color: [0.1, 0.098, 0.095], roughness: 0.85, kind: 'roadpatch' },
+diff --git a/src/world/exteriors/nodes.ts b/src/world/exteriors/nodes.ts
+index e2812541..90b869b8 100644
+--- a/src/world/exteriors/nodes.ts
++++ b/src/world/exteriors/nodes.ts
+@@ -419,8 +419,16 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null,
+     // instancing multiplies a per-instance `flash` (the alarm box during a call) into the glow; 1 when absent
+     const g = new THREE.MeshStandardNodeMaterial({ side });
+     const flash: N = ctx.flash ?? float(1);
+-    g.colorNode = vc.mul(0.6); g.roughnessNode = K(def.roughness ?? 0.15); g.metalnessNode = float(0);
+-    g.emissiveNode = vc.mul(mix(float(0.04), float(0.75), ctx.lightsOn)).mul(flash); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
++    g.colorNode = vc.mul(0.6); g.metalnessNode = float(0);
++    g.roughnessNode = mix(K(def.roughness ?? 0.15), float(0.9), step(normalWorld.y, -0.7)); // a lit panel facing down (a marquee's underside) is dusty painted metal: as glass it mirrored a white glare at noon
++    // sign bulbs that chase: uv.y over 1000 marks a bulb, uv.x is its place in the row; every fourth is bright and the wave steps along
++    // (the rest of the globes keep uv in metres, far below the mark, and burn steadily)
++    const step4: N = fract(floor(uv().x.add(0.5)).mul(0.25).sub(floor(T.time.mul(5)).mul(0.25))), chase: N = mix(float(1), mix(float(0.5), float(1.35), step(0.7, step4)), step(1000, uv().y).mul(step(uv().y, 2000)));
++    // uv.y over 2000 marks a neon tube: switched off by day it is grey glass, whatever colour its gas burns
++    // uv.y over 3000: the transformer is going (over 4000: the painted letter behind such a tube, which keeps its paint by day). The sign is out for a third of every 3.7 s, on the same wave as interiors' red wash in Teddy's room
++    const fail: N = mix(float(1), mix(float(0.1), float(1), smoothstep(-0.55, -0.45, sin(T.time.mul(1.7)))), step(3000, uv().y));
++    const tube: N = step(2000, uv().y).mul(step(uv().y, 4000)); g.colorNode = mix(vc.mul(0.6), vec3(0.3, 0.3, 0.29), tube);
++    g.emissiveNode = vc.mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(fail); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+     return g;
+   }
+   if (def.kind === 'nosing') {
+diff --git a/tests/exteriorsClosed.test.ts b/tests/exteriorsClosed.test.ts
+index 822a0c98..1b362f02 100644
+--- a/tests/exteriorsClosed.test.ts
++++ b/tests/exteriorsClosed.test.ts
+@@ -13,3 +13,10 @@ test('no gap in any facade: a ray from the street always meets something solid',
+ test('nor round a corner: rays fanned along the curve of the Flatiron\'s prow, up and down, all meet something solid', () => {
+   for (const id of ['flatiron', 'flatiron_ph']) for (const lod of [0, 1] as const) { const c = cornerGaps(id, lod, 0.13); assert.ok(c.rays > 1000, `${id}: ${c.rays} rays`); assert.equal(c.through, 0, `${id} LOD${lod}: ${c.through} of ${c.rays} through, e.g. ${c.at.slice(0, 3).join(' | ')}`); }
+ });
++
++test('the checker sees a real opening: every pane 3 cm narrower, or no panes at all, is reported', () => {
++  const id = 'tl2769_0', none = gaps(id, 0, [[0, 0]], (A) => { delete A.glass; }), slim = gaps(id, 0, [[0, 0]], (A) => { // each pane is a quad of 4 vertices: pull its right side in
++    const f = HERO_BUILDINGS[id].faces[0], L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L];
++    for (const k of ['glass', 'sash']) { const P = A[k].position; for (let q = 0; q + 11 < P.length; q += 12) { const s = [0, 1, 2, 3].map((v) => P[q + v * 3] * t[0] + P[q + v * 3 + 2] * t[1]), hi = Math.max(...s); if (hi - Math.min(...s) < 0.1) continue; s.forEach((v, n) => { if (hi - v < 1e-3) { P[q + n * 3] -= t[0] * 0.03; P[q + n * 3 + 2] -= t[1] * 0.03; } }); } } });
++  assert.ok((none[0]?.m2 ?? 0) > 1, `panes out: ${none[0]?.m2 ?? 0} m2`); assert.ok((slim[0]?.m2 ?? 0) > 0.05, `panes 3 cm short: ${slim[0]?.m2 ?? 0} m2`);
++});
+diff --git a/tools/exteriors/closed.ts b/tools/exteriors/closed.ts
+index f6e60435..cf8549ac 100644
+--- a/tools/exteriors/closed.ts
++++ b/tools/exteriors/closed.ts
+@@ -8,20 +8,23 @@ const sliceBays: ((id: string, f: number) => unknown) | null = await import(SLIC
+ export interface Gap { face: number; dir: [number, number]; m2: number; at: string[] }
+ export const DIRS: [number, number][] = [[0, 0], [1, 0], [-1, 0], [2.5, 0], [-2.5, 0], [0, 1], [0, -1], [0, 2.5], [1, 1.5], [-1, 1.5]];
+ const NOT = new Set(['streak', 'lettering', 'upperletters', 'winsigns', 'spill', 'pavespill', 'halo', 'neon', 'spikes', 'shadow', 'wire', 'papers']), C = 0.025;
+-export function gaps(id: string, lod: 0 | 1 | 2, dirs = DIRS): Gap[] {
++/** vertices are 32-bit floats at map coordinates (500 m out they round to 0.03 mm), so two parts that share an edge can stand up to 0.06 mm apart; a ray exactly along it is no gap */
++const SEAM = 0.0002;
++export function gaps(id: string, lod: 0 | 1 | 2, dirs = DIRS, edit?: (A: any) => void): Gap[] {
+   const spec = HERO_BUILDINGS[id] as any, bays = (f: number) => { try { return (sliceBays?.(id, f) as BayEntry[] | undefined) ?? null; } catch { return null; } };
+-  const A = buildHeroBuilding(spec, 0, { night: true, seed: 7, lod, clearGlass: true, bays }).kit.finish(); const out: Gap[] = [];
++  const A = buildHeroBuilding(spec, 0, { night: true, seed: 7, lod, clearGlass: true, bays }).kit.finish(); edit?.(A); const out: Gap[] = [];
+     const top = spec.floors.reduce((a: number, f: any) => a + f.h, 0) + (spec.base ?? spec.lift ?? 0), bot = (spec.base ?? spec.lift ?? 0) + 0.1037; // (off round numbers: a ray exactly along a shared edge falls to rounding)
+     spec.faces.forEach((f: any, fi: number) => { if (f.kind === 'party') return; const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L], n = [-t[1], t[0]];
+-      const W = Math.floor(L / C), H = Math.floor((top - bot) / C); if (W < 4) return;
++      const W = Math.floor(L / C), H = Math.floor((top - bot) / C); if (W < 4 || H < 4) return; // (too low: a face listed only for the shell cut)
+       for (const [ds, dy] of dirs) {
+         const g = new Uint8Array(W * H); // dir = t*ds + up*dy - n
+         for (const [k, a] of Object.entries(A) as any) { if (NOT.has(k)) continue; const two = EXT_MATS[k as MatKey].doubleSide, P = a.position, I = a.index;
+           for (let i = 0; i < I.length; i += 3) { const q: number[][] = []; let ok = true;
+             for (let j = 0; j < 3; j++) { const v = I[i + j] * 3, x = P[v] - f.a[0], z = P[v + 2] - f.a[1], s = x * t[0] + z * t[1], d = x * n[0] + z * n[1]; if (d < -2.2 || d > 3) { ok = false; break; } q.push([s + d * ds, P[v + 1] + d * dy]); }
+             if (!ok) continue; const [p0, p1, p2] = q, ar = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]); if (Math.abs(ar) < 1e-9 || (!two && ar < 0)) continue; // seen from outside a front face winds counter-clockwise (s right, y up)
++            const tol = SEAM / Math.abs(ar), e0 = tol * Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), e1 = tol * Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), e2 = tol * Math.hypot(p0[0] - p2[0], p0[1] - p2[1]);
+             const s0 = Math.max(0, Math.floor(Math.min(p0[0], p1[0], p2[0]) / C)), s1 = Math.min(W - 1, Math.ceil(Math.max(p0[0], p1[0], p2[0]) / C)), y0 = Math.max(0, Math.floor((Math.min(p0[1], p1[1], p2[1]) - bot) / C)), y1 = Math.min(H - 1, Math.ceil((Math.max(p0[1], p1[1], p2[1]) - bot) / C));
+-            for (let yy = y0; yy <= y1; yy++) for (let ss = s0; ss <= s1; ss++) { const px = (ss + 0.5) * C, py = (yy + 0.5) * C + bot, e = 1e-7; const a0 = ((p1[0] - p0[0]) * (py - p0[1]) - (p1[1] - p0[1]) * (px - p0[0])) / ar, a1 = ((p2[0] - p1[0]) * (py - p1[1]) - (p2[1] - p1[1]) * (px - p1[0])) / ar, a2 = ((p0[0] - p2[0]) * (py - p2[1]) - (p0[1] - p2[1]) * (px - p2[0])) / ar; if (a0 >= -e && a1 >= -e && a2 >= -e) g[yy * W + ss] = 1; } } }
++            for (let yy = y0; yy <= y1; yy++) for (let ss = s0; ss <= s1; ss++) { const px = (ss + 0.5) * C, py = (yy + 0.5) * C + bot; const a0 = ((p1[0] - p0[0]) * (py - p0[1]) - (p1[1] - p0[1]) * (px - p0[0])) / ar, a1 = ((p2[0] - p1[0]) * (py - p1[1]) - (p2[1] - p1[1]) * (px - p1[0])) / ar, a2 = ((p0[0] - p2[0]) * (py - p2[1]) - (p0[1] - p2[1]) * (px - p2[0])) / ar; if (a0 >= -e0 && a1 >= -e1 && a2 >= -e2) g[yy * W + ss] = 1; } } }
+         const inside = (s: number) => { const e = s + 0.7 * ds; if (e < 0.7 || e > L - 0.7) return false; const x = f.a[0] + t[0] * e - n[0] * 0.7, z = f.a[1] + t[1] * e - n[1] * 0.7; // 70 cm in, clear of every other face: truly inside
+           return spec.faces.every((q: any, qi: number) => { if (qi === fi) return true; const dx = q.b[0] - q.a[0], dz = q.b[1] - q.a[1], u = Math.max(0, Math.min(1, ((x - q.a[0]) * dx + (z - q.a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - q.a[0] - dx * u, z - q.a[1] - dz * u) > 0.6; }); }; let miss = 0; const ex: string[] = []; const M = Math.ceil(0.08 / C); for (let yy = 1; yy < H - 1; yy++) for (let ss = M; ss < W - M; ss++) if (!g[yy * W + ss] && inside((ss + 0.5) * C)) { miss++; if (ex.length < 4 && miss % 397 === 1) ex.push(`s${((ss + 0.5) * C).toFixed(2)} y${((yy + 0.5) * C + bot).toFixed(2)}`); }
+         if (miss > 0) out.push({ face: fi, dir: [ds, dy], m2: miss * C * C, at: ex });
+diff --git a/tools/exteriors/survey.ts b/tools/exteriors/survey.ts
+index 2b0d7a84..27f713e7 100644
+--- a/tools/exteriors/survey.ts
++++ b/tools/exteriors/survey.ts
+@@ -1,35 +1,40 @@
+ /** The Madison Square finish-line views (docs/exteriors/MADISON_SQ_DONE.md) in the running game, one page load per time of
+  *  day: every camera stands where a player can. No staging: the sim runs, nothing is hidden or moved.
+- *    npx tsx tools/exteriors/survey.ts [high|ultra] [name,name…] [q]   from a built tree; writes shots/exteriors/survey/<name>_<tier>.jpg */
++ *    [VIEWS=other_area.json] [OUT=folder] [PORT=n] npx tsx tools/exteriors/survey.ts [high|ultra] [name,name…] [q]   from a built tree; writes shots/exteriors/survey/<name>_<tier>.jpg */
+ import { chromium } from 'playwright'; import { spawn } from 'node:child_process'; import fs from 'node:fs';
+ import { loadTerrain, heightAt } from '../../src/shared/terrain';
+ type View = { at: [number, number, number]; to: [number, number, number] };
+-export const GROUPS: { time: string; weather: string; views: Record<string, View> }[] = [
++export const GROUPS: { time: string; weather: string; views: Record<string, View> }[] = process.env.VIEWS ? JSON.parse(fs.readFileSync(process.env.VIEWS, 'utf8')) : [
+   { time: '19:20', weather: 'clear', views: { metgold: { at: [20, 1.7, -37], to: [160, 74, -95] }, metgold2: { at: [-14, 1.7, -112], to: [160, 70, -105] }, prow: { at: [8, 1.7, -62], to: [6, 24, 0] }, skyline: { at: [-16, 1.7, -135], to: [2, 34, -5] } } },
+   { time: '21:50', weather: 'clear', views: { metnight: { at: [20, 1.7, -37], to: [160, 74, -95] }, prown: { at: [8, 1.7, -62], to: [6, 24, 0] }, fifthdnn: { at: [-24, 1.7, 30], to: [-40, 22, 110] }, door14n: { at: [-78.7, 1.7, -20.4], to: [-81, 1.5, -14] }, wun: { at: [-22, 1.7, -33], to: [-46, 11, -16] }, row23n: { at: [-90, 1.7, -36], to: [-93, 8, -16] }, pennn: { at: [-868.4, 1.7, -719.5], to: [-864, 2.6, -727.5] }, shops23: { at: [-90, 1.7, -41.8], to: [-104, 2.2, -45.6] } } },
+   { time: '18:00', weather: 'rain', views: { wet: { at: [-22, 1.7, -33], to: [-60, 5, -30] } } },
+   { time: '12:00', weather: 'clear', views: { metdoor: { at: [136, 1.7, -88], to: [149, 4.2, -95.5] }, metwalk: { at: [146.2, 1.7, -58], to: [147.6, 3.2, -95] }, hydrant: { at: [-55.4, 1.5, -26.2], to: [-52.1, 0.3, -21.56] }, metpark: { at: [60, 1.7, -60], to: [165, 78, -95] }, metwide: { at: [-34, 1.7, -75], to: [150, 62, -120] }, metup: { at: [128, 1.7, -62], to: [152, 40, -100] }, lotline: { at: [-8, 1.7, 20], to: [-50, 24, 95] }, roofs: { at: [-30, 62, 0], to: [-60, 20, 120] }, roofsn: { at: [40, 70, -20], to: [-60, 15, -180] }, proww: { at: [-34, 1.7, -40], to: [4, 30, 8] }, prow12: { at: [8, 1.7, -62], to: [6, 24, 0] }, fifthdn: { at: [-24, 1.7, 30], to: [-40, 22, 110] }, north26: { at: [18, 1.7, -150], to: [30, 34, -300] }, trash: { at: [-84, 1.7, -24.5], to: [-104, 0.6, -20.8] }, trash2: { at: [-29, 1.7, 22], to: [-31.5, 0.5, 8] }, door14: { at: [-78.7, 1.7, -19.6], to: [-78.9, 1.4, -14] }, door18: { at: [-92.0, 1.7, -19.4], to: [-92.0, 1.4, -14] }, look14: { at: [-79.0, 1.65, -13.2], to: [-78.8, 1.6, -30] }, lot: { at: [62, 1.7, -30], to: [88, 7, -8] }, lotbway: { at: [38, 1.7, 2], to: [72, 7, 6] }, fifthrow: { at: [-22, 1.7, 14], to: [-33, 7, 14] }, fifthup: { at: [-27, 1.7, 48], to: [-33, 9, 5] }, e23row: { at: [112, 1.7, -30], to: [116, 9, -16] }, e23east: { at: [84, 1.7, -21], to: [125, 6, -16] }, w23n: { at: [-112, 1.7, -28], to: [-116, 8, -47] }, no40: { at: [-112, 1.7, -36], to: [-122, 14, -16] }, bway24: { at: [-58, 1.7, -118], to: [-100, 14, -127] }, row23: { at: [-90, 1.7, -36], to: [-93, 8, -16] }, row23w: { at: [-68, 1.7, -24.5], to: [-104, 5, -16] }, penn: { at: [-868.4, 1.7, -719.5], to: [-864, 2.6, -727.5] }, trees: { at: [62, 1.7, -92], to: [20, 6, -60] }, busy: { at: [-52, 1.7, -42.5], to: [-100, 2.2, -43.5] }, curb: { at: [-58, 1.5, -20.5], to: [-70, 0.9, -28] } } },
+ ];
+-const tier = process.argv[2] ?? 'high', only = process.argv[3]?.split(',') ?? null, extra = process.argv[4] ?? '', PORT = 8798, OUT = 'shots/exteriors/survey';
++const tier = process.argv[2] ?? 'high', only = process.argv[3]?.split(',') ?? null, extra = process.argv[4] ?? '', PORT = +(process.env.PORT ?? 8798), OUT = process.env.OUT ?? 'shots/exteriors/survey';
+ fs.mkdirSync(OUT, { recursive: true });
+-const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true }); await new Promise((r) => setTimeout(r, 4000));
++const FRAMES = [1, 2, 3].slice(0, +(process.env.FRAMES ?? 3)); // FRAMES=1 for a quick look
++const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'ignore', detached: true }); for (let i = 0; i < 90; i++) { if (await fetch(`http://localhost:${PORT}/`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 1000)); }
+ await loadTerrain(`http://localhost:${PORT}/data/terrain.bin`);
+-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
++// GPU=1: WebGPU instead of WebGL2, with PERF's wgpuProbe.js beside this file (it holds each frame until the GPU has finished the one before);
++// the picture is read back from the probe's stand-in for the canvas, which this Chromium can't present
++const GPU = process.env.GPU === '1', [VW, VH] = (process.env.SIZE ?? '1280x720').split('x').map(Number);
++const b = await chromium.launch({ args: [...(GPU ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader'] : []), '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
++const READ = `(async () => { const W = window.__wgpu, t = W.canvasTex, d = W.dev, w = t.width, h = t.height, row = Math.ceil(w * 4 / 256) * 256, buf = d.createBuffer({ size: row * h, usage: 9 }), e = d.createCommandEncoder(); e.copyTextureToBuffer({ texture: t }, { buffer: buf, bytesPerRow: row }, [w, h]); d.queue.submit([e.finish()]); await buf.mapAsync(1); const a = new Uint8Array(buf.getMappedRange()), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h; const im = x.createImageData(w, h), sw = t.format.startsWith('bgra'); for (let r = 0; r < h; r++) for (let q = 0; q < w; q++) { const i = r * row + q * 4, o = (r * w + q) * 4; im.data[o] = a[i + (sw ? 2 : 0)]; im.data[o + 1] = a[i + 1]; im.data[o + 2] = a[i + (sw ? 0 : 2)]; im.data[o + 3] = 255; } x.putImageData(im, 0, 0); return c.toDataURL('image/jpeg', 0.9).split(',')[1]; })()`;
+ try {
+   for (const g of GROUPS) {
+     const vs = Object.entries(g.views).filter(([n]) => !only || only.includes(n)); if (!vs.length) continue;
+     const pose = (v: View) => { const [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y; return [x, +y.toFixed(2), z, +(-Math.atan2(dx, -dz) * 180 / Math.PI).toFixed(1), +(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI).toFixed(1)]; };
+-    const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(1_200_000);
+-    await p.goto(`http://localhost:${PORT}/?webgl=1&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${g.time}&weather=${g.weather}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&cam=${pose(vs[0][1]).join(',')}${extra ? '&' + extra : ''}`);
++    const p = await b.newPage({ viewport: { width: VW, height: VH } }); p.setDefaultTimeout(1_200_000); if (GPU) { await p.addInitScript('globalThis.__name = (f) => f;'); await p.addInitScript({ path: new URL('./wgpuProbe.js', import.meta.url).pathname }); }
++    await p.goto(`http://localhost:${PORT}/?${GPU ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${g.time}&weather=${g.weather}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&cam=${pose(vs[0][1]).join(',')}${extra ? '&' + extra : ''}`);
+     await p.waitForFunction('window.__T74');
+ await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.addStyleTag({ content: 'body *{visibility:hidden!important}#surveycv{visibility:visible!important}' }); // the HUD off, as photo mode would
+     for (const [name, v] of vs) {
+-      await p.evaluate(`window.__T74.setCamera(${pose(v).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(15000);
++      await p.evaluate(`window.__T74.setCamera(${pose(v).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(+(process.env.SETTLE ?? 15000));
+       // every front that is due stands: the count hasn't moved for 10 s and no merge is waiting
+       await p.waitForFunction(`(() => { const h = window.__T74.world.heroes; if (!h) return true; const n = h.heroIds.size + '/' + !!h.nextBuild, w = window.__hw ??= { n: '', t: 0 }; if (n !== w.n) { w.n = n; w.t = performance.now(); } return !h.nextBuild && h.heroIds.size > 0 && performance.now() - w.t > 10000; })()`, null, { timeout: 300000, polling: 1000 }).catch(() => console.log('fronts still loading in', name));
+       const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n0 + 5}`);
+       // three frames a few seconds of street life apart, to pick one without a truck across the lens (say so in the caption)
+-      for (const k of [1, 2, 3]) { await p.screenshot({ path: `${OUT}/${name}_${tier}${k === 1 ? '' : `_${k}`}.jpg`, type: 'jpeg', quality: 88, timeout: 600_000 }); if (k < 3) { await p.waitForTimeout(9000); const n = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n + 8}`); } } // what exteriors draw here (index runs, before culling) beside the whole frame's count, shadow passes included
++      for (const k of FRAMES) { { const file = `${OUT}/${name}_${tier}${GPU ? '_webgpu' : ''}${k === 1 ? '' : `_${k}`}.jpg`; if (GPU) { fs.writeFileSync(file, Buffer.from(await p.evaluate(READ) as string, 'base64')); console.log('webgpu', await p.evaluate(`JSON.stringify({ lost: __wgpu.lost, errors: __wgpu.errorCount, failed: (__wgpu.failed || []).length })`)); } else await p.screenshot({ path: file, type: 'jpeg', quality: 88, timeout: 600_000 }); } if (k < FRAMES.length) { await p.waitForTimeout(9000); const n = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n + 8}`); } } // what exteriors draw here (index runs, before culling) beside the whole frame's count, shadow passes included
+       const load = await p.evaluate(`(() => { const t = window.__T74, i = t.renderer.info.render; let ext = 0, cast = 0; t.scene.traverse((o) => { if (!o.isMesh || !o.geometry.index) return; let q = o, v = true, mine = false; while (q) { v = v && q.visible; mine = mine || (q.name || '').startsWith('exteriors'); q = q.parent; } if (!v || !mine) return; const n = Math.min(o.geometry.index.count, o.geometry.drawRange.count) / 3; if (o.name === 'ext_caster') cast += n; else ext += n; }); return 'exteriors ' + Math.round(ext / 1000) + 'k tris, casters ' + Math.round(cast / 1000) + 'k; frame ' + Math.round(i.triangles / 1000) + 'k tris, ' + i.drawCalls + ' draws'; })()`).catch((e) => String(e).slice(0, 160));
+       console.log(name, tier, g.time, g.weather, pose(v).join(','), '|', load);
+     }

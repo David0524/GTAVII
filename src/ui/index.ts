@@ -5,6 +5,7 @@
  * `ui.update(dt)` once a frame and reads `ui.state` to know when the world is frozen.
  * The lab (uilab.html) uses `createUi` with MockHost.
  */
+import { said } from './said';
 import { Garage } from './screens/Garage';
 import { ClothingStore } from './screens/ClothingStore';
 import { ElevatorDial } from './hud/ElevatorDial';
@@ -27,6 +28,7 @@ import { HelpTab } from './screens/HelpTab';
 import { EndRoll } from './screens/EndRoll';
 import { BoothDial, SlipView } from './screens/Phone';
 import { WaitPrompt, SleepMenu, GapPrompt, clock12, toHHMM } from './screens/TimeScreens';
+import { MouseBack } from './mouseBack';
 import { GapOffer, gapWords, type Gap } from './storyGap';
 import { CarLot, MyCarsTab, NoticeCard } from './screens/CarScreens';
 import { CustodyScreen, ReceiptSlip, ReelCard } from './screens/Outcomes';
@@ -38,7 +40,7 @@ import { SavesTab, CreditsTab } from './screens/FrontTabs';
 import { TitleScreen, type TitleChoice } from './TitleScreen';
 import { pictureOut, resumeAfterGraphicsLost } from './screens/PictureOut';
 import { BenchPanel } from './screens/BenchPanel';
-import { cardBar, cardHtml, type VeilCard } from './veilCard';
+import { BLANK_CARD, cardBar, cardHtml, fillCard, type VeilCard } from './veilCard';
 import { LOADING_LINES } from './TitleScreen';
 import { PROMPT_CSS } from './Prompts';
 import { uiSectionProvider } from './save/uiSection';
@@ -111,7 +113,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const mapScreen = new MapScreen(host, o.model, o.heroes ?? host.heroes);
   // the map's coarse tiles load a few seconds into the session, so the first pause shows the city, not a grey sheet
   setTimeout(() => (mapScreen.map as { prefetch?: () => void }).prefetch?.(), 4000);
-  const toast = (text: string) => {
+  const toast = (text: string) => { text = said(text);
     const t = el('div', 'u-toast'); t.textContent = text; document.body.appendChild(t);
     setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 450); }, 2600);
   };
@@ -160,6 +162,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const weapons = new WeaponSelect(input, host);
   const choices = new Choices(input);
   const waitPrompt = new WaitPrompt(input, host), gapPrompt = new GapPrompt(input), gap = new GapOffer(() => host.storyGap?.() ?? null);
+  const mouseBack = new MouseBack();
   host.on('missionEnd', (e) => { if (e.result === 'passed') gap.jobDone(); });
   const sleep = new SleepMenu(input, host); sleep.onToast = toast; sleep.onSlept = () => gap.woke();
   const carLot = new CarLot(input, host); carLot.onToast = toast;
@@ -171,6 +174,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const endRoll = new EndRoll(input, host, extras.cutscenesSeen);
   const modals: Modal[] = [endRoll, shop, cart, travel, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, gapPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
+  waitPrompt.onPlace = (at) => { const p = host.player(); o.model.setWaypoint(at, { x: p.x, z: p.z, inVehicle: p.inVehicle }); };
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
 
@@ -183,7 +187,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     ['garage', (p) => garage.openGarage(p.car)],
     ['leads', (p) => leads.openPicker(p.reason === 'bail' ? 'bail' : 'switch')],
     ['weapons', () => weapons.openSelect()],
-    ['wait', () => waitPrompt.ask({ mission: 'm.demo', title: 'Dusk on Broadway: meet Mayhew at the Flatiron', windowStart: '21:00', windowEnd: '03:00' }, () => {})],
+    ['wait', () => waitPrompt.ask({ mission: 'mission.night_desk', title: 'Night Desk', windowStart: '23:00', windowEnd: '03:00' }, () => {})],
     ['sleep', () => sleep.openMenu()],
     ['carlot', (p) => carLot.openLot(p.lot ?? 'sal')],
     ['home', () => home.openHome()],
@@ -247,6 +251,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     // the opening's own cast loads while the title is up, so New game does not wait for it
     titleReady: (l) => { title?.setReady(l); if (!openingAsked && hasCutscene('m01_opening')) { openingAsked = true; void cinema.prepare('m01_opening'); } },
     update(dt) {
+      mouseBack.update(dt, { free: (root.state === 'play' || root.state === 'cutscene') && !Modal.current && !hub.open && !tool, held: !!document.pointerLockElement, kbm: input.activeDevice === 'kbm' }, () => { if (document.hasFocus()) input.capture(); });
       if (tool) { tool.update(dt); hud.setVisible(false); return; }
       if (root.state !== 'play') touch?.setVisible(false);
       if (root.state === 'cutscene') { cinema.update(dt); choices.update(dt); hud.setVisible(false); return; }
@@ -267,7 +272,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       // the world behind a menu: graded (theme.css body.u-menu), never hidden; in-play overlays (choices, weapons) leave it live
       document.body.classList.toggle('u-menu', hub.open || !!blocking);
       if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && Modal.current !== cart && Modal.current !== dial && input.activeDevice === 'touch'); touch.update(dt); } // the cart's rows take the thumbs
-      hud.setVisible(root.state === 'play' && !hub.open && !blocking && uiSettings.get('hud'));
+      elevator.covered = cinema.playing || blocking || hub.open; // a film may start in the cab: its dial is no part of the picture
+      hud.setVisible(root.state === 'play' && !hub.open && !blocking && !host.camera?.landing && uiSettings.get('hud')); // not before the lens has landed behind the player
       if (hud.visible) hud.update(dt);
     },
     /** something stands between the player and the street: a card, a film, a menu */
@@ -283,7 +289,15 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const veil = (() => {
     const el = document.createElement('div'); el.className = 't74-veil'; document.body.appendChild(el);
     return {
-      cover: () => new Promise<void>((r) => { el.classList.add('on'); setTimeout(r, 480); }),
+      /** card: New game's comes up with the black, in one step with it: put in after the fade it waited for the page's next picture, 7 s of plain black on a
+       *  slow machine (loading's pictures, 25 Dec) */
+      cover: (card = false) => new Promise<void>((r) => { if (card) { el.innerHTML = cardHtml(BLANK_CARD, LOADING_LINES); el.classList.add('card'); } el.classList.add('on'); setTimeout(r, 480); }),
+      /** The card, before anything is known: setting the game up holds the page for seconds, and black alone for three of them looks like a crash (loading, 25 Dec).
+       *  Two drawn frames, so that its animations are with the compositor before the page stops; the words come with hold(). */
+      async raise() {
+        if (!el.classList.contains('card')) { el.innerHTML = cardHtml(BLANK_CARD, LOADING_LINES); el.classList.add('card'); }
+        await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, document.hidden ? 0 : 6000))]); // (0.4 s was less than one picture on a slow machine: the page stopped before the card had been painted; a hidden tab draws none)
+      },
       /** A caption on the black for a breath: the time between two jobs. */
       async say(top: string, big: string, under: string) {
         el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(top)}</span><b class="vl-hour">${esc(big)}</b><span class="vl-place">${esc(under)}</span></div>`; el.classList.add('card');
@@ -296,11 +310,10 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         // `also`: the opening's own cast detail; without it the first close-up in the game was a crowd-detail Teddy on Low
         let more = !also; void also?.then(() => { more = true; });
         const ready = () => { const q = host.castReady?.() ?? { ready: true }; return q.ready && !more ? { ...q, ready: false } : q; };
-        if (ready().ready) return;
+        if (ready().ready) { if (keep) fillCard(el, card); else el.classList.remove('card'); return; }
         // the card's fade-in and the rule's creep are CSS (compositor) animations, so they run while the main thread is
         // busy loading (P0 live 3a883d02: the card froze); the fade starts after .7 s, so a quick load never shows it
-        el.innerHTML = cardHtml(card, LOADING_LINES);
-        el.classList.add('card');
+        if (el.classList.contains('card')) fillCard(el, card); else { el.innerHTML = cardHtml(card, LOADING_LINES); el.classList.add('card'); }
         const bar = el.querySelector<HTMLElement>('.vl-rule i')!, place = el.querySelector<HTMLElement>('.vl-place')!;
         // the card holds until the lead is really drawn (oversight 9.1: a 20 s ceiling let the stand-in capsule play the opening
         // on a slow device); engine's castReady says ready, or ready+failed if the factory or spawn fails. 5 min is a last resort.
@@ -343,7 +356,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       // one hand-off at a time (oversight 9.2: New game pressed again while the world stalled under the date card)
       if (starting) return; starting = true;
       try {
-      await veil.cover();
+      await veil.cover(true); await veil.raise();
       if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } gap.woke(); /* a save made between jobs asks again */ host.actors?.release?.(); /* the opening's cast, loaded for a New game */ }
       else { extras.cutscenesSeen.clear(); await host.newGame?.(); }
       const prep = c.kind === 'new' && hasCutscene('m01_opening') ? Promise.race([cinema.prepare('m01_opening'), new Promise((r) => setTimeout(r, 15_000))]) : undefined;

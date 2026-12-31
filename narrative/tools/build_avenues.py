@@ -6,10 +6,10 @@ import difflib, json, re, sys
 from pathlib import Path
 C = Path(__file__).resolve().parents[2] / "content"; F = C / "signs_avenues.json"
 A = {"8th Ave": '''
-208-210|thrift store|later|SECOND HELPING THRIFT|SOMEBODY LOVED THIS ONCE
+208-210|thrift store|later|THIRD OWNER THRIFT|SOMEBODY LOVED THIS ONCE
 244|dry cleaner|later|OUT BY FIVE CLEANERS|IN BY NINE, NO PROMISES BY TEN
 246-248|drugstore and candy|later|LINDEMUTH DRUGS|PRESCRIPTIONS · CANDY · IN THAT ORDER
-280-284|bank|later|OLD GUILDER SAVINGS|A DIME FOR EVERY DOLLAR. EVENTUALLY
+280-284|supermarket|likely|FOOD UNFAIR|DOUBLE STAMPS TUESDAY · ALL CARTS PULL LEFT
 286|hardware|later|HINGE & LADDER|PAINT · KEYS · ROPE
 288|Chinese restaurant|later|NINE LANTERNS|LUNCH $1.35 · SOUP COMES WITH
 292|dry cleaner|later|PERMANENT CREASE|PANTS WHILE YOU HIDE
@@ -32,7 +32,7 @@ A = {"8th Ave": '''
 630-634|clothes shops|later|LEAVING TOWN CLOTHES|SHIRTS · BAGS · FAST ALTERATIONS
 671-677|grocery, stationery, fish|later|PAPER & FLOUNDER|TWO SHOPS. ONE RENT
 691|adult entertainment|later|ROOM FOR ONE MORE|25¢ · ADULTS ONLY · MIND THE STEP
-699|cameras|later|OUT OF FOCUS CAMERA|BOUGHT · SOLD · NO QUESTIONS DEVELOPED
+699|cameras|later|BLURRED VISION CAMERA|BOUGHT · SOLD · NO QUESTIONS DEVELOPED
 701|corner bar and restaurant|firm|THE WRAPAROUND|red and green neon round the corner
 709-715|pizza and hardware|later|PIPE & PEPPERONI|WE KEEP THEM APART
 727|delicatessen and discount|later|MATINEE DELI|SANDWICHES IN ONE ACT
@@ -40,8 +40,8 @@ A = {"8th Ave": '''
 41st St NE corner|rough corner bar|firm|THE END OF THE LINE|OPEN AT 8 A.M. SO ARE THEY
 ''', "9th Ave": '''
 191|paint and hardware|later|FIRST COAT PAINT|SECOND COAT EXTRA
-W 24th St|one-story bank branch|later|OLD GUILDER SAVINGS|letters along the roof edge
-235|pizza|later|TOMATO BROTHERS|THREE BROTHERS, ONE OVEN
+W 24th St|one-story bank branch|later|OLD GUILDER SAVINGS|A DIME FOR EVERY DOLLAR. EVENTUALLY
+235|pizza|later|THREE SALVATORES|THREE BROTHERS, ONE OVEN
 332|neighborhood bar|firm|THE SOFT SHOULDER|TRUCKERS PARK ON 29TH
 352-358|tires and mufflers|later|QUIET AGAIN MUFFLERS|YOU'LL HEAR THE DIFFERENCE. YOU WON'T
 419|hardware and paint|later|THREE PENNY NAIL|SOLD LOOSE, LIKE THE ADVICE
@@ -51,11 +51,11 @@ W 24th St|one-story bank branch|later|OLD GUILDER SAVINGS|letters along the roof
 476|Italian bakery|likely|FORNO SANTORELLA|BREAD AT 5 · GONE AT 11
 478|delicatessen|later|THIN SLICED DELI|HAM SO THIN IT HAS ONE SIDE
 484|Italian fresh cheese|firm|LATTICINI MARZOLINA|MOZZARELLA MADE WHILE YOU TALK
-486|coffee and tea merchant|likely|FOUR WINDS COFFEE & TEA|ROASTED TODAY · SMELL IS FREE
+486|coffee and tea merchant|likely|DOWNWIND COFFEE & TEA|ROASTED TODAY · SMELL IS FREE
 488|Italian grocery, hero sandwiches|firm|SALUMERIA BONACORTE|HEROS BY THE FOOT · BRING A FRIEND
 500|pork butcher|firm|TRE SALSICCE PORK STORE|SWEET · HOT · DON'T ASK FOR MILD
 502-504|plant nursery|later|NINTH AVENUE JUNGLE|FERNS · FIGS · GOOD LUCK
-515|butcher|later|HOOK & CLEAVER|WE KNOW YOUR SUNDAY
+515|butcher|later|THUMB & CLEAVER|WE KNOW YOUR SUNDAY
 518|housewares|later|POTS WITHOUT LIDS|LIDS ACROSS THE AISLE
 522|bakery|firm|POPPY & CRUMB|ROLLS · RYE · DAY-OLD HALF PRICE
 523|fruit and vegetables|firm|PEPPER ALLEY PRODUCE|RIPE TODAY. TODAY ONLY
@@ -71,7 +71,7 @@ W 24th St|one-story bank branch|later|OLD GUILDER SAVINGS|letters along the roof
 541-547|outdoor fruit stand|firm|THE LONG STAND|twenty feet of crates under a striped awning
 543|butcher|firm|BLOCK & TACKLEY MEATS|SOUP BONES 10¢ · FOR SOUP
 545|Italian bakery|firm|PANETTERIA ALBADORO|SFOGLIATELLE SATURDAYS · LINE FORMS LEFT
-547|plain fruit market|firm|JUST FRUIT|NO SIGNS. NO SONG. JUST FRUIT
+547|plain fruit market|firm|BRUISED BUT SWEET|NO SIGNS. NO SONG. JUST FRUIT
 594|pizza|later|THE SECOND SLICE|NOBODY STOPS AT ONE
 596|delicatessen|later|STAGEHANDS' DELI|SOUP BEFORE EIGHT
 614-616|furniture|later|SPRING BACK SOFAS|SPRINGS TESTED BY COUSINS
@@ -93,7 +93,7 @@ for st, rows in A.items():
         shops.append({"id": ("shopsign.ninth_" if a == "W 24th St" else "shopsign.") + re.sub(r"[^a-z0-9]+", "_", sign.lower().replace("'", "")).strip("_"), "street": st, "address": a, "trade": t, "sure": s, "sign": sign, "small": small})
 have = {str(x.get(k, "")).lower() for f in ("garment", "tenderloin", "fifth") for x in json.loads((C / f"signs_{f}.json").read_text())["shops"] for k in ("name", "sign")} | {b["name"].lower() for b in json.loads((C / "brands.json").read_text())["brands"]}
 seen = [x["sign"] for x in shops]
-err += [f"used: {n}" for n in seen if n.lower() in have or seen.count(n) > (2 if n == "OLD GUILDER SAVINGS" else 1)]  # a bank has branches
+err += [f"used: {n}" for n in seen if n.lower() in have or seen.count(n) > 1]
 err += [f"marquee long: {t}" for m in CINEMA["marquee"] for t in m if len(t) > 16]
 err += [f"long: {x['sign']} / {x['small']}" for x in shops if len(x["sign"]) > 24 or len(x["small"]) > 44]
 if "--real" in sys.argv:

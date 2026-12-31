@@ -10,10 +10,13 @@ function rig(o: { at?: { x: number; z: number } | null; inCar?: boolean; interio
   const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => st, objective: (h: { target?: { label?: string } } | null) => { if (h?.target) w.marks.push(h.target.label); }, notify() {}, discover() {}, addMoney() {}, missionEnd() {},
     loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.augie', text: 'Hold on.' }] }), say: async () => { w.said++; }, stage: () => () => {}, staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.augie' }] }), stagedAt: () => (w.at ? { ...w.at, y: 0 } : null), nameOf: () => 'Augie' } as unknown as MissionHost;
   const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); rt.begin(def);
-  return { p, w, run: async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } } };
+  return { p, w, rt, run: async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } } };
 }
 test('it waits, with the marker on him, and begins when the player is there', async () => {
   const r = rig({}); await r.run(20); assert.equal(r.w.said, 0); assert.deepEqual(r.w.marks, ['Augie']); r.p.x = 14; await r.run(2); assert.equal(r.w.said, 0, 'six metres off is not a talk'); r.p.x = 17.2; await r.run(2); assert.equal(r.w.said, 1);
+});
+test('whom he is to talk to is marked, and the key begins it though he stands no nearer (M1: Mrs. Pruitt three metres off, half a minute of nothing)', async () => {
+  const r = rig({}); await r.run(3); assert.deepEqual([r.rt.wantsMark?.label, r.rt.wantsMark?.d], ['Talk to Augie', 20]); r.p.x = 16; await r.run(1); assert.equal(r.rt.wantsMark?.d, 4); assert.equal(r.w.said, 0); assert.ok(r.rt.talkNow()); await r.run(1); assert.equal(r.w.said, 1); assert.equal(r.rt.wantsMark, null); assert.equal(r.rt.talkNow(), false);
 });
 test('from a car he need not get out; indoors nothing changes', async () => {
   const c = rig({ at: { x: 10, z: 0 }, inCar: true }); await c.run(4); assert.equal(c.w.said, 1); const f = rig({ at: { x: 10, z: 0 } }); await f.run(4); assert.equal(f.w.said, 0); const i = rig({ interior: 'hero' }); await i.run(4); assert.equal(i.w.said, 1);
@@ -32,7 +35,7 @@ test('the right building but the wrong floor: up first, with the marker on them'
     loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.sam', text: 'Arce.' }] }), say: async () => { said++; }, stage: () => () => {}, staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.sam' }] }), stagedAt: () => ({ x: 4, y: 30.6, z: 0 }) } as unknown as MissionHost;
   const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d2]]), [{ id: 'interior.loft', address: 'x', name: 'Feld Frocks' }], new Map()); rt.begin(d2);
   const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
-  await run(60); assert.equal(said, 0, 'in the street hall'); assert.equal(hud.at(-1), 'Go up to Feld Frocks'); p.y = 30.6; await run(2); assert.equal(said, 1);
+  await run(60); assert.equal(said, 0, 'in the street hall'); assert.equal(hud.at(-1), 'Go up to Feld Frocks'); p.y = 30.6; await run(2); assert.equal(said, 0, 'up there, and four metres from him'); p.x = 2; await run(2); assert.equal(said, 1);
 });
 
 test('the step names the very room: not in the corridor outside it, and never stuck for a cell this build calls something else', async () => {
@@ -56,6 +59,7 @@ function lobby(o: { type?: string; built?: boolean; pillar?: (x: number) => bool
 test('in the room but in its doorway, or across it from her: the marker is on her, and it begins when he has come up', async () => {
   const r = lobby(); await r.run(20); assert.equal(r.w.said, 0, 'in the doorway'); assert.equal(r.w.labels.at(-1), 'Mrs. Pruitt'); r.p.x = 2; await r.run(5); assert.equal(r.w.said, 0, 'six metres off'); r.p.x = 5; await r.run(2); assert.equal(r.w.said, 1);
   const s = lobby(); await s.run(60); assert.equal(s.w.said, 1, 'never stuck');
+  const t = lobby(); t.p.x = -6; await t.run(120); assert.equal(t.w.said, 0, 'far off on their floor he is still on his way: the dinner began on the stair landing (M7)'); t.p.x = 6; await t.run(2); assert.equal(t.w.said, 1);
 });
 test('a fight at the desk waits for him to be past the door, not to be near anybody', async () => {
   const r = lobby({ type: 'combat' }); await r.run(10); assert.equal(r.w.fights, 0); r.p.x = 2; await r.run(2); assert.equal(r.w.fights, 1);

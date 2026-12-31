@@ -1,0 +1,257 @@
+{
+  "_note": "Who stands where at which hour on the strip and around Times Square, by hand (narrative). Everybody is an adult and looks it: 25 or older, women of the strip mostly 33 or older, sailors too. Street clothes; no undress, no leering camera, no touching, nothing sexual. Counts are for a full street; halve them where fewer people fit. step 1: now. step 2: after the police work (approved for later by oversight). An archetype is a stand-in where no closer one exists.",
+  "rows": [
+    {
+      "id": "strip.eighth_day",
+      "role": "women of the strip, off duty",
+      "archetype": "npc.strip_worker",
+      "count": [
+        2,
+        3
+      ],
+      "from": "11:00",
+      "to": "16:00",
+      "where": "8th Ave & W 39th St, by the Arden's door",
+      "does": "Coffee in paper cups, flat shoes, talking. Nobody is working.",
+      "step": 1
+    },
+    {
+      "id": "strip.eighth_arrive",
+      "role": "women arriving",
+      "archetype": "npc.strip_worker",
+      "count": [
+        2,
+        4
+      ],
+      "from": "18:00",
+      "to": "20:00",
+      "where": "8th Ave, W 38th–40th St",
+      "does": "Change shoes in a doorway, one hand on a friend's shoulder.",
+      "step": 1
+    },
+    {
+      "id": "strip.eighth_night",
+      "role": "women working",
+      "archetype": "npc.strip_worker",
+      "count": [
+        10,
+        14
+      ],
+      "from": "20:00",
+      "to": "02:00",
+      "where": "8th Ave, W 37th–42nd St, both sides",
+      "does": "Stand and stroll in twos, never alone. They talk to each other more than to anybody else.",
+      "step": 1
+    },
+    {
+      "id": "strip.eighth_late",
+      "role": "women going home",
+      "archetype": "npc.strip_worker",
+      "count": [
+        4,
+        6
+      ],
+      "from": "02:00",
+      "to": "04:30",
+      "where": "8th Ave, W 37th–39th St, toward the Royal Cafeteria",
+      "does": "Walk in twos to the Royal for pie, shoes in hand.",
+      "step": 1
+    },
+    {
+      "id": "strip.marcus",
+      "role": "Marcus at the Arden",
+      "archetype": "char.marcus_teague",
+      "count": [
+        1,
+        1
+      ],
+      "from": "20:00",
+      "to": "02:00",
+      "where": "the Arden's door",
+      "does": "Only if his own schedule has him there. Holds the door.",
+      "step": 1
+    },
+    {
+      "id": "strip.deuce_doorman",
+      "role": "movie-house doormen",
+      "archetype": "npc.doorman",
+      "count": [
+        3,
+        4
+      ],
+      "from": "16:00",
+      "to": "01:00",
+      "where": "W 42nd St, 7th–8th Aves, one at every second marquee",
+      "does": "Call the show, tear a ticket, look at the sky.",
+      "step": 1,
+      "barks": "barks.door_calls"
+    },
+    {
+      "id": "strip.ts_doorman",
+      "role": "doormen, adult houses and go-go bars",
+      "archetype": "npc.doorman",
+      "count": [
+        4,
+        5
+      ],
+      "from": "16:00",
+      "to": "02:00",
+      "where": "the doors in signs_trade.json, Broadway and 7th Ave, W 42nd–47th St",
+      "does": "One to a door. Arms folded; opens it a hand's width, never enough to see in.",
+      "step": 1,
+      "barks": "barks.door_calls"
+    },
+    {
+      "id": "strip.barker",
+      "role": "barker",
+      "archetype": "npc.doorman",
+      "count": [
+        1,
+        2
+      ],
+      "from": "19:00",
+      "to": "01:00",
+      "where": "The Peacock Row and The Tall Heel",
+      "does": "Works the sidewalk three steps each way from the board.",
+      "step": 1,
+      "barks": "barks.door_calls"
+    },
+    {
+      "id": "strip.handbills",
+      "role": "handbill men",
+      "archetype": "npc.deuce_crowd",
+      "count": [
+        2,
+        3
+      ],
+      "from": "17:00",
+      "to": "24:00",
+      "where": "7th Ave & W 42nd St; Broadway & W 45th St",
+      "does": "Snap a card at every passing man. Most fall on the sidewalk.",
+      "step": 1
+    },
+    {
+      "id": "strip.dancers_in",
+      "role": "dancers going to work",
+      "archetype": "npc.strip_worker",
+      "count": [
+        2,
+        3
+      ],
+      "from": "18:30",
+      "to": "19:30",
+      "where": "the side door of The Copper Garter",
+      "does": "Street clothes, a gym bag, hair in a scarf. In by the side door.",
+      "step": 1
+    },
+    {
+      "id": "strip.cashiers",
+      "role": "cashiers in the glass booths",
+      "archetype": "npc.arcade_patron",
+      "count": [
+        2,
+        4
+      ],
+      "from": "11:00",
+      "to": "02:00",
+      "where": "W 42nd St marquees",
+      "does": "Sit, read the paper, push change under the glass.",
+      "step": 1
+    },
+    {
+      "id": "strip.letter_man",
+      "role": "man on the ladder",
+      "archetype": "npc.deuce_crowd",
+      "count": [
+        1,
+        1
+      ],
+      "from": "10:30",
+      "to": "12:00",
+      "where": "W 42nd St, a different marquee each day",
+      "does": "Changes the letters. Drops one.",
+      "step": 1
+    },
+    {
+      "id": "strip.sailors",
+      "role": "sailors on leave",
+      "archetype": "npc.deuce_crowd",
+      "count": [
+        3,
+        6
+      ],
+      "from": "19:00",
+      "to": "01:00",
+      "where": "W 42nd St and Broadway, W 42nd–46th St",
+      "does": "White summer uniforms, in threes, all grown men, reading marquees out loud.",
+      "step": 1
+    },
+    {
+      "id": "strip.sweeper",
+      "role": "porter with a broom",
+      "archetype": "npc.office_cleaner",
+      "count": [
+        1,
+        2
+      ],
+      "from": "03:00",
+      "to": "05:00",
+      "where": "W 42nd St, 7th–8th Aves",
+      "does": "Sweeps the handbills into a pile. The wind takes half.",
+      "step": 1
+    },
+    {
+      "id": "strip.plainclothes",
+      "role": "plainclothes cops",
+      "archetype": "npc.plainclothes",
+      "count": [
+        2,
+        2
+      ],
+      "from": "21:00",
+      "to": "01:00",
+      "where": "8th Ave & W 40th St, in or beside a sedan",
+      "does": "Sit in the car, then one gets out and talks to a woman. She counts something out. He gets back in.",
+      "step": 1
+    },
+    {
+      "id": "strip.sweep",
+      "role": "the sweep",
+      "archetype": "npc.beat_cop",
+      "count": [
+        4,
+        4
+      ],
+      "from": "23:45",
+      "to": "00:30",
+      "where": "a wagon at 8th Ave & W 40th St",
+      "does": "Two nights a week from July 3. The warning runs down the block ahead of it (barks), the women go in by the Arden and Rita's bar, those too slow walk to the wagon, coats on. Empty for half an hour, then it fills again.",
+      "step": 2
+    },
+    {
+      "id": "strip.sweep_nightly",
+      "role": "the sweep, every night",
+      "archetype": "npc.beat_cop",
+      "count": [
+        4,
+        4
+      ],
+      "from": "23:45",
+      "to": "00:30",
+      "where": "a wagon at 8th Ave & W 40th St",
+      "does": "Only if Delphine gave Wurtz nothing in M27: every night Aug 23 to 30, and a third fewer women.",
+      "step": 2
+    }
+  ],
+  "lobby": [
+    {
+      "id": "strip.miss_opal",
+      "role": "Miss Opal, tenant on nine, about 45, a good raincoat over her arm",
+      "where": "interior.corwin_lobby",
+      "from": "20:00",
+      "to": "20:05",
+      "does": "Crosses from the elevator to the street door and says good night at the desk. Back at 05:00, the other way. Named by Odessa in dlg.m01_lobby.",
+      "step": 1
+    }
+  ]
+}

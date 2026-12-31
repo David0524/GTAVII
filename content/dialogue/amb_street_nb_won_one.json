@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_won_one",
+  "context": "The morning after the Mets' holiday doubleheader.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hk_tenant",
+      "emotion": "even",
+      "text": "The Mets won one and lost one. Both on the Fourth.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hk_tenant",
+      "emotion": "practical",
+      "text": "So nobody's happy.",
+      "voice": "female",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.hk_tenant",
+      "emotion": "even",
+      "text": "So nobody's surprised.",
+      "voice": "male",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

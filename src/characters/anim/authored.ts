@@ -50,18 +50,19 @@ function fingers(side: 'l' | 'r', curl: number): Record<string, Euler> {
 }
 /**
  * Hand shapes. relaxed: the natural cascade (index straightest, pinky most curled, thumb resting
- * beside the index); grip: wrapped round a handle; pinch: a cigarette between index and middle.
+ * beside the index); grip: wrapped round a handle; pinch: a cigarette between index and middle; hold: something small between the thumb and the index finger.
  */
-export function handShape(side: 'l' | 'r', shape: 'relaxed' | 'grip' | 'pinch'): Record<string, Euler> {
+export function handShape(side: 'l' | 'r', shape: 'relaxed' | 'grip' | 'pinch' | 'hold'): Record<string, Euler> {
   const sgn = side === 'l' ? -1 : 1;
   const o: Record<string, Euler> = {};
   const curls: Record<string, [number, number, number]> = shape === 'grip'
     ? { index: [62, 78, 40], middle: [66, 82, 42], ring: [70, 84, 44], pinky: [74, 86, 46] }
     : shape === 'pinch'
       ? { index: [14, 12, 6], middle: [18, 14, 8], ring: [55, 70, 35], pinky: [60, 72, 38] }
+      : shape === 'hold' ? { index: [42, 48, 22], middle: [54, 58, 30], ring: [60, 64, 34], pinky: [62, 66, 36] }
       : { index: [10, 14, 6], middle: [14, 18, 8], ring: [18, 22, 10], pinky: [22, 26, 12] };
   for (const [f, c] of Object.entries(curls)) { o[`${f}_01_${side}`] = [0, 0, sgn * c[0]]; o[`${f}_02_${side}`] = [0, 0, sgn * c[1]]; o[`${f}_03_${side}`] = [0, 0, sgn * c[2]]; }
-  const thumb = shape === 'grip' ? [30, 35] : [12, 10];
+  const thumb = shape === 'grip' ? [30, 35] : shape === 'hold' ? [26, 22] : [12, 10];
   o[`thumb_01_${side}`] = [0, sgn * thumb[0], 0]; o[`thumb_02_${side}`] = [0, 0, sgn * thumb[1]]; o[`thumb_03_${side}`] = [0, 0, sgn * 8];
   return o;
 }

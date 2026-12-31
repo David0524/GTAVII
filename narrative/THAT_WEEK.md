@@ -6,40 +6,40 @@
 
 *Two theatergoers below the theater blocks, the last week before a play's summer break.*
 
-- A Moon for the Misbegotten shuts Saturday. Just for the summer. They need the rest.
+- The Silent Supper shuts Saturday. Just for the summer. They need the rest.
 - I saw it. I needed the rest.
 
-Fact: A Moon for the Misbegotten paused from July 13 to September 3, 1974. Source: Internet Broadway Database, seen by building research as a search summary only. How sure: one summary, not seen directly.
+Fact: Invented title. Behind it: A Moon for the Misbegotten paused from July 13 to September 3, 1974. Source: Internet Broadway Database, seen by building research as a search summary only. How sure: one summary, not seen directly.
 
 ## W 42nd St & 7th Ave, 17:30 to 20:00
 
 *Two office workers on their way up to a show.*
 
-- I've got two for Raisin. They gave it the prize for best musical.
+- I've got two for Six in Two Rooms. It won everything.
 - Bring a handkerchief. I called my mother from the lobby.
 
-Fact: Raisin played October 1973 to January 1975, W 46th St. Source: city landmark report LP-1333. How sure: firm.
+Fact: Invented title. Behind it: Raisin played October 1973 to January 1975, W 46th St. Source: city landmark report LP-1333. How sure: firm.
 Fact: Raisin was named best musical on April 21, 1974. Source: https://tonyawards.com/history/year-by-year/1974. How sure: firm.
 
 ## W 43rd St & 7th Ave, 12:00 to 18:00
 
 *Two friends with one pair of balcony tickets.*
 
-- Two for Pippin. Last row of the balcony.
+- Two for Nephew. Last row of the balcony.
 - Can you see anything?
 - Hats, mostly. Very good hats.
 
-Fact: Pippin played 1972 to 1977, W 45th St. Source: Wikipedia, Imperial Theatre. How sure: good.
+Fact: Invented title. Behind it: Pippin played 1972 to 1977, W 45th St. Source: Wikipedia, Imperial Theatre. How sure: good.
 
 ## W 38th St & 7th Ave, 11:30 to 14:00, weekday
 
 *Two garment workers at lunch.*
 
-- My sister's been to Grease four times.
+- My sister's been to Ducktail four times.
 - Does it change?
 - No. She does. She comes home singing.
 
-Fact: Grease played 1972 to 1980, W 45th St. Source: city landmark report LP-1372. How sure: firm.
+Fact: Invented title. Behind it: Grease played 1972 to 1980, W 45th St. Source: city landmark report LP-1372. How sure: firm.
 
 ## W 34th St & 7th Ave, 18:30 to 21:30, 1974-07-24 to 1974-07-30
 

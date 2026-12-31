@@ -9,10 +9,16 @@
       "text": "Notwithstanding. Heretofore. Consideration. It's him. Every page is his voice."
     },
     {
+      "id": "l1b",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "dry",
+      "text": "Twenty hotels. Two theaters. One massage parlor. He filed it under Health."
+    },
+    {
       "id": "l2",
       "speaker": "char.bernard_ostrow",
       "emotion": "grave",
-      "text": "Twenty hotels, Mr. Arce. Ours is page nine. Mrs. Pruitt is a 'unit'."
+      "text": "Ours is page nine, Mr. Arce. Mrs. Pruitt is a 'unit'."
     },
     {
       "id": "l3",

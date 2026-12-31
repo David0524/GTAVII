@@ -1,0 +1,55 @@
+/**
+ * 1250 Broadway (game building 470), the 1968 office tower across from the Corwin. The game draws one 137 m block over the whole site; the USGS
+ * laser survey shows a 43 m base on the lot lines and a 141 m slab, 43.8 by 28.5 m, standing parallel to Broadway behind it and coming down to
+ * the sidewalk at the W 32nd St end. So the whole shell is replaced ('bbox'); collision keeps the lot's outline, which is right at street level.
+ * Skin (photograph of 2024, the 1968 fabric above the second floor): near-black spandrels, dark glass, white metal fins in pairs from the second
+ * floor to the top, two windows between fins; two dark storeys with wide openings below. The lobby's glass of today is from 2013: left out.
+ */
+import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
+import { farOnly } from '../farKit';
+import type { Kit, MatKey } from '../kit';
+import { blockShadow, roofOf, type P2 } from './roofs';
+
+export const BASE_H = 43, TOWER_H = 141;
+/** the lot, walls facing out; the notch at the 32nd St corner is where the slab reaches the ground */
+const LOT: P2[] = [[-205.37, -730.56], [-224.48, -730.65], [-245.88, -721.82], [-248.42, -720.77], [-245.66, -714.08], [-246.63, -713.68], [-250.4, -712.12], [-238.28, -680.63], [-202.89, -680.42], [-202.8, -716.96], [-205.4, -716.97]];
+const SLAB: P2[] = [[-222.3, -731.5], [-248.8, -721.1], [-232.8, -680.4], [-206.2, -690.8]];
+const SEAT = LOT, BOX: BuildingSpec['bbox'] = [-250.4, -202.8, -730.65, -680.42];
+const TINT: BuildingSpec['tint'] = { paint: [0.075, 0.075, 0.08], limestone_smooth: [0.66, 0.66, 0.67], shopfront: [0.42, 0.36, 0.42], brick_paint: [0.8, 0.72, 0.95] };
+const none = { floors: [{ kind: 'single', h: 0.1 }] as FloorSpec[], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [] as FaceSpec[] };
+const street = (a: P2, b: P2, o: Partial<FaceSpec> = {}): FaceSpec => ({ a, b, kind: 'street', bay: 3.2, margin: 0.4, shopBay: 5.2, hipA: true, hipB: true, ...o });
+const FOOT_H = 8.6, WHITE: [number, number, number] = [0.4, 0.4, 0.385], DARK: MatKey = 'paint';
+const base: BuildingSpec = {
+  id: 'tl_1250', name: '1250 Broadway, base', address: '1250 Broadway', gameId: 470, bbox: BOX, seat: SEAT, crown: 'parapet', heads: 'lintel', tint: TINT, blades: [], phase: 2,
+  floors: [{ kind: 'shop', h: 5.0, mat: 'brick_paint', trim: DARK, courseAbove: 0.25 }, { kind: 'single', h: FOOT_H - 5.0, mat: DARK, trim: DARK, w: 4.3, sill: 0.5, head: FOOT_H - 5.0 - 0.35, surround: false }],
+  cornice: { h: 0.1, proj: 0.08 }, roofH: BASE_H, reveal: 0.3,
+  faces: [street(LOT[6], LOT[7], { bay: 5.2, doors: [{ s: 3.38, w: 0.95, kindId: 10 }, { s: 12.58, w: 0.95, kindId: 8 }, { s: 19.32, w: 0.95, kindId: 6 }, { s: 23.62, w: 0.95, kindId: 12 }] }), street(LOT[7], LOT[8], { bay: 5.2, doors: [{ s: 6.07, w: 1.6, kindId: 13 }, { s: 17.2, w: 0.95, kindId: 7 }, { s: 22.96, w: 0.95, kindId: 4 }, { s: 26.75, w: 0.95, kindId: 11 }, { s: 32.51, w: 0.95, kindId: 15 }] })],
+  lots: [{ a: LOT[8], b: LOT[9], from: 0 }, { a: LOT[10], b: LOT[0], from: 0 }, { a: LOT[0], b: LOT[1], from: 0 }],
+};
+/** pairs of windows between paired white fins, a dark spandrel under each storey */
+function finWall(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, a: P2, b: P2, y0: number, y1: number, seed: number) {
+  const { fr, L } = t.frameFor(a, b, oy), n = Math.max(1, Math.round((y1 - y0 - 1.1) / 3.5)), h = (y1 - y0 - 1.1) / n, bays = Math.max(1, Math.round(L / 3.35)), m = L / bays; k.f = fr; k.resetState();
+  let q = seed; const rnd = () => { q = (Math.imul(q ^ (q >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((q ^ (q >>> 13)) >>> 0) / 4294967296; };
+  for (let i = 0; i < n; i++) {
+    const y = y0 + i * h, g = y + h * 0.44; k.grime = 1; k.wall(DARK, 0, L, y, g, 0, [0.75, 0.75, 1, 1]);
+    // a strip of glass over a few bays shares a switch, as open floors do; blinds differ
+    const step = lod === 2 ? 8 : 3, dark = rnd() < 0.7; for (let j = 0; j < bays; j += step) { const s0 = j * m, s1 = Math.min(L, (j + step) * m), c = (s0 + s1) / 2; k.rgb = t.glassRGB(!dark && rnd() < 0.7, rnd(), (s1 - s0) / 2, rnd() < 0.4 ? 0.4 + rnd() * 1.4 : 99); k.uvMap = (s, v) => [s - c, v - g]; k.wall('glass', s0, s1, g, y + h, 0); k.rgb = null; k.uvMap = null; }
+    if (lod < 2) { k.grime = 0.8; k.box(DARK, 0, L, g - 0.08, g, 0, 0.06, ['back', 'left', 'right', 'bottom']); }
+  }
+  k.grime = 1; k.wall(DARK, 0, L, y1 - 1.1, y1, 0); if (lod < 2) k.box(DARK, 0, L, y1 - 0.1, y1, -0.4, 0.05, ['back', 'bottom', 'left', 'right']);
+  if (lod < 2) for (let j = 0; j < bays; j++) { const s = (j + 0.5) * m; k.wall(DARK, s - 0.06, s + 0.06, y0, y1, 0.03); }
+  k.col = WHITE; for (let j = 0; j <= bays; j++) for (const e of lod === 2 ? [0] : [-0.2, 0.2]) { const w = lod === 2 ? 0.16 : 0.07, s = Math.min(L - w, Math.max(w, j * m + e)); if (lod === 2) k.wall('roofkit', s - w, s + w, y0, y1, 0.05); else k.box('roofkit', s - w, s + w, y0, y1 + 0.5, 0, 0.26, ['back', 'bottom', 'top']); } k.col = null;
+}
+const slab: BuildingSpec = { ...none, id: 'tl_1250_slab', name: '1250 Broadway, slab', address: '1250 Broadway', gameId: 470, bbox: BOX, seat: SEAT, roofH: TOWER_H, tint: TINT,
+  ownFar: true, build: (k, oy, lod, t, part) => {
+    if (part === 'distant') { // past 260 m: storeys of windows between the fins, dark spandrels
+      const F = farOnly(k, [0.07, 0.07, 0.075]), side = (a: P2, b: P2, y0: number, y1: number) => { const { fr, L } = t.frameFor(a, b, oy); k.f = fr; k.col = [0.13, 0.13, 0.13]; F.windows(0, L, y0, y1 - 1.1, Math.round((y1 - y0 - 1.1) / 3.5), Math.round(L / 1.7), false); k.wall('paint', 0, L, y1 - 1.1, y1 + 0.4, 0); };
+      side(LOT[6], LOT[7], FOOT_H, BASE_H); side(LOT[7], LOT[8], FOOT_H, BASE_H); side(SLAB[0], SLAB[1], 0, BASE_H); SLAB.forEach((a, i) => side(a, SLAB[(i + 1) % 4], BASE_H, TOWER_H)); k.resetState(); k.rgb = [0.06, 0.06, 0.058]; roofOf(k, LOT, oy + BASE_H, 'farwall'); roofOf(k, SLAB, oy + TOWER_H, 'farwall'); k.rgb = null; return;
+    }
+    finWall(k, oy, lod, t, LOT[6], LOT[7], FOOT_H, BASE_H, 11); finWall(k, oy, lod, t, LOT[7], LOT[8], FOOT_H, BASE_H, 23);
+    finWall(k, oy, lod, t, SLAB[0], SLAB[1], FOOT_H, BASE_H, 5); k.resetState(); k.grime = 0.9; k.wall(DARK, 0, t.frameFor(SLAB[0], SLAB[1], oy).L, -0.5, FOOT_H, 0);
+    SLAB.forEach((a, i) => finWall(k, oy, lod, t, a, SLAB[(i + 1) % 4], BASE_H, TOWER_H, 31 + i * 7));
+    k.resetState(); roofOf(k, LOT, oy + BASE_H); roofOf(k, SLAB, oy + TOWER_H);
+  }, proxy: (k, oy, t) => { blockShadow(k, t, oy, LOT, FOOT_H, BASE_H); blockShadow(k, t, oy, SLAB, 0, TOWER_H); } };
+export const TOWER1250: BuildingSpec[] = [base, slab];
+export const TOWER1250_GROUPS: Record<string, string[]> = { tl_1250: ['tl_1250', 'tl_1250_slab'] };

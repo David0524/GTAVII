@@ -1,0 +1,1294 @@
+{
+ "_note": "Built by narrative/tools/build_chelsea.py; edit there. Invented names for Chelsea shop fronts that were stand-ins. `wall` is the face in exteriors 7's list, `firstBay` counts from 1, left to right for somebody standing in front; rows without a wall are fronts drawn by hand. Every trade is a guess. `plain`: bays that keep a board with only the trade. Bays named nowhere stay as they are: dark, or somebody's back room.",
+ "shops": [
+  {
+   "id": "shopsign.chelsea_blown_inside_out",
+   "mapIds": [
+    713
+   ],
+   "address": "206 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "BLOWN INSIDE OUT",
+   "small": "UMBRELLAS · CANES"
+  },
+  {
+   "id": "shopsign.chelsea_bring_your_own_paint",
+   "mapIds": [
+    2676
+   ],
+   "address": "208-214 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "BRING YOUR OWN PAINT",
+   "small": "UNPAINTED FURNITURE"
+  },
+  {
+   "id": "shopsign.chelsea_stuck_on_the_e",
+   "mapIds": [
+    2676
+   ],
+   "address": "208-214 West 23rd Street",
+   "wall": 0,
+   "firstBay": 3,
+   "bays": 2,
+   "sign": "STUCK ON THE E",
+   "small": "TYPEWRITERS SOLD, RENTED, HIT"
+  },
+  {
+   "id": "shopsign.chelsea_dim_view_lamps",
+   "mapIds": [
+    2676
+   ],
+   "address": "208-214 West 23rd Street",
+   "wall": 0,
+   "firstBay": 5,
+   "bays": 2,
+   "sign": "DIM VIEW LAMPS",
+   "small": "LAMPS · SHADES · REWIRING"
+  },
+  {
+   "id": "shopsign.chelsea_hold_still",
+   "mapIds": [
+    800
+   ],
+   "address": "240-242 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 1,
+   "sign": "HOLD STILL",
+   "small": "BARBER"
+  },
+  {
+   "id": "shopsign.chelsea_two_coats_short",
+   "mapIds": [
+    800
+   ],
+   "address": "240-242 West 23rd Street",
+   "wall": 0,
+   "firstBay": 2,
+   "bays": 2,
+   "sign": "TWO COATS SHORT",
+   "small": "PAINT · WALLPAPER · LADDERS"
+  },
+  {
+   "id": "shopsign.chelsea_wrong_side_of_the_bed",
+   "mapIds": [
+    1231
+   ],
+   "address": "244-246 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 3,
+   "sign": "WRONG SIDE OF THE BED",
+   "small": "MATTRESSES · FOLDING COTS"
+  },
+  {
+   "id": "shopsign.chelsea_one_sock_home",
+   "mapIds": [
+    1730
+   ],
+   "address": "248 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "ONE SOCK HOME",
+   "small": "COIN LAUNDRY · LAST WASH 9 PM"
+  },
+  {
+   "id": "shopsign.chelsea_wet_pets",
+   "mapIds": [
+    2625
+   ],
+   "address": "264 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "WET PETS",
+   "small": "TROPICAL FISH · TANKS · FOOD"
+  },
+  {
+   "id": "shopsign.chelsea_day_old_and_proud",
+   "mapIds": [
+    95
+   ],
+   "address": "266 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "DAY-OLD AND PROUD",
+   "small": "BREAD · ROLLS · PIE BY THE SLICE"
+  },
+  {
+   "id": "shopsign.chelsea_no_springs_attached",
+   "mapIds": [
+    936
+   ],
+   "address": "294 Eighth Avenue",
+   "wall": 1,
+   "firstBay": 2,
+   "bays": 2,
+   "sign": "NO SPRINGS ATTACHED",
+   "small": "UPHOLSTERY · SLIPCOVERS"
+  },
+  {
+   "id": "shopsign.chelsea_two_wheels_mostly",
+   "mapIds": [
+    936
+   ],
+   "address": "294 Eighth Avenue",
+   "wall": 1,
+   "firstBay": 4,
+   "bays": 2,
+   "sign": "TWO WHEELS, MOSTLY",
+   "small": "BICYCLES · TUBES · PATCHES"
+  },
+  {
+   "id": "shopsign.chelsea_just_the_one",
+   "mapIds": [
+    2069
+   ],
+   "address": "300 Eighth Avenue",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "JUST THE ONE",
+   "small": "BAR & GRILL"
+  },
+  {
+   "id": "shopsign.chelsea_vertical_hold",
+   "mapIds": [
+    2069
+   ],
+   "address": "300 Eighth Avenue",
+   "wall": 1,
+   "firstBay": 3,
+   "bays": 2,
+   "sign": "VERTICAL HOLD",
+   "small": "TV REPAIR · TUBES TESTED FREE"
+  },
+  {
+   "id": "shopsign.chelsea_drip_son",
+   "mapIds": [
+    2069
+   ],
+   "address": "300 Eighth Avenue",
+   "wall": 1,
+   "firstBay": 5,
+   "bays": 2,
+   "sign": "DRIP & SON",
+   "small": "PLUMBING · SINKS · WASHERS"
+  },
+  {
+   "id": "shopsign.chelsea_forgot_the_date",
+   "mapIds": [
+    791
+   ],
+   "address": "255-263 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "FORGOT THE DATE",
+   "small": "FLOWERS · WIRED ANYWHERE"
+  },
+  {
+   "id": "shopsign.chelsea_last_puff",
+   "mapIds": [
+    791
+   ],
+   "address": "255-263 West 23rd Street",
+   "wall": 0,
+   "firstBay": 3,
+   "bays": 1,
+   "sign": "LAST PUFF",
+   "small": "CIGARS · CANDY"
+  },
+  {
+   "id": "shopsign.chelsea_tastes_like_bark",
+   "mapIds": [
+    791
+   ],
+   "address": "255-263 West 23rd Street",
+   "wall": 0,
+   "firstBay": 4,
+   "bays": 2,
+   "sign": "TASTES LIKE BARK",
+   "small": "HEALTH FOODS · VITAMINS"
+  },
+  {
+   "id": "shopsign.chelsea_soups_a_guess",
+   "mapIds": [
+    1857
+   ],
+   "address": "255-263 West 23rd Street",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "SOUP'S A GUESS",
+   "small": "LUNCHEONETTE"
+  },
+  {
+   "id": "shopsign.chelsea_mostly_knots",
+   "mapIds": [
+    1857
+   ],
+   "address": "255-263 West 23rd Street",
+   "wall": 2,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "MOSTLY KNOTS",
+   "small": "YARN · NEEDLES · PATTERNS"
+  },
+  {
+   "id": "shopsign.chelsea_slightly_flat",
+   "mapIds": [
+    86
+   ],
+   "address": "243 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "SLIGHTLY FLAT",
+   "small": "HORNS & FIDDLES REPAIRED"
+  },
+  {
+   "id": "shopsign.chelsea_yesterdays_chairs",
+   "mapIds": [
+    1914
+   ],
+   "address": "235-239 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "YESTERDAY'S CHAIRS",
+   "small": "USED FURNITURE · ESTATES BOUGHT"
+  },
+  {
+   "id": "shopsign.chelsea_price_on_the_bottom",
+   "mapIds": [
+    1914
+   ],
+   "address": "235-239 West 23rd Street",
+   "wall": 0,
+   "firstBay": 4,
+   "bays": 2,
+   "sign": "PRICE ON THE BOTTOM",
+   "small": "CHINA & GLASS · SECONDS"
+  },
+  {
+   "id": "shopsign.chelsea_odds_and_no_ends",
+   "mapIds": [
+    1732
+   ],
+   "address": "225 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "ODDS AND NO ENDS",
+   "small": "5¢ · 10¢ · UP TO $1"
+  },
+  {
+   "id": "shopsign.chelsea_half_a_pound_over",
+   "mapIds": [
+    1732
+   ],
+   "address": "225 West 23rd Street",
+   "wall": 0,
+   "firstBay": 4,
+   "bays": 2,
+   "sign": "HALF A POUND OVER",
+   "small": "DELICATESSEN · CUT THICK"
+  },
+  {
+   "id": "shopsign.chelsea_the_blunt_pencil",
+   "mapIds": [
+    1732
+   ],
+   "address": "225 West 23rd Street",
+   "wall": 0,
+   "firstBay": 7,
+   "bays": 2,
+   "sign": "THE BLUNT PENCIL",
+   "small": "STATIONERY · OFFICE FORMS"
+  },
+  {
+   "id": "shopsign.chelsea_two_at_bedtime",
+   "mapIds": [
+    1732
+   ],
+   "address": "225 West 23rd Street",
+   "wall": 0,
+   "firstBay": 10,
+   "bays": 2,
+   "sign": "TWO AT BEDTIME",
+   "small": "DRUGS · PRESCRIPTIONS"
+  },
+  {
+   "id": "shopsign.chelsea_out_of_breath",
+   "mapIds": [
+    270
+   ],
+   "address": "213-215 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "OUT OF BREATH",
+   "small": "GYM SHOES · SWEATSHIRTS"
+  },
+  {
+   "id": "shopsign.chelsea_no_lifeguard",
+   "mapIds": [
+    270
+   ],
+   "address": "213-215 West 23rd Street",
+   "wall": 0,
+   "firstBay": 5,
+   "bays": 2,
+   "sign": "NO LIFEGUARD",
+   "small": "SWIM TRUNKS · GOGGLES"
+  },
+  {
+   "id": "shopsign.chelsea_corner_of_the_mouth",
+   "mapIds": [
+    889
+   ],
+   "address": "224 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "CORNER OF THE MOUTH",
+   "small": "CIGARS · PIPES · CANDY"
+  },
+  {
+   "id": "shopsign.chelsea_squint_no_more",
+   "mapIds": [
+    889
+   ],
+   "address": "224 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "SQUINT NO MORE",
+   "small": "EYEGLASSES · REPAIRS"
+  },
+  {
+   "id": "shopsign.chelsea_mind_the_piano",
+   "mapIds": [
+    1177
+   ],
+   "address": "315 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "MIND THE PIANO",
+   "small": "MOVING · STORAGE · REGRETS"
+  },
+  {
+   "id": "shopsign.chelsea_fits_if_pushed",
+   "mapIds": [
+    1177
+   ],
+   "address": "315 West 23rd Street",
+   "wall": 0,
+   "firstBay": 4,
+   "bays": 2,
+   "sign": "FITS IF PUSHED",
+   "small": "AUTO PARTS · BATTERIES"
+  },
+  {
+   "id": "shopsign.chelsea_gutter_sons",
+   "mapIds": [
+    1177
+   ],
+   "address": "315 West 23rd Street",
+   "wall": 0,
+   "firstBay": 7,
+   "bays": 2,
+   "sign": "GUTTER & SONS",
+   "small": "BOWLING BALLS DRILLED"
+  },
+  {
+   "id": "shopsign.chelsea_cold_feet_carpets",
+   "mapIds": [
+    1177
+   ],
+   "address": "315 West 23rd Street",
+   "wall": 2,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "COLD FEET CARPETS",
+   "small": "CARPET · LINOLEUM · REMNANTS"
+  },
+  {
+   "id": "shopsign.chelsea_next_window",
+   "mapIds": [
+    2041
+   ],
+   "address": "101-111 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 1,
+   "sign": "NEXT WINDOW",
+   "small": "CHECKS CASHED"
+  },
+  {
+   "id": "shopsign.chelsea_shirts_with_history",
+   "mapIds": [
+    2041
+   ],
+   "address": "101-111 West 23rd Street",
+   "wall": 0,
+   "firstBay": 2,
+   "bays": 2,
+   "sign": "SHIRTS WITH HISTORY",
+   "small": "MEN'S CLOSEOUTS"
+  },
+  {
+   "id": "shopsign.chelsea_any_two_for_a_buck",
+   "mapIds": [
+    2041
+   ],
+   "address": "101-111 West 23rd Street",
+   "wall": 0,
+   "firstBay": 4,
+   "bays": 2,
+   "sign": "ANY TWO FOR A BUCK",
+   "small": "BARGAIN STORE · COME IN ANYWAY"
+  },
+  {
+   "id": "shopsign.chelsea_sit_for_a_second",
+   "mapIds": [
+    2041
+   ],
+   "address": "101-111 West 23rd Street",
+   "wall": 0,
+   "firstBay": 7,
+   "bays": 2,
+   "sign": "SIT FOR A SECOND",
+   "small": "COFFEE SHOP · COUNTER ONLY"
+  },
+  {
+   "id": "shopsign.chelsea_left_the_tags_on",
+   "mapIds": [
+    2041
+   ],
+   "address": "101-111 West 23rd Street",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "LEFT THE TAGS ON",
+   "small": "DRESSES · COATS · LAYAWAY"
+  },
+  {
+   "id": "shopsign.chelsea_louder_in_back",
+   "mapIds": [
+    2041
+   ],
+   "address": "101-111 West 23rd Street",
+   "wall": 1,
+   "firstBay": 3,
+   "bays": 2,
+   "sign": "LOUDER IN BACK",
+   "small": "STEREOS · SPEAKERS"
+  },
+  {
+   "id": "shopsign.chelsea_hold_the_mustard",
+   "mapIds": [
+    2041
+   ],
+   "address": "101-111 West 23rd Street",
+   "wall": 1,
+   "firstBay": 7,
+   "bays": 2,
+   "sign": "HOLD THE MUSTARD",
+   "small": "FRANKS · HEROES · ORANGE DRINK"
+  },
+  {
+   "id": "shopsign.chelsea_twenty_third_opinion",
+   "mapIds": [
+    2041
+   ],
+   "address": "101-111 West 23rd Street",
+   "wall": 2,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "TWENTY-THIRD OPINION",
+   "small": "PALMS & CARDS READ · ONE FLIGHT UP"
+  },
+  {
+   "id": "shopsign.chelsea_water_me",
+   "mapIds": [
+    1039
+   ],
+   "address": "729 Sixth Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "WATER ME",
+   "small": "HOUSE PLANTS · POTS · DIRT"
+  },
+  {
+   "id": "shopsign.chelsea_somebodys_attic",
+   "mapIds": [
+    1039
+   ],
+   "address": "729 Sixth Avenue",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "SOMEBODY'S ATTIC",
+   "small": "ANTIQUES · JUNK · SAME THING"
+  },
+  {
+   "id": "shopsign.chelsea_typed_twice",
+   "mapIds": [
+    1722
+   ],
+   "address": "71 West 23rd Street",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 1,
+   "sign": "TYPED TWICE",
+   "small": "OFFICE MACHINES · RIBBONS"
+  },
+  {
+   "id": "shopsign.chelsea_filed_under_lost",
+   "mapIds": [
+    1722
+   ],
+   "address": "71 West 23rd Street",
+   "wall": 0,
+   "firstBay": 2,
+   "bays": 2,
+   "sign": "FILED UNDER LOST",
+   "small": "OFFICE FURNITURE · SAFES"
+  },
+  {
+   "id": "shopsign.chelsea_aprons_alibis",
+   "mapIds": [
+    1722
+   ],
+   "address": "71 West 23rd Street",
+   "wall": 0,
+   "firstBay": 4,
+   "bays": 1,
+   "sign": "APRONS & ALIBIS",
+   "small": "UNIFORMS FOR EVERY TRADE"
+  },
+  {
+   "id": "shopsign.chelsea_take_a_tray",
+   "mapIds": [
+    1722
+   ],
+   "address": "71 West 23rd Street",
+   "wall": 0,
+   "firstBay": 6,
+   "bays": 2,
+   "sign": "TAKE A TRAY",
+   "small": "CAFETERIA · 7 TO 4"
+  },
+  {
+   "id": "shopsign.chelsea_hung_crooked",
+   "mapIds": [
+    1722
+   ],
+   "address": "71 West 23rd Street",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "HUNG CROOKED",
+   "small": "PICTURE FRAMES WHILE YOU WAIT"
+  },
+  {
+   "id": "shopsign.chelsea_caught_in_my_zipper",
+   "mapIds": [
+    1722
+   ],
+   "address": "71 West 23rd Street",
+   "wall": 1,
+   "firstBay": 4,
+   "bays": 2,
+   "sign": "CAUGHT IN MY ZIPPER",
+   "small": "ZIPPERS · BUTTONS · SNAPS"
+  },
+  {
+   "id": "shopsign.chelsea_seventh_heavenly_ham",
+   "mapIds": [
+    1001
+   ],
+   "address": "196-208 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "SEVENTH HEAVENLY HAM",
+   "small": "DELICATESSEN · BEER · ICE"
+  },
+  {
+   "id": "shopsign.chelsea_washed_up",
+   "mapIds": [
+    1001
+   ],
+   "address": "196-208 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 3,
+   "bays": 2,
+   "sign": "WASHED UP",
+   "small": "APPLIANCES · PARTS · SERVICE"
+  },
+  {
+   "id": "shopsign.chelsea_nothing_to_wear",
+   "mapIds": [
+    1001
+   ],
+   "address": "196-208 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "NOTHING TO WEAR",
+   "small": "LADIES' WEAR · HALF SIZES"
+  },
+  {
+   "id": "shopsign.chelsea_heavy_on_the_onions",
+   "mapIds": [
+    1001
+   ],
+   "address": "196-208 Seventh Avenue",
+   "wall": 2,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "HEAVY ON THE ONIONS",
+   "small": "HEROES · HOT PLATES"
+  },
+  {
+   "id": "shopsign.chelsea_under_the_sink",
+   "mapIds": [
+    1001
+   ],
+   "address": "196-208 Seventh Avenue",
+   "wall": 2,
+   "firstBay": 7,
+   "bays": 2,
+   "sign": "UNDER THE SINK",
+   "small": "HARDWARE · PIPE CUT"
+  },
+  {
+   "id": "shopsign.chelsea_no_spare_key",
+   "mapIds": [
+    1445
+   ],
+   "address": "210 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "NO SPARE KEY",
+   "small": "LOCKSMITH · DAY & NIGHT"
+  },
+  {
+   "id": "shopsign.chelsea_a_yard_and_change",
+   "mapIds": [
+    1445
+   ],
+   "address": "210 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "A YARD AND CHANGE",
+   "small": "FABRICS · TRIMMINGS"
+  },
+  {
+   "id": "shopsign.chelsea_home_by_midnight",
+   "mapIds": [
+    1252
+   ],
+   "address": "214-216 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "HOME BY MIDNIGHT",
+   "small": "BAR · TELEVISION"
+  },
+  {
+   "id": "shopsign.chelsea_milk_eggs_gossip",
+   "mapIds": [
+    3036
+   ],
+   "address": "226 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "MILK, EGGS, GOSSIP",
+   "small": "GROCERY · COLD BEER"
+  },
+  {
+   "id": "shopsign.chelsea_dark_meat_only",
+   "mapIds": [
+    2773
+   ],
+   "address": "189 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "DARK MEAT ONLY",
+   "small": "POULTRY · FRESH KILLED"
+  },
+  {
+   "id": "shopsign.chelsea_the_sagging_shelf",
+   "mapIds": [
+    1946
+   ],
+   "address": "191-199 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "THE SAGGING SHELF",
+   "small": "USED BOOKS · PULP · MAPS"
+  },
+  {
+   "id": "shopsign.chelsea_steamed_again",
+   "mapIds": [
+    1946
+   ],
+   "address": "191-199 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 3,
+   "bays": 2,
+   "sign": "STEAMED AGAIN",
+   "small": "FRENCH CLEANERS · SHIRTS"
+  },
+  {
+   "id": "shopsign.chelsea_ouch_drugs",
+   "mapIds": [
+    3058
+   ],
+   "address": "209 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "OUCH DRUGS",
+   "small": "PRESCRIPTIONS"
+  },
+  {
+   "id": "shopsign.chelsea_grounded",
+   "mapIds": [
+    3058
+   ],
+   "address": "209 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "GROUNDED",
+   "small": "ELECTRICAL SUPPLIES · FUSES"
+  },
+  {
+   "id": "shopsign.chelsea_the_short_end",
+   "mapIds": [
+    1692
+   ],
+   "address": "211 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "THE SHORT END",
+   "small": "LUMBER CUT TO SIZE"
+  },
+  {
+   "id": "shopsign.chelsea_borrowed_mink",
+   "mapIds": [
+    238
+   ],
+   "address": "245-251 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "BORROWED MINK",
+   "small": "FURS · REMODELED · STORED"
+  },
+  {
+   "id": "shopsign.chelsea_butter_first",
+   "mapIds": [
+    238
+   ],
+   "address": "245-251 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 3,
+   "bays": 1,
+   "sign": "BUTTER FIRST",
+   "small": "ROLLS · COFFEE TO GO"
+  },
+  {
+   "id": "shopsign.chelsea_one_button_missing",
+   "mapIds": [
+    238
+   ],
+   "address": "245-251 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 4,
+   "bays": 2,
+   "sign": "ONE BUTTON MISSING",
+   "small": "BUTTONS · BUCKLES · THREAD"
+  },
+  {
+   "id": "shopsign.chelsea_heavy_hangers",
+   "mapIds": [
+    238
+   ],
+   "address": "245-251 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "HEAVY HANGERS",
+   "small": "RACKS · HANGERS · HAND TRUCKS"
+  },
+  {
+   "id": "shopsign.chelsea_last_years_collar",
+   "mapIds": [
+    238
+   ],
+   "address": "245-251 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 4,
+   "bays": 2,
+   "sign": "LAST YEAR'S COLLAR",
+   "small": "FUR SCRAPS BOUGHT"
+  },
+  {
+   "id": "shopsign.chelsea_pointy_end_down",
+   "mapIds": [
+    3189
+   ],
+   "address": "257 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "POINTY END DOWN",
+   "small": "SCISSORS · KNIVES SHARPENED"
+  },
+  {
+   "id": "shopsign.chelsea_eat_over_the_bag",
+   "mapIds": [
+    3112
+   ],
+   "address": "259 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "EAT OVER THE BAG",
+   "small": "SANDWICHES · SODA"
+  },
+  {
+   "id": "shopsign.chelsea_treadle_lightly",
+   "mapIds": [
+    3104
+   ],
+   "address": "261 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "TREADLE LIGHTLY",
+   "small": "SEWING MACHINES · PARTS"
+  },
+  {
+   "id": "shopsign.chelsea_the_ticklish_neck",
+   "mapIds": [
+    739
+   ],
+   "address": "283-285 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 2,
+   "bays": 2,
+   "sign": "THE TICKLISH NECK",
+   "small": "FUR COLLARS · CUFFS · TAILS"
+  },
+  {
+   "id": "shopsign.chelsea_paid_on_friday",
+   "mapIds": [
+    739
+   ],
+   "address": "283-285 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "PAID ON FRIDAY",
+   "small": "BAR & GRILL · HOT LUNCH"
+  },
+  {
+   "id": "shopsign.chelsea_cedar_and_mothballs",
+   "mapIds": [
+    739
+   ],
+   "address": "283-285 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 4,
+   "bays": 2,
+   "sign": "CEDAR AND MOTHBALLS",
+   "small": "COLD STORAGE FOR FURS"
+  },
+  {
+   "id": "shopsign.chelsea_whose_fox_is_this",
+   "mapIds": [
+    244
+   ],
+   "address": "291-293 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "WHOSE FOX IS THIS",
+   "small": "FURS · WHOLESALE ONLY"
+  },
+  {
+   "id": "shopsign.chelsea_sheared_twice",
+   "mapIds": [
+    2349
+   ],
+   "address": "297 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "SHEARED TWICE",
+   "small": "LAMBSKINS · SHEARLING"
+  },
+  {
+   "id": "shopsign.chelsea_bolt_from_the_back",
+   "mapIds": [
+    1301
+   ],
+   "address": "299 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "BOLT FROM THE BACK",
+   "small": "WOOLENS · JOB LOTS"
+  },
+  {
+   "id": "shopsign.chelsea_third_cups_cold",
+   "mapIds": [
+    1301
+   ],
+   "address": "299 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 4,
+   "bays": 2,
+   "sign": "THIRD CUP'S COLD",
+   "small": "COFFEE SHOP · DELIVERIES UP"
+  },
+  {
+   "id": "shopsign.chelsea_stale_jokes",
+   "mapIds": [
+    920061
+   ],
+   "address": "207 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "STALE JOKES",
+   "small": "TRICKS · NOVELTIES · MASKS"
+  },
+  {
+   "id": "shopsign.chelsea_still_tacky",
+   "mapIds": [
+    920063
+   ],
+   "address": "205 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "STILL TACKY",
+   "small": "PAINTS · BRUSHES"
+  },
+  {
+   "id": "shopsign.chelsea_with_beans",
+   "mapIds": [
+    920062
+   ],
+   "address": "203 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "WITH BEANS",
+   "small": "RICE PLATES · COFFEE"
+  },
+  {
+   "id": "shopsign.chelsea_come_again",
+   "mapIds": [
+    920064
+   ],
+   "address": "201 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 2,
+   "sign": "COME AGAIN?",
+   "small": "HEARING AIDS · BATTERIES"
+  },
+  {
+   "id": "shopsign.chelsea_every_other_lamp",
+   "mapIds": [
+    920055
+   ],
+   "address": "306 Eighth Avenue",
+   "sign": "EVERY OTHER LAMP",
+   "small": "LIGHTING FIXTURES"
+  },
+  {
+   "id": "shopsign.chelsea_standing_room_chairs",
+   "mapIds": [
+    920056
+   ],
+   "address": "320 Eighth Avenue",
+   "sign": "STANDING ROOM CHAIRS",
+   "small": "CHAIRS & TABLES FOR HIRE"
+  },
+  {
+   "id": "shopsign.chelsea_boxed_in",
+   "mapIds": [
+    920060
+   ],
+   "address": "112-118 West 25th Street",
+   "sign": "BOXED IN",
+   "small": "CARTONS · TWINE · TAPE"
+  }
+ ],
+ "plain": [
+  {
+   "mapIds": [
+    2069
+   ],
+   "address": "300 Eighth Avenue",
+   "wall": 1,
+   "firstBay": 7,
+   "bays": 2,
+   "trade": "STORAGE"
+  },
+  {
+   "mapIds": [
+    1857
+   ],
+   "address": "255-263 West 23rd Street",
+   "wall": 2,
+   "firstBay": 4,
+   "bays": 2,
+   "trade": "PRINTING"
+  },
+  {
+   "mapIds": [
+    86
+   ],
+   "address": "243 West 23rd Street",
+   "wall": 0,
+   "firstBay": 3,
+   "bays": 1,
+   "trade": "KEYS"
+  },
+  {
+   "mapIds": [
+    1914
+   ],
+   "address": "235-239 West 23rd Street",
+   "wall": 0,
+   "firstBay": 3,
+   "bays": 1,
+   "trade": "TAILOR"
+  },
+  {
+   "mapIds": [
+    270
+   ],
+   "address": "213-215 West 23rd Street",
+   "wall": 0,
+   "firstBay": 4,
+   "bays": 1,
+   "trade": "BARBER"
+  },
+  {
+   "mapIds": [
+    889
+   ],
+   "address": "224 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 3,
+   "bays": 2,
+   "trade": "SHOE REPAIR"
+  },
+  {
+   "mapIds": [
+    1177
+   ],
+   "address": "315 West 23rd Street",
+   "wall": 0,
+   "firstBay": 10,
+   "bays": 2,
+   "trade": "PARTY GOODS"
+  },
+  {
+   "mapIds": [
+    1177
+   ],
+   "address": "315 West 23rd Street",
+   "wall": 2,
+   "firstBay": 3,
+   "bays": 2,
+   "trade": "PLUMBING"
+  },
+  {
+   "mapIds": [
+    2041
+   ],
+   "address": "101-111 West 23rd Street",
+   "wall": 0,
+   "firstBay": 6,
+   "bays": 1,
+   "trade": "WIGS"
+  },
+  {
+   "mapIds": [
+    2041
+   ],
+   "address": "101-111 West 23rd Street",
+   "wall": 1,
+   "firstBay": 5,
+   "bays": 2,
+   "trade": "SHOES"
+  },
+  {
+   "mapIds": [
+    1039
+   ],
+   "address": "729 Sixth Avenue",
+   "wall": 1,
+   "firstBay": 3,
+   "bays": 2,
+   "trade": "SIGNS"
+  },
+  {
+   "mapIds": [
+    1722
+   ],
+   "address": "71 West 23rd Street",
+   "wall": 1,
+   "firstBay": 3,
+   "bays": 1,
+   "trade": "NEWS"
+  },
+  {
+   "mapIds": [
+    1722
+   ],
+   "address": "71 West 23rd Street",
+   "wall": 2,
+   "firstBay": 1,
+   "bays": 2,
+   "trade": "LUNCH"
+  },
+  {
+   "mapIds": [
+    1001
+   ],
+   "address": "196-208 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 3,
+   "bays": 2,
+   "trade": "LAUNDROMAT"
+  },
+  {
+   "mapIds": [
+    1001
+   ],
+   "address": "196-208 Seventh Avenue",
+   "wall": 2,
+   "firstBay": 5,
+   "bays": 2,
+   "trade": "RADIATORS"
+  },
+  {
+   "mapIds": [
+    1445
+   ],
+   "address": "210 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 3,
+   "bays": 2,
+   "trade": "SHOE REPAIR"
+  },
+  {
+   "mapIds": [
+    3058
+   ],
+   "address": "209 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 3,
+   "bays": 2,
+   "trade": "TAILOR"
+  },
+  {
+   "mapIds": [
+    238
+   ],
+   "address": "245-251 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 6,
+   "bays": 1,
+   "trade": "CIGARS"
+  },
+  {
+   "mapIds": [
+    739
+   ],
+   "address": "283-285 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 1,
+   "bays": 1,
+   "trade": "LININGS"
+  },
+  {
+   "mapIds": [
+    739
+   ],
+   "address": "283-285 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 7,
+   "bays": 1,
+   "trade": "LUNCH"
+  },
+  {
+   "mapIds": [
+    244
+   ],
+   "address": "291-293 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 3,
+   "bays": 1,
+   "trade": "THREAD"
+  },
+  {
+   "mapIds": [
+    1301
+   ],
+   "address": "299 Seventh Avenue",
+   "wall": 0,
+   "firstBay": 3,
+   "bays": 1,
+   "trade": "NEWS"
+  },
+  {
+   "mapIds": [
+    1301
+   ],
+   "address": "299 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "trade": "FREIGHT"
+  },
+  {
+   "mapIds": [
+    920061
+   ],
+   "address": "207 Seventh Avenue",
+   "wall": 1,
+   "firstBay": 1,
+   "bays": 2,
+   "trade": "AWNINGS"
+  }
+ ]
+}

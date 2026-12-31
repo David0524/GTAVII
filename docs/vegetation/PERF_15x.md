@@ -17,9 +17,9 @@ Measured with `tools/vegetation/overdraw.ts` from the Madison Square mid view (c
 | High, base | 555 | 551k | 283k | 49 | 3.87 M | 6.71 | 2.74 M | 0 |
 | High, now | 721 | 698k | 156k | 49 | 4.08 M (+5%) | 5.69 | 2.62 M | 0.29 M |
 | Medium, base | 555 | 285k | 93k | 33 | 3.24 M | 5.27 | 2.29 M | 0.19 M |
-| Medium, now | 721 | 452k | 239k | 39 | 3.47 M (+7%) | 4.89 | 2.15 M | 0.53 M |
+| Medium, now | 721 | 451k | 57k | 40 | 3.48 M (+7%) | 4.88 | 2.15 M | 0.53 M |
 | Low, base | 555 | 138k | 30k | 20 | 2.06 M | 2.71 | 0.44 M | 0.92 M |
-| Low, now | 721 | 168k | 30k | 22 | 2.48 M (+20%) | 3.22 | 0.59 M | 1.18 M |
+| Low, now | 721 | 149k | 29k | 22 | 2.09 M (+1%) | 2.61 | 0.21 M | 1.17 M |
 | Low far (230 m), base | 555 | 112k | 29k | 10 | 0.37 M | 2.83 | 0 | 0.16 M |
 | Low far, now | 721 | 118k | 29k | 10 | 0.41 M (+13%) | 3.23 | 0 | 0.20 M |
 
@@ -36,21 +36,18 @@ Each was checked by A/B at a frame mean-colour ΔE00 under 1.
 | Impostor silhouette cards | 7bc88422 | Low impostor fragments −30% | < 0.001 |
 | Tighter LOD radii | e279fd41 | High overdraw 6.49 → 5.69 | ≤ 0.28 |
 | Litter culling per 64 m cell | 72be08bf | 3 draws in view; Low 17k tris city-wide | — |
+| Medium: shadows via proxies | a52f0cb5 | casters 239k → 57k; −170k tris across all passes | 0.83 |
+| Low: impostor clusters + LOD1 25 m | dde70d32 | Low fragments 2.48 M → 2.09 M | 0.27 |
 
 The A/B switches stay in the build: `?vegquads`, `?vegshadow=real|proxy`, `?vegbark=full`, `?vegimpquad`,
 `?veglodold`, `?vegcanopy=0`.
 
-## Not yet paid back, options
+## Status (accepted by oversight 2026-12-17)
 
-- **Low, resolved (oversight's third option):** impostor clusters (2–4 overlapping park crowns as one widened
-  card past LOD1 + 5 m) and Low LOD1 at 25 m bring Low to 2.09 M fragments, +1% against the baseline. Frame
-  mean-colour ΔE00 is 0.27 at the mid view, 0.02 at 230 m and 0.002 at the walk. The near trees at 25–30 m are now
-  impostors and read a little softer. Board: docs/vegetation/low_clusters_ab.jpg. A/B switches:
-  `?vegcluster=0&veglod1=30`.
-- **Low +20% (superseded by the line above).** All of it comes from the 166 extra canopy trees (impostors and the near LOD1 trees).
-  - Option: Low keeps the pre-canopy tree count. Its far view is impostor-only, so the canopy read from the rooftops
-    would be lost on Low.
-  - Option: accept the cost. It is 0.42 M fragments at 1280×720, before dynamic resolution.
-- **Ultra +13%.** Ultra keeps real LOD0 casters and 60/150 m radii.
-- **Medium casters 93k → 239k.** Medium still casts real LOD0 shadows and has no proxies. Giving it proxies, like
-  High, would bring that to about 30k.
+- **Low, +1%.** Impostor clusters (2–4 overlapping park crowns as one widened card past LOD1 + 5 m) plus a 25 m
+  LOD1 radius. The nearest trees at 25–30 m are impostors and read a little softer. Board:
+  docs/vegetation/low_clusters_ab.jpg. A/B: `?vegcluster=0&veglod1=30`.
+- **Medium, +7% fragments.** Casters are now below the baseline (57k vs 93k) with the proxies.
+- **High, +5%.**
+- **Ultra, +13%.** Ultra keeps real LOD0 casters and 60/150 m radii by design.
+- Device frame time (net veg ms per tier) comes from PERF after the merge.

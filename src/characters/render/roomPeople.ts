@@ -7,7 +7,8 @@ import { float } from 'three/tsl';
 import { easeRoom, newRoomLight, outdoors, roomIndirect, roomKey, type PersonLight, type RoomLight } from './roomLight';
 import { roomHere, updateRoomVolume, type RoomRound } from './roomVolume';
 type N = any;
-export const ROOM_PEOPLE = typeof location !== 'undefined' && location.search.includes('roomlight');
+/** On for Low, where people in dim rooms were nearly black (main.ts sets it before any material is made; ?roomlight, ?roomlight=0 to compare). */
+export const ROOM_PEOPLE = { on: false };
 
 /** Make a lit node material take the room's light. Call before its first draw (later costs a compile). */
 export function roomLit(m: THREE.Material): boolean {
@@ -22,7 +23,7 @@ export function roomLit(m: THREE.Material): boolean {
 
 /** The same for materials that draw many people at once: the light of the camera's room where each pixel stands (roomVolume.ts) */
 export function roomLitCrowd<M extends THREE.Material>(m: M): M {
-  const q = m as N; if (!ROOM_PEOPLE || q.userData.roomLit) return m; q.userData.roomLit = true; const make = q.setupLightingModel.bind(q);
+  const q = m as N; if (!ROOM_PEOPLE.on || q.userData.roomLit) return m; q.userData.roomLit = true; const make = q.setupLightingModel.bind(q);
   q.setupLightingModel = (...a: N[]) => { const L = make(...a); if (!L?.direct || !L.indirect) return L; const direct = L.direct.bind(L), indirect = L.indirect.bind(L), here = roomHere(), out = float(1).sub(here.weight);
     L.direct = (d: N, b: N) => direct({ ...d, lightColor: d.lightColor.mul(out) }, b);
     L.indirect = (b: N) => { const c = b.context, f = here.light.mul(here.weight); c.irradiance?.assign(c.irradiance.mul(out).add(f.mul(Math.PI))); c.iblIrradiance?.assign(c.iblIrradiance.mul(out)); c.radiance?.assign(c.radiance.mul(out).add(f)); return indirect(b); };

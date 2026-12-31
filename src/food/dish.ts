@@ -4,7 +4,7 @@
  * shadows on itself and its plate for whatever direction the room's light has, without a shadow map).
  */
 export interface DishStep { n: number; pos: Float32Array; nrm: Int8Array; uv: Uint16Array; a: Uint8Array; b: Uint8Array; index: Uint16Array }
-export interface Dish { name: string; sheet: string; /** what stands on the table, for its shadow: middle and half size in x and z (m) */ feet: number[][]; min: number[]; max: number[]; steps: DishStep[] }
+export interface Dish { name: string; sheet: string; /** what stands on the table, for its shadow: middle and half size in x and z (m), and its own height where the dish has taller things */ feet: number[][]; min: number[]; max: number[]; steps: DishStep[] }
 
 export function readDish(buf: ArrayBuffer): Dish {
   const dv = new DataView(buf), hl = dv.getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))) as { name: string; sheet: string; scale: number; min: number[]; max: number[]; feet?: number[][]; steps: { verts: number; index: number; at: number }[] };

@@ -14,7 +14,7 @@ const dlg = (ref: string) => { const [s, l] = ref.split('#'); return s === prow.
 test('M1 opening validates and every dialogue ref resolves', () => {
   assert.deepEqual(validateCutscene(m01), []);
   const tl = new Timeline(m01, dlg);
-  assert.ok(Math.abs(tl.duration - 47) < 0.01, String(tl.duration));
+  assert.ok(tl.duration > 44 && tl.duration < 52, String(tl.duration)); // (the words set it: a shot holds to its last one)
   assert.ok(tl.lines.length === 5 && tl.lines.every((l) => !l.text.startsWith('[')), 'all five prow lines found');
 });
 
@@ -22,7 +22,7 @@ test('dialogue fits its shot at reading pace and never overlaps', () => {
   const tl = new Timeline(m01, dlg);
   for (let i = 1; i < tl.lines.length; i++) assert.ok(tl.lines[i].t0 >= tl.lines[i - 1].t1 - 1e-6, `line ${i} overlaps`);
   for (const l of tl.lines) {
-    const si = m01.shots.findIndex((s) => s.id === l.shot), end = tl.shotStart[si] + m01.shots[si].durationSec;
+    const si = tl.shots.findIndex((s) => s.id === l.shot), end = tl.shotStart[si] + tl.shots[si].durationSec;
     assert.ok(l.t1 <= end + 0.6 + 1e-6, `${l.ref} runs past its shot`);
     assert.ok(l.t1 - l.t0 >= Math.min(readingTime(l.text), end + 0.6 - l.t0) - 1e-6);
   }
@@ -195,4 +195,9 @@ test('a layout decor flag reaches the scene (m22 raises cine.m22_lobby for inter
   const lay = JSON.parse(fs.readFileSync('content/cutscenes/layout/m22_the_address.layout.json', 'utf8')) as CutsceneLayout;
   const script = JSON.parse(fs.readFileSync('content/cutscenes/m22_the_address.json', 'utf8')) as Cutscene;
   assert.deepEqual(applyLayout(script, lay).scene.flags, ['cine.m22_lobby']);
+});
+
+test('a cut that moves somebody less than a meter sets his feet down with him; a walk and a run do not', async () => {
+  const { cutsTo } = await import('../src/cinematics/placeActor');
+  assert.ok(cutsTo(0.78, 0), 'Yiannis, M15 s7'); assert.ok(cutsTo(0.78, 0.14), 'out of a walk'); assert.ok(!cutsTo(0.14, 0), 'the first step at ten pictures a second'); assert.ok(!cutsTo(0.5, 0.5), 'a run'); assert.ok(!cutsTo(0, 0));
 });

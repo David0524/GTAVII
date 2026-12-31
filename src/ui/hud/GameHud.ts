@@ -116,7 +116,7 @@ export class GameHud {
     this.minimap = new MiniMap(model, host.streets);
     this.el.appendChild(this.minimap.el);
     // GTA's two bars sit under the minimap: health (left, wide) and stamina (right) in place of armor
-    this.bars.className = 'u-bars'; this.bars.innerHTML = '<i class="hp"><b></b></i><i class="st"><b></b></i>'; this.minimap.el.appendChild(this.bars);
+    this.bars.className = 'u-bars'; this.bars.innerHTML = '<i class="hp"><b></b></i><i class="st"><b></b></i>'; this.minimap.el.appendChild(this.bars); this.why.className = 'u-why'; this.minimap.el.appendChild(this.why);
     this.el.appendChild(this.mtitle.el);
     this.ctx = new ContextPrompt(host); this.el.appendChild(this.ctx.el);
     this.combat = new CombatFeedback(host); this.el.appendChild(this.combat.el);
@@ -135,7 +135,7 @@ export class GameHud {
     host.on('subtitle', (e) => this.subtitle(e.speaker, e.text, e.channel, e.seconds));
     host.on('notify', (e) => this.note(e.kind === 'help' ? 'NOTE' : '', esc(e.text)));
     host.on('inventory', () => { this.dirtyPoll = true; this.ping('weapon', 6); });
-    host.on('damage', () => { this.dirtyPoll = true; this.ping('injuries', 8); });
+    host.on('damage', (e) => { this.dirtyPoll = true; this.ping('injuries', 8); if (e?.why) { this.ping('minimap', 4); this.why.textContent = e.why; this.why.classList.add('on'); this.whyT = 3; } });
     host.on('heat', (e) => { if (e.radio) this.radio(e.radio); });
     window.addEventListener('t74-retry', () => this.mtitle.retry(this.lastJob)); // the hospital card's Retry
     host.on('missionEnd', (e) => { this.lastJob = host.objective()?.mission ?? this.lastJob; this.mtitle.ended(); this.mcard.show(e); });
@@ -223,6 +223,7 @@ export class GameHud {
     if (heat.phase !== 'none') this.ping('minimap', 3);
     if (this.radioT > 0 && (this.radioT -= dt) <= 0) this.show('.u-radio', false);
     this.ambT = Math.max(0, this.ambT - dt);
+    if (this.whyT > 0 && (this.whyT -= dt) <= 0) this.why.classList.remove('on');
 
     // DOM elements (clock, cash, weapon, health, location, route call-outs) update at 30 Hz; the
     // minimap below stays at full rate so the map never judders against the camera.
@@ -234,7 +235,7 @@ export class GameHud {
     const hurt = (this.hp?.hp ?? 100) < (this.hp?.max ?? 100) * 0.6;
     const mmOn = this.vis('minimap', 'hudMinimap', !!this.model.waypoint || heat.phase !== 'none' || p.inVehicle || hurt || h.input.activeDevice === 'touch'); // a phone has no HUD key to call it back
     if (this.minimap.el.classList.contains('dim') === mmOn) this.minimap.el.classList.toggle('dim', !mmOn);
-    if (mmOn) this.minimap.draw({ x: p.x, z: p.z, yaw: uiSettings.get('minimapOrientation') === 'north' ? 0 : p.yaw, heading: p.heading ?? p.yaw, speed: p.speed, inVehicle: p.inVehicle, heat, objective: obj, t: this.t }, dt);
+    if (mmOn) this.minimap.draw({ x: p.x, z: p.z, yaw: uiSettings.get('minimapOrientation') === 'north' ? 0 : p.yaw, heading: p.heading ?? p.yaw, speed: p.speed, inVehicle: p.inVehicle, heat, objective: obj, starts: this.starts(obj), t: this.t }, dt);
     this.model.discovery.tick(p.x, p.z);
     this.model.followObjective(obj?.target, { x: p.x, z: p.z, inVehicle: p.inVehicle }); // a job's destination pencils its route
     this.model.update(dt, p.x, p.z, p.inVehicle);
@@ -249,6 +250,8 @@ export class GameHud {
     this.cost.frame = this.cost.frame ? this.cost.frame * 0.95 + ms * 0.05 : ms;
   }
 
+  /** beside the health bar: what has just cost him some, when it was no fight */
+  private why = document.createElement('div'); private whyT = 0;
   private frameN = 0; private slowDt = 0;
   private slowUpdate(dt: number, h: UiHost, p: ReturnType<UiHost['player']>, heat: HeatView, obj: ObjectiveView | null, moved: boolean) {
     void moved; void heat;
@@ -355,13 +358,16 @@ export class GameHud {
     const cs = heat.coolingS ?? null;
     if (cs !== null && cs > 0) { if (cs > this.coolMax) this.coolMax = cs; } else this.coolMax = 0;
     const frac = cs && this.coolMax ? Math.max(0, Math.min(1, cs / this.coolMax)) : 0;
+    const el = this.q('.u-stars'); setClass(el, 'hush', !!this.host.talkShot?.()); // faces and words have the picture while a talk is cut like a film's; the radio and the map still tell
     const k = `${n}|${lost}|${word}|${frac.toFixed(2)}`; if (k === this.starsKey) return; this.starsKey = k;
-    const el = this.q('.u-stars');
     const ring = frac > 0 ? `<svg class="cool" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/></svg>` : '';
     el.innerHTML = n ? `${ring}<span class="mtr">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="height:${40 + i * 15}%"></i>`).join('')}</span><span class="wd">${esc(word)}</span>` : '';
     setClass(el, 'lost', lost);
   }
 
+  private startsAt = -9; private startList: { x: number; z: number }[] = [];
+  /** where the story can go on, for the small map; nothing while a job runs. Asked once a second */
+  private starts(obj: ObjectiveView | null) { if (obj) return []; if (this.t - this.startsAt > 1) { this.startsAt = this.t; this.startList = this.host.missionMarkers?.() ?? []; } return this.startList; }
   private strayed = { key: '', near: Infinity };
   private turnCallout(x: number, z: number, inVehicle: boolean) {
     const m = this.model;

@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_bench_vote",
+  "context": "Two co-op neighbors on the morning after a meeting.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "worn out",
+      "text": "Two hours we voted on the color of the benches.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "curious",
+      "text": "What won?",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "flat",
+      "text": "Green. They were green.",
+      "voice": "female",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

@@ -370,6 +370,7 @@ body:not(.touch) .u-teach { bottom: calc(18% + var(--safe-b)); }
 .u-witness { position: absolute; inset: 0; pointer-events: none; }
 .u-witness > div { position: absolute; left: 0; top: 0; }
 .wt-who i { position: absolute; left: -7px; top: -14px; width: 14px; height: 14px; border-left: 2px solid #d24a38; border-bottom: 2px solid #d24a38; transform: rotate(-45deg); filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.wt-goal i { border-color: var(--taxi); }
 .wt-box i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border: 2px solid #d24a38; background: rgba(12,12,11,.6); }
 .wt-box span { position: absolute; left: 12px; top: -8px; white-space: nowrap; font: 700 10.5px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: #ef7a64; text-shadow: var(--hud-shade); }
 .wt-box.calling i { animation: wt-pulse .8s ease-in-out infinite; }

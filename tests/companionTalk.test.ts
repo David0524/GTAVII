@@ -9,3 +9,9 @@ test('strangers hit: a word, at most one in twelve seconds and three a minute; e
   const c = new CompanionTalk(file, () => 0.5), out: number[] = []; c.update(0, KEY, 100, { quiet: false }); for (let t = 0; t < 58; t += 0.2) { if (Math.round(t * 5) % 10 === 0) c.hit(t); const q = c.update(t, KEY, 100, { quiet: false }); if (q) { out.push(t); assert.equal(q.who, 'char.carl_mayhew'); } } assert.equal(out.length, 3, JSON.stringify(out)); for (let i = 1; i < out.length; i++) assert.ok(out[i] - out[i - 1] >= 11.9);
   const d = new CompanionTalk(file); d.hit(1); assert.equal(d.update(2, 'mission.hack#o3', 100, { quiet: false }), null);
 });
+
+test('a shop: one word, not twice in a minute; the talk that waited goes on with a word; the hour is spoken of once each, close by, and never too late', () => {
+  const c = new CompanionTalk(file, () => 0.3), at = (t: number, minutes = 1200, o = {}) => c.update(t, KEY, 100, { quiet: false, minutes, far: 3, ...o });
+  at(0); c.stop(1); assert.match(at(2)!.id, /^s/); c.stop(20); assert.equal(at(21), null); c.stop(70); assert.match(at(71)!.id, /^s/); assert.match(c.resume()!.id, /^r/);
+  assert.equal(at(80, 1439), null); assert.equal(at(81, 5, { far: 20 }), null); assert.equal(at(82, 6)!.id, 'l1'); assert.equal(at(83, 60), null); assert.equal(at(84, 130, { quiet: true }), null); assert.equal(at(85, 245)!.id, 'l3'); assert.equal(at(86, 300), null);
+});

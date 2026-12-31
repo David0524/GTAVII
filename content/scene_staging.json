@@ -70,6 +70,12 @@
           "slot": "resident_lobby",
           "pose": "sit",
           "faces": "player"
+        },
+        {
+          "who": "char.mr_lefkowitz",
+          "spot": "in his slippers beside her chair",
+          "pose": "stand",
+          "faces": "player"
         }
       ]
     },
@@ -578,7 +584,8 @@
           "faces": "player"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "lead_slot": "carmen_visitor"
     },
     {
       "mission": "mission.yes",
@@ -1439,7 +1446,7 @@
         },
         {
           "who": "char.yiannis_doukas",
-          "spot": "beside her with the lantern",
+          "slot": "beside_eleni",
           "pose": "stand",
           "faces": "player"
         }
@@ -1548,8 +1555,8 @@
       "people": [
         {
           "who": "char.delphine_moore",
-          "spot": "in the dock door with her bag",
-          "pose": "lean",
+          "spot": "on the sidewalk outside the dock door with her bag",
+          "pose": "stand",
           "faces": "player"
         }
       ],
@@ -1596,8 +1603,8 @@
       "people": [
         {
           "who": "char.gus_wilkie",
-          "spot": "beside the main panel",
-          "pose": "stand",
+          "slot": "gus",
+          "pose": "sit",
           "faces": "player"
         }
       ]
@@ -1939,6 +1946,7 @@
         {
           "who": "char.tina_mercado",
           "spot": "at a payphone 10 m off",
+          "aside": true,
           "pose": "stand",
           "faces": "the phone"
         }

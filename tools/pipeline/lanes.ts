@@ -292,11 +292,13 @@ const offOf = (r: number) => roads[r].width / 2 + rinfo[r].pathOff;
  *  Used only while the ground there is as described. */
 const WIDE: { at: [number, number]; arms: number; corners: [number, number][]; back: [dx: number, dz: number, m: number][]; shut: [number, number][]; walks: { of: string; side: 1 | -1 | 0; to?: [number, number]; pts: number[] }[] }[] = [
   { at: [-18.6, -116.1], arms: 5, corners: [[-45.4, -123.2], [-31, -149.3], [-2, -145], [-36, -108.6]], back: [[-0.8, -0.61, 46], [0, -1, 36.5], [0, 1, 9], [0.66, 0.75, 8]], shut: [[-0.8, -0.61], [0, 1], [0.66, 0.75]], walks: [
-    { of: 'Broadway', side: 1, pts: [-74, -187.3, -71, -185.6, -62.8, -165.3, -52.4, -143.7] }, { of: 'Broadway', side: 1, pts: [-52.4, -143.7, -47, -131, -45.4, -123.2] }, // (Broadway's west side, in two: people cross from its middle)
-    { of: 'Broadway', side: 0, to: [-0.8, -0.61], pts: [-52.4, -143.7, -31, -149.3] },
-    { of: '5th Avenue', side: -1, pts: [-8.2, -193.8, -7.2, -186.5, -4.4, -163, -2, -145] }, { of: 'Broadway', side: -1, pts: [-2, -145, 4.9, -125.6, 11.2, -101.6, 13.4, -92.2] }, // (the park's edge)
+    { of: 'Broadway', side: 1, pts: [-74, -187.3, -71, -185.6, -62.8, -165.3, -52.7, -143.5] }, { of: 'Broadway', side: 1, pts: [-52.7, -143.5, -47, -131, -45.4, -123.2] }, // (Broadway's west side, in two: people cross from its middle)
+    { of: 'Broadway', side: 0, to: [-0.8, -0.61], pts: [-52.7, -143.5, -31, -149.3] },
+    { of: '5th Avenue', side: -1, pts: [-8.2, -193.8, -7.2, -186.5, -4.4, -163, -2, -145] }, { of: 'Broadway', side: -1, pts: [-1.6, -145, 5.6, -125.6, 11.8, -101.6, 14.3, -92.2] }, // (the park's edge)
   ] },
-  { at: [25.4, -31.8], arms: 5, corners: [[1.6, -44.4]], back: [], shut: [[-1, 0.03]], walks: [{ of: 'Broadway', side: 1, pts: [-7.7, -42.6, 1.6, -44.4] }] }, // (across the west island)
+  // Madison Square's south end (streets' plan of the 1996 aerial): Broadway in two strips with an island between; people stand in the island's middle, a good meter back from the curbs
+  { at: [25.4, -31.8], arms: 5, corners: [[1.6, -44.4], [14.1, -46.2]], back: [], shut: [[-1, 0.03]], walks: [] },
+  { at: [-18.5, -31], arms: 4, corners: [[-6.7, -44.7]], back: [], shut: [], walks: [] },
 ];
 /** corners[j][k] = sidewalk corner in the sector between arm k and arm k+1 (on the RIGHT of arm k's outward direction). */
 const corners: [number, number][][] = [];
@@ -662,6 +664,26 @@ walkEdges = walkEdges.map((e) => {
   }
   return e;
 }).filter((e): e is WalkEdge => e !== null);
+/** A sidewalk's end moved to (x, z): bent over its last 6 m, the rest of its line where it was measured (not all of a long straight leg turned, and no sharp kink) */
+function bendEnd(P: Float32Array, atEnd: boolean, x: number, z: number): Float32Array {
+  const q: number[][] = []; for (let i = 0; i < P.length; i += 2) q.push([P[i], P[i + 1]]); if (!atEnd) q.reverse();
+  let L = 0; for (let i = 1; i < q.length; i++) L += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]);
+  if (L > 9) { let left = 6; for (;;) { const b = q[q.length - 1], a = q[q.length - 2], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > left) { const k = left / l; q[q.length - 1] = [b[0] + (a[0] - b[0]) * k, b[1] + (a[1] - b[1]) * k]; break; } left -= l; q.pop(); } q.push([x, z]); } else q[q.length - 1] = [x, z];
+  if (!atEnd) q.reverse(); return new Float32Array(q.flat());
+}
+// the tip of a triangle (Broadway against an avenue): the two sidewalks that meet there ended a step or two apart, each a dead end
+{
+  const deg = walkNodes.map(() => 0); for (const e of walkEdges) { deg[e.a]++; deg[e.b]++; }
+  let joined = 0;
+  walkEdges.forEach((e) => { for (const end of [0, 1]) {
+    const n = end ? e.b : e.a, N = walkNodes[n]; if (deg[n] !== 1 || e.kind !== WalkKind.Sidewalk || Math.hypot(e.pts[e.pts.length - 2] - e.pts[0], e.pts[e.pts.length - 1] - e.pts[1]) < 8) continue;
+    let to = -1, bd = 3; walkNodes.forEach((M, m) => { const d = Math.hypot(M.x - N.x, M.z - N.z); if (m !== n && deg[m] > 0 && d < bd && m !== e.a && m !== e.b) { let ok = true; for (let t = 0; t <= 1; t += 0.1) if (!okPoint(N.x + (M.x - N.x) * t, N.z + (M.z - N.z) * t)) ok = false; if (ok) { bd = d; to = m; } } });
+    if (to < 0) continue;
+    const P = e.pts; const M = [walkNodes[to].x, walkNodes[to].z]; if (end) { e.b = to; } else e.a = to; e.pts = bendEnd(P, !!end, M[0], M[1]);
+    deg[n]--; deg[to]++; joined++;
+  } });
+  log(`sidewalks joined at a block's tip: ${joined}`);
+}
 // largest connected component
 {
   const par = walkNodes.map((_, i) => i);
@@ -678,6 +700,36 @@ walkEdges = walkEdges.map((e) => {
   for (const e of walkEdges) { e.a = used.get(e.a)!; e.b = used.get(e.b)!; }
   walkNodes.length = 0; walkNodes.push(...nn);
   log(`walk graph: ${walkNodes.length} nodes, ${walkEdges.length} edges (${walkEdges.filter((e) => e.kind === WalkKind.Crosswalk).length} crosswalks); dropped ${badNodes} bad corners, ${badEdges} sidewalk edges crossing buildings/road, ${before - walkEdges.length} outside main component`);
+}
+// crosswalk ends moved onto the sidewalk: an end stands a full step (0.9 m and a little) behind the curb, so whoever comes over is on the sidewalk by then
+// (sim: onRoad). A few corners sat 5 to 60 cm short of that.
+{
+  const STEP = 1.15, road = (x: number, z: number) => onRoad.has(x, z) || onRoad.has(Math.round(x * 10) / 10, Math.round(z * 10) / 10), moved = new Set<number>();
+  for (let pass = 0; pass < 3; pass++) for (const e of walkEdges) {
+    if (e.kind !== WalkKind.Crosswalk) continue;
+    for (const [n, m] of [[e.a, e.b], [e.b, e.a]]) {
+      const A = walkNodes[n], B = walkNodes[m], L = Math.hypot(B.x - A.x, B.z - A.z); if (L < 3) continue;
+      const ux = (B.x - A.x) / L, uz = (B.z - A.z) / L; let d = 0; const wet = (q: number) => [-e.half, 0, e.half].some((l) => road(A.x + ux * q - uz * l, A.z + uz * q + ux * l)); while (d < STEP && !wet(d)) d += 0.05;
+      if (d >= STEP) continue;
+      const x = A.x - ux * (STEP - d), z = A.z - uz * (STEP - d); if (road(x, z) || inBuilding.has(x, z)) { if (process.env.DBG) console.log('END NOT MOVED', A.x.toFixed(1), A.z.toFixed(1), 'd', d.toFixed(2), 'half', e.half, 'to', x.toFixed(1), z.toFixed(1), road(x, z), inBuilding.has(x, z)); continue; }
+      A.x = x; A.z = z; moved.add(n);
+      for (const q of walkEdges) { if (q.a !== n && q.b !== n) continue; const P = q.pts, k = P.length; if (q.kind === WalkKind.Crosswalk) { if (q.a === n) { P[0] = x; P[1] = z; } if (q.b === n) { P[k - 2] = x; P[k - 1] = z; } } else q.pts = bendEnd(P, q.b === n, x, z); }
+    }
+  }
+  log(`crosswalk ends moved onto the sidewalk: ${moved.size}`);
+  // and no wider than the pavement there: near the ends of a crosswalk (where people count as on the sidewalk, sim: 0.9 m), and along a sidewalk's curb side
+  // with the corner's taper (sim: bandAt). A few corners' curves cut 5 to 35 cm off the outermost place; all of it, not found one by one
+  let trimmed = 0; const at = (P: Float32Array, s: number): number[] => { for (let i = 2; i < P.length; i += 2) { const dx = P[i] - P[i - 2], dz = P[i + 1] - P[i - 1], l = Math.hypot(dx, dz); if (s <= l || i === P.length - 2) { const k = l ? Math.min(1, s / l) : 0; return [P[i - 2] + dx * k, P[i - 1] + dz * k, l ? dx / l : 1, l ? dz / l : 0]; } s -= l; } return [P[0], P[1], 1, 0]; };
+  for (const e of walkEdges) {
+    let len = 0; for (let i = 2; i < e.pts.length; i += 2) len += Math.hypot(e.pts[i] - e.pts[i - 2], e.pts[i + 1] - e.pts[i - 1]);
+    const X = e.kind === WalkKind.Crosswalk, full = X ? (e.half === 1.2 ? 1.5 : e.half) : e.kerbW ?? e.half, /* (1.2: the sim widens it to the painted 1.5, network.ts) */ kerb = -e.side; let w = full;
+    for (let s = 0.02; s < len; s += 0.1) {
+      if (X && s > 1 && s < len - 1) continue; const [x, z, dx, dz] = at(e.pts, s);
+      for (const sg of X ? [1, -1] : [kerb]) { const cap = X ? 9 : Math.max(0.3, Math.min(s, len - s) * 0.6); while (w > 0.3 && road(x - dz * sg * Math.min(w, cap), z + dx * sg * Math.min(w, cap))) w -= 0.05; }
+    }
+    if (w < full) { w = Math.max(0.3, Math.round((w - 0.05) * 100) / 100); if (X) e.half = w === 1.2 ? 1.19 : w; else e.kerbW = w; trimmed++; if (process.env.DBG) console.log('TRIM', e.kind, at(e.pts, len / 2).slice(0, 2).map((q) => q.toFixed(0)).join(), full, w); }
+  }
+  log(`walking widths trimmed to the pavement: ${trimmed}`);
 }
 // sidewalk edge index by road side, opposite edges
 for (const s of sideEdge) { s[0] = -1; s[1] = -1; }
@@ -744,13 +796,18 @@ const EDGE_EXIT = 60;
     let kept = 0; for (const g of strip) if (out.has(g) && inn.has(g)) { gAlive[g] = true; kept++; if (ends.has(g)) exitGroup.add(g); }
     if (outer === 0) log(`Times Square: ${strip.length} blocks of lanes, ${kept} kept (${ends.size} lead off the edge)`);
   }
-  for (let rep = 0; rep < 3; rep++) for (let g = 0; g < G; g++) {
-    if (gAlive[g]) continue;
-    const first = links[groupLanes[g][0]].pts;
-    if (edgeDistance(first[0], first[1]) > (annex(first[0], first[1]) ? 45 : 25)) continue;
-    if (!groupLanes[g].some((l) => links[l].next.some((c) => gAlive[tgtGroup(c)]))) continue;
-    gAlive[g] = true; entries++;
-  }
+  // (a street cut into several blocks by a new corner, E 42nd St at Vanderbilt and Park: blocks further in count too, if cars from an
+  // edge can get to them and on into the kept network)
+  const enter = () => {
+    const nexts = (g: number) => groupLanes[g].flatMap((l) => links[l].next.map((c) => tgtGroup(c))), dead = [...Array(G).keys()].filter((g) => !gAlive[g] && groupLanes[g].length), D = new Set(dead);
+    const inn = new Set(dead.filter((g) => { const p = links[groupLanes[g][0]].pts; return edgeDistance(p[0], p[1]) <= (annex(p[0], p[1]) ? 45 : 25); })), out = new Set<number>();
+    for (let more = true; more;) { more = false; for (const g of dead) {
+      if (!out.has(g) && nexts(g).some((t) => gAlive[t] || out.has(t))) { out.add(g); more = true; }
+      if (inn.has(g)) for (const t of nexts(g)) if (D.has(t) && !inn.has(t)) { inn.add(t); more = true; }
+    } }
+    for (const g of dead) if (inn.has(g) && out.has(g)) { gAlive[g] = true; entries++; }
+  };
+  enter();
   // exits off the playable edge anywhere (not only the annex): the blocks along the edge would otherwise all be pruned
   // as a sink (W 22nd St between 6th and 5th Ave, 5th Ave below 23rd, E 22nd: the street in front of the Madison Sq
   // spawn had no traffic at all); then the groups that feed them, reached from the kept network
@@ -770,6 +827,7 @@ const EDGE_EXIT = 60;
       gAlive[g] = true; feeders++;
     }
   }
+  enter(); // (into the blocks that lead off the edge, too)
   if (outer === 0) log(`edge exits feeders revived: ${feeders}`);
   if (outer === 0) log(`edge entries revived: ${entries}; annex exits: ${exitsN}`);
   // exits for every lane of a surviving group; a group where some lane can't get one is dropped and we re-prune
@@ -977,7 +1035,9 @@ const wild: WildSpot[] = [];
       sampleAt(e.pts, cumLengths(e.pts), sp.s, o);
       const lr = -e.side * Math.max(0, e.half - 0.5); // near the kerb, inside the walking band (rats dash around it)
       const x = o[0] - o[3] * lr, z = o[1] + o[2] * lr;
-      if (okPoint(x, z)) wild.push({ kind: WildKind.RatTrash, x, z, y: 0, heading: sp.heading });
+      // (rats run about within half a meter of it: that whole ring on open sidewalk, a little nearer the curb where the wall is close)
+      const open = (px: number, pz: number) => { for (let a = 0; a < 12; a++) if (!okPoint(px + Math.cos(a * Math.PI / 6) * 0.5, pz + Math.sin(a * Math.PI / 6) * 0.5)) return false; return okPoint(px, pz); };
+      for (const [ox, oz] of [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [0.4, 0.4], [-0.4, 0.4], [0.4, -0.4], [-0.4, -0.4]]) if (open(x + ox, z + oz)) { wild.push({ kind: WildKind.RatTrash, x: x + ox, z: z + oz, y: 0, heading: sp.heading }); break; }
     } else if (sp.kind === SpotKind.Subway) wild.push({ kind: WildKind.RatSubway, x: sp.x, z: sp.z, y: 0, heading: sp.heading });
   }
   const c = (k: number) => wild.filter((w) => w.kind === k).length;

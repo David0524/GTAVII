@@ -3,6 +3,7 @@
  *   npx tsx tools/sim/march.ts [--seed 1974] [--low] [--strip out.svg]
  */
 import fs from 'node:fs'; import path from 'node:path';
+import { roadway } from '../../src/sim/peds';
 import { Simulation, SIM_DT } from '../../src/sim/index.ts'; import { projectOnPoly } from '../../src/sim/geom.ts';
 const ROOT = path.resolve(import.meta.dirname, '../..'), DATA = path.join(ROOT, 'public/data'), arg = (k: string, d: string) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? process.argv[i + 1] : d; }, SEED = +arg('seed', '1974'), LOW = process.argv.includes('--low'), STRIP = arg('strip', '');
 const fetchBinary = async (p: string) => { const b = fs.readFileSync(path.join(DATA, p)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }, problems: string[] = [], check = (ok: boolean, m: string) => { if (!ok) problems.push(m); };
@@ -34,7 +35,7 @@ const cloths = [M.filter((m) => m.row === 0), M.filter((m: any) => m.row === 2 &
   check(cx * -1.2 / q / 1.2 > -0.25, `the ${name} hangs on the player's side of her`);
   check(Math.abs(gap - w) < 0.7, `the ${name}'s two stand ${gap.toFixed(1)} m apart`); check(before === 0, `${before} stand before the ${name}`); });
 check(jump === 0, `${jump} jumps`); check(close / Math.max(1, pairs) < 0.01, `${(100 * close / pairs).toFixed(1)}% of neighbors inside each other`); check(cars === 0, `cars among them ${cars} times`); check(back / Math.max(1, moving) < 0.03, `${(100 * back / moving).toFixed(1)}% walk sideways or backward (${(100 * walkBack).toFixed(1)}% in the column)`); check(watchers >= (LOW ? 3 : 8), `${watchers} watch from the curb`); check(through < 12, `people walk through the column ${through} times`);
-const ids = M.map((m) => m.p.id); sim.march.end(); for (let i = 0; i < 40 / SIM_DT; i++) step(); shot('after'); const left = ids.map((i) => C.pedById.get(i)).filter((p: any) => p?.alive), road = left.filter((p: any) => p.state === 'free').length; check(road <= Math.max(3, n * 0.03), `${road} still in the road 40 s after it ended`); check(C.closedRoads.size === 0 && !C.blocks.some((b: any) => b.owner === -28), 'the street is still closed');
+const ids = M.map((m) => m.p.id); sim.march.end(); for (let i = 0; i < 40 / SIM_DT; i++) step(); shot('after'); const left = ids.map((i) => C.pedById.get(i)).filter((p: any) => p?.alive), /* (really in it: whoever walks to a cart or steps up to hail a cab is 'free' too, on the sidewalk) */ road = left.filter((p: any) => p.onRoad || roadway(C, p.x, p.z)).length; check(road <= Math.max(3, n * 0.03), `${road} still in the road 40 s after it ended`); check(C.closedRoads.size === 0 && !C.blocks.some((b: any) => b.owner === -28), 'the street is still closed');
 if (STRIP) fs.writeFileSync(STRIP, `<svg xmlns="http://www.w3.org/2000/svg" width="${seen.length * 620}" height="900">${seen.join('')}</svg>`);
 console.log(JSON.stringify({ before, n, peds: sim.peds.length, total: +total.toFixed(0), jump, closePct: +(100 * close / pairs).toFixed(2), cars, walkBackPct: +(100 * walkBack).toFixed(1), backPct: +(100 * back / moving).toFixed(1), watchers, through, farthest: +Math.max(...D).toFixed(1), nearest: +Math.min(...D).toFixed(1), off, blocked, msPerStep: +(ms / frames).toFixed(2) }));
 console.log(problems.length ? `FAIL\n  ${problems.join('\n  ')}` : 'PASS'); process.exit(problems.length ? 1 : 0);

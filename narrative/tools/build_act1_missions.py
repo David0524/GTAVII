@@ -23,9 +23,9 @@ M.append({
  "objectives": [
   {"id": "o1", "type": "dialogue", "script": "dlg.m01_prow", "text": "Meet Mayhew at the Flatiron"},
   {"id": "o2", "type": "escort", "who": "char.carl_mayhew", "pace": "match", "waitRadius": 12,
-   "route": ["loc.flatiron_prow", "Broadway & W 26th St", "Broadway & W 28th St", "Broadway & W 30th St", "Broadway & W 31st St"],
-   "dialogue": ["dlg.m01_walk_a", "dlg.m01_walk_b", "dlg.m01_walk_c"],
-   "fallback": "Chain of goto objectives at each route point, each starting its leg's dialogue on arrival (ENGINE_REQUESTS 4)",
+   "route": ["loc.flatiron_prow", "loc.flatiron_prow", "Broadway & W 24th St", "Broadway & W 25th St", "Broadway & W 26th St", "Broadway & W 28th St", "Broadway & W 29th St", "Broadway & W 30th St", "Broadway & W 31st St"],
+   "dialogue": ["dlg.m01_walk_start", "dlg.m01_walk_a", "dlg.m01_walk_desk", "dlg.m01_walk_songs", "dlg.m01_walk_b", "dlg.m01_walk_asked", "dlg.m01_walk_c"],
+   "fallback": "The step's talk k starts on reaching route point k+1. The prow stands twice so the first piece starts at once. One piece at a time: a new one waits for the one before.",
    "text": "Walk up Broadway with Mayhew"},
   {"id": "o3", "type": "dialogue", "script": "dlg.m01_offer", "text": "Hear him out, Broadway & 31st"},
   {"id": "o4", "type": "enter_interior", "marker": "interior.corwin_lobby", "text": "Get to the Corwin, W 31st St"},
@@ -35,8 +35,8 @@ M.append({
  "triggers": ["trigger.m01_gates_overheard"],
  "fail": [],
  "checkpoints": ["o2", "o4"],
- "rewards": {"money": 0, "setFlags": [], "unlock": ["mission.night_desk"]},
- "npcs": ["char.carl_mayhew", "char.odessa_pruitt"], "archetypes": ["npc.wholesaler", "npc.park_sleeper", "npc.evening_commuter"], "vehicles": [],
+ "rewards": {"money": 8, "setFlags": [], "unlock": ["mission.night_desk"]},
+ "npcs": ["char.carl_mayhew", "char.odessa_pruitt", "char.mr_lefkowitz"], "archetypes": ["npc.wholesaler", "npc.park_sleeper", "npc.evening_commuter"], "vehicles": [],
  "locations": ["loc.flatiron_prow", "Broadway & W 26th St", "Broadway & W 28th St", "Broadway & W 31st St", "loc.corwin_hotel"],
  "mobile": "No fail states. The escort matches the player's pace and waits, so there's no exact pacing on touch. Dialogue segments are gated by route leg. Objective text names real corners. One untimed choice (3 options). Long dusk light keeps the walk readable on small screens.",
  "design": "Earns the spawn shot. The streetlights come on as the pair walk north (the engine dusk cycle at 20:31 sunset). Mayhew's 'Not anymore' about W 35th St seeds the 1971 secret."

@@ -172,6 +172,7 @@ export function genVarelasCo(c: GenCtx) {
   });
   k.slot('nick_desk', (x0 + mid) / 2, y0 + 0.36, pz + 2.4, Math.PI, { pose: 'sit', seat: 0.47 });   // y0 + 0.36 is the platform's floor
   k.slot('eleni_desk', (mid + L.x0 - 0.2) / 2, y0 + 0.36, pz + 2.2, Math.PI, { pose: 'sit', seat: 0.5 });
+  k.slot('beside_eleni', L.x0 - 0.75, y0 + 0.36, pz + 1.7, Math.PI);   // Yiannis, M18: 'beside her' put him in the doorway to Nick's office, the jamb across his face
   k.marker('prop', (x0 + mid) / 2, y0 + 1.15, pz + 1.6, "Nick's desk (the ledger, the phone)");
   k.marker('prop', (mid + L.x0 - 0.2) / 2, y0 + 1.1, pz + 1.5, "Eleni's glass office");
   k.marker('burglary', x0 + 0.35, y0 + 0.36, zEnd - 0.4, 'office files (the books)');

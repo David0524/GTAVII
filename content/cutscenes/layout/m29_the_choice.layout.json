@@ -163,7 +163,7 @@
    "cards": [
     {
      "t": 1.1,
-     "text": "The Corwin, basement · 8:15 PM",
+     "text": "Wednesday evening, August 28, 1974 · Hotel Corwin",
      "style": "lower",
      "seconds": 2.6
     }
@@ -540,6 +540,7 @@
    }
   },
   "s4b": {
+   "durationSec": 4.2,
    "cross": true,
    "camera": {
     "keys": [

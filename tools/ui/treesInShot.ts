@@ -1,6 +1,17 @@
 /** The city's trees as the shot checks see them: a trunk, and a crown the lens must not enter nor look through. From parks.json (x, z, height, radius). */
+import { speciesByKind } from '../../src/vegetation/gen/species'; import { streetPlan } from '../../src/vegetation/streetPlan';
+const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; // TreeField's own
 export type V3 = [number, number, number];
 export type Tree = readonly number[];
+/** as the game draws them, not as the city file plans them: a park's veterans stand a third taller and crowns spread far past the file's radius
+ *  (src/vegetation/TreeField.ts; the opening's lens flew into one at 9 m from a trunk whose file said 5). Street trees go by streetPlan. */
+export function asDrawn(trees: readonly Tree[]): Tree[] {
+  const park = trees.filter((t) => t[2] >= 13).map(([x, z, h, r, kind]) => {
+    const sp = speciesByKind(kind), a = hash1(x * 29, z * 31), age = a > 0.9 ? 1.28 + (a - 0.9) * 1.5 : a < 0.25 ? 0.62 + a * 0.4 : 0.9 + (a - 0.25) * 0.25, s = (h / sp.H) * age, want = r / (sp.crownWidth * sp.H * s);
+    const sw = s * Math.max(0.82, Math.min(1.18, 1 + (want - 1) * 0.5)) * (a > 0.9 ? 1.15 : 1) * (a >= 0.25 ? 1.12 : 1); return [x, z, sp.H * s, sp.crownWidth * sp.H * sw, kind];
+  });
+  return [...park, ...streetPlan(trees as number[][]).filter((p) => p.state !== 'gone' && p.state !== 'empty' && p.state !== 'dead').map((p) => [p.x, p.z, p.h, p.r, p.kind])];
+}
 const CROWN = { mid: 0.64, half: 0.4, wide: 0.92 };
 /** Is the point inside a crown (or a hand's breadth from it)? */
 export function inCrown(p: V3, trees: readonly Tree[], ground: (x: number, z: number) => number, slack = 0.4): Tree | null {

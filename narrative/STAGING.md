@@ -11,7 +11,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M1 o1 | loc.flatiron_prow | carl_mayhew: by the prow railing, stand | cut.m01_opening |
 | M1 o3 | W 31st St & Broadway | carl_mayhew: under the wholesaler's awning, stand | cut.m01_offer |
 | M1 o5 | interior.corwin_lobby | odessa_pruitt: slot `resident_lobby`, sit |  |
-| M1 o8 | interior.corwin_lobby | odessa_pruitt: slot `resident_lobby`, sit |  |
+| M1 o8 | interior.corwin_lobby | odessa_pruitt: slot `resident_lobby`, sit; mr_lefkowitz: in his slippers beside her chair, stand |  |
 | M2 o1 | interior.corwin_lobby † | bernard_ostrow: at the mailboxes, stand, faces the notice; odessa_pruitt: slot `resident_lobby`, sit |  |
 | M2 o2 | interior.corwin_lobby † | vic_prentiss: inside the street door, stand; odessa_pruitt: slot `resident_lobby`, sit, faces vic_prentiss | cut.m02_crullers |
 | M2 o4 | interior.corwin_floor11 | walter_hollis: slot `hollis_bed`, sit | cut.m02_shipmate |

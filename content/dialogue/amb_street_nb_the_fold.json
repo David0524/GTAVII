@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_the_fold",
+  "context": "Two neighbors outside La Perla de Cantón.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "explaining",
+      "text": "Left side of the menu's Cuban. Right side's Chinese.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "hungry",
+      "text": "What do you get?",
+      "voice": "male",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "certain",
+      "text": "I order from the fold.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

@@ -52,6 +52,8 @@ class Transmission implements SourceGraph {
 }
 
 export class Dispatch {
+  /** the radio keeps still as long as this says so */
+  waits: (() => boolean) | null = null;
   private queue: Line[] = []; private busyUntil = 0; private speaking = false;
   private pools: Record<string, Bark[]> = {};
   private noise: AudioBuffer; private kerchunk: AudioBuffer; private tail: AudioBuffer; private alertTone: AudioBuffer;
@@ -100,9 +102,11 @@ export class Dispatch {
    * the open report, sex/build/clothes/car/plate from the witness description gameplay filed, direction from narrative's
    * slot list. Lines needing a slot we can't fill truthfully are skipped. The line's `voice` says who speaks.
    */
+  /** the man they are after is up over the street: only then does anybody speak of roofs and fences (it was said on a flat sidewalk) */
+  aloft: () => boolean = () => false;
   sayPool(pool: string, context: string, at: [number, number] | null, o: { voice?: Voice; urgent?: boolean; car?: number; priority?: number; alert?: boolean } = {}) {
     const fills = this.fills(at ?? this.lastAt);
-    const all = (this.pools[pool] ?? []).filter((l) => l.context === context && [...l.text.matchAll(/\{(\w+)\}/g)].every((m) => !!fills[m[1]]));
+    const all = (this.pools[pool] ?? []).filter((l) => l.context === context && (!/\b(fence|roofs?)\b/i.test(l.text) || this.aloft()) && [...l.text.matchAll(/\{(\w+)\}/g)].every((m) => !!fills[m[1]]));
     if (!all.length) return false;
     // Don't repeat a line heard in the last 90 s while another would do.
     const now = this.env.ctx.currentTime, fresh = all.filter((l) => now - (this.heard.get(l.text) ?? -1e9) > 90), ok = fresh.length ? fresh : all;
@@ -151,6 +155,7 @@ export class Dispatch {
 
   /** Gameplay's events (src/gameplay/index.ts): radio, police, copKilled, reportFiled. */
   bindGameplay(gp: { on(type: string, cb: (e: any) => void): void }) {
+    { const g = gp as unknown as { suspect?(): { pos: Vec3 } | null; world?: { ground(x: number, z: number): number } }; this.aloft = () => { const s = g.suspect?.(); return !!s && !!g.world && s.pos[1] - g.world.ground(s.pos[0], s.pos[2]) > 2.5; }; }
     gp.on('radio', (e: { text?: string; at?: [number, number] }) => { if (e?.at) this.lastAt = e.at; const cm = e?.text?.match(/, (.+?) at /); if (cm) this.crime = cm[1]; if (e?.text) this.say(e.text, { voice: 'central', priority: 2, urgent: /officer down|shots fired|shooting|homicide|gunpoint|pursuit/i.test(e.text) }); });
     gp.on('copKilled', (e: { at?: Vec3 | [number, number] }) => { const a = e?.at; if (a) this.officerDown(a.length === 3 ? [a[0], (a as Vec3)[2]] : [a[0], a[1]]); });
     gp.on('reportFiled', (e: { id?: number; severity?: number; description?: Desc; lastKnown?: [number, number] }) => {
@@ -190,6 +195,7 @@ export class Dispatch {
   update() {
     const now = this.env.ctx.currentTime;
     if (!this.env.live) return;
+    if (this.waits?.()) { this.nextIdle = Math.max(this.nextIdle, now + 4); return; } // a scene is being spoken: the car's coffee stood over Mrs. Pruitt's words (M1), and over Augie's (M4). What is stale by then is dropped below
     // Idle chatter while a report is open (or the channel is hot).
     if ((this.openReports.size || now < this.hotUntil) && now >= this.nextIdle) { this.nextIdle = now + this.env.rng.range(25, 60); if (!this.queue.length) (now < this.hotUntil && this.sayPool('police_radio', 'hot', this.lastAt, { priority: 2 })) || this.sayPool('police_radio', now < this.hotUntil ? 'search' : 'idle', null, { voice: this.env.rng.next() < 0.5 ? 'car' : 'central', car: this.env.rng.range(3, 40) | 0 }); }
     if (this.speaking || now < this.busyUntil || !this.queue.length) return;

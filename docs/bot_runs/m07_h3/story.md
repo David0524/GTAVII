@@ -1,0 +1,10 @@
+Story run: missions 7 to 7, seed 1974. Jumps, clock changes and rigged fights are the bot's; see the script's header.
+
+| t (s) | step | result | notes | errors | MB |
+|---|---|---|---|---|---|
+| 378 | New Game to play | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} | Failed to load resource: the server responded with a status of 404 (Not Found); warn [characters] character:npc.beat_cop:2654447236: staged build still running after 6000 ms (sliced, 67 stages so far); warn characters: npc.park_sleeper:0 built before its head loaded (ensureCastHeads first): our generated head this time | 5738 |
+| 1126 | M7 yes begins | PASS | CLOCK set by the bot, 1974-06-21 20:16 to 1974-07-01 16:05; JUMPED to -877/-281 (BOT_NEAR); waypoint on the map; to its start: WALKED 933 m in 239 game s; available, act 1, 1974-07-01; NOT played before it, closed with their pay, things and flags: 5,1,3,2,4,6 | warn [characters] character:char.ignatz_hallisey:7: staged build still running after 6000 ms (sliced, 23 stages so far) | 7198 |
+| 1163 | M7.o2b started here | PASS | JUMPED: BOT_AT, not a played mission |  | 7282 |
+| 1530 | M7.o2b dialogue: Go up to Ma's apartment for dinner | PASS | HUD "Go into Carmen's apartment"; WALKED in 47 m in 10 game s; in by the door ("null"); to them by the stairs; char.carmen_arce 2 m, npc.penn_south_neighbor 1.5 m; room home_dining (interior.carmen_apartment): 16 m2, 3 places, 10.9 m above the street;  [61 game s] |  | 7221 |
+| 1858 | M7.o3 dialogue: Sit down. Eat. Talk to Ma | PASS | HUD "Sit down. Eat. Talk to Ma"; WALKED in 0 m in 0 game s; already in it; char.carmen_arce 0.8 m; room home_dining (interior.carmen_apartment): 16 m2, 3 places, 10.8 m above the street;  [14 game s] |  | 7224 |
+| 1877 | M7 yes ends | FAIL | FAILED; the clock was set by the bot at its start; 1 of 17 lines with somebody in the wrong place; before anyone has looked at the pictures; {"status":"stopped after o3 (BOT_TO)"} |  | 7243 |

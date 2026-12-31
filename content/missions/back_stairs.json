@@ -149,7 +149,11 @@
       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
       "barks": "barks.traversal",
       "checkpointAfterMarker": "tv.arden_fe_stairs",
-      "place": "8th Ave & W 38th St"
+      "place": "8th Ave & W 38th St",
+      "dialogue": [
+        "dlg.m08_roofs"
+      ],
+      "note": "THE SWEEP. When she runs, a police wagon stands at the curb on Eighth by W 39th; four officers walk six women to it, coats on, nobody dragged, one still arguing. Seen from the fire escape and the roofs, at a distance: no close-ups. Minimum: the parked wagon and ten people walking. dlg.m08_roofs starts at tv.arden_fe_stairs, one line at a time. The wagon leaves when she goes down the bulkhead."
     },
     {
       "id": "o5",
@@ -164,7 +168,8 @@
       "script": "dlg.m08_rita",
       "text": "Talk to Rita at her bar",
       "requireNoHeat": true,
-      "place": "interior.arden_lobby"
+      "place": "interior.arden_lobby",
+      "note": "Six stools at Rita's bar stand empty, drinks still on the counter."
     }
   ],
   "fail": [

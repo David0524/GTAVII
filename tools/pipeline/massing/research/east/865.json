@@ -1,0 +1,56 @@
+{
+ "note": "Block 865: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/865.json",
+ "remove": [],
+ "buildings": [
+  {
+   "building": 190,
+   "new": false,
+   "replaces": [
+    190
+   ],
+   "lot": "865/0",
+   "name": null,
+   "address": "1-3 East 35th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.8,
+     "ring": [
+      [
+       39.5,
+       -1002.5
+      ],
+      [
+       24.2,
+       -1002.5
+      ],
+      [
+       24.2,
+       -1023.5
+      ],
+      [
+       39.5,
+       -1023.5
+      ],
+      [
+       39.5,
+       -1008.3
+      ],
+      [
+       39.5,
+       -1002.5
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

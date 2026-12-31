@@ -69,6 +69,13 @@ test('a truck rolls up before the lens while he speaks: he is shown from elsewhe
   truck = { x: (first.eye.x + s.x) / 2, z: (first.eye.z + s.z) / 2 }; let next = first; for (let i = 0; i < 12; i++) next = go()!; assert.notEqual(next, first); const dx = s.x - next.eye.x, dz = s.z - next.eye.z, L = Math.hypot(dx, dz); assert.equal(ray(next.eye.x, 0, next.eye.z, dx / L, 0, dz / L, L - 0.35), null);
 });
 
+test('who listens sits down before the face of the one who speaks: she is shown from elsewhere (M7, Ma and Teddy)', async () => {
+  const { inTheWay } = await import('../src/engine/talkShot'); const ma: Talker = { x: 0, y: 0, z: 0, head: 1.15, yaw: 0 }, c = createTalkCuts(); let he: Talker = { x: 0, y: 0, z: 6, head: 1.6 };
+  const go = () => c.update(0.1, 9, 'ma', 'teddy', (w) => (w === 'ma' ? ma : he), open, () => []); const first = go()!; assert.equal(first.over, false, 'he is far off: her alone'); for (let i = 0; i < 20; i++) assert.equal(go(), first);
+  he = { x: first.eye.x * 0.5, y: 0, z: first.eye.z * 0.5, head: 1.15 }; assert.ok(inTheWay(he, first.eye, ma, 0.3), 'his chair is in the line'); let next = first; for (let i = 0; i < 12; i++) next = go()!;
+  assert.notEqual(next, first); assert.ok(next.over || !inTheWay(he, next.eye, ma, 0.3));
+});
+
 test('he turns round to who called him from afar: the lens goes round to his face once he stands (M9, Teddy in the ambush)', async () => {
   const { ahead, createTalkCuts } = await import('../src/engine/talkShot'); const c = createTalkCuts(), far = { x: 0, y: 0, z: -14, head: 1.6 }; let yaw = 0, cuts = 0, last: unknown = null; const he = { x: 0, y: 0, z: 0, head: 1.6 };
   for (let t = 0; t < 5; t += 0.1) { if (t > 0.3) yaw = Math.min(Math.PI, yaw + 0.25); const shot = c.update(0.1, 9, 'teddy', '@ahead', (w) => (w === '@ahead' ? ahead({ ...he, yaw }, far) : he), () => null, () => []); if (shot !== last) { cuts++; last = shot; } }
@@ -80,6 +87,22 @@ test('she stands right at the chair of the one who speaks: in the picture with h
   for (const d of [0.5, 0.7, 1, 1.5]) for (const side of [1, -1] as const) { const l: Talker = { x: 0, y: 0, z: d, head: 1.65 }, q = talkShot(open, sit, l, side)!; assert.ok(q, `${d}`);
     const W = Math.hypot(l.x - q.eye.x, l.z - q.eye.z), S = Math.hypot(q.at.x - q.eye.x, q.at.z - q.eye.z), up = Math.atan2(1.75 - q.eye.y, W) - Math.atan2(q.at.y - q.eye.y, S), off = Math.abs(Math.atan2(Math.sin(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z)), Math.cos(Math.atan2(l.x - q.eye.x, l.z - q.eye.z) - Math.atan2(q.at.x - q.eye.x, q.at.z - q.eye.z))));
     assert.ok(up < q.fov * Math.PI / 360 + 0.03 || off > 0.6, `${d} m, side ${side}: her head is ${(up * 57.3).toFixed(0)} deg over the middle, ${(off * 57.3).toFixed(0)} aside`); }
+});
+
+test('he has not turned to the other yet: a moment is waited for him; if he stays as he is, he is taken from where he looks (M21, Nick; M19, Prentiss)', () => {
+  const l: Talker = { x: 0, y: 0, z: 1.6, head: 1.6 }, run = (now: (t: number) => number) => { const c = createTalkCuts(); let first = -1; for (let t = 0; t < 4; t += 0.1) { const q = c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? { x: 0, y: 0, z: 0, head: 1.6, now: now(t) } : l), open, () => []); if (q && first < 0) first = t; } return { first, eye: c.shot!.eye }; };
+  const turns = run((t) => Math.max(0, Math.PI - t * 5)); assert.ok(turns.first > 0.2 && turns.first < 0.8, `${turns.first}`); assert.ok(turns.eye.z > 0.5);
+  const stays = run(() => Math.PI); assert.ok(stays.first < 1.1); assert.ok(stays.eye.z < -0.5, 'before his face'); assert.equal(run(() => 0).first, 0, 'he looks at him: at once');
+  const leaves = run((t) => (t < 1 ? 0 : Math.PI)); assert.ok(leaves.eye.z < -0.5, 'he turned away while he spoke: round with him');
+});
+test('whom he speaks to steps before his face: another picture (M22, Rita behind Delphine)', () => {
+  const s: Talker = { x: 0, y: 0, z: 0, head: 1.6, now: 0 }, l: Talker = { x: 0, y: 0, z: 1.5, head: 1.6 }, c = createTalkCuts(), go = () => c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? s : l), open, () => []); const a = go()!; for (let i = 0; i < 15; i++) assert.equal(go(), a);
+  l.x = a.eye.x * 0.6; l.z = a.eye.z * 0.6; for (let i = 0; i < 12; i++) go(); const b = c.shot!; assert.notEqual(b, a); const L = Math.hypot(b.eye.x, b.eye.z), t = (l.x * b.eye.x + l.z * b.eye.z) / L; assert.ok(t < 0 || Math.abs(l.x * b.eye.z - l.z * b.eye.x) / L > 0.15 || t > L);
+});
+test('nobody of the scene right before the lens, and no post before his shoulder when there is another place (M19, M22)', () => {
+  const s: Talker = { x: 0, y: 0, z: 0, head: 1.6 }, l: Talker = { x: 0, y: 0, z: 1.5, head: 1.6 }, a = talkShot(open, s, l, 1)!, b = talkShot(open, s, l, 1, [{ x: a.eye.x + 0.3, y: 0, z: a.eye.z + 0.3, id: -1, head: 1.6 }])!; assert.ok(Math.hypot(b.eye.x - a.eye.x - 0.3, b.eye.z - a.eye.z - 0.3) >= 0.55);
+  const D = Math.hypot(a.eye.x, a.eye.z), px = a.eye.x * 0.5 - (a.eye.z / D) * 0.13, pz = a.eye.z * 0.5 + (a.eye.x / D) * 0.13, post = (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => { for (let t = 0; t <= len; t += 0.01) if (Math.hypot(x + dx * t - px, z + dz * t - pz) < 0.06) return t; return null; };
+  const c = talkShot(post, s, l, 1)!; assert.ok(Math.hypot(c.eye.x - a.eye.x, c.eye.z - a.eye.z) > 0.1, 'moved aside');
 });
 
 test('a lamp post beside the lens does not take a third of the picture when there is another place (M26, Mrs. Pruitt)', () => {
@@ -109,4 +132,21 @@ test('behind a desk, spoken to by somebody who stands before it: from the side o
   const s = { x: 0, y: 0, z: 0, head: 1.2, yaw: 0 }, shot = talkShot(ray, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!; assert.ok(shot); assert.equal(shot.over, false); assert.ok(Math.abs(Math.atan2(shot.eye.x, shot.eye.z)) > 0.9);
   assert.equal(talkShot(ray, { ...s, y: 0.35, head: 1.2 }, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, false, 'his chair stands on a platform, as the desk sergeant\'s does');
   assert.equal(talkShot(() => null, s, { x: 0, y: 0, z: 1.7, head: 1.6 }, 1)!.over, true, 'no desk: over the shoulder as ever');
+});
+
+test('she sits and does not turn her head to who stands behind her: round to her face (M1, Mrs. Pruitt)', () => {
+  const l: Talker = { x: 0, y: 0, z: -0.9, head: 1.65 }, c = createTalkCuts(); for (let i = 0; i < 30; i++) c.update(0.1, 9, 'a', 'b', (w) => (w === 'a' ? { x: 0, y: 0, z: 0, head: 1.12, yaw: 0, now: 0 } : l), open, () => []);
+  const e = c.shot!.eye; assert.ok(Math.abs(Math.atan2(e.x, e.z)) < 1.3, `${e.x.toFixed(2)}, ${e.z.toFixed(2)}`);
+});
+
+test("two heads together at one corner of a table: hers is shown from where her chair faces (M7, Gloria's goodbye)", () => {
+  const free = () => null, g = { x: 0, y: 0, z: 0, head: 1.2, yaw: Math.PI }, m = { x: -0.48, y: 0, z: -0.37, head: 1.2, yaw: Math.PI / 2 }; // 0.6 m apart; the wall is 1.65 m before her
+  const at = (p: number, d: number, w: number, len: number) => { const t = (w - p) / d; return t >= 0 && t <= len ? t : null; }; // and another 1.1 m to her side
+  const wall = (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => (dz < 0 ? at(z, dz, -1.65, len) : null) ?? (dx < 0 ? at(x, dx, -1.1, len) : null);
+  assert.ok(talkShot(free, g, m, 1)); const s = talkShot(wall, g, m, 1)!; assert.ok(s, 'there is one'); assert.ok(s.eye.z < -1 && Math.abs(s.eye.x) < 0.6, `${s.eye.x}, ${s.eye.z}`);
+});
+
+test('two men a step apart in a corridor 1.6 m wide: the one who speaks is seen past the other\'s shoulder, not hidden by his back (M2, Mr. Hollis)', () => {
+  const walls: Ray = (x, _y, _z, dx, _dy, _dz, len) => { const t = dx > 0 ? (0.8 - x) / dx : dx < 0 ? (-0.8 - x) / dx : 1e9; return t < len ? Math.max(0, t) : null; };
+  for (const D of [0.6, 0.7, 0.9, 1.3]) { const s: Talker = { x: 0, y: 0, z: 0, head: 1.65 }, l: Talker = { x: 0, y: 0, z: D, head: 1.6 }, q = talkShot(walls, s, l, 1); assert.ok(q, `${D} m`); const t = (l.x * q!.eye.x + l.z * q!.eye.z) / (q!.eye.x ** 2 + q!.eye.z ** 2); assert.ok(Math.hypot(q!.eye.x * t - l.x, q!.eye.z * t - l.z) >= 0.16, `${D} m`); }
 });

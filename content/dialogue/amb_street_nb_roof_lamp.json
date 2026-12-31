@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_roof_lamp",
+  "context": "Two tenants on a hot night, everybody else already upstairs.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hk_tenant",
+      "emotion": "sweating",
+      "text": "How's the roof tonight?",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hk_tenant",
+      "emotion": "envious",
+      "text": "Full. Four-B took the good corner. They brought a lamp.",
+      "voice": "female",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.hk_tenant",
+      "emotion": "impressed",
+      "text": "They're staying till September.",
+      "voice": "male",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

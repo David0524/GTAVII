@@ -13,15 +13,15 @@ BRANDS = [
  {"id": "brand.big_cyrus", "name": "Big Cyrus Franks", "type": "hot_dog", "umbrella": "BIG CYRUS · FRANKS · SODA",
   "umbrellaLook": "yellow and red stripes", "cart": "BIG CYRUS FRANKS · HOT · KRAUT · ONIONS",
   "check": "cleared: exact-name search (Nov 2026), none found. Rejected 'Ferraro's Franks' (a real New Haven frank maker)."},
- {"id": "brand.dominick_red_hots", "name": "Dominick's Red Hots", "type": "hot_dog", "umbrella": "DOMINICK'S · RED HOTS",
-  "umbrellaLook": "blue and white stripes", "cart": "DOMINICK'S RED HOTS · SINCE 1951", "check": "batch name; not searched (weak); recheck pre-ship"},
+ {"id": "brand.dominick_red_hots", "name": "Little Brother Red Hots", "type": "hot_dog", "umbrella": "LITTLE BROTHER · RED HOTS",
+  "umbrellaLook": "blue and white stripes", "cart": "LITTLE BROTHER RED HOTS · SINCE 1951", "check": "batch name; not searched (weak); recheck pre-ship"},
  {"id": "brand.peppys", "name": "Peppy's Pretzels", "type": "pretzel_knish", "umbrella": "PEPPY'S · HOT PRETZELS · KNISHES",
   "umbrellaLook": "green and cream", "cart": "PEPPY'S · SALT OR NO SALT", "check": "cleared: exact-name search (Nov 2026), none found"},
  {"id": "brand.mama_lucchese", "name": "Mama Lucchese Italian Ices", "type": "italian_ice", "umbrella": "MAMA LUCCHESE · ITALIAN ICES",
   "umbrellaLook": "red, white and green", "cart": "LEMON · CHERRY · RAINBOW · PAPER CUPS", "check": "cleared: exact-name search (Nov 2026), none found"},
  {"id": "brand.hot_nuts_harry", "name": "Hot Nuts Harry", "type": "nut_roaster", "umbrella": None, "umbrellaLook": None,
   "cart": "HONEY ROASTED · CASHEWS · PEANUTS · ALMONDS", "check": "descriptive nickname; not searched (weak)"},
- {"id": "brand.sunrise_cart", "name": "Sunrise Coffee & Roll", "type": "coffee_cart", "umbrella": "SUNRISE · COFFEE & ROLL",
+ {"id": "brand.sunrise_cart", "name": "Sunrise, Regardless", "type": "coffee_cart", "umbrella": "SUNRISE, REGARDLESS · COFFEE & ROLL",
   "umbrellaLook": "orange", "cart": "COFFEE 20¢ · BUTTERED ROLL 15¢ · DANISH 30¢", "check": "generic descriptive; not searched (weak)"},
 ]
 # 1974 prices: sources are period norms (NYC street food, cigarettes ~60¢ a pack with city tax). Narrative's best estimate; recheck in sensitivity/period read.

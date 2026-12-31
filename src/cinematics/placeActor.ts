@@ -18,3 +18,5 @@ export function placeActor(a: Placed, p: { x: number; y?: number; z: number; hea
   (a.ch as unknown as { yaw: number }).yaw = yaw; a.ch.object.rotation.set(0, yaw, 0);
   a.ch.setLocomotion?.({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' });
 }
+/** is a move of `d` m in one picture a cut to another mark, after one of `before` m? */
+export const cutsTo = (d: number, before: number): boolean => d > 0.2 && d > before * 3 + 0.1;

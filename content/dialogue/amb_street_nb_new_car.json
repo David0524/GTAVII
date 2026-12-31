@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_nb_new_car",
+  "context": "Two workers after a talk from the owner.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "suspicious",
+      "text": "He came down to tell us business is bad.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "knowing",
+      "text": "What did he come in?",
+      "voice": "male",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.garment_cutter",
+      "emotion": "dry",
+      "text": "It's new. It's blue.",
+      "voice": "female",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

@@ -176,7 +176,16 @@
       "status": "in use (interiors, Flatiron prow)",
       "ids": [
         "int.mad.prow_cigar_sign"
-      ]
+      ],
+      "wrapper": {
+        "text": "UNANIMOUS",
+        "price": "3 for 25¢",
+        "colors": [
+          "#7A1F1F",
+          "#D9B45B"
+        ],
+        "note": "The chain's own cheap cigars, open box on the counter."
+      }
     },
     {
       "id": "brand.ambletrak",
@@ -302,7 +311,7 @@
     {
       "id": "brand.corn_crunchies",
       "real": "(cereal: original)",
-      "name": "Corn Crunchies",
+      "name": "Corn Rubble",
       "category": "breakfast cereal",
       "similarity": null,
       "joke": "",
@@ -324,7 +333,7 @@
     {
       "id": "brand.radiolux",
       "real": "(radios: original)",
-      "name": "Radiolux",
+      "name": "Buzzwell",
       "category": "radios",
       "similarity": null,
       "joke": "",
@@ -549,7 +558,7 @@
       "category": "men's clothier, Times Square",
       "similarity": 0.65,
       "joke": "'Two pairs of pants, one regret.'",
-      "art": "Five big dark capitals on cream panels; TWO PAIRS OF PANTS / ONE REGRET in small capitals on the W 44th St side.",
+      "art": "Five big dark capitals on cream panels; TWO PAIRS OF PANTS / ONE REGRET in small capitals on the W 44th St side. The script on the roof lights word by word: TWO, PAIRS, ONE, REGRET.",
       "status": "available"
     },
     {
@@ -559,7 +568,7 @@
       "category": "cigarettes",
       "similarity": 0.7,
       "joke": "'Winceton: somebody had to.'",
-      "art": "A painted man with his mouth in an O and nothing coming out; the ring machine has been broken for years. Black, mustard and cream. Never red and white bands, never a real pack.",
+      "art": "A painted man with his mouth in an O. A steam box behind him blows a smoke ring now and then; about one in five is only a cough. Black, mustard and cream. Never red and white bands, never a real pack.",
       "status": "available",
       "ids": []
     },
@@ -822,7 +831,7 @@
     {
       "id": "brand.ny_tomes",
       "real": "The New York Times",
-      "name": "The Manhattan Tomes",
+      "name": "The Gotham Tomes",
       "category": "newspaper",
       "similarity": 0.7,
       "joke": "'Yesterday's news, first thing tomorrow.' It weighs six pounds on Sundays.",
@@ -1324,7 +1333,7 @@
     {
       "id": "brand.the_orbit_lounge",
       "real": "(original)",
-      "name": "The Orbit Lounge",
+      "name": "The Re-Entry Lounge",
       "category": "Bar",
       "similarity": null,
       "joke": "",
@@ -1392,7 +1401,7 @@
     {
       "id": "brand.bot_nica_san_l_zaro",
       "real": "(original)",
-      "name": "Botánica San Lázaro",
+      "name": "Botánica Siete Velas",
       "category": "Botanica (religious goods)",
       "similarity": null,
       "joke": "",
@@ -1589,7 +1598,7 @@
     {
       "id": "brand.herald_square_newsstand_sidewalk_kiosk",
       "real": "(original)",
-      "name": "Herald Square newsstand (sidewalk kiosk)",
+      "name": "Herald Square newsstand",
       "category": "newsstand",
       "similarity": null,
       "joke": "",
@@ -1615,7 +1624,7 @@
     {
       "id": "brand.ninth_avenue_wines_liquors",
       "real": "(original)",
-      "name": "Ninth Avenue Wines & Liquors",
+      "name": "Bent Cork Wines & Liquors",
       "category": "liquor",
       "similarity": null,
       "joke": "",
@@ -1628,7 +1637,7 @@
     {
       "id": "brand.wexler_sporting_arms_licensed",
       "real": "(original)",
-      "name": "Wexler Sporting Arms (licensed)",
+      "name": "Wexler Sporting Arms",
       "category": "guns",
       "similarity": null,
       "joke": "",
@@ -1769,7 +1778,7 @@
     {
       "id": "brand.dominick_red_hots",
       "real": "(original)",
-      "name": "Dominick's Red Hots",
+      "name": "Little Brother Red Hots",
       "category": "street vendor",
       "similarity": null,
       "joke": "",
@@ -1813,7 +1822,7 @@
     {
       "id": "brand.sunrise_cart",
       "real": "(original)",
-      "name": "Sunrise Coffee & Roll",
+      "name": "Sunrise, Regardless",
       "category": "street vendor",
       "similarity": null,
       "joke": "",
@@ -1876,7 +1885,7 @@
     {
       "id": "brand.gotham_nights",
       "real": "(original)",
-      "name": "Gotham Nights",
+      "name": "Second Show",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -1941,7 +1950,7 @@
     {
       "id": "brand.ballpark",
       "real": "(original)",
-      "name": "Ballpark",
+      "name": "Ballpark Figure",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -1954,7 +1963,7 @@
     {
       "id": "brand.stargazer",
       "real": "(original)",
-      "name": "Stargazer",
+      "name": "Saturn Did It",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2067,7 +2076,7 @@
     {
       "id": "brand.mag_snapshot",
       "real": "(original)",
-      "name": "Snapshot",
+      "name": "Say Cheddar",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2089,7 +2098,7 @@
     {
       "id": "brand.mag_two_wheels",
       "real": "(original)",
-      "name": "Two Wheels",
+      "name": "Kickstand Weekly",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2111,7 +2120,7 @@
     {
       "id": "brand.mag_fire_rescue",
       "real": "(original)",
-      "name": "Fire & Rescue",
+      "name": "Bells & Ladders",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2133,7 +2142,7 @@
     {
       "id": "brand.mag_stitch",
       "real": "(original)",
-      "name": "Stitch",
+      "name": "Thimble Monthly",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2144,7 +2153,7 @@
     {
       "id": "brand.mag_chess",
       "real": "(original)",
-      "name": "Chess",
+      "name": "Queen Takes Pawn",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2155,7 +2164,7 @@
     {
       "id": "brand.mag_jazz_notes",
       "real": "(original)",
-      "name": "Jazz Notes",
+      "name": "Fourth Set",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2177,7 +2186,7 @@
     {
       "id": "brand.mag_garden_gate",
       "real": "(original)",
-      "name": "Garden Gate",
+      "name": "Mostly Weeds",
       "category": "magazine (newsstand cover)",
       "similarity": null,
       "joke": "",
@@ -2355,7 +2364,7 @@
     {
       "id": "brand.whirligig_mfg_co",
       "real": "(original)",
-      "name": "Whirligig Mfg. Co.",
+      "name": "Wobbledy Mfg. Co.",
       "category": "toy firm (Toy Center directory)",
       "similarity": null,
       "joke": "",
@@ -2434,7 +2443,7 @@
     {
       "id": "brand.boone",
       "real": "(original)",
-      "name": "Boone",
+      "name": "Tuckett",
       "category": "gun maker",
       "similarity": null,
       "joke": "",
@@ -2482,6 +2491,248 @@
       "ids": [
         "shop.lux.cobbler_w37"
       ]
+    },
+    {
+      "id": "brand.lockjaw",
+      "real": "(original)",
+      "name": "Jaw Duty",
+      "category": "chewing gum",
+      "similarity": null,
+      "joke": "'Jaw Duty: report at nine.'",
+      "art": "Yellow and black; heavy black capitals.",
+      "status": "original",
+      "ids": [],
+      "wrapper": {
+        "text": "JAW DUTY",
+        "price": "10¢",
+        "colors": [
+          "#F2C21A",
+          "#1A1A1A"
+        ]
+      }
+    },
+    {
+      "id": "brand.life_sentence",
+      "real": "Life Savers",
+      "name": "Life Sentence",
+      "category": "roll of mints",
+      "similarity": 0.6,
+      "joke": "'Life Sentence: eleven to a roll, no time off.'",
+      "art": "White roll with thin dark blue bars across it. Never a rainbow of stripes, never a ring as the emblem.",
+      "status": "in use (newsstand counters)",
+      "ids": [],
+      "wrapper": {
+        "text": "LIFE SENTENCE",
+        "price": "10¢",
+        "colors": [
+          "#FFFFFF",
+          "#1F3A6E"
+        ]
+      }
+    },
+    {
+      "id": "brand.remorse",
+      "real": "(original)",
+      "name": "Remorse",
+      "category": "chocolate bar",
+      "similarity": null,
+      "joke": "'Remorse: after dinner.'",
+      "art": "Dark green with cream capitals. Never brown and silver.",
+      "status": "original",
+      "ids": [],
+      "wrapper": {
+        "text": "REMORSE",
+        "price": "15¢",
+        "colors": [
+          "#1E4030",
+          "#F3E8CF"
+        ]
+      }
+    },
+    {
+      "id": "brand.smirkers",
+      "real": "Snickers",
+      "name": "Snorters",
+      "category": "caramel and peanut bar",
+      "similarity": 0.7,
+      "joke": "'Snorters: not in church.'",
+      "art": "Orange with white capitals, the first S blowing its nose. Never brown, blue and red.",
+      "status": "in use (newsstand counters)",
+      "ids": [],
+      "wrapper": {
+        "text": "SNORTERS",
+        "price": "15¢",
+        "colors": [
+          "#E0701C",
+          "#FFFFFF"
+        ]
+      }
+    },
+    {
+      "id": "brand.woolgathers",
+      "real": "F. W. Woolworth",
+      "name": "Woolgather's",
+      "category": "five-and-ten store",
+      "similarity": 0.7,
+      "joke": "'Woolgather's: five, ten, and lost in thought.'",
+      "art": "Cream capitals drawn fresh on a dark green board, a sheep asleep over the door. Never gold letters on red, never a W in a diamond, never initials before the name.",
+      "status": "in use (Fifth Avenue, northeast corner of E 39th St)",
+      "ids": [],
+      "store": {
+        "at": "Fifth Ave & E 39th St",
+        "side": "ne_corner",
+        "game": 2433,
+        "sign": "WOOLGATHER'S",
+        "window": "5 · 10 · AND UP. MOSTLY UP",
+        "note": "A real five-and-ten stood on this corner until about 1980 (building research, record 869)."
+      }
+    },
+    {
+      "id": "brand.egress",
+      "real": "S. H. Kress & Co.",
+      "name": "Egress",
+      "category": "five-and-ten store",
+      "similarity": 0.7,
+      "joke": "The entrance says EGRESS. Regulars go in anyway.",
+      "art": "Single bronze capitals set apart over the doors, drawn fresh. Never gold letters on red, never initials before the name, never '& Co.' after it.",
+      "status": "in use (Fifth Avenue, northwest corner of W 39th St)",
+      "ids": [],
+      "store": {
+        "at": "Fifth Ave & W 39th St",
+        "side": "nw_corner",
+        "game": 900111,
+        "sign": "EGRESS",
+        "window": "SAME AS ACROSS. A PENNY LESS",
+        "note": "A real five-and-ten stood on this corner until 1977 (exteriors 6). It and Woolgather's are rivals across the avenue."
+      }
+    },
+    {
+      "id": "brand.crate_second_squeeze",
+      "real": "(original)",
+      "name": "Second Squeeze",
+      "category": "crate label (oranges)",
+      "similarity": null,
+      "joke": "The first squeeze went to somebody else.",
+      "art": "A hand wrings half an orange over a glass that is already full; one last drop hangs. Orange, deep blue, cream.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "SECOND SQUEEZE",
+        "goods": "ORANGES",
+        "town": "PULP VALLEY, CAL."
+      }
+    },
+    {
+      "id": "brand.crate_sour_uncle",
+      "real": "(original)",
+      "name": "Sour Uncle",
+      "category": "crate label (lemons)",
+      "similarity": null,
+      "joke": "Every family has one. This one ships.",
+      "art": "A big lemon in a black bow tie and a gray mustache, mouth pulled tight. A drawn joke face, nobody real. Lemon yellow, black, leaf green.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "SOUR UNCLE",
+        "goods": "LEMONS",
+        "town": "PUCKER CANYON, CAL."
+      }
+    },
+    {
+      "id": "brand.crate_fuzzy_promise",
+      "real": "(original)",
+      "name": "Fuzzy Promise",
+      "category": "crate label (peaches)",
+      "similarity": null,
+      "joke": "Ripe by Friday. More or less.",
+      "art": "Two peaches shake leaves like hands over a contract nobody can read. Peach, dark red, pale green.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "FUZZY PROMISE",
+        "goods": "PEACHES",
+        "town": "MAYBE, GA."
+      }
+    },
+    {
+      "id": "brand.crate_doctors_loss",
+      "real": "(original)",
+      "name": "Doctor's Loss",
+      "category": "crate label (apples)",
+      "similarity": null,
+      "joke": "One a day, and he takes up golf.",
+      "art": "An empty waiting room chair with one red apple on it, a doctor's bag closed on the floor. Red, white, dark green.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "DOCTOR'S LOSS",
+        "goods": "APPLES",
+        "town": "UPPER CORE, N.Y."
+      }
+    },
+    {
+      "id": "brand.crate_chilly_reception",
+      "real": "(original)",
+      "name": "Chilly Reception",
+      "category": "crate label (lettuce)",
+      "similarity": null,
+      "joke": "It came by ice car and has not warmed to anybody.",
+      "art": "A head of lettuce behind a hotel desk, looking away, a bell nobody answers. Pale green, ice blue, navy.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "CHILLY RECEPTION",
+        "goods": "LETTUCE",
+        "town": "SHIVER VALLEY, CAL."
+      }
+    },
+    {
+      "id": "brand.crate_bad_tenor",
+      "real": "(original)",
+      "name": "Bad Tenor",
+      "category": "crate label (tomatoes)",
+      "similarity": null,
+      "joke": "Packed for opening night.",
+      "art": "An opera stage seen from the front row: a grown man in tails, mouth wide, a tomato already in the air. Tomato red, gold, black.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "BAD TENOR",
+        "goods": "TOMATOES",
+        "town": "ENCORE, N.J."
+      }
+    },
+    {
+      "id": "brand.crate_dirt_first",
+      "real": "(original)",
+      "name": "Dirt First",
+      "category": "crate label (potatoes)",
+      "similarity": null,
+      "joke": "You pay by the pound. The dirt is included.",
+      "art": "A brown field right up to the top edge, and one potato on it like a rising sun. Earth brown, cream, dull yellow.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "DIRT FIRST",
+        "goods": "POTATOES",
+        "town": "FLAT ACRE, L.I."
+      }
+    },
+    {
+      "id": "brand.crate_good_cry",
+      "real": "(original)",
+      "name": "Good Cry",
+      "category": "crate label (onions)",
+      "similarity": null,
+      "joke": "You'll feel better after.",
+      "art": "An onion dabbing its eye with its own dry skin like a handkerchief. Onion gold, violet, white.",
+      "status": "original",
+      "ids": [],
+      "crate": {
+        "name": "GOOD CRY",
+        "goods": "ONIONS",
+        "town": "BLACK DIRT COUNTRY, N.Y."
+      }
     }
   ],
   "flagged": [],
@@ -2548,13 +2799,16 @@
       "Nadine's Infamous",
       "Hoarder & Hart Automat",
       "Chock Full o' Nerves",
-      "The Manhattan Tomes",
+      "The Gotham Tomes",
       "Fumbels",
       "B. Alderman & Co.",
       "Knell Telephone",
       "Choose Manhattan Bank",
       "Moribund Oil",
-      "Ex-Oh Gas"
+      "Ex-Oh Gas",
+      "Snorters",
+      "Life Sentence",
+      "Woolgather's"
     ],
     "registrationNotes": [
       {
@@ -2648,6 +2902,64 @@
         "was": "Mercer",
         "now": "Halvorsen",
         "why": "original that shared a defunct real carmaker's name; web check found no live Halvorsen Arms"
+      }
+    ],
+    "renamed30Dec": [
+      {
+        "was": "The Manhattan Tomes",
+        "now": "The Gotham Tomes"
+      },
+      {
+        "was": "Ninth Avenue Wines & Liquors",
+        "now": "Bent Cork Wines & Liquors"
+      },
+      {
+        "was": "Botánica San Lázaro",
+        "now": "Botánica Siete Velas"
+      },
+      {
+        "was": "Two Wheels",
+        "now": "Kickstand Weekly"
+      },
+      {
+        "was": "Chess",
+        "now": "Queen Takes Pawn"
+      },
+      {
+        "was": "Lockjaw",
+        "now": "Jaw Duty"
+      },
+      {
+        "was": "Smirkers",
+        "now": "Snorters"
+      },
+      {
+        "was": "Corn Crunchies",
+        "now": "Corn Rubble"
+      },
+      {
+        "was": "Radiolux",
+        "now": "Buzzwell"
+      },
+      {
+        "was": "Dominick's Red Hots",
+        "now": "Little Brother Red Hots"
+      },
+      {
+        "was": "Stitch",
+        "now": "Thimble Monthly"
+      },
+      {
+        "was": "Jazz Notes",
+        "now": "Fourth Set"
+      },
+      {
+        "was": "Garden Gate",
+        "now": "Mostly Weeds"
+      },
+      {
+        "was": "Stargazer",
+        "now": "Saturn Did It"
       }
     ]
   }

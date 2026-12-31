@@ -37,3 +37,8 @@ test('dim: the lamps burn on, everything else is at 45%; a third zone puts the o
   assert.equal(r.p.level(-600, -500), 1); assert.equal(r.lamps[2].jitter, NO_POWER);
 });
 test('the flicker starts from what was and ends at what will be', () => { assert.equal(flicker(1, 0, 0.2), 1); assert.equal(flicker(1, 0, 0.99), 0); assert.equal(flicker(0, 1, 0.2), 0); assert.equal(flicker(0, 1, 0.99), 1); assert.ok(POWER_ZONES.m18.x0 < POWER_ZONES.m18.x1); });
+test('cuts: the level a zone ends at, from the first moment, and the same list until something is switched', () => {
+  const r = rig(); const none = r.p.cuts(); assert.deepEqual(none, []); r.p.set('m18', 'off'); r.p.update(0.2, 0, 0); const a = r.p.cuts();
+  assert.deepEqual(a, [{ rect: [-892, -918, -318, -264], level: 0 }]); r.run(r.p, 2); assert.equal(r.p.cuts(), a, 'the flicker asks for nothing new');
+  r.p.set('m18', 'dim'); assert.equal(r.p.cuts()[0].level, 0.45); r.p.set('m18', 'on'); assert.deepEqual(r.p.cuts(), []); r.run(r.p, 2); assert.deepEqual(r.p.cuts(), []);
+});

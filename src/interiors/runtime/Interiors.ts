@@ -3,6 +3,8 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { FarRooms, farQuads } from './farRooms';
+import { leafRay } from './leaf';
 import { OPEN_COUNTERS } from '../facade';
 import { doorSides } from './doorSides';
 import { isTraced, windowLight } from './daylight';
@@ -129,6 +131,7 @@ export class Interiors {
       const ci = Math.floor((u.ox + u.ux * u.door.t) / 200), cj = Math.floor((u.oz + u.uz * u.door.t) / 200);
       const key = ckey(ci, cj); (this.byChunk.get(key) ?? this.byChunk.set(key, []).get(key)!).push({ b, u });
     }
+    { const q = farQuads(this.index.buildings.flatMap((b) => b.units)); if (q.length) { const far = new FarRooms(q); this.object.add(far.mesh); this.onBuilt.add((id) => far.live(id, true)); this.onUnloaded.add((id) => far.live(id, false)); } }
     this.wanted.reset(); // (updates may have run since the index landed, before the chunks were filled)
     const n = Math.max(1, Math.min(this.opts.workers ?? (this.opts.quality === 'low' ? 1 : 2), (navigator.hardwareConcurrency || 4) - 1));
     for (let k = 0; k < n; k++) {
@@ -284,6 +287,7 @@ export class Interiors {
     for (const L of this.live.values()) {
       p.set(x, y + 0.9, z).applyMatrix4(L.inv);
       const hit = pickCell(L.built.cells, [p.x, p.y, p.z]);
+      if (hit?.cell.outdoor && p.z < 0 && p.y < 3) continue; // before the house front, at street height: that is the street (the sidewalk under the Arden's fire escape, M8)
       if (hit && (!best || hit.score < best.score)) best = { L, c: hit.cell, score: hit.score };
     }
     if (!best) return null;
@@ -308,8 +312,9 @@ export class Interiors {
   private letsThrough(L: Live, d: { street: boolean; cellA: number; cellB: number }, at: { x: number; y: number; z: number }): boolean {
     if (d.street) return false;
     if (this.openRoom && [d.cellA, d.cellB].some((k) => L.built.cells[k]?.name === this.openRoom)) return true; // the room itself is named (M21: the records, whose keys Marjorie has just given him)
-    for (const k of [d.cellA, d.cellB]) { const c = L.built.cells[k]; if (!c?.unit || L.built.cells[k === d.cellA ? d.cellB : d.cellA]?.unit === c.unit) continue;
-      if (c.unit === this.openRoom) return true; const b = c.box; if (at.x > b[0] && at.x < b[3] && at.z > b[2] && at.z < b[5] && at.y > b[1] - 1 && at.y < b[4]) return true; }
+    const own = (k: number) => { const c = L.built.cells[k]; return c?.unit ?? (c && HERO_CHILDREN[c.name] ? c.name : undefined); }; // (a child room of one cell bears only its name: the records shut behind Teddy once the ledger was copied, M21)
+    for (const k of [d.cellA, d.cellB]) { const c = L.built.cells[k], id = own(k); if (!c || !id || own(k === d.cellA ? d.cellB : d.cellA) === id) continue;
+      if (id === this.openRoom) return true; const b = c.box; if (at.x > b[0] && at.x < b[3] && at.z > b[2] && at.z < b[5] && at.y > b[1] - 1 && at.y < b[4]) return true; }
     return false;
   }
   /** a unit whose street door is open whatever the hour: the story sends the player there now (missions) */
@@ -340,6 +345,11 @@ export class Interiors {
       const v = new THREE.Vector3(mx + nx * 0.6, d.hinge[1], mz + nz * 0.6).applyMatrix4(L.matrix);
       const w = new THREE.Vector3(mx - nx * 0.9, d.hinge[1], mz - nz * 0.9).applyMatrix4(L.matrix); return { id: d.id, x: v.x, y: v.y, z: v.z, out: { x: w.x, z: w.z }, into: { x: (v.x - w.x) / 1.5, z: (v.z - w.z) / 1.5 } };
     });
+  }
+  /** the shut shop whose street door he stands at: when it opens ("06:00"); null: none, or it is open */
+  shutHere(p: { x: number; y: number; z: number }): string | null {
+    for (const L of this.live.values()) { const h = L.unit.hours; if (!h || isCoreKind(L.unit.kind) || L.id === this.openFor || isOpen(h, this.clockMin)) continue; for (const d of this.streetDoors(L.id)) if (Math.abs(d.y - p.y) < 1.5 && Math.hypot(d.out.x - p.x, d.out.z - p.z) < 1.3) return h[0]; }
+    return null;
   }
   /** World state for story decor (content/foreshadow.json): the engine/mission runtime installs this. */
   private story: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' } = { flag: () => false, quest: () => 'unmet' };
@@ -442,6 +452,16 @@ export class Interiors {
     return (L.built.traversal ?? []).map((t) => ({ ...t, a: w(t.a), b: w(t.b), n: t.n ? [f.ux * t.n[0] + f.nx * t.n[1], f.uz * t.n[0] + f.nz * t.n[1]] as [number, number] : undefined }));
   }
   /** Ensure an interior is built (missions, previews); resolves when resident. */
+  private leafO = new THREE.Vector3(); private leafD = new THREE.Vector3();
+  /** how far along a ray (world) an open door leaf stands before it, null: none within `len`. Shut ones have their collider */
+  leafAt(x: number, y: number, z: number, dx: number, dy: number, dz: number, len: number): number | null {
+    let best: number | null = null;
+    for (const L of this.live.values()) { let o: THREE.Vector3 | null = null;
+      for (const d of L.doors) { if (d.collider || d.out.glazed || d.open < 0.08) continue;
+        if (!o) { o = this.leafO.set(x, y, z).applyMatrix4(L.inv); this.leafD.set(dx, dy, dz).transformDirection(L.inv); }
+        const t = leafRay(d.out.hinge, d.out.w, d.out.h, d.obj.rotation.y, o, this.leafD, best ?? len); if (t !== null) best = t; } }
+    return best;
+  }
   /** Build (or return) an interior by unit id; a child id (HERO_CHILDREN: the IND platform, the Corwin basement) builds its
    *  parent and resolves with it; the child is the parent's cell named with the child id. */
   /** Debug (gameplay M1.3, 10 Dec): a door's live state: open 0..1, target, locked, whether its leaf collider exists, and
@@ -887,8 +907,11 @@ export class Interiors {
     for (const L of this.live.values()) {
       const local = cam.clone().applyMatrix4(L.inv);
       const visible = new Set<number>();
-      let start = -1;
-      for (const c of L.built.cells) { if (c.variant) continue; const b = c.box; if (local.x >= b[0] - 0.05 && local.x <= b[3] + 0.05 && local.y >= b[1] - 0.05 && local.y <= b[4] + 0.05 && local.z >= b[2] - 0.05 && local.z <= b[5] + 0.05) { start = c.id; break; } }
+      // a room may stand in another (Whitlock's office in the banking hall): from all he is in, or it was gone as soon as its door was out of the picture (M16)
+      const start: number[] = [];
+      for (const c of L.built.cells) { if (c.variant) continue; const b = c.box; if (local.x >= b[0] - 0.05 && local.x <= b[3] + 0.05 && local.y >= b[1] - 0.05 && local.y <= b[4] + 0.05 && local.z >= b[2] - 0.05 && local.z <= b[5] + 0.05) start.push(c.id); }
+      // a yard or an alley is no room: only when he is in no closed cell (missions 1: locate.ts cameraCell)
+      { const shut = start.filter((id) => !L.built.cells.find((c) => c.id === id)?.outdoor); if (shut.length) start.splice(0, start.length, ...shut); }
       const mvp = vp.clone().multiply(L.matrix);
       let streetVisible = false;
       const walk = (cell: number, rect: Rect, depth: number) => {
@@ -905,8 +928,8 @@ export class Interiors {
           walk(other, ir, depth + 1);
         }
       };
-      if (start >= 0) {
-        walk(start, { x0: -1, y0: -1, x1: 1, y1: 1 }, 0);
+      if (start.length) {
+        for (const c of start) walk(c, { x0: -1, y0: -1, x1: 1, y1: 1 }, 0);
         if (!streetVisible) anyInsideHidesExterior = true;
       } else {
         // from outside: through street portals that face the camera

@@ -1,0 +1,74 @@
+"""Dinner at Ma's (M7): the pernil she forgot in the oven, burnt black and carved all the same; a served plate with rice and pigeon peas and tostones, what is left of it, and a dish of tostones.
+One picture sheet. All our own.   sunday.py - out"""
+import sys, os; sys.path.insert(0, os.path.dirname(__file__))
+_a = sys.argv; sys.argv = [_a[0], '-', _a[2], 'barley_tea']; import more as M; sys.argv = _a          # its tools; it bakes one cup on the way
+from foodlib import *
+from shapes import *
+out = sys.argv[2]; reset(); cell, pics = {}, {}; ALL = (0, 0, 1)
+def put(name, i, j, pic): pics[(i, j)] = pic; cell[name] = box(i / 4, j / 4, .25, .25)
+# ---- pictures
+n1, n2, n3 = ns(5, 1200), ns(17, 1201), ns(60, 1202, 2); sk = L(flat_(92, 40, 18), C(34, 18, 11), smooth(.30, .62, n1 * .65 + .35 * n2)); sk = L(sk, C(150, 76, 30), smooth(.66, .80, n2) * .65); sk = L(sk, C(13, 9, 8), smooth(.56, .74, n1) * .85); sk = dots(sk, 240, C(176, 104, 48), 1, 4, 1203, a=.55); sk = dots(sk, 260, C(10, 8, 7), 2, 7, 1204, a=.8)
+cut_ = np.minimum(abs(((U * 7 + V_ * 7) % 1) - .5), abs(((U * 7 - V_ * 7) % 1) - .5)); sk = L(sk, C(184, 122, 66), smooth(.055, .015, cut_ + .03 * (n2 - .5)) * smooth(.62, .35, n1) * .75); put('skin', 0, 0, sk * (.92 + .16 * n3)[..., None])
+me_ = L(flat_(196, 148, 112), C(158, 106, 74), smooth(.3, .7, ns(6, 1210))); me_ = lines(me_, 420, C(222, 184, 150), 40, 160, 3, 1211, ang=(-.22, .22), a=.6); me_ = lines(me_, 240, C(120, 74, 48), 40, 150, 2, 1212, ang=(-.22, .22), a=.7); me_ = L(me_, C(236, 214, 188), smooth(.70, .80, ns(8, 1213)) * .7); me_ = L(me_, C(96, 48, 26), smooth(.80, .97, RR) * .8); put('meat', 1, 0, me_)
+ar = dots(flat_(196, 132, 54), 2300, C(232, 176, 84), 4, 7, 1220, a=.9); ar = dots(ar, 700, C(244, 200, 116), 3, 5, 1221); ar = dots(ar, 40, C(126, 104, 62), 8, 11, 1222); ar = dots(ar, 34, C(178, 44, 28), 4, 9, 1223); ar = dots(ar, 46, C(74, 110, 44), 2, 5, 1224); put('rice', 2, 0, ar)
+to = L(flat_(232, 184, 88), C(206, 140, 52), smooth(.35, .7, ns(8, 1230))); to = L(to, C(150, 88, 34), smooth(.62, .82, ns(16, 1231) * .6 + .4 * RR)); to = L(to, C(118, 66, 26), smooth(.82, .97, RR + .06 * (ns(12, 1232) - .5)) * .85); st_ = np.exp(-(np.sin(np.arctan2(Y, X) * 3) / .35) ** 2) * smooth(.45, .12, RR); to = L(to, C(176, 124, 62), st_ * .5); to = dots(to, 160, C(252, 236, 196), .8, 2, 1233, a=.8); put('tost', 3, 0, to)
+bl_ = [(.0905, .0935, (.18, .30, .52)), (.1130, .1142, (.18, .30, .52))]; put('plate', 0, 1, plate_picture(512, None, bl_, 1240, None)[::-1]); dr = plate_picture(512, None, bl_, 1241, None)[::-1]; q_ = smooth(.50, .66, ns(6, 1242) + .22 * (1 - RR * 1.5)) * smooth(.74, .55, RR); put('drip', 1, 1, L(dr, C(112, 58, 24), q_ * .75)); q_ = smooth(.62, .72, ns(9, 1243) + .10 * (1 - RR * 1.5)) * smooth(.72, .5, RR); put('smear', 2, 2, L(dr, C(128, 72, 32), q_ * .42))
+bo = L(flat_(222, 206, 176), C(176, 144, 104), smooth(.3, .7, ns(9, 1250))); put('bone', 2, 1, bo); put('fat', 3, 1, L(flat_(238, 220, 190), C(206, 160, 110), smooth(.35, .7, ns(7, 1255))))
+sheet = np.ones((2048, 2048, 3)) * [.45, .3, .2]
+for (i, j), p in pics.items(): sheet[j * 512:j * 512 + 512, i * 512:i * 512 + 512] = p
+save_png(f'{out}/sunday.png', sheet); c = cell
+# ---- the shoulder: long side in x, carved from its +x end; the shank bone sticks out at -x
+f_ = np.random.default_rng(1260).uniform(0, 6.28, 9); CUT = .062
+def lump(x, a, burnt=1.):
+    """outline at x: half width, half height, with its own dents"""
+    t = np.clip((x + .125) / .235, 0, 1); body = np.sin(np.clip(t * 1.02 + .02, 0, 1) * math.pi) ** .42 * (.62 + .46 * t); w = 1 + .07 * np.sin(a * 2 + f_[0] + x * 14) + .05 * np.sin(a * 3 + f_[1] - x * 25) + .03 * np.sin(a * 5 + f_[2] + x * 44); return .080 * body * w * np.cos(a), .064 * body * w * np.sin(a)
+def shoulder(k):
+    m, n = pk(k, 54, 16, 6), pk(k, 64, 22, 9); xs = -.125 + (CUT + .125) * np.sin(np.linspace(0, 1, m + 1) * math.pi / 2) ** 1.25; an = np.linspace(0, 2 * math.pi, n + 1) - math.pi / 2; P, T = [], []
+    for x in xs:
+        y, z = lump(np.full(n + 1, x), an); u, v = (x + .125) / .19, (an + math.pi / 2) / 6.2832; top_ = np.clip(np.sin(an) + .35, 0, 1)
+        g_ = np.minimum(abs(((u * 7 + v * 14) % 1) - .5), abs(((u * 7 - v * 14) % 1) - .5)); sc = 1 + (.050 * smooth(.02, .16, g_) - .035 + .020 * np.sin(u * 60 + v * 40) * np.sin(v * 90 - u * 31)) * top_ * (k == 0); P.append(np.c_[np.full(n + 1, x), y * sc, np.maximum(z * sc + .058, .0008)]); T.append(c['skin'](np.full(n + 1, .04 + .92 * u), (v * 2) % 1.0 if False else abs(v * 2 - 1)))
+    o = outward(grid(P, T, 'skin'), (-.02, 0, .055)); r = P[-1][:-1]; ctr = r.mean(0); V, F, U_ = [tuple(ctr + [.004, 0, 0])], [], [c['meat'](.5, .5)]; rg = pk(k, 7, 3, 1); q = np.random.default_rng(1262); ph = q.uniform(0, 6.28, 3)
+    for i in range(1, rg + 1): f = i / rg; s = ctr + (r - ctr) * f; s[:, 0] += (1 - f ** 4) * (.0040 + .0030 * np.sin(s[:, 1] * 160 + ph[0]) * np.sin(s[:, 2] * 210 + ph[1])); V += s.tolist(); U_ += c['meat'](.5 + (s[:, 1] - ctr[1]) / .175, .5 + (s[:, 2] - ctr[2]) / .150).tolist()
+    n_ = len(r); F = [(0, 1 + j, 1 + (j + 1) % n_) for j in range(n_)] + [(1 + (i - 1) * n_ + j, 1 + i * n_ + j, 1 + i * n_ + (j + 1) % n_, 1 + (i - 1) * n_ + (j + 1) % n_) for i in range(1, rg) for j in range(n_)]; face = outward(new_mesh('face', V, F, U_), (-.05, 0, .055))
+    w = np.zeros(len(co(o))); vv = co(o); w[:] = .34 + .50 * smooth(.35, .8, np.sin(vv[:, 0] * 120 + 2 * np.sin(vv[:, 1] * 90)) * np.sin(vv[:, 1] * 130 + vv[:, 2] * 80)); b = pk(k, 14, 8, 5); a_ = np.linspace(0, 2 * math.pi, b + 1); bn = [(-.100, .0105), (-.140, .0100), (-.152, .0125), (-.160, .0135), (-.166, .0095), (-.167, .0010)]; bone = outward(grid([np.stack([np.full(b + 1, x), rr * np.cos(a_) * (1 + .10 * np.cos(2 * a_)), .050 + rr * np.sin(a_)], -1) for x, rr in bn], [c['bone'](a_ / 6.2832, np.full(b + 1, i / 5)) for i in range(6)], 'bone'), (-.13, 0, .050))
+    return [(o, ALL, w, .06), (face, ALL, .62, .35), (bone, ALL, .35, .15)]
+def slice_(k, rx, ry, seed, th=.0075):
+    """one slice off it, a rim of black skin round part of its edge"""
+    n = pk(k, 34, 14, 7); a = np.linspace(0, 2 * math.pi, n, endpoint=False); q = np.random.default_rng(seed); p = q.uniform(0, 6.28, 3); R = 1 + .08 * np.sin(a * 2 + p[0]) + .05 * np.sin(a * 5 + p[1]); P = np.c_[rx * R * np.cos(a), ry * R * np.sin(a)]; burnt = np.sin(a) > -.1
+    return [(o, ALL, .58, .35) for o in M.slab(P, 0, th, k, c['meat'], lambda u, v, cut: c['skin'](u, v) if cut else c['meat'](u, .1 + .1 * v), .0006, seed, burnt, None, 'slice')]
+def shard(k, seed, s=1.):
+    """a piece of crackling, curled, as it broke off"""
+    q = np.random.default_rng(seed); a, b = pk(k, 9, 4, 1), pk(k, 7, 3, 1); w, l, cu, p = q.uniform(.012, .018) * s, q.uniform(.020, .032) * s, q.uniform(.006, .012), q.uniform(0, 6.28); xs, ys = np.meshgrid(np.linspace(-1, 1, a + 1), np.linspace(-1, 1, b + 1), indexing='ij'); e = 1 - .22 * abs(ys) ** 3 + .12 * np.sin(ys * 5 + p); P = np.stack([xs * l * e, ys * w * (1 - .25 * abs(xs) ** 3 + .1 * np.sin(xs * 6 + p)), .002 + cu * xs ** 2 + .003 * ys ** 2 + .0012 * np.sin(xs * 9 + p) * np.sin(ys * 7)], -1); u0, v0 = q.uniform(0, .6, 2); o = upward(grid(P, c['skin'](u0 + .2 * (xs + 1), v0 + .15 * (ys + 1)), 'shard')); return (thick(o, .0022) if k < 2 else o, ALL, .60, .08)
+def toston(k, seed, r=.0235):
+    n = pk(k, 22, 10, 6); q = np.random.default_rng(seed); p = q.uniform(0, 6.28, 3); a = np.linspace(0, 2 * math.pi, n, endpoint=False); R = r * (1 + .07 * np.sin(a * 3 + p[0]) + .05 * np.sin(a * 7 + p[1]) + .03 * np.sin(a * 13 + p[2])); return [(o, ALL, .42, .28) for o in M.slab(np.c_[R * np.cos(a), R * np.sin(a) * .93], 0, .0072, k, c['tost'], lambda u, v, cut: c['tost'](.94, .5 + .3 * np.sin(np.asarray(u) * 6.28)), .0008, seed, None, None, 'toston')]
+mv = M.move
+def heap(k, rx, ry, h, seed):
+    r = [(dome(rx, ry, pk(k, 16, 6, 2), pk(k, 40, 16, 8), lambda q, an: .002 + h * np.clip(1 - q ** 2.3, 0, 1) ** .8 + (.0011 * np.sin(q * 46 + an * 5) * np.sin(an * 19 + q * 8) if k == 0 else 0), c['rice'], 'rice', .07, seed), ALL, .55, .45)]; q = np.random.default_rng(seed + 1); V, F, T = [], [], []
+    for _ in range(pk(k, 620, 60, 0)): a, f = q.uniform(0, 6.28), math.sqrt(q.random()) * 1.08; x, y = rx * f * math.cos(a), ry * f * math.sin(a); z = .002 + h * max(0, 1 - min(1, f) ** 2.3) ** .8 + q.uniform(0, .0012); t = q.uniform(0, 6.28); l, w = q.uniform(.0028, .0038) * pk(k, 1, 1.9), .0010 * pk(k, 1, 1.9); ct, st = math.cos(t), math.sin(t); n0 = len(V); V += [(x - ct * l, y - st * l, z), (x - st * w, y + ct * w, z), (x + ct * l, y + st * l, z), (x + st * w, y - ct * w, z), (x, y, z + .0016)]; g0 = GRAIN(q.random(), q.random()); T += [g0] * 5; F += [(n0 + i, n0 + (i + 1) % 4, n0 + 4) for i in range(4)]
+    if V: r.append((upward(new_mesh('salt_grains', V, F, T)), ALL, .55, .45))
+    for _ in range(pk(k, 22, 9, 0)): a, f = q.uniform(0, 6.28), math.sqrt(q.random()) * .9; r.append((spun(ball(.0034, pk(k, 5, 3), pk(k, 8, 5), PEA, int(q.integers(1e6)), (1.1, .95, .85), .03, 'pea'), (rx * f * math.cos(a), ry * f * math.sin(a), .0012 + h * max(0, 1 - f ** 2.3) ** .8), a), ALL, .45, .25))
+    return r
+pe = L(flat_(146, 122, 78), C(108, 88, 50), smooth(.3, .7, ns(9, 1270))); PEA = box(0, .5, .25, .25); sheet[1024:1536, 0:512] = pe; gr = L(flat_(236, 182, 92), C(214, 146, 58), V_); GRAIN = box(.25, .5, .25, .25); sheet[1024:1536, 512:1024] = gr; save_png(f'{out}/sunday.png', sheet)
+Z = .0045 - .0004
+def dish(k, name, sx=1., sy=1.): o = plate(RESTAURANT if k == 0 else [RESTAURANT[i] for i in ((0, 3, 5, 7, 9, 12, 15) if k == 1 else (0, 4, 8, 14))], pk(k, 56, 22, 10), .1232); set_co(o, co(o) * [sx, sy, 1]); l = uvs(o); o.data.uv_layers[0].data.foreach_set('uv', c[name](l[:, 0], l[:, 1]).ravel()); return (o, ALL, .95, 0)
+def pernil(k):
+    r = [dish(k, 'drip', 1.62, 1.08)] + mv(shoulder(k), (-.030, .006, Z), .10)
+    for m, (x, y, z, rot, tl) in enumerate(((.052, .012, .004, 1.62, -1.02), (.078, .004, .0028, 1.50, -1.24), (.112, -.006, 0, 1.75, -1.48))[:pk(k, 3, 3, 1)]):
+        for o, *z_ in slice_(k, .046, .040, 1280 + m): spun(o, (0, 0, 0), 0, 0, 0); v = co(o); th = math.pi / 2 + tl; set_co(o, np.c_[v[:, 0] * 0 + v[:, 2] * math.cos(-tl) * 0 + v[:, 1] * math.sin(-tl) + v[:, 2] * math.cos(-tl), v[:, 0], v[:, 1] * math.cos(-tl) - v[:, 2] * math.sin(-tl)]); v = co(o); v[:, 2] -= v[:, 2].min(); set_co(o, v); spun(o, (x, y, Z), rot - 1.6); r.append((o, *z_))
+    for m, (x, y, a) in enumerate(((.012, -.088, .4), (.070, -.072, 1.9), (-.080, -.084, 2.7), (.120, .052, .9), (.048, .086, 2.2))[:pk(k, 5, 4, 0)]): o, *z_ = shard(k, 1290 + m); r.append((spun(o, (x, y, Z + .001), a), *z_))
+    return r
+def served(k):
+    r = [dish(k, 'plate')] + mv(heap(k, .043, .036, .026, 1300), (-.034, .030, Z), .5)
+    for m, (x, y, a, t) in enumerate(((.034, .018, .5, 0), (.042, .034, .9, .20))[:pk(k, 2, 2, 1)]): r += mv(slice_(k, .036, .027, 1310 + m), (x, y, Z + .0072 * m), a, t)
+    for m, (x, y, a, t) in enumerate(((-.030, -.046, .2, 0), (.002, -.054, 1.2, .16), (.030, -.044, 2.0, .14))): r += mv(toston(k, 1320 + m), (x, y, Z + .001 + .0035 * (m > 0)), a, t)
+    o, *z_ = shard(k, 1330, 1.05); r.append((spun(o, (.030, .012, Z + .018), 1.1, .15), *z_)); return r
+def scraps(k):
+    r = [dish(k, 'smear')] + mv(heap(k, .016, .012, .005, 1340), (-.040, .024, Z), .5) + mv(toston(k, 1341, .0150), (.030, -.040, Z), .4); o, *z_ = shard(k, 1342, .7); return r + [(spun(o, (.026, .030, Z), 2.0), *z_)]
+def tostones(k):
+    r = [dish(k, 'plate', .82, .82)]; q = np.random.default_rng(1350)
+    for m, (x, y, l) in enumerate(((-.030, -.024, 0), (.018, -.034, 0), (.040, .006, 0), (.012, .036, 0), (-.034, .022, 0), (0, 0, 0), (-.012, -.018, 1), (.022, -.008, 1), (.006, .022, 1), (.002, .002, 2))[:pk(k, 10, 10, 6)]): r += mv(toston(k, 1351 + m), (x * .95, y * .95, Z + .001 + .0088 * l), q.uniform(0, 6), q.uniform(-.22, .22) if l else 0)
+    return r
+for name, fn in (('pernil', pernil), ('pernil_plate', served), ('pernil_plate_end', scraps), ('tostones', tostones)):
+    res = []
+    for k in range(3): it = fn(k); t = bvh([q[0] for q in it if not q[0].name.startswith(('salt', 'plate'))]); res.append(join([arrays(o, tl, t, w, s, (lambda P, N_: np.maximum(openness(t, P, N_), .08))) for o, tl, w, s in it]))
+    write_dish(f'{out}/{name}.bin', name, res, 'sunday', None)

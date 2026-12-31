@@ -13,17 +13,18 @@ import { SkinNodeMaterial, catchDir, catchSize } from './skinLighting';
 import { HairNodeMaterial } from './hairLighting';
 import { eyeIsland, eyeColour } from '../heads/eyeUV';
 import {
-  attribute, positionGeometry, normalGeometry, texture, float, vec2, vec3, mix, smoothstep, step, fract, abs, sin, cos, Fn, If, uniform,
+  attribute, positionGeometry, normalGeometry, texture, float, vec2, vec3, mix, smoothstep, step, fract, abs, sin, cos, Fn, If,
   mx_noise_float, mx_worley_noise_float, bumpMap, max, min, floor, dot, length, clamp, atan, pow, normalize, normalMap, normalView, fwidth, positionViewDirection, log2,
   dFdx, dFdy, positionView, cameraViewMatrix, reflect, vec4, sqrt, normalViewGeometry, cross, sign, modelViewMatrix, tangentLocal,
   frontFacing, output,
 } from 'three/tsl';
+import { frameUniform } from '../../render/frameUniform';
 
 /** Global character look controls (heat drives sweat; set by the engine's weather/time). */
 export const charUniforms = {
-  heat: uniform(0.7),
-  wetness: uniform(0),
-  time: uniform(0),
+  heat: frameUniform(0.7),
+  wetness: frameUniform(0),
+  time: frameUniform(0),
 };
 
 const KIND = { skin: 0, cloth: 1, leather: 2, eye: 3, teeth: 4, lens: 5, metal: 6, hosiery: 8, paper: 9, rubber: 10 };

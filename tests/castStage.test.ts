@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { benchNear, underLamp, TIED, createCastStage, holdUpSpot, openSpots, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
+import { benchNear, underLamp, TIED, createCastStage, holdUpSpot, openSpots, beforeBar, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
 import { peopleFor } from '../src/mission/staging';
 
 /** as the real Character has it: his own heading is written over object.rotation at every update (nobody in a scene ever turned to the player for that) */
@@ -261,6 +261,23 @@ test('whoever sits in a booth is known to, for the sight check', async () => {
   const at = (w: string) => r.s.where(w)!; assert.equal(r.s.inBooth(at('npc.token_clerk')), true); assert.equal(r.s.inBooth(at('char.a')), false);
 });
 
+test('nobody of a street scene stands in a house whose floor is as high as the sidewalk (M18: Brannock and Yiannis in the loading bay)', async () => {
+  const at = new Map<string, THREE.Object3D>(), front = 8.6, side = (x: number) => x > front, s = createCastStage({ ready: () => true, player: () => ({ x: 8.4, y: 0.15, z: 10 }), road: () => 0, ground: (x) => (Math.abs(x) < 6 ? 0 : 0.15), slots: () => [], streetDoors: () => [], inside: () => false,
+    clear: (a, b) => side(a.x) === side(b.x), bind: () => ({ down: false, release() {} }), spawn: async (who) => { const o = new THREE.Object3D(); at.set(who, o); return { object: o, setDowned() {}, ...turns(o), dispose() {}, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
+  s.stage(['char.a', 'char.b', 'char.c'].map((who) => ({ who, spot: 'at the dock' })), { x: 8.4, z: 0 }, null); for (let i = 0; i < 6; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); }
+  assert.equal(at.size, 3); for (const [who, o] of at) assert.ok(o.position.x < front, `${who} at x ${o.position.x.toFixed(1)}`);
+});
+
+test('whoever comes to somebody behind a bar stands on the guests\' side of it, clear of the stools (M8: Brannock among the bottles)', () => {
+  const keep = { x: 0, y: 0, z: 0, yaw: Math.PI / 2 }, stools = [-1, 0, 1].map((z) => ({ x: 1.2, y: 0.3, z })), q = beforeBar({ ground: (x) => (x > 0.5 && x < 1 ? 1.1 : 0), clear: () => true }, keep, stools, 2);
+  assert.equal(q.length, 2); for (const p of q) assert.ok(p.x > 1.6 && stools.every((s) => Math.hypot(s.x - p.x, s.z - p.z) >= 0.8), JSON.stringify(p));
+});
+
+test('she watches from under the open sky, not from a loading bay whose floor is as high as the sidewalk (M18: Delphine in the dark)', () => {
+  const s = createCastStage({ ready: () => true, player: () => ({ x: 8, y: 0.15, z: 0 }), road: () => 0, ground: (x) => (Math.abs(x) < 6 ? 0 : 0.15), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, sky: (q) => q.x < 10, spawn: async () => ({}) as StageBody, bind: () => ({ down: false, release() {} }) });
+  const q = s.watchSpot(8, 0, 10)!; assert.ok(q && q.x < 10, JSON.stringify(q));
+});
+
 test('his back to a wall, and spoken to from beside it: off the wall and round to who speaks (M27, Brannock at the loft door)', async () => {
   const run = async (px: number, pz: number) => {
     const player = { x: 8, y: 0.15, z: 60 }, o = new THREE.Object3D(), stopped: string[] = [];
@@ -273,6 +290,14 @@ test('his back to a wall, and spoken to from beside it: off the wall and round t
   };
   const beside = await run(0.2, 1.8); assert.ok(Math.abs(beside.y0 + Math.PI / 2) < 0.1, `leans: ${beside.y0}`); assert.deepEqual(beside.stopped, ['lean_wall']); assert.ok(beside.off < 0.2, `turned to him, ${beside.off}`);
   const front = await run(-1.8, 0.3); assert.deepEqual(front.stopped, [], 'from the front he stays as he is');
+});
+
+test('he who was talking fights now: his standing copy is gone as soon as the fighter is there, the other one stays (M8, two Lonnies)', async () => {
+  const here = new Set<string>(); let fights = false; const s = createCastStage({ ready: () => true, player: () => ({ x: 0, y: 0, z: 4 }), road: () => 0, ground: (x) => ground(x), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, bind: () => ({ down: false, release: () => {} }), fights: (w) => fights && w === 'char.lonnie_gage',
+    spawn: async (who) => { const o = new THREE.Object3D(); here.add(who); return { object: o, setDowned() {}, ...turns(o), dispose() { here.delete(who); }, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
+  const tick = async () => { for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  const go = s.stage([{ who: 'char.lonnie_gage' }, { who: 'char.jimmy_brannock' }], { x: 0, z: 0 }, null); await tick(); assert.equal(here.size, 2);
+  fights = true; go(); await tick(); assert.deepEqual([...here], ['char.jimmy_brannock']); fights = false; await tick(); assert.equal(here.has('char.lonnie_gage'), false, 'nor does he come back beside the one on the ground');
 });
 
 test('switched to in a big room: not at the newsstand\'s booth, nor where there is no floor, but at the next place (M32, Delphine in Penn Station)', async () => {

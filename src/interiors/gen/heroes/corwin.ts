@@ -264,14 +264,13 @@ export function genCorwin(c: GenCtx) {
   k.marker('wait', x0 + 1.3, 0.42, WALL_T + 0.75, 'armchair by the street window');
   // cutscene set dressing (UI shots/cine): shown only while the scene's flag is set (Interiors.setWorldState flag())
   // M2 (UI re-film: "the card on the desk ledge beside the crullers"): a bakery box open on the lobby side of the desk ledge,
-  // three crullers in waxed paper, the string cut; shown only while the scene's flag is set
-  k.variant('cine_m02_crullers', { all: ['cine.m02_crullers'] }, () => {
+  // three crullers in waxed paper, the string cut; there from the moment he sets it down (the scene raises cine.m02_box in s4)
+  k.variant('cine_m02_crullers', { all: ['cine.m02_box'] }, () => {
     const bx = cx - 0.29, bz = Math.min(cz1 - 0.6, Math.max(cz0 + 0.6, 3.36));
     k.box(bx - 0.1, 1.05, bz - 0.14, bx + 0.1, 1.13, bz + 0.14, tint(M.paper, '#f2ece0'), { occlude: false });   // the box
     k.box(bx - 0.095, 1.125, bz - 0.135, bx + 0.095, 1.128, bz + 0.135, tint(M.paper, '#e8e0cc'), { occlude: false });   // waxed paper
     k.box(bx + 0.1, 1.13, bz - 0.14, bx + 0.104, 1.4, bz + 0.14, tint(M.paper, '#f2ece0'), { occlude: false });   // the lid, up against the grille
     for (let q = 0; q < 3; q++) { const z = bz - 0.08 + q * 0.08; k.cyl(bx - 0.02 + (q % 2) * 0.03, 1.128, z, 0.04, 0.025, tint(M.wood, '#b8803a'), 10); k.cyl(bx - 0.02 + (q % 2) * 0.03, 1.152, z, 0.034, 0.004, tint(M.paper, '#f4ecdc'), 10); }   // crullers, a glaze on each
-    k.box(bx - 0.1, 1.05, bz + 0.16, bx + 0.02, 1.052, bz + 0.24, tint(M.paper, '#f4f0e4'), { occlude: false });   // the card beside them
   });
   k.variant('cine_m22_broadcast', { all: ['cine.m22_lobby'] }, () => {         // M22 The Address: residents in rows facing the desk, Hollis's radio on the counter
     for (let row = 0; row < (k.low ? 2 : 3); row++) for (let q = 0; q < 3; q++) P.foldingChair(k, { x: cx - 2.0 - row * 0.9, z: (cz0 + cz1) / 2 - 0.9 + q * 0.9 + (row % 2) * 0.12, yaw: -Math.PI / 2 + (q - 1) * 0.12 });
@@ -522,6 +521,10 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
     const isOpen = !!story || (q === bath);
     const hx = q.front ? q.door + 0.45 : q.door - 0.45, hz = q.front ? cz0 + 0.03 : cz1 - 0.03;
     k.door(`${u.id}:room${q.label}`, hx, y0, hz, 0.9, 2.05, q.front ? Math.PI : 0, q.front ? -1 : -1, { locked: !isOpen, cellA: cell, cellB: -1, mat: tint(M.paintBrown, '#5a3a2a'), key: `key.corwin.${q.label}` });
+    // Teddy's new locks on eleven, once he has seen the surcharge list (M4): a bright cylinder over the worn one, raw wood round the fresh hole.
+    // On the doors that stay shut; the few that open would leave theirs hanging in the air
+    if (!isOpen && q.label.startsWith('11')) k.variant(`new_lock_${q.label}`, { all: ['flag.saw_surcharge'] }, () => { const lx = hx + (q.front ? -0.805 : 0.805), s1 = q.front ? 1 : -1, f = hz + s1 * 0.045, y = y0 + 1.24;
+      k.tube([lx, y, f], [lx, y, f + s1 * 0.0025], 0.034, tint(M.woodLight, '#c49a66'), 12); k.tube([lx, y, f], [lx, y, f + s1 * 0.013], 0.023, tint(M.chrome, '#d8b04c'), 14); k.box(lx - 0.0015, y - 0.009, f + s1 * 0.013 - 0.0008, lx + 0.0015, y + 0.009, f + s1 * 0.013 + 0.0008, M.black, { occlude: false }); });
     if (!k.low) S70.numberPlate(k, q.door, y0 + 2.2, q.front ? cz0 + 0.012 : cz1 - 0.012, 0, q.front ? 1 : -1, q.label);
     else k.box(q.door - 0.1, y0 + 2.12, (q.front ? cz0 + 0.015 : cz1 - 0.015) - 0.005, q.door + 0.1, y0 + 2.22, (q.front ? cz0 + 0.015 : cz1 - 0.015) + 0.005, tint(M.chrome, '#b08a4a'), { occlude: false });
     if (!isOpen) continue;
@@ -629,6 +632,9 @@ function tenant(k: Kit, rc: [number, number, number, number], y0: number, who: s
   k.slot(`resident_${who.toLowerCase()}`, x0 + 1.8, y0, z1 - 1.2, Math.PI);
   if (who === 'Hollis') {
     k.slot('hollis_bed', x0 + 0.86, y0, z0 + 1.3, Math.PI / 2, { pose: 'sit', seat: 0.5 });   // on the edge of his bed, facing the room (M2 o4); empty unless a scene fills it
+    // M19, from the main switch on until the wake: he lies in it, the blanket drawn up (the bed was empty while they closed his eyes)
+    k.variant('hollis_in_bed', { all: ['flag.corwin_power_restored'], none: ['flag.hollis_dead'] }, () => { const bx = x0 + 0.53, bz = z0 + 0.3, W = tint(M.fabricOlive, '#6a6450');
+      k.bbox(bx, y0 + 0.64, bz + 0.2, 0.12, 0.09, 0.13, 0.15, W, 0.07); k.bbox(bx, y0 + 0.62, bz + 0.62, 0.25, 0.11, 0.33, 0, W, 0.09); k.bbox(bx, y0 + 0.6, bz + 1.15, 0.2, 0.08, 0.36, 0.04, W, 0.07); k.bbox(bx + 0.02, y0 + 0.62, bz + 1.55, 0.13, 0.1, 0.09, 0, W, 0.06); });
     P.tableRadio(k, x1 - 0.62, y0 + 0.95, z0 + 0.3, Math.PI); k.marker('prop', x1 - 0.6, y0 + 1.0, z0 + 0.3, "Hollis's radio");
     // UI M2 s4 (narrative 3c748339: postcards pinned to the wall, no mirror): two loose rows over the dresser, a few askew,
     // a gap where one has come down onto the dresser top

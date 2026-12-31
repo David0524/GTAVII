@@ -1579,24 +1579,24 @@ Create one triangular panel (gore) of a street-vendor cart umbrella, laid flat: 
 
 ### 139. READY · `vendor.dominick_red_hots.cart` · priority 2 · status: **accepted**
 - **file:** `vendor_dominick_red_hots_cart.png` · **size:** 1536×512 (3:1) · **owner:** narrative
-- **use:** Dominick's Red Hots: cart side panel; ingest to art/vendors/vendor_dominick_red_hots_cart.png
-- **text policy:** exact · **text:** `DOMINICK'S RED HOTS · SINCE 1951`
+- **use:** Little Brother Red Hots: cart side panel; ingest to art/vendors/vendor_dominick_red_hots_cart.png
+- **text policy:** exact · **text:** `LITTLE BROTHER RED HOTS · SINCE 1951`
 - **accept:** text letter-perfect; no real brand; frontal
 - **prompt:**
 
 ```text
-Create the flat side panel of a 1970s stainless-steel New York street-food cart with hand-painted sign-writer lettering kept clear of the outer left and right edges, a little dented and greasy. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no logos other than the exact text given, no modern materials. Muted, slightly sun-faded 1970s color. EXACT TEXT: "DOMINICK'S RED HOTS · SINCE 1951". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:1.
+Create the flat side panel of a 1970s stainless-steel New York street-food cart with hand-painted sign-writer lettering kept clear of the outer left and right edges, a little dented and greasy. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no logos other than the exact text given, no modern materials. Muted, slightly sun-faded 1970s color. EXACT TEXT: "LITTLE BROTHER RED HOTS · SINCE 1951". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:1.
 ```
 
 ### 140. READY · `vendor.dominick_red_hots.umbrella` · priority 2 · status: **accepted**
 - **file:** `vendor_dominick_red_hots_umbrella.png` · **size:** 768×1024 (3:4) · **owner:** narrative
-- **use:** Dominick's Red Hots: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering; ingest to art/vendors/vendor_dominick_red_hots_umbrella.png
-- **text policy:** exact · **text:** `DOMINICK'S`
+- **use:** Little Brother Red Hots: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering; ingest to art/vendors/vendor_dominick_red_hots_umbrella.png
+- **text policy:** exact · **text:** `LITTLE BROTHER`
 - **accept:** text letter-perfect, inside the triangle's lower third; triangle apex top centre, base along the bottom edge; outside the triangle plain black; no real brand
 - **prompt:**
 
 ```text
-Create one triangular panel (gore) of a street-vendor cart umbrella, laid flat: a tall narrow triangle with its point at the top centre and its wide edge along the bottom of the frame, in blue and white stripes canvas stripes running from the point to the bottom edge, the area outside the triangle plain black. Hand-painted lettering across the lower third, where the triangle is widest. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no logos other than the exact text given, no modern materials. Muted, slightly sun-faded 1970s color. EXACT TEXT: "DOMINICK'S". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.
+Create one triangular panel (gore) of a street-vendor cart umbrella, laid flat: a tall narrow triangle with its point at the top centre and its wide edge along the bottom of the frame, in blue and white stripes canvas stripes running from the point to the bottom edge, the area outside the triangle plain black. Hand-painted lettering across the lower third, where the triangle is widest. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no logos other than the exact text given, no modern materials. Muted, slightly sun-faded 1970s color. EXACT TEXT: "LITTLE BROTHER". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.
 ```
 
 ### 141. READY · `vendor.hot_nuts_harry.cart` · priority 2 · status: **accepted**

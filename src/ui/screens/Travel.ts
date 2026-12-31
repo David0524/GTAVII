@@ -4,6 +4,7 @@
  * and on our own map on the right; either picks. Gameplay decides what is offered and does the ride (host.travel); the
  * screen shows it, then holds the black while you're under way and says where and when you come up.
  */
+import { said } from '../said';
 import type { TravelOffer, TravelStop, UiHost } from '../../shared/uiHost';
 import type { Input } from '../../input/Input';
 import type { NavItem } from '../MenuNav';
@@ -97,7 +98,7 @@ export class Travel extends Modal {
     try {
       if (dark) { this.veil.innerHTML = ''; this.veil.classList.add('on'); await wait(420); }
       const r = await this.host.travel!.go(s.id);
-      if (!r.ok) { this.line = r.text ?? 'Not from here.'; this.render(true); return; }
+      if (!r.ok) { this.line = said(r.text) ?? 'Not from here.'; this.render(true); return; }
       this.hide();
       if (dark) { const c = this.host.clock(); this.veil.innerHTML = `<div><b>${esc(s.name)}</b><span class="a-num">${esc(hour(c.minutes))}</span></div>`; await wait(1500); }
     } catch (e) { console.warn('travel: the ride failed', e); this.line = 'Not from here.'; if (this.open) this.render(true); } finally { this.veil.classList.remove('on'); this.riding = false; }

@@ -87,3 +87,10 @@ test("witness chase: gameplay's outcome decides (stopped sets only onStopped)", 
   assert.notEqual(r.st.flags['flag.m01_witness_called'], true);
   assert.deepEqual(r.ends, ['passed']);
 });
+
+test('the witness who ran is back in his scene; who sits there already is there all along (M1, Mr. Lefkowitz)', async () => {
+  let out: 'pending' | 'stopped' = 'pending'; const staged: string[][] = [];
+  const r = rig([{ id: 'l1', speaker: 'npc.sro_resident', text: 'Or Takis.' }] as DialogueLine[], '0', { witnessBegin: () => true, witnessOutcome: () => out, agentBegin: () => true, stage: (q: { who: string }[]) => { staged.push(q.map((x) => x.who)); return () => undefined; }, stagedAt: () => null, staging: (_m: string, o: string) => (o === 'o8' ? { mission: 'mission.t', objective: 'o8', people: [{ who: 'char.odessa_pruitt' }, { who: 'npc.sro_resident' }] } : null) } as never,
+    [...chase, { id: 'o8', type: 'dialogue', script: 'dlg.x', text: 'Check on her', place: 'here' }] as never);
+  await r.tick(4); assert.deepEqual(staged, [['char.odessa_pruitt']]); out = 'stopped'; await r.tick(3); assert.deepEqual(staged.at(-1), ['char.odessa_pruitt', 'npc.sro_resident']); assert.equal(staged.length, 2);
+});

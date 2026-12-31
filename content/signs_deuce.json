@@ -135,8 +135,8 @@
       "theater": "house.little_valor"
     },
     {
-      "id": "film.the_toll_collector",
-      "title": "THE TOLL COLLECTOR",
+      "id": "film.exact_change_only",
+      "title": "EXACT CHANGE ONLY",
       "posterLine": "Fifty cents. Or else.",
       "genre": "thriller",
       "theater": "house.new_rotterdam"
@@ -424,7 +424,7 @@
       "face": [
         "SHERIFF OF PARAMUS",
         "TURNPIKE NUNS",
-        "THE TOLL COLLECTOR"
+        "EXACT CHANGE ONLY"
       ],
       "board": "BALCONY OPEN · MOSTLY"
     },
@@ -667,9 +667,9 @@
     },
     {
       "id": "shopsign.slice_heaven",
-      "name": "Slice of Naples",
+      "name": "Mount Mozzarella",
       "kind": "cafeteria",
-      "sign": "SLICE OF NAPLES · PIZZA",
+      "sign": "MOUNT MOZZARELLA · PIZZA",
       "window": [
         "SLICE 35¢",
         "FOLD IT LIKE AN ADULT"
@@ -747,9 +747,9 @@
     },
     {
       "id": "shopsign.hobarts_museum",
-      "name": "Hobart's Museum",
+      "name": "Humdinger's Museum",
       "kind": "museum",
-      "sign": "HOBART'S MUSEUM · WONDERS BELOW",
+      "sign": "HUMDINGER'S MUSEUM · WONDERS BELOW",
       "window": [
         "THE FLEAS HAVE RETIRED",
         "THE SIGN HAS NOT"
@@ -767,9 +767,9 @@
     },
     {
       "id": "shopsign.teletrack_42nd",
-      "name": "Teletrack, 42nd Street",
+      "name": "Telehoof, 42nd Street",
       "kind": "betting office",
-      "sign": "TELETRACK · 42ND ST BRANCH",
+      "sign": "TELEHOOF · 42ND ST BRANCH",
       "window": [
         "HORSES BY WIRE",
         "REGRETS IN PERSON"

@@ -12,6 +12,7 @@ import { buildingCondition } from '../shared/condition';
 import { buildProps } from './props';
 import { floorHeight } from '../shared/facade';
 import type { OpeningsFn, Span } from './openings';
+import { roofCuts } from '../interiors/wallCuts';
 
 export const SIDEWALK_H = 0.15;
 /** Ground height in chunk-local coordinates (road surface). */
@@ -214,6 +215,8 @@ function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: Heigh
     if (r > 0) holes.push(flat.length / 2);
     const ring = rec.rings[r]; for (let k = 0; k < ring.length; k++) flat.push(ring[k]);
   }
+  // a stairhead of a story room comes up through it: open, for the eye and for the feet (M8: the old roof lay across the stair down from the chase)
+  if (cut) for (const ring of roofCuts(rec.id)) { holes.push(flat.length / 2); for (let k = 0; k < ring.length; k++) flat.push(ring[k] - (k % 2 ? cut.oz : cut.ox)); }
   const tris = earcut(flat, holes, 2);
   const v0 = b.vcount;
   for (let k = 0; k < flat.length; k += 2) { b.curUV = [flat[k], flat[k + 1]]; b.vert(flat[k], top, flat[k + 1], 0, 1, 0, roofCol); }

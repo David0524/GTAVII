@@ -19,7 +19,7 @@ test('M23 begins in the rain, a job for any weather in the clear', () => {
 import { goInto } from '../src/mission/MissionRuntime';
 test('"Go into …" fits the HUD for every room, and says nothing meant for the writers', () => {
   for (const i of (JSON.parse(fs.readFileSync('content/interiors.json', 'utf8')).interiors as { name?: string }[])) { const t = goInto(i.name); assert.ok(t.length <= 40, t); assert.doesNotMatch(t, /invented|\(/); }
-  assert.equal(goInto('Grand Central: the whispering arches'), 'Go into the whispering arches'); assert.equal(goInto('Eighth Avenue Teletrack (OTB parlor, invented)'), 'Go into Eighth Avenue Teletrack');
+  assert.equal(goInto('Grand Central: the whispering arches'), 'Go into the whispering arches'); assert.equal(goInto('Eighth Avenue Telehoof (OTB parlor, invented)'), 'Go into Eighth Avenue Telehoof');
 });
 test('M24 o1b and M23 o1 are not done in the hall in front of the room', () => {
   for (const [f, id, hall, room] of [['flip', 'o1b', 'interior.grand_central_concourse', 'interior.gc_whispering_gallery'], ['shoebox', 'o1', 'interior.arden_lobby', 'interior.arden_back_stairs']]) {

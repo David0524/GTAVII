@@ -1,5 +1,5 @@
 {
- "_note": "Cards taped inside shop windows, summer 1974, by trade. Built by narrative/tools/window_cards.py; edit there. No two cards have the same words. All text is ours: no brand, no telephone number. Prices follow content/shops.json and content/items where the thing is sold in the game (coffee 20¢, beer 50¢, blue plate $1.75, rye $4.50, film $4.50, fan $16); the others are estimates.",
+ "_note": "Cards taped inside shop windows, summer 1974, by trade. Built by narrative/tools/window_cards.py; edit there. No two cards have the same words. All text is ours: no brand, no telephone number. Prices follow content/shops.json and content/items where the thing is sold in the game (coffee 20¢, beer 50¢, blue plate $1.75, film $4.50, fan $16); the others are estimates.",
  "_use": "`kindId` is interiors' SHOP_KIND_ID; a trade without one has no number yet. To keep a block from repeating: go along the block front in order, both sides of a corner, and give each window the next card of its trade that this block has not used; when a trade runs out, take one from `any`. Start each block at a different card (hash of the block). A window shows one card, a third of them two. In each trade the cards stand in order of use, so a smaller sheet takes the first ones.",
  "trades": [
   {
@@ -761,7 +761,7 @@
      "id": "card.florist.1",
      "lines": [
       "ROSES",
-      "$3 A DOZEN"
+      "$6 A DOZEN"
      ],
      "style": "paint",
      "stock": "white",
@@ -912,7 +912,9 @@
     {
      "id": "card.liquor.1",
      "lines": [
-      "RYE $4.50 QT"
+      "WINES & LIQUORS",
+      "ASK THE PRICE",
+      "INSIDE"
      ],
      "style": "paint",
      "stock": "white",
@@ -921,8 +923,8 @@
     {
      "id": "card.liquor.2",
      "lines": [
-      "WINE $2.50",
-      "GALLON $4.95"
+      "RYE. GIN. RUM",
+      "ADVICE"
      ],
      "style": "paint",
      "stock": "yellow",
@@ -2418,7 +2420,7 @@
     {
      "id": "card.records.1",
      "lines": [
-      "LPs $4.44"
+      "LPs $5.19"
      ],
      "style": "paint",
      "stock": "yellow",

@@ -25,6 +25,7 @@ export function wearShape(g: { wheels: { z: number; y: number; r: number }[]; ha
     arches: arches.slice(0, 3), halfW: g.halfW, sillY: spec.sillY, box,
     seams: seams.sort((a, b) => a - b).slice(0, 8), belt: spec.beltY, // front to back: handles sit ahead of every seam but the first
     screen: glassFront ? { y: spec.beltY, z: spec.gh.sA0 - mid, hw: spec.W / 2 - 0.12 } : undefined,
+    fleet: ['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls) ? 0 : ['van', 'pickup', 'ambulance', 'fire', 'ladder'].includes(spec.cls) ? 0.5 : 1,
     wheel: { r: spec.wheelR, rim: spec.wheelR * rimRatio(spec.cls) },
   };
 }

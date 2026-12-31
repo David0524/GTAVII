@@ -148,14 +148,14 @@ function cabTime(S: SimCore, w: CabWay, s: number): number {
   return t;
 }
 /** where a cab can come round the corner from: out of sight, a clear piece of lane, about three quarters of a minute away */
-function cabStart(S: SimCore, x: number, z: number, ways: CabWay[], max: number): { lane: number; s: number; t: number; way: CabWay } | null {
+function cabStart(S: SimCore, x: number, z: number, ways: CabWay[], max: number, /** how far off he'd best be, seconds */ aim = 40): { lane: number; s: number; t: number; way: CabWay } | null {
   const net = S.net; let best: { lane: number; s: number; t: number; way: CabWay } | null = null, bw = Infinity;
   for (const w of ways) {
     const l = w.lanes.length ? w.lanes[0] : w.lane, L = net.g.links[l], end = w.lanes.length ? net.len[l] - 10 : w.stop - 24;
-    for (let s = 8; s < end; s += 12) {
+    for (let s = 8; s < end; s += 4) {
       sampleAt(L.pts, net.cum[l], s, c4); const X = c4[0], Z = c4[1], d = hyp(X - x, Z - z);
       if (d > 230 || edgeDistance(X, Z) < 8 || (S.view ? !hiddenSpawn(S, X, Z, 30) : d < 60)) continue;
-      const t = cabTime(S, w, s), v = Math.abs(t - 40) + w.pen + w.lanes.length * 8; if (t < 18 || t > max || v >= bw) continue; // (not there the moment he hangs up)
+      const t = cabTime(S, w, s), v = Math.abs(t - aim) + w.pen + w.lanes.length * 8; if (t < 18 || t > max || v >= bw) continue; // (not there the moment he hangs up)
       if (S.occ[l].some((o) => Math.abs(o.s - s) < o.len / 2 + 9) || S.vehicles.some((o) => hyp(o.x - X, o.z - Z) < o.len / 2 + 6)) continue;
       best = { lane: l, s, t, way: w }; bw = v;
     }
@@ -182,7 +182,7 @@ export function cabWatch(S: SimCore) {
     const ways = cabWays(S, cabCurbs(S, h.x, h.z, h.road, h.side)); let now = Infinity;
     for (const w of ways) if ((w.lanes.length ? w.lanes[0] : w.lane) === v.link && (w.lanes.length || v.s < w.stop)) now = Math.min(now, cabTime(S, w, v.s));
     if (now < 30 || (v.stopLink >= 0 && hyp(v.x - h.x, v.z - h.z) < 50 && been < 90)) continue;
-    const at = cabStart(S, h.x, h.z, ways, been > 50 ? 60 : 80); if (!at || at.t > now - 15) continue;
+    const at = cabStart(S, h.x, h.z, ways, been > 50 ? 60 : 80, 20); if (!at || at.t > now - 15) continue;
     const w = cabAt(S, at); if (!w) continue;
     const id = v.id; v.id = w.id; w.id = id; // (it's the same cab to whoever called it; the one held up there drives on as any other)
     w.variant = v.variant; w.ride = { ...r, way: at.way }; v.ride = null; v.hail = null; v.dest = null; v.want = -1; v.stopLink = -1; v.stopAt = -1; sendCab(S, w, h);
@@ -190,7 +190,7 @@ export function cabWatch(S: SimCore) {
 }
 
 /** A free cab heads for the curb by (x,z): one already near, or one from round the corner. Returns the cab id, or -1: none can be there in about two minutes. */
-export function callCab(S: SimCore, x: number, z: number): number {
+export function callCab(S: SimCore, x: number, z: number, /** a hotel's own (hotel.ts): no news to anybody else */ house = false): number {
   const net = S.net;
   let edge = -1, bd = 30;
   for (const e of net.sidewalksNear(x, z, 30, new Set())) { const d = projectOnPoly(net.g.walkEdges[e].pts, x, z).d; if (d < bd) { bd = d; edge = e; } }
@@ -205,11 +205,12 @@ export function callCab(S: SimCore, x: number, z: number): number {
       const t = cabTime(S, w, v.s) + w.pen; if (t < ct) { ct = t; cab = v; way = w; }
     }
   }
-  if (!cab) { const at = cabStart(S, x, z, ways, 110); if (at) { cab = cabAt(S, at); way = at.way; } }
+  // (none within two minutes just now: the slower one sets out, and cabWatch swaps it once there's a quicker way)
+  if (!cab) { const at = cabStart(S, x, z, ways, 110) ?? cabStart(S, x, z, ways, 170); if (at) { cab = cabAt(S, at); way = at.way; } }
   if (!cab || !way) return -1;
-  cab.ride = { phase: 'pickup', t: S.t, way };
+  cab.ride = { phase: 'pickup', t: S.t, way, house };
   sendCab(S, cab, { ped: -1, road: E.owner, side: E.side, x, z, claimedBy: cab.id, t: S.t, back: false });
-  S.emit('cabCalled', { cabId: cab.id, x, z });
+  if (!house) S.emit('cabCalled', { cabId: cab.id, x, z });
   return cab.id;
 }
 
@@ -268,7 +269,7 @@ export function rideBehaviour(S: SimCore, v: Vehicle) {
 export function rideStopStarted(S: SimCore, v: Vehicle) {
   const r = v.ride!;
   v.dwell = Infinity;
-  if (v.stopKind === 'pickup') { r.phase = 'waiting'; r.t = S.t; S.emit('cabReady', { cabId: v.id, x: v.x, z: v.z, kerb: v.kerb }); }
+  if (v.stopKind === 'pickup') { r.phase = 'waiting'; r.t = S.t; if (!r.house) S.emit('cabReady', { cabId: v.id, x: v.x, z: v.z, kerb: v.kerb }); }
   else if (v.stopKind === 'rideEnd') { r.phase = 'arrived'; r.t = S.t; S.emit('cabRideArrived', { cabId: v.id, x: v.x, z: v.z }); }
 }
 

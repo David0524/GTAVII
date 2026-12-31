@@ -50,6 +50,8 @@ export interface AgentSpec {
   level?: ChaseLevel; temper?: number;
   /** driver by car on a route: racing the player there. Drives harder when behind, eases off when well ahead */
   race?: boolean;
+  /** driver by car on a route: he goes with the player and slows down when that one is farther off than this (m) */
+  waits?: number;
   /** tail: never suspects anything */
   oblivious?: boolean;
   /** top speed, m/s */
@@ -401,12 +403,15 @@ export class MissionAgents {
     // tail / driver on a route
     const r = a.spec.route; if (!r?.length || w.state === 'arrived') return;
     const q = r[a.leg]; c.x = q.x; c.z = q.z;
-    if (hyp(q.x - v.x, q.z - v.z) < 22) {
+    // a point on the way counts from before its corner: aimed at to the last he turned into the cross street there, and that one led off the map (the ice truck at W 33rd & Ninth, M15)
+    if (hyp(q.x - v.x, q.z - v.z) < (a.leg + 1 < r.length ? 70 : 22)) {
       if (a.leg + 1 < r.length) a.leg++; else if (a.spec.loop) a.leg = 0;
       else { w.state = 'arrived'; c.pace = 0; this.say(a, 'arrived'); endChase(v); return; }
       a.planT = 0; c.x = r[a.leg].x; c.z = r[a.leg].z;
     }
     c.pace = w.state === 'wary' ? 1.15 : 0.95;
+    // he drives with the player, in a hurry: through a red when nothing is coming, and slower the farther the other falls behind (seven minutes of ordinary traffic for a load of ice, M15)
+    if (a.spec.waits && a.hasT) { const d = hyp(a.tx - v.x, a.tz - v.z), W = a.spec.waits; c.pace = d > W * 1.5 ? 0.15 : d > W ? 0.4 : d > W * 0.6 ? 0.85 : 1.35; c.maxSpeed = 16; c.urgent = c.siren = d <= W; }
     if (a.spec.race && a.hasT) { // who's nearer the finish, and by how much (along the streets: both ways summed)
       const e = r[r.length - 1], lead = Math.abs(a.tx - e.x) + Math.abs(a.tz - e.z) - Math.abs(v.x - e.x) - Math.abs(v.z - e.z);
       c.pace = lead > 120 ? 0.4 : lead > 60 ? 0.5 : lead > 25 ? 0.55 : lead > 0 ? 0.65 : lead > -40 ? 1.05 : lead > -120 ? 1.25 : 1.4;
