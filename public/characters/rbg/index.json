@@ -565,32 +565,6 @@
    ]
   },
   {
-   "id": "mh_nick_navy",
-   "source": "own cut and drape (tools/characters/drape)",
-   "kind": "mh",
-   "licence": "own work of this project; no outside asset",
-   "bytes": 552088,
-   "tris": 14465,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
-   "id": "mh_nick_suit74",
-   "source": "own cut and drape (tools/characters/drape)",
-   "kind": "mh",
-   "licence": "own work of this project; no outside asset",
-   "bytes": 545068,
-   "tris": 14253,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
    "id": "mh_delphine_dress74",
    "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
@@ -623,6 +597,32 @@
    "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
    "bytes": 362664,
    "tris": 8514,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_nick_navy",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 544516,
+   "tris": 14238,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_nick_suit74",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 551880,
+   "tris": 14501,
    "ktx2": [
     "c",
     "n",

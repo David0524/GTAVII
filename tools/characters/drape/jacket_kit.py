@@ -43,6 +43,11 @@ T, W, _ = closest(bodyS, o.tri, sewn); w = weights_at(o, T, W); far = [o.ji[n] f
 for s in 'lr': # (the skirts swing with the hips more than with the legs)
     a, b = o.ji[f'thigh_{s}'], o.ji[f'calf_{s}']; w[:, o.ji['pelvis']] += w[:, a] * (1 - LEG) + w[:, b] * (not cut['long']); w[:, a] = w[:, a] * LEG + w[:, b] * cut['long']; w[:, b] = 0
 w /= w.sum(1, keepdims=True) + 1e-9; w = smooth(w, tri, ids, 40); w1 = smooth(w, tri, ids, IT); a_ = sm((hps + wl - 0.03 - x[:, 1]) / 0.10)[:, None] * (panel < 3)[:, None]; w = w * (1 - a_) + w1 * a_; sj, sw = top4(w)
+if SUIT: # the armhole's foot sits close, as a tailor cuts it: the cloth to spare there was squeezed out in a flap on a man whose arms hang otherwise than the one's it was hung on
+    ft_ = np.unique(np.concatenate([E[k][[0, -1]] for k in ('e0_armf', 'e1_armf', 'e2_armb', 'e2_armb2') if k in E])); ft_ = ft_[x[ft_][:, 1] < hps - 0.12]; near_ = sm((0.095 - cKDTree(x[ft_]).query(x)[0]) / 0.06); m_ = np.where(near_ > 0)[0]; Pb_, Nb_ = samples(body, o.tri, vnormals(body, o.tri), 0.004); x0_ = x.copy()
+    for _ in range(5):
+        i_ = cKDTree(Pb_).query(x[m_])[1]; e_ = ((x[m_] - Pb_[i_]) * Nb_[i_]).sum(1); d_ = np.zeros_like(x); d_[m_] = (np.clip(e_, 0.004, 0.009) - e_)[:, None] * Nb_[i_] * near_[m_][:, None] * 0.7; x = together(x + smooth(d_, tri, ids, 3), ids); x = x + (smooth(x, tri, ids, 8) - x) * near_[:, None]
+    print('the armholes\' feet drawn in by up to', round(np.linalg.norm(x - x0_, axis=1).max() * 1000), 'mm')
 x = iron(x, tri, ids); nrm = seam_normals(x, tri, ids); nrm = unit(smooth(nrm, tri, ids, 2)); closed = not SUIT and not cut['open'] and cut['zip'] is None
 if closed and ov > 0.018: # (the right front where the left lies over it: never seen, and it fought with the layer on top)
     q_ = flat[tri]; tri = tri[~((panel[tri[:, 0]] == 1) & (q_[:, :, 0].min(1) > -ov + 0.012) & (q_[:, :, 1].max(1) < BP[1] - 0.03) & (q_[:, :, 1].min(1) > (z['buttons'][:, 1].min() - 0.03 if cut['long'] else -9)))]
