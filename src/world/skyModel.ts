@@ -103,7 +103,7 @@ export function clearSkyFill(el: number): { rgb: [number, number, number]; level
     // the light as it was (colour x intensity), and the colour as it should be
     const was = lum(mix(base, [0.22, 0.3, 0.55], late * 0.85)) * (1.5 * day + 0.9 * night + 0.2 + 1.1 * late + 1.4 * golden * day), c = mix(base, [0.22, 0.3, 0.55], hue * 0.85); return { c, y: lum(c), was };
   };
-  // while the sun is up the light on open ground in its shade is a cool gray, blue against red 1.35 (skylight of some 8000 K and what warm walls add); it was 1.8 at
+  // while the sun is up the light on open ground in its shade is a cool gray, blue against red 1.38 (calculated from the daylight colours for some 8,200 K, not a measured spectrum; what warm walls add is in the baked light, not here); it was 1.8 at
   // sunset, and the sidewalks lay blue under a gold sky. The blue hour comes when the sun is down (oversight, 2026-12-30)
   const o = old(el), gray = ramp(12, 5, el) * ramp(-4.5, -0.5, el), y0 = o.y; o.c = o.c.map((v, i) => v + ([0.86, 0.985, 1.16][i] * y0 - v) * gray * 0.85);
   const top = 7, end = -11; let E = o.was;
