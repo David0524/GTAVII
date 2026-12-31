@@ -65,12 +65,12 @@ const stack: Draw = (k, L, lod) => {
 };
 /** Broadway, W 45th to 46th: one film on a board as long as the block, the painters' scaffold still hanging at its end */
 const bridge: Draw = (k, L, lod) => {
-  const y0 = 8, y1 = 22.6; paint(IRON, 1); k.box(R, 0, L, y0 - 0.5, y1 + 0.5, 0.1, 0.9, ['back'], 1, 0.8); bridgeOut(easel(k, 0.2, L - 0.2, y0, y1, 0.95, lod)); glow(k, [L / 2, (y0 + y1) / 2, 1.05], [L / 2 - 0.2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], [0.62, 0.3, 0.1], 0.8, true);
+  const y0 = 8, y1 = 22.6; paint(IRON, 1); k.box(R, 0, L, y0 - 0.5, y1 + 0.5, 0.1, 0.9, ['back'], 1, 0.8); { const E = easel(k, 0.2, L - 0.2, y0, y1, 0.95, lod); bridgeOut(E); E.weather(); } glow(k, [L / 2, (y0 + y1) / 2, 1.05], [L / 2 - 0.2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], [0.62, 0.3, 0.1], 0.8, true);
   // the painters' plank on its ropes
   paint([0.2, 0.13, 0.07], 1); k.box(R, L - 9, L - 3.4, y0 + 4.2, y0 + 4.45, 1.3, 2.0, []); paint(IRON, 1); for (const s of [L - 8.7, L - 3.7]) k.bar(R, [s, y0 + 4.4, 1.65], [s, y1 + 0.6, 1.2], 0.05);
 };
 /** its W 45th Street end: an undercover policeman, gray beard, glasses, in black and white */
-const badge: Draw = (k, L, lod) => { const x1 = L - 0.3, x0 = Math.max(0.3, L - 11); boot(easel(k, x0, x1, 8, 22.6, 0.5, lod)); rim(k, x0, x1, 8, 22.6, 0.4, 0.25, IRON); glow(k, [(x0 + x1) / 2, 15.3, 0.6], [(x1 - x0) / 2, 0, 0], [0, 7.3, 0], [0, 0, 1], [0.4, 0.4, 0.41], 0.7, true); };
+const badge: Draw = (k, L, lod) => { const x1 = L - 0.3, x0 = Math.max(0.3, L - 11); { const E = easel(k, x0, x1, 8, 22.6, 0.5, lod); boot(E); E.weather(); } rim(k, x0, x1, 8, 22.6, 0.4, 0.25, IRON); glow(k, [(x0 + x1) / 2, 15.3, 0.6], [(x1 - x0) / 2, 0, 0], [0, 7.3, 0], [0, 0, 1], [0.4, 0.4, 0.41], 0.7, true); };
 /** the two old marquees under the great board */
 const marquees: Draw = (k, L, lod, t) => {
   marquee(k, { s0: 3, s1: 15, out: 3.4, nose: 12, y: 3.7, board: 1.7, lines: lines(lod, 'FLEA MARKET', 'OPEN DAILY. NOBODY\'S WARRANTY'), blind: 2, name: '', tube: TUBE.white, enamel: [0.3, 0.3, 0.29], trim: [0.4, 0.4, 0.38], bright: 0.7, under: 1.6, face: 1 }, lod, t);
@@ -101,7 +101,7 @@ const clock: Draw = (k, L, lod) => { field(k, 0.1, L - 0.1, 7.2, 19.5, 0.5, [0.0
 const grudges = (seen: boolean): Draw => (k, L, lod) => { if (lod === 2 && !seen) return; if (lod < 2) lattice(k, 2, L - 2, 205, 206.4, 0, lod); word(k, "GRUDGE'S", L / 2, 206.4, 6.1, L - 5, [0.7, 0.68, 0.62], [1.3, 1.22, 1.05], 0.24, lod); glow(k, [L / 2, 209.4, 0.2], [L / 2 - 2, 0, 0], [0, 3, 0], [0, 0, 1], [1.2, 1.1, 0.95], 1); };
 /** W 47th, a record: a guitarist bent over his guitar, his face behind his hair */
 const record: Draw = (k, L, lod) => {
-  elevators(easel(k, 0.3, L - 0.3, 9.5, 29.5, 0.5, lod)); rim(k, 0.2, L - 0.2, 9.4, 29.6, 0.4, 0.25, [0.5, 0.5, 0.48]); glow(k, [L / 2, 19.5, 0.6], [L / 2 - 0.3, 0, 0], [0, 10, 0], [0, 0, 1], [0.34, 0.26, 0.3], 0.7, true);
+  { const E = easel(k, 0.3, L - 0.3, 9.5, 29.5, 0.5, lod); elevators(E); E.weather(); } rim(k, 0.2, L - 0.2, 9.4, 29.6, 0.4, 0.25, [0.5, 0.5, 0.48]); glow(k, [L / 2, 19.5, 0.6], [L / 2 - 0.3, 0, 0], [0, 10, 0], [0, 0, 1], [0.34, 0.26, 0.3], 0.7, true);
 };
 /** beside the Victoria: white on black, an unamused sheep */
 const sheep: Draw = (k, L, lod) => { lattice(k, 0.6, L - 0.6, 12.2, 26, 0, lod); field(k, 0.4, L - 0.4, 15.6, 27, 0.4, BLACK, 0.1); rim(k, 0.3, L - 0.3, 15.5, 27.1, 0.3, 0.2, IRON); k.uvMap = () => [0, 0]; const m = L / 2, n = lod === 2 ? 5 : 20, F = (p: P2[], c: V3, e: number) => flat(k, m, 22.6, p, 0.45 + e * 0.02, c); for (let i = 0; i < 9; i += lod === 2 ? 2 : 1) F(oval(Math.cos(i * 0.7) * 2, Math.sin(i * 0.7) * 1.7 + 0.4, 1, 1, n), WHITE, 1); F(oval(0, 0, 2.2, 1.9, n), WHITE, 2); F(oval(0, -0.4, 1.15, 1.7, n), [0.12, 0.11, 0.1], 3); for (const q of [-1, 1]) { F(oval(q * 0.45, 0.2, 0.26, 0.13, n), WHITE, 4); F(oval(q * 0.45, 0.16, 0.1, 0.1, 8), BLACK, 5); F(oval(q * 1.6, 0.35, 0.65, 0.24, n), [0.12, 0.11, 0.1], 2); } k.uvMap = null; line(k, 'SHEEP BOARD OF AMERICA', m, 17.9, 1.5, L - 2, 'gothic', WHITE, lod, 0.6); line(k, 'IT ITCHES BECAUSE IT CARES', m, 16.4, 0.95, L - 2, 'gothic', WHITE, lod, 0.6); };
@@ -216,7 +216,7 @@ const LIST: Sign[] = [
   { id: 'ts_sign_embassy', group: 'ts_1560', game: 920204, name: 'Embassy', a: [-595, -1905], b: [-595, -1891], y: [3.7, 34], draw: embassy },
   { id: 'ts_sign_union1', group: 'ts_1560', game: 920204, name: 'Shrink to Fit', a: [-595, -1905], b: [-595, -1891], y: [12, 34], draw: lit(tall(1, ['SHRINK', 'TO', 'FIT.', 'THEN', 'SHRINK', 'AGAIN'], [0.5, 0.4, 0.14], [0.04, 0.07, 0.3], trousers, 'slab', [0.02, 0.03, 0.1]), () => [1, 5, 12, 34, 0.4], false, [0.5, 0.4, 0.14], true) },
   { id: 'ts_sign_union2', group: 'ts_1560', game: 920204, name: "Howard Yawnson's", a: [-595, -1905], b: [-595, -1891], y: [12, 34], draw: lit(tall(6.2, ['HOWARD', "YAWNSON'S", 'ONE', 'FLAVOR,', 'MANY', 'COLORS'], [0.56, 0.5, 0.38], [0.6, 0.05, 0.03], cone, 'show', [0.7, 0.2, 0.03]), () => [6.2, 10.2, 12, 34, 0.4], false, [0.56, 0.5, 0.38], true) },
-  { id: 'ts_sign_tipper', group: 'ts_palace', game: 920205, name: 'Big Tipper', a: [-595, -1920], b: [-595, -1905], y: [9.4, 30.1], draw: lit(bigTipper, (L) => [0.5, L - 0.5, 9.5, 30, 0.44], false, [0.36, 0.022, 0.028], true) },
+  { id: 'ts_sign_tipper', group: 'ts_palace', game: 920205, name: 'Big Tipper', a: [-595, -1920], b: [-595, -1905], y: [9.4, 30.1], draw: lit(bigTipper, (L) => [0.5, L - 0.5, 9.5, 30, 0.44], false, undefined, true) },
   { id: 'ts_sign_palace', group: 'ts_palace', game: 920205, name: 'Palace', a: [-595, -1920], b: [-595, -1905], y: [3.8, 30], draw: palace },
 ];
 export const SIGN_IDS: [string, string][] = LIST.map((s) => [s.group, s.id]);

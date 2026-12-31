@@ -2,7 +2,7 @@
 
 State of 31 December. The boards hang and are painted in the game as flat shapes; they read as clip art. In 1974 they were photographs enlarged with the brush: modeled faces, airbrushed shading, brush edges. The game adds letters, seams, streaks, rust and lamplight itself.
 
-**Looked through first:** Images001 (133 pictures) and Images002 (45). No picture fits a film board. Those with a figure are finished covers and posters with their own words on them, and two (`poster_roller`, `poster_wrestling`) name a real arena. `wall_shuffler`, `wall_moribund` and `wall_chock_nerves` could hang whole as small painted boards.
+**Looked through first:** Images002 (45 pictures; all posters, covers and walls seen) and Images001 (150; about 20 seen, the rest passed over by name: notices, door plates, shop signs, carts). No picture fits a film board. Those with a figure are finished covers and posters with their own words on them, and two (`poster_roller`, `poster_wrestling`) name a real arena. `wall_shuffler`, `wall_moribund` and `wall_chock_nerves` could hang whole as small painted boards.
 
 **Put this in front of every prompt.** Hand-painted outdoor billboard of 1974, a brush-painted enlargement of a studio photograph in oil-based bulletin paint: modeled forms with airbrushed shading, long visible brush strokes, soft edges in the shadows, slightly simplified shapes, colors faded and a little sooty. Flat front view of the artwork only, filling the frame: no frame, street, lamps, perspective or cast shadows. No text, letters, numbers or logos. Invented people only, no resemblance to any actor, musician, politician or model, living or dead; everyone clearly over 30 and fully dressed; no children. Do not imitate any existing poster, album cover or advertisement.
 

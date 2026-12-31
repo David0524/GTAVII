@@ -26,7 +26,7 @@ export function board(k: Kit, a: number, b: number, y0: number, y1: number, d: n
 }
 /** a painted picture under its lamps: [from, to, foot, head], distance, what it throws back on the whole */
 export function pictured(k: Kit, a: number, b: number, y0: number, y1: number, d: number, art: Picture, c: V3, lod: Lod, strength = 0.8, both = false) {
-  const F = flood(a, b, y0, y1, false, rnd), U = both ? flood(a, b, y0, y1, true, rnd) : null; lamp.at = U ? (s, y) => Math.min(2.05, F.at(s, y) + U.at(s, y) - 0.3) : F.at; art(easel(k, a, b, y0, y1, d, lod)); lamp.at = null;
+  const F = flood(a, b, y0, y1, false, rnd), U = both ? flood(a, b, y0, y1, true, rnd) : null; lamp.at = U ? (s, y) => Math.min(2.05, F.at(s, y) + U.at(s, y) - 0.3) : F.at; const E = easel(k, a, b, y0, y1, d, lod); art(E); E.weather(); lamp.at = null;
   if (lod < 2) { paint(IRON, 1); k.box(R, a - 0.14, b + 0.14, y0 - 0.14, y1 + 0.14, 0, d - 0.02, ['back', 'front'], 1, 0.8); for (const [p, q, u, v] of [[a - 0.14, b + 0.14, y0 - 0.14, y0], [a - 0.14, b + 0.14, y1, y1 + 0.14], [a - 0.14, a, y0, y1], [b, b + 0.14, y0, y1]]) k.box(R, p, q, u, v, d - 0.02, d + 0.12, ['back'], 1, 0.9); } arms(k, F, y1, false, d, lod); if (U) arms(k, U, y0, true, d, lod);
   glow(k, [(a + b) / 2, (y0 + y1) / 2, d + 0.05], [(b - a) / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], c, strength, true);
 }

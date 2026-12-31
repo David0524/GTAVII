@@ -491,8 +491,16 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // burn by day too, as dated pictures of 1974 show (timessq/signs.ts)
     const wt: N = fract(T.time.div(8)).mul(1.5), writes: N = mix(float(1), step(uv().x.mul(0.8).add(0.03), wt).mul(step(wt, mix(float(1.22), float(1.44), step(9200, hi)))).mul(0.96).add(0.04), step(9000, hi).mul(step(hi, 9400))), byDay: N = step(9000, hi).mul(step(hi, 9650)).mul(0.62);
     // 9700: paint on a board under lamps (or lit from behind). By day it is dull paint in its own color; after dusk uv.x is how much of the lamps' light it gives back
-    const board: N = step(9650, hi); g.colorNode = mix(g.colorNode as N, vc.mul(0.8), board); g.roughnessNode = mix(g.roughnessNode as N, float(0.8), board); const back: N = mix(float(1), uv().x.max(0).mul(ctx.lightsOn), board);
-    g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), max(ctx.lightsOn, byDay))).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(writes).mul(back).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+    const board: N = step(9650, hi);
+    // laid on by hand and left out in the weather: long strokes of the brush (near by only, or they would flicker), rain and soot run down in streaks, whole sheets faded. Low keeps plain paint
+    let laid: N = vc; if (!ctx.simpleGlass) {
+      const vn = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)), h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
+      const Nw: N = T.normalWorldGeometry, al: N = positionWorld.x.mul(Nw.z).sub(positionWorld.z.mul(Nw.x)), y: N = positionWorld.y, near: N = smoothstep(110, 25, positionWorld.sub(cameraPosition).length());
+      const brush: N = vn(vec2(al.mul(1.15).add(y.mul(0.7)), y.mul(8.5))).mul(0.6).add(vn(vec2(al.mul(3.1), y.mul(2.6))).mul(0.4)).sub(0.5).mul(near), run: N = vn(vec2(al.mul(4.3), y.mul(0.3))).sub(0.5), pale: N = smoothstep(0.35, 0.95, vn(vec2(al.mul(0.27), y.mul(0.31)))).mul(0.24);
+      laid = mix(vc, vec3(dot(vc, vec3(0.3, 0.55, 0.15))).mul(0.85).add(0.035), pale).mul(brush.mul(0.34).add(run.mul(0.3)).add(1));
+    }
+    g.colorNode = mix(g.colorNode as N, laid.mul(0.8), board); g.roughnessNode = mix(g.roughnessNode as N, float(0.8), board); const back: N = mix(float(1), uv().x.max(0).mul(ctx.lightsOn), board);
+    g.emissiveNode = mix(mix(vc, laid, board), pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), max(ctx.lightsOn, byDay))).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(writes).mul(back).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'nosing') {
