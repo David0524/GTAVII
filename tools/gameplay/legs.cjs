@@ -175,7 +175,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
 
   /** The way over the roofs (M8 o4), by hand as a player takes it: up the drop ladder with E and W, up the stairs, a run and a leap over the gap, in at the stairhead, and out by the street door below. */
   let fellOnce = false;
-  const overRoofs = async ({ stop = null } = {}) => {
+  const overRoofs = async ({ stop = null, upOnly = false } = {}) => {
     const way = () => ev(() => { const a = window.__T74.missions.active; return a?.roofs ? { n: a.hops ?? 0, r: a.roofs.map((h) => ({ a: [...h.a], b: [...h.b] })) } : null; }), y = async () => (await where()).y, P3 = (q) => ({ x: q[0], y: q[1], z: q[2] }); let w = await way(), note = '';
     if (!w || w.__err) return null; const [lad, stair, gap, hatch] = w.r; const y0 = await y();
     // straight at a point with W, the camera held on it: the ironwork is 74 cm wide, too narrow and too steep for the pilot's floor search, and plain to anybody's eye
@@ -188,6 +188,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null,
     note += `floors climbed ${floors.join(', ')} m; `;
     note += `up the stairs to ${((await y()) - y0).toFixed(1)} m; `; if (Math.abs((await y()) - stair.b[1]) > 1) return { ok: false, why: 'did not get up to the roof', note }; await shoot?.('on the roof');
     }
+    if (upOnly) return { ok: true, note };
     { const sw = await ev(() => { const T = window.__T74, P = T.player.pos, S = (T.sim?.agentStates ?? []).filter((q) => /^sweep/.test(q.id)); if (!S.length) return null; const x = S.reduce((v, q) => v + q.x, 0) / S.length, z = S.reduce((v, q) => v + q.z, 0) / S.length, d = Math.hypot(x - P.x, z - P.z); T.orbit.yaw = Math.atan2(-(x - P.x), -(z - P.z)); T.orbit.pitch = -Math.atan2(P.y + 1.6, d); return { n: S.length, d: Math.round(d) }; }); note += sw && !sw.__err ? `the sweep below: ${sw.n} people, ${sw.d} m off; ` : 'NO SWEEP below; '; await shoot?.('the sweep from the roof'); }
     // step by step towards the shaft, W tapped: at eight frames a second one held press is two meters, and at a jog he is over without a leap (f2)
     const inch = async (ux, uz, until, n = 60) => { const along = async () => { const q = await where(); return { v: (q.x - gap.a[0]) * ux + (q.z - gap.a[2]) * uz, y: q.y }; }; let q = await along(); for (let i = 0; i < n && q.v < until && q.y > gap.a[1] - 0.5; i++) { await ev(([x, z]) => { window.__T74.orbit.yaw = Math.atan2(-x, -z); }, [ux, uz]); await p.keyboard.down('KeyW'); await sleep(q.v < -1.2 ? 160 : 40); await p.keyboard.up('KeyW'); await sleep(350); q = await along(); } return q; };
