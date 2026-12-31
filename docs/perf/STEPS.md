@@ -37,6 +37,19 @@ Half of them move by 0.6 points or less. Main thread figures are not touched. Vo
 | the same in rain | -21.4% | -21.4% (-24.3 to -19.8) |
 | 9bcaf1b92 against 044040817 | -14.1% | -10.9% (-20.3 to 1.6) |
 
+## First readings on High (12-31): one start a side, enough to join, not a verdict
+Rule (oversight, 12-31): a step joins if frame and main thread are both under +5% in one start; the verdict comes per KIT with three fresh starts.
+Base: d4fec54a6, the integration commit both branches grew from; rooms fix on both sides; `look=hdr&gi=1`, clear, standing. First frames of blocks left out.
+
+| step | place | frame | main thread | draws | triangles | joins |
+|---|---|---|---|---|---|---|
+| vegetation 99fe83c69, 18:00 | both, 8 visits | **+3.8%** | **+4.9%** | +1.3% | +6.2% | **yes, just** |
+| | park (88, -160) | +3.2%, 2841 -> 2931 ms | +6.6%, 27.2 -> 29.0 ms | 374 -> 379 | 2.76 -> 3.03 M | |
+| | Fifth, W 23rd | +4.5%, 2608 -> 2726 ms | +3.2%, 31.3 -> 32.3 ms | 432 -> 438 | 2.63 -> 2.66 M | |
+
+Cars and people about equal (8 and 9 cars, 46 and 42 people in the park; 29 and 28, 113 and 119 at W 23rd). No room is near either place. Scene complete in all blocks.
+Not measured: night, rain, Low, a walk, against KIT.
+
 ## High with the same rooms on both sides (12-31)
 Every side carries sim's fix for lost rooms (fd8cf0e7c), added on the test machine. `look=hdr&gi=1`, clear, day and night, standing, one start a side.
 Software rendering: compare, never read as a frame rate. Ranges are 95%.
