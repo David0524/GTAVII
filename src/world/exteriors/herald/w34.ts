@@ -4,6 +4,7 @@ import type { BuildingSpec, FaceSpec, FloorSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { ENAMEL, rowSpec, type RowPrev } from '../rowKit';
 import { fins112, REAL34, split } from './real34';
+import { MORE34 } from './more34';
 import { WALLS34 } from './walls34';
 import { W34_FRONTS } from './w34Fronts';
 
@@ -39,7 +40,7 @@ const slab = STEPS.map(([gameId, x0, x1, z0, z1, from, to]): BuildingSpec => {
 });
 
 /** the fronts with a photograph of their own (real34.ts); the rest as the row kit draws them */
-const FRONTS34 = { ...REAL34, ...WALLS34 };
+const FRONTS34 = { ...REAL34, ...WALLS34, ...MORE34 };
 const parts = [...rows.flatMap((r) => (FRONTS34[r.gameId!] ? split(r, FRONTS34[r.gameId!]) : [r])), ...slab.flatMap((r) => split(r, fins112(r.floors[0].kind === 'shop')))];
 export const W34: Record<string, BuildingSpec> = Object.fromEntries(parts.map((s) => [s.id, s]));
 const both = (ids: string[]) => ids.flatMap((id) => [id, `${id}_up`, `${id}_low`].filter((q) => W34[q]));
