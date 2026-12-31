@@ -3,6 +3,16 @@
 Source of truth for the sim workstream (brief: `docs/briefs/SIM_BRIEF.md`). Read it first; update it last.
 
 
+## Nobody stands waiting for the other (31 Dec)
+
+Three ways two parties could stand nose to nose for a minute, all found by seeds 23 and 99:
+
+- **A radio car going the wrong way round a queue** came back into line before it had passed the first car at the light, and each waited for the other. It now comes back past the stop line. Flatiron, seed 23: first unit after 32 s instead of 105 s.
+- **People on a crosswalk in front of a car leaning on its horn** ran for the farther end, across its bumper, and stood there against it. They now leave by the near side. The fleeing car stood still up to 59 s on seed 99 and 46 s on seed 64; now 4.5 and 2.9 s.
+- **A walker behind someone planted on the sidewalk next to a mailbox**: the way round the one led back to the other, and he walked on the spot. If the first side is taken he goes by the other. Held 3.8 s instead of 8.7 on seed 99.
+
+Against GTA V, VI and RDR2: in GTA V drivers and walkers do lock up like this and are quietly removed out of sight; here they have to solve it, because the player may be watching.
+
 ## Feet at the curb, and rooms before the street (31 Dec)
 
 - People stepped down to the roadway a fixed 0.9 m from a crosswalk's end, while the drawn curb stands about 2 m in, so for a step they stood sunk in the sidewalk. `lanes.bin` now holds the drawn curb for each end of all 611 crosswalks, every 10 cm across, and people step where it is. tests/curbStep.test.ts walks all 1,222 ends in 5 cm steps at nine places across: none off the ground (before: all 1,222 somewhere across their width). Within 7 cm of the curb line itself the test does not judge.
