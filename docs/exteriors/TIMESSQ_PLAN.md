@@ -46,7 +46,7 @@ Share of the picture, eye 1.65 m, three views at each street, sky and street are
 - Film, record and stage boards are painted pictures (`timessq/art.ts`), each after narrative's line on its look; people turn their backs or hats to the street. Look at one alone: `tools/exteriors/timessq_boards.ts`.
 - A board's paint has a mark of its own in the shared 'globe' (9700, `../nodes.ts`): by day it is plain paint, after dusk it gives back the lamps' light. `lamp.gain` in signs.ts sets how much for the whole square (1.6; without lamps six tenths of that).
 - The paint shows brush strokes, faded sheets and rain streaks (nodes.ts), hands, limbs and heads are modeled light to dark (`form` and `tube` in art.ts), every picture has joints and rust. Real painted pictures are asked for in TIMESSQ_BOARD_ART.md.
-- The two pedestals on Duffy Square: courses of dressed granite, a panel and a plaque with neutral words (no real person's name), lit by the signs. The real inscriptions are not copied.
+- The two pedestals on Duffy Square: courses of dressed granite, a panel and a plaque with neutral words (no real person's name), lit by the signs. The figures are our own: poses, hats and hands are not those of the real monuments (tools/exteriors/duffy.py). The real inscriptions are not copied.
 - Neon in red, green, blue and pink; seven letter styles, thick letters, colors sprayed one into the other; running lamps on marquees and the clothier's belt; the whisky and clothing scripts write themselves.
 - The Strand building, the furniture house and 1600 Broadway follow research 2's comparison (BUILT_VS_EVIDENCE.md, part 7): `timessq/north.ts`.
 - The signs' light on street and sidewalk is worked out ahead (`tools/exteriors/timessq_street.ts`) until the light bake holds these signs; then set SIGNS_BAKED in nodes.ts.
@@ -54,8 +54,9 @@ Share of the picture, eye 1.65 m, three views at each street, sky and street are
 ## Known faults
 - Real roadway, curbs and lamps past z = -1874 are on streets' branch and come with integration; seen here only in a test build.
 - No cars and walkers past z = -1874 until sim extends its streets.
-- The walls round the boards do not answer to them yet: that needs the light bake.
-- Manhole covers stay dark inside the signs' light on the road.
+- The wall right round a board and over the three big marquees takes a soft glow of its color (`spill` in west46.ts); walls farther off wait for the light bake.
+- Manhole covers stay a little dark inside the signs' light on the road.
+- Moving from W 45th to 43rd (or W 46th to 45th), a finished set of far fronts is not handed over for a long time and everything is drawn twice; the log is with loading and perf (tools/exteriors/timessq_loadlog.ts). It shows on the build before Times Square too.
 - What the invented boards show, the sizes of the Strand's and the furniture house's boards, the ticket booth's frame and the spots on Duffy Square are by eye.
 - The Strand's roof board is known from 1978 and 1979 only.
 - The police trailer before the clothier's block is missing until the island there is settled with streets.
