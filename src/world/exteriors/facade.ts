@@ -1389,7 +1389,7 @@ export function bayKinds(spec: BuildingSpec, fI: number, live: BayEntry[] | null
   const face = spec.faces[fI], L = Math.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1]), e = shopEdges(face, L), salt = ((Array.from(`${spec.id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
   let prev = 0; const had: number[] = [];
   return Array.from({ length: e.length - 1 }, (_, b) => {
-    const known = live?.[b]?.kindId ?? SIGN_KINDS[`${spec.id}:${fI}:${b}`] ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || undefined) /* the room that is really there */ ?? face.doors?.find((d) => d.s >= e[b] && d.s < e[b + 1])?.kindId ?? (kindOfSign(face.dress?.[b]?.trade ?? '') || undefined) ?? face.shopKind ?? (SIGN_KINDS[`${spec.id}:${fI}:${b}`] || SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
+    const known = live?.[b]?.kindId ?? (face.doors?.some((d) => d.s >= e[b] && d.s < e[b + 1] && d.kindId === 13) ? 13 : undefined) /* the house's own entrance hall */ ?? SIGN_KINDS[`${spec.id}:${fI}:${b}`] ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || undefined) /* the room that is really there */ ?? face.doors?.find((d) => d.s >= e[b] && d.s < e[b + 1])?.kindId ?? (kindOfSign(face.dress?.[b]?.trade ?? '') || undefined) ?? face.shopKind ?? (SIGN_KINDS[`${spec.id}:${fI}:${b}`] || SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
     prev = face.trade ?? (known || face.dress?.[b]?.kind || kindOfSign(face.dress?.[b]?.trade ?? '') || madeUpKind((b * 0.618 + salt) % 1, prev, had)); had.push(prev); return prev;
   });
 }
