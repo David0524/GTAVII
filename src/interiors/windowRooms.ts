@@ -180,7 +180,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
   /** py of the bottom of the glass (default 0): the display bed sits on it, the floor 0.55 m below */ sill?: N; /** py of the top of the glass (default 2.4): the ceiling clears it */ top?: N;
   /** the sky radiance seen in the upper glass (vec3; the engine's env/sky probe); a daylight gradient if absent */ sky?: N }): N {
   return Fn(() => {
-    const { px, py, view, halfW, seed, kind, lit, daylight } = o, glassAmt = o.glass ?? float(1);
+    const { px, py, view, halfW, kind, lit, daylight } = o, /* comes interpolated: its last digits differ from pixel to pixel, and a hash near its threshold broke into speckles */ seed = floor(o.seed.mul(1009).add(0.5)).div(1009), glassAmt = o.glass ?? float(1);
     // a bay with no slice kind (0) stands in for a seeded general-store kind, so a block never repeats one hero (oversight v4)
     const k0 = floor(kind.add(0.5)), FALL = FALLBACK_KINDS, fi = floor(h1(seed.add(61)).mul(FALL.length));
     let fk: N = float(FALL[0]); for (let i = 1; i < FALL.length; i++) fk = select(fi.equal(i), float(FALL[i]), fk);
