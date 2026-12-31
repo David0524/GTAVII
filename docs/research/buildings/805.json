@@ -526,7 +526,7 @@
    "1974": "1-805-71",
    "today": "1-805-71"
   },
-  "gameId": 5598,
+  "gameId": "5597, 5598",
   "address": "120 West 30th Street",
   "name": null,
   "built": "1920 (city tax record, not checked)",
@@ -568,7 +568,7 @@
    "1974": "1-805-75",
    "today": "1-805-75"
   },
-  "gameId": 5596,
+  "gameId": "5590, 5596",
   "address": "122-128 West 30th Street",
   "name": null,
   "built": "1920 (city tax record, not checked)",
@@ -687,7 +687,7 @@
    "1974": "1-805-87",
    "today": "1-805-87"
   },
-  "gameId": 2704,
+  "gameId": "2704, 5600",
   "address": "140-142 West 30th Street",
   "name": null,
   "built": "1890 (city tax record, not checked)",
@@ -789,7 +789,7 @@
    "1974": "1-805-97",
    "today": "1-805-97"
   },
-  "gameId": "3538, 3531",
+  "gameId": "3858, 3538, 3531",
   "address": "355-359 Seventh Avenue, corner of W 30th",
   "name": null,
   "built": "1920 (city tax record, not checked)",

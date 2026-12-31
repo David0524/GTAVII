@@ -94,3 +94,31 @@ exteriors-timessq-74, 5de1fc10a (December 30). Ten views at 13:00. The boxes for
 ### Fits
 
 The whole west side W 46th to W 47th, house by house; the block W 45th to W 46th with its one long board, the flea market's marquee and the second marquee; 1579-1589 with pillars, cornice, white corner board, marquee and red roof board; 1600 Broadway with its three signs; the white board of the island and its upright sign; the white tower at W 42nd; 1489 to 1491 with board and upright signs; 1501 Broadway.
+
+## 4. The Tenderloin, W 28th to W 31st, Sixth to Seventh
+
+exteriors-tenderloin-74, 1f723cb1e (December 30, 21:24). Nine views at 13:00, and all fronts of blocks 803 to 806 checked in the code against the records. The branch still stands on the engine's older map (`MAP = 946` in map.ts); what the newer one settles is marked.
+
+### Must change, most visible first
+
+| House | Game | What is wrong | Evidence |
+|---|---|---|---|
+| **122-128 W 30th, the Varelas loft** (missions 14 to 20) | 5590 | row kit's front: gray five-floor front with bracket cornice, 36 m long. The photograph: a plain modern block of **four** floors, three long strip windows between pale bands, open ground floor | 805, C. Whether the plain front was there in 1974 is not known, so the kit's old loft is possible too; then it needs a decision, not chance |
+| **120 W 30th**, beside it | 5597 | dark red brick, single windows. Was gray-tan brick with even groups of windows between piers, seven rows, dark cornice, pale base in two parts | 805, C |
+| **355-359 Seventh, corner of W 30th** | 3858 | blue-gray painted brick with single windows on the avenue. It is one building with 3531 and 3538: **cream** terracotta, three floors, wide windows between slim piers, flat band at the top, on both streets. The number 3858 was missing in our record, our mistake, now entered | 805, C |
+| **140-142 W 30th**, west of the station house | 5600 | red brick with a fire escape beside the cream front of 2704. It was **one** pale painted front over both: rows of narrow single windows, dark cornice, the fire escape at one end | 805, C |
+| **112 W 28th** | 3810 | gray stone tower of eight floors, one bay wide, high over the flower shops. A row house of **four** floors with rough stone facing stood there, beside it a white one of four (114) where the game has two floors | 803, C. The engine holds it back because the ground under the neighbors has no outlines yet (masses/803.json) |
+| **Sixth, west side, W 30th to W 31st** | 3466 | pale stone loft of 11 floors over an iron-looking front, wrong building. Fixed by the engine's newer map; the new fronts (920135 and following) are written and wait for the switch | 806, C |
+| corner of Sixth and W 28th, northwest | none | open ground and a bare side wall. A dark brown brick corner house of at least three floors stood there, wide triple windows, brick piers, coffee shop round the corner (815-817 Sixth) | 804, B |
+
+### Small
+
+| House | Game | What | Evidence |
+|---|---|---|---|
+| 140-144 W 28th | 4031 | gray brick house of five floors; an open parking lot in the 1980s. Not certain for 1974, so it may stay | 803, C |
+| 345-353 Seventh | 5602, 5603, 5612 | the pale stone reaches about nine floors up; the report says five, then brick | 805, B |
+| 105 W 28th | 363 | three wide bays over 19 m; the photograph of 105 shows one bay between stone bands. The rest of the width was probably the next house, brown brick with green metal bands | 804, C |
+
+### Fits
+
+The station house with its towers, a very good match; the block front on Sixth with its blue-green panels; W 28th nearly house by house: 103, 107-113, 106, 108, 110, the schoolhouse with its arches, 131-133 with the arcade, 135, 139, 141 to 147; 341 Seventh and its long side on W 29th, 356 and 358 Seventh, 319-333 Seventh; the tall lofts on W 29th; the painted wall signs in kind (their words are ours).
