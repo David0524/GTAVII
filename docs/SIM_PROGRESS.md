@@ -3129,3 +3129,9 @@ walking along the glass and not in a squeeze stop. And a street that has just be
 
 *vs GTA V / VI / RDR2* (from memory, not measured). GTA V's people also walk round a car left on the sidewalk, singly, on streets with a fraction of this crowd; we know of no game where a lunch-hour stream splits
 round one and takes to the gutter. Not looked at in a browser yet.
+
+**Lines that don't push, police on foot, heaps of people (31 Dec).** Whoever comes to a theater's line and finds no room to stand gives it up and walks on, instead of standing in somebody's back (10 seeds, none closer than 45 cm). A crew held up behind a standing truck gets out there, and goes back to its car along either sidewalk. After a shot at most three crouch behind one corner; the next ones run on across the street. On ten seeds the police test passes nine; seed 101 is open: at Herald Square an officer never got back to the car (12.5 m short).
+
+**Cars at the curbs beyond the traffic map (31 Dec).** W 20th, W 21st, the next blocks east, west and north had no parked cars, because the traffic map ends before them (its south edge is z 92). `npm run data:edgeparking` measures their curbs on the drawn road into `public/data/edgeparking.json` (about 6,000 places, 30 KB); `src/sim/edgeParking.ts` fills seven of ten by day. They come out of `sim.parkedCars()` with `lane: -1`; nothing drives or walks there. The place behind an 8 m truck now stays empty: before, its bumper stood inside the next car, on the map's own curbs too. `tests/edgeParking.test.ts` checks every car: on the road, none inside another.
+
+*Beside GTA V / VI / RDR2 (from memory, not measured):* GTA V parks cars all over the map, but fewer than a real New York curb of 1974 would hold; our two in three is nearer the photos. Its parked cars can all be driven; so should these, through the same call (not tried in the browser yet).

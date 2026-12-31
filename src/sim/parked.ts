@@ -26,15 +26,17 @@ interface LaneSlots { side: 1 | -1; slots: Slot[]; bucket: number; occ: Uint8Arr
 
 const CAR_PITCH = 6.3, TRUCK_PITCH = 8.7, END_CLEAR = 8;
 /** the kerb line from a slot's centre (measured over the map: road polygon edge 1.20 m, p10-p90 1.20-1.25) */
-const KERB_FROM_SLOT = 1.2;
+export const KERB_FROM_SLOT = 1.2;
 /** share of the one-way avenues' right-kerb slots with a truck loading through the business day */
 const LOADING_FILL = 0.6;
-const CLASSES: [VehicleClass, number, number, number][] = [ // class, weight, len, wid
+export const CLASSES: [VehicleClass, number, number, number][] = [ // class, weight, len, wid
   ['sedan', 0.34, 5.4, 2.0], ['hardtop', 0.22, 5.3, 2.0], ['compact', 0.15, 4.6, 1.8], ['wagon', 0.12, 5.6, 2.0],
   ['taxi', 0.04, 5.3, 2.0], ['step_van', 0.05, 6.5, 2.3], ['box_truck', 0.04, 8.0, 2.5], ['motorcycle', 0.04, 2.2, 0.8],
 ];
 const tmp = [0, 0, 0, 0];
-function hash(a: number, b: number) { let h = (Math.imul(a | 0, 2246822519) ^ Math.imul(b | 0, 3266489917)) >>> 0; h = Math.imul(h ^ (h >>> 15), 668265263) >>> 0; return (h ^ (h >>> 13)) >>> 0; }
+/** room between two parked bumpers with their middles `pitch` apart */
+export const bumpersApart = (a: number, b: number, pitch: number) => (a + b) / 2 <= pitch - 0.2;
+export function hash(a: number, b: number) { let h = (Math.imul(a | 0, 2246822519) ^ Math.imul(b | 0, 3266489917)) >>> 0; h = Math.imul(h ^ (h >>> 15), 668265263) >>> 0; return (h ^ (h >>> 13)) >>> 0; }
 
 /** clear parking lane either side of something standing in it (weather's steam stacks) */
 const BLOCK_CLEAR = 4;
@@ -114,8 +116,8 @@ export class ParkedCars {
       const h = hash(l * 131 + k + (side < 0 ? 7919 : 0), 7741);
       let r = (h % 10000) / 10000, ci = 0;
       for (; ci < CLASSES.length - 1; ci++) { if (r < CLASSES[ci][1]) break; r -= CLASSES[ci][1]; }
-      const [vclass, , cl, cw] = CLASSES[ci];
       const prev = slots[slots.length - 1];
+      const [vclass, , cl, cw] = CLASSES[ci];
       const variant = this.variety ? this.variety(vclass, hash(h, 31) & 0x3fffffff, prev ? [[prev.vclass, prev.variant]] : []) : hash(h, 31) & 0x3fffffff;
       slots.push({ s, x, z, yaw: Math.atan2(-tmp[2], -tmp[3]), vclass, variant, len: cl, wid: cw, h, stand: false, loading: false, swap: false, base: undefined, place: undefined, hall: false });
     }
@@ -164,6 +166,8 @@ export class ParkedCars {
           }
         }
       });
+      // (an 8 m truck takes more than one place: the one behind it stays empty)
+      for (let i = 1; i < ls.slots.length; i++) if (ls.occ[i] && ls.occ[i - 1] && !bumpersApart(ls.slots[i - 1].len, ls.slots[i].len, hyp(ls.slots[i].x - ls.slots[i - 1].x, ls.slots[i].z - ls.slots[i - 1].z))) ls.occ[i] = 0;
     }
     return ks;
   }

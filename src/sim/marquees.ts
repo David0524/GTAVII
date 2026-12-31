@@ -121,7 +121,7 @@ export class Marquees {
         k++; let p = this.ped(s);
         if (s.ped >= 0 && !p) { this.held.delete(s.ped); s.ped = -1; }
         if (p) {
-          if (p.state === 'free' && p.then === '') { reproject(S, p, 3); this.stand(p, s); } // (just arrived)
+          if (p.state === 'free' && p.then === '') { reproject(S, p, 3); if (this.full(H, s, p)) { this.off(p, s); p.state = 'walk'; p.faceYaw = undefined; p = null; } else this.stand(p, s); } // (just arrived; no room to stand: they think better of it and walk on)
           else if (!(p.state === 'act' && p.actName === s.act) && !(p.state === 'free' && p.then === 'marquee')) { this.held.delete(p.id); s.ped = -1; s.free = S.t + 5; p = null; } // (ran, bumped off, sent elsewhere)
           else if (!on || (s.line < 0 && S.t > s.until)) { this.off(p, s); p = null; }
           else if (p.state === 'act' && S.t > s.free && hyp(p.x - s.x, p.z - s.z) > (s.line >= 0 ? 0.16 : 0.3)) { if (S.t - (this.tries.get(p.id) ?? S.t) > 12) { this.tries.delete(p.id); this.off(p, s); p = null; } else { if (!this.tries.has(p.id)) this.tries.set(p.id, S.t); s.free = S.t + 0.7; goFree(p, s.x, s.z, 'marquee'); } } // (stopped short in the crush: on to the place itself, and on their way if there's no getting to it)
@@ -136,6 +136,8 @@ export class Marquees {
       if (on) this.serve(H);
     }
   }
+  /** someone of this house already stands where they've come to a stop */
+  private full(H: House, s: Spot, p: Ped): boolean { for (const q of H.spots) if (q !== s && q.ped >= 0) { const o = this.ped(q); if (o && o.state === 'act' && hyp(o.x - p.x, o.z - p.z) < 0.5) return true; } return false; }
   private stand(p: Ped, s: Spot) { const lone = s.pair >= 0; p.state = 'act'; p.actName = s.act; p.actPrev = 'walk'; p.timer = Infinity; p.v = 0; p.faceYaw = s.yaw + (lone ? 0 : ((p.id % 7) - 3) * 0.05); }
   private off(p: Ped, s: Spot) { this.held.delete(p.id); s.ped = -1; s.free = this.S.t + 4 + (p.id % 11); if (p.state === 'act') { p.actName = ''; p.state = 'walk'; p.faceYaw = undefined; } else if (p.then === 'marquee') { reproject(this.S, p, 3); p.state = 'walk'; p.then = ''; } }
   private take(H: House, s: Spot, p: Ped, there: boolean) {

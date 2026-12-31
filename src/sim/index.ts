@@ -4,6 +4,7 @@
  *
  * Integration contract (docs/briefs/SIM_BRIEF.md). Extensions are optional fields/methods only.
  */
+import { EdgeParking } from './edgeParking';
 import { carCircles, StandingFromActors, walkBlocks, type StandingCar } from './standingCars';
 import { ArchetypeRegistry, AreaResolver, BUILTIN_ARCHETYPES, type ArchetypeDef } from './archetypes';
 import { Rng, sampleAt, projectOnPoly, hyp, empty } from './geom';
@@ -212,6 +213,11 @@ export class Simulation {
       const ab = this.opts.fetchBinary ? await this.opts.fetchBinary('parks.json') : await fetch(base + 'parks.json').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
       this.setBenches(JSON.parse(new TextDecoder().decode(ab)).benches ?? []);
     } catch { /* no parks data: empty benches */ }
+    // cars along the streets just past the map's edge (tools/pipeline/edgeParking.ts). Optional
+    try {
+      const ab = this.opts.fetchBinary ? await this.opts.fetchBinary('edgeparking.json') : await fetch(base + 'edgeparking.json').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+      this.edgeParked = new EdgeParking(JSON.parse(new TextDecoder().decode(ab)), this.edgeVariety);
+    } catch { /* bare curbs out there */ }
     // shop bays (interiors' slice_bays.json: id, x, z, unit, door): windowShop events carry the bay and the unit
     // behind it. Optional (setShopBays can also feed them)
     try {
@@ -817,7 +823,8 @@ export class Simulation {
    * the alternate-side cleaning window), so refresh when the focus moves ~100 m or on the quarter hour.
    * Fields: x, z, yaw (heading = (-sin, -cos)), vclass, variant, len, wid (+ lane, s, side for debugging).
    */
-  parkedCars(x: number, z: number, r: number): ParkedCar[] { return this.parked.near(x, z, r); }
+  parkedCars(x: number, z: number, r: number): ParkedCar[] { const out = this.parked.near(x, z, r); this.edgeParked?.near(x, z, r, this.core.minute, this.parking.dow, out); return out; }
+  /** the curbs just beyond the traffic map (lane -1) */ private edgeParked: EdgeParking | null = null;
   /** Vehicles' cart physics: a cart came to rest somewhere else after a shove (call once it settles). */
   vendorCartMoved(vendorId: string, x: number, z: number, yaw: number): boolean { return this.vendors.cartMoved(vendorId, x, z, yaw); }
   /** Quest dressing on a vendor's view (vehicles' VendorDressing; foreshadow states). `variant` overrides the brand pick; null clears. */
@@ -1125,7 +1132,8 @@ export class Simulation {
    * `sim.setParkedVariety(distinctVariant)`. Parked variants are recomputed. (Not callable on a remote sim: wire it in
    * the worker entry instead, which can import it.)
    */
-  setParkedVariety(fn: ((vclass: any, variant: number, neighbours: readonly (readonly [any, number])[]) => number) | null) { this.parked.setVariety(fn); }
+  setParkedVariety(fn: ((vclass: any, variant: number, neighbours: readonly (readonly [any, number])[]) => number) | null) { this.parked.setVariety(fn); this.edgeParked?.setVariety(fn); this.edgeVariety = fn; }
+  private edgeVariety: Parameters<EdgeParking['setVariety']>[0] = null;
   /** Ped id of a scripted agent by its script id (-1 if gone). */
   scriptedPed(id: string): number { const pid = this.scripted.get(id); const p = pid !== undefined ? this.core.pedById.get(pid) : undefined; return p && p.alive ? p.id : -1; }
   private scripted = new Map<string, number>();
