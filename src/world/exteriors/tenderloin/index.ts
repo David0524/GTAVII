@@ -91,7 +91,7 @@ const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 2, wall: 'terracot
 const TOWERS = [...TENDERLOIN_SETBACKS, CLINTON, ...TOWERS_778], STACKED = new Set(TOWERS.flatMap((q) => q.parts));
 for (const d of TOWERS) {
   const own = TENDERLOIN_FRONTS.filter((q) => d.parts.includes(q.id)), front: RowFront = { ...own.find((q) => q.id === d.id)!, faces: own.flatMap((q) => q.faces) }, { specs } = setbackSpecs(d, front, STYLE[d.id] ?? STYLE_778[d.id]);
-  for (const p of specs) { AREA_BUILDINGS[p.id] = p;
+  for (const p of specs) { AREA_BUILDINGS[p.id] = p; if (d.id === 5163 || d.id === 2525 || d.id === 5155) { p.flushFrom = 30; p.farOn = 75; }
     // a street front cut up by courts: each wing takes the doors that lie on it
     if (d.id === 2525 && !p.lift) for (const f of p.faces) { if (f.doors?.length || f.minLod) continue; const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), tx = (f.b[0] - f.a[0]) / L, tz = (f.b[1] - f.a[1]) / L; f.doors = front.faces.flatMap((q) => { const M = Math.hypot(q[2] - q[0], q[3] - q[1]), ux = (q[2] - q[0]) / M, uz = (q[3] - q[1]) / M; return ux * tx + uz * tz < 0.99 ? [] : q[4].map((v) => ({ s: (q[0] + ux * v[0] - f.a[0]) * tx + (q[1] + uz * v[0] - f.a[1]) * tz, w: Math.max(0.95, v[1]), kindId: v[2] || undefined, off: Math.abs((q[0] - f.a[0]) * -tz + (q[1] - f.a[1]) * tx) })).filter((v) => v.off < 0.6 && v.s > 0.6 && v.s < L - 0.6).map(({ s, w, kindId }) => ({ s: +s.toFixed(2), w, kindId })); }); }
     entrances(p); if (d.id === 5155) p.tint = { ...p.tint, brick: [1.1, 1.28, 1.22] }; /* tan brick: seen behind 1261 Broadway in its 2026 photograph */ } AREA_GROUPS[`t_sb${d.id}`] = specs.map((p) => p.id);

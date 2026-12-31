@@ -162,6 +162,10 @@ export interface BuildingSpec {
   keepFar?: boolean;
   /** the area hangs its own names: none of the kit's painted stock boards */
   ownBoards?: boolean;
+  /** High: storeys over this (m) are drawn flush, as from afar (60); lower for a tower with hundreds of windows, whose upper half is most of a view's weight */
+  flushFrom?: number;
+  /** draws its far version from this distance (m) instead of 90 */
+  farOn?: number;
   /** Ultra: real sashes on windows whose sill is lower than this, m over the street (11) */
   sashTo?: number;
   /** and a floodlit layer ('flood'): lit surfaces standing a little proud of the walls, shown after dusk only when the host says so */
@@ -1110,7 +1114,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const cant = f.oriel && spec.orielCant ? spec.orielCant : 0;
       if (cant) for (const b of face.oriels ?? []) { const own = hs.findIndex((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]); if (own < 0) continue; const w = Math.min(1.5, edges[b + 1] - edges[b] - 0.5 - 2 * cant - 0.5), c = centers[b]; hs.splice(own, hs.filter((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]).length, { s0: c - w / 2, s1: c + w / 2, y0: sill, y1: head, arch: false }); }
       topHoles = hs;
-      LOD = faceLod === 1 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > FLUSH_Y ? 2 : faceLod;
+      LOD = faceLod === 1 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > (spec.flushFrom ?? FLUSH_Y) ? 2 : faceLod;
       const WM: MatKey = f.mat ?? 'brick'; WALL = WM; HIGH = LOD < 2 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > HIGH_Y; RELIEF = !!opts.relief && (spec.base ?? 0) + (spec.lift ?? 0) + y0 < 16; // (higher up a reveal's own shadow is under a pixel or two from the street)
       const use = spec.use ?? useOf(spec.name, spec.floors.length, spec.crown), dress = (col: number): WinDress => ({ life: spec.floors[0].kind !== 'shop' && spec.floors.length < 3 ? undefined : windowLife(`${spec.id}:${spec.faces.indexOf(face)}`, use, fi, col), lit: rand() < (spec.lit?.[fi] ?? 0.21), seed: rand(), blind: rand() < 0.55 ? 0.15 + rand() * 0.75 : 0, ac: fi >= 2 && rand() < 0.26, streak: rand() < 0.68 ? 0.12 + rand() ** 1.7 * 0.95 : 0, floor: fi });
       // oriel bays: their openings move out onto the oriel's front; the main wall behind is solid
