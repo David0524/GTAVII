@@ -277,7 +277,7 @@ test('in his shop doorway: in the opening of that room\'s own street door, facin
 test('who is drawn to a lamp at night, over the whole story: only people who are not tied to a car, a door, a telephone or the player', () => {
   const S = (JSON.parse(fs.readFileSync('content/scene_staging.json', 'utf8')) as { scenes: { number?: number; objective: string; place?: string; mode?: string; cutscene?: string; car?: unknown; people?: { spot?: string }[] }[] }).scenes;
   const free = S.filter((e) => e.number && !e.place?.startsWith('interior.') && e.people?.length && e.mode !== 'voice' && !e.cutscene && e.people.every((p) => !!p.spot && !TIED.test(p.spot))).map((e) => `M${e.number} ${e.objective}`);
-  assert.deepEqual(free, ['M3 o5', 'M3 o8', 'M4 o7', 'M9 o2', 'M13 o2']);
+  assert.deepEqual(free, ['M3 o5', 'M3 o8', 'M4 o7', 'M9 o2', 'M13 o2', 'M15 o6']);
 });
 
 test('a place made for just this scene comes before the chair with his name on it (M6: Marcus at the service door, not in the back room)', async () => {

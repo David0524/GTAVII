@@ -97,7 +97,7 @@ import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createCastStage, eyesOver, talkerOf, type StageBody } from './engine/CastStage';
 import { streetSpots } from './engine/streetSpot';
-import { isTelephone, onTheLine } from './engine/onTheLine';
+import { isTelephone, onTheLine, RECEIVER } from './engine/onTheLine';
 import { RoomTalk } from './engine/RoomTalk';
 import { AfterTalk } from './engine/AfterTalk';
 import { ShopTalk, isStaff, type Bark, type Look } from './engine/ShopTalk';
@@ -2261,8 +2261,6 @@ async function main() {
     if (!call.at || call.who) return;
     if ((call.t += dt) > 0.3 && !player.guided) { const w = body as unknown as Caller; call.who = w; w.act?.('phone'); w.attachProp?.('phone_handset', 'hand_r', RECEIVER.at, RECEIVER.turn); }
   };
-  /** the receiver in his fist, one end at the ear and the other at the mouth in the 'phone' act (measured on the body, tests/phoneCall.test.ts) */
-  const RECEIVER = { at: [0.022, 0.045, -0.012], turn: [0.3, -0.9, 0.7] } as const;
   /** where somebody of the story stands, whoever has him: the stage, at the player's side, or the sim (a man who has just been caught) */
   const whereIs = (who: string): { x: number; y: number; z: number } | null => {
     const w = castStage.where(who) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position; if (w) return w;

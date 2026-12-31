@@ -3,14 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { arrivalYaw, phoneSide } from '../src/engine/sceneFrame';
-import { isTelephone, onTheLine } from '../src/engine/onTheLine';
+import { isTelephone, onTheLine, RECEIVER } from '../src/engine/onTheLine';
 
 test('the receiver: one end at the ear, the other at the mouth, in his fist', async () => {
   const THREE = await import('three/webgpu'); THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
   const { BodyModel } = await import('../src/characters/body/BodyModel'), { AnimLibrary } = await import('../src/characters/anim/AnimLibrary'), { registerAuthored } = await import('../src/characters/anim/authored');
   const { Character } = await import('../src/characters/Character'), { formatReady } = await import('../src/characters/format'); await formatReady();
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-  const m = /const RECEIVER = \{ at: (\[[^\]]+\]), turn: (\[[^\]]+\])/.exec(fs.readFileSync('src/main.ts', 'utf8'))!, at = JSON.parse(m[1]), turn = JSON.parse(m[2]);
+  const at = RECEIVER.at, turn = RECEIVER.turn;
   const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib); const model = new BodyModel(rd('public/characters/body.bin'));
   for (const seed of [14, 33, 101]) {
     const c = new Character(model, lib, { seed }, { lod: 1 } as never), world = new THREE.Scene(); world.add(c.object); c.setGround((() => ({ y: 0 })) as never); c.act('phone');
