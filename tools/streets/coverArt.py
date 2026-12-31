@@ -173,3 +173,7 @@ save('24_lane_wheel', np.zeros_like(r), np.clip(0.134 + 0.005 * fine_ + 0.004 * 
 u25 = lambda lo, hi, s: (lambda q: q / q.std())(np.fft.ifft(np.fft.fft(rng.normal(size=M)) * np.where((np.abs(np.fft.fftfreq(M) * M) >= lo) & (np.abs(np.fft.fftfreq(M) * M) < hi), np.maximum(np.abs(np.fft.fftfreq(M) * M), 1) ** -s, 0)).real)[None, :]
 up_, dn_ = 0.25 + 0.03 * u25(2, 40, .6), 0.25 + 0.03 * u25(2, 40, .6); q25 = np.where(cy > 0, cy / up_, -cy / dn_); dome = np.sqrt(np.clip(1 - q25 ** 2, 0, 1)); thin_ = np.clip(0.8 + 0.25 * u25(1, 9, .4), 0.35, 1)
 save('25_tar_bead', dome * thin_ + 0.05 * field(60, 0.3) * dome, np.clip(0.075 + 0.02 * dome + 0.012 * field(40, 0.4), 0.03, 0.14), st(1.06, 0.9, q25) * np.clip(thin_ + 0.25, 0, 1), 0.16, 0.0045, 0.8)
+
+# 26 the ring of newer asphalt round a cover, 1.5 times as wide as the cover: cut out by hand, so ragged outside, sunk toward the iron, tar where the two meet
+out_ = 0.452 + 0.012 * wob / 0.036 + 0.006 * field(9, 1.0); ins = st(0.0, 0.010, out_ - r)
+save('26_collar', st(0.33, 0.45, r), np.clip(0.30 + 0.01 * wear + 0.01 * grit - 0.22 * st(0.352, 0.338, r + 0.004 * field(6, 1.0)) - 0.17 * st(0.0, 0.012, out_ - r) * st(0.02, 0.008, out_ - r), 0.04, 1), ins * 0.94, 1.26, 0.012, 1.0)

@@ -25,8 +25,8 @@ export interface Mark { x: number; z: number; kind: 'hydrant' | 'busstop' | 'bag
 export interface DecalArrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; decal: Float32Array; index: Uint32Array }
 export interface Dressing { curb: MeshArrays; decals: DecalArrays; counts: Record<string, number>; /** the manhole covers, x, z pairs in world meters (streets/covers.ts) */ covers: Float32Array }
 /** cover pictures, in the order of tools/streets/coverArt.py */
-export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18, tire: 19, drift: 20, cloth: 21, handbills: 22, laneOil: 23, laneWheel: 24, bead: 25 } as const;
-export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves', '19_tire', '20_drift', '21_cloth', '22_handbills', '23_lane_oil', '24_lane_wheel', '25_tar_bead'];
+export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18, tire: 19, drift: 20, cloth: 21, handbills: 22, laneOil: 23, laneWheel: 24, bead: 25, collar: 26 } as const;
+export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves', '19_tire', '20_drift', '21_cloth', '22_handbills', '23_lane_oil', '24_lane_wheel', '25_tar_bead', '26_collar'];
 /** facade.x of the curbstones in the ground material: y meters along its stone plus ten times a random number, z meters round the profile from the back of the top, w the stone's own number, over 0.95 a cement repair, < 0 steel-nosed */
 export const CURB_STONE = 11;
 export const CURB_TOP = 0.17;
@@ -144,7 +144,7 @@ function curbs(data: ChunkData, half: number, hf: HeightFn, ox: number, oz: numb
   return { position: new Float32Array(p), normal: new Float32Array(nn), color: new Float32Array(0), index: new Uint32Array(idx), facade: new Float32Array(f) };
 }
 
-const IRON: RGB = [1, 0.95, 0.9], TAR: RGB = [0.44, 0.42, 0.405];
+const IRON: RGB = [1, 0.95, 0.9];
 /** subways under the avenues in 1974 whose vents open in the sidewalk */
 const SUBWAY = /^(Broadway|6th Avenue|7th Avenue|8th Avenue|Lexington Avenue|Park Avenue South)$/;
 
@@ -202,11 +202,47 @@ const inside = (x: number, z: number) => inRing(x, z, P);
     for (const [ax, az, bx, bz] of q.strips) { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, n = Math.round(L / 1.1); for (let k = 0; k < n; k++) { const t = ((k + 0.5) * L) / n, X = ax + ux * t, Z = az + uz * t; if (mine(X - ox, Z - oz) && inside(X, Z) && open(X - ox, Z - oz)) lay(X - ox, Z - oz, ux, uz, L / n + 0.004, 0.2, 0.3 + R() * 0.08, LIFT * 0.22); } } }
   D.base = roadBase;
 
+  const met: [number, number][] = [], tarred = (x: number, z: number, ux: number, uz: number, l: number, w: number, rgb: RGB) => D.rect(x, z, ux, uz, [[-l / 2, 0.35], [l / 2, 0.65]], [[-w / 2, 0.4], [w / 2, 0.6]], LIFT * 0.75, rgb, LAYER.patchSawn, 0.06); // the middle of a picture without its edges; old tar is dull
+  // tar poured along a cut: `along` gives the cut's place at u meters, (sx, sz) is across it; points every `S` meters, the same from whichever piece they are asked for
+  const pour = (along: (u: number) => V2, u0: number, u1: number, sx: number, sz: number, k: number, S = 0.2) => {
+      const at = (f: number, m: number) => { const i = Math.floor(f), t = f - i, q = (n: number) => { const h = Math.sin(n * 127.1 + (k * 7 + m) * 311.7 + (k + m) * 7.3) * 43758.5; return h - Math.floor(h); }, e = t * t * (3 - 2 * t); return q(i) * (1 - e) + q(i + 1) * e; };
+      const cuts = [u0]; for (let i = Math.floor(u0 / S) + 1; i * S < u1 - 0.02; i++) if (i * S > u0 + 0.02) cuts.push(i * S); cuts.push(u1);
+      const half = (u: number) => 0.01 + 0.03 * at(u / 0.55, 1) ** 1.4 * (0.45 + 0.55 * at(u / 2.6, 2)) + 0.012 * at(u / 0.23, 5), P = (u: number, d: number): V2 => { const [X, Z] = along(u), o = d + (at(u / 1.1, 3) - 0.5) * 0.022; return [X + sx * o, Z + sz * o]; };
+      for (let i = 1; i < cuts.length; i++) { const a = cuts[i - 1], b = cuts[i], um = (a + b) / 2, gone = at(um / 1.7, 4) < 0.2, ha = half(a), hb = half(b), v = 0.095 + 0.035 * at(um / 0.8, 6);
+        if (gone) { const [X, Z] = P(um, 0); tarred(X, Z, sz, -sx, b - a + 0.02, 0.009, [0.17, 0.167, 0.16]); }
+        else D.quad([P(a, -ha), P(b, -hb), P(b, hb), P(a, ha)], [[0.35, 0.4], [0.65, 0.4], [0.65, 0.6], [0.35, 0.6]], LIFT * 0.75, [v, v * 0.98, v * 0.94], LAYER.patchSawn, Math.atan2(-sx, sz), 0.06, 0); }
+    };
+  // cracks run full of tar here and there (their own dice below)
+  const sealer = (R: () => number, under: (x: number, z: number) => boolean = () => false, STEP = 0.17) => (x: number, z: number, g0: number, len: number): [number, number, number][] => { const path: [number, number, number][] = [];
+      let g = g0, sway = 0; const at = (f: number, k: number) => { const i = Math.floor(f), t = f - i, q = (n: number) => { const h = Math.sin(n * 127.1 + k * 311.7 + Math.round((x0 + z0) * 10) * 7.3) * 43758.5; return h - Math.floor(h); }, e = t * t * (3 - 2 * t); return q(i) * (1 - e) + q(i + 1) * e; }, x0 = x + ox, z0 = z + oz;
+      for (let s = 0; s < len; s += STEP) {
+        sway = sway * 0.82 + (R() - 0.5) * 0.36; g = g0 + sway + (R() - 0.5) * 0.35; const e = STEP, nx = x + Math.cos(g) * e, nz = z + Math.sin(g) * e, ends = Math.min(1, (len - s) / 2.2, 0.15 + s / 1.2);
+        if (mine(x, z) && road(x, z)[0] > 0.5) {
+          const jag = R(), tar = Math.min(1, Math.max(0, (at(s / 1.3, 1) - 0.42) * 6)), wide = (0.007 + 0.006 * jag + tar * (0.012 + 0.03 * at(s / 0.8, 2) ** 1.5)) * (0.35 + 0.65 * ends), dark = 0.15 + (1 - tar) * 0.045 + (1 - ends) * 0.05 + 0.02 * at(s / 0.4, 4), mx = x + Math.cos(g) * e / 2, mz = z + Math.sin(g) * e / 2;
+          if (at(s / 0.6, 3) > 0.2 + 0.12 * (1 - tar) && !under(mx, mz)) {
+            if (tar > 0.35) D.rect(mx, mz, Math.cos(g), Math.sin(g), [[-e / 2 - 0.01, (s - 0.01) / 1.2], [e / 2 + 0.01, (s + e + 0.01) / 1.2]], [[-wide, 0], [wide, 1]], LIFT * 0.76, TAR_BEAD, LAYER.bead, 0.08); // a bead that stands up from the road
+            else tarred(mx, mz, Math.cos(g), Math.sin(g), e + 0.02, wide, [dark, dark * 0.98, dark * 0.95]);
+          } counts.sealed = (counts.sealed ?? 0) + 1;
+        }
+        x = nx; z = nz; path.push([x, z, g]);
+      }
+      return path;
+  };
+  // a real cut has its seam all around, and a cover sits in a ring of newer asphalt that has sunk a little round it: every repair and every cover on the roadway gets them here
+  let ends = true; const patch0 = D.patch.bind(D), stamp0 = D.stamp.bind(D);
+  D.patch = (x, z, ux, uz, w, d, y, rgb, layer: number = LAYER.patch, stony = 1) => {
+    patch0(x, z, ux, uz, w, d, y, rgb, layer, stony); if (D.base !== 0 || layer !== LAYER.patchSawn || Math.min(w, d) < 0.5) return;
+    const id = Math.abs(Math.round((x + ox) * 13 + (z + oz) * 31)) % 997, W = w / 2 - 0.012, H = d / 2 - 0.012, at = (a: number, b: number): V2 => [x + ux * a - uz * b, z + uz * a + ux * b];
+    for (const q of [-1, 1]) pour((u) => at(u, q * H), -W, W, -uz, ux, id + q, 1.8); if (ends) for (const q of [-1, 1]) pour((u) => at(q * W, u), -H, H, -ux, -uz, id + q * 3, 1.8);
+  };
+  D.stamp = (x, z, ux, uz, w, d, y, rgb, layer, metal = 0, stony = 0) => {
+    if (D.base === 0 && (layer === LAYER.waffle || layer === LAYER.vented)) stamp0(x, z, uz, -ux, w * 1.5, w * 1.5, y - 0.001, [0.27, 0.267, 0.26], LAYER.collar, 0, 1);
+    stamp0(x, z, ux, uz, w, d, y, rgb, layer, metal, D.base === 0 && (layer === LAYER.stain || layer === LAYER.drips) ? 1 : stony);
+  };
   // ---- the roadway. Under 23rd Street's steam the covers are vented, where weather's plumes come up
   for (const v of o.vents ?? []) { const x = v.x - ox, z = v.z - oz; if (mine(x, z)) { D.stamp(x, z, 1, 0, 0.84, 0.84, LIFT + 0.004, IRON, LAYER.vented, 0.55); put('manhole', x, z, 0.6); } }
   // ---- where an avenue crosses a street: what lies under it has been dug up more often than anywhere else
   const poured: [number, number, number][] = []; // the sidewalk's poured squares: x, z, half their diagonal; never one on another
-  const met: [number, number][] = [], tarred = (x: number, z: number, ux: number, uz: number, l: number, w: number, rgb: RGB) => D.rect(x, z, ux, uz, [[-l / 2, 0.35], [l / 2, 0.65]], [[-w / 2, 0.4], [w / 2, 0.6]], LIFT * 0.75, rgb, LAYER.patchSawn, 0.3); // the middle of a picture without its edges; a little metal: tar shines
   for (const a of segs) for (const b of segs) {
     if (a.st.field || b.st.field || !/Avenue|Broadway/.test(a.st.n ?? '') || !/Street/.test(b.st.n ?? '')) continue; const det = a.ux * b.uz - a.uz * b.ux; if (Math.abs(det) < 0.4) continue;
     const t = ((b.ax - a.ax) * b.uz - (b.az - a.az) * b.ux) / det, q = ((b.ax - a.ax) * a.uz - (b.az - a.az) * a.ux) / det; if (t < -1 || t > a.L + 1 || q < -1 || q > b.L + 1) continue;
@@ -227,31 +263,9 @@ const inside = (x: number, z: number) => inRing(x, z, P);
     for (const [x, z] of GUTTER) if (Math.hypot(x - ox - cx, z - oz - cz) < 30) for (let k = 0; k < 4; k++) { const X = x - ox + (R() - 0.5) * 0.9, Z = z - oz + (R() - 0.5) * 0.9, g = Math.floor(R() * 4), t = R() * 6.28, w = 0.12 + R() * 0.05, c = PAPER[Math.floor(R() * PAPER.length)]; if (mine(X, Z) && paved(X, Z, 0.08) && !paved(X, Z, 0.75)) D.rect(X, Z, Math.cos(t), Math.sin(t), [[-w, g / 4], [w, (g + 1) / 4]], [[-w * 2, 0], [w * 2, 1]], LIFT, [c[0] * 0.85, c[1] * 0.85, c[2] * 0.82], LAYER.scraps); }
     // cracks: a ladle's line of tar on some stretches, elsewhere the bare crack, a gray hairline; one to three times as wide from place to place, broken off here and there, thin at both ends. Its
     // own dice, so that nothing else in the chunk moves
-    const seal = (x: number, z: number, g0: number, len: number) => {
-      let g = g0, sway = 0; const at = (f: number, k: number) => { const i = Math.floor(f), t = f - i, q = (n: number) => { const h = Math.sin(n * 127.1 + k * 311.7 + Math.round((x0 + z0) * 10) * 7.3) * 43758.5; return h - Math.floor(h); }, e = t * t * (3 - 2 * t); return q(i) * (1 - e) + q(i + 1) * e; }, x0 = x + ox, z0 = z + oz;
-      for (let s = 0; s < len; s += 0.17) {
-        sway = sway * 0.82 + (R() - 0.5) * 0.36; g = g0 + sway + (R() - 0.5) * 0.35; const e = 0.17, nx = x + Math.cos(g) * e, nz = z + Math.sin(g) * e, ends = Math.min(1, (len - s) / 2.2, 0.15 + s / 1.2);
-        if (mine(x, z) && paved(x, z, 0.5)) {
-          const jag = R(), tar = Math.min(1, Math.max(0, (at(s / 1.3, 1) - 0.42) * 6)), wide = (0.007 + 0.006 * jag + tar * (0.012 + 0.03 * at(s / 0.8, 2) ** 1.5)) * (0.35 + 0.65 * ends), dark = 0.15 + (1 - tar) * 0.045 + (1 - ends) * 0.05 + 0.02 * at(s / 0.4, 4), mx = x + Math.cos(g) * e / 2, mz = z + Math.sin(g) * e / 2;
-          if (at(s / 0.6, 3) > 0.2 + 0.12 * (1 - tar) && !under(mx, mz)) {
-            if (tar > 0.35) D.rect(mx, mz, Math.cos(g), Math.sin(g), [[-e / 2 - 0.01, (s - 0.01) / 1.2], [e / 2 + 0.01, (s + e + 0.01) / 1.2]], [[-wide, 0], [wide, 1]], LIFT * 0.76, TAR_BEAD, LAYER.bead, 0.25); // a bead that stands up from the road
-            else tarred(mx, mz, Math.cos(g), Math.sin(g), e + 0.02, wide, [dark, dark * 0.98, dark * 0.95]);
-          } counts.sealed = (counts.sealed ?? 0) + 1;
-        }
-        x = nx; z = nz;
-      }
-    };
+    const seal = sealer(R, under);
     for (const [x, z, g, len] of SEALED) if (Math.hypot(x - ox - cx, z - oz - cz) < 14) seal(x - ox, z - oz, g, len);
     for (let k = Math.floor(R() * 3); k > 0; k--) seal(cx + (R() - 0.5) * a.h * 1.4, cz + (R() - 0.5) * b.h * 1.4, Math.atan2(a.uz, a.ux) + (R() < 0.35 ? 1.57 : 0) + (R() - 0.5) * 0.5, 4 + R() * 7);
-    // tar poured along a cut: `along` gives the cut's place at u meters, (sx, sz) is across it; points every 0.2 m, the same from whichever piece they are asked for
-    const pour = (along: (u: number) => V2, u0: number, u1: number, sx: number, sz: number, k: number) => {
-      const at = (f: number, m: number) => { const i = Math.floor(f), t = f - i, q = (n: number) => { const h = Math.sin(n * 127.1 + (k * 7 + m) * 311.7 + Math.round((cx + cz + ox + oz) * 10) * 7.3) * 43758.5; return h - Math.floor(h); }, e = t * t * (3 - 2 * t); return q(i) * (1 - e) + q(i + 1) * e; };
-      const S = 0.2, cuts = [u0]; for (let i = Math.floor(u0 / S) + 1; i * S < u1 - 0.02; i++) if (i * S > u0 + 0.02) cuts.push(i * S); cuts.push(u1);
-      const half = (u: number) => 0.01 + 0.03 * at(u / 0.55, 1) ** 1.4 * (0.45 + 0.55 * at(u / 2.6, 2)) + 0.012 * at(u / 0.23, 5), P = (u: number, d: number): V2 => { const [X, Z] = along(u), o = d + (at(u / 1.1, 3) - 0.5) * 0.022; return [X + sx * o, Z + sz * o]; };
-      for (let i = 1; i < cuts.length; i++) { const a = cuts[i - 1], b = cuts[i], um = (a + b) / 2, gone = at(um / 1.7, 4) < 0.2, ha = half(a), hb = half(b), v = 0.095 + 0.035 * at(um / 0.8, 6);
-        if (gone) { const [X, Z] = P(um, 0); tarred(X, Z, sz, -sx, b - a + 0.02, 0.009, [0.17, 0.167, 0.16]); }
-        else D.quad([P(a, -ha), P(b, -hb), P(b, hb), P(a, ha)], [[0.35, 0.4], [0.65, 0.4], [0.65, 0.6], [0.35, 0.6]], LIFT * 0.75, [v, v * 0.98, v * 0.94], LAYER.patchSawn, Math.atan2(-sx, sz), 0.2, 0); }
-    };
     // one utility's trench straight through, 60 to 90 cm, sawn, filled in another year's asphalt, tar poured along both edges
     const fixed = TRENCHES.find(([x, z]) => Math.hypot(x - ox - cx, z - oz - cz) < 9); // the ones a picture is taken of
     if (R() < 0.62 || fixed) {
@@ -261,7 +275,7 @@ const inside = (x: number, z: number) => inRing(x, z, P);
         D.rect(x, z, l.ux, l.uz, [[-e / 2, U(0)], [e / 2, U(e)]], [[-w / 2, 0.3], [w / 2, 0.7]], LIFT * 0.65, [c[0] * v, c[1] * v, c[2] * v], LAYER.patchSawn, 0, 1);
         for (let k = 0; k < 4; k++) R(); // (its dice, so that nothing after it moves)
         // the saw runs straight, the ladle does not: the bead swells and thins, wanders a finger's width, is worn to a hairline here and there, and runs on from piece to piece without a step
-        for (const sd of [-1, 1]) pour((q) => { const d = off + sd * (w / 2 + 0.004); return [cx + l.ux * q + nx * d, cz + l.uz * q + nz * d]; }, u, u + e, nx, nz, sd + 3);
+        for (const sd of [-1, 1]) pour((q) => { const d = off + sd * (w / 2 + 0.004); return [cx + l.ux * q + nx * d, cz + l.uz * q + nz * d]; }, u, u + e, nx, nz, sd + 3, 0.4);
         if (end) { const q0 = u === from ? u : u + e; pour((q) => [cx + l.ux * q0 + nx * (off + q), cz + l.uz * q0 + nz * (off + q)], -w / 2 - 0.02, w / 2 + 0.02, -l.ux, -l.uz, u === from ? 6 : 7); } counts.trench = (counts.trench ?? 0) + 1; }
     }
     // what the tires have pressed flat: scraps, a cup, cigarette packs, black gum; most of it in the crosswalks and where the lanes meet. Its own dice
@@ -301,13 +315,14 @@ const inside = (x: number, z: number) => inRing(x, z, P);
         // from a house to the main in the street, which was dug up at a square pit where the trench ends; never much darker than the road, or it lies there like a bar
         const m = Math.max(...c), k = m < 0.31 ? 0.31 / m : 1, g = c.map((v) => v * k) as RGB, e = off - side * (l / 2 - 0.1), [X, Z] = at(t, e), pic = kind(), bow = (n: number) => 0.1 * Math.sin(t * 3.7 + n * 2.3), n = Math.max(2, Math.round(l / 2.2));
         // dug by hand: each stretch a little off the last
-        for (let q = 0; q < n; q++) { const u0 = off - l / 2 + (l * q) / n, a = at(t + bow(q), u0 - 0.04), b = at(t + bow(q + 1), u0 + l / n + 0.04), d = Math.hypot(b[0] - a[0], b[1] - a[1]); D.patch((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (b[0] - a[0]) / d, (b[1] - a[1]) / d, d, w, LIFT * (0.5 + 0.004 * q), g.map((v) => v * (0.98 + 0.04 * (q % 2))) as RGB, pic); }
+        ends = false; for (let q = 0; q < n; q++) { const u0 = off - l / 2 + (l * q) / n, a = at(t + bow(q), u0 - 0.04), b = at(t + bow(q + 1), u0 + l / n + 0.04), d = Math.hypot(b[0] - a[0], b[1] - a[1]); D.patch((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (b[0] - a[0]) / d, (b[1] - a[1]) / d, d, w, LIFT * (0.5 + 0.004 * q), g.map((v) => v * (0.98 + 0.04 * (q % 2))) as RGB, pic); } ends = true;
         if (mine(X, Z)) D.patch(X, Z, nx, nz, w + 0.75, w + 0.55, LIFT * 0.52, g.map((v) => v * 1.05) as RGB, LAYER.patchWorn); counts.cut = (counts.cut ?? 0) + 1; } }
     }
     // tar run into the cracks, a wandering line
     for (let t = R() * 14; t < s.L - 4; t += 12 + R() * 22) {
-      const l = 3 + R() * 9, across = R() < 0.3, x0 = (R() * 2 - 1) * (s.h - 1.2), n = Math.round(l / 1.1); let off = x0, tt = t, [px, pz] = at(tt, off), u = R(); const flip = R() < 0.5 ? 1 : -1; if (!mine(px, pz)) continue;
-      for (let k = 0; k < n; k++) { if (across) { off += x0 < 0 ? 1 : -1; tt += (R() - 0.5) * 0.7; } else { tt += 1.1; off += (R() - 0.5) * 0.6; } if (Math.abs(off) > s.h - 0.5) break; const [qx, qz] = at(tt, off), e = Math.hypot(qx - px, qz - pz); D.rect((px + qx) / 2, (pz + qz) / 2, (qx - px) / e, (qz - pz) / e, [[-e / 2, u], [e / 2, u + e / 0.9]], [[-0.45, flip > 0 ? 0 : 1], [0.45, flip > 0 ? 1 : 0]], LIFT * 0.8, TAR, LAYER.tar); u += e / 0.9; px = qx; pz = qz; }
+      const l = 3 + R() * 9, across = R() < 0.3, x0 = (R() * 2 - 1) * (s.h - 1.2), n = Math.round(l / 1.1); let off = x0, tt = t; const [px, pz] = at(tt, off), u = R(); const flip = R() < 0.5 ? 1 : -1; if (!mine(px, pz)) continue;
+      for (let k = 0; k < n; k++) { if (across) tt += (R() - 0.5) * 0.7; else off += (R() - 0.5) * 0.6; } // (its dice, so that nothing after it moves)
+      { const Q = seq(strHash(`tar|${Math.round((px + ox) * 4)}|${Math.round((pz + oz) * 4)}`)), run = sealer(Q, undefined, 0.42), way = Math.atan2(s.uz, s.ux) + (across ? (x0 < 0 ? 1.57 : -1.57) : 0) + (Q() - 0.5) * 0.25, path = run(px, pz, way, l * (0.8 + u * 0.4)); for (let f = Math.floor(Q() * 2.6); f > 0; f--) { const p = path[Math.floor(path.length * (0.15 + Q() * 0.6))]; if (p) run(p[0], p[1], p[2] + flip * (0.6 + Q() * 0.6) * (f % 2 ? 1 : -1), 0.5 + Q() * 2); } }
       counts.tar = (counts.tar ?? 0) + 1;
     }
     for (let t = R() * 60; t < s.L; t += 34 + R() * 60) { const off = (Math.floor(R() * Math.round(s.st.w / lane)) + 0.5) * lane - s.h + (R() < 0.5 ? -0.8 : 0.8), [x, z] = at(t, off), w = 0.5 + R() * 0.45, sp = R() * 6.28; if (!mine(x, z) || !free(x, z, 0.5)) continue; D.stamp(x, z, Math.cos(sp), Math.sin(sp), w, w * 0.8, LIFT * 0.9, [0.95, 0.92, 0.87], LAYER.pothole, 0, 1); put('pothole', x, z, 0.4); }
@@ -334,7 +349,7 @@ const inside = (x: number, z: number) => inRing(x, z, P);
     // ---- the sidewalk by the curb
     D.base = WALK;
     // squares broken out and poured again in another gray, more of them by the crossings
-    for (const side of [-1, 1]) for (let t = R() * 20; t < s.L; t += 9 + R() * 26) { const w = 1.0 + R() * 1.6, d = 0.8 + R() * 0.9, off = side * (s.h + CURB_TOP + d / 2 + R() * 1.1), [x, z] = at(t, off), v = R() < 0.6 ? 1.06 + R() * 0.2 : 0.78 + R() * 0.14, pic = R() < 0.4 ? LAYER.patchSawn : LAYER.patchWorn, e = [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]; if (!mine(x, z) || !e.every(([a, b]) => { const [p, q] = at(t + a, off + b); return onWalk(p, q) && !built(p, q) && road(p, q)[0] < -CURB_TOP; }) || poured.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + Math.hypot(w, d) / 2)) continue; poured.push([x, z, Math.hypot(w, d) / 2]); D.stamp(x, z, s.ux, s.uz, w, d, LIFT * 0.4, [v, v * 0.985, v * 0.955], pic, 0, 0.25); counts.cement = (counts.cement ?? 0) + 1; }
+    for (const side of [-1, 1]) for (let t = R() * 20; t < s.L; t += 9 + R() * 26) { const w = 1.0 + R() * 1.6, d = 0.8 + R() * 0.9, off = side * (s.h + CURB_TOP + d / 2 + R() * 1.1), [x, z] = at(t, off), v = R() < 0.6 ? 1.03 + R() * 0.1 : 0.87 + R() * 0.08, pic = R() < 0.4 ? LAYER.patchSawn : LAYER.patchWorn, e = [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]; if (!mine(x, z) || !e.every(([a, b]) => { const [p, q] = at(t + a, off + b); return onWalk(p, q) && !built(p, q) && road(p, q)[0] < -CURB_TOP; }) || poured.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + Math.hypot(w, d) / 2)) continue; poured.push([x, z, Math.hypot(w, d) / 2]); D.stamp(x, z, s.ux, s.uz, w, d, LIFT * 0.4, [v, v * 0.985, v * 0.955], pic, 0, 0.25); counts.cement = (counts.cement ?? 0) + 1; }
     for (const side of [-1, 1]) for (let t = R() * 8; t < s.L; t += (3.9 + R() * 12) / dirt(t)) { const r = R(), sp = R() * 6.28, [x, z] = at(t, side * (s.h + 0.45 + R() * 1.4)), wait = other(t, side * s.h, 9); if (!mine(x, z) || !onWalk(x, z) || built(x, z) || road(x, z)[0] > -0.6) continue; if (wait || r < 0.3) D.stamp(x, z, Math.cos(sp), Math.sin(sp), 1.2, 1.2, LIFT * 0.7, [1, 1, 1], LAYER.gum); if (r > 0.47) trash(x, z, Math.cos(sp), Math.sin(sp), LIFT * 0.8, PAPER[Math.floor(R() * PAPER.length)]); counts.walklitter = (counts.walklitter ?? 0) + 1; }
     if (s.st.n && SUBWAY.test(s.st.n)) for (const side of [-1, 1]) for (let t = R() * 30; t < s.L; t += 38 + R() * 26) { const w = 6 + R() * 3, off = side * (s.h + 1.45), [x, z] = at(t, off); if (t + w / 2 > s.L && s.L > 10) continue; const e = Array.from({ length: 9 }, (_, q) => (q / 8 - 0.5) * w); if (!mine(x, z) || !e.every((q) => { const [a, b] = at(t + q, off), [a2, b2] = at(t + q, off + side * 1.6); return onWalk(a, b) && !built(a, b) && !built(a2, b2) && free(a, b, 0.95) && road(a, b)[0] < -0.4; })) continue;
       const m = Math.max(2, Math.round(w / 1.55)); for (let k = 0; k < m; k++) { const [a, b] = at(t - w / 2 + (w * (k + 0.5)) / m, off); D.tiled(a, b, s.ux, s.uz, w / m - 0.09, 1.25, 0.5, LIFT + 0.002, IRON, LAYER.grating, 0.4); } for (const q of e) { const [a, b] = at(t + q, off); taken.push({ x: a, z: b, r: 0.9 }); } counts.grating = (counts.grating ?? 0) + 1; }
