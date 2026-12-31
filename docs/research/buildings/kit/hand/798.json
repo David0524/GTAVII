@@ -269,5 +269,13 @@
   "sideWall": "bare brick",
   "wall": "limestone",
   "window": "triple"
+ },
+ "7504": {
+  "bays": 1,
+  "crown": "shaped parapet",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "window": "band"
  }
 }

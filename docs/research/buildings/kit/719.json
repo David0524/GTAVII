@@ -964,9 +964,9 @@
   "painted": null,
   "color": "tan",
   "shade": "middle",
-  "crown": null,
-  "crownColor": null,
-  "heads": null,
+  "crown": "plain cornice",
+  "crownColor": "cream",
+  "heads": "lintel",
   "fireEscape": null,
   "stoop": true,
   "airConditioners": null,
@@ -986,8 +986,9 @@
    "window": "C",
    "wall": "B",
    "color": "B",
-   "crown": null,
-   "ground": "B"
+   "crown": "C",
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"

@@ -928,11 +928,24 @@
    }
   ],
   "changes": "",
-  "photos": [],
+  "photos": [
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2016/11/edwardian-gothic-no-158-west-23rd-street.html",
+    "archive": "Daytonian in Manhattan (blog)",
+    "callNumber": null,
+    "date": "2016",
+    "shows": "The whole front and its top, today",
+    "rights": "Belongs to its maker; look only"
+   }
+  ],
   "records": [
    {
     "link": "https://daytoninmanhattan.blogspot.com/2016/11/edwardian-gothic-no-158-west-23rd-street.html",
     "what": "Completed 1911, seven floors; no change described between 1935 and 1985"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2016/11/edwardian-gothic-no-158-west-23rd-street.html",
+    "what": "Built 1911; in the 1970s a dog obedience school among the tenants; upper floors made apartments in 2006"
    }
   ],
   "confidence": "D",

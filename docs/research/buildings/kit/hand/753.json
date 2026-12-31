@@ -543,9 +543,11 @@
   "crown": "plain parapet",
   "grade.color": "D",
   "grade.crown": "C",
+  "grade.ground": "C",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "lobby",
   "shade": "dark",
   "wall": "brick",
   "window": "single"

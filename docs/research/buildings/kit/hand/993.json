@@ -44,11 +44,15 @@
   "window": "paired"
  },
  "22": {
+  "bays": 5,
   "color": "light gray",
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "C",
+  "grade.shape": "D",
   "grade.wall": "C",
+  "ground": "lobby",
   "note": "close upright pale piers over the whole height",
   "shade": "light",
   "wall": "limestone",

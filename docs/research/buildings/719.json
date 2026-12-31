@@ -1115,6 +1115,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2014/05/clement-moores-1836-no-444-west-22nd.html",
+    "archive": "Daytonian in Manhattan (blog)",
+    "callNumber": null,
+    "date": "2014",
+    "shows": "The front today: red brick, brownstone heads, cream attic band and door frame",
+    "rights": "Belongs to its maker; look only"
    }
   ],
   "records": [
@@ -1130,6 +1138,10 @@
    {
     "source": "city footprint record",
     "says": "13.9 m today"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2014/05/clement-moores-1836-no-444-west-22nd.html",
+    "what": "Built 1836; roof raised and attic windows enlarged when it became an adoption nursery; apartments from 1953; altered again 1986"
    }
   ],
   "confidence": "B",

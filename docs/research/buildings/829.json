@@ -1147,7 +1147,7 @@
   "footprint": null,
   "use": null,
   "front": {
-   "all": "Narrow gray front with arched windows and a cornice, beside the 3-story red corner building."
+   "all": "Narrow brick front, gray in the 1980s: two bays of wide arched openings, each with a pair of sashes, under heavy arched hoods on brackets; dark bracketed cornice; fire escape on the left bay; shop below."
   },
   "sides": null,
   "shops1974": [],
@@ -1160,13 +1160,20 @@
     "date": "1983-88",
     "shows": "At the left of the corner photograph",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2013/09/crawleys-poolroom-no-52-west-28th-street.html",
+    "archive": "Daytonian in Manhattan (blog)",
+    "callNumber": null,
+    "date": "2013",
+    "shows": "The front today, painted red, and a close view of the windows",
+    "rights": "Belongs to its maker; look only"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Its own tax photograph was not found",
-   "Bay count"
+   "Its own tax photograph was not found"
   ],
   "verdict": "wrong front",
   "verdictWhy": "Game draws 3 stories. The corner photograph shows about 4.",

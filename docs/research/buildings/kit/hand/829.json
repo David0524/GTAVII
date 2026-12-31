@@ -270,10 +270,20 @@
   "window": "paired"
  },
  "72": {
+  "bays": 2,
+  "color": "mid gray",
   "crownColor": "dark",
+  "grade.color": "C",
   "grade.crownColor": "C",
   "grade.ground": "C",
-  "ground": "shops"
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "ground": "shops",
+  "heads": "hood",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "paired"
  },
  "74": {
   "bays": 4,

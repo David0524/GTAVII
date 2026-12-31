@@ -722,9 +722,9 @@
   "painted": null,
   "color": "mid gray",
   "shade": "middle",
-  "crown": null,
-  "crownColor": null,
-  "heads": null,
+  "crown": "bracketed cornice",
+  "crownColor": "dark",
+  "heads": "lintel",
   "fireEscape": null,
   "stoop": true,
   "airConditioners": null,
@@ -733,7 +733,7 @@
   "stepsBack": null,
   "ground": "house door",
   "sideWall": null,
-  "front": "west21st: Grey stuccoed row house with stoop and rusticated base; a tree covers much of it.",
+  "front": "west21st: Brick row house, three bays, tall parlor windows, small flat stone heads, wooden cornice, door at the left behind a low stoop, basement below. Looks gray-green behind a tree in the 1980s photo; bare red brick in 2016.",
   "newestPicture": 1983,
   "pictures": [
    1983
@@ -744,8 +744,9 @@
    "window": "C",
    "wall": "C",
    "color": "D",
-   "crown": null,
-   "ground": "C"
+   "crown": "C",
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"

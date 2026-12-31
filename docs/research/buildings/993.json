@@ -371,12 +371,24 @@
     "date": "1983-88",
     "shows": "Upper shaft from W 40th, seen from below",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2011/11/1913-lewisohn-building-119-west-40th.html",
+    "archive": "Daytonian in Manhattan (blog)",
+    "callNumber": null,
+    "date": "2011",
+    "shows": "The front looking up, the seated figures, and an old view from W 41st",
+    "rights": "Belongs to its maker; look only"
    }
   ],
   "records": [
    {
     "what": "Daytonian in Manhattan on the Lewisohn Building",
     "link": "http://daytoninmanhattan.blogspot.com/2011/11/1913-lewisohn-building-119-west-40th.html"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2011/11/1913-lewisohn-building-119-west-40th.html",
+    "what": "Built 1913; lobby and entrance changed about 1962"
    }
   ],
   "confidence": "C",

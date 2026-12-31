@@ -11120,6 +11120,9 @@
 "conf": "B",
 "bays": 3,
 "stoop": true,
+"crown": "plain",
+"trim": "cream",
+"heads": "lintel",
 "window": "single",
 "ground": "house door",
 "height": 13.9,
@@ -11131,15 +11134,12 @@
 "window": "C",
 "wall": "B",
 "color": "B",
-"crown": null,
-"ground": "B"
+"crown": "C",
+"ground": "B",
+"crownColor": "C"
 },
 "record": "719/67",
-"words": "west22nd: Greek Revival: tan brick, small attic windows in a deep frieze, raised basement and stoop, door to the left.",
-"blank": [
-"crown",
-"heads"
-]
+"words": "west22nd: Greek Revival: tan brick, small attic windows in a deep frieze, raised basement and stoop, door to the left."
 },
 {
 "id": 3655,
@@ -25055,6 +25055,7 @@
 "crown": "parapet",
 "wide": true,
 "window": "single",
+"ground": "lobby",
 "color": "brown",
 "shade": "dark",
 "sideWall": "bare brick",
@@ -25065,13 +25066,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "753/48",
 "words": "Tall brick building, plain light side wall, grid of dark windows over a two-story base of piers.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -31106,6 +31106,9 @@
 "conf": "C",
 "bays": 3,
 "stoop": true,
+"crown": "bracket",
+"trim": "dark",
+"heads": "lintel",
 "window": "single",
 "ground": "house door",
 "height": 12.1,
@@ -31117,15 +31120,12 @@
 "window": "C",
 "wall": "C",
 "color": "D",
-"crown": null,
-"ground": "C"
+"crown": "C",
+"ground": "C",
+"crownColor": "C"
 },
 "record": "770/62",
-"words": "west21st: Grey stuccoed row house with stoop and rusticated base; a tree covers much of it.",
-"blank": [
-"crown",
-"heads"
-]
+"words": "west21st: Brick row house, three bays, tall parlor windows, small flat stone heads, wooden cornice, door at the left behind a low stoop, basement below. Looks gray-green behind a tree in the 1980s photo; bare red brick in 2016."
 },
 {
 "id": 2376,
@@ -46478,6 +46478,40 @@
 ]
 },
 {
+"id": 293,
+"address": "158 West 23rd Street",
+"street": 23,
+"side": "W",
+"ave": 0,
+"no": 158,
+"storeys": 7,
+"wall": "tan",
+"conf": "D",
+"bays": 1,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
+"ground": "shops",
+"color": "tan",
+"shade": "middle",
+"shaped": true,
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "D",
+"color": "D",
+"crown": "C",
+"ground": "D"
+},
+"record": "798/7504",
+"words": "whole front: Two-story stone shop floor; four floors of beige brick; a white terracotta top floor with shields and crests, a blind battlement and an eagle.",
+"blank": [
+"heads"
+]
+},
+{
 "id": 2435,
 "address": "127 West 22nd Street (old lot 28; now part of 125 West 22nd)",
 "street": 22,
@@ -58059,32 +58093,31 @@
 "storeys": 4,
 "wall": "gray",
 "conf": "C",
-"crown": "plain",
+"bays": 2,
+"fire": "one",
+"crown": "bracket",
 "trim": "dark",
-"heads": "arched",
+"heads": "hood",
 "shop": true,
-"window": "arched",
+"window": "paired",
 "windowSome": [
 "arched"
 ],
 "ground": "shops",
 "color": "mid gray",
 "shade": "middle",
-"material": null,
+"material": "brick",
 "grades": {
-"shape": null,
+"shape": "C",
 "window": "C",
-"wall": null,
+"wall": "C",
 "color": "C",
 "crown": "C",
 "ground": "C",
 "crownColor": "C"
 },
 "record": "829/72",
-"words": "Narrow gray front with arched windows and a cornice, beside the 3-story red corner building.",
-"blank": [
-"bays"
-]
+"words": "Narrow brick front, gray in the 1980s: two bays of wide arched openings, each with a pair of sashes, under heavy arched hoods on brackets; dark bracketed cornice; fire escape on the left bay; shop below."
 },
 {
 "id": 1121,
@@ -58342,29 +58375,29 @@
 "storeys": 22,
 "wall": "pale",
 "conf": "C",
+"bays": 5,
 "crown": "parapet",
 "wide": true,
 "window": "band",
+"ground": "lobby",
 "height": 101.0,
 "color": "light gray",
 "shade": "light",
 "stepsBack": true,
 "material": "limestone",
 "grades": {
-"shape": null,
+"shape": "D",
 "window": null,
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "993/22",
 "words": "22-story loft block of buff masonry with slim upright piers running the height, Gothic terra cotta canopies over seated carved figures low down, a few setbacks near the top.",
 "note": "not drawable from a row: sculpture",
 "blank": [
-"bays",
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -61090,13 +61123,6 @@
 5247
 ],
 "215 Seventh Avenue (also 170 West 23rd Street)",
-"no description"
-],
-[
-[
-293
-],
-"158 West 23rd Street",
 "no description"
 ],
 [

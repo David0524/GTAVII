@@ -1726,9 +1726,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2023/06/the-irvin-hotel-for-women-308-west-30th.html",
+    "archive": "Daytonian in Manhattan (blog)",
+    "callNumber": null,
+    "date": "2023",
+    "shows": "The front today, and a photograph of its early years",
+    "rights": "Belongs to its maker; look only"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2023/06/the-irvin-hotel-for-women-308-west-30th.html",
+    "what": "Built 1924 as a hotel for women; apartments since 1956"
+   }
+  ],
   "confidence": "C",
   "openQuestions": [],
   "verdict": "not compared",

@@ -630,7 +630,7 @@
   "footprint": null,
   "use": "Row house",
   "front": {
-   "west21st": "Grey stuccoed row house with stoop and rusticated base; a tree covers much of it."
+   "west21st": "Brick row house, three bays, tall parlor windows, small flat stone heads, wooden cornice, door at the left behind a low stoop, basement below. Looks gray-green behind a tree in the 1980s photo; bare red brick in 2016."
   },
   "sides": null,
   "shops1974": [],
@@ -643,12 +643,26 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2016/01/the-owen-g-hanks-house-no-240-west-21st.html",
+    "archive": "Daytonian in Manhattan (blog)",
+    "callNumber": null,
+    "date": "2016",
+    "shows": "The front today: red brick, brownstone heads, door at the left, dark cornice",
+    "rights": "Belongs to its maker; look only"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2016/01/the-owen-g-hanks-house-no-240-west-21st.html",
+    "what": "Exterior little changed through the 20th century"
+   }
+  ],
   "confidence": "C",
   "openQuestions": [
-   "Story count: partly hidden by a tree"
+   "Story count: partly hidden by a tree",
+   "Whether the brick was painted gray in 1974 or only looks so in the 1980s photo"
   ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 12.1 m here, without a front of its own yet. The 1980s photo, partly hidden by a tree, fits 4 floors.",

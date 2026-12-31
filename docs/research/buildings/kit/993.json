@@ -385,7 +385,7 @@
   "kind": "house",
   "storeys": 22,
   "height": 101.0,
-  "bays": null,
+  "bays": 5,
   "window": "band",
   "windowSome": null,
   "second": null,
@@ -402,7 +402,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "lobby",
   "sideWall": null,
   "front": "22-story loft block of buff masonry with slim upright piers running the height, Gothic terra cotta canopies over seated carved figures low down, a few setbacks near the top.",
   "newestPicture": 1983,
@@ -411,12 +411,12 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
+   "shape": "D",
    "window": null,
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared",

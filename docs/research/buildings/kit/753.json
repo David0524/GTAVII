@@ -1849,7 +1849,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "lobby",
   "sideWall": "bare brick",
   "front": "Tall brick building, plain light side wall, grid of dark windows over a two-story base of piers.",
   "newestPicture": 1983,
@@ -1863,7 +1863,7 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
