@@ -88,7 +88,13 @@ if __name__ == '__main__':
         for x in X:
             l = x['lot'].split('-')[-1].lstrip('0'); n[l] += 1; k = l + (f'#{n[l]}' if cnt[x['lot']] > 1 else ''); r = read(x); r['record'] = b
             r['verdict'] = r.pop('gradeAllOther')
-            for a, v in H.get(k, {}).items(): (r['grades'] if a.startswith('grade.') else r)[a.replace('grade.', '')] = v
+            h = H.get(k, {}); r0 = dict(r); g0 = dict(r['grades'])
+            for a, v in h.items():
+                if a.startswith('grade.'):
+                    q = a[6:]; f = 'bays' if q == 'shape' else q
+                    if v == 'C' and g0.get(q) in ('A', 'B') and (f not in h or h[f] == r0.get(f)): continue  # the picture only repeats what better evidence says: the better grade stays
+                    r['grades'][q] = v
+                else: r[a] = v
             o[k] = r
             for i in r['ids']: users[i].append((b, k))
         all_.append((b, o))

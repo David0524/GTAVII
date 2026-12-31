@@ -9,8 +9,9 @@ The readings in `hand/` of December 31, 2026 were made by helpers from the tax p
 | ids | game numbers, a list |
 | covers | the same number stands for other rows too: `sharedWith`, and `from`/`to` along the front in metres from the west or south end, if known |
 | kind | house; open ground (parking lot, yard, gas station; with `fence`); own model (church, theater, school: not for the kit) |
+| storeysNote | the count is only a lower limit |
 | storeys, height | height in metres above the sidewalk; the later one of two records is never taken |
-| bays, window | how many openings a floor on the street, and their kind: single, paired, triple, band (glass from side to side), arched, deck (open parking deck) |
+| bays, window | how many openings a floor on the street, and their kind: single, paired, triple, band (glass from side to side), arched, deck (open parking deck), blank panels (no windows upstairs) |
 | windowSome | seen on some floors only: arched, bay window, wide, many panes |
 | second | second floor, where it differs: show window, blank, bay window |
 | wall, painted, color, shade | wall: brick, limestone (any pale or dark dressed stone), brownstone, terracotta, stucco, cast iron, concrete, glass, metal (ribbed sheets, by hand only), masonry (cannot be told). color: white, cream, buff, tan, light gray, mid gray, dark gray, blue-gray, black, red, red-brown, brown, green. shade alone when only light or dark is known |
