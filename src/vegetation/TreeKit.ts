@@ -333,6 +333,7 @@ export class TreeKit {
       const root = textureLoad(places, ivec2(id, 0)).xyz, twig = root.add(toInstance(wb.xyz)), near = step(length(twig.sub(nearLeaves.xyz)), nearLeaves.w).mul(step(0.5, abs(vA.w.sub(2))));
       return mix(out, twig, near);
     })();
+    if (places) (leaf as any).castShadowPositionNode = Fn(() => { passOn(); return positionLocal.add(toInstance(windOffset(true))); })(); // eslint-disable-line @typescript-eslint/no-explicit-any -- shadows keep the cards
     const dbg = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegdbg') : null;
     if (dbg === 'albedo') { leaf.colorNode = vec3(0); leaf.emissiveNode = tx.rgb; }
     if (dbg === 'nonormal') leaf.normalNode = null;

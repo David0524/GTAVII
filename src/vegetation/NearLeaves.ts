@@ -9,6 +9,7 @@
 import * as THREE from 'three/webgpu';
 import { Fn, abs, attribute, cameraPosition, cameraViewMatrix, clamp, cross, dot, float, fract, max, mix, mx_noise_float, normalize, positionWorld, pow, sin, smoothstep, step, varyingProperty, vec3, vec4 } from 'three/tsl';
 import type { QualityName } from '../render/textureTiers';
+import type { ViewSet } from './view';
 import { SPRAY } from './gen/tree';
 import { TARGET } from './foliage';
 import { applyLampLight } from '../render/lampLight';
@@ -19,14 +20,14 @@ import { leafShine, soak } from './wet';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface NearTree { x: number; y: number; z: number; s: number; sw: number; yaw: number; phase: number; tint: number; dead: boolean; variant: number; kind: number; H: number; W: number; m: THREE.Matrix4 }
 /** full leaves to the first, light ones to the second (m) */
-const REACH: Partial<Record<QualityName, [number, number]>> = { ultra: [8, 18], high: [6, 13] }, CAP = [700, 3200], F = 28;
+const REACH: Partial<Record<QualityName, [number, number]>> = { ultra: [6, 14], high: [3.5, 9.5] }, CAP = [500, 2600], F = 28;
 type Kind = 0 | 1 | 3;
 interface Leafage { n: number; len: [number, number]; outline: [number, number][]; far: [number, number][]; size: number }
 /** half outlines, stalk to tip: across and along, in leaf lengths */
 export const LEAFAGE: Record<Kind, Leafage> = {
-  0: { n: 58, size: 1.1, len: [0.1, 0.17], outline: [[0.17, -0.05], [0.47, 0.05], [0.33, 0.19], [0.44, 0.3], [0.6, 0.55], [0.4, 0.51], [0.24, 0.55], [0.26, 0.76]], far: [[0.45, 0.04], [0.58, 0.52], [0.24, 0.6]] },
+  0: { n: 58, size: 1.1, len: [0.1, 0.17], outline: [[0.17, -0.05], [0.47, 0.05], [0.33, 0.19], [0.44, 0.3], [0.6, 0.55], [0.4, 0.51], [0.24, 0.55], [0.26, 0.76]], far: [[0.47, 0.03], [0.33, 0.21], [0.6, 0.55], [0.23, 0.57]] },
   1: { n: 74, size: 1.25, len: [0.085, 0.13], outline: [[0.17, 0.08], [0.27, 0.3], [0.27, 0.52], [0.17, 0.78]], far: [[0.27, 0.36]] },
-  3: { n: 50, size: 0.95, len: [0.1, 0.15], outline: [[0.06, 0.12], [0.27, 0.16], [0.08, 0.27], [0.42, 0.44], [0.1, 0.52], [0.34, 0.76], [0.09, 0.8]], far: [[0.24, 0.16], [0.4, 0.5]] },
+  3: { n: 50, size: 0.95, len: [0.1, 0.15], outline: [[0.06, 0.12], [0.27, 0.16], [0.08, 0.27], [0.42, 0.44], [0.1, 0.52], [0.34, 0.76], [0.09, 0.8]], far: [[0.27, 0.16], [0.09, 0.28], [0.42, 0.46], [0.1, 0.55]] },
 };
 const rng = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
@@ -66,15 +67,16 @@ export class NearLeaves {
       const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.visible = false; mesh.receiveShadow = true; mesh.name = `vegetation:nearleaves:${kind}:${lv}`; this.root.add(mesh); this.sets.push({ kind, lv, mesh, ib, n: 0 });
     } }
   }
-  castShadow(on: boolean) { for (const s of this.sets) s.mesh.castShadow = on; }
   get count() { return this.sets.reduce((n, s) => n + s.n, 0); }
   get tris() { return this.sets.reduce((n, s) => n + (s.n * s.mesh.geometry.index!.count) / 3, 0); }
-  update(cam: THREE.Vector3) {
-    if (this.last.distanceToSquared(cam) < 0.36) return; this.last.copy(cam);
+  /** view: only sprays it may see are laid out (they cast nothing: the cards do, in every shadow pass); turned: it has just been aimed anew */
+  update(cam: THREE.Vector3, view?: ViewSet, turned = false) {
+    if (!turned && this.last.distanceToSquared(cam) < 0.36) return; this.last.copy(cam); this.view = view;
     let R = this.reach[1]; for (let k = 0; k < 8 && !this.lay(cam, R); k++) R *= 0.88; // too many for the buffers: a smaller circle, never holes
     (nearLeaves as any).value.set(cam.x, cam.y, cam.z, R);
     for (const s of this.sets) { s.mesh.geometry.instanceCount = s.n; s.mesh.visible = s.n > 0; if (s.n) { s.ib.clearUpdateRanges(); s.ib.addUpdateRange(0, s.n * F); s.ib.needsUpdate = true; } }
   }
+  private view: ViewSet | undefined;
   private lay(cam: THREE.Vector3, R: number): boolean {
     const near = Math.min(this.reach[0], R * 0.5), v = new THREE.Vector3(), w = new THREE.Vector3(); for (const s of this.sets) s.n = 0;
     for (const t of this.trees) {
@@ -82,7 +84,7 @@ export class NearLeaves {
       const S = this.sprays.get(t.variant)!, c = Math.cos(t.yaw), sn = Math.sin(t.yaw);
       for (let i = 0; i < S.length; i += SPRAY) {
         // the twig's place exactly as the card's shader has it (no lean), so both agree
-        const tx = S[i + 12] * t.sw, ty = S[i + 13] * t.s, tz = S[i + 14] * t.sw, d = Math.hypot(e[12] + tx * c + tz * sn - cam.x, e[13] + ty - cam.y, e[14] - tx * sn + tz * c - cam.z); if (d > R) continue;
+        const tx = S[i + 12] * t.sw, ty = S[i + 13] * t.s, tz = S[i + 14] * t.sw, d = Math.hypot(e[12] + tx * c + tz * sn - cam.x, e[13] + ty - cam.y, e[14] - tx * sn + tz * c - cam.z); if (d > R || (this.view && !this.view.sees(e[12] + tx * c + tz * sn, e[13] + ty, e[14] - tx * sn + tz * c, -1.4))) continue;
         let set = this.sets.find((q) => q.kind === t.kind && q.lv === (d < near ? 0 : 1))!; if (set.lv === 0 && set.n >= CAP[0]) set = this.sets.find((q) => q.kind === t.kind && q.lv === 1)!; if (set.n >= CAP[set.lv]) return false;
         const a = set.ib.array as Float32Array, o = set.n++ * F, fx = S[i], fy = S[i + 1], fz = S[i + 2], size = S[i + 3], k = t.sw;
         v.set(fx, fy, fz).applyMatrix4(t.m); a[o] = v.x; a[o + 1] = v.y; a[o + 2] = v.z; a[o + 3] = size * k;

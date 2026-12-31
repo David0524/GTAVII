@@ -102,3 +102,4 @@ export class ParkLife {
   private launch(b: Sparrow, x: number, y: number, z: number, wait: number) { if (b.state === 'gone') { const t = b.group.tree; b.x = t.x + this.span(-2, 2); b.z = t.z + this.span(-2, 2); b.y = t.y + this.span(6, 9); } b.fx = b.x; b.fy = b.y; b.fz = b.z; b.gx = b.tx = x; b.gy = y; b.gz = b.tz = z; b.u = 0; b.dur = Math.max(0.8, Math.hypot(x - b.x, y - b.y, z - b.z) / 7); b.t = wait; b.state = 'wait'; b.speed = 0; }
 }
 export const parkLife = new ParkLife();
+if (typeof window !== 'undefined') (window as unknown as { __parkLife: ParkLife }).__parkLife = parkLife; // tools/vegetation/animals.ts

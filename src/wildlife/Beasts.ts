@@ -7,15 +7,17 @@
  * Two materials (furred close up, plain beyond); one instanced draw for each species and distance that is in range (Ultra 10, 35, 110 m). Costs nothing with none about. ?nobeasts.
  */
 import * as THREE from 'three/webgpu';
-import { Fn, abs, attribute, cos, float, max, mix, mx_noise_float, normalLocal, normalize, sin, smoothstep, step, varyingProperty, vec3 } from 'three/tsl';
+import { Fn, abs, attribute, cos, float, max, mix, mx_noise_float, normalLocal, normalize, sin, smoothstep, step, varyingProperty, vec3, vec4 } from 'three/tsl';
 import { applyLampLight } from '../render/lampLight';
 import type { QualityName } from '../render/textureTiers';
 import { beastGeometry, PLANS, type Species } from './beastMesh';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export interface BeastView { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number; /** radians, nose up: on a trunk */ climb?: number; /** and turned about on it: pi, head down */ spin?: number }
+export interface BeastView { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number; /** radians, nose up: on a trunk */ climb?: number; /** and turned about on it: pi, head down */ spin?: number; /** a dog's owner */ leashedTo?: number }
+/** whoever may hold a leash */
+export interface Holder { id: number; x: number; y?: number; z: number; yaw: number; alive?: boolean }
 export const SPECIES: Species[] = ['squirrel', 'rat', 'cat', 'dog'];
-const REACH: Record<QualityName, [number, number, number]> = { ultra: [10, 35, 110], high: [8, 28, 90], medium: [6, 20, 65], low: [4, 14, 45] }, CAP = 48;
+const REACH: Record<QualityName, [number, number, number]> = { ultra: [10, 35, 110], high: [8, 28, 90], medium: [6, 20, 65], low: [4, 14, 45] }, CAP = 48, TIES = 16;
 /** small ones vanish sooner */
 const SIZE: Record<Species, number> = { squirrel: 0.6, rat: 0.45, cat: 0.8, dog: 1.2 };
 /** ground covered in one round of all four legs (m), at this speed (m/s) */
@@ -45,15 +47,35 @@ export class Beasts {
       for (let k = 0; k < 7; k++) g.setAttribute(`iBeast${k}`, new THREE.InterleavedBufferAttribute(ib, 4, k * 4)); g.instanceCount = 0;
       const m = new THREE.Mesh(g, lv ? plain : hairy); m.visible = false; m.frustumCulled = false; m.castShadow = lv < 2 && quality !== 'low'; m.receiveShadow = true; m.name = `wildlife:${s}:${lv}`; this.meshes.push(m); this.bufs.push(ib); this.root.add(m);
     }
+    this.makeLeash();
+  }
+  private leash: THREE.Mesh<THREE.InstancedBufferGeometry> | null = null; private tie: THREE.InstancedInterleavedBuffer | null = null;
+  /** leather straps, one draw: a thin three-sided cord hung between two points, slack when the dog is near */
+  private makeLeash() {
+    const g = new THREE.InstancedBufferGeometry(), at: number[] = [], ix: number[] = [], N = 14; for (let i = 0; i <= N; i++) for (let k = 0; k < 3; k++) at.push(i / N, k * 2.0944, 0); for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) { const a = i * 3 + k, b = i * 3 + ((k + 1) % 3); ix.push(a, b, a + 3, b, b + 3, a + 3); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setIndex(ix); this.tie = new THREE.InstancedInterleavedBuffer(new Float32Array(TIES * 8), 8); g.setAttribute('iTie0', new THREE.InterleavedBufferAttribute(this.tie, 4, 0)); g.setAttribute('iTie1', new THREE.InterleavedBufferAttribute(this.tie, 4, 4)); g.instanceCount = 0;
+    const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.6, side: THREE.DoubleSide });
+    m.positionNode = Fn(() => {
+      const p = attribute('position', 'vec3') as any, A = (attribute('iTie0', 'vec4') as any).xyz, B = (attribute('iTie1', 'vec4') as any).xyz, d = B.sub(A), L = d.length(), slack = max(float(1.55).sub(L), 0.03), t = p.x, sag = slack.mul(1.5).min(A.y.sub(B.y).mul(0.5).add(0.32)).max(0.02), c = A.add(d.mul(t)).sub((vec3 as any)(0, sag.mul(t.mul(t.oneMinus())).mul(4), 0));
+      const side: any = normalize((vec3 as any)(d.z, 0.001, d.x.negate())); normalLocal.assign(normalize(side.mul(cos(p.y)).add(vec3(0, 1, 0).mul(sin(p.y))))); return c.add(side.mul(cos(p.y)).add(vec3(0, 1, 0).mul(sin(p.y))).mul(0.005));
+    })();
+    m.colorNode = vec3(0.045, 0.026, 0.016); applyLampLight(m as never); const mesh = new THREE.Mesh(g, m); mesh.name = 'wildlife:leash'; mesh.frustumCulled = false; mesh.visible = false; mesh.castShadow = this.quality !== 'low'; this.leash = mesh; this.root.add(mesh);
   }
   get count() { return this.meshes.reduce((n, m) => n + m.geometry.instanceCount, 0); }
-  sync(views: readonly BeastView[], dt: number, cam: THREE.Vector3) {
-    if (this.off) return; const n = new Array(this.meshes.length).fill(0), R = REACH[this.quality]; this.frame++;
+  /** people: to find who holds a dog's leash. A dog on nobody's leash is not drawn (oversight, 2026-12-30) */
+  sync(views: readonly BeastView[], dt: number, cam: THREE.Vector3, people: readonly Holder[] = []) {
+    if (this.off) return; let ties = 0; const n = new Array(this.meshes.length).fill(0), R = REACH[this.quality]; this.frame++;
     for (const v of views) {
       const s = SPECIES.indexOf(v.species as Species); if (s < 0) continue; const sp = SPECIES[s], d = Math.hypot(v.x - cam.x, v.y - cam.y, v.z - cam.z) / SIZE[sp], lv = d < R[0] ? 0 : d < R[1] ? 1 : d < R[2] ? 2 : 3, k = s * 3 + lv; if (lv === 3 || n[k] >= CAP) continue;
+      const who = sp === 'dog' ? people.find((p) => p.id === v.leashedTo && p.alive !== false) : undefined; if (sp === 'dog' && !who) continue;
       const m = this.think(v, sp, dt), [coat, under, pattern] = COATS[sp][(v.variant >>> 0) % COATS[sp].length], z = sizeOf(v.species, v.variant);
-      (this.bufs[k].array as Float32Array).set([v.x, v.y, v.z, m.yaw, m.phase % 1, m.amp, m.gait, m.head, m.look, m.tail, m.sit, m.climb, ...coat, pattern, ...under, m.seed, z, m.t % 1000, m.drop, SPECIES.indexOf(sp), v.spin ?? 0, 0, 0, 0], n[k]++ * 28);
+      (this.bufs[k].array as Float32Array).set([v.x, v.y, v.z, m.yaw, m.phase % 1, m.amp, m.gait, m.head, m.look, m.tail, m.sit, m.climb, ...coat, pattern, ...under, m.seed, z, m.t % 1000, m.drop, SPECIES.indexOf(sp), v.spin ?? 0, who ? 1 : 0, 0, 0], n[k]++ * 28);
+      if (who && lv < 2 && ties < TIES) { // from the owner's right hand to the ring under the dog's neck
+        const c = Math.cos(who.yaw), h = Math.sin(who.yaw), a = Math.sin(m.yaw), b = Math.cos(m.yaw), ny = 0.475 - 0.2 * Math.min(1, m.head), nz = 0.33 + 0.08 * Math.min(1, m.head);
+        (this.tie!.array as Float32Array).set([who.x + c * 0.27 - h * 0.12, (who.y ?? v.y) + 0.86, who.z - h * 0.27 - c * 0.12, 0, v.x - a * nz * z, v.y + ny * z, v.z - b * nz * z, 0], ties++ * 8);
+      }
     }
+    if (this.leash) { this.leash.geometry.instanceCount = ties; this.leash.visible = ties > 0; if (ties) this.tie!.needsUpdate = true; }
     this.meshes.forEach((m, k) => { m.geometry.instanceCount = n[k]; m.visible = n[k] > 0; if (n[k]) { const ib = this.bufs[k]; ib.clearUpdateRanges(); ib.addUpdateRange(0, n[k] * 28); ib.needsUpdate = true; } });
     if (this.frame % 240 === 0) for (const [id, m] of this.minds) if (this.frame - m.seen > 240) this.minds.delete(id);
   }
@@ -73,7 +95,7 @@ export class Beasts {
 }
 
 function material(shells: boolean) {
-  const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.92, side: THREE.DoubleSide }), vP = varyingProperty('vec3', 'vBeastP') as any, vS = varyingProperty('vec4', 'vBeastS') as any, vC = varyingProperty('vec4', 'vBeastC') as any, vU = varyingProperty('vec4', 'vBeastU') as any, vF = varyingProperty('vec3', 'vBeastF') as any;
+  const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.92, side: THREE.DoubleSide }), vP = varyingProperty('vec3', 'vBeastP') as any, vS = varyingProperty('vec4', 'vBeastS') as any, vC = varyingProperty('vec4', 'vBeastC') as any, vU = varyingProperty('vec4', 'vBeastU') as any, vF = varyingProperty('vec4', 'vBeastF') as any;
   /** turn about the side axis through (y, z) */
   const rx = (p: any, y: any, z: any, a: any) => { const c = cos(a), s = sin(a), Y = p.y.sub(y), Z = p.z.sub(z); return vec3(p.x, y.add(Y.mul(c).sub(Z.mul(s))), z.add(Y.mul(s).add(Z.mul(c)))); };
   const ry = (p: any, z: any, a: any) => { const c = cos(a), s = sin(a), Z = p.z.sub(z); return vec3(p.x.mul(c).add(Z.mul(s)), p.y, z.add(Z.mul(c).sub(p.x.mul(s)))); };
@@ -96,7 +118,7 @@ function material(shells: boolean) {
     // sitting up: everything but the hind legs turns up about the hips, forepaws to the chest, the tail stays up behind
     const up = H.z.mul(float(1).sub(hind)).mul(float(1).sub(step(0.001, tl))), fore = isLeg.mul(float(1).sub(hind)).mul(H.z); p.assign(mix(p, rx(p, leg.y, leg.z, fore.mul(-0.9)), fore)); const lift = up.mul(1.02); p.assign(rx(p, pv.x.mul(0.55), pv.y, lift)); n.assign(rx(n, O, O, lift)); const back = nk.mul(H.z).mul(-0.85); p.assign(mix(p, rx(p, pv.x.mul(0.55).add(pv.w.sub(pv.y).abs().mul(0.86)), pv.y.sub(pv.x.mul(0.5)), back), nk.mul(H.z))); n.assign(rx(n, O, O, back));
     p.y.subAssign(H.z.mul(pv.x).mul(0.38).mul(float(1).sub(down))); // haunches down
-    vP.assign(p0); vF.assign(vec3(fur, E.w)); vS.assign(part); vC.assign(C); vU.assign(U);
+    vP.assign(p0); vF.assign(vec4(fur, E.w, (attribute('iBeast6', 'vec4') as any).y)); vS.assign(part); vC.assign(C); vU.assign(U);
     const world = (q: any) => ry(rx(ry(q, O, spin), O, O, H.w), O, A.w); normalLocal.assign(normalize(world(n))); return world(p.mul(E.x)).add(A.xyz);
   })();
   // coat: clumps and hairs laid along the body, a pale underside that blends in, then the markings. fine = hairs to the meter: a squirrel's are finer than a dog's
@@ -110,5 +132,6 @@ function material(shells: boolean) {
   // between the hairs it is dark; the tips take the light
   c = c.mul(hair).mul(mix(float(1), mix(float(0.42), float(1.12), vF.x), step(0.0005, vF.y).mul(shells ? 1 : 0))); c = mix(c, vec3(0.3, 0.17, 0.14).mul(hair), sk(3)); c = mix(c, vC.xyz.mul(0.45).mul(hair), sk(5)); c = mix(c, vec3(0.012, 0.01, 0.01), sk(2)); c = mix(c, vec3(0.3, 0.27, 0.05), sk(4)); c = mix(c, vec3(0.01, 0.01, 0.01), sk(4).mul(smoothstep(0.0022, 0.0014, abs(q.z.add(0.2655)))));
   if (shells) m.maskNode = vF.x.lessThan(0.001).or(strand.add(clump.mul(0.18)).greaterThan(vF.x.mul(0.5).add(0.26))) as never;
+  c = mix(c, mix(vec3(0.05, 0.028, 0.016), vec3(0.3, 0.02, 0.018), step(0.6, seed)), vF.w.mul(step(abs(vS.x.sub(0.3)), 0.075)).mul(step(vS.y, 0.001)).mul(step(vP.z, 0))); // a leashed dog's collar
   m.colorNode = c; m.roughnessNode = mix(float(0.92), float(0.12), sk(2).max(sk(4))); applyLampLight(m as never); return m;
 }

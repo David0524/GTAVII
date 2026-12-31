@@ -20,8 +20,8 @@ test('each animal has its real size, stands on its feet and faces out, at every 
 test('fur lies only on furred skin', () => { const g = beastGeometry('rat', 0, 8), f = g.attributes.aFur, part = g.attributes.aPart; for (let i = 0; i < f.count; i++) if (part.getZ(i) > 1) assert.equal(f.getY(i), 0); });
 test('only near animals are drawn, birds are left alone, nothing is NaN, and an empty street costs nothing', () => {
   const B = new Beasts('high'), cam = new THREE.Vector3(), v = (id: number, species: string, x: number, o: Partial<BeastView> = {}): BeastView => ({ id, species, x, y: 0, z: 0, yaw: 0, speed: 0, state: 'sniff', variant: id, ...o });
-  const L = [v(1, 'dog', 4), v(1, 'cat', 9, { state: 'flee', speed: 4 }), v(2, 'rat', 6, { state: 'dash', speed: 2.2 }), v(3, 'squirrel', 5, { state: 'sit' }), v(4, 'dog', 400), v(5, 'pigeon', 2), v(6, 'horse', 2)];
-  for (let i = 0; i < 300; i++) B.sync(L, i % 7 ? 1 / 60 : 0, cam);
-  assert.equal(B.count, 4); for (const m of B.root.children as THREE.Mesh[]) for (const x of (m.geometry.attributes.iBeast0 as unknown as THREE.InterleavedBufferAttribute).data.array as Float32Array) assert.ok(Number.isFinite(x));
+  const L = [v(1, 'dog', 4, { leashedTo: 9 }), v(7, 'dog', 5), v(1, 'cat', 9, { state: 'flee', speed: 4 }), v(2, 'rat', 6, { state: 'dash', speed: 2.2 }), v(3, 'squirrel', 5, { state: 'sit' }), v(4, 'dog', 400, { leashedTo: 9 }), v(5, 'pigeon', 2), v(6, 'horse', 2)];
+  for (let i = 0; i < 300; i++) B.sync(L, i % 7 ? 1 / 60 : 0, cam, [{ id: 9, x: 4.6, y: 0, z: 0.5, yaw: 0 }]);
+  assert.equal(B.count, 4, 'the dog on nobody\'s leash stays out'); const tie = B.root.children.find((c) => c.name === 'wildlife:leash') as THREE.Mesh; assert.ok(tie.visible); const T = (tie.geometry.attributes.iTie0 as unknown as THREE.InterleavedBufferAttribute).data.array; assert.ok(Math.hypot(T[0] - T[4], T[1] - T[5], T[2] - T[6]) < 1.8, 'hand to collar'); for (const m of (B.root.children as THREE.Mesh[]).filter((c) => c !== tie)) for (const x of (m.geometry.attributes.iBeast0 as unknown as THREE.InterleavedBufferAttribute).data.array as Float32Array) assert.ok(Number.isFinite(x));
   B.sync([], 1 / 60, cam); assert.ok(B.root.children.every((c) => !c.visible));
 });

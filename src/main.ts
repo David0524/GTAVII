@@ -2464,7 +2464,7 @@ async function main() {
     }
     prof.mark('sim');
     if (horseViews && sim && simReady) syncHorses(wdt);
-    if (pigeons && sim && simReady) guard.run('animals', () => { parkLife.update(wdt, camera.position, sim!.peds as never, worldClock.minutes / 60, weather.rain); const L = parkLife.with(sim!.wildlife); pigeons.sync(L as never, wdt, camera.position); beasts?.sync(L as never, wdt, camera.position); });
+    if (pigeons && sim && simReady) guard.run('animals', () => { parkLife.update(wdt, camera.position, sim!.peds as never, worldClock.minutes / 60, weather.rain); const L = parkLife.with(sim!.wildlife); pigeons.sync(L as never, wdt, camera.position); beasts?.sync(L as never, wdt, camera.position, sim!.peds as never); });
     if (traffic && sim && simReady) {
       setGroundLightLevel(light.lightsOn);
       if (carLights) updateCarLights(carLights, driving?.cars.map((c) => c.v) ?? [], camera.position, cineBeams.length ? cineBeams.concat(traffic.lightCandidates(sim.vehicles, camera.position)) : traffic.lightCandidates(sim.vehicles, camera.position));

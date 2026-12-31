@@ -18,6 +18,7 @@ import { whereBaked } from './gi';
 import { pools, soak, wetGround } from './wet';
 import { natural, relLum, LEAF_OLD } from './foliage';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+import type { ViewSet } from './view';
 import type { QualityName } from '../render/textureTiers';
 import { applyLampLight } from '../render/lampLight';
 import { vegUniforms } from './TreeKit';
@@ -462,17 +463,17 @@ export class Lawns {
   }
 
   /** lay the grass out again round the camera when it has moved a meter */
-  update(cam: THREE.Vector3) {
+  update(cam: THREE.Vector3, view?: ViewSet, turned = false) {
     const t = this.tufts, ib = this.blades; if (!t || !ib) return;
-    if (Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < 1) return;
+    if (!turned && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < 1) return;
     this.last.copy(cam); const R = TUFT_RADIUS[this.quality], S = PATCH, A = ib.array as Float32Array, cap = A.length / 8; let n = 0;
-    const put = (x: number, z: number, press: number, kind: number, tall: number, size: number, dy: number) => { if (n < cap) A.set([x, z, press, kind, heightAt(x, z) + CURB_HEIGHT + dy, tall, hash1(x * 7, z) * 40, size], n++ * 8); };
+    const put = (x: number, z: number, press: number, kind: number, tall: number, size: number, dy: number) => { if (n < cap && (!view || view.sees(x, heightAt(x, z) + CURB_HEIGHT, z, -1.7))) A.set([x, z, press, kind, heightAt(x, z) + CURB_HEIGHT + dy, tall, hash1(x * 7, z) * 40, size], n++ * 8); };
     const near = (x: number, z: number) => 1 - smooth01((this.edgeAt(x, z) - 0.55) / 0.45);
     for (let i = Math.floor((cam.x - R) / S); i <= (cam.x + R) / S; i++) for (let j = Math.floor((cam.z - R) / S); j <= (cam.z + R) / S; j++) {
-      const x = (i + 0.5) * S, z = (j + 0.5) * S; if (Math.hypot(x - cam.x, z - cam.z) > R + S || !this.lawnAt(x, z)) continue;
+      const x = (i + 0.5) * S, z = (j + 0.5) * S; const far = Math.hypot(x - cam.x, z - cam.z); if (far > R + S || (far > 6.5 && (i + j) & 1) || !this.lawnAt(x, z)) continue; // past 6.5 m every other patch, its blades wider apart
       const td = this.trunks.size ? this.trunkDist(x, z) : 99, h = hash1(i, j); if (td < 0.7 || (td < 1.7 && h > (td - 0.7) * 0.9)) continue; // bare round a trunk, where dogs and roots leave nothing
       const v = vnoise(x * 0.7 + 31, z * 0.7), cl = vnoise(x * 0.45 + 7, z * 0.45 + 63) > 0.66 && h < 0.55 ? 1 : 0, leg = this.benchNear(x, z, 0.5);
-      put(x, z, leg ? 0 : near(x, z), cl, (0.028 + 0.03 * v) * (leg ? 1.7 : 1), S * 1.25, 0.028);
+      const press = leg ? 0 : near(x, z), tall = (0.038 + 0.03 * v) * (leg ? 1.6 : 1); put(x, z, press, cl, tall, S * (far > 6.5 ? 1.9 : 1.25), 0.028); if (far < 4.5) put(x + S * 0.4, z + S * 0.3, press, 0, tall * 0.85, S * 1.25, 0.028); // twice as thick at one's feet
     }
     // weeds in the joints of the walks near their edges, in patches (feet grind out the middle)
     for (let i = Math.floor((cam.x - JR) / JS); i <= (cam.x + JR) / JS; i++) for (let j = Math.floor((cam.z - JR) / JS); j <= (cam.z + JR) / JS; j++) {

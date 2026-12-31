@@ -219,7 +219,7 @@ export class TreeField {
       const leaves = new TreeBatch(`tree:leaves:${lod}`, gs.map((g) => g.leaves), slotOf, mats4, lod === 'lod1' ? mats.leafFar : mats.leaf, this.view);
       // Ultra: near trees cast LOD1 bark (a fifth of the triangles, the same limbs) and their own leaves: LOD1's fewer, larger
       // cards closed the sun flecks up. Every other tree and tier casts light-facing cards (shadowProxy)
-      leaves.castShadow = !this.proxyAll && lod === 'lod0'; if (this.near && lod === 'lod0') { this.near.castShadow(leaves.castShadow); this.root.add(this.near.root); }
+      leaves.castShadow = !this.proxyAll && lod === 'lod0'; if (this.near && lod === 'lod0') this.root.add(this.near.root);
       this.leaves[lod] = leaves; this.root.add(leaves);
       gs.forEach((g, k) => {
         const bb = new THREE.Box3().setFromBufferAttribute(g.bark.getAttribute('position') as THREE.BufferAttribute).union(new THREE.Box3().setFromBufferAttribute(g.leaves.getAttribute('position') as THREE.BufferAttribute));
@@ -339,10 +339,10 @@ export class TreeField {
     const tu = vegUniforms.time as unknown as { value: number }; if (this.ownsTime) tu.value += dt;
     this.refreshSun();
     updateWet(dt); this.drips?.update(dt, cam, this.inst);
-    this.lawns?.update(cam); this.near?.update(cam);
     this.ground?.update(dt, cam);
     const turned = !!camera && !this.view.covers(camera);
     if (turned) { this.view.aim(camera); this.t = 0; }
+    this.lawns?.update(cam, camera && this.view, turned); this.near?.update(cam, camera && this.view, turned);
     this.dressing?.update(dt, cam, this.view, turned);
     this.litter?.update(dt, cam, this.view, turned); this.florists?.update(dt, cam, turned);
     this.shrubs?.update(dt, cam, this.view, turned);

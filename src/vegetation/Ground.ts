@@ -57,7 +57,7 @@ export class TreeGround {
 
     // ---- wear decals under park trees
     if (park.length) {
-      const disc = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2);
+      const disc = new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2);
       const seed = new THREE.InstancedBufferAttribute(new Float32Array(park.length), 1);
       disc.setAttribute('iSeed', seed);
       const radA = new THREE.InstancedBufferAttribute(new Float32Array(park.length), 1); disc.setAttribute('iRad', radA);

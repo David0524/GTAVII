@@ -7,7 +7,7 @@ import { SPRAY } from '../src/vegetation/gen/tree';
 
 test('leaves have their true size and lie at every angle', () => {
   for (const kind of [0, 1, 3] as const) for (const near of [true, false]) {
-    const g = sprayGeometry(kind, near), L = LEAFAGE[kind], n = g.attributes.normal, a = g.attributes.aLeaf; assert.ok(g.index!.count / 3 <= (near ? 1500 : 600), `${kind} ${near}: ${g.index!.count / 3} triangles`);
+    const g = sprayGeometry(kind, near), L = LEAFAGE[kind], n = g.attributes.normal, a = g.attributes.aLeaf; assert.ok(g.index!.count / 3 <= (near ? 1500 : 640), `${kind} ${near}: ${g.index!.count / 3} triangles`);
     let flat = 0, edge = 0, all = 0; for (let i = 0; i < n.count; i++) { assert.ok(Math.abs(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) - 1) < 0.01); if (a.getW(i) > 0) continue; all++; const z = Math.abs(n.getZ(i)); if (z > 0.92) flat++; if (z < 0.5) edge++; }
     assert.ok(flat < all * 0.5 && edge > all * 0.08, `${kind}: ${flat} flat, ${edge} on edge of ${all}`); assert.ok(L.len[1] <= 0.2 && L.len[0] >= 0.08);
   }

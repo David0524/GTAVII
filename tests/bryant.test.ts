@@ -33,3 +33,7 @@ test('1411 Broadway: five small trees on the plaza, clear of the flagpoles, none
   const t = plantSquares(trees).slice(-PLAZA_1411.length), pits = streetPlan(t); assert.equal(pits.length, 5);
   for (const p of pits) { assert.equal(p.state, 'tired'); assert.ok(p.h > 4 && p.h < 6); for (const [x, z] of [[-518.6, -1356.5], [-518.9, -1364]]) assert.ok(Math.hypot(p.x - x, p.z - z) > 2.5); }
 });
+test('no plane of the squares stands on a hoop fence', () => {
+  const rails = JSON.parse(fs.readFileSync('public/data/parks.json', 'utf8')).rails as number[][];
+  for (const [x, z] of SQUARES) { const d = Math.min(...rails.map(([a, b, c, e]) => { const dx = c - a, dz = e - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(a + dx * t - x, b + dz * t - z); })); assert.ok(d > 0.8, `(${x}, ${z}) is ${d.toFixed(2)} m from a fence`); }
+});
