@@ -117,6 +117,24 @@ Seen on storefronts only. Why they should be safe: made-up surnames, or jokes on
 
 Buildings and places, kept as part of the 1974 street: Madison Square Garden, Hotel Pennsylvania, Hotel McAlpin, Empire State Building, World Trade Center, Hotel Chelsea, Grand Central Terminal, Pershing Square, Flatiron Building, and Hotel Commodore. Theaters and a hotel north of 43rd Street: Palace, Astor, Victoria, Criterion, Loew's State, Embassy, DeMille, Morosco, Bijou, Helen Hayes, Music Box, Imperial, Plymouth Theater, Royale, Booth, Shubert, 46th Street, Hotel Piccadilly (DeMille and Helen Hayes are also names of real people; Shubert and Loew's are also companies, and the sign of the second reads only STATE). The shows on their marquees are invented: Big Tipper, Nephew!, Ducktail, Six in Two Rooms, Mind the Doors, The Silent Supper. **Please check these too:** some owners license their building's name or picture, the Empire State Building and Madison Square Garden above all.
 
+## Painted faces
+
+Pictures made with ChatGPT from our own descriptions; the prompts ask for invented people who look like nobody, and none names a real person. **Please look at each for a chance likeness before release** (files in art/, release Images003):
+
+| Picture | Type of face |
+|---|---|
+| `boards/board_badge` | Badge in His Boot: heavy, balding man of 55, black and white; a police film of the time comes to mind |
+| `boards/board_tremont` | Mister Tremont: Black man of 45, mustache, long brown leather coat; the type of the early seventies' detective films |
+| `boards/board_willa` | Willa Storm Collects: woman of 40, white trouser suit |
+| `boards/board_zephyrtone` | singer of 40, red hair, green sequins, and three musicians |
+| `boards/board_winceton` | sandy-haired man of 45 with a cigarette, on a smoking sign |
+| `boards/board_elevators` | guitarist, face hidden by his hair; also the guitar's shape |
+| `walls/wall_marlbrawl` | cowboy with a black eye, white letters on red: also look at how near the whole wall comes to the cigarette brand it makes fun of |
+| `posters/poster_brass_fist` | karate fighter in white, dark hair |
+| `posters/poster_hot_asphalt` | two men and a woman; also the orange coupe, no maker's name on it |
+| `posters/poster_psychic` | The Astounding Lazlo: mind reader in a dinner jacket |
+| `posters/poster_ice` | skaters, drawn as a cartoon |
+
 ## 5. What the web searches met
 
 Every search with its result is in narrative/name_checks.json. **Kept, but a real firm comes close (153):**

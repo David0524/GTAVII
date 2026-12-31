@@ -43,7 +43,7 @@
         "line": "MakeHuman"
       },
       {
-        "path": "public/data/(chunks/|streets\\.json|world\\.json|skyline\\.bin|parks\\.json|furniture\\.json|lanes\\.bin|curbtrash\\.json|shopwork\\.json|ui/places\\.json|roadnoise\\.bin|interiors/)",
+        "path": "public/data/(chunks/|streets\\.json|world\\.json|skyline\\.bin|parks\\.json|furniture\\.json|lanes\\.bin|busstops\\.json|curbtrash\\.json|shopwork\\.json|ui/places\\.json|roadnoise\\.bin|interiors/)",
         "line": "OpenStreetMap"
       },
       {

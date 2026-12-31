@@ -34,7 +34,7 @@ A draft for the survey, for the owner to correct: *"The story, dialogue and othe
 
 ## 3. Pictures and text made with AI
 
-- **ChatGPT pictures.** OpenAI's terms of January 1, 2026 give the user the output "to the extent permitted by applicable law", say it "may not be unique", and forbid saying that a person made it ([read](https://openai.com/policies/row-terms-of-use/)). So the credits must never call these pictures hand-made. Our art folder holds 147 pictures; 45 more were delivered as Images002, and 45 are being made (Images003).
+- **ChatGPT pictures.** OpenAI's terms of January 1, 2026 give the user the output "to the extent permitted by applicable law", say it "may not be unique", and forbid saying that a person made it ([read](https://openai.com/policies/row-terms-of-use/)). So the credits must never call these pictures hand-made. Our art folder holds 147 pictures; 45 more were delivered as Images002 and 50 as Images003 (31 Dec). The painted faces among them are listed for the lawyer in [NAMES_FOR_COUNSEL.md](NAMES_FOR_COUNSEL.md).
 - **Can others copy it?** The U.S. Copyright Office concludes that prompts alone "do not provide sufficient human control" to make the user the author ([report of January 2025, read](https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-2-Copyrightability-Report.pdf)). **Ask the lawyer** what that leaves protected in our pictures, text and code, and which records of the owner's own choices to keep.
 
 ## 4. Map data
