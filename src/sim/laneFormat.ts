@@ -15,6 +15,7 @@
  *             nCross u16 | (walkEdge i32 | s f32)* | poly
  *     'WNOD'  x,z i16dm | kind u8 | junction i32
  *     'WEDG'  a i32 | b i32 | kind u8 | owner i32 | arm i8 | opposite i32 | side i8 | half f32 | poly
+ *     'CURB'  walkEdge i32 | rows u8 (2: also where the sidewalk begins) | rows * 74 * (m to the curb, u8, 2 cm each): crosswalks, from end a at the 37 places of CURB_LAT, then from end b
  *     'SPOT'  kind u8 | x,z i16dm | heading f32 | edge i32 | s f32
  *     'BSTP'  link i32 | s f32 | spot i32
  *     'WILD'  kind u8 | x,z i16dm | y f32 (height above road surface) | heading f32   (pigeon/rat places)
@@ -22,6 +23,8 @@
  */
 export const LANE_MAGIC = 0x4c343754; // 'T74L'
 export const LANE_VERSION = 1;
+/** where across a crosswalk its distance to the curb is measured (lat, m) */
+export const CURB_STEP = 0.1, CURB_LAT = Array.from({ length: 37 }, (_, i) => (i - 18) * CURB_STEP);
 
 export const enum RoadFlag { Avenue = 1, BusRoute = 2, Link = 4, Wide = 8 }
 export const enum JuncFlag { Signal = 1, Continuation = 2, Synthesized = 4, DeadEnd = 8 }
@@ -48,7 +51,7 @@ export interface Link {
   next: number[]; conflicts: Conflict[]; crossings: Crossing[]; pts: Float32Array;
 }
 export interface WalkNode { x: number; z: number; kind: number; junction: number }
-export interface WalkEdge { a: number; b: number; kind: number; owner: number; arm: number; opposite: number; side: number; half: number; pts: Float32Array; /** sidewalks: walkable lat extent toward the kerb / the buildings (>= half; absent in old files) */ kerbW?: number; bldgW?: number }
+export interface WalkEdge { a: number; b: number; kind: number; owner: number; arm: number; opposite: number; side: number; half: number; pts: Float32Array; /** crosswalks: m from its end `a` to the curb at CURB_LAT, then from its end `b` (absent in old files) */ curb?: number[]; /** the few whose end lies on another street's roadway: m to where the sidewalk begins, places as in `curb` */ walkFrom?: number[]; /** sidewalks: walkable lat extent toward the kerb / the buildings (>= half; absent in old files) */ kerbW?: number; bldgW?: number }
 export interface Spot { kind: number; x: number; z: number; heading: number; edge: number; s: number }
 export interface BusStop { link: number; s: number; spot: number }
 export interface WildSpot { kind: number; x: number; z: number; y: number; heading: number }
@@ -59,7 +62,7 @@ export interface LaneGraph {
 }
 
 const tag = (s: string) => (s.charCodeAt(0) | (s.charCodeAt(1) << 8) | (s.charCodeAt(2) << 16) | (s.charCodeAt(3) << 24)) >>> 0;
-const T = { NAME: tag('NAME'), ROAD: tag('ROAD'), JUNC: tag('JUNC'), LINK: tag('LINK'), WNOD: tag('WNOD'), WEDG: tag('WEDG'), SPOT: tag('SPOT'), BSTP: tag('BSTP'), WILD: tag('WILD'), WBND: tag('WBND') };
+const T = { NAME: tag('NAME'), ROAD: tag('ROAD'), JUNC: tag('JUNC'), LINK: tag('LINK'), WNOD: tag('WNOD'), WEDG: tag('WEDG'), SPOT: tag('SPOT'), BSTP: tag('BSTP'), WILD: tag('WILD'), WBND: tag('WBND'), CURB: tag('CURB') };
 
 // ---------------------------------------------------------------- writer
 class W {
@@ -119,6 +122,7 @@ export function writeLaneGraph(g: LaneGraph): Uint8Array {
     for (const e of g.walkEdges) { w.i32(e.a); w.i32(e.b); w.u8(e.kind); w.i32(e.owner); w.i8(e.arm); w.i32(e.opposite); w.i8(e.side); w.f32(e.half); w.poly(e.pts); }
   });
   w.section(T.WBND, g.walkEdges.length, () => { for (const e of g.walkEdges) { w.f32(e.kerbW ?? e.half); w.f32(e.bldgW ?? e.half); } });
+  { const C = g.walkEdges.flatMap((e, i) => (e.curb ? [i] : [])); w.section(T.CURB, C.length, () => { for (const i of C) { const e = g.walkEdges[i]; w.i32(i); w.u8(e.walkFrom ? 2 : 1); for (const d of [...e.curb!, ...(e.walkFrom ?? [])]) w.u8(Math.min(255, Math.round(d * 50))); } }); }
   w.section(T.SPOT, g.spots.length, () => { for (const s of g.spots) { w.u8(s.kind); w.dm(s.x); w.dm(s.z); w.f32(s.heading); w.i32(s.edge); w.f32(s.s); } });
   w.section(T.BSTP, g.busStops.length, () => { for (const b of g.busStops) { w.i32(b.link); w.f32(b.s); w.i32(b.spot); } });
   w.section(T.WILD, g.wild.length, () => { for (const b of g.wild) { w.u8(b.kind); w.dm(b.x); w.dm(b.z); w.f32(b.y); w.f32(b.heading); } });
@@ -165,6 +169,7 @@ export function readLaneGraph(buf: ArrayBuffer): LaneGraph {
       } else if (t === T.WNOD) g.walkNodes.push({ x: dm(), z: dm(), kind: u8(), junction: i32() });
       else if (t === T.WEDG) g.walkEdges.push({ a: i32(), b: i32(), kind: u8(), owner: i32(), arm: i8(), opposite: i32(), side: i8(), half: f32(), pts: poly() });
       else if (t === T.WBND) { const e = g.walkEdges[k]; const kw = f32(), bw = f32(); if (e) { e.kerbW = kw; e.bldgW = bw; } }
+      else if (t === T.CURB) { const e = g.walkEdges[i32()]; for (let rows = u8(), r = 0; r < rows; r++) { const c: number[] = []; for (let q = 0; q < CURB_LAT.length * 2; q++) c.push(u8() / 50); if (e) { if (r) e.walkFrom = c; else e.curb = c; } } }
       else if (t === T.SPOT) g.spots.push({ kind: u8(), x: dm(), z: dm(), heading: f32(), edge: i32(), s: f32() });
       else if (t === T.BSTP) g.busStops.push({ link: i32(), s: f32(), spot: i32() });
       else if (t === T.WILD) g.wild.push({ kind: u8(), x: dm(), z: dm(), y: f32(), heading: f32() });

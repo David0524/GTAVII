@@ -1,0 +1,42 @@
+diff --git a/src/main.ts b/src/main.ts
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -63,6 +63,7 @@
+ import { materialLibrary } from './render/MaterialLibrary';
+ import { lightPropsByVolume } from './render/irradianceVolume';
+ import { RoomFood } from './food/RoomFood';
++import { StreetFood } from './food/StreetFood';
+ import { createCombatantBodies } from './engine/CombatantBodies';
+ import { createCastBodies, type CastHandle } from './engine/CastBodies';
+ import { createCastStage, type StageBody } from './engine/CastStage';
+@@ -833,7 +834,8 @@
+   const lineLog: { t: number; script: string; line: string; how: string; readingSecs: number; clipSecs?: number }[] = [];
+   const cineBeams: import('./vehicles').LightCandidate[] = []; // a cutscene's lit cars (cutsceneProps state 'headlights')
+   let cineFlags = new Set<string>(); // cutscene decor flags (cutsceneFlags), read by the interiors' story state
+-  let roomFood: RoomFood | null = null;
++  let roomFood: RoomFood | null = null, windowsAsk = 0;
++  const streetFood = params.get('food') !== '0' ? new StreetFood(scene, atmosphere, { low: quality.name === 'low' }) : null;   // in the shop windows of Ninth Avenue
+   let interiors: Interiors | null = null, insideKind: string | null = null, insideKey: string | null = null, insideT = 0;
+   // where the player is, for missions' enter_interior (hero id, tagged child unit, cell) and the child units of that build
+   let insideWhere: { ids: string[]; units: string[] } | undefined;
+@@ -2488,6 +2490,7 @@
+       const f = mode === 'onfoot' && !camIn ? player.pos : camera.position;
+       guard.run('interiors', () => interiors!.update(dt, f, worldClock, camera));
+       guard.run('food', () => roomFood?.update(dt, camera.position));
++      guard.run('street food', () => { if (!streetFood) return; if (!streetFood.count && (windowsAsk -= dt) <= 0) { windowsAsk = 3; void import('./world/exteriors/garment').then((m) => { if (!streetFood.count) streetFood.add(m.longRowFood()); }); }   /* once that front is built */ streetFood.update(dt, camera.position); });
+       if (ROOM_PEOPLE) guard.run('room people', () => (roomPeople ??= new RoomPeople(scene, (x, y, z, q) => interiors!.lightAt(x, y, z, q as never), personLight, (x, y, z) => interiors!.roomRound(x, y, z) as never)).update(camera, dt, performance.now() / 1000));   // ?roomlight: people take the room's own light
+       interiors.colliders(physics.world);
+       if ((insideT -= dt) <= 0) {
+diff --git a/src/world/exteriors/garment/longFood.ts b/src/world/exteriors/garment/longFood.ts
+index d31c4f40f..e7017a2b6 100644
+--- a/src/world/exteriors/garment/longFood.ts
++++ b/src/world/exteriors/garment/longFood.ts
+@@ -6,7 +6,7 @@
+ import { heightAt } from '../../../shared/terrain';
+ import { heroBaseY } from '../../heroBase';
+ import type { BuildingSpec, FaceSpec } from '../facade';
+-export const LONG_SCANS = false;
++export const LONG_SCANS = true;
+ export interface LongPiece { piece: 'market_fish' | 'market_cuts' | 'market_links' | 'market_loaves'; x: number; y: number; z: number; yaw: number; tilt: number }
+ /** the same in the front's own frame: s along the avenue from the south, y over the shop's floor, d behind the wall line */
+ export interface LongSpot { shop: 0 | 1 | 2; piece: LongPiece['piece']; s: number; y: number; d: number; tilt: number; w: number; deep: number }

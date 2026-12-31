@@ -38,12 +38,12 @@ async function main() {
     const pkD = maxIn(arr[0].t, arr[0].t + 0.02); let lat = 0; for (let i = Math.floor(arr[0].t * sr); i < arr[0].t * sr + 0.02 * sr; i++) if (x[i] > 0.3 * pkD) { lat = i / sr - arr[0].t; break; }
     for (const a of arr) a.t += lat;
     const times = arr.map((a) => a.t);
-    let found = 0, scored = 0; const lines: string[] = [];
+    let found = 0, scored = 0; const lines: string[] = []; const foundT: number[] = [];
     for (const a of arr) {
       if (a.what === 'direct') continue;
       if (a.t > n / sr - 0.05) continue;
       if (times.some((u) => u < a.t && a.t - u < 0.0045)) { lines.push(`    ${a.what.padEnd(26)} +${((a.t - arr[0].t) * 1000).toFixed(1)} ms  (within 4.5 ms after another arrival, inside the detector's background window; not scored)`); continue; }
-      scored++; const pk = peakNear(a.t); if (pk) found++;
+      scored++; const pk = peakNear(a.t); if (pk) { found++; foundT.push(a.t); }
       // Control: the same test 7 ms later, where nothing is scheduled (skipped if an arrival is near).
       const tc = a.t + 0.007; if (!times.some((u) => Math.abs(u - tc) < 0.005)) { ctrlN++; if (peakNear(tc)) ctrlHits++; }
       lines.push(`    ${a.what.padEnd(26)} +${((a.t - arr[0].t) * 1000).toFixed(1)} ms  ${pk ? `found, ${(20 * Math.log10(pk / pkD)).toFixed(1)} dB re direct` : `NOT FOUND (peak/background ${(20 * Math.log10(lastRatio)).toFixed(1)} dB, peak ${(20 * Math.log10(maxIn(a.t - 0.0005, a.t + 0.0015) / pkD)).toFixed(1)} dB re direct)`}`);
@@ -52,6 +52,19 @@ async function main() {
     const ok = found === scored; if (!ok) fails++;
     console.log(`${c.tier.padEnd(8)} at ${shot.distance.toFixed(0).padStart(3)} m: travel ${(shot.delay * 1000).toFixed(0)} ms (+${(lat * 1000).toFixed(1)} ms output latency), ${arr.length - 1} echoes, ${found}/${scored} separable found, HDR ${shot.hdrDb} dB  ${ok ? 'OK' : 'FAIL'}`);
     for (const l of lines) console.log(l);
+    // The shipping mix (oversight, fae39b95): the same shot rendered wet. Each found echo's peak stays within 3 dB of
+    // the dry render (the reverb return neither buries nor swamps it) and nothing reaches full scale.
+    if (c.tier === 'magnum' || c.tier === 'service') {
+      const rw = await p.evaluate(([e]) => (window as any).__T74AUDIO.render('shootout_8th', { seconds: 2.5, still: true, only: '^test\\.click', events: [e] }), [{ t: T0, play: `gun:${c.tier}:click`, offset: c.off }] as const);
+      const bw = Buffer.from(rw.pcm, 'base64'), fw = new Float32Array(bw.buffer, bw.byteOffset, bw.byteLength / 4);
+      let full = 0; for (let i = 0; i < fw.length; i++) full = Math.max(full, Math.abs(fw[i]));
+      const xw = new Float32Array(n); for (let i = 0; i < n; i++) xw[i] = Math.max(Math.abs(fw[i * 2]), Math.abs(fw[i * 2 + 1]));
+      const maxW = (a: number, b2: number) => { let m = 0; for (let i = Math.max(0, Math.floor(a * sr)); i < Math.min(n, Math.ceil(b2 * sr)); i++) m = Math.max(m, xw[i]); return m; };
+      const d = foundT.map((t) => 20 * Math.log10((maxW(t - 0.0005, t + 0.0015) + 1e-9) / (maxIn(t - 0.0005, t + 0.0015) + 1e-9)));
+      const worst = d.reduce((m, v) => (Math.abs(v) > Math.abs(m) ? v : m), 0), ok2 = Math.abs(worst) <= 3 && full < 0.999;
+      console.log(`    wet render: echo peaks re dry ${d.map((v) => (v >= 0 ? '+' : '') + v.toFixed(1)).join(' ')} dB (pass +-3), full-scale peak ${(20 * Math.log10(full)).toFixed(1)} dBFS  ${ok2 ? 'OK' : 'FAIL'}`);
+      if (!ok2) fails++;
+    }
   }
   await b.close(); await server.close();
   console.log(`echoes found ${totalFound}/${totalScored}; control (no arrival scheduled) false positives ${ctrlHits}/${ctrlN}`);

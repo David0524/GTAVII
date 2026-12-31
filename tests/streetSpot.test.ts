@@ -30,6 +30,11 @@ test('open: who is set down in a doorway steps out in front of it, not into the 
   assert.equal(s.open({ x: 5, y: 0, z: 4 }, out), null); assert.equal(s.open({ x: 0, y: 0, z: -0.2 }, () => false), null);
 });
 
+test('open: whose place on the map lies on the front of the house comes out onto the sidewalk, a meter clear of the glass (Mayhew by the Corwin, M14)', () => {
+  const walls = rayIn([[-20, -8, 20, 0]]), ray = (x: number, y: number, z: number, dx: number, dy: number, dz: number, len: number) => (dy < 0 ? (y <= len ? y : null) : walls(x, y, z, dx, dy, dz, len));
+  for (const z of [0.05, 0, -0.3]) { const q = streetSpots(ray, () => []).open({ x: 3, y: 0, z }, (p) => p.z > 0)!; assert.ok(q && q.z >= 0.99 && q.z < 2, `${z}: ${JSON.stringify(q)}`); }
+});
+
 function rig(boxes: number[][], things: { x: number; z: number; r: number }[]) {
   const bodies = new Map<string, { o: THREE.Object3D; acts: string[] }>();
   const s = createCastStage({ ready: () => true, player: () => ({ x: 8, y: 0, z: 40 }), road: () => 0, ground: (x) => (Math.abs(x) < 6 ? 0 : Math.abs(x) < 10 ? 0.15 : 20), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, street: streetSpots(rayIn(boxes), () => things),

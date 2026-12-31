@@ -124,6 +124,14 @@ test('the room the step names is not built yet (Retry): nobody is put beside the
   built = true; await run(); const p = s.where('char.hollis')!; assert.ok(Math.hypot(p.x - 60, p.z - 4) < 2.5, `${p.x} ${p.z}`);
 });
 
+test('after Retry nobody knows where he came from: his own place in the house says it, and he stands at his door, not in the middle of the corridor', async () => {
+  const at = new Map<string, THREE.Object3D>(), bed = { role: 'hollis_bed', x: 6, y: 0, z: 0, yaw: 0, pose: 'sit' as const, seat: 0.5 };
+  const s = createCastStage({ ready: () => true, player: () => ({ x: 20, y: 0, z: 4 }), road: () => -99, ground: () => 0, slots: (_r, cell) => (!cell || cell === 'room_1112' ? [bed] : []), streetDoors: () => [], inside: () => true, clear: () => true, bind: () => ({ down: false, release() {} }), cellSpot: (_r, _c, from) => ({ x: from ? from.x : 60, y: 0, z: 4 }),
+    spawn: async (who) => { const o = new THREE.Object3D(); at.set(who, o); return { object: o, setDowned() {}, ...turns(o), dispose() {}, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
+  s.stage([{ who: 'char.walter_hollis', pose: 'lean' }], { x: 0, z: 0 }, 'interior.eleven', 'corridor'); for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); }
+  const p = s.where('char.walter_hollis')!; assert.ok(Math.hypot(p.x - 6, p.z - 4) < 2.5, `${p.x} ${p.z}`);
+});
+
 test('the spot at the desk has room behind it for the camera, where there is any', () => {
   // the desk's front along x = 1; a pillar 1 m in front of it, straight across from the clerk
   const desk = { role: 'staff_desk_clerk', x: 2, y: 0, z: 0, yaw: 0 }, pillar = (x: number, z: number) => x > -2.2 && x < -1 && Math.abs(z) < 0.6;
@@ -250,6 +258,20 @@ test('a talk at night is held under a street lamp: 2 to 4 m from it, the light o
     spawn: async () => { o = new THREE.Object3D(); return { object: o, setDowned() {}, ...turns(o), dispose() {}, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
     s.stage([{ who: 'char.a', spot }], { x: 8, z: 0 }, null); for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } const p = o!.position; return Math.hypot(p.x - lamp.x, p.z - lamp.z); };
   assert.ok(await at(true, 'at the curb') < 5.8, 'at night'); assert.ok(await at(false, 'at the curb') > 12, 'by day'); assert.ok(await at(true, 'in his shop doorway') > 12, 'at his door');
+});
+
+test('who leans in a doorway has his back to the door, though the front leaves no room for his elbows; who leans elsewhere keeps clear of it (M11 Bauer, M18 Brannock)', async () => {
+  const at = async (spot: string) => { let o: THREE.Object3D | null = null; const s = createCastStage({ ready: () => true, player: () => ({ x: 8, y: 0, z: 12 }), road: () => 0, ground: () => 0.15, slots: () => [], streetDoors: () => [], inside: () => false, clear: (_p, q) => q.z > -0.1, street: { taken: () => false, wall: () => ({ x: 8, y: 0.15, z: 0.3, yaw: 0 }), open: () => null }, bind: () => ({ down: false, release: () => {} }),
+    spawn: async () => { o = new THREE.Object3D(); return { object: o, setDowned() {}, ...turns(o), dispose() {}, act() {}, lookAt() {}, setSeat() {} } as StageBody; } } as never);
+    s.stage([{ who: 'char.a', spot, pose: 'lean' }], { x: 8, z: 2 }, null); for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } return o!.position.z; };
+  assert.ok(Math.abs(await at('in the arcade doorway') - 0.3) < 0.01, 'his back to the door'); assert.ok(await at('on the loading dock') > 0.34, 'room for his arms');
+});
+
+test('in his shop doorway: in the opening of that room\'s own street door, facing out; without a room, or behind somebody in a doorway, as before (M11 Bauer, M10 Mr. Baek)', async () => {
+  const at = async (spot: string, door: boolean) => { let o: THREE.Object3D | null = null; const s = createCastStage({ ready: () => true, player: () => ({ x: 8, y: 0, z: 12 }), road: () => 0, ground: () => 0.15, slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, storyDoor: () => (door ? { x: 5, y: 0.15, z: -0.5, yaw: 0 } : null), bind: () => ({ down: false, release: () => {} }),
+    spawn: async () => { o = new THREE.Object3D(); return { object: o, setDowned() {}, ...turns(o), dispose() {}, act() {}, lookAt() {}, setSeat() {} } as StageBody; } } as never);
+    s.stage([{ who: 'char.a', spot, pose: 'stand' }], { x: 5, z: 2 }, null); for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } return o!.position.toArray().map((v) => +v.toFixed(2)); };
+  assert.deepEqual(await at('in his shop doorway', true), [5, 0.15, -0.5]); assert.notDeepEqual(await at('in his shop doorway', false), [5, 0.15, -0.5]); assert.notDeepEqual(await at('in a doorway behind teddy_arce', true), [5, 0.15, -0.5]);
 });
 
 test('who is drawn to a lamp at night, over the whole story: only people who are not tied to a car, a door, a telephone or the player', () => {

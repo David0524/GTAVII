@@ -56,6 +56,9 @@ S("dlg.m10_mayhew", "M10 o0. Outside the Corwin, half past four in the morning. 
   (MAY, "warm", "First round, kid. Flowers, then wigs. Envelopes come in full, the Corwin stays open."),
   (T, "tired", "It's four-thirty in the morning, Carl."),
   (MAY, "wry", "Flower people get up at three. Bring it to the Rail when you're done. I'll buy the eggs."))
+S("dlg.m10_walk_flowers", "M10 o1, on the way to W 28th St before dawn. It plays while he walks. Teddy's inner voice.",
+  (T, "inner", "Five in the morning, and Twenty-Eighth Street smells like somebody's wedding."),
+  (T, "inner", "By nine it'll smell like trucks again. You have to be up for it."))
 S("dlg.m10_moretti", "M10 o2. W 28th St at 04:50. Moretti hoses palms on the sidewalk. Her truck sits on two flat tyres.",
   (MOR, "loud", "Five a.m. I've got gladiolus, roses and a cop who wants two hundred. One of those wilts."),
   (T, "flat", "I'm not a cop, Mrs. Moretti. I'm the guy they send instead."),
@@ -76,6 +79,9 @@ S("dlg.m10_baek", "M10 o4. Seoul Star Imports, W 29th. Mr. Baek at the counter, 
   (T, "flat", "There's no receipt, Mr. Baek."),
   (BAE, "dry", "Then I make one. 'Two hundred dollars, for nothing.' Sign here, please."),
   (MIS, "sharp", "Protection from what? The only thing I fear is the landlord."))
+S("dlg.m10_walk_rail", "M10 o5, from the Baeks' to the Shamrock Rail. Baek's own receipt is in his pocket. It plays while he walks. Teddy's inner voice.",
+  (T, "inner", "'Two hundred dollars, for nothing.' And he dated it."),
+  (T, "inner", "Only honest piece of paper I'm carrying."))
 S("dlg.m10_count", "M10 o6. The Shamrock Rail at 07:30, chairs still on tables. Mayhew counts envelopes on the bar.",
   L("l1", MAY, "pleased", "Flowers. Wigs. All before breakfast. Look at you, kid. A natural.", **{"if": "!flag.moretti_let_slide"}),
   L("l1s", MAY, "suspicious", "Wigs. Where's flowers? They open at five. They always open at five.", **{"if": "flag.moretti_let_slide"}),
@@ -108,6 +114,8 @@ S("dlg.m11_bauer", "M11 o5. The arcade's doorway on 42nd Street, pinball and col
   (BAU, "low", "Somebody downtown keeps asking about Wurtz. Asking me. Why me?"),
   (D, "cool", "Maybe because you answer, Ray. Every time. I've kept count."),
   (BAU, "nervous", "Legit. That's the word. I'm gonna be so legit you'll be bored."))
+S("dlg.m11_walk_home", "M11 o6, carrying the club's money from 42nd St to the Arden. Nobody is behind her. It plays while she walks. Delphine's inner voice.",
+  (D, "inner", "Nobody behind me. I'll look again at Fortieth. Looking's free."))
 S("dlg.m11_marcus", "M11 o7. The Arden's boiler room. Marcus holds a lamp while Delphine hides the box.",
   ("char.marcus_teague", "formal", "Behind the old coal door, Miss Moore. Nobody's opened it since they went to oil."),
   (D, "low", "It's eleven hundred light. Somebody got to it first. I'll tell the women I can't count."),
@@ -123,7 +131,7 @@ S("dlg.m12_calloway", "M12 o2. Herald Square lunch counter. Calloway two stools 
   (CAL, "crisp", "Mr. Arce. I've watched you walk past my car four times. Tuna or egg salad?"),
   (T, "flat", "You're the woman in the parked car on Fifth."),
   (CAL, "crisp", "Ruth Calloway. Special Prosecutor's office. Don't look around. Eat."),
-  L("l3b", "npc.counterwoman", "brisk", "He can't eat, hon, he hasn't ordered. Tuna down, hold the lecture!"),
+  L("l3b", "npc.counterwoman", "brisk", "Eat what, hon? Let it get here first. Tuna down, hold the lecture!"),
   (CAL, "crisp", "You collect for Carl Mayhew. Mayhew collects for a lieutenant. Who collects for a lawyer."),
   (CAL, "crisp", "I'm not asking you to be brave, Mr. Arce. I'm asking you to be audible."),
   L("l5b", "npc.counterwoman", "warm", "Coffee? Don't get up. You weren't going to."),
@@ -140,8 +148,12 @@ S("dlg.m12_calloway", "M12 o2. Herald Square lunch counter. Calloway two stools 
   L("l_burn", T, "cold", "I waited in a car once and said nothing. I'm good at it. Find another man."),
   L("l_burn2", CAL, "cold", "Then you're a witness I'll subpoena instead of a witness I protect. Your choice.", goto="l_end"),
   L("l_end", CAL, "dry", "I have a budget for coffee and a budget for you. Guess which is bigger."))
+S("dlg.m12_monte", "M12 o5, early on. A three-card monte game on a cardboard box folds up as Calloway comes along the sidewalk. The lookout shouts; then Delphine's inner voice. It plays while she walks.",
+  ("npc.deuce_crowd", "shouting", "Law! Box up, box up!"),
+  (D, "inner", "A whole monte game folded for her, and she never turned her head."),
+  (D, "inner", "Those men make their living knowing who's who."))
 S("dlg.m12_follow", "M12 o5, half way. Delphine a little behind Calloway on the way to Fifth. It plays while she walks. Her inner voice.",
-  (D, "inner", "Five blocks, and she hasn't looked in one window. Nobody does that on a lunch hour."),
+  (D, "inner", "All this way, and she hasn't looked in one window. Nobody does that on a lunch hour."),
   (D, "inner", "That's a woman on somebody's clock. I'd like to know whose."))
 S("dlg.m12_delphine_calloway", "M12 o6. Fifth Ave & W 36th. Calloway stands by her parked sedan, straightening her jacket.",
   L("l0", CAL, "shaken", "Those two had badges. I know both their names. Thank you, whoever you are."),

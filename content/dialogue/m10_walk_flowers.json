@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m10_walk_flowers",
+  "context": "M10 o1, on the way to W 28th St before dawn. It plays while he walks. Teddy's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "Five in the morning, and Twenty-Eighth Street smells like somebody's wedding."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "By nine it'll smell like trucks again. You have to be up for it."
+    }
+  ]
+}

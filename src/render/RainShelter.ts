@@ -72,6 +72,17 @@ export class RainShelter {
     this.draw(renderer, best.slot, best.tx, best.tz, y, roofs, TOP);
     this.drawn[best.slot] = best.seen; this.half = { ...best, y }; this.wait = PACE;
   }
+  /**
+   * Absolute heights of the low canopies at three points 25 cm apart round x, z (nothing there: far below everything), or
+   * null while the tile is not drawn. Six bytes read back without waiting; ask a few times a second at most (audio).
+   */
+  async canopyTops(renderer: THREE.WebGPURenderer, x: number, z: number): Promise<number[] | null> {
+    const tx = Math.floor(x / TILE), tz = Math.floor(z / TILE), mod = (n: number) => ((n % SIDE) + SIDE) % SIDE, s = slots[mod(tx) + mod(tz) * SIDE];
+    if (s.x !== tx || s.z !== tz || s.w !== 1) return null;
+    const base = s.y, cell = (v: number) => Math.floor((v / SPAN - Math.floor(v / SPAN)) * N), row = cell(z), gl = !(renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend;
+    const px = await renderer.readRenderTargetPixelsAsync(canopies, Math.min(N - 3, Math.max(0, cell(x) - 1)), gl ? N - 1 - row : row, 3, 1) as unknown as Uint16Array;
+    return [0, 1, 2].map((i) => THREE.DataUtils.fromHalfFloat(px[i]) + base);
+  }
   private draw(renderer: THREE.WebGPURenderer, slot: number, tx: number, tz: number, y: number, into: THREE.RenderTarget, up: number) {
     const x = (tx + 0.5) * TILE, z = (tz + 0.5) * TILE; baseY.value = y;
     if (!this.ready) { this.ready = true; for (const t of [roofs, canopies]) renderer.initRenderTarget(t); }

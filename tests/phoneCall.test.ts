@@ -3,13 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { arrivalYaw, phoneSide } from '../src/engine/sceneFrame';
+import { isTelephone, onTheLine, RECEIVER } from '../src/engine/onTheLine';
 
 test('the receiver: one end at the ear, the other at the mouth, in his fist', async () => {
   const THREE = await import('three/webgpu'); THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
   const { BodyModel } = await import('../src/characters/body/BodyModel'), { AnimLibrary } = await import('../src/characters/anim/AnimLibrary'), { registerAuthored } = await import('../src/characters/anim/authored');
   const { Character } = await import('../src/characters/Character'), { formatReady } = await import('../src/characters/format'); await formatReady();
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-  const m = /const RECEIVER = \{ at: (\[[^\]]+\]), turn: (\[[^\]]+\])/.exec(fs.readFileSync('src/main.ts', 'utf8'))!, at = JSON.parse(m[1]), turn = JSON.parse(m[2]);
+  const at = RECEIVER.at, turn = RECEIVER.turn;
   const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib); const model = new BodyModel(rd('public/characters/body.bin'));
   for (const seed of [14, 33, 101]) {
     const c = new Character(model, lib, { seed }, { lod: 1 } as never), world = new THREE.Scene(); world.add(c.object); c.setGround((() => ({ y: 0 })) as never); c.act('phone');
@@ -57,4 +58,9 @@ test('he answers from behind the wheel: his face through the windshield from the
   assert.ok(r.z < -1.8 && r.x > eye.x, 'before him, to the right'); assert.ok(l.z < -1.8 && l.x < eye.x, 'before him, to the left');
   const other = driverTalk(rays([[0, -3, 3, -1]]), eye, fwd, { x: 5, z: -4 })!; assert.ok(other.x < eye.x, 'the free side');
   assert.equal(driverTalk(rays([[-9, -3, 9, -1]]), eye, fwd, { x: 5, z: -4 }), null);
+});
+
+test('a telephone on a desk is one too, and who calls from across the city is on the line though his body stands there (Lisle to Nick, M22)', () => {
+  assert.ok(isTelephone({ type: 'payphone' })); assert.ok(isTelephone({ type: 'prop', name: "Nick's desk (the ledger, the phone)" })); assert.ok(!isTelephone({ type: 'prop', name: 'the ledger' })); assert.ok(!isTelephone({ type: 'prop', name: 'message slips in the pigeonholes (UI phone slips)' })); assert.ok(!isTelephone({ type: 'bed' }));
+  const me = { x: 0, y: 71, z: 0 }; assert.ok(onTheLine(null, me)); assert.ok(onTheLine({ x: 400, y: 43, z: 300 }, me)); assert.ok(onTheLine({ x: 1, y: 0, z: 1 }, me)); assert.ok(!onTheLine({ x: 2, y: 71, z: 1 }, me));
 });

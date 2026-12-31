@@ -132,7 +132,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
       // a car unit's officer stands at the driver's door (left of the car: its heading's left)
       fwd.set(-Math.sin(u.yaw), 0, -Math.cos(u.yaw));
       const x = foot ? u.x : u.x + fwd.z * 1.25 - fwd.x * 0.4, z = foot ? u.z : u.z - fwd.x * 1.25 - fwd.z * 0.4;
-      c.object.position.set(x, u.inside && u.inside.leg > 0 ? u.inside.y : o.ground(x, z), z);
+      c.object.position.set(x, u.inside && u.inside.leg > 0 && u.inside.leg < 5 ? u.inside.y : o.ground(x, z), z);
       const speed = foot ? u.speed : 0;
       c.setLocomotion({ velocity: [fwd.x * speed, 0, fwd.z * speed], grounded: true, heading: u.yaw + Math.PI, mode: speed > 3 ? 'run' : 'walk' });
       const dead = !!P.healthSys?.state(u.id)?.dead || u.state === 'down';

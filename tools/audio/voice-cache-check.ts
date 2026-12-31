@@ -70,7 +70,7 @@ async function main() {
     console.log(`  F. a scene bank (tier 1) after 3 bark-bank loads: resident ${r.sceneKept}, scene evictions ${r.sceneEvicted}; barks sliced ${r.barkOk}/3`);
     if (!r.sceneKept || r.sceneEvicted) fail(`${dir}: scene bank evicted by barks`); if (r.barkOk !== 3) fail(`${dir}: ${3 - r.barkOk} barks failed`);
     console.log(`  D. soak, 300 random lines: resident banks between lines up to ${r.peakMB.toFixed(1)} MB (budget 16), during a slice copy up to ${r.transientMB.toFixed(1)} MB (budget + the bank being read), line cache peak ${r.lineMB.toFixed(1)} MB (budget 6); ${r.loads} bank loads, ${r.evictions} evictions; ${r.nulls} lines failed; main thread: ${r.slices} slices of work between yields, ${r.over1} over 1 ms, longest ${r.mainMs.toFixed(1)} ms`);
-    if (r.peakMB > BUDGET / MB + 1e-6) fail(`${dir}: soak peak ${r.peakMB.toFixed(1)} MB`); if (r.transientMB > BUDGET / MB + 11.6) fail(`${dir}: transient ${r.transientMB.toFixed(1)} MB`);
+    if (r.peakMB > BUDGET / MB + 1e-6) fail(`${dir}: soak peak ${r.peakMB.toFixed(1)} MB`); if (r.transientMB > BUDGET / MB + 15.1 /* one bank: at most 470 s at 16 kHz */) fail(`${dir}: transient ${r.transientMB.toFixed(1)} MB`);
     // E. A taxi shift, not a random draw: 4 nearby bark pools (one bark every ~20 s), a dispatch exchange (central + car) every
     // ~60 s, and a 20-line passenger scene, over a simulated 10 minutes; bank loads counted at three budgets (report only).
     const F = m.files as Record<string, { bank: string; off: number; speaker: string }>;

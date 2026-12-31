@@ -12,17 +12,18 @@
 import { voiceKey } from './voiceKey';
 import { findMarker } from './bankMarker';
 import { fetchWithTimeout } from './dialogue';
+import { voiceIndex } from './voiceIndex';
 import BankWorker from './bankWorker.ts?worker';
 
 /** Wall-clock limits: a stalled download or decode must never hold a line, a mission start or a loading screen. */
-const FETCH_S = 20, DECODE_S = 15, PRELOAD_S = 10;
+const FETCH_S = 20, DECODE_S = 15, PRELOAD_S = 10, LATE_S = 0.1, RETRY_S = 15;
 /** Main-thread work per slice while streaming a decoded bank to the worker (ms), then yield a frame. */
 const SLICE_MS = 0.5, CHUNK = 65536;
 const yieldFrame = () => new Promise<void>((res) => setTimeout(res, 0));
 const within = <T,>(p: Promise<T>, s: number, v: T): Promise<T> => Promise.race([p, new Promise<T>((res) => setTimeout(() => res(v), s * 1000))]);
 
 interface Entry { dur: number; bank?: string; off?: number; speaker?: string }
-interface Bank { opus: string; aac: string; dur: number; onset: number }
+interface Bank { opus: string; /** Only the old 16 kHz banks have one. */ aac?: string; dur: number; onset: number; /** The rate it was recorded at (no entry: 16 kHz). */ sr?: number }
 /** A decoded bank, kept as 16-bit samples (half the memory of float; lines are converted when sliced). */
 /** `tier` 1: a scene/mission bank (preload, a scene line, its look-ahead); 0: barks, dispatch, overheard, loading-screen pools. */
 interface Loaded { pcm: Int16Array; sr: number; shift: number; bytes: number; tier: 0 | 1 }
@@ -30,7 +31,7 @@ interface Loaded { pcm: Int16Array; sr: number; shift: number; bytes: number; ti
 /** A cached line: 16-bit samples and the scale back to float (the voice set's level trim folded in). */
 interface Cached { pcm: Int16Array; sr: number; scale: number }
 
-/** Banks are kept at this rate after decoding (the voices are rendered at 16 kHz: no loss, a third of 48 kHz memory). */
+/** Banks are kept at the rate they were recorded at (their `sr`; the older ones say nothing and are 16 kHz): no loss, and half or a third of 48 kHz memory. */
 const BANK_SR = 16000;
 
 export class VoiceLibrary {
@@ -46,14 +47,16 @@ export class VoiceLibrary {
   private inUse = new Map<string, number>(); private wantTier = new Set<string>();
   /** Requests per line (harvest: a line asked for twice is likely again: dispatch fragments, numbers, sign-offs). */
   private hot = new Map<string, number>(); private byBank = new Map<string, string[]>();
-  /** Decodes run in a 16 kHz context: a 360 s bank decodes to 23 MB of float instead of 69 MB at 48 kHz, with no resample pass. */
-  private decodeCtx: BaseAudioContext | null = null;
+  /** Decodes run in a context of the bank's own rate: at 16 kHz a 360 s bank is 23 MB of float instead of 69 MB at 48 kHz, with no resample pass. */
+  private decodeCtx = new Map<number, BaseAudioContext>();
+  /** Banks that kept a line waiting past its limit and are still loading; banks that failed, and when (tried again after RETRY_S). */
+  private late = new Set<string>(); private failed = new Map<string, number>();
   private worker: Worker | null | undefined; private idleT: ReturnType<typeof setTimeout> | null = null; private jobId = 0; private pool: Float32Array<ArrayBuffer>[] = []; private jobs = new Map<number, (r: { pcm: Int16Array; mk: number | null }) => void>();
   private codec: 'opus' | 'aac' = 'aac';
   stats = { lines: 0, banks: 0, hits: 0, misses: 0, fetched: 0, banksLoaded: 0, banksEvicted: 0, sceneBanksEvicted: 0, harvested: 0, downloadedBytes: 0, cachedBytes: 0, bankBytes: 0, peakBankBytes: 0, failures: 0, workerRetired: 0, lastError: '', maxShiftMs: 0, maxMainMs: 0, mainSlices: 0, mainSlicesOver1ms: 0 };
 
-  /** `budget`: cached lines (16-bit, bytes: 6 MB is ~196 s of speech); `bankBudget`: resident banks, by bytes (16-bit at 16 kHz: 16 MB is
-   *  ~8.7 minutes of speech, one 360 s bank plus change). The newest bank and any bank a slice is reading are never evicted. */
+  /** `budget`: cached lines (16-bit, bytes: 6 MB is ~196 s of speech); `bankBudget`: resident banks, by bytes (16-bit: 16 MB is
+   *  ~8.7 minutes of speech at 16 kHz, 5.8 at 24 kHz, where a bank is at most ~4 minutes). The newest bank and any bank a slice is reading are never evicted. */
   constructor(private ctx: BaseAudioContext, private baseUrl: string, private budget = 6 * 1024 * 1024, private bankBudget = 16 * 1024 * 1024, private dir = 'audio/voice/') {}
   /** Level trim so every voice set sits where the mix was tuned (-20 LUFS lines): Kokoro lines are rendered at -18. */
   private trim = 1;
@@ -61,12 +64,13 @@ export class VoiceLibrary {
   async init(enabled = true) {
     if (!enabled) return;
     try { const a = document.createElement('audio'); this.codec = a.canPlayType('audio/webm; codecs="opus"') === 'probably' ? 'opus' : 'aac'; } catch { /* aac */ }
-    try {
-      const r = await fetch(this.baseUrl + this.dir + 'manifest.json');
-      if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const m = await r.json(); this.files = m.files ?? {}; this.banks = m.banks ?? {}; if (typeof m.targetLufs === 'number') this.trim = 10 ** ((-20 - m.targetLufs) / 20); this.stats.lines = Object.keys(this.files).length; this.stats.banks = Object.keys(this.banks).length; for (const [k, e] of Object.entries(this.files)) if (e.bank) { const a = this.byBank.get(e.bank) ?? []; a.push(k); this.byBank.set(e.bank, a); } }
-    } catch { /* no rendered voices */ }
+    // A build carries one set (tools/audio/ship-voices.ts): where the wanted one isn't there, the other speaks.
+    const got = await voiceIndex(this.baseUrl, [this.dir, ...this.others]); if (!got) return; const m = got.index; this.dir = got.dir;
+    this.files = m.files ?? {}; this.banks = m.banks ?? {}; if (typeof m.targetLufs === 'number') this.trim = 10 ** ((-20 - m.targetLufs) / 20); this.stats.lines = Object.keys(this.files).length; this.stats.banks = Object.keys(this.banks).length; for (const [k, e] of Object.entries(this.files)) if (e.bank) { const a = this.byBank.get(e.bank) ?? []; a.push(k); this.byBank.set(e.bank, a); }
   }
 
+  /** Which folder the voices came from. */ get from() { return this.dir; }
+  /** Folders to look in when the wanted set isn't in this build. */ others: string[] = [];
   key(speaker: string, emotion: string | undefined, text: string) { return voiceKey(speaker, emotion ?? 'neutral', text); }
   /** Duration in seconds if this exact line is rendered. */
   duration(speaker: string, emotion: string | undefined, text: string): number | undefined { return this.files[this.key(speaker, emotion, text)]?.dur; }
@@ -98,7 +102,9 @@ export class VoiceLibrary {
       })();
       this.loading.set(k, p);
     }
-    return Promise.race([p, new Promise<null>((res) => setTimeout(() => res(null), timeoutS * 1000))]);
+    // One line waits for a stalled bank; the lines after it don't each wait again (they use it as soon as it arrives).
+    const wait = e.bank && this.late.has(e.bank) ? Math.min(timeoutS, LATE_S) : timeoutS;
+    return Promise.race([p, new Promise<null>((res) => setTimeout(() => { if (e.bank && this.bankLoading.has(e.bank)) this.late.add(e.bank); res(null); }, wait * 1000))]);
   }
 
   /** Warm the next lines of a scene (their banks load if they aren't resident). */
@@ -163,37 +169,38 @@ export class VoiceLibrary {
   /** Resident banks (tests, debug overlay). */
   residentBanks(): { name: string; bytes: number; tier: 0 | 1 }[] { return [...this.bankCache].map(([name, b]) => ({ name, bytes: b.bytes, tier: b.tier })); }
 
-  /** Fetch, decode, resample to 16 kHz and align one bank; LRU-evicts others past the bank budget. */
+  /** Fetch, decode at its own rate and align one bank; LRU-evicts others past the bank budget. */
   loadBank(name: string, tier: 0 | 1 = 0): Promise<Loaded | null> {
     const hit = this.bankCache.get(name); if (hit) { if (tier > hit.tier) hit.tier = tier; this.bankCache.delete(name); this.bankCache.set(name, hit); return Promise.resolve(hit); }
     if (tier) this.wantTier.add(name);
     let p = this.bankLoading.get(name); if (p) return p;
-    const meta = this.banks[name]; if (!meta) return Promise.resolve(null);
+    const meta = this.banks[name]; if (!meta || performance.now() - (this.failed.get(name) ?? -1e9) < RETRY_S * 1000) return Promise.resolve(null);
     p = (async () => {
       try {
-        const r = await fetchWithTimeout(this.baseUrl + (this.codec === 'opus' ? meta.opus : meta.aac), FETCH_S); if (!r.ok) throw new Error(String(r.status));
+        const rate = meta.sr ?? BANK_SR, r = await fetchWithTimeout(this.baseUrl + (this.codec === 'opus' || !meta.aac ? meta.opus : meta.aac), FETCH_S); if (!r.ok) throw new Error(String(r.status));
         const ab = await r.arrayBuffer(); this.stats.downloadedBytes += ab.byteLength; this.stats.fetched++;
-        if (!this.decodeCtx) { try { this.decodeCtx = new OfflineAudioContext(1, 1, BANK_SR); } catch { this.decodeCtx = this.ctx; } }
+        let dc = this.decodeCtx.get(rate); if (!dc) { try { dc = new OfflineAudioContext(1, 1, rate); } catch { dc = this.ctx; } this.decodeCtx.set(rate, dc); }
         // decodeAudioData detaches its input: keep a copy (one compressed bank, ~1 MB) for the main-context retry.
-        const dc = this.decodeCtx, spare = dc === this.ctx ? null : ab.slice(0);
+        const spare = dc === this.ctx ? null : ab.slice(0);
         const dec = await within(dc.decodeAudioData(ab).catch(() => (spare ? this.ctx.decodeAudioData(spare).catch(() => null) : null)), DECODE_S, null); if (!dec) throw new Error('decode failed or timed out');
         let buf = dec;
-        if (buf.sampleRate > BANK_SR && typeof OfflineAudioContext !== 'undefined') {
-          const oc = new OfflineAudioContext(1, Math.max(1, Math.floor(buf.length * BANK_SR / buf.sampleRate)), BANK_SR), s = oc.createBufferSource(); s.buffer = buf; s.connect(oc.destination); s.start(); buf = await oc.startRendering(); s.disconnect();
+        if (buf.sampleRate > rate && typeof OfflineAudioContext !== 'undefined') {
+          const oc = new OfflineAudioContext(1, Math.max(1, Math.floor(buf.length * rate / buf.sampleRate)), rate), s = oc.createBufferSource(); s.buffer = buf; s.connect(oc.destination); s.start(); buf = await oc.startRendering(); s.disconnect();
         }
         // Measured lead-in: where the first line actually starts in this decode vs where the index says it does.
         const { pcm, mk } = await this.pack(buf);
         const shift = mk !== null ? mk - meta.onset : 0; this.stats.maxShiftMs = Math.max(this.stats.maxShiftMs, Math.abs(shift) * 1000);
         const L: Loaded = { pcm, sr: buf.sampleRate, shift, bytes: pcm.byteLength, tier: this.wantTier.delete(name) ? 1 : 0 };
+        this.late.delete(name);
         this.bankCache.set(name, L); this.bankBytes += L.bytes; this.stats.banksLoaded++;
         this.harvest(name, L, []); // hot lines from this bank back into the line cache
         this.evict(); this.stats.peakBankBytes = Math.max(this.stats.peakBankBytes, this.bankBytes);
         return L;
       } catch (err) {
         this.stats.lastError = `${name}: ${err instanceof Error ? err.message : String(err)}`;
-        if (this.codec === 'opus') { this.codec = 'aac'; this.bankLoading.delete(name); return this.loadBank(name, this.wantTier.has(name) ? 1 : 0); }
-        this.stats.failures++; return null;
-      } finally { this.bankLoading.delete(name); }
+        if (this.codec === 'opus' && meta.aac) { this.codec = 'aac'; this.bankLoading.delete(name); return this.loadBank(name, this.wantTier.has(name) ? 1 : 0); }
+        this.stats.failures++; this.failed.set(name, performance.now()); this.late.delete(name); return null;
+      } finally { if (this.bankLoading.get(name) === p) this.bankLoading.delete(name); } // (not the second codec's load, started just above)
     })();
     this.bankLoading.set(name, p);
     return p;

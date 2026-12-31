@@ -1,0 +1,97 @@
+{
+  "id": "barks.lead_traffic",
+  "core": false,
+  "note": "What a lead says when a car touches him or her in the road (playtest B37: health went from 100 to 52 on one walk up Broadway without a word). nudged: a light hit, no fall; the first one always, then at most once every 20 s, never the same line twice running. worn: once, when such hits have brought health under 60. `lead` picks the voice. Never over a story line.",
+  "lines": [
+    {
+      "context": "nudged",
+      "lead": "teddy",
+      "emotion": "sharp",
+      "text": "Hey! I'm a pedestrian! There's laws!"
+    },
+    {
+      "context": "nudged",
+      "lead": "teddy",
+      "emotion": "dry",
+      "text": "That was my hip, pal. I only brought two."
+    },
+    {
+      "context": "nudged",
+      "lead": "teddy",
+      "emotion": "sore",
+      "text": "Okay. Sidewalk. That's what it's for."
+    },
+    {
+      "context": "nudged",
+      "lead": "teddy",
+      "emotion": "dry",
+      "text": "Whole life in this city, and I'm standing in the road."
+    },
+    {
+      "context": "nudged",
+      "lead": "delphine",
+      "emotion": "sharp",
+      "text": "That was a bumper. I felt a bumper."
+    },
+    {
+      "context": "nudged",
+      "lead": "delphine",
+      "emotion": "cold",
+      "text": "Do that again and I'll remember the plate."
+    },
+    {
+      "context": "nudged",
+      "lead": "delphine",
+      "emotion": "sore",
+      "text": "All right. The curb's over there for a reason."
+    },
+    {
+      "context": "nudged",
+      "lead": "delphine",
+      "emotion": "dry",
+      "text": "In these shoes. In the middle of the avenue. Smart."
+    },
+    {
+      "context": "nudged",
+      "lead": "nick",
+      "emotion": "furious",
+      "text": "You hit me! With a car! That's what they call hitting!"
+    },
+    {
+      "context": "nudged",
+      "lead": "nick",
+      "emotion": "sore",
+      "text": "My knee! I had plans for that knee!"
+    },
+    {
+      "context": "nudged",
+      "lead": "nick",
+      "emotion": "dry",
+      "text": "The curb. My father always said, Nick, the curb."
+    },
+    {
+      "context": "nudged",
+      "lead": "nick",
+      "emotion": "sharp",
+      "text": "This is a pressed crease! Was! Was a pressed crease!"
+    },
+    {
+      "context": "worn",
+      "lead": "teddy",
+      "emotion": "tired",
+      "text": "One more bumper and I'm riding home in an ambulance."
+    },
+    {
+      "context": "worn",
+      "lead": "delphine",
+      "emotion": "tired",
+      "text": "That's enough bumpers. Off the street, now."
+    },
+    {
+      "context": "worn",
+      "lead": "nick",
+      "emotion": "tired",
+      "text": "Enough. The cars win. I'm getting on the sidewalk."
+    }
+  ]
+}

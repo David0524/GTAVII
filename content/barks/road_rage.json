@@ -222,6 +222,31 @@
       "context": "bystander",
       "emotion": "amused",
       "text": "Ten bucks says the guy in the plaid hat wins."
+    },
+    {
+      "context": "pedestrian",
+      "emotion": "furious",
+      "text": "That's the road! The sidewalk's the gray thing next to it!"
+    },
+    {
+      "context": "pedestrian",
+      "emotion": "weary",
+      "text": "Get outta the street! I got a clean hood!"
+    },
+    {
+      "context": "pedestrian",
+      "emotion": "sarcastic",
+      "text": "Take your time! I only work here!"
+    },
+    {
+      "context": "pedestrian",
+      "emotion": "sharp",
+      "text": "You wanna live? Pick a side!"
+    },
+    {
+      "context": "pedestrian",
+      "emotion": "exasperated",
+      "text": "You see a crosswalk? I don't see a crosswalk!"
     }
   ]
 }

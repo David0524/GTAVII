@@ -49,7 +49,7 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Flower beds: marigold-like and vinca bedding plants | Poly Haven "flower_gazania", "periwinkle_plant" (texture scans) | Poly Haven | CC0 |
 | Ivy on park rails and lamp bases | ambientCG "LeafSet017" | ambientCG | CC0 |
 
-Faces: speech, expression and eyelid shapes (`public/characters/rb/face_shapes.bin`) from ICT-FaceKit Light, USC ICT, MIT (notice in `public/characters/rb/LICENSE-ICT-FaceKit.md`). Haircuts, brows and beards (`public/characters/hair/`, `hair_groom.png`): our own, grown on that mesh. Skin detail in the head maps: MakeHuman system skins, CC0. Skin colour variation, relief and shine on the cast's heads (`tools/faces/skins.py`): measured off the head textures of the Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT, https://github.com/microsoft/Microsoft-Rocketbox.
+Faces: speech, expression and eyelid shapes (`public/characters/rb/face_shapes.bin`) from ICT-FaceKit Light, USC ICT, MIT (notice in `public/characters/rb/LICENSE-ICT-FaceKit.md`). Head shapes of the written cast (`public/characters/rb/lead_*`) and of the 34 passers-by (`ict_*`, recipe `tools/characters/ict_pool.json`): made up from ICT-FaceKit Light's identity modes, Copyright (c) 2020 USC Institute for Creative Technologies, MIT, https://github.com/ICT-VGL/ICT-FaceKit; no real person was fitted. The ten photo heads still used for passers-by (`Male_Adult_*`, `Female_Adult_*`): Microsoft Rocketbox, MIT, as below. Haircuts, brows and beards (`public/characters/hair/`, `hair_groom.png`): our own, grown on that mesh. Skin detail in the head maps: MakeHuman system skins, CC0. Skin colour variation, relief and shine on the cast's heads (`tools/faces/skins.py`): measured off the head textures of the Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT, https://github.com/microsoft/Microsoft-Rocketbox.
 
 ## Food (src/food, public/food)
 
@@ -64,15 +64,22 @@ Made from scans of real food, changed by us (plates removed, recolored, thinned,
 | Grilled beef (its grain) | "Beef for sukiyaki" (sketchfab.com/3d-models/beef-for-sukiyaki-59c298074dd744a487445284e6bdfa9d) | seirogan | CC-BY 4.0 |
 | Baked bagel | "food_prepared_bagel_h01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Glazed doughnut | "food_prepared_donut_p01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
-| Chocolate layer cake | "food_prepared_cake_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Sesame bagel | "food_prepared_bagel_b01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Seeded knot roll | "food_packaged_bread_danish_c01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Rye loaf | "grocery_bakery_bread_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Half a pumpernickel | "grocery_bakery_bread_cutted_b01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Dried sausages | "food_sausage_cured_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Striped bass | "food_fish_stripedBass_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Sardines | "food_fish_spottedSardine_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Trout | "food_fish_rainbowTrout_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Chops | "food_prepared_steak_c01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Steaks | "food_prepared_steak_h01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Long loaves | "food_prepared_baguette_d01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Round floured loaves | "food_prepared_bread_panDiCasa_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Salt shaker | "kitchenware_shaker_c01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Steel coffee pot | "kitchenware_kettle_v01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Worn frying pan | "cookware_pan_aged_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Enamel colander (floor redrawn) | "cookware_colander_enamel_old_a02", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 
 Eggs, home fries and all plates are our own.
 

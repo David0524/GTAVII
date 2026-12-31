@@ -43,6 +43,8 @@ export class Subway {
   }
   /** Station stops (Madison Square slice; false: the A side, trains run straight through as before). */
   stations = true;
+  /** A station's middle within `r` m. */
+  nearStation(x: number, z: number, r = 130): boolean { return this.lines.some((l, i) => l.stations.some((s) => { const p = this.at(i, s.s); return (p[0] - x) ** 2 + (p[1] - z) ** 2 < r * r; })); }
 
   constructor(map: CityMap, streets: StreetRec[], region: { minZ: number; maxZ: number }) {
     const zN = region.minZ - 150, zS = region.maxZ + 150;

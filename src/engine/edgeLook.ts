@@ -29,3 +29,21 @@ export function createEdgeLook() {
     },
   };
 }
+
+/** how long the view from the top is held (s), and how far off what one sees from there may be (m) */
+export const VIEW_S = 2.2, VIEW_M = 140;
+/**
+ * Up on the roof for the first time (the stairs of M8's escape are behind her): the picture of that mission is the street below, with the people being walked to
+ * the patrol cars. The camera shows it once, over her shoulder, and gives itself back; at once when the player looks round. She can walk on meanwhile.
+ */
+export function createTopView() {
+  let key = '', left = 0;
+  return {
+    /** `up`: the job and step whose stairs are climbed now, null before. `what`: what there is to see, null: nothing, and nothing is shown */
+    update(dt: number, looked: number, up: string | null, what: { x: number; y: number; z: number } | null, p: { x: number; y: number; z: number }): { eye: { x: number; y: number; z: number }; at: { x: number; y: number; z: number }; fov: number } | null {
+      if (up && up !== key) { key = up; left = what && Math.hypot(what.x - p.x, what.z - p.z) < VIEW_M ? VIEW_S : 0; } if (!up || looked < 0.1) left = 0;
+      if (left <= 0 || !what) return null; left -= dt; const dx = what.x - p.x, dz = what.z - p.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
+      return { eye: { x: p.x - ux * 2.3 - uz * 0.7, y: p.y + 2.35, z: p.z - uz * 2.3 + ux * 0.7 }, at: { x: p.x + ux * 14, y: p.y + (what.y - p.y) * Math.min(1, 14 / L) * 1.1 - 0.6, z: p.z + uz * 14 }, fov: 58 };
+    },
+  };
+}

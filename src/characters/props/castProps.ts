@@ -214,6 +214,7 @@ export function attachCastProp(id: CastPropId, bones: THREE.Bone[], bone: string
   }
   const user = new THREE.Matrix4().compose(new THREE.Vector3(...(offset ?? [0, 0, 0]) as [number, number, number]), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(rot ?? [0, 0, 0]) as [number, number, number])), new THREE.Vector3(1, 1, 1));
   holder.matrix.copy(base).multiply(user);
+  holder.name = `held:${id}`; // what a check looks for in his hand (tools/gameplay/stageCheck.cjs)
   holder.add(build(id));
   b.add(holder);
   holder.updateMatrixWorld(true);

@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m07_walk_to_station",
+  "context": "M7 o4, on the way to the station house with Ma's plate, wrapped in foil. It plays while he walks. Teddy's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "Rice, beans, the burnt end. She wrapped it twice, so she's mad."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "Carl wants a yes. Ma wants the plate back."
+    }
+  ]
+}

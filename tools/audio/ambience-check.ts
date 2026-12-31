@@ -17,7 +17,7 @@ import { Biquad } from '../../src/audio/worklets/dsp';
 let page: Page;
 const BANDS = [63, 125, 250, 500, 1000, 2000, 4000, 8000];
 async function render(scene: string, seconds: number, o: Record<string, unknown> = {}) {
-  const res = await page.evaluate(([sc, s, oo]) => (window as any).__T74AUDIO.render(sc, { seconds: s, solo: 'ambience', ...oo }), [scene, seconds, o] as const);
+  const res = await page.evaluate(([sc, s, oo]) => (window as any).__T74AUDIO.render(sc, { seconds: s, ...(oo.street ? { only: '^(bed|em|rec|room|traffic|veh|gc|bus)' } : { solo: 'ambience' }), ...oo }), [scene, seconds, o] as const);
   const buf = Buffer.from(res.pcm, 'base64'); return { f: new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4), sr: res.sr as number, res };
 }
 function analyse(f: Float32Array, sr: number, a: number) {
@@ -38,7 +38,7 @@ async function main() {
   const SEC = 24, SKIP = 4; // let beds and the smoothing settle
   const beds: [string, string, Record<string, unknown>][] = [
     ['Garment District, 6:40 a.m.', 'garment_dawn', { still: true }], ['the Deuce, 11:10 p.m.', 'deuce_night', { still: true }], ['Bryant Park edge, 1 p.m.', 'bryant_edge', { still: true }],
-    ['7th Ave (avenue), 2 p.m.', 'avenue_2pm', { still: true }], ['W 30th St (side street), 2 p.m.', 'side_2pm', { still: true }],
+    ['7th Ave (avenue), 2 p.m.', 'avenue_2pm', { still: true, street: true }], ['W 30th St (side street), 2 p.m.', 'side_2pm', { still: true, street: true }] /* with the cars that have engines of their own: they are most of the difference */,
     ['Grand Central concourse', 'side_2pm', { still: true, interior: 'concourse', interiorId: 'interior.grand_central_concourse' }],
     ["Arden lobby bar (Rita's)", 'deuce_night', { still: true, interior: 'bar', interiorId: 'interior.arden_lobby' }],
     ['Varelas cold-storage vault', 'side_2pm', { still: true, interior: 'loft', interiorId: 'interior.varelas_vault' }],

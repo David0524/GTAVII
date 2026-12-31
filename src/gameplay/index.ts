@@ -39,12 +39,13 @@ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
 import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor } from './combat/aim';
-import { Lesson, LESSON_HURT, roundsFor } from './combat/lesson';
+import { Lesson, LESSON_HURT, ROUNDS_NAMED, roundsFor } from './combat/lesson';
 import { CombatAI, PATIENCE, PATIENCE_LEARN, LEARN_WARN, PATIENCE_MISS, type Faction, type CombatTarget, type Agent } from './combat/ai';
 import { Gun, NEUTRAL_MODS, type ShooterMods, type ShotRay } from './combat/weapons';
 import { humanoidHitbox, resolveShots, type ActorHitbox, type ShotResult, type TyreShape } from './combat/ballistics';
 import { Witnesses, type ReportPoint } from './police/witnesses';
 import { merge as mergeDesc, match, describeText, observe } from './police/description';
+import { RoomFloor } from './police/roomFloor';
 import { Police, SPEC, expectedBribe as expectedBribeOf, type PublicRoom, type SuspectCtx, type UnitKind } from './police/police';
 import { radiusOf as radiusOfCrime, type Crime, type CrimeKind } from './police/crime';
 import type { Appearance } from './police/description';
@@ -158,6 +159,8 @@ export const COMBAT_BUDGET: Record<Quality, { combatants: number; witnesses: num
 
 /** A move direction: [x, z] or {x, z} (UI's TouchHost uses the object form). */
 export type MoveDir = [number, number] | { x: number; z: number };
+/** 1 by day, 0.45 at night under the street lamps, and between them the half hour of dusk or dawn (New York in summer: light from about 5:15 to 20:45) */
+export const dayLight = (min: number) => { const m = ((min % 1440) + 1440) % 1440, up = (m - 300) / 30, down = (1260 - m) / 30; return 0.45 + 0.55 * Math.max(0, Math.min(1, up, down)); };
 const dirOf = (d: MoveDir | null | undefined): [number, number] | null => (!d ? null : Array.isArray(d) ? d : [d.x, d.z]);
 export interface PlayerBinding { id: string; lead: string; position(): [number, number, number]; aim(): { origin: [number, number, number]; dir: [number, number, number] } }
 /** Crimes that leave someone needing an ambulance once they're called in. */
@@ -237,6 +240,8 @@ class LazyAimTarget implements AimTarget {
 }
 
 const BEAT_COP = /^npc\.(beat_cop|police_officer|mounted_officer)$/;
+/** what a counter puts before whoever just sits down */
+const DAILY_PLATE: readonly string[] = ['item.diner_meal'];
 export class Gameplay {
   readonly reg: Registry;
   /** Run seed (?seed=N via the engine, default 0x1974): the shared Rng and the numbers game draw from it, so a bot run's seed reproduces every roll. */
@@ -371,7 +376,7 @@ export class Gameplay {
     this.economy = new Economy({ seed: opts.seed == null ? undefined : (this.seed ^ 0x5eed) >>> 0 || 1, inv: this.inv, time: this.clock, crime: (kind, o) => { this.crime(kind, o); }, rng: this.rng, flags: (f) => this.flags.has(f) });
     this.clock.on('timeAdvanced', (e) => { this.ownership.advance(e.fromDay, e.fromMinutes, e.toDay, e.toMinutes); this.ownership.restockWeek(Math.floor(e.toDay / 7)); if (e.toDay > e.fromDay) this.chargeRent(); });
     this.port = this.nullPort();
-    this.policeSys = new Police(this.reg.precincts, this.world, this.rng);
+    this.policeSys = new Police(this.reg.precincts, this.world, this.rng); this.policeSys.seeing = (x, z) => (0.5 + 0.5 * Math.max(0, Math.min(1, this.light(x, z) * dayLight(this.clock.clock.minutes)))) * (this.pc.raining ? 0.8 : 1); this.policeSys.floorOf = (R) => (this.roomFloor?.key === R.key && this.roomFloor.floor.done ? this.roomFloor.floor : null);
     this.policeSys.bribeSkill = (id) => (id === this.player?.id ? this.reg.leads.get(this.player.lead)?.bribeSkill ?? 0 : 0);
     this.witnesses = new Witnesses({ peds: () => this.port.peds(), ped: (id) => this.port.ped(id), command: (id, cmd) => this.port.command(id, cmd) }, this.world, this.rng,
       (x, z) => this.light(x, z),
@@ -1101,6 +1106,8 @@ export class Gameplay {
       this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
       a.level = C.o.level; if (C.o.mode === 'takedown' && a.gun) { a.holdUp = true; a.patience = (C.o as { tutorial?: unknown }).tutorial ? PATIENCE_LEARN : PATIENCE; if ((C.o as { tutorial?: unknown }).tutorial) a.warnAt = LEARN_WARN; }
       if ((C.o as { tutorial?: unknown }).tutorial && C.o.level === 'easy' && (C.o.mode === 'takedown' || C.o.mode === 'melee')) { a.lesson = new Lesson(roundsFor(w.length)); const mf = this.melee.fighters.get(id); if (mf) mf.profile = { ...mf.profile, speed: mf.profile.speed * 0.62 }; } // (blows that can be read)
+      // a man of the story who comes alone with his fists stands five exchanges and has something to say between them (M8: Lonnie was down after four blows in three seconds)
+      else if (C.o.mode === 'melee' && w.length === 1 && t.character) a.lesson = new Lesson(ROUNDS_NAMED);
       // they have come for him: they face him and know he is there (M2's movers stood with their backs to him, and let him stand)
       { const p = this.player!.position(), dx = p[0] - a.pos[0], dz = p[2] - a.pos[2]; if (Math.hypot(dx, dz) < (marked || C.wave ? 30 : 9) && Math.abs(a.pos[1] - p[1]) < 3) { a.yaw = Math.atan2(-dx, -dz); a.lastKnown = [p[0], p[2]]; if (a.state === 'idle') a.state = 'alert'; } }
       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
@@ -1236,7 +1243,7 @@ export class Gameplay {
     return !a.alive || a.knockedOut || a.state === 'down' || a.state === 'dead' || a.state === 'surrender' || a.state === 'flee' || !!a.wounded;
   }
   /** The objective's progress: done, failed (reason), and who's still up. Advances waves and the survive clock. */
-  combatObjectiveState(): { squad: string; mode: string; alive: number; out: number; wave: number; waves: number; elapsed: number; remaining: number | null; done: boolean; failed: string | null } | null {
+  combatObjectiveState(): { squad: string; mode: string; gone?: number; alive: number; out: number; wave: number; waves: number; elapsed: number; remaining: number | null; done: boolean; failed: string | null } | null {
     const C = this.combatObj; if (!C) return null;
     const out = C.ids.filter((id) => this.fighterOut(id)).length, alive = C.ids.length - out;
     const elapsed = this.time - C.start;
@@ -1261,7 +1268,8 @@ export class Gameplay {
       }
     }
     const left = C.ids.length - C.ids.filter((id) => this.fighterOut(id)).length;
-    return { squad: C.squad, mode: C.o.mode, alive: left, out: C.ids.length - left, wave: C.wave + 1, waves: C.waves.length, elapsed: +elapsed.toFixed(1),
+    let hp = 0, max = 0; for (const id of C.ids) { const h = this.healthSys.state(id); max += h?.maxHp ?? 1; hp += h && !this.fighterOut(id) ? Math.max(0, h.hp) : 0; }
+    return { squad: C.squad, mode: C.o.mode, /** how much of their strength is gone, 0 to 1 (a line in the middle of a fight) */ gone: max ? +(1 - hp / max).toFixed(3) : 0, alive: left, out: C.ids.length - left, wave: C.wave + 1, waves: C.waves.length, elapsed: +elapsed.toFixed(1),
       remaining: C.o.mode === 'survive' && C.o.durationSec ? Math.max(0, +(C.o.durationSec - elapsed).toFixed(1)) : null, done: C.done, failed: C.failed };
   }
   /** Clear the objective. Fighters still standing (not down, not surrendered) leave the scene. */
@@ -2031,10 +2039,10 @@ export class Gameplay {
     return true;
   }
   /** a plate at the counter, eaten where he sits (engine/sitMeal): paid when it comes; false: he hasn't the money, or they don't serve it */
-  mealPrice(shop: string): number | null { return this.reg.shops.has(shop) ? this.shops.price(shop, 'item.diner_meal') : this.reg.items.get('item.diner_meal')?.price ?? null; }
-  counterMeal(shop: string): boolean { const lead = this.player?.lead, price = this.mealPrice(shop); return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
+  mealPrice(shop: string, of: readonly string[] = DAILY_PLATE): number | null { let sum = 0; for (const i of of) { const p = this.reg.shops.has(shop) && this.reg.shops.get(shop)!.stock.some((q) => q.item === i) ? this.shops.price(shop, i) : this.reg.items.get(i)?.price ?? null; if (p === null) return null; sum += p; } return sum; }
+  counterMeal(shop: string, of?: readonly string[]): boolean { const lead = this.player?.lead, price = this.mealPrice(shop, of); return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
   /** and what it gives, bite by bite: together what the bought plate gives */
-  mealBite(share: number) { if (this.player) this.healthSys.treat(this.player.id, { heal: (this.reg.items.get('item.diner_meal')?.heal ?? 40) * share, stopBleeding: share > 0, wearRelief: 0.5 * share }); }
+  mealBite(share: number, of: readonly string[] = DAILY_PLATE) { if (this.player) this.healthSys.treat(this.player.id, { heal: of.reduce((a, i) => a + (this.reg.items.get(i)?.heal ?? (of === DAILY_PLATE ? 40 : 0)), 0) * share, stopBleeding: share > 0, wearRelief: 0.5 * share }); }
   /** what he has put down himself, where it lies */
   readonly loose: { id: string; item: string; qty: number; x: number; z: number; gun?: GunState }[] = [];
   private looseN = 0;
@@ -2805,7 +2813,7 @@ export class Gameplay {
     if (s && p) perps.set(s.id, { pos: [s.pos[0], s.pos[1] + 1.2, s.pos[2]], appearance: s.appearance, evasion: this.reg.lead(p.lead).evasion });
     this.witnesses.update(dt, perps, (r) => this.policeSys.file(r));
     this.tickMissionWitnesses(dt);
-    this.policeSys.update(dt, s ? [s] : []);
+    this.growFloor(); this.policeSys.update(dt, s ? [s] : []);
     this.timings.policeMs = now() - pt0;
     // props, phones
     const wt0 = now();
@@ -3359,12 +3367,16 @@ export class Gameplay {
   searchView() { const p = this.player; return this.policeSys.searchView(p?.id ?? 'player', this.suspect() ?? undefined); }
   /** the public room he is in, with its door (engine) */
   publicRoom: PublicRoom | null = null;
+  /** its floor, for the officers who come in (built a few squares a frame while one is on his way to the door; kept until he is in another room) */
+  private roomFloor: { key: string; floor: RoomFloor } | null = null;
+  private growFloor() { const R = this.publicRoom, wanted = R && [...this.policeSys.units.values()].some((u) => u.inside?.key === R.key); if (!R || !wanted || !this.player) return;
+    if (this.roomFloor?.key !== R.key) { const id = this.player.id, L = Math.hypot(R.in[0] - R.door[0], R.in[1] - R.door[1]) || 1; this.roomFloor = { key: R.key, floor: new RoomFloor((o, d, max) => this.world.ray(o, d, max, id), [R.in[0], R.y, R.in[1]], [(R.in[0] - R.door[0]) / L, (R.in[1] - R.door[1]) / L]) }; } this.roomFloor.floor.grow(30); }
   suspect(): SuspectCtx | null {
     const p = this.player; if (!p) return null;
     const h = this.healthSys.state(p.id);
     return {
       id: p.id, pos: p.position(), appearance: this.appearance(), speed: this.pc.speed, weaponDrawn: this.reg.weapon(this.pc.weapon).class !== 'melee' && (this.pc.aiming || this.pc.weapon !== 'weapon.fists'), /* in his hand; a holstered gun that merely shows is a weapon_seen for witnesses, not a drawn gun for every cop in sight (first-hour bot: a new game started wanted) */ oddLook: this.concealment()?.heatLook ?? false, crowd: this.playerCrowd(), indoorsPublic: this.pc.indoorsPublic, room: this.pc.indoorsPublic ? this.publicRoom : null, hiding: this.pc.hiding,
-      bleeding: !!h && h.bleeds.length > 0, indoors: this.pc.indoors, subway: this.pc.subway, alley: this.pc.alley, inVehicle: !!this.pc.vehicle, surrendered: this.pc.surrendered,
+      bleeding: !!h && h.bleeds.length > 0, indoors: this.pc.indoors, subway: this.pc.subway, alley: this.pc.alley, inVehicle: !!this.pc.vehicle, low: this.pc.crouch, car: this.pc.vehicle?.id, carYaw: this.pc.vehicleYaw, surrendered: this.pc.surrendered,
     };
   }
   /** Crowd cover at a point: pedestrians within 6 m (4+ = a crowd) × the lead's blend. */

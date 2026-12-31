@@ -34,5 +34,7 @@ export class Lesson {
 }
 /** four rounds in all for one man, three for each of several who come one after the other */
 export const roundsFor = (men: number) => (men > 1 ? 3 : 5);
+/** a man with a name, alone, who fights for himself and teaches nothing (Lonnie, M8) */
+export const ROUNDS_NAMED = 5;
 /** what his blows do to the pupil: who never raises a hand still gets through on the first try */
 export const LESSON_HURT = 0.6;

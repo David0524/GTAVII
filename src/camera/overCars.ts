@@ -16,10 +16,12 @@ export function through(a: P, b: P, c: CarBox): boolean {
   const ax = a.x - c.x, az = a.z - c.z, dx = b.x - a.x, dz = b.z - a.z;
   return slab(ax * k - az * s, dx * k - dz * s, -c.hw - PAD, c.hw + PAD) && slab(ax * s + az * k, dx * s + dz * k, -c.hl - PAD, c.hl + PAD) && slab(a.y - c.y, b.y - a.y, -1, c.h + PAD);
 }
+/** he stands in its outline (getting in, or on its roof): it hides nothing one could look past */
+const holds = (c: CarBox, p: P) => { const s = Math.sin(c.yaw), k = Math.cos(c.yaw), x = p.x - c.x, z = p.z - c.z; return Math.abs(x * k - z * s) < c.hw && Math.abs(x * s + z * k) < c.hl; };
 const LIFT = [0, 0.4, 0.8, 1.3, 1.9], REACH = [1, 0.8, 0.62, 0.45, 0.3];
 /** The lens at `lens`, he at `head` (his eyes): the least change that shows him from the chest up. `open`: no wall between him and there. Null: nothing helps */
 export function overCars(head: P, lens: P, cars: readonly CarBox[], open: (q: P) => boolean = () => true): { lift: number; reach: number } | null {
-  const chest = { x: head.x, y: head.y - 0.35, z: head.z }, L = Math.hypot(lens.x - head.x, lens.y - head.y, lens.z - head.z), near = cars.filter((c) => c.h > 0.9 && Math.hypot(c.x - head.x, c.z - head.z) < L + c.hl + 1);
+  const chest = { x: head.x, y: head.y - 0.35, z: head.z }, L = Math.hypot(lens.x - head.x, lens.y - head.y, lens.z - head.z), near = cars.filter((c) => c.h > 0.9 && Math.hypot(c.x - head.x, c.z - head.z) < L + c.hl + 1 && !holds(c, head));
   if (!near.length) return { lift: 0, reach: 1 }; let best: { lift: number; reach: number } | null = null, least = Infinity;
   for (const lift of LIFT) for (const reach of REACH) {
     const cost = lift * 0.9 + (1 - reach) * L * 0.7; if (cost >= least) continue;

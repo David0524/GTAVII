@@ -187,6 +187,7 @@ export class Vendors {
 
   step(dt: number) {
     if ((this.scanT -= dt) <= 0) { this.scanT = 2; this.scan(); }
+    if (this.ahead) this.setAhead(dt);
     const n0 = this.list.size;
     for (const v of [...this.list.values()]) this.tick(v, dt);
     if (this.list.size !== n0) this.obsDirty = true;
@@ -587,11 +588,7 @@ export class Vendors {
     if (v.kind === 'monte') {
       this.scatters++;
       S.emit('monteScatter', { id: v.id, x: v.cx, z: v.cz, lookout: lookout.id });
-      for (const q of [v.ped!, ...v.crew]) if (q.alive) this.release(q, true, c.x, c.z);
-      for (const q of v.watchers) if (q.alive) { q.vendor = undefined; if (q.state === 'watch') q.timer = 0; }
-      this.closed.set(v.spot, S.t + 3600);
-      this.list.delete(v.id);
-      S.emit('vendorGone', { id: v.id, kind: v.kind, reason: 'police' });
+      this.bolt(v, c);
     } else {
       this.movedOn++;
       S.emit('peddlerMovedOn', { id: v.id, x: v.x, z: v.z });
@@ -644,8 +641,41 @@ export class Vendors {
     if (cmd.type === 'cower') { v.state = 'cower'; v.timer = 12; v.ped.state = 'cower'; return true; }
     v.state = 'fled'; v.timer = 40; this.release(v.ped, true, x, z); return true;
   }
-  notice(n: { kind: string; vendor: string; good?: string }): boolean {
-    const S = this.S, v = this.list.get(n.vendor); if (!v || !v.ped) return false;
+  /** a story wants a game on the way of one of its walkers (his script id), so much of that way ahead of him; tried for a few seconds, till his way is known */
+  private ahead: { who: string; share: number; t: number; /** chosen; they are there once it is near enough to be lived in */ spot?: number } | null = null; private storyGame: string | null = null;
+  private setAhead(dt: number) {
+    const A = this.ahead!, S = this.S, g = S.net.g, net = S.net; if (A.spot === undefined && (A.t -= dt) <= 0) { this.ahead = null; return; }
+    if (A.spot !== undefined) {
+      const q = g.spots[A.spot]; if (hyp(q.x - S.focus.x, q.z - S.focus.z) > S.ringP[1] - 5) return;
+      this.ahead = null; if (S.spotOwner[A.spot] >= 0) return; this.create(A.spot, 'monte', false); const id = `vendor:${A.spot}`; this.storyGame = this.list.has(id) ? id : null; return;
+    }
+    const p = S.peds.find((q) => q.scriptId === A.who && q.alive); if (!p || p.state !== 'walk' || !p.goal || !p.path?.length) return;
+    // how far along his way each block of it begins, and which way he takes it
+    const E0 = g.walkEdges[p.edge], legs = [{ e: p.edge, from: -(p.dir > 0 ? p.s : net.walkLen[p.edge] - p.s), up: p.dir > 0 }]; let d = net.walkLen[p.edge] + legs[0].from, n = p.dir > 0 ? E0.b : E0.a;
+    for (const e of p.path) { const E = g.walkEdges[e], up = E.a === n; legs.push({ e, from: d, up }); d += net.walkLen[e]; n = up ? E.b : E.a; }
+    const want = d * A.share + 18; let best = -1, bd = 26;
+    g.spots.forEach((q, i) => {
+      const L = legs.find((l) => l.e === q.edge); if (!L || S.spotOwner[i] >= 0 || S.spotOwner[i] === SPOT_FURNITURE || this.list.has(`vendor:${i}`) || this.kindFor(i) !== null) return;
+      const at = L.from + (L.up ? q.s : net.walkLen[q.edge] - q.s), off = Math.abs(at - want); if (at < 30 || off >= bd) return;
+      bd = off; best = i;
+    });
+    if (best < 0) this.ahead = null; else A.spot = best;
+  }
+  /** a game breaks up: all of them off, away from whom they fear */
+  private bolt(v: Vendor, from: { x: number; z: number }) {
+    for (const q of [v.ped!, ...v.crew]) if (q.alive) this.release(q, true, from.x, from.z);
+    for (const q of v.watchers) if (q.alive) { q.vendor = undefined; if (q.state === 'watch') q.timer = 0; }
+    this.closed.set(v.spot, this.S.t + 3600); this.list.delete(v.id); this.obsDirty = true;
+    this.S.emit('vendorGone', { id: v.id, kind: v.kind, reason: 'police' });
+  }
+  notice(n: { kind: string; vendor: string; good?: string; share?: number; from?: string }): boolean {
+    const S = this.S;
+    if (n.kind === 'monteAhead') { this.ahead = { who: n.vendor, share: n.share ?? 0.2, t: 20 }; return true; }
+    if (n.kind === 'monteScatter') { // the lookout has seen somebody (gameplay: the player; a story: whom he takes for the law); the shout is theirs to give
+      this.ahead = null; const v = this.list.get(n.vendor || this.storyGame || ''), a = n.from ? S.peds.find((q) => q.scriptId === n.from) : undefined; if (!v || v.kind !== 'monte') return false;
+      this.bolt(v, a ?? { x: S.focus.x, z: S.focus.z }); return true;
+    }
+    const v = this.list.get(n.vendor); if (!v || !v.ped) return false;
     if (n.kind === 'cartOverturned') { v.state = 'righting'; v.timer = S.rng.range(6, 10); for (const q of v.queue) if (q.alive && q.state === 'queue') q.timer = 0; v.queue = []; S.emit('vendorAct', { id: v.id, pedId: v.ped.id, act: 'right_cart' }); return true; }
     if (n.kind === 'vendorSale') { S.emit('vendorAct', { id: v.id, pedId: v.ped.id, act: 'serve', good: n.good ?? '' }); return true; }
     if (n.kind === 'monteFolded') {

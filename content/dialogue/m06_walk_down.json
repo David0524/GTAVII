@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m06_walk_down",
+  "context": "M6 o2, on the way down Eighth to the hotel, a Sunday evening. The club's money is in her bag. It plays while she walks. Delphine's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Sunday night on Eighth. Church shoes going home, work shoes going out. Everybody nods."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Twenty women in this bag, in ones and fives. Heaviest thing I own."
+    }
+  ]
+}

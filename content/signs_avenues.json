@@ -1,5 +1,5 @@
 {
- "_note": "Built by narrative/tools/build_avenues.py; edit there. One shop for each address whose trade the research knows. All names invented. `sure`: firm = proven for 1974, likely, later = the trade is known from the 1980s only. `sign` goes over the shop, `small` on glass or awning; a `small` in lower case describes the look and isn't lettered. Where a story place already stands, the story place wins.",
+ "_note": "Built by narrative/tools/build_avenues.py; edit there. One shop for each address whose trade the research knows. All names invented. `sure`: firm = proven for 1974, likely, later = the trade is known from the 1980s only, open = our guess. `sign` goes over the shop, `small` on glass or awning; a `small` in lower case describes the look and isn't lettered. Where a story place already stands, the story place wins.",
  "shops": [
   {
    "id": "shopsign.third_owner_thrift",
@@ -587,6 +587,24 @@
    "small": "NO SIGNS. NO SONG. JUST FRUIT"
   },
   {
+   "id": "shopsign.prime_rumors_beef_co",
+   "street": "9th Ave",
+   "address": "573",
+   "trade": "wholesale meat",
+   "sure": "open",
+   "sign": "PRIME RUMORS BEEF CO",
+   "small": "SIDES. HALVES. LEFTOVERS"
+  },
+  {
+   "id": "shopsign.hack_owners_hall",
+   "street": "9th Ave",
+   "address": "577-579",
+   "trade": "taxi owners' hall",
+   "sure": "open",
+   "sign": "HACK OWNERS HALL",
+   "small": "MEMBERS PARK ELSEWHERE"
+  },
+  {
    "id": "shopsign.the_second_slice",
    "street": "9th Ave",
    "address": "594",
@@ -675,6 +693,96 @@
    "sure": "firm",
    "sign": "HOUND & BARREL",
    "small": "EVERY BEER COMES WITH A FRIEND"
+  },
+  {
+   "id": "shopsign.second_best_humidor",
+   "street": "7th Ave",
+   "address": "461",
+   "trade": "cigar store with a soda counter",
+   "sure": "firm",
+   "sign": "SECOND BEST HUMIDOR",
+   "small": "CIGARS · EGG CREAMS · NOT TOGETHER"
+  },
+  {
+   "id": "shopsign.dead_by_sunday",
+   "street": "6th Ave",
+   "address": "816",
+   "trade": "wholesale florist",
+   "sure": "firm",
+   "sign": "DEAD BY SUNDAY",
+   "small": "CUT FLOWERS · BUY THEM FRIDAY"
+  },
+  {
+   "id": "shopsign.every_pleat_counted",
+   "street": "6th Ave",
+   "address": "838",
+   "trade": "pleating and stitching",
+   "sure": "firm",
+   "sign": "EVERY PLEAT COUNTED",
+   "small": "PLEATING · STITCHING · TWICE IF ASKED"
+  },
+  {
+   "id": "shopsign.the_foxs_buttons",
+   "street": "W 29th St",
+   "address": "143",
+   "trade": "furriers' supplies",
+   "sure": "firm",
+   "sign": "THE FOX'S BUTTONS",
+   "small": "HOOKS · LININGS · FURRIERS' NEEDLES"
+  },
+  {
+   "id": "shopsign.long_exposure_son",
+   "street": "W 32nd St",
+   "address": "110-114",
+   "trade": "large camera store",
+   "sure": "firm",
+   "sign": "LONG EXPOSURE & SON",
+   "small": "CAMERAS · FILM · THE SON IS SIXTY"
+  },
+  {
+   "id": "shopsign.whose_elbow_is_that",
+   "street": "W 32nd St",
+   "address": "130-132",
+   "trade": "camera shop",
+   "sure": "likely",
+   "sign": "WHOSE ELBOW IS THAT",
+   "small": "CAMERAS · REPAIRS"
+  },
+  {
+   "id": "shopsign.thumb_in_the_picture",
+   "street": "W 32nd St",
+   "address": "134-136",
+   "trade": "used cameras, photo finishing",
+   "sure": "likely",
+   "sign": "THUMB IN THE PICTURE",
+   "small": "WE BUY CAMERAS · PRINTS BY THURSDAY"
+  },
+  {
+   "id": "shopsign.one_for_the_local",
+   "street": "W 32nd St",
+   "address": "138",
+   "trade": "Irish pub",
+   "sure": "likely",
+   "sign": "ONE FOR THE LOCAL",
+   "small": "TWO FOR THE EXPRESS"
+  },
+  {
+   "id": "shopsign.phoenix_on_track_two",
+   "street": "W 32nd St",
+   "address": "140-142",
+   "trade": "Chinese restaurant",
+   "sure": "likely",
+   "sign": "PHOENIX ON TRACK TWO",
+   "small": "LUNCH $1.45 · OUT IN TEN MINUTES"
+  },
+  {
+   "id": "shopsign.missed_the_5_49",
+   "street": "W 33rd St",
+   "address": "137",
+   "trade": "Irish bar with food",
+   "sure": "firm",
+   "sign": "MISSED THE 5:49",
+   "small": "HOT PLATES · THERE'S A 6:12"
   }
  ],
  "cinema": {

@@ -7414,6 +7414,206 @@
    "link": "",
    "query": "\"She Has One\" New York, any trade",
    "query2": "\"She Has One\" gift shop name"
+  },
+  {
+   "name": "SECOND BEST HUMIDOR",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Second Best Humidor\" New York",
+   "query2": "\"Second Best Humidor\" cigar store"
+  },
+  {
+   "name": "DEAD BY SUNDAY",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Dead By Sunday\" New York",
+   "query2": "\"Dead By Sunday\" flowers"
+  },
+  {
+   "name": "EVERY PLEAT COUNTED",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Every Pleat Counted\" New York",
+   "query2": "\"Every Pleat Counted\" pleating or stitching"
+  },
+  {
+   "name": "THE BOSS'S OLD DESK",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"The Boss's Old Desk\" New York",
+   "query2": "\"The Boss's Old Desk\" used office furniture"
+  },
+  {
+   "name": "STIR IT YOURSELF",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Stir It Yourself\" New York",
+   "query2": "\"Stir It Yourself\" coffee shop"
+  },
+  {
+   "name": "ONE MORE WINTER",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"One More Winter\" New York",
+   "query2": "\"One More Winter\" shoe repair"
+  },
+  {
+   "name": "THE FOX'S BUTTONS",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"The Fox's Buttons\" New York",
+   "query2": "\"The Fox's Buttons\" furrier supplies or buttons"
+  },
+  {
+   "name": "LONG EXPOSURE & SON",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Long Exposure & Son\" New York",
+   "query2": "\"Long Exposure & Son\" camera store"
+  },
+  {
+   "name": "WHOSE ELBOW IS THAT",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Whose Elbow Is That\" New York",
+   "query2": "\"Whose Elbow Is That\" camera shop"
+  },
+  {
+   "name": "THUMB IN THE PICTURE",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Thumb In The Picture\" New York",
+   "query2": "\"Thumb In The Picture\" camera shop or photo studio"
+  },
+  {
+   "name": "ONE FOR THE LOCAL",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"One For The Local\" New York",
+   "query2": "\"One For The Local\" pub"
+  },
+  {
+   "name": "PHOENIX ON TRACK TWO",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Phoenix On Track Two\" New York",
+   "query2": "\"Phoenix On Track Two\" Chinese restaurant"
+  },
+  {
+   "name": "MISSED THE 5:49",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Missed The 5:49\" New York",
+   "query2": "\"Missed The 5:49\" bar near Penn Station"
+  },
+  {
+   "name": "PRIME RUMORS BEEF CO",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Prime Rumors\" New York business",
+   "query2": "\"Prime Rumors\" beef OR butcher OR steakhouse"
+  },
+  {
+   "name": "HACK OWNERS HALL",
+   "verdict": "clear",
+   "found": "Metropolitan Taxicab Board of Trade: the real fleet owners' body, no likeness in the name",
+   "link": "",
+   "query": "\"Hack Owners Hall\" New York taxi",
+   "query2": "\"hack owners\" association OR union OR benevolent New York taxi 1970s"
+  },
+  {
+   "name": "ALL BRIM",
+   "verdict": "clear",
+   "found": "Brimmz, 208 Brim Co., The Brim Bar: other names, hats",
+   "link": "",
+   "query": "\"All Brim\" New York shop",
+   "query2": "\"All Brim\" hats store"
+  },
+  {
+   "name": "CC EVERYBODY",
+   "verdict": "clear",
+   "found": "Everybody, a New York clothing label; another trade",
+   "link": "",
+   "query": "\"CC Everybody\" New York company",
+   "query2": "\"CC Everybody\" stationery office supplies"
+  },
+  {
+   "name": "STAND STILL",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Stand Still\" New York shoe shine",
+   "query2": "\"Stand Still\" shoe repair shop"
+  },
+  {
+   "name": "TO GO ALREADY",
+   "verdict": "clear",
+   "found": "5 To Go, a coffee chain; another name",
+   "link": "",
+   "query": "\"To Go Already\" New York coffee",
+   "query2": "\"To Go Already\" coffee shop name"
+  },
+  {
+   "name": "TEN TO FIVE",
+   "verdict": "clear",
+   "found": "Forty Five Ten, a clothing store; another name and trade",
+   "link": "",
+   "query": "\"Ten to Five\" New York shop",
+   "query2": "\"Ten to Five\" watches watch repair store"
+  },
+  {
+   "name": "LINE FOUR",
+   "verdict": "clear",
+   "found": "Line of Sight, a present-day eye practice on W 29th St; another name",
+   "link": "",
+   "query": "\"Line Four\" New York optician",
+   "query2": "\"Line Four\" eyewear eyeglasses brand"
+  },
+  {
+   "name": "WOBBLES A LITTLE",
+   "verdict": "clear",
+   "found": "Wobble, a club night's record label; another trade",
+   "link": "",
+   "query": "\"Wobbles A Little\" New York",
+   "query2": "\"Wobbles A Little\" restaurant supply furniture store"
+  },
+  {
+   "name": "BOX IS DENTED",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Box Is Dented\" New York store",
+   "query2": "\"Box Is Dented\" appliances discount store name"
+  },
+  {
+   "name": "ONE BAD WHEEL",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"One Bad Wheel\" New York",
+   "query2": "\"One Bad Wheel\" grocery market store"
+  },
+  {
+   "name": "WEIGH MY THUMB",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Weigh My Thumb\" New York",
+   "query2": "\"Weigh My Thumb\" butcher meat market"
   }
  ]
 }

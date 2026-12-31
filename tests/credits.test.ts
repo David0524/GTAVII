@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs, { existsSync, readFileSync } from 'node:fs';
 import { CREDITS, CLOSING, closingFor } from '../src/ui/data/credits';
-import fs from 'node:fs';
 import { CHARACTER_CREDITS_HTML } from '../src/characters/credits';
 
 const shown = CREDITS.flatMap((c) => c.lines.map((l) => `${l.role ?? ''} ${l.text}`)).join('\n');
 
 test('every CC-BY work the characters credit ("title" by author) is in the in-game credits (licence obligation)', () => {
   const works = [...CHARACTER_CREDITS_HTML.matchAll(/"([^"]+)" by ([A-Za-z0-9_]+)/g)].map((m) => [m[1], m[2]]);
-  assert.ok(works.length >= 2, 'expected the CC-BY works in CHARACTER_CREDITS_HTML');
+  assert.deepEqual(works.map((w) => w[0]), ['Winter coat'], 'the CC-BY works in CHARACTER_CREDITS_HTML'); // (two until 30 Dec 2026: the police shirt went)
   for (const [title, author] of works) {
     assert.ok(shown.includes(`"${title}"`), `missing "${title}"`);
     assert.ok(shown.includes(author), `missing ${author}`);
@@ -31,3 +31,8 @@ test('the license texts the credits promise can be opened', () => {
   const words = (JSON.parse(fs.readFileSync('content/credits.json', 'utf8')) as { texts: { name: string }[] }).texts.map((t) => t.name); const missing = words.filter((w) => !w.toLowerCase().split(/[ ,/(]+/).filter((q) => q.length > 3).slice(0, 2).every((q) => have.includes(q))); assert.deepEqual(missing, []);
 });
 test('everybody has an ending, whichever way it went', () => { const all = closingFor(() => true), none = closingFor(() => false); assert.equal(all.length, CLOSING.length); assert.ok(none.length >= CLOSING.length / 2); });
+test('no garment ships whose licence names no version, or none at all', () => {
+  const j = JSON.parse(readFileSync('public/characters/rbg/index.json', 'utf8')) as { garments: { id: string; kind?: string; licence?: string }[] };
+  for (const g of j.garments) if (g.kind === 'mh') { assert.ok(/CC0|CC BY 3\.0|CC BY 4\.0|own work/.test(g.licence ?? ''), `${g.id}: ${g.licence}`); assert.ok(!/unstated|CC-BY/.test(g.licence!), `${g.id}: ${g.licence}`); }
+  assert.ok(!existsSync('public/characters/rbg/mh_uniform_patrol.bin')); assert.ok(!/Elvaerwyn/.test(shown + CHARACTER_CREDITS_HTML));
+});

@@ -1,0 +1,12 @@
+{
+  "id": "dlg.m08_lonnie_shirt",
+  "context": "M8 o3b, between two exchanges of the fight. Lonnie steps back and looks at his shirt.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.lonnie_gage",
+      "emotion": "alarmed",
+      "text": "That's silk, Del! Silk! Forty dollars! Can't we do this like business people?"
+    }
+  ]
+}

@@ -51,7 +51,13 @@
       "type": "goto",
       "to": "loc.penn_south",
       "radius": 25,
-      "text": "Dinner at Ma's, Penn South"
+      "text": "Dinner at Ma's, Penn South",
+      "thoughts": [
+        {
+          "at": 0.45,
+          "script": "dlg.m07_walk_to_ma"
+        }
+      ]
     },
     {
       "id": "o2b",
@@ -72,7 +78,18 @@
       "id": "o4",
       "type": "enter_interior",
       "marker": "interior.station_house_desk",
-      "text": "Find Mayhew: station house, W 31st"
+      "text": "Find Mayhew: station house, W 31st",
+      "thoughts": [
+        {
+          "at": 0.4,
+          "script": "dlg.m07_walk_to_station"
+        }
+      ],
+      "carry": {
+        "prop": "foil_plate",
+        "who": "char.teddy_arce",
+        "note": "Ma's plate in foil, in his hand from her door on. He puts it down on Kearney's desk at l4b of dlg.m07_kearney, and there it stays."
+      }
     },
     {
       "id": "o5",
