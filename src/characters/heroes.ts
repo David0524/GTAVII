@@ -61,7 +61,8 @@ function teddy(): CharacterBuild {
 function delphine(): CharacterBuild {
   const appearance = withApp(1974_0002, 0, 29, (a) => {
     Object.assign(a.body.macro, { weight: 0.38, muscle: 0.58, height: 0.75, proportions: 0.65, african: 0.85, asian: 0.02, caucasian: 0.13 });
-    a.body.locals = { ...a.body.locals, 'measure/measure-shoulder-dist-incr': 0.95, 'armslegs/lr-hand-scale-incr': 0.2, 'cheek/lr-cheek-bones-incr': 0.5, 'eyes/lr-eye-trans-out': 0.3 };
+    a.body.locals = { ...a.body.locals, 'measure/measure-shoulder-dist-incr': 0.9, 'measure/measure-hips-circ-incr': 0.5, 'torso/torso-vshape-incr': -0.4, 'armslegs/lr-hand-scale-incr': 0.2, 'cheek/lr-cheek-bones-incr': 0.5, 'eyes/lr-eye-trans-out': 0.3 };
+    a.shoulders = 0.12; // (square as a coat hanger before: slope 1.7 % of her height, women's average 3.7)
     a.body.head = LEAD_HEAD.delphine;
     a.stature = 1.78;
     a.skin = { ...a.skin, tone: skinAlbedo('#5a3825'), melanin: 0.78, freckles: 0, redness: 0.08, ageSpots: 0 };

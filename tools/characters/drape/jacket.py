@@ -18,7 +18,7 @@ def girth(y): p = o.pos[o.used]; return ConvexHull(p[(abs(p[:, 1] - y) < 0.012) 
 nk, ua, el, ha = (J[ji[n]] for n in ('neck_01', 'upperarm_l', 'lowerarm_l', 'hand_l')); hps = nk[1] + 0.028
 chest = max(girth(y) for y in np.arange(ua[1] - 0.16, ua[1] - 0.05, 0.02)); wy = J[ji['spine_02']][1]; waist = girth(wy); hip = girth(J[ji['pelvis']][1])
 # ---- the cut (metres from the shoulder's highest point) ----
-W, WW, HW = (chest + cut['ease'][0]) / 4, (waist + cut['ease'][1]) / 4, (hip + cut['ease'][2]) / 4; sx, sy = ua[0] + 0.024, 0.045; nx = 0.071; ah = cut['ah']; hem = (J[ji[cut['hem'][0]]][1] + cut['hem'][1]) - hps; wl = wy - hps
+W, WW, HW = (chest + cut['ease'][0]) / 4, (waist + cut['ease'][1]) / 4, (hip + cut['ease'][2]) / 4; sx, sy = ua[0] + cut.get('sx', 0.024), 0.045; nx = 0.071; ah = cut['ah']; hem = (J[ji[cut['hem'][0]]][1] + cut['hem'][1]) - hps; wl = wy - hps
 G = np.array(cut['G']); ov = cut['over']; B = np.array([-ov, wl + cut['break_']]) # (ov: how far each front reaches past the middle; negative: worn open)
 buttons = [np.array([0, B[1] - 0.032 - b]) for b in cut['buttons']]; low_button = np.array([0, B[1] - 0.137])
 print('chest', round(chest, 3), 'waist', round(waist, 3), 'hip', round(hip, 3), 'break', round(hps + B[1], 3), 'hem', round(hps + hem, 3))
@@ -31,7 +31,7 @@ Bk = dict(neck=bez((0, -0.018), (nx * 0.72, -0.018), (nx, -0.010), (nx, 0)), sh=
 Lf, Lb = length(Fa), length(Ba); bw, ew, cw = cut['sleeve']; Ls = np.linalg.norm(el - ua) + np.linalg.norm(ha - el) + cut['sleeve_len']
 def cap(H, s): return bez((s * bw, 0), (s * bw * 0.62, 0.0), (s * bw * 0.60, H), (0, H))
 lo, hi = 0.05, 0.24
-for _ in range(40): H = (lo + hi) / 2; lo, hi = (H, hi) if length(cap(H, 1)) * 2 < (Lf + Lb) * 1.045 else (lo, H)
+for _ in range(40): H = (lo + hi) / 2; lo, hi = (H, hi) if length(cap(H, 1)) * 2 < (Lf + Lb) * cut.get('cap', 1.045) else (lo, H)
 el_y = H - np.linalg.norm(el - ua) - 0.02; cuff = H - Ls; print('armholes', round(Lf, 3), round(Lb, 3), 'cap', round(H, 3), 'sleeve', round(Ls, 3))
 def under(s): return bez((s * bw, 0), (s * ew, el_y * 0.9), (s * cw, cuff))
 n = lambda c: max(2, round(length(c) / h)); mir = lambda c: c[::-1] * [-1, 1]

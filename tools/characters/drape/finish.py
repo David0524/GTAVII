@@ -25,7 +25,25 @@ def smooth(v, tri, ids, it):
     e = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]]); A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(v),) * 2).tocsr(); d = np.asarray(A.sum(1)).ravel()[:, None] + 1e-9
     for _ in range(it): v = together(0.5 * v + 0.5 * (A @ v) / d, ids)
     return v
+def iron(x, tri, ids, rounds=8):
+    """knots left by the hanging (cloth folded over itself, most of them under the arms) drawn flat; nothing else moves"""
+    x0 = x.copy(); n0 = None
+    for _ in range(rounds):
+        n = seam_normals(x, tri, ids); n = smooth(n, tri, ids, 6); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12; f = np.cross(x[tri[:, 1]] - x[tri[:, 0]], x[tri[:, 2]] - x[tri[:, 0]]); f /= np.linalg.norm(f, axis=1, keepdims=True) + 1e-12
+        bad = (n[tri].mean(1) * f).sum(1) < 0.45; n0 = bad.sum() if n0 is None else n0
+        if not bad.any(): break
+        m = np.zeros((len(x), 1)); m[tri[bad].ravel()] = 1; m = np.minimum(1, smooth(m, tri, ids, 4) * 4); x = x + (smooth(x, tri, ids, 6) - x) * m
+    print('ironed', n0, 'folded triangles, left', int(bad.sum()), 'moved by up to', round(np.linalg.norm(x - x0, axis=1).max() * 1000), 'mm'); return x
 def reduce(tmp, x, nrm, tri, target, weight=0.02, lock=None):
+    """the cloth with about `target` triangles. Now and then the simplifier leaves a triangle folded back on itself (a blue sliver on the policemen's
+    chests, black shards at armpits): several sizes are tried, and the one with the least cloth turned over is kept"""
+    best = None
+    for k in (0, 60, 120, 180, 240, 300, -60, -120):
+        t = reduce_once(tmp, x, nrm, tri, target + k, weight, lock); f = np.cross(x[t[:, 1]] - x[t[:, 0]], x[t[:, 2]] - x[t[:, 0]]); a = np.linalg.norm(f, axis=1) / 2; over = (nrm[t].mean(1) * f).sum(1) < 0.1 * 2 * a; s = float(a[over].sum() * 1e6)
+        if best is None or s < best[0] - 1: best = (s, k, t, int(over.sum()))
+        if s < 1: break
+    print('reduced to', len(best[2]), 'triangles; turned over:', best[3], 'of', round(best[0]), 'mm2'); return best[2]
+def reduce_once(tmp, x, nrm, tri, target, weight, lock):
     f = f'{tmp}/dec.json'; json.dump(dict(pos=np.round(x, 6).ravel().tolist(), attr=np.round(nrm, 4).ravel().tolist(), idx=tri.ravel().tolist(), target=target, weight=weight, **(dict(lock=np.asarray(lock).astype(int).tolist()) if lock is not None else {})), open(f, 'w'))
     print(subprocess.check_output(['npx', 'tsx', f'{ROOT}/tools/characters/drape/decimate.ts', f], cwd=ROOT).decode().strip()); return np.array(json.load(open(f + '.out.json'))['idx']).reshape(-1, 3)
 def closest(P, tri, q, k=24):
@@ -55,7 +73,7 @@ def raster(uv, tri, W, H):
                 if m > -0.02 and (m >= 0 or ti[y, x] < 0): ti[y, x] = k; bc[y, x, 0] = u; bc[y, x, 1] = v; bc[y, x, 2] = w
     return ti, bc
 def tangents(x, uv, tri, nrm):
-    e1, e2 = x[tri[:, 1]] - x[tri[:, 0]], x[tri[:, 2]] - x[tri[:, 0]]; u1, u2 = uv[tri[:, 1]] - uv[tri[:, 0]], uv[tri[:, 2]] - uv[tri[:, 0]]; r = u1[:, 0] * u2[:, 1] - u2[:, 0] * u1[:, 1]; r = np.where(abs(r) < 1e-12, 1e-12, r)[:, None]
+    e1, e2 = x[tri[:, 1]] - x[tri[:, 0]], x[tri[:, 2]] - x[tri[:, 0]]; u1, u2 = uv[tri[:, 1]] - uv[tri[:, 0]], uv[tri[:, 2]] - uv[tri[:, 0]]; r = u1[:, 0] * u2[:, 1] - u2[:, 0] * u1[:, 1]; r = np.where(r < 0, -1., 1.)[:, None] # (every triangle by its size in the picture: divided by it, one sliver turned the direction round and stamped a patch on Nick's back)
     tu = (e1 * u2[:, 1:] - e2 * u1[:, 1:]) / r; tv = (e2 * u1[:, :1] - e1 * u2[:, :1]) / r; T, B = np.zeros_like(x), np.zeros_like(x); [(np.add.at(T, tri[:, k], tu), np.add.at(B, tri[:, k], tv)) for k in range(3)]
     T -= (T * nrm).sum(1, keepdims=True) * nrm; T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-12; s = np.where((np.cross(nrm, T) * B).sum(1) < 0, -1., 1.); return T, np.cross(nrm, T) * s[:, None]
 def lerp(a, tri, ti, bc): m = ti >= 0; r = np.zeros(ti.shape + (a.shape[1],)); r[m] = (a[tri[ti[m]]] * bc[m][:, :, None]).sum(1); return r
@@ -91,6 +109,12 @@ def write_kit(tmp, o, meta, parts, uv, hide, bind=None):
     """parts: dicts with rest (lifted), sj, sw, tri, slot, fab, piece, role, hung, vcol; uv 0..1 per vertex, concatenated"""
     os.makedirs(tmp, exist_ok=True); cat = lambda k: np.concatenate([np.broadcast_to(p[k], (len(p['rest']),) + np.shape(p[k])[1:]) if np.ndim(p[k]) else np.full(len(p['rest']), p[k]) for p in parts]); rest = cat('rest') - [0, o.meta['lift'], 0]
     B = o.pos - [0, o.meta['lift'], 0]; T, W, _ = closest(B, o.tri, rest); ref = o.tri[T]
+    # (the trunk's cloth to the trunk, a sleeve to its arm: at the armpit neighbours took the arm and the ribs by turns, and on another build a flap of the coat stood out there)
+    AJ = [j for n, j in o.ji.items() if any(s in n for s in ('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]; ba = (np.isin(o.sj, AJ) * o.sw).sum(1)[o.tri].mean(1); ca = (np.isin(cat('sj'), AJ) * cat('sw')).sum(1) / np.maximum(cat('sw').sum(1), 1e-9)
+    for m_, ok in ((ca < 0.45, ba < 0.45), (ca > 0.7, ba > 0.5)):
+        far_ = m_ & (~ok[T] if ok.any() else False)
+        if far_.any(): T2, W2_, _ = closest(B, o.tri[ok], rest[far_]); ref[far_] = o.tri[ok][T2]; W[far_] = W2_
+    print('bound to their own side at the armpits', int(sum((m_ & ~ok[T]).sum() for m_, ok in ((ca < 0.45, ba < 0.45), (ca > 0.7, ba > 0.5)))))
     if bind: m, r_, w_ = bind(rest, B); ref[m] = r_; W[m] = w_ # (points bound to other body vertices than the nearest triangle's)
     off = rest - (W[:, :, None] * B[ref]).sum(1); b = 0; I = []
     for p in parts: I.append(p['tri'] + b); b += len(p['rest'])
@@ -99,6 +123,43 @@ def write_kit(tmp, o, meta, parts, uv, hide, bind=None):
     F('rest.f32', rest, 'f4'); F('ref.u16', ref, 'u2'); F('w.f32', W, 'f4'); F('off.f32', off, 'f4'); F('idx.u32', np.concatenate(I), 'u4'); F('uv.u16', np.clip(uv, 0, 1) * 65535, 'u2'); F('hide.u16', np.unique(hide), 'u2')
     for k in ('piece', 'role', 'fab', 'slot', 'hung', 'vcol', 'sj', 'sw'): F(k + '.u8', cat(k), 'u1')
     json.dump(dict(meta=meta), open(f'{tmp}/kit.json', 'w')); print(subprocess.check_output(['npx', 'tsx', f'{ROOT}/tools/characters/drape/pack.ts', os.path.abspath(tmp)], cwd=ROOT).decode().strip())
+def clean_line(x, tri, ids, v, sigma, closed=False, wing=None, keep=0, spread=9, level=False):
+    """a garment's edge drawn as one line: v, its points in order along it; smoothed over `sigma` metres (three to four times the length of a wave
+    left by the hanging), the cloth beside it going along and less and less further in. wing: no point further out (level, from the line's middle)
+    than its broad outline plus this. keep: so many points at both ends stay"""
+    from scipy.ndimage import gaussian_filter1d
+    v = np.asarray(v); p = x[v]; q = p.copy(); seg = np.linalg.norm(np.diff(p, axis=0), axis=1); step = max(np.median(seg[seg > 1e-5]) if (seg > 1e-5).any() else 0.006, 1e-4); mode = 'wrap' if closed else 'nearest'
+    if wing is not None:
+        c = np.array([(q[:, 0].min() + q[:, 0].max()) / 2, 0, (q[:, 2].min() + q[:, 2].max()) / 2]); a = np.arctan2(q[:, 0] - c[0], q[:, 2] - c[2]); r = np.hypot(q[:, 0] - c[0], q[:, 2] - c[2]); B = np.stack([np.ones_like(a)] + [f(k * a) for k in (1, 2, 3, 4) for f in (np.cos, np.sin)], 1); w = np.ones(len(a))
+        for _ in range(6): co = np.linalg.lstsq(B * w[:, None], r * w, rcond=None)[0]; w = np.where(r > B @ co + 0.002, 0.25, 1.) # (an outline that the wings do not pull out)
+        s = np.minimum(1, (B @ co + wing) / r); q[:, 0] = c[0] + (q[:, 0] - c[0]) * s; q[:, 2] = c[2] + (q[:, 2] - c[2]) * s
+    g = gaussian_filter1d(q, sigma / step, axis=0, mode=mode)
+    if level: g[:, [0, 2]] = gaussian_filter1d(q[:, [0, 2]], 0.010 / step, axis=0, mode=mode) # (a skirt's hem: its height only; evened level too, its corners and folds were pulled in and the cloth curled under)
+    if not closed: # (an open line's ends stay where they are)
+        n = len(v); e = np.minimum(np.arange(n), n - 1 - np.arange(n)); b = np.clip(e / max(1, 2 * sigma / step), 0, 1)[:, None]; g = q * (1 - b) + g * b
+        if keep: g[:keep] = p[:keep]; g[-keep:] = p[-keep:]
+    d = np.zeros_like(x); d[v] = g - p; n_ = np.bincount(ids[v], minlength=ids.max() + 1); fix = np.stack([np.bincount(ids[v], (g - p)[:, k], minlength=ids.max() + 1) for k in range(3)], 1) / np.maximum(n_, 1)[:, None]; on = n_[ids] > 0; d[on] = fix[ids[on]]
+    for _ in range(spread): d = smooth(d, tri, ids, 5); d[on] = fix[ids[on]]
+    return x + d, float(np.linalg.norm(g - p, axis=1).max())
+def chain(x, parts):
+    """several edges end to end: one line round the garment"""
+    out = np.asarray(parts[0]); rest = [np.asarray(p) for p in parts[1:]]
+    if rest and min(np.linalg.norm(x[out[0]] - x[r[e]]) for r in rest for e in (0, -1)) < min(np.linalg.norm(x[out[-1]] - x[r[e]]) for r in rest for e in (0, -1)): out = out[::-1]
+    while rest: k, e = min(((k, e) for k in range(len(rest)) for e in (0, -1)), key=lambda q: np.linalg.norm(x[out[-1]] - x[rest[q[0]][q[1]]])); r = rest.pop(k); out = np.concatenate([out, r if e == 0 else r[::-1]])
+    return out
+def clean_edges(x, tri, ids, E, hems, wing=0.006, sigma=0.035, level=False):
+    """hem, cuffs and front edges as clean lines (clean_line); returns the cloth and the points that must stay when it is reduced"""
+    hem = chain(x, [E[k] for k in hems]); shut = np.linalg.norm(x[hem[0]] - x[hem[-1]]) < 0.012; told = []
+    x, a = clean_line(x, tri, ids, hem, sigma, closed=shut, wing=wing, level=level); told.append(a); lines = [hem]
+    for k in ('e3_cuff', 'e4_cuff'):
+        if k in E: x, a = clean_line(x, tri, ids, E[k][:-1] if ids[E[k][0]] == ids[E[k][-1]] else E[k], 0.016, closed=True, wing=0.002, spread=5); told.append(a); lines.append(E[k])
+    for k in ('e0_mid', 'e1_mid'):
+        if k in E: lines.append(E[k])
+    for k in ('e0_edge', 'e1_edge'):
+        if k in E: x, a = clean_line(x, tri, ids, E[k], 0.03, spread=5); told.append(a); lines.append(E[k])
+    print('edges drawn clean, moved by up to (mm): hem, cuffs, fronts', [round(a * 1000) for a in told], 'hem closed' if shut else 'hem open'); lock = np.zeros(len(x), bool)
+    for l in lines: lock[np.isin(ids, ids[np.r_[l[::3], l[-1:]]])] = True # (every 18 mm: all of them took the triangles the back needed)
+    return x, lock
 def collar_leaf(F0, O, outw, Ps, Ns, kd, over=0., thk=0.0026):
     """a collar's leaf from its fold F0 to its edge O (points along the neck x 3): stiff cloth of two layers that bridges the folds under it, with an
     edge as thick as it is and an underside (as in shirt_kit.py). Returns the rows (without the stand), their places down the leaf 0..1, how open to

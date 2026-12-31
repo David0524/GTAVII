@@ -30,7 +30,7 @@ def tube(side, front):
     def f(p): w = np.interp(-p[:, 1], -side[:, 1], side[:, 0]); th = p[:, 0] / w * np.pi / 2; R = 2 * w / np.pi; cz = 0.045 - 0.02 * np.clip(-p[:, 1] - 0.3, 0, 0.5); return np.c_[1.14 * R * np.sin(th), hps + 0.014 + p[:, 1], cz + (1 if front else -1) * 0.88 * R * np.cos(th)]
     return f
 # ---- the bodice ----
-dress = what in ('shirtwaist', 'shift'); jewel = what == 'shift'; sleeve = opt('sleeve', 'long' if OUT else 'cap' if jewel else 'short' if dress else 'long'); wl = WAIST - hps; hemY = {'coat': knee - 0.085, 'smock': knee + 0.02, 'jacket': hy - float(opt('hem', 0.115)), 'cardigan': hy - 0.03}.get(what, knee - (0.0 if jewel else 0.05)); nx, sx, sy, ah = (0.080, ua[0] + 0.020, 0.046, ua[1] - hps - 0.098) if OUT else (0.070, ua[0] + 0.006, 0.046, ua[1] - hps - 0.075)
+dress = what in ('shirtwaist', 'shift'); jewel = what == 'shift'; sleeve = opt('sleeve', 'long' if OUT else 'cap' if jewel else 'short' if dress else 'long'); wl = WAIST - hps; hemY = {'coat': knee - 0.085, 'smock': knee + 0.02, 'jacket': hy - float(opt('hem', 0.115)), 'cardigan': hy - 0.03}.get(what, knee - (0.0 if jewel else 0.05)); nx, sx, sy, ah = (0.080, ua[0] + 0.010, 0.046, ua[1] - hps - 0.098) if OUT else (0.070, ua[0] + 0.006, 0.046, ua[1] - hps - 0.075)
 D = 0.032; EB = {'blouse': 0.125, 'shirtwaist': 0.115, 'shift': 0.10, 'cardigan': 0.15, 'coat': 0.21, 'jacket': 0.165, 'smock': 0.20}.get(what, 0.09); Wf, Wb = (bust + EB) / 4 + 0.008, (bust + EB) / 4 - 0.008; ndf = {'cardigan': -0.19, 'coat': -0.10, 'jacket': -0.11, 'smock': -0.10}.get(what, -0.030 if jewel else -0.075); ndb = -0.014
 half = lambda g, e: (g + e) / 4
 def side_low(front, dy):
@@ -66,7 +66,7 @@ def bodice():
     # sleeves
     Lf, Lb = length(F['arm']), length(B['arm']); g = 0.265 if sleeve != 'long' else 0.27; r0 = arm_girth(0.35); bw = (r0 + (0.135 if OUT else 0.075 if sleeve == 'long' else 0.06)) / 2; Lu, Lt = np.linalg.norm(el - ua), np.linalg.norm(el - ua) + np.linalg.norm(ha - el)
     cap_ = lambda H, s: bez((s * bw, 0), (s * bw * 0.60, 0.0), (s * bw * 0.55, H), (0, H)); lo, hi = 0.04, 0.2
-    for _ in range(40): H = (lo + hi) / 2; lo, hi = (H, hi) if length(cap_(H, 1)) * 2 < (Lf + Lb) * 1.03 else (lo, H)
+    for _ in range(40): H = (lo + hi) / 2; lo, hi = (H, hi) if length(cap_(H, 1)) * 2 < (Lf + Lb) * 1.012 else (lo, H)
     cuff = H - {'long': Lt + (0.075 if what in ('coat', 'jacket') else 0.055 if OUT else 0.062), 'short': 0.205, 'cap': 0.165}[sleeve]
     if OUT: under = lambda s: spline([(bw, 0), (0.172 if what != 'cardigan' else 0.150, H - Lu), (0.138 if what != 'cardigan' else 0.112, cuff)]) * [s, 1]
     elif sleeve == 'long': under = lambda s: spline([(s * bw, 0), (s * 0.150, H - Lu), (s * 0.126, cuff + 0.10), (s * 0.120, cuff + 0.055), (s * 0.098, cuff + 0.035), (s * 0.096, cuff)]) if s > 0 else spline([(0.0 + bw, 0), (0.150, H - Lu), (0.126, cuff + 0.10), (0.120, cuff + 0.055), (0.098, cuff + 0.035), (0.096, cuff)]) * [-1, 1]

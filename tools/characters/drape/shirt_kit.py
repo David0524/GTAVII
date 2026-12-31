@@ -17,7 +17,7 @@ sj, sw = top4(w)
 if not OUT: # under the waistband the tails lie flat behind the trousers
     Pw, Nw = samples(kidle, kt, vnormals(kidle, kt), 0.006); iw = cKDTree(Pw).query(x)[1]; out_w = ((x - Pw[iw]) * Nw[iw]).sum(1) + 0.004; fw_ = (1 - sm((x[:, 1] - top + 0.004) / 0.012)) * (panel < 3); x = x - (np.clip(out_w, 0, 0.05) * fw_)[:, None] * Nw[iw]
 # ---- what shows: the tails end a hand below the waistband ----
-tri = tri if OUT else tri[(x[tri][:, :, 1].max(1) > top - 0.03) | (panel[tri[:, 0]] > 2)]; nrm = seam_normals(x, tri, ids); nrm = unit(smooth(nrm, tri, ids, 2))
+tri = tri if OUT else tri[(x[tri][:, :, 1].max(1) > top - 0.03) | (panel[tri[:, 0]] > 2)]; x = iron(x, tri, ids); nrm = seam_normals(x, tri, ids); nrm = unit(smooth(nrm, tri, ids, 2))
 lock = None
 if STY != 'khaki': # (the foot of the neck opening keeps its points: reduced, it gaped into a dark hole)
     lock = np.zeros(len(x)); ye = float(z['nd']) - float(z['opening'])

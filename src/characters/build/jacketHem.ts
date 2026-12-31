@@ -77,6 +77,6 @@ export function trousersUnderJacket(g: GarmentAsset, Q: Float32Array, J: Float32
     if ((slot[v] !== 2 && slot[v] !== 4) || Q[v * 3 + 1] < hem || Q[v * 3 + 1] > hip + 0.25) continue; const l = Math.hypot(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]); if (l < 1e-9) continue; const d = [N[v * 3] / l, N[v * 3 + 1] / l, N[v * 3 + 2] / l], h = Math.hypot(d[0], d[2]) || 1, s = [d[2] / h, 0, -d[0] / h], p = [Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2]];
     if (!hit(p, d)) continue; under[v] = 1; if (hit([p[0], p[1] - 0.032, p[2]], d) && hit([p[0] + s[0] * 0.032, p[1], p[2] + s[2] * 0.032], d) && hit([p[0] - s[0] * 0.032, p[1], p[2] - s[2] * 0.032], d)) under[v] = 2;
   }
-  const o: number[] = []; for (let i = 0; i < idx.length; i += 3) if (!(under[idx[i]] && under[idx[i + 1]] && under[idx[i + 2]])) /* (a triangle with a corner outside stays: the margin) */ o.push(idx[i], idx[i + 1], idx[i + 2]);
+  const o: number[] = []; for (let i = 0; i < idx.length; i += 3) if (!(under[idx[i]] === 2 && under[idx[i + 1]] === 2 && under[idx[i + 2]] === 2)) /* (well under with all three corners: cut right up to the hem, the torn upper edge showed below Delphine's jacket) */ o.push(idx[i], idx[i + 1], idx[i + 2]);
   const out = o.length < idx.length ? Uint32Array.from(o) : null; cut.set(g, out); return out;
 }
