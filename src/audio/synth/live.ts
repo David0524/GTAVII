@@ -171,7 +171,8 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   };
   let lastR = -1, lastL = -1;
   h.set = (r, l, speed, wet) => {
-    speed = Math.abs(speed); // a car backing up: (-0.4) ** 0.85 is not a number, and the whole sound stopped for that frame (M15, W 30th St)
+    // A car backing up has a negative speed, a braking one can have a negative load: both go through broken powers here (NaN, and the frame's sound broke off; missions 2, M15).
+    speed = Number.isFinite(speed) ? Math.abs(speed) : 0; l = Number.isFinite(l) ? Math.max(0, Math.min(1, l)) : 0; r = Number.isFinite(r) ? Math.max(0, r) : 0;
     rpm.value = r; load.value = l; rlp.frequency.setTargetAtTime(250 + speed * 35, ctx.currentTime, 0.1);
     if (grains && (Math.abs(r - lastR) > 2 || Math.abs(l - lastL) > 0.01)) {
       lastR = r; lastL = l; const t = ctx.currentTime, rate = r / 60 * grains.order, ratio = rate / grains.f0;
