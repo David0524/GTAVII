@@ -691,7 +691,7 @@
   "footprint": null,
   "use": "Loft building",
   "front": {
-   "west26th": "Pale front with wide office windows and a stone band."
+   "west26th": "Not seen: the picture filed under this lot shows the narrow pale house at 234, which has its own record now."
   },
   "sides": null,
   "shops1974": [],
@@ -707,10 +707,56 @@
    }
   ],
   "records": [],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "D",
+  "openQuestions": [
+   "The front of the ten-story loft"
+  ],
   "verdict": "not compared",
   "verdictWhy": "The map has a building of 42.7 m here, without a front of its own yet. The photo shows 10 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1983"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-775-58 (narrow house at 234)",
+   "today": "1-775-58"
+  },
+  "gameId": 424,
+  "address": "234 West 26th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 17.1,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west26th": "Narrow pale stone front of one bay: one very wide window on each upper floor, a stone band with small round ornaments over a tall glazed base two floors high, plain flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 58",
+    "date": "1983-88",
+    "shows": "At the edge of the photograph",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Use in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has 17.1 m and a width of 6.6 m here, which fits this narrow front.",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",

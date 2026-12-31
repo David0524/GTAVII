@@ -124,7 +124,7 @@
   "wall": "brick",
   "window": "arched"
  },
- "58": {
+ "58 (narrow house at 234)": {
   "bays": 1,
   "color": "cream",
   "crown": "plain parapet",
@@ -132,12 +132,12 @@
   "grade.crown": "C",
   "grade.ground": "D",
   "grade.shape": "C",
-  "grade.wall": "C",
+  "grade.wall": "D",
   "grade.window": "C",
   "ground": "loading",
   "shade": "light",
   "wall": "terracotta",
-  "window": "triple"
+  "window": "band"
  },
  "6": {
   "bays": 4,

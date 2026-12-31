@@ -101,13 +101,7 @@
   ],
   "record": "1016",
   "address": "223-233 West 44th Street",
-  "covers": {
-   "sharedWith": [
-    "1016/15#2"
-   ],
-   "from": null,
-   "to": null
-  },
+  "covers": null,
   "kind": "own model",
   "storeys": 4,
   "height": null,
@@ -151,17 +145,11 @@
  },
  "15#2": {
   "ids": [
-   2836
+   2181
   ],
   "record": "1016",
   "address": "222 West 45th Street",
-  "covers": {
-   "sharedWith": [
-    "1016/15#1"
-   ],
-   "from": null,
-   "to": null
-  },
+  "covers": null,
   "kind": "own model",
   "storeys": 4,
   "height": null,

@@ -159,7 +159,7 @@
    "1974": "1-1016-15",
    "today": "1-1016-15"
   },
-  "gameId": 2836,
+  "gameId": 2181,
   "address": "222 West 45th Street",
   "name": "Booth Theatre",
   "built": "1913",
@@ -192,7 +192,7 @@
   "confidence": "D",
   "openQuestions": [],
   "verdict": "not compared",
-  "verdictWhy": "The map has a building of 21.9 m here, without a front of its own yet. Booth and Shubert are one map building; no picture compared.",
+  "verdictWhy": "The half of the pair on W 45th is a map building of its own, 2181 (21.0 m). No picture compared.",
   "grade": null,
   "visibility": null
  },

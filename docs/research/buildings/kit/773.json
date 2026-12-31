@@ -967,6 +967,52 @@
   "assumed": [],
   "verdict": "not compared"
  },
+ "70 (assumed)": {
+  "ids": [
+   2511
+  ],
+  "record": "773",
+  "address": "about 238-246 West 24th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 6,
+  "height": 19.6,
+  "bays": 6,
+  "window": "paired",
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west24: Long six-story apartment house of pale tan brick, pairs of windows, fire escapes, stepped parapet: like the two on W 23rd behind it.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "D",
+   "window": "D",
+   "wall": "C",
+   "color": "C",
+   "crown": "D",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
  "78": {
   "ids": [
    2534

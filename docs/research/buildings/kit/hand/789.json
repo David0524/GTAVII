@@ -144,6 +144,17 @@
   "wall": "brick",
   "window": "triple"
  },
+ "44 (low building to the west)": {
+  "color": "white",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.wall": "D",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "stucco",
+  "window": "band"
+ },
  "52": {
   "bays": 6,
   "color": "tan",

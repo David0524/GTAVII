@@ -613,6 +613,13 @@
   "wall": "brick",
   "window": "single"
  },
+ "6 (taller part to the east)": {
+  "crown": "shaped parapet",
+  "fireEscape": true,
+  "grade.crown": "C",
+  "grade.wall": "C",
+  "wall": "brick"
+ },
  "65": {
   "bays": 4,
   "color": "tan",

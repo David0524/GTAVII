@@ -352,6 +352,48 @@
  },
  {
   "lot": {
+   "1974": "1-800-17 (assumed)",
+   "today": "1-800-17"
+  },
+  "gameId": 1533,
+  "address": "about 139-141 West 24th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 10.2,
+  "storeys": 2,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west24th": "Low cream brick front of two or three floors, one wide dark window opening on the upper floor, flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00800/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 800 lot 19",
+    "date": "1983-88",
+    "shows": "At the edge of the photograph",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number",
+   "Two or three floors"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has 10.2 m here, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
    "1974": "1-800-20",
    "today": "1-800-20"
   },

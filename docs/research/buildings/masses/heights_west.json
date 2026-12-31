@@ -2,15 +2,6 @@
  "note": "Game buildings whose height does not fit the stories counted in the photo. \"top\" = stories x 3.5 m + 1 m unless a source is given.",
  "buildings": [
   {
-   "building": 3954,
-   "address": "566-568 Seventh Avenue",
-   "block": "1012",
-   "now": 18.7,
-   "storeys": "8 (counted in the photo; city record 9)",
-   "top": 29.0,
-   "certainty": "assumed"
-  },
-  {
    "building": 3839,
    "address": "229 West 42nd Street",
    "block": "1014",
@@ -489,6 +480,51 @@
    "top": 15.0,
    "certainty": "assumed",
    "check": "house and map number were matched by position only: look before lowering"
+  },
+  {
+   "building": 2642,
+   "address": "411 West 39th Street",
+   "block": "737",
+   "now": 24.3,
+   "storeys": 5,
+   "top": 18.0,
+   "certainty": "today's height includes an addition of 2013"
+  },
+  {
+   "building": 4072,
+   "address": "258-278 Eighth Avenue, W 24th corner",
+   "block": "773",
+   "now": 15.2,
+   "storeys": 2,
+   "top": 8.2,
+   "certainty": "assumed"
+  },
+  {
+   "building": 4073,
+   "address": "258-278 Eighth Avenue, middle",
+   "block": "773",
+   "now": 50.2,
+   "storeys": 2,
+   "top": 8.2,
+   "certainty": "assumed"
+  },
+  {
+   "building": 4074,
+   "address": "258-278 Eighth Avenue, middle",
+   "block": "773",
+   "now": 15.2,
+   "storeys": 2,
+   "top": 8.2,
+   "certainty": "assumed"
+  },
+  {
+   "building": 339,
+   "address": "1053-1059 Avenue of the Americas, north part",
+   "block": "815",
+   "now": 18.7,
+   "storeys": 6,
+   "top": 22.0,
+   "certainty": "assumed"
   }
  ]
 }

@@ -403,7 +403,7 @@
    "1974": "1-1012-29",
    "today": "1-1012-29"
   },
-  "gameId": 3953,
+  "gameId": "3954, 3953",
   "address": "560-564 Seventh Avenue, corner of W 40th",
   "name": null,
   "built": "not known",
@@ -434,7 +434,7 @@
    "Date of the modern front; 1914 views show older low buildings"
   ],
   "verdict": "not compared",
-  "verdictWhy": "The map has a building of 36.2 m here, without a front of its own yet. The photo shows a pale windowless box of about 15 m; its age is not known.",
+  "verdictWhy": "The avenue front is map number 3954 (18.7 m), the part behind it 3953 (36.2 m, much too tall for the pale box of about 15 m in the photo; its age is not known).",
   "grade": null,
   "visibility": 0.025,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
@@ -444,7 +444,7 @@
    "1974": "1-1012-32",
    "today": "1-1012-32"
   },
-  "gameId": 3954,
+  "gameId": 3946,
   "address": "566-568 Seventh Avenue",
   "name": null,
   "built": "1923 (city tax record, not checked)",
@@ -483,8 +483,8 @@
   "openQuestions": [
    "1974 itself is in no picture known: raised because the front agrees before and after. Shop floor, signs, sashes and paint are of the 1980s."
   ],
-  "verdict": "wrong front",
-  "verdictWhy": "Real: 8 floors with a Gothic parapet, 2 wide bays. The game draws a 5-floor painted brick house.",
+  "verdict": "not compared",
+  "verdictWhy": "The map has 31.8 m here, which fits eight floors. An earlier note put this house on 3954, the corner piece to the south.",
   "grade": 2,
   "visibility": 0.029,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."

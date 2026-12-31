@@ -206,7 +206,7 @@
    "1974": "1-753-6",
    "today": "1-753-6"
   },
-  "gameId": 2166,
+  "gameId": 2497,
   "address": "359 West 29th Street",
   "name": null,
   "built": "1921 (city tax record, not checked)",
@@ -237,7 +237,52 @@
    "Whether the flat tan front is a change made after 1974"
   ],
   "verdict": "not compared",
-  "verdictWhy": "The map has a building of 21.6 m here, without a front of its own yet. The taller part may reach that.",
+  "verdictWhy": "The map has 12.8 m here, which fits four floors. An earlier note put this house on 2166, the taller neighbor.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "builtOrAltered1974to1985": {
+   "altered": "1977"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-753-6 (taller part to the east)",
+   "today": "1-753-6"
+  },
+  "gameId": 2166,
+  "address": "about 357 West 29th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 21.6,
+  "storeys": "about 6 or 7",
+  "footprint": null,
+  "use": "House of flats",
+  "front": {
+   "all": "Brick front with tall upright window strips, a fire escape, and a small gable with stepped shoulders above the cornice line; about twice as tall as the flat house west of it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 6",
+    "date": "1983-88",
+    "shows": "At the edge of the photograph",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number",
+   "Exact story count"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has 21.6 m here, which fits.",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",

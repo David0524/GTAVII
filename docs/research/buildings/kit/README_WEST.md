@@ -18,3 +18,7 @@ Made by `python3 tools/research/kit_rows.py all` from the table, in the row form
 - `part`: one old number stands for several houses and there is no outline of its own. from/to is the share of the front, 0 to 1, from the west end (streets) or south end (avenues). **It is worked out from the count of house numbers, not measured.**
 - `height` is the corrected one where `masses/heights_west.json` has the same ground at another height.
 - `left`, 459 houses, gives the reason for each. The largest groups: shapes of their own or open ground, no map number (mostly open ground and the blocks north of W 46th, see `FOR_ENGINE_WEST.md`), no description (`NO_DESCRIPTION_WEST.md`), garages, floors not known or only one.
+
+## Pieces (December 31, 2026)
+
+The map cuts some houses in two or more. `pieces.json` lists the pieces; `kit_rows.py` gives each a row: `pieceOf` is the map number of the main piece, `pieces` on the main row lists the others. Draw them as one front: same brick, cornice line, story heights, fire escape on one of them only. `bays` is the share by width (grade D). `piece: side street, rear part` is the back of a corner house: no shop, no stoop; bays not known. `heads` may be `none` in the table: flat openings without heads; the row then simply has no `heads` and does not list it as blank.

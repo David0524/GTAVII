@@ -936,7 +936,7 @@
    "1974": "1-761-32",
    "today": "1-761-32"
   },
-  "gameId": null,
+  "gameId": 2306,
   "address": "543 Eighth Avenue",
   "name": null,
   "built": "1925 (city tax record, not checked)",
@@ -967,7 +967,7 @@
    "Check the game at this spot"
   ],
   "verdict": "not compared",
-  "verdictWhy": "Real: a 4 story narrow building between the corner loft and the tower at 545. The game's setback mass for 545 (sb2351) appears to run over this lot, so no own building was matched.",
+  "verdictWhy": "The map has 16.0 m here, which fits four stories.",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."

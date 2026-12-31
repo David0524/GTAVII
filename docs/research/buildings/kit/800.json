@@ -424,6 +424,54 @@
   "assumed": [],
   "verdict": "not compared"
  },
+ "17 (assumed)": {
+  "ids": [
+   1533
+  ],
+  "record": "800",
+  "address": "about 139-141 West 24th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 2,
+  "height": 10.2,
+  "bays": 1,
+  "window": "band",
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "cream",
+  "shade": "light",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west24th: Low cream brick front of two or three floors, one wide dark window opening on the upper floor, flat top.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "D",
+   "color": "C",
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
  "20": {
   "ids": [
    2645

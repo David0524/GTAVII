@@ -459,6 +459,7 @@
  },
  "29": {
   "ids": [
+   3954,
    3953
   ],
   "record": "1012",
@@ -508,7 +509,7 @@
  },
  "32": {
   "ids": [
-   3954
+   3946
   ],
   "record": "1012",
   "address": "566-568 Seventh Avenue",
@@ -553,7 +554,7 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "not compared"
  },
  "36": {
   "ids": [

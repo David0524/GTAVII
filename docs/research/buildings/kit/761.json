@@ -770,7 +770,9 @@
   "verdict": "wrong front"
  },
  "32": {
-  "ids": [],
+  "ids": [
+   2306
+  ],
   "record": "761",
   "address": "543 Eighth Avenue",
   "covers": null,

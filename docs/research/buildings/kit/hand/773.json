@@ -274,6 +274,20 @@
   "wall": "brick",
   "window": "single"
  },
+ "70 (assumed)": {
+  "bays": 6,
+  "color": "tan",
+  "crown": "shaped parapet",
+  "fireEscape": true,
+  "grade.color": "C",
+  "grade.crown": "D",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "D",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "paired"
+ },
  "78": {
   "bays": 3,
   "color": "light gray",

@@ -507,7 +507,8 @@
  },
  "28": {
   "ids": [
-   792
+   792,
+   2726
   ],
   "record": "737",
   "address": "407-409 West 39th Street",
@@ -552,11 +553,11 @@
    "crownColor": "D"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "not compared"
  },
  "27": {
   "ids": [
-   2726
+   2642
   ],
   "record": "737",
   "address": "411 West 39th Street",

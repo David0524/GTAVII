@@ -235,7 +235,7 @@
  },
  "6": {
   "ids": [
-   2166
+   2497
   ],
   "record": "753",
   "address": "359 West 29th Street",
@@ -276,6 +276,52 @@
    "crown": "C",
    "ground": "D",
    "crownColor": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "6 (taller part to the east)": {
+  "ids": [
+   2166
+  ],
+  "record": "753",
+  "address": "about 357 West 29th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 6,
+  "height": 21.6,
+  "bays": null,
+  "window": "band",
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Brick front with tall upright window strips, a fire escape, and a small gable with stepped shoulders above the cornice line; about twice as tall as the flat house west of it.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": null
   },
   "assumed": [],
   "verdict": "not compared"

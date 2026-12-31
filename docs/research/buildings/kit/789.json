@@ -656,6 +656,52 @@
   "assumed": [],
   "verdict": "ok"
  },
+ "44 (low building to the west)": {
+  "ids": [
+   1593
+  ],
+  "record": "789",
+  "address": "about 206-216 West 40th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 2,
+  "height": 9.5,
+  "bays": null,
+  "window": "band",
+  "windowSome": null,
+  "second": null,
+  "wall": "stucco",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west40th: Low plain white building, two floors: a small square window at the east end, then very wide dark openings in black frames on both floors, flat top.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "D",
+   "color": "C",
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
  "52": {
   "ids": [
    944

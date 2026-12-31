@@ -80,6 +80,19 @@
   "wall": "brick",
   "window": "triple"
  },
+ "17 (assumed)": {
+  "bays": 1,
+  "color": "cream",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "D",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "brick",
+  "window": "band"
+ },
  "19": {
   "bays": 3,
   "color": "cream",

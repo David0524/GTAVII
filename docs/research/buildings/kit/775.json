@@ -783,8 +783,54 @@
   "kind": "house",
   "storeys": 10,
   "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west26th: Not seen: the picture filed under this lot shows the narrow pale house at 234, which has its own record now.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "D",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "58 (narrow house at 234)": {
+  "ids": [
+   424
+  ],
+  "record": "775",
+  "address": "234 West 26th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": 17.1,
   "bays": 1,
-  "window": "triple",
+  "window": "band",
   "windowSome": [
    "wide"
   ],
@@ -804,7 +850,7 @@
   "stepsBack": null,
   "ground": "loading",
   "sideWall": null,
-  "front": "west26th: Pale front with wide office windows and a stone band.",
+  "front": "west26th: Narrow pale stone front of one bay: one very wide window on each upper floor, a stone band with small round ornaments over a tall glazed base two floors high, plain flat top.",
   "newestPicture": 1983,
   "pictures": [
    1983
@@ -813,7 +859,7 @@
   "grades": {
    "shape": "C",
    "window": "C",
-   "wall": "C",
+   "wall": "D",
    "color": "C",
    "crown": "C",
    "ground": "D"

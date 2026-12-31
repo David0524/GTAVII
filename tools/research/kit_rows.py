@@ -47,6 +47,7 @@ def part(b, k, r):
     w = [(p[1] - p[0]) // 2 + 1 for p in P]; o = sorted(range(len(P)), key=lambda i: P[i][0] * (-1 if P[i][2] == 'West' else 1))
     if len({p[0] for p in P}) < len(P): return None
     s = sum(w[i] for i in o[:o.index(0)]) / sum(w); return [round(s, 3), round(s + w[0] / sum(w), 3)]
+PIECES = json.load(open(K + 'pieces.json')) if os.path.exists(K + 'pieces.json') else {'front': {}, 'side': {}}
 rows = []; left = []
 for b, J in KIT.items():
     for k, r in J.items():
@@ -92,6 +93,19 @@ for b, J in KIT.items():
         if n: o['note'] = 'not drawable from a row: ' + ', '.join(n)
         if g: o['blank'] = g
         rows.append(o)
+        # pieces.json: the map cuts some houses in two or more; the other pieces get rows of their own with `pieceOf`
+        for i, v in PIECES['front'].items():
+            if v['record'] != o['record'] or x: continue
+            o['bays'] = v['mainBays']; o['grades'] = {**o['grades'], 'shape': 'D'}; o.setdefault('pieces', []).append(int(i))
+            q = {**o, 'id': int(i), 'pieceOf': o['id'], 'bays': v['bays'], 'blank': [z for z in g if z != 'bays']}
+            for z in ('pieces', 'ids', 'height'): q.pop(z, None)
+            if r['ids'][0] in TOP: q['height'] = TOP[r['ids'][0]]
+            rows.append({a_: b_ for a_, b_ in q.items() if b_ != []})
+        for i, v in PIECES['side'].items():
+            if v != o['record'] or x: continue
+            q = {**o, 'id': int(i), 'pieceOf': o['id'], 'piece': 'side street, rear part', 'blank': sorted(set(g) | {'bays', 'ground'})}
+            for z in ('pieces', 'ids', 'height', 'bays', 'ground', 'shop', 'stoop', 'fire'): q.pop(z, None)
+            rows.append(q)
 json.dump(dict(rows=rows, left=left), open(K + 'rows.json', 'w'), indent=0, ensure_ascii=False)
 import collections
 print(len(rows), 'rows;', len(left), 'left:', dict(collections.Counter(re.split(r'[:\d]', x[2])[0].strip() for x in left)), '; blank:', dict(collections.Counter(q for o in rows for q in o.get('blank', []))), '; nothing blank but trim or heads:', sum(not (set(o.get('blank', [])) - {'trim', 'heads'}) for o in rows))

@@ -60,7 +60,7 @@ On the way in missions 3, 4, 5, 9. North to south, or east to west in the side s
 |---|---|---|---|---|
 | 570-576 Seventh Avenue / 200 West 41st Street | 3454 | brown between pale thin piers, against the sun | likely | pale |
 | 560-564 Seventh Avenue, corner of W 40th | 3953 | cream-white panels between thin piers, dark glass | sure for the 1980s | pale |
-| 566-568 Seventh Avenue | 3954 | dark metal and glass between pale thin piers | likely | pale |
+| 566-568 Seventh Avenue | 3946 | dark metal and glass between pale thin piers | likely | pale |
 | 558 Seventh Avenue, corner of W 40th | 545 | low corner with white top band and brown boards | sure for the 1980s | - |
 | 556 Seventh Avenue | 960 | white smooth panels | sure for the 1980s | red |
 | 552-554 Seventh Avenue | 1770 | cream-white painted or stone | sure | - |

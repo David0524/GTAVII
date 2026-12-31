@@ -894,6 +894,49 @@
  },
  {
   "lot": {
+   "1974": "1-773-70 (assumed)",
+   "today": "1-773-70"
+  },
+  "gameId": 2511,
+  "address": "about 238-246 West 24th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 19.6,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west24": "Long six-story apartment house of pale tan brick, pairs of windows, fire escapes, stepped parapet: like the two on W 23rd behind it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00773/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 773 lot 67",
+    "date": "1983-88",
+    "shows": "At the edge of the photograph",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Only the edges of both houses are seen, beside 236 and 258",
+   "That they belong to the same scheme as 245-263 West 23rd is taken from their size, color and parapet"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has two like pieces here, 2511 (30.3 m wide, 19.6 m) and 600 (30.5 m, 21.1 m); the height fits six floors.",
+  "grade": null,
+  "visibility": 0.016,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
+  "heightSource": null
+ },
+ {
+  "lot": {
    "1974": "1-773-78",
    "today": "1-773-78"
   },
@@ -1131,7 +1174,7 @@
    "Whether the map's gap between z -47 and -16 is covered by another record"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. The 1980s photo of old lot 1 shows 2 stories along the whole blockfront. The map's next piece south (id 4075, 8.2 m) fits, this piece is about twice too high, and between z -47 and -16 the map shows nothing.",
+  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. The 1980s photo of old lot 1 shows 2 stories along the whole blockfront. The map's next piece south (id 4075, 8.2 m) fits, this piece is about twice too high, and between z -47 and -16 the map shows nothing. Pieces of the same two-story front on the map: 4072 (W 24th corner), 4073, 4074 and 4075 (W 23rd corner).",
   "grade": 2,
   "visibility": 0.021,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."

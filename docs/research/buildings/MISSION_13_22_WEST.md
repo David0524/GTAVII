@@ -132,7 +132,7 @@ Looked at on December 25, 2026, in color tax photographs of about 1983-88, on ov
 
 | m | House | Game | Wall | How sure | Drawn |
 |---|---|---|---|---|---|
-| 11 | 566-568 Seventh Avenue | 3954 | dark metal and glass between pale thin piers | likely | pale |
+| 11 | 566-568 Seventh Avenue | 3946 | dark metal and glass between pale thin piers | likely | pale |
 | 19 | 560-564 Seventh Avenue, corner of W 40th | 3953 | cream-white panels between thin piers, dark glass | sure for the 1980s | pale |
 | 19 | 561-565 Seventh Avenue, northwest corner of W 40th | 1121 | dark gray-brown brick, white base with round arches | sure for the 1980s: the white base may be later | pale |
 | 23 | 567 Seventh Avenue | 2759 | black metal and glass | sure for the 1980s | red |

@@ -1,0 +1,152 @@
+{
+ "about": "Map pieces that belong to a house whose record carries another map number. front: more of the same front on the same street, with the bays that fall to the main piece and to this one (by width, so an assumption, grade D). side: the rear part of a corner house on its side street. open: no description, nearest record named.",
+ "front": {
+  "3149": {
+   "record": "746/75",
+   "mainBays": 3,
+   "bays": 3
+  },
+  "2969": {
+   "record": "772/45",
+   "mainBays": 2,
+   "bays": 2
+  },
+  "687": {
+   "record": "774/24",
+   "mainBays": 2,
+   "bays": 1
+  },
+  "2334": {
+   "record": "774/24",
+   "mainBays": 2,
+   "bays": 2
+  },
+  "2459": {
+   "record": "786/13",
+   "mainBays": 4,
+   "bays": 3
+  },
+  "2386": {
+   "record": "797/2",
+   "mainBays": 7,
+   "bays": 5
+  },
+  "2054": {
+   "record": "798/14",
+   "mainBays": 5,
+   "bays": 3
+  },
+  "1744": {
+   "record": "806/3",
+   "mainBays": 2,
+   "bays": 1
+  },
+  "3876": {
+   "record": "1015/61",
+   "mainBays": 3,
+   "bays": 2
+  },
+  "3183": {
+   "record": "1036/45",
+   "mainBays": 2,
+   "bays": 2
+  },
+  "1913": {
+   "record": "800/53",
+   "mainBays": 3,
+   "bays": 4
+  },
+  "1378": {
+   "record": "753/24",
+   "mainBays": 2,
+   "bays": 1
+  },
+  "29": {
+   "record": "771/23",
+   "mainBays": 6,
+   "bays": 6
+  },
+  "1857": {
+   "record": "773/12",
+   "mainBays": 6,
+   "bays": 6
+  },
+  "600": {
+   "record": "773/70 (assumed)",
+   "mainBays": 6,
+   "bays": 6
+  },
+  "339": {
+   "record": "815/34",
+   "mainBays": 1,
+   "bays": 1
+  },
+  "2853": {
+   "record": "744/3",
+   "mainBays": 2,
+   "bays": 3
+  },
+  "2205": {
+   "record": "744/3",
+   "mainBays": 2,
+   "bays": 2
+  },
+  "2247": {
+   "record": "771/14",
+   "mainBays": 4,
+   "bays": 4
+  },
+  "3101": {
+   "record": "771/14",
+   "mainBays": 4,
+   "bays": 4
+  },
+  "4072": {
+   "record": "773/1",
+   "mainBays": 4,
+   "bays": 4
+  },
+  "4073": {
+   "record": "773/1",
+   "mainBays": 4,
+   "bays": 4
+  },
+  "4075": {
+   "record": "773/1",
+   "mainBays": 4,
+   "bays": 3
+  }
+ },
+ "side": {
+  "1162": "720/82",
+  "2311": "754/36",
+  "2308": "779/1",
+  "1152": "1054/36",
+  "725": "770/36",
+  "3465": "807/39",
+  "638": "813/23",
+  "3030": "737/31",
+  "2513": "734/66"
+ },
+ "open": {
+  "1234": "799/1",
+  "613": "753/8",
+  "131": "1054/36",
+  "1884": "1054/36",
+  "318": "762/17",
+  "399": "798/60",
+  "1524": "734/66",
+  "2629": "805/87",
+  "1207": "815/39",
+  "522": "762/38",
+  "302": "775/64",
+  "303": "775/64",
+  "594": "775/46",
+  "596": "775/46",
+  "2408": "775/44",
+  "270": "773/27",
+  "1599": "780/26",
+  "3806": "1014/39",
+  "3444": "718/1 (seminary lot)#5"
+ }
+}

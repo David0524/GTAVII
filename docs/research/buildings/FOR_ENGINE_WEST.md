@@ -62,7 +62,9 @@ December 31, 2026, building research west. It answers the 113 records without a 
 
 Where several new numbers take the place of the same old one, take them in together.
 
-## 2. Same ground, other height: 14
+## 2. Same ground, other height: 20
+
+All of them are in `masses/heights_west.json`. 3954 (29 m) was wrong and is taken out: the eight-story house 566-568 Seventh Avenue is 3946, which has the right height.
 
 The outline stays, only the height changes. The front has to be drawn again.
 
@@ -77,6 +79,9 @@ The outline stays, only the height changes. The front has to be drawn again.
 | 2520 | 798 | 130 West 23rd Street | 18.7 m | 14.4 m | 4 |  |
 | 2149 | 801 | 128 West 26th Street | 8.2 m | 17.7 m | 5 |  |
 | 432 | 801 | 152-158 West 26th Street | 15.2 m | 11 m | 3 |  |
+| 2642 | 737 | 411 West 39th Street | 24.3 m | 18.0 m | 5 | today's height has an addition of 2013 |
+| 4072, 4073, 4074 | 773 | 258-278 Eighth Avenue | 15.2, 50.2, 15.2 m | 8.2 m | 2 | one long two-story front with 4075, which is right already |
+| 339, 340 | 815 | 1053-1059 Sixth Avenue | 18.7, 4.7 m | 22 m | 6 | one building, assumed height |
 | 173 | 1051 | 416-418 West 42nd Street | 15.2 m | 8.5 m | 2 |  |
 | 182 | 1051 | 440-442 West 42nd Street | 29.2 m | 12 m | 4 |  |
 | 2368 | 1032 | 353 West 41st Street | 32.7 m | 18.5 m | 5 | house and map number were matched by position only: look before lowering |
@@ -85,13 +90,13 @@ The outline stays, only the height changes. The front has to be drawn again.
 
 ## 3. Already in the map, number now found
 
-Nothing to do for the engine: 338-346 W 42nd = 1754, 355 W 41st = 1025, 408 W 39th = 1405, 411 W 39th = 2726, 404 W 40th = 2246, 408-412 W 40th = 2271, 236 Eighth = 3061. Matched by position; for the last five the height fits too. 112 W 28th has had its outline (920023, for 3810) since an earlier list. The house with the cut-off number at W 28th, old lot 30, is part of 5122.
+Nothing to do for the engine: 338-346 W 42nd = 1754, 355 W 41st = 1025, 408 W 39th = 1405, 411 W 39th = 2642 (corrected; 2726 is the west half of 407-409), 404 W 40th = 2246, 408-412 W 40th = 2271, 236 Eighth = 3061. Matched by position; for the last five the height fits too. 112 W 28th has had its outline (920023, for 3810) since an earlier list. The house with the cut-off number at W 28th, old lot 30, is part of 5122.
 
 ## 4. Still open: do not build from this
 
 | Place | What we know | What is missing |
 |---|---|---|
-| 543 Eighth Avenue (block 761) | narrow four-story house between 541 and the tower 545 | the tower's outline (2351) covers it; the tower would have to be cut by about 6 m at its south end |
+| 543 Eighth Avenue (block 761) | narrow four-story house between 541 and the tower 545 | it has its own outline, 2306 (16.0 m); the tower's outline (2351) may run over it and would then have to be cut by about 6 m at its south end |
 | 422 and 424 W 42nd, corner of Dyer Avenue (1653) | two stories, and three on the corner | the city outline for 420 (920078) lies at the corner end, where 424 should be; one of the two sources is wrong |
 | 210-212 W 43rd, the house of old lot 136, 1489 and 1491 Broadway (1970) | 210-212: five stories, narrow; lot 136: four stories; the Broadway part low, behind signs | how they divide the ground of 1970 |
 | 347-349 W 41st (50) | the low brick building in the photo dates from 1985 by the city record | what stood here in 1974 |
@@ -158,3 +163,13 @@ When the records were written the map ended at about W 46th. Exteriors 8 has sin
 | 999 | 1556-1560 Broadway | 17 | A | house |
 | 999 | 1564-1566 Broadway | 11 | A | own model |
 | 999 | 1568-1578 Broadway, southeast corner of W 47th | 2 | B | house |
+
+## 6. Map pieces without a house: `kit/pieces.json`
+
+December 31, 2026. Every outline in the western blocks was held against the table. 75 pieces at a street front had no house, 11 of them already replaced by new outlines. Of the other 64:
+
+- five belong to a house whose record carried a wrong or no map number: 411 W 39th is 2642, 566-568 Seventh 3946, 543 Eighth 2306, the Booth Theatre 2181, 359 W 29th 2497; 407-409 W 39th is 792 and 2726.
+- 23 are the second half of a front the map cuts in two. They have rows now (`pieceOf`), with the bays shared out by width.
+- nine are the rear part of a corner house on its side street (`piece`).
+- four are houses seen at the edge of a neighbor's photograph and now have records: about 238-246 W 24th (2511, with 600 as its twin), 234 W 26th (424), about 206-216 W 40th (1593), about 139-141 W 24th (1533). The taller house at about 357 W 29th (2166) also has its own record now.
+- 23 are open. No description: 229 Seventh Avenue or the low shop at its place (1234), 613, 131, 1884, 318, 399, 1524, 2629, 1207, 522. Behind or beside a theater, church or office building: 270, 1599, 3806, 3444. Slivers under three meters: 2007, 4054, 596. On ground that gets new outlines or was a parking lot: 4035, 1632. Later towers where the 1980s photographs show parking on W 26th: 302, 303, 594 (50 m each), and 2408: open ground is the safer picture.

@@ -617,6 +617,50 @@
  },
  {
   "lot": {
+   "1974": "1-789-44 (low building to the west)",
+   "today": "1-789-44"
+  },
+  "gameId": 1593,
+  "address": "about 206-216 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 9.5,
+  "storeys": 2,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west40th": "Low plain white building, two floors: a small square window at the east end, then very wide dark openings in black frames on both floors, flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 44",
+    "date": "1983-88",
+    "shows": "At the edge of the photograph",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Use",
+   "Whether the white front is older than 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has 9.5 m here, which fits.",
+  "grade": null,
+  "visibility": null,
+  "builtOrAltered1974to1985": {
+   "altered": "1982"
+  }
+ },
+ {
+  "lot": {
    "1974": "1-789-52",
    "today": "1-789-52"
   },
