@@ -51855,6 +51855,8 @@
 "windows": "same",
 "words": "the same dark brick, fire escapes"
 },
+"fireAt": "2-3",
+"trait": "dark brown brick, windows in pairs under flat arches, long fire escapes",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -51863,7 +51865,8 @@
 "color": "C",
 "crown": "C",
 "ground": "B",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "802/1",
 "words": "Corner tenement of dark brick and stone, six stories, arched window heads on the upper floors, bracketed cornice, iron fire escapes on the front. about 1921: Same corner house of six floors: rows of round-headed and square windows in turn, stone bands, toothed cornice."
@@ -51889,6 +51892,7 @@
 "height": 14.0,
 "color": "brown",
 "shade": "dark",
+"trait": "narrow dark brown front with a tan top panel, one wide window a floor",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -51896,13 +51900,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "802/3",
-"words": "seventhAvenue: Narrow four-story house with a remodelled front: wide windows over the full width, brown brick bands and a brown top band, no cornice.",
-"blank": [
-"heads"
-]
+"words": "seventhAvenue: Narrow four-story house with a remodelled front: wide windows over the full width, brown brick bands and a brown top band, no cornice."
 },
 {
 "id": 571,
@@ -51925,6 +51927,7 @@
 "height": 14.3,
 "color": "tan",
 "shade": "middle",
+"trait": "narrow tan front with a white top panel, one wide window a floor; same height as 287",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -51932,13 +51935,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "802/4",
-"words": "seventhAvenue: Narrow four-story house, light grey-tan front with one wide window on each upper floor, plain flat top.",
-"blank": [
-"heads"
-]
+"words": "seventhAvenue: Narrow four-story house, light grey-tan front with one wide window on each upper floor, plain flat top."
 },
 {
 "id": 244,
@@ -51960,6 +51961,8 @@
 "color": "brown",
 "shade": "dark",
 "sideWall": "sign painted on it",
+"bands": "dark ledges over the second and ninth floor",
+"trait": "slim dark tower, small gable in the cornice",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -51967,14 +51970,12 @@
 "wall": "B",
 "color": "D",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"heads": "C"
 },
 "record": "802/5",
 "words": "seventhAvenue: Narrow dark ten-story tower, four bays, banded brickwork, two-story top section with pale piers, deep projecting cornice with a small central gable. about 1921: Same tall narrow loft with its heavy cornice; the bare side wall to the south carried a large white painted sign.",
-"note": "not drawable from a row: mural or big painted sign",
-"blank": [
-"heads"
-]
+"note": "not drawable from a row: mural or big painted sign"
 },
 {
 "id": 1649,
@@ -51999,6 +52000,8 @@
 "height": 21.5,
 "color": "tan",
 "shade": "middle",
+"doorAt": "right, beside the shop",
+"trait": "tan brick, wide windows left and right, narrow in the middle, small teeth under the roof edge",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -52007,13 +52010,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "802/6",
-"words": "west26th: Six stories of tan-brown brick, wide windows in even bays, modest cornice, plain shop front with a side door.",
-"blank": [
-"heads"
-]
+"words": "west26th: Six stories of tan-brown brick, wide windows in even bays, modest cornice, plain shop front with a side door."
 },
 {
 "id": 1354,
@@ -52034,6 +52035,8 @@
 "height": 46.6,
 "color": "light gray",
 "shade": "light",
+"bands": "ledge over the second floor",
+"trait": "gray-white piers, wide window groups, plain side wall at the left",
 "material": "limestone",
 "grades": {
 "shape": "D",
@@ -52041,13 +52044,11 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "802/8",
-"words": "west26th: Tall loft block, pale stone piers and banded base, dark metal window bays between, flat top.",
-"blank": [
-"heads"
-]
+"words": "west26th: Tall loft block, pale stone piers and banded base, dark metal window bays between, flat top."
 },
 {
 "id": 2341,
@@ -52062,6 +52063,7 @@
 "bays": 1,
 "crown": "plain",
 "trim": "dark",
+"heads": "arched",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -52072,6 +52074,7 @@
 "height": 23.2,
 "color": "light gray",
 "shade": "light",
+"trait": "tan-gray front of one bay, a wide flat arch over the fifth floor",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -52080,13 +52083,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "802/14",
-"words": "west26th: Six stories, tan brick frame around wide bands of windows, one broad segmental arch on the fifth floor, projecting cornice, pale shop band.",
-"blank": [
-"heads"
-]
+"words": "west26th: Six stories, tan brick frame around wide bands of windows, one broad segmental arch on the fifth floor, projecting cornice, pale shop band."
 },
 {
 "id": 1922,
@@ -52109,6 +52110,8 @@
 "height": 46.3,
 "color": "tan",
 "shade": "middle",
+"fireAt": "2",
+"trait": "pale piers, wide window groups, fire escape in the middle strip",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -52116,13 +52119,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "D"
+"ground": "D",
+"heads": "C"
 },
 "record": "802/19",
-"words": "west26th: Twelve-story pale masonry loft, strong cornice line above the lower floors, paired windows in bays, fire escape up the middle.",
-"blank": [
-"heads"
-]
+"words": "west26th: Twelve-story pale masonry loft, strong cornice line above the lower floors, paired windows in bays, fire escape up the middle."
 },
 {
 "id": 2572,
@@ -52143,6 +52144,8 @@
 "height": 46.8,
 "color": "light gray",
 "shade": "light",
+"bands": "white ledge over the third floor",
+"trait": "white piers, five wide groups",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -52150,13 +52153,11 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "D"
+"ground": "D",
+"heads": "C"
 },
 "record": "802/22",
-"words": "west26th: Twelve-story loft, three-story stone base with tall piers and a cornice, dark window bays between pale piers above.",
-"blank": [
-"heads"
-]
+"words": "west26th: Twelve-story loft, three-story stone base with tall piers and a cornice, dark window bays between pale piers above."
 },
 {
 "id": 3187,
@@ -52182,6 +52183,9 @@
 "color": "dark gray",
 "shade": "dark",
 "sideWall": "sign painted on it",
+"fireAt": "2-3",
+"fireFlights": "zigzag",
+"trait": "dark brick with a small gable, fire escape stair sticking out over the roof edge, long side wall over the parking lot",
 "shaped": true,
 "material": "brick",
 "grades": {
@@ -52190,13 +52194,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "802/29",
-"words": "west26th: Dark brick loft of five stories with a tall lettered parapet, wide windows, iron fire escape down the front; rough exposed side wall toward the parking lot.",
-"blank": [
-"heads"
-]
+"words": "west26th: Dark brick loft of five stories with a tall lettered parapet, wide windows, iron fire escape down the front; rough exposed side wall toward the parking lot."
 },
 {
 "id": 2279,
@@ -52217,6 +52219,7 @@
 "height": 43.1,
 "color": "light gray",
 "shade": "light",
+"trait": "gray-white grid of wide windows, eleven floors",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -52224,13 +52227,11 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "802/31",
-"words": "west26th: Tall loft of about eleven stories, large windows in even bays, two-story base over shops with awnings, water tanks on the roof.",
-"blank": [
-"heads"
-]
+"words": "west26th: Tall loft of about eleven stories, large windows in even bays, two-story base over shops with awnings, water tanks on the roof."
 },
 {
 "id": 2954,
@@ -52261,6 +52262,8 @@
 "windows": "same",
 "words": "the same iron front with wide windows and pale top floor"
 },
+"bands": "pale top floor under a deep cornice",
+"trait": "iron front, dark, stone blocks at the corner",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -52269,13 +52272,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "802/35",
-"words": "sixthAvenue: Narrow corner front with banded dark piers, wide window groups and a deep projecting cornice. west26th: Long side with fire escapes across the upper floors.",
-"blank": [
-"heads"
-]
+"words": "sixthAvenue: Narrow corner front with banded dark piers, wide window groups and a deep projecting cornice. west26th: Long side with fire escapes across the upper floors."
 },
 {
 "id": 920333,
@@ -52302,6 +52303,8 @@
 "ground": "shops",
 "color": "mid gray",
 "shade": "middle",
+"bands": "pale brick band at the top",
+"trait": "low brick front of three window groups, plants on the sidewalk",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -52309,13 +52312,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "802/36",
-"words": "sixthAvenue: Low brick front of two stories: shops below, a row of wide second-floor windows, plain brick parapet. Three window groups.",
-"blank": [
-"heads"
-]
+"words": "sixthAvenue: Low brick front of two stories: shops below, a row of wide second-floor windows, plain brick parapet. Three window groups."
 },
 {
 "id": 2772,
@@ -52330,6 +52331,7 @@
 "fire": "one",
 "crown": "bracket",
 "trim": "dark",
+"heads": "arched",
 "shop": true,
 "window": "arched",
 "windowSome": [
@@ -52346,6 +52348,9 @@
 "windows": "blank",
 "words": "dark wall without windows as far as the photograph shows, big round sign at the corner shop"
 },
+"fireAt": "2-3",
+"fireFlights": "parallel",
+"trait": "red brick, deep dark cornice, large round clock-like sign over the corner shop (1980s)",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -52353,13 +52358,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "802/45",
-"words": "sixthAvenue: Red brick, five stories, four bays, segmental and arched window heads, dark bracketed cornice, iron fire escape down the middle.",
-"blank": [
-"heads"
-]
+"words": "sixthAvenue: Red brick, five stories, four bays, segmental and arched window heads, dark bracketed cornice, iron fire escape down the middle."
 },
 {
 "id": 3060,
@@ -52382,6 +52385,8 @@
 "height": 46.0,
 "shade": "light",
 "sideWall": "bare brick",
+"bands": "pale base with small arches",
+"trait": "heavy top cornice, very high orange-brown side wall with one row of windows",
 "material": "limestone",
 "grades": {
 "shape": "D",
@@ -52390,12 +52395,12 @@
 "color": null,
 "crown": "C",
 "ground": null,
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "802/49",
 "words": "west27th: Twelve-story loft with pale stone front, two-story base, arched top floor under a flat projecting cornice; bare red brick side wall with small windows.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -52419,6 +52424,9 @@
 "height": 24.5,
 "color": "brown",
 "shade": "dark",
+"doorAt": "middle",
+"bands": "white base of two floors",
+"trait": "dark brown brick, three wide windows a floor, thin cornice",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -52427,13 +52435,11 @@
 "color": "D",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "802/50",
-"words": "west27th: Seven stories: two-story pale stone base with three piers, five floors of dark brick in two wide bays, flat cornice.",
-"blank": [
-"heads"
-]
+"words": "west27th: Seven stories: two-story pale stone base with three piers, five floors of dark brick in two wide bays, flat cornice."
 },
 {
 "id": 880,
@@ -52454,6 +52460,8 @@
 "height": 46.0,
 "color": "light gray",
 "shade": "light",
+"bands": "dark ledge over the second floor",
+"trait": "pale piers, three wide groups",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -52461,13 +52469,11 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "802/52",
-"words": "west27th: Tall pale masonry loft over a banded stone base with shops.",
-"blank": [
-"heads"
-]
+"words": "west27th: Tall pale masonry loft over a banded stone base with shops."
 },
 {
 "id": 1670,
@@ -52488,6 +52494,8 @@
 "height": 45.5,
 "color": "light gray",
 "shade": "light",
+"bands": "dark ledge over the second floor",
+"trait": "pale piers, banded stone base",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -52495,13 +52503,11 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "D"
+"ground": "D",
+"heads": "C"
 },
 "record": "802/54",
-"words": "west27th: Twelve-story loft, banded pale stone base, continuous piers with dark window bays.",
-"blank": [
-"heads"
-]
+"words": "west27th: Twelve-story loft, banded pale stone base, continuous piers with dark window bays."
 },
 {
 "id": 727,
@@ -52522,6 +52528,8 @@
 "height": 50.7,
 "color": "light gray",
 "shade": "light",
+"bands": "ledge over the third floor",
+"trait": "pale piers, banded stone base, six groups",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -52529,13 +52537,11 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "D"
+"ground": "D",
+"heads": "C"
 },
 "record": "802/56",
-"words": "west27th: Wide twelve-story loft, banded stone piers two stories high at the base, continuous piers above with grouped windows.",
-"blank": [
-"heads"
-]
+"words": "west27th: Wide twelve-story loft, banded stone piers two stories high at the base, continuous piers above with grouped windows."
 },
 {
 "id": 1927,
@@ -52556,6 +52562,8 @@
 "height": 24.8,
 "color": "light gray",
 "shade": "light",
+"bands": "white base line",
+"trait": "gray-tan grid of wide steel windows, loading doors at the street",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -52564,13 +52572,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "802/71",
-"words": "west27th: Seven stories, grid of tan masonry piers and spandrels with three wide bays, shop and loading front below.",
-"blank": [
-"heads"
-]
+"words": "west27th: Seven stories, grid of tan masonry piers and spandrels with three wide bays, shop and loading front below."
 },
 {
 "id": 1142,
@@ -52593,6 +52599,8 @@
 "height": 47.5,
 "color": "tan",
 "shade": "middle",
+"bands": "white stone base with a tall round-topped entrance at the left",
+"trait": "tan brick, window groups in upright strips",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -52600,13 +52608,11 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "802/75",
-"words": "west27th: Tall dark loft with a high stone entrance of large arches at the base.",
-"blank": [
-"heads"
-]
+"words": "west27th: Tall dark loft with a high stone entrance of large arches at the base."
 },
 {
 "id": 295,
@@ -52630,6 +52636,10 @@
 "height": 11.6,
 "color": "cream",
 "shade": "light",
+"doorAt": "middle",
+"fireAt": "2-3",
+"fireFlights": "parallel",
+"trait": "cream front with a deep dark cornice, dark heads, glazed second floor, two shops",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -52637,7 +52647,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "802/76",
 "words": "west27th: Four stories, painted pale, five windows across, dark flat cornice, iron fire escape, two shop fronts."
@@ -52662,10 +52673,11 @@
 "secondStreet": {
 "columns": 3,
 "grade": "C",
-"shop": "corner",
+"shop": "along",
 "windows": "few",
-"words": "white painted brick, three tall narrow windows; yellow awning along half"
+"words": "the same white brick, three tall windows far apart; the shop runs along the side"
 },
+"trait": "white painted two-story corner house, few tall windows, yellow awning",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -52673,13 +52685,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "802/77",
-"words": "Two stories of white painted brick with tall narrow dark windows upstairs, flat top, awning round the corner.",
-"blank": [
-"heads"
-]
+"words": "Two stories of white painted brick with tall narrow dark windows upstairs, flat top, awning round the corner."
 },
 {
 "id": 2349,
@@ -52702,6 +52712,9 @@
 "height": 14.8,
 "color": "light gray",
 "shade": "light",
+"fireAt": "1-2",
+"fireFlights": "zigzag",
+"trait": "pale gray front, heads on small brackets, pale fire escape, wide shop window on the second floor",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -52710,7 +52723,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "802/78",
 "words": "seventhAvenue: Four stories, pale painted brick, three bays with bracketed window heads, a long slanting iron fire stair across the front."
@@ -52736,6 +52750,7 @@
 "height": 15.1,
 "color": "brown",
 "shade": "dark",
+"trait": "narrow, stepped top, dark brown, one wide window a floor",
 "shaped": true,
 "material": "brick",
 "grades": {
@@ -52744,13 +52759,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "802/79",
-"words": "seventhAvenue: Four stories of dark brick with one wide window on each upper floor and a small stepped gable.",
-"blank": [
-"heads"
-]
+"words": "seventhAvenue: Four stories of dark brick with one wide window on each upper floor and a small stepped gable."
 },
 {
 "id": 273,
