@@ -13,10 +13,14 @@ interface Mark { x: number; y: number; big: boolean; goal?: boolean }
 /** the list whose rows are the stops of the upright, per page of the pause menu */
 const STOPS: Record<string, string> = {
   'hub:settings': '.st-groups button', 'hub:record': '.rc-pages button', 'hub:paper': '.np-pages button', 'hub:saves': '.sv-profiles .sv-prof, .sv-me button',
-  'hub:help': '.hp-nav button', 'hub:pockets': '.pk-zh',
+  'hub:help': '.hp-nav button', 'hub:pockets': '.pk-zh', 'hub:cars': '.mc-row',
 };
 /** pages with a material: there the line is old paint and shows wear once it stands still */
 const WORN = new Set(['hub:settings', 'hub:record', 'hub:saves', 'hub:paper']);
+/** words over the picture of the street, beside a piece of line: [the rows, the whole block] */
+const BESIDE: Record<string, [string, string]> = { answers: ['.u-choices .ch-btn', '.u-choices .ch-wrap'], cart: ['.u-vendor :is(.vc-row, .vc-leave)', '.u-vendor .vc-card'] };
+/** a line down the middle: what you look at on the left, the choices as its stops on the right */
+const MIDDLE: Record<string, string> = { clothes: '.u-clothes .cs-slots button', garage: '.u-garage .gr-job', carlot: '.u-carlot .lot-row' };
 /** where the line leaves the road in the title's picture (1920x1080), see tools/ui/design/titlerain.py */
 const ROAD: [number, number][] = [[985, 880], [994, 880], [1002, 880], [1010, 880]];
 
@@ -79,9 +83,13 @@ export class LineStage {
       return { p: level(y, W, w), marks, chosen };
     }
     if (front === 'sleep') { const x = 150, y = H - 150, rows = [...document.querySelectorAll('.u-sleep .ts-opt')], on = rows.find((r) => r.classList.contains('is-focus') || r.querySelector('.is-focus')) ?? rows[0]; for (const r of rows) add({ x, y: this.at(r).y, big: r === on }); return { p: elbow(x, y, W, w, 110), marks, chosen }; }
-    if (front === 'answers') { // up from the street beside what can be said, a stop for each
-      const x = 118, rows = [...document.querySelectorAll('.u-choices .ch-btn')], top = document.querySelector('.u-choices .ch-wrap'), on = rows.find((r) => r.classList.contains('is-focus')) ?? rows[0]; for (const r of rows) add({ x, y: this.at(r).y, big: r === on });
+    if (BESIDE[front]) { // up from the street, a stop for each
+      const [sel, all] = BESIDE[front], x = 118, rows = [...document.querySelectorAll(sel)], top = document.querySelector(all), on = rows.find((r) => r.classList.contains('is-focus')) ?? rows[0]; for (const r of rows) add({ x, y: this.at(r).y, big: r === on });
       return { p: even([[x, H + 34, 34], [x, top ? top.getBoundingClientRect().top / this.u : H * .5, 34]]), marks, chosen };
+    }
+    if (MIDDLE[front]) { // in the garage it turns off under the car
+      const rows = [...document.querySelectorAll(MIDDLE[front])], x = (rows[0] ? this.at(rows[0]).l : W * .55) - 74, on = rows.find((r) => r.classList.contains('is-focus')) ?? rows.find((r) => r.matches('.on, .sel')); for (const r of rows) { const y = this.at(r).y; if (y > 40 && y < H - 60) add({ x, y, big: r === on }); }
+      return { p: front === 'garage' ? even([[x, -w, w], ...arc(x - 110, H - 200, 110, 0, 90, w), [-w, H - 90, w]]) : even([[x, -w, w], [x, H + w, w]]), marks, chosen };
     }
     if (front === 'weapons') { // the wheel: a stop where each thing hangs
       const e = document.querySelector('.u-weapons .ws-wheel'), s = [...document.querySelectorAll('.u-weapons .ws-slot')], n = document.querySelectorAll('.u-weapons .ws-seg').length || 1; if (!e) return { p: level(foot0(H), W, 34), marks, chosen };
