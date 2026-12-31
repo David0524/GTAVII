@@ -12,10 +12,11 @@
  * ?gi=0, or no bake file: none of this is made and the old lights stay in the scene.
  */
 import * as THREE from 'three/webgpu';
-import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, reflectVector, renderGroup, smoothstep, texture3D, uniform, vec3, vec4 } from 'three/tsl';
+import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, reflectVector, renderGroup, roughness, smoothstep, texture3D, uniform, vec3, vec4 } from 'three/tsl';
 import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
 import { beamIrradiance, hasCarBeams } from '../own/beams';
+import { paintMirror, streetMirror } from '../own/mirrors';
 import { hasShopLight, shopIrradiance } from '../own/shopLight';
 import { hasLampField, lampIrradiance, lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
@@ -62,7 +63,13 @@ class GiLightNode extends THREE.AnalyticLightNode<GiLightSource> {
     // after the lights and adds to these variables, so what it adds is scaled there.
     if (builder.material?.envMap && c.radiance && c.iblIrradiance) {
       const E: N = gi.irradiance(reflectVector).toVar(), scale = (v: N, k: N) => { if (!v) return; const add = v.addAssign.bind(v); v.addAssign = (x: N) => add(x.mul(k)); };
-      c.irradiance.addAssign(E.xyz); scale(c.iblIrradiance, (float(1) as N).sub(gi.weight(viewWorld()))); scale(c.radiance, E.w); scale(c.lightingModel?.clearcoatRadiance, E.w);
+      c.irradiance.addAssign(E.xyz); scale(c.iblIrradiance, (float(1) as N).sub(gi.weight(viewWorld())));
+      let painted: N = E.w;
+      if (paintMirror()) { // the real street in paint, chrome and glass (own/mirrors.ts), by each surface's own roughness; the painted panorama steps back by as much
+        const P: N = viewWorld().toVar(), base: N = streetMirror(reflectVector, P, (roughness as N).mul(5).min(3)).toVar(); painted = E.w.mul(float(1).sub(base.a)); c.radiance.addAssign(base.rgb.mul(base.a));
+        const coat = c.lightingModel?.clearcoatRadiance; if (coat) { const m: N = streetMirror(reflectVector, P, float(0.3)); coat.addAssign(m.rgb.mul(m.a)); }
+      }
+      scale(c.radiance, painted); scale(c.lightingModel?.clearcoatRadiance, painted);
     } else c.irradiance.addAssign(gi.irradiance());
     if (gi.lampPeople && hasLampField() && (underLamps(builder.object) || builder.material?.name === 'streetPoles')) c.irradiance.addAssign(gi.lampsOnPeople());
     if (hasCarBeams()) c.irradiance.addAssign(beamIrradiance(viewWorld(), normalWorld)); // headlights

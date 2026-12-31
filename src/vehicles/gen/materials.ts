@@ -2,7 +2,8 @@ import * as THREE from 'three/webgpu';
 import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
 import { noise, fractal } from './noiseTex';
 import { SLOTS, type Slot } from './builder';
-import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property } from 'three/tsl';
+import { paintMirror, streetMirror as streetMirrorAt } from '../../render/own/mirrors';
+import { cameraWorldMatrix, texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
 import { MAX_PARTS } from './join';
@@ -631,6 +632,11 @@ const SIDE_GAIN = 3.2;
  * lacquer's roughness, Schlick Fresnel (F0 0.04), times the lacquer weight; once per pixel, not per light. Point and
  * key-light highlights stay on the base specular lobe.
  */
+/** what the sheens mirror: the painted panorama at the hour's level (REFLECTED holds how much of it the light node lets through), and the real street where it is known */
+function panorama(rough: N): N {
+  const painted: N = (pmremTexture(vehEnv!, reflectVector, rough) as N).rgb.mul(lacquerK).mul(REFLECTED); if (!paintMirror()) return painted;
+  const real: N = streetMirrorAt(reflectVector, (cameraWorldMatrix as N).mul(vec4(positionView, 1)).xyz, (rough as N).mul(5).min(3)).toVar(); return painted.add(real.rgb.mul(real.a));
+}
 function lacquerLobe(weight: N, rough: N, own?: N): N | null {
   if (!vehEnv) return null;
   const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
@@ -638,14 +644,14 @@ function lacquerLobe(weight: N, rough: N, own?: N): N | null {
   // `own`: the gain over a clearcoat that already gives F of the light. Together they never return more than arrives
   // (a flat van side seen along its length came out near white: 5 x 0.4 of the street)
   const share: N = own ? max(F.mul(weight).div(F.mul(weight).add(1)).sub(F), 0).mul(own) : F.mul(weight);
-  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(share).mul(lacquerK).mul(REFLECTED);
+  return panorama(rough).mul(share);
 }
 /** The street mirrored in a traffic car's paint and glass: one read of the panorama, `weight` over a 4% Fresnel mirror, never above 1. */
 export function streetMirror(weight: N, rough: N, coat: N): N | null {
   if (!vehEnv) return null;
   const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
   const k: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5))).mul(weight);
-  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(k.div(k.add(1)).mul(coat)).mul(lacquerK).mul(REFLECTED);
+  return panorama(rough).mul(k.div(k.add(1)).mul(coat));
 }
 /** `k`: 1 by day … 0.12 at night. `light`: how much of a clear day's light there is; the panorama is a clear day's, and under cloud, with the eye open, paint and glass shone white */
 export function setVehicleEnvironmentIntensity(k: number, light = 1) {

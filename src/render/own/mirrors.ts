@@ -6,6 +6,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
 import { Fn, attributeArray, float, sampler, screenCoordinate, texture, uniform, vec2, vec4, wgslFn } from 'three/tsl';
+import { hasShopLight } from './shopLight';
 import { MIRROR_ATLAS, MIRROR_BLOCK, MIRROR_COLUMNS, MIRROR_LEVELS, MIRROR_POINTS, MIRROR_SIZE, boxFrom, wanted } from './mirrorMap';
 import { MIRROR_FOLD, MIRROR_LOOK, MIRROR_READ, MIRROR_SOFT, MIRROR_TAKE, MIRROR_UNFOLD } from './mirrorWgsl';
 
@@ -13,6 +14,8 @@ type N = any;
 const fold = wgslFn(MIRROR_FOLD), unfold = wgslFn(MIRROR_UNFOLD), take = wgslFn(MIRROR_TAKE, [unfold] as any), soften = wgslFn(MIRROR_SOFT, [unfold, fold] as any), look = wgslFn(MIRROR_LOOK, [fold, wgslFn(MIRROR_READ)] as any);
 let live: Mirrors | null = null;
 export const hasStreetMirror = () => live !== null;
+/** for car paint: it has 15 textures of its own, and the shop light takes the sixteenth */
+export const paintMirror = () => live !== null && !hasShopLight();
 /** the street's radiance (scene units, before exposure) along `dir` from the world position P, softness 0 to 3; a: how valid, 0 without */
 export const streetMirror = (dir: N, P: N, soft: N = float(0)): N => (live ? live.at(dir, P, soft) : vec4(0));
 
