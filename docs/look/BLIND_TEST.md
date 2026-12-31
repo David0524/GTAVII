@@ -32,7 +32,7 @@ which are computer-made. Answer: ours, at once, 99 % sure; the photographs 97 to
 
 What gave it away, in the helper's order, and whose it is:
 
-1. The near road, the lower 40 % of the picture: cloudy blotches, no asphalt grain, no stone chips, no manhole covers, no litter (streets, weather). `near_road.jpg`: ours; compare photograph 05a.
+1. The near road, the lower 40 % of the picture: cloudy blotches, no asphalt grain, no stone chips, no manhole covers, no litter (streets, weather). `near_road.jpg`: ours; compare photograph 11b.
 2. People: stiff, plain single-colored clothes, almost no folds, helmet hair, few bags (crowd).
 3. Water: patches don't follow the road's shape; no water in ruts and along the curb; no sharp mirror in puddles, no dull drier asphalt between (weather).
 4. The white van: plain panels, no seams, dirt, trim (vehicles).
