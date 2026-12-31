@@ -64,7 +64,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
   // ---- the scalp's tone under the hair: a fine grid just over the skin, its cover thinning out toward the hairline
   // (a coarser grid's flat faces cut into the round skull by up to `sag` mm: it is raised by that, or scalp shows through in diamonds)
   // (0.45: a passer-by's nearest version; their coarse skulls have corners that came through the tone as gray chips at the crown)
-  const sag = detail > 0.6 ? 0 : detail > 0.32 ? 1.2 : detail > 0.05 ? 1.3 : 2;
+  const sag = detail > 0.6 ? 0 : detail > 0.32 ? 1.2 : detail > 0.25 ? 2.4 : /* (Low's lead: the coarsest skull, seen from a metre) */ detail > 0.05 ? 1.3 : 2;
   // (far away it is lifted to the hair's own height and carries the shape, with a few cards for the outline)
   const far = detail < 0.05, hi = far ? st.layers.reduce((m, l) => Math.max(m, l.core ? l.h[1] + (l.base?.[1] ?? 0) * 0.9 : 0), 0) : 0 /* (a round afro's tufts sit 3 cm out: over a tone at the skull they floated as black flakes) */, speck = detail < 0.01;
   {

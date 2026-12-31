@@ -10,7 +10,13 @@
 - Ultra: a new noise threshold each frame, averaged by TRAA (`setHairHashed`); three's alphaHash stood still and left dots. Before and after: shots/hair/U1. A slight grain stays at the edge in stills after 26 frames; not seen in motion.
 - Seen on WebGPU High and on Low: Nick, Delphine, Claudette, Jimmy (30 December's state).
 
-Open: the sideburns of Jimmy and Lonnie look a little speckled at 0.6 m; frame time needs a machine with a GPU; Delphine reported bald on Medium in M8 (not reproduced on the street).
+- Bald leads (mission play, Low, over the shoulder): the hair's arrays were freed before they were uploaded, when the first draw had been put off;
+  the card held buffers of 0 bytes. `src/characters/render/releaseCpu.ts` frees each array only once its buffer is there; tests/hairRelease.test.ts.
+- The player's own body on Low has a nearer version (`DETAIL_LEAD` 0.31: 3,500 to 4,400 triangles) in place of the 3 m one.
+- Bald heads grow no sideburns (`underBald`); a passer-by's afro is filled up to its tufts.
+- After a body is first built, one frame can still show the far version close up; seen once on Medium, gone in the next picture.
+
+Open: the sideburns of Jimmy and Lonnie look a little speckled at 0.6 m; frame time needs a machine with a GPU; Teddy (M12, Low) and Delphine (M8, Medium) not looked at again since the cure.
 
 
 ## 30 December: the whole written cast looked at, 0.6-0.7 m, noon, High

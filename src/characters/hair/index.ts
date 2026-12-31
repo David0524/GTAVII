@@ -95,6 +95,8 @@ export interface HairOpts { seed: number; skeleton: THREE.Skeleton; bindMatrix: 
 let low = false;
 export function setHairLow(on: boolean) { low = on; }
 /** the haircut at four distances: full, from about 2 m, 7 m and 25 m (metres a pixel covers, so any lens or window works) */
+/** the player's own body on Low: one version up to about 4 m, since the camera stands a metre behind the shoulder in every talk */
+const DETAIL_LEAD = [0.31, 0.02, 0.005];
 const DETAIL = [0.8, 0.17, 0.02, 0.005], DETAIL_LOW = [0.3, 0.17, 0.02, 0.005], DETAIL_PED = [0.45, 0.12, 0.02, 0.005], SWITCH = [0.0011, 0.0045, 0.016];
 
 function mesh(g: Groom, sc: Pick<Scalp, 'c' | 'eyeY'>, look: HairLook, o: HairOpts, bones?: { on: Uint32Array; j: ArrayLike<number>; w: ArrayLike<number> }, /** positions kept as they are, in the head's own space: FaceRig moves them with the skin */ rides = false): THREE.SkinnedMesh {
@@ -135,7 +137,7 @@ export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts)
   if (sheet.up) st.capH = (st.capH ?? 0.9) + sheet.up; if (sheet.low) st.line = st.line.map(([a, h]) => [a, h - sheet.low!]);
   const look: HairLook = { color: lin(sheet.color), greyColor: lin(sheet.greyColor ?? '#b4b0aa'), look: new THREE.Vector4(sheet.grey ?? 0, sheet.shine ?? st.shine, st.coil, sheet.temples ?? 0), sway: new THREE.Vector3(), turn: new THREE.Vector3(), pivot: new THREE.Vector3() };
   const only = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hairlod') : null, meshes: THREE.SkinnedMesh[] = [];
-  for (const detail of o.lite ? DETAIL.slice(1) : low ? DETAIL_LOW : o.ped ? DETAIL_PED : DETAIL) { const g: Groom = yield* groomSteps(sc, st, { seed: o.seed, detail }); yield; const m = mesh(g, sc, look, o); m.visible = !meshes.length; m.name += meshes.length || ''; meshes.push(m); yield; }
+  for (const detail of o.lite ? (low && !o.ped ? DETAIL_LEAD : DETAIL.slice(1)) : low ? DETAIL_LOW : o.ped ? DETAIL_PED : DETAIL) { const g: Groom = yield* groomSteps(sc, st, { seed: o.seed, detail }); yield; const m = mesh(g, sc, look, o); m.visible = !meshes.length; m.name += meshes.length || ''; meshes.push(m); yield; }
   // shadows never come from the close-up hair: the 3 m version casts them, from far off the far one
   const lite = o.lite ? 1 : 0, caster = meshes.slice(1 - lite, 3 - lite).map((m, i) => { const s = mesh2(m, o); s.name = `hairShadow${i + 1}`; return s; });
   let level = only ? +only : 0; const show = () => { meshes.forEach((m, i) => { m.visible = i === Math.max(0, level - lite); }); caster[0].visible = level < 2; caster[1].visible = level >= 2; }; show();
