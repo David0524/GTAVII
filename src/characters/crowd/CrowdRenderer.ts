@@ -22,6 +22,7 @@ import { crowdJoint } from '../rig';
 import { packVertexBuffers } from '../render/meshes';
 import { CROWD_INDEX, NB, CROWD_SET, packFrames, type BakeClip } from './bake';
 import { rects, sendRows } from './atlasRows';
+import { freeShared } from './freeCpu';
 import { computeTemplate, templateKit, type TemplateSpec, type TemplateResult } from './templateBuild';
 import { apart, dyesOf, lendDye, loud as loudOfColour, loudOf, linOf, packGain, wearDye, type Dye, type RGB } from '../wardrobe/dye';
 import { crowdMaterial, ATLAS_ROWS, BONE_TEXELS, CROWD_PALETTE, FAR_CLOTH, PALETTE_ACCENTS } from './crowdMaterial';
@@ -766,17 +767,7 @@ export class CrowdRenderer {
     geo.instanceCount = 0;
     const mesh = new THREE.Mesh(geo, targetTris > 0 && targetTris === FAR_TRIS ? this.materialFar : this.material);
     mesh.onBeforeRender = (r, _s, cam) => { this.gpu = r; if (!this.cameraSet) this.camera = cam; this.atlasDrawn = true; this.realDrawn = true; };
-    // the per-vertex data is static once drawn (uploaded): its interleaved CPU copy goes (perf: 27 MB on the High route); the
-    // per-instance attributes are rewritten every frame and stay. ?keepcpu keeps all
-    if (!(typeof location !== 'undefined' && location.search.includes('keepcpu'))) mesh.onAfterRender = () => {
-      mesh.onAfterRender = () => {};
-      // bounds stored before the positions go (engine: 18 Low crowd meshes had none, and a later raycast, Box3.setFromObject
-      // or cull would compute NaN from the empty array). They are the template's rest-pose bounds: the instances are placed
-      // by the per-instance attributes in the shader, which is why the mesh is never frustum-culled
-      if (!geo.boundingBox) geo.computeBoundingBox();
-      if (!geo.boundingSphere) geo.computeBoundingSphere();
-      for (const at of Object.values(geo.attributes)) { const ia = at as THREE.InterleavedBufferAttribute; if (ia.isInterleavedBufferAttribute && ia.data.array.length) (ia.data as { array: ArrayLike<number> }).array = new Float32Array(0); }
-    };
+    if (!(typeof location !== 'undefined' && location.search.includes('keepcpu'))) freeShared(mesh);
     mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
     return { mesh, geo, attrs, count: 0, tris: g.index.length / 3 };
   }
