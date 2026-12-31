@@ -1,3 +1,4 @@
+import { rng } from './gen/rng';
 /**
  * Brand names for liveries and badges come only from Narrative's content/brands.json
  * (docs/briefs/NAMING.md: GTA-style parodies, about 75% similar). Read at build time; until the
@@ -55,3 +56,17 @@ export const FLEET_LIVERIES = [
 /** Gas tankers. */
 export const TANKER_LIVERIES = ['brand.moribund', 'brand.ex_oh'] as const;
 export const brandSource = () => (content ? 'narrative' : 'fallback');
+
+/**
+ * The fleet livery a car's box carries (the 'fleet' decal's first draw from its seeded stream): distant
+ * instanced trucks look it up in the shared atlas, so a truck keeps its name when it drops to LOD1.
+ */
+export function fleetLiveryIndex(seed: number): number {
+  return Math.floor(rng(seed * 7919 + 'fleet'.length)() * FLEET_LIVERIES.length);
+}
+/** The lowest variant number of a truck or van that carries a firm's livery (`id` as in FLEET_LIVERIES, or its start: 'moretti'). */
+export function fleetVariant(id: string): number {
+  const k = FLEET_LIVERIES.findIndex((x) => x === id || x.startsWith(`brand.${id}`));
+  if (k < 0) throw new Error(`no fleet livery ${id}`);
+  for (let v = 0; ; v++) if (fleetLiveryIndex(v) === k) return v;
+}

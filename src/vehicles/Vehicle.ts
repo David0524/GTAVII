@@ -5,8 +5,8 @@ import { handlingScale, handlingVersion } from './handlingClasses';
 import * as THREE from 'three/webgpu';
 import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
-import { followStreet } from './gen/reflectEnv';
-import { holdAsset, holdHero, releaseAsset, releaseHero, heroModelIfReady, requestHeroModel, variantOf, type HeroDetail, type ModelAsset, type Variant } from './assets';
+import { cityWorld, streetReflections } from './streetReflect';
+import { holdAsset, holdHero, releaseAsset, releaseHero, heroModelIfReady, requestHeroModel, variantOf, oldDents, type HeroDetail, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { requestCavity } from './gen/cavity';
 import { createMaterialSet, sharesMaterials, DENT_SLOTS, type MaterialSet, type Quality } from './gen/materials';
@@ -16,11 +16,12 @@ import { VehiclePhysics, type DriveInput } from './physics';
 import { Emitter } from './effects';
 import { ZONES, type Zone, DMG_P } from './gen/morphs';
 import { SLOTS, partialNormals, pw } from './gen/builder';
-import { seesInside, PASSENGER, WHEEL_UP, CAR_FLOOR } from './gen/body';
+import { cabinLook } from './staticCar';
+import { seesInside, PASSENGER, WHEEL_UP } from './gen/body';
 import { FadeLOD } from './fadeLod';
 import { OneMesh, VEH_ONE } from './oneMesh';
 import { SignSheet, signsOf } from './signSheet';
-import { DOOR_SWING, doorData, onDoor, type DoorData, type P3 } from './doors';
+import { doorData, doorTurn, onDoor, type DoorData, type P3 } from './doors';
 import { shardsFor } from './shards';
 import { shadowBake, floorLift, groundPlane, shadowMaterial, headPoolGeometry, rearPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, wetAt, type LightCandidate, type Lightable } from './lighting';
 import { CLASS_MODELS, PROPOSED_CLASS_MODELS } from './registry';
@@ -178,21 +179,6 @@ function dentCopy(g: THREE.BufferGeometry): THREE.BufferGeometry {
 /** Render objects a hero-swap stand-in batch switches on per call (a multi-material mesh counts one per group). */
 const HERO_STAGE_BUDGET = 2;
 export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 5 };
-const streetSun = new WeakMap<THREE.Object3D, THREE.DirectionalLight>();
-const STREET_RAYS = groups(0xffff, G.WORLD);
-let streetRay: RAPIER.Ray | null = null;
-/** The reflections follow the street the camera is in (gen/reflectEnv followStreet), read off the city's collision. */
-function streetReflections(car: Vehicle, cam: THREE.Vector3) {
-  if (car.quality !== 'high' && car.quality !== 'ultra') return;
-  const world = car.physics.world, ray = (streetRay ??= new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }));
-  let sun = streetSun.get(car.scene) ?? null;
-  if (!sun) { car.scene.traverse((o) => { const l = o as THREE.DirectionalLight; if (l.isDirectionalLight && l.intensity > (sun?.intensity ?? 0)) sun = l; }); if (sun) streetSun.set(car.scene, sun); }
-  followStreet((ox, oy, oz, dx, dy, dz, max) => {
-    ray.origin.x = ox; ray.origin.y = oy; ray.origin.z = oz; ray.dir.x = dx; ray.dir.y = dy; ray.dir.z = dz;
-    const h = world.castRayAndGetNormal(ray, max, false, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, STREET_RAYS);
-    return h ? { d: h.timeOfImpact, nx: h.normal.x, ny: h.normal.y, nz: h.normal.z } : null;
-  }, cam, sun);
-}
 /** `?vehstep=0`: hero meshes at full density out to 30 m, as before the distance steps. */
 const HERO_STEP = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehstep') !== '0'; } catch { return true; } })();
 /**
@@ -208,7 +194,7 @@ export function heroStep(d: number, has: HeroDetail | null): HeroDetail | null {
  * 30 m, with hysteresis (a car leaves the ring past 38 m or when it drops two places).
  */
 export function updateHeroRing(cars: readonly Vehicle[], cam: THREE.Vector3, n: number) {
-  if (cars.length) streetReflections(cars[0], cam);
+  if (cars.length) { cityWorld(cars[0].physics.world); if (cars[0].quality === 'high' || cars[0].quality === 'ultra') streetReflections(cars[0].scene, cam, false); }
   // hero meshes come from a worker (setHero returns false until ready); swapping one costs a
   // geometry upload, so promote at most one car per call
   let budget = 1;
@@ -346,13 +332,11 @@ export class Vehicle implements Lightable {
     this.engine.on((type, info) => this.emit('engine', { vehicleId: this.id, type, temp: info?.temp ?? this.engine.temp } satisfies EngineEvent));
 
     const cabGlass = seesInside(spec);
-    const SEATS = [0x5a4632, 0x6a1e1e, 0x1f2a44, 0x2a2a2a, 0x8a7350, 0x3a4a2a];
     this.sharedOneOffs = sharesMaterials(quality);
     this.mats = createMaterialSet(quality, {
       paint: save?.paint ?? variant.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: variant.metallic, vinyl: variant.vinylColor, dirt: save?.dirt ?? variant.dirt,
-      seat: variant.interior ?? SEATS[variant.seed % SEATS.length], interior: shade(variant.interior ?? SEATS[variant.seed % SEATS.length], 0.55), seeThroughGlass: cabGlass,
+      ...cabinLook(spec, variant), seeThroughGlass: cabGlass,
       wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec), seed: variant.seed },
-      cabin: cabGlass ? { driver: spec.seats.driver, belt: spec.beltY, floor: spec.sillY + CAR_FLOOR, heavy: spec.cls === 'taxi' ? 1 : spec.cls === 'police' ? 0.8 : 0.3, partZ: spec.cls === 'taxi' ? spec.seats.driver[2] + 0.34 : undefined } : undefined,
       share: true, // cars of one material structure draw with one set (no node builds for a new car): see bind below
     });
     this.mats.bind(this.object); // every mesh under the car root draws with this car's values
@@ -430,7 +414,7 @@ export class Vehicle implements Lightable {
       pivot.add(mesh); lod0.add(pivot);
       const name = `door${i}`;
       this.parts[name] = { mesh, holder: pivot, body: null, sag: 0 };
-      this.doors.push({ name, side: d.side, z0: d.z0, z1: d.z1, pivot, angle: 0, vel: 0, target: 0 });
+      this.doors.push({ name, side: d.side, z0: d.z0, z1: d.z1, turn: doorTurn(d), pair: d.turn !== undefined, pivot, angle: 0, vel: 0, target: 0 });
     });
     this.applyModVisuals();
     // ---- wear: a mismatched replacement panel (primer or another car's colour) and old dings
@@ -445,14 +429,7 @@ export class Vehicle implements Lightable {
       }
     }
     if (!save) {
-      const g = asset.lod0;
-      for (let k = 0; k < variant.wear.dents; k++) {
-        const h = (variant.seed * 7919 + k * 104729) >>> 0, f = (n: number) => ((h >>> n) % 1000) / 1000;
-        const side = f(0) < 0.5 ? -1 : 1;
-        const z = g.minZ + 0.5 + f(3) * (g.maxZ - g.minZ - 1.0);
-        const y = spec.sillY + 0.05 + f(6) * Math.max(0.1, spec.beltY - spec.sillY - 0.1);
-        this.dentLog.push({ x: side * g.halfW, y, z, amount: 0.012 + f(9) * 0.025, radius: 0.16 + f(12) * 0.14, seed: variant.seed * 13.1 + k * 3.3 });
-      }
+      this.dentLog.push(...oldDents(spec, variant, asset.lod0));
       for (const d of this.dentLog) this.applyDent(d);
     }
     this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' || spec.cls === 'ladder' ? spec.cls : 'other', this.sharedOneOffs, quality === 'high' || quality === 'ultra', save?.paint ?? variant.paint);
@@ -1411,7 +1388,7 @@ export class Vehicle implements Lightable {
       if (hs.length) y = hs.reduce((a, p) => a + p[1], 0) / hs.length;
       // just ahead of the bumper, so the car's own nose doesn't shadow the beam
       this.object.localToWorld(this.candHead.pos.set(0, y + 0.05, g.minZ - 0.4));
-      this.object.localToWorld(this.candHead.target.set(1.0, y - 0.2, g.minZ - 20)); // down the road, a touch to the kerb (right)
+      this.object.localToWorld(this.candHead.target.set(0.6, y - 0.05, g.minZ - 20)); // down the road, a touch to the kerb (right)
       c.head = this.candHead;
     } else c.head = null;
     if (brake || tail || reverse) {
@@ -1831,7 +1808,7 @@ export class Vehicle implements Lightable {
   }
   private parts: Record<string, { mesh: THREE.Mesh; holder: THREE.Object3D; body: RAPIER.RigidBody | null; sag: number } | undefined> = {};
   /** Doors (LOD0 passenger cars): open amount 0..1 (1 = ~70°), animated toward `target`. */
-  private doors: { name: string; side: 1 | -1; z0: number; z1: number; pivot: THREE.Group; angle: number; vel: number; target: number }[] = [];
+  private doors: { name: string; side: 1 | -1; z0: number; z1: number; turn: number; pair: boolean; pivot: THREE.Group; angle: number; vel: number; target: number }[] = [];
   private prevVel = new THREE.Vector3();
   private lid: { pivot: THREE.Group; angle: number; vel: number; target: number } | null = null;
   private scuffs!: THREE.InstancedMesh;
@@ -1889,7 +1866,7 @@ export class Vehicle implements Lightable {
   }
   // ---- doors: the engine's enter / exit / carjack animations drive these
   private doorFor(seat: SeatId) {
-    const sl = this.seatLocal(seat), side = sl.x < 0 ? -1 : 1;
+    const sl = this.seatLocal(seat), side = sl.x < 0 && !this.doors[0]?.pair ? -1 : 1; // (a coach has its one door on the right)
     let best: (typeof this.doors)[number] | null = null, bd = Infinity;
     for (const d of this.doors) if (d.side === side && !this.components.detached?.includes(d.name)) {
       const dz = sl.z < d.z0 ? d.z0 - sl.z : sl.z > d.z1 ? sl.z - d.z1 : 0;
@@ -1902,6 +1879,7 @@ export class Vehicle implements Lightable {
     const d = this.doorFor(seat);
     if (!d) return false;
     d.target = Math.max(0, Math.min(1, open));
+    if (d.pair) for (const o of this.doors) o.target = d.target; // a coach's two leaves
     return true;
   }
   private _doorData: DoorData[] | null = null;
@@ -2004,7 +1982,7 @@ export class Vehicle implements Lightable {
         d.angle += (d.target - d.angle) * k;
         d.vel = 0;
       }
-      d.pivot.rotation.y = d.side * d.angle * DOOR_SWING;
+      d.pivot.rotation.y = d.angle * d.turn;
     }
     const lid = this.lid;
     if (lid && !this.components.detached?.includes('trunk')) {
@@ -2313,4 +2291,3 @@ export function colourName(hex: number): string {
 }
 
 /** A darker shade of an sRGB hex colour (dash and door cards in the seat's colour family). */
-function shade(hex: number, k: number) { const c = (v: number) => Math.round(v * k); return (c((hex >> 16) & 255) << 16) | (c((hex >> 8) & 255) << 8) | c(hex & 255); }
