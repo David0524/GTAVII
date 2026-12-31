@@ -14,7 +14,7 @@ test('in, a bite, a sip, out and paid; and called off at any moment he still get
     const heard: string[] = [], v = new LunchVisit(c, { seat, face, floor: 0, plate: seat.clone().addScaledVector(ahead, 0.44).setY(1.0), order: ['bite', 'sip'], chew: 2, stay: 0.5, told: (m) => heard.push(m) });
     const N = ['pelvis', 'Head', 'hand_l', 'hand_r', 'foot_l', 'foot_r'], was: Record<string, THREE.Vector3> = {}; let t = 0, fast = 0, what = '', stood = 0; for (let i = 0; i < 60 * HZ && !v.done; i++) {
       if (stop && Math.abs(t - stop) < 0.5 / HZ) v.leave(); v.update(1 / HZ); c.update(1 / HZ); c.object.updateMatrixWorld(true); t += 1 / HZ; if (v.phase === 'turn') stood += 1 / HZ;
-      for (const n of N) { const p = c.jointWorld(n).clone(); if (was[n] && t > 0.5) { const s = p.distanceTo(was[n]) * HZ; if (s - (/foot/.test(n) && (v.phase === 'walk' || v.phase === 'turn') ? 1.5 : 0) > fast) { fast = s; what = `${n} at ${t.toFixed(2)} s, ${v.phase}`; } } was[n] = p; }
+      for (const n of N) { const p = c.jointWorld(n).clone(); if (was[n] && t > 0.5) { const s = p.distanceTo(was[n]) * HZ - (/foot/.test(n) && (v.phase === 'walk' || v.phase === 'turn') ? 1.5 : 0) /* (a foot swings four times as fast as he walks) */; if (s > fast) { fast = s; what = `${n} at ${t.toFixed(2)} s, ${v.phase}`; } } was[n] = p; }
     }
     assert.ok(v.done, `${tag}: never leaves (${v.phase})`); if (fast > 5) bad.push(`${tag}: ${what} at ${fast.toFixed(1)} m/s`); if (stood > 1) bad.push(`${tag}: stands about ${stood.toFixed(1)} s before he sits`);
     if (!stop) assert.deepEqual(heard, ['walk', 'turn', 'sit', 'seated', 'bite', 'mouth', 'sip', 'cup_down', 'done', 'up', 'pay', 'left'], tag); else assert.ok(!heard.includes('pay') && heard.at(-1) === 'left', tag);
