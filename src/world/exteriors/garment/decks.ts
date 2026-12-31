@@ -9,9 +9,11 @@ import { line } from './signs';
 
 type V3 = [number, number, number];
 export const DECKS = 1664;
-export function parkingDeck(s: BuildingSpec): BuildingSpec {
-  const H = s.roofH, GROUND = 2.95, N = 3, RAIL = 0.95, step = (H - GROUND) / N, IN = 5.5, streets = s.faces.filter((f) => f.kind === 'street'), ring = s.bbox;
-  const conc = (k: Kit, v: number) => { k.col = [0.235 * v, 0.23 * v, 0.215 * v]; }, len = (f: FaceSpec) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
+/** 57 to 63 W 35th (2742): the dark garage of seven levels beside the old bank's tower, the same kind of deck; not standing yet: engine's map has an invented loft 6 m back from the sidewalk */
+export const DARK_DECK = { id: 2742, levels: 7, h: 21.3, a: [-285.9, -1002.4] as [number, number], b: [-263.5, -1002.5] as [number, number], tone: 0.42 };
+export function parkingDeck(s: BuildingSpec, slots = 3, tone = 1): BuildingSpec {
+  const H = s.roofH, GROUND = 2.95, N = slots, RAIL = 0.95, step = (H - GROUND) / N, IN = 5.5, streets = s.faces.filter((f) => f.kind === 'street'), ring = s.bbox;
+  const conc = (k: Kit, v: number) => { k.col = [0.235 * v * tone, 0.23 * v * tone, 0.215 * v * tone]; }, len = (f: FaceSpec) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
   return { ...s, blades: [], floors: [{ kind: 'single', h: H }], cornice: { h: 0.1, proj: 0 }, crown: undefined, piers: undefined, build: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => {
       for (const f of streets) {
         const L = len(f), fr = t.frameFor(f.a, f.b, oy).fr, main = L > 25, foot = -0.6, gate: [number, number] = main ? [L / 2 - 4, L / 2 + 4] : [L / 2 - 2.6, L / 2 + 2.6], posts = Math.max(2, Math.round(L / 5.6)); k.f = fr; k.resetState();
