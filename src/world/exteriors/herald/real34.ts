@@ -60,7 +60,7 @@ export function split(s0: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[]
   const ground = s.floors[0].kind === 'shop' && !d.noShop, lift0 = s.lift ?? 0, sh = ground ? s.floors[0].h + 0.3 : 0, H = d.h ?? s.roofH - sh, lots = d.box ? (d.skin ? sides(d.box).map((w) => ({ ...w, tone: d.skin, plain: true })) : sides(d.box)) : s.lots ?? [];
   const upFaces = d.faces ?? s.faces.filter((f) => f.kind === 'street').map((f) => ({ a: f.a, b: f.b }));
   const up: BuildingSpec = { ...s, id: ground ? s.id + suffix : s.id, lift: lift0 + sh, floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, piers: undefined, roof: undefined, blades: [], tint: { ...s.tint, paint: [0.17, 0.155, 0.13] /* window posts: old dark paint, not the row kit's cornice colors */, stone: [1, 1.04, 1.1] /* sills and copings: gray stone, not each house's own tone */, ...d.tint },
-    lots: d.lots ?? lots.filter((w) => !w.fill).map((w) => ({ ...w, from: Math.max(0, w.from - sh) })), faces: upFaces.map((f) => ({ a: f.a, b: f.b, kind: 'street' as const })), ownFar: true,
+    lots: d.lots ?? lots.filter((w) => !w.fill && !d.faces?.some((f) => Math.hypot(f.a[0] - w.a[0], f.a[1] - w.a[1]) + Math.hypot(f.b[0] - w.b[0], f.b[1] - w.b[1]) < 0.1) /* (a side the front itself turns round) */).map((w) => ({ ...w, from: Math.max(0, w.from - sh) })), faces: upFaces.map((f) => ({ a: f.a, b: f.b, kind: 'street' as const })), ownFar: true,
     build: (k, oy, lod, t, part) => {
       upFaces.forEach((f, i) => {
         begin(k, lod, t, (s.gameId ?? 1) * 7 + i * 13); const { fr, L } = t.frameFor(f.a, f.b, oy), h = H; k.f = fr; let q = ((s.gameId ?? 1) * 2654435761 + i) >>> 0;
