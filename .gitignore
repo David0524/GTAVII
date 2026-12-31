@@ -21,6 +21,9 @@ data/region/
 shots/cine/interiors/
 shots/cine/**/*.log
 tools/textures/scratch/
+__pycache__/
+
+tools/characters/drape/__pycache__/
 tools/textures/masters/
 shots/board/
 shots/board_cine.png
@@ -60,6 +63,7 @@ shots/gfxreal/
 shots/cover/
 shots/cardbusy/
 shots/perf/
+tools/characters/drape/__pycache__/
 tools/gi/out/
 shots/gi/.*
 shots/gi/gpu*
@@ -69,7 +73,6 @@ shots/ui/subaudit/
 
 # mission play: raw run folders (every frame, traces); the board (shots/missions/*.jpg) and the record (docs/bot_runs/) are committed
 shots/missions/*/
-tools/characters/drape/__pycache__/
 
 # tools/load/first.ts (build step)
 *.first.ktx2

@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m09_tail_shoes",
+  "context": "M9 o6, the first stretch down Eighth on the night of the Fourth. It plays while she follows. Delphine's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Eighth Avenue with no trucks on it. I can hear his shoes from here."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Left heel's going. Somebody ought to tell him."
+    }
+  ]
+}

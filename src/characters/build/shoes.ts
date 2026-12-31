@@ -186,7 +186,8 @@ interface Foot {
 
 /** Plan both shoes for a (pitched) body. */
 export function planShoes(model: BodyModel, shape: BodyShape, F: Fields, outfit: Outfit, lod: number): ShoePlan {
-  const s = outfit.shoes, st = styleOf(s), P = shape.pos;
+  // (under long trousers only the boot's foot shows: its shaft came through the shins of the hung kits, a brown triangle on each leg; cast.ts has the same for the cast)
+  const long = /trousers|jeans/.test(outfit.bottom.kind) && outfit.bottom.length > 1.8 && /boot/i.test(outfit.shoes.kind), s = long ? { ...outfit.shoes, shaft: Math.max(1.9, outfit.shoes.shaft ?? 0) } : outfit.shoes, st = styleOf(s), P = shape.pos;
   const feet: Foot[] = [];
   let forefoot = 0;
   for (const side of ['l', 'r'] as const) {

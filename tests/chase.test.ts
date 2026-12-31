@@ -214,3 +214,20 @@ test('who drives ahead of the truck leads it: it is not lost behind him, unless 
   const j = (truck: number, me: number) => judgeChase(c, o, { x: 0, z: truck, distance: Math.abs(truck - me), visible: false, state: 'going', notice: 0, unseenS: 30, closeS: 0 } as never, { x: 0, z: me }, 5, false);
   assert.equal(j(50, 200), null, '150 m ahead'); assert.equal(j(200, 50), 'lost', '150 m behind'); assert.equal(j(-300, 390), 'lost', 'he has left it');
 });
+
+test('thoughts on the way: each at its share of it, once in a playthrough, not over a line, never later than the step (M9, M7)', () => {
+  const def = (type: string, extra: object) => ({ id: 'mission.t', title: 'T', number: 9, act: 1, start: { type: 'talk' }, objectives: [{ id: 'a', type, radius: 10, thoughts: [{ at: 0.1, script: 'dlg.one' }, { at: 0.45, script: 'dlg.two', event: 'monte_folds' }, { at: 0.8, script: 'dlg.three' }], ...extra }, { id: 'b', type: 'wait', seconds: 999 }] }) as unknown as MissionDef;
+  const a = at('8th Ave & W 40th St')!, z = at('8th Ave & W 30th St')!, D = def('goto', { to: '8th Ave & W 30th St' }), r = rig(D, () => null), host = (r.rt as unknown as { host: MissionHost }).host, asked: string[] = [], events: string[] = [];
+  host.loadDialogue = async (s: string) => { asked.push(s); return null as never; }; host.onTheWay = (e, _who, ahead) => { events.push(ahead === undefined ? e : `${e} set up at ${ahead}`); }; const go = (k: number) => { Object.assign(r.p, { x: a.x + (z.x - a.x) * k, z: a.z + (z.z - a.z) * k, inCar: false }); r.run(8); };
+  go(0); r.rt.begin(D); r.run(8); assert.deepEqual(asked, []); go(0.2); assert.deepEqual(asked, ['dlg.one']); go(0.3); assert.deepEqual(asked, ['dlg.one'], 'once'); go(0.5); assert.deepEqual([asked.at(-1), events], ['dlg.two', ['monte_folds set up at 0.45', 'monte_folds']]);
+  go(1); assert.equal(r.cur(), 'b'); assert.ok(!asked.includes('dlg.three'), 'he was there before it was due'); r.rt.abandon(); go(0); r.rt.begin(D); go(0.5); assert.equal(asked.filter((s) => s === 'dlg.one').length, 1, 'not again after a retry');
+  const F = def('combat', {}), q = rig(F, () => null), h2 = (q.rt as unknown as { host: MissionHost }).host, said: string[] = []; let gone = 0; h2.loadDialogue = async (s: string) => { said.push(s); return null as never; }; h2.combatBegin = () => true; h2.combatState = () => ({ done: false, failed: null, gone }) as never;
+  q.rt.begin(F); q.run(8); assert.deepEqual(said, []); gone = 0.5; q.run(4); assert.ok(said.includes('dlg.one'), 'in a fight: of their strength');
+});
+
+test('enough of a long way: once what was due is said the picture goes dark and he is where it goes on (M6 o4, M12 o5)', async () => {
+  const D = { id: 'mission.t', title: 'T', number: 6, act: 1, start: { type: 'talk' }, objectives: [{ id: 'a', type: 'goto', radius: 10, to: '8th Ave & W 30th St', cutTo: '8th Ave & W 30th St', cutAt: 0.5, thoughts: [{ at: 0.35, script: 'dlg.one' }] }, { id: 'b', type: 'wait', seconds: 999 }] } as unknown as MissionDef;
+  const a = at('8th Ave & W 40th St')!, z = at('8th Ave & W 30th St')!, r = rig(D, () => null), host = (r.rt as unknown as { host: MissionHost }).host, carried: number[][] = [], asked: string[] = []; host.loadDialogue = async (s: string) => { asked.push(s); return null as never; }; host.carryTo = async (x, y) => { carried.push([x, y]); return true; };
+  const go = async (k: number) => { Object.assign(r.p, { x: a.x + (z.x - a.x) * k, z: a.z + (z.z - a.z) * k, inCar: false }); for (let i = 0; i < 16; i++) { r.rt.update(0.5); await new Promise((q) => setImmediate(q)); } };
+  await go(0); r.rt.begin(D); await go(0); await go(0.4); assert.deepEqual([asked, carried, r.cur()], [['dlg.one'], [], 'a']); await go(0.6); assert.deepEqual(carried, [[z.x, z.z]]); assert.equal(r.cur(), 'b');
+});

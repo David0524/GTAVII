@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m10_walk_rail",
+  "context": "M10 o5, from the Baeks' to the Shamrock Rail. Baek's own receipt is in his pocket. It plays while he walks. Teddy's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "'Two hundred dollars, for nothing.' And he dated it."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "Only honest piece of paper I'm carrying."
+    }
+  ]
+}

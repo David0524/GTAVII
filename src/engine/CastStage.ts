@@ -34,6 +34,8 @@ export interface CastStageDeps {
   /** a clear floor point in a cell of the room's building; null: not built, or no such cell */
   cellSpot?(room: string, cell: string, near?: V3): V3 | null;
   streetDoors(room: string): V3[];
+  /** the street door of a story room within `m` of a place out on the sidewalk: where one stands in its opening, and which way out is */
+  storyDoor?(x: number, z: number, m: number): (V3 & { yaw: number }) | null;
   inside(room: string): boolean;
   /** the payphone on the street nearest to a point, within 30 m */
   phone?(x: number, z: number): { x: number; z: number } | null;
@@ -254,6 +256,8 @@ export function createCastStage(d0: CastStageDeps) {
     const inHouse = Math.abs(pl.y - c.y) > 2.5 || !!d0.indoors?.(pl.x, pl.y + 0.2, pl.z), from = inHouse ? { ...pl, x: 2 * c.x - pl.x, z: 2 * c.z - pl.z } : pl;
     halfCircle(c, from, n, inHouse ? r + 0.9 : r).forEach((q, i) => {
       const a = s.actors[i]; if (a.at && (a.ch || a.at.car || a.at.phone)) return; // here since the scene before
+      // 'in his shop doorway': in the opening of that room's own street door, facing out (Bauer stood two meters out on the sidewalk, then at the wall three meters beside it, M11)
+      const inDoor = /\bin (his|her|the)( \w+)? doorway\b/i.test(a.person.spot ?? '') ? d.storyDoor?.(s.at.x, s.at.z, 3) ?? null : null; if (inDoor && had.every((o) => Math.hypot(o.x - inDoor.x, o.z - inDoor.z) > 0.6)) { a.at = { ...inDoor, wall: true }; had.push(a.at); return; }
       const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && (/\bdoorway\b/i.test(a.person.spot ?? '') ? curb : on)(wall.x, wall.z); /* in a doorway his back is 30 cm off the door: with an elbow's room asked for he stood out on the sidewalk (Bauer, M11). Elsewhere it stays asked for: Brannock's hand came out of the bricks (M18) */ if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
       // first where nothing stands between him and the place, or him and the player: the floor of a loading bay is as high as the sidewalk, and while its house is not
       // built nothing tells that it is indoors (Brannock and Yiannis stood in there, 7 and 14 m from Teddy: M18)

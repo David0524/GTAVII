@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m06_walk_back",
+  "context": "M6 o4, on the way back up Eighth, after Claudette. It plays while she walks. Delphine's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "A room with our name on the lease. I never said it out loud before."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Well. Now it's a job."
+    }
+  ]
+}

@@ -105,7 +105,15 @@
       "dialogue": [
         "dlg.m12_follow"
       ],
-      "note": "`dialogue` without a `route`: it plays once, as she passes midCheckpoint.atProgress, while both keep walking."
+      "note": "`dialogue` without a `route`: it plays once, as she passes midCheckpoint.atProgress, while both keep walking.",
+      "thoughts": [
+        {
+          "at": 0.2,
+          "script": "dlg.m12_monte",
+          "event": "monte_folds",
+          "note": "A monte crew (vendors.json, type monte) stands on her way with a few onlookers. The lookout sees Calloway, shouts, the box goes under an arm, and they are gone before she passes. She doesn't look. Nobody on W 35th or 36th to spare: the shout alone will do."
+        }
+      ]
     },
     {
       "id": "o5b",

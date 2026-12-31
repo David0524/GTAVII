@@ -16,11 +16,11 @@ const THEMES: Theme[] = ['garden', 'gentlemen', 'evening', 'shore', 'gifts'];
 /** share of the width, share of the depth, turn, clothes, two cloths, pose, finish, print */
 type Cast = [number, number, number, Outfit, V3, V3, Pose, number, V3?];
 const CAST: Record<Theme, Cast[]> = {
-  garden: [[0.27, 0.42, 0.4, 'sundress', LEMON, WHITE, 'hip', 0], [0.6, 0.58, -0.3, 'maxi', CORAL, CREAM, 'stride', 1, WHITE]],
+  garden: [[0.27, 0.42, 0.4, 'maxi', LEMON, WHITE, 'stride', 0], [0.6, 0.58, -0.3, 'maxi', CORAL, CREAM, 'stride', 1, WHITE]],
   shore: [[0.25, 0.5, 0.45, 'halter', WHITE, NAVY, 'turn', 1], [0.52, 0.4, -0.25, 'flares', SKY, WHITE, 'stride', 0, NAVY]],
   gentlemen: [[0.32, 0.45, 0.4, 'leisure', SAND, SAND, 'lean', 1, SKY], [0.62, 0.58, -0.35, 'sportshirt', LEMON, TAN, 'hip', 2]],
   evening: [[0.33, 0.45, 0.35, 'gown', GREEN, WHITE, 'hip', 0], [0.6, 0.6, -0.4, 'dinner', WHITE, INK, 'lean', 1]],
-  gifts: [[0.3, 0.45, 0.35, 'sundress', SKY, WHITE, 'lean', 2]],
+  gifts: [[0.3, 0.45, 0.35, 'maxi', SKY, WHITE, 'stride', 2, WHITE]],
 };
 const PAINT: Record<Theme, [V3, V3]> = { garden: [[0.32, 0.42, 0.33], [0.3, 0.29, 0.25]], shore: [[0.36, 0.46, 0.52], [0.5, 0.4, 0.26]], gentlemen: [[0.2, 0.1, 0.045], [0.07, 0.13, 0.08]], evening: [[0.05, 0.07, 0.14], [0.05, 0.05, 0.055]], gifts: [[0.5, 0.46, 0.37], [0.24, 0.22, 0.19]] };
 /** narrative's words (content/window_displays.json, brand.b_alderman); prices are period estimates */
@@ -45,7 +45,7 @@ export function showWindow(g: Show) {
   const S = (u: number) => s0 + w * u, D = (v: number) => d0 + (back - d0) * v, N = fine ? 20 : 10;
   const flat = (a: number, b: number, u: number, v: number, c: V3, z: number) => st.face([[a, u, z], [b, u, z], [b, v, z], [a, v, z]], [0, 0, 1], c);
   const ball = (c: V3, r: number, col: V3, sq = 1) => st.surf(N, fine ? 8 : 5, (u, v) => { const a = u * 6.2832, p = v * Math.PI; return [c[0] + Math.sin(a) * Math.sin(p) * r, c[1] - Math.cos(p) * r * sq, c[2] + Math.cos(a) * Math.sin(p) * r]; }, col, { closed: true });
-  const cast = CAST[theme].map(([u, v, turn, outfit, a, b, pose, fin, print]): Figure => ({ s: S(u), y: f0, d: D(v), turn, outfit, a, b, print, finish: FINISH[fin], pose, fine, hat: outfit === 'sundress' ? SAND : undefined }));
+  const cast = CAST[theme].map(([u, v, turn, outfit, a, b, pose, fin, print]): Figure => ({ s: S(u), y: f0, d: D(v), turn, outfit, a, b, print, finish: FINISH[fin], pose, fine })); // (no hats: with a sundress they made a grown figure look younger)
   const posts: Post[] = cast.map((m) => ({ x: m.s, z: m.d, r: 0.17, y0: m.y, y1: m.y + 1.7 })); st.posts.push(...posts);
   cast.forEach((m, i) => { const sd = i % 2 ? -1 : 1; st.spots.push({ p: [Math.min(s1 - 0.2, Math.max(s0 + 0.2, m.s + sd * 0.8)), top - 0.15, d0 - 0.22], to: [m.s, m.y + 1.1, m.d], e: 6.5 }); });
   st.spots.push({ p: [S(0.86), top - 0.15, d0 - 0.45], to: [S(0.84), f0 + 0.5, D(0.55)], e: 4 }, { p: [S(0.12), top - 0.15, d0 - 0.45], to: [S(0.14), f0 + 1.3, back], e: 2.6 });

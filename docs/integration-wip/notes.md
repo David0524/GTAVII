@@ -216,3 +216,89 @@ KIT fault: corwin_lobby traced light stale -> interiors.
 - [22:11] VEGETATION 6ae1773d7 (claude/vegetation-74; 2148 pass, WebGPU High 0 errors): main.ts 4 spots (crownLight in gi.sunAt, Beasts+parkLife imports, beasts line after pigeons, guard.run('animals')), new public/vegetation/benches.json. After sim, per order. Greeley fence later.
 - [22:13] kit e8ff41dcc WebGPU High day+night OK -> map step waits ONLY for interiors. 9e26558fb (12 more fronts) = step after.
 - [22:16] nextmap has interiors 44cca545d (trial, not final): 7807 doors 0 blocked; Arden light stale in my tree (rebake at the end with bakeRooms --threads 4); index row 3587 via mapHeights.
+- [22:21] GREELEY newsstand: ef3f69c30 + 69aacab3e -> ["newsstand",-314.85,-755.4,0]; engine 66bbf62f9.
+- [22:20] c2 FULL PASS (2519 unit, 405 gameplay, 10 neck) on b86af6613+; since then: 6a3858e78 pool line, f2705c175 shader line, windows.ts, lamp glare (streets a493f76e9). Remaining: build+pictures (next15), OVERSIGHT's board OK, sim rooms fix if it comes, streets' night picture.
+- [22:27] LOBBY LIGHT works in game (0 failed; Corwin noon+night, Arden noon). Faults seen in c3 (crowd c8b2+hair 98f8): flakes floating round head seed 400389912 -> hair; 1.75 m woman 50 in short dress reads young seated, seed 3203132074 -> crowd.
+- [22:29] FIFTH later commits (step after): shopsOff + 1441; after interiors' LISLE_DOOR also 1036,1623 (1364 interiors does); engine map de886e5e7+ -> MAP_953=true. Final sha to come. 6ba45d279 stays for now.
+- [22:33] CROWD: skirts 11-17 cm below knee for all women w/o gray hair; new sha ~22:35 server time +30 min, board 40-60 min after. next15 runs on f2705c175 meanwhile (New Games count, people pictures must be redone). Map trial full check m1 started.
+- [22:36] lamp glare seen by streets (22d5f21e1 shots/streets/23_lamp_glare.jpg): condition met; look at it once on WebGPU.
+- [22:40] nextmap: square.ts + letterGlow.ts + tests/frontNumbers.test.ts from Herald d401cccea (NaN in McALPIN's P).
+- [22:42] VEHICLES frozen fc837f1c5 (KIT merged; 2420 pass; WebGPU High PASS; rain seen; Low/Ultra in the city unseen). Waits only for TIMING (~2 h). On joining: lighting.ts tintRear theirs; VendorProps/effects theirs (superset of cart steam). 42ND: WAIT, do not take a8701819c; final sha to come (doorsOpen 48 fixed on their old map; must go onto nextmap anyway).
+- [22:46] nextmap: square.ts+letterGlow.ts from Herald f5d9c448c (glow without hard corner; unseen in game: LOOK at Krumpette's at night).
+- [22:55] BAKED LIGHT own small step 6ec8fb3df (on fe11c97b7): day eye (?dayeye=0), lamps 34 m (?lamprange=20), 4 block files re-encoded (take with code). Look: Low by day in a shaded street, WebGPU, High. PICTURE TOOL must move the PLAYER with the camera (six.ts only moves camera!) or eye reads shade as sun. Conflicts main.ts setLampGrid + eye line.
+- [02:50 Dec 31] SMALL STEPS on KIT (branch step1 in $S/build2): 1) asyncLinks eceaaff90 + gate + lamp glow [label s1]; 2) shell swap; 3) front memory (patch + 1 line World.ts); 4) baked light 6ec8fb3df. Tool: smallstep.sh <tree> <label>.
+- [02:39 Dec 31] BAKED LIGHT: WAIT with 6ec8fb3df, final sha to come (WebGPU, Low, Ultra, walk film, cost on Low first).
+- step2 = step1+shell swap; step3 = step2+front memory (branch step3 in $S/fifth).
+- [02:41] INTERIORS final sha in ~30 min (nextmap 8790a515a merged, 7805 doors, all lights fit; 4380's 18 units flagged GONE=16 in field 11 = fine). FOOD 559cb24e8 (needs interiors 2 8a3292085+; cart.patch still open; tell food + look critic the commit). EXT1: after-step sha to come; interiors: storeys 3665 4.60, 3554 4.40, 1395 4.40; 28-30 W 23rd columns no collision. STREETS rest: c870b273f tested / 50420983c running; wants base: gave nextfifth.
+- [02:50] n94 = crowd f0c99f99e (skirts) + hair d33f19209 + step1. Full check + pictures to run AFTER step1's run (label c2 again): look at Corwin sofa, bar stool, hair flecks seed 1660203641, flakes 400389912. Board -> oversight.
+- [02:53] sim rooms fix fd8cf0e7c cherry-picked in n94.
+- [02:52] s1 checks: 2397 unit, 405 gp pass. next18 = crowd final pictures after s1 + c2 check.
+
+## 02:53 streets
+- 50420983c full suite 2158/0 fail (take over c870b273f). eb186c032 (poles, trenches, flags) pushed, own tests only.
+- Streets merged eb186c032 onto nextfifth 86f96e83e, suite running, bundle to come. Touches also chunks -1_-1, 0_-1, -3_-10, -4_-10, furniture/curbtrash/shopwork/busstops.json, lanes.bin.
+- On a later map: take that map's versions, then in order: northGround.ts --write; corners.ts -18 -32 30 --write; furniture.ts --write; curbTrash.ts; shopWork.ts <tenderloin bays from heraldbays.ts '^tl'> content/exteriors/garment_doors.json; busSigns.ts --write; data:lanes.
+- CHECK: my own corners recipe was "-25 -31 45" + callbox; theirs is "-18 -32 30".
+
+## 03:00 F fault (oversight)
+- 82a797134's controller change reads F twice in a car: nobody gets out. In gameplay-74-next/-set, UI 898ff797b, ui-cutscene-triggers. NOT in KIT, steps 1-3, nextcrowd2, nextmap, nextfifth, fc837f1c5. Fix 7e42f57c6 (mission-play-74-b, src/main.ts + tests/pressedOnce.test.ts). UI + gameplay told; shops/gameplay go in only with it.
+- tools/integration/carStep.ts in play.ts (67b6d672a, merged in step1): car in, drive, out with F, walk. NOT YET PROVEN in a game: first proof = s1 low/high GL runs. --nocar leaves it out.
+
+## 03:00 exteriors 1
+- Next step sha = 5ba1d1efe (not 2e3d7735a: that moved shop bays of 184 Fifth and 43-47 W 23rd). They compared all fronts with e8ff41dcc: shop heights, bay edges, trades same; interiors need no refit. Two columns at 28-30 W 23rd stay. Suite 0 fail (theirs). Frame time vs KIT + WebGPU day/night to come. Not based on nextmap yet. NOT part of the map step (that has e8ff41dcc).
+
+## 03:02 UI shops step: take 61b92a6b6 (claude/ui-cutscene-triggers), NOT 898ff797b
+- 898ff797b: F fault + M2's Hollis film 21 m from his room. 61b92a6b6 has both cured, d442ee65c merged (conflicts main.ts, asyncLinks.ts [castPending + hurry kept], bakeCuts, rooms index/cuts, window_cards, CREDITS).
+- New: film ground cleared of carts/steam (tests/filmGround). Low: people in rooms take room light by default (?roomlight=0 off), +0.5 % but scatter 6 %, being measured again.
+- Full suite not run on it (theirs). When joining: asyncLinks also has engine eceaaff90 from step1. LOOK at Hollis's film on High (they saw Low only).
+
+## 03:08 memory
+- s1 WebGPU High New Game was OOM-killed (renderer 4.4 GB) because I ran check.sh beside it. New rule: WebGPU High runs ALONE. s1 GPU had reached control with 17/17 fronts, guard 0.
+- Oversight: sim fd8cf0e7c (rooms before sim) goes right behind step 1. Cherry-picked onto step1 in build2; ONE run for both (label s1, small2.sh), two commits. After PASS: push, new KIT sha, tell TIMING and PERF first, then all builders. Then step 2 (tree fifth, branch step2, label s2; not tested yet), step 3.
+
+## 03:06 food
+- 8e5401d7d (claude/food-74) replaces 559cb24e8; needs Interiors 2 at 2d49b16c9+ (loaves). UI brings it into the shops step (UI has the sha).
+- After vehicles fc837f1c5: docs/food/cart.patch (new version, only src/main.ts). Conflict only docs/CREDITS.md: keep both. Carts not run on that merge by them: LOOK. Their last full suite was on e7dba78d3.
+
+## 03:11 car step PROVEN on KIT Low WebGL2 (k5-car): in (smash), drove 2.2 m, out with F, walks; 8846 rooms; PASS.
+- Small: engine sound worklet t74-grains gets rate < 1 while the car stops (clamped, warning only) -> audio. /content/barks/witness.json asked for, 404 -> gameplay/narrative.
+
+## 03:14 streets map step ready
+- claude/streets-74 1ab618227: docs/streets-wip/mapstep.bundle -> local branch streets-mapstep a5d78f404 = nextfifth 86f96e83e + eb186c032 + everything laid out again. README beside it has the steps for a later map.
+- 7136 tests, 6 fail = same six as nextfifth alone (clearance x2, Arden light x3, tenderloinDoors): interiors' sha cures them.
+- Greeley newsstand needs engine 381563dd0 in the map, then furniture.ts and the later steps again.
+
+## 03:15 crowd board of the twenty shortest: shots/crowd/014_shortest_twenty.jpg on claude/crowd-74 (from f0c99f99e), with oversight; push waits for their word.
+- Optional baf386dbc (clear umbrellas out) = pick alone, AFTER the crowd step (c2 is built without it). Known, next step: no. 693 barefoot look, hair under ice cream seller's cap.
+
+## 03:15 interiors' final map sha 960318eca (claude/interiors-map-fit; contains nextmap 8790a515a). Not seen by them: WebGPU, Low, Herald show windows, frame times. They changed exteriors' facade.ts bayKinds(). Re-run order: docs/INTERIORS_PROGRESS.md "Rooms on the new map". Open, later: missing walls towards next room. Full suite 7011/1 on the commit before.
+## crowd: board passed by oversight with a condition: a NEW sha (raincoat off one person, broken umbrella out, shoes). Then difference + New Games only. I picked baf386dbc onto nextcrowd2 (8f422c51a); c2 build stopped, next18 stopped -> rebuild and relaunch with new sha.
+
+## 03:17 
+- weather: PostFX steam steps 16/20/28 (was 16/12/16) taken into nextcrowd2: checker plume cure. LOOK again at 20:16 vent 7,-24. Weather branch now c0366acf5 (2151/0; contains streets up to d2cee346e; keep KIT's headlight pools; new SunGlare.ts, moon.ts); newer sha soon.
+- map step: 960318eca joined = 2423200b5 in $S/fix; mapHeights nothing to do, doorsOpen 7805/0. Round corners NOT in map step (crowd step has them: whichever is second reruns corners.ts + callbox).
+- nextmap has step1 merged (531ae4793); asyncLinks = step1's. quiet tests label m1q (quiet.sh: killed first when memory runs out)
+
+## 03:19 crowd: new sha ~03:35-03:40 (long coats only >= 1.70 m, shoes, umbrellas, bags in near hand a396f28a5 ef06d5de7). NOT 8d02001ab (does not compile). My 8f422c51a pick = same as theirs, expect trivial conflict.
+
+## 03:20 42nd: aacd39387 (claude/exteriors-42nd-74) on nextmap 8790a515a, NOT final (their Low + WebGPU checks run)
+- Suite on a2815a105: 7321/7331, 6 fail (5 = nextmap's known, 6th garage fixed). Three houses to engine's map: 920002 (z -1454.3..-1446.2, 13.2 m), 920140 (from -1446.2), 984 (13.4 m, map has 50). Marks: 9000 light box, 9100-9400 marquee, 9500 bulbs. garmentCut rule: ids.txt piece with own front = own house (not tried with Fifth's `covers`: CHECK in join). Main thread: 64 draws/frame, half shadow casters; next = one caster mesh for near fronts (ExteriorHeroes.ts, engine/15X).
+
+## 03:23 Times Square (ext 8), AFTER 42nd: e3df2e73a+ (claude/exteriors-timessq-74) TOGETHER with streets 7fa10dd6a / head (northGround).
+- Fringe.ts: both imports; streets' slab line (inNorth, -0.25) AND their condition (no slab between Broadway and Seventh). roadFields.ts: keep ...NORTH_FIELDS and DUFFY.flat(). duffyIsland.ts needs a caller (they hung it on duffy_statue group as own spec; ask streets). gameId 0 fronts with `host` stay.
+- LOOK: plain gray road strip before W 46th and on Seventh south of W 47th. Known fails already on 547682ead: garmentCut "terminal", interiorsPins "every hero room's street door".
+
+## 03:27 hair 94bb0e950 joined into nextcrowd2 = 63056ffbe (mhHair.ts: hair's file whole). Types clean. Own tests next, full unit after crowd's sha.
+- LOOK: seeds 400389912, 1660203641 in the Corwin; gray curls had holes by the ear on their T1 board (told hair).
+
+## 03:34 map step: rooms vs new kit: 1167 of 1172 fronts equal; row3587 shop height 3.9/3.7, row3983 + row2395 one door 30 cm, row294 + row863_s one trade. Told interiors, no refit needed before the step. LOOK at 170 Fifth's W 22nd side + 40 W 23rd doors.
+
+## 03:35 crowd d662845d1 (194 people) joined clean: nextcrowd2 = 587de98cc (with hair 94bb0e950, steam line). Oversight releases after two pictures. next19: tests quiet after m1q, then build c2, WebGPU High alone, pictures, GL Low+High, Ultra.
+
+## 03:35 audio step ready: claude/audio-hooks-74 cff3b5636 on d442ee65c (ears near the player via player.pos in main.ts, full range with a mouse, game ~7 dB quieter on a desk, earsAt + test); + a7cd873e8 grains rate >= 1 (claude/audio-tenderloin-74). Fits only with interiors 1400d099 (mad_telegraph = lunch counter, western_reunion = telegraph). Nobody judged by ear. Place in order: ask oversight; suggest right after map step.
+
+## 03:47 hair 5dac7624d joined into nextcrowd2 (moustaches, hairline, round afros' texture; 1660203641 no flecks). Hair moves to characters' perObject.ts later. Weather quiet state eedd7479d (rain on Low). Steam steps cost only in front of steam.
+- car step on WebGPU High took 800 s for the drive: use --nocar on GPU, keep it on GL Low + High.
+- trash bags read as glass on WebGPU High (streets told 03:50)
+
+## 03:52 Chelsea 7656a861e replaces 5bc3fdc0f (3601/0): areas.ts keep their 2 lines; BATCH3 OFF fits map step (9ca74a80d map; their ten gone houses still stand). Engine's NEXT map 66bbf62f9 + a8c5f39fe = own later step (Greeley + Chelsea), after 42nd + Fifth: tell ext 7 the joined sha FIRST; ext 3's 3466 3467 3878 3879 3978-3980 4059 366 fail there.

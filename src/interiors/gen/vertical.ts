@@ -5,6 +5,7 @@
  * water tanks: the chase-and-escape network.
  */
 import { M, type Mat, tint } from '../kit/materials';
+import type { Kit } from '../kit/Kit';
 import * as P from '../kit/props';
 import * as G from '../kit/propsGap';
 import { type GenCtx, WALL_T, fitRect, revealBox, bayWindowSpans, floorWindowY } from './common';
@@ -112,6 +113,16 @@ function apartment(c: GenCtx, side: 'x0' | 'x1', zDoor: number, y0: number, fh: 
   return true;
 }
 
+/** Where the two flights of a stair stand apart, the landings' edges between them were open (three narrow walk-ups, 1.45 m of nothing): a rail with
+ *  balusters across the gap, on each floor and each half landing. */
+function wellGuard(k: Kit, a: number, b: number, floors: [number, number][], halves: [number, number][], m: Mat) {
+  if (b - a < 0.35) return;
+  for (const [y, z] of [...floors, ...halves]) {
+    k.tube([a, y + 0.95, z], [b, y + 0.95, z], 0.024, m, 6); k.tube([a, y + 0.1, z], [b, y + 0.1, z], 0.014, m, 5);
+    const n = Math.max(1, Math.round((b - a) / (k.low ? 0.3 : 0.14))); for (let q = 1; q < n; q++) { const x = a + (b - a) * q / n; k.tube([x, y + 0.1, z], [x, y + 0.95, z], 0.009, m, 4); }
+    k.collider({ c: [(a + b) / 2, y + 0.5, z], h: [(b - a) / 2, 0.5, 0.03], yaw: 0 });
+  }
+}
 /** Roof: bulkhead with a door, tar beach dressing. y = roof level (unit-local). */
 function roofTop(c: GenCtx, L: CoreLayout, stairCell: number) {
   const { k, r } = c; const y = L.roofY;
@@ -292,6 +303,7 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
     k.box(L.x0, yb - 0.2, zBackL, L.x1, yb, L.ze, st.tread, { collide: true });
     k.box(L.x0, yb - 0.2, zBackL, L.x1, yb - 0.2, L.ze, M.ceilingPlaster, { faces: 0b000100, occlude: false });
     k.stair(L.x1 - fw, zBackL, 0, -1, fw, yb, yc, st.tread, { run: L.run / Math.ceil(Math.round(L.fh / 0.19) / 2), stringer: st.stringer, rail: 'right', railMat: st.rail });
+    wellGuard(k, L.x0 + fw, L.x1 - fw, f > 0 ? [[ya, zFront + L.landing - 0.03]] : [], [[yb, zBackL + 0.03]], st.rail);
     // newel post + bulb on the landing, half-landing window light
     k.box(L.x0 + fw - 0.06, ya, zFront + L.landing - 0.06, L.x0 + fw + 0.06, ya + 1.1, zFront + L.landing + 0.06, st.rail, { collide: true });
     if (narrow) {   // pools down the corridor: a bulb by the landing and one at the street end (a dead one now and then), dark between
@@ -426,6 +438,7 @@ export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: nu
     k.stair(L.x0 + fw, L.zs + L.landing, 0, 1, fw, y0, y0 + half, tread, { run, stringer: M.paintGrey, rail: 'right', railMat: M.paintGrey });
     k.box(L.x0, y0 + half - 0.2, zBackL, L.x1, y0 + half, L.ze, tread, { collide: true });
     k.stair(L.x1 - fw, zBackL, 0, -1, fw, y0 + half, y0 + L.fh, tread, { run, stringer: M.paintGrey, rail: 'right', railMat: M.paintGrey });
+    wellGuard(k, L.x0 + fw, L.x1 - fw, f > 0 ? [[y0, L.zs + L.landing - 0.03]] : [], [[y0 + half, zBackL + 0.03]], M.paintGrey);
     P.bareBulb(k, (L.x0 + L.x1) / 2, L.zs + 0.5, y0 + L.fh - 0.2, 1.2);
     // the top floor has no landing slab above it (the next floor's provides it lower down): the bulb hung from nothing
     if (f === L.floors - 1) k.box(L.x0, y0 + L.fh - 0.2, L.zs, L.x1, y0 + L.fh, L.zs + L.landing, tread, { collide: true, faces: 0b010100 });   // NY | NZ
