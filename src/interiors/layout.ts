@@ -31,7 +31,7 @@ export function coreLayout(u: UnitRec, b: Pick<BuildingIdx, 'floors' | 'top' | '
   let zs = Math.max(WALL_T + vest + 0.8, ze - (landing * 2 + run));
   // a building too shallow even for that (one stair in 27): a short vestibule, small landings and steep treads, so the flight
   // stays inside the rear wall (it ran out through it, and nobody could climb past the first floor)
-  if (ze - zs < landing * 2 + run - 0.05) { landing = 0.75; vest = 1.0; zs = Math.max(WALL_T + vest + 0.55, ze - (landing * 2 + perFlight * 0.2)); run = Math.min(perFlight * 0.2, Math.max(0.8, ze - zs - landing * 2)); }
+  if (ze - zs < landing * 2 + run - 0.05) { landing = 0.86; vest = 0.9; zs = Math.max(WALL_T + vest + 0.5, ze - (landing * 2 + perFlight * 0.2)); run = Math.min(perFlight * 0.2, Math.max(0.8, ze - zs - landing * 2)); }
   const flightW = Math.min(1.25, (x1 - x0 - 0.08) / 2);
   return { x0, x1, zs, ze, landing, run, flightW, floors, fh, roofY, vest, stairs: true, roof: b.roof };
 }

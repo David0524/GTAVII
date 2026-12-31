@@ -491,10 +491,10 @@ export function genDelphine(c: GenCtx) {
       k.at(y0, () => {
         P.sofa(k, { x: Lr[0] + 0.5, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: -Math.PI / 2 }, Math.min(1.8, Lr[3] - Lr[1] - 1.6), tint(M.fabricOlive, '#7a8058'));   // on the party wall: the back wall carries the dining opening
         if (!p.dining) { G.dinetteTable(k, { x: Lr[0] + 0.9, z: Lr[1] + 1.6, yaw: 0 }, 0.9, 0.7, M.formicaTeal); G.dinetteChair(k, { x: Lr[0] + 0.9, z: Lr[1] + 2.2, yaw: Math.PI }, M.vinylGreen); }
-        P.sewingMachine(k, { x: Lr[2] - 1.0, z: Lr[1] + 0.55, yaw: Math.PI });
-        if (Lr[2] - Lr[0] > 3.6 && Lr[3] - Lr[1] > 3.4) SG.clothesHorse(k, { x: Lr[2] - 1.0, z: Lr[1] + 1.75, yaw: 0.3 }, 0.9, 1.3);   // the wash drying by the window
+        P.sewingMachine(k, { x: Lr[2] - 1.25, z: Lr[1] + 0.55, yaw: Math.PI });
+        if (Lr[2] - Lr[0] > 3.6 && Lr[3] - Lr[1] > 3.4) SG.clothesHorse(k, { x: Lr[2] - 1.2, z: Lr[1] + 1.8, yaw: 0.3 }, 0.9, 1.3);   // the wash drying by the window
       });
-      { const cx = Lr[2] - 1.05, cz = Lr[1] + 0.55; k.bbox(cx, y0 + 0.9, cz, 0.24, 0.14, 0.16, 0, tint(M.fabricRust, '#b06a4a'), 0.06, { occlude: false }); k.bbox(cx, y0 + 0.765, cz, 0.28, 0.015, 0.2, 0, tint(M.fabricRust, '#9a5a3a'), 0.01, { occlude: false }); }   // the fitted cover she made, its skirt on the table
+      { const cx = Lr[2] - 1.3, cz = Lr[1] + 0.55; k.bbox(cx, y0 + 0.9, cz, 0.24, 0.14, 0.16, 0, tint(M.fabricRust, '#b06a4a'), 0.06, { occlude: false }); k.bbox(cx, y0 + 0.765, cz, 0.28, 0.015, 0.2, 0, tint(M.fabricRust, '#9a5a3a'), 0.01, { occlude: false }); }   // the fitted cover she made, its skirt on the table
       k.box(Lr[0] + 0.02, y0 + 1.5, Lr[1] + 1.0, Lr[0] + 0.3, y0 + 1.53, Lr[1] + 2.2, M.woodDark, { occlude: false });            // shelf
       k.box(Lr[0] + 0.08, y0 + 1.53, Lr[1] + 1.4, Lr[0] + 0.24, y0 + 1.66, Lr[1] + 1.65, tint(M.chrome, '#8a8a84'));             // the pressing iron
       k.marker('prop', Lr[0] + 0.15, y0 + 1.6, Lr[1] + 1.5, 'the pressing iron she kept, like a trophy');

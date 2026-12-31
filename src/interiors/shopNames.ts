@@ -73,5 +73,5 @@ export function planShopfronts(buildings: BuildingIdx[], streets: string[], writ
 /** story rooms narrative wrote a new board for */
 export const STORY_SIGN: Record<string, string> = { 'interior.mad_telegraph': 'shopsign.east_frankly_orange' };
 /** story rooms whose board narrative gave in a message, until it stands in content/signs_*.json */
-export const STORY_SHOP: Record<string, WrittenShop> = { 'interior.western_reunion': { id: 'story', name: 'WESTERN REUNION', window: 'TELEGRAMS · MONEY ORDERS · KEEP IT TO TEN WORDS', days: 'mon-sat' } };
+export const STORY_SHOP: Record<string, WrittenShop> = { 'interior.western_reunion': { id: 'story', name: 'WESTERN REUNION', window: 'TELEGRAMS · MONEY ORDERS · KEEP IT TO TEN WORDS', days: 'mon-sat' }, 'interior.teletrack': { id: 'story', name: 'EIGHTH AVENUE TELEHOOF' } };
 export const OWNER_NAMES = new Set(OWNERS);
