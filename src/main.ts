@@ -87,7 +87,7 @@ import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
 import type { MissionRuntime, SavedMission } from './mission/MissionRuntime';
 import { GpuPasses } from './engine/debug/GpuPasses';
-import { warmClasses, warmProviders, registerWarmup, lateWarmProviders, warmPassStarted, ShadowWarmer, setShadowWarmer, queueShadowWarm } from './render/warmup';
+import { tooSlow, warmClasses, warmProviders, registerWarmup, lateWarmProviders, warmPassStarted, ShadowWarmer, setShadowWarmer, queueShadowWarm } from './render/warmup';
 import { Bench, type BenchCase } from './engine/debug/Bench';
 import { FrameProfile } from './engine/debug/FrameProfile';
 import { AutoQuality, ladder, rememberedLevel, ULTRA_RUNGS } from './engine/AutoQuality';
@@ -113,8 +113,12 @@ import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
 import { applyLook, DEFAULT_LOOK, isLook, type LookName } from './render/look';
-import { warmLead } from './engine/warmLead';
+import { leadHead } from './engine/warmLead';
+import { keepWarm } from './render/keptWarm';
 import { HOLD_MS, NEAR_M, NearStreet, streetLine } from './engine/nearStreet';
+import { FirstStart, readList, nextKey, inHand } from './engine/firstStart';
+import LOADING_WORDS from '../content/ui/loading.json';
+import type { PipelineDevice } from './engine/preparePipelines';
 import { LensCars } from './engine/lensCars';
 import { JumpCover } from './engine/jumpCover';
 import { CityEdge, laneSpot, type Spot } from './engine/cityEdge';
@@ -164,6 +168,9 @@ async function main() {
   if (quality.name === 'low' && params.get('texcap') !== '0') setTextureCap(256, ['textures/exteriors/', 'textures/materials/', 'vegetation/'], ['textures/exteriors/signs/']);
   const app = document.getElementById('app')!;
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio, { timestamps: tier.bench });
+  // the shaders of a recorded list, from the first moment on and beside everything else (WebGPU; no list, nothing happens)
+  const firstStart = new FirstStart({ device: backend === 'webgpu' && params.get('prepare') !== '0' ? (renderer as unknown as { backend: { device: PipelineDevice } }).backend.device : null,
+    load: () => readList(`${import.meta.env.BASE_URL}data/pipelines/${quality.name}.json.gz`), store: localStorage, card: document.getElementById('loading'), onKey: nextKey, words: LOADING_WORDS.firstStart, by: inHand, still: () => matchMedia('(prefers-reduced-motion: reduce)').matches });
   // P0 2026-12-17: in the main loop's render a new pipeline links without blocking (its object draws once linked, a frame
   // or a few later) instead of freezing the frame: the card, the warm passes, the opening and play alike. One-shot
   // renders elsewhere keep three's synchronous links. ?asynclink=hidden: only behind the title/veil/card and on warm
@@ -473,8 +480,8 @@ async function main() {
     chars = f;
     f.setShadowWarm?.(queueShadowWarm); // characters cb13781b: new bodies, near-ring Characters (incl. LOD 0 upgrades), crowd template meshes
     // shared warm-up (render/warmup.ts): characters spawn one of each material variant into the warm group
-    const fw = f as unknown as { warmup?(g: THREE.Group): (() => void) | Promise<() => void> };
-    if (fw.warmup) registerWarmup('characters', (g) => fw.warmup!(g));
+    // (built once and kept between the passes: they were built three times in one New Game, 25 Dec; render/keptWarm.ts)
+    if (f.warmup) registerWarmup('characters', keepWarm((g) => f.warmup!(g)));
     void Promise.resolve(f.registerCast(castEntries() as never)).catch(() => undefined).then(() => { castHeads = true; }); // narrative's cast sheets: supporting cast (Mayhew, Odessa...) built from their sheets, not random peds
     // narrative archetypes (palette, wardrobe, props): mission squads dress as what they are (CombatantBodies)
     void Promise.all(Object.values(import.meta.glob('/content/npc_archetypes/*.json', { import: 'default' })).map((l) => l()))
@@ -483,29 +490,18 @@ async function main() {
     f.setGround((x, z) => { const top = heightAt(x, z) + 2.5, d = physics.ray(x, top, z, 0, -1, 0, 4, player.collider); return { y: d === null ? heightAt(x, z) : top - d, surface: 'concrete' }; });
     const climate = () => { const h = worldClock.minutes / 60; f.setClimate({ heat: h > 11 && h < 18 ? 0.7 : 0.35, wetness: worldClock.weather === 'rain' ? 1 : 0 }); };
     climate(); setInterval(climate, 10_000);
-    // Warm the character and crowd shaders off-scene before their first draw: linking them inside a frame
-    // stalled one frame for ~20 s headless (getProgramParameter) and held every other loader behind it.
-    // factory.warmup builds one of every material variant (pedestrian, leads, pool heads, weapon, prop)
-    const warm = new THREE.Group();
-    if (sim) { crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40) + 4); warm.add(crowd.object); } // (street pool + interior occupants: OCC_BUDGET low 10 / high 40, + 4 for few-person bursts, sim ee4a8492)
-    const probe = await warmLead(f, warm, party.activeId);
-    let disposeWarm: (() => void) | null = null, warmDone = false;
-    // a warm-up that resolves after the 15 s race is disposed when it lands (it built a hidden Teddy, Delphine, pool heads
-    // and a beat cop that nothing released: heap held all session)
-    const wp = f.warmup ? f.warmup(warm).catch(() => undefined) : Promise.resolve(undefined);
-    void wp.then((d) => { if (warmDone) { try { d?.(); } catch { /* factory's own */ } warm.clear(); } else disposeWarm = d ?? null; });
-    return Promise.race([
-      wp
-        .then(() => (renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(warm, camera, scene).catch(() => undefined)),
-      new Promise((r) => setTimeout(r, 15_000)), // never hold the characters back on a slow or failed warm-up
-    ]).then(() => {
-      loadReport.mark('characters-shaders');
-      warmDone = true;
-      probe.object.removeFromParent(); probe.dispose(); (disposeWarm as (() => void) | null)?.();
-      spawnLeadBody();
-      if (crowd) scene.add(crowd.object);
-      loadReport.mark('characters');
-    });
+    // The lead comes first, then the opening's cast: they are what the card waits for. Until 25 Dec all of them queued behind
+    // the warm-up's nine people, built here for their programs alone; those come with the shared warm passes. The crowd's
+    // programs are linked before it joins the scene, as ever: linking them inside a frame stalled it (20 s, software).
+    if (sim) crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40) + 4); // (street pool + interior occupants: OCC_BUDGET low 10 / high 40, + 4 for few-person bursts, sim ee4a8492)
+    const cr = crowd; if (cr) {
+      const g = new THREE.Group(); g.add(cr.object);
+      void Promise.race([(renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(g, camera, scene).catch(() => undefined),
+        new Promise((r) => setTimeout(r, 15_000))]).then(() => { scene.add(cr.object); loadReport.mark('characters-shaders'); });
+    } else loadReport.mark('characters-shaders');
+    await leadHead(f, party.activeId);
+    spawnLeadBody();
+    loadReport.mark('characters');
   }).catch((e) => { charactersFailed(); loadReport.mark('characters-failed'); console.warn('characters', e); });
   /** seconds of play the player has been held for the street to load */
   let streetWait = 0;
@@ -541,6 +537,9 @@ async function main() {
   /** the opening mission's named cast prebuilt behind the card (prebuildCast below) */
   let prebuilt: PrebuildPool<Awaited<ReturnType<CharacterFactory['spawnAsync']>>> | null = null;
   let prebuildIds: string[] = [];
+  /** the opening mission's named people (its giver and escort) */
+  const openingCast = () => { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; return [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; };
+  let titleCast = false; // asked for while he reads the menu, once
   /** the card's cap on waiting for the prebuild: wall clock from the first build's start (a starved poll doesn't stretch it) */
   const PREBUILD_CARD_MS = 20_000;
   /** the lead's real body has its pipelines compiled (it draws on its first frame, no stall, no capsule); and the
@@ -583,6 +582,8 @@ async function main() {
   nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
   const nearMark = (why: string) => { const n = nearStreet.last; console.info(streetLine(why, n, fineStats)); loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
   let cardStreet = false; // the street's yes at the card stands while UI asks on (it may still wait for the opening's own cast)
+  /** the opening's cast stands, or has had its share of the wait, or nobody asked for one */
+  const castIn = () => !prebuildIds.length && (!prebuilt?.size || prebuilt.settled || prebuilt.sinceStart > PREBUILD_CARD_MS);
   const castReady = () => {
     const built = !!chars && !(body instanceof StandInBody), lead = built && leadCompiled;
     castMark('factory', !!chars); castMark('lead-built', built); castMark('lead-drawn', lead); castMark('cast-heads', castHeads);
@@ -591,7 +592,7 @@ async function main() {
     if (charsFailed) { nearStreet.end(); return { ready: true, progress: 1, failed: true }; }   // never hold the card on a factory that will not come
     // the arrival warm pass runs behind the card once the lead is in (oversight 9.3: its hitch landed on the opening's
     // first shot); the card lifts when it has drawn
-    if (lead && castHeads && vehiclesWarmRegistered && !warmedArrival && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
+    if (lead && castIn() && castHeads && vehiclesWarmRegistered && !warmedArrival && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
     castMark('arrival-warm', arrivalWarmed);
     // ...and any late provider pass (vehicles registers after its factory) finishes under the card too (PERF f0202f49:
     // late vehicle passes of 0.4-1.4 s on visible opening frames)
@@ -602,12 +603,15 @@ async function main() {
     // a gate: once the lead is drawn and the cast is in, the passes get ARRIVAL_WARM_CARD_MS of card; past that the card
     // lifts and what is left goes on behind the next veil or compiles on first use (a hitch, not a frozen card).
     if (lead && castHeads && warmedArrival && !castWarmT0) castWarmT0 = now;
-    const warmCapped = !!castWarmT0 && now - castWarmT0 > ARRIVAL_WARM_CARD_MS && !(arrivalWarmed && warmIdle && builds.skipped === 0);
-    if (warmCapped) castMark(`warm-capped at ${ARRIVAL_WARM_CARD_MS / 1000} s (${warm ? `${warm.tag} ${Math.min(warm.next, warm.set.count)}/${warm.set.count} classes` : 'pass starting'})`, true);
+    // ...and where programs are made alongside, nothing stalls for what the pass has not reached: when it cannot be through in time the card does not
+    // wait for the rest of it (WebGPU, software, 30 Dec: 12 s for 10 classes of 358)
+    const spent = castWarmT0 ? now - castWarmT0 : 0, hopeless = links.stats.parallel === true && tooSlow(spent, ARRIVAL_WARM_CARD_MS, arrivalWarmed ? 1 : warm?.tag === 'arrival' ? warm.next / Math.max(1, warm.set.count) : 0);
+    const warmCapped = !!castWarmT0 && (spent > ARRIVAL_WARM_CARD_MS || hopeless) && !(arrivalWarmed && warmIdle && builds.skipped === 0);
+    if (warmCapped) castMark(`warm-capped at ${Math.min(ARRIVAL_WARM_CARD_MS, Math.round(spent)) / 1000} s (${warm ? `${warm.tag} ${Math.min(warm.next, warm.set.count)}/${warm.set.count} classes` : 'pass starting'})`, true);
     // the opening's named cast: start their builds once the factory and cast sheets are in; the card waits for them (20 s cap)
     if (prebuildIds.length && chars && castHeads) { for (const id of prebuildIds) prebuildCast(id); prebuildIds = []; }
     // past the cap the card lifts with builds still running: they finish (sliced) after play starts
-    const preDone = !prebuilt || prebuilt.settled || prebuilt.sinceStart > PREBUILD_CARD_MS;
+    const preDone = !prebuilt || prebuilt.settled || Math.min(prebuilt.sinceStart, castPollT0 ? now - castPollT0 : 0) > PREBUILD_CARD_MS; // (from the card on: they may have begun at the menu)
     if (prebuilt?.size) castMark(prebuilt.settled ? 'cast-prebuilt' : `cast-prebuild capped at ${PREBUILD_CARD_MS / 1000} s`, preDone);
     if (lead && !cardStreet) nearStreet.begin(); // drawn whole from here, so that it is built while the other gates are still shut
     const ready0 = lead && castHeads && preDone && ((arrivalWarmed && warmIdle && builds.skipped === 0) || warmCapped); // skipped: the street in view is still being built
@@ -663,6 +667,7 @@ async function main() {
       body = ch; heldWeapon = null; // the new body equips on the next frame
       // compileAsync skips meshes outside the frustum (the title camera looks elsewhere): culling off while it runs. When
       // the body is shown, the gate also wants one real draw of it (onAfterRender on its meshes)
+      ch.object.userData.linkPriority = 3; // his programs before the street's: everything behind the card waits for him
       let drawn = false; const culled: [THREE.Object3D, boolean][] = [];
       ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) { culled.push([o, o.frustumCulled]); o.frustumCulled = false; const prev = o.onAfterRender; o.onAfterRender = function (...a) { drawn = true; o.onAfterRender = prev; prev.apply(this, a); }; } });
       void (renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(ch.object, camera, scene)
@@ -1226,7 +1231,7 @@ async function main() {
   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    frameState: frameState.stats, builds, kept, shaderOutputs, get carts() { return carts; }, power, fineTextures: fineStats, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, get uiHost() { return host; }, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    frameState: frameState.stats, builds, kept, shaderOutputs, get carts() { return carts; }, power, fineTextures: fineStats, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, firstStart, physics, player, party, get uiHost() { return host; }, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
     get drawnFrames() { return drawnFrames; },
     get mode() { return mode; }, setMode, companionLog, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
@@ -1266,7 +1271,7 @@ async function main() {
   const resumeWarm = new Set<string>(), resumeCount = new Map<string, number>();
   let warmFrameEma = 0, renderBaseMs = 0;
   const idleWarm = params.get('idlewarm') === '1';
-  const TITLE_WARM_MS = 4000;
+  const TITLE_WARM_MS = 4000, TITLE_VIEW_MS = 8000; // (the menu has long been open by then: the classes come even if the city behind it is not whole)
   const startWarm = (tag: string, only?: Set<string>) => {
     warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
     // PERF P0 (High, 2026-12-10): the group is hidden except on the frames that draw a slice. A pass waiting for the
@@ -1311,6 +1316,7 @@ async function main() {
   // debug (perf probes): start a full class pass now and read the running pass's progress
   (debug as Record<string, unknown>).warmPass = { start: (tag = 'probe') => { if (!warm && !warmPending) startWarm(tag); }, state: () => warm && { tag: warm.tag, next: warm.next, count: warm.set.count, slices: warm.slices } };
 
+  await firstStart.wait();
   document.getElementById('loading')?.remove();
   if (params.get('sim') === '1') import('./sim/debug/SimDebugView').then((m) => m.attachSimDebug(scene, camera));
 
@@ -1445,6 +1451,8 @@ async function main() {
     // a scene's first picture (the opening looks down from a roof): also what was left out of the last frame, and every front in the camera's
     // detailed ring that still shows its plain shell. Each of those weighs more than the few programs the player's cinema lets pass
     sceneReady: () => world.idle && links.pending() === 0 && builds.skipped === 0 && frameCount > 3 && !world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
+    viewMissing: () => { const p = links.pending(); camera.updateMatrixWorld(); const seen = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem); return [...(world.idle ? [] : ['blocks still loading']), ...world.shellsNear(camera.position.x, camera.position.z, Infinity, seen), ...(p ? [`${p} programs`] : []), ...(builds.skipped ? [`${builds.skipped} things left out`] : [])]; },
+    drawnFrames: () => drawnFrames,
     pendingLinks: () => links.pending() + builds.skipped + 11 * world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
     cutsceneSet: (st) => {
       // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
@@ -1689,7 +1697,7 @@ async function main() {
       narrativeState.relationships = { ...(RELATIONSHIP_SEEDS.seeds ?? {}), ...narrativeState.relationships };
       power.restore(); loadReport.mark('new-game'); if (lossStage === 'boot') lossStage = 'opening';
       // M1's named cast (its giver and escort) prebuilt behind the card (?prebuild=0 turns it off, for A/B card times)
-      if (params.get('prebuild') !== '0') { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; prebuildIds = [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; }
+      if (params.get('prebuild') !== '0') prebuildIds = openingCast(); // (standing already when he took a moment at the menu: titleCast)
       // gameplay's first-hour bot: a new game left the clock at the demo's 12:31, and M1 (dusk_on_broadway) needs 20:15-21:45
       // on 1974-06-21, clear: eight game-hours with nothing to do. The opening starts at the top of M1's window (?time= still wins).
       if (!params.get('time')) {
@@ -2040,12 +2048,15 @@ async function main() {
       }
       // perf baseline #5: once the first view is in, draw every mesh class once (all materials, shadow variants,
       // the real post context) behind the menu, so nothing compiles on first sight in play
+      // the opening's cast is built while he reads the menu, after the lead: it held the card for 20 s after the click, and nothing about it waits for
+      // the click (25 Dec). A save loaded instead lets it go (continueGame). ?titlecast=0
+      if (!titleCast && titleReady && ui.state === 'title' && chars && castHeads && !(body instanceof StandInBody) && params.get('prebuild') !== '0' && params.get('titlecast') !== '0') { titleCast = true; loadReport.mark('title-cast start'); for (const id of openingCast()) prebuildCast(id); }
       if (near.ready === near.total && shadersReady && !warmedTitle && !warm && !warmPending) { warmedTitle = true; titleWarmFrame = drawnFrames; startWarm('title'); }
       // ...but a slow device must not sit at the title for it: after TITLE_WARM_MS the menu opens and the pass goes on
       // behind it (software GPU, 23 Dec: 192 classes held the menu for two minutes, 9.3.4's 41 for ten seconds)
       // (the city behind the menu comes first: no slices until everything in view is drawn)
       if (warm && !warmPending) titleWarmT0 ||= performance.now();
-      if (warm && !warmPending && !titleViewDrawn && builds.skipped === 0 && links.pending() === 0 && drawnFrames > titleWarmFrame + 1) { titleViewDrawn = true; loadReport.mark('title-view-drawn'); }
+      if (warm && !warmPending && !titleViewDrawn && builds.skipped === 0 && (builds.unready === 0 || performance.now() - titleWarmT0 > TITLE_VIEW_MS) && drawnFrames > titleWarmFrame + 1) { titleViewDrawn = true; loadReport.mark('title-view-drawn'); }
       if (near.ready === near.total && shadersReady && warmedTitle && !warmPending && (!warm || (titleWarmT0 && performance.now() - titleWarmT0 > TITLE_WARM_MS)) && frameCount > 3 && !titleReady) { titleReady = true; loadReport.mark('title-ready'); releaseAfterTitle(); console.info('[T74 load]\n' + loadReport.text()); void saves.latest().then((l) => ui.titleReady(l ? l.label : null)); }
     }
     guard.run('ui', () => ui.update(dt));
@@ -2055,7 +2066,8 @@ async function main() {
     // second warm pass on arrival (behind the UI veil): classes that stream in after the title (crowd, cast, traffic)
     if (!warmedArrival && (ui.state === 'cutscene' || ui.state === 'play') && warmHidden() && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
     // the player is reading the menu: warm the opening's classes now, and the card has that much less to do
-    else if (!warmedArrival && titleReady && ui.state === 'title' && castHeads && vehiclesWarmRegistered && gp && interiors && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
+    // (after the lead and the cast: its nine people took the processor from them, and the card waits for those two)
+    else if (!warmedArrival && titleReady && ui.state === 'title' && leadCompiled && castIn() && castHeads && vehiclesWarmRegistered && gp && interiors && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
     // a late pass runs only behind the card (title state), never on a visible play or cutscene frame (PERF 7dd141c1:
     // 0 warm-late links in play); a provider registered in play waits for the next card
     else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
@@ -2394,7 +2406,7 @@ async function main() {
       // cheaper than the arrival scene with the 9.4 heroes, so every slice read as expensive: 243 classes in 207 slices):
       // a plain frame (group hidden) before the first slice and after every 8th
       const baseFrame = !!warm && warm.frames > 0 && warmHidden() && warm.next < warm.set.count && (warm.baseMs === undefined || warm.sinceBase >= 8);
-      const w = warm && warm.frames > 0 && !baseFrame && (titleViewDrawn || warm.tag !== 'title') && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, linksBefore = links.pending(), r0 = performance.now();
+      const w = warm && warm.frames > 0 && !baseFrame && (titleViewDrawn || warm.tag !== 'title') && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
       if (w && idleSlice) w.n = 1;
       if (w) { w.group.visible = true; builds.watch = new Set(slice ? w.set.apply(w.next, w.next + w.n) : w.set.apply()); } else builds.watch = null;
       // PERF's rule (9.3): no warm slice on a visible play frame; a pass that does is named in the load report once.
@@ -2425,8 +2437,8 @@ async function main() {
             const ms = performance.now() - r0 - (w.baseMs ?? renderBaseMs); w.sinceBase++;
             // the slice is done once nothing of it was put off and its links are in and drawn. Moving on earlier left programs
             // linked but never drawn: their first draw (when the driver really compiles) came later, many at once
-            if (!builds.watchedSkipped && linksBefore === 0 && links.pending() === 0) { w.next += w.n; w.slices++; w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n; }
-          } else if (links.pending() > 0 || builds.watchedSkipped > 0) { /* the pass counts as drawn once its links are in (they run off the main thread) */ }
+            if (!builds.watchedSkipped && !builds.watchedWaiting) { w.next += w.n; w.slices++; w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n; }
+          } else if (builds.watchedWaiting > 0 || builds.watchedSkipped > 0) { /* the pass counts as drawn once its links are in (they run off the main thread) */ }
           else if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes in ${w.slices} slices (${links.stats.started} links off the main thread)`); w.done(); warm = null; }
         } else {
           const ms = performance.now() - r0;

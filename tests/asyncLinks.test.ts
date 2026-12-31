@@ -64,3 +64,17 @@ test('asyncLinks: all that was built from what a refused pipeline was built from
   } finally { console.warn = warn; }
   assert.deepEqual(gone, ['a0', 'twin0', 'unlinked', 'a1', 'twin1']);
 });
+
+test('asyncLinks: no more on their way than can be worked on; the next is the most wanted by then, compileAsync in the same line', async () => {
+  const begun: string[] = [], land = new Map<string, () => void>();
+  const backend = { isWebGPUBackend: true, createRenderPipeline(ro: { object: THREE.Object3D }, ps: Promise<unknown>[] | null) { begun.push(ro.object.name); ps?.push(new Promise<void>((r) => land.set(ro.object.name, r))); } };
+  const links = installAsyncLinks({ backend } as unknown as THREE.WebGPURenderer, 'scoped', 2), tick = () => new Promise((r) => setTimeout(r, 2));
+  const ro = (name: string, x: number, prio = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1)); o.name = name; o.position.x = x; o.geometry.computeBoundingSphere(); o.updateMatrixWorld(true); if (prio) o.userData.linkPriority = prio; return { object: o, pipeline: {} }; };
+  links.run(() => { for (const r of [ro('a', 10), ro('b', 20), ro('c', 30), ro('d', 40)]) backend.createRenderPipeline(r, null); }); links.run(() => undefined);
+  assert.deepEqual(begun, ['a', 'b']);
+  const mine: Promise<unknown>[] = []; let ready = false; backend.createRenderPipeline(ro('lead', 500, 3), mine); void Promise.all(mine).then(() => { ready = true; }); await tick(); // asked for last, outside a frame
+  assert.equal(begun.length, 2, 'full'); assert.equal(links.pending(), 5);
+  land.get('a')!(); await tick(); assert.deepEqual(begun, ['a', 'b', 'lead']); assert.equal(ready, false);
+  land.get('lead')!(); await tick(); assert.equal(ready, true); assert.deepEqual(begun, ['a', 'b', 'lead', 'c']);
+  land.get('b')!(); land.get('c')!(); await tick(); land.get('d')!(); await tick(); assert.equal(links.pending(), 0);
+});

@@ -1,0 +1,34 @@
+diff --git a/src/engine/renderer.ts b/src/engine/renderer.ts
+index 94b9877de..a7f850cd9 100644
+--- a/src/engine/renderer.ts
++++ b/src/engine/renderer.ts
+@@ -1,3 +1,17 @@
++import { DynamicLighting } from 'three/addons/lighting/DynamicLighting.js';
++// @ts-ignore measuring only
++import PointData from 'three/addons/tsl/lighting/data/PointLightDataNode.js';
++// @ts-ignore measuring only
++import SpotData from 'three/addons/tsl/lighting/data/SpotLightDataNode.js';
++import { uniformArray as packArray, renderGroup as packGroup } from 'three/tsl';
++class ColourRow extends THREE.Vector4 { override copy(c: any): this { return this.set(c.r, c.g, c.b, 0); } }
++/** measuring only: a light's values side by side in ONE uniform buffer instead of three or four */
++const pack = (C: any, lists: string[]) => { const old = C.prototype.setup; C.prototype.setup = function (b: unknown) {
++  if (!this.__packed) { this.__packed = true; const n = this.maxCount, K = lists.length, all: THREE.Vector4[] = []; this._colors = Array.from({ length: n }, () => new ColourRow());
++    for (let i = 0; i < n; i++) for (const l of lists) all.push(this['_' + l][i]);
++    const U: any = (packArray as any)(all, 'vec4').setGroup(packGroup); lists.forEach((l, k) => { this[l + 'Node'] = { element: (i: any) => { const e = U.element(i.mul(K).add(k)); return l === 'colors' ? e.xyz : e; } }; }); }
++  return old.call(this, b); }; };
++if (typeof location !== 'undefined' && /lights=loop/.test(location.search)) { pack(PointData, ['colors', 'positionsAndCutoff', 'decays']); pack(SpotData, ['colors', 'positionsAndCutoff', 'directionsAndDecay', 'cones']); }
+ import * as THREE from 'three/webgpu';
+ import { webgl2AfterLoss } from './graphicsLoss';
+ 
+@@ -33,6 +47,11 @@ export async function createRenderer(container: HTMLElement, pixelRatio: number,
+   const requiredLimits = forceWebGL ? {} : await adapterLimits();
+   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL, powerPreference: 'high-performance', trackTimestamp, requiredLimits });
+   await renderer.init();
++  { // only for measuring (never on the branch): which lights the materials are built with
++    const k = params.get('lights'), R = renderer as unknown as { lighting: { getNode(s: unknown): { setLights(l: unknown[]): unknown; __cut?: boolean } } };
++    if (k === 'loop') R.lighting = new DynamicLighting({ maxPointLights: 32, maxSpotLights: 32 }) as never;
++    else if (k) { const get = R.lighting.getNode; R.lighting.getNode = function (sc: unknown) { const n = get.call(this, sc); if (!n.__cut) { n.__cut = true; const set = n.setLights; n.setLights = function (l: unknown[]) { return set.call(this, (l as THREE.Light[]).filter((x) => { const small = (x as THREE.PointLight).isPointLight || (x as THREE.SpotLight).isSpotLight; if (!small) return true; if (k === 'none') return false; let at = ''; for (let q: THREE.Object3D | null = x; q; q = q.parent) at += q.name + ' '; (globalThis as Record<string, any>).__lights ??= {}; (globalThis as Record<string, any>).__lights[at || x.type] = ((globalThis as Record<string, any>).__lights[at || x.type] ?? 0) + 1; return !/lamp-spots|vehicle-lights/.test(at); })); }; } return n; }; }
++  }
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2) * pixelRatio);
+   renderer.setSize(window.innerWidth, window.innerHeight);
+   renderer.toneMapping = THREE.ACESFilmicToneMapping;

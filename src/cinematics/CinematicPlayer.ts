@@ -16,6 +16,8 @@
 import * as THREE from 'three/webgpu';
 import type { UiHost } from '../shared/uiHost';
 import { playedLines } from './playedLines';
+import { SkipHold } from './skipHold';
+import { Rehearsal, REHEARSED } from './rehearse';
 import { Timeline } from './Timeline';
 import type { Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
@@ -52,8 +54,7 @@ export class CinematicPlayer {
   private actors = new THREE.Group();
   private bodies = new Map<string, THREE.Group>();
   private fx = document.createElement('div');
-  private skipHeld = 0;
-  private lastSkipT = 0;
+  private skipKey = new SkipHold();
   private opts: PlayOptions = {};
   private lastLine = '';
   private cardEls: HTMLElement[] = [];
@@ -67,6 +68,13 @@ export class CinematicPlayer {
   /** Warm-up hold (oversight P1, m01_offer's grey start): the clock stays at 0 behind black until host.sceneReady(), then
    *  the picture fades in; performance.now() deadline while holding, 0 when done. */
   private warmUntil = 0;
+  private rehearsal: Rehearsal | null = null;
+  /** still behind black: the first picture is not ready (UI keeps its card up over it) */
+  get warming() { return this.playing && this.warmUntil > 0; }
+  get warmProgress() { return this.rehearsal?.progress ?? 0; }
+  /** the wait has been long enough for a key press to end it (UI's card says so and calls warmGo) */
+  get warmMayGo() { return this.warming && !!this.rehearsal?.mayGo; }
+  warmGo() { return !!this.rehearsal?.go(); }
   private warmFadeT = -1;
   private warmT0 = 0;
   private readySince = 0;
@@ -158,7 +166,7 @@ export class CinematicPlayer {
     this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n), (m) => !!this.host.sideComplete?.(m), (sp, tx, em) => this.host.voiceDuration?.(sp, tx, em), plays());
     this.tl = this.rebuild();
     if (!this.tl.shots.length) throw new Error(`cutscene ${id}: no shot plays in this state`);
-    this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '\u0000' /* not '': a scene that opens in silence kept the last scene's final line on screen */; this.voicedT = -1;
+    this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipKey.reset(); this.lastLine = '\u0000' /* not '': a scene that opens in silence kept the last scene's final line on screen */; this.voicedT = -1;
     if (this.host.camera) { this.cam = this.host.camera.acquire('cinematics'); this.restoreFov = this.cam.fov; }
     this.host.freezePlayer?.(true);
     this.host.playerVisible?.(false);
@@ -170,6 +178,8 @@ export class CinematicPlayer {
     // hold the first frame behind black until the world round the first camera is streamed and drawn (a scene that starts
     // straight after a load opened on several seconds of flat grey under live subtitles); paused plays (the rigs) skip it
     this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + 20000 : 0; this.warmFadeT = -1; this.warmT0 = performance.now(); this.readySince = 0;
+    const secs = REHEARSED[id.replace(/^cut\./, '')], H = this.host;
+    this.rehearsal = this.warmUntil && secs && !opts.startAt && H.viewMissing && H.drawnFrames ? new Rehearsal(secs, { missing: () => H.viewMissing!(), frames: () => H.drawnFrames!() }) : null;
     this.apply(0);
   }
 
@@ -260,13 +270,19 @@ export class CinematicPlayer {
     if (inp.pressed('pause')) this.setPaused(!this.paused);
     if (this.scene!.skippable !== false && !this.paused && !this.waiting) {
       // wall-clock, not frame dt: dt is clamped, so on a slow device a dt-based hold would take longer than a second
-      const holding = inp.isHeld('skip') || this.touchHold(), now = performance.now() / 1000, real = this.lastSkipT ? now - this.lastSkipT : 0; this.lastSkipT = now;
-      this.skipHeld = holding ? this.skipHeld + real : Math.max(0, this.skipHeld - real * 2);
-      (this.fx.querySelector('.cine-skip i') as HTMLElement).style.width = `${Math.min(1, this.skipHeld / 1) * 100}%`;
-      this.fx.classList.toggle('skipping', this.skipHeld > 0.05);
-      if (this.skipHeld >= 1) { this.skip(); return; }
+      const full = this.skipKey.update(inp.isHeld('skip') || this.touchHold(), performance.now() / 1000);
+      (this.fx.querySelector('.cine-skip i') as HTMLElement).style.width = `${Math.min(1, this.skipKey.held / 1) * 100}%`;
+      this.fx.classList.toggle('skipping', this.skipKey.held > 0.05);
+      if (full) { this.skip(); return; }
     }
     if (this.paused || this.waiting) return;
+    if (this.warmUntil && this.rehearsal) {
+      // through its first seconds, each stop drawn in full, before the first picture is shown (rehearse.ts)
+      const at = this.rehearsal.next(), was = this.t;
+      if (at !== null) { this.t = at; this.apply(0); this.t = was; return; }
+      const R = this.rehearsal; console.info(`[opening] ${R.stops.length} stops in ${R.frames} pictures, ${R.seconds.toFixed(1)} s${R.left.length ? `; went on without ${R.left.map((l) => `${l.at} s: ${l.missing.join(', ')}`).join(' | ')}` : ', all drawn'}`);
+      this.rehearsal = null; this.warmUntil = 0; this.warmFadeT = performance.now(); this.apply(0);
+    }
     if (this.warmUntil) {
       // the cast's materials are only submitted for compiling once the renderer first meets them, so 'nothing pending' at
       // the very start means nothing yet: hold at least 1.2 s, then need ready for 0.5 s straight, by the wall clock (frame
@@ -319,10 +335,10 @@ export class CinematicPlayer {
   /** Skip: to the next choice still to be made (a skipped scene asks it all the same), else to the end. */
   private skip() {
     if (!this.playing || !this.tl || this.waiting || this.scene?.skippable === false) return;
-    this.setPaused(false); this.skipHeld = 0;
+    this.setPaused(false); this.skipKey.reset();
     const tl = this.tl, i = this.askChoice ? tl.shots.findIndex((s, k) => s.waitFor === 'choice' && !!s.choices && !this.held.has(k)) : -1;
     if (i < 0) { this.stop(true); return; }
-    this.skipping = true; this.held.add(i); this.warmUntil = 0;
+    this.skipping = true; this.held.add(i); this.warmUntil = 0; this.rehearsal = null;
     const at = tl.shotStart[i] + Math.max(0, tl.shots[i].durationSec - 1e-3);
     for (const e of tl.eventsBetween(this.t, at)) if (e.kind === 'cue') this.commit(e.cue, e.data);
     this.seek(at); void this.ask(tl.shots[i].choices!);
