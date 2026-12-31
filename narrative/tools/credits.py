@@ -24,9 +24,8 @@ SECTIONS = [
  ("Characters", [
   L("Microsoft Rocketbox. Copyright (c) 2020 Microsoft. MIT License.", "Faces, clothes and movement", "https://github.com/microsoft/Microsoft-Rocketbox", "MIT"),
   L("ICT-FaceKit. Copyright (c) 2020 USC Institute for Creative Technologies. MIT License.", "Faces and expressions", "https://github.com/ICT-VGL/ICT-FaceKit", "MIT"),
-  L("MakeHuman system and community assets. CC0, except the two works named below.", "Bodies, clothes and hair", "http://www.makehumancommunity.org"),
+  L("MakeHuman system and community assets. CC0, except the work named below.", "Bodies, clothes and hair", "http://www.makehumancommunity.org"),
   L("\"Winter coat\" by punkduck. CC BY 3.0. Modified: refitted and recolored.", None, BY3, "CC BY 3.0"),
-  L("\"Elvs Male Shirt w/tie tucked1\" by Elvaerwyn, MakeHuman community asset 1799. CC BY. Modified: refitted, recolored and combined into the patrol uniform.", None, BY4, "CC BY"),
   L("Poly Haven fabric scans. CC0.", "Cloth"),
   L("The authors of these works do not endorse this game.", None, None, "CC BY")]),
  ("Movement", [
@@ -101,7 +100,7 @@ CLOSING = [
 ]
 # ------------------------------------------------------------------ the audit
 AUDIT = """
-characters | "Elvs Male Shirt w/tie tucked1" by Elvaerwyn (patrol uniform) | The author wrote "CC_by" with no version. Allowed for this one asset on 10 Dec. The old asset page no longer opens. | Keep a dated copy of the .mhclo header in docs/licenses, or replace the shirt with one of our own patterns (there are eleven now). Replacing it is the safe answer.
+characters | "Elvs Male Shirt w/tie tucked1" by Elvaerwyn (old patrol uniform) | Settled 30 Dec: the license named no version, so the shirt was taken out. In the characters, crowd and integration branches no garment comes from it (index.json read 31 Dec); police and guards wear our own. The credit line went with it. | Never release a build older than the crowd step (integration 4ce397cad): it still holds the shirt.
 characters, movement | 100STYLE (CC BY 4.0) and ACCAD (CC BY 3.0) walks in public/characters/moves.bin | They ship on the characters, crowd and movement branches. The credits screen names 100STYLE on one branch only and ACCAD on none; ASSETS.md still lists both as "approved to adopt". | Move both rows to "In use". UI: read content/credits.json. Do not release a build with moves.bin before the screen names them.
 engine | earcut (ISC) and meshoptimizer (MIT) | Both run in the game, but sit in devDependencies, so tools/ui/credits.ts leaves their notices out. | UI adds the two license texts to licences.json.
 interiors, exteriors | Liberation Sans Bold outlines in src/world/exteriors/glyphs.ts (OFL 1.1) | The letter shapes ship as code. The license text does not ship. | Add the OFL text with Liberation's copyright lines under public/fonts.
@@ -151,7 +150,7 @@ def main():
             if l.get("if") and l["if"] not in flags: err.append(f"{c['who']}: no flag {l['if']}")
             if len(l["text"]) > 170: err.append(f"{c['who']}: {len(l['text'])} characters")
     al = " ".join(l["text"] for _, s in SECTIONS for l in s)
-    for need in ("OpenStreetMap", "punkduck", "Elvaerwyn", "100STYLE", "ACCAD", "Microsoft", "USC Institute", "Binomial", "Dimforge", "GUST", "Kokoro", "do not endorse", "Modified"):
+    for need in ("OpenStreetMap", "punkduck", "100STYLE", "ACCAD", "Microsoft", "USC Institute", "Binomial", "Dimforge", "GUST", "Kokoro", "do not endorse", "Modified"):
         if need not in al: err.append(f"missing: {need}")
     for w, l in [*COVER, *LIBS.items()]:
         if not l.startswith("ours: ") and l not in al: err.append(f"covers {w}: no credit line says {l}")
