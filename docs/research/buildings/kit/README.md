@@ -13,7 +13,8 @@ The readings in `hand/` of December 31, 2026 were made by helpers from the tax p
 | bays, window | how many openings a floor on the street, and their kind: single, paired, triple, band (glass from side to side), arched, deck (open parking deck) |
 | windowSome | seen on some floors only: arched, bay window, wide, many panes |
 | second | second floor, where it differs: show window, blank, bay window |
-| wall, painted, color, shade | wall: brick, limestone (any pale or dark dressed stone), brownstone, terracotta, stucco, cast iron, concrete, glass, masonry (cannot be told). color: white, cream, buff, tan, light gray, mid gray, dark gray, blue-gray, black, red, red-brown, brown, green. shade alone when only light or dark is known |
+| wall, painted, color, shade | wall: brick, limestone (any pale or dark dressed stone), brownstone, terracotta, stucco, cast iron, concrete, glass, metal (ribbed sheets, by hand only), masonry (cannot be told). color: white, cream, buff, tan, light gray, mid gray, dark gray, blue-gray, black, red, red-brown, brown, green. shade alone when only light or dark is known |
+| colorFrom | "photograph of today": the old picture gave no color; never better than C |
 | crown, crownColor | bracketed cornice, plain cornice, plain parapet, shaped parapet, mansard |
 | heads | window heads: hood, arch, lintel |
 | fireEscape, stoop, airConditioners | true if named; null does not mean there was none |
@@ -25,4 +26,4 @@ The readings in `hand/` of December 31, 2026 were made by helpers from the tax p
 | grade, grades | A to E as in the records; for paint the color is never better than C |
 | assumed | names of the fields filled without evidence; empty here, for whoever fills them |
 
-Not read by the script, for hand files: `truckDoors` (number), `platform`, `hoist`, `coveredFront` ({kind, from, to}: years between which a screen came), `areaRailing`, `garden`, `stoopSteps`, `fence`.
+Not read by the script, for hand files: `truckDoors` (number), `platform`, `hoist`, `coveredFront` ({kind, from, to}: years between which a screen came), `areaRailing`, `garden`, `stoopSteps`, `fence`, `note` (free words).
