@@ -234,7 +234,7 @@ async function main() {
   const tier = pickTier({ url: params.get('quality'), preset: presetSetting, coarse, gatesFail: facts ? ultraGates(facts) : null, cached: facts && params.get('tierbench') !== '1' ? loadVerdict(tierKey) : null });
   if (params.get('tierbench') === '1' && tier.name === 'ultra') tier.bench = true; // ?tierbench=1: re-run the benchmark
   const quality = { ...PRESETS[tier.name] };
-  ROOM_PEOPLE.on = params.has('roomlight') ? params.get('roomlight') !== '0' : quality.name === 'low'; // people take their room's light; before any material is made
+  ROOM_PEOPLE.on = params.has('roomlight') && params.get('roomlight') !== '0'; // people take their room's light; before any material is made. Off until its cost on Low is measured clearly under 2 % (oversight, 31 Dec)
   evenRain.on = params.has('wetlite') ? params.get('wetlite') !== '0' : quality.name === 'low'; // before any material is made
   // 9.4 gate (Low textures): exteriors' facade sets, the PBR material sets (2D and MaterialLibrary arrays) and vegetation's
   // maps load their 512 files at 256 on Low; sign lettering stays 512 (set before any load starts)
