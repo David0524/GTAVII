@@ -17,3 +17,7 @@ for (const [name, want, role, seat, table] of [
   const s = build(want as never).slots.filter((q) => q.role === role && q.pose === 'sit'); assert.ok(s.length, `no ${role}`);
   for (const q of s) { assert.ok(q.sitting, `${q.id} not measured`); const h = q.sitting.top - q.sitting.floor, t = (q.sitting.table ?? 0) - q.sitting.floor; assert.ok(h >= seat[0] && h <= seat[1], `${q.id} seat ${h}`); assert.ok(t >= table[0] && t <= table[1], `${q.id} table ${t}`); }
 });
+test('a plate and a cup find room before every guest at the counter, apart from each other', () => {
+  const s = build(((u: { id: string }) => u.id === 'interior.herald_lunch_counter') as never).slots.filter((q) => q.role === 'customer_counter');
+  for (const q of s) { const p = q.sitting?.plate, c = q.sitting?.cup; assert.ok(p && c, `${q.id} has no place`); assert.ok(p[0] > 0.3 && p[0] < 0.65 && Math.abs(p[1]) < 0.2, `${q.id} plate ${p}`); assert.ok(Math.hypot(p[0] - c[0], p[1] - c[1]) > 0.19, `${q.id} cup in the plate`); }
+});

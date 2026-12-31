@@ -106,7 +106,10 @@ export interface SlotOut { id: string; role: string; x: number; y: number; z: nu
   seat?: number;
   /** sit, measured on the finished room (kit/seats.ts), all in the interior's own frame: the seat's real top, the floor under it, and the
    *  top of the counter, bar or table before the sitter (none within reach: absent). The hips go on `top`, whatever y and seat say */
-  sitting?: { top: number; floor: number; table?: number } }
+  sitting?: { top: number; floor: number; table?: number;
+    /** where there is room on that top for a plate (0.25 across) and a cup (0.15 with its saucer): [meters ahead of the root along yaw, meters to the
+     *  sitter's right]. Their undersides stand at `table`. Absent: the top is too narrow there or something of the room stands in the way */
+    plate?: [number, number]; cup?: [number, number] } }
 export type SlotOpts = Omit<SlotOut, 'id' | 'role' | 'x' | 'y' | 'z' | 'yaw'>;
 /** Gameplay/economy/time hooks. register/safe = robbery; burglary = apartment/office loot; stash = hidden storage;
  *  bed/wait = sleep or pass time; tv = playback surface; service = barber/tailor service point; deposit_box = bank. */
