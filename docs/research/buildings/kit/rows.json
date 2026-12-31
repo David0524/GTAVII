@@ -41198,6 +41198,8 @@
 "windows": "same",
 "words": "the same pale front; white painted bar front along the whole ground floor"
 },
+"bands": "dark line over the second floor",
+"trait": "rounded corner bay with a small roof, pale walls, white painted bar front",
 "material": "masonry",
 "grades": {
 "shape": "C",
@@ -41205,13 +41207,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"heads": "C"
 },
 "record": "780/1",
-"words": "eighthAvenue: Old corner house in cream masonry with a rounded corner bay, small single windows, a heavy dark cornice; white painted pub front. west30th: Long side with a row of windows on each floor. 1938: Same: pale stone-colored front with stone blocks at the windows, round corner bay, heavy dark cornice; a bar at the corner and an upright sign ROOMS.",
-"blank": [
-"heads"
-]
+"words": "eighthAvenue: Old corner house in cream masonry with a rounded corner bay, small single windows, a heavy dark cornice; white painted pub front. west30th: Long side with a row of windows on each floor. 1938: Same: pale stone-colored front with stone blocks at the windows, round corner bay, heavy dark cornice; a bar at the corner and an upright sign ROOMS."
 },
 {
 "id": 1735,
@@ -41231,6 +41231,7 @@
 "height": 17.4,
 "color": "dark gray",
 "shade": "dark",
+"trait": "very dark brick, even windows, strings of flags over the shop",
 "material": "brick",
 "grades": {
 "shape": "B",
@@ -41239,13 +41240,11 @@
 "color": "D",
 "crown": "B",
 "ground": "B",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "780/2",
-"words": "eighthAvenue: Dark brick tenement, four windows per floor, flat cornice, shops below. 1927: Same: a dark narrow house of five floors, a full floor or more above the houses beside it.",
-"blank": [
-"heads"
-]
+"words": "eighthAvenue: Dark brick tenement, four windows per floor, flat cornice, shops below. 1927: Same: a dark narrow house of five floors, a full floor or more above the houses beside it."
 },
 {
 "id": 1089,
@@ -41268,6 +41267,9 @@
 "height": 10.7,
 "color": "cream",
 "shade": "light",
+"fireAt": "2",
+"fireFlights": "parallel",
+"trait": "white painted, dark cornice, dark shop front",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -41275,7 +41277,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "780/5",
 "words": "west30th: Small pale painted house with a dark cornice, fire escape with stair across the middle, shop below."
@@ -41293,6 +41296,7 @@
 "bays": 1,
 "fire": "one",
 "crown": "parapet",
+"heads": "hood",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -41303,6 +41307,9 @@
 "height": 10.9,
 "color": "light gray",
 "shade": "light",
+"fireAt": "1",
+"bands": "row of pale panels under the top",
+"trait": "narrow shop loft, wide window in three parts, shield at the roof edge",
 "material": "limestone",
 "grades": {
 "shape": "C",
@@ -41310,13 +41317,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "780/6",
-"words": "west30th: Narrow front with a wide window on each upper floor, a paneled parapet, fire escape on the left.",
-"blank": [
-"heads"
-]
+"words": "west30th: Narrow front with a wide window on each upper floor, a paneled parapet, fire escape on the left."
 },
 {
 "id": 3918,
@@ -41337,6 +41342,7 @@
 "height": 9.8,
 "color": "tan",
 "shade": "middle",
+"trait": "two pale stone bands with one band of windows between, blue-white shop sign",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -41344,13 +41350,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "780/9",
-"words": "west30th: Low tan brick building: a ribbon of dark windows upstairs, a plain parapet, shop with a blue sign band.",
-"blank": [
-"heads"
-]
+"words": "west30th: Low tan brick building: a ribbon of dark windows upstairs, a plain parapet, shop with a blue sign band."
 },
 {
 "id": 1733,
@@ -41369,6 +41373,7 @@
 "height": 66.1,
 "color": "tan",
 "shade": "middle",
+"trait": "tower stepping back at the top, dark glazed base",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -41377,12 +41382,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "780/7",
 "words": "west30th: Fur district loft: a stone base of about three stories with large windows, tan-gray brick above with close vertical piers, stepped setbacks near the top with pointed pier ends.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -41405,6 +41410,8 @@
 "height": 69.0,
 "color": "tan",
 "shade": "middle",
+"bands": "white base of two floors with a comb-like top",
+"trait": "upright piers, blank dark side wall, stepped back top",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -41413,13 +41420,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "D"
+"ground": "D",
+"heads": "C"
 },
 "record": "780/10",
-"words": "west30th: Fur district loft: a stone base of about three stories with large windows, tan-gray brick above with close vertical piers, stepped setbacks near the top with pointed pier ends.",
-"blank": [
-"heads"
-]
+"words": "west30th: Fur district loft: a stone base of about three stories with large windows, tan-gray brick above with close vertical piers, stepped setbacks near the top with pointed pier ends."
 },
 {
 "id": 2337,
@@ -41438,6 +41443,8 @@
 "height": 60.6,
 "color": "tan",
 "shade": "middle",
+"bands": "pale ledge over the third floor",
+"trait": "upright piers in the middle, stone frame at the sides",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -41446,12 +41453,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "780/13",
 "words": "west30th: Fur district loft: a stone base of about three stories with large windows, tan-gray brick above with close vertical piers, stepped setbacks near the top with pointed pier ends.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -41472,6 +41479,9 @@
 "height": 44.2,
 "color": "tan",
 "shade": "middle",
+"doorAt": "pointed arch at the left",
+"fireFlights": "pale ledge over the second floor",
+"bands": "upright piers without a break",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -41480,12 +41490,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "780/15",
 "words": "west30th: Fur district loft: a stone base of about three stories with large windows, tan-gray brick above with close vertical piers, stepped setbacks near the top with pointed pier ends.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -41511,6 +41521,9 @@
 "height": 22.4,
 "color": "tan",
 "shade": "middle",
+"doorAt": "two side doors under small gables",
+"fireFlights": "white line over the ground floor",
+"bands": "pale brick, wide triple windows in the middle, white ground floor with a great flat arch and heads of stone",
 "material": "brick",
 "grades": {
 "shape": "B",
@@ -41518,7 +41531,8 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": "D"
+"ground": "D",
+"heads": "C"
 },
 "record": "780/17",
 "words": "west30th: Classical loft in tan brick and stone, three bays. Stone base with a wide flattened arch between two pedimented doors. Above, the middle bay is four stacked loggias with half columns; side windows with stone voussoirs, arched on floor 2. Stone parapet with a balustrade."
@@ -41541,6 +41555,14 @@
 "height": 66.8,
 "color": "brown",
 "shade": "dark",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same brick and stone base"
+},
+"bands": "two ledges over the base",
+"trait": "tan brick grid, base with tall stone pillars",
 "material": "cast iron",
 "grades": {
 "shape": "D",
@@ -41548,13 +41570,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"heads": "C"
 },
 "record": "780/36",
-"words": "seventhAvenue: Office block: three-story limestone base with pilasters and dark cast iron window frames with swags, a stone fourth floor, plain brown brick with paired windows to the 14th floor, stone piers on floors 15 and 16 forming the parapet, floor 17 set back.",
-"blank": [
-"heads"
-]
+"words": "seventhAvenue: Office block: three-story limestone base with pilasters and dark cast iron window frames with swags, a stone fourth floor, plain brown brick with paired windows to the 14th floor, stone piers on floors 15 and 16 forming the parapet, floor 17 set back."
 },
 {
 "id": 679,
@@ -41580,6 +41600,9 @@
 "height": 18.1,
 "color": "light gray",
 "shade": "light",
+"fireAt": "1",
+"fireFlights": "parallel",
+"trait": "pale narrow loft, wide window at the right, heavy bracketed cornice",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -41587,13 +41610,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "780/70",
-"words": "west31st: Small pale loft with wide windows, a fire escape on the western half, a decorated dark cornice, shops below.",
-"blank": [
-"heads"
-]
+"words": "west31st: Small pale loft with wide windows, a fire escape on the western half, a decorated dark cornice, shops below."
 },
 {
 "id": 2838,
@@ -41612,6 +41633,7 @@
 "height": 54.2,
 "color": "dark gray",
 "shade": "dark",
+"trait": "dark tower stepping back",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -41620,12 +41642,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "780/71",
 "words": "west31st: Tall dark brick tower with small windows and stepped setbacks; the front is in deep shadow.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -41651,6 +41673,13 @@
 "height": 7.9,
 "color": "tan",
 "shade": "middle",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same low front"
+},
+"trait": "low tan brick corner building with a band of windows",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -41658,13 +41687,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "780/73",
-"words": "eighthAvenue: Low tan brick corner building of two stories. west31st: Long low side with a band of windows upstairs.",
-"blank": [
-"heads"
-]
+"words": "eighthAvenue: Low tan brick corner building of two stories. west31st: Long low side with a band of windows upstairs."
 },
 {
 "id": 1452,
@@ -41677,6 +41704,7 @@
 "conf": "B",
 "bays": 2,
 "crown": "parapet",
+"heads": "arched",
 "shop": true,
 "window": "paired",
 "windowSome": [
@@ -41687,6 +41715,8 @@
 "color": "tan",
 "shade": "middle",
 "sideWall": "bare brick",
+"bands": "stone bands at every floor",
+"trait": "two bays, arches over the top floor, notched roof edge",
 "material": "brick",
 "grades": {
 "shape": "B",
@@ -41694,13 +41724,11 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"heads": "C"
 },
 "record": "780/75",
-"words": "eighthAvenue: Tan brick loft, two bays of paired windows, round arches on the top floor, a parapet with small finials, shop floors dark. 1923 and 1927: Same front to the detail: two round arches on top under a parapet with small finials, pairs of tall windows on floors 3 and 4, a broad glass front on floor 2, shop. Bare side wall to the north, high over its neighbor.",
-"blank": [
-"heads"
-]
+"words": "eighthAvenue: Tan brick loft, two bays of paired windows, round arches on the top floor, a parapet with small finials, shop floors dark. 1923 and 1927: Same front to the detail: two round arches on top under a parapet with small finials, pairs of tall windows on floors 3 and 4, a broad glass front on floor 2, shop. Bare side wall to the north, high over its neighbor."
 },
 {
 "id": 1454,
@@ -41714,7 +41742,7 @@
 "bays": 3,
 "crown": "bracket",
 "trim": "brown",
-"heads": "hood",
+"heads": "arched",
 "wide": true,
 "shop": true,
 "window": "arched",
@@ -41727,6 +41755,8 @@
 "height": 15.7,
 "color": "tan",
 "shade": "middle",
+"bands": "pale band over the second floor",
+"trait": "white painted rough stone, heavy arched heads, wide glazed second floor, striped awning",
 "material": "brick",
 "grades": {
 "shape": "B",
@@ -41735,7 +41765,8 @@
 "color": "C",
 "crown": "B",
 "ground": "B",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "780/76",
 "words": "eighthAvenue: Old house front, three bays: arched windows with hoods on floors 3 and 4, a wide band of dark windows on floor 2, cornice. Striped awning and Blarney Stone bar sign. 1923 and 1927: Same upper floors: three windows under arched hoods on floors 3 and 4, toothed cornice; floor 2 already one wide dark window band."
@@ -55249,6 +55280,14 @@
 "height": 87.8,
 "color": "tan",
 "shade": "middle",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same even windows"
+},
+"bands": "white band over the shops",
+"trait": "brick tower with even windows, twin side along W 30th",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -55257,13 +55296,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "806/1",
-"words": "seventhAvenue: Narrow tower of light gray-tan masonry with an even grid of windows, plain piers, setbacks near the top. A pale band over the shops at the corner. west30th: Long side continues the grid.",
-"blank": [
-"heads"
-]
+"words": "seventhAvenue: Narrow tower of light gray-tan masonry with an even grid of windows, plain piers, setbacks near the top. A pale band over the shops at the corner. west30th: Long side continues the grid."
 },
 {
 "id": 2070,
@@ -55286,6 +55323,7 @@
 "height": 14.2,
 "color": "brown",
 "shade": "dark",
+"trait": "dark front, two wide window groups a floor, light brick top edge, one long awning",
 "material": "metal",
 "grades": {
 "shape": "D",
@@ -55293,13 +55331,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "806/3",
 "words": "seventhAvenue: Four stories: a dark front with wide grouped windows on floors 2 to 4, a light brick parapet, a restaurant with a long awning sign, a vertical sign at the north end.",
-"blank": [
-"heads"
-],
 "pieces": [
 1744
 ]
@@ -55324,6 +55360,7 @@
 "ground": "shops",
 "color": "brown",
 "shade": "dark",
+"trait": "dark front, two wide window groups a floor, light brick top edge, one long awning",
 "material": "metal",
 "grades": {
 "shape": "D",
@@ -55331,13 +55368,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "806/3",
 "words": "seventhAvenue: Four stories: a dark front with wide grouped windows on floors 2 to 4, a light brick parapet, a restaurant with a long awning sign, a vertical sign at the north end.",
-"blank": [
-"heads"
-],
 "pieceOf": 2070
 },
 {
@@ -55359,6 +55394,8 @@
 "height": 46.6,
 "color": "tan",
 "shade": "middle",
+"bands": "ledge over the third floor",
+"trait": "upright piers without a break, stone frame at the base",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -55367,13 +55404,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "806/6",
-"words": "west30th: Loft: light stone base of two or three stories with tall piers, gray-tan brick above with grouped windows between continuous piers, plain top without setbacks.",
-"blank": [
-"heads"
-]
+"words": "west30th: Loft: light stone base of two or three stories with tall piers, gray-tan brick above with grouped windows between continuous piers, plain top without setbacks."
 },
 {
 "id": 2338,
@@ -55395,6 +55430,8 @@
 "color": "tan",
 "shade": "middle",
 "sideWall": "bare brick",
+"bands": "dark ledge over the second floor",
+"trait": "big free side wall in pale brick with patches and a few windows",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -55402,13 +55439,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "806/9",
-"words": "west30th: Loft twin in look to its neighbor: stone two-story base, brick piers and grouped windows, a large blank pale side wall with small windows to the west.",
-"blank": [
-"heads"
-]
+"words": "west30th: Loft twin in look to its neighbor: stone two-story base, brick piers and grouped windows, a large blank pale side wall with small windows to the west."
 },
 {
 "id": 920046,
@@ -55431,6 +55466,7 @@
 "ground": "shops",
 "color": "light gray",
 "shade": "light",
+"trait": "white frame, upper opening closed with ribbed metal, dark shop below",
 "material": "metal",
 "grades": {
 "shape": "C",
@@ -55438,13 +55474,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "806/12",
-"words": "west30th: Small modern-faced building: a pale frame around a wide ribbed metal panel upstairs and a dark glazed shop front.",
-"blank": [
-"heads"
-]
+"words": "west30th: Small modern-faced building: a pale frame around a wide ribbed metal panel upstairs and a dark glazed shop front."
 },
 {
 "id": 2896,
@@ -55465,6 +55499,7 @@
 "height": 15.2,
 "color": "light gray",
 "shade": "light",
+"trait": "long low front in white panels, one band of windows, row of glazed shops",
 "material": "limestone",
 "grades": {
 "shape": "C",
@@ -55472,13 +55507,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "806/13",
-"words": "west30th: Long low modern building in pale stone or metal panels: a continuous ribbon of dark windows upstairs under a deep blank parapet, glazed shop fronts below.",
-"blank": [
-"heads"
-]
+"words": "west30th: Long low modern building in pale stone or metal panels: a continuous ribbon of dark windows upstairs under a deep blank parapet, glazed shop fronts below."
 },
 {
 "id": 4341,
@@ -55501,6 +55534,8 @@
 "height": 49.7,
 "color": "tan",
 "shade": "middle",
+"bands": "ledge over the third floor",
+"trait": "even brick grid of windows, loading openings at the street",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -55508,13 +55543,11 @@
 "wall": "B",
 "color": "C",
 "crown": "C",
-"ground": "B"
+"ground": "B",
+"heads": "C"
 },
 "record": "806/26",
-"words": "west30th: Wide loft: two-story stone base with pilasters and three-window bays, brick above with pilaster forms framing recessed bays, rounded half columns and decorated spandrels at the top two floors. Arched main entrance at the east end, stone-framed freight entrance at the west.",
-"blank": [
-"heads"
-]
+"words": "west30th: Wide loft: two-story stone base with pilasters and three-window bays, brick above with pilaster forms framing recessed bays, rounded half columns and decorated spandrels at the top two floors. Arched main entrance at the east end, stone-framed freight entrance at the west."
 },
 {
 "id": 1000,
@@ -55529,6 +55562,7 @@
 "bays": 2,
 "crown": "plain",
 "trim": "dark",
+"heads": "hood",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -55536,6 +55570,8 @@
 "height": 23.4,
 "color": "light gray",
 "shade": "light",
+"bands": "heavy ledge over the second floor",
+"trait": "white front of eight floors, round ornament at the top corner",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -55544,13 +55580,11 @@
 "color": "C",
 "crown": "C",
 "ground": "D",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "806/54",
-"words": "west31st: Pale stone or brick loft, two sets of three windows: two-story base with a cornice, five plain floors, a cornice, then a top floor under a projecting cornice with a round ornament at one end.",
-"blank": [
-"heads"
-]
+"words": "west31st: Pale stone or brick loft, two sets of three windows: two-story base with a cornice, five plain floors, a cornice, then a top floor under a projecting cornice with a round ornament at one end."
 },
 {
 "id": 2821,
@@ -55575,6 +55609,8 @@
 "height": 74.9,
 "color": "tan",
 "shade": "middle",
+"bands": "dark ledge over the third floor",
+"trait": "pale brick side wall with rows of windows, dark lower part",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -55583,13 +55619,11 @@
 "wall": "C",
 "color": "B",
 "crown": "C",
-"ground": "B"
+"ground": "B",
+"heads": "C"
 },
 "record": "806/58",
-"words": "west30th, base: Three floors of limestone, six bays between plain narrow piers, a dark molded ledge over floor 3. Floors 2 and 3 of every bay: three windows, a wide one in the middle and a narrow one at each side, parted by slim beaded colonnettes; carved panels between the floors; a heavy sill under floor 2 with a row of small upright panels below it. Ground floor: shop windows with a high band of upright bars or balusters in dark metal or stone over them. In the third bay from the west a round arch with several moldings: the way into the arcade. west30th, above: Light tan, rough brick, nearly without ornament. Every bay three equal single windows with small dark sills, narrow brick between them, wider brick between the bays. At the tops of the setbacks a corbel of small running arches in pale stone, with thick rounded capitals or stubs standing up at the corners. setbacks: From the ninth floor on, several, so that towers stand at the corners (landmark report). west side: Bare same brick over the low neighbor, one column of windows near the street: three together on the lower floors, two together higher up, then single ones. west31st: The same design; in the 1980s photograph the base reads as two rows of wide window groups under a ledge, five to six rows of grouped windows above before the first step.",
-"blank": [
-"heads"
-]
+"words": "west30th, base: Three floors of limestone, six bays between plain narrow piers, a dark molded ledge over floor 3. Floors 2 and 3 of every bay: three windows, a wide one in the middle and a narrow one at each side, parted by slim beaded colonnettes; carved panels between the floors; a heavy sill under floor 2 with a row of small upright panels below it. Ground floor: shop windows with a high band of upright bars or balusters in dark metal or stone over them. In the third bay from the west a round arch with several moldings: the way into the arcade. west30th, above: Light tan, rough brick, nearly without ornament. Every bay three equal single windows with small dark sills, narrow brick between them, wider brick between the bays. At the tops of the setbacks a corbel of small running arches in pale stone, with thick rounded capitals or stubs standing up at the corners. setbacks: From the ninth floor on, several, so that towers stand at the corners (landmark report). west side: Bare same brick over the low neighbor, one column of windows near the street: three together on the lower floors, two together higher up, then single ones. west31st: The same design; in the 1980s photograph the base reads as two rows of wide window groups under a ledge, five to six rows of grouped windows above before the first step."
 },
 {
 "id": 808,
@@ -55610,6 +55644,7 @@
 "height": 14.2,
 "color": "light gray",
 "shade": "light",
+"trait": "pale concrete frame, five wide window groups, small posts along the roof edge",
 "material": "concrete",
 "grades": {
 "shape": "C",
@@ -55617,13 +55652,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "806/63",
-"words": "west31st: Plain concrete or light stone frame, five wide bays of metal factory windows on floors 2 to 4, flat parapet with small piers, shops below.",
-"blank": [
-"heads"
-]
+"words": "west31st: Plain concrete or light stone frame, five wide bays of metal factory windows on floors 2 to 4, flat parapet with small piers, shops below."
 },
 {
 "id": 2525,
@@ -55648,6 +55681,14 @@
 "height": 105.4,
 "color": "mid gray",
 "shade": "middle",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same brick and stone"
+},
+"bands": "ledges over the third floor and near the top",
+"trait": "hotel tower with rounded corners, pale stone base with arched windows",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -55657,7 +55698,8 @@
 "color": "B",
 "crown": "B",
 "ground": "B",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "806/76",
 "words": "seventhAvenue: Hotel in grayish-pink tan brick over a three-story pale stone base: shops, then tall round-arched windows, then small windows under square stone canopies at the corners. The shaft rises flush with vertical lines of patterned brick headers, arched corbel cornices, then setbacks with corner pavilions. west31st: Deep light courts above the base. base: Stone, three stories, big arches on floor 2.",
@@ -55685,6 +55727,13 @@
 "height": 23.5,
 "color": "white",
 "shade": "light",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the bands wrap the corner"
+},
+"trait": "white bands and dark window bands",
 "material": "concrete",
 "grades": {
 "shape": "C",
@@ -55692,13 +55741,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "806/34",
-"words": "sixthAvenue: Modern office building: four floors of dark glass in long strips between white bands that run round the corner without a break; low shop floor with a pale sign band. west30th: The same bands along the side street.",
-"blank": [
-"heads"
-]
+"words": "sixthAvenue: Modern office building: four floors of dark glass in long strips between white bands that run round the corner without a break; low shop floor with a pale sign band. west30th: The same bands along the side street."
 },
 {
 "id": 920138,
@@ -55720,6 +55767,7 @@
 "color": "tan",
 "shade": "middle",
 "sideWall": "bare brick",
+"trait": "tan brick with four upright ribs, pale two-story shop front, plain side wall over the parking lot",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -55727,13 +55775,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "806/50",
-"words": "west31st: Plain high tan-gray brick building, almost without windows on the side seen, a metal door front below.",
-"blank": [
-"heads"
-]
+"words": "west31st: Plain high tan-gray brick building, almost without windows on the side seen, a metal door front below."
 },
 {
 "id": 5163,
