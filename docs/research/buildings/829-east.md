@@ -52,6 +52,7 @@ Photographs looked at by: a helper; the research lead checked the corners, the w
 - 242 Fifth Avenue: The photograph shows 4 tall storeys; the game has 6 floors (19 m) and the tax lot today says 5. A 2013 filing raised it from 4 storeys, 70 ft, to 6 storeys, 87 ft.
 - 242 Fifth Avenue: 1980s sign: 'C. T. Han & Co.' (middle name uncertain).
 - 242 Fifth Avenue: Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven.
+- 242 Fifth Avenue: Cast iron front of 1885, painted pale gray-lilac before the restoration of 2013, scarred and boarded below.
 - 244 Fifth Avenue: Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven.
 - 246 Fifth Avenue (2 West 28th Street), SW corner of W 28th St: Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven.
 - 246 Fifth Avenue (2 West 28th Street), SW corner of W 28th St: The red brick to be seen today came out in a restoration after December 2013. Do not draw it red for 1974; that the cream paint was there in 1974 already is likely, not proven.

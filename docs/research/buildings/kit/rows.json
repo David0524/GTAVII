@@ -8058,7 +8058,7 @@
 "shaped": true,
 "material": "brick",
 "grades": {
-"shape": "C",
+"shape": "B",
 "window": "C",
 "wall": "B",
 "color": "C",
@@ -8066,7 +8066,7 @@
 "ground": "B"
 },
 "record": "857/7",
-"words": "Hotel front five windows wide: three-storey base of banded pale stone with round-arched openings, metal and glass canopy over the middle door, a balcony over it; shaft of dark RED brick with toothed white stone at both edges and round the single side windows, and two stacks of three-sided metal bay windows up the middle, joined under a dark metal cornice; above it a white floor of terra cotta with a round gable at each end.",
+"words": "Hotel front of four bays: three-storey base of banded pale stone with round-arched openings, metal and glass canopy over the middle door, a balcony over it; shaft of dark RED brick with toothed white stone at both edges and round the single side windows, and two stacks of three-sided metal bay windows up the middle, joined under a dark metal cornice; above it a white floor of terra cotta with a round gable at each end.",
 "blank": [
 "heads"
 ]

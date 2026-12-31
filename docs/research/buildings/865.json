@@ -182,11 +182,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2015/11/the-childs-restaurant-bldg-no-377-fifth.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "about 2015",
+    "shows": "whole front in color",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "1980s sign over the shop: not readable."
+   "1980s sign over the shop: not readable.",
+   "Flat limestone without a cornice, small carved panels between the floors; today's shop front is new, the first one of the 1920s long gone."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -783,12 +791,20 @@
     "date": "received March 1968, taken before",
     "shows": "beside No. 385, whole front",
     "rights": "NYPL; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2015/12/samuel-sasss-nos-381-and-383-fifth.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "1910s and about 2015",
+    "shows": "whole front",
+    "rights": "reference only"
    }
   ],
   "confidence": "B",
   "openQuestions": [
    "The record has two buildings (BIN 1080793 and 1080792) on this lot; the photograph shows one front with two equal bays.",
-   "1980s sign: partly readable, \"CHARLES ...\"."
+   "1980s sign: partly readable, \"CHARLES ...\".",
+   "The two lowest floors: Parisian shop fronts at first; at the left (No. 383, a restaurant chain) a flat plain modern front since 1940; the single dark front over both lower floors is recent: for 1974 draw two different shop fronts (year of the change not known)."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

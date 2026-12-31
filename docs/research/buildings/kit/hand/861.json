@@ -79,5 +79,20 @@
   "wall": "masonry",
   "grade.wall": "C",
   "readFrom": "tax photograph, about 1982-87"
+ },
+ "75": {
+  "window": "single",
+  "windowSome": [
+   "arched"
+  ],
+  "color": "cream",
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "ground": "shops",
+  "grade.window": "C",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.ground": "C",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  }
 }

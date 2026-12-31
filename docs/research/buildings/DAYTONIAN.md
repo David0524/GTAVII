@@ -13,26 +13,26 @@ The number in an address can be a house elsewhere on the same street (Third Aven
 | 170 Fifth Avenue | [1898 sohmer piano co building 170 fifth](https://daytoninmanhattan.blogspot.com/2011/06/1898-sohmer-piano-co-building-170-fifth.html) | read |
 | 175 Fifth Avenue | [the lost st germain hotel 175 fifth](https://daytoninmanhattan.blogspot.com/2023/05/the-lost-st-germain-hotel-175-fifth.html) |  |
 | 178 Fifth Avenue | [refined remnants at nos 178 180 fifth](https://daytoninmanhattan.blogspot.com/2013/07/refined-remnants-at-nos-178-180-fifth.html) |  |
-| 182 Fifth Avenue | [thomas r jacksons no 182 fifth avenue](https://daytoninmanhattan.blogspot.com/2015/11/thomas-r-jacksons-no-182-fifth-avenue.html) |  |
-| 208 Fifth Avenue | [the 1894 darling building 208 fifth](https://daytoninmanhattan.blogspot.com/2020/02/the-1894-darling-building-208-fifth.html) |  |
+| 182 Fifth Avenue | [thomas r jacksons no 182 fifth avenue](https://daytoninmanhattan.blogspot.com/2015/11/thomas-r-jacksons-no-182-fifth-avenue.html) | read |
+| 208 Fifth Avenue | [the 1894 darling building 208 fifth](https://daytoninmanhattan.blogspot.com/2020/02/the-1894-darling-building-208-fifth.html) | read |
 | 217 Fifth Avenue | [last window shopper no 217 fifth avenue](https://daytoninmanhattan.blogspot.com/2012/02/last-window-shopper-no-217-fifth-avenue.html) |  |
-| 222 Fifth Avenue | [the 1912 remodeling of no 222 fifth](https://daytoninmanhattan.blogspot.com/2014/02/the-1912-remodeling-of-no-222-fifth.html) |  |
-| 233 Fifth Avenue | [from mansion to sex museum 233 fifth](https://daytoninmanhattan.blogspot.com/2018/03/from-mansion-to-sex-museum-233-fifth.html) |  |
-| 242 Fifth Avenue | [the 1885 renovation of no 242 fifth](https://daytoninmanhattan.blogspot.com/2014/06/the-1885-renovation-of-no-242-fifth.html) |  |
+| 222 Fifth Avenue | [the 1912 remodeling of no 222 fifth](https://daytoninmanhattan.blogspot.com/2014/02/the-1912-remodeling-of-no-222-fifth.html) | read |
+| 233 Fifth Avenue | [from mansion to sex museum 233 fifth](https://daytoninmanhattan.blogspot.com/2018/03/from-mansion-to-sex-museum-233-fifth.html) | read |
+| 242 Fifth Avenue | [the 1885 renovation of no 242 fifth](https://daytoninmanhattan.blogspot.com/2014/06/the-1885-renovation-of-no-242-fifth.html) | read |
 | 246 Fifth Avenue | [john e terhunes no 246 fifth avenue](https://daytoninmanhattan.blogspot.com/2015/10/john-e-terhunes-no-246-fifth-avenue.html) | read |
 | 256 Fifth Avenue | [1893 moorish fantasy no 256 fifth](https://daytoninmanhattan.blogspot.com/2011/07/1893-moorish-fantasy-no-256-fifth.html) |  |
-| 261 Fifth Avenue | [buchman kahns 1929 art deco 261 fifth](https://daytoninmanhattan.blogspot.com/2020/06/buchman-kahns-1929-art-deco-261-fifth.html) |  |
+| 261 Fifth Avenue | [buchman kahns 1929 art deco 261 fifth](https://daytoninmanhattan.blogspot.com/2020/06/buchman-kahns-1929-art-deco-261-fifth.html) | read |
 | 264 Fifth Avenue | [remnants of elegance no 264 fifth avenue](https://daytoninmanhattan.blogspot.com/2014/07/remnants-of-elegance-no-264-fifth-avenue.html) | read |
 | 267 Fifth Avenue | [the lost calumet club no 267 fifth](https://daytoninmanhattan.blogspot.com/2014/06/the-lost-calumet-club-no-267-fifth.html) |  |
 | 267 Fifth Avenue | [the 1915 burton building 267 fifth](https://daytoninmanhattan.blogspot.com/2026/07/the-1915-burton-building-267-fifth.html) | read |
 | 307 Fifth Avenue | [overlooked art deco no 307 fifth avenue](https://daytoninmanhattan.blogspot.com/2015/09/overlooked-art-deco-no-307-fifth-avenue.html) | read |
-| 315 Fifth Avenue | [the rock building no 315 fifth avenue](https://daytoninmanhattan.blogspot.com/2014/12/the-rock-building-no-315-fifth-avenue.html) |  |
+| 315 Fifth Avenue | [the rock building no 315 fifth avenue](https://daytoninmanhattan.blogspot.com/2014/12/the-rock-building-no-315-fifth-avenue.html) | read |
 | 320 Fifth Avenue | [the 1905 reed barton bldg no 320 fifth](https://daytoninmanhattan.blogspot.com/2014/12/the-1905-reed-barton-bldg-no-320-fifth.html) |  |
 | 361 Fifth Avenue | [the b atlman co bldg no 361 fifth avenue](https://daytoninmanhattan.blogspot.com/2015/11/the-b-atlman-co-bldg-no-361-fifth-avenue.html) |  |
-| 377 Fifth Avenue | [the childs restaurant bldg no 377 fifth](https://daytoninmanhattan.blogspot.com/2015/11/the-childs-restaurant-bldg-no-377-fifth.html) |  |
-| 383 Fifth Avenue | [samuel sasss nos 381 and 383 fifth](https://daytoninmanhattan.blogspot.com/2015/12/samuel-sasss-nos-381-and-383-fifth.html) |  |
+| 377 Fifth Avenue | [the childs restaurant bldg no 377 fifth](https://daytoninmanhattan.blogspot.com/2015/11/the-childs-restaurant-bldg-no-377-fifth.html) | read |
+| 383 Fifth Avenue | [samuel sasss nos 381 and 383 fifth](https://daytoninmanhattan.blogspot.com/2015/12/samuel-sasss-nos-381-and-383-fifth.html) | read |
 | 401 Fifth Avenue | [1905 tiffany co building 401 fifth](https://daytoninmanhattan.blogspot.com/2010/09/1905-tiffany-co-building-401-fifth.html) |  |
-| 411 Fifth Avenue | [the unique 1915 no 411 fifth avenue](https://daytoninmanhattan.blogspot.com/2012/09/the-unique-1915-no-411-fifth-avenue.html) |  |
+| 411 Fifth Avenue | [the unique 1915 no 411 fifth avenue](https://daytoninmanhattan.blogspot.com/2012/09/the-unique-1915-no-411-fifth-avenue.html) | read |
 | 452 Fifth Avenue | [1902 knox hat buildling 452 fifth](https://daytoninmanhattan.blogspot.com/2010/10/1902-knox-hat-buildling-452-fifth.html) | read |
 | 501 Fifth Avenue | [the 1917 astor trust building 501 fifth](https://daytoninmanhattan.blogspot.com/2023/12/the-1917-astor-trust-building-501-fifth.html) | read |
 | 62 Madison Avenue | [the 1902 hotel brayton 62 madison avenue](https://daytoninmanhattan.blogspot.com/2018/03/the-1902-hotel-brayton-62-madison-avenue.html) | read |

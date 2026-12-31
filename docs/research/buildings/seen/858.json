@@ -377,7 +377,8 @@
    "builtSource": "landmark record (LPC)",
    "open": [
     "A tree hides part of the left side.",
-    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven.",
+    "Brick dark brown with thin upright ribs, small colored terra cotta pieces at the shop floor and top; little altered before 2008."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -385,7 +386,17 @@
     "date": "1928-29",
     "storeys": "26",
     "materials": "Steel frame with brick and polychromatic terra-cotta facing"
-   }
+   },
+   "extraPhotos": [
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2020/06/buchman-kahns-1929-art-deco-261-fifth.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "1929 and about 2019",
+     "shows": "both fronts, color",
+     "rights": "reference only"
+    }
+   ],
+   "name": "261 Fifth Avenue"
   },
   "7501": {
    "address": "31 East 28th Street",

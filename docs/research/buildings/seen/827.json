@@ -228,11 +228,21 @@
    "builtSource": "landmark building database (LPC)",
    "open": [
     "The record gives 8 storeys (30 m); the photograph shows 7, as does a 2011 filing.",
-    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven.",
+    "Yellow brick and terra cotta. The iron between the windows is painted blue-green today; dark red in the 1980s photograph, which is nearer to 1974."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf"
-   }
+   },
+   "extraPhotos": [
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2020/02/the-1894-darling-building-208-fifth.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "about 2014",
+     "shows": "front in color",
+     "rights": "reference only"
+    }
+   ]
   },
   "43": {
    "address": "210 Fifth Avenue",

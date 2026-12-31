@@ -1398,7 +1398,7 @@
    1368
   ],
   "address": "259-263 Fifth Avenue, SE corner of E 29th St",
-  "name": null,
+  "name": "261 Fifth Avenue",
   "built": "1928-1929",
   "builtSource": "landmark record (LPC)",
   "demolished": null,
@@ -1425,12 +1425,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2020/06/buchman-kahns-1929-art-deco-261-fifth.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "1929 and about 2019",
+    "shows": "both fronts, color",
+    "rights": "reference only"
    }
   ],
   "confidence": "B",
   "openQuestions": [
    "A tree hides part of the left side.",
-   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven.",
+   "Brick dark brown with thin upright ribs, small colored terra cotta pieces at the shop floor and top; little altered before 2008."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

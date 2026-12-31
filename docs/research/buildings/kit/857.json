@@ -33,6 +33,7 @@
   "front": "Brownish corner house, 3 bays on Fifth: the second and third floors form one composition with a large round-arched window in the middle third-floor bay, narrow openings beside it and reddish trim; band cornice, then two floors of single windows in grayer masonry and a flat cornice. Dark shop front.",
   "newestPicture": 1987,
   "pictures": [
+   1908,
    1982,
    1987
   ],
@@ -225,7 +226,7 @@
   "stepsBack": null,
   "ground": "lobby",
   "sideWall": null,
-  "front": "Hotel front five windows wide: three-storey base of banded pale stone with round-arched openings, metal and glass canopy over the middle door, a balcony over it; shaft of dark RED brick with toothed white stone at both edges and round the single side windows, and two stacks of three-sided metal bay windows up the middle, joined under a dark metal cornice; above it a white floor of terra cotta with a round gable at each end.",
+  "front": "Hotel front of four bays: three-storey base of banded pale stone with round-arched openings, metal and glass canopy over the middle door, a balcony over it; shaft of dark RED brick with toothed white stone at both edges and round the single side windows, and two stacks of three-sided metal bay windows up the middle, joined under a dark metal cornice; above it a white floor of terra cotta with a round gable at each end.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -233,7 +234,7 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": "C",
+   "shape": "B",
    "window": "C",
    "wall": "B",
    "color": "C",

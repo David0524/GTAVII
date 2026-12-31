@@ -523,12 +523,23 @@
    "address": "315 Fifth Avenue, SE corner of E 32nd St",
    "storeys": "11 (records); about 11 counted",
    "use": "offices, shops below",
-   "front": "Narrow dark masonry tower, 3 windows per floor on the front seen, over a banded stone base; a decorated top storey with a cornice.",
+   "front": "PALE cream-gray stone and terra cotta corner loft, narrow on Fifth Avenue (three windows), long on E 32nd St: a three-storey base of tall arched bays between banded piers, dark iron frames with gold-colored ropework in the windows; plain even floors of single windows between flat piers; a rich top of two floors with garlands and paired windows under a wide dark cornice.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "open": [
-    "Very dark picture: color and ornament not certain."
-   ]
+    "Very dark picture: color and ornament not certain.",
+    "Read as dark from the 1980s photograph: soot and shade. The stone is pale; dirt in 1974 likely, how much not known."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2014/12/the-rock-building-no-315-fifth-avenue.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "about 2014",
+     "shows": "both fronts in color, a window frame close",
+     "rights": "reference only"
+    }
+   ],
+   "name": "The Rock Building"
   },
   "76": {
    "address": "313 Fifth Avenue",
