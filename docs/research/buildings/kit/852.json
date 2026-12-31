@@ -1,0 +1,46 @@
+{
+ "1": {
+  "ids": [
+   546
+  ],
+  "record": "852",
+  "address": "2 Madison Avenue (Madison Square Park, Madison Avenue side)",
+  "covers": null,
+  "kind": "house",
+  "storeys": 1,
+  "height": 5,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": null,
+  "newestPicture": null,
+  "pictures": null,
+  "grade": "D",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ }
+}

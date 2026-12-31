@@ -1,0 +1,1916 @@
+{
+ "1": {
+  "ids": [
+   4152,
+   4153
+  ],
+  "record": "995",
+  "address": "1475 Broadway (One Times Square)",
+  "covers": null,
+  "kind": "house",
+  "storeys": 22,
+  "height": 102.7,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Only the street level is visible: light stone piers, shop windows with posters.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "5": {
+  "ids": [
+   3910
+  ],
+  "record": "995",
+  "address": "1472-1480 Broadway, NE corner of W 42nd St",
+  "covers": {
+   "sharedWith": [
+    "995/57"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 12,
+  "height": null,
+  "bays": 2,
+  "window": "triple",
+  "windowSome": [
+   "arched",
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Dark red-brown brick with a rounded corner of two window bays: shops with signs, a floor of travel agents and offices behind large panes, a dark ledge, one floor of wide windows, then nine floors of brick piers with wide three-part windows and carved metal panels between, a light terracotta floor of columns, a top floor of low arched windows, a balustrade with tall upright posts.",
+  "newestPicture": 1987,
+  "pictures": [
+   1968,
+   1982,
+   1987
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "B",
+   "crown": null,
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "12": {
+  "ids": [
+   3911
+  ],
+  "record": "995",
+  "address": "145 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/13",
+    "995/14",
+    "995/15",
+    "995/52"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Upper storeys covered by a dark metal grid screen, wide window below it, large signs, sign frame on the roof.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "13": {
+  "ids": [
+   3911
+  ],
+  "record": "995",
+  "address": "143 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/12",
+    "995/14",
+    "995/15",
+    "995/52"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Front of plain light stone slabs without windows, one small opening; shop front with a long sign.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "14": {
+  "ids": [
+   3911
+  ],
+  "record": "995",
+  "address": "141 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/12",
+    "995/13",
+    "995/15",
+    "995/52"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": 1,
+  "window": "triple",
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Narrow light loft front: one wide three-part window per storey between slim piers, stepped parapet; long shop sign.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": null,
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "15": {
+  "ids": [
+   1163,
+   3911
+  ],
+  "record": "995",
+  "address": "135-139 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/12",
+    "995/13",
+    "995/14",
+    "995/17",
+    "995/48",
+    "995/52"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "glass",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "Two tall storeys: the upper wall one blank panel of dark gray slabs in a red frame, for giant letters; all glass below with a canopy.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "17": {
+  "ids": [
+   1164,
+   1163
+  ],
+  "record": "995",
+  "address": "133 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/15",
+    "995/18",
+    "995/19",
+    "995/20",
+    "995/21",
+    "995/45",
+    "995/48"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Low front covered with dark flat panels and one vertical sign, a small stone balustrade above, an old curved roof behind it.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "18": {
+  "ids": [
+   1164
+  ],
+  "record": "995",
+  "address": "131 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/17",
+    "995/19",
+    "995/20",
+    "995/21",
+    "995/45",
+    "995/48"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "glass",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Blank front of light vertical panels with giant letters, all glass below.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "19": {
+  "ids": [
+   1164
+  ],
+  "record": "995",
+  "address": "129 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/17",
+    "995/18",
+    "995/20",
+    "995/21",
+    "995/45",
+    "995/48"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "glass",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Blank light front with one sign and a dark cornice strip, all glass below.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "20": {
+  "ids": [
+   1164
+  ],
+  "record": "995",
+  "address": "125-127 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/17",
+    "995/18",
+    "995/19",
+    "995/21",
+    "995/45",
+    "995/48"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 3,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Old brick front with one great round arch of light stone voussoirs over almost its whole width, brick gable above; large shop signs across the arch.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "21": {
+  "ids": [
+   1165,
+   1164
+  ],
+  "record": "995",
+  "address": "123 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/17",
+    "995/18",
+    "995/19",
+    "995/20",
+    "995/22",
+    "995/23",
+    "995/45",
+    "995/48"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Front of dark square tiles without windows with one round white sign, glass below.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "22": {
+  "ids": [
+   1165
+  ],
+  "record": "995",
+  "address": "121 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/21",
+    "995/23"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "White blank sign wall between tall light piers, open shop below.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "23": {
+  "ids": [
+   1165,
+   1166
+  ],
+  "record": "995",
+  "address": "119 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/21",
+    "995/22",
+    "995/24",
+    "995/25",
+    "995/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 3,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Light limestone front in 1930s style: fluted piers beside one tall carved panel, plain walls; big signs over the ground floor.",
+  "newestPicture": 1987,
+  "pictures": [
+   1934,
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "24": {
+  "ids": [
+   1166
+  ],
+  "record": "995",
+  "address": "117 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/23",
+    "995/25",
+    "995/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": 3,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": "bracketed cornice",
+  "crownColor": "light",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Old dark brick house, three windows a storey with light quoins, heavy dark cornice; two lower storeys rebuilt as shop.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "25": {
+  "ids": [
+   1166,
+   1167
+  ],
+  "record": "995",
+  "address": "115 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/23",
+    "995/24",
+    "995/26",
+    "995/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Light stone frame around one tall metal window field three storeys high; wide window over the shop. In 1934 the stone reads very light against its brick neighbours and a clock hung out over the sidewalk in front.",
+  "newestPicture": 1987,
+  "pictures": [
+   1934,
+   1982,
+   1987
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": null,
+   "crown": null,
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "26": {
+  "ids": [
+   1167
+  ],
+  "record": "995",
+  "address": "113 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/25",
+    "995/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 20,
+  "height": 65,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": "bare brick",
+  "front": "Needle-thin tower, hardly more than 8 m wide: dark brick, flat blank side walls standing free above its low neighbors, small stepped top; signs at street level. In 1934 an ornamental band and a balustrade crossed the lower storeys.",
+  "newestPicture": 1987,
+  "pictures": [
+   1934,
+   1982,
+   1987
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": null,
+   "crown": "B",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "27": {
+  "ids": [
+   1168
+  ],
+  "record": "995",
+  "address": "111 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/137",
+    "995/28",
+    "995/34#1",
+    "995/34#2",
+    "995/37",
+    "995/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": 3,
+  "window": null,
+  "windowSome": null,
+  "second": "show window",
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Tan brick, three windows a storey, no cornice; second storey all glass; shop signs.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "28": {
+  "ids": [
+   1168
+  ],
+  "record": "995",
+  "address": "109 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/137",
+    "995/27",
+    "995/34#1",
+    "995/34#2",
+    "995/37",
+    "995/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": 3,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "mid gray",
+  "shade": "middle",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Gray painted brick, three windows a storey in the two top floors, wide loft window with a curved dark cornice under them, more glass and signs below.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "29": {
+  "ids": [
+   1169,
+   1170
+  ],
+  "record": "995",
+  "address": "101-103 West 42nd Street, NW corner of Sixth Ave",
+  "covers": {
+   "sharedWith": [
+    "995/130",
+    "995/131",
+    "995/33",
+    "995/34#1",
+    "995/35",
+    "995/36"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": true,
+  "color": null,
+  "shade": null,
+  "crown": "plain cornice",
+  "crownColor": "light",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Old corner house in dark paint, wide dark metal windows between light piers, dark cornice; signs in a band over the shops.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "33": {
+  "ids": [
+   1170
+  ],
+  "record": "995",
+  "address": "1111 Avenue of the Americas",
+  "covers": {
+   "sharedWith": [
+    "995/130",
+    "995/131",
+    "995/29",
+    "995/35"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 3,
+  "height": null,
+  "bays": 1,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": "light",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Small old house: light stone cornice with a balustrade and a chimney on top, one wide upper window (boarded in the 1980s), dark shop front; subway entrance in front.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "34#1": {
+  "ids": [
+   1169,
+   1168
+  ],
+  "record": "995",
+  "address": "1113-1115 Avenue of the Americas",
+  "covers": {
+   "sharedWith": [
+    "995/137",
+    "995/27",
+    "995/28",
+    "995/29",
+    "995/34#2",
+    "995/35",
+    "995/36",
+    "995/37",
+    "995/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": 1,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Two storeys of plain dark gray with one wide window; long curved awning.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "34#2": {
+  "ids": [
+   1168
+  ],
+  "record": "995",
+  "address": "West 43rd Street, just west of the corner of Avenue of the Americas (number not known)",
+  "covers": {
+   "sharedWith": [
+    "995/137",
+    "995/27",
+    "995/28",
+    "995/34#1",
+    "995/37",
+    "995/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": null,
+  "newestPicture": null,
+  "pictures": null,
+  "grade": "D",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "35": {
+  "ids": [
+   1169,
+   1170
+  ],
+  "record": "995",
+  "address": "1117 Avenue of the Americas",
+  "covers": {
+   "sharedWith": [
+    "995/130",
+    "995/131",
+    "995/29",
+    "995/33",
+    "995/34#1",
+    "995/36"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "bay window"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": true,
+  "color": "white",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "White painted old house: three windows with projecting heads on the top storey, curved bay window of wood and glass below, dark shop front.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "36": {
+  "ids": [
+   1169
+  ],
+  "record": "995",
+  "address": "1119-1121 Avenue of the Americas, SW corner of W 43rd St",
+  "covers": {
+   "sharedWith": [
+    "995/29",
+    "995/34#1",
+    "995/35"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": "band",
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Plain modern corner of white stone or brick, three storeys of continuous window bands, dark shop fronts.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "37": {
+  "ids": [
+   1168
+  ],
+  "record": "995",
+  "address": "106 West 43rd Street",
+  "covers": {
+   "sharedWith": [
+    "995/137",
+    "995/27",
+    "995/28",
+    "995/34#1",
+    "995/34#2",
+    "995/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Small ornate front of light stone: three round-arched windows between columns, cornice with a balustrade and urns, shop below.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "38": {
+  "ids": [
+   1166,
+   1168,
+   1167
+  ],
+  "record": "995",
+  "address": "108-116 West 43rd Street",
+  "covers": {
+   "sharedWith": [
+    "995/137",
+    "995/23",
+    "995/24",
+    "995/25",
+    "995/26",
+    "995/27",
+    "995/28",
+    "995/34#1",
+    "995/34#2",
+    "995/37"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 12,
+  "height": 56.4,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": null,
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": "sign painted on it",
+  "front": "Dark brick block of about twelve storeys with close rows of windows; its blank side wall carries one tall painted sign with many lines.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "45": {
+  "ids": [
+   1164
+  ],
+  "record": "995",
+  "address": "124-130 West 43rd Street",
+  "covers": {
+   "sharedWith": [
+    "995/17",
+    "995/18",
+    "995/19",
+    "995/20",
+    "995/21",
+    "995/48"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "own model",
+  "storeys": 3,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Neo-Georgian: dark red brick and white terracotta; five tall arched windows with white keystones, pilasters, a long white entablature with small pediments at both ends, urns on white pedestals over the ground floor, white ground floor with a marquee.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "48": {
+  "ids": [
+   1163,
+   1164
+  ],
+  "record": "995",
+  "address": "132-136 West 43rd Street",
+  "covers": {
+   "sharedWith": [
+    "995/15",
+    "995/17",
+    "995/18",
+    "995/19",
+    "995/20",
+    "995/21",
+    "995/45"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 10,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": "bare brick",
+  "front": "Dark loft block, plain brick side wall with scattered small windows above its lower neighbor.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "52": {
+  "ids": [
+   3911
+  ],
+  "record": "995",
+  "address": "138-142 West 43rd Street",
+  "covers": {
+   "sharedWith": [
+    "995/12",
+    "995/13",
+    "995/14",
+    "995/15"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Modern front: four storeys of glass between slim white vertical fins, white frame.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "57": {
+  "ids": [
+   3910
+  ],
+  "record": "995",
+  "address": "1482-1490 Broadway, SE corner of W 43rd St",
+  "covers": {
+   "sharedWith": [
+    "995/5"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Two low storeys of shops carrying a very tall, dark advertising structure over the corner, with one giant picture sign and a steel frame on top.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "130": {
+  "ids": [
+   1170
+  ],
+  "record": "995",
+  "address": "105 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/131",
+    "995/29",
+    "995/33",
+    "995/35"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Dark front with wide windows in metal frames between slim stone piers, dark cornice; big slanting shop awning.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "131": {
+  "ids": [
+   1170
+  ],
+  "record": "995",
+  "address": "107 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "995/130",
+    "995/29",
+    "995/33",
+    "995/35"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched",
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Brick, two top floors with arched window heads, wide loft window with a curved cornice below them; red shop sign.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "137": {
+  "ids": [
+   1168
+  ],
+  "record": "995",
+  "address": "104 West 43rd Street",
+  "covers": {
+   "sharedWith": [
+    "995/27",
+    "995/28",
+    "995/34#1",
+    "995/34#2",
+    "995/37",
+    "995/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": 3,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "plain cornice",
+  "crownColor": "light",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Narrow old brick house, three windows a storey with light heads, dark cornice; two shop fronts.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ }
+}

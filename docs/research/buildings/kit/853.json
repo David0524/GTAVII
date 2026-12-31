@@ -1,0 +1,111 @@
+{
+ "1": {
+  "ids": [
+   4217,
+   4218,
+   4219,
+   4216,
+   4211,
+   4214,
+   4212,
+   4215
+  ],
+  "record": "853",
+  "address": "1 Madison Avenue, SE corner of E 24th St (tower)",
+  "covers": null,
+  "kind": "house",
+  "storeys": 50,
+  "height": 213.4,
+  "bays": 3,
+  "window": "triple",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": null,
+  "sideWall": null,
+  "front": "Smooth ashlar limestone since 1960-1964, nearly all old ornament gone. Two-storey base: light gray polished granite plinth 5 ft high, three tall plate glass show windows on Madison in stainless steel; on E 24th a granite door frame between two of them. Shaft: three bays of triple windows between plain corners, reflecting single panes in stainless steel frames, projecting sills only every second storey. Four clocks over the 25th to 27th storeys: dials almost 27 ft wide, white and turquoise mosaic, copper-edged numbers 4 ft high, marble wreaths and shells around them (the only old ornament left). Three-storey arcade of five plain arches a side, set-back block, marble pyramid with a raised lattice and rows of hooded dormers, viewing platform, octagonal cupola with angled columns, dome and top in gold anodized aluminum, lantern 700 ft above the sidewalk.",
+  "newestPicture": 1989,
+  "pictures": [
+   1976,
+   1982,
+   1987,
+   1989
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": "A",
+   "window": "A",
+   "wall": "A",
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "2": {
+  "ids": [
+   4651,
+   4652,
+   4657
+  ],
+  "record": "853",
+  "address": "1 Madison Avenue, E 23rd to E 24th St (home office)",
+  "covers": null,
+  "kind": "house",
+  "storeys": 14,
+  "height": 45.7,
+  "bays": null,
+  "window": "single",
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "light gray",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": null,
+  "sideWall": null,
+  "front": "Smooth light gray stone in large slabs, some slabs a shade darker. Windows in upright strips: two or three narrow panes wide, with ribbed metal panels between the floors, running unbroken to about the 9th storey; wide plain wall between them. Three steps back near the top, each plain, with single windows of two or three panes, rounded or cut inner corners. On the roof a large plain windowless box that juts out over a dark recessed strip.",
+  "newestPicture": 1989,
+  "pictures": [
+   1976,
+   1982,
+   1987,
+   1989
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ }
+}

@@ -1,0 +1,905 @@
+{
+ "7": {
+  "ids": [
+   2447
+  ],
+  "record": "836",
+  "address": "43-45 West 34th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 12,
+  "height": 49.6,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": "blank",
+  "wall": "limestone",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Cream-white stone or terracotta tower, windows single in the end bays and grouped in the middle; plain base with a wide window group on the second floor under a low pediment-shaped shop sign; band courses above the base and near the top, a balcony-like projecting band below the upper floors, small cornice with a row of little ornaments.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "9": {
+  "ids": [
+   2716
+  ],
+  "record": "836",
+  "address": "41 West 34th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 6,
+  "height": 30.5,
+  "bays": null,
+  "window": "band",
+  "windowSome": null,
+  "second": null,
+  "wall": "glass",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Narrow front: a cream frame around a tall dark glass and metal panel with three window bands; below it a dark blank two-storey-high facing and a shop front with a gray awning.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "10": {
+  "ids": [
+   2871,
+   1528,
+   1618
+  ],
+  "record": "836",
+  "address": "31 West 34th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 11,
+  "height": 45.2,
+  "bays": 3,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "masonry",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Wide pale tan masonry front (it looked dark only because the sun falls along it): broad piers dividing bays of three windows each, at least three such bays; spandrel bands between floors; deep projecting cornice on brackets over a richly treated top floor; two-storey base with large gray sign panels and shop fronts.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "15": {
+  "ids": [
+   626
+  ],
+  "record": "836",
+  "address": "29 West 34th Street",
+  "covers": {
+   "sharedWith": [
+    "836/16"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 12,
+  "height": 45.7,
+  "bays": 3,
+  "window": "single",
+  "windowSome": null,
+  "second": null,
+  "wall": "masonry",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": "bare brick",
+  "front": "Very narrow, tall light masonry front, 3 windows per floor on eight floors between a two-floor dark top with a projecting cornice and two dark lower floors with signs and shop front; long plain light side wall showing above the lower neighbor to the east.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "16": {
+  "ids": [
+   626,
+   112
+  ],
+  "record": "836",
+  "address": "25-27 West 34th Street",
+  "covers": {
+   "sharedWith": [
+    "836/15",
+    "836/18"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": 19.8,
+  "bays": 6,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": "blank",
+  "wall": "masonry",
+  "painted": null,
+  "color": "light gray",
+  "shade": "light",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Light gray-tan masonry, 6 bays: three upper floors of windows between slim piers with paneled spandrels under a plain attic wall with a low shaped parapet; the second floor faced over with sign panels around a wide window; shop fronts with a rounded canopy.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "18": {
+  "ids": [
+   112
+  ],
+  "record": "836",
+  "address": "21-23 West 34th Street",
+  "covers": {
+   "sharedWith": [
+    "836/16"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": 18.9,
+  "bays": 3,
+  "window": null,
+  "windowSome": null,
+  "second": "blank",
+  "wall": null,
+  "painted": null,
+  "color": "black",
+  "shade": "dark",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Dark, soot-black front of 3 bays between strong vertical piers, two or three upper floors and a heavy cornice; the second floor wholly covered by large red and white advertising signs; shop fronts below.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": null,
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "20": {
+  "ids": [
+   977
+  ],
+  "record": "836",
+  "address": "17-19 West 34th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 14,
+  "height": 55.8,
+  "bays": null,
+  "window": "paired",
+  "windowSome": null,
+  "second": null,
+  "wall": "masonry",
+  "painted": null,
+  "color": "light gray",
+  "shade": "light",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Tall light gray masonry block with a regular grid of single and paired windows, a band course above the lower floors, flat top; base with a wide shop front and a large script sign; long side wall with a few windows to the west.",
+  "newestPicture": 1987,
+  "pictures": [
+   1930,
+   1982,
+   1987
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": "B",
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "25": {
+  "ids": [
+   2241
+  ],
+  "record": "836",
+  "address": "11 West 34th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 6,
+  "height": 22.8,
+  "bays": 1,
+  "window": "band",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Narrow light stone front, 1 broad bay: ground-floor shop with a white sign; a wide glazed second floor under a small balustrade; above it a tall arched blank stone panel with one tall narrow dark window strip; top floor of 3 small square windows under a projecting cornice.",
+  "newestPicture": 1987,
+  "pictures": [
+   1930,
+   1982,
+   1987
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": null,
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "26": {
+  "ids": [
+   1130
+  ],
+  "record": "836",
+  "address": "7 West 34th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 12,
+  "height": 47.2,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "masonry",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Very wide dark masonry front with a close grid of windows, a thin band course at each floor and a deep projecting cornice; the lowest two to three storeys covered by a long blank gray-brown panel facing over the shop fronts. About seventeen windows wide; light stone, dark in the 1980s picture only from shade.",
+  "newestPicture": 1987,
+  "pictures": [
+   1930,
+   1982,
+   1987
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": null,
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "33": {
+  "ids": [
+   616
+  ],
+  "record": "836",
+  "address": "1 West 34th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 12,
+  "height": 47.3,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "glass",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Glass and metal curtain front with many thin, close vertical mullions over dark windows and narrow spandrels, flat top without cornice; dark shop front with a wide sign band.",
+  "newestPicture": 1987,
+  "pictures": [
+   1930,
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "35": {
+  "ids": [
+   514
+  ],
+  "record": "836",
+  "address": "358-362 Fifth Avenue, NW corner of W 34th St",
+  "covers": null,
+  "kind": "house",
+  "storeys": 13,
+  "height": 58.2,
+  "bays": 6,
+  "window": "paired",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "mid gray",
+  "shade": "middle",
+  "crown": "bracketed cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Cream-gray stone and brick corner block: about 6 windows per floor on Fifth, more on 34th Street; three-storey base of paired windows, band course, plain shaft of single windows, tall two-storey arched or narrow windows at the top under a deep dark cornice. In 1930 the base had tall columns; by the 1980s it was flat stone with paired windows: rebuilt in between.",
+  "newestPicture": 1987,
+  "pictures": [
+   1930,
+   1982,
+   1987
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "43": {
+  "ids": [
+   3102
+  ],
+  "record": "836",
+  "address": "366-370 Fifth Avenue, SW corner of W 35th St",
+  "covers": null,
+  "kind": "house",
+  "storeys": 12,
+  "height": 49.7,
+  "bays": 4,
+  "window": "triple",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Light stone corner building: Fifth Avenue face of 4 bays, with tall arched openings at the base, paired windows on the middle floors and a top of big arched windows over triple small ones under a cornice; the longer 35th Street face has a row of giant engaged columns or round piers through several floors.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "62": {
+  "ids": [
+   1321
+  ],
+  "record": "836",
+  "address": "34 West 35th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": 13.1,
+  "bays": 3,
+  "window": null,
+  "windowSome": null,
+  "second": "blank",
+  "wall": null,
+  "painted": true,
+  "color": null,
+  "shade": "dark",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Narrow dark-painted front, 3 bays: two upper floors with a black fire escape, a dark cornice with round ornaments; second floor covered by a large sign, shop below.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "64": {
+  "ids": [
+   1885
+  ],
+  "record": "836",
+  "address": "36-38 West 35th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 7,
+  "height": 25.7,
+  "bays": 5,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "mid gray",
+  "shade": "middle",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "5 bays: two lowest floors of tan banded (rusticated) stone under a cornice; two floors of tall arches between slim pilasters in white-gray stone, a cornice, a floor of square windows, a floor of small arched windows, a top floor under a projecting cornice.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "65": {
+  "ids": [
+   624
+  ],
+  "record": "836",
+  "address": "40-44 West 35th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 13,
+  "height": 50,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "bay window"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Tall white-cream front with vertical stacks of shallow curved projecting bay windows, about four stacks, running up the shaft; banded stone base; small cornice at the top; long pale side wall.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "83": {
+  "ids": [
+   457
+  ],
+  "record": "836",
+  "address": "1330 Broadway, corner building (believed at W 35th St)",
+  "covers": {
+   "sharedWith": [
+    "836/7502"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "masonry",
+  "painted": true,
+  "color": "mid gray",
+  "shade": "middle",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": "arch",
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Low corner building of white-gray painted masonry: ground-floor shops, a second floor of round-arched windows, three upper floors of small square windows, dark cornice and above it an open parapet with light piers; fire escape on the longer face. A tall blank wall rises behind.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "7501": {
+  "ids": [
+   285
+  ],
+  "record": "836",
+  "address": "15 West 34th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 8,
+  "height": 33.2,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "masonry",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Light masonry front seen only in part at the left edge of the next lot's photograph: wide windows of several narrow lights, one group per floor, between plain piers.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "7502": {
+  "ids": [
+   457
+  ],
+  "record": "836",
+  "address": "1328 Broadway, W 34th to W 35th St, Marbridge Building",
+  "covers": {
+   "sharedWith": [
+    "836/83"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 11,
+  "height": 53.8,
+  "bays": 1,
+  "window": "single",
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "mid gray",
+  "shade": "middle",
+  "crown": "bracketed cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Whole block front, 11 storeys of gray stone and brick: close even grid of windows on both sides of the cut-off corner, one window wide at the corner itself; band ledges above the second and the tenth floor, a deep dark cornice all round with a small crest at the corner. Dark shop fronts below.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ }
+}

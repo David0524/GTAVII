@@ -1,0 +1,355 @@
+{
+ "9": {
+  "ids": [
+   2789
+  ],
+  "record": "856",
+  "address": "11-13 East 26th Street (6-8 East 27th Street)",
+  "covers": null,
+  "kind": "house",
+  "storeys": 21,
+  "height": 84.5,
+  "bays": 5,
+  "window": "paired",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "mid gray",
+  "shade": "middle",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Twenty-one floors, a little taller than its eastern neighbor and clearly DARKER: brown-gray brick above a four-floor pale limestone base. Five bays of paired windows, many thin upright brick piers, narrow pale bands across at three levels in the lower half. Base with tall thin iron columns on floors 2 and 3 and small carved gables. About four floors below the top a thin ledge and pale fluted pier heads with little gables; over the last windows pale carved arches; no cornice, the piers rise a little over a flat parapet.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "24": {
+  "ids": [
+   4147,
+   4143,
+   4146,
+   4144,
+   4145,
+   5686,
+   4148,
+   4149,
+   4150,
+   4151
+  ],
+  "record": "856",
+  "address": "51 Madison Avenue, whole block from E 26th to E 27th St, Madison Ave to Park Ave South",
+  "covers": null,
+  "kind": "house",
+  "storeys": 34,
+  "height": 142.6,
+  "bays": null,
+  "window": "paired",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "Pale stone, streaked dark below the ledges: a base of tall round arches along both avenues and side streets with dark glass inside, the main entrance arch on Madison under a balcony; a band; tall pairs of pointed windows with carved panels between them for several storeys; then plain piers with windows in upright strips, two to a bay, several setbacks with small carved ledges and corner spikes, and a steep metal pyramid roof with a lantern.",
+  "newestPicture": 1987,
+  "pictures": [
+   1976,
+   1982,
+   1987
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": "A",
+   "color": null,
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "58": {
+  "ids": [
+   36
+  ],
+  "record": "856",
+  "address": "54-60 Madison Avenue (23-25 East 26th Street, 18-20 East 27th Street), SW corner of E 27th St",
+  "covers": null,
+  "kind": "house",
+  "storeys": 12,
+  "height": 53.8,
+  "bays": 3,
+  "window": "triple",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "light gray",
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Twelve floors and a brick penthouse with a wooden tank. PALE GRAY stone below, light gray brick above. E 26th three bays, Madison and E 27th five. Base: segment arches two floors high with big keystones, then a floor of three-part windows on bracketed sills, then a ledge. Shaft: pairs of windows, every one with a strong bracketed sill, so the wall is full of short shadows. Floor 10: small balconies with gables; floor 11: arches with scroll keystones; floor 12 small windows; toothed cornice.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "7501": {
+  "ids": [
+   1716
+  ],
+  "record": "856",
+  "address": "50 Madison Avenue, NW corner of E 26th St",
+  "covers": null,
+  "kind": "house",
+  "storeys": 11,
+  "height": 47.2,
+  "bays": null,
+  "window": "paired",
+  "windowSome": [
+   "arched",
+   "wide"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "light gray",
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Corner block, 11 storeys of warm light gray stone and brick: base of two storeys with wide flat-arched windows and large glazed openings, a floor of windows with carved keystones, a plain shaft of single and paired windows with sills, and two richly carved top floors with broken window hoods and a deep cornice.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "7502": {
+  "ids": [
+   3990
+  ],
+  "record": "856",
+  "address": "213-231 Fifth Avenue (1-9 East 26th Street, 2-4 East 27th Street), whole Fifth Ave front from E 26th to E 27th St",
+  "covers": null,
+  "kind": "house",
+  "storeys": 12,
+  "height": 50,
+  "bays": 11,
+  "window": "paired",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": "dark",
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "NOT thirteen floors: the report says twelve, in the sharp 2001 picture I count ELEVEN rows of windows (two in the base, one pale, seven brick, one arched); the twelfth may be a half floor over the shops. Fifth: eleven bays, 26th and 27th nine each. Floors 1 and 2: pale limestone, banded piers, wide openings two floors high with carved panels and thin iron columns. Floor 3: pale, banded piers, garlands. From there a red-brown brick wall with windows IN PAIRS, each with a pale splayed lintel. Every few bays the paired windows of rows 8 to 10 stand in tall pale carved frames, with a small stone balcony under row 8. Pale garlands and big brackets over row 10 carry one unbroken thin iron balcony the whole length. Behind it the top row: ROUND ARCHED windows in pale surrounds, two by two. Then a dark metal cornice, very deep.",
+  "newestPicture": 1987,
+  "pictures": [
+   1968,
+   1982,
+   1987
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": null,
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "7503": {
+  "ids": [
+   3410
+  ],
+  "record": "856",
+  "address": "15-19 East 26th Street (10-14 East 27th Street)",
+  "covers": null,
+  "kind": "house",
+  "storeys": 20,
+  "height": 84.6,
+  "bays": 3,
+  "window": null,
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "Twenty floors. The eastern, PALER one of the two towers on the park side. Base of three floors: limestone, pointed-looking hoods over the entrances, flat segment arches on floor 3, small beasts under the ledge. Shaft: three wide bays of two windows and a narrow one-window bay at each end, between strong pale upright piers that run unbroken to about floor 17, where a flat arch closes each wide bay. There a ledge with dark carved brackets. Above it three more floors between tall slim piers, three narrow windows in each wide bay, closed by arches; then a copper cornice, far out, dark in the black and white picture.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": null,
+   "wall": "B",
+   "color": null,
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "mass ok, front not compared"
+ },
+ "7504": {
+  "ids": [
+   245
+  ],
+  "record": "856",
+  "address": "21 East 26th Street (16 East 27th Street)",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": 16.8,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Low white stone front between tall neighbors: tall flat pilasters framing long vertical windows over the base, rows of small windows above, and a parapet with small raised points.",
+  "newestPicture": 1987,
+  "pictures": [
+   1982,
+   1987
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ }
+}
