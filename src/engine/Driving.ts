@@ -449,6 +449,7 @@ export class Driving {
         // somebody talks to him at the window: the car stands till he gives gas. In Drive it crept on at 2 m/s, out of Navarro's talk (M3)
         if (this.listens && i.gas < 0.05 && Math.abs(o.v.speed) < 4) o.v.setInput(standStill(o.v.gear));
         else if (this.leaving && i.gas < 0.05) o.v.setInput(Math.abs(o.v.speed) > GET_OUT_SPEED ? { throttle: 0, brake: 1, steer: i.move.x, handbrake: false } : standStill(o.v.gear));
+        else if (i.gas < 0.05 && i.brake < 0.05 && Math.abs(o.v.speed) < CREEP) o.v.setInput({ ...standStill(o.v.gear), steer: i.move.x }); // (in Drive with nobody at the gas it rolled 80 m down W 31st on its own: playtest)
         else o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
       } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
       o.v.update(h);
@@ -549,6 +550,8 @@ export class Driving {
 }
 /** The pedals that keep it standing. The brake is reverse too when it is held down hard at a standstill (the cab backed 50 m down 34th Street during a talk), so
  *  it is pressed lightly; and out of reverse with a touch of gas, which is the brake there. */
+/** m/s: slower than this, with neither pedal touched, he holds it on the brake */
+const CREEP = 2.6;
 export const standStill = (gear: number) => (gear < 0 ? { throttle: 0.15, brake: 0, steer: 0, handbrake: true } : { throttle: 0, brake: 0.4, steer: 0, handbrake: true });
 /** the lens for a talk out of the car, 3 to 6 m off (degrees, vertical) */
 export const TALK_FOV = 30;
