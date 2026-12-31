@@ -60,7 +60,6 @@ class LoopedLights extends (THREE.LightsNode as unknown as new () => N) {
 
 /** the renderer's scenes get their lights this way from now on: call it before anything is drawn */
 export function loopLights(renderer: THREE.WebGPURenderer) {
-  const nodes = new WeakMap<object, LoopedLights>(), none = new (THREE.LightsNode as unknown as new () => N)();
-  const make = (l: THREE.Light[] = []) => new LoopedLights().setLights(l);
-  (renderer as unknown as { lighting: unknown }).lighting = { createNode: make, getNode: (scene: { isQuadMesh?: boolean }) => { if (scene.isQuadMesh) return none; let n = nodes.get(scene); if (!n) nodes.set(scene, (n = make())); return n; } };
+  const l = (renderer as unknown as { lighting: { createNode(lights?: THREE.Light[]): unknown } }).lighting; // three's own manager, which asks createNode for each scene's lights
+  l.createNode = (lights = []) => new LoopedLights().setLights(lights);
 }
