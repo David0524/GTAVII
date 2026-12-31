@@ -487,7 +487,14 @@ async function main() {
       parked: () => parkedList,
       attachAudio: (v, vclass) => audioGlue?.audio.attachVehicle({ id: v.id, rpm: () => v.rpm, load: () => v.load, speed: () => v.speed, position: () => { const p = v.object.position; return [p.x, p.y, p.z]; }, on: (t, cb) => v.on(t as never, cb) }, vclass),
       // seated (characters 396a88c): setSeat with the hip seat point starts the drive loop and places the root
-      seat: (m, passenger) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }) => void }).setSeat?.(m, { hip: true, ...(passenger ? { clip: 'sit' } : {}) }); },
+      seat: (m, passenger, clip, floor) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: object) => void }).setSeat?.(m, { hip: true, ...(passenger ? { clip: 'sit' } : {}), ...clip, floor }); },
+      // getting in and out by the door (engine/CarDoor.ts); ?cardoors=0: instantly, as before
+      doors: () => params.get('cardoors') !== '0' && !(body instanceof StandInBody),
+      body: () => { const p = body.object.position; return { x: p.x, y: p.y, z: p.z, yaw: player.heading + faceOffset() }; },
+      walk: (x, y, z, yaw, vx, vz) => { body.object.position.set(x, y, z); body.setLocomotion({ ...bodyLoco(), velocity: [vx, 0, vz], heading: yaw, grounded: true, mode: Math.hypot(vx, vz) > 2.2 ? 'run' : 'walk' } as never); },
+      hand: (which, at, what) => (body as unknown as { setGrip?: (s: 'l' | 'r', at: THREE.Vector3 | null, what?: string) => void }).setGrip?.(which, at, what),
+      ground: (x, z) => surfaceAt(x, z),
+      hurry: () => !!gp && (gp.g as unknown as { policeSys: { phase(id: string): string }; player?: { id: string } }).policeSys.phase((gp.g as unknown as { player?: { id: string } }).player?.id ?? '') !== 'none',
       wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
     });
     if (params.get('carts') !== '0') carts = new VendorCarts(vf.createVendorProps(physics.world, scene), sim as unknown as VendorSim, {
@@ -915,6 +922,7 @@ async function main() {
       const actorPos = (id: string) => { const a = (x.g as unknown as { actors: Map<string, { pos(): [number, number, number] }> }).actors.get(id)?.pos(); return a ? { x: a[0], z: a[2] } : undefined; };
       x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null; dir?: [number, number, number]; heavy?: boolean }) => {
         const onPlayer = e.target === 'player';
+        if (onPlayer) driving?.interrupt(); // hit on the way into or out of a car
         if (onPlayer && (e.heavy || e.downed || e.killed || e.damage >= 12)) ladders.knockOff(); // hit on a ladder: the hands come off
         // the lead flinches (characters 7ffa7f5): direction of travel picks front/back and the head snap
         if (onPlayer && (body as unknown as { blockImpact?: unknown }).blockImpact) applyHit(body as never, e as never);
@@ -1046,6 +1054,7 @@ async function main() {
       // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
       type Spot = { x: number; z: number; heading?: number; name?: string };
       const respawnAt = (p: Spot, hours: number) => {
+        driving?.interrupt();
         if (driving?.driving) { if (driving.car) driving.tryExit(true); else driving.getOut(); } // whatever the car is still doing: a polite exit is refused above a walking pace, and he came round in the street still at the wheel
         // a place's point may lie in the roadway (both hospitals: a car hit him as he woke) or past the city's edge (the
         // Gramercy infirmary and station house): stand him on the nearest sidewalk (playtest)
@@ -1058,7 +1067,7 @@ async function main() {
         respawnAt(e.hospital, e.hoursLost);
         uiEvents.emit('wasted', { lead: e.lead as never, hospital: { id: e.hospital.id ?? 'hospital', name: e.hospital.name ?? 'Hospital' }, bill: e.bill ?? 0, paid: e.paid ?? 0, debt: e.debt ?? 0, writtenOff: e.writtenOff ?? 0, lostCash: e.lostCash, ammoLost: e.ammoLost, hoursLost: e.hoursLost, checkpoint: !!e.checkpoint, debtTotal: e.debtTotal });
       });
-      x.g.on('arrested', (e: { lead: string; precinct: string; station: { id: string; name: string }; fine: number; cashTaken?: number; confiscated?: { id: string; qty: number }[]; priors?: number; kinds?: string[] }) => uiEvents.emit('arrested', { ...e, lead: e.lead as never }));
+      x.g.on('arrested', (e: { lead: string; precinct: string; station: { id: string; name: string }; fine: number; cashTaken?: number; confiscated?: { id: string; qty: number }[]; priors?: number; kinds?: string[] }) => { driving?.caught(); uiEvents.emit('arrested', { ...e, lead: e.lead as never }); });
       x.g.on('released', (e: { lead: string; precinct: string; how: string; by?: string; cents: number; finePaid: number; hoursLost: number; propertyBack: boolean; at: Spot & { id: string; name: string } }) => {
         respawnAt(e.at, e.hoursLost);
         uiEvents.emit('released', e as never);
@@ -1742,10 +1751,10 @@ async function main() {
           photoReady: () => !!gp?.g.photoReady(), takePhoto: () => { gp?.g.takePhoto(); },
           // the one touch context button: get out / get in the car (the engine's driving path), else gameplay's verb
           doContext: ((d: unknown) => {
-            if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
+            if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, besideCar()); return; }
             // a car nearby used to win the one touch button over gameplay's verb (a payphone by a parked car opened the
             // car door, board 17); gameplay's context ranks its own verbs (enterVehicle included) and goes first
-            if (carPrompt && !elevPrompt && !gpContextOf()) { driving?.tryEnter(); return; }
+            if (carPrompt && !elevPrompt && !gpContextOf()) { driving?.tryEnter(true); return; }
             if (elevPrompt) { useElevOrRest(); return; }
             gameplayDoContext(d);
           }) as typeof base.doContext,
@@ -2028,6 +2037,8 @@ async function main() {
     const key = `${a!.def.id}#${a!.idx}`; if (desk.key !== key) { desk.key = key; desk.at = castStage.deskAt(room); }
     return desk.at && Math.hypot(desk.at.x - player.pos.x, desk.at.z - player.pos.z) < 4 ? desk.at : null;
   };
+  /** out of a car he faces away from it, and a lens behind him stood between him and the door, so near that he was hidden: the side that is open, first of all the way he was driving */
+  const besideCar = () => arrivalYaw(aroundHim, player.pos, player.heading - Math.PI / 3);
   const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider);
   /** A scene on a fixed telephone ("Answer the desk phone"): he steps up to it, takes the receiver, and has it at his ear until the scene is over. */
   type Caller = { act?(n: string): void; stopAct?(n: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown };
@@ -2238,7 +2249,7 @@ async function main() {
     // 0 warm-late links in play); a provider registered in play waits for the next card
     else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
     else if (warmedArrival && resumeWarm.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') { const ids = new Set(resumeWarm); resumeWarm.clear(); startWarm('resume', ids); }
-    if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
+    if (ui.state === 'cutscene') { driving?.interrupt(); /* a scene takes the lead over: not halfway through a car's door */ loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
     if (ui.state !== lastUiState) loadReport.mark(`ui:${ui.state}`); // phase timeline (oversight: title → card → opening → control)
@@ -2380,14 +2391,14 @@ async function main() {
       if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
       player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
       guard.run('vendor carts', () => carts?.sync(player.pos));
-      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar && !ladders.climbing) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
+      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar && !driving?.leaving && !ladders.climbing) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
       guard.run('vendor carts', () => carts?.update(wdt));
       const wasUp = ladders.climbing;
       if (wasUp && inCar) ladders.off();
       if (ladders.climbing) { const P = ladders.update(frozen ? 0 : wdt, frozen ? 0 : input.move.y, input.isHeld('sprint'), !frozen && input.pressed('jump')); (body as Partial<ArmedBody>).setClimb?.(P); }
       else if (wasUp) (body as Partial<ArmedBody>).setClimb?.(null);
       const rp = player.renderPos(physics.alpha);
-      if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
+      if (!inCar && !driving?.leaving) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
       guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
       guard.run('player body', () => body.update(wdt));
       // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
@@ -2459,9 +2470,9 @@ async function main() {
         if (elevPrompt) carPrompt = null;
       }
       if (playing && !frozen && !elevFrozen && !ladders.climbing) {
-        if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
+        if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, besideCar()); }
         else if (elevPrompt && input.pressed('use')) useElevOrRest();
-        else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter();
+        else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter(true);
         // GTA V keys: F (car) and E (interact) are separate, so a car nearby no longer swallows E; on the pad Y serves both
         // and the car wins, as before
         // a tap faster than a frame (key down and up between two frames: gameplay's bot, a quick finger at low fps) is

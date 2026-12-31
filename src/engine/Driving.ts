@@ -21,6 +21,7 @@ import type { Gameplay } from '../gameplay';
 import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS, updateHeroRing, HERO_RING, type Vehicle, type VehicleFactory, type VehicleClass } from '../vehicles';
 import { heightAt } from '../shared/terrain';
 import { MODEL_BY_ID } from '../vehicles/models';
+import { CarDoor, type SeatClip } from './CarDoor';
 import type { MissionCar } from '../mission/MissionRuntime';
 
 /** the id main.ts gives a parked car (renderer list, takenParked): from its kerb position */
@@ -38,14 +39,27 @@ export interface DrivingDeps {
   /** parked cars currently drawn (engine list); the one taken is hidden through `takenParked` */
   parked: () => readonly ParkedRef[];
   attachAudio?: (v: Vehicle, vclass: string) => (() => void) | undefined;
-  /** seat the lead (Character.setSeat) or stand it up (null) */
-  seat: (m: THREE.Matrix4 | null, passenger?: boolean) => void;
+  /** seat the lead (Character.setSeat) or stand it up (null); a clip: on the way in or out */
+  seat: (m: THREE.Matrix4 | null, passenger?: boolean, clip?: SeatClip | null, floor?: number) => void;
+  /** the lead's body on foot while it walks to the door: ground point, facing (0 = +z), velocity. Without it (or with `doors` false) getting in and out is instant. */
+  walk?: (x: number, y: number, z: number, yaw: number, vx: number, vz: number) => void;
+  /** a hand on the car door's grip, every frame while it is there (Character.setGrip) */
+  hand?(which: 'l' | 'r', at: THREE.Vector3 | null, what?: string): void;
+  /** where the lead's body is now, and which way it faces (0 = +z) */
+  body?: () => { x: number; y: number; z: number; yaw: number };
+  /** the walkable surface */
+  ground?: (x: number, z: number) => number;
+  /** police close by: get in and out faster */
+  hurry?: () => boolean;
+  doors?: () => boolean;
   /** hands on the wheel (Character.setWheel), world space; null releases */
   wheel?: (w: { center: THREE.Vector3; axis: THREE.Vector3; up: THREE.Vector3; radius: number } | null, steer: number) => void;
 }
 
 /** roles of scene cars */
 const SCENE = 'scene:';
+/** a door of some 35 kg, shut by hand: its edge comes in at about 2 m/s, half its weight behind it (N·s) */
+const DOOR_KNOCK = 35;
 const ENTER_R = 3.2, GET_OUT_SPEED = 3;
 /** not takeable yet: Driving seats the lead in cars only (vehicles' TwoWheeler has its own spawnBike and controls) */
 export const TWO_WHEELS = new Set(['motorcycle', 'police_motorcycle', 'bicycle']);
@@ -68,6 +82,9 @@ export function carState(v: Vehicle): MissionCar['state'] {
  *  8 cm into the cushion: at the seat's own height the crown of a tall man came through a sedan's roof. */
 export const seatFacing = (v: { seatPose(s: 'driver' | 'passenger'): THREE.Matrix4 }, seat: 'driver' | 'passenger') => v.seatPose(seat).multiply(new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, -0.08, 0));
 
+/** the cabin floor's height in the world (the sill's, a little over it): the heels rest on it. Trucks and buses: none, their seats are chairs */
+export const seatFloor = (v: Vehicle) => (v.asset.spec.seats.driver[1] > 0.85 ? undefined : new THREE.Vector3(0, v.asset.spec.sillY + 0.06, 0).applyMatrix4(v.object.matrixWorld).y);
+
 export class Driving {
   /** the car being driven, or null on foot */
   car: Owned | null = null;
@@ -78,22 +95,33 @@ export class Driving {
   private camPos = new THREE.Vector3(); private camLook = new THREE.Vector3(); private camInit = false;
   private tmp = new THREE.Vector3(); private fwd = new THREE.Vector3();
   lastEnter = '';
+  /** the picture of getting in and out (CarDoor); the rules never wait for it */
+  private door: CarDoor;
+  /** what starts once the lead sits: the engine */
+  private onSeated: (() => void) | null = null;
+  /** the body is on its way in (the car waits) / on its way out (the player waits) */
+  get entering() { return this.door.entering; }
+  get leaving() { return this.door.leaving; }
   /** in the car, engine not started: `use` retries the hot-wire (time and noise are gameplay's) */
   hotwiring = false;
 
   /** `use` while in the car: retry a stalled hot-wire, else get out. Returns 'started' | 'exited' | 'stalled' | 'moving'. */
   useInCar(): 'started' | 'exited' | 'stalled' | 'moving' {
     const o = this.car; if (!o) return 'moving';
+    // still outside the car: changed his mind. Half in: he sits first
+    if (this.door.entering) return this.door.outside && this.callOff() ? 'exited' : 'moving';
     if (this.hotwiring) {
       const h = this.d.gameplay()?.hotwire();
       if (!h || h.ok) { this.hotwiring = false; o.v.hotwire(); o.v.ignition(true); return 'started'; }
       return 'stalled';
     }
-    return this.tryExit() ? 'exited' : 'moving';
+    return this.tryExit(false, true) ? 'exited' : 'moving';
   }
 
   constructor(private d: DrivingDeps) {
     this.assist = new DriverAssist(d.input.isTouch ? TOUCH_DEFAULTS : PAD_DEFAULTS);
+    this.door = new CarDoor({ walk: (...a) => d.walk?.(...a), seat: (m, side, c) => d.seat(m, side === 'passenger' && !c, c, this.car ? seatFloor(this.car.v) : undefined), hand: (...a) => d.hand?.(...a) }, seatFacing,
+      (v) => { const c = v.body.collider(0) as RAPIER.Collider; return { ray: (ox, oy, oz, dx, dy, dz, max) => d.physics.ray(ox, oy, oz, dx, dy, dz, max, c), ground: (x, z) => d.ground?.(x, z) ?? heightAt(x, z) }; });
   }
 
   /** gameplay.bindVehicles target: impacts and destructions of every physics car */
@@ -303,6 +331,7 @@ export class Driving {
   private roleSlot = new Map<Owned, number[]>();
   /** The story goes over to another lead: this one gets out, and his car waits for him (one each). */
   leaveFor(lead: string) {
+    if (this.door.leaving) this.interrupt();
     const o = this.car; if (!o) return;
     for (const c of this.cars) if (c.keptFor === lead) c.keptFor = undefined;
     this.tryExit(true); o.keptFor = lead;
@@ -330,8 +359,12 @@ export class Driving {
   /** the id of the car being driven */
   get drivingId(): string | null { return this.car?.v.id ?? null; }
 
-  /** `use` on foot: try to get into the nearest car. Returns true if the player is now driving. */
-  tryEnter(): boolean {
+  /**
+   * `use` on foot: try to get into the nearest car. Returns true if the player is now driving. `show`: the lead walks to the door and gets in
+   * (the car waits for it); without it he sits at once, as scripts expect.
+   */
+  tryEnter(show = false): boolean {
+    if (this.door.leaving) return false;
     const c = this.candidate(); if (!c) return false;
     let owned: Owned, id: string, vclass: string, driver: string | null = null;
     if (c.kind === 'own') { owned = c.o; id = owned.v.id; vclass = owned.vclass; }
@@ -368,28 +401,61 @@ export class Driving {
       if (res && (res as { needsHotwire?: boolean }).needsHotwire) { const h = g.hotwire(); if (h && h.ok) owned.v.hotwire(); else this.hotwiring = true; }
       if (method === 'smash') owned.v.breakWindow('left');
     }
-    if (!this.hotwiring) owned.v.ignition(true, { key: true });
+    const start = () => { owned.v.setParked(false); if (!this.hotwiring) owned.v.ignition(true, { key: true }); };
     owned.v.isPlayer = true; (owned.v as unknown as { driverId?: string }).driverId = 'player';
-    owned.v.setParked(false);
-    this.car = owned; this.camInit = false;
+    this.car = owned; this.camInit = false; this.camEase = 0; this.onSeated = null;
+    // the way is looked at before the lead's own collider goes: rays start clear of it
+    if (show && this.canShow(owned.v) && this.door.begin(owned.v, this.d.body!(), this.d.hurry?.() ?? false)) {
+      this.onSeated = start; owned.v.setParked(true); // (a brake held at a standstill is reverse: the car crept away from him)
+      this.camPos.copy(this.d.camera.position); this.d.camera.getWorldDirection(this.camLook).multiplyScalar(6).add(this.camPos); this.camInit = true; this.camEase = 1.2; // from the shoulder to the chase view, not a cut
+    } else start();
     this.d.player.collider.setEnabled(false); this.d.player.active = false;
     return true;
   }
 
-  /** `use` while driving: get out when slow enough. Returns the door point, or null if still moving. */
-  tryExit(force = false): THREE.Vector3 | null {
+  private canShow(v: Vehicle) { return (this.d.doors?.() ?? true) && !!this.d.walk && !!this.d.body && v.speed < 1; }
+  /** Not getting in after all (pressed again, hit on the way): the lead stands where his body is, the car stays with its engine off. */
+  callOff(): boolean {
+    if (!this.car || !this.door.outside) return false;
+    const at = this.door.spot; this.stepOut(this.car, new THREE.Vector3(at.x, at.y, at.z), at.yaw - Math.PI); return true;
+  }
+  /** Something hit the lead on his way in or out: still outside he stays outside, else he is seated (or out) at once. */
+  interrupt() {
+    if ((!this.door.entering && !this.door.leaving) || this.callOff()) return;
+    const inside = this.door.entering; this.door.stop(); if (inside) { this.onSeated?.(); this.onSeated = null; } else this.d.seat(null);
+  }
+
+  /** The police have him on his way in or out: half in, they have him out again beside the door, and the engine never starts. */
+  caught() { if (!this.door.entering) this.interrupt(); else if (!this.callOff()) this.tryExit(true); }
+
+  /** `use` while driving: get out when slow enough. Returns the door point, or null if still moving. `show`: by the door, as in tryEnter. */
+  tryExit(force = false, show = false): THREE.Vector3 | null {
     const o = this.car; if (!o || (!force && o.v.speed > GET_OUT_SPEED)) return null;
+    if (show && this.canShow(o.v) && !this.door.entering) {
+      // room beside the door for the body and the swing
+      const spot = this.door.exitSpot(o.v), q = o.v.object.position, dx = spot.x - q.x, dz = spot.z - q.z, n = Math.hypot(dx, dz) || 1;
+      if (this.d.physics.ray(q.x, q.y + 0.7, q.z, dx / n, 0, dz / n, n + 0.35, o.v.body.collider(0) as RAPIER.Collider) === null && this.door.leave(o.v, this.d.hurry?.() ?? false)) {
+        // the clip ends turned 60 degrees out from the car
+        this.stepOut(o, spot, new THREE.Euler().setFromQuaternion(o.v.object.quaternion, 'YXZ').y + Math.PI / 3, true); return spot;
+      }
+    }
     const door = o.v.entryPoints().doors.find((e) => e.seat === 'driver')?.door ?? o.v.object.position.clone();
+    this.stepOut(o, door, o.v.object.rotation.y);
+    return door;
+  }
+  /** The player is on foot again at `door`. `shown`: the body follows by itself (this.door). */
+  private stepOut(o: Owned, door: THREE.Vector3, heading: number, shown = false) {
+    this.onSeated = null; if (!shown) this.door.stop();
     o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true }); o.v.ignition(false); o.v.setParked(true);
     o.v.isPlayer = false;
     this.car = null;
     this.d.wheel?.(null, 0);
-    this.d.seat(null);
-    const y = heightAt(door.x, door.z) + 0.2;
+    if (!shown) this.d.seat(null);
+    // (stepping out he stands on the road already: put down 20 cm over it he fell for a tenth of a second, arms out)
+    const road = shown ? this.d.ground?.(door.x, door.z) : undefined, y = road === undefined ? heightAt(door.x, door.z) + 0.2 : road + 0.02;
     this.d.player.collider.setEnabled(true);
-    this.d.player.teleport(door.x, y, door.z, o.v.object.rotation.y);
+    this.d.player.teleport(door.x, y, door.z, heading);
     this.d.gameplay()?.exitCar();
-    return door;
   }
 
   /** behind a black picture (a jump): the car stands, whatever the player is holding */
@@ -417,7 +483,8 @@ export class Driving {
   fixed(h: number) {
     const i = this.d.input;
     for (const o of this.cars) {
-      if (o === this.car && !this.held) {
+      if (o === this.car && this.door.entering) o.v.setInput({ throttle: 0, brake: 0, steer: 0, handbrake: true });
+      else if (o === this.car && !this.held) {
         const raw = { throttle: i.gas, brake: i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
         o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
       } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
@@ -425,18 +492,31 @@ export class Driving {
     }
   }
 
+  /** The car feels him: the springs give under his weight on his side, and the door rocks it as it shuts. */
+  private borne: { v: Vehicle; open: Partial<Record<'driver' | 'passenger', number>> } | null = null;
+  private weigh() {
+    const v = this.door.car ?? this.car?.v ?? null, B = this.borne; if (B && v && B.v !== v) B.v.physics?.riders.delete('lead');
+    if (v && B?.v !== v) this.borne = { v, open: {} }; const b = this.borne; if (!b?.v.physics) return;
+    if ((b.v as unknown as { disposed?: boolean }).disposed) { this.borne = null; return; }
+    const w = this.door.car === b.v ? this.door.weight : this.car?.v === b.v ? 1 : 0; if (w > 0) { const s = this.tmp.setFromMatrixPosition(b.v.seatPose('driver')).applyMatrix4(this.toCar.copy(b.v.object.matrixWorld).invert()); b.v.physics.riders.set('lead', { x: s.x, y: s.y, z: s.z, kg: 78 * w }); } else b.v.physics.riders.delete('lead');
+    for (const side of ['driver', 'passenger'] as const) { const a = b.v.doorOpen(side) ?? 0, d = b.v.doorData?.find((x) => x.seat === side); if (d && a < 0.02 && (b.open[side] ?? 0) >= 0.02) b.v.physics.knock(d.handle[0], d.handle[1], d.handle[2], DOOR_KNOCK); b.open[side] = a; }
+  }
+  private toCar = new THREE.Matrix4();
+
   /** Every frame after physics: seat, player position, actors, gameplay context, camera, hero ring, despawn. */
   update(dt: number, night: number, cam: THREE.PerspectiveCamera) {
-    const o = this.car, r = this.rides;
+    if (this.door.elsewhere(this.d.player.pos)) this.d.seat(null);
+    const o = this.car, r = this.rides, step = this.door.update(dt); this.weigh();
+    if (step === 'seated') { this.onSeated?.(); this.onSeated = null; } else if (step === 'out') this.d.seat(null);
     if (r) {
-      const p = r.v.object.position; this.d.seat(seatFacing(r.v, 'passenger'), true); this.d.player.teleport(p.x, p.y, p.z, r.v.object.rotation.y);
+      const p = r.v.object.position; this.d.seat(seatFacing(r.v, 'passenger'), true, null, seatFloor(r.v)); this.d.player.teleport(p.x, p.y, p.z, r.v.object.rotation.y);
       this.d.gameplay()?.setContext({ vehicle: { id: r.v.id, vclass: r.vclass, seat: 'passenger' } as never, speed: 0, vehicleYaw: r.v.object.rotation.y }); this.chase(dt, cam, r.v);
     } else if (o) {
       const p = o.v.object.position;
-      const seat = seatFacing(o.v, 'driver');
-      this.d.seat(seat);
+      const inside = !this.door.entering;
+      if (inside) this.d.seat(seatFacing(o.v, 'driver'), false, null, seatFloor(o.v));
       // hands on the real rim (vehicles steeringWheelPose: centre/axis/up/radius in world space; the rim turns with steer)
-      if (this.d.wheel) {
+      if (this.d.wheel && inside) {
         const w = o.v.steeringWheelPose();
         this.d.wheel({ center: w.centre, axis: w.axis, up: w.up, radius: w.radius }, Math.max(-1, Math.min(1, this.d.input.move.x)));
       }
@@ -475,6 +555,8 @@ export class Driving {
 
   /** who speaks to the player in his car, and from where the camera shows him (engine/sceneFrame carTalk); null: behind the car as ever */
   talk: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null;
+  /** seconds left of the slower swing from the shoulder to the chase view */
+  private camEase = 0;
   private chase(dt: number, cam: THREE.PerspectiveCamera, v = this.car!.v) {
     const p = v.object.position;
     this.fwd.set(0, 0, -1).applyQuaternion(v.object.quaternion); this.fwd.y = 0; this.fwd.normalize();
@@ -486,8 +568,9 @@ export class Driving {
     if (hit !== null) want.set(p.x + (dx / L) * Math.max(1.2, hit - 0.3), roofY + (dy / L) * Math.max(1.2, hit - 0.3), p.z + (dz / L) * Math.max(1.2, hit - 0.3));
     const look = new THREE.Vector3().copy(p).addScaledVector(this.fwd, 4 + speed * 0.15); look.y = p.y + 1.1;
     if (this.talk && speed < 1) { want.set(this.talk.from.x, this.talk.from.y, this.talk.from.z); look.set(this.talk.to.x, this.talk.to.y + 1.35, this.talk.to.z); }
-    const k = this.camInit ? 1 - Math.exp(-dt * (this.talk ? 3 : 6)) : 1;
-    this.camPos.lerp(want, k); this.camLook.lerp(look, this.camInit ? 1 - Math.exp(-dt * 9) : 1); this.camInit = true;
+    const slow = this.camEase > 0 ? 0.4 : 1; this.camEase -= dt;
+    const k = this.camInit ? 1 - Math.exp(-dt * (this.talk ? 3 : 6) * slow) : 1;
+    this.camPos.lerp(want, k); this.camLook.lerp(look, this.camInit ? 1 - Math.exp(-dt * 9 * slow) : 1); this.camInit = true;
     cam.position.copy(this.camPos); cam.lookAt(this.camLook);
   }
 }

@@ -70,6 +70,11 @@ export class VehiclePhysics {
   creep = 0.035;
   /** Transmission in Park: no creep, wheels held (set when the driver gets out). */
   parked = false;
+  /** who sits in it: weight (kg) at a place in the car's own frame. The springs give under it; the car's mass stays as it is */
+  readonly riders = new Map<string, { x: number; y: number; z: number; kg: number }>();
+  private knocks: { x: number; y: number; z: number; ns: number }[] = [];
+  /** a push toward the car's middle, across it (N·s), at a place in its own frame: a door falling shut */
+  knock(x: number, y: number, z: number, ns: number) { this.knocks.push({ x, y, z, ns }); }
   private ray: RAPIER.Ray;
   private zF: number; private zR: number;
 
@@ -319,6 +324,9 @@ export class VehiclePhysics {
       _cp.addScaledVector(_up, 0.1);
       body.applyImpulseAtPoint(vec(_imp), vec(_cp), true);
     });
+
+    for (const r of this.riders.values()) if (r.kg > 0.5) { _imp.set(0, -r.kg * G * dt, 0); _hp.set(r.x, r.y, r.z).applyQuaternion(_q).add(_o.set(t.x, t.y, t.z)); body.applyImpulseAtPoint(vec(_imp), vec(_hp), true); }
+    for (const k of this.knocks.splice(0)) { _imp.copy(_rt).multiplyScalar(-Math.sign(k.x) * k.ns); _hp.set(k.x, k.y, k.z).applyQuaternion(_q).add(_o.set(t.x, t.y, t.z)); body.applyImpulseAtPoint(vec(_imp), vec(_hp), true); }
 
     // aero drag
     const sp = _v.length();
