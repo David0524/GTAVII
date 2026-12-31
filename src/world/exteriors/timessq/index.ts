@@ -12,7 +12,7 @@ import { STREET_LIGHT } from './streetLight';
 
 /** the trade's own fronts (trade.ts) stand in these shop bays: no awnings, boards or shutters of the kit's there */
 for (const [id, x, from, to] of [['row1970', -623.6, 7.3, 14.3], ['row3910', -550.2, 4.3, 24]] as [string, number, number, number][]) { const f = NEXT[id]?.faces.find((q) => Math.abs(q.b[0] - x) < 0.3 && Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) > 12); if (f) f.quiet = [from, to]; }
-for (const id of ['ts_w46b_street', 'ts_711_street', 'ts_island_street', 'ts_1552_street', 'ts_717_street', 'ts_719_street', 'ts_w46c_street', 'ts_w46d_street', 'ts_w46e_street', 'ts_1560_street']) for (const f of HOUSES[id].faces) f.quiet = [-1, 99];
+for (const id of ['ts_w46b_street', 'ts_711_street', 'ts_island_street', 'ts_north_street', 'ts_1552_street', 'ts_717_street', 'ts_719_street', 'ts_w46c_street', 'ts_w46d_street', 'ts_w46e_street', 'ts_1560_street']) for (const f of HOUSES[id].faces) f.quiet = [-1, 99];
 /** the signs hang on this area's houses, and on three of ../midtown42's */
 const SIGNS = signs((g) => HOUSES[g] ?? NEXT[g]);
 /** past the modelled city the data holds no house: such a front names none (engine's rule, goneFronts.ts: a front whose house is not in the data stays out) */
