@@ -9,11 +9,18 @@ const host = { room: (id: string) => doors.get(id) ?? null, player: () => ({ x: 
 const rt = new MissionRuntime(host, places, new Map(all.map((m) => [m.id, m])), (ints.interiors ?? ints) as never, recs as never) as unknown as { startAt(m: MissionDef): { x: number; z: number } | null; where(r?: string): { x: number; z: number } | null };
 /** begins at the Corwin by itself and sends Delphine across town from there */
 const FAR = new Set(['mission.independence_day']);
-/** its place has only a block, no point yet: 39 m from the desk's door (narrative asked, 31 Dec) */
-const POINT_MISSING = new Set(['mission.the_car']);
 test('every story job has a star, and it is where the job begins', () => {
   assert.equal(all.length, 32); const off: string[] = []; for (const m of all) {
     const a = rt.startAt(m); assert.ok(a, `${m.id}: no star`); const o = m.objectives[0] as { at?: string; place?: unknown; marker?: string; to?: unknown }, b = [o.at, o.place, o.marker, o.to].filter((r): r is string => typeof r === 'string').map((r) => rt.where(r)).find(Boolean);
-    if (b && !FAR.has(m.id) && !POINT_MISSING.has(m.id) && Math.hypot(a.x - b.x, a.z - b.z) >= 15) off.push(`${m.id}: ${Math.hypot(a.x - b.x, a.z - b.z).toFixed(0)} m off`); }
+    if (b && !FAR.has(m.id) && Math.hypot(a.x - b.x, a.z - b.z) >= 15) off.push(`${m.id}: ${Math.hypot(a.x - b.x, a.z - b.z).toFixed(0)} m off`); }
   assert.deepEqual(off, []);
+});
+
+/** places whose room has another name than they (narrative's list, 31 Dec; the rest say it themselves: `interior`, or the same name) */
+const ROOM: Record<string, string> = { station_house: 'station_house_desk', baek_wholesale: 'seoul_star', korean_restaurant: 'hanyang_house', steakhouse: 'iron_gate', bail_bonds: 'abend_bail', eighth_ave_cafeteria: 'royal_cafeteria', kallis_furs: 'kallis_salon', arden_hotel: 'arden_lobby', bauer_arcade: 'lucky_quarter', cop_bar: 'shamrock_rail' };
+test('a place of the story with a room stands at that room\'s street door', () => {
+  const off: string[] = []; let seen = 0; for (const [id, p] of recs) { const w = (p as { world?: [number, number] }).world, d = doors.get(p.interior ?? `interior.${ROOM[id.slice(4)] ?? id.slice(4)}`); if (!d || !id.startsWith('loc.')) continue; seen++;
+    // (the Corwin's is 9 m off on purpose: many scenes are set round it)
+    if (!w) { if (ROOM[id.slice(4)]) off.push(`${id}: no point`); continue; } const m = Math.hypot(w[0] - d.x, w[1] - d.z); if (m > (id === 'loc.corwin_hotel' ? 10 : 4)) off.push(`${id}: ${m.toFixed(0)} m from its door`); }
+  assert.ok(seen >= 17, `${seen}`); assert.deepEqual(off, []);
 });
