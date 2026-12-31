@@ -256,7 +256,20 @@ export function navyNotPurple(hex: string): string {
   const k = Math.min(1, (L < 30 ? 15 : 20) / Math.hypot(a, b)), A = Math.min(a, -b * 0.12); return a === A && k === 1 ? hex : labToHex(L, A * k, b * k);
 }
 /** What nobody goes out in, sellers included: a short skirt, shoes one doesn't see */
+/** cloth the colour of the skin beside it is no cloth from ten metres, least of all where it has no weave (Low): a man in a pink shirt and pink trousers sat undressed at
+ *  the counter (31 Dec). The upper garment is 20 or more from the wearer's skin (Lab), the lower 12; a suit stays one cloth. Dyes keep the same rule (dye.ts) */
+export const UPPER_OFF_SKIN = 20, LOWER_OFF_SKIN = 12;
+const OVER = ['#5d6a75', '#75746f', '#55563a', '#8d9196', '#66625c'], SHIRTS = ['#dedad0', '#a9bccd', '#7f93a8', '#5d6a75', '#7c8f78', '#4a6186'], UNDER = ['#283148', '#3b3b3e', '#75746f', '#55563a', '#44597a', '#5d6a75'];
+function dressed(o: Outfit, seed: number) {
+  const lab = (h: string) => hexToLab(h), off = (a: string, b: string) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }, skin = generateAppearance((seed ^ 0x5bd1e995) >>> 0).skin.tone;
+  const up = (o.outer ?? o.top).fabric, low = o.bottom.fabric, one = off(up.color, low.color) < 6;
+  const other = (l: string[], beside: string | null, far: number, salt: number) => { const free = l.filter((c) => off(c, skin) >= far), ok = free.filter((c) => !beside || off(c, beside) >= 18), q = ok.length ? ok : free; return q.length ? q[((seed >>> 7) + salt) % q.length] : null; };
+  const turn = (f: Fabric, c: string | null) => { if (!c) return f; const k = lab(c)[0] > 55 ? 0.62 : 1.5; return { ...f, color: c, color2: f.pattern === 'solid' ? f.color2 : shade(c, k) }; };
+  if (off(up.color, skin) < UPPER_OFF_SKIN) { const n = turn(up, other(o.outer ? OVER : SHIRTS, one ? null : low.color, UPPER_OFF_SKIN + 4, 1)); if (o.outer) o.outer = { ...o.outer, fabric: n }; else o.top = { ...o.top, fabric: n }; if (one) o.bottom = { ...o.bottom, fabric: n }; }
+  if (!one && off(o.bottom.fabric.color, skin) < LOWER_OFF_SKIN) o.bottom = { ...o.bottom, fabric: turn(o.bottom.fabric, other(UNDER, (o.outer ?? o.top).fabric.color, 20, 2)) };
+}
 function decent(o: Outfit, seed: number, male: boolean, age: number) {
+  dressed(o, seed);
   // shoes the colour of the skin over them look like bare feet from across the street (oversight, 30 Dec): such a pair is black. (The body's seed is this one's: every caller mixes it so)
   const s = o.shoes, who = generateAppearance((seed ^ 0x5bd1e995) >>> 0), bare = o.bottom.kind === 'skirt' || o.bottom.kind === 'shorts';
   // a skirt ends below the knee: a woman of fifty, 1.75 m, in a short dress on a hotel's sofa could be taken for a girl from the side (integration, 30 Dec)

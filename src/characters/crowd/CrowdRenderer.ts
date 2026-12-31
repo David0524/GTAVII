@@ -33,6 +33,10 @@ export function paletteIndex(u: number, avoid = -1): number {
   return Math.min(n - 1, k);
 }
 const CLOTH_COLOURS = [...CROWD_PALETTE, ...FAR_CLOTH].map((h) => linOf(h)), Y = (c: RGB) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+/** the next palette entry that is no skin colour on this skin (outfit.ts dressed: such cloth is none from afar) */
+export function offSkin(i: number, skin: RGB, far: number, avoid = -1): number {
+  for (let n = 0; n < CROWD_PALETTE.length; n++) { const k = (i + n) % CROWD_PALETTE.length; if (k !== avoid && apart(linOf(CROWD_PALETTE[k]), skin) >= far) return k; } return i;
+}
 /** a known person's cloth in the far ring, which has only the palette: the entry nearest in colour, and how much lighter or darker */
 export function farCloth(c: RGB): [number, number] {
   let best = 0, bv = 1, bd = Infinity;
@@ -581,7 +585,7 @@ export class CrowdRenderer {
   /** the colours a pool person's clothes come in, their own first; only for people baked with the mask of their cloth */
   private dyesFor(i: number): Dye[] {
     let l = this.dyeCache.get(i); if (l) return l; const p = this.personOf(i);
-    l = p?.cloth && (!p.job || p.job === 'npc.rain_pedestrian') && DYES ? dyesOf(generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }), p.seed, p.sex < 0.5) : []; this.dyeCache.set(i, l); return l;
+    l = p?.cloth && (!p.job || p.job === 'npc.rain_pedestrian') && DYES ? dyesOf(generateOutfit(p.seed ^ 0x5bd1e995, { sex: p.sex, age: p.age, archetype: p.archetype }), p.seed, p.sex < 0.5, generateAppearance(p.seed).skin.tone) : []; this.dyeCache.set(i, l); return l;
   }
   /** copies of one person near each other wear different colours */
   private loudCache = new Map<number, string[]>();
@@ -1162,7 +1166,7 @@ export class CrowdRenderer {
       if (st.colTpl !== T.index || !st.col) {
         const v = a.variant >>> 0, h = (k: number) => ((hash2(v, k) % 10000) / 10000);
         const uni = T.kind === 'police' || !!T.outfit.uniform;
-        const top = uni ? -1 : paletteIndex(h(1)), bot = uni ? -1 : paletteIndex(h(3), top), coat = uni ? -1 : paletteIndex(h(5), top);
+        const sk = linOf(TD.appearance.skin.tone), top = uni ? -1 : offSkin(paletteIndex(h(1)), sk, 20), bot = uni ? -1 : offSkin(paletteIndex(h(3), top), sk, 12, top), coat = uni ? -1 : offSkin(paletteIndex(h(5), top), sk, 20, top);
         st.col = Float32Array.of(top, 0.82 + h(2) * 0.32, bot, 0.82 + h(4) * 0.3, coat, 0.82 + h(6) * 0.3, (h(7) - 0.5) * 0.25, 0, 1 + (h(9) - 0.5) * 0.05);
         // a pool person keeps their own clothes, skin and height far away: with colours by chance a man in a navy suit came nearer and was in brown
         if (this.poolIdx.has(T.index) && !uni && !OLD_FAR) {
