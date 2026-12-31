@@ -421,6 +421,19 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     dm.emissiveNode = t.rgb.mul(vc).mul(vec3(1.0, 0.74, 0.45)).mul(mix(float(0.03), float(0.2), ctx.lightsOn)).add(t.rgb.mul(ctx.lampE));
     return dm;
   }
+  if (def.kind === 'nickel') {
+    // upright metal on a tower: strips that throw the sky and the sun back, and between the windows cast aluminum gone dull, folded in chevrons. No two panels hang
+    // quite true, so on a sunny side some flash and their neighbors stay gray (as in the landmark report's photograph of 1981)
+    const nm = new THREE.MeshStandardNodeMaterial({ side }), q: N = uv(), sp: N = step(900, q.x), id: N = floor(q), f: N = fract(q), away: N = positionWorld.sub(cameraPosition).length();
+    const h1: N = hash(id.x.mul(7.31).add(id.y.mul(131.7))), h2: N = hash(id.x.mul(3.17).add(id.y.mul(57.3)).add(11)), h3: N = hash(id.x.mul(19.7).add(id.y.mul(91.1)).add(5)), nG: N = normalize(T.normalWorldGeometry), tu: N = normalize(cross(vec3(0, 1, 0), nG).add(vec3(1e-5, 0, 0)));
+    const X: N = f.x.sub(0.5).mul(1.5), ph: N = abs(X).mul(5.2).add(f.y.mul(1.9)), near: N = smoothstep(120, 35, away).mul(step(0.1, f.x)).mul(step(f.x, 0.9)), fold: N = step(0.5, fract(ph)).mul(2).sub(1).mul(near).mul(0.3), up: N = step(0.7, abs(nG.y));
+    const lean: N = tu.mul(h1.sub(0.5).mul(0.11).add(fold.mul(T.sign(X)).mul(0.94))).add(vec3(0, 1, 0).mul(h2.sub(0.5).mul(0.13).add(fold.mul(0.34)))).mul(sp).mul(float(1).sub(up));
+    nm.normalNode = normalize(T.cameraViewMatrix.mul(T.vec4(normalize(nG.add(lean)), 0)).xyz);
+    const dull: N = h3.mul(0.34).add(0.8).mul(float(1).sub(smoothstep(0.32, 0, f.y).mul(0.22))); // (each oxidized a little its own way; dirt lies along the foot)
+    nm.colorNode = vc.mul(mix(float(1), dull, sp)); nm.metalnessNode = mix(K(def.metalness ?? 0.88), float(0.62), sp); nm.roughnessNode = mix(K(def.roughness ?? 0.34), h2.mul(0.16).add(0.4), sp);
+    nm.emissiveNode = vc.mul(ctx.lampE).mul(0.6);
+    return nm;
+  }
   if (def.kind === 'rail') {
     // steel pipe handrail: the top polished bright by hands, the underside dull and dark
     const rm = new THREE.MeshStandardNodeMaterial({ side });

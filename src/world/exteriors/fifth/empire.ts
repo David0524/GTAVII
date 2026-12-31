@@ -53,9 +53,11 @@ const FLOORS: { y: number; h: number }[] = LEVELS.flatMap(([a, b, n]) => Array.f
 /** the tower's own slabs (tools/exteriors/church_textures.py); Low and the far version keep the kit's limestone */
 const STONE = (): MatKey => (L === 2 || FAR ? 'limestone_smooth' : 'esbstone');
 /** linear reflectance: aluminium spandrels gone dull, the chrome-nickel strips beside the windows, polished black granite, the metal of the mast */
-const SPANDREL: V3 = [0.105, 0.107, 0.11], STEEL: V3 = [0.46, 0.455, 0.44], GRANITE: V3 = [0.03, 0.03, 0.032], ALU: V3 = [0.4, 0.4, 0.39], METAL: V3 = [0.95, 0.95, 0.92], /** window and spandrel together, from far off */ MEAN: V3 = [0.085, 0.087, 0.092], MAST: V3 = [0.22, 0.225, 0.23], ANTENNA: V3 = [0.13, 0.12, 0.115];
+const SPANDREL: V3 = [0.105, 0.107, 0.11], /** the same as metal, near by */ ALUMINUM: V3 = [0.5, 0.505, 0.51], STEEL: V3 = [0.46, 0.455, 0.44], GRANITE: V3 = [0.03, 0.03, 0.032], ALU: V3 = [0.4, 0.4, 0.39], METAL: V3 = [0.74, 0.73, 0.7], /** window and spandrel together, from far off */ MEAN: V3 = [0.085, 0.087, 0.092], MAST: V3 = [0.34, 0.345, 0.35], /** its cladding near by: aluminum, pale in the photograph of 1981 */ SKIN: V3 = [0.62, 0.625, 0.63], ANTENNA: V3 = [0.13, 0.12, 0.115];
 /** the aluminum spandrels: 'paint' chips to rust at close range, which aluminum does not */
-const SHEET = (): MatKey => (L === 2 ? 'paint' : 'roofkit');
+const SHEET = (): MatKey => (FAR ? 'paint' : 'nickel');
+/** cast spandrels between a and b, one a window: `row` numbers the floor, which tells the shader one panel from the next */
+function spandrel(a: number, b: number, y0: number, y1: number, d: number, n: number, row: number, col = 0) { if (FAR) { paint(SPANDREL, 0.95); K.wall('paint', a, b, y0, y1, d); return; } paint(ALUMINUM, 1); K.uvMap = (s, y) => [1000 + col + ((s - a) / (b - a)) * n, row + (y - y0) / (y1 - y0) * 0.999]; K.wall('nickel', a, b, y0, y1, d); K.uvMap = null; }
 /** strip widths by the number of windows side by side */
 const WIDTH = [0, 1.5, 3.04, 4.66], MULL = 0.2;
 
@@ -99,22 +101,22 @@ function strip(c: number, n: number, from: number, top: number, crown: boolean):
   for (const f of fl) {
     const clean = CLEAN[SIDE].includes(FLOORS.indexOf(f)) && rnd() < 0.8;
     const s0 = Math.max(from, f.y) + 0.82, s1 = f.y + f.h - 0.78; if (run <= 0) run = rnd() < 0.045 ? 1 + Math.floor(rnd() * 3) : 0; const suite = run-- > 0;
-    if (fine) { paint(SPANDREL, 0.85 + rnd() * 0.25); K.wall(SHEET(), a, b, y, s0, d); } y = s1;
+    if (fine) { rnd(); spandrel(a, b, y, s0, d, n, FLOORS.indexOf(f), Math.round(c * 3)); } y = s1;
     if (!fine) pane(a, b, s0, s1, d, clean || suite || rnd() < 0.09 * n, 0, clean);
     else for (let i = 0; i < n; i++) pane(a + (w * i) / n, a + (w * (i + 1)) / n, s0, s1, d, clean || suite || rnd() < 0.09, 0, clean);
   }
-  if (fine) { paint(SPANDREL); K.wall(SHEET(), a, b, y, yEnd, d); }
+  if (fine) spandrel(a, b, y, yEnd, d, n, 99, Math.round(c * 3));
   paint(METAL, 1);
   if (!fine) { // steel edges in the wall's own plane, a plain cap; high up, or far off, that is all the eye gets
-    const y1 = yEnd + capH * 0.6; K.wall('rail', a - e, b + e, yEnd, y1, 0); K.wall('rail', a - e, a, from, yEnd, 0); K.wall('rail', b, b + e, from, yEnd, 0);
-    if (L < 2 && n > 1) for (let i = 1; i < n; i++) { const x = c - w / 2 + (w * i) / n; K.wall('rail', x - MULL / 2, x + MULL / 2, from, yEnd, 0.1); }
+    const y1 = yEnd + capH * 0.6; K.wall('nickel', a - e, b + e, yEnd, y1, 0); K.wall('nickel', a - e, a, from, yEnd, 0); K.wall('nickel', b, b + e, from, yEnd, 0);
+    if (L < 2 && n > 1) for (let i = 1; i < n; i++) { const x = c - w / 2 + (w * i) / n; K.wall('nickel', x - MULL / 2, x + MULL / 2, from, yEnd, 0.1); }
     return [from, y1];
   }
   // close by: steel up both sides and between the panes, standing 12 cm proud of the stone
-  for (const x of [a, b]) K.box('rail', x - 0.09, x + 0.09, from, yEnd, 0, 0.13, ['back', 'top', 'bottom']);
-  for (let i = 1; i < n; i++) { const x = a + (w * i) / n; K.box('rail', x - MULL / 2, x + MULL / 2, from, yEnd, d, 0.13, ['back', 'top', 'bottom']); }
+  for (const x of [a, b]) K.box('nickel', x - 0.09, x + 0.09, from, yEnd, 0, 0.13, ['back', 'top', 'bottom']);
+  for (let i = 1; i < n; i++) { const x = a + (w * i) / n; K.box('nickel', x - MULL / 2, x + MULL / 2, from, yEnd, d, 0.13, ['back', 'top', 'bottom']); }
   // the cap: fans of metal, the middle one tallest
-  const m = n * 2 + 1; for (let i = 0; i < m; i++) { const u = Math.abs(i - (m - 1) / 2) / ((m - 1) / 2), x0 = a - 0.09 + ((w + 0.18) * i) / m; paint(METAL, i % 2 ? 0.75 : 1); K.box('rail', x0, x0 + (w + 0.18) / m, yEnd, yEnd + capH * (1 - 0.45 * u), 0, 0.13 + (i % 2 ? 0 : 0.05), ['back', 'bottom']); }
+  const m = n * 2 + 1; for (let i = 0; i < m; i++) { const u = Math.abs(i - (m - 1) / 2) / ((m - 1) / 2), x0 = a - 0.09 + ((w + 0.18) * i) / m; paint(METAL, i % 2 ? 0.75 : 1); K.box('nickel', x0, x0 + (w + 0.18) / m, yEnd, yEnd + capH * (1 - 0.45 * u), 0, 0.13 + (i % 2 ? 0 : 0.05), ['back', 'bottom']); }
   return [from, yEnd];
 }
 
@@ -134,7 +136,7 @@ function side(st: Step, s: Side, oy: number) {
     if (st.small && !W) for (const q of [-0.8, 0.8]) pane(c + q - 0.45, c + q + 0.45, st.h - 4.6, st.h - 2.9, 0.12, rnd() < 0.2, rnd()); // (stone over the strips, a row of small windows in it)
   });
   // high up and far off the spandrels are one sheet of metal a hand behind the panes, showing between them (a quad a wall, not one a floor)
-  if (!FAR && strips.length) cuts.forEach((q, i) => { if (q.h < st.h - 0.8 && (L === 2 || q.h >= 60)) { paint(SPANDREL, 0.95); K.wall('paint', q.s + 0.02, (cuts[i + 1]?.s ?? len) - 0.02, q.h - 0.3, st.h + 0.5, L === 2 ? -0.16 : -0.12); } });
+  if (!FAR && strips.length) cuts.forEach((q, i) => { if (q.h < st.h - 0.8 && (L === 2 || q.h >= 60)) { const p0 = q.s + 0.02, p1 = (cuts[i + 1]?.s ?? len) - 0.02, lo = q.h - 0.3, hi = st.h + 0.5; paint(ALUMINUM, 1); for (const [l0, l1, m] of LEVELS) { const y0 = l0 === LEVELS[0][0] ? lo : Math.max(lo, l0), y1 = l1 >= st.h - 0.6 ? hi : Math.min(hi, l1); if (y1 - y0 < 0.1 || l0 >= st.h - 0.6) continue; K.uvMap = (s, y) => [1000 + s / 1.5, 0.45 + Math.round(l0) + (y - l0) / ((l1 - l0) / m)]; K.wall('nickel', p0, p1, y0, y1, L === 2 ? -0.16 : -0.12); K.uvMap = null; } } });
   // stone, column by column
   const xs = [...new Set([0, len, ...cuts.map((q) => q.s), ...strips.flatMap((q) => [q.a, q.b])])].sort((p, q) => p - q);
   for (let i = 0; i + 1 < xs.length; i++) {
@@ -157,8 +159,8 @@ function drum(hx: number, hz: number, y0: number, y1: number, oy: number, win: [
   for (const s of ['E', 'W', 'N', 'S'] as const) {
     const [a, b] = ends({ x0: CX - hx, x1: CX + hx, z0: CZ - hz, z1: CZ + hz }, s), { fr, L: len } = T.frameFor(a, b, oy); K.f = fr;
     if (win) { paint(MAST, 0.9); K.wall('paint', 0, len, y0, win[0]); K.wall('paint', 0, len, win[1], y1); const n = FAR ? 1 : L === 2 ? 5 : 11, w = len / n; for (let i = 0; i < n; i++) { if (FAR) { paint([0.34, 0.27, 0.17]); K.wall('globe', 0, len, win[0], win[0] + 1.7); paint(MEAN); K.wall('paint', 0, len, win[0] + 1.7, win[1]); } else pane(i * w, (i + 1) * w, win[0], win[1], 0, true, rnd()); if (L < 2) { paint(STEEL); K.box('paint', i * w - 0.08, i * w + 0.08, win[0], win[1], 0, 0.1, ['back', 'top', 'bottom']); } } }
-    else { paint(MAST, 0.95); K.wall('paint', 0, len, y0, y1); }
-    if (L < 2) for (let i = 0; i < ribs; i++) { const y = y0 + ((i + 0.7) * (y1 - y0)) / ribs; paint(STEEL, 0.9); K.box('paint', 0, len, y - 0.12, y + 0.12, 0, 0.18, ['back', 'left', 'right']); }
+    else if (FAR) { paint(MAST, 1.1); K.wall('paint', 0, len, y0, y1); } else { paint(SKIN, 1); K.uvMap = () => [0, 0]; K.wall('nickel', 0, len, y0, y1); K.uvMap = null; }
+    if (L < 2) for (let i = 0; i < ribs; i++) { const y = y0 + ((i + 0.7) * (y1 - y0)) / ribs; paint(METAL, 1.1); K.box('nickel', 0, len, y - 0.12, y + 0.12, 0, 0.18, ['back', 'left', 'right']); }
   }
   roof({ x0: CX - hx, x1: CX + hx, z0: CZ - hz, z1: CZ + hz, h: y1 }, oy);
 }
@@ -168,19 +170,21 @@ function mast(oy: number) {
   K.resetState(); K.f = frame(CX, oy, CZ, 1, 0, 0, 1);
   // the shaft: glass on the four sides, metal at the corners where the wings stand
   const N = FAR ? 8 : 16, R = 5.2, ring = (i: number, r: number, y: number): V3 => [Math.cos((i / N) * Math.PI * 2) * r, y, Math.sin((i / N) * Math.PI * 2) * r];
+  const metal = (c: V3 = MAST, g = 1): MatKey => { if (FAR) { paint(c, g); return 'paint'; } paint(c === MAST ? SKIN : c, g); K.uvMap = () => [0, 0]; return 'nickel'; };
   const facet = (m: MatKey, i: number, r0: number, r1: number, y0: number, y1: number) => K.strip(m, [ring(i, r0, y0), ring(i + 1, r0, y0)], [ring(i, r1, y1), ring(i + 1, r1, y1)], true);
   for (let i = 0; i < N; i++) {
-    const q = ((i + 0.5) / N) * 8, glass = Math.round(q) % 2 === 0; paint(MAST, 0.95);
-    if (!glass) facet('paint', i, R, R, 334, 371.4);
-    else for (let j = 0, m = FAR ? 1 : 6; j < m; j++) { const y0 = 334 + (37.4 * j) / m, y1 = 334 + (37.4 * (j + 1)) / m; if (FAR) { paint([0.12, 0.125, 0.13]); facet('paint', i, R, R, y0, y1); } else { K.rgb = T.glassRGB(j % 3 === 1, rnd(), 1, 99, 0); K.uvMap = () => [0, 1.2]; facet('glass', i, R, R, y0, y1 - 0.7); K.rgb = null; K.uvMap = null; paint(MAST, 0.8); facet('paint', i, R, R, y1 - 0.7, y1); } }
+    const q = ((i + 0.5) / N) * 8, glass = Math.round(q) % 2 === 0;
+    if (!glass) { facet(metal(), i, R, R, 334, 371.4); K.uvMap = null; }
+    else for (let j = 0, m = FAR ? 1 : 6; j < m; j++) { const y0 = 334 + (37.4 * j) / m, y1 = 334 + (37.4 * (j + 1)) / m; if (FAR) { paint([0.12, 0.125, 0.13]); facet('paint', i, R, R, y0, y1); } else { K.rgb = T.glassRGB(j % 3 === 1, rnd(), 1, 99, 0); K.uvMap = () => [0, 1.2]; facet('glass', i, R, R, y0, y1 - 0.7); K.rgb = null; K.uvMap = null; facet(metal(MAST, 0.6), i, R, R, y1 - 0.7, y1); K.uvMap = null; } }
     // the 102nd floor: a ring of windows, then the platform's drum and the cone
-    paint(MAST, 1); facet('paint', i, R, 5.6, 371.4, 372.4); if (FAR) { paint([0.34, 0.27, 0.17]); facet('globe', i, 5.6, 5.6, 372.4, 374.6); } else { K.rgb = T.glassRGB(true, 0.31, 1, 99, 0); K.uvMap = () => [0, 0.6]; facet('glass', i, 5.6, 5.6, 372.4, 374.6); K.rgb = null; K.uvMap = null; }
-    paint(MAST, 1); facet('paint', i, 5.6, 5.4, 374.6, 375.4); facet('paint', i, 5.4, 4.2, 375.4, 375.41); facet('paint', i, 4.2, 4.0, 375.41, 377.6); facet('paint', i, 4.0, 1.7, 377.6, 381.4); facet('paint', i, 1.7, 0.6, 381.4, 381.5);
+    facet(metal(), i, R, 5.75, 371.4, 372.4); K.uvMap = null; if (FAR) { paint([0.34, 0.27, 0.17]); facet('globe', i, 5.75, 5.75, 372.4, 374.6); } else { K.rgb = T.glassRGB(true, 0.31, 1, 99, 0); K.uvMap = () => [0, 0.6]; facet('glass', i, 5.75, 5.75, 372.4, 374.6); K.rgb = null; K.uvMap = null; }
+    facet(metal(), i, 5.75, 5.95, 374.6, 375.1); facet('paint', i, 5.95, 4.3, 375.1, 375.11); K.uvMap = null; // then the collar under the antenna: dark, and wider at its top than at its foot
+    paint([0.09, 0.09, 0.09], 1); facet('paint', i, 4.3, 4.4, 375.11, 377.4); facet('paint', i, 4.4, 5.35, 377.4, 380.4); paint(MAST, 0.8); facet('paint', i, 5.35, 5.35, 380.4, 381); facet('paint', i, 5.35, 0.6, 381, 381.4);
   }
   // the wings: three plates one behind the other at each corner, the inmost reaching halfway up
   for (let c = 0; c < 4; c++) {
     const a = Math.PI / 4 + (c * Math.PI) / 2; K.f = frame(CX, oy, CZ, Math.sin(a), -Math.cos(a), Math.cos(a), Math.sin(a));
-    for (const [w, d, y] of FAR ? [[1.6, 7.2, 351]] : [[2.3, 6.2, 357], [1.7, 7.4, 351.5], [1.1, 8.7, 345]] as V3[]) { paint(FAR ? [0.5, 0.5, 0.5] : METAL, 1); K.box('rail', -w / 2, w / 2, 333, y, 3.4, d, ['back', 'bottom'], 1, 0.8); }
+    for (const [w, d, y] of FAR ? [[1.6, 7.2, 351]] : [[2.3, 6.2, 357], [1.7, 7.4, 351.5], [1.1, 8.7, 345]] as V3[]) { paint(FAR ? [0.5, 0.5, 0.5] : METAL, 1); K.box(FAR ? 'paint' : 'nickel', -w / 2, w / 2, 333, y, 3.4, d, ['back', 'bottom'], 1, 0.8); }
   }
   // the antenna: a lattice in four steps, crossed dipoles, a pole; red lamps after dark
   K.f = frame(CX, oy, CZ, 1, 0, 0, 1);
@@ -212,9 +216,9 @@ function tall(h: Hole, depth: number, n: number, floors: number) {
   if (L < 2) { K.col = null; K.poly(STONE(), [[h.s0, h.y0, 0], [h.s0, h.y0, D - 0.02], [h.s0, h.y1, D - 0.02], [h.s0, h.y1, 0]], [1, 0, 0], [0.75, 0.45, 0.45, 0.75]); K.poly(STONE(), [[h.s1, h.y0, D - 0.02], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, D - 0.02]], [-1, 0, 0], [0.45, 0.75, 0.75, 0.45]);
     K.poly(STONE(), [[h.s0, h.y0, D - 0.02], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, D - 0.02]], [0, 1, 0], 0.7); K.poly(STONE(), [[h.s0, h.y1, 0], [h.s0, h.y1, D - 0.02], [h.s1, h.y1, D - 0.02], [h.s1, h.y1, 0]], [0, -1, 0], 0.4); }
   const fh = (h.y1 - h.y0) / floors;
-  for (let f = 0; f < floors; f++) { const y0 = h.y0 + f * fh, y1 = y0 + fh, p0 = floors === 1 ? y0 : y0 + fh * 0.3; if (p0 > y0) { paint(SPANDREL, 0.95); K.wall(SHEET(), h.s0, h.s1, y0, p0, D); if (L === 0) for (let i = 0; i < 3; i++) { paint(STEEL, 0.7); K.box('paint', h.s0, h.s1, y0 + 0.2 + i * 0.28, y0 + 0.28 + i * 0.28, D, D + 0.05, ['back', 'left', 'right']); } }
+  for (let f = 0; f < floors; f++) { const y0 = h.y0 + f * fh, y1 = y0 + fh, p0 = floors === 1 ? y0 : y0 + fh * 0.3; if (p0 > y0) spandrel(h.s0, h.s1, y0, p0, D, n, f, Math.round(h.s0 * 3));
     const m = L === 2 ? 1 : n; for (let i = 0; i < m; i++) pane(h.s0 + (w * i) / m, h.s0 + (w * (i + 1)) / m, p0, y1, D, rnd() < 0.14, rnd()); }
-  if (L < 2) { paint(METAL, 1); for (const x of [h.s0 + 0.06, h.s1 - 0.06]) K.box('rail', x - 0.06, x + 0.06, h.y0, h.y1, D, D + 0.12, ['back', 'top', 'bottom']); for (let i = 1; i < n; i++) { const x = h.s0 + (w * i) / n; K.box('rail', x - 0.07, x + 0.07, h.y0, h.y1, D, D + 0.14, ['back', 'top', 'bottom']); } }
+  if (L < 2) { paint(METAL, 1); for (const x of [h.s0 + 0.06, h.s1 - 0.06]) K.box('nickel', x - 0.06, x + 0.06, h.y0, h.y1, D, D + 0.12, ['back', 'top', 'bottom']); for (let i = 1; i < n; i++) { const x = h.s0 + (w * i) / n; K.box('nickel', x - 0.07, x + 0.07, h.y0, h.y1, D, D + 0.14, ['back', 'top', 'bottom']); } }
   K.col = null; K.grime = g;
 }
 /** a stone pier with two raised flutes and a stepped top in place of a capital */
@@ -242,14 +246,14 @@ function shop(a: number, b: number, i: number, first: boolean, last: boolean, le
     paint(ALU, 0.9); K.box('roofkit', d0, d1, 0.03, 0.3, IN, IN + 0.05, ['back']); K.box('roofkit', d0, d1, 2.2, 2.32, IN, IN + 0.06, ['back']); for (const x of [d0 + 0.06, ds - 0.5, ds + 0.5, d1 - 0.06]) K.box('roofkit', x - 0.045, x + 0.045, 0.03, DH, IN, IN + 0.06, ['back']); glass(d0, d1, 0.3, DH, IN + 0.01); paint(STEEL, 1.2); K.box('roofkit', ds + 0.32, ds + 0.36, 0.95, 1.35, IN + 0.05, IN + 0.12, ['back']);
   }
   // moulded aluminium posts at the shop's ends and between its panes, finials on the band
-  if (L < 2) { paint(METAL, 1); const post = (x: number, w: number, y: number, p: number) => K.box('rail', x - w / 2, x + w / 2, 0, y, OUT - 0.03, OUT + p, ['back', 'bottom'], 1, 0.6);
-    post(a, 0.2, BD + 0.35, 0.12); if (last) post(b, 0.2, BD + 0.35, 0.12); if (!door) post(mid, 0.07, y1, 0.04); else if (i % 2) post((d1 + b) / 2, 0.07, y1, 0.04); else post((a + d0) / 2, 0.07, y1, 0.04); K.box('rail', a, b, y1 - 0.03, y1 + 0.04, OUT - 0.02, OUT + 0.04, ['back', 'left', 'right']); }
+  if (L < 2) { paint(METAL, 1); const post = (x: number, w: number, y: number, p: number) => K.box('nickel', x - w / 2, x + w / 2, 0, y, OUT - 0.03, OUT + p, ['back', 'bottom'], 1, 0.6);
+    post(a, 0.2, BD + 0.35, 0.12); if (last) post(b, 0.2, BD + 0.35, 0.12); if (!door) post(mid, 0.07, y1, 0.04); else if (i % 2) post((d1 + b) / 2, 0.07, y1, 0.04); else post((a + d0) / 2, 0.07, y1, 0.04); K.box('nickel', a, b, y1 - 0.03, y1 + 0.04, OUT - 0.02, OUT + 0.04, ['back', 'left', 'right']); }
   for (const [x, on] of [[a, first], [b, last]] as [number, boolean][]) if (on) { const q = x === a ? -1 : 1; K.rgb = T.shopRGB(open, seed, hw, kind, y1 - y0); K.uvMap = (_s, y, d) => [d, y - y0]; K.poly('shopglass', q < 0 ? [[x, y0, 0], [x, y0, OUT], [x, y1, OUT], [x, y1, 0]] : [[x, y0, OUT], [x, y0, 0], [x, y1, 0], [x, y1, OUT]], [q, 0, 0]); K.rgb = null; K.uvMap = null; paint(GRANITE, 1); K.poly('roofkit', q < 0 ? [[x, -1.2, 0], [x, -1.2, OUT], [x, y0, OUT], [x, y0, 0]] : [[x, -1.2, OUT], [x, -1.2, 0], [x, y0, 0], [x, y0, OUT]], [q, 0, 0]); }
   // over the glass the ceiling was dropped long ago: the transom is painted out, each shop its own way
   paint(([[0.42, 0.39, 0.31], [0.13, 0.19, 0.16], [0.36, 0.35, 0.33], [0.24, 0.1, 0.07], [0.3, 0.33, 0.35], [0.45, 0.4, 0.25]] as V3[])[(i * 5 + 1) % 6], 0.85); K.wall('roofkit', a, b, y1, SH, OUT - 0.012, [0.75, 0.75, 0.55, 0.55]); if (first) K.poly('roofkit', [[a, y1, 0], [a, y1, OUT], [a, SH, OUT], [a, SH, 0]], [-1, 0, 0], 0.6); if (last) K.poly('roofkit', [[b, y1, OUT], [b, y1, 0], [b, SH, 0], [b, SH, OUT]], [1, 0, 0], 0.6);
   // the band: black granite between aluminium mouldings
   paint(GRANITE, 1.1); K.box('roofkit', a, b, SH, BD, 0, OUT + 0.02, ['back', ...(first ? [] : ['left']), ...(last ? [] : ['right'])], 1, 0.8);
-  if (L < 2) { paint(METAL, 1); for (const y of [SH + 0.02, BD - 0.26, BD - 0.12]) K.box('rail', a, b, y, y + 0.07, OUT, OUT + 0.07, ['back', 'left', 'right']); }
+  if (L < 2) { paint(METAL, 1); for (const y of [SH + 0.02, BD - 0.26, BD - 0.12]) K.box('nickel', a, b, y, y + 0.07, OUT, OUT + 0.07, ['back', 'left', 'right']); }
   if (L < 2 && (lettered || i % 2 === 0)) { paint(sale ? [0.75, 0.06, 0.04] : [0.62, 0.6, 0.54], 1); const size = 0.42, room = b - a - 0.6, want = name.length * 0.95 * size; letters(K, 'roofkit', name, mid, SH + 0.24, OUT + 0.03, Math.min(size, (size * room) / want), 0.03, 2, 0.16); }
   if (open) { K.rgb = [0.75 + seed * 0.4, hw - 0.1, 0]; K.uvMap = (s, _y, d) => [s - mid, d - OUT]; T.pavePool(K, a - 1.8, b + 1.8, OUT + 0.02, 4.1); K.rgb = null; K.uvMap = null; }
   K.f = f0;
@@ -383,7 +387,7 @@ function flood(oy: number) {
   // the mast: its foot, the shaft's corners and wings, the cone
   for (const [hx, hz, y0, y1] of [[17.7, 10.5, 326.4, 328], [11.4, 8.4, 328, 331.2], [9.2, 7.6, 331.2, 334]]) for (const s of ['E', 'W', 'N', 'S'] as const) { const [a, b] = ends({ x0: CX - hx, x1: CX + hx, z0: CZ - hz, z1: CZ + hz }, s), { fr, L: len } = T.frameFor(a, b, oy); K.f = fr; quad(0, len, y0, y1, 0.6, 0.5, 0.4); }
   K.f = frame(CX, oy, CZ, 1, 0, 0, 1); K.col = glow(1); const N = 16, ring = (r: number, y: number): V3[] => Array.from({ length: N + 1 }, (_, i) => [Math.cos((i / N) * Math.PI * 2) * r, y, Math.sin((i / N) * Math.PI * 2) * r]);
-  for (const [r0, r1, y0, y1, v] of [[5.95, 5.8, 374.6, 375.6, 0.5], [4.6, 4.4, 375.6, 377.7, 0.55], [4.4, 2.0, 377.7, 381.5, 0.45]]) { K.grime = v; K.strip('globe', ring(r0, y0), ring(r1, y1), true); }
+  for (const [r0, r1, y0, y1, v] of [[5.95, 5.8, 374.6, 375.6, 0.5], [4.7, 4.75, 375.6, 377.5, 0.4], [4.75, 5.65, 377.5, 380.6, 0.3]]) { K.grime = v; K.strip('globe', ring(r0, y0), ring(r1, y1), true); }
   for (let i = 0; i < N; i++) if (Math.round(((i + 0.5) / N) * 8) % 2) { const p = ring(5.6, 334), q = ring(5.6, 371.4); K.grime = 0.5; K.strip('globe', p.slice(i, i + 2), q.slice(i, i + 2), true); }
   for (let c = 0; c < 4; c++) { const a = Math.PI / 4 + (c * Math.PI) / 2; K.f = frame(CX, oy, CZ, Math.sin(a), -Math.cos(a), Math.cos(a), Math.sin(a)); for (const [w, d, y] of [[2.3, 6.2, 357], [1.7, 7.4, 351.5], [1.1, 8.7, 345]] as V3[]) K.box('globe', -w / 2 - 0.3, w / 2 + 0.3, 334, y + 0.3, 3.6, d + 0.35, ['back', 'bottom'], 0.4, 0.7); }
 }
