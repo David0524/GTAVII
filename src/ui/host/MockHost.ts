@@ -321,7 +321,7 @@ export class MockHost implements UiHost {
     const ok = this.bed;
     return { canSleep: true, bed: ok, restQuality: ac && ok ? 'good' : 'poor',
       note: ok ? (ac ? 'The air conditioner hums. You will sleep like a stone.' : 'Ninety at midnight and no air conditioner: you won\'t rest well.') : 'No bed here. All you can do is stand around and watch the clock.',
-      nextPinnedDate: 'Saturday, June 22' };
+      nextPinnedDate: '1974-06-22' };
   }
   private advance(until: string) {
     const [h, m] = until.split(':').map(Number); const target = h * 60 + m, now = Math.floor(this.minutes) % 1440;

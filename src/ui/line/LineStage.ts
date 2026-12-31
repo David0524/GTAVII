@@ -55,7 +55,7 @@ export class LineStage {
   private pose(front: string): { p: Pt[]; marks: Mark[]; chosen: Mark | null; bare?: boolean } {
     const { W, H } = this, w = LOOK.width, marks: Mark[] = []; let chosen: Mark | null = null;
     const add = (m: Mark) => { marks.push(m); if (m.big) chosen = m; };
-    this.me = null;
+    this.me = null; this.loop = null;
     if (front === 'phone') { // the cord comes in from the left and lies round the dial (public/ui/line/phone.webp: middle 470, 560; the picture hangs on the left edge)
       const s = Math.max(W / 1920, H / 1080), cx = 470 * s, cy = 560 * s + (H - 1080 * s) / 2, r = 364 * s, w2 = 40 * s;
       return { p: even([[-w2, cy + r, w2], [cx, cy + r, w2], ...arc(cx, cy, r, 90, -246, w2, 120)]), marks, chosen };
@@ -67,12 +67,26 @@ export class LineStage {
       return { p: even([[-w2, foot, w2], [x, foot, w2], ...arc(x, y, r, 90, -270, w2, 90), ...(x + r < turn - 130 ? [[turn - 120, foot, w2] as Pt, ...arc(turn - 120, foot - 120, 120, 90, 0, w2, 30), [turn, -w2, w2] as Pt] : [[W + w2, foot, w2] as Pt])]), marks, chosen: m, bare: true };
     }
     if (front === 'pass') { const y = H - 150, r = 118, x = W - 470; return { p: even([[-w, y, w], [x, y, w], ...arc(x, y - r, r, 90, -270, w, 120)]), marks: [{ x, y: y - r, big: true }], chosen: { x, y: y - r, big: true } }; }
-    this.loop = null;
     if (front === 'play') { // in from the left, and round the small map: what is there of the loop is what is left of him
       const e = document.querySelector('.u-hud .t74-minimap'), r = this.host.ring?.() ?? { hp: 1, breath: 1 }; if (!e) return { p: level(foot0(H), W, 22), marks, chosen };
       const b = e.getBoundingClientRect(), x = (b.left + b.width / 2) / this.u, y = (b.top + b.height / 2) / this.u, R = b.width / 2 / this.u + 10, d = r.hp - this.hp; this.hp = Math.abs(d) < .002 ? r.hp : this.hp + d * .16;
       this.loop = { x, y, r: R, hp: this.hp, breath: r.breath };
       return { p: even([[-22, y + R, 22], [x, y + R, 22], ...arc(x, y, R, 90, 90 - 360 * Math.max(.004, this.hp), 22, 110)]), marks, chosen };
+    }
+    if (front === 'wait') { // the evening as a road: he is at the near end, the hour he waits for is the far stop, and every whole hour between has one
+      const e = document.querySelector('.u-wait.modal-open'), y = this.H * .6, h = Number((e as HTMLElement | null)?.dataset.hours ?? 0), a = 118, b = W - 320;
+      chosen = { x: a, y, big: true }; marks.push(chosen); for (let i = 1; i < h - .2 && i < 24; i++) marks.push({ x: a + (b - a) * i / h, y, big: false }); marks.push({ x: b, y, big: false, goal: true });
+      return { p: level(y, W, w), marks, chosen };
+    }
+    if (front === 'sleep') { const x = 150, y = H - 150, rows = [...document.querySelectorAll('.u-sleep .ts-opt')], on = rows.find((r) => r.classList.contains('is-focus') || r.querySelector('.is-focus')) ?? rows[0]; for (const r of rows) add({ x, y: this.at(r).y, big: r === on }); return { p: elbow(x, y, W, w, 110), marks, chosen }; }
+    if (front === 'answers') { // up from the street beside what can be said, a stop for each
+      const x = 118, rows = [...document.querySelectorAll('.u-choices .ch-btn')], top = document.querySelector('.u-choices .ch-wrap'), on = rows.find((r) => r.classList.contains('is-focus')) ?? rows[0]; for (const r of rows) add({ x, y: this.at(r).y, big: r === on });
+      return { p: even([[x, H + 34, 34], [x, top ? top.getBoundingClientRect().top / this.u : H * .5, 34]]), marks, chosen };
+    }
+    if (front === 'weapons') { // the wheel: a stop where each thing hangs
+      const e = document.querySelector('.u-weapons .ws-wheel'), s = [...document.querySelectorAll('.u-weapons .ws-slot')], n = document.querySelectorAll('.u-weapons .ws-seg').length || 1; if (!e) return { p: level(foot0(H), W, 34), marks, chosen };
+      const c = this.at(e), r = e.getBoundingClientRect().width / 2 / this.u + 20; s.forEach((q, i) => { const a = i / n * Math.PI * 2; add({ x: c.x + Math.sin(a) * r, y: c.y - Math.cos(a) * r, big: q.classList.contains('is-focus') }); });
+      return { p: even([[-34, c.y + r, 34], [c.x, c.y + r, 34], ...arc(c.x, c.y, r, 90, -270, 34, 150)]), marks, chosen };
     }
     if (front === 'reel') return { p: level(H - 190, W, w), marks, chosen };
     if (front === 'hospital') { const y = H - 330, x = W * .62; return { p: even([[-26, y, 26], [x, y, 26], [x + 42, y - 100, 26], [x + 96, y + 122, 26], [x + 142, y - 40, 26], [x + 166, y, 26], [W + 26, y, 26]]), marks, chosen }; }

@@ -199,7 +199,7 @@ export class WeaponSelect extends Modal {
     const n = Math.max(this.opts.length, MIN_SLOTS), small = Math.min(innerWidth, innerHeight);
     // never over the caption band (oversight: on a phone the wheel sat on Teddy's line): at most (height - 80) / 2, and on a
     // short screen it sets from the top (CSS .ws-wheel.short) so it ends above the subtitles
-    const R = Math.round(Math.min(250, small * 0.42, (innerHeight - 80) / 2)), r0 = this.r0 = Math.round(R * 0.54), gap = n > 1 ? 0.035 : 0;
+    const R = Math.round(document.documentElement.classList.contains('line') ? small * .34 : Math.min(250, small * 0.42, (innerHeight - 80) / 2)), r0 = this.r0 = Math.round(R * 0.54), gap = n > 1 ? 0.035 : 0;
     const P = (r: number, a: number) => `${(R + Math.sin(a) * r).toFixed(1)} ${(R - Math.cos(a) * r).toFixed(1)}`;
     const seg = (i: number) => {
       const a0 = ((i - 0.5) / n) * Math.PI * 2 + gap, a1 = ((i + 0.5) / n) * Math.PI * 2 - gap, big = a1 - a0 > Math.PI ? 1 : 0;

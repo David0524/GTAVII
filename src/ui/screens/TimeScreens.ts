@@ -66,6 +66,7 @@ export class WaitPrompt extends Modal {
     if (wait >= 60) for (const r of freeHours(e.mission, now, p, (ref) => this.host.placeAt?.(ref) ?? null, (m) => !!this.host.sideComplete?.(m))) {
       const b = document.createElement('button'); b.className = 'u-btn ts-place'; b.textContent = r.text; free.appendChild(b); items.push({ el: b, activate: () => { this.finish(false); this.onPlace?.({ x: r.x, z: r.z }); } });
     }
+    this.root.dataset.hours = String(wait / 60);   // the line shows them, a stop each
     this.setNav(items);
   }
   private finish(accept: boolean) { const r = this.res; this.res = null; this.hide(true); r?.(accept); }
@@ -89,6 +90,7 @@ export class GapPrompt extends Modal {
     for (const [label, yes] of [[o.today ? 'Wait until then' : 'Go there now', true], ['Stay here', false]] as [string, boolean][]) {
       const b = document.createElement('button'); b.className = 'u-btn ts-big'; b.textContent = label; btns.appendChild(b); items.push({ el: b, activate: () => this.finish(yes) });
     }
+    this.root.dataset.hours = '0';
     this.setNav(items); this.nav.focus(1); // a press meant for the street keeps him where he is
   }
   private finish(go: boolean) { const r = this.res; this.res = null; this.hide(true); r?.(go); }
