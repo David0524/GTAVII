@@ -1,5 +1,5 @@
 {
-  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: nine more theaters. `marqueeMessages`: the player's choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.",
+  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: ten more theaters. `marqueeMessages`: the player's choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.",
   "films": [
     {
       "id": "film.fist_of_the_paper_tiger",
@@ -266,6 +266,20 @@
       "posterLine": "She always knew.",
       "genre": "adult",
       "theater": "house.boudoir"
+    },
+    {
+      "id": "film.third_cop_from_the_left",
+      "title": "THIRD COP FROM THE LEFT",
+      "posterLine": "He had one line. He said it with a gun.",
+      "genre": "crime",
+      "theater": "house.bit_part"
+    },
+    {
+      "id": "film.waiter_number_two",
+      "title": "WAITER NUMBER TWO",
+      "posterLine": "He took their orders. Now he gives them.",
+      "genre": "thriller",
+      "theater": "house.bit_part"
     }
   ],
   "blockSign": {
@@ -335,6 +349,12 @@
       "name": "The Boudoir",
       "sign": "BOUDOIR",
       "where": "north side, no. 249 (4 stories, arched windows; white on a black band); text only, no pictures"
+    },
+    {
+      "id": "house.bit_part",
+      "name": "The Bit Part",
+      "sign": "THE BIT PART",
+      "where": "8th Ave, west side, nos. 693 to 697, north of W 43rd St (a low house with one great arch); not on the 42nd St block and not counted on its painted sign"
     }
   ],
   "marquees": [
@@ -463,6 +483,14 @@
         "THE LANDLADY KNOWS"
       ],
       "board": "ADULTS ONLY · MIND THE STEP"
+    },
+    {
+      "theater": "house.bit_part",
+      "face": [
+        "THIRD COP FROM THE LEFT",
+        "WAITER NUMBER TWO"
+      ],
+      "board": "2 HITS · NOBODY YOU KNOW"
     }
   ],
   "marqueeMessages": [

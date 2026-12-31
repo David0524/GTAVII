@@ -7328,6 +7328,36 @@
    "link": "",
    "query": "\"No Peeking\" New York, any trade",
    "query2": "\"No Peeking\" curtains window treatments store"
+  },
+  {
+   "name": "McGroan-Dull",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"McGroan-Dull\" OR \"McGroan Dull\" publisher",
+   "query2": "\"McGroan\" New York, any trade"
+  },
+  {
+   "name": "THE BIT PART",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"The Bit Part\" New York, any trade",
+   "query2": "\"Bit Part\" theater OR cinema movie house name"
+  },
+  {
+   "name": "THIRD COP FROM THE LEFT",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Third Cop from the Left\" film title"
+  },
+  {
+   "name": "WAITER NUMBER TWO",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Waiter Number Two\" film title"
   }
  ]
 }
