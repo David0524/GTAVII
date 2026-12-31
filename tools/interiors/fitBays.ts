@@ -35,7 +35,9 @@ const DEEP: Record<string, number> = { diner: 18, bar: 18, laundromat: 18, offic
 /** doors where the shop on the sign does not fit behind them (building:meters along the face) */
 const ODD = new Set(['2006:9', '2005:4', '1438:15']);
 /** W 34th St's stores keep the trades of exteriors 2's boards, which follow the photographs (their record has stair doors only for some of them) */
-const TRADE: Record<number, string> = { 2148: 'clothing', 3065: 'clothing', 2938: 'clothing', 603: 'clothing', 2462: 'clothing', 1323: 'clothing', 547: 'tailor', 1518: 'tailor', 610: 'pawn', 2529: 'pawn', 1572: 'newsstand' };
+const TRADE: Record<number, string> = { 2148: 'clothing', 3065: 'clothing', 2938: 'clothing', 603: 'clothing', 2462: 'clothing', 1323: 'clothing', 547: 'tailor', 1518: 'tailor', 610: 'pawn', 2529: 'pawn', 1572: 'newsstand',
+  // Fifth's boards (exteriors 6): radios, thread and tape, rugs, hats, buttons, lamps, linens; 307 has no trade of its own yet
+  3354: 'pawn', 3295: 'tailor', 1030: 'garment_showroom', 752: 'clothing', 1123: 'tailor', 1762: 'hardware', 2147: 'garment_showroom', 618: 'clothing' };
 const live: Record<string, SliceHero> = {}; let made = 0, halls = 0, off = 0, none = 0, tight = 0, nostreet = 0, away = 0; const lost: string[] = [];
 const STREETS = JSON.parse(fs.readFileSync(path.join(DATA, 'streets.json'), 'utf8')) as { n: string; p: number[] }[], named = new Map<string, number[][]>(); for (const { n, p } of STREETS) named.set(n, [...(named.get(n) ?? []), p]);
 /** how far the middle of a named street is (running along `t`, if given) */
@@ -46,6 +48,7 @@ const ROOM_FOR: Record<string, string> = { menswear: 'clothing', wholesale: 'gar
 let stay = 0;
 const done = new Map<number, { old: U[]; n: number; hall: boolean; taken: Rect[]; faces: [V, V][] }>();
 for (const list of process.argv.slice(2)) for (const f of ((q: { fronts: Front[] } | Front[]) => (Array.isArray(q) ? q : q.fronts))(JSON.parse(fs.readFileSync(list, 'utf8')))) {
+  if (live[f.id] && live[f.id].building !== f.building) f.id = `${f.id}_${f.building}`;   // two houses drawn as one front
   if (SLICE_OWN.has(f.id)) continue;   // Madison Square's first fronts are laid out by hand in slice.ts
   const b = byId.get(f.building), rg = b && ring(b); if (!b || !rg || live[f.id]) { if (!b || !rg) lost.push(`${f.id} (${f.building})`); continue; }
   const units = b[14] as U[], was = done.get(f.building), old = was?.old ?? units.filter((u) => u[0] !== kindIx('hero') && !((u[11] as number) & GONE)), heroes = units.filter((u) => u[13] && !((u[11] as number) & GONE));
