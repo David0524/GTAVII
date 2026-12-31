@@ -369,6 +369,9 @@ export function createCastStage(d0: CastStageDeps) {
     /** whoever is there sits or stands in a booth: seen through its window, though what is round him is solid */
     inBooth(q: V3) { for (const a of actors) if (a.at?.booth && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.5 && Math.abs(a.at.y - q.y) < 1.5) return true; return false; },
     /** where one of them stands; null: not in the world (yet) */
+    /** he walks at the player's side from now on: whatever stands of him in a scene goes, there is one of him (Mrs. Pruitt stayed in the lobby while she walked up Broadway, and her
+     *  lines waited for the one in the lobby: M28) */
+    joins(who: string) { for (const a of [...actors]) if (a.who === who) leave(a); },
     where(who: string) { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
     /** the body itself, for a gesture of the story */
     body(who: string): unknown { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) return a.ch; return null; },

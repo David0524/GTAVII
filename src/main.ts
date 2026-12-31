@@ -2162,7 +2162,7 @@ async function main() {
           if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
           rec.shown = performance.now();
           // a Retry on the spot: the one it let go of may still be walking away in the picture, and there would be two of him
-          noTwin(castId);
+          noTwin(castId); castStage.joins(castId);
           const h = player.heading; ch.object.position.set(player.pos.x + Math.cos(h) * 1.6, player.pos.y, player.pos.z - Math.sin(h) * 1.6);
           c = { ch, vx: 0, vz: 0, cast: castBodies.add(castId, ch) }; companions.push(c);
         }).catch((e) => { clearTimeout(late); if ((e as Error)?.name !== 'AbortError') { rec.error = String((e as Error)?.message ?? e); console.error(`[characters] companion ${castId} failed to build`, e); } });
@@ -2263,7 +2263,7 @@ async function main() {
   const RECEIVER = { at: [0.022, 0.045, -0.012], turn: [0.3, -0.9, 0.7] } as const;
   /** where somebody of the story stands, whoever has him: the stage, at the player's side, or the sim (a man who has just been caught) */
   const whereIs = (who: string): { x: number; y: number; z: number } | null => {
-    const w = castStage.where(who) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position; if (w) return w;
+    const w = companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position ?? castStage.where(who); if (w) return w;
     const q = (gp?.g as unknown as { photoFind?(id: string): { pos: readonly number[] } | null } | undefined)?.photoFind?.(who)?.pos; return q ? { x: q[0], y: q[1], z: q[2] } : null;
   };
   const carTalked = { who: '', from: null as { x: number; y: number; z: number } | null, looks: false };

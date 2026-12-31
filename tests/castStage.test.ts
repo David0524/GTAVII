@@ -316,3 +316,8 @@ test('switched to in a big room: not at the newsstand\'s booth, nor where there 
   const two = rig([{ role: 'commuter', x: 8, y: 0.15, z: 40, yaw: 1, cell: 'interior.penn_ind_platform' } as never, { role: 'commuter', x: 8, y: 0.15, z: 20, yaw: 1 }]); two.w.built = two.w.inside = true; assert.ok(Math.abs(two.s.leadSpot('interior.penn', 'char.delphine_moore')!.z - 20) < 3, 'in the concourse, not on the subway platform under it');
   const own = rig([{ role: 'commuter', x: 8, y: 0.15, z: 20, yaw: 1 }, { role: 'nick_desk', x: 8, y: 0.15, z: 0, yaw: 2 }]); own.w.built = own.w.inside = true; assert.ok(Math.abs(own.s.leadSpot('interior.x', 'char.nick_varelas')!.z) < 3, 'his own first');
 });
+
+test('who joins the player is in no scene any more: one Mrs. Pruitt, and she is where she walks (M28 o2)', async () => {
+  const r = rig([{ role: 'chair', x: 52, y: 1, z: 3, yaw: 1 }]); Object.assign(r.player, { x: 52, y: 1, z: 1 }); r.w.built = r.w.inside = true;
+  r.s.stage([{ who: 'char.odessa_pruitt' }, { who: 'char.carmen_arce' }], { x: 50, z: 0 }, 'interior.r'); await r.tick(); assert.ok(r.s.where('char.odessa_pruitt')); r.s.joins('char.odessa_pruitt'); assert.equal(r.s.where('char.odessa_pruitt'), null); assert.ok(r.s.where('char.carmen_arce'));
+});
