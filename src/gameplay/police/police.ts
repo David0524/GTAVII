@@ -618,7 +618,7 @@ export class Police extends Emitter<PoliceEvents> {
       if (d > 9 || s.speed > 4.2) {
         this.setState(u, 'pursuit'); this.emit('pursuit', { unit: u.id, suspect: s.id });
         if (r) { if (!r.kinds.includes('resisting')) { r.kinds.push('resisting'); r.heat = Math.min(MAX_HEAT, r.heat + 0.8); } this.radioConverge(r, s); } // resisting is one charge, not one per stop he bolts from
-      } else if (u.t > 7 || s.surrendered) this.arrest(u, s);
+      } else if (u.t > (s.inVehicle && r && (r.kinds.includes('resisting') || tierOf(this.effHeat(r)) >= 3) ? 2 : 7) || s.surrendered) this.arrest(u, s); // (who has already driven off from them is pulled out at once, before the next gap)
     }
     // he stands there and has not run from anybody: stopped first, hands up or a bill in the license, and only then the cuffs (an officer four meters off had him in one second)
     if (u.state === 'pursuit' && s && seen && !s.inVehicle && !s.surrendered && !s.weaponDrawn && s.speed < 1.2 && r && !r.kinds.includes('resisting') && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 5) { this.setState(u, 'encounter'); this.emit('stop', { unit: u.id, suspect: s.id }); }
