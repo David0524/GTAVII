@@ -1,10 +1,10 @@
 /**
  * 330 West 42nd Street, the McGraw-Hill Building (Raymond Hood, 1931): it closes the view west along 42nd. Every floor alike, a ribbon of windows round the
  * building and a ribbon of blue-green glazed blocks under it; it steps back to north and south at floors 11, 16, 32 and 34, on W 41st also at 7; in the middle
- * of the east and west sides a broad upright strip of dark brick with pairs of small windows; a crown of thick level ribs at both ends, the company's name
+ * of the east and west sides a broad upright strip of dark brick with pairs of small windows; a crown of thick level ribs at both ends, a name
  * between them. Steps and outline are the map's own slices (a laser survey); the rest after the landmark report LP-1050 with its photograph and a color picture
  * of 1975 (docs/research/buildings/1032.json, west branch), for shape and content only. By 1974 the tile had dimmed to a dull blue-green and nearly all shades
- * were down; the publisher had moved out, so few windows are lit (a guess from the dates of sale). The name is narrative's.
+ * were down; the publisher had moved out, so few windows are lit (a guess from the dates of sale). The name on it is narrative's, not the real firm's.
  */
 import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
@@ -14,10 +14,10 @@ import { single } from './eighth';
 import { ink } from './lettering';
 import { type Lod, type P2, type V3 } from './theater';
 
-/** the letters on the crown and over the door; empty until narrative names the house */
-export const CROWN = '';
+/** the letters on the crown and small over the door (narrative, brand.mcgroan_dull): plain ivory capitals of our own drawing, unlit; the firm has moved out */
+const CROWN = 'MCGROAN-DULL';
 const TILE: MatKey = 'terracotta_buff', R: MatKey = 'roofkit', B: MatKey = 'brick_soot', W = -1050.35, E = -1010.55, FH = 3.87, FOOT = -1.4;
-const STRIP: V3 = [0.018, 0.036, 0.042], VERMILION: V3 = [0.3, 0.055, 0.03], WHITE: V3 = [0.52, 0.5, 0.45], ORANGE: V3 = [0.5, 0.17, 0.03];
+const STRIP: V3 = [0.018, 0.036, 0.042], VERMILION: V3 = [0.3, 0.055, 0.03], IVORY: V3 = [0.52, 0.5, 0.45];
 /** north and south wall of each step, its roof; from the street inward */
 const STEPS: { n: number; s: number; h: number }[] = [{ n: -1532.8, s: -1472.5, h: 23.4 }, { n: -1532.8, s: -1479.3, h: 40.2 }, { n: -1526.1, s: -1486, h: 60.2 }, { n: -1519.4, s: -1492.65, h: 120.2 }, { n: -1512.7, s: -1499.4, h: 129.5 }, { n: -1508.25, s: -1503.75, h: 137.5 }];
 const TOP = 137.5, CROWN_TOP = 148.4, NF = (h: number) => Math.round((h - 1.5) / FH);
@@ -51,7 +51,7 @@ function foot(k: Kit, t: FacadeTools, len: number, lod: Lod) { const G = 5.0, y1
     paint([0.03, 0.06, 0.065], 0.8); k.wall(R, a + 0.9, b - 0.9, 2.6, G, D); k.wall(R, a + 0.9, b - 0.9, FOOT, 2.6, D - 0.01); k.poly(R, [[a, G, 0.05], [a + 0.9, G, D], [b - 0.9, G, D], [b, G, 0.05]], [0, -1, 0]); paint([0.16, 0.15, 0.13], 0.7); k.poly(R, [[a, 0.02, 0.05], [b, 0.02, 0.05], [b - 0.9, 0.02, D], [a + 0.9, 0.02, D]], [0, 1, 0]); k.wall(R, a, b, FOOT, 0.02, 0.05);
     for (let j = 0; j < 4; j++) { const u = a + 0.95 + (j * (b - a - 1.9)) / 4, v = u + (b - a - 1.9) / 4 - 0.05; paint([0.36, 0.36, 0.35], 0.9); k.wall(R, u, v, 0.02, 2.6, D + 0.01); k.rgb = t.glassRGB(true, 0.2 + j * 0.1, (v - u) / 2 - 0.08, 99, 2.1); k.uvMap = (s, q) => [s - (u + v) / 2, q - 0.3]; k.wall('glass', u + 0.08, v - 0.08, 0.3, 2.45, D + 0.03); k.rgb = null; k.uvMap = null; } }
   // the belt over the shops
-  paint([0.02, 0.05, 0.13], 1); k.box(R, 0, len, G, y1 + 1.3, 0, 0.22, ['back', 'left', 'right'], 1, 0.8); paint([0.42, 0.42, 0.41], 1); for (const y of [G + 0.12, G + 0.3, y1 + 0.98, y1 + 1.14]) k.wall(R, 0, len, y, y + 0.07, 0.226); if (CROWN) ink(k, CROWN, len / 2, G + 0.5, 0.235, 0.5, 7, { face: 'gothic', ink: [0.5, 0.5, 0.48] }, lod, R); }
+  paint([0.02, 0.05, 0.13], 1); k.box(R, 0, len, G, y1 + 1.3, 0, 0.22, ['back', 'left', 'right'], 1, 0.8); paint([0.42, 0.42, 0.41], 1); for (const y of [G + 0.12, G + 0.3, y1 + 0.98, y1 + 1.14]) k.wall(R, 0, len, y, y + 0.07, 0.226); ink(k, CROWN, len / 2, G + 0.5, 0.235, 0.5, 7, { face: 'gothic', ink: [0.5, 0.5, 0.48] }, lod, R); }
 
 const X0 = -1003.3, SEAT: P2[] = [[E, STEPS[0].n], [W, STEPS[0].n]], RING = [W - 0.3, STEPS[0].n - 0.4, E + 0.35, STEPS[0].n - 0.4, E + 0.35, -1499.5, X0 + 0.3, -1499.5, X0 + 0.3, -1472.2, W - 0.3, -1472.2];
 const tower: BuildingSpec = { ...single('blue_tower', '330 West 42nd Street', '330 West 42nd Street', 4472, CROWN_TOP, [W, X0, STEPS[0].n, STEPS[0].s], SEAT, { terracotta_buff: [1, 1, 1], brick_soot: [0.9, 0.95, 0.95] }), keepFar: true, cut: { ring: RING, h: 160 },
@@ -67,7 +67,7 @@ const tower: BuildingSpec = { ...single('blue_tower', '330 West 42nd Street', '3
     for (const [a, b, h, y] of [[[E, -1499.35], [X0, -1499.35], 40, FOOT], [[X0, -1479.4], [X0, -1499.35], 40, FOOT], [[E, -1479.4], [X0, -1479.4], 40, 20], [[X0, -1472.6], [X0, -1479.4], 20, FOOT], [[E, -1472.6], [X0, -1472.6], 20, FOOT]] as [P2, P2, number, number][]) { const N = a[1] === -1499.35 && b[1] === -1499.35; on(N ? b : a, N ? a : b, 380, (len) => { paint(null, 0.8); k.wall(B, 0, len, y, h); if (lod < 2) runs(k, [[0.2, len - 0.2]], h, 6, 0.5, lod); }); } k.rgb = [0.07, 0.07, 0.068]; k.worldPoly(R, [[E, oy + 39.7, -1499.35], [E, oy + 39.7, -1479.4], [X0, oy + 39.7, -1479.4], [X0, oy + 39.7, -1499.35]], [0, 1, 0]); k.worldPoly(R, [[E, oy + 19.7, -1479.4], [E, oy + 19.7, -1472.6], [X0, oy + 19.7, -1472.6], [X0, oy + 19.7, -1479.4]], [0, 1, 0]); k.rgb = null;
     pylons(k, oy, t, lod);
     // between the ribs: the wall that carries the name, to the street and to W 41st
-    for (const [a, b] of [[[E - 5.6, STEPS[5].n], [W + 5.6, STEPS[5].n]], [[W + 5.6, STEPS[5].s], [E - 5.6, STEPS[5].s]]] as [P2, P2][]) on(a, b, 390, (len) => { tile(32); k.wall(TILE, 0, len, TOP - 0.3, TOP + 6.6); paint([0.05, 0.08, 0.08], 0.9); k.box(R, 0, len, TOP + 6.5, TOP + 6.7, -0.4, 0.06, ['bottom', 'back']); if (!CROWN) return; ink(k, CROWN, len / 2, TOP + 1.5, 0.12, 3.35, len - 1.2, { face: 'gothic', ink: WHITE }, lod, R); if (lod < 2) { paint(ORANGE, 0.9); k.wall(R, 1.2, len - 1.2, TOP + 1.05, TOP + 1.2, 0.05); } }); k.rgb = [0.07, 0.075, 0.072]; k.worldPoly(R, [[W + 5, oy + TOP + 6.4, STEPS[5].n], [W + 5, oy + TOP + 6.4, STEPS[5].s], [E - 5, oy + TOP + 6.4, STEPS[5].s], [E - 5, oy + TOP + 6.4, STEPS[5].n]], [0, 1, 0]); k.rgb = null; k.resetState(); },
+    for (const [a, b] of [[[E - 5.6, STEPS[5].n], [W + 5.6, STEPS[5].n]], [[W + 5.6, STEPS[5].s], [E - 5.6, STEPS[5].s]]] as [P2, P2][]) on(a, b, 390, (len) => { tile(32); k.wall(TILE, 0, len, TOP - 0.3, TOP + 6.6); paint([0.05, 0.08, 0.08], 0.9); k.box(R, 0, len, TOP + 6.5, TOP + 6.7, -0.4, 0.06, ['bottom', 'back']); ink(k, CROWN, len / 2, TOP + 1.5, 0.12, 3.35, len - 1.2, { face: 'gothic', ink: IVORY }, lod, R); }); k.rgb = [0.07, 0.075, 0.072]; k.worldPoly(R, [[W + 5, oy + TOP + 6.4, STEPS[5].n], [W + 5, oy + TOP + 6.4, STEPS[5].s], [E - 5, oy + TOP + 6.4, STEPS[5].s], [E - 5, oy + TOP + 6.4, STEPS[5].n]], [0, 1, 0]); k.rgb = null; k.resetState(); },
   proxy: (k, oy, t) => { STEPS.forEach((q) => { const P: P2[] = [[E, q.n], [W, q.n], [W, q.s], [E, q.s]]; P.forEach((p, j) => { const { fr, L } = t.frameFor(p, P[(j + 1) % 4], oy); k.f = fr; k.wall('shadow', 0, L, -1.2, q.h, -0.1); }); k.worldPoly('shadow', [[W, oy + q.h - 0.6, q.n], [W, oy + q.h - 0.6, q.s], [E, oy + q.h - 0.6, q.s], [E, oy + q.h - 0.6, q.n]], [0, 1, 0]); }); } };
 export const BLUE_TOWER: Record<string, BuildingSpec> = { blue_tower: tower };
 export const BLUE_TOWER_GROUPS: Record<string, string[]> = { blue_tower: ['blue_tower'] };

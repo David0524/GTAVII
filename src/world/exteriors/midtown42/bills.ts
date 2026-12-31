@@ -15,6 +15,7 @@ export const BILLS = {
   boudoir: {"name": "BOUDOIR", "blade": "", "lines": ["THE WRONG ROBE", "ROOM WITH A DRAFT", "THE LANDLADY KNOWS"], "over": "ADULTS ONLY  MIND THE STEP"},
   glee: {"name": "", "blade": "", "lines": ["THE NIGHT PLUMBER", "OVERTIME AT THE OFFICE", "HOUSE CALLS ONLY"], "over": "ADULTS ONLY  NO REFUNDS"},
   ballyhoo: {"name": "BALLYHOO", "blade": "BALLYHOO", "lines": ["HOT ASPHALT", "SWITCHYARD", "MOTORCYCLE WIDOWS"], "over": "FIRST RUN  SECOND THOUGHTS"},
+  bit_part: {"name": "THE BIT PART", "blade": "", "lines": ["THIRD COP FROM THE LEFT", "WAITER NUMBER TWO"], "over": "2 HITS  NOBODY YOU KNOW"},
 } satisfies Record<string, Bill>;
 /** shop signs: name, second line */
 export const SHOP_SIGNS = {
