@@ -2124,7 +2124,7 @@ async function main() {
     if (A?.say) void A.say(l.speaker, l.text, l.at, { subtitle: false, emotion: l.emotion }).catch(() => undefined);
     uiEvents.emit('subtitle', { speaker: speakerName(l.speaker), text: l.text, channel: 'ambient' as never, seconds: Math.max(2, l.text.length / 14) });
   };
-  let lastRenderT = -1e9;
+  let lastRenderT = -1e9, holidaySet = false;
   const TITLE_RADIUS = 300; // m around the title camera's target
   let shaderWarm: Promise<void> | null = null, shadersReady = false;
   const simFwd = new THREE.Vector3();
@@ -2232,6 +2232,7 @@ async function main() {
       if (up !== cardSound && (up ? ui.state === 'title' : !document.querySelector('.t74-veil.on'))) { cardSound = up; (audioGlue?.audio as unknown as { card?(on: boolean): void } | undefined)?.card?.(up); } }
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
     if (ui.state !== lastUiState) loadReport.mark(`ui:${ui.state}`); // phase timeline (oversight: title → card → opening → control)
+    if (audioGlue && !holidaySet) { holidaySet = true; audioGlue.audio.setHoliday(() => { const a = missions?.active; return a?.def.id !== 'mission.independence_day' ? null : ['o8b', 'o9', 'o10'].includes(a.def.objectives[a.idx]?.id) ? 'go' : 'hold'; }); } // M9: the first bang over the river falls with the first shot
     if ((ui.state === 'cutscene') !== (lastUiState === 'cutscene')) audioGlue?.scene(ui.state === 'cutscene');
     lastUiState = ui.state;
     // the stand-in capsule must never be on screen in play (castReady holds the card); report it once if it is
