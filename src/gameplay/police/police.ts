@@ -37,6 +37,8 @@ const STUCK_S = 12;
 const DOOR_S = 3, DOOR_M = 16, AT_DOOR = 2.6;
 /** m: an officer's reach; the half length of the car a man sits in; how near its door those who chase him must be to go in after him, and s since they last saw him */
 const ARM = 1.7, HIS_CAR = 3.2, FOLLOW_M = 30, FOLLOW_S = 2.5;
+/** m and m/s: a face behind a windshield is known this near and this slow, in a car nobody connects with him */
+const FACE_M = 9, FACE_V = 4;
 export interface Unit {
   /** s it has stood on its way */ jam?: number; /** s it has stood, far from him */ stuckT?: number; /** s it has stood by his car, which does not move either */ byHim?: number;
   id: string; kind: UnitKind; precinct: string; report: number | null;
@@ -55,7 +57,7 @@ export interface Unit {
   tookFrom: string | null; tookAt: number; tookReport: number | null;
   indoorCheck?: number;
   /** he has gone into a room to look for somebody (state `inside`), or is dealing with him there; `leg` 0 to the door, 1 in, 2 to the middle, 3 looking about, 4 out */
-  inside?: PublicRoom & { leg: number; t: number; /** the way he is on, and to where; when it was found */ way?: [number, number][]; wayTo?: [number, number]; wayAt?: number; /** where he still means to look */ spots?: [number, number][]; /** he saw him go in here */ after?: boolean; /** past the sidewalk's edge: he walks to the door on his own */ hand?: boolean; /** the nearest he has been to the door (m) */ best?: number }; /** when he last had his man before his eyes (police time) */ eyesAt?: number; /** the talking is over: he walks up to him with the cuffs */ cuffs?: boolean; /** when he last looked into one */ lookedIn?: number; /** where his place in the street is while he is in a room (the sim's body) */ streetAt?: [number, number];
+  inside?: PublicRoom & { leg: number; t: number; /** the way he is on, and to where; when it was found */ way?: [number, number][]; wayTo?: [number, number]; wayAt?: number; /** where he still means to look */ spots?: [number, number][]; /** he saw him go in here */ after?: boolean; /** past the sidewalk's edge: he walks to the door on his own */ hand?: boolean; /** the nearest he has been to the door (m) */ best?: number }; /** the car he has seen his man in */ car?: string; /** when he last had his man before his eyes (police time) */ eyesAt?: number; /** the talking is over: he walks up to him with the cuffs */ cuffs?: boolean; /** when he last looked into one */ lookedIn?: number; /** where his place in the street is while he is in a room (the sim's body) */ streetAt?: [number, number];
   /** where this unit wants to be and how fast (for an external mover) */
   target?: [number, number] | null; pace?: number;
   /** a stakeout: stand off this point (a subway exit) and watch it until `until` (police time) */
@@ -82,10 +84,11 @@ export interface Report {
   toldAt?: number;
   /** the way he was going when he was last seen (unit vector), and the point it was taken from */
   went?: [number, number]; from?: [number, number];
+  /** the car he is known to be in (id): seen in it, or seen getting in. In another one he is a man nobody has seen */ car?: string;
   /** he was in a car when he was last seen: nobody gets out to look for a car on foot */
   byCar?: boolean;
 }
-export interface SuspectCtx { id: string; pos: [number, number, number]; appearance: Appearance; speed: number; weaponDrawn: boolean; bleeding: boolean; indoors: boolean; subway: boolean; inVehicle: boolean; surrendered: boolean; oddLook?: boolean; /** 0..1 how well a crowd hides them right now (blend × crowd density) */ crowd?: number; /** crouched */ low?: boolean; /** indoors somewhere the public can walk in (diner, shop, lobby) */ indoorsPublic?: boolean; /** which one, if an officer can really come in */ room?: PublicRoom | null; /** in an Interiors hiding spot */ hiding?: boolean; /** ducked into an alley: in shadow, off the avenue */ alley?: boolean }
+export interface SuspectCtx { id: string; pos: [number, number, number]; appearance: Appearance; speed: number; weaponDrawn: boolean; bleeding: boolean; indoors: boolean; subway: boolean; inVehicle: boolean; surrendered: boolean; oddLook?: boolean; /** 0..1 how well a crowd hides them right now (blend × crowd density) */ crowd?: number; /** crouched */ low?: boolean; /** the car he sits in (id) */ car?: string; /** indoors somewhere the public can walk in (diner, shop, lobby) */ indoorsPublic?: boolean; /** which one, if an officer can really come in */ room?: PublicRoom | null; /** in an Interiors hiding spot */ hiding?: boolean; /** ducked into an alley: in shadow, off the avenue */ alley?: boolean }
 
 export interface PoliceEvents extends Record<string, unknown> {
   reportFiled: { report: Report; via: string; merged: boolean };
@@ -304,7 +307,7 @@ export class Police extends Emitter<PoliceEvents> {
     if (!best) return null;
     const r = this.file({ witness: best.id, perp: s.id, kinds: [kind], desc: observe(s.appearance, 0.95, this.rng), lastKnown: [s.pos[0], s.pos[2]], crimeAt: [at[0], at[2]], via: 'unit', unit: best.id, time: this.time });
     this.assign(best, r, [s.pos[0], s.pos[2]]);
-    best.ownDesc = observe(s.appearance, 1, this.rng);
+    best.ownDesc = observe(s.appearance, 1, this.rng); best.eyesAt = this.time; if (s.inVehicle && s.car) { best.car = s.car; if (r) r.car = s.car; }
     // a violent crime is a gunfight on foot; a suspect driving away is a chase (a cop on the sidewalk can't shoot it out with a car doing 30)
     this.setState(best, SEVERITY[kind] >= 3.5 && !(s.inVehicle && s.speed > 3) ? 'combat' : 'pursuit');
     if (best.state === 'combat') this.emit('engage', { unit: best.id, suspect: s.id }); else this.emit('pursuit', { unit: best.id, suspect: s.id });
@@ -418,7 +421,12 @@ export class Police extends Emitter<PoliceEvents> {
    * tail keeps it in view down a straight avenue (measured on real streets: at 45 m the tail lost sight within
    * seconds and every chase fell apart; docs/gameplay_pursuit_report.json).
    */
-  sightFor(u: Unit, s: Pick<SuspectCtx, 'inVehicle'> & { alley?: boolean }) {
+  /** how far one can make somebody out there, 1 by day: less at night away from the lamps, and through rain (the facade wires it) */
+  seeing: (x: number, z: number) => number = () => 1;
+  sightFor(u: Unit, s: Pick<SuspectCtx, 'inVehicle'> & { alley?: boolean; indoors?: boolean; pos?: [number, number, number] }) { const k = s.pos && !s.indoors ? this.seeing(s.pos[0], s.pos[2]) : 1; return this.clearSight(u, s) * (s.inVehicle ? Math.max(0.75, k) /* (it has lights) */ : k); }
+  /** Does this officer know the car he sits in: seen in it, seen getting in, told on the radio, or it is in the report? If not, he has to look him in the face. */
+  knowsCar(u: Unit, r: Report | null, s: SuspectCtx): boolean { if (!s.inVehicle || !s.car) return true; const d = r?.description.vehicle; return u.car === s.car || r?.car === s.car || (!!d && d.id === s.car && [d.colour, d.vclass, d.plate].filter((f) => (f?.c ?? 0) >= 0.3).length >= 2); }
+  private clearSight(u: Unit, s: Pick<SuspectCtx, 'inVehicle'> & { alley?: boolean }) {
     if (s.alley && !s.inVehicle) return u.sight * HIDE.alleySight; // in the shadow of an alley, off the avenue's light
     if (!s.inVehicle) return u.state === 'suspicious' ? u.sight * 1.3 : u.sight; // (he has noticed him: a step back doesn't lose him)
     return u.state === 'pursuit' || u.state === 'approach' ? Math.max(u.sight, VEHICLE_TRACK) : Math.max(u.sight, VEHICLE_SPOT);
@@ -436,7 +444,7 @@ export class Police extends Emitter<PoliceEvents> {
     const fov = this.fovOf(u); if (d > NOTICE && fov < Math.PI * 2 - 1e-3 && Math.abs(wrapAngle(Math.atan2(-dx, -dz) - u.yaw)) > fov / 2) return false;
     const eyeY = (inRoom(u) ? u.inside!.y : this.world.ground(u.x, u.z)) + (u.kind === 'foot' ? 1.65 : 1.25);
     const o: [number, number, number] = [u.x, eyeY, u.z];
-    for (const up of !who ? [0] : who.inVehicle ? [1.15] : who.low ? [0.7, 1] : [1.25, 1.6]) {
+    for (const up of !who ? [0] : who.inVehicle ? [1.15, 1.6] /* (him, or the roof of the car they are after, over the parked ones) */ : who.low ? [0.7, 1] : [1.25, 1.6]) {
       const tx = p[0] - o[0], ty = p[1] + up - o[1], tz = p[2] - o[2], L = Math.hypot(tx, ty, tz) || 1, m = L - (who?.inVehicle ? HIS_CAR : 0.4); if (m <= 0) return true;
       const h = this.world.ray(o, [tx / L, ty / L, tz / L], m); if (!h || h.material === 'glass') return true;
     }
@@ -462,7 +470,7 @@ export class Police extends Emitter<PoliceEvents> {
     const tier = tierOf(city ? heat : heat * (1 - 0.35 * pad));
     const hidden = s ? hideFactor(s, tier) : 1;
     // changed clothes: the description on the radio no longer fits, so every sighting is a maybe and the report goes stale
-    const stale = s && !s.inVehicle && described(r.description) && match(r.description, s.appearance) < HIDE.staleMatch ? HIDE.stale : 1;
+    const stale = s?.inVehicle && s.car && !(r.car === s.car || r.description.vehicle?.id === s.car) ? HIDE.stale /* (nobody knows this car) */ : s && !s.inVehicle && described(r.description) && match(r.description, s.appearance) < HIDE.staleMatch ? HIDE.stale : 1;
     return DECAY * (city ? OFFICER_DOWN_DECAY : 1) * (1 + 1.5 * pad) * hidden * stale * TIER_DECAY[tier] * (since > 60 ? 1.5 : 1);
   }
   /**
@@ -592,6 +600,8 @@ export class Police extends Emitter<PoliceEvents> {
       const rep = r ?? this.reportFor(s.id);
       const d = desc ?? rep?.description;
       if (!d || !rep || (rep.precinct !== u.precinct && !r && !this.isCitywide(rep))) continue;
+      if (s.inVehicle && s.car && u.car !== s.car && u.lostFor < 1.5 && this.time - (u.eyesAt ?? -9) < 1.5) u.car = s.car; // (he got in before his eyes)
+      const known = this.knowsCar(u, rep, s); if (!known && (s.speed > FACE_V || Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) > FACE_M)) continue; // (one car among many)
       if (!this.canSee(u, s.pos, this.sightFor(u, s), s)) continue;
       seen = true;
       let m = match(d, s.appearance);
@@ -599,6 +609,8 @@ export class Police extends Emitter<PoliceEvents> {
       const odd = (s.weaponDrawn ? 0.3 : 0) + (s.speed > 5 ? 0.08 : 0) + (s.bleeding ? 0.12 : 0) + (s.oddLook ? 0.08 : 0);
       const fit = Math.min(1, m + odd * (m > 0.25 ? 1 : 0.3));
       if (fit >= 0.3) { rep.lastKnown = [s.pos[0], s.pos[2]]; rep.sinceSighting = 0; rep.byCar = s.inVehicle;
+        if (s.inVehicle && s.car) { u.car = s.car; if (rep.car !== s.car) { rep.car = s.car; const v = s.appearance.vehicle; if (v) { rep.description.vehicle = { id: s.car, colour: { v: v.colour, c: 0.9 }, vclass: { v: v.vclass, c: 0.8 } };
+          this.emit('radio', { precinct: rep.precinct, at: [s.pos[0], s.pos[2]], text: `${this.pct(rep.precinct).name}, he's in a ${v.colour} ${v.vclass} at ${this.placeName(s.pos[0], s.pos[2])}.` }); } } }
         const f = (rep.from ??= [s.pos[0], s.pos[2]]), dx = s.pos[0] - f[0], dz = s.pos[2] - f[1], L = Math.hypot(dx, dz); if (L > 5) { rep.went = [dx / L, dz / L]; rep.from = [s.pos[0], s.pos[2]]; } }
       const dist = Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z);
       if (u.state === 'pursuit' || u.state === 'approach' || u.state === 'encounter') u.lastSeen = [s.pos[0], s.pos[2]];

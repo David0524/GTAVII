@@ -49,3 +49,16 @@ test('B41: he sits still in a stolen car: they see him in it, come to its door a
   r.g.crime('vehicle_theft' as never, { visible: true, noise: 10 } as never); const a = arrestOf(r, 60); assert.ok(a.at, 'never found'); assert.ok(a.at.d <= 2.65, `arrested from ${a.at.d.toFixed(1)} m`);
   r.g.world.add({ id: 'house', c: [5, 2, 0], h: [0.2, 2, 20], yaw: 0, material: 'brick' } as never); u.x = 9; u.z = 3; assert.ok(!r.g.policeSys.canSee(u, r.g.suspect()!.pos, u.sight, r.g.suspect()!), 'not through a house');
 });
+test('a car nobody saw him get into: he is known in it only close by and slow; seen getting in, its color goes out on the radio; another car starts afresh', () => {
+  const r = rig(undefined, { armed: false }), P = r.g.policeSys, u = r.g.registerPolice('foot', 'pct.gramercy', 14, 0, { corrupt: 0 }); u.yaw = Math.PI / 2;
+  const said: string[] = []; P.on('radio', (e) => said.push(e.text)); const inCar = (id: string | null) => r.g.setContext({ vehicle: id ? { id, vclass: 'sedan', colour: '#2f5d3a' } : null } as never);
+  r.g.crime('assault', { victim: 'ped:x', visible: true, noise: 10 } as never); r.until(() => u.state === 'pursuit' || u.state === 'approach', 5); const rep = () => P.reports[0];
+  inCar('one'); r.step(0.5); assert.equal(rep().car, 'one', 'he saw him get in'); assert.ok(said.some((t) => /he's in a .*sedan/.test(t)), said.join(' | '));
+  // out of sight, and in another car: 14 m from the same officer, and he goes on looking
+  r.pos[0] = 300; r.step(20); inCar('two'); u.state = 'search'; u.x = 314; u.z = 0; u.yaw = Math.PI / 2; assert.equal(P.knowsCar(u, rep(), r.g.suspect()!), false); r.step(0.2); assert.equal(rep()?.car, 'one', 'not known in the second car');
+  u.x = 306; u.z = 0; u.yaw = Math.PI / 2; r.step(0.5); assert.equal(rep()?.car, 'two', 'but face to face he is');
+});
+test('at night and in rain they see less far, a car with its lights on farther than a man; a lit room is a lit room', () => {
+  const r = rig(), P = r.g.policeSys, u = r.g.registerPolice('foot', 'pct.gramercy', 14, 0, { corrupt: 0 }), at = (min: number, raining: boolean, more = {}) => { r.g.clock.clock.minutes = min; r.g.setContext({ raining }); return P.sightFor(u, { ...r.g.suspect()!, alley: false, ...more }); };
+  const day = at(14 * 60, false), night = at(23 * 60, false), wet = at(23 * 60, true); assert.equal(day, 35); assert.ok(night < day * 0.8 && wet < night, `${day} ${night} ${wet}`); assert.ok(at(23 * 60, true, { inVehicle: true }) >= 60); assert.equal(at(23 * 60, true, { indoors: true }), 35);
+});

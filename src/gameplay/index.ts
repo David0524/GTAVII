@@ -159,6 +159,8 @@ export const COMBAT_BUDGET: Record<Quality, { combatants: number; witnesses: num
 
 /** A move direction: [x, z] or {x, z} (UI's TouchHost uses the object form). */
 export type MoveDir = [number, number] | { x: number; z: number };
+/** 1 by day, 0.45 at night under the street lamps, and between them the half hour of dusk or dawn (New York in summer: light from about 5:15 to 20:45) */
+export const dayLight = (min: number) => { const m = ((min % 1440) + 1440) % 1440, up = (m - 300) / 30, down = (1260 - m) / 30; return 0.45 + 0.55 * Math.max(0, Math.min(1, up, down)); };
 const dirOf = (d: MoveDir | null | undefined): [number, number] | null => (!d ? null : Array.isArray(d) ? d : [d.x, d.z]);
 export interface PlayerBinding { id: string; lead: string; position(): [number, number, number]; aim(): { origin: [number, number, number]; dir: [number, number, number] } }
 /** Crimes that leave someone needing an ambulance once they're called in. */
@@ -372,7 +374,7 @@ export class Gameplay {
     this.economy = new Economy({ seed: opts.seed == null ? undefined : (this.seed ^ 0x5eed) >>> 0 || 1, inv: this.inv, time: this.clock, crime: (kind, o) => { this.crime(kind, o); }, rng: this.rng, flags: (f) => this.flags.has(f) });
     this.clock.on('timeAdvanced', (e) => { this.ownership.advance(e.fromDay, e.fromMinutes, e.toDay, e.toMinutes); this.ownership.restockWeek(Math.floor(e.toDay / 7)); if (e.toDay > e.fromDay) this.chargeRent(); });
     this.port = this.nullPort();
-    this.policeSys = new Police(this.reg.precincts, this.world, this.rng); this.policeSys.floorOf = (R) => (this.roomFloor?.key === R.key && this.roomFloor.floor.done ? this.roomFloor.floor : null);
+    this.policeSys = new Police(this.reg.precincts, this.world, this.rng); this.policeSys.seeing = (x, z) => (0.5 + 0.5 * Math.max(0, Math.min(1, this.light(x, z) * dayLight(this.clock.clock.minutes)))) * (this.pc.raining ? 0.8 : 1); this.policeSys.floorOf = (R) => (this.roomFloor?.key === R.key && this.roomFloor.floor.done ? this.roomFloor.floor : null);
     this.policeSys.bribeSkill = (id) => (id === this.player?.id ? this.reg.leads.get(this.player.lead)?.bribeSkill ?? 0 : 0);
     this.witnesses = new Witnesses({ peds: () => this.port.peds(), ped: (id) => this.port.ped(id), command: (id, cmd) => this.port.command(id, cmd) }, this.world, this.rng,
       (x, z) => this.light(x, z),
@@ -3369,7 +3371,7 @@ export class Gameplay {
     const h = this.healthSys.state(p.id);
     return {
       id: p.id, pos: p.position(), appearance: this.appearance(), speed: this.pc.speed, weaponDrawn: this.reg.weapon(this.pc.weapon).class !== 'melee' && (this.pc.aiming || this.pc.weapon !== 'weapon.fists'), /* in his hand; a holstered gun that merely shows is a weapon_seen for witnesses, not a drawn gun for every cop in sight (first-hour bot: a new game started wanted) */ oddLook: this.concealment()?.heatLook ?? false, crowd: this.playerCrowd(), indoorsPublic: this.pc.indoorsPublic, room: this.pc.indoorsPublic ? this.publicRoom : null, hiding: this.pc.hiding,
-      bleeding: !!h && h.bleeds.length > 0, indoors: this.pc.indoors, subway: this.pc.subway, alley: this.pc.alley, inVehicle: !!this.pc.vehicle, low: this.pc.crouch, surrendered: this.pc.surrendered,
+      bleeding: !!h && h.bleeds.length > 0, indoors: this.pc.indoors, subway: this.pc.subway, alley: this.pc.alley, inVehicle: !!this.pc.vehicle, low: this.pc.crouch, car: this.pc.vehicle?.id, surrendered: this.pc.surrendered,
     };
   }
   /** Crowd cover at a point: pedestrians within 6 m (4+ = a crowd) × the lead's blend. */
