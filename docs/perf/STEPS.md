@@ -20,6 +20,29 @@
 | **Every comparison of game builds up to 12-30**, High and Low, on this page and in the raw readings | **UNCONFIRMED** on one point: nobody checked that the rooms had loaded in each session. Rooms ready before the street sim were lost for the whole session, in about 2 starts of 7 by sim's count with the title skipped, as this timer does. If that rate held here, about half the comparisons had a side without rooms. Worked out, not counted. Sim's fix is fd8cf0e7c; from 12-31 the timer checks it and both sides carry the fix |
 | Own engine's lamps, main thread about +5 ms | **OPEN**: repeats differ too much; needs both states in one page |
 
+## THE TOTAL: KIT 9d09e5531 against 9.4 (2dc7a0e1) on High, 12-31, four fresh starts a side
+Each as it ships: 9.4 plain, the KIT with `look=hdr&gi=1`. WebGL2, software rendering, 960x540, clear, standing, one visit a place, day and night in each start. Mended timer.
+Rooms the same on both sides in every start (0, 5, 4). Of 48 blocks 2 had one shader still linking. Each start counts as one reading; in brackets the lowest and the highest start.
+
+| | frame | main thread | cars within 60 m, 9.4 > KIT | people | draws |
+|---|---|---|---|---|---|
+| **all places** | **+63.5%** (62.8 to 64.9) | **+58%** (50 to 67) | | | |
+| W 23rd, day | +68% (65 to 69), 1837 -> 3089 ms | +103% (96 to 109), 20 -> 40 ms | 61 > 24 | 273 > 209 | 498 > 454 |
+| W 23rd, night | +56% (54 to 65) | +39% (21 to 46) | 31 > 17 | 218 > 149 | 510 > 400 |
+| Fifth, day | +47% (42 to 51), 1673 -> 2455 ms | +40% (32 to 49) | 55 > 31 | 233 > 206 | 667 > 494 |
+| Fifth, night | +57% (45 to 60) | +38% (29 to 43) | 37 > 32 | 162 > 112 | 648 > 513 |
+| Times Square, day | +87% (78 to 96), 1054 -> 1979 ms | +92% (85 to 99) | **0 > 24** | **4 > 101** | 341 > 308 |
+| Times Square, night | +77% (69 to 94) | +75% (60 to 86) | **0 > 25** | **4 > 61** | 352 > 280 |
+
+| | frame typical | longest of 96 | main typical | 99th percentile | longest | over 50 ms |
+|---|---|---|---|---|---|---|
+| 9.4 | 1667 ms | 2248 | 22.4 ms | 40 | 87 | 0.3% |
+| KIT | 2504 ms | 3604 | 34.5 ms | 68 | 119 | 3.4% |
+
+**The streets are not equal.** Times Square is an empty street in 9.4. At W 23rd and Fifth the KIT is dearer with FEWER cars and people, so there the crowd is not the reason. The same with empty streets (`sim=0`) follows.
+Triangles went down (3.18 -> 2.66 M in the middle) and draws too, so the cost sits in what a pixel costs, not in how much is sent; that is a reading of these numbers, not a measurement.
+Not measured: Low, rain, walking, a real graphics card. The older +35% (044040817) had one start, other places and no check of rooms: do not take the difference as growth.
+
 ## A fault in my timer: the first frame of every block (found 12-31)
 The renderer is made to finish before a block starts, and a frame's time holds the drawing of the frame before it. So the first frame of each block showed the main thread alone:
 about 30 ms on High instead of 2000 to 3000. That was a quarter of the frame readings on High standing, 7 to 17% on Low. They pulled the middle, mostly towards no difference.
