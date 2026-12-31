@@ -232,6 +232,12 @@ export function goingHome(S: SimCore, v: Vehicle): boolean {
   if (v.kind !== 'cab' || v.fare || v.hail || v.ride) return false; const m = S.minute, h = Math.sin(v.id * 12.9898) * 43758.5453;
   return h - Math.floor(h) < (m >= 930 && m < 1020 ? 0.34 : m >= 60 && m < 330 ? 0.2 : 0.1);
 }
+/** Would a car coming into this lane at s find its first light green? Cars from beyond the picture came down with the wave, like everybody;
+ *  dropped in at any moment they stood at the first red, and the next street's group with them. */
+function onTheWave(S: SimCore, lane: number, s: number): boolean {
+  const L = S.net.g.links[lane]; if (!L.next.length || !S.net.isSignal(L.endJ)) return true;
+  const t = S.t + (S.net.len[lane] - s) / (L.speed * 0.85); return S.net.laneSignal(lane, t) === Sig.Green && S.net.laneSignal(lane, t + 2) === Sig.Green;
+}
 export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
   const { net } = S;
   const F = vehicleField(S), R = F.R;
@@ -252,6 +258,7 @@ export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
     sampleAt(L.pts, net.cum[lane], s, tmp);
     const d = hyp(tmp[0] - S.focus.x, tmp[1] - S.focus.z);
     if (d > R) continue;
+    if (!full && !onTheWave(S, lane, s)) continue;
     if (!full && d < R * 0.55 && !outOfView(S, tmp[0], tmp[1])) continue;
     if (!full && S.view && !outOfView(S, tmp[0], tmp[1]) && d < S.view.fade) continue; // in view: never inside the fade distance
     const b = Math.floor(d / BAND);
@@ -311,7 +318,7 @@ export function feedEdgeLanes(S: SimCore, dt: number) {
     const L = net.g.links[l];
     sampleAt(L.pts, net.cum[l], 8, tmp);
     const d = hyp(tmp[0] - S.focus.x, tmp[1] - S.focus.z);
-    if (d > R + 20 || !S.rng.chance(dt * 0.35)) continue;
+    if (d > R + 20 || !S.rng.chance(dt * 0.8) || !onTheWave(S, l, 8)) continue;
     if (S.view && !outOfView(S, tmp[0], tmp[1]) && d < S.view.fade) continue;
     const lanes = net.groups.get(L.group) ?? [l];
     let n = 0, m = 0; for (const q of lanes) { n += S.occ[q].length; m += net.len[q]; }
@@ -551,6 +558,19 @@ function wideTail(S: SimCore, c: number, long: boolean, wid: number): boolean {
 }
 
 /** May vehicle v (on a lane, approaching its stop line) enter its chosen connector now? */
+/** The exit lane is a stub shorter than the car, with the next street's light at its end (W 44th and W 46th between Broadway and Seventh): into it only if
+ *  the way out of it is open when I get there. An ambulance stood on one across Broadway for two minutes, people on the crosswalk before it. */
+function stubShut(S: SimCore, v: Vehicle, c: number, out: number): boolean {
+  const net = S.net, O = net.g.links[out]; if (O.endJ < 0 || !net.isSignal(O.endJ) || !O.next.length) return false;
+  const eta = net.len[c] / 5 + (v.v < 2 ? 2.5 : 1); if (!v.cop?.siren && (net.laneSignal(out, S.t + eta) !== Sig.Green || net.laneSignal(out, S.t + eta + 2.5) !== Sig.Green)) return true;
+  let on = O.next[0]; for (const q of O.next) if (net.g.links[q].turn === Turn.Straight) on = q; const N = net.g.links[on];
+  for (let i = 0; i < N.crossings.length; i++) {
+    const peds = S.onWalk.get(N.crossings[i].walkEdge); if (!peds?.length) continue; sampleAt(N.pts, net.cum[on], N.crossings[i].s, tmp);
+    for (let k = 0; k < peds.length; k++) if (inFront(peds[k], tmp[0], tmp[1], 4.5)) return true;
+  }
+  return false;
+}
+
 function canEnter(S: SimCore, v: Vehicle): string {
   const net = S.net, c = v.next;
   if (c < 0) return '';
@@ -558,6 +578,7 @@ function canEnter(S: SimCore, v: Vehicle): string {
   if (v.cop?.siren) { const gw = gutterBlocked(S, v); if (gw) return gw; }
   // safety net for junctions whose geometry the build step's conflict zones miss: a body on my path
   if (pathObstructed(S, v, c) || gutterTurnBlocked(S, v, c)) return 'box';
+  if (!v.force && net.len[out] < v.len && stubShut(S, v, c, out)) return 'box';
   // don't block the box: room on the exit lane (siren units go: traffic makes way for them)
   if (!v.force && (!v.cop?.siren || v.len > 7 && net.len[out] < v.len + 9)) { // (nor a fire truck where the street ahead is a stub shorter than it: its tail would stand in the crossing)
     let room = roomFrom(S, out, net.len[c] / 5 + (v.v < 2 ? 2.5 : 1));
@@ -1262,11 +1283,21 @@ function steerSlip(S: SimCore, v: Vehicle, every: number) {
   v.slip += (to - v.slip) * Math.min(1, dt * 6);
 }
 /** One vehicle's step (its own function: a rare branch deopting here costs one small function, re-optimized within a frame or two, not the whole loop) */
+/** The player, or somebody of a mission, on foot beside the car on the side it's steering to (dir: 1 right, -1 left): it stays where it is and pulls over past
+ *  him. Drivers looked straight ahead only, and a car coming in to the curb slid over a man standing at the cab line (missions 2, Penn Station). */
+function someoneBeside(S: SimCore, v: Vehicle, dir: number): boolean {
+  for (let i = 0; i < S.actors.length; i++) {
+    const a = S.actors[i]; if (a.radius > 1.2 || v.cop?.ghost === a.id) continue; const rx = a.x - v.x, rz = a.z - v.z; if (rx * rx + rz * rz > 225) continue;
+    const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), ahead = rx * fx + rz * fz, right = (rx * -fz + rz * fx) * dir;
+    if (ahead > -v.len / 2 - 0.4 && ahead < v.len / 2 + 0.4 + Math.max(0, v.v) * 1.2 && right > 0 && right < v.wid / 2 + 0.45 + 0.5) return true;
+  }
+  return false;
+}
 function stepVehicle(S: SimCore, v: Vehicle, every: number) {
   const net = S.net, t = S.t, dt = VDT[every], rainF = RAIN[0];
   v.px = v.x; v.pz = v.z; v.pyaw = v.yaw;
   v.honkCd -= dt; v.lcCd -= dt;
-  if (v.lcT < 1 && !(S.contraActors.length && chaseBeside(S, v))) v.lcT = Math.min(1, v.lcT + (v.cop ? dt / 2.2 * (v.cop.siren ? 1 : Math.max(0.4, Math.min(1, v.v / 7))) : v.v < 0.05 && v.stopT < 8 ? 0 : Math.max(dt / 3 * Math.max(0.2, Math.min(1, v.v / 9)), (1 - v.lcT) * Math.min(1, v.v * dt / Math.max(0.1, S.net.len[v.link] - v.s - 1))))); // (across as it rolls: a car crawling in a queue eases over in 15 m or so, it doesn't slide across)
+  if (v.lcT < 1 && !(S.contraActors.length && chaseBeside(S, v)) && !(S.actors.length && v.lcFrom >= 0 && someoneBeside(S, v, net.g.links[v.link].laneIndex < net.g.links[v.lcFrom].laneIndex ? 1 : -1))) v.lcT = Math.min(1, v.lcT + (v.cop ? dt / 2.2 * (v.cop.siren ? 1 : Math.max(0.4, Math.min(1, v.v / 7))) : v.v < 0.05 && v.stopT < 8 ? 0 : Math.max(dt / 3 * Math.max(0.2, Math.min(1, v.v / 9)), (1 - v.lcT) * Math.min(1, v.v * dt / Math.max(0.1, S.net.len[v.link] - v.s - 1))))); // (across as it rolls: a car crawling in a queue eases over in 15 m or so, it doesn't slide across)
   const L = net.g.links[v.link];
   // siren units snap back from the gutter quickly once in the junction
   // nobody out at the kerb or in the gutter swings back into the lane while someone is alongside them
@@ -1279,6 +1310,7 @@ function stepVehicle(S: SimCore, v: Vehicle, every: number) {
     const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), rx = a.x - v.x, rz = a.z - v.z;
     if (Math.abs(rx * fx + rz * fz) < v.len / 2 + a.radius + 0.5 && Math.abs(rx * fz - rz * fx) < v.wid / 2 + a.radius + 1.2) { holdLat = true; break; }
   }
+  if (!holdLat && S.actors.length && v.latTarget !== v.lat && someoneBeside(S, v, v.latTarget > v.lat ? 1 : -1)) holdLat = true;
   if (holdLat && v.state !== 'contraflow' && v.state !== 'ramming' && L.kind === LinkKind.Lane && Math.abs(v.lat) + v.wid / 2 > L.width / 2 + 0.3) v.v = Math.min(v.v, 0.3); // (a wrong-way unit found itself alongside, and crept the whole block at 0.4 m/s)
   // physically: where cars are parked alongside, nobody's body reaches into the parking lane
   if (L.kind === LinkKind.Lane && S.parked && Math.abs(v.lat) + v.wid / 2 > L.width / 2 + 0.2) {
