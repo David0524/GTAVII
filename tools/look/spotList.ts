@@ -75,7 +75,11 @@ Object.assign(SPOTS, {
   after_rain: { label: 'Fifth and W 23rd after rain, 18:10', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '18:10', weather: 'clear', wet: 0.8, clear: 11.5 },
   sunset_34: { label: 'W 34th St west, July 13, 20:17', at: [-560, 1.65, -909.4], to: [-640, 7, -909.4], time: '20:17', date: '1974-07-13', weather: 'clear', clear: 11.5 },
   sunset_canopy: { label: 'W 34th St west from under the store canopy, July 13, 20:17', at: [-578, 1.65, -921.2], to: [-700, 6.5, -912], time: '20:17', date: '1974-07-13', weather: 'clear', clear: 5, alone: 8 }, // (oversight)
-  martingale_dusk: { label: 'Hotel Martingale from Greeley Square, 20:35', at: [-306, 1.65, -768], to: [-248, 24, -794], time: '20:35', weather: 'clear', clear: 8 }, // place reckoned from the lot's outline
+  martingale_dusk: { label: 'Hotel Martingale from Sixth Avenue, 20:35', at: [-346.5, 1.7, -728], to: [-268, 52, -765], time: '20:35', weather: 'clear', clear: 8 }, // camera by exteriors 3, 1.5 m aside of a lamp post
+  // streets nearly empty by the hour, so that road, houses and light are judged by themselves (people and cars near the lens are named first in every blind test, 2026-12-31)
+  dawn_23rd: { label: 'Fifth and W 23rd before sunrise, 04:50', at: [-16.2, 1.5, -24.8], to: [-60, 6.6, -30.2], time: '04:50', weather: 'clear', clear: 20, alone: 20 },
+  dawn_hotel: { label: 'Hotel McAlpin before sunrise, 04:50', at: [-356, 1.7, -936], to: [-286, 37, -872], time: '04:50', weather: 'clear', clear: 20, alone: 20 },
+  hotel_up: { label: 'Hotel McAlpin, looking up, 21:30', at: [-340, 1.7, -921], to: [-286, 62, -872], time: '21:30', weather: 'clear' },
   park_across: { label: 'Madison Square across the light, 18:00', at: [88, 1.6, -160], to: [84, 3.0, -100], time: '18:00', weather: 'clear' },
   park_lit: { label: 'Madison Square with the sun behind, 18:00', at: [40, 1.7, -150], to: [139.6, 8.7, -141.3], time: '18:00', weather: 'clear' },
   // views for the best frames of a build: nothing placed by this script, only what the game itself shows
