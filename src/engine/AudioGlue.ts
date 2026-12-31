@@ -29,6 +29,8 @@ export interface AudioGlue {
   footstep(e: { position: THREE.Vector3; surface: string; speed: number }): void;
   /** audio 28: what is over the player's head in the rain (coverOf) */
   cover(c: { amount: number; kind: 'canvas' | 'solid' }): void;
+  /** a cutscene has the screen: passers-by keep their remarks to themselves (theirs were subtitled over the scene's own lines) */
+  scene(on: boolean): void;
   /** audio 31: a door that moved (Interiors.onDoor) */
   door(e: DoorSound): void;
 }
@@ -77,6 +79,7 @@ export function createAudio(o: { quality: QualityName; streets: unknown; sim: Si
     },
     interior(kind, roomVolume, id) { if (loaded) audio.setInterior(kind, { ...(roomVolume ? { roomVolume } : {}), ...(id ? { id } : {}) } as never); },
     footstep(e) { if (loaded) audio.footstep({ position: [e.position.x, e.position.y, e.position.z], surface: e.surface, run: e.speed > 3, who: 'player' }); },
+    scene(on) { const d = audio.dialogue?.system; if (d) d.ambientBarks = !on; },
     cover(c) { if (loaded) audio.setCover(c.amount, c.kind); },
     // interiors tell of a closing door as it starts to swing; the sound is the leaf meeting its frame (2.4 a second)
     door(e) { if (!loaded) return; const shut = () => audio.door(e.action, [e.at.x, e.at.y, e.at.z], { material: e.material, old: e.old, bell: e.bell }); if (e.action === 'close') audio.after(0.4, shut); else shut(); },
