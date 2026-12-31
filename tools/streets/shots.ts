@@ -2,7 +2,7 @@
  *    npx tsx tools/streets/shots.ts <dist> <out> view@HH:MM@weather,... [--gpu] [--tier=high] [--size=1280x720] [--q=extra&params]
  *  A start at the opening's own hour (20:28) used to let the opening scene take the camera; scenes are switched off here now.
  *  --look='look=hdr&gi=1' takes the light the build itself sets (integration's builds since 24 Dec).
- *  --gpu = WebGPU, each frame waiting for earlier GPU work (wgpuProbe.js); default WebGL2.
+ *  --gpu = WebGPU, each frame waiting for earlier GPU work (wgpuProbe.js); default WebGL2. Weather `wet`: after the rain, the street still wet.
  *  <out>/<name>.json holds draws, triangles, buffer and texture counts and draws by object name for that picture. */
 import { chromium } from 'playwright'; import fs from 'node:fs'; import { serve } from './serve';
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
@@ -24,7 +24,7 @@ try {
   if (gpu) await p.addInitScript({ path: 'tools/streets/wgpuProbe.js' });
   const states = list.split(',');
   const [v0, t0, w0] = states[0].split('@');
-  await p.goto(`${srv.base}/?${gpu ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${t0 ?? '12:30'}&timescale=0&weather=${w0 ?? 'clear'}&seed=1974&autoq=0&adaptive=0&warm=0&${opt.look ?? 'look=hdr&sun=1.5&daylook=1&adapt=2&gi=1'}&sound=0&cam=${poseOf(v0)}${opt.q ? '&' + opt.q : ''}`);
+  await p.goto(`${srv.base}/?${gpu ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${t0 ?? '12:30'}&timescale=0&weather=${w0 === 'wet' ? 'clear' : w0 ?? 'clear'}&seed=1974&autoq=0&adaptive=0&warm=0&${opt.look ?? 'look=hdr&sun=1.5&daylook=1&adapt=2&gi=1'}&sound=0&cam=${poseOf(v0)}${opt.q ? '&' + opt.q : ''}`);
   await p.waitForFunction('window.__T74');
   // no story scenes: the opening one starts by itself about 20:15 to 21:30 and takes the camera (the look critic's way). Asked again before every picture, which then gets its own camera back
   const mine = (v: string) => p.evaluate(`{ const T = window.__T74; if (T.ui && !window.__noScenes) { window.__noScenes = true; T.ui.playCutscene = async (_id, o = {}) => { o.onEnd?.(true); return true; }; } if (T.screen === 'cutscene') T.ui.cinema.stop(true); T.setCamera(${poseOf(v)}); }`);
@@ -39,8 +39,8 @@ try {
   await settle(); await p.waitForTimeout(6000); console.log(at(), 'city in'); await compiled();
   for (const [i, st] of states.entries()) {
     const [view, time = '12:30', weather = 'clear'] = st.split('@'), name = `${view}_${time.replace(':', '')}_${weather}`;
-    if (i) { await p.evaluate(`{ const T = window.__T74; T.setTime('${time}'); T.worldClock.weather = '${weather}'; T.setCamera(${poseOf(view)}) }`); await settle(); }
-    await p.evaluate(`{ const w = window.__T74.weather; if (w) { w.pinRain = ${weather === 'rain' ? 0.6 : 0}; w.pinWet = ${weather === 'rain' ? 1 : 0}; } }`);
+    if (i) { await p.evaluate(`{ const T = window.__T74; T.setTime('${time}'); T.worldClock.weather = '${weather === 'wet' ? 'clear' : weather}'; T.setCamera(${poseOf(view)}) }`); await settle(); }
+    await p.evaluate(`{ const w = window.__T74.weather; if (w) { w.pinRain = ${weather === 'rain' ? 0.6 : 0}; w.pinWet = ${weather === 'rain' ? 1 : weather === 'wet' ? 0.8 : 0}; } }`);
     await frames(!i ? 6 : states[i - 1].split('@').slice(1).join() === st.split('@').slice(1).join() ? 12 : 40); await settle();
     await mine(view); await frames(2); await mine(view); await p.setViewportSize({ width: W, height: H }); await p.waitForFunction('window.__T74.renderer.domElement.width > 192'); await frames(3); await settle(); await compiled(); await frames(2);
     const off = await p.evaluate(`(() => { const T = window.__T74, c = T.camera?.position, [x, y, z] = [${poseOf(view)}]; return { screen: T.screen, d: c ? Math.hypot(c.x - x, c.y - y, c.z - z) : -1 }; })()`) as { screen: string; d: number }; if (off.d > 0.5) console.log(name, 'CAMERA ELSEWHERE', JSON.stringify(off));

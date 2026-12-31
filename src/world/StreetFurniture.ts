@@ -20,7 +20,7 @@ import { WORK, WORK_BUILDERS, workPosts } from './streets/workKit';
 import { FLOWERS, FLOWER_BUILDERS, marketOpen } from './streets/flowerKit';
 import { HALF as STALLS_HALF, isStalls, phoneStalls } from './streets/phoneStalls';
 import { LITTER, LITTER_BUILDERS } from './streets/litterKit';
-import { PRODUCE, PRODUCE_BUILDERS, stallOpen } from './streets/produceKit';
+import { HEAP_FROM, PLAIN_FROM, PLAIN_STEP, PRODUCE, PRODUCE_BUILDERS, stallOpen } from './streets/produceKit';
 import { instancedBufferAttribute } from 'three/tsl';
 import { twoColourMask } from './twoColourMask';
 import { casterMaterial, mergeCasters } from '../render/shadowCaster';
@@ -89,7 +89,7 @@ export interface KitMaterials { lod: 0 | 1 | 2; /** how close High draws the ful
  *  when its seed and its distance band match. */
 interface KitDraw { type: string; /** -1: one model at every distance */ lod: number; /** drawn within this many meters */ reach?: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
 /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
-const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], trashcan: [0, 1, 2, 3, 4, 5], bags: [0, 1], cartons: [0, 1, 2, 3], stack: [0, 1, 2, 3], handtruck: [0, 1], cardboard: [0, 1], flowerpails: [0, 1, 2], flowercurb: [0, 1, 2], flowerbench: [0, 1], flowerplants: [0, 1], flowerboxes: [0, 1], produce: [0, 1, 2, 3, 4], litter: [0, 1, 2, 3, 4, 5], /* 1: three open stalls in a row (streets/phoneStalls.ts says where) */ payphone: [0, 1] };
+const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], trashcan: [0, 1, 2, 3, 4, 5], bags: [0, 1], cartons: [0, 1, 2, 3], stack: [0, 1, 2, 3], handtruck: [0, 1], cardboard: [0, 1], crates: [0, 1, 2, 3, 4, 5], stalllitter: [0, 1], flowerpails: [0, 1, 2], flowercurb: [0, 1, 2], flowerbench: [0, 1], flowerplants: [0, 1], flowerboxes: [0, 1], produce: [0, 1, 2, 3, 4, 5, 6, 7, 8], litter: [0, 1, 2, 3, 4, 5], /* 1: three open stalls in a row (streets/phoneStalls.ts says where) */ payphone: [0, 1] };
 /** what is put out at the curb (tools/streets/curbTrash.ts): foot radius for the walkers, and it draws within TRASH_R */
 const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2, ...Object.fromEntries([...Object.entries(WORK), ...Object.entries(FLOWERS), ...Object.entries(PRODUCE), ...Object.entries(LITTER)].map(([t, w]) => [t, w.r])) }, TRASH_R = 130;
 const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { ...PROPS, ...WORK_BUILDERS, ...FLOWER_BUILDERS, ...PRODUCE_BUILDERS, ...LITTER_BUILDERS, payphone: (k: Kit, lod: 0 | 1 | 2, seed = 0) => (seed ? phoneStalls(k, lod) : PROPS.payphone(k, lod)) };
@@ -98,7 +98,11 @@ const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => v
 const KIT_NEAR = 24, KIT_MID = 70, /** High draws the full model too, but only this close (m); Ultra to KIT_NEAR, Low never */ KIT_CLOSE = 12, /** pieces one material's pool holds */ NEAR_CAP = 384;
 /** what one sees of the BMT stairs only from their edge */
 const DOWN_THE_STAIRS: string[] = ['well', 'nosing', 'subwaygraf', 'vault', 'halo'];
-const seedOf = (type: string, i: number) => { const s = SEEDS[type]; return s ? s[((i * 2654435761) >>> 0) % s.length] : 0; };
+/** kinds with one more step between the full model and the plain one */
+const MORE_STEPS = new Set(['produce', 'stalllitter']);
+/** goods and rubbish that stand flat on the sidewalk and follow its slope; built things (stands, boxes, awnings) are level */
+const SLOPED = new Set(['produce', 'stalllitter', 'crates', 'cartons', 'stack', 'bags', 'cardboard', 'handtruck', 'flowerpails', 'flowercurb', 'flowerbench']);
+const seedOf = (type: string, i: number) => { const s = SEEDS[type]; return s ? s[(type === 'produce' ? i /* the stand's nine pieces, no two alike */ : (i * 2654435761) >>> 0) % s.length] : 0; };
 
 interface FurnitureData { items: [string, number, number, number][]; signals: number[][]; signs: [number, number, number, string, string][] }
 export const furnitureUniforms = { time: frameUniform(0) };
@@ -187,7 +191,7 @@ export class StreetFurniture {
     this.data.items.forEach(([type, x, z, yaw], i) => { if (PROP_BUILDERS[type]) (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]); });
     const build = (type: string, lod: number, seed: number) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); PROP_BUILDERS[type](k, lod as 0 | 1 | 2, seed); return k.finish(); };
     const kits = new Map<string, KitArrays>(), keys = new Set<MatKey>(); let tris = 0;
-    for (const type of byType.keys()) if (type !== 'subway') for (const lod of near) for (const seed of SEEDS[type] ?? [0]) { const a = build(type, lod, seed); kits.set(`${type}.${lod}.${seed}`, a); for (const k of Object.keys(a) as MatKey[]) if (k !== 'globe') keys.add(k); }
+    for (const type of byType.keys()) if (type !== 'subway') for (const lod of near[0] === 0 && MORE_STEPS.has(type) ? [...near, PLAIN_STEP] : near) for (const seed of SEEDS[type] ?? [0]) { const a = build(type, lod, seed); kits.set(`${type}.${lod}.${seed}`, a); for (const k of Object.keys(a) as MatKey[]) if (k !== 'globe') keys.add(k); }
     const got = new Map<MatKey, THREE.Material>(); await Promise.all([...keys].map((k) => mats.material(k).then((m) => got.set(k, m)).catch((e) => console.warn(`[furniture] material ${k}`, e))));
     const models = new Map<MatKey, Model[]>(), far: Model[] = [], cast: Model[] = [];
     for (const [type, pts] of byType) {
@@ -436,15 +440,16 @@ export class StreetFurniture {
   /** the pooled kinds: near pieces in their steps, everything else (and what no longer fits) in the far set */
   private fill(cam: THREE.Vector3, reach: number) {
     if (!this.farSet) return;
-    const base = this.nearBase, mid = base === 0 ? KIT_MID : KIT_NEAR, close = base === 0 ? KIT_NEAR : this.nearClose, shade = KIT_MID, pools = [...this.pools.values()], at = { x: 0, y: 0, z: 0, yaw: 0 };
+    const base = this.nearBase, mid = base === 0 ? KIT_MID : KIT_NEAR, close = base === 0 ? KIT_NEAR : this.nearClose, shade = KIT_MID, pools = [...this.pools.values()], at = { x: 0, y: 0, z: 0, yaw: 0, rx: 0, rz: 0 };
     for (const p of pools) p.begin(); this.caster?.begin(); this.farSet.begin();
     for (const [type, pts] of this.kitPts) {
       const far = this.farOf.get(type); if (far === undefined || this.away(type)) continue; const R = type in TRASH ? Math.min(TRASH_R, reach) : reach;
       for (const [x, z, yaw, i] of pts) {
         const dx = x - cam.x, dz = z - cam.z; if (Math.abs(dx) > R || Math.abs(dz) > R || this.broken.has(i)) continue;
         const d2 = dx * dx + dz * dz, seed = type === 'payphone' ? (isStalls(x, z) ? 1 : 0) : seedOf(type, i); at.x = x; at.y = heightAt(x, z) + CURB_HEIGHT; at.z = z; at.yaw = yaw;
+        const lies = SLOPED.has(type) && d2 < mid * mid; at.rx = lies ? (heightAt(x + 0.7, z) - heightAt(x - 0.7, z)) / 1.4 : 0; at.rz = lies ? (heightAt(x, z + 0.7) - heightAt(x, z - 0.7)) / 1.4 : 0;
         if (d2 < shade * shade) { const c = this.castOf.get(`${type}.${seed}`); if (c !== undefined) this.caster?.put(c, i, at); }
-        if (d2 < mid * mid) { const parts = this.nearParts.get(`${type}.${base === 2 ? 2 : d2 < close * close ? 0 : 1}.${seed}`)!; if (parts.every(([k]) => !this.pools.get(k)!.full)) { for (const [k, m] of parts) this.pools.get(k)!.put(m, i, at); continue; } }
+        if (d2 < mid * mid) { const parts = this.nearParts.get(`${type}.${base === 2 ? 2 : MORE_STEPS.has(type) ? (d2 < Math.min(close, PLAIN_FROM) ** 2 ? 0 : d2 < Math.min(close, HEAP_FROM) ** 2 ? PLAIN_STEP : 1) : d2 < close * close ? 0 : 1}.${seed}`)!; if (parts.every(([k]) => !this.pools.get(k)!.full)) { for (const [k, m] of parts) this.pools.get(k)!.put(m, i, at); continue; } }
         this.farSet.put(seed && type === 'payphone' ? this.farOf.get('payphone.1') ?? far : far, at);
       }
     }

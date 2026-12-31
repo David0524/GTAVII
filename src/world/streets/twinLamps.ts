@@ -21,6 +21,19 @@ export const twinPosts = () => TWIN_LAMPS.map((q) => ({ x: q.x, z: q.z, r: 0.27,
 /** the two bulbs of each post, `up` above the sidewalk */
 export const twinBulbs = () => TWIN_LAMPS.flatMap((q) => [-1, 1].map((s) => ({ x: q.x + Math.cos(q.turn) * s * reach(q), z: q.z - Math.sin(q.turn) * s * reach(q), up: GLASS })));
 
+/** For drivers coming down Fifth: no left turn into W 23rd (asked for by sim; its two lights are never green together). A plate of 61 cm on two straps, the symbol of the federal manual of 1971: a black arrow under a red
+ *  ring with its bar. GUESSED for this corner. `P(a, h)`: a to the driver's right, seen from the north; the drawing lies in steps of 3 mm before the plate */
+function noLeftTurn(k: Kit, P0: (a: number, h: number) => V3, near: boolean) {
+  const H = 2.62, E = 0.305, P = (a: number, h: number, up = 0): V3 => { const p = P0(a, H + h); return [p[0], p[1], p[2] - up]; }, N: V3 = [0, 0, -1];
+  const flat = (pts: [number, number][], up: number) => k.poly('paint', pts.map(([a, h]) => P(a, h, up)), N, 1);
+  k.col = [0.62, 0.62, 0.6]; const r = 0.035, c: [number, number][] = [[-E + r, -E], [E - r, -E], [E, -E + r], [E, E - r], [E - r, E], [-E + r, E], [-E, E - r], [-E, -E + r]]; flat(c, 0);
+  k.col = [0.3, 0.3, 0.3]; k.poly('paint', [...c].reverse().map(([a, h]) => P(a, h, -0.002)), [0, 0, 1], 1); for (const h of [-0.2, 0.2]) k.bar('paint', P(-0.09, h, -0.012), P(0.09, h, -0.012), 0.022);
+  k.col = [0.03, 0.03, 0.032]; // up, round to the left, a head
+  flat([[0.075, -0.2], [0.135, -0.2], [0.135, 0.045], [0.075, 0.03]], 0.003); flat([[0.075, 0.03], [0.135, 0.045], [0.11, 0.09], [0.05, 0.1], [0.05, 0.04]], 0.003); flat([[-0.06, 0.04], [0.05, 0.04], [0.05, 0.1], [-0.06, 0.1]], 0.003); flat([[-0.06, -0.015], [-0.06, 0.155], [-0.18, 0.07]], 0.003);
+  k.col = [0.42, 0.035, 0.03]; const n = near ? 36 : 10, at = (i: number, q: number): [number, number] => [Math.cos((i / n) * Math.PI * 2) * q, Math.sin((i / n) * Math.PI * 2) * q];
+  for (let i = 0; i < n; i++) flat([at(i, 0.225), at(i, 0.275), at(i + 1, 0.275), at(i + 1, 0.225)], 0.006);
+  const u = Math.SQRT1_2, L = 0.23, w = 0.024; flat([[-L * u - w * u, L * u - w * u], [L * u - w * u, -L * u - w * u], [L * u + w * u, -L * u + w * u], [-L * u + w * u, L * u + w * u]], 0.006);
+}
 /** in meters round (0, 0, 0) of the caller's frame, y from the sidewalk's height there */
 export function twinLamp(k: Kit, q: TwinLamp, ground: (x: number, z: number) => number, near: boolean) {
   const y0 = ground(q.x, q.z), c = Math.cos(q.turn), s = Math.sin(q.turn), at = (a: number, h: number, d = 0): V3 => [q.x + c * a + s * d, y0 + h, q.z - s * a + c * d], UP: V3 = [0, 1, 0], R = reach(q);
@@ -56,5 +69,6 @@ export function twinLamp(k: Kit, q: TwinLamp, ground: (x: number, z: number) => 
     k.col = [1, 0.8, 0.5]; k.lathe('globe', at(e * R, ARM - 0.54), [0, -1, 0], [[0.178, 0], [0.17, 0.06], [0.14, 0.12], [0.085, 0.165], [0, 0.185]], near ? 20 : 7, [false, false]);
     k.col = [0.036, 0.031, 0.026];
   }
+  if (q.id === 'triangle') noLeftTurn(k, (a, h) => at(-a, h, -0.128), near);
   k.resetState();
 }

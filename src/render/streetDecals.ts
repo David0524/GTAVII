@@ -7,11 +7,11 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { attribute, cos, float, fwidth, max, mix, normalize, positionWorld, sin, smoothstep, texture, transformNormalToView, uv, varying, vec2, vec3, vertexColor } from 'three/tsl';
+import { attribute, cos, float, fwidth, max, mix, normalize, positionWorld, select, sin, smoothstep, texture, transformNormalToView, uv, varying, vec2, vec3, vertexColor } from 'three/tsl';
 import { assembleArray } from './MaterialLibrary';
 import { loadTexture, type QualityName } from './Textures';
 import { COVER_LAYERS } from '../world/streets/dressing';
-import { ASPHALT_TIGHT, LAYER_TILE, type groundDetail } from './groundDetail';
+import { ASPHALT_OPEN, ASPHALT_TIGHT, LAYER_TILE, POLISHED, type groundDetail } from './groundDetail';
 import { wetU } from './wetness';
 import { evenRain, evenSoak } from './wetSurfaces';
 
@@ -25,11 +25,13 @@ export function createStreetDecalMaterial(detail: ReturnType<typeof groundDetail
   const at: any = attribute('decal', 'vec4'), kind: any = (varying(at.xzw) as any).toVar(), turn: any = varying(vec2(cos(at.y), sin(at.y)));
   const tex: any = (texture(blank, vec2(uv().x, uv().y)) as any).depth(kind.x.add(0.5).floor()), t: any = tex.toVar();
   const p: any = positionWorld, px: any = fwidth(p.x).add(fwidth(p.z)), near: any = smoothstep(0.16, 0.03, px).mul(detail.ready), stony: any = kind.z;
-  const g: any = detail.sample(vec2(p.x, p.z.negate()).div(LAYER_TILE[ASPHALT_TIGHT]), float(ASPHALT_TIGHT)).toVar();
+  // a repair has a mix of its own; what tires and oil leave lies on the road's own stones, so it shows those: polished ones in a wheel's path, else the same picture at the same place as the ground's
+  const layer: any = kind.x, wheel: any = layer.greaterThan(23.5).and(layer.lessThan(24.5)), oily: any = layer.greaterThan(22.5).and(layer.lessThan(23.5));
+  const g: any = detail.sample((select as any)(wheel, vec2(p.x.mul(0.7986).add(p.z.mul(0.6018)), p.x.mul(0.6018).sub(p.z.mul(0.7986))).div(LAYER_TILE[POLISHED]), vec2(p.x, p.z.negate()).div(LAYER_TILE[ASPHALT_TIGHT])), (select as any)(wheel, float(POLISHED), (select as any)(oily, float(ASPHALT_OPEN), float(ASPHALT_TIGHT)))).toVar();
   const metal: any = kind.y, blot: any = sin(p.x.mul(0.61).add(sin(p.z.mul(0.37)).mul(2.1))).mul(sin(p.z.mul(0.53).add(sin(p.x.mul(0.29)).mul(2.3))));
   // a repair dries in patches a few meters across, frayed by its own grain; iron, warm from below, before everything else
   const soak: any = mix(smoothstep(0.04, 0.62, wetU.wet.add(blot.mul(0.13)).add(g.a.sub(0.5).mul(0.3)).mul(smoothstep(0, 0.08, wetU.wet))), smoothstep(0.42, 0.85, wetU.wet), metal.mul(2).min(1)).toVar();
-  const own: any = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), g.r.mul(2), near.mul(stony).mul(0.7)));
+  const own: any = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), g.r.mul(2), near.mul(stony)));
   m.colorNode = own.mul(evenRain.on ? evenSoak(0.6, 1) /* (the road round it gets the sky's sheen, it does not) */ : mix(float(1), mix(float(0.4), float(0.85), metal.mul(2).min(1)), soak));
   // a repair is a neighbor's shade: from a roof it sinks into the road or the walk; iron stays
   m.opacityNode = t.a.mul(mix(mix(float(0.3), float(1), smoothstep(0.38, 0.07, px)), float(1), metal.mul(2).min(1)));

@@ -12,7 +12,7 @@
  * re-uploaded only when some state changed.
  */
 import * as THREE from 'three/webgpu';
-import { attribute, vec3, float, select, fract, texture, uv } from 'three/tsl';
+import { attribute, vec3, float, select, mix, fract, texture, uv } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { SignalHead } from '../sim';
@@ -22,6 +22,7 @@ import { pedWordMask } from './streets/pedWords';
 
 export const signalUniforms = { time: frameUniform(0) };
 import { frameUniform } from '../render/frameUniform';
+import { lampUniforms } from '../render/lampLight';
 
 type FNode = THREE.Node<'float'>;
 /** the same value on every vertex */
@@ -70,7 +71,7 @@ export class SignalHeads {
       const discs = ([[1, 0.12, 0.05], [1, 0.6, 0.05], [0.25, 1, 0.55]]).map((c, k) => fill(fill(new THREE.CircleGeometry(LENS_R, 16).rotateY(Math.PI).translate(0, LENS_Y[k], LENS_Z), 'lensColor', c), 'lensState', [k + 1]));
       const geo = mergeGeometries(discs); geo.deleteAttribute('uv'); geo.setAttribute('sigState', this.state);
       const lit = is(attribute('lensState', 'float'));
-      const mat = new THREE.MeshBasicNodeMaterial(); mat.colorNode = vec3(attribute('lensColor', 'vec3')).mul(lit.mul(2.6).add(0.06));
+      const mat = new THREE.MeshBasicNodeMaterial(); mat.colorNode = vec3(attribute('lensColor', 'vec3')).mul(lit.mul(mix(float(0.95), float(2.6), lampUniforms.on)).add(0.06));
       this.place('signalLens', geo, mat, M);
     }
     // pedestrian: a two-panel box at 2.65 m, the words cut in black panels

@@ -39,9 +39,12 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   duffy: { at: [-606, 1.7, -1800], to: [-628, 4, -1905] }, // up the square to Duffy Square's island, from W 45th, past where one can walk
   phones: { at: [-364.6, 1.65, -914.6], to: [-367.6, 1.35, -920] }, phones_walk: { at: [-371.5, 1.65, -924.5], to: [-367.8, 1.3, -920] }, // the three phone stalls, Broadway and 34th
   sixth_n: { at: [-318.5, 1.65, -300], to: [-331, 4, -420] }, // up Sixth Avenue from W 27th: sodium lamps
-  arms: { at: [2, 1.65, -8], to: [-14, 5, -40] }, // the old lamps and the long signal arms at Fifth, Broadway and 23rd
+  arms: { at: [-17, 1.65, -23], to: [-7, 5, -46] }, // the old lamps and the long signal arms at Fifth, Broadway and 23rd
   jam_night: { at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31] }, // the look critic's: Fifth and W 23rd, looking west
-  fruit: { at: [-1167.4, 1.65, -1399.5], to: [-1170.6, 0.75, -1404] }, fruit_ave: { at: [-1158, 1.7, -1392], to: [-1171, 1.2, -1407] }, // the fruit stand along 541-547 Ninth
+  glare: { at: [28, 1.58, -60], to: [11.47, 16.3, -12.8] }, // integration's: up at the Flatiron corner, lamps near the picture's edge (yaw 160.7, pitch 16.4)
+  fruit_30: { at: [-1166.2, 1.6, -1366.5], to: [-1170.6, 1.4, -1396.7] }, // the same stand from 30 m, for its cost
+  fruit_level: { at: [-1165.9, 1.6, -1397.6], to: [-1170.9, 1.42, -1402.6] }, // level, a few steps back, with awning and street
+  fruit: { at: [-1167.4, 1.65, -1399.5], to: [-1170.6, 0.75, -1404] }, fruit_front: { at: [-1167.9, 1.6, -1401.6], to: [-1170.9, 0.85, -1402.4] }, fruit_ave: { at: [-1158, 1.7, -1392], to: [-1171, 1.2, -1407] }, // the fruit stand along 541-547 Ninth
   stand_open: { at: [-230.5, 1.65, -648.9], to: [-232.6, 1.3, -646.6] }, // its open side, from the shop fronts
   vander_drive: { at: [221.5, 1.5, -1552], to: [220, 1.4, -1610] },      // driving up Vanderbilt
   pershing_n: { at: [298, 1.5, -1549], to: [298.6, 1.2, -1480] },         // down the east side road from E 42nd
@@ -70,4 +73,10 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   w31_curb: { at: [-420, 0.5, -660.6], to: [-430, 0.05, -662.6] },
   w31_eye: { at: [-440, 1.7, -659.6], to: [-456, 0.2, -664] },
   w31_drive: { at: [-390, 1.25, -667.5], to: [-440, 0.6, -666.5] },
+  w34_sun: { at: [-560, 1.65, -909.4], to: [-640, 1.6, -909.4] },     // the look critic's W 34th, west into the evening sun (20:17), over the trench repair
+  fifth_38: { at: [-10.5, 1.7, -1190], to: [-12, 1.2, -1230] },       // Fifth's east sidewalk at W 38th, up the street
+  fifth_38w: { at: [-33, 1.7, -1210], to: [-33.5, 1.0, -1250] },      // the west sidewalk, before the houses of 1974 the map step put back
+  fifth_drive: { at: [-21.5, 1.25, -1150], to: [-22.5, 0.9, -1230] }, // driving north through the forties
+  herald_34: { at: [-300, 1.7, -905], to: [-318, 1.0, -885] },        // Herald Square's corner at W 34th
+  near_road: { at: [-14.6, 1.65, -24.6], to: [-20, 0.4, -31] },       // the look critic's test piece: the road at one's feet, Fifth and W 23rd
 };

@@ -82,8 +82,8 @@ core = st(0.0, 0.2, 0.16 + 0.04 * field(2, 1.6, 30) - r); dr = np.maximum(blobs(
 save('13_drips', np.zeros_like(r), np.where(halo * 0.5 > dr, 0.5, 0.11 + 0.02 * run), np.maximum(dr * 0.8, halo * 0.3), 0.8, 0)
 gm = blobs(46, 0.0125, 0.46, 0.55, 0.75); save('14_gum', gm * 0.4, np.clip(0.075 + 0.05 * rng.random() + 0.01 * run, 0.03, 1), gm * 0.85, 1.2, 0.001)
 # 15 worn patch: no outline, edges feathered into the old road, sagging in the middle. 16 sawn patch: straight edges, a hairline joint, one side lipped with tar
-wob = 0.030 * field(2, 1.7, 30) + 0.006 * field(12, 0.9); e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) + wob - 0.02; body = st(0.0, 0.075, e); save('15_patch_worn', 1 - 0.8 * st(0.0, 0.28, e), np.clip(0.30 + 0.05 * wear + 0.02 * grit + 0.05 * st(0.1, 0.0, e), 0.05, 1), body * (0.80 + 0.08 * field(4, 1.0)), 1.6, 0.014, 3)
-e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) - 0.006 + 0.0012 * field(8, 1.0); joint = st(0, 0.003, e) * (1 - st(0.005, 0.009, e)); side = st(0.012, 0.0, np.abs(0.5 + cx + 0.0 - 0.012 - 0.007 * wave(2, 40, 0.9).T)) ; save('16_patch_sawn', 1 - joint - 0.5 * st(0.0, 0.22, e), np.clip(0.30 + 0.028 * wear + 0.025 * grit - 0.24 * np.maximum(joint, side), 0.04, 1), np.maximum(st(0, 0.004, e) * 0.95, side * 0.9), 1.6, 0.010, 1.0)
+wob = 0.030 * field(2, 1.7, 30) + 0.006 * field(12, 0.9); e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) + wob - 0.02; body = st(0.0, 0.075, e); save('15_patch_worn', 1 - 0.8 * st(0.0, 0.28, e), np.clip(0.30 + 0.014 * wear + 0.01 * grit + 0.05 * st(0.1, 0.0, e), 0.05, 1), body * (0.80 + 0.08 * field(4, 1.0)), 1.6, 0.014, 3)
+e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) - 0.006 + 0.0012 * field(8, 1.0); joint = st(0, 0.003, e) * (1 - st(0.005, 0.009, e)); side = st(0.012, 0.0, np.abs(0.5 + cx + 0.0 - 0.012 - 0.007 * wave(2, 40, 0.9).T)) ; save('16_patch_sawn', 1 - joint - 0.5 * st(0.0, 0.22, e), np.clip(0.30 + 0.009 * wear + 0.01 * grit - 0.24 * np.maximum(joint, side), 0.04, 1), np.maximum(st(0, 0.004, e) * 0.95, side * 0.9), 1.6, 0.010, 1.0)
 def gutter_trash():
     """17: four separate groups side by side, each 0.275 x 0.55 m (dressing.ts deals them out), real sizes: a torn newspaper sheet, a flattened cup, cigarette packs, crumpled wrappers, caps, butts, crumbs.
     No lettering. Its own dice, so that the other pictures stay as they are."""
@@ -169,3 +169,7 @@ save('23_lane_oil', np.zeros_like(r), 0.043 + 0.006 * fine_, np.maximum(al, dr) 
 # 24 one wheel's path, 0.75 m wide: tar worn off the tops of the stones, so paler and smoother, in thin streaks
 half_ = 0.34 + 0.02 * long_ + 0.02 * slow; al = st(-0.04, 0.16, half_ - np.abs(cy)) * np.clip(0.57 + 0.05 * fine_ + 0.12 * slow, 0.1, 0.8)
 save('24_lane_wheel', np.zeros_like(r), np.clip(0.134 + 0.005 * fine_ + 0.004 * long_, 0.08, 0.2), al * ends(0.12, slow) * st(0.5, 0.45, np.abs(cy)), 0.75, 0)
+# 25 a bead of tar poured along a crack (runs along x, 1.2 m of it; the bead is the middle half): domed, its edges run out unevenly, thin places where the road shows, grit trodden in
+u25 = lambda lo, hi, s: (lambda q: q / q.std())(np.fft.ifft(np.fft.fft(rng.normal(size=M)) * np.where((np.abs(np.fft.fftfreq(M) * M) >= lo) & (np.abs(np.fft.fftfreq(M) * M) < hi), np.maximum(np.abs(np.fft.fftfreq(M) * M), 1) ** -s, 0)).real)[None, :]
+up_, dn_ = 0.25 + 0.03 * u25(2, 40, .6), 0.25 + 0.03 * u25(2, 40, .6); q25 = np.where(cy > 0, cy / up_, -cy / dn_); dome = np.sqrt(np.clip(1 - q25 ** 2, 0, 1)); thin_ = np.clip(0.8 + 0.25 * u25(1, 9, .4), 0.35, 1)
+save('25_tar_bead', dome * thin_ + 0.05 * field(60, 0.3) * dome, np.clip(0.075 + 0.02 * dome + 0.012 * field(40, 0.4), 0.03, 0.14), st(1.06, 0.9, q25) * np.clip(thin_ + 0.25, 0, 1), 0.16, 0.0045, 0.8)

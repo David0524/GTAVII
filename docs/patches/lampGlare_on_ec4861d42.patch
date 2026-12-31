@@ -1,0 +1,83 @@
+From f474d7b75e27b248215c5cb43d4e46e1105cd5e7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:54:39 +0000
+Subject: [PATCH] Street lamps' glare sits on the lens: it was drawn half a
+ meter nearer in depth alone, which pushed it up to 26 cm outward on the
+ picture. With a test for every lamp and turn
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ8KwARveASzoBSvZ8U
+---
+ src/world/StreetLights.ts | 10 ++++++++--
+ tests/lampGlare.test.ts   | 17 +++++++++++++++++
+ 2 files changed, 25 insertions(+), 2 deletions(-)
+ create mode 100644 tests/lampGlare.test.ts
+
+diff --git a/src/world/StreetLights.ts b/src/world/StreetLights.ts
+index 1f7b070c5..8f2ba86c9 100644
+--- a/src/world/StreetLights.ts
++++ b/src/world/StreetLights.ts
+@@ -26,6 +26,7 @@ import { PoleSet, poleMatrices } from './streets/poleSet';
+ import { FIELDS } from './streets/roadFields';
+ import { islandDistance } from './streets/islands';
+ import { frameUniform } from '../render/frameUniform';
++type FNode = THREE.Node<'float'>;
+ 
+ export const streetLightUniforms = { lightsOn: frameUniform(0), /** how much of a lamp's glare the eye sees against the sky: hardly any before sunset (weather) */ dark: frameUniform(1) };
+ 
+@@ -97,6 +98,9 @@ export function updateStreetLightShadows(g: StreetLightsGroup, cam: THREE.Vector
+ 
+ /** the round bowl shows within this (m, plus the 3 m the camera may move before it is looked at again), on at most this many lamps */
+ const BOWL_NEAR = 33, BOWL_CAP = 32;
++/** how much of the way from the eye to its lamp the glare stands: half a meter short of it. Everything in view space is multiplied by this, never the depth alone. For the shader and for numbers (tests) */
++export function glareScale(depth: FNode): FNode; export function glareScale(depth: number): number;
++export function glareScale(depth: FNode | number) { return typeof depth === 'number' ? 1 - 0.5 / Math.max(depth, 1) : float(1).sub(float(0.5).div(max(depth, 1))); }
+ /** the round bowl's plain stand-in, lying wholly inside it */
+ export function farBowlGeometry(): THREE.BufferGeometry { return new THREE.SphereGeometry(0.97, 5, 2, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(0.165, 0.11, 0.36).translate(0, HEAD_Y + 0.1, -HEAD_OUT); }
+ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
+@@ -126,7 +130,9 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
+   const view = cameraViewMatrix.mul(vec4(gPos, 1));
+   const dist = max(view.z.negate(), 0.1);
+   const size = float(1.6).add(dist.mul(0.012));
+-  glareMat.vertexNode = cameraProjectionMatrix.mul(vec4(view.xy.add(positionGeometry.xy.mul(size)), view.z.add(0.5), 1));
++  // half a meter nearer, out of its own bowl, ALONG the line of sight: moved in depth alone it slid off its lens, up to 26 cm away from the picture's middle (until 30 December 2026)
++  const near = glareScale(view.z.negate());
++  glareMat.vertexNode = cameraProjectionMatrix.mul(vec4(view.xy.add(positionGeometry.xy.mul(size)).mul(near), view.z.mul(near), 1));
+   const r = length(uv().sub(vec2(0.5, 0.5))).mul(2);
+   const glow = exp(r.mul(r).mul(-28)).add(exp(r.mul(r).mul(-5)).mul(0.22)).mul(clamp(float(1).sub(r), 0, 1));
+   glareMat.colorNode = vec3(lampColor).mul(glow).mul(on).mul(1.6).mul(streetLightUniforms.dark);
+@@ -140,7 +146,7 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
+     bowls.setMatrixAt(i, m); glare.setMatrixAt(i, m);
+     const c = pt.sodium ? SODIUM_RGB : MERCURY_RGB; colors.set([c.r, c.g, c.b], i * 3);
+     jitters[i] = lamps[i].jitter;
+-    gp.set([lamps[i].x, lamps[i].y + 0.02, lamps[i].z], i * 3);
++    gp.set([lamps[i].x, lamps[i].y + 0.045, lamps[i].z], i * 3); // the middle of the bowl
+   });
+   for (const mesh of [bowls, glare]) {
+     mesh.geometry.setAttribute('lampColor', new THREE.InstancedBufferAttribute(colors, 3));
+diff --git a/tests/lampGlare.test.ts b/tests/lampGlare.test.ts
+new file mode 100644
+index 000000000..964e4726e
+--- /dev/null
++++ b/tests/lampGlare.test.ts
+@@ -0,0 +1,17 @@
++import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import * as THREE from 'three';
++import { buildStreetLights, farBowlGeometry, glareScale } from '../src/world/StreetLights';
++
++/** the picture's height and width at a tenth of the distance is enough to see 5 cm: this many meters aside at most */
++const NEAR = 0.05, middle = (p: ArrayLike<number>) => new THREE.Box3().setFromArray(p as never).getCenter(new THREE.Vector3());
++test('every street lamp in the city, however it is turned: its glare is centered on its lens', () => {
++  const streets = JSON.parse(fs.readFileSync('public/data/streets.json', 'utf8')), g = buildStreetLights(streets), glare = g.getObjectByName('streetLights:glare') as THREE.InstancedMesh, bowls = g.getObjectByName('streetLights:bowls') as THREE.InstancedMesh;
++  const at = (glare.geometry.attributes.glarePos as THREE.BufferAttribute).array, n = bowls.count, lens = middle(farBowlGeometry().attributes.position.array), m = new THREE.Matrix4(), q = new THREE.Vector3(), turns = new Set<string>(); let worst = 0;
++  for (let i = 0; i < n; i++) { bowls.getMatrixAt(i, m); q.copy(lens).applyMatrix4(m); worst = Math.max(worst, Math.hypot(at[i * 3] - q.x, at[i * 3 + 1] - q.y, at[i * 3 + 2] - q.z)); turns.add(Math.atan2(m.elements[8], m.elements[0]).toFixed(1)); }
++  assert.ok(n > 1900 && turns.size > 8, `${n} lamps, ${turns.size} turns`); assert.ok(worst < NEAR, `${worst.toFixed(3)} m beside its lens`);
++  assert.equal(glare.count, n);
++});
++test('drawn a little nearer than its lamp, the glare stays on the line from the eye through the lens', () => {
++  for (const depth of [2, 5, 10, 40, 200]) for (const aside of [-0.8, 0, 0.3, 0.8]) { const k = glareScale(depth), x = aside * depth; assert.ok(Math.abs((x * k) / (depth * k) - x / depth) * depth < 1e-6); assert.ok(k > 0 && k < 1 && Math.abs(depth * (1 - k) - 0.5) < 1e-6); }
++  const code = fs.readFileSync('src/world/StreetLights.ts', 'utf8'), line = code.split('\n').find((l) => l.includes('glareMat.vertexNode'))!; // the shader itself does not run here: it has to scale all three alike
++  assert.match(line, /\.mul\(near\), view\.z\.mul\(near\), 1\)/); assert.ok(!/view\.z\.add/.test(code));
++});
+-- 
+2.43.0
+
