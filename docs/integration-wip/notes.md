@@ -206,3 +206,13 @@ KIT fault: corwin_lobby traced light stale -> interiors.
 - [21:34] SHOPS sha 898ff797b (UI joint; 2481/2491, 4 known fails: cabLive, footEscape lvl 3 (gameplay), layers, oldNames). Head 39165feb6 = + missions 2 dbf6c5eab. UI waits for map AND crowd step (M32 pretzel needs movement clips). Tell them on push.
 - [21:44] cart ball CURED (seen). Plume checker NOT cured by weather's Steam.ts alone -> weather, picture pushed. Rooms 8846 in play check.
 - [21:46] 42ND sha af1b20898 (contains d4fec54a6 + Herald d2c5d1082; Low/WebGPU seen on 64a713fbf). Told to go onto nextmap (batch 3 -> new house numbers, RESHAPED out). garmentCut rule: record whose middle lies in our outline = own slice; HERO_GROUPS no neighbors.
+- [21:48] GREELEY: engine 66bbf62f9 (has 381563dd0 + paving under stair, one bench out); Herald newest de0dfe7d3.
+- [21:52] crowd b86af6613 merged n94; check c2 running, next15 = New Games + pictures (GPU High, Low, High, Ultra).
+- [21:58] LAMP GLARE fix: streets a931d0fc1 StreetLights.ts + tests/lampGlare.test.ts only; take after streets shows a night picture (S/glare.patch).
+- [22:00] SIM sha 37f250703 replaces 0a54fd823 (sidewalk fullness, no trucks parked at night outside Garment, sirens); lanes.bin same.
+- [22:03] MISSION PLAY (session_01H4ZSJ7p9WiNf89evYHxCtn): docs/kit_merge/ on claude/mission-play-74 = solved conflicts KIT vs missions; passed to UI (asyncLinks: KIT records + castPending/hurry).
+- [22:05] crowd 6a3858e78 in n94 (dist c2 pool.json copied). NO PUSH before oversight has seen the board. 42ND now a8701819c (on 97419e2e7), full suite to come; told to go onto nextmap.
+- [22:09] crowd f2705c175 in n94 (hair shine mid distance). next15 rebuilds c2 first.
+- [22:11] VEGETATION 6ae1773d7 (claude/vegetation-74; 2148 pass, WebGPU High 0 errors): main.ts 4 spots (crownLight in gi.sunAt, Beasts+parkLife imports, beasts line after pigeons, guard.run('animals')), new public/vegetation/benches.json. After sim, per order. Greeley fence later.
+- [22:13] kit e8ff41dcc WebGPU High day+night OK -> map step waits ONLY for interiors. 9e26558fb (12 more fronts) = step after.
+- [22:16] nextmap has interiors 44cca545d (trial, not final): 7807 doors 0 blocked; Arden light stale in my tree (rebake at the end with bakeRooms --threads 4); index row 3587 via mapHeights.
