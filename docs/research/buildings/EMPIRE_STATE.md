@@ -17,7 +17,7 @@ For exteriors 6. 338-350 Fifth Avenue, block 835 lot 41, Shreve, Lamb & Harmon, 
 | Steel | 1/20 in thick sheet, one length per storey, each lapped over the next like a shingle, faces flush | AF 7/30, 5/31, B |
 | Stone | FOUR courses per storey, slabs 4, 6 or 8 in thick | AF 5/31, 7/30, B |
 | Tower on plan | about 185 x 135 ft; roof at the 86th floor 139 x 87 ft (42.4 x 26.5 m) | AF 7/30, 2/31, B |
-| Mast | shaft 35 ft a side; closed lookout 33 ft across, floor at 1,212 ft; open platform 25 ft across at 1,224 ft, walkway 4 ft wide, rail 4 ft high; tip 1,250 ft | AF 2/31, with an elevation drawing, p. 232, B |
+| Mast | shaft 35 ft a side; closed lookout 33 ft across, floor at 1,212 ft; open platform 25 ft across at 1,224 ft, walkway 4 ft wide, parapet of chrome steel 4 ft high; tip 1,250 ft | AF 2/31, with an elevation drawing, p. 232, B |
 
 ## 1. Limestone
 
@@ -46,7 +46,6 @@ For exteriors 6. 338-350 Fifth Avenue, block 835 lot 41, Shreve, Lamb & Harmon, 
 | The steel laps over the stone's edge and hides its rough-cut side: no open joint is to be seen between metal and stone | LP-2000; PPG, B |
 | Each strip ends at a setback in a simple stepped metal cap; the three middle strips north and south end at the 85th floor in much larger, richer plates | LP-2000, A |
 | Strips come single, in pairs, in threes. East and west are nearly all pairs | LP-2000, A |
-
 | The plate, seen close: upright pleats in the middle half; at each side a zigzag of three sharp bolts, points toward the middle, fanning out to the corners. As wide as the window. Window above it about 2.2 m high (storey less plate) | bolts: P2, P3, ADS in words, C; pleats also P1, A; height worked out |
 | Finish: sand-blasted to a dull gray, chosen to match the WINDOWS in tone, so that window and plate read as one dark strip; the steel "highly polished", chosen nearer to the STONE | AF 7/30, 5/31, B |
 | Dirt on the plates: upright streaks, paler where rain runs, near black in the folds | P2, C |
