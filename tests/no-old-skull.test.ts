@@ -30,8 +30,9 @@ test('with nearly every head worn nearby there is still one', () => {
 });
 test('the ways in: each asks for that head, none goes on without', () => {
   const ix = src('characters/index.ts'), cr = src('characters/crowd/CrowdRenderer.ts'), act = src('cinematics/charactersActors.ts');
-  assert.match(ix, /async spawnAsync\(scene, desc, o\) \{\s*if \(!desc\.hero\) desc = await strangerHead\(desc\)/, 'staged builds: enemies, story bodies, the picture tools');
-  assert.match(ix, /if \(!desc\.hero && heads && desc\.overrides\?\.rbHead === undefined\) \{ const o = r\.ch\.object; o\.visible = false; void strangerHead/, 'builds at once: films');
+  assert.match(ix, /async spawnAsync\(scene, desc, o\) \{\s*if \(!desc\.hero\) \{ desc = await strangerHead\(desc\); if \(heads && desc\.overrides\?\.rbHead === undefined && !GENHEAD\) throw/, 'staged builds: enemies, story bodies, the picture tools');
+  assert.match(ix, /if \(!desc\.hero && heads && !GENHEAD && desc\.overrides\?\.rbHead === undefined\) \{ const o = r\.ch\.object; o\.visible = false; void strangerHead/, 'builds at once: films');
+  assert.match(ix, /o\.visible = true; \} else console\.error/, 'no head: left out, and said');
   assert.match(act, /chars\.spawn\(scene, part \?/, 'films go through the factory');
   const near = cr.slice(cr.indexOf('private requestNear'), cr.indexOf('private reqNo')); assert.equal(near.match(/post\(null\)/g)?.length, 1, 'the street: only Low, which has no library, builds without a head'); assert.match(near, /if \(!this\.heads\) \{ post\(null\); return; \}/);
 });

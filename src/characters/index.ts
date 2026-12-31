@@ -104,6 +104,7 @@ export interface CharacterFactory {
 /** kits loaded but drawn by no character, kept for reuse before eviction (build/rbGarment.ts) */
 const KIT_POOL: Partial<Record<Quality, number>> = { medium: 3, high: 4, ultra: 6 };
 
+const GENHEAD = typeof location !== 'undefined' && location.search.includes('genhead');
 const LIVE_STRANGERS = !(typeof location !== 'undefined' && location.search.includes('nofaces'));
 export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string): Promise<void> {
   const base = (baseUrl ?? import.meta.env.BASE_URL) + 'characters/', tag = quality === 'low' ? 'lo' : 'hi';
@@ -316,7 +317,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   /** Somebody without a written name (a scene's bystander, an enemy, a person placed for a picture) gets the head the street would give them: the crowd's own choice and tint,
    *  never one that could pass for under 25. Until 31 Dec only the crowd asked, and all of these wore our generated head, in close-up too. ?genhead */
   const strangerHead = async (desc: CharacterDesc): Promise<CharacterDesc> => {
-    if (!heads || opts.quality === 'low' || desc.overrides?.rbHead !== undefined || (typeof location !== 'undefined' && location.search.includes('genhead'))) return desc;
+    if (!heads || opts.quality === 'low' || desc.overrides?.rbHead !== undefined || GENHEAD) return desc;
     const app = generateAppearance(desc.archetype ? personSeed(desc.archetype, desc.seed) : desc.seed), cut = SHELL_STYLES.has(app.hair.style) ? null : cutFor('', app), not = new Set<string>([...YOUNG_HEADS, ...SMOOTH_HEADS]);
     try {
       if (cut) await Promise.all([loadGroom(base, cut.cut), loadFaceShapes(base + 'rb/')]);
@@ -326,7 +327,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
         const head = await heads.load(id).catch(() => null); if (head) return { ...desc, overrides: { ...desc.overrides, rbHead: head, headTint: fitTint(head, app.skin.tone) } };
       }
     } catch (e) { console.warn('[characters] a stranger\'s head', e); }
-    console.warn(`characters: no head came for ${desc.archetype ?? desc.seed}`); return desc;
+    return desc;
   };
   const ensureCastHeads = (ids: readonly string[]): Promise<void> => Promise.all(ids.map((id) => {
     // their garment kit (default outfit; spawnAsync adds an act's set), alongside the head; asked each time (the pool may
@@ -429,11 +430,11 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const t0 = performance.now(), r = spawnImpl(scene, desc, false); r.finish();
       const g = globalThis as { __charBuilds?: unknown[] }; (g.__charBuilds ??= []).push({ name: r.ch.object.name + ' (sync)', at: Math.round(performance.now()), stages: 1, maxMs: Math.round(performance.now() - t0), maxTag: 'spawn', totalMs: Math.round(performance.now() - t0) });
       // a stranger built at once (a film's bystander) stands unseen until the head from the street is on, some tenths of a second
-      if (!desc.hero && heads && desc.overrides?.rbHead === undefined) { const o = r.ch.object; o.visible = false; void strangerHead(desc).then((d) => { if (r.ch.isDisposed) return; const v = d.overrides as { rbHead?: HeadAsset; headTint?: [number, number, number] } | undefined; if (v?.rbHead) { r.ch.adoptHead({ rbHead: v.rbHead, headTint: v.headTint }); if (LIVE_STRANGERS) r.ch.setFace({}); } o.visible = true; }); }
+      if (!desc.hero && heads && !GENHEAD && desc.overrides?.rbHead === undefined) { const o = r.ch.object; o.visible = false; void strangerHead(desc).then((d) => { if (r.ch.isDisposed) return; const v = d.overrides as { rbHead?: HeadAsset; headTint?: [number, number, number] } | undefined; if (v?.rbHead && r.ch.adoptHead({ rbHead: v.rbHead, headTint: v.headTint })) { if (LIVE_STRANGERS) r.ch.setFace({}); o.visible = true; } else console.error(`characters: ${desc.archetype ?? desc.seed} is left out: no head came`); /* (never with the old head: oversight, 31 Dec) */ }); }
       return r.ch;
     },
     async spawnAsync(scene, desc, o) {
-      if (!desc.hero) desc = await strangerHead(desc);
+      if (!desc.hero) { desc = await strangerHead(desc); if (heads && desc.overrides?.rbHead === undefined && !GENHEAD) throw new Error(`characters: ${desc.archetype ?? desc.seed} is left out: no head came`); }
       if (desc.hero) await Promise.all([ensureCastHeads([desc.hero]), desc.act ? garmentsP.then(() => ensureKits([kitOf(desc.hero!, `act${desc.act}`)])) : null]);
       // the build in stages, each its own task (Character.buildAsync); the character joins the scene only when complete
       const r = spawnImpl(scene, desc, true);
