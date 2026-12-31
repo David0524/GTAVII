@@ -21,7 +21,6 @@ test('every story job has a star, and it is where the job begins', () => {
 const ROOM: Record<string, string> = { station_house: 'station_house_desk', baek_wholesale: 'seoul_star', korean_restaurant: 'hanyang_house', steakhouse: 'iron_gate', bail_bonds: 'abend_bail', eighth_ave_cafeteria: 'royal_cafeteria', kallis_furs: 'kallis_salon', arden_hotel: 'arden_lobby', bauer_arcade: 'lucky_quarter', cop_bar: 'shamrock_rail' };
 test('a place of the story with a room stands at that room\'s street door', () => {
   const off: string[] = []; let seen = 0; for (const [id, p] of recs) { const w = (p as { world?: [number, number] }).world, d = doors.get(p.interior ?? `interior.${ROOM[id.slice(4)] ?? id.slice(4)}`); if (!d || !id.startsWith('loc.')) continue; seen++;
-    // (the Corwin's is 9 m off on purpose: many scenes are set round it)
-    if (!w) { if (ROOM[id.slice(4)]) off.push(`${id}: no point`); continue; } const m = Math.hypot(w[0] - d.x, w[1] - d.z); if (m > (id === 'loc.corwin_hotel' ? 10 : 4)) off.push(`${id}: ${m.toFixed(0)} m from its door`); }
+    if (!w) { if (ROOM[id.slice(4)]) off.push(`${id}: no point`); continue; } const m = Math.hypot(w[0] - d.x, w[1] - d.z); if (m > 4) off.push(`${id}: ${m.toFixed(0)} m from its door`); }
   assert.ok(seen >= 17, `${seen}`); assert.deepEqual(off, []);
 });

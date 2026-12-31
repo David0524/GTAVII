@@ -1212,14 +1212,17 @@
       "people": [
         {
           "who": "npc.ice_house_worker",
+          "spot": "beside his ice truck at the curb",
+          "pose": "stand",
+          "faces": "player",
           "carries": [
             "ledger_closed"
-          ],
-          "spot": "under the streetlight at the ice house curb",
-          "pose": "stand",
-          "faces": "player"
+          ]
         }
       ],
+      "car": {
+        "role": "vehicle_role.ice_truck"
+      },
       "placeNotEntered": true
     },
     {
@@ -1449,7 +1452,7 @@
         },
         {
           "who": "char.yiannis_doukas",
-          "spot": "beside her with the lantern",
+          "slot": "beside_eleni",
           "pose": "stand",
           "faces": "player"
         }
@@ -1503,12 +1506,12 @@
       "people": [
         {
           "who": "char.nick_varelas",
-          "carries": [
-            "bank_envelope"
-          ],
           "spot": "by the green sedan with an envelope",
           "pose": "stand",
-          "faces": "char.dennis_wurtz"
+          "faces": "char.dennis_wurtz",
+          "carries": [
+            "bank_envelope"
+          ]
         },
         {
           "who": "char.dennis_wurtz",
@@ -1518,7 +1521,7 @@
         }
       ],
       "placeNotEntered": true,
-      "watch": 16,
+      "watch": 10,
       "car": {
         "vclass": "sedan",
         "model": "bancroft",
@@ -1561,8 +1564,8 @@
       "people": [
         {
           "who": "char.delphine_moore",
-          "spot": "in the dock door with her bag",
-          "pose": "lean",
+          "spot": "on the sidewalk outside the dock door with her bag",
+          "pose": "stand",
           "faces": "player"
         }
       ],
@@ -1609,8 +1612,8 @@
       "people": [
         {
           "who": "char.gus_wilkie",
-          "spot": "beside the main panel",
-          "pose": "stand",
+          "slot": "gus",
+          "pose": "sit",
           "faces": "player"
         }
       ]
@@ -1743,7 +1746,7 @@
       "people": [
         {
           "who": "npc.chop_house_waiter",
-          "slot": "nick_guest",
+          "spot": "standing beside the booth",
           "pose": "stand",
           "faces": "player"
         }
@@ -1952,6 +1955,7 @@
         {
           "who": "char.tina_mercado",
           "spot": "at a payphone 10 m off",
+          "aside": true,
           "pose": "stand",
           "faces": "the phone"
         }
@@ -2038,7 +2042,8 @@
           "who": "char.jimmy_brannock",
           "slot": "street_stair_landing",
           "pose": "stand",
-          "faces": "player"
+          "faces": "player",
+          "aside": true
         }
       ]
     },
@@ -2232,7 +2237,7 @@
       "people": [
         {
           "who": "char.odessa_pruitt",
-          "spot": "on the sidewalk in a robe",
+          "spot": "under the street lamp by the hotel, in a robe",
           "pose": "stand",
           "faces": "player"
         },
@@ -2251,14 +2256,45 @@
         {
           "who": "char.bernard_ostrow",
           "spot": "on the sidewalk barefoot with a typewriter",
+          "pose": "fold_arms",
+          "faces": "player",
+          "carries": [
+            "typewriter"
+          ]
+        },
+        {
+          "who": "char.walter_hollis",
+          "spot": "on the sidewalk in his undershirt",
           "pose": "stand",
-          "faces": "player"
+          "faces": "player",
+          "carries": [
+            "table_radio",
+            "hot_plate"
+          ]
+        },
+        {
+          "who": "npc.sro_resident",
+          "spot": "on the sidewalk",
+          "pose": "stand",
+          "faces": "player",
+          "carries": [
+            "birdcage",
+            "suit_hanger"
+          ]
         }
       ],
       "placeNotEntered": true,
       "offstage": [
         "char.delphine_moore"
-      ]
+      ],
+      "car": {
+        "vclass": "fire_engine",
+        "model": "pumper",
+        "lights": [
+          "beacon",
+          "head"
+        ]
+      }
     },
     {
       "mission": "mission.fire_watch",
@@ -2344,10 +2380,9 @@
       "objective": "o7",
       "script": "dlg.m27_locker",
       "lead": "char.delphine_moore",
-      "place": "loc.penn_station_lockers",
+      "place": "interior.penn_station_concourse",
       "mode": "voice",
       "people": [],
-      "placeNotEntered": true,
       "offstage": [
         "char.claudette_bijou"
       ]
@@ -2429,7 +2464,7 @@
       "objective": "o5b",
       "script": "dlg.m28_sign",
       "lead": "char.nick_varelas",
-      "place": "W 32nd St & 6th Ave",
+      "place": "Broadway & W 32nd St",
       "mode": "voice",
       "people": [],
       "placeNotEntered": true
@@ -2501,14 +2536,14 @@
       "objective": "o4",
       "script": "dlg.m29_handover",
       "lead": "char.teddy_arce",
-      "place": "by branch",
       "mode": "live",
       "people": [
         {
           "who": "char.ruth_calloway",
-          "spot": "driver's seat of her car at Fifth & 33rd",
-          "pose": "sit",
-          "faces": "player"
+          "spot": "beside her parked sedan",
+          "pose": "stand",
+          "faces": "player",
+          "if": "flag.ledger_to_prosecutor"
         },
         {
           "who": "char.nora_finch",
@@ -2539,7 +2574,13 @@
           "if": "flag.ledger_burned"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "car": {
+        "if": "flag.ledger_to_prosecutor",
+        "vclass": "sedan",
+        "model": "bancroft",
+        "paint": "#b59a72"
+      }
     },
     {
       "mission": "mission.closing",
