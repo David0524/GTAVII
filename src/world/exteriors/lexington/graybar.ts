@@ -6,23 +6,20 @@
  * structure's front in 1974, the shops' trades, the courts' and rear walls' window spacing, which lamps burned.
  */
 import type { BuildingSpec, FacadeTools } from '../facade';
-import type { Kit, MatKey } from '../kit';
-import { awning, face, goods, joints, onGlass, paint, pane, pool, sign } from '../fifth/fifth277';
-import { JOSEFIN } from '../fifth/lettersJosefin';
+import type { Kit } from '../kit';
+import { awning, face, joints, paint, pane, pool } from '../fifth/fifth277';
 import { noRelief } from '../fifth/windows';
-import { FAR, K, L, M, flat, start, terraces, windows } from './parts';
+import { BRONZE, FAR, K, L, M, doors, facet, flat, shopWindow, start, terraces, windows } from './parts';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2; type Box = [number, number, number, number, number];
 const F = 431.85, S1 = -1641.5, S0 = -1661, N1 = -1690.6, N0 = -1710.1, NN = -1717, W = 349.6, MID = (S0 + N1) / 2, G = 3.62, SILL = 12.4, LOW = 12.6;
-const BRICK: V3 = [0.34, 0.245, 0.175], BLACK: V3 = [0.035, 0.035, 0.04], LIME: V3 = [0.4, 0.375, 0.34], DIRTY: V3 = [0.31, 0.29, 0.26], GOLD: V3 = [0.6, 0.42, 0.13], BRONZE: V3 = [0.3, 0.2, 0.09], GREEN: V3 = [0.2, 0.22, 0.14], IRON: V3 = [0.05, 0.055, 0.055];
+const BRICK: V3 = [0.34, 0.245, 0.175], BLACK: V3 = [0.035, 0.035, 0.04], LIME: V3 = [0.4, 0.375, 0.34], DIRTY: V3 = [0.31, 0.29, 0.26], GOLD: V3 = [0.6, 0.42, 0.13], GREEN: V3 = [0.2, 0.22, 0.14], IRON: V3 = [0.05, 0.055, 0.055];
 /* (`joints` darkens its color for a textured stone) */ const JOINT: V3 = [LIME[0] / 0.541, LIME[1] / 0.503, LIME[2] / 0.422];
 const wing = (o: 1 | -1): Box[] => { /* o = 1: the south one; heights and lines as surveyed */ const z = (a: number, b: number): P2 => (o === 1 ? [a, b] : [2 * MID - b, 2 * MID - a]); return ([[385, F, S0, S1, 55], [385, F, -1657.4, -1645.3, 63], [385, 425.6, S0, S1, 84], [385, 420.7, S0, S1, 106], [385, 412.3, -1659, S1, 109], [385, 420.7, -1657.3, -1645.3, 109], [385, 420.7, -1655, -1647.7, 112], [385, 406.8, -1666.4, -1644.6, 112], [391, 416.3, -1655, -1647.7, 117.5]] as Box[]).map(([a, b, c, d, h]) => [a, b, ...z(c, d), h] as Box); };
 const MASS: Box[] = [[W, F, NN, N0, LOW], [368, F, N0, S1, LOW], [W, 368.4, N0, S1, 106], ...wing(1), ...wing(-1), [368.4, 389.8, -1685.5, -1666.3, 106], [381.3, 389.8, -1685.5, -1666.3, 120], [385, 401.3, -1691.8, -1660.1, 121], [398, 406.8, -1685.3, -1666.4, 119], [398, 412.2, N1, S0, 69], [398, 412.2, -1682.5, -1670.1, 74]];
 const lime = (a: number, b: number, y0: number, y1: number, d = 0, g = 1, c = LIME) => { flat(c, a, b, y0, y1, d, g); };
 const block = (a: number, b: number, y0: number, y1: number, d0: number, d1: number, c: V3 = LIME, g = 1) => { paint(c, g); K.box(M(), a, b, y0, y1, d0, d1, ['back'], 1.1, 0.6); };
 
-/** a flat piece of any outline that looks toward the street, whichever way round its points are given */
-const facet = (m: MatKey, p: V3[]) => { let n: V3 = [0, 0, 0]; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; n = [n[0] + (a[1] - b[1]) * (a[2] + b[2]), n[1] + (a[2] - b[2]) * (a[0] + b[0]), n[2] + (a[0] - b[0]) * (a[1] + b[1])]; } const l = Math.hypot(...n) * (n[2] < 0 ? -1 : 1) || 1; K.poly(m, n[2] < 0 ? p.slice().reverse() : p, [n[0] / l, n[1] / l, n[2] / l]); };
 function mass() {
   terraces(MASS, -1.5, (l, lo, hi, side, at) => {
     const front = side === 1 && at === F; if (front && hi <= LOW + 0.01) return; if (front) lo = SILL + 3 * G - 0.75; if (l < 0.3) return;
@@ -49,7 +46,6 @@ function canopy(a: number, b: number, y0: number, y1: number, out: number) {
   paint(GREEN, 1); K.box(M(), a, b, y0, y1, 0, out, ['back'], 1.1, 0.5); if (L === 2) return; noRelief(K, () => { const n = Math.round((b - a) / 0.8); for (let i = 0; i < n; i++) { const s = a + ((i + 0.5) * (b - a)) / n; paint([0.07, 0.075, 0.07], 1); K.wall(M(), s - 0.27, s + 0.27, y0 + 0.2, y1 - 0.12, out + 0.012); } paint(GOLD, 0.6); K.wall(M(), a, b, y0, y0 + 0.1, out + 0.014); });
   paint([1, 0.75, 0.42], 1); for (let i = 0; i < Math.round((b - a) / 1.3); i++) { const s = a + 0.65 + i * 1.3; if (s < b - 0.2) K.box('globe', s - 0.13, s + 0.13, y0 - 0.03, y0, out * 0.5 - 0.13, out * 0.5 + 0.13, ['back', 'top']); }
 }
-const doors = (a: number, b: number, n: number, y1: number, d: number) => { paint(BRONZE, 1); K.wall(M(), a, b, -0.4, y1, d); const w = (b - a) / n; for (let i = 0; i < n; i++) { pane(a + i * w + 0.12, a + (i + 1) * w - 0.12, 0.3, Math.min(2.35, y1 - 0.2), d + 0.02, 1); if (y1 > 2.9) pane(a + i * w + 0.12, a + (i + 1) * w - 0.12, 2.5, y1 - 0.12, d + 0.02, 1); } };
 /** one wing's front to 23 m: everything measured from its middle `c`. `rats`: the south portal with the three ship's ropes */
 function portal(c: number, rats: boolean) {
   const x = (s: number) => c + s, Y = SILL + 3 * G - 0.75, E = 9.75; flat(BRICK, x(-E), x(-2.95), SILL - 0.2, Y); flat(BRICK, x(2.95), x(E), SILL - 0.2, Y); flat(BRICK, x(-3), x(3), 19, Y);
@@ -70,12 +66,6 @@ function portal(c: number, rats: boolean) {
   else for (const e of [-1, 1]) { const m = x(e * 6.6); shopWindow(m - 1.9, m + 1.9, 4.6, e < 0 ? 3 : 5); for (const s of [-1.1, 0, 1.1]) pane(m + s - 0.3, m + s + 0.3, 5.6, 7.7, 0.012, 0.3, true); if (e > 0) awning(m - 1.95, m + 1.95, 3.5, 1.4, [0.16, 0.05, 0.05], [0.5, 0.47, 0.4]); }
   joints(x(3), x(E), 0, SILL - 0.3, JOINT, 0.0, rats ? (s, y) => !(Math.abs(s - x(7)) < 2.65 && y < 4.5) && !(y > 8.2 && y < 11.2) : (s, y) => !(Math.abs(s - x(6.6)) < 2 && y < 7.9) && !(y > 8.2 && y < 11.2)); joints(x(-E), x(-3), 0, SILL - 0.3, JOINT, 0.0, rats ? (s, y) => !(Math.abs(s - x(-7)) < 2.65 && y < 4.5) && !(y > 8.2 && y < 11.2) : (s, y) => !(Math.abs(s - x(-6.6)) < 2 && y < 7.9) && !(y > 8.2 && y < 11.2));
   if (L < 2) { paint(BRONZE, 1.3); block(x(-E), x(-R), -1.2, 0.35, 0, 0.05, [0.12, 0.11, 0.105]); block(x(R), x(E), -1.2, 0.35, 0, 0.05, [0.12, 0.11, 0.105]); } pool(x(-3), x(3));
-}
-/** a shop between bronze frames under a dark board */
-function shopWindow(a: number, b: number, top: number, kind: number, name?: string, small?: string, high?: number) {
-  const end = high ?? top; paint(BRONZE, 1); K.wall(M(), a, b, 0.25, end, 0.012); if (L === 2) { goods(a + 0.12, b - 0.12, 0.45, 3.2, 0.02, kind, kind * 0.13); if (high) pane(a + 0.12, b - 0.12, 4.1, high - 0.12, 0.02, 0.6); return; } const c = (a + b) / 2, w = b - a; goods(a + 0.12, c + w * 0.18, 0.45, 3.2, 0.02, kind, 0.07 + kind * 0.11); goods(c + w * 0.18 + 0.08, b - 0.12, 0.3, 3.2, 0.02, kind, 0.31 + kind * 0.09); for (const s of [a + 0.06, c + w * 0.18 + 0.04, b - 0.06]) { paint(BRONZE, 1.4); K.box(M(), s - 0.05, s + 0.05, 0.25, end, 0.01, 0.11, ['back', 'bottom']); }
-  paint([0.025, 0.025, 0.028], 1); K.box(M(), a + 0.05, b - 0.05, 3.25, 4.0, 0.01, 0.1, ['back']); if (name) sign(name, c, 3.46, 0.102, 0.36, [0.68, 0.6, 0.42], JOSEFIN, 0.03, 0.14, 'roofkit', [0.02, 0.02, 0.02], w - 0.6); if (small) onGlass(small, c - w * 0.16, 2.2, w * 0.4, 0.024);
-  if (high) { for (const [s0, s1] of [[a + 0.12, a + w * 0.2], [a + w * 0.2 + 0.08, b - w * 0.2 - 0.08], [b - w * 0.2, b - 0.12]]) pane(s0, s1, 4.12, high - 0.12, 0.022, 0.7, false, 0); for (const s of [a + w * 0.2 + 0.04, b - w * 0.2 - 0.04]) { paint(BRONZE, 1.4); K.box(M(), s - 0.05, s + 0.05, 4, high, 0.01, 0.09, ['back', 'bottom']); } } pool(a, b);
 }
 /** the middle, 12.6 m high under the court: four shops, the office door, slots in brick, and a flagpole as tall as a house on its own block */
 function middle(c: number) {

@@ -265,6 +265,25 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
 **Confidence B** for shape and heights. **Night in 1974:** the crown's lamps are said to have been lit first in 1981 (common accounts; no source found yet that proves it was dark in 1974), so the triangles are dark. **Assumed:** floor heights inside the steps, soot, the courts' walls, ground-floor shops.
 
+### Chanin Building, 122 East 42nd Street (block 1296, lot 14; map pieces 4484-4512)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| Landmarks Preservation Commission, report LP-0993, https://s-media.nyc.gov/agencies/lpc/lp/0993.pdf | 1978 | city document, study only | Materials story by story, frieze, terracotta story, setbacks, crown; shop fronts already changed |
+| Library of Congress cph.3a52858 (https://www.loc.gov/pictures/item/2021630102/), cph.3c07691 (https://www.loc.gov/pictures/item/93505456/) | about 1929 | study only, not copied | The slab's broad side with fourteen windows, the comb on top |
+| Library of Congress gsc.5a29937 (https://www.loc.gov/pictures/item/2018729728/) | February 1957 | study only, not copied | Tower and lower steps from the southeast |
+
+**Confidence B** for masses and crown. **Assumed:** bay widths at the street, drawing of the plants and the frieze, the shops (SHOES, FLOWERS, OPTICIAN, TICKETS, PIPES, STATIONERY, LUNCH: placeholders). The map's piece of 205 m on the roof is left out: no photograph shows it. The crown's floodlights: no source for 1974, so dark.
+
+### Socony-Mobil Building, 150 East 42nd Street (block 1296, lot 7502; map pieces 5824-5830)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| Library of Congress, Gottscho-Schleisner collection, gsc.5a24930, 5a29937, 5a29938 (https://www.loc.gov/pictures/item/2018728882/, /2018729728/, /2018729729/) | February 4, 1957 | study only, not copied | Pressed steel sheets and windows, blue glass base in its grid, blank top with a row of slots |
+| Building research, docs/research/buildings/1296.md | 2026 | project record | Steel arches on granite piers, shop windows in brushed steel |
+
+**Confidence B** for masses and walls, **C** for the ground floor. **Assumed:** size of the arches, shops, how dull the steel was in 1974.
+
 ### Graybar Building, 420 Lexington Avenue (block 1280, lot 7501; map pieces 5549-5585, and 396 for the covered line of E 43rd Street)
 
 | Source | Date | License | What it shows |

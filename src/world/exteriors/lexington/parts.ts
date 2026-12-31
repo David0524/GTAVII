@@ -3,7 +3,8 @@
 import type { FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { farOnly } from '../farKit';
-import { begin, face, paint, pane } from '../fifth/fifth277';
+import { begin, face, goods, onGlass, paint, pane, pool, sign } from '../fifth/fifth277';
+import { JOSEFIN } from '../fifth/lettersJosefin';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 export let K: Kit, L: Lod = 1, FAR = false;
@@ -40,4 +41,16 @@ export function terraces(B: [number, number, number, number, number][], foot: nu
   for (let j = 0; j <= nz; j++) { line(nx, j, (i) => at(i, j), (i) => at(i, j - 1), (a, b, lo, hi) => wall(face([xs[b], zs[j]], [xs[a], zs[j]]), lo, hi, 0, zs[j], (xs[a] + xs[b]) / 2)); line(nx, j, (i) => at(i, j - 1), (i) => at(i, j), (a, b, lo, hi) => wall(face([xs[a], zs[j]], [xs[b], zs[j]]), lo, hi, 2, zs[j], (xs[a] + xs[b]) / 2)); }
   for (let i = 0; i <= nx; i++) { line(nz, i, (j) => at(i - 1, j), (j) => at(i, j), (a, b, lo, hi) => wall(face([xs[i], zs[b]], [xs[i], zs[a]]), lo, hi, 1, xs[i], (zs[a] + zs[b]) / 2)); line(nz, i, (j) => at(i, j), (j) => at(i - 1, j), (a, b, lo, hi) => wall(face([xs[i], zs[a]], [xs[i], zs[b]]), lo, hi, 3, xs[i], (zs[a] + zs[b]) / 2)); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; ) { const h = at(i, j); let v = i + 1; while (v < nx && at(v, j) === h) v++; if (h > foot) top(rect(xs[i], xs[v], zs[j], zs[j + 1]), h, roof); i = v; }
+}
+
+export const BRONZE: V3 = [0.3, 0.2, 0.09];
+/** a flat piece of any outline that looks toward the street, whichever way round its points are given */
+export const facet = (m: MatKey, p: V3[]) => { let n: V3 = [0, 0, 0]; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; n = [n[0] + (a[1] - b[1]) * (a[2] + b[2]), n[1] + (a[2] - b[2]) * (a[0] + b[0]), n[2] + (a[0] - b[0]) * (a[1] + b[1])]; } const l = Math.hypot(...n) * (n[2] < 0 ? -1 : 1) || 1; K.poly(m, n[2] < 0 ? p.slice().reverse() : p, [n[0] / l, n[1] / l, n[2] / l]); };
+/** a row of `n` glazed doors in bronze with panes over them */
+export const doors = (a: number, b: number, n: number, y1: number, d: number) => { paint(BRONZE, 1); K.wall(M(), a, b, -0.4, y1, d); const w = (b - a) / n; for (let i = 0; i < n; i++) { pane(a + i * w + 0.12, a + (i + 1) * w - 0.12, 0.3, Math.min(2.35, y1 - 0.2), d + 0.02, 1); if (y1 > 2.9) pane(a + i * w + 0.12, a + (i + 1) * w - 0.12, 2.5, y1 - 0.12, d + 0.02, 1); } };
+/** a shop between bronze frames under a dark board */
+export function shopWindow(a: number, b: number, top: number, kind: number, name?: string, small?: string, high?: number) {
+  const end = high ?? top; paint(BRONZE, 1); K.wall(M(), a, b, 0.25, end, 0.012); if (L === 2) { goods(a + 0.12, b - 0.12, 0.45, 3.2, 0.02, kind, kind * 0.13); if (high) pane(a + 0.12, b - 0.12, 4.1, high - 0.12, 0.02, 0.6); return; } const c = (a + b) / 2, w = b - a; goods(a + 0.12, c + w * 0.18, 0.45, 3.2, 0.02, kind, 0.07 + kind * 0.11); goods(c + w * 0.18 + 0.08, b - 0.12, 0.3, 3.2, 0.02, kind, 0.31 + kind * 0.09); for (const s of [a + 0.06, c + w * 0.18 + 0.04, b - 0.06]) { paint(BRONZE, 1.4); K.box(M(), s - 0.05, s + 0.05, 0.25, end, 0.01, 0.11, ['back', 'bottom']); }
+  paint([0.025, 0.025, 0.028], 1); K.box(M(), a + 0.05, b - 0.05, 3.25, 4.0, 0.01, 0.1, ['back']); if (name) sign(name, c, 3.46, 0.102, 0.36, [0.68, 0.6, 0.42], JOSEFIN, 0.03, 0.14, 'roofkit', [0.02, 0.02, 0.02], w - 0.6); if (small) onGlass(small, c - w * 0.16, 2.2, w * 0.4, 0.024);
+  if (high) { for (const [s0, s1] of [[a + 0.12, a + w * 0.2], [a + w * 0.2 + 0.08, b - w * 0.2 - 0.08], [b - w * 0.2, b - 0.12]]) pane(s0, s1, 4.12, high - 0.12, 0.022, 0.7, false, 0); for (const s of [a + w * 0.2 + 0.04, b - w * 0.2 - 0.04]) { paint(BRONZE, 1.4); K.box(M(), s - 0.05, s + 0.05, 4, high, 0.01, 0.09, ['back', 'bottom']); } } pool(a, b);
 }
