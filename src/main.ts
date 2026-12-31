@@ -332,7 +332,7 @@ async function main() {
   // our own renderer, step 1 (docs/engine/DESIGN.md): the lamps near the player cast shadows. Before any material asks for lamp light. ?lamps=old: without
   let cityVersion = 0; world.onChunkReady.add(() => { cityVersion += 1e4; }); world.onChunkUnload.add(() => { cityVersion += 1e4; });
   // step 2 (docs/engine/STEP2.md): shop windows and signs as real lights, in the baked light's own node, which then leaves their direct part out. Not on by itself yet: ?shoplights=1
-  const shopLight = backend === 'webgpu' && gi && quality.name !== 'low' && params.get('shoplights') === '1' ? new ShopLight(`${import.meta.env.BASE_URL}data/`) : null, carBeams = shopLight ? new CarBeams() : null; // (headlights with them)
+  const shopLight = backend === 'webgpu' && gi && quality.name !== 'low' && params.get('shoplights') === '1' ? new ShopLight(`${import.meta.env.BASE_URL}data/`) : null, carBeams = shopLight || (backend === 'webgpu' && gi && quality.name !== 'low' && params.get('beams') === '1') ? new CarBeams() : null; // (headlights with them, or alone: ?beams=1)
   // step 3 (docs/engine/STEP3.md): the real street in panes and paint. Before any material asks for it; ?mirrors=1
   const mirrors = backend === 'webgpu' && quality.name !== 'low' && params.get('mirrors') === '1' ? new Mirrors(renderer, scene, streetPoints(streets as unknown as { p: number[] }[]), {
     pass: () => postfx?.like ?? null, free: (x, y, z, dx, dz, most) => physics.ray(x, y, z, dx, 0, dz, most) ?? most, ground: heightAt, calm: () => world.idle && links.pending() === 0,

@@ -3,12 +3,14 @@ import fs from 'node:fs'; import { readChunk } from '../../src/shared/chunkForma
 import { buildRectLists, luminance, type Rect, type V3 } from '../../src/render/own/areaLight'; import { packShops } from '../../src/render/own/shopFile';
 const t = fs.readFileSync('public/data/terrain.bin'); setTerrainData(t.buffer.slice(t.byteOffset, t.byteOffset + t.byteLength) as ArrayBuffer);
 const BEHIND_GLASS = new Set(['shop_window', 'window_neon']);
+/** a neon word in a window is some 3 m of tube, about 750 lm; the list gives nearly 2,000. An estimate against an estimate */
+const NEON = 0.4;
 /** the night's white balance, about 5000 K (what the street lamps' color in lampLight.ts already has in it): the inverse of a 5000 K black body, red 1. Signs keep the color they are drawn in */
 const WHITE = [1, 1.22, 1.54];
 interface Light { id: string; kind: string; shape: string; on: string; closes?: string | null; after_closing?: number; position: V3; half_width: V3; half_height: V3; normal: V3; rgb: V3; luminance_cd_m2: number }
 for (const area of process.argv[2] ? [process.argv[2]] : ['blocks_south', 'blocks_north', 'w42nd', 'times_square']) {
   const t0 = Date.now(), d = JSON.parse(fs.readFileSync(`content/lights/${area}.json`, 'utf8')) as { lights: Light[]; box_x0_x1_z0_z1: number[] };
-  const rects: Rect[] = d.lights.filter((l) => l.shape === 'rectangle' && l.luminance_cd_m2 > 0).map((l) => ({ id: l.id, p: l.position, u: l.half_width, v: l.half_height, n: l.normal, on: l.on, ...(l.closes ? { closes: (+l.closes.slice(0, 2) * 60 + +l.closes.slice(3) + 720) % 1440, after: l.after_closing ?? 0 } : {}), hood: BEHIND_GLASS.has(l.kind) ? 0.75 : 0, rgb: ((c) => c.map((v) => (v * l.luminance_cd_m2) / luminance(c)) as unknown as V3)(BEHIND_GLASS.has(l.kind) && l.kind === 'shop_window' ? (l.rgb.map((v, k) => v * WHITE[k]) as unknown as V3) : l.rgb) }));
+  const rects: Rect[] = d.lights.filter((l) => l.shape === 'rectangle' && l.luminance_cd_m2 > 0).map((l) => ({ id: l.id, p: l.position, u: l.half_width, v: l.half_height, n: l.normal, on: l.on, ...(l.closes ? { closes: (+l.closes.slice(0, 2) * 60 + +l.closes.slice(3) + 720) % 1440, after: l.after_closing ?? 0 } : {}), hood: BEHIND_GLASS.has(l.kind) ? 0.95 : 0.4 /* a box or tube on a wall under a cornice: an estimate */, rgb: ((c) => c.map((v) => (v * l.luminance_cd_m2 * (l.kind === 'window_neon' ? NEON : 1)) / luminance(c)) as unknown as V3)(BEHIND_GLASS.has(l.kind) && l.kind === 'shop_window' ? (l.rgb.map((v, k) => v * WHITE[k]) as unknown as V3) : l.rgb) }));
   // the houses' outlines as walls with a height, sorted into 8 m squares; a ray walks the squares it crosses
   const W: number[][] = [], squares = new Map<string, number[]>(), S = 8, [x0, x1, z0, z1] = d.box_x0_x1_z0_z1;
   for (let i = Math.floor((x0 - 100) / C); i <= Math.floor((x1 + 100) / C); i++) for (let j = Math.floor((z0 - 100) / C); j <= Math.floor((z1 + 100) / C); j++) { const f = `public/data/chunks/${i}_${j}.bin`; if (!fs.existsSync(f)) continue; const q = fs.readFileSync(f), c = readChunk(q.buffer.slice(q.byteOffset, q.byteOffset + q.byteLength) as ArrayBuffer);

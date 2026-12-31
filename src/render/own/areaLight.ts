@@ -9,8 +9,8 @@ export interface Rect { /** middle, half sides, unit normal (the side it shines 
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = (a: V3) => Math.sqrt(dot(a, a));
 export const luminance = (c: V3) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
-/** what is left of a hooded light toward a point `up` over its middle, `far` away: all at eye level and below, 1 - hood from 30 degrees up on */
-export const hooded = (hood: number, up: number, far: number) => { const t = Math.min(1, Math.max(0, up / Math.max(far, 1e-3) / 0.5)); return 1 - hood * t * t * (3 - 2 * t); };
+/** what is left of a hooded light toward a point `up` over its middle, `far` away: all at eye level and below, 1 - hood from about 20 degrees up on: awnings, and the wall the window sits back in */
+export const hooded = (hood: number, up: number, far: number) => { const t = Math.min(1, Math.max(0, up / Math.max(far, 1e-3) / 0.35)); return 1 - hood * t * t * (3 - 2 * t); };
 /** lux at `p` on a surface with unit normal `n` for a rectangle of 1 cd/m2 */
 export function rectLux(r: Rect, p: V3, n: V3): number {
   if (dot(sub(p, r.p), r.n) <= 1e-4) return 0; // beside or behind it

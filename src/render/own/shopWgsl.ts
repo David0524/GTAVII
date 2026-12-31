@@ -23,7 +23,7 @@ fn shopLit(t: texture_2d<u32>, P: vec3f, n: vec3f, grid: vec4f, more: vec4f, B: 
       sum += shopEdge(g, h, n);
     }
     if (cut) { sum += shopEdge(gone, back, n); }
-    let e = clamp(-p.y / max(length(p), 1e-3) / 0.5, 0.0, 1.0);
+    let e = clamp(-p.y / max(length(p), 1e-3) / 0.35, 0.0, 1.0);
     if (sum == 0.0) { continue; }
     var open = 1.0; // people and cars before this light: blockGrid.ts hiddenShare
     if (first.x >= 0.0) { open = shopOpen(B, first, second, p, u, v.xyz, P); }
