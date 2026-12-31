@@ -319,7 +319,7 @@ Reference views `shots/look/candidates/ref_*_join13.jpg`: always the same spots,
 | wet road | 30, 30, 20 | the puddle's mirror image: a bright, streaky cut-out unrelated to the ground around it (3) | blocky fragments of reflection at the left edge and top (3); too dark (2); the sheen begins at a straight upright line (1) |
 | anchor | 25, 25, 22 | smears without stones (3) | |
 
-Correction (31 December, 14:55 UTC, found by faces): people placed by tools/look/spots.ts wore an old stand-in head, not the head players see in the street. The face reasons for the man and the woman, here and in earlier tests, say nothing about the game; those about clothes stand. From the fifteenth copy on (69b00dbf1) they wear the street's heads.
+Correction (31 December, 14:55 UTC, found by faces): people placed by tools/look/spots.ts wore an old stand-in head, which in the street about 1 baked walker in 7 (28 of 193) wore too, until 2414fd1c5. The face reasons for the man and the woman, here and in earlier tests, are about that head; those about clothes stand. From the fifteenth copy on (69b00dbf1) they wear the street's heads.
 
 | pair | votes for the new | why | worse in the new |
 | --- | --- | --- | --- |
