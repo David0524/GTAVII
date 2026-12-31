@@ -1168,7 +1168,7 @@ export class CrowdRenderer {
       if (st.colTpl !== T.index || !st.col) {
         const v = a.variant >>> 0, h = (k: number) => ((hash2(v, k) % 10000) / 10000);
         const uni = T.kind === 'police' || !!T.outfit.uniform;
-        const sk = linOf(TD.appearance.skin.tone), top = uni ? -1 : offSkin(paletteIndex(h(1)), sk, 20), bot = uni ? -1 : offSkin(paletteIndex(h(3), top), sk, 17, top), coat = uni ? -1 : offSkin(paletteIndex(h(5), top), sk, 20, top);
+        const sk = linOf(TD.appearance?.skin.tone ?? '#99715a'), top = uni ? -1 : offSkin(paletteIndex(h(1)), sk, 20), bot = uni ? -1 : offSkin(paletteIndex(h(3), top), sk, 17, top), coat = uni ? -1 : offSkin(paletteIndex(h(5), top), sk, 20, top);
         st.col = Float32Array.of(top, 0.82 + h(2) * 0.32, bot, 0.82 + h(4) * 0.3, coat, 0.82 + h(6) * 0.3, (h(7) - 0.5) * 0.25, 0, 1 + (h(9) - 0.5) * 0.05);
         // a pool person keeps their own clothes, skin and height far away: with colours by chance a man in a navy suit came nearer and was in brown
         if (this.poolIdx.has(T.index) && !uni && !OLD_FAR) {
