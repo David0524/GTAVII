@@ -169,13 +169,15 @@ function no281() {
   for (const q of outline()) {
     const len = face(q.a, q.b), n = q.k === 'n', w0 = n ? 3.1 : 0, w1 = q.k === 'w' ? len - 0.4 : len; stone(WALL, 0.95);
     // the bands of wall, the ribbons between them
-    const wall = (y0: number, y1: number) => { if (q.k !== 'r') K.wall(SM(), 0, len, y0, y1); else if (q.s === 0) round(SM(), y0, y1, 0, mul(smooth(WALL), 0.95)); };
+    // (cast stone in sheets 2.2 m wide, with the stone's own grain, a seam round each, every sheet a little darker or lighter than the next)
+    const wall = (y0: number, y1: number) => { if (q.k === 'r') { if (q.s === 0) round(LIME, y0, y1, 0, mul(WALL, 0.93)); return; } const m = L === 2 ? 1 : Math.max(1, Math.round(len / 2.2)), sw = len / m; for (let i = 0; i < m; i++) { paint(WALL, 0.88 + fr1(Math.sin((i + 1) * 57.3 + y0 * 13.1 + len) * 4373.5) * 0.13); K.wall(LIME, i * sw, (i + 1) * sw, y0, y1); } if (L === 2) return; stone(WALL, 0.42); for (let i = 1; i < m; i++) K.wall(SM(), i * sw - 0.006, i * sw + 0.006, y0, y1, 0.003); if (y1 - y0 > 1.2) K.wall(SM(), 0, len, (y0 + y1) / 2 - 0.006, (y0 + y1) / 2 + 0.006, 0.003);
+      for (let i = 0; i < m * 2; i++) { const h = (n: number) => fr1(Math.sin(i * 91.7 + n * 17.3 + y0 * 7.7 + len) * 9176.3), w = 0.18 + h(1) * 0.6; run(0.5 + h(2) * (len - 1), w, y1 - 0.02, (y1 - y0) * (0.35 + h(3) * 0.6), 0.006, 0.34 + h(4) * 0.16); } stone(WALL, 0.95); };
     let y = SIGN; for (const [y0, y1] of BAND) { wall(y, y0); if (n) K.wall(SM(), 0, w0, y0, y1); if (q.k === 'w') K.wall(SM(), w1, len, y0, y1); y = y1; } wall(y, H1);
     for (const [y0, y1] of BAND) {
       const xs: number[] = q.k === 'r' ? [0, len] : n ? Array.from({ length: 15 }, (_, i) => w0 + ((w1 - w0) * [0, 1.6, 2.6, 3.6, 5.4, 6.4, 8.2, 9.2, 11, 12, 13.8, 14.8, 16.6, 17.6, 19.6][i]) / 19.6) : [0, 1.35, 3.6, w1];
       if (L < 2) { stone(WALL, 0.45); K.poly(SM(), [[w0, y1, 0], [w0, y1, D], [w1, y1, D], [w1, y1, 0]], [0, -1, 0]); if (n) K.poly(SM(), [[w0, y0, 0], [w0, y0, D], [w0, y1, D], [w0, y1, 0]], [1, 0, 0]); if (q.k === 'w') K.poly(SM(), [[w1, y0, D], [w1, y0, 0], [w1, y1, 0], [w1, y1, D]], [-1, 0, 0]); }
-      // (the round panes are one bent sheet with a curtain drawn behind it)
-      if (q.k === 'r') { if (q.s === 0) round('glass', y0, y1, D, T.glassRGB(false, y0 > 8 ? 0.61 : 0.27, R * Math.SQRT1_2, y0 > 8 ? 0.02 : 99, 0)); } else { const e = n ? 0.2 : 0; lights(xs, y0, y1, D, xs.slice(1).map((_x, i) => [0, 0.3, 0, 0.55, 0.12, 0, 0.8][(i * 3 + (y0 > 8 ? 2 : 0)) % 7]), y0 > 8, 'office', 2.6 + e); }
+      // (the round panes are one bent sheet with a shade behind it, drawn halfway or almost down; a kind of glass that gives back the sky: a dark one read as a hole in the corner)
+      if (q.k === 'r') { if (q.s === 0) round('glass', y0, y1, D, T.glassRGB(false, office(true, true), R * Math.SQRT1_2, y0 > 8 ? (y1 - y0) * 0.45 : 0.55, 0)); } else { const e = n ? 0.2 : 0; lights(xs, y0, y1, D, xs.slice(1).map((_x, i) => [0, 0.3, 0, 0.55, 0.12, 0, 0.8][(i * 3 + (y0 > 8 ? 2 : 0)) % 7]), y0 > 8, 'office', 2.6 + e); }
       paint(SILL, 1); K.box(P(), w0, w1, y0 - 0.05, y0 + 0.03, D, 0.05, ['back', 'left', 'right', ...(L === 2 ? ['top', 'bottom'] : [])]); if (L === 2) continue; paint(BRONZE, 1); K.box(P(), w0, w1, y1 - 0.06, y1, D, D + 0.06, ['back', 'left', 'right']);
       if (q.k !== 'r') { xs.forEach((x, i) => { K.box(P(), x - 0.045, x + 0.045, y0, y1, D, D + 0.07, ['back', 'top', 'bottom']); if (xs[i + 1] && xs[i + 1] - x < 1.75) for (const v of [0.34, 0.67]) K.box(P(), x, xs[i + 1], y0 + (y1 - y0) * v - 0.02, y0 + (y1 - y0) * v + 0.02, D, D + 0.05, ['back', 'left', 'right']); 
         // a steel leaf pushed open here and there: hung at its head, its foot out over the street

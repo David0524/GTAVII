@@ -66,7 +66,7 @@ function no242(len: number) {
 /** 254: tan brick, one low band of five lights a floor, a black front two floors high */
 function no254(len: number) {
   const F: P2[] = [[8.8, 10.5], [14.2, 16.1], [18.6, 20.4], [22.4, 23.9]]; floors(BRICK, TAN, len, 8.4, 26, F.map(([u, v]) => [hole(len / 2, len * 0.72, u, v)])); for (const [i, [u, v]] of F.entries()) win(BRICK, TAN, hole(len / 2, len * 0.72, u, v), 5, ALU, i % 2 ? 0.2 : 0.5); box(STONE, [0.85, 0.83, 0.76], 1, -0.02, len + 0.02, 25.85, 26.05, -0.25, 0.08, []); soot(0.2, len - 0.2, 25.8, 6, 41, 1.6);
-  paint([0.022, 0.022, 0.024], 1); K.box(P(), 0, len, 4.9, 8.42, L === 2 ? 0 : -0.1, 0.1, ['back']); wide(0.7, len - 0.7, 5.3, 6.7, [0.5], ALU, 0.11, 0.7); if (L < 2) sign('SUN HATS', len / 2, 7.4, 0.105, 0.42, [0.66, 0.65, 0.6], JOSEFIN, 0.03, 0.2, 'roofkit', [0.01, 0.01, 0.01], len - 0.9); street(len, 4.92, [0.022, 0.022, 0.024], len - 1.5, 5, '', '', JOSEFIN, ALU, [P(), DARK], bags);
+  paint([0.022, 0.022, 0.024], 1); K.box(P(), 0, len, 4.9, 8.42, L === 2 ? 0 : -0.1, 0.1, ['back']); wide(0.7, len - 0.7, 5.3, 6.7, [0.5], ALU, 0.11, 0.7); if (L < 2) sign('ALL BRIM', len / 2, 7.4, 0.105, 0.42, [0.66, 0.65, 0.6], JOSEFIN, 0.03, 0.2, 'roofkit', [0.01, 0.01, 0.01], len - 0.9); street(len, 4.92, [0.022, 0.022, 0.024], len - 1.5, 5, '', 'SUN HATS / ROOM FOR ONE UNDER', JOSEFIN, ALU, [P(), DARK], bags);
 }
 /** 256: nearly black brown brick and terracotta: three round arches on slim shafts, a row of small windows, a frieze of little arches under the cornice */
 function no256(len: number) {

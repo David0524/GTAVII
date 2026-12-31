@@ -320,7 +320,7 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 | Landmarks Preservation Commission, report LP-2554, photograph of Lexington Avenue south from E 45th Street | 2016 | study only, not copied | From the south: a run of tall windows between piers, a plain block with small windows, giant columns, carved heads over the doors, lanterns, LEXINGTON AVENUE cut in the ledge, green crest. The tower on it is later (1989-92) and left out |
 | Building research, block 1280 | 2026 | project record | Height of 27 m, the wrong pieces in the older map |
 
-**Confidence B** for the avenue's south half and the foot, **C** for the rest. **Assumed:** six bays of piers and five of columns, E 45th Street's side, the back, the middle of the attic.
+**Confidence B** for the avenue's south half and the foot, **C** for the rest. **Assumed:** the number of window strips on E 45th Street (the porch of three openings and seven strips on the avenue follow the 1980s photograph), the back, the middle of the attic.
 
 ### Graybar Building, 420 Lexington Avenue (block 1280, lot 7501; map pieces 5549-5585, and 396 for the covered line of E 43rd Street)
 

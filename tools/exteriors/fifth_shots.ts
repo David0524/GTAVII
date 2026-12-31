@@ -3,7 +3,7 @@
  *    npx tsx tools/exteriors/fifth_shots.ts <out dir> <HH:MM> <view,view…|all> [port] [tier] [extra query]     (DIST=<built tree>)
  *  WGPU_PROBE=<path to wgpuProbe.js> draws with WebGPU: each frame waits for the GPU to finish the one before. */
 import { chromium } from 'playwright'; import { spawn } from 'node:child_process'; import fs from 'node:fs';
-import { loadTerrain, heightAt } from '../../src/shared/terrain';
+import { loadTerrain, heightAt } from '../../src/shared/terrain'; import { holdStill, letGo } from '../look/holdStill';
 type P3 = [number, number, number];
 export const VIEWS: Record<string, { at: P3; to: P3 }> = {
   // the Empire State: the corner of W 33rd and Fifth, its door across the avenue, the shops on 34th, and from far off
@@ -33,17 +33,19 @@ const b = await chromium.launch({ args: [...(PROBE ? ['--enable-unsafe-webgpu', 
 try {
   const pose = (n: string) => { const v = VIEWS[n], [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y; return [x, +y.toFixed(2), z, +((-Math.atan2(dx, -dz) * 180) / Math.PI).toFixed(1), +((Math.atan2(dy, Math.hypot(dx, dz)) * 180) / Math.PI).toFixed(1)]; };
   const vs = names === 'all' ? Object.keys(VIEWS) : names.split(',');
-  const p = await b.newPage({ viewport: { width: Number(process.env.WIDTH ?? 1280), height: Math.round((Number(process.env.WIDTH ?? 1280) * 9) / 16) } }); p.setDefaultTimeout(Number(process.env.WAIT ?? 600) * 1000); p.on('pageerror', (e) => console.log('pageerror', e.message)); p.on('console', (m) => { if (/exteriors|hero/i.test(m.text()) && m.type() !== 'log') console.log(m.type(), m.text().slice(0, 300)); });
+  const W = Number(process.env.WIDTH ?? 1280), FULL = { width: W, height: Math.round((W * 9) / 16) }, SMALL = { width: 480, height: 270 }; // (everything loads and settles in a small window: a frame costs a tenth there)
+  const p = await b.newPage({ viewport: SMALL }); p.setDefaultTimeout(Number(process.env.WAIT ?? 600) * 1000); p.on('pageerror', (e) => console.log('pageerror', e.message)); p.on('console', (m) => { if (/exteriors|hero/i.test(m.text()) && m.type() !== 'log') console.log(m.type(), m.text().slice(0, 300)); });
   if (PROBE) await p.addInitScript({ path: PROBE });
-  await p.goto(`http://localhost:${PORT}/?${PROBE ? 'webgpu=1' : 'webgl=1'}&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time}&weather=${process.env.WEATHER ?? 'clear'}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&cam=${pose(vs[0]).join(',')}${extra ? '&' + extra : ''}`);
+  await p.goto(`http://localhost:${PORT}/?${PROBE ? 'webgpu=1' : 'webgl=1'}&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time}&weather=${process.env.WEATHER ?? 'clear'}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&parkedlod0=1&cam=${pose(vs[0]).join(',')}${extra ? '&' + extra : ''}`);
   await p.waitForFunction('window.__T74'); await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.addStyleTag({ content: 'body *{visibility:hidden!important}#surveycv{visibility:visible!important}' });
   // STORY=<flag>: every view twice, the second time after the story sets that flag in the same running game (needs a build whose debug object has narrative())
   const STORY = process.env.STORY, turns = vs.flatMap((n) => (STORY ? [[n, ''], [n, '_story']] : [[n, '']]));
   for (const [n, turn] of turns) {
     if (turn) { await p.evaluate(`window.__T74.narrative().flags['${STORY}'] = true`); } else if (STORY) await p.evaluate(`delete window.__T74.narrative().flags['${STORY}']`);
-    const t0 = Date.now(); await p.evaluate(`window.__T74.setCamera(${pose(n).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(4000);
+    const t0 = Date.now(); await letGo(p); await p.setViewportSize(SMALL); await p.evaluate(`window.__T74.setCamera(${pose(n).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(4000);
     const say = process.env.WAIT ? setInterval(() => { p.evaluate(`(() => { const T = window.__T74, h = T.world.heroes; return JSON.stringify({ frames: T.drawnFrames, wanted: h.heroIds.size, building: !!h.nextBuild, next: !!h.next, waiting: [...h.heroes].filter(([, q]) => !q.group || q.pending !== undefined).map(([id, q]) => id + (q.group ? ' pending ' + q.pending : ' none')).slice(0, 8) }); })()`).then((r) => console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s`, r), () => {}); }, 60_000) : undefined; // WAIT=<s>: a longer wait, and what it is waiting for, once a minute
     await p.waitForFunction(`(() => { const h = window.__T74.world.heroes; if (!h) return true; const n = h.heroIds.size + '/' + !!h.nextBuild, w = window.__hw ??= { n: '', t: 0 }; if (n !== w.n) { w.n = n; w.t = performance.now(); } return !h.nextBuild && !h.next && [...h.heroes.values()].every((q) => q.group && q.pending === undefined) && performance.now() - w.t > 6000; })()`); clearInterval(say);
+    const held = await holdStill(p, 80, 420_000).catch((e: Error) => ({ ready: false, frames: 0, ms: 0, why: e.message })); if (!held.ready) console.log(n, 'near cars and people not ready', JSON.stringify(held)); await p.setViewportSize(FULL);
     const f0 = (await p.evaluate('window.__T74.drawnFrames')) as number; await p.waitForFunction(`window.__T74.drawnFrames > ${f0 + Number(process.env.FRAMES ?? 4)}`);
     const file = `${out}/${n}_${time.replace(':', '')}${turn}${process.env.WEATHER ? '_' + process.env.WEATHER : ''}${PROBE ? '_webgpu' : ''}.jpg`;
     if (!PROBE) await p.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 300_000 });

@@ -52,7 +52,7 @@ export function terraces(B: [number, number, number, number, number][], foot: nu
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; ) { const h = at(i, j); let v = i + 1; while (v < nx && at(v, j) === h) v++; if (h > foot) top(rect(xs[i], xs[v], zs[j], zs[j + 1]), h, roof); i = v; }
 }
 
-export const BRONZE: V3 = [0.3, 0.2, 0.09];
+export const BRONZE: V3 = [0.15, 0.108, 0.066];
 /** a flat piece of any outline that looks toward the street, whichever way round its points are given */
 export const facet = (m: MatKey, p: V3[]) => { let n: V3 = [0, 0, 0]; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; n = [n[0] + (a[1] - b[1]) * (a[2] + b[2]), n[1] + (a[2] - b[2]) * (a[0] + b[0]), n[2] + (a[0] - b[0]) * (a[1] + b[1])]; } const l = Math.hypot(...n) * (n[2] < 0 ? -1 : 1) || 1; K.poly(m, n[2] < 0 ? p.slice().reverse() : p, [n[0] / l, n[1] / l, n[2] / l]); };
 /** a row of `n` glazed doors in bronze with panes over them */

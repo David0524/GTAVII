@@ -14,7 +14,7 @@ import { FAR, K, L, M, around, flat, rect, start, surface, top, windows } from '
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const X0 = -208.4, X1 = -190.05, Z0 = -1375.3, Z1 = -1355.2, XB = -233.6, ZB = -1376.12;
-const BRICK: V3 = [0.066, 0.06, 0.056], WARM: V3 = [0.1, 0.085, 0.074], GOLD: V3 = [0.62, 0.48, 0.23], PALE: V3 = [0.72, 0.6, 0.36], STONE: V3 = [0.028, 0.028, 0.03], GREEN: V3 = [0.09, 0.19, 0.15], BRONZE: V3 = [0.16, 0.105, 0.05];
+const BRICK: V3 = [0.066, 0.06, 0.056], WARM: V3 = [0.1, 0.085, 0.074], GOLD: V3 = [0.47, 0.335, 0.14], PALE: V3 = [0.55, 0.42, 0.21], STONE: V3 = [0.028, 0.028, 0.03], GREEN: V3 = [0.09, 0.19, 0.15], BRONZE: V3 = [0.16, 0.105, 0.05];
 surface(BRICK, 'brick');
 const G = (): MatKey => M();
 /** a gilded finial on a pier: a stepped block, a slimmer one, a blunt point; `h` high, `w` wide */

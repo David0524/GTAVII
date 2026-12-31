@@ -17,7 +17,7 @@ import { FAR, K, L, M, around, bands, flat, rect, start, surface, top, windows }
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const CX = 488.3, CZ = -1593.8;
-const BRICK: V3 = [0.56, 0.55, 0.51], STEEL: V3 = [0.47, 0.5, 0.53], DULL: V3 = [0.3, 0.32, 0.34], GLASS: V3 = [0.035, 0.04, 0.048], BLACK: V3 = [0.06, 0.06, 0.062], GRAY: V3 = [0.3, 0.3, 0.29], MARBLE: V3 = [0.6, 0.59, 0.55], GRANITE: V3 = [0.03, 0.03, 0.032];
+const BRICK: V3 = [0.455, 0.435, 0.385], STEEL: V3 = [0.47, 0.5, 0.53], DULL: V3 = [0.3, 0.32, 0.34], GLASS: V3 = [0.035, 0.04, 0.048], BLACK: V3 = [0.06, 0.06, 0.062], GRAY: V3 = [0.3, 0.3, 0.29], MARBLE: V3 = [0.5, 0.485, 0.44], GRANITE: V3 = [0.03, 0.03, 0.032];
 /** the crown's sheet steel */
 surface(BRICK, 'limestone_smooth'); surface(MARBLE, 'limestone_smooth');
 let S: MatKey = 'roofkit'; /* sheet steel in its own bright gray: as a mirror ('bronze') the crown hung nearly black against the sky, day and evening */

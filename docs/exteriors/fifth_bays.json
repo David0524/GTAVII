@@ -1,0 +1,333 @@
+{
+ "note": "Exteriors 6: fronts whose rooms interiors keeps open. a to b runs left to right as seen from the street; s from a. Heights over the front's floor line (heroBaseY). 306 is a guess of the refacing; 307's doors are drawn as wide leaves flush with the glass and may move.",
+ "fronts": [
+  {
+   "id": "fifth234",
+   "building": 3354,
+   "address": "234 Fifth Avenue",
+   "settled": true,
+   "shopHeight": 4.4,
+   "glass": {
+    "setback": 0.1,
+    "sill": 0.62,
+    "transomBottom": 2.25,
+    "head": 3.1
+   },
+   "pier": 0.6,
+   "faces": [
+    {
+     "a": [
+      -34.5,
+      -361.4
+     ],
+     "b": [
+      -34.5,
+      -370.1
+     ],
+     "length": 8.7,
+     "pierCentres": [
+      0.0,
+      8.7
+     ],
+     "doors": [
+      {
+       "s": 7.0,
+       "w": 1.1,
+       "h": 2.25,
+       "setback": 0.65,
+       "kindId": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fifth240",
+   "building": 3295,
+   "address": "240 Fifth Avenue",
+   "settled": true,
+   "shopHeight": 4.95,
+   "glass": {
+    "setback": 0.1,
+    "sill": 0.62,
+    "transomBottom": 2.25,
+    "head": 3.1
+   },
+   "pier": 0.6,
+   "faces": [
+    {
+     "a": [
+      -34.5,
+      -386.7
+     ],
+     "b": [
+      -34.5,
+      -395.4
+     ],
+     "length": 8.7,
+     "pierCentres": [
+      0.0,
+      8.7
+     ],
+     "doors": [
+      {
+       "s": 7.1,
+       "w": 1.1,
+       "h": 2.25,
+       "setback": 0.65,
+       "kindId": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fifth240",
+   "building": 1030,
+   "address": "242 Fifth Avenue",
+   "settled": true,
+   "shopHeight": 5.72,
+   "glass": {
+    "setback": 0.1,
+    "sill": 0.62,
+    "transomBottom": 2.25,
+    "head": 3.1
+   },
+   "pier": 0.6,
+   "faces": [
+    {
+     "a": [
+      -34.5,
+      -395.4
+     ],
+     "b": [
+      -34.5,
+      -403.4
+     ],
+     "length": 8.0,
+     "pierCentres": [
+      0.0,
+      8.0
+     ],
+     "doors": [
+      {
+       "s": 1.6,
+       "w": 1.1,
+       "h": 2.25,
+       "setback": 0.65,
+       "kindId": 14
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fifth254",
+   "building": 752,
+   "address": "254 Fifth Avenue",
+   "settled": true,
+   "shopHeight": 4.92,
+   "glass": {
+    "setback": 0.1,
+    "sill": 0.62,
+    "transomBottom": 2.25,
+    "head": 3.1
+   },
+   "pier": 0.6,
+   "faces": [
+    {
+     "a": [
+      -34.52,
+      -456.6
+     ],
+     "b": [
+      -34.52,
+      -462.7
+     ],
+     "length": 6.1,
+     "pierCentres": [
+      0.0,
+      6.1
+     ],
+     "doors": [
+      {
+       "s": 4.6,
+       "w": 1.1,
+       "h": 2.25,
+       "setback": 0.65,
+       "kindId": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fifth254",
+   "building": 1123,
+   "address": "256 Fifth Avenue",
+   "settled": true,
+   "shopHeight": 4.92,
+   "glass": {
+    "setback": 0.1,
+    "sill": 0.62,
+    "transomBottom": 2.25,
+    "head": 3.1
+   },
+   "pier": 0.6,
+   "faces": [
+    {
+     "a": [
+      -34.52,
+      -462.7
+     ],
+     "b": [
+      -34.52,
+      -470
+     ],
+     "length": 7.3,
+     "pierCentres": [
+      0.0,
+      7.3
+     ],
+     "doors": [
+      {
+       "s": 1.6,
+       "w": 1.1,
+       "h": 2.25,
+       "setback": 0.65,
+       "kindId": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fifth306",
+   "building": 1762,
+   "address": "306 Fifth Avenue",
+   "settled": true,
+   "shopHeight": 4.42,
+   "glass": {
+    "setback": 0.1,
+    "sill": 0.62,
+    "transomBottom": 2.25,
+    "head": 3.1
+   },
+   "pier": 0.6,
+   "faces": [
+    {
+     "a": [
+      -35.6,
+      -690.75
+     ],
+     "b": [
+      -35.6,
+      -697.8
+     ],
+     "length": 7.05,
+     "pierCentres": [
+      0.0,
+      7.05
+     ],
+     "doors": [
+      {
+       "s": 1.5,
+       "w": 1.1,
+       "h": 2.25,
+       "setback": 0.65,
+       "kindId": 14
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fifth306",
+   "building": 2147,
+   "address": "308 Fifth Avenue",
+   "settled": true,
+   "shopHeight": 3.95,
+   "glass": {
+    "setback": 0.1,
+    "sill": 0.62,
+    "transomBottom": 2.25,
+    "head": 3.1
+   },
+   "pier": 0.6,
+   "faces": [
+    {
+     "a": [
+      -35.6,
+      -697.8
+     ],
+     "b": [
+      -35.6,
+      -705.95
+     ],
+     "length": 8.15,
+     "pierCentres": [
+      0.0,
+      8.15
+     ],
+     "doors": [
+      {
+       "s": 4.075,
+       "w": 1.1,
+       "h": 2.25,
+       "setback": 0.65,
+       "kindId": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fifth307",
+   "building": 618,
+   "address": "307 Fifth Avenue",
+   "settled": true,
+   "shopHeight": 5,
+   "glass": {
+    "setback": -0.02,
+    "sill": 0.45,
+    "transomBottom": 3.2,
+    "head": 4.6
+   },
+   "pier": 0.9,
+   "faces": [
+    {
+     "a": [
+      -4.6,
+      -701.5
+     ],
+     "b": [
+      -4.6,
+      -692.3
+     ],
+     "length": 9.2,
+     "pierCentres": [
+      0.0,
+      4.6,
+      9.2
+     ],
+     "doors": [
+      {
+       "s": 3.54,
+       "w": 0.98,
+       "h": 2.25,
+       "setback": 0,
+       "kindId": 9
+      },
+      {
+       "s": 8.14,
+       "w": 0.98,
+       "h": 2.25,
+       "setback": 0,
+       "kindId": 9
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
