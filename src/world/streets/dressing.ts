@@ -242,13 +242,26 @@ const inside = (x: number, z: number) => inRing(x, z, P);
     };
     for (const [x, z, g, len] of SEALED) if (Math.hypot(x - ox - cx, z - oz - cz) < 14) seal(x - ox, z - oz, g, len);
     for (let k = Math.floor(R() * 3); k > 0; k--) seal(cx + (R() - 0.5) * a.h * 1.4, cz + (R() - 0.5) * b.h * 1.4, Math.atan2(a.uz, a.ux) + (R() < 0.35 ? 1.57 : 0) + (R() - 0.5) * 0.5, 4 + R() * 7);
+    // tar poured along a cut: `along` gives the cut's place at u meters, (sx, sz) is across it; points every 0.2 m, the same from whichever piece they are asked for
+    const pour = (along: (u: number) => V2, u0: number, u1: number, sx: number, sz: number, k: number) => {
+      const at = (f: number, m: number) => { const i = Math.floor(f), t = f - i, q = (n: number) => { const h = Math.sin(n * 127.1 + (k * 7 + m) * 311.7 + Math.round((cx + cz + ox + oz) * 10) * 7.3) * 43758.5; return h - Math.floor(h); }, e = t * t * (3 - 2 * t); return q(i) * (1 - e) + q(i + 1) * e; };
+      const S = 0.2, cuts = [u0]; for (let i = Math.floor(u0 / S) + 1; i * S < u1 - 0.02; i++) if (i * S > u0 + 0.02) cuts.push(i * S); cuts.push(u1);
+      const half = (u: number) => 0.01 + 0.03 * at(u / 0.55, 1) ** 1.4 * (0.45 + 0.55 * at(u / 2.6, 2)) + 0.012 * at(u / 0.23, 5), P = (u: number, d: number): V2 => { const [X, Z] = along(u), o = d + (at(u / 1.1, 3) - 0.5) * 0.022; return [X + sx * o, Z + sz * o]; };
+      for (let i = 1; i < cuts.length; i++) { const a = cuts[i - 1], b = cuts[i], um = (a + b) / 2, gone = at(um / 1.7, 4) < 0.2, ha = half(a), hb = half(b), v = 0.095 + 0.035 * at(um / 0.8, 6);
+        if (gone) { const [X, Z] = P(um, 0); tarred(X, Z, sz, -sx, b - a + 0.02, 0.009, [0.17, 0.167, 0.16]); }
+        else D.quad([P(a, -ha), P(b, -hb), P(b, hb), P(a, ha)], [[0.35, 0.4], [0.65, 0.4], [0.65, 0.6], [0.35, 0.6]], LIFT * 0.75, [v, v * 0.98, v * 0.94], LAYER.patchSawn, Math.atan2(-sx, sz), 0.2, 0); }
+    };
     // one utility's trench straight through, 60 to 90 cm, sawn, filled in another year's asphalt, tar poured along both edges
     const fixed = TRENCHES.find(([x, z]) => Math.hypot(x - ox - cx, z - oz - cz) < 9); // the ones a picture is taken of
     if (R() < 0.62 || fixed) {
       const l = fixed ? a : R() < 0.55 ? a : b, o = l === a ? b : a, nx = -l.uz, nz = l.ux, off = fixed ? fixed[2] * (nx > 0 ? 1 : -1) : (R() < 0.5 ? -1 : 1) * l.h * (0.25 + R() * 0.45), w = 0.6 + R() * 0.3, c = tone(R()), from = -(o.h + 5 + R() * 9), to = o.h + 5 + R() * 9;
-      for (let u = from; u < to; u += 2.4) { const e = Math.min(2.4, to - u), x = cx + l.ux * (u + e / 2) + nx * off, z = cz + l.uz * (u + e / 2) + nz * off, end = u === from || u + 2.4 >= to, v = 0.94 + R() * 0.12; if (!mine(x, z) || !paved(x, z, w / 2 + 0.15)) continue;
-        D.rect(x, z, l.ux, l.uz, [[-e / 2, 0.25], [e / 2, 0.75]], [[-w / 2, 0.3], [w / 2, 0.7]], LIFT * 0.65, [c[0] * v, c[1] * v, c[2] * v], LAYER.patchSawn, 0, 1);
-        for (const sd of [-1, 1]) tarred(x + nx * sd * (w / 2 + 0.005) + l.ux * (R() - 0.5) * 0.01, z + nz * sd * (w / 2 + 0.005), l.ux, l.uz, e, 0.03 + R() * 0.045, [0.085, 0.083, 0.08]); if (end) tarred(x + l.ux * (u === from ? -e / 2 : e / 2), z + l.uz * (u === from ? -e / 2 : e / 2), nx, nz, w + 0.05, 0.05, [0.085, 0.083, 0.08]); counts.trench = (counts.trench ?? 0) + 1; }
+      for (let u = from; u < to; u += 2.4) { const e = Math.min(2.4, to - u), x = cx + l.ux * (u + e / 2) + nx * off, z = cz + l.uz * (u + e / 2) + nz * off, end = u === from || u + 2.4 >= to, v = 0.995 + R() * 0.01; if (!mine(x, z) || !paved(x, z, w / 2 + 0.15)) continue;
+        const odd = Math.round((u - from) / 2.4) % 2, U = (d: number) => (odd ? 0.75 - d / 4.8 : 0.25 + d / 4.8); // every other piece mirrored: the picture runs on
+        D.rect(x, z, l.ux, l.uz, [[-e / 2, U(0)], [e / 2, U(e)]], [[-w / 2, 0.3], [w / 2, 0.7]], LIFT * 0.65, [c[0] * v, c[1] * v, c[2] * v], LAYER.patchSawn, 0, 1);
+        for (let k = 0; k < 4; k++) R(); // (its dice, so that nothing after it moves)
+        // the saw runs straight, the ladle does not: the bead swells and thins, wanders a finger's width, is worn to a hairline here and there, and runs on from piece to piece without a step
+        for (const sd of [-1, 1]) pour((q) => { const d = off + sd * (w / 2 + 0.004); return [cx + l.ux * q + nx * d, cz + l.uz * q + nz * d]; }, u, u + e, nx, nz, sd + 3);
+        if (end) { const q0 = u === from ? u : u + e; pour((q) => [cx + l.ux * q0 + nx * (off + q), cz + l.uz * q0 + nz * (off + q)], -w / 2 - 0.02, w / 2 + 0.02, -l.ux, -l.uz, u === from ? 6 : 7); } counts.trench = (counts.trench ?? 0) + 1; }
     }
     // the iron of four companies in one spot: water, gas, steam, telephone, each in its collar
     { const mx = (R() - 0.5) * a.h * 1.1, mz = (R() - 0.5) * b.h * 1.1, SIZE = [0.94, 0.84, 0.66, 0.58, 0.32, 0.26, 0.74], PIC = [LAYER.waffle, LAYER.vented, LAYER.waffle, LAYER.cap, LAYER.cap, LAYER.cap, LAYER.vented], n = 4 + Math.floor(R() * 4);
