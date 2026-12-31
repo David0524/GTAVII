@@ -46,6 +46,12 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 - Faults seen in it that belong to the clothes: small white slits in the purple jacket's sleeve, bits of the blue shirt through the mustard jacket's shoulder, ragged cuff edges.
 - `Character.eat(place, told)`; drawn without the game by `tools/characters/meal-sheet.ts` and `.py`.
 
+## Onto a stool and off again (31 December)
+
+- `stool.mp4` (14.3 s, 30 frames a second, High, WebGL2) and `stool_sheet.jpg`: a man walks into Mercy's, backs onto a stool beside another guest, turns to the counter, sits, turns out again, gets up and walks on. Movement 4f87d613b with integration 4ce397cad merged; the three people were placed and told what to do, nobody in the game does this by himself yet. All 428 frames were looked at, small.
+- Nobody can stand between a fixed stool and its counter: an earlier take had him inside the counter. How it is made: `docs/refs/movement-keyed.md`, "Onto a stool at a counter".
+- Seen in it, not the movement's: gray stains on his light trousers.
+
 ## Into a car and out again (30 December)
 
 - `car_door.mp4` (9 s, 30 frames a second, High, WebGL2, 15:00, no clouds) and `car_door_sheet.jpg`: Teddy walks up to a parked car, opens the door by its handle, gets in and draws it shut; gets out and lets it swing shut behind him. Then from the sidewalk: in by the other door and across the bench. In the running game with `patches/car-doors.patch` on movement's 8ffdcd094. The driver's side was filmed after the last two repairs (he fell 20 cm onto the road; the lens stood so near that he was hidden), the sidewalk before them; neither shows there.
