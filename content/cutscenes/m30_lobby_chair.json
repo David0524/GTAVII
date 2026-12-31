@@ -258,7 +258,36 @@
       ]
     },
     {
-      "id": "s7",
+      "id": "s7a",
+      "type": "wide",
+      "lensMm": 28,
+      "move": "slow crane up toward the stairs",
+      "framing": "The lobby from above: the two chairs, the residents",
+      "blocking": "",
+      "beats": [
+        "l_end (inner)"
+      ],
+      "durationSec": 4,
+      "dialogue": [
+        "dlg.m30_odessa#l_end"
+      ],
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "-",
+          "eyes": "-",
+          "body": "standing before the chair",
+          "lipSync": "none"
+        }
+      ],
+      "showIf": {
+        "choice": "dlg.m30_odessa#c1",
+        "option": 0
+      }
+    },
+    {
+      "id": "s7b",
       "type": "wide",
       "lensMm": 28,
       "move": "slow crane up toward the stairs",
@@ -280,7 +309,40 @@
           "body": "still in the chair",
           "lipSync": "none"
         }
-      ]
+      ],
+      "showIf": {
+        "choice": "dlg.m30_odessa#c1",
+        "option": 1
+      }
+    },
+    {
+      "id": "s7c",
+      "type": "wide",
+      "lensMm": 28,
+      "move": "slow crane up toward the stairs",
+      "framing": "The lobby from above: the two chairs, the residents",
+      "blocking": "",
+      "beats": [
+        "l_end (inner)"
+      ],
+      "durationSec": 4,
+      "dialogue": [
+        "dlg.m30_odessa#l_end"
+      ],
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "-",
+          "eyes": "-",
+          "body": "still in the chair",
+          "lipSync": "none"
+        }
+      ],
+      "showIf": {
+        "choice": "dlg.m30_odessa#c1",
+        "option": 2
+      }
     }
   ],
   "subtitles": {

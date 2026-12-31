@@ -257,6 +257,21 @@
       ]
     },
     {
+      "id": "interior.penny_lantern",
+      "address": "W 23rd St & 9th Ave",
+      "facade": "street",
+      "name": "The Penny Lantern",
+      "kind": "diner",
+      "hours": [
+        "00:00",
+        "24:00"
+      ],
+      "contains": [
+        "counter",
+        "grill"
+      ]
+    },
+    {
       "id": "interior.hanyang_house",
       "address": "W 32nd St, 5th Ave–Broadway, south side",
       "facade": "street",

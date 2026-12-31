@@ -59,7 +59,7 @@ import { ahead, before, createTalkCuts, inTheWay, type Talker } from './engine/t
 import { createTalkLight, liftSpeaker, roomSource } from './engine/talkLight';
 import { held, MarchSigns, type Bearer } from './engine/marchSigns';
 import { createMarchGlue, type MarchSim } from './engine/marchGlue';
-import { landWaitS, waitForFloor, waitStep, type FloorWait } from './engine/floorWait';
+import { landWaitS, RoomSight, waitForFloor, waitStep, type FloorWait } from './engine/floorWait';
 import { skinOf } from './cinematics/faceLight';
 import { createSweep } from './engine/sweep';
 import { createInterval } from './engine/interval';
@@ -106,7 +106,7 @@ import { paperFor, type NewsPage } from './engine/DailyPaper';
 import { drawNumber } from './gameplay/economy/gambling';
 import { NUMBER_MAX_STAKE } from './gameplay/economy';
 import NEWS_JSON from '../content/newspapers.json';
-import { HERO_CHILDREN } from './interiors/heroChildren';
+import { HERO_CHILDREN, shopRoomName } from './interiors/heroChildren';
 import { createMissionAgents } from './engine/MissionAgents';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
@@ -1528,7 +1528,7 @@ async function main() {
     return true;
   };
   /** the people of the missions' scenes (engine/CastStage.ts) */
-  const inRoom = (room: string, s: { x: number; y: number; z: number }) => !HERO_CHILDREN[room] || HERO_CHILDREN[room] === room || interiors?.inside(s.x, s.y + 0.1, s.z)?.unit === room;
+  const inRoom = (room: string, s: { x: number; y: number; z: number }) => !HERO_CHILDREN[room] || HERO_CHILDREN[room] === room || shopRoomName(HERO_CHILDREN[room]) === room || interiors?.inside(s.x, s.y + 0.1, s.z)?.unit === room;
   /** what a scene's people may not stand in: gathered when the signal heads are up, else with the map's own poles */
   let sidewalkThings: { x: number; z: number; r: number }[] | null = null;
   const thingsOnSidewalk = () => { if (sidewalkThings) return sidewalkThings; const heads = signals as SignalHeads | null, list = [...furniture.obstacles(!heads, true), ...(heads?.obstacles() ?? [])]; if (heads) sidewalkThings = list; return list; };
@@ -1571,7 +1571,7 @@ async function main() {
     const r = (gp?.g as unknown as { restRefusal?(): { line: string; untilS: number | null } | null } | undefined)?.restRefusal?.();
     return r?.line ? (r.untilS ? `${r.line} Give it a few minutes.` : r.line) : CANT_REST[why] ?? 'Not now';
   };
-  let floorWait: FloorWait | null = null;
+  let floorWait: FloorWait | null = null; const roomSight = new RoomSight();
   /** seconds the player has been held for the street to be built */
   const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = camHold ? 'photo' : 'onfoot'; }; // feet: characters e1bae97d resets foot locks on a root jump
   let cineActors: ReturnType<typeof charactersActors> | null = null;
@@ -2796,7 +2796,7 @@ async function main() {
     // put back on an upstairs floor: held until that floor is built (at most 20 s of play; then he goes to the street door, never through the building)
     if (floorWait && !player.active) {
       const P = player.pos, how = waitForFloor(floorWait, dt, physics.ray(P.x, floorWait.y + 0.9, P.z, 0, -1, 0, 1.6, player.collider) !== null);
-      if (how !== 'wait') floorWait = null;
+      if (how === 'never' || (how === 'there' && roomSight.drawn(dt, drawnFrames, links.pending()))) floorWait = null;
       if (how === 'never') { console.warn('[retry] no floor where the step began; to its street door'); const r = missions?.roomWanted, d = r ? missions!.where(r) : null, q = d && Math.hypot(d.x - P.x, d.z - P.z) < 150 ? d : P; player.teleport(q.x, heightAt(q.x, q.z) + SIDEWALK_H, q.z, player.heading); placeAt(); }
     } else floorWait = null;
     if (playing && ui.state === 'play' && mode === 'onfoot' && !insideKind && !elevFrozen && !floorWait && !cover.on) cityEdgeFrame(wdt);
@@ -2813,7 +2813,7 @@ async function main() {
       if (landY !== null && interiors && ui.state === 'play' && performance.now() - roomAsked > 30_000) { const id = roomBack ?? (landWaitS(landY, surfaceAt(player.pos.x, player.pos.z)) > 4 ? missions?.roomWanted : null); if (id) { roomAsked = performance.now(); void interiors.ensure(id); } }
       const landMost = landY === null ? 0 : landWaitS(landY, surfaceAt(player.pos.x, player.pos.z)), landed = landY === null || physics.ray(player.pos.x, landY + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null || (solid && ui.state === 'play' /* (behind the title no room is built: he was let go there and lifted to the street, M32) */ && (landT += waitStep(dt)) > landMost);
       // (the street is asked last: its yes counts once, asked again it starts over)
-      const ready = solid && landed && (!wait || nearStreet.done()); if (ready && wait) nearMark(cover.on ? 'after a jump' : 'before control');
+      const ready = solid && landed && (!wait || nearStreet.done()) && (!wait || landY === null || !interiors?.inside(player.pos.x, player.pos.y, player.pos.z) || roomSight.drawn(dt, drawnFrames, links.pending())); if (ready && wait) nearMark(cover.on ? 'after a jump' : 'before control');
       // a chunk that never comes (a lost download) may not hold him for ever; only play counts, not a title on a slow line
       if (ui.state === 'play' && !driving?.driving) streetWait += waitStep(dt); // (in pictures: a slow machine builds Penn Station for longer than half a minute)
       const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
@@ -2825,6 +2825,7 @@ async function main() {
         const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
       }
     } else if (!cover.on) streetWait = 0;
+    if (player.active) roomSight.reset();
     if (cover.on && player.active && !driving?.driving) cover.lift(); // let go by someone else: never left in the dark
     if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); crowd?.beginPlay?.(); } // first frame with control (after any intro cutscene)
     // a film before that shows the street too: the rest of its people come while it runs (24 bodies were lent to everybody in the opening: rows of doubles)
@@ -3016,7 +3017,7 @@ async function main() {
       if ((insideT -= dt) <= 0) {
         insideT = 0.2;
         const ins = interiors.inside(f.x, f.y, f.z), k = ins?.kind ?? null, key = ins ? `${k}|${ins.interiorId}|${/^interior\./.test(ins.cell) ? ins.cell : ''}` : null;
-        insideWhere = ins ? { ids: [ins.interiorId, ins.unit, ins.cell], units: unitsByBuild.get(ins.interiorId) ?? [] } : undefined;
+        insideWhere = ins ? { ids: [ins.interiorId, ins.unit, ins.cell, ...(shopRoomName(ins.interiorId) ? [shopRoomName(ins.interiorId)!] : [])], units: unitsByBuild.get(ins.interiorId) ?? [] } : undefined;
         if (gp) { const P = /subway_platform$/.test(ins?.cell ?? '') ? '' : ins?.cell === 'interior.penn_ind_platform' ? 'eighth' : null; gp.g.onPlatform = P === null ? null : { line: P }; if (gp.g.pc.indoors !== (mode === 'onfoot' && k !== null)) gp.g.setContext({ indoors: mode === 'onfoot' && k !== null }); } // nobody hails a cab from a platform
         // a room anybody may walk into, on the street's level: the police look into it (gameplay police.ts `inside`)
         if (gp) {

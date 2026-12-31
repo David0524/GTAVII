@@ -53,6 +53,10 @@ type Body = { c: Character; weapon: string | null; loading?: boolean; downed: st
 
 const hashSeed = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % 100000; };
 
+/** The height a fighter is drawn at: out of the sidewalk when his feet are a little under it, but under the street (Penn Station, a cellar) where he is.
+ *  Lifted to the street from there, Wurtz's and Brannock's men stood 7 m above the concourse and shot at her unseen (M27, M32). */
+export const bodyY = (y: number, street: number) => (street - y < 1.5 ? Math.max(y, street) : y);
+
 export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Object3D; gameplay: GameplayLike; playerPos: () => THREE.Vector3; ground: (x: number, z: number) => number }) {
   const g = o.gameplay;
   const group = new THREE.Group(); group.name = 'combatants'; o.scene.add(group);
@@ -170,7 +174,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
           b = { c, weapon: null, downed: null }; bodies.set(a.id, b); { const h = (descFor(a) as { hero?: string }).hero; if (h) named.set(a.id, h); }
         }
         const c = b.c;
-        c.object.position.set(a.pos[0], Math.max(a.pos[1], o.ground(a.pos[0], a.pos[2])), a.pos[2]);
+        c.object.position.set(a.pos[0], bodyY(a.pos[1], o.ground(a.pos[0], a.pos[2])), a.pos[2]);
         const speed = Math.hypot(a.vel[0], a.vel[1]);
         const crouch = a.stance === 'crouch';
         c.setLocomotion({ velocity: [a.vel[0], 0, a.vel[1]], grounded: true, heading: a.yaw + Math.PI, mode: crouch ? 'crouch' : speed > 3 ? 'run' : 'walk' });

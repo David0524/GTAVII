@@ -26,7 +26,8 @@
       "type": "dialogue",
       "text": "Talk to Ma in her kitchen, Penn South",
       "script": "dlg.side_the_pot_1",
-      "place": "interior.carmen_apartment"
+      "place": "interior.carmen_apartment",
+      "room": "home_living"
     },
     {
       "id": "o1b",

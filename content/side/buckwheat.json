@@ -52,7 +52,8 @@
       "type": "dialogue",
       "text": "Taste it with Mrs. Noh",
       "script": "dlg.side_buckwheat_3",
-      "place": "interior.hanyang_house"
+      "place": "interior.hanyang_house",
+      "room": "back"
     }
   ],
   "fail": [],
