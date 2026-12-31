@@ -39,6 +39,10 @@ Run f15 (set 66, room light off): both faces readable by the compressors again, 
 | g14 | M14 | 13 of 13, no jump | Half of Mayhew in the glass by the Corwin (fixed, seen right in n14) |
 | n14 (set 68) | M14 | 14 of 14, no jump | Mayhew whole. New: in the vault the camera finds no shot for three lines and Yiannis speaks twice behind Teddy (right in g14): with UI logic |
 | a22 (set 69) | M22 | 15 of 15, no jump, from the Corwin's new point | Nick takes Lisle's call with both hands empty (so it was in x22 as well, overlooked; fixed, to be seen); Nora's hair before Nick in his last line: with UI logic |
+| d22 (set 71) | M22 PASSED again | 15 steps, no jump; quit in o9 and Continue in b22b | Nick and Tina have their receivers, Nick upright and unhidden (m22_d22_phone, m22_d22_tina_receiver). "Not in any room" at the bar is the bot's false alarm. The first line of the call was not photographed |
+| y17 (set 71) | M17 PASSED | 15 of 15, no jump | Everybody upright and in the picture (m17_y17_delphine_upright, m17_y17_eleni) |
+| i3 (set 69) | M1 to M4 | M1, M3, M4 whole; M2 one skip | The elevator stood still for the bot: with the drawing off the game pauses by itself; with the picture on it arrives (probe). M3 and M4 pictures still to be judged |
+| h15b (set 71) | M15 | does not count | The bot could not drive up to the new ice man on the sidewalk and jumped the car; it gets out and walks now |
 | i2 (set 67) | M1, first of four | 10 of 10, no jump | Mr. Lefkowitz runs as himself. A door leaf before Mrs. Pruitt in her first line of the last scene: with UI logic |
 
 Full suite on 1efae0732: 2815 tests, 2 failures, both known (skin through clothing; 30 old names).
