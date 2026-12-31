@@ -232,12 +232,6 @@ export function goingHome(S: SimCore, v: Vehicle): boolean {
   if (v.kind !== 'cab' || v.fare || v.hail || v.ride) return false; const m = S.minute, h = Math.sin(v.id * 12.9898) * 43758.5453;
   return h - Math.floor(h) < (m >= 930 && m < 1020 ? 0.34 : m >= 60 && m < 330 ? 0.2 : 0.1);
 }
-/** Would a car coming into this lane at s find its first light green? Cars from beyond the picture came down with the wave, like everybody;
- *  dropped in at any moment they stood at the first red, and the next street's group with them. */
-function onTheWave(S: SimCore, lane: number, s: number): boolean {
-  const L = S.net.g.links[lane]; if (!L.next.length || !S.net.isSignal(L.endJ)) return true;
-  const t = S.t + (S.net.len[lane] - s) / (L.speed * 0.85); return S.net.laneSignal(lane, t) === Sig.Green && S.net.laneSignal(lane, t + 2) === Sig.Green;
-}
 export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
   const { net } = S;
   const F = vehicleField(S), R = F.R;
@@ -258,7 +252,6 @@ export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
     sampleAt(L.pts, net.cum[lane], s, tmp);
     const d = hyp(tmp[0] - S.focus.x, tmp[1] - S.focus.z);
     if (d > R) continue;
-    if (!full && !onTheWave(S, lane, s)) continue;
     if (!full && d < R * 0.55 && !outOfView(S, tmp[0], tmp[1])) continue;
     if (!full && S.view && !outOfView(S, tmp[0], tmp[1]) && d < S.view.fade) continue; // in view: never inside the fade distance
     const b = Math.floor(d / BAND);
@@ -318,7 +311,7 @@ export function feedEdgeLanes(S: SimCore, dt: number) {
     const L = net.g.links[l];
     sampleAt(L.pts, net.cum[l], 8, tmp);
     const d = hyp(tmp[0] - S.focus.x, tmp[1] - S.focus.z);
-    if (d > R + 20 || !S.rng.chance(dt * 0.8) || !onTheWave(S, l, 8)) continue;
+    if (d > R + 20 || !S.rng.chance(dt * 0.35)) continue;
     if (S.view && !outOfView(S, tmp[0], tmp[1]) && d < S.view.fade) continue;
     const lanes = net.groups.get(L.group) ?? [l];
     let n = 0, m = 0; for (const q of lanes) { n += S.occ[q].length; m += net.len[q]; }
