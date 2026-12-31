@@ -8,9 +8,9 @@
    "replaces": [
     3810
    ],
-   "lot": "803/49",
+   "lot": "803/48",
    "name": null,
-   "address": "112 West 28th Street (the city record says 114)",
+   "address": "112 West 28th Street",
    "built": null,
    "storeys": 4,
    "confidence": "C",
@@ -72,7 +72,7 @@
    ],
    "ready": true,
    "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 288: about 228 of 228 m2",
-   "note": "The outline is exactly the ground of 3810, so nothing stays empty. 288 (two floors, 8.2 m) keeps standing beside it as 114 and 116; 114 had four floors in the 1980s, a small error that can wait."
+   "note": "The outline is exactly the ground of 3810, so nothing stays empty. 288 (two floors, 8.2 m) keeps standing beside it as 114 and 116; 114 had four floors in the 1980s, a small error that can wait. The city record files it under 114, but by the row of house numbers it is 112; 114 and 116 share 288."
   },
   {
    "building": 920024,

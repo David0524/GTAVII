@@ -225,6 +225,190 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920327,
+   "new": true,
+   "replaces": [
+    993
+   ],
+   "lot": "797/15",
+   "name": null,
+   "address": "147 West 21st Street (number from position)",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -502.1,
+       92.7
+      ],
+      [
+       -496.1,
+       92.7
+      ],
+      [
+       -496.1,
+       122.5
+      ],
+      [
+       -502.1,
+       122.5
+      ],
+      [
+       -502.1,
+       92.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920328,
+   "new": true,
+   "replaces": [
+    993
+   ],
+   "lot": "797/14",
+   "name": null,
+   "address": "149 West 21st Street (house number from position, not read; now part of 153)",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -508.2,
+       92.7
+      ],
+      [
+       -502.1,
+       92.7
+      ],
+      [
+       -502.1,
+       122.5
+      ],
+      [
+       -508.2,
+       122.5
+      ],
+      [
+       -508.2,
+       92.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920329,
+   "new": true,
+   "replaces": [
+    993
+   ],
+   "lot": "797/13",
+   "name": null,
+   "address": "West 21st Street, between 149 and 151 (old lot 13; number cut off)",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "record",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.2,
+     "ring": [
+      [
+       -514.2,
+       92.7
+      ],
+      [
+       -508.2,
+       92.7
+      ],
+      [
+       -508.2,
+       122.5
+      ],
+      [
+       -514.2,
+       122.5
+      ],
+      [
+       -514.2,
+       92.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920330,
+   "new": true,
+   "replaces": [
+    993
+   ],
+   "lot": "797/12",
+   "name": null,
+   "address": "151 West 21st Street (house number from position, not read; now part of 153)",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -520.2,
+       92.7
+      ],
+      [
+       -514.2,
+       92.7
+      ],
+      [
+       -514.2,
+       122.5
+      ],
+      [
+       -520.2,
+       122.5
+      ],
+      [
+       -520.2,
+       92.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
@@ -237,13 +421,6 @@
    "building": 993,
    "address": "155 West 21st Street (now part of 153)",
    "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
-  },
-  {
-   "address": "146-148 West 22nd Street",
-   "building": [
-    187
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
   },
   {
    "building": 3919,

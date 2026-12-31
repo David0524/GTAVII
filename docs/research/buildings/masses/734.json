@@ -215,6 +215,51 @@
    ],
    "ready": false,
    "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4103: about 443 of 713 m2"
+  },
+  {
+   "building": 920306,
+   "new": true,
+   "replaces": [],
+   "lot": "734/6",
+   "name": null,
+   "address": "450 West 37th Street",
+   "built": null,
+   "storeys": null,
+   "confidence": "D",
+   "outlineFrom": "709 square meters in the city record, laid between the neighbor and the Tenth Avenue lots: assumed",
+   "heightFrom": "record",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": null,
+     "ring": [
+      [
+       -1384.4,
+       -1140.6
+      ],
+      [
+       -1360.7,
+       -1140.6
+      ],
+      [
+       -1360.7,
+       -1110.3
+      ],
+      [
+       -1384.4,
+       -1110.3
+      ],
+      [
+       -1384.4,
+       -1140.6
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "height not known"
   }
  ],
  "open": [
@@ -223,11 +268,6 @@
    "building": [
     4103
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "450 West 37th Street",
-   "building": null,
    "why": "no single outline in the city records for this house; place it by its house number"
   }
  ]

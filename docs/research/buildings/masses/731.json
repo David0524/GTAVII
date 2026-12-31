@@ -235,13 +235,95 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920350,
+   "new": true,
+   "replaces": [],
+   "lot": "731/53",
+   "name": null,
+   "address": "421-429 West 33rd Street, school of St. Michael's",
+   "built": null,
+   "storeys": 6,
+   "confidence": "D",
+   "outlineFrom": "the open ground in the map between 5733 and the west neighbor, shared by house numbers: assumed",
+   "heightFrom": "six school floors x 4 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 25,
+     "ring": [
+      [
+       -1285,
+       -864
+      ],
+      [
+       -1254.5,
+       -864
+      ],
+      [
+       -1254.5,
+       -837
+      ],
+      [
+       -1285,
+       -837
+      ],
+      [
+       -1285,
+       -864
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920351,
+   "new": true,
+   "replaces": [],
+   "lot": "731/53",
+   "name": null,
+   "address": "417 West 33rd Street, convent of St. Michael's",
+   "built": null,
+   "storeys": 5,
+   "confidence": "D",
+   "outlineFrom": "the open ground in the map between 5733 and the west neighbor, shared by house numbers: assumed",
+   "heightFrom": "five stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -1254.5,
+       -864
+      ],
+      [
+       -1242,
+       -864
+      ],
+      [
+       -1242,
+       -837
+      ],
+      [
+       -1254.5,
+       -837
+      ],
+      [
+       -1254.5,
+       -864
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
- "open": [
-  {
-   "address": "417-429 West 33rd Street (today lot 53), school and convent of St. Michael's",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
-  }
- ]
+ "open": []
 }

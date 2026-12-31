@@ -627,7 +627,9 @@
   "verdict": "wrong front"
  },
  "1": {
-  "ids": [],
+  "ids": [
+   3061
+  ],
   "record": "772",
   "address": "236 Eighth Avenue, corner of W 22nd",
   "covers": null,

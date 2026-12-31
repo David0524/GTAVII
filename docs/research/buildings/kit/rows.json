@@ -1,6 +1,42 @@
 {
 "rows": [
 {
+"id": 920337,
+"address": "about 263-267 West 40th Street",
+"street": 40,
+"side": "W",
+"ave": 0,
+"no": 263,
+"storeys": 2,
+"wall": "tan",
+"conf": "C",
+"was": [
+1311,
+1312
+],
+"outline": "ready",
+"bays": 8,
+"crown": "parapet",
+"window": "single",
+"color": "tan",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "D",
+"window": "C",
+"wall": "C",
+"color": "D",
+"crown": "C",
+"ground": null
+},
+"record": "1012/5",
+"words": "west40th: Low white front with two tall narrow window strips.",
+"blank": [
+"heads",
+"ground"
+]
+},
+{
 "id": 920002,
 "address": "636 Eighth Avenue",
 "street": 0,
@@ -168,6 +204,7 @@
 "ground": "shops",
 "color": "tan",
 "shade": "middle",
+"height": 29.0,
 "shaped": true,
 "material": "terracotta",
 "grades": {
@@ -249,6 +286,43 @@
 "words": "west41st: Narrow dark brick front with a front fire escape and a projecting cornice, a lit sign over the ground floor.",
 "blank": [
 "heads"
+]
+},
+{
+"id": 920338,
+"address": "262 West 41st Street",
+"street": 41,
+"side": "W",
+"ave": 0,
+"no": 262,
+"storeys": 7,
+"wall": "pale",
+"conf": "C",
+"outline": "ready",
+"bays": 4,
+"crown": "parapet",
+"wide": true,
+"window": "triple",
+"windowSome": [
+"wide"
+],
+"color": "light gray",
+"shade": "light",
+"sideWall": "signs on the wall",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": null
+},
+"record": "1012/59",
+"words": "west41st: Plain loft with a visible pale concrete frame: six rows of wide steel windows with brick between, bare brick side wall with two framed advertising boards.",
+"blank": [
+"heads",
+"ground"
 ]
 },
 {
@@ -1035,6 +1109,48 @@
 "words": "west42nd: Narrow front of one bay: two large arched windows one above the other with a band of chevron ornament between them, dark cornice. marquee: Broad three sided marquee with HAREM in white on a black band over white letter boards edged with bulbs. 1975: FARM GAMES ...; 1978: INTO TEENAGE ... / NOW-THERAPY. signs: An upright PEPSI / FLAME STEAK sign at its west edge."
 },
 {
+"id": 920033,
+"address": "about 251-253 West 42nd Street",
+"street": 42,
+"side": "W",
+"ave": 0,
+"no": 251,
+"storeys": 7,
+"wall": "brown",
+"conf": "A",
+"was": [
+278,
+279,
+280
+],
+"outline": "ready",
+"bays": 5,
+"wide": true,
+"shop": true,
+"windowSome": [
+"many panes"
+],
+"ground": "shops",
+"color": "brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "A",
+"window": null,
+"wall": "A",
+"color": "A",
+"crown": null,
+"ground": "A"
+},
+"record": "1014/? (no tax photo found; between lots 6 and 10)",
+"words": "west42nd: Big brown brick loft, the tallest house near Eighth: seven stories, broad bays of large many-paned factory windows between piers with pale stone caps at the top. signs: At the foot FLAME STEAK; upright and flat signs for books, cameras and travel; a black banner higher up. 1976: Windows of 4 by 3 panes and more in five wide bays, many tilted open, air conditioners in some; camera and electronics shops below under white boards.",
+"blank": [
+"crown",
+"heads",
+"window"
+]
+},
+{
 "id": 920034,
 "address": "about 255-257 West 42nd Street",
 "street": 42,
@@ -1555,6 +1671,40 @@
 ]
 },
 {
+"id": 920118,
+"address": "about 214-224 West 46th Street",
+"street": 46,
+"side": "W",
+"ave": 0,
+"no": 214,
+"storeys": 5,
+"wall": "pale",
+"conf": "C",
+"outline": "ready",
+"bays": 5,
+"fire": "one",
+"crown": "bracket",
+"trim": "dark",
+"heads": "hood",
+"shop": true,
+"ground": "shops",
+"shade": "light",
+"material": null,
+"grades": {
+"shape": "C",
+"window": null,
+"wall": null,
+"color": null,
+"crown": "C",
+"ground": "C"
+},
+"record": "1017/1017 (house between the Helen Hayes and the 46th Street Theatre; old lot number not known)",
+"words": "west46th: Pale painted old apartment house, about five bays, hooded windows, dark bracketed cornice, fire escapes, and a restaurant or bar front with many small-paned windows filling the ground floor.",
+"blank": [
+"window"
+]
+},
+{
 "id": 920121,
 "address": "726 Eighth Avenue",
 "street": 0,
@@ -1660,6 +1810,80 @@
 "bays",
 "heads",
 "window"
+]
+},
+{
+"id": 1025,
+"address": "355 West 41st Street",
+"street": 41,
+"side": "W",
+"ave": 0,
+"no": 355,
+"storeys": 5,
+"wall": "tan",
+"conf": "C",
+"bays": 4,
+"fire": "one",
+"crown": "bracket",
+"wide": true,
+"shop": true,
+"window": "single",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"color": "tan",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1032/101",
+"words": "west41st: Red-orange brick tenement, four windows, iron fire escape in the middle, metal cornice. Beside it a five-story brick loft with wide windows.",
+"blank": [
+"trim",
+"heads"
+]
+},
+{
+"id": 2368,
+"address": "353 West 41st Street",
+"street": 41,
+"side": "W",
+"ave": 0,
+"no": 353,
+"storeys": 5,
+"wall": "brown",
+"conf": "C",
+"bays": 3,
+"crown": "parapet",
+"wide": true,
+"window": "band",
+"windowSome": [
+"wide"
+],
+"ground": "loading",
+"color": "brown",
+"shade": "dark",
+"height": 18.5,
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1032/5",
+"words": "west41st: Broad loft of dark brick with a pale frame of piers and bands, wide steel windows on every floor, loading doors below.",
+"blank": [
+"heads"
 ]
 },
 {
@@ -2511,6 +2735,77 @@
 "words": "Narrow tall brick house: arched windows on the fourth floor, a wide glazed second floor, yellow sign over the shop. about 1977: Dark brick, the tallest of the row. Fourth floor three round-arched windows with stone keystones, plain windows above. Second floor painted, wide glass. A tall pale upright sign three floors high at its northern edge, a white sign over the shop with dark letters.",
 "blank": [
 "trim"
+]
+},
+{
+"id": 920343,
+"address": "699 Eighth Avenue",
+"street": 0,
+"ave": 8,
+"no": 699,
+"storeys": 4,
+"wall": "tan",
+"conf": "A",
+"was": [
+2874
+],
+"outline": "ready",
+"bays": 3,
+"crown": "bracket",
+"trim": "dark",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"height": 15.8,
+"color": "tan",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "A",
+"window": "A",
+"wall": "A",
+"color": "A",
+"crown": "A",
+"ground": "A"
+},
+"record": "1034/36",
+"words": "Tan brick corner house: three windows to a floor on the avenue, about eleven along W 44th, stone lintels, dark heavy cornice, small shops with signs all round. about 1977: Tan-gray brick, three wide-set windows a floor with flat stone lintels; shops: photo and camera shop, Greek snack bar, pizza at the corner, each with its own board. Two door-less phone stalls and a lamp at the curb."
+},
+{
+"id": 920344,
+"address": "306-320 West 44th Street",
+"street": 44,
+"side": "W",
+"ave": 0,
+"no": 306,
+"storeys": 10,
+"conf": "C",
+"was": [
+2872,
+2873
+],
+"outline": "ready",
+"wide": true,
+"height": 30.5,
+"material": null,
+"grades": {
+"shape": null,
+"window": null,
+"wall": null,
+"color": null,
+"crown": null,
+"ground": null
+},
+"record": "1034/37",
+"words": "A ten-story building wrapped in scaffold netting in the 1980s, plain grid of windows, sign on the roof.",
+"blank": [
+"wall",
+"bays",
+"crown",
+"heads",
+"window",
+"ground"
 ]
 },
 {
@@ -4999,6 +5294,43 @@
 ]
 },
 {
+"id": 920346,
+"address": "541-547 Ninth Avenue",
+"street": 0,
+"ave": 9,
+"no": 541,
+"storeys": 4,
+"wall": "brick",
+"conf": "C",
+"was": [
+1122
+],
+"outline": "ready",
+"bays": 6,
+"fire": "one",
+"crown": "plain",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"height": 13.7,
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": null,
+"crown": "C",
+"ground": "C"
+},
+"record": "1050/29#1",
+"words": "Four-story Italianate brick row, tan to gray-brown in the photo joined as one: twelve bays of single windows on the avenue, five on W 40th, taller windows on the second floor, stone lintels and sills, wood cornice with scroll brackets. Shops all along.",
+"blank": [
+"wall",
+"trim"
+]
+},
+{
 "id": 697,
 "address": "407 West 40th Street",
 "street": 40,
@@ -5063,6 +5395,47 @@
 },
 "record": "1050/6",
 "words": "Gray-blue college block with long bands of windows and thin white stripes, stepped parts.",
+"blank": [
+"heads",
+"ground"
+]
+},
+{
+"id": 920345,
+"address": "538-550 Tenth Avenue",
+"street": 0,
+"ave": 10,
+"no": 538,
+"storeys": 8,
+"wall": "pale",
+"conf": "C",
+"was": [
+4069,
+4070,
+4071,
+4033,
+4032
+],
+"outline": "not ready",
+"bays": 1,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
+"height": 23.8,
+"color": "light gray",
+"shade": "light",
+"material": "limestone",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": null
+},
+"record": "1050/1",
+"words": "Slab with long dark ribbon windows on the long side, pale blank end wall and a stair tower on the roof.",
 "blank": [
 "heads",
 "ground"
@@ -5209,6 +5582,39 @@
 ]
 },
 {
+"id": 173,
+"address": "416-418 West 42nd Street",
+"street": 42,
+"side": "W",
+"ave": 0,
+"no": 416,
+"storeys": 2,
+"wall": "redbrown",
+"conf": "C",
+"bays": 7,
+"crown": "parapet",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"height": 8.5,
+"color": "red-brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "D",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1051/41",
+"words": "Wide two-story brick building: a tall upper floor with a long row of windows, pale band over the shop fronts.",
+"blank": [
+"heads"
+]
+},
+{
 "id": 920078,
 "address": "420 West 42nd Street",
 "street": 42,
@@ -5282,6 +5688,43 @@
 "words": "Narrow black-painted brick building, four bays, four floors over a tall shop floor, side wall with fire escape on Dyer Avenue.",
 "blank": [
 "heads"
+]
+},
+{
+"id": 182,
+"address": "440-442 West 42nd Street",
+"street": 42,
+"side": "W",
+"ave": 0,
+"no": 440,
+"storeys": 4,
+"wall": "dark",
+"conf": "C",
+"bays": 1,
+"crown": "plain",
+"wide": true,
+"window": "triple",
+"windowSome": [
+"wide"
+],
+"height": 12,
+"color": "dark gray",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "D",
+"crown": "C",
+"ground": null
+},
+"record": "1051/53",
+"words": "Dark front with three floors of wide grouped windows and a cornice over the ground floor.",
+"blank": [
+"trim",
+"heads",
+"ground"
 ]
 },
 {
@@ -12113,7 +12556,7 @@
 "arched"
 ],
 "ground": "house door",
-"height": 19.7,
+"height": 16.4,
 "color": "red-brown",
 "shade": "dark",
 "material": "brick",
@@ -12148,7 +12591,7 @@
 "windowSome": [
 "arched"
 ],
-"height": 20.7,
+"height": 16.4,
 "color": "red-brown",
 "shade": "dark",
 "material": "brick",
@@ -12184,7 +12627,7 @@
 "windowSome": [
 "arched"
 ],
-"height": 20.5,
+"height": 16.4,
 "color": "red-brown",
 "shade": "dark",
 "material": "brick",
@@ -12220,7 +12663,7 @@
 "windowSome": [
 "arched"
 ],
-"height": 19.7,
+"height": 16.4,
 "color": "red-brown",
 "shade": "dark",
 "material": "brick",
@@ -12293,7 +12736,7 @@
 "bays": 3,
 "crown": "bracket",
 "window": "single",
-"height": 20.9,
+"height": 16.4,
 "color": "mid gray",
 "shade": "middle",
 "material": "brick",
@@ -14559,7 +15002,7 @@
 "crown": "bracket",
 "window": "single",
 "ground": "house door",
-"height": 17.2,
+"height": 12.0,
 "color": "red-brown",
 "shade": "dark",
 "material": "brick",
@@ -15119,7 +15562,7 @@
 "trim": "dark",
 "window": "single",
 "ground": "house door",
-"height": 21.2,
+"height": 12.6,
 "color": "brown",
 "shade": "dark",
 "material": "brick",
@@ -15956,6 +16399,44 @@
 ]
 },
 {
+"id": 920301,
+"address": "356 Tenth Avenue",
+"street": 0,
+"ave": 10,
+"no": 356,
+"storeys": 5,
+"wall": "brown",
+"conf": "C",
+"was": [
+4096
+],
+"outline": "ready",
+"bays": 4,
+"fire": "one",
+"crown": "bracket",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"height": 16.5,
+"color": "brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "728/4",
+"words": "Narrow dark brick tenement: shop front with shutters and a sign, four floors of four windows, fire escape on the middle, cornice.",
+"blank": [
+"trim",
+"heads"
+]
+},
+{
 "id": 4935,
 "address": "450 West 33rd Street",
 "street": 33,
@@ -16456,6 +16937,7 @@
 "conf": "C",
 "shop": true,
 "shade": "dark",
+"height": 8.0,
 "material": null,
 "grades": {
 "shape": null,
@@ -16539,6 +17021,48 @@
 },
 "record": "732/73",
 "words": "tenthAvenue: Brown-red brick with stone lintels, four windows to a floor, dark cornice, fire escape over the middle bays; a blank white-painted south side wall."
+},
+{
+"id": 920303,
+"address": "About 419-423 West 35th Street (old lots 23 and 24; house numbers not on the captions)",
+"street": 35,
+"side": "W",
+"ave": 0,
+"no": 419,
+"storeys": 5,
+"wall": "tan",
+"conf": "C",
+"was": [
+3408,
+3407
+],
+"outline": "not ready",
+"bays": 5,
+"fire": "one",
+"crown": "plain",
+"heads": "arched",
+"window": "single",
+"windowSome": [
+"arched"
+],
+"color": "tan",
+"shade": "middle",
+"sideWall": "bare brick",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": null
+},
+"record": "733/23",
+"words": "west35th: Dark red brick loft, five stories: a ground floor with roll-down gates under a metal shelf, then four floors of closely spaced tall windows with arched heads, one opening per bay, about 8 bays. Heavy bracketed cornice. One fire escape with stairs near the middle. The window openings look blanked or shuttered in the 1980s.",
+"blank": [
+"trim",
+"ground"
+]
 },
 {
 "id": 2392,
@@ -16812,6 +17336,41 @@
 "words": "tenthAvenue: Tenement painted dark gray or dark green, four windows with lintels per floor, dark cornice, shop floor. west35th: Long side in the same dark gray or dark green, fire escapes."
 },
 {
+"id": 920305,
+"address": "462 Tenth Avenue",
+"street": 0,
+"ave": 10,
+"no": 462,
+"storeys": 4,
+"wall": "tan",
+"conf": "C",
+"outline": "ready",
+"bays": 3,
+"fire": "one",
+"crown": "plain",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "tan",
+"shade": "middle",
+"sideWall": "bare brick",
+"material": "brick",
+"grades": {
+"shape": "D",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "733/68",
+"words": "tenthAvenue: Narrow brown brick tenement, three windows to a floor with stone lintels, fire escape, flat cornice, shop front at the ground.",
+"blank": [
+"trim"
+]
+},
+{
 "id": 1806,
 "address": "451 West 36th Street",
 "street": 36,
@@ -17045,6 +17604,42 @@
 },
 "record": "735/30",
 "words": "Five-story gray brown brick tenement: a ground floor with closed roll-down gates, four floors above, fire escape on the front, dark cornice; a bare side wall on the east.",
+"blank": [
+"heads"
+]
+},
+{
+"id": 886,
+"address": "441 West 37th Street",
+"street": 37,
+"side": "W",
+"ave": 0,
+"no": 441,
+"storeys": 2,
+"wall": "tan",
+"conf": "C",
+"bays": 2,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
+"second": "blank",
+"ground": "shops",
+"color": "tan",
+"shade": "middle",
+"sideWall": "bare brick",
+"height": 8.0,
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "735/12",
+"words": "Two-story commercial front: a plain parapet band, a second floor with wide dark openings, a long repair sign over the ground floor doors.",
 "blank": [
 "heads"
 ]
@@ -17441,6 +18036,43 @@
 ]
 },
 {
+"id": 1405,
+"address": "408 West 39th Street",
+"street": 39,
+"side": "W",
+"ave": 0,
+"no": 408,
+"storeys": 5,
+"wall": "buff",
+"conf": "C",
+"bays": 4,
+"fire": "one",
+"crown": "bracket",
+"heads": "hood",
+"window": "single",
+"windowSome": [
+"arched"
+],
+"height": 15.6,
+"color": "buff",
+"shade": "light",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": null
+},
+"record": "736/40",
+"words": "west39th: Buff brick with sandstone and terra cotta over a rusticated stone first floor painted pale, four bays. Pedimented and starburst hoods on floors 2 and 3, round arches on floor 4, flat lintels on floor 5. Fire escape up the middle. windows: Double-hung; arched on floor 4. cornice: Heavy geometric cornice with brackets. base: Round-arched central portico on columns, a square window each side. architect: George F. Pelham; mason J. Van Dolson.",
+"blank": [
+"trim",
+"ground"
+]
+},
+{
 "id": 1125,
 "address": "507 Ninth Avenue",
 "street": 0,
@@ -17570,6 +18202,76 @@
 "crown",
 "heads",
 "window"
+]
+},
+{
+"id": 920308,
+"address": "515 Ninth Avenue",
+"street": 0,
+"ave": 9,
+"no": 515,
+"storeys": 3,
+"wall": "redbrown",
+"conf": "C",
+"was": [
+3442
+],
+"outline": "not ready",
+"bays": 3,
+"crown": "plain",
+"trim": "dark",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "red-brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "736/35",
+"words": "ninthAvenue: Tan-pink brick, three windows with flat dark hoods on each of two floors, dark cornice, shop with awning (a butcher in the 1980s)."
+},
+{
+"id": 920309,
+"address": "517 Ninth Avenue",
+"street": 0,
+"ave": 9,
+"no": 517,
+"storeys": 3,
+"wall": "tan",
+"conf": "C",
+"was": [
+3442
+],
+"outline": "not ready",
+"bays": 3,
+"crown": "plain",
+"trim": "pale",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "tan",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "736/36",
+"words": "ninthAvenue: Buff brick, three windows on each of two floors, pale painted cornice, wide shop with dark front. Open ground to the north in the 1980s.",
+"blank": [
+"heads"
 ]
 },
 {
@@ -17933,6 +18635,76 @@
 "words": "west39th: Red brick with stone trim, painted (form). Two like fronts of four bays each, projecting molded lintels and sills with pendants, a fire escape up the middle of each. In the 1980s: a shop awning at one side and two arched doorway canopies under a pink front with a script sign (not legible). windows: Double-hung sash. cornice: A dark bracketed cornice shows in the 1980s; the form says today's matching cornices were put up after 1980, so the 1974 cornice is not known. base: Cast-iron piers; arched restaurant entrance. architect: J.M. Forster.",
 "blank": [
 "trim"
+]
+},
+{
+"id": 2726,
+"address": "411 West 39th Street",
+"street": 39,
+"side": "W",
+"ave": 0,
+"no": 411,
+"storeys": 5,
+"wall": "pale",
+"conf": "B",
+"bays": 3,
+"crown": "bracket",
+"heads": "arched",
+"window": "arched",
+"windowSome": [
+"arched"
+],
+"color": "light gray",
+"shade": "light",
+"material": "limestone",
+"grades": {
+"shape": "B",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "B",
+"ground": null
+},
+"record": "737/27",
+"words": "west39th: Pale Roman brick with rough granite trim, three wide bays under round arches on floor 4, six small windows on floor 5 (1980s photo and form). Plain flat top in the 1980s. windows: Wide sash in the bays; six narrow on floor 5. cornice: Plain in the photo; today's bracketed cornice is 2013. base: Central cast-iron pier, brick piers, door openings. architect: James W. Cole; builders Gillespie Bros. 1934: Same front: three bays under round arches on the fourth floor, small windows on the fifth. A deep cornice stood on top then; in the 1980s photo the top is flat.",
+"blank": [
+"trim",
+"ground"
+]
+},
+{
+"id": 2246,
+"address": "404 West 40th Street",
+"street": 40,
+"side": "W",
+"ave": 0,
+"no": 404,
+"storeys": 4,
+"wall": "gray",
+"conf": "C",
+"bays": 3,
+"crown": "parapet",
+"heads": "lintel",
+"window": "single",
+"windowSome": [
+"arched"
+],
+"height": 12.8,
+"color": "mid gray",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": null
+},
+"record": "737/41",
+"words": "west40th: Modern front: mixed red brick on floor 1 under a stone band, blue-glazed brick above, three window bays, plain brick parapet. Dark upper floors over a light base in the 1980s photo. windows: Plain sash with blue-brick soldier sills and lintels. cornice: none; brick parapet. base: Door and two windows. architect: not known; alteration ALT 1306-58.",
+"blank": [
+"ground"
 ]
 },
 {
@@ -21029,6 +21801,152 @@
 "heads",
 "window",
 "ground"
+]
+},
+{
+"id": 920310,
+"address": "221 Eighth Avenue",
+"street": 0,
+"ave": 8,
+"no": 221,
+"storeys": 3,
+"wall": "pale",
+"conf": "C",
+"was": [
+1838
+],
+"outline": "ready",
+"bays": 3,
+"crown": "plain",
+"trim": "dark",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "light gray",
+"shade": "light",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "745/33",
+"words": "eighthAvenue: Narrow house with a cream front, three windows on each of two upper floors, flat dark cornice, shop with a long sign.",
+"blank": [
+"heads"
+]
+},
+{
+"id": 920311,
+"address": "223 Eighth Avenue",
+"street": 0,
+"ave": 8,
+"no": 223,
+"storeys": 3,
+"wall": "dark",
+"conf": "C",
+"was": [
+1837,
+1838
+],
+"outline": "ready",
+"bays": 3,
+"crown": "plain",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "dark gray",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "745/34",
+"words": "eighthAvenue: Narrow house painted dark blue-gray, three windows on each of two upper floors, shop.",
+"blank": [
+"trim",
+"heads"
+]
+},
+{
+"id": 920312,
+"address": "225-227 Eighth Avenue",
+"street": 0,
+"ave": 8,
+"no": 225,
+"storeys": 3,
+"wall": "redbrown",
+"conf": "C",
+"was": [
+1837
+],
+"outline": "ready",
+"bays": 6,
+"fire": "one",
+"crown": "plain",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "red-brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "D",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "745/35",
+"words": "eighthAvenue: Wide dark red brick pair, two upper floors of windows with stone lintels, a fire escape across them, one long bright shop front.",
+"blank": [
+"trim"
+]
+},
+{
+"id": 920313,
+"address": "229 Eighth Avenue",
+"street": 0,
+"ave": 8,
+"no": 229,
+"storeys": 3,
+"wall": "redbrown",
+"conf": "C",
+"was": [
+1837
+],
+"outline": "ready",
+"bays": 3,
+"crown": "parapet",
+"shop": true,
+"window": "single",
+"second": "show window",
+"ground": "shops",
+"color": "red-brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "745/37",
+"words": "eighthAvenue: Red brick house, four windows on the top floor, a wide band of windows on the second, shop.",
+"blank": [
+"heads"
 ]
 },
 {
@@ -26214,6 +27132,41 @@
 ]
 },
 {
+"id": 3529,
+"address": "319 West 35th Street",
+"street": 35,
+"side": "W",
+"ave": 0,
+"no": 319,
+"storeys": 5,
+"wall": "pale",
+"conf": "B",
+"bays": 3,
+"stoop": true,
+"fire": "one",
+"crown": "bracket",
+"trim": "green",
+"heads": "hood",
+"shop": true,
+"window": "arched",
+"ground": "shops",
+"color": "light gray",
+"shade": "light",
+"sideWall": "bare brick",
+"height": 18.5,
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "B",
+"color": "C",
+"crown": "B",
+"ground": "B"
+},
+"record": "759/29",
+"words": "White painted brick front with dark window hoods on floors 2 to 5, a dark green bracketed cornice, iron fire escape on the left bays. Shop with a striped red and yellow awning. The house at the right is a similar, slightly taller one. about 1920: Dark brick with the same curved hoods over the windows, door up a stoop, bare side wall with a chimney. No fire escape on the part that shows."
+},
+{
 "id": 142,
 "address": "315 West 35th Street",
 "street": 35,
@@ -26552,6 +27505,85 @@
 "words": "Dark brick loft with strong continuous brick piers, broad windows between them, setbacks at the top, a pale shop band at street level.",
 "blank": [
 "heads"
+]
+},
+{
+"id": 920314,
+"address": "468 Ninth Avenue / 371 West 36th Street",
+"street": 0,
+"ave": 9,
+"no": 468,
+"storeys": 4,
+"wall": "redbrown",
+"conf": "B",
+"was": [
+1424
+],
+"outline": "ready",
+"bays": 3,
+"fire": "one",
+"crown": "bracket",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"windowSome": [
+"arched"
+],
+"ground": "shops",
+"color": "red-brown",
+"shade": "light",
+"material": "brick",
+"grades": {
+"shape": "B",
+"window": "B",
+"wall": "B",
+"color": "C",
+"crown": "B",
+"ground": "B"
+},
+"record": "760/1",
+"words": "ninthAvenue: Brick, three bays, projecting stone lintels with metal caps and metal sills. Fire escape with cross-braced railings on the corner (south) bay. Dark red-brown in the 1980s. A white band over the shops with red awnings. west36th: Two columns of windows and a narrower third one bricked up; bare brick, lighter than the front, two chimneys (1980s photo). Whether it was painted is not clear. windows: Single openings, double-hung. cornice: Wood: flat frieze, carved ends, S-shaped brackets. base: Stores under a white band and awnings. architect: not known.",
+"blank": [
+"trim"
+]
+},
+{
+"id": 920315,
+"address": "470 Ninth Avenue",
+"street": 0,
+"ave": 9,
+"no": 470,
+"storeys": 4,
+"wall": "redbrown",
+"conf": "B",
+"was": [
+1424
+],
+"outline": "ready",
+"bays": 3,
+"fire": "one",
+"crown": "bracket",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"windowSome": [
+"arched"
+],
+"ground": "shops",
+"color": "red-brown",
+"material": "brick",
+"grades": {
+"shape": "B",
+"window": "B",
+"wall": "B",
+"color": "C",
+"crown": "B",
+"ground": "B"
+},
+"record": "760/1 (the form gives historic lot 2)",
+"words": "ninthAvenue: Same design as 468: brick, three bays, molded stone lintels, sills. A fire escape two bays wide (1980s photo and form). Dark red-brown in the 1980s. windows: Single openings, double-hung. cornice: Wood: flat frieze, carved ends, S-shaped brackets. base: Store under a band and awning. architect: not known.",
+"blank": [
+"trim"
 ]
 },
 {
@@ -27983,6 +29015,87 @@
 ]
 },
 {
+"id": 920317,
+"address": "506 Ninth Avenue",
+"street": 0,
+"ave": 9,
+"no": 506,
+"storeys": 5,
+"wall": "red",
+"conf": "B",
+"was": [
+2799
+],
+"outline": "ready",
+"bays": 4,
+"fire": "one",
+"crown": "bracket",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"windowSome": [
+"arched"
+],
+"ground": "shops",
+"height": 17.0,
+"color": "red",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "B",
+"window": "B",
+"wall": "B",
+"color": "B",
+"crown": "B",
+"ground": "B"
+},
+"record": "762/3",
+"words": "ninthAvenue: Red brick with stone, four bays of single windows, flat lintels and sills joined by stone bands. Fire escape up the middle. Five stories in the 1980s; the sixth is an addition of 2011-13. windows: Double-hung sash. cornice: Pressed metal with festoons, dentils and scrolled blocks. base: Orange-yellow awnings, a door, a roll-down gate. architect: C.W. Clinton.",
+"blank": [
+"trim"
+]
+},
+{
+"id": 920318,
+"address": "508 Ninth Avenue",
+"street": 0,
+"ave": 9,
+"no": 508,
+"storeys": 6,
+"wall": "tan",
+"conf": "B",
+"was": [
+2799
+],
+"outline": "ready",
+"bays": 4,
+"fire": "one",
+"crown": "bracket",
+"heads": "hood",
+"shop": true,
+"window": "arched",
+"windowSome": [
+"arched"
+],
+"ground": "shops",
+"color": "tan",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "B",
+"window": "B",
+"wall": "B",
+"color": "B",
+"crown": "B",
+"ground": "B"
+},
+"record": "762/4",
+"words": "ninthAvenue: Tan brick with stone and terra cotta, four bays. Curved and pointed pediments on floors 2 and 3, round-arched windows on floor 4, keystones above, heavy banding. Fire escape up the middle. Dark with soot in the 1980s. windows: Double-hung; arched on floor 4. cornice: Large bracketed cornice with a panel reading OREGON. base: Arched entrance porch on columns (moved to the north bay at some date; center originally), shops with orange awnings. architect: G.F. Pelham.",
+"blank": [
+"trim"
+]
+},
+{
 "id": 2164,
 "address": "510 Ninth Avenue",
 "street": 0,
@@ -28410,6 +29523,42 @@
 ]
 },
 {
+"id": 920319,
+"address": "585-587 Eighth Avenue",
+"street": 0,
+"ave": 8,
+"no": 585,
+"storeys": 3,
+"wall": "pale",
+"conf": "C",
+"outline": "ready",
+"bays": 2,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"color": "light gray",
+"shade": "light",
+"material": "limestone",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "762/38",
+"words": "eighthAvenue: Pale front of two upper floors with wide windows between flat piers over shops with a long red sign, flat roof; the tall loft at 589 rises beside and behind.",
+"blank": [
+"heads"
+]
+},
+{
 "id": 2730,
 "address": "589-591 Eighth Avenue",
 "street": 0,
@@ -28596,6 +29745,7 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"height": 15.0,
 "material": "brick",
 "grades": {
 "shape": null,
@@ -28949,6 +30099,42 @@
 ]
 },
 {
+"id": 920320,
+"address": "343-345 West 39th Street",
+"street": 39,
+"side": "W",
+"ave": 0,
+"no": 343,
+"storeys": 2,
+"wall": "redbrown",
+"conf": "C",
+"outline": "ready",
+"bays": 4,
+"fire": "one",
+"crown": "parapet",
+"heads": "arched",
+"window": "arched",
+"windowSome": [
+"arched"
+],
+"ground": "loading",
+"color": "red-brown",
+"shade": "dark",
+"sideWall": "sign painted on it",
+"material": "brick",
+"grades": {
+"shape": "D",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "763/12",
+"words": "Small dark red brick building: a large loading door, an arched window and an arched doorway below, three arched windows above with brick eyebrows, fire escape, a faded painted sign high on the side wall.",
+"note": "not drawable from a row: mural or big painted sign"
+},
+{
 "id": 920017,
 "address": "335 West 39th Street",
 "street": 39,
@@ -29281,6 +30467,39 @@
 ]
 },
 {
+"id": 3927,
+"address": "334-340 West 40th Street",
+"street": 40,
+"side": "W",
+"ave": 0,
+"no": 334,
+"storeys": 2,
+"wall": "cream",
+"conf": "C",
+"bays": 6,
+"crown": "parapet",
+"window": "single",
+"second": "blank",
+"color": "cream",
+"shade": "light",
+"height": 8.0,
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": null
+},
+"record": "763/60",
+"words": "Low yellow brick building: six small windows on the second floor, a ground floor with doors and a long sign, white painted side wall.",
+"blank": [
+"heads",
+"ground"
+]
+},
+{
 "id": 3809,
 "address": "342-344 West 40th Street",
 "street": 40,
@@ -29299,6 +30518,7 @@
 ],
 "color": "tan",
 "shade": "middle",
+"height": 22.0,
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -32327,6 +33547,7 @@
 "window": "single",
 "color": "brown",
 "shade": "dark",
+"height": 15.0,
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -32859,6 +34080,36 @@
 ]
 },
 {
+"id": 3061,
+"address": "236 Eighth Avenue",
+"street": 0,
+"ave": 8,
+"no": 236,
+"storeys": 4,
+"wall": "cream",
+"conf": "C",
+"bays": 3,
+"crown": "plain",
+"trim": "dark",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "cream",
+"shade": "light",
+"material": "brick",
+"grades": {
+"shape": "D",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "772/1",
+"words": "west22nd: Long side wall of brick once painted white, much worn, few windows with dark lintels, dark cornice; gray paint on the lowest floor. eighthAvenue: Narrow, shop with a yellow band on the corner."
+},
+{
 "id": 2493,
 "address": "238 Eighth Avenue",
 "street": 0,
@@ -33220,6 +34471,7 @@
 "ground": "house door",
 "color": "white",
 "shade": "light",
+"height": 14.3,
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -33830,6 +35082,40 @@
 ]
 },
 {
+"id": 3865,
+"address": "271 West 23rd Street",
+"street": 23,
+"side": "W",
+"ave": 0,
+"no": 271,
+"storeys": 4,
+"wall": "gray",
+"conf": "B",
+"bays": 3,
+"crown": "plain",
+"trim": "dark",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "mid gray",
+"shade": "middle",
+"height": 15.0,
+"material": "brick",
+"grades": {
+"shape": "B",
+"window": "C",
+"wall": "B",
+"color": "C",
+"crown": "B",
+"ground": "B"
+},
+"record": "773/8",
+"words": "material: Gray-painted brick. layout: Four storeys, three bays of plain sash, a dark metal cornice; same height as its neighbors to the east. 1930: Same four floors, three bays, cornice; painted pale then too.",
+"blank": [
+"heads"
+]
+},
+{
 "id": 920105,
 "address": "267-269 West 23rd Street",
 "street": 23,
@@ -34375,7 +35661,7 @@
 "bays": 4,
 "crown": "plain",
 "window": "single",
-"height": 12.5,
+"height": 12.2,
 "color": "red-brown",
 "shade": "dark",
 "material": "brick",
@@ -34508,6 +35794,7 @@
 "color": "white",
 "shade": "light",
 "sideWall": "sign painted on it",
+"height": 15.0,
 "shaped": true,
 "material": "brick",
 "grades": {
@@ -37026,6 +38313,37 @@
 "heads",
 "ground"
 ]
+},
+{
+"id": 920322,
+"address": "238 West 29th Street",
+"street": 29,
+"side": "W",
+"ave": 0,
+"no": 238,
+"storeys": 3,
+"wall": "brown",
+"conf": "C",
+"outline": "ready",
+"bays": 3,
+"crown": "parapet",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "D",
+"crown": "C",
+"ground": "C"
+},
+"record": "778/57",
+"words": "Dark brick house, three bays, three stories, flat lintels, plain top."
 },
 {
 "id": 920235,
@@ -39554,6 +40872,49 @@
 ]
 },
 {
+"id": 920068,
+"address": "215-221 West 34th Street",
+"street": 34,
+"side": "W",
+"ave": 0,
+"no": 215,
+"storeys": 7,
+"wall": "white",
+"conf": "B",
+"was": [
+455,
+456
+],
+"outline": "ready",
+"ids": [
+920068,
+920069
+],
+"bays": 10,
+"fire": "one",
+"crown": "parapet",
+"heads": "arched",
+"wide": true,
+"shop": true,
+"window": "single",
+"ground": "shops",
+"height": 23.2,
+"color": "white",
+"shade": "light",
+"sideWall": "sign painted on it",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "B",
+"color": "C",
+"crown": "C",
+"ground": "B"
+},
+"record": "784/29",
+"words": "west34th: White painted hotel, two equal halves side by side. Round-headed windows with small keystones on the second floor from the top, square ones elsewhere, small windows between; two black fire escapes; a cornice with the hotel's name in gold letters on the frieze under it; stone corner blocks at the east edge. sign: Tall upright HOTEL sign in the middle; HOTEL again in letters over the shops. west34th, street level, 1977: A long flat-topped cloth canopy from the door to the curb with a scalloped edge, the hotel's name and PERMANENT TRANSIENT in white on it. At the west a nut and candy shop with a striped awning, a row of bare bulbs and open bins; over the canopy a big black board with a seafood restaurant's name in white; above it a hanging white board of a steak house; an upright hotel sign. wall: Yellow brick on an advertising card mailed in 1959 (a drawing, so not proof of the tone); white paint in the 1980s. Which it was in 1974 is open."
+},
+{
 "id": 3404,
 "address": "243 West 34th Street",
 "street": 34,
@@ -39589,6 +40950,40 @@
 ]
 },
 {
+"id": 920131,
+"address": "486-488 Eighth Avenue",
+"street": 0,
+"ave": 8,
+"no": 486,
+"storeys": 3,
+"wall": "pale",
+"conf": "C",
+"was": [
+4128
+],
+"outline": "ready",
+"shop": true,
+"ground": "shops",
+"shade": "light",
+"material": null,
+"grades": {
+"shape": null,
+"window": null,
+"wall": null,
+"color": null,
+"crown": null,
+"ground": "C"
+},
+"record": "784/4 and 5",
+"words": "486: Pawnshop. A closed front of 1959: large square dark gray enamel panels from the shop to the roof, about three stories high, no windows; a tall narrow recess in the middle with an upright stainless-steel neon sign LOANS under three golden balls; big plain white letters over the shop window. 488: Pale low house of about three floors with small windows upstairs, shop below. roofs: Big advertising boards in the 1980s photo.",
+"blank": [
+"bays",
+"crown",
+"heads",
+"window"
+]
+},
+{
 "id": 920132,
 "address": "267 West 34th Street",
 "street": 34,
@@ -39621,6 +41016,43 @@
 "record": "784/6",
 "words": "west34th: Low store with a blank white panel front and a tall advertising board above.",
 "blank": [
+"heads"
+]
+},
+{
+"id": 920133,
+"address": "251-253 West 34th Street",
+"street": 34,
+"side": "W",
+"ave": 0,
+"no": 251,
+"storeys": 4,
+"wall": "buff",
+"conf": "C",
+"was": [
+4126
+],
+"outline": "not ready",
+"crown": "parapet",
+"shop": true,
+"window": "single",
+"second": "show window",
+"ground": "shops",
+"color": "buff",
+"shade": "light",
+"material": "brick",
+"grades": {
+"shape": null,
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "784/13 and 14",
+"words": "west34th: Yellow-buff brick, six windows on each of the two upper floors, a parapet with patterns in the brick and small blocks on top; second floor of large dark show windows; two shops.",
+"blank": [
+"bays",
 "heads"
 ]
 },
@@ -40066,6 +41498,47 @@
 },
 "record": "785/29",
 "words": "west35th: Wide loft: stone base, long even rows of windows in brick between piers.",
+"blank": [
+"heads",
+"ground"
+]
+},
+{
+"id": 920323,
+"address": "206-240 West 36th Street",
+"street": 36,
+"side": "W",
+"ave": 0,
+"no": 206,
+"storeys": 12,
+"wall": "dark",
+"conf": "C",
+"was": [
+465,
+466,
+467,
+488,
+489
+],
+"outline": "ready",
+"bays": 6,
+"crown": "parapet",
+"wide": true,
+"window": "paired",
+"color": "dark gray",
+"shade": "dark",
+"stepsBack": true,
+"material": "brick",
+"grades": {
+"shape": "D",
+"window": "C",
+"wall": "C",
+"color": "D",
+"crown": "C",
+"ground": null
+},
+"record": "785/49",
+"words": "west36th: One tall building across the whole frontage, dark in the 1980s photo: brick-like wall, windows in even rows of two high up, a step back at the top, a high plain lower part.",
 "blank": [
 "heads",
 "ground"
@@ -42717,6 +44190,153 @@
 ]
 },
 {
+"id": 4016,
+"address": "112 West 21st Street",
+"street": 21,
+"side": "W",
+"ave": 0,
+"no": 112,
+"storeys": 5,
+"wall": "dark",
+"conf": "C",
+"bays": 1,
+"crown": "plain",
+"wide": true,
+"shop": true,
+"window": "triple",
+"ground": "shops",
+"color": "dark gray",
+"shade": "dark",
+"height": 18.5,
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "D",
+"crown": "C",
+"ground": "C"
+},
+"record": "796/48",
+"words": "west21st: Narrow dark brick front of about five stories, three windows across, shop signs below, flat top.",
+"blank": [
+"trim",
+"heads"
+]
+},
+{
+"id": 920324,
+"address": "114 West 21st Street",
+"street": 21,
+"side": "W",
+"ave": 0,
+"no": 114,
+"storeys": 4,
+"wall": "tan",
+"conf": "C",
+"was": [
+4015
+],
+"outline": "not ready",
+"bays": 3,
+"stoop": true,
+"crown": "bracket",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "tan",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "796/49",
+"words": "west21st: Painted brick row house, three upper windows across, bracketed cornice, high stoop, a large shop window at the parlor floor.",
+"blank": [
+"trim"
+]
+},
+{
+"id": 920325,
+"address": "116 West 21st Street",
+"street": 21,
+"side": "W",
+"ave": 0,
+"no": 116,
+"storeys": 4,
+"wall": "tan",
+"conf": "C",
+"was": [
+4015
+],
+"outline": "not ready",
+"bays": 3,
+"stoop": true,
+"crown": "bracket",
+"heads": "lintel",
+"window": "single",
+"ground": "house door",
+"color": "tan",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "796/50",
+"words": "west21st: Painted brick row house, three windows across, bracketed cornice, stoop.",
+"blank": [
+"trim"
+]
+},
+{
+"id": 920326,
+"address": "118 West 21st Street",
+"street": 21,
+"side": "W",
+"ave": 0,
+"no": 118,
+"storeys": 4,
+"wall": "tan",
+"conf": "C",
+"was": [
+4015
+],
+"outline": "not ready",
+"bays": 3,
+"stoop": true,
+"crown": "bracket",
+"heads": "lintel",
+"window": "single",
+"ground": "house door",
+"color": "tan",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "796/51",
+"words": "west21st: Red-brown brick row house, three windows across, bracketed cornice, stoop.",
+"blank": [
+"trim"
+]
+},
+{
 "id": 1263,
 "address": "136-140 West 21st Street",
 "street": 21,
@@ -43146,6 +44766,7 @@
 "ground": "shops",
 "color": "cream",
 "shade": "light",
+"height": 25.3,
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -43258,6 +44879,82 @@
 },
 "record": "797/6",
 "words": "west21st: Narrow red-brown brick house, three bays, tall stoop to the parlor floor, three floors above it over a raised basement, dark cornice.",
+"blank": [
+"heads"
+]
+},
+{
+"id": 920330,
+"address": "151 West 21st Street (house number from position",
+"street": 21,
+"side": "W",
+"ave": 0,
+"no": 151,
+"storeys": 5,
+"wall": "dark",
+"conf": "C",
+"was": [
+993
+],
+"outline": "ready",
+"bays": 3,
+"stoop": true,
+"crown": "bracket",
+"trim": "dark",
+"heads": "hood",
+"window": "arched",
+"windowSome": [
+"arched"
+],
+"ground": "house door",
+"color": "dark gray",
+"shade": "dark",
+"sideWall": "bare brick",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "797/12",
+"words": "Brownstone-trimmed brick rowhouse, three bays, arched window heads, stoop, raised basement, dark cornice, bare side wall."
+},
+{
+"id": 920328,
+"address": "149 West 21st Street (house number from position",
+"street": 21,
+"side": "W",
+"ave": 0,
+"no": 149,
+"storeys": 5,
+"wall": "tan",
+"conf": "C",
+"was": [
+993
+],
+"outline": "ready",
+"bays": 3,
+"stoop": true,
+"crown": "bracket",
+"trim": "dark",
+"window": "single",
+"ground": "house door",
+"color": "tan",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "797/14",
+"words": "Worn brick rowhouse, four bays of windows, stoop with iron rails, raised basement, dark cornice.",
 "blank": [
 "heads"
 ]
@@ -43604,6 +45301,40 @@
 ]
 },
 {
+"id": 187,
+"address": "146-148 West 22nd Street",
+"street": 22,
+"side": "W",
+"ave": 0,
+"no": 146,
+"storeys": 2,
+"wall": "tan",
+"conf": "C",
+"bays": 2,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
+"ground": "shops",
+"color": "tan",
+"shade": "middle",
+"height": 8.0,
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "797/68",
+"words": "west22nd: Low yellow-brown brick building: two wide groups of dark factory sash on the upper floor, shop front below, fire balcony, upright sign.",
+"blank": [
+"heads"
+]
+},
+{
 "id": 1446,
 "address": "150 West 22nd Street",
 "street": 22,
@@ -43709,6 +45440,88 @@
 ]
 },
 {
+"id": 920061,
+"address": "201-209 Seventh Avenue",
+"street": 0,
+"ave": 7,
+"no": 201,
+"storeys": 4,
+"wall": "white",
+"conf": "B",
+"outline": "ready",
+"ids": [
+920061,
+920062,
+920063,
+920064
+],
+"bays": 4,
+"fire": "one",
+"crown": "plain",
+"trim": "dark",
+"heads": "arched",
+"shop": true,
+"window": "single",
+"windowSome": [
+"arched"
+],
+"ground": "shops",
+"color": "white",
+"shade": "light",
+"sideWall": "sign painted on it",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "B",
+"color": "C",
+"crown": "C",
+"ground": "B"
+},
+"record": "797/80",
+"words": "seventhAvenue: Brick painted white, arched window heads, three floors over shops, fire escapes, dark bracketed cornice. west22nd: White-painted end wall with fire escape; large painted mural on the ground floor in the 1980s.",
+"note": "not drawable from a row: mural or big painted sign"
+},
+{
+"id": 920327,
+"address": "147 West 21st Street (number from position)",
+"street": 21,
+"side": "W",
+"ave": 0,
+"no": 147,
+"storeys": 4,
+"wall": "pale",
+"conf": "C",
+"was": [
+993
+],
+"outline": "ready",
+"bays": 3,
+"stoop": true,
+"crown": "bracket",
+"trim": "white",
+"heads": "lintel",
+"window": "single",
+"windowSome": [
+"arched"
+],
+"ground": "house door",
+"height": 15.2,
+"color": "light gray",
+"shade": "light",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "797/15",
+"words": "west21st: Row house painted blue-gray, three windows on each floor with white lintels, white cornice, two tall parlor windows and a dark arched door under a hood, stoop."
+},
+{
 "id": 1924,
 "address": "695-707 Sixth Avenue",
 "street": 0,
@@ -43777,6 +45590,39 @@
 "record": "798/49",
 "words": "material: Stone and brick, pale and sooty. layout: Second Empire commercial front of 1871, altered 1897: groups of three windows a storey on the avenue between pilasters, a wide showroom window on storey 2, long row of windows on W 23rd; the mansard is gone in the 1980s, a flat parapet. architect: Theodore A. Tribit. upper: Three bays on the avenue, seven on W 23rd; on each floor scored end piers, slim columns and flat arches with keystones between them.",
 "blank": [
+"heads"
+]
+},
+{
+"id": 2520,
+"address": "130 West 23rd Street",
+"street": 23,
+"side": "W",
+"ave": 0,
+"no": 130,
+"storeys": 4,
+"wall": "white",
+"conf": "C",
+"shop": true,
+"window": "arched",
+"ground": "shops",
+"height": 14.4,
+"color": "white",
+"shade": "light",
+"material": "brick",
+"grades": {
+"shape": null,
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": null,
+"ground": "C"
+},
+"record": "798/60",
+"words": "material: White or pale painted brick. layout: Seen only at the edge of the picture of No. 132: pale front, square-headed windows with dark frames.",
+"blank": [
+"bays",
+"crown",
 "heads"
 ]
 },
@@ -44148,6 +45994,7 @@
 "ground": "house door",
 "color": "cream",
 "shade": "light",
+"height": 4.5,
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -44730,6 +46577,77 @@
 ]
 },
 {
+"id": 2588,
+"address": "118 West 24th Street",
+"street": 24,
+"side": "W",
+"ave": 0,
+"no": 118,
+"storeys": 4,
+"wall": "redbrown",
+"conf": "C",
+"bays": 3,
+"crown": "parapet",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "red-brown",
+"shade": "dark",
+"height": 15.0,
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "799/51",
+"words": "west24th: Plain red-brown brick, three windows on each floor, flat top, brick shaft beside it; low wall with a pale door to a yard on the left.",
+"blank": [
+"heads"
+]
+},
+{
+"id": 1671,
+"address": "122 West 24th Street",
+"street": 24,
+"side": "W",
+"ave": 0,
+"no": 122,
+"storeys": 4,
+"wall": "red",
+"conf": "C",
+"bays": 5,
+"stoop": true,
+"fire": "one",
+"crown": "plain",
+"heads": "hood",
+"window": "single",
+"windowSome": [
+"arched"
+],
+"ground": "house door",
+"color": "red",
+"shade": "middle",
+"height": 15.0,
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "799/53",
+"words": "west24th: Orange-red brick, five windows on each floor with arched pale hoods, round-headed door over a short stoop in the middle, fire escape, flat top without cornice.",
+"blank": [
+"trim"
+]
+},
+{
 "id": 3045,
 "address": "725 Sixth Avenue",
 "street": 0,
@@ -44920,6 +46838,7 @@
 "window": "triple",
 "color": "light gray",
 "shade": "light",
+"height": 11.5,
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -46310,6 +48229,76 @@
 ]
 },
 {
+"id": 920331,
+"address": "757 Avenue of the Americas",
+"street": 0,
+"ave": 6,
+"no": 757,
+"storeys": 4,
+"wall": "redbrown",
+"conf": "C",
+"was": [
+2937
+],
+"outline": "ready",
+"bays": 3,
+"crown": "plain",
+"trim": "dark",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "red-brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "801/37",
+"words": "sixthAvenue: Red brick, four stories, three windows across, dark cornice.",
+"blank": [
+"heads"
+]
+},
+{
+"id": 920332,
+"address": "759 Avenue of the Americas",
+"street": 0,
+"ave": 6,
+"no": 759,
+"storeys": 4,
+"wall": "redbrown",
+"conf": "C",
+"was": [
+2937
+],
+"outline": "ready",
+"bays": 3,
+"crown": "plain",
+"trim": "dark",
+"heads": "lintel",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"color": "red-brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "801/38",
+"words": "sixthAvenue: Red brick, four stories, three windows across, stone lintels, dark cornice, signs on the first upper floor."
+},
+{
 "id": 2489,
 "address": "761 Avenue of the Americas",
 "street": 0,
@@ -46472,6 +48461,42 @@
 },
 "record": "801/55",
 "words": "Tall loft with pale piers and dark window bays.",
+"blank": [
+"heads",
+"ground"
+]
+},
+{
+"id": 2149,
+"address": "128 West 26th Street",
+"street": 26,
+"side": "W",
+"ave": 0,
+"no": 128,
+"storeys": 5,
+"wall": "pale",
+"conf": "C",
+"bays": 1,
+"crown": "parapet",
+"wide": true,
+"window": "band",
+"windowSome": [
+"wide"
+],
+"color": "light gray",
+"shade": "light",
+"height": 17.7,
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": null
+},
+"record": "801/58",
+"words": "west26th: Five stories: four floors of wide window bands between pale spandrels and side piers, a small raised panel on the parapet.",
 "blank": [
 "heads",
 "ground"
@@ -46645,6 +48670,42 @@
 "record": "801/68",
 "words": "west26th: Dark loft with tall lower piers, wide window groups and a pale side wall with string courses to the west or east.",
 "blank": [
+"heads",
+"ground"
+]
+},
+{
+"id": 432,
+"address": "152-158 West 26th Street",
+"street": 26,
+"side": "W",
+"ave": 0,
+"no": 152,
+"storeys": 3,
+"wall": "brown",
+"conf": "C",
+"bays": 6,
+"crown": "bracket",
+"window": "paired",
+"windowSome": [
+"arched"
+],
+"color": "brown",
+"shade": "dark",
+"height": 11,
+"material": "brick",
+"grades": {
+"shape": "D",
+"window": "C",
+"wall": "C",
+"color": "D",
+"crown": "C",
+"ground": null
+},
+"record": "801/71",
+"words": "west26th: Three tall stories: pale rusticated ground floor with small arched openings, two dark floors of grouped windows, heavy cornice.",
+"blank": [
+"trim",
 "heads",
 "ground"
 ]
@@ -47079,6 +49140,46 @@
 "words": "sixthAvenue: Narrow corner front with banded dark piers, wide window groups and a deep projecting cornice. west26th: Long side with fire escapes across the upper floors.",
 "blank": [
 "trim",
+"heads"
+]
+},
+{
+"id": 920333,
+"address": "777-781 Avenue of the Americas",
+"street": 0,
+"ave": 6,
+"no": 777,
+"storeys": 2,
+"wall": "gray",
+"conf": "C",
+"was": [
+816,
+817
+],
+"outline": "ready",
+"bays": 3,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "triple",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"color": "mid gray",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "802/36",
+"words": "sixthAvenue: Low brick front of two stories: shops below, a row of wide second-floor windows, plain brick parapet. Three window groups.",
+"blank": [
 "heads"
 ]
 },
@@ -47603,28 +49704,26 @@
 },
 {
 "id": 920023,
-"address": "114 West 28th Street",
+"address": "112 West 28th Street",
 "street": 28,
 "side": "W",
 "ave": 0,
-"no": 114,
+"no": 112,
 "storeys": 4,
-"wall": "white",
+"wall": "gray",
 "conf": "C",
 "was": [
-288
+3810
 ],
 "outline": "ready",
 "bays": 3,
-"fire": "one",
-"crown": "bracket",
-"heads": "lintel",
+"crown": "plain",
 "shop": true,
 "window": "single",
 "ground": "shops",
-"color": "white",
-"shade": "light",
-"material": "brick",
+"color": "mid gray",
+"shade": "middle",
+"material": "limestone",
 "grades": {
 "shape": "C",
 "window": "C",
@@ -47633,10 +49732,51 @@
 "crown": "C",
 "ground": "C"
 },
-"record": "803/49",
-"words": "White painted row house, 3 bays, cornice, fire escape; a two-story shop front with a floor 2 window below.",
+"record": "803/48",
+"words": "Row house with a rough stone-faced wall (ashlar or stone veneer), 3 bays; two-story shop front with a wide floor 2 window and an awning.",
 "blank": [
-"trim"
+"trim",
+"heads"
+]
+},
+{
+"id": 288,
+"address": "116 West 28th Street",
+"street": 28,
+"side": "W",
+"ave": 0,
+"no": 116,
+"storeys": 2,
+"wall": "white",
+"conf": "C",
+"part": {
+"from": 0.0,
+"to": 0.5
+},
+"bays": 1,
+"crown": "parapet",
+"shop": true,
+"window": "arched",
+"windowSome": [
+"arched"
+],
+"ground": "shops",
+"color": "white",
+"shade": "light",
+"material": null,
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": null,
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "803/50",
+"words": "White front: ground-floor shop with awning, one large arched window on floor 2, high flat parapet.",
+"blank": [
+"part",
+"heads"
 ]
 },
 {
@@ -48533,6 +50673,7 @@
 "ground": "shops",
 "color": "buff",
 "shade": "light",
+"height": 13.7,
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -48565,6 +50706,7 @@
 ],
 "color": "buff",
 "shade": "light",
+"height": 13.7,
 "shaped": true,
 "material": "brick",
 "grades": {
@@ -48740,6 +50882,7 @@
 "ground": "shops",
 "color": "light gray",
 "shade": "light",
+"height": 15.0,
 "material": "limestone",
 "grades": {
 "shape": "C",
@@ -49123,6 +51266,7 @@
 "ground": "shops",
 "color": "red-brown",
 "shade": "dark",
+"height": 15.0,
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -49806,6 +51950,7 @@
 "ground": "shops",
 "color": "red-brown",
 "shade": "dark",
+"height": 11.0,
 "shaped": true,
 "material": "brick",
 "grades": {
@@ -50049,7 +52194,7 @@
 "arched"
 ],
 "ground": "shops",
-"height": 8.2,
+"height": 11.5,
 "color": "brown",
 "shade": "dark",
 "material": "brownstone",
@@ -51088,6 +53233,43 @@
 "note": "not drawable from a row: turret or dome"
 },
 {
+"id": 920334,
+"address": "129-131 West 31st Street (lot later joined to the church lot)",
+"street": 31,
+"side": "W",
+"ave": 0,
+"no": 129,
+"storeys": 7,
+"wall": "pale",
+"conf": "C",
+"outline": "not ready",
+"bays": 2,
+"crown": "bracket",
+"trim": "dark",
+"wide": true,
+"window": "triple",
+"windowSome": [
+"arched"
+],
+"color": "light gray",
+"shade": "light",
+"material": "limestone",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": null
+},
+"record": "807/24",
+"words": "west31st: Pale stone or brick loft, two sets of three windows per floor. Low floor of round arches in a warmer tan, stone belt course two floors below the top, dark projecting cornice.",
+"blank": [
+"heads",
+"ground"
+]
+},
+{
 "id": 3434,
 "address": "125-127 West 31st Street (lot later joined)",
 "street": 31,
@@ -51102,7 +53284,7 @@
 "shop": true,
 "window": "paired",
 "ground": "shops",
-"height": 4.7,
+"height": 8.0,
 "color": "cream",
 "shade": "light",
 "shaped": true,
@@ -51257,6 +53439,44 @@
 },
 "record": "807/50",
 "words": "west32nd: Gray-tan brick, about five window bays, single windows, dark projecting cornice. A large painted wall sign on the blank west side. Canopy and tall vertical sign at street level, parking entrance beside it.",
+"blank": [
+"heads"
+]
+},
+{
+"id": 920335,
+"address": "128 West 32nd Street (lot now under 132 West 32nd)",
+"street": 32,
+"side": "W",
+"ave": 0,
+"no": 128,
+"storeys": 3,
+"wall": "brown",
+"conf": "C",
+"outline": "ready",
+"bays": 2,
+"crown": "parapet",
+"wide": true,
+"shop": true,
+"window": "band",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"color": "brown",
+"shade": "dark",
+"shaped": true,
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "807/57",
+"words": "west32nd: Low dark building with two rows of wide windows and a pointed gable over the east half. Plain, largely closed ground floor.",
 "blank": [
 "heads"
 ]
@@ -53759,6 +55979,7 @@
 "ground": "shops",
 "color": "cream",
 "shade": "light",
+"height": 15.0,
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -53956,6 +56177,7 @@
 "window": "triple",
 "color": "mid gray",
 "shade": "middle",
+"height": 18.5,
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -54057,6 +56279,7 @@
 "ground": "shops",
 "color": "tan",
 "shade": "middle",
+"height": 22.0,
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -54215,6 +56438,40 @@
 "blank": [
 "part",
 "trim"
+]
+},
+{
+"id": 920336,
+"address": "800-802 Sixth Avenue",
+"street": 0,
+"ave": 6,
+"no": 800,
+"storeys": 7,
+"wall": "brown",
+"conf": "C",
+"outline": "ready",
+"bays": 2,
+"crown": "bracket",
+"wide": true,
+"shop": true,
+"window": "paired",
+"ground": "shops",
+"color": "brown",
+"shade": "dark",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "829/3",
+"words": "Dark stone or brick loft with side piers and a wide glazed middle, top floor with a row of small windows under a cornice.",
+"blank": [
+"trim",
+"heads"
 ]
 },
 {
@@ -55359,14 +57616,6 @@
 ],
 [
 [
-1311,
-1312
-],
-"about 263-267 West 40th Street",
-"one number for several houses: 1012/8"
-],
-[
-[
 1312,
 1313
 ],
@@ -55407,11 +57656,6 @@
 ],
 "220-226 West 41st Street",
 "garage"
-],
-[
-[],
-"262 West 41st Street",
-"no game number"
 ],
 [
 [
@@ -55473,15 +57717,6 @@
 ],
 [
 [
-278,
-279,
-280
-],
-"about 251-253 West 42nd Street",
-"one number for several houses: 1014/10, 1014/11, 1014/12"
-],
-[
-[
 1970
 ],
 "1489 Broadway",
@@ -55525,17 +57760,17 @@
 [
 [],
 "about 264-268 West 43rd Street",
-"no game number"
+"garage"
 ],
 [
 [],
 "about 270 West 43rd Street",
-"no game number"
+"storeys None"
 ],
 [
 [],
 "about 274 West 43rd Street",
-"no game number"
+"storeys None"
 ],
 [
 [
@@ -55693,7 +57928,7 @@
 [
 [],
 "253-257 West 45th Street",
-"no game number"
+"a shape of its own: own model"
 ],
 [
 [],
@@ -55759,11 +57994,6 @@
 "a shape of its own: own model"
 ],
 [
-[],
-"about 214-224 West 46th Street",
-"no game number"
-],
-[
 [
 3494
 ],
@@ -55773,7 +58003,7 @@
 [
 [],
 "West 45th Street, north side, old lots 104 and 105, next to the corner of Eighth",
-"no game number"
+"no street number"
 ],
 [
 [],
@@ -55850,14 +58080,11 @@
 "no street number"
 ],
 [
-[],
-"338-346 West 42nd Street",
-"no game number"
-],
 [
-[],
-"355 West 41st Street",
-"no game number"
+1754
+],
+"338-346 West 42nd Street",
+"garage"
 ],
 [
 [
@@ -55872,11 +58099,6 @@
 ],
 "347-349 West 41st Street",
 "the map has another building there and no new outline is made yet"
-],
-[
-[],
-"353 West 41st Street",
-"no game number"
 ],
 [
 [
@@ -55953,21 +58175,6 @@
 ],
 "693-697 Eighth Avenue, Cameo theater",
 "a shape of its own: own model"
-],
-[
-[
-2874
-],
-"699 Eighth Avenue, southwest corner of W 44th",
-"one number for several houses: 1034/33, 1034/34"
-],
-[
-[
-2872,
-2873
-],
-"306-320 West 44th Street",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -56110,13 +58317,6 @@
 [
 1122
 ],
-"541-547 Ninth Avenue, northwest corner of W 40th",
-"one number for several houses: 1050/29#2"
-],
-[
-[
-1122
-],
 "West 40th Street part of lot 29, west of the corner row",
 "no street number"
 ],
@@ -56138,17 +58338,6 @@
 "no game number"
 ],
 [
-[
-4069,
-4070,
-4071,
-4033,
-4032
-],
-"538-550 Tenth Avenue",
-"the map has another building there and no new outline is made yet"
-],
-[
 [],
 "554 Tenth Avenue",
 "no game number"
@@ -56159,13 +58348,6 @@
 ],
 "440 West 41st Street",
 "a shape of its own: open ground"
-],
-[
-[
-173
-],
-"416-418 West 42nd Street",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -56194,13 +58376,6 @@
 ],
 "436 West 42nd Street",
 "storeys 1"
-],
-[
-[
-182
-],
-"440-442 West 42nd Street",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -56584,13 +58759,6 @@
 [
 4096
 ],
-"356 Tenth Avenue",
-"the map has another building there and no new outline is made yet"
-],
-[
-[
-4096
-],
 "358-366 Tenth Avenue, southeast corner of W 31st",
 "garage"
 ],
@@ -56675,7 +58843,7 @@
 [
 [],
 "417-429 West 33rd Street (today lot 53), school and convent of St. Michael's",
-"no game number"
+"a shape of its own: own model"
 ],
 [
 [
@@ -56750,14 +58918,6 @@
 [],
 "417 West 35th Street",
 "no game number"
-],
-[
-[
-3408,
-3407
-],
-"About 419-423 West 35th Street (old lots 23 and 24; house numbers not on the captions)",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -56845,12 +59005,7 @@
 [
 [],
 "464 Tenth Avenue, corner of W 36th (the city list gives 452)",
-"no game number"
-],
-[
-[],
-"462 Tenth Avenue",
-"no game number"
+"garage"
 ],
 [
 [],
@@ -56920,7 +59075,7 @@
 [
 [],
 "450 West 37th Street",
-"no game number"
+"no description"
 ],
 [
 [
@@ -56940,7 +59095,7 @@
 [
 [],
 "485 Ninth Avenue, northwest corner of W 37th (four buildings demolished 2016)",
-"no game number"
+"no description"
 ],
 [
 [],
@@ -56966,13 +59121,6 @@
 ],
 "433-439 West 37th Street",
 "a shape of its own: open ground"
-],
-[
-[
-886
-],
-"441 West 37th Street",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -57003,27 +59151,8 @@
 ],
 [
 [],
-"408 West 39th Street",
-"no game number"
-],
-[
-[],
 "405 West 38th Street",
 "no game number"
-],
-[
-[
-3442
-],
-"515 Ninth Avenue",
-"the map has another building there and no new outline is made yet"
-],
-[
-[
-3442
-],
-"517 Ninth Avenue",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -57050,21 +59179,11 @@
 "a shape of its own: open ground"
 ],
 [
-[],
-"411 West 39th Street",
-"no game number"
-],
-[
 [
 1868
 ],
 "402 West 40th Street",
 "a shape of its own: own model"
-],
-[
-[],
-"404 West 40th Street",
-"no game number"
 ],
 [
 [
@@ -57074,9 +59193,11 @@
 "a shape of its own: own model"
 ],
 [
-[],
+[
+2271
+],
 "408-412 West 40th Street",
-"no game number"
+"a shape of its own: own model"
 ],
 [
 [],
@@ -57106,35 +59227,6 @@
 ],
 "313 West 20th Street",
 "garage"
-],
-[
-[
-1838
-],
-"221 Eighth Avenue",
-"one number for several houses: 745/34"
-],
-[
-[
-1837,
-1838
-],
-"223 Eighth Avenue",
-"one number for several houses: 745/33, 745/35, 745/37"
-],
-[
-[
-1837
-],
-"225-227 Eighth Avenue",
-"one number for several houses: 745/34, 745/37"
-],
-[
-[
-1837
-],
-"229 Eighth Avenue",
-"one number for several houses: 745/34, 745/35"
 ],
 [
 [
@@ -57383,13 +59475,6 @@
 ],
 [
 [
-3529
-],
-"319 West 35th Street",
-"the map has another building there and no new outline is made yet"
-],
-[
-[
 2898
 ],
 "311 West 35th Street",
@@ -57420,20 +59505,6 @@
 ],
 "334-344 West 36th Street",
 "a shape of its own: own model"
-],
-[
-[
-1424
-],
-"468 Ninth Avenue / 371 West 36th Street",
-"the map has another building there and no new outline is made yet"
-],
-[
-[
-1424
-],
-"470 Ninth Avenue",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -57518,7 +59589,7 @@
 [
 [],
 "310-328 West 38th Street",
-"no game number"
+"a shape of its own: own model"
 ],
 [
 [
@@ -57526,20 +59597,6 @@
 ],
 "502-504 Ninth Avenue / 355-359 West 38th Street",
 "a shape of its own: open ground"
-],
-[
-[
-2799
-],
-"506 Ninth Avenue",
-"the map has another building there and no new outline is made yet"
-],
-[
-[
-2799
-],
-"508 Ninth Avenue",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -57554,11 +59611,6 @@
 ],
 "333 West 38th Street",
 "a shape of its own: own model"
-],
-[
-[],
-"585-587 Eighth Avenue",
-"no game number"
 ],
 [
 [
@@ -57601,11 +59653,6 @@
 ],
 "538-542 Ninth Avenue / 360 West 40th Street",
 "storeys 1"
-],
-[
-[],
-"343-345 West 39th Street",
-"no game number"
 ],
 [
 [
@@ -57665,13 +59712,6 @@
 [],
 "330-332 West 40th Street",
 "no game number"
-],
-[
-[
-3927
-],
-"334-340 West 40th Street",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -57743,18 +59783,6 @@
 "a shape of its own: own model"
 ],
 [
-[],
-"236 Eighth Avenue, corner of W 22nd",
-"no game number"
-],
-[
-[
-3865
-],
-"271 West 23rd Street",
-"the map has another building there and no new outline is made yet"
-],
-[
 [
 86
 ],
@@ -57815,7 +59843,7 @@
 [
 [],
 "318 Eighth Avenue (now part of 306)",
-"no game number"
+"garage"
 ],
 [
 [
@@ -57876,7 +59904,7 @@
 [
 [],
 "262-264 Seventh Avenue, corner of W 25th",
-"no game number"
+"storeys 1"
 ],
 [
 [
@@ -57965,11 +59993,6 @@
 ],
 "228-230 West 29th Street",
 "a shape of its own: own model"
-],
-[
-[],
-"238 West 29th Street",
-"no game number"
 ],
 [
 [],
@@ -58110,31 +60133,9 @@
 "storeys 1"
 ],
 [
-[
-455,
-456
-],
-"215-221 West 34th Street",
-"the map has another building there and no new outline is made yet"
-],
-[
 [],
 "213 West 34th Street",
 "storeys 1"
-],
-[
-[
-4128
-],
-"486-488 Eighth Avenue",
-"one number for several houses: 784/1"
-],
-[
-[
-4126
-],
-"251-253 West 34th Street",
-"one number for several houses: 784/12"
 ],
 [
 [
@@ -58142,17 +60143,6 @@
 ],
 "233-235 West 35th Street",
 "storeys 1"
-],
-[
-[
-465,
-466,
-467,
-488,
-489
-],
-"206-240 West 36th Street",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -58201,34 +60191,6 @@
 [],
 "104-110 West 21st Street",
 "no game number"
-],
-[
-[
-4016
-],
-"112 West 21st Street",
-"the map has another building there and no new outline is made yet"
-],
-[
-[
-4015
-],
-"114 West 21st Street",
-"one number for several houses: 796/50, 796/51, 796/52"
-],
-[
-[
-4015
-],
-"116 West 21st Street",
-"one number for several houses: 796/49, 796/51, 796/52"
-],
-[
-[
-4015
-],
-"118 West 21st Street",
-"one number for several houses: 796/49, 796/50, 796/52"
 ],
 [
 [
@@ -58290,36 +60252,10 @@
 ],
 [
 [
-993
-],
-"151 West 21st Street (house number from position, not read; now part of 153)",
-"one number for several houses: 797/13, 797/14, 797/15"
-],
-[
-[
-993
-],
-"149 West 21st Street (house number from position, not read; now part of 153)",
-"one number for several houses: 797/12, 797/13, 797/15"
-],
-[
-[
-187
-],
-"146-148 West 22nd Street",
-"the map has another building there and no new outline is made yet"
-],
-[
-[
 3919
 ],
 "160 West 22nd Street",
 "a shape of its own: open ground"
-],
-[
-[],
-"201-209 Seventh Avenue, corner of W 22nd (tax address 207)",
-"no game number"
 ],
 [
 [
@@ -58350,13 +60286,6 @@
 "no street number"
 ],
 [
-[
-993
-],
-"147 West 21st Street (number from position)",
-"one number for several houses: 797/12, 797/13, 797/14"
-],
-[
 [],
 "129 West 21st Street",
 "no game number"
@@ -58374,13 +60303,6 @@
 ],
 "124-128 West 23rd Street",
 "no description"
-],
-[
-[
-2520
-],
-"130 West 23rd Street",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -58451,18 +60373,6 @@
 ],
 "133-135 West 23rd Street",
 "a shape of its own: own model"
-],
-[
-[
-1626
-],
-"118 West 24th Street",
-"the map has another building there and no new outline is made yet"
-],
-[
-[],
-"122 West 24th Street",
-"no game number"
 ],
 [
 [
@@ -58554,20 +60464,6 @@
 ],
 [
 [
-2937
-],
-"757 Avenue of the Americas",
-"the map has another building there and no new outline is made yet"
-],
-[
-[
-2937
-],
-"759 Avenue of the Americas",
-"the map has another building there and no new outline is made yet"
-],
-[
-[
 549
 ],
 "765-767 Avenue of the Americas",
@@ -58586,20 +60482,6 @@
 ],
 "771-773 Avenue of the Americas, corner of W 26th Street",
 "storeys 1"
-],
-[
-[
-2149
-],
-"128 West 26th Street",
-"the map has another building there and no new outline is made yet"
-],
-[
-[
-432
-],
-"152-158 West 26th Street",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -58622,14 +60504,6 @@
 ],
 "121-125 West 26th Street",
 "a shape of its own: open ground"
-],
-[
-[
-816,
-817
-],
-"777-781 Avenue of the Americas",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -58668,17 +60542,10 @@
 ],
 [
 [
-3810
-],
-"112 West 28th Street",
-"the map has another building there and no new outline is made yet"
-],
-[
-[
 288
 ],
-"116 West 28th Street",
-"one number for several houses: 803/49"
+"114 West 28th Street",
+"the map has another building there and no new outline is made yet"
 ],
 [
 [
@@ -58762,7 +60629,7 @@
 [
 [],
 "110 West 31st Street (old lot 49, today part of 855 Sixth Avenue)",
-"no game number"
+"garage"
 ],
 [
 [
@@ -58817,21 +60684,11 @@
 "a shape of its own: own model"
 ],
 [
-[],
-"129-131 West 31st Street (lot later joined to the church lot)",
-"no game number"
-],
-[
 [
 5157
 ],
 "109-111 West 31st Street (lot later part of 1-807-7502)",
 "a shape of its own: open ground"
-],
-[
-[],
-"128 West 32nd Street (lot now under 132 West 32nd)",
-"no game number"
 ],
 [
 [
@@ -58975,11 +60832,6 @@
 ],
 "1420-1422 Broadway",
 "no description"
-],
-[
-[],
-"800-802 Sixth Avenue",
-"no game number"
 ],
 [
 [

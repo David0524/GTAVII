@@ -105,14 +105,53 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920320,
+   "new": true,
+   "replaces": [],
+   "lot": "763/12",
+   "name": null,
+   "address": "343-345 West 39th Street",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "the gap between the two known neighbors",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -1082.9,
+       -1340
+      ],
+      [
+       -1073.3,
+       -1340
+      ],
+      [
+       -1073.3,
+       -1316.3
+      ],
+      [
+       -1082.9,
+       -1316.3
+      ],
+      [
+       -1082.9,
+       -1340
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
-  {
-   "address": "343-345 West 39th Street",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
   {
    "building": 1828,
    "address": "341 West 39th Street",
@@ -132,13 +171,6 @@
    "building": 2092,
    "address": "326 West 40th Street",
    "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
-  },
-  {
-   "address": "334-340 West 40th Street",
-   "building": [
-    3927
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
   }
  ]
 }

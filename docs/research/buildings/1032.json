@@ -220,7 +220,7 @@
    "1974": "1-1032-54",
    "today": "1-1032-54"
   },
-  "gameId": null,
+  "gameId": 1754,
   "address": "338-346 West 42nd Street",
   "name": null,
   "built": "1951 (city tax record)",
@@ -249,7 +249,7 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "not compared",
-  "verdictWhy": null,
+  "verdictWhy": "Map number 1754 found by position on December 31, 2026 (19.9 m, box (-1080.4, -1050.6, -1533.5, -1473.2)). ",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
@@ -340,7 +340,7 @@
    "1974": "1-1032-101",
    "today": "1-1032-101"
   },
-  "gameId": null,
+  "gameId": 1025,
   "address": "355 West 41st Street",
   "name": null,
   "built": null,
@@ -369,7 +369,7 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "not compared",
-  "verdictWhy": null,
+  "verdictWhy": "Map number 1025 found by position on December 31, 2026 (17.0 m, box (-1118.8, -1110.9, -1503.3, -1473.0)). ",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
@@ -465,7 +465,7 @@
    "1974": "1-1032-5",
    "today": "1-1032-5"
   },
-  "gameId": null,
+  "gameId": 2368,
   "address": "353 West 41st Street",
   "name": null,
   "built": "not known",
@@ -494,7 +494,7 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "not compared",
-  "verdictWhy": "The map number was not matched: compare by position with 2368.",
+  "verdictWhy": "Map number 2368 found by position on December 31, 2026 (32.7 m, box (-1111.0, -1095.4, -1487.8, -1473.0)). The map number was not matched: compare by position with 2368.",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."

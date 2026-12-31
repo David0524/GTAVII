@@ -158,7 +158,9 @@
   "verdict": "not compared"
  },
  "54": {
-  "ids": [],
+  "ids": [
+   1754
+  ],
   "record": "1032",
   "address": "338-346 West 42nd Street",
   "covers": null,
@@ -255,7 +257,9 @@
   "verdict": "not compared"
  },
  "101": {
-  "ids": [],
+  "ids": [
+   1025
+  ],
   "record": "1032",
   "address": "355 West 41st Street",
   "covers": null,
@@ -395,7 +399,9 @@
   "truckDoors": 1
  },
  "5": {
-  "ids": [],
+  "ids": [
+   2368
+  ],
   "record": "1032",
   "address": "353 West 41st Street",
   "covers": null,

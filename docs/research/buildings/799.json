@@ -603,7 +603,7 @@
    "1974": "1-799-51",
    "today": "1-799-46"
   },
-  "gameId": "1626, part",
+  "gameId": 2588,
   "address": "118 West 24th Street",
   "name": null,
   "built": "not known",
@@ -631,8 +631,8 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [],
-  "verdict": "wrong building",
-  "verdictWhy": "The map has only a low part of 4.7 m on this ground.",
+  "verdict": "not compared",
+  "verdictWhy": "Map number 2588 found by position on December 31, 2026 (21.9 m, box (-425.2, -412.3, -106.7, -92.6)). The map has only a low part of 4.7 m on this ground.",
   "grade": 1,
   "visibility": 0.009,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
@@ -642,7 +642,7 @@
    "1974": "1-799-53",
    "today": "1-799-46"
   },
-  "gameId": null,
+  "gameId": 1671,
   "address": "122 West 24th Street",
   "name": null,
   "built": "not known",
@@ -671,7 +671,7 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "not compared",
-  "verdictWhy": "The hotel of 2001 covers this ground today. Which map building stands here was not settled; compare by position.",
+  "verdictWhy": "Map number 1671 found by position on December 31, 2026 (19.8 m, box (-438.2, -427.2, -106.7, -90.1)). The hotel of 2001 covers this ground today. Which map building stands here was not settled; compare by position.",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."

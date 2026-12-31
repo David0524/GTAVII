@@ -618,17 +618,11 @@
  },
  "51": {
   "ids": [
-   1626
+   2588
   ],
   "record": "799",
   "address": "118 West 24th Street",
-  "covers": {
-   "sharedWith": [
-    "799/46"
-   ],
-   "from": null,
-   "to": null
-  },
+  "covers": null,
   "kind": "house",
   "storeys": 4,
   "height": null,
@@ -666,10 +660,12 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "not compared"
  },
  "53": {
-  "ids": [],
+  "ids": [
+   1671
+  ],
   "record": "799",
   "address": "122 West 24th Street",
   "covers": null,
@@ -866,13 +862,7 @@
   ],
   "record": "799",
   "address": "108-110 West 24th Street",
-  "covers": {
-   "sharedWith": [
-    "799/51"
-   ],
-   "from": null,
-   "to": null
-  },
+  "covers": null,
   "kind": "open ground",
   "storeys": null,
   "height": null,

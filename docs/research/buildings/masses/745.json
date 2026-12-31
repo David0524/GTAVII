@@ -1,22 +1,192 @@
 {
  "note": "Block 745: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/745.json",
- "buildings": [],
- "open": [
+ "buildings": [
   {
-   "address": "221 Eighth Avenue",
-   "building": [
+   "building": 920310,
+   "new": true,
+   "replaces": [
     1838
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "lot": "745/33",
+   "name": null,
+   "address": "221 Eighth Avenue",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -920.6,
+       107.5
+      ],
+      [
+       -891.7,
+       107.5
+      ],
+      [
+       -891.7,
+       114.3
+      ],
+      [
+       -920.6,
+       114.3
+      ],
+      [
+       -920.6,
+       107.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
   },
   {
-   "address": "223 Eighth Avenue",
-   "building": [
+   "building": 920311,
+   "new": true,
+   "replaces": [
     1837,
     1838
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "lot": "745/34",
+   "name": null,
+   "address": "223 Eighth Avenue",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -920.6,
+       100.6
+      ],
+      [
+       -891.7,
+       100.6
+      ],
+      [
+       -891.7,
+       107.5
+      ],
+      [
+       -920.6,
+       107.5
+      ],
+      [
+       -920.6,
+       100.6
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920312,
+   "new": true,
+   "replaces": [
+    1837
+   ],
+   "lot": "745/35",
+   "name": null,
+   "address": "225-227 Eighth Avenue",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -920.6,
+       86.9
+      ],
+      [
+       -891.7,
+       86.9
+      ],
+      [
+       -891.7,
+       100.6
+      ],
+      [
+       -920.6,
+       100.6
+      ],
+      [
+       -920.6,
+       86.9
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920313,
+   "new": true,
+   "replaces": [
+    1837
+   ],
+   "lot": "745/37",
+   "name": null,
+   "address": "229 Eighth Avenue",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -920.6,
+       80.1
+      ],
+      [
+       -891.7,
+       80.1
+      ],
+      [
+       -891.7,
+       86.9
+      ],
+      [
+       -920.6,
+       86.9
+      ],
+      [
+       -920.6,
+       80.1
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
- ]
+ ],
+ "open": []
 }

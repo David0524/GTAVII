@@ -545,7 +545,9 @@
   "verdict": "wrong front"
  },
  "27": {
-  "ids": [],
+  "ids": [
+   2726
+  ],
   "record": "737",
   "address": "411 West 39th Street",
   "covers": null,
@@ -640,7 +642,9 @@
   "verdict": "wrong front"
  },
  "41": {
-  "ids": [],
+  "ids": [
+   2246
+  ],
   "record": "737",
   "address": "404 West 40th Street",
   "covers": null,
@@ -735,7 +739,9 @@
   "verdict": "wrong front"
  },
  "43": {
-  "ids": [],
+  "ids": [
+   2271
+  ],
   "record": "737",
   "address": "408-412 West 40th Street",
   "covers": null,

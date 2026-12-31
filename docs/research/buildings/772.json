@@ -792,7 +792,7 @@
    "1974": "1-772-1",
    "today": "1-772-1"
   },
-  "gameId": null,
+  "gameId": 3061,
   "address": "236 Eighth Avenue, corner of W 22nd",
   "name": null,
   "built": "1901 (city tax record, not checked)",
@@ -822,7 +822,7 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "not compared",
-  "verdictWhy": "The map number of this house was not matched; compare by position.",
+  "verdictWhy": "Map number 3061 found by position on December 31, 2026 (13.3 m, box (-861.3, -835.9, 25.0, 44.5)). The map number of this house was not matched; compare by position.",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",

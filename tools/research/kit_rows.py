@@ -3,6 +3,7 @@
   python3 tools/research/kit_rows.py [all]       writes docs/research/buildings/kit/rows.json: {rows, left}; 'all': also houses that are drawn
 Same fields and words as there; besides: side (W or E), window, second, ground, height, color, shade, grades, record. Nothing is filled in: a field that is not known is left out and its name stands in `blank`; the front tool fills it from TYPICAL_FRONTS.md and marks it as a guess (agreed with exteriors 1, December 31, 2026).
 Where masses/<block>.json has an outline of its own for the house, `id` is that new number, `was` the old one, and `outline` says ready or not ready.
+`ids` after a new `id`: the front is several equal houses, one number each.
 Where one old number still stands for several houses, `part` gives the house's share of the front, from/to between 0 and 1 from the west (streets) or south (avenues) end,
 worked out from the count of house numbers: an assumption (`part` stands in `blank` too), never a measurement.
 `second` names the second floor's kind where it differs; `note` says what a row cannot draw."""
@@ -27,9 +28,14 @@ def place(a):
 MASS = {}
 for f in glob.glob('docs/research/buildings/masses/[0-9]*.json'):
     for x in json.load(open(f)).get('buildings', []): MASS.setdefault(str(x.get('lot')), []).append(x)
+BLOCK = {}
+for l, v in MASS.items(): BLOCK.setdefault(l.split('/')[0], []).extend(v)
+TOP = {x['building']: x['top'] for f in glob.glob('docs/research/buildings/masses/heights*.json') for x in json.load(open(f)).get('buildings', []) if 'top' in x}  # same ground, other height
 def mass(b, k, a):
-    m = MASS.get(b + '/' + k.split('#')[0], []); p = place(a)
-    if '#' in k: m = [x for x in m if p and (place(x['address'] or '') or (0,))[0] == p[0]]
+    l = b + '/' + re.split(r'#| \(', k)[0]; m = MASS.get(l, []); p = place(a)
+    if '#' in k or '(' in k or len(m) > 1: m = [x for x in m if p and (place(x['address'] or '') or (0,))[0] == p[0]]
+    if not m: m = [x for x in BLOCK.get(b, []) if (x['address'] or '').split(', house ')[0] == a]
+    if len(m) > 1 and all(', house ' in x['address'] for x in m): return dict(m[0], houses=[x['building'] for x in m])
     return m[0] if len(m) == 1 else None
 KIT = {os.path.basename(f)[:-5]: json.load(open(f)) for f in sorted(glob.glob(K + '[0-9]*.json'))}
 def part(b, k, r):
@@ -53,13 +59,14 @@ for b, J in KIT.items():
         elif not r['storeys'] or r['storeys'] < 2: bad = f"storeys {r['storeys']}"
         elif r['ground'] == 'garage door' or r['window'] == 'deck' or re.search(r'\bgarage\b|parking', (r['front'] or '').lower()[:90]): bad = 'garage'
         elif r['covers'] and not x and not pt: bad = 'one number for several houses: ' + ', '.join(r['covers']['sharedWith'][:3])
-        elif r['verdict'] in ('missing', 'wrong building') and not x: bad = 'the map has another building there and no new outline is made yet'
+        elif r['verdict'] in ('missing', 'wrong building') and not x and not any(i in TOP for i in r['ids']): bad = 'the map has another building there and no new outline is made yet'
         if bad: left.append([r['ids'], a, bad]); continue
         g = []; w = wall(r)
         if w in (None, 'brick', 'stone'): g.append('wall')
         o = dict(id=x['building'] if x else r['ids'][0], address=a.split(',')[0], street=p[3], side=p[2][0] if p[2] else None, ave=p[4], no=p[0], storeys=r['storeys'], wall=w, conf=r['grade'])
         if x and r['ids'] != [x['building']]: o['was'] = r['ids'] or None; o['outline'] = 'ready' if x.get('ready') else 'not ready'
         elif len(r['ids']) > 1: o['ids'] = r['ids']
+        if x and x.get('houses'): o['ids'] = x['houses']
         if pt: o['part'] = {'from': pt[0], 'to': pt[1]}; g.append('part')
         if r['bays']: o['bays'] = r['bays']
         else: g.append('bays')
@@ -78,6 +85,7 @@ for b, J in KIT.items():
         if r['ground'] is None: g.append('ground')
         for q in ('window', 'windowSome', 'second', 'ground', 'height', 'color', 'shade', 'sideWall', 'stepsBack', 'setback', 'steps'):
             if r.get(q): o[q] = r[q]
+        if not x and r['ids'][0] in TOP: o['height'] = TOP[r['ids'][0]]
         o['shaped'] = True if r['crown'] == 'shaped parapet' else None; o = {a_: b_ for a_, b_ in o.items() if b_ is not None}
         o['material'] = r['wall']; o['grades'] = r['grades']; o['record'] = b + '/' + k; o['words'] = r['front']
         n = [w_ for w_, p_ in [('turret or dome', r'turret|dome|cupola'), ('a middle part that rises higher', r'(?:central|middle)[^.;]{0,30}(?:rais|ris|taller|higher)|pavilion'), ('sculpture', r'statue|sculpt|figures|carved head'), ('mural or big painted sign', r'mural|painted sign')] if re.search(p_, (r['front'] or '').lower())]

@@ -147,6 +147,142 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920317,
+   "new": true,
+   "replaces": [
+    2799
+   ],
+   "lot": "762/3",
+   "name": null,
+   "address": "506 Ninth Avenue",
+   "built": null,
+   "storeys": 5,
+   "confidence": "B",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -1140.8,
+       -1260.2
+      ],
+      [
+       -1110,
+       -1260.2
+      ],
+      [
+       -1110,
+       -1252.6
+      ],
+      [
+       -1140.8,
+       -1252.6
+      ],
+      [
+       -1140.8,
+       -1260.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920318,
+   "new": true,
+   "replaces": [
+    2799
+   ],
+   "lot": "762/4",
+   "name": null,
+   "address": "508 Ninth Avenue",
+   "built": null,
+   "storeys": 6,
+   "confidence": "B",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22,
+     "ring": [
+      [
+       -1140.8,
+       -1267.8
+      ],
+      [
+       -1110,
+       -1267.8
+      ],
+      [
+       -1110,
+       -1260.2
+      ],
+      [
+       -1140.8,
+       -1260.2
+      ],
+      [
+       -1140.8,
+       -1267.8
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920319,
+   "new": true,
+   "replaces": [],
+   "lot": "762/38",
+   "name": null,
+   "address": "585-587 Eighth Avenue",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "the gap between the two known neighbors",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -910,
+       -1283.1
+      ],
+      [
+       -897,
+       -1283.1
+      ],
+      [
+       -897,
+       -1267.5
+      ],
+      [
+       -910,
+       -1267.5
+      ],
+      [
+       -910,
+       -1283.1
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
@@ -154,25 +290,6 @@
    "building": 268,
    "address": "502-504 Ninth Avenue / 355-359 West 38th Street",
    "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
-  },
-  {
-   "address": "506 Ninth Avenue",
-   "building": [
-    2799
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "508 Ninth Avenue",
-   "building": [
-    2799
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "585-587 Eighth Avenue",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
   },
   {
    "address": "330-336 West 39th Street",

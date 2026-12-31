@@ -701,13 +701,51 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920342,
+   "new": true,
+   "replaces": [],
+   "lot": "1017/7",
+   "name": null,
+   "address": "253-257 West 45th Street",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "the gap between the two known neighbors",
+   "heightFrom": "seven parking decks x 3 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22,
+     "ring": [
+      [
+       -822.3,
+       -1833.6
+      ],
+      [
+       -807.5,
+       -1833.6
+      ],
+      [
+       -807.5,
+       -1803.2
+      ],
+      [
+       -822.3,
+       -1803.2
+      ],
+      [
+       -822.3,
+       -1833.6
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
- "open": [
-  {
-   "address": "253-257 West 45th Street",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
-  }
- ]
+ "open": []
 }

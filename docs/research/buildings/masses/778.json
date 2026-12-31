@@ -595,15 +595,53 @@
     }
    ],
    "ready": true
-  }
- ],
- "open": [
+  },
   {
+   "building": 920322,
+   "new": true,
+   "replaces": [],
+   "lot": "778/57",
+   "name": null,
    "address": "238 West 29th Street",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -770.9,
+       -499.4
+      ],
+      [
+       -763.4,
+       -499.4
+      ],
+      [
+       -763.4,
+       -484
+      ],
+      [
+       -770.9,
+       -484
+      ],
+      [
+       -770.9,
+       -499.4
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
+ "open": [],
  "carParks": [
   {
    "replaces": [

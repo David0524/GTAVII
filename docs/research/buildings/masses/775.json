@@ -325,14 +325,97 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920321,
+   "new": true,
+   "replaces": [],
+   "lot": "775/80",
+   "name": null,
+   "address": "318 Eighth Avenue (now part of 306)",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -862.8,
+       -258.5
+      ],
+      [
+       -843.9,
+       -258.5
+      ],
+      [
+       -843.9,
+       -251
+      ],
+      [
+       -862.8,
+       -251
+      ],
+      [
+       -862.8,
+       -258.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920348,
+   "new": true,
+   "replaces": [],
+   "lot": "775/36",
+   "name": null,
+   "address": "262-264 Seventh Avenue, corner of W 25th",
+   "built": null,
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "one tall shop floor: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 5,
+     "ring": [
+      [
+       -649.7,
+       -219.2
+      ],
+      [
+       -618.8,
+       -219.2
+      ],
+      [
+       -618.8,
+       -204
+      ],
+      [
+       -649.7,
+       -204
+      ],
+      [
+       -649.7,
+       -219.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
-  {
-   "address": "318 Eighth Avenue (now part of 306)",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
   {
    "address": "West 25th Street near Eighth Avenue, old lot 5 (now part of 261)",
    "building": [
@@ -358,11 +441,6 @@
    "building": 595,
    "address": "220 West 26th Street",
    "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
-  },
-  {
-   "address": "262-264 Seventh Avenue, corner of W 25th",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
   }
  ]
 }

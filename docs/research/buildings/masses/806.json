@@ -472,6 +472,50 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920349,
+   "new": true,
+   "replaces": [],
+   "lot": "806/49",
+   "name": null,
+   "address": "110 West 31st Street (old lot 49, today part of 855 Sixth Avenue)",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -395.5,
+       -657.2
+      ],
+      [
+       -388,
+       -657.2
+      ],
+      [
+       -388,
+       -640
+      ],
+      [
+       -395.5,
+       -640
+      ],
+      [
+       -395.5,
+       -657.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [

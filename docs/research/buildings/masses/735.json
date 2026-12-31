@@ -362,14 +362,53 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920307,
+   "new": true,
+   "replaces": [],
+   "lot": "735/31",
+   "name": null,
+   "address": "485 Ninth Avenue, northwest corner of W 37th (four buildings demolished 2016)",
+   "built": null,
+   "storeys": null,
+   "confidence": "D",
+   "outlineFrom": "the ground between the known northern buildings and the corner of W 37th, as wide as they are; three houses of equal width: assumed",
+   "heightFrom": "city footprint record",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.8,
+     "ring": [
+      [
+       -1190,
+       -1181.3
+      ],
+      [
+       -1170.2,
+       -1181.3
+      ],
+      [
+       -1170.2,
+       -1158.9
+      ],
+      [
+       -1190,
+       -1158.9
+      ],
+      [
+       -1190,
+       -1181.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
-  {
-   "address": "485 Ninth Avenue, northwest corner of W 37th (four buildings demolished 2016)",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
   {
    "address": "About 431 West 37th Street",
    "building": [
@@ -386,13 +425,6 @@
    "building": 3969,
    "address": "433-439 West 37th Street",
    "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
-  },
-  {
-   "address": "441 West 37th Street",
-   "building": [
-    886
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
   },
   {
    "address": "453 West 37th Street",

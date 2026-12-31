@@ -71,6 +71,56 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920316,
+   "new": true,
+   "replaces": [
+    3923,
+    3924,
+    3925,
+    3926
+   ],
+   "lot": "761/43",
+   "name": null,
+   "address": "310-328 West 38th Street",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "from the known neighbor at 306 to the known one at 330: the numbers 310 to 328 fill it",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -1025.8,
+       -1219.1
+      ],
+      [
+       -950.0,
+       -1219.1
+      ],
+      [
+       -950.0,
+       -1189.2
+      ],
+      [
+       -1025.8,
+       -1189.2
+      ],
+      [
+       -1025.8,
+       -1219.1
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "3923 and 3924 run through to W 37th; their southern halves (z -1189 to -1159) need their own answer"
   }
  ],
  "open": [
@@ -83,11 +133,6 @@
    "building": 3922,
    "address": "331-339 West 37th Street",
    "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
-  },
-  {
-   "address": "310-328 West 38th Street",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
   }
  ]
 }

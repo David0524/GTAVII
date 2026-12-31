@@ -48,7 +48,9 @@
   "verdict": "wrong front"
  },
  "40": {
-  "ids": [],
+  "ids": [
+   1405
+  ],
   "record": "736",
   "address": "408 West 39th Street",
   "covers": null,

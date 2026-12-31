@@ -1,23 +1,63 @@
 {
  "note": "Block 785: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/785.json",
- "buildings": [],
- "open": [
+ "buildings": [
   {
-   "address": "233-235 West 35th Street",
-   "building": [
-    3812
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "206-240 West 36th Street",
-   "building": [
+   "building": 920323,
+   "new": true,
+   "replaces": [
     465,
     466,
     467,
     488,
     489
+   ],
+   "lot": "785/49",
+   "name": null,
+   "address": "206-240 West 36th Street",
+   "built": null,
+   "storeys": 12,
+   "confidence": "C",
+   "outlineFrom": "the whole lot in the 1980s photo: the ground of the five drawn houses and the gap between them",
+   "heightFrom": "12 stories; telephone buildings have tall floors: about 4 m each and 1 m, assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 49,
+     "ring": [
+      [
+       -755.6,
+       -1062.2
+      ],
+      [
+       -651.2,
+       -1062.2
+      ],
+      [
+       -651.2,
+       -1032.3
+      ],
+      [
+       -755.6,
+       -1032.3
+      ],
+      [
+       -755.6,
+       -1062.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "address": "233-235 West 35th Street",
+   "building": [
+    3812
    ],
    "why": "no single outline in the city records for this house; place it by its house number"
   }

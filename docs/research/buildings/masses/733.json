@@ -53,17 +53,145 @@
     }
    ],
    "ready": true
-  }
- ],
- "open": [
+  },
   {
-   "address": "About 419-423 West 35th Street (old lots 23 and 24; house numbers not on the captions)",
-   "building": [
+   "building": 920303,
+   "new": true,
+   "replaces": [
     3408,
     3407
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "lot": "733/23",
+   "name": null,
+   "address": "About 419-423 West 35th Street (old lots 23 and 24; house numbers not on the captions)",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -1261.3,
+       -1031.3
+      ],
+      [
+       -1238.4,
+       -1031.3
+      ],
+      [
+       -1238.4,
+       -1001.7
+      ],
+      [
+       -1261.3,
+       -1001.7
+      ],
+      [
+       -1261.3,
+       -1031.3
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "the ground of 3408 and 3407 east of it (x -1238 to -1208) was car park in the 1980s and becomes empty: not proven for 1974"
   },
+  {
+   "building": 920304,
+   "new": true,
+   "replaces": [],
+   "lot": "733/67",
+   "name": null,
+   "address": "464 Tenth Avenue, corner of W 36th (the city list gives 452)",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -1414.4,
+       -1062.2
+      ],
+      [
+       -1384.7,
+       -1062.2
+      ],
+      [
+       -1384.7,
+       -1054.6
+      ],
+      [
+       -1414.4,
+       -1054.6
+      ],
+      [
+       -1414.4,
+       -1062.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920305,
+   "new": true,
+   "replaces": [],
+   "lot": "733/68",
+   "name": null,
+   "address": "462 Tenth Avenue",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -1414.4,
+       -1054.6
+      ],
+      [
+       -1390,
+       -1054.6
+      ],
+      [
+       -1390,
+       -1047.0
+      ],
+      [
+       -1414.4,
+       -1047.0
+      ],
+      [
+       -1414.4,
+       -1054.6
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
   {
    "building": 3406,
    "address": "West 36th Street, south side, corner of the Dyer Avenue tunnel approach (old lot 47)",
@@ -98,16 +226,6 @@
    "building": 198,
    "address": "442 West 36th Street",
    "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
-  },
-  {
-   "address": "464 Tenth Avenue, corner of W 36th (the city list gives 452)",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "462 Tenth Avenue",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
   }
  ]
 }

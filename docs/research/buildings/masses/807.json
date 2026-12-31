@@ -285,6 +285,97 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920334,
+   "new": true,
+   "replaces": [
+    3434
+   ],
+   "lot": "807/24",
+   "name": null,
+   "address": "129-131 West 31st Street (lot later joined to the church lot)",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 25.5,
+     "ring": [
+      [
+       -460.1,
+       -697.6
+      ],
+      [
+       -444.8,
+       -697.6
+      ],
+      [
+       -444.8,
+       -674.8
+      ],
+      [
+       -460.1,
+       -674.8
+      ],
+      [
+       -460.1,
+       -697.6
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "the rest of 3434 (125-127, two stories) must stay, cut to x -444.8 to -429.5"
+  },
+  {
+   "building": 920335,
+   "new": true,
+   "replaces": [],
+   "lot": "807/57",
+   "name": null,
+   "address": "128 West 32nd Street (lot now under 132 West 32nd)",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -445.3,
+       -735.8
+      ],
+      [
+       -438.5,
+       -735.8
+      ],
+      [
+       -438.5,
+       -714
+      ],
+      [
+       -445.3,
+       -714
+      ],
+      [
+       -445.3,
+       -735.8
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
@@ -292,11 +383,6 @@
    "building": 5157,
    "address": "109-111 West 31st Street (lot later part of 1-807-7502)",
    "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
-  },
-  {
-   "address": "128 West 32nd Street (lot now under 132 West 32nd)",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
   }
  ]
 }

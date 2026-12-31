@@ -344,17 +344,103 @@
     }
    ],
    "ready": true
-  }
- ],
- "open": [
+  },
   {
-   "address": "306-320 West 44th Street",
-   "building": [
+   "building": 920343,
+   "new": true,
+   "replaces": [
+    2874,
+    2875
+   ],
+   "lot": "1034/36",
+   "name": null,
+   "address": "699 Eighth Avenue, southwest corner of W 44th",
+   "built": null,
+   "storeys": 4,
+   "confidence": "A",
+   "outlineFrom": "what is left of the old building's ground beside 693-697",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -928.8,
+       -1705.2
+      ],
+      [
+       -897.8,
+       -1705.2
+      ],
+      [
+       -897.8,
+       -1697.4
+      ],
+      [
+       -928.8,
+       -1697.4
+      ],
+      [
+       -928.8,
+       -1705.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920344,
+   "new": true,
+   "replaces": [
     2872,
     2873
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
+   "lot": "1034/37",
+   "name": null,
+   "address": "306-320 West 44th Street",
+   "built": null,
+   "storeys": 10,
+   "confidence": "C",
+   "outlineFrom": "the ground of both drawn houses, which fits the numbers 306 to 320",
+   "heightFrom": "record",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 30.5,
+     "ring": [
+      [
+       -982.1,
+       -1705.3
+      ],
+      [
+       -928.9,
+       -1705.3
+      ],
+      [
+       -928.9,
+       -1674.8
+      ],
+      [
+       -982.1,
+       -1674.8
+      ],
+      [
+       -982.1,
+       -1705.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
   {
    "building": 392,
    "address": "324 West 44th Street",

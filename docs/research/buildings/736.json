@@ -57,7 +57,7 @@
    "1974": "1-736-40",
    "today": "1-736-40"
   },
-  "gameId": null,
+  "gameId": 1405,
   "address": "408 West 39th Street",
   "name": null,
   "built": 1890,
@@ -97,7 +97,7 @@
   "confidence": "C",
   "openQuestions": [],
   "verdict": "not compared",
-  "verdictWhy": "No spec for this lot in the game data.",
+  "verdictWhy": "Map number 1405 found by position on December 31, 2026 (15.6 m, box (-1217.0, -1209.0, -1297.8, -1270.9)). No spec for this lot in the game data.",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."

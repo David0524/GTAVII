@@ -1,36 +1,150 @@
 {
  "note": "Block 796: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/796.json",
- "buildings": [],
- "open": [
+ "buildings": [
   {
-   "address": "112 West 21st Street",
-   "building": [
-    4016
+   "building": 920324,
+   "new": true,
+   "replaces": [
+    4015
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
+   "lot": "796/49",
+   "name": null,
    "address": "114 West 21st Street",
-   "building": [
-    4015
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -408.2,
+       141.4
+      ],
+      [
+       -400.6,
+       141.4
+      ],
+      [
+       -400.6,
+       168.9
+      ],
+      [
+       -408.2,
+       168.9
+      ],
+      [
+       -408.2,
+       141.4
+      ]
+     ]
+    }
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "ready": false,
+   "notReadyBecause": "goes in together with 920326, see there"
   },
   {
+   "building": 920325,
+   "new": true,
+   "replaces": [
+    4015
+   ],
+   "lot": "796/50",
+   "name": null,
    "address": "116 West 21st Street",
-   "building": [
-    4015
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -415.8,
+       141.4
+      ],
+      [
+       -408.2,
+       141.4
+      ],
+      [
+       -408.2,
+       168.9
+      ],
+      [
+       -415.8,
+       168.9
+      ],
+      [
+       -415.8,
+       141.4
+      ]
+     ]
+    }
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "ready": false,
+   "notReadyBecause": "goes in together with 920326, see there"
   },
   {
-   "address": "118 West 21st Street",
-   "building": [
+   "building": 920326,
+   "new": true,
+   "replaces": [
     4015
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
+   "lot": "796/51",
+   "name": null,
+   "address": "118 West 21st Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the old building's ground divided between the houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -423.4,
+       141.4
+      ],
+      [
+       -415.8,
+       141.4
+      ],
+      [
+       -415.8,
+       168.9
+      ],
+      [
+       -423.4,
+       168.9
+      ],
+      [
+       -423.4,
+       141.4
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "the rest of 4015 (x -431 to -423, No. 120) was open in the 1980s photo; not proven for 1974"
+  }
+ ],
+ "open": [
   {
    "building": 4014,
    "address": "120 West 21st Street",

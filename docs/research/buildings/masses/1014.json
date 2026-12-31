@@ -706,6 +706,145 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920339,
+   "new": true,
+   "replaces": [
+    3848,
+    3847
+   ],
+   "lot": "1014/58",
+   "name": null,
+   "address": "about 264-268 West 43rd Street",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -825.5,
+       -1626
+      ],
+      [
+       -814.3,
+       -1626
+      ],
+      [
+       -814.3,
+       -1594.6
+      ],
+      [
+       -825.5,
+       -1594.6
+      ],
+      [
+       -825.5,
+       -1626
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920340,
+   "new": true,
+   "replaces": [
+    3847
+   ],
+   "lot": "1014/59",
+   "name": null,
+   "address": "about 270 West 43rd Street",
+   "built": null,
+   "storeys": null,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "low; about one tall floor: assumed 5 m",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 5,
+     "ring": [
+      [
+       -829.2,
+       -1626
+      ],
+      [
+       -825.5,
+       -1626
+      ],
+      [
+       -825.5,
+       -1594.6
+      ],
+      [
+       -829.2,
+       -1594.6
+      ],
+      [
+       -829.2,
+       -1626
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920341,
+   "new": true,
+   "replaces": [
+    3847
+   ],
+   "lot": "1014/60",
+   "name": null,
+   "address": "about 274 West 43rd Street",
+   "built": null,
+   "storeys": null,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "low; about one tall floor: assumed 5 m",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 5,
+     "ring": [
+      [
+       -836.6,
+       -1626
+      ],
+      [
+       -829.2,
+       -1626
+      ],
+      [
+       -829.2,
+       -1594.6
+      ],
+      [
+       -836.6,
+       -1594.6
+      ],
+      [
+       -836.6,
+       -1626
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [

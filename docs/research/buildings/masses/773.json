@@ -257,13 +257,5 @@
    "ready": true
   }
  ],
- "open": [
-  {
-   "address": "271 West 23rd Street",
-   "building": [
-    3865
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  }
- ]
+ "open": []
 }

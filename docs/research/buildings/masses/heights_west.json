@@ -47,24 +47,6 @@
    "certainty": "assumed"
   },
   {
-   "building": 1837,
-   "address": "225-227 Eighth Avenue",
-   "block": "745",
-   "now": 4.7,
-   "storeys": 3,
-   "top": 11.5,
-   "certainty": "assumed"
-  },
-  {
-   "building": 1837,
-   "address": "229 Eighth Avenue",
-   "block": "745",
-   "now": 4.7,
-   "storeys": 3,
-   "top": 11.5,
-   "certainty": "assumed"
-  },
-  {
    "building": 390,
    "address": "333 West 38th Street",
    "block": "762",
@@ -378,6 +360,135 @@
    "storeys": "4",
    "top": 12.6,
    "certainty": "one line with 452 to 456 in the photo"
+  },
+  {
+   "building": 886,
+   "address": "441 West 37th Street",
+   "block": "735",
+   "now": 50.2,
+   "storeys": 2,
+   "top": 8.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 3529,
+   "address": "319 West 35th Street",
+   "block": "759",
+   "now": 75.9,
+   "storeys": 5,
+   "top": 18.5,
+   "certainty": "assumed"
+  },
+  {
+   "building": 3927,
+   "address": "334-340 West 40th Street",
+   "block": "763",
+   "now": 32.7,
+   "storeys": 2,
+   "top": 8.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 3865,
+   "address": "271 West 23rd Street",
+   "block": "773",
+   "now": 18.7,
+   "storeys": 4,
+   "top": 15.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 4016,
+   "address": "112 West 21st Street",
+   "block": "796",
+   "now": 8.2,
+   "storeys": 5,
+   "top": 18.5,
+   "certainty": "assumed"
+  },
+  {
+   "building": 187,
+   "address": "146-148 West 22nd Street",
+   "block": "797",
+   "now": 22.2,
+   "storeys": 2,
+   "top": 8.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 2520,
+   "address": "130 West 23rd Street",
+   "block": "798",
+   "now": 18.7,
+   "storeys": 4,
+   "top": 14.4,
+   "certainty": "assumed"
+  },
+  {
+   "building": 2149,
+   "address": "128 West 26th Street",
+   "block": "801",
+   "now": 8.2,
+   "storeys": 5,
+   "top": 17.7,
+   "certainty": "assumed"
+  },
+  {
+   "building": 432,
+   "address": "152-158 West 26th Street",
+   "block": "801",
+   "now": 15.2,
+   "storeys": 3,
+   "top": 11,
+   "certainty": "assumed"
+  },
+  {
+   "building": 173,
+   "address": "416-418 West 42nd Street",
+   "block": "1051",
+   "now": 15.2,
+   "storeys": 2,
+   "top": 8.5,
+   "certainty": "assumed"
+  },
+  {
+   "building": 182,
+   "address": "440-442 West 42nd Street",
+   "block": "1051",
+   "now": 29.2,
+   "storeys": 4,
+   "top": 12,
+   "certainty": "assumed"
+  },
+  {
+   "building": 2368,
+   "address": "353 West 41st Street",
+   "block": "1032",
+   "now": 32.7,
+   "storeys": 5,
+   "top": 18.5,
+   "certainty": "assumed",
+   "check": "house and map number were matched by position only: look before lowering"
+  },
+  {
+   "building": 2588,
+   "address": "118 West 24th Street",
+   "block": "799",
+   "now": 21.9,
+   "storeys": 4,
+   "top": 15.0,
+   "certainty": "assumed",
+   "check": "house and map number were matched by position only: look before lowering"
+  },
+  {
+   "building": 1671,
+   "address": "122 West 24th Street",
+   "block": "799",
+   "now": 19.8,
+   "storeys": 4,
+   "top": 15.0,
+   "certainty": "assumed",
+   "check": "house and map number were matched by position only: look before lowering"
   }
  ]
 }

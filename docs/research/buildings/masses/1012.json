@@ -139,6 +139,98 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920337,
+   "new": true,
+   "replaces": [
+    1311
+   ],
+   "lot": "1012/5",
+   "name": null,
+   "address": "about 263-267 West 40th Street",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "the front half of the map's 1311; house numbers 263 to 267: assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -836,
+       -1425
+      ],
+      [
+       -828.4,
+       -1425
+      ],
+      [
+       -828.4,
+       -1395.7
+      ],
+      [
+       -836,
+       -1395.7
+      ],
+      [
+       -836,
+       -1425
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920338,
+   "new": true,
+   "replaces": [
+    1311
+   ],
+   "lot": "1012/59",
+   "name": null,
+   "address": "262 West 41st Street",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "the back half of the map's 1311, where 262 falls by its number: assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 25.5,
+     "ring": [
+      [
+       -836,
+       -1454.3
+      ],
+      [
+       -828.4,
+       -1454.3
+      ],
+      [
+       -828.4,
+       -1425
+      ],
+      [
+       -836,
+       -1425
+      ],
+      [
+       -836,
+       -1454.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [

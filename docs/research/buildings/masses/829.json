@@ -109,13 +109,51 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920336,
+   "new": true,
+   "replaces": [],
+   "lot": "829/3",
+   "name": null,
+   "address": "800-802 Sixth Avenue",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "the gap between the two known neighbors",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 25.5,
+     "ring": [
+      [
+       -314.3,
+       -398.3
+      ],
+      [
+       -284,
+       -398.3
+      ],
+      [
+       -284,
+       -375.5
+      ],
+      [
+       -314.3,
+       -375.5
+      ],
+      [
+       -314.3,
+       -398.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
- "open": [
-  {
-   "address": "800-802 Sixth Avenue",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
-  }
- ]
+ "open": []
 }

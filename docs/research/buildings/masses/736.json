@@ -111,22 +111,103 @@
    ],
    "ready": false,
    "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3443: about 243 of 451 m2"
-  }
- ],
- "open": [
-  {
-   "address": "515 Ninth Avenue",
-   "building": [
-    3442
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
   },
   {
-   "address": "517 Ninth Avenue",
-   "building": [
-    3442
+   "building": 920308,
+   "new": true,
+   "replaces": [
+    3442,
+    3443
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "lot": "736/35",
+   "name": null,
+   "address": "515 Ninth Avenue",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -1185.2,
+       -1274
+      ],
+      [
+       -1170.8,
+       -1274
+      ],
+      [
+       -1170.8,
+       -1266
+      ],
+      [
+       -1185.2,
+       -1266
+      ],
+      [
+       -1185.2,
+       -1274
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "north of 517 open ground in the 1980s photo; not proven for 1974"
+  },
+  {
+   "building": 920309,
+   "new": true,
+   "replaces": [
+    3442,
+    3443
+   ],
+   "lot": "736/36",
+   "name": null,
+   "address": "517 Ninth Avenue",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "placed by its house number between the known neighbors; edges assumed, good to about 2 m",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -1185.2,
+       -1282
+      ],
+      [
+       -1170.8,
+       -1282
+      ],
+      [
+       -1170.8,
+       -1274
+      ],
+      [
+       -1185.2,
+       -1274
+      ],
+      [
+       -1185.2,
+       -1282
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "north of 517 open ground in the 1980s photo; not proven for 1974"
   }
- ]
+ ],
+ "open": []
 }

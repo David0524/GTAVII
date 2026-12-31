@@ -1,19 +1,153 @@
 {
  "note": "Block 1050: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/1050.json",
- "buildings": [],
- "open": [
+ "buildings": [
   {
-   "address": "538-550 Tenth Avenue",
-   "building": [
+   "building": 920345,
+   "new": true,
+   "replaces": [
     4069,
     4070,
     4071,
     4033,
-    4032
+    4032,
+    4034
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "lot": "1050/1",
+   "name": null,
+   "address": "538-550 Tenth Avenue",
+   "built": null,
+   "storeys": 8,
+   "confidence": "C",
+   "outlineFrom": "the ground of the five drawn buildings; the real wings and yard are not known",
+   "heightFrom": "city footprint record",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 23.8,
+     "ring": [
+      [
+       -1414.9,
+       -1455.1
+      ],
+      [
+       -1371.8,
+       -1455.1
+      ],
+      [
+       -1371.8,
+       -1401.8
+      ],
+      [
+       -1414.9,
+       -1401.8
+      ],
+      [
+       -1414.9,
+       -1455.1
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "the city record has two outlines (23.8 m and 16 to 20 m) and it is not settled which wing is which"
   },
+  {
+   "building": 920346,
+   "new": true,
+   "replaces": [
+    1122
+   ],
+   "lot": "1050/29",
+   "name": null,
+   "address": "541-547 Ninth Avenue, northwest corner of W 40th",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the avenue part of the old ground; depth assumed 19 m",
+   "heightFrom": "record",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 13.7,
+     "ring": [
+      [
+       -1190,
+       -1417.5
+      ],
+      [
+       -1171.2,
+       -1417.5
+      ],
+      [
+       -1171.2,
+       -1395
+      ],
+      [
+       -1190,
+       -1395
+      ],
+      [
+       -1190,
+       -1417.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920347,
+   "new": true,
+   "replaces": [
+    1122
+   ],
+   "lot": "1050/29",
+   "name": null,
+   "address": "West 40th Street part of lot 29, west of the corner row",
+   "built": null,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "the rest of the old ground",
+   "heightFrom": "record",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 19.3,
+     "ring": [
+      [
+       -1216.9,
+       -1417.5
+      ],
+      [
+       -1190,
+       -1417.5
+      ],
+      [
+       -1190,
+       -1395
+      ],
+      [
+       -1216.9,
+       -1395
+      ],
+      [
+       -1216.9,
+       -1417.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
   {
    "building": 2153,
    "address": "440 West 41st Street",
