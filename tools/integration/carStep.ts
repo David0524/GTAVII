@@ -18,7 +18,7 @@ export function pickCar(p: { x: number; z: number }, cars: readonly { x: number;
 }
 
 export async function carStep(page: Page, say: (m: string) => void, shot: (n: string) => Promise<void>): Promise<string[]> {
-  const st = () => page.evaluate(`(() => { const T = __T74, D = T.driving, o = D?.car, p = o ? o.v.object.position : T.player.pos; return { f: T.drawnFrames, in: !!D?.driving, hot: !!D?.hotwiring, speed: o ? +o.v.speed.toFixed(2) : 0, x: +p.x.toFixed(2), z: +p.z.toFixed(2), foot: T.player.active, enter: D?.lastEnter ?? '', screen: T.screen }; })()`) as Promise<{ f: number; in: boolean; hot: boolean; speed: number; x: number; z: number; foot: boolean; enter: string; screen: string }>;
+  const st = () => page.evaluate(`(() => { const T = __T74, D = T.driving, o = D?.car, p = o ? o.v.object.position : T.player.pos; return { f: T.drawnFrames, in: !!D?.driving && !D.entering, hot: !!D?.hotwiring, speed: o ? +o.v.speed.toFixed(2) : 0, x: +p.x.toFixed(2), z: +p.z.toFixed(2), foot: T.player.active && !D?.leaving, enter: D?.lastEnter ?? '', screen: T.screen }; })()`) as Promise<{ f: number; in: boolean; hot: boolean; speed: number; x: number; z: number; foot: boolean; enter: string; screen: string }>;
   type S = Awaited<ReturnType<typeof st>>;
   // hold a key (or none) until it is so, at most `frames` drawn frames
   const until = async (ok: (s: S) => boolean, frames: number, key?: string) => { const f0 = (await st()).f, end = Date.now() + 600_000; if (key) await page.keyboard.down(key); try { for (;;) { const s = await st(); if (ok(s)) return s; if (s.f - f0 > frames || Date.now() > end) return null; await page.waitForTimeout(200); } } finally { if (key) await page.keyboard.up(key); } };
