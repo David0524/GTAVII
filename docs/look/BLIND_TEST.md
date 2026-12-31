@@ -38,6 +38,12 @@
 | people: two men in suits, 6 m, from behind | 31 Dec | 3 (2 to 3) | join12, crowd 6e7a600a0, after 80 still frames, by their look full bodies: the new baseline | crowd, characters |
 | food: cake; soup; plate | 31 Dec | 3 (2 to 3); 3 (2 to 3); 5 (4 to 6) | food 053723e3f, the rooms' test page, not the game | food |
 | ANCHOR: wet road of join9 | 31 Dec | 30 (30 to 42) | the very same crop; before: 18, 14, 25, 30 | |
+| house by day | 31 Dec | 4 (3 to 4) | join12, madison d0c0d2e69; pair against join8 (833f3064c): OLD better, 3 of 3 (clear) | exteriors 1 |
+| house by day, ?panes=2 | 31 Dec | 4 (3 to 4) | the same with the new panes; pair against the same without: new better, 3 of 3 (all tiny) | exteriors 1 |
+| road, dry, second round | 31 Dec | 14 (14 to 22) | streets' own picture, 9022b2d56; pair against the first round 62455bb7c: OLD better, 2 of 3 (clear) | streets |
+| road, dry, Flatiron 10:00 | 31 Dec | 12 (12 to 15) | join12, streets 5a7292f49 (first round) | streets |
+| windows by day, own engine | 31 Dec | pair only | step 3, A (mirrors the sky) against B: B better, 2 of 3 (clear) | own engine |
+| ANCHOR: wet road of join9 | 31 Dec | 22 (18 to 30) | the very same crop; before: 18, 14, 25, 30, 30 | |
 
 How to read it: the same old crop got 18 from one helper and 14 from the next, so numbers this low say only "seen through"; a few points up or down mean nothing. Whether a piece got
 better is told by the PAIR test since test 5: old and new crop side by side, order drawn by lot, a new helper who isn't told which is new.
@@ -240,3 +246,25 @@ What follows from it:
 
 The ten reasons in this round: 1 glass yes; 2 even walls and grounds yes; 3 cars yes, first; 4 people yes, first; 5 lights that light nothing: not named; 6 floating things: weak contact at cars and shoes, yes; 7 road marks: puddle edges and blobs, yes; 8 leaves: none in the pictures;
 9 plain boxes: not named; 10 low sun: yes, by all three.
+
+## Test 9: brick house, panes, road second round, the own engine's day glass (31 December, 09:54 UTC)
+
+Three new helpers. Photographs 94 to 99 (2018701128, -081, -086, -078; 03a), all seen in earlier rounds. The helpers were stricter than in test 6: the anchor got 22, then 25.
+
+| | helper 1, 2, 3 | first giveaway (how many of three) |
+| --- | --- | --- |
+| house by day | 4, 4, 3 | the wall is a smooth, blotchy brown skin without bricks (3) |
+| the same with ?panes=2 | 4, 4, 3 | the same (3) |
+| road, second round | 22, 14, 14 | the repairs' outline: an even, clean line as if drawn with a pen (3); then the cover, a flat clean disc (3) |
+| road at the Flatiron, first round | 15, 12, 12 | ruler-straight change of tone without a seam (1 first, 3 in all); cracks as soft smudges (2 first); a pale clean curb without gutter dirt (3) |
+| anchor | 30, 22, 18 | smeared stains, no stones (3) |
+
+| pair | votes for the new | why |
+| --- | --- | --- |
+| house, 833f3064c against d0c0d2e69 | 0 of 3, all clear | the old wall shows courses of brick and gains scale; the new one looks like stained plaster. The old's brick is too regular, "like wallpaper" |
+| panes, without against with ?panes=2 | 3 of 3, all tiny | the top row shows bits of sky that differ; a little patterned |
+| road, first against second round | 1 of 3 (tiny); two for the first (clear) | the tar frames read as drawn rectangles, the cover's rings too heavy; the third liked just that a repair has an edge |
+| own engine, B against A | 1 of 3 (tiny); two for B (clear) | the blue is too strong and even, the big panes at the right look painted; the third: the sky in the panes breaks up the dull grid |
+
+A correction of my own: after test 5 I had asked exteriors 1 to let single bricks fade out with distance. That took the courses away too, and all three helpers name their absence first. What should fade is the difference in tone between neighboring bricks, not the lines between the courses.
+On the road I had asked for a reason behind each change of tone; an even line of tar all around isn't one that convinces.

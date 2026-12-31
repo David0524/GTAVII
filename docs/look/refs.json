@@ -304,5 +304,23 @@
   "license_url": "https://www.ars.usda.gov/oc/images/copyright/",
   "page_url": "https://www.ars.usda.gov/oc/images/photos/oct98/k8234-2/",
   "note": "food; for blind tests, looked at only, not kept here"
+ },
+ {
+  "file": "usgs_canopyfall.jpg",
+  "title": "Underside of a tree canopy in the fall",
+  "author": "USGS",
+  "license": "public domain (as marked on its page)",
+  "license_url": "https://www.usgs.gov/media/images/underside-a-tree-canopy-fall",
+  "page_url": "https://www.usgs.gov/media/images/underside-a-tree-canopy-fall",
+  "note": "crowns from below; looked at only, not kept here"
+ },
+ {
+  "file": "ars_d3729-2.jpg",
+  "title": "A 200-year-old elm tree in Perth Amboy, New Jersey",
+  "author": "New Jersey Department of Environmental Protection, in the USDA ARS image gallery",
+  "license": "public domain (USDA ARS image gallery)",
+  "license_url": "https://www.ars.usda.gov/oc/images/copyright/",
+  "page_url": "https://www.ars.usda.gov/oc/images/photos/jan17/d3729-2/",
+  "note": "an elm by day; looked at only, not kept here"
  }
 ]
