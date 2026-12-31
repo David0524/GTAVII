@@ -20,7 +20,7 @@ export const METAL = { gold: '#b08a3a', silver: '#9a9a98', tortoise: '#4a2a18', 
 /** Uniform colours: generic, period-plausible; no real insignia. */
 export const UNIFORM = {
   policeShirt: '#8fb2e2', policeDark: '#2f364a', transitGrey: '#5a6068', sanitation: '#4e5a44', railRed: '#b03a2e',
-  slicker: '#c8962a', smock: '#c8c4b4', smockBlue: '#7d93a8', doorman: '#3a2a3e', hardhat: '#c8962a',
+  slicker: '#c8962a', smock: '#c8c4b4', smockBlue: '#7d93a8', doorman: '#4a1e26', hardhat: '#c8962a',
 } as const;
 
 export function hexToRgb(hex: string): [number, number, number] {

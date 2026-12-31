@@ -7,7 +7,7 @@
 import { walkFromWords } from './anim/walks';
 import { kitFor } from './wardrobe/kits';
 import { generateAppearance, MIN_STATURE, type FacialHair, type HairStyle } from './body/appearance';
-import { generateOutfit, type Fabric, type Outfit, type OuterKind, type TopKind, type HatKind, type ShoeKind } from './wardrobe/outfit';
+import { generateOutfit, offSkin, type Fabric, type Outfit, type OuterKind, type TopKind, type HatKind, type ShoeKind } from './wardrobe/outfit';
 import { CLOTH, LEATHER } from './wardrobe/palette';
 import type { CharacterBuild } from './Character';
 import { GLASSES_OFF } from './face/cuts';
@@ -336,7 +336,9 @@ export function castBuild(e0: CastEntry): CharacterBuild {
   const onKit = (o: Outfit) => { if (o.modelled === undefined) { const k = kitFor(o, sex, seed); o.modelled = k ? { id: k.id, keep: k.keep, style: k.style } : null; }
     // (a boot's shaft stays under the trousers: it came through the shin of the hung ones)
     if (o.modelled && /^mh_(h_|teddy_khaki|nick_navy)/.test(o.modelled.id) && sex && (o.shoes.kind === 'boot' || o.shoes.kind === 'workBoot')) o.shoes = { ...o.shoes, shaft: Math.max(1.9, o.shoes.shaft ?? 0) };
-    return o; };
+    // (a sheet's '#000080' is a screen's navy, not a cloth's: Dwayne stood there in glaring blue)
+    const dyed = (f: Outfit['top']['fabric']) => (/^#000080$/i.test(f.color) ? { ...f, color: CLOTH.navy } : f); o.top = { ...o.top, fabric: dyed(o.top.fabric) }; o.bottom = { ...o.bottom, fabric: dyed(o.bottom.fabric) }; if (o.outer) o.outer = { ...o.outer, fabric: dyed(o.outer.fabric) };
+    return offSkin(o, appearance.skin.tone); };
   for (const k of Object.keys(sets)) { const f = sets[k]; sets[k] = (s: number) => onKit(f(s)); }
   onKit(outfit);
   return { appearance, outfit, wardrobeSets: sets };

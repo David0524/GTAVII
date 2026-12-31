@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
 import { MODEL_BY_ID } from '../src/vehicles/models';
-import { getAsset, variantOf } from '../src/vehicles/assets';
+import { getAsset, getHeroModel, setHeroPhoto, variantOf } from '../src/vehicles/assets';
 import { SLOTS } from '../src/vehicles/gen/builder';
 
 const PASSENGER = new Set(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
@@ -10,9 +10,10 @@ const PASSENGER = new Set(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi
 test('no part of the dash comes through the windshield', () => {
   for (const s of MODEL_BY_ID.values()) {
     if (!PASSENGER.has(s.cls)) continue;
-    const a = getAsset(s, variantOf(s, 1));
-    for (const lod of ['lod0', 'lod1'] as const) {
-      const g = a[lod].body, box = new THREE.Box3().setFromBufferAttribute(g.getAttribute('position') as THREE.BufferAttribute);
+    const v = variantOf(s, 1), a = getAsset(s, v);
+    setHeroPhoto(true);
+    for (const [lod, g] of [['lod0', a.lod0.body], ['lod1', a.lod1.body], ['street', getHeroModel(s, v, 'street').body]] as const) {
+      const box = new THREE.Box3().setFromBufferAttribute(g.getAttribute('position') as THREE.BufferAttribute);
       const mesh = new THREE.Mesh(g, SLOTS.map(() => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })));
       const ray = new THREE.Raycaster(), dir = new THREE.Vector3(0, -0.25, 1).normalize();
       let glass = 0, teeth = 0;

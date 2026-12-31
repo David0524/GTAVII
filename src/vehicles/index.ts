@@ -23,7 +23,7 @@ import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
 import { BIKES, BIKE_BY_ID } from './twowheel/bikes';
 export type { TwoWheeler, TwoWheelerSave, CrashEvent } from './twowheel/TwoWheeler';
 export { BIKES } from './twowheel/bikes';
-import { TrafficRenderer, trafficMode, SHADOW_ONLY_LAYER } from './traffic';
+import { type DriverSeat, TrafficRenderer, trafficMode, SHADOW_ONLY_LAYER } from './traffic';
 /** Moving-traffic LOD0 radius (m, sedan-sized); `?movr=40` widens it for LOD0-vs-LOD1 A/B boards at 25-35 m. */
 const MOVING_PROMO_R = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('movr') ?? 15) || 15 : 15;
 import { shardsFor } from './shards';
@@ -52,6 +52,7 @@ export { setHandlingPreset, handlingPreset, setClassScale, classScales, HANDLING
 export { MODS, MOD_BY_ID, modsFor, withMod, moddedVariant, type ModDef, type ModSlot } from './mods';
 export { colourName } from './Vehicle';
 export { createStaticCar, type StaticCarOptions } from './staticCar';
+export { FreightTrain, highLineTrack } from './rail/FreightTrain';
 export { Horse, DUCHESS, preloadHorseTextures, type HorseOptions } from './horse/Horse';
 export { HorseViews, type HorseViewLike, type HorseViewsOptions } from './horse/HorseViews';
 export { coatFor, type Coat, type CoatId } from './horse/coat';
@@ -72,6 +73,11 @@ import { FadeLOD } from './fadeLod';
 /** The camera the game renders with: LOD crossfades follow it (not shadow-map cameras). */
 export function setVehicleViewCamera(camera: THREE.Camera) { FadeLOD.viewCamera = camera; }
 export { setLodCrossfade } from './gen/materials';
+export type { DriverSeat } from './traffic';
+import { setVehicleEnvironment } from './gen/materials';
+import { vehicleEnvironmentTexture } from './gen/reflectEnv';
+import { cityWorld } from './streetReflect';
+export { cityWorld };
 export { setVehicleEnvironment, setVehicleEnvironmentIntensity } from './gen/materials';
 export { vehicleEnvironmentTexture, streetReady, setVehicleEnvironmentLamps, updateVehicleEnvironmentCenter, type VehLamp } from './gen/reflectEnv';
 
@@ -106,6 +112,8 @@ export interface VehicleFactory {
     lightCandidates(list: readonly TrafficInstance[], camera: THREE.Vector3, radius?: number): LightCandidate[];
     /** Drop instances by sim view id at once (no dither-out): TrafficHandoff calls this on promote. */
     cut(ids: Iterable<number | string>): void;
+    /** Driver seats of the moving cars in full detail this frame: seat a figure in each (hip joint, heading, `duck` 0..1). An instance with `alarmed` true sends its driver down. */
+    readonly drivers: readonly DriverSeat[];
     object: THREE.Object3D; dispose(): void; lastMs: number;
   };
   /** Registry: every VehicleClass resolves to >= 1 model; the variant seeds model choice, paint, dirt, dents. */
@@ -231,6 +239,9 @@ const PASSENGER = new Set<string>(['sedan', 'police', 'coupe', 'compact', 'wagon
 
 export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.Renderer }): VehicleFactory {
   if (opts.renderer) pinVehicleBuilds(opts.renderer); // shared car materials keep their node builds (gen/materials)
+  // before any material: a mirror written into a shader needs the panorama to exist (the game asked for its traffic first,
+  // and every simple car in the city went without: flat paint, blank glass)
+  if (opts.renderer) try { setVehicleEnvironment(vehicleEnvironmentTexture(opts.renderer)); } catch (e) { console.warn('[vehicles] reflection env', e); }
   const q = opts.quality;
   // ultra = the close-up tier: denser hero meshes (and the 2048² CC0 maps, picked by the first ultra material set)
   setHeroDensity(q === 'ultra' ? 2 : 1);
@@ -240,7 +251,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
   const make = (world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, variant = 0, init?: VehicleInit) => {
     const spec = MODEL_BY_ID.get(modelId);
     if (!spec) throw new Error(`unknown vehicle model "${modelId}"`);
-    const v = variantOf(spec, variant);
+    const v = variantOf(spec, variant); cityWorld(world);
     return new Vehicle(world, scene, getAsset(spec, v), v, pose, q, init);
   };
   const prepared = new PreparedSpawns(make, (modelId, variant) => {
@@ -449,6 +460,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
   };
 }
 export { setVehicleShadowWarm } from './prepare';
+export { fleetVariant } from './brands';
 export { doorData, onDoor, DOOR_SWING, type DoorData } from './doors';
 export { TrafficHandoff, parseTrafficId, type DemotedVehicle, type HandoffOptions } from './handoff';
 export { lookKey, distinctVariant } from './variety';

@@ -7,7 +7,7 @@
  * ring, camera bag) are noted for the gameplay/prop pass; garments and colours are here.
  */
 import { generateAppearance, type Appearance } from './body/appearance';
-import { generateOutfit, type Fabric, type Outfit } from './wardrobe/outfit';
+import { generateOutfit, offSkin, type Fabric, type Outfit } from './wardrobe/outfit';
 import { CLOTH, LEATHER } from './wardrobe/palette';
 import type { CharacterBuild } from './Character';
 import { skinAlbedo } from './face/skinTone';
@@ -124,7 +124,7 @@ function nick(): CharacterBuild {
   const suit = (color: string, rumpled = 0) => fab(color, { rough: 0.65, sheen: 0.12, fade: 0.05, dirt: 0.03 + rumpled * 0.2 });
   const act2 = (): Outfit => {
     const o = blank(31, 1, 51);
-    const s = suit('#2e3442'); // (dark navy wool gives back 4 to 6 % of the light; #1e2638, 1.9 %, was black by day)
+    const s = suit('#2b303b'); // (dark navy wool gives back about 3 % of the light, with little blue in it: #333b50 was royal blue under an open sky, #1e2638 black)
     o.top = { kind: 'dressShirt', sleeve: 1.97, collar: 'spread', collarPoint: 0.11, open: 0, tucked: true, fit: 0.008, fabric: fab('#e8e0cc', { fade: 0.02, sheen: 0.15 }) };
     o.bottom = { kind: 'trousers', rise: 0.01, flare: 0.02, length: 2.07, fit: 0.02, fabric: s, belt: fab(LEATHER.oxblood, { rough: 0.4, sheen: 0.3 }) };
     o.outer = { kind: 'suitJacket', length: 0.28, lapel: 0.115, open: 0, sleeve: 1.97, belted: false, fabric: s };
@@ -140,6 +140,9 @@ function nick(): CharacterBuild {
   return { appearance, outfit: act2(), wardrobeSets: { act1: act2, act2, act3, act3_closing: act3Closing, epilogue, default: act2 } };
 }
 
+/** nobody in cloth of their own skin's colour (crowd's measure): on Low, without a weave, they would seem undressed */
+const clothed = (f: () => CharacterBuild) => (): CharacterBuild => { const b = f(), skin = b.appearance.skin.tone, sets = b.wardrobeSets; offSkin(b.outfit, skin); if (sets) for (const k of Object.keys(sets)) { const g = sets[k]; sets[k] = (seed: number) => offSkin(g(seed), skin); } return b; };
+const T = clothed(teddy), D = clothed(delphine), N = clothed(nick);
 export const HEROES: Record<string, () => CharacterBuild> = {
-  'char.teddy_arce': teddy, teddy, 'char.delphine_moore': delphine, delphine, 'char.nick_varelas': nick, nick,
+  'char.teddy_arce': T, teddy: T, 'char.delphine_moore': D, delphine: D, 'char.nick_varelas': N, nick: N,
 };

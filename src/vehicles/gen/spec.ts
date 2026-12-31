@@ -44,6 +44,8 @@ export interface CargoSpec {
   ribSlot?: Slot;
   /** Livery band along the sides: [y0, y1, slot]. */
   band?: [number, number, Slot];
+  /** A box closed down to this height, with an opening for each rear wheel (a walk-in body). Without it the frame shows. */
+  skirt?: number;
   /** Excluded from collision / impostor (thin dressing like ladders). */
   dressing?: boolean;
 }

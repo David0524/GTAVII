@@ -37,8 +37,9 @@ import { cutFor, faceHairFor } from './face/cuts';
 import { loadGroom, readyGroom } from './face/groom';
 import { loadFaceShapes, readyShapes } from './face/FaceRig';
 import { streetCut, type Appearance } from './body/appearance';
-import { lowCut } from './body/adult';
-import { headLive, setHeadColour, HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
+import { lowCut, SMOOTH_HEADS, YOUNG_HEADS } from './body/adult';
+import { generateAppearance } from './body/appearance';
+import { headLive, setHeadColour, HeadLibrary, SHELL_STYLES, tintFor, type HeadAsset } from './heads/rocketbox';
 export type { CastEntry } from './cast';
 export { CAST_PROPS, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 export type { ArchetypeDef } from './archetypes';
@@ -103,6 +104,7 @@ export interface CharacterFactory {
 /** kits loaded but drawn by no character, kept for reuse before eviction (build/rbGarment.ts) */
 const KIT_POOL: Partial<Record<Quality, number>> = { medium: 3, high: 4, ultra: 6 };
 
+const LIVE_STRANGERS = !(typeof location !== 'undefined' && location.search.includes('nofaces'));
 export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string): Promise<void> {
   const base = (baseUrl ?? import.meta.env.BASE_URL) + 'characters/', tag = quality === 'low' ? 'lo' : 'hi';
   const get = (u: string) => fetch(u, { cache: 'force-cache' }).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
@@ -311,6 +313,17 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const castPick = new Map<string, { id: string; own: boolean } | null>(), castLoads = new Map<string, Promise<void>>(), headWarned = new Set<string>();
   /** Loads the heads (and the cast's authored hair) of these leads and cast members, once each; spawnAsync awaits it, and
    *  sync spawns (cutscenes) should be preceded by it (ActorHost.preload) */
+  /** Somebody without a written name (a scene's bystander, an enemy, a person placed for a picture) gets the head the street would give them: the crowd's own choice and tint,
+   *  never one that could pass for under 25. Until 31 Dec only the crowd asked, and all of these wore our generated head, in close-up too. ?genhead */
+  const strangerHead = async (desc: CharacterDesc): Promise<CharacterDesc> => {
+    if (!heads || opts.quality === 'low' || desc.overrides?.rbHead !== undefined || (typeof location !== 'undefined' && location.search.includes('genhead'))) return desc;
+    const app = generateAppearance(desc.archetype ? personSeed(desc.archetype, desc.seed) : desc.seed), cut = SHELL_STYLES.has(app.hair.style) ? null : cutFor('', app), not = new Set<string>([...YOUNG_HEADS, ...SMOOTH_HEADS]);
+    try {
+      if (cut) await Promise.all([loadGroom(base, cut.cut), loadFaceShapes(base + 'rb/')]);
+      const id = heads.pick(app, not) ?? heads.pick(app, not, true); if (!id) return desc;
+      const head = await heads.load(id); return { ...desc, overrides: { ...desc.overrides, rbHead: head, headTint: tintFor(head, app.skin.tone) } };
+    } catch (e) { console.warn('[characters] a stranger\'s head', e); return desc; }
+  };
   const ensureCastHeads = (ids: readonly string[]): Promise<void> => Promise.all(ids.map((id) => {
     // their garment kit (default outfit; spawnAsync adds an act's set), alongside the head; asked each time (the pool may
     // have evicted it since)
@@ -414,6 +427,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       return r.ch;
     },
     async spawnAsync(scene, desc, o) {
+      if (!desc.hero) desc = await strangerHead(desc);
       if (desc.hero) await Promise.all([ensureCastHeads([desc.hero]), desc.act ? garmentsP.then(() => ensureKits([kitOf(desc.hero!, `act${desc.act}`)])) : null]);
       // the build in stages, each its own task (Character.buildAsync); the character joins the scene only when complete
       const r = spawnImpl(scene, desc, true);
@@ -422,7 +436,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (want.length) { await ensureKits(want); r.ch.adoptKits(); if (o?.signal?.aborted) { r.ch.dispose(); throw new DOMException('characters: spawnAsync aborted', 'AbortError'); } }
       // a cine body on Low is the full model; the worker holds body_low: assemble it here
       if (!(await r.ch.buildAsync(o?.signal, r.cine ? undefined : remoteAssemble))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
-      r.finish(); return r.ch;
+      r.finish(); if (!desc.hero && desc.overrides?.rbHead && LIVE_STRANGERS) { r.ch.setFace({}); await loadFaceShapes(base + 'rb/').catch(() => undefined); } return r.ch;
     },
     createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, pictures: ktx2P, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
     registerArchetypes(defs) { archetypes.register(defs); },

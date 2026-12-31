@@ -14,9 +14,11 @@ try {
 
 export type VendorArtKind = 'cart' | 'umbrella';
 
+/** Painted with a name the game no longer uses: stripes and our own lettering until they are painted again. */
+const OLD_NAME = new Set(['dominick_red_hots']);
 /** URL of a brand's art (brand id without the 'brand.' prefix, e.g. 'big_cyrus'), or null. */
 export function vendorArtUrl(brand: string | null, kind: VendorArtKind): string | null {
-  if (!brand) return null;
+  if (!brand || OLD_NAME.has(brand)) return null;
   for (const ext of ['png', 'webp', 'jpg']) {
     const u = urls[`/art/vendors/vendor_${brand}_${kind}.${ext}`];
     if (u) return u;

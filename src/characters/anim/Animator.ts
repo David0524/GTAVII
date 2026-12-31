@@ -129,9 +129,9 @@ export class Animator {
   setHands(l: 'relaxed' | 'grip' | 'pinch', r: 'relaxed' | 'grip' | 'pinch') { this.hands = { l, r }; this.buildHandPose(); }
   /** Rest joint positions (character space) for anatomically correct finger curl axes. */
   restJoints: Float32Array | null = null;
-  /** seated: how far the table or counter stands above the seat (m); undefined: as most do (seated.ts TABLE_UP) */ tableUp?: number;
   /** a hand closed round something, both sides (joint-local) */
   readonly fistPose = new Pose();
+  /** seated: how far the table or counter stands above the seat (m); undefined: as most do (seated.ts TABLE_UP) */ tableUp?: number;
   /** the axis each wrist bends about, toward the palm */
   private wrist = { l: [0, 0, 0], r: [0, 0, 0] };
   private buildHandPose() { this.shapeHands(this.handPose, this.hands); this.shapeHands(this.fistPose, { l: 'grip', r: 'grip' }); }

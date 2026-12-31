@@ -5,7 +5,9 @@
 import type { BakedMesh } from './bakedPool';
 
 /** batch tints (crowdMaterial.ts reads cl.w): cloths, their inside, handle, steel, more cloths, the edge of clear plastic. sRGB */
-export const TINTS = ['#1d1d21', '#1f2a45', '#46321f', '#5a1c27', '#0e0e10', '#5a3a20', '#8a8c90', '#8c7a58', '#27473a', '#c3ced4'];
+export const TINTS = ['#1d1d21', '#1f2a45', '#46321f', '#5a1c27', '#0e0e10', '#5a3a20', '#8a8c90', '#8c7a58', '#27473a', '#c3ced4',
+  // what stands on tables (tableware.ts): china, coffee, bread, fries, meat, greens, beer, its head
+  '#d8d4c6', '#33200f', '#b98a52', '#c9a047', '#5b3320', '#4f6b35', '#b9791f', '#e6dfcc'];
 const INSIDE = 5, WOOD = 6, STEEL = 7; export const CLEAR = 10;
 /** black is what most people carried; two in five another colour. (Clear plastic domes were in fashion; CLEAR draws only ribs and rim, a floating bar from 5 m: it waits for real glass) */
 export const CLOTHS = [1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 8, 9];
