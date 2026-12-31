@@ -34,6 +34,7 @@ the rows here, fails the test. Details and older notes: [ASSETS.md](ASSETS.md), 
 | Files | What | Source | Licence | Evidence |
 |---|---|---|---|---|
 | `body.bin`, `body_low.bin`, `skins_hi.webp`, `skins_lo.webp` | the body, its shapes and skin detail | MakeHuman | CC0 1.0 | [LICENSE.md](https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md), part C, and the skins' headers: read today |
+| `hand_skin.webp` | the skin of hands and forearms: wrinkles, creases, tendons, veins, palms | our own work, painted by rule (tools/characters/hand-skin.py) on the MakeHuman body's skin layout (CC0) | CC0 1.0 | nothing taken from outside |
 | `fabric_*` | the weave of six cloths | Poly Haven | CC0 1.0 | [their licence](https://polyhaven.com/license) read today |
 | `rbg/mh_h_*`, `rbg/mh_nick_navy*`, `rbg/mh_nick_suit74*`, `rbg/mh_delphine_dress74*`, `rbg/mh_delphine_suit74*`, `rbg/mh_delphine_trench74*`, `rbg/mh_teddy_khaki*` | our draped clothes | our own patterns; a few use trousers or a shirt front by MargaretToigo, MakeHuman community | our own, CC0 1.0 | `rbg/index.json`, kit by kit |
 | `rbg/mh_delphine_coat*` | a winter coat | punkduck, MakeHuman community | CC BY 3.0 | the garment's own header in the pack `dress03_cc-by.zip`: read today; named in the credits |

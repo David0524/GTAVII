@@ -62,6 +62,9 @@ export function setFabricMaps(a: THREE.Texture, b: THREE.Texture) {
  * (age × sex × ancestry), Low 6 (age × sex). Installed by the factory before materials are built.
  */
 export const skinMaps = { strip: smoothPixel([128, 128, 128, 255]) as THREE.Texture, layers: 18 };
+/** hands and forearms painted from anatomy (tools/characters/hand-skin.py): height, lightness, redness, palm. Not on Low */
+export const handMap = { t: smoothPixel([128, 128, 128, 64], 'characters:hand skin') as THREE.Texture, on: false };
+export function setHandMap(t: THREE.Texture) { handMap.t = t; handMap.on = true; }
 export function setSkinMaps(strip: THREE.Texture, layers: number) { skinMaps.strip = strip; skinMaps.layers = layers; }
 /** Real-world tile size of the scanned swatches (m). */
 const FABRIC_TILE = 0.27;
@@ -103,6 +106,13 @@ export function surfaceNodes(tint?: (col: any) => any) {
   const SKIN_RGB = typeof location !== 'undefined' && location.search.includes('skinrgb');
   const skinLum = dot(skinTex, vec3(0.2126, 0.7152, 0.0722));
   const skinDetail = mix(vec3(1), (SKIN_RGB ? skinTex : vec3(skinLum)).sub(1).mul(OLD_SPECKLE ? 1.8 : 1.4).add(1).max(0.2), step(0.5, u1.z).mul(0.9));
+
+  // the hands' and forearms' own picture: both sides of the skin picture are mirrored, one painting serves the two (hand-skin.py says where)
+  const OLD_HANDS = !handMap.on || !!tint || (typeof location !== 'undefined' && location.search.includes('oldhands'));
+  const huH = float(0.5622).add(abs(u1.x.sub(0.5622))).sub(0.565).div(0.203), hvH = u1.y.sub(0.006).div(0.203), huA = float(0.3805).add(abs(u1.x.sub(0.3805))).sub(0.5).div(0.26), hvA = u1.y.sub(0.7).div(0.26);
+  const inHand = step(0, huH).mul(step(huH, 1)).mul(step(0, hvH)).mul(step(hvH, 1)).mul(step(0.3614, u1.x)), inArm = step(0, huA).mul(step(huA, 1)).mul(step(0, hvA)).mul(step(hvA, 1)).mul(float(1).sub(inHand));
+  const handUV = mix(vec2(huA, hvA.mul(0.5).add(0.5)), vec2(huH, hvH.mul(0.5)), inHand), onHand = inHand.add(inArm).mul(step(0.5, u1.z));
+  const handTex: any = OLD_HANDS ? vec4(0.5, 0.5, 0.5, 0.25) : mix(vec4(0.5, 0.5, 0.5, 0.25), texture(handMap.t, handUV), onHand);
 
   // --- cloth patterns ------------------------------------------------------------------------
   // how much of a pattern's repeat one pixel covers: past about a third the hard-edged lines beat against the pixels (swirling
@@ -194,6 +204,12 @@ export function surfaceNodes(tint?: (col: any) => any) {
       base.assign(mix(base, base.mul(vec3(0.75, 0.62, 0.5)), spots.mul(0.6)));
       // eyelids: a little pinker and darker than the cheek (thin skin over vessels), less pink on deep skin
       if (!OLD_SKIN) base.assign(mix(base, base.mul(mix(vec3(0.9, 0.8, 0.8), vec3(0.86, 0.8, 0.8), melanin)), lidM.mul(0.7)));
+      if (!OLD_HANDS) {
+        // knuckles redder and darker, veins cooler, palms paler: a deep skin's palms are far lighter than its backs, and its knuckles darker rather than red
+        const red = handTex.z.sub(0.5).mul(2), palm = handTex.w.sub(0.25).div(0.75).clamp(0, 1);
+        base.mulAssign(handTex.y.mul(2)); base.mulAssign(mix(vec3(1), mix(vec3(1.1, 0.72, 0.70), vec3(0.88, 0.76, 0.72), melanin), red.clamp(0, 1))); base.mulAssign(mix(vec3(1), vec3(0.80, 0.93, 0.98), red.negate().clamp(0, 1).mul(float(1).sub(melanin.mul(0.6)))));
+        const pale = mix(base.mul(vec3(1.10, 0.98, 0.95)), mix(base, vec3(0.44, 0.25, 0.17), 0.62), smoothstep(0.45, 0.85, melanin)); base.assign(mix(base, pale, palm.mul(0.85)));
+      }
       c.assign(base);
     });
     If(kind.equal(KIND.hosiery), () => {
@@ -301,7 +317,9 @@ export function surfaceNodes(tint?: (col: any) => any) {
       const fLine = OLD_SKIN ? sin(p.y.mul(900)).mul(0.5).add(0.5) : pow(abs(sin(p.y.mul(620).add(fWarp))), float(5)).mul(smoothstep(0.35, 0.7, mx_noise_float(vec3(p.x.mul(22), p.y.mul(60), 9)).mul(0.5).add(0.5))).mul(-1).add(1);
       const forehead = uvA.x.mul(smoothstep(0.35, 0.8, age)).mul(fLine).mul(OLD_SKIN ? 1 : 0.6);
       const crows = uvA.y.mul(smoothstep(0.3, 0.75, age)).mul(sin(atan(p.y.mul(100), abs(p.x).mul(100)).mul(40)).mul(0.5).add(0.5));
-      h.assign(pores.mul(float(1).sub(neckBand.mul(0.5))).add(forehead.mul(0.9)).add(crows.mul(0.7)).add(nMid.mul(0.15).mul(age)));
+      // (mm to this height's unit, 0.6 mm; veins, tendons and wrinkles stand out more with the years)
+      const handH = handTex.x.sub(0.5).mul(2.4 / 0.6).mul(mix(float(0.75), float(1.35), smoothstep(0.25, 0.75, age))).mul(smoothstep(0.004, 0.0012, fp));
+      h.assign(pores.mul(float(1).sub(neckBand.mul(0.5))).mul(OLD_HANDS ? float(1) : float(1).sub(onHand.mul(0.85))).add(forehead.mul(0.9)).add(crows.mul(0.7)).add(nMid.mul(0.15).mul(age)).add(OLD_HANDS ? float(0) : handH));
     });
     If(kind.equal(KIND.cloth), () => {
       // creases where garments bend (uv from the builder: strength, ring coordinate): broken,
