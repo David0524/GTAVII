@@ -72,8 +72,8 @@ export function lendDye(body: Outfit, theirs: Outfit, skin?: string): Dye {
   if (body.uniform || theirs.uniform) return { upper: null, lower: null };
   const up = (o: Outfit) => linOf((o.outer ?? o.top).fabric.color), low = (o: Outfit) => (o.dress && !o.outer ? up(o) : linOf(o.bottom.fabric.color));
   const f = (a: RGB, b: RGB): RGB => { const g = factor(a, b), k = Math.min(1, GAIN_MAX / Math.max(...g)); return g.map((v) => v * k) as RGB; };
-  // the borrowed body has its own skin: a colour near that would undress it (tests/crowd-dressed.test.ts); that garment then keeps the body's colour
-  const on = (own: RGB, g: RGB, least: number) => (skin && apart(own.map((v, k) => Math.max(v, 0.0015) * g[k]) as RGB, linOf(skin)) < least ? null : g);
+  // the borrowed body has its own skin: a colour near that would undress it (tests/crowd-dressed.test.ts); that garment then goes darker
+  const on = (own: RGB, g: RGB, least: number): RGB | null => { if (!skin) return g; const t = linOf(skin); for (const k of [1, 0.55, 0.3, 0.15]) { const h = g.map((v) => v * k) as RGB; if (apart(own.map((v, q) => Math.max(v, 0.0015) * h[q]) as RGB, t) >= least) return h; } return null; }; // (darker before not at all: a red body stayed red)
   const [u, l] = [f(up(body), up(theirs)), f(low(body), low(theirs))], one = body.dress && !body.outer; return { upper: on(up(body), u, 17.5), lower: one ? on(up(body), u, 17.5) : on(low(body), l, 15) };
 }
 

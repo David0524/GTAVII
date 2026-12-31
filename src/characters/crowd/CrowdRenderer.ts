@@ -22,7 +22,7 @@ import { crowdJoint } from '../rig';
 import { packVertexBuffers } from '../render/meshes';
 import { CROWD_INDEX, NB, CROWD_SET, boneTexels, SKIRT_SLOTS, type BakeClip } from './bake';
 import { computeTemplate, templateKit, type TemplateSpec, type TemplateResult } from './templateBuild';
-import { apart, dyesOf, lendDye, loudOf, linOf, packGain, wearDye, type Dye, type RGB } from '../wardrobe/dye';
+import { apart, dyesOf, lendDye, loud as loudOfColour, loudOf, linOf, packGain, wearDye, type Dye, type RGB } from '../wardrobe/dye';
 import { crowdMaterial, ATLAS_ROWS, BONE_TEXELS, CROWD_PALETTE, FAR_CLOTH, PALETTE_ACCENTS } from './crowdMaterial';
 import { occupantClass, OCCUPANT_CLASS_ROLE } from '../wardrobe/outfit';
 /** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 5% in all, the rest even; not `avoid`. */
@@ -36,9 +36,11 @@ const CLOTH_COLOURS = [...CROWD_PALETTE, ...FAR_CLOTH].map((h) => linOf(h)), Y =
 /** the next palette entry that is no skin colour on this skin (outfit.ts dressed: such cloth is none from afar), and none on anybody's when the garment above it is */
 export function offSkin(i: number, skin: RGB, far: number, above = -1): number {
   const anyones = above >= 0 && likeSkin(above);
-  for (let n = 0; n < CROWD_PALETTE.length; n++) { const k = (i + n) % CROWD_PALETTE.length; if (k !== above && apart(linOf(CROWD_PALETTE[k]), skin) >= far && !(anyones && likeSkin(k))) return k; } return i;
+  for (let n = 0; n < CROWD_PALETTE.length; n++) { const k = (i + n) % CROWD_PALETTE.length; if (k !== above && apart(linOf(CROWD_PALETTE[k]), skin) >= far && !(anyones && likeSkin(k)) && (!n || !STRONG[k])) return k; } return i;
 }
 const SKINS = ['#e0bfa8', '#c69b80', '#a87c60', '#876042', '#634738'].map(linOf), LIKE_SKIN = CROWD_PALETTE.map((h) => SKINS.some((t) => apart(linOf(h), t) < 18));
+/** nobody is moved onto a strong colour: after a tan comes an oxblood, and one in nine wore red (oversight, 31 Dec) */
+const STRONG = CROWD_PALETTE.map((h, k) => k >= CROWD_PALETTE.length - PALETTE_ACCENTS || loudOfColour(linOf(h)) === 'red');
 export const likeSkin = (k: number) => LIKE_SKIN[k];
 /** a known person's cloth in the far ring, which has only the palette: the entry nearest in colour, and how much lighter or darker */
 export function farCloth(c: RGB): [number, number] {
