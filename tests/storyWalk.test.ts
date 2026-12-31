@@ -111,5 +111,16 @@ test('a player ahead of the calendar is offered the day the story goes on, and i
   const st: NarrativeState = { act: 1, flags: {}, missions: { 'mission.dusk_on_broadway': 'done', 'mission.night_desk': 'done' }, relationships: {} }, clock = { minutes: 600, date: '1974-06-22' };
   const rt = new MissionRuntime({ player: () => ({ x: 1e6, z: 1e6, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => clock, state: () => st } as unknown as MissionHost, places, new Map(MAIN.map((m) => [m.id, structuredClone(m)])), interiors, recs);
   const g = rt.storyGap(); assert.ok(g && g.date > clock.date, JSON.stringify(g)); clock.date = g.date; clock.minutes = g.minutes; assert.equal(rt.status(g.mission), 'available'); assert.equal(rt.storyGap(), null, 'open today: nothing to skip');
-  clock.minutes = 0; assert.equal(rt.storyGap(), null, 'open later the same day: still nothing to skip');
+  // until 31 Dec a job that opened later the same day was no gap; missions 2 played M3 to its end about 4 AM with M4 at 8, and nothing told the player where or when
+  // the story goes on. Now every wait of more than an hour is one, and in the first five jobs any wait at all
+  const from = g.minutes; clock.minutes = 0; assert.deepEqual({ ...rt.storyGap(), where: undefined }, { date: g.date, minutes: from, mission: g.mission, where: undefined }); assert.ok(rt.storyGap()!.where, 'where it goes on');
+  clock.minutes = from - 20; assert.ok(rt.storyGap(), 'twenty minutes before the third job'); clock.minutes = 23 * 60 + 30; assert.ok(rt.storyGap()!.date > g.date, 'its hours are over for today: tomorrow');
+});
+
+test('after M3 about four in the morning the card says that M4 opens at eight, and where; far into the story an hour is no wait', () => {
+  const st: NarrativeState = { act: 1, flags: {}, missions: Object.fromEntries(MAIN.filter((m) => m.number! <= 3).map((m) => [m.id, 'done'])) as never, relationships: {} }, clock = { minutes: 245, date: '1974-06-25', weather: 'clear' };
+  const rt = new MissionRuntime({ player: () => ({ x: 1e6, z: 1e6, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => clock, state: () => st } as unknown as MissionHost, places, new Map(MAIN.map((m) => [m.id, structuredClone(m)])), interiors, recs);
+  const g = rt.storyGap()!; assert.equal(g.mission, 'mission.surcharge'); assert.equal(g.date, '1974-06-25'); assert.equal(g.minutes, 480); assert.match(g.where!, /Feld/); clock.minutes = 480; assert.equal(rt.storyGap(), null);
+  const m = MAIN.find((q) => q.number === 21)!, l = new MissionRuntime({ player: () => ({ x: 1e6, z: 1e6, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => clock, state: () => ({ act: 3, flags: Object.fromEntries((m.requires?.flags ?? []).map((f) => [f, true])), missions: Object.fromEntries(MAIN.filter((q) => q.number! < 21).map((q) => [q.id, 'done'])), relationships: {} }) } as unknown as MissionHost, places, new Map(MAIN.map((q) => [q.id, structuredClone(q)])), interiors, recs);
+  clock.date = m.requires!.dateRange![0]; clock.minutes = 19 * 60 - 50; assert.equal(l.storyGap(), null); clock.minutes = 19 * 60 - 70; assert.equal(l.storyGap()?.mission, m.id);
 });

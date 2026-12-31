@@ -389,9 +389,9 @@ export interface UiHost {
   talkMark?(): { x: number; y: number; z: number } | null;
   /** a place as content names it ('interior.corwin_lobby', 'W 41st St & 8th Ave') */
   placeAt?(ref: string): { x: number; z: number } | null;
-  /** the player is ahead of the story: nothing of it is open before `date` (YYYY-MM-DD). Null: something is, or a job is on */
-  storyGap?(): { date: string; minutes: number; mission: string } | null;
-  /** "Later that week": move the calendar on to that day, to when the next job opens. Does nothing without a gap. */
+  /** the player is ahead of the story: nothing of it is open before `date` (YYYY-MM-DD), `minutes`; `where` it goes on. Null: something is open, or a job is on */
+  storyGap?(): { date: string; minutes: number; mission: string; where?: string } | null;
+  /** "Later that week", "later this morning": move the clock on to when the next job opens. Does nothing without a gap. */
   skipToStory?(): void;
   /** Distance along a ray to the first wall, floor or building (static world only, not people or cars); null if clear.
    *  Cinematics pull the camera in front of whatever stands between it and the subject. */

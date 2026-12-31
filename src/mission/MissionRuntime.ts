@@ -494,20 +494,25 @@ export class MissionRuntime {
     return this.requirementsMet({ ...m, requires: { ...(m.requires ?? {}), dateRange: undefined, timeWindow: undefined, weather: undefined } }) ? 'open' : 'shut';
   }
   /**
-   * Nothing of the story can be done today, only from a later day: that day, and the job that opens on it (the earliest).
-   * Null while a story job runs or any is open today, at whatever hour.
+   * Nothing of the story can be done now, only later: when, and the job that opens then (the earliest), and where. Null while a story job runs or any is
+   * open, and for a wait of an hour or less; in the first five jobs for no wait at all (oversight, 31 Dec: M3 ends about 4 AM, M4 opens at 8 the same
+   * morning, and nothing told a new player; before, only a later day counted).
    */
-  storyGap(): { date: string; minutes: number; mission: string } | null {
-    if (this.active) return null;
-    const today = this.host.clock().date, st = this.host.state(); let best: { date: string; minutes: number; mission: string } | null = null;
+  storyGap(): { date: string; minutes: number; mission: string; where?: string } | null {
+    if (this.active) return null; type G = { date: string; minutes: number; mission: string; where?: string };
+    const c = this.host.clock(), today = c.date, st = this.host.state(); let best: G | null = null, first = 0;
+    const later = (g: G) => (Date.parse(`${g.date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 60_000 + g.minutes - c.minutes;
     for (const m of this.missions.values()) {
       if (!isMain(m) || isDone(st.missions[m.id])) continue;
       const r = m.requires ?? {}, from = r.dateRange?.[0];
       if (!this.requirementsMet({ ...m, requires: { ...r, dateRange: undefined, timeWindow: undefined } })) continue;
-      const eve = this.host.eveFor?.(m.id), day = eve ?? from; if (!day || day <= today) return null;
-      if (!best || day < best.date) best = { date: day, minutes: r.timeWindow ? hm(r.timeWindow[0]) : 9 * 60, mission: m.id };
+      const eve = this.host.eveFor?.(m.id), day = eve ?? from, opens = r.timeWindow ? hm(r.timeWindow[0]) : 9 * 60; let g: G;
+      if (day && day > today) g = { date: day, minutes: opens, mission: m.id };
+      else if (!this.onlyTheHour(m)) return null; // it is open, or waits for something no clock brings
+      else g = { date: opens > c.minutes ? today : new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10), minutes: opens, mission: m.id };
+      if (!best || later(g) < later(best)) { best = { ...g, where: this.startAt(m)?.name }; first = m.number ?? 99; }
     }
-    return best;
+    return best && (first <= 5 || later(best) > 60) ? best : null;
   }
 
   /** The day the story names for its next job, for the player to read (the sleep card). Nothing waits for it: a job whose day has gone by is still there. */
