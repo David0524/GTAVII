@@ -931,8 +931,8 @@
       "people": [
         {
           "who": "char.ray_bauer",
-          "spot": "at the arcade door",
-          "pose": "stand",
+          "spot": "in the arcade doorway",
+          "pose": "lean",
           "faces": "player"
         }
       ],
