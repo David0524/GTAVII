@@ -177,7 +177,7 @@
   "storeys": null,
   "height": 27.4,
   "bays": null,
-  "window": null,
+  "window": "band",
   "windowSome": null,
   "second": null,
   "wall": "limestone",
@@ -195,7 +195,7 @@
   "stepsBack": null,
   "ground": null,
   "sideWall": null,
-  "front": "Light stone, monumental: on Lexington a row of giant columns set into the wall between plain corner blocks, tall narrow dark windows several storeys high between piers on the side street, a stone band under them, a heavy cornice all round and a set back attic.",
+  "front": "Pale stone, monumental, no taller than a six-storey house. LEXINGTON AVENUE, from the E 45th St corner southward: a broad plain corner block; then an open porch set back into the wall, two free-standing round columns on high square bases seen for certain (three openings), perhaps a third at its south end; behind them dark metal windows in tiers; a plain piece of wall with one narrow slit window; then about seven tall narrow window strips between flat piers to the south end. E 45TH ST: the plain corner block with one narrow slit window; then a regular row of tall window strips, each about four window tiers high in dark metal frames, between flat piers, at least four seen. All this stands on a low street floor with square openings under a strong ledge; a carved wave-like band runs round the corner block at the foot of the tall part. A smooth broad band, a deep cornice all round, and a low attic set back behind it with small windows in threes and its own green-edged ledge. A flag on a slanting pole at the porch.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -204,7 +204,7 @@
   "grade": "C",
   "grades": {
    "shape": null,
-   "window": null,
+   "window": "C",
    "wall": "C",
    "color": null,
    "crown": "C",

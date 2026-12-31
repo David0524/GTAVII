@@ -296,7 +296,7 @@
    "address": "14 West 40th Street",
    "storeys": 6,
    "use": "lofts, shop below",
-   "front": "Narrow light stone loft front: five upper floors of one wide three-part window each between flat piers, a small ledge under the top floor, a parapet cut like battlements; dark shop front under a stone band; plain brick side wall seen above No. 12.",
+   "front": "Narrow pale stone loft, six floors: each of the five upper floors has three windows side by side, narrow, wide, narrow, between slim piers; a toothed ledge on small brackets under the top floor; the parapet cut into low upright notches like battlements; dark shop front in a flat stone frame, the number 14 beside the door. Bare light brick side wall over No. 12.",
    "confidence": "A",
    "verdict": "wrong building",
    "why": "The game has one invented 5-storey tenement over this and the next lot. This was a narrow 6-storey light stone loft of about 18 m.",
@@ -318,35 +318,26 @@
      "shows": "whole front, sharp",
      "rights": "NYPL; reference only"
     }
-   ]
-  },
-  "60": {
-   "address": "16 and 18-22 West 40th Street (lot 60)",
-   "storeys": "No. 16: 5; the tall house: about 9 and a steep gable",
-   "use": "offices or lofts, under repair",
-   "front": "Two buildings. No. 16, east: a narrow gray loft of five floors, one wide many-paned window a floor, flat top, a shop with an awning. West of it a tall old club house of dark brick with light stone corner blocks and bands: a light stone ground floor with a columned entrance and a flag, a row of tall round arches between columns over a railing at the main floor, four floors of paired windows, and a tall stepped and curled stone gable with a dormer in front of a steep roof. Dark blank side wall to the east.",
-   "confidence": "A",
-   "verdict": "wrong building",
-   "why": "The game has one invented 5-storey tenement of 19 m here. A 5-storey loft and a much taller gabled club house stood here.",
-   "noRecord": true,
-   "gameIds": [
-    3392
    ],
-   "open": [
-    "Heights not known: the club house is roughly half as high again as No. 14 (18.3 m), a guess from the picture.",
-    "House numbers by position. The scaffolded building of the 1980s photograph is the club house.",
-    "Where the two lots divide is not known."
+   "outline": [
+    [
+     -109.4,
+     -1377
+    ],
+    [
+     -109.4,
+     -1351.5
+    ],
+    [
+     -117.0,
+     -1351.5
+    ],
+    [
+     -117.0,
+     -1377
+    ]
    ],
-   "extraPhotos": [
-    {
-     "link": "https://www.oldnyc.org/#712639f-a",
-     "archive": "New York Public Library through OldNYC",
-     "callNumber": "712639f-a",
-     "date": "August 1979",
-     "shows": "whole front, sharp, seen from above",
-     "rights": "NYPL; reference only"
-    }
-   ]
+   "outlineFrom": "split of the later lot (31.4 m wide) by the research lead in the photograph of August 1979; borders good to about 1 m, depth as the later lot"
   },
   "66": {
    "address": "28 West 40th Street",
@@ -898,6 +889,102 @@
      "rights": "NYPL; reference only"
     }
    ]
+  },
+  "60#1": {
+   "address": "16 West 40th Street",
+   "storeys": 5,
+   "use": "loft, shop below",
+   "front": "Narrow gray stone loft of five floors: on each of four upper floors one wide window of many small panes from pier to pier; a low notched parapet, lower than that of No. 14; a shop with a striped awning.",
+   "confidence": "A",
+   "verdict": "wrong building",
+   "why": "The game has one invented block over Nos. 14 to 22. This was a five-storey loft of its own.",
+   "noRecord": true,
+   "gameIds": [
+    3392
+   ],
+   "open": [
+    "The house number is by position."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712639f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "712639f-a",
+     "date": "August 1979",
+     "shows": "whole front, sharp, seen from above",
+     "rights": "NYPL; reference only"
+    }
+   ],
+   "heightM": 16.3,
+   "heightFrom": "measured in the photograph of August 1979 against No. 14 (18.3 m), good to about 1 m",
+   "outline": [
+    [
+     -117.0,
+     -1377
+    ],
+    [
+     -117.0,
+     -1351.5
+    ],
+    [
+     -123.6,
+     -1351.5
+    ],
+    [
+     -123.6,
+     -1377
+    ]
+   ],
+   "outlineFrom": "split of the later lot (31.4 m wide) by the research lead in the photograph of August 1979; borders good to about 1 m, depth as the later lot"
+  },
+  "60#2": {
+   "address": "18-22 West 40th Street, club house",
+   "storeys": "7 and a tall gable",
+   "use": "club house",
+   "front": "The finest house of the row. Dark brick with pale stone in even teeth at the corners and round the windows. Ground floor of smooth pale stone with a columned doorway; above it a stone balcony with a bowed railing across the front; a very tall main floor behind a row of dark columns; round arches over them; then four floors of paired windows with pale lintels, thin pale bands between; a pale ledge. Over the middle and right a tall stepped GABLE in pale stone and brick, richly carved, with small windows in rows and a point at the top, before a steep dark roof. To the east a high bare dark brick side wall. A flag on a slanting pole over the main floor.",
+   "confidence": "A",
+   "verdict": "wrong building",
+   "why": "The game has one invented five-storey block of 18.7 m here. A tall gabled club house stood here.",
+   "noRecord": true,
+   "gameIds": [
+    3392
+   ],
+   "open": [
+    "House numbers by position.",
+    "In the 1980s photograph it stands behind scaffolding.",
+    "Which club, and its use in 1974: not looked up."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://www.oldnyc.org/#712639f-a",
+     "archive": "New York Public Library through OldNYC",
+     "callNumber": "712639f-a",
+     "date": "August 1979",
+     "shows": "whole front, sharp, seen from above",
+     "rights": "NYPL; reference only"
+    }
+   ],
+   "heightM": 21,
+   "heightFrom": "roof edge measured in the photograph of August 1979 against No. 14; the gable rises about 8 m higher, to about 29 m; good to about 2 m",
+   "outline": [
+    [
+     -123.6,
+     -1377
+    ],
+    [
+     -123.6,
+     -1351.5
+    ],
+    [
+     -140.8,
+     -1351.5
+    ],
+    [
+     -140.8,
+     -1377
+    ]
+   ],
+   "outlineFrom": "split of the later lot (31.4 m wide) by the research lead in the photograph of August 1979; borders good to about 1 m, depth as the later lot"
   }
  }
 }

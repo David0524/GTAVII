@@ -1036,7 +1036,8 @@
   "address": "14 West 40th Street",
   "covers": {
    "sharedWith": [
-    "841/60"
+    "841/60#1",
+    "841/60#2"
    ],
    "from": null,
    "to": null
@@ -1044,11 +1045,9 @@
   "kind": "house",
   "storeys": 6,
   "height": 18.3,
-  "bays": 1,
-  "window": "triple",
-  "windowSome": [
-   "wide"
-  ],
+  "bays": null,
+  "window": null,
+  "windowSome": null,
   "second": null,
   "wall": "limestone",
   "painted": null,
@@ -1065,7 +1064,7 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": "bare brick",
-  "front": "Narrow light stone loft front: five upper floors of one wide three-part window each between flat piers, a small ledge under the top floor, a parapet cut like battlements; dark shop front under a stone band; plain brick side wall seen above No. 12.",
+  "front": "Narrow pale stone loft, six floors: each of the five upper floors has three windows side by side, narrow, wide, narrow, between slim piers; a toothed ledge on small brackets under the top floor; the parapet cut into low upright notches like battlements; dark shop front in a flat stone frame, the number 14 beside the door. Bare light brick side wall over No. 12.",
   "newestPicture": 1987,
   "pictures": [
    1979,
@@ -1074,8 +1073,8 @@
   ],
   "grade": "A",
   "grades": {
-   "shape": "A",
-   "window": "A",
+   "shape": null,
+   "window": null,
    "wall": "A",
    "color": null,
    "crown": "A",
@@ -1084,31 +1083,31 @@
   "assumed": [],
   "verdict": "wrong building"
  },
- "60": {
+ "60#1": {
   "ids": [
    3392
   ],
   "record": "841",
-  "address": "16 and 18-22 West 40th Street (lot 60)",
+  "address": "16 West 40th Street",
   "covers": {
    "sharedWith": [
-    "841/58"
+    "841/58",
+    "841/60#2"
    ],
    "from": null,
    "to": null
   },
   "kind": "house",
-  "storeys": null,
-  "height": null,
+  "storeys": 5,
+  "height": 16.3,
   "bays": 1,
-  "window": "paired",
+  "window": null,
   "windowSome": [
-   "arched",
    "wide",
    "many panes"
   ],
   "second": null,
-  "wall": "brick",
+  "wall": "limestone",
   "painted": null,
   "color": "mid gray",
   "shade": "middle",
@@ -1122,8 +1121,66 @@
   "steps": null,
   "stepsBack": null,
   "ground": "shops",
+  "sideWall": null,
+  "front": "Narrow gray stone loft of five floors: on each of four upper floors one wide window of many small panes from pier to pier; a low notched parapet, lower than that of No. 14; a shop with a striped awning.",
+  "newestPicture": 1987,
+  "pictures": [
+   1979,
+   1982,
+   1987
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": "A",
+   "window": null,
+   "wall": "A",
+   "color": "A",
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "60#2": {
+  "ids": [
+   3392
+  ],
+  "record": "841",
+  "address": "18-22 West 40th Street, club house",
+  "covers": {
+   "sharedWith": [
+    "841/58",
+    "841/60#1"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 7,
+  "height": 21,
+  "bays": null,
+  "window": "paired",
+  "windowSome": [
+   "arched",
+   "bay window"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": "lintel",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
   "sideWall": "bare brick",
-  "front": "Two buildings. No. 16, east: a narrow gray loft of five floors, one wide many-paned window a floor, flat top, a shop with an awning. West of it a tall old club house of dark brick with light stone corner blocks and bands: a light stone ground floor with a columned entrance and a flag, a row of tall round arches between columns over a railing at the main floor, four floors of paired windows, and a tall stepped and curled stone gable with a dormer in front of a steep roof. Dark blank side wall to the east.",
+  "front": "The finest house of the row. Dark brick with pale stone in even teeth at the corners and round the windows. Ground floor of smooth pale stone with a columned doorway; above it a stone balcony with a bowed railing across the front; a very tall main floor behind a row of dark columns; round arches over them; then four floors of paired windows with pale lintels, thin pale bands between; a pale ledge. Over the middle and right a tall stepped GABLE in pale stone and brick, richly carved, with small windows in rows and a point at the top, before a steep dark roof. To the east a high bare dark brick side wall. A flag on a slanting pole over the main floor.",
   "newestPicture": 1987,
   "pictures": [
    1979,
@@ -1135,9 +1192,9 @@
    "shape": null,
    "window": "A",
    "wall": "A",
-   "color": "A",
+   "color": null,
    "crown": "A",
-   "ground": "A"
+   "ground": null
   },
   "assumed": [],
   "verdict": "wrong building"

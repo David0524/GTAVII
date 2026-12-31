@@ -216,6 +216,129 @@
    ]
   },
   {
+   "building": 3392,
+   "new": false,
+   "replaces": [
+    3392
+   ],
+   "lot": "841/58",
+   "name": null,
+   "address": "14 West 40th Street",
+   "built": null,
+   "storeys": 6,
+   "confidence": "A",
+   "outlineFrom": "split of the later lot (31.4 m wide) by the research lead in the photograph of August 1979; borders good to about 1 m, depth as the later lot",
+   "heightFrom": "record",
+   "heightCertain": true,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.3,
+     "ring": [
+      [
+       -109.4,
+       -1377
+      ],
+      [
+       -109.4,
+       -1351.5
+      ],
+      [
+       -117.0,
+       -1351.5
+      ],
+      [
+       -117.0,
+       -1377
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900125,
+   "new": true,
+   "replaces": [
+    3392
+   ],
+   "lot": "841/60",
+   "name": null,
+   "address": "16 West 40th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "A",
+   "outlineFrom": "split of the later lot (31.4 m wide) by the research lead in the photograph of August 1979; borders good to about 1 m, depth as the later lot",
+   "heightFrom": "measured in the photograph of August 1979 against No. 14 (18.3 m), good to about 1 m",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.3,
+     "ring": [
+      [
+       -117.0,
+       -1377
+      ],
+      [
+       -117.0,
+       -1351.5
+      ],
+      [
+       -123.6,
+       -1351.5
+      ],
+      [
+       -123.6,
+       -1377
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900126,
+   "new": true,
+   "replaces": [
+    3392
+   ],
+   "lot": "841/60",
+   "name": null,
+   "address": "18-22 West 40th Street, club house",
+   "built": null,
+   "storeys": "7 and a tall gable",
+   "confidence": "A",
+   "outlineFrom": "split of the later lot (31.4 m wide) by the research lead in the photograph of August 1979; borders good to about 1 m, depth as the later lot",
+   "heightFrom": "roof edge measured in the photograph of August 1979 against No. 14; the gable rises about 8 m higher, to about 29 m; good to about 2 m",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21,
+     "ring": [
+      [
+       -123.6,
+       -1377
+      ],
+      [
+       -123.6,
+       -1351.5
+      ],
+      [
+       -140.8,
+       -1351.5
+      ],
+      [
+       -140.8,
+       -1377
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "building": 3941,
    "new": false,
    "replaces": [
