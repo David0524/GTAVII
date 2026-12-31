@@ -53,8 +53,10 @@ meshes.forEach((m, k) => { const ci = cellOf.get(m), d = doorOf.get(m); if (!d &
     const c = ci === undefined ? -1 : chartOf[ci][vs[0]]; if (c >= 0) { const q = at.charts[c], uv = m.uv2!; site.push(base[c], -1 - q.tw, 0); for (const v of vs) uvs.push(uv[2 * v] * 2048 - 0.5 - q.x, uv[2 * v + 1] * 1024 - 0.5 - q.y); } else { site.push(vsite[k][vs[0]], vsite[k][vs[1]], vsite[k][vs[2]]); uvs.push(0, 0, 0, 0, 0, 0); } } });
 const pos = F32(P.length); pos.set(P); const tri = new Uint32Array(new SharedArrayBuffer(T.length * 4)); tri.set(T); const albA = F32(alb.length); albA.set(alb); const siteA = I32(site.length); siteA.set(site); const uvA = F32(uvs.length); uvA.set(uvs);
 const bvh = buildBvh(pos, tri);
-const lamps: Lamp[] = B.lights.filter((l) => l.intensity > 0 && l.kind !== 'window').map((l) => { const c = balanced(l.color); return { x: l.x, y: l.y, z: l.z, r: c[0] * l.intensity, g: c[1] * l.intensity, b: c[2] * l.intensity, kind: l.shade ? 3 : l.kind === 'shade' ? 1 : l.kind === 'bulb' ? 0 : 2, hx: l.kind === 'tube' ? 0.55 : 0, hz: 0, rad: l.kind === 'bulb' ? 0.07 : 0.04, screen: !!l.screen }; });
-const panes: Pane[] = B.portals.filter((p) => p.b === -1).map((p) => { const [a, q, , d] = p.pts, ex = [q[0] - a[0], q[1] - a[1], q[2] - a[2]], ey = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], n = [ex[1] * ey[2] - ex[2] * ey[1], ex[2] * ey[0] - ex[0] * ey[2], ex[0] * ey[1] - ex[1] * ey[0]], l = Math.hypot(...n) || 1; return { a: [...a], ex, ey, n: n.map((v) => v / l), area: l, k: B.cells[p.a].win ?? 1 }; });
+/** ordinary shops set their lamps and windows for the quick bake, which has no bounces: traced, the same numbers are far too bright */
+const SHOP = id.startsWith('interior.') ? { win: 1, lamp: 1 } : { win: 0.12, lamp: 0.55 };
+const lamps: Lamp[] = B.lights.filter((l) => l.intensity > 0 && l.kind !== 'window').map((l) => { const c = balanced(l.color).map((v) => v * SHOP.lamp); return { x: l.x, y: l.y, z: l.z, r: c[0] * l.intensity, g: c[1] * l.intensity, b: c[2] * l.intensity, kind: l.shade ? 3 : l.kind === 'shade' ? 1 : l.kind === 'bulb' ? 0 : 2, hx: l.kind === 'tube' ? 0.55 : 0, hz: 0, rad: l.kind === 'bulb' ? 0.07 : 0.04, screen: !!l.screen }; });
+const panes: Pane[] = B.portals.filter((p) => p.b === -1).map((p) => { const [a, q, , d] = p.pts, ex = [q[0] - a[0], q[1] - a[1], q[2] - a[2]], ey = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], n = [ex[1] * ey[2] - ex[2] * ey[1], ex[2] * ey[0] - ex[0] * ey[2], ex[0] * ey[1] - ex[1] * ey[0]], l = Math.hypot(...n) || 1; return { a: [...a], ex, ey, n: n.map((v) => v / l), area: l, k: (B.cells[p.a].win ?? 1) * SHOP.win }; });
 const scene: Scene = { pos, tri, alb: albA, site: siteA, uvs: uvA, nodes: bvh.nodes, meta: bvh.meta, order: bvh.order, lamps, panes };
 say(`${N} samples (${texels} texels), ${tri.length / 3} triangles, ${lamps.length} lamps, ${panes.length} panes`);
 if (A.includes('--panes')) for (const p of panes) console.log(p.a.map((v) => v.toFixed(2)).join(','), 'ex', p.ex.map((v) => v.toFixed(2)).join(','), 'ey', p.ey.map((v) => v.toFixed(2)).join(','));
@@ -81,7 +83,7 @@ for (const w of W) void w.terminate(); { const d = direct.slice(); smooth(d, 1, 
 
 // window light is evened out the way an eye does it: beside a street door it is a hundred times stronger than across the room, more than a
 // picture holds. w' = (12 w)^0.65 / 5 (runtime/daylight.ts multiplies by 5): 0.01 becomes 0.05, 2 becomes 1.6. Screen spill uses the same channel and stays as it is
-const EVEN = id === 'interior.feld_loft' ? 0.88 : id === 'interior.zelnicks' ? 0.9 : 0.65;   // a deep loft lit from one side: the rows by the glass bright, the aisle dark (equal to the others at w = 0.25)
+const EVEN = id === 'interior.feld_loft' ? 0.88 : id === 'interior.zelnicks' ? 0.9 : id === 'b1896s6' ? 0.8 : 0.65;   // a deep loft lit from one side: the rows by the glass bright, the aisle dark (equal to the others at w = 0.25)
 if (!lamps.some((l) => l.screen)) for (let i = 0; i < N; i++) { const w = tot[4 * i + 3]; if (w <= 0) continue; const v = EVEN < 1 ? Math.pow(12 * w, EVEN) / 5 * Math.pow(3, 0.65 - EVEN) : w, f = v / w; tot[4 * i + 3] = v; for (let a = 3; a < 6; a++) dir[6 * i + a] *= f; vert[2 * i + 1] *= f; }
 
 // --- write

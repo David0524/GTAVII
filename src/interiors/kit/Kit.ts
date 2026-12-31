@@ -222,6 +222,8 @@ export class Kit {
   /** v4: chair rails, stepped cornices, outlets, vents and riser pipes on every room() wall (heroes) */
   rich = false;
   private riserDone = false;
+  /** a room kept too well to show its steam pipe */
+  noRiser = false;
   /** prop AABBs for baked contact shadows (art pass v3): every non-architectural, non-glass solid that is not a flat floor decal */
   readonly contacts: [number, number, number, number, number, number][] = [];
   /** validator-only supports: glass boxes (shelves, case tops) and dropped ceilings (k.ceiling): not contact shadows */
@@ -769,7 +771,7 @@ export class Kit {
       // outlet plates at 0.3 m along the floor runs, a vent grille high on long walls, a riser pipe in worn rooms
       for (const [r0, r1] of runs) for (let sp = r0 + 1.2; sp < r1 - 0.4; sp += 3.2) { this.m.quad(P(sp, y0 + 0.28, 0.024), [dx * 0.07, 0, dz * 0.07], [0, 0.11, 0], [nx, 0, nz], M.enamelCream, 99); for (const oy of [0.31, 0.35]) this.m.quad(P(sp + 0.025, y0 + oy, 0.026), [dx * 0.02, 0, dz * 0.02], [0, 0.02, 0], [nx, 0, nz], M.black, 99); }
       if (L > 2.8) { const vs = L * 0.62, vy = y1 - 0.62; if (!op.some((q) => vs + 0.3 > q.s0 && vs - 0.3 < q.s1 && q.y1 > vy - 0.05)) { const vm = tint(M.steel, '#8a8a82'); this.m.quad(P(vs - 0.25, vy, 0.02), [dx * 0.5, 0, dz * 0.5], [0, 0.22, 0], [nx, 0, nz], vm, 99); for (let q = 0; q < 5; q++) this.m.quad(P(vs - 0.22, vy + 0.03 + q * 0.035, 0.03), [dx * 0.44, 0, dz * 0.44], [-nx * 0.012, 0.012, -nz * 0.012], [nx * 0.7, 0.7, nz * 0.7], tint(M.steel, '#4a4a46'), 99); } }
-      if (g <= 2 && L > 2 && !this.riserDone && !op.some((q) => q.s0 < 0.35)) {   // one riser per room, tight in the corner, bracketed to the wall
+      if (g <= 2 && L > 2 && !this.noRiser && !this.riserDone && !op.some((q) => q.s0 < 0.35)) {   // one riser per room, tight in the corner, bracketed to the wall
         this.riserDone = true;
         const pm = tint(M.paintGrey, '#9a9a8a', { wear: 0.6 }), px = ax + dx * 0.07 + nx * 0.045, pz = az + dz * 0.07 + nz * 0.045, hh = y1 - y0, r = 0.022;
         this.m.quad([px - r, y0, pz + r], [2 * r, 0, 0], [0, hh, 0], [0, 0, 1], pm, 99); this.m.quad([px - r, y0, pz - r], [2 * r, 0, 0], [0, hh, 0], [0, 0, -1], pm, 99);

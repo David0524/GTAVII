@@ -154,7 +154,7 @@ export function condiments(k: Kit, f: Frame, y: number, o: { ketchup?: boolean; 
 }
 /** knife, fork or spoon of stamped steel, its handle toward +z, the head at -z; about 19 cm */
 export function cutlery(k: Kit, f: Frame, x: number, y: number, z: number, kind: 'knife' | 'fork' | 'spoon', turn = 0) {
-  const c = Math.cos(turn), s = Math.sin(turn), m = tint({ ...M.chrome, pat: Pat.Stainless, p: 2, wear: 0.3 }, '#b9b8b0'), P = (a: number, h: number, l: number): V3 => at(f, x + a * c + l * s, y + h, z - a * s + l * c);
+  const c = Math.cos(turn), s = Math.sin(turn), m = tint({ ...M.chrome, pat: Pat.Stainless, p: 2, wear: 0.3 }, '#8d8b82'), P = (a: number, h: number, l: number): V3 => at(f, x + a * c + l * s, y + h, z - a * s + l * c);
   const ring = (l: number, w: number, h: number, t: number): V3[] => [P(-w, h, l), P(-w * 0.6, h + t, l), P(w * 0.6, h + t, l), P(w, h, l), P(w * 0.6, h - t * 0.4, l), P(-w * 0.6, h - t * 0.4, l)];
   const body: [number, number, number, number][] = kind === 'knife' ? [[0.095, 0.006, 0.002, 0.002], [0.07, 0.0085, 0.002, 0.003], [0.0, 0.005, 0.0022, 0.003], [-0.012, 0.0085, 0.002, 0.0016], [-0.08, 0.009, 0.002, 0.001], [-0.108, 0.003, 0.002, 0.0008]]
     : [[0.093, 0.005, 0.0015, 0.0018], [0.075, 0.0095, 0.002, 0.002], [0.03, 0.005, 0.005, 0.0022], [-0.02, 0.0034, 0.007, 0.0024], [-0.036, 0.005, 0.0055, 0.002], ...(kind === 'fork' ? [[-0.046, 0.0115, 0.003, 0.0014], [-0.06, 0.012, 0.0025, 0.0013]] : [[-0.05, 0.017, 0.003, 0.0014], [-0.07, 0.02, 0.002, 0.0012], [-0.088, 0.013, 0.003, 0.0014], [-0.095, 0.004, 0.0045, 0.0012]]) as [number, number, number, number][]];

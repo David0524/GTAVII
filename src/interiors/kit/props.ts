@@ -49,9 +49,9 @@ export const toWorld = (f: Frame, x: number, z: number): [number, number] => {
 // ---------------------------------------------------------------- seating
 /** Returns false when the seat is torn off its post (nobody can sit there). */
 export function stool(k: Kit, x: number, z: number, seat: Mat = M.vinylRed, h = 0.72): boolean {
-  const CH = tint(M.chrome, '#8e8b84'), rings = (q: [number, number][], m: Mat, S = 20) => k.loft(q.map(([r, y]) => Array.from({ length: S }, (_, i): V3 => { const a = (i / S) * Math.PI * 2; return [x + Math.cos(a) * r, y, z - Math.sin(a) * r]; })), m, { capEnd: true });
+  const CH = k.low ? tint(M.chrome, '#8e8b84') : tint({ ...M.chrome, pat: Pat.Stainless, p: 2, wear: 0.25 }, '#a09c93'), rings = (q: [number, number][], m: Mat, S = 20) => k.loft(q.map(([r, y]) => Array.from({ length: S }, (_, i): V3 => { const a = (i / S) * Math.PI * 2; return [x + Math.cos(a) * r, y, z - Math.sin(a) * r]; })), m, { capEnd: true });
   if (k.low) { k.cyl(x, 0, z, 0.2, 0.03, M.chrome, 10); k.cyl(x, 0.03, z, 0.035, h - 0.1, M.chrome, 6, { top: false }); }
-  else { rings([[0.205, 0], [0.2, 0.012], [0.15, 0.03], [0.06, 0.05], [0.042, 0.075]], CH, k.ultra ? 24 : 16); k.cyl(x, 0.07, z, 0.034, h - 0.15, CH, 12, { top: false }); }   // a bell foot, a post
+  else { rings([[0.205, 0], [0.2, 0.012], [0.15, 0.03], [0.06, 0.05], [0.042, 0.075]], tint(CH, '#5f5b54'), k.ultra ? 24 : 16); k.cyl(x, 0.07, z, 0.034, h - 0.15, CH, 12, { top: false }); }   // a bell foot, a post
   // derelict/worn: a seat torn off its post; otherwise tape or splits on the vinyl
   const torn = k.wr.chance([0.25, 0.07, 0, 0, 0][k.grade]);
   if (torn) k.cyl(x, h - 0.1, z, 0.06, 0.02, M.steel, 8);
@@ -101,8 +101,12 @@ export function chromeChair(k: Kit, f: Frame, seat: Mat = M.vinylRed) {
 const WOOD_BOOTH = tint(M.woodDark, '#4a3020');
 export function booth(k: Kit, f: Frame, len: number, seat: Mat, table: Mat = M.formicaRed, /** no napkins, ketchup and menu on its table: the room lays it */ bare = false) {
   if (!k.low && seat.pat === Pat.Vinyl) seat = { ...seat, p: 2 };
-  const w = 1.15;
+  const w = 1.15, own = (n: number) => { const v = Math.sin(f.x * 41.3 + f.z * 87.1 + n * 23.9) * 43758.5453; return v - Math.floor(v); }, seat0 = seat;
   for (const side of [-1, 1]) {
+    // no two benches have faded alike; now and then a split in the cushion, taped over
+    if (!k.low && !bare) { const t = 0.84 + own(side) * 0.3; seat = { ...seat0, c: seat0.c.map((v, i) => v * (t + (i ? 0.03 : 0) * (1 - t))) as Mat['c'], wear: 0.45 + own(side + 5) * 0.55 };
+      if (own(side + 9) < 0.42) { const cx = (own(side + 11) - 0.5) * 0.5, cz = side < 0 ? 0.36 : len - 0.36, y = 0.5006, T = tint(M.vinylBrown, own(side + 13) < 0.5 ? '#8a8a84' : '#5a2a1e', { p: 0 }), sl = own(side + 15) * 0.8 - 0.4, tape = (a: number, b: number, L: number, W: number, turn: number, h: number) => { const c = Math.cos(turn), s = Math.sin(turn), q = (u: number, v: number): V3 => { const [wx, wz] = toWorld(f, a + u * c - v * s, b + u * s + v * c); return [wx, y + h, wz]; }; const p0 = q(-L / 2, -W / 2), p1 = q(L / 2, -W / 2), p3 = q(-L / 2, W / 2); k.quad(p0, [p1[0] - p0[0], 0, p1[2] - p0[2]], [p3[0] - p0[0], 0, p3[2] - p0[2]], [0, 1, 0], T, { tess: 99 }); };
+        tape(cx, cz, 0.21, 0.048, sl, 0); tape(cx + 0.02, cz + 0.022, 0.17, 0.048, sl + 0.12, 0.0004); if (own(side + 17) < 0.5) tape(cx - 0.03, cz, 0.12, 0.048, sl + 1.45, 0.0008); } }
     const z0 = side < 0 ? 0 : len - 0.55, z1 = side < 0 ? 0.55 : len;
     const soft = !k.low, back = side < 0 ? z0 : z1, inn = -side;   // the back's plane, and the way it faces
     if (soft) {   // a recessed kick, the box in the seat's own vinyl, a stuffed cushion with a rolled front

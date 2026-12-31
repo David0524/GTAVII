@@ -392,7 +392,7 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       // dye, fine cracks where it bends. By place in the room, as the channels' own uv runs round each roll
       const vw = normalize(positionWorld.sub(cameraPosition)), vr = reflect(vw, normalize(normalWorld)), wq2 = vec2(positionWorld.x.add(positionWorld.z.mul(0.7)), positionWorld.y.add(positionWorld.z.mul(0.31))), vnv = float(1).sub(abs(dot(vw, normalize(normalWorld))));
       const shine = pow(max(vr.y, float(0)), float(7)).mul(0.6).add(vnv.pow(4).mul(0.3)), crack = smoothstep(0.035, 0.012, abs(fbm(mod(wq2, float(41)).mul(vec2(9, 26))).sub(0.5))).mul(smoothstep(0.5, 0.68, fbm(mod(wq2, float(41)).mul(1.9).add(3)))).mul(pat.z.mul(0.5).add(0.25));
-      const sheet = mix(c.mul(fbm(mod(wq2, float(41)).mul(2.2)).mul(0.22).add(0.86)), c.mul(1.7).add(0.05), crack.mul(smoothstep(0.5, 0.9, normalWorld.y).mul(0.4).add(0.1))).add(vec3(0.32, 0.3, 0.27).mul(shine).mul(float(1).sub(crack)));
+      const sheet = mix(c.mul(fbm(mod(wq2, float(41)).mul(2.2)).mul(pat.z.mul(0.5).add(0.12)).add(float(0.92).sub(pat.z.mul(0.22)))), c.mul(1.7).add(0.05), crack.mul(smoothstep(0.5, 0.9, normalWorld.y).mul(0.5).add(0.14))).add(vec3(0.32, 0.3, 0.27).mul(shine).mul(float(1).sub(crack)));
       col.assign(select(variant.greaterThan(1.5), sheet, select(variant.greaterThan(0.5), c.mul(float(1).add(rub).add(sheen.mul(1.6))), c.mul(tuft).mul(float(1).sub(seam)).mul(float(1).add(rub).add(sheen.mul(1.6))))));
     });
     // 41 stainless steel (oversight: "gray boxes"): the room as a brushed sheet shows it, by the reflected ray: lamps and ceiling above, the wall behind the

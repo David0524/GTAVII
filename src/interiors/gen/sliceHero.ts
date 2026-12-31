@@ -152,7 +152,7 @@ export function useWear(k: Kit, s: ShopShell, seed: string, o: { tiles?: Mat; le
   }
   const W = s.x1 - s.x0;
   for (let q = 0; q < (k.low ? 8 : 46); q++) { const z = s.z0 + 0.3 + R() * R() * L, x = s.x0 + 0.5 + R() * (W - 1); k.cyl(x, 0.0008, z, 0.008 + R() * 0.012, 0.0012, DK, 6); }   // gum
-  for (let q = 0; q < 3; q++) { const x = s.x0 + 0.7 + R() * (W - 2.2), z = s.z0 + 1.4 + R() * (L - 3), w = 0.45 + R() * 0.5, tone = R() < 0.5 ? 0.74 : 1.18; k.box(x, 0, z, x + w, 0.0011 + q * 0.0002, z + w * (0.7 + R() * 0.6), { ...s.floor, c: s.floor.c.map((v) => v * tone) as [number, number, number] }, { occlude: false }); }   // patched lino
+  for (let q = 0; q < 3; q++) { const x = s.x0 + 0.7 + R() * (W - 2.2), z = s.z0 + 1.4 + R() * (L - 3), w = 0.45 + R() * 0.5, tone = R() < 0.5 ? 0.9 : 1.07;   /* (at 0.74 and 1.18 they read as squares pasted on) */ k.box(x, 0, z, x + w, 0.0011 + q * 0.0002, z + w * (0.7 + R() * 0.6), { ...s.floor, c: s.floor.c.map((v) => v * tone) as [number, number, number] }, { occlude: false }); }   // patched lino
   for (let q = 0; q < (k.low ? 2 : 5); q++) paperLitter(k, s.x0 + 0.6 + R() * (W - 1.2), 0.001, s.z0 + 1.6 + R() * (L - 2.4));
   for (const [x0, y, z0, x1, z1] of o.ledges ?? []) k.box(x0, y, z0, x1, y + 0.0015, z1, tint(M.concrete, '#a29884', { wear: 0.9 }), { occlude: false });   // dust
 }

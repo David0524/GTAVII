@@ -113,7 +113,7 @@ export function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: n
   for (let z = inDoorPath(s, stoolX - 0.22, stoolX + 0.22) ? Math.max(zStart + 0.45, doorPath(s).z + 0.22) : zStart + 0.45; z < zEnd - 0.3; z += isBar ? 0.66 : 0.6) {
     const h = isBar ? 0.78 : 0.72, seated = P.stool(k, stoolX, z, o.seat, h); if (seated) k.stools.push([stoolX, z, side === 'x1' ? Math.PI / 2 : -Math.PI / 2, h]);
     // on the stool, facing the counter: the root is the floor under him, the seat says how high he sits
-    if (r.chance(0.35) && seated) k.slot('customer_counter', stoolX, 0, z, side === 'x1' ? Math.PI / 2 : -Math.PI / 2, { pose: 'sit', seat: h });
+    if (r.chance(0.35) && seated && (c.unit.id.startsWith('interior.') || Math.abs(z - zStart - 0.5) > 0.5)) /* not before the register: she had her hands on it */ k.slot('customer_counter', stoolX, 0, z, side === 'x1' ? Math.PI / 2 : -Math.PI / 2, { pose: 'sit', seat: h });
   }
   if (isBar) k.box(counterFrontX + sx * 0.18 - 0.025, 0.18, zStart, counterFrontX + sx * 0.18 + 0.025, 0.23, zEnd, tint(M.chrome, '#b08a4a'), { occlude: false });
   // staff slot behind the counter, facing the room
@@ -216,7 +216,7 @@ export function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: n
 export function genDiner(c: GenCtx, coffee = false) {
   const { k, r } = c, slice0 = coffee && c.unit.w < 5 && fullShop(c.unit);
   const s = shopShell(c, coffee ? 'coffee_shop' : 'diner', { ceil: c.era === 'modern' ? M.acoustic : M.tin, ...(slice0 ? { floor: tint(M.checkerBW, '#b8ab90', { wear: 0.8 }) } : {}) });   // oversight 10 Dec: a diner of the era wants pressed tin (acoustic tile if modernised)
-  shopLights(c, s, { kind: c.era === 'original' ? 'globe' : undefined }); k.lampDayOf(s.cell, 0.3);   // at noon the street lights a coffee shop, the lamps hardly count (look critic, from photographs)
+  shopLights(c, s, { kind: c.era === 'original' ? 'globe' : undefined }); k.lampDayOf(s.cell, 0.3);    // at noon the street lights a coffee shop, the lamps hardly count (look critic, from photographs)
   const W = s.x1 - s.x0;
   const doorLeft = s.doorX < (s.x0 + s.x1) / 2;
   const side: 'x0' | 'x1' = doorLeft ? 'x1' : 'x0';
@@ -320,9 +320,9 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   // a worn path down the customer aisle (stools to booths) and in from the door
   { const ax = cfx + sx * 1.0; const DUST: [number, number, number] = s.floor.pat === M.lino.pat ? [0.26, 0.23, 0.19] : [0.5, 0.48, 0.44]; /* on brown linoleum dirt is darker than the floor: the pale lane read as a streak of light */ wornLane(k, ax, s.z0 + 0.6, ax, s.z1 - 1.2, 0.42, 0.0015, DUST); wornLane(k, s.doorX, s.z0 + 0.2, ax, s.z0 + 2.4, 0.35, 0.0015, DUST); }
   // odd tiles: a few replacement squares a shade off, one cracked (the floor was re-laid piecemeal)
-  for (let i = 0; i < (k.low ? 4 : 10); i++) {
+  for (let i = 0; i < (k.low ? 4 : s.floor.pat === M.lino.pat ? 5 : 10); i++) {
     const tx = s.x0 + 0.3 + Math.floor(h(i, 4) * ((s.x1 - s.x0 - 0.6) / 0.3)) * 0.3, tz = s.z0 + 0.3 + Math.floor(h(i, 5) * ((s.z1 - s.z0 - 0.6) / 0.3)) * 0.3;
-    k.quad([tx, 0.0008, tz], [0.3, 0, 0], [0, 0, 0.3], [0, 1, 0], s.floor.pat === M.lino.pat ? { ...s.floor, c: s.floor.c.map((v) => v * (h(i, 6) > 0.5 ? 1.22 : 0.74)) as [number, number, number] } : tint(M.enamelCream, h(i, 6) > 0.5 ? '#d8cfb8' : '#2a2a28'), { tess: 99 });   // (on linoleum a patch from another roll, not a white square)
+    k.quad([tx, 0.0008, tz], [0.3, 0, 0], [0, 0, 0.3], [0, 1, 0], s.floor.pat === M.lino.pat ? { ...s.floor, c: s.floor.c.map((v) => v * (h(i, 6) > 0.5 ? 1.08 : 0.88)) as [number, number, number] } : tint(M.enamelCream, h(i, 6) > 0.5 ? '#d8cfb8' : '#2a2a28'), { tess: 99 });   // (on linoleum a patch from another roll, not a white square)
     if (i === 3 && !k.low) k.quad([tx + 0.04, 0.001, tz + 0.15], [0.22, 0, 0.03], [0, 0, 0.004], [0, 1, 0], M.black, { tess: 99 });   // the crack
   }
   // dust and mop-line grime along the wall bases
