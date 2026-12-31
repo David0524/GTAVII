@@ -337,6 +337,7 @@ export class Animator {
       (a as any).blendIn = opts.blendIn ?? 0.25; a.hold = opts.hold;
       if (PLACES[this.lib.clips[a.clip].info.name]?.mouth && this.lib.clips[a.clip].info.natural && (opts.blendIn ?? 1) > 0.02) { a.soft = 0; (a as { blendIn?: number }).blendIn = 0.62; } // (the hand comes up, it does not appear; the crowd's bake wants it at once)
       if (/^(pole|rally)_/.test(name) && (opts.blendIn ?? 1) > 0.02) { a.soft = 0; (a as { blendIn?: number }).blendIn = Math.max(0.75, opts.blendIn ?? 0); }
+      if (opts.over && name.startsWith('seat_')) a.soft = 0;
       if (rc && !re.once) { a.soft = 0; (a as { blendIn?: number }).blendIn = Math.max(0.82, opts.blendIn ?? 0); }
       this.actions.push(a);
       if (a.loop) { /* looping actions resolve when replaced or stopped */ }

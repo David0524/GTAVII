@@ -150,6 +150,8 @@ export const SIT_CLIP = /^(Sitting_|sit_)/;
 /** seated: the hips this far behind the seat point (m), and the recline per bone (rad; + leans back), the neck and head
  * turning the other way so the head ends upright (tools/characters/scratch/sitprobe.ts measured the clips) */
 const SIT_BACK = 0.11;
+/** sitting down: the feet stand this far ahead of the seated body's root (m); onto a counter's stool: turned this far from the counter (150 degrees: the knees pass the next stool's edge, his back is to the seat) */
+export const SIT_AHEAD = 0.36, STOOL_TURN = 2.62;
 /** the finger bones that close round a grip (gripHand) */
 const _flat = new THREE.Quaternion();
 const GRIP_JOINTS: { l?: number[]; r?: number[] } = {};
@@ -1280,7 +1282,7 @@ export class Character {
     } else {
       // turn towards the requested heading (smoothed; fast when running)
       const wob = this.animator.drunk ? this.animator.drunk * (Math.sin(this.clock * 1.3) * 0.28 + Math.sin(this.clock * 0.41) * 0.18) : 0;
-      let d = this.loco.heading + wob - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      let d = this.sat?.stool ? 0 : this.loco.heading + wob - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
       this.yaw += d * Math.min(1, dt * 12);
       this.object.rotation.set(0, this.yaw, 0);
       // low cover: crouched behind it until aiming (then up over it)
@@ -1342,6 +1344,7 @@ export class Character {
     else if (this.ride) this.rideFrame(dt);
     else if (this.climb) this.climbLimbs();
     else if (!this.seat && this.sitBlend < 0.5 && !full?.startsWith('seat_')) this.footIK(dt); // seated: the clip places the feet (IK planted them back under the hips)
+    if (this.risen && !this.sat) this.riseFeet();
     this.floorFeet(dt);
     this.wrig?.update(dt);
     // head snap from a head hit (critically damped spring, ~0.4 s)
@@ -1693,36 +1696,86 @@ export class Character {
       twoBoneIK(up, lo, this.bones[JI.hand_r], at, worldPos(up, new THREE.Vector3()).add(rot(-0.22, -0.5, -0.05)), P.medal); this.turnHand('r', dir, rot(-0.55, 0.8, 0.1), P.medal);
     }
   }
-  private sat: { at: THREE.Vector3; from: THREE.Vector3; clip: string; t: number; dur: number; /** for the feet, which go to where they rest once he sits and come back before he gets up (s) */ feet: number; dir: 1 | -1; told?: () => void; /** how he stood when he began to sit down, as drawn */ stood: { q: Float32Array; pelvis: Float32Array } } | null = null;
+  private sat: { at: THREE.Vector3; from: THREE.Vector3; clip: string; t: number; dur: number; /** for the feet, which go to where they rest once he sits and come back before he gets up (s) */ feet: number; dir: 1 | -1; told?: () => void; /** how he stood when he began to sit down, as drawn */ stood: { q: Float32Array; pelvis: Float32Array };
+    /** a stool at a counter: the way of sitting there, its axis, the root facing the counter, the yaw he backs onto it with and the turn from there to the counter; x: how far round (0 the aisle, 1 the counter) */
+    stool?: { clip: string; axis: THREE.Vector3; root: THREE.Vector3; yaw: number; by: number; x: number; hands: boolean } } | null = null;
   /** the last of getting up, let go over a moment: standing by itself holds the arms and the hips a little otherwise */
-  private risen: { t: number; pel: THREE.Vector3; q: THREE.Quaternion[] } | null = null;
+  private risen: { t: number; pel: THREE.Vector3; q: THREE.Quaternion[]; /** where the feet stood */ feet: Record<'l' | 'r', { p: THREE.Vector3 }> } | null = null;
   private riseOut(dt: number) { const R = this.risen!; R.t += dt; const x = Math.min(1, R.t / 0.55), e = 1 - x * x * (3 - 2 * x); if (x >= 1 || this.loco.velocity[0] ** 2 + this.loco.velocity[2] ** 2 > 0.3) { this.risen = null; return; } this.bones.forEach((o, j) => { if (!/^(thigh|calf|foot|ball)/.test(o.name)) o.quaternion.slerp(R.q[j], e); }); const p = this.bones[JI.pelvis], w = worldPos(p, new THREE.Vector3()).lerp(R.pel, e); p.position.copy(this.object.worldToLocal(w)); this.object.updateMatrixWorld(true); }
+  /** the feet to where standing by itself has them: a small step, one after the other (they jumped there in one frame) */
+  private riseFeet() {
+    const R = this.risen!; for (const s of ['l', 'r'] as const) {
+      const F = R.feet[s], th = this.bones[JI[`thigh_${s}`]], ca = this.bones[JI[`calf_${s}`]], fo = this.bones[JI[`foot_${s}`]], now = worldPos(fo, new THREE.Vector3()); const n = F.p.distanceTo(now);
+      const x = Math.min(1, Math.max(0, (R.t - (s === 'l' ? 0 : 0.2)) / 0.33)), e = x * x * (3 - 2 * x); if (x >= 1 || n < 1e-4) continue; const at = now.lerp(F.p, 1 - e); at.y += Math.min(0.03, n * 0.3) * Math.sin(Math.PI * x);
+      const q = fo.getWorldQuaternion(new THREE.Quaternion()); twoBoneIK(th, ca, fo, at, worldPos(ca, new THREE.Vector3()).add(new THREE.Vector3(0, 0, 0.3).applyQuaternion(this.object.quaternion)), 1); fo.quaternion.copy(fo.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); fo.updateMatrixWorld(true);
+    }
+  }
   /** sitting, or on the way down or up */
-  get sits() { return this.sat ? (this.sat.t < this.sat.dur ? (this.sat.dir > 0 ? 'down' : 'up') : 'sat') : null; }
+  get sits() { return this.sat ? (this.sat.t < this.sat.dur || (this.sat.dir > 0 && this.sat.stool && this.sat.stool.x < 1) ? (this.sat.dir > 0 ? 'down' : 'up') : 'sat') : null; }
   /**
    * He sits down on a chair, a bench or a stool: standing with his back to it (his root a foot's length ahead of the seat's, SIT_AHEAD), he leans, the hips go back and down, and
    * once he sits the feet come to where they rest. `at`: the root of the seated body (interiors' seats: the floor under the front of the seat, y raised by crowd's seatLift);
    * `clip`: the way of sitting (seat_0 ..). standUp: the same way up, the trunk first. Timing and angles: docs/refs/movement-keyed.md, section 9.
    */
-  sitDown(at: THREE.Vector3, clip = 'seat_0', told?: () => void) {
+  sitDown(at: THREE.Vector3, clip = 'seat_0', told?: () => void, /** a stool that turns, at a counter: the yaw he faces the counter with. He backs onto it from where he stands (`stoolSpot`), then his knees come round; up again the other way */ counter?: number) {
+    const aim = clip; if (counter !== undefined) clip = 'seat_0';
     const stood = { q: new Float32Array(this.bones.length * 4), pelvis: new Float32Array(this.bones[JI.pelvis].position.toArray()) }; this.bones.forEach((b, j) => b.quaternion.toArray(stood.q, j * 4));
     if (!this.lib.byName.has(clip) && clip.startsWith('seat_')) return false; // (the ways of sitting come with the crowd: anim/seated.ts)
-    this.sat = { stood, at: at.clone(), from: this.object.position.clone(), clip, t: 0, feet: 0, dur: 1.75 + 0.6 * this.stiff, dir: 1, told }; this.animator.keepStand = true; this.animator.steps = false; this.risen = null; this.resetFootLocks(); void this.play(clip, { loop: true, hold: true, blendIn: 0.01 }).catch(() => {}); return true;
+    this.sat = { stood, at: at.clone(), from: this.object.position.clone(), clip, t: 0, feet: 0, dur: 1.75 + 0.6 * this.stiff, dir: 1, told }; if (counter !== undefined) {
+      const z = this.restPelvis[2] - 0.065 /* (the hips on the seat: seated.ts, between a chair's 9 cm back and a stool's 4) */, axis = at.clone().add(new THREE.Vector3(Math.sin(counter), 0, Math.cos(counter)).multiplyScalar(z * this.object.scale.y)), by = wrapA(counter - this.yaw);
+      this.sat.stool = { clip: aim, axis, root: at.clone(), yaw: this.yaw, by, x: 0, hands: false }; this.sat.at.set(axis.x - Math.sin(this.yaw) * z * this.object.scale.y, at.y, axis.z - Math.cos(this.yaw) * z * this.object.scale.y);
+    }
+    this.animator.keepStand = true; this.animator.steps = false; this.risen = null; this.resetFootLocks(); void this.play(clip, { loop: true, hold: true, blendIn: 0.01 }).catch(() => {}); return true;
   }
-  standUp(told?: () => void) { const S = this.sat; if (!S) return; S.dir = -1; S.t = 0; this.animator.plain(); S.dur = 1.7 + 0.9 * this.stiff; S.feet = 0; S.told = told; }
+  standUp(told?: () => void) { const S = this.sat; if (!S) return; S.dir = -1; S.t = 0; this.animator.plain(); S.dur = 1.7 + 0.9 * this.stiff; S.feet = 0; S.told = told; if (S.stool) S.stool.hands = false; }
+  /** Where to stand, and facing which way, before `sitDown` on a stool at a counter: in the aisle, his back to the seat, a little to the side he comes from (+1: his left as he will sit). */
+  static stoolSpot(at: { x: number; z: number }, counter: number, side: 1 | -1 = 1) {
+    const yaw = counter + side * STOOL_TURN, z = -0.05; return { x: at.x + Math.sin(counter) * z + Math.sin(yaw) * (SIT_AHEAD - z), z: at.z + Math.cos(counter) * z + Math.cos(yaw) * (SIT_AHEAD - z), yaw };
+  }
+  /** On the stool, between the aisle and the counter: the feet leave the floor, the seat turns under him, the hands come to the counter. The time it takes is judged by eye: nothing measured was found. */
+  private stoolTurn(dt: number) {
+    const S = this.sat!, K = S.stool!, down = S.dir > 0, was = K.x; K.x = Math.min(1, Math.max(0, K.x + (S.dir * dt) / (1.25 + 0.5 * this.stiff)));
+    const E = (a: number, b: number) => { const x = Math.min(1, Math.max(0, (K.x - a) / (b - a))); return x * x * x * (10 - 15 * x + 6 * x * x); };
+    if (down ? !K.hands && K.x > 0.4 : !K.hands) { K.hands = true; const c = down ? K.clip : 'seat_0'; S.clip = c; void this.play(c, { loop: true, hold: true, over: true, blendIn: 0.7 }).catch(() => {}); }
+    // the feet as they stand on the floor, before anything turns
+    const P = S.dir > 0 ? S.stood : this.animator.upright, pel = this.bones[JI.pelvis], keep = this.bones.map((b) => b.quaternion.clone()), kp = pel.position.clone(), foot = (n: 'l' | 'r') => ({ p: worldPos(this.bones[JI[`foot_${n}`]], new THREE.Vector3()), q: this.bones[JI[`foot_${n}`]].getWorldQuaternion(new THREE.Quaternion()) });
+    this.object.position.copy(S.from); this.object.rotation.set(0, K.yaw, 0); this.bones.forEach((b, j) => b.quaternion.fromArray(P.q as ArrayLike<number> as number[], j * 4)); pel.position.fromArray(P.pelvis as ArrayLike<number> as number[]); this.object.updateMatrixWorld(true); const floor = { l: foot('l'), r: foot('r') };
+    this.bones.forEach((b, j) => b.quaternion.copy(keep[j])); pel.position.copy(kp);
+    this.yaw = K.yaw + K.by * E(0.12, 0.96); this.object.rotation.set(0, this.yaw, 0); const k = this.object.scale.y, off = new THREE.Vector3(kp.x * k, 0, kp.z * k).applyQuaternion(this.object.quaternion), e = E(0.5, 1);
+    this.object.position.set(K.axis.x - off.x, S.at.y, K.axis.z - off.z).lerp(K.root, e); this.object.updateMatrixWorld(true);
+    // the shoulders go first, a little; the head with them
+    const lead = Math.sign(K.by) * S.dir * 0.09 * Math.sin(Math.PI * E(0, 0.9)); for (const j of [JI.spine_02, JI.spine_03, JI.neck_01]) { const o = this.bones[j], pq = o.parent!.getWorldQuaternion(new THREE.Quaternion()); o.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0).applyQuaternion(pq.invert()), lead)); o.updateMatrixWorld(true); }
+    const ahead = new THREE.Vector3(0, 0, 1).applyQuaternion(this.object.quaternion);
+    for (const s of ['l', 'r'] as const) {
+      const first = (s === 'l') === K.by > 0, w = 1 - (first ? E(0, 0.42) : E(0.06, 0.5)); if (w < 1e-3) continue; const lap = this.bones[JI[`thigh_${s}`]].worldToLocal(worldPos(this.bones[JI[`hand_${s}`]], new THREE.Vector3())), b = foot(s), th = this.bones[JI[`thigh_${s}`]], ca = this.bones[JI[`calf_${s}`]], fo = this.bones[JI[`foot_${s}`]], knee = worldPos(ca, new THREE.Vector3()).addScaledVector(ahead, 0.3).add(new THREE.Vector3(0, 0.2, 0));
+      twoBoneIK(th, ca, fo, b.p.clone().lerp(floor[s].p, w), knee, 1); fo.quaternion.copy(fo.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(b.q.clone().slerp(floor[s].q, w))); fo.updateMatrixWorld(true);
+      // the hands lie on the thighs, wherever those go
+      const side = new THREE.Vector3(s === 'l' ? 0.35 : -0.35, -0.2, -0.3).applyQuaternion(this.object.quaternion), up = this.bones[JI[`upperarm_${s}`]], ha = this.bones[JI[`hand_${s}`]], hq = ha.getWorldQuaternion(new THREE.Quaternion());
+      twoBoneIK(up, this.bones[JI[`lowerarm_${s}`]], ha, th.localToWorld(lap), worldPos(up, new THREE.Vector3()).add(side), Math.min(1, w * 3)); ha.quaternion.copy(ha.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(hq)); ha.updateMatrixWorld(true);
+    }
+    // whatever part of a hand is over the counter (its edge a hand's length ahead of him) is above its top
+    const top = K.root.y + 0.77, fx = Math.sin(K.yaw + K.by), fz = Math.cos(K.yaw + K.by), sm = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+    for (const s of ['l', 'r'] as const) {
+      let up = 0; for (const n of ['hand', 'middle_02', 'middle_03', 'thumb_03', 'pinky_03']) { const p = worldPos(this.bones[JI[`${n}_${s}` as keyof typeof JI]], new THREE.Vector3()), z = (p.x - K.root.x) * fx + (p.z - K.root.z) * fz; up = Math.max(up, sm((z - 0.0) / 0.13) * (top + (n === 'hand' ? 0.012 : 0) - p.y)); }
+      if (up < 1e-3) continue; const ua = this.bones[JI[`upperarm_${s}`]], ha = this.bones[JI[`hand_${s}`]], hq = ha.getWorldQuaternion(new THREE.Quaternion()), at = worldPos(ha, new THREE.Vector3()); at.y += up;
+      twoBoneIK(ua, this.bones[JI[`lowerarm_${s}`]], ha, at, worldPos(ua, new THREE.Vector3()).add(new THREE.Vector3(s === 'l' ? 0.35 : -0.35, -0.2, -0.3).applyQuaternion(this.object.quaternion)), 1); ha.quaternion.copy(ha.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(hq)); ha.updateMatrixWorld(true);
+    }
+    if (down && K.x >= 1 && was < 1) S.told?.();
+  }
   /** 0 young and light .. 1 old or very heavy: slower, and leaning further forward */
   private get stiff() { const m = this.appearance.body.macro; return Math.min(1, Math.max(0, (this.appearance.age - 45) / 30) + Math.max(0, m.weight - 0.7)); }
   private sitStep(dt: number) {
+    const K = this.sat!.stool; if (K && (this.sat!.dir > 0 ? this.sat!.t >= this.sat!.dur : K.x > 0)) { this.stoolTurn(dt); return; }
     const S = this.sat!, A = S.dir > 0 ? S.stood : this.animator.upright, B = this.animator.pose, was = S.t < S.dur; S.t = Math.min(S.dur, S.t + dt); const down = S.dir > 0;
     const E = (a: number, b: number, at = u) => { const x = Math.min(1, Math.max(0, (at - a) / (b - a))); return x * x * x * (10 - 15 * x + 6 * x * x); };
     let u = 0; const pel = this.bones[JI.pelvis], put = (P: { q: ArrayLike<number>; pelvis: ArrayLike<number> }, root: THREE.Vector3) => { this.object.position.copy(root); for (let j = 0; j < this.bones.length; j++) this.bones[j].quaternion.set(P.q[j * 4], P.q[j * 4 + 1], P.q[j * 4 + 2], P.q[j * 4 + 3]); pel.position.set(P.pelvis[0], P.pelvis[1], P.pelvis[2]); this.object.updateMatrixWorld(true); const f = (n: string) => ({ p: worldPos(this.bones[JI[n]], new THREE.Vector3()), q: this.bones[JI[n]].getWorldQuaternion(new THREE.Quaternion()) }); const knee = (n: 'l' | 'r') => worldPos(this.bones[JI[`calf_${n}`]], new THREE.Vector3()).sub(worldPos(this.bones[JI[`thigh_${n}`]], new THREE.Vector3())); return { l: f('foot_l'), r: f('foot_r'), h: f('pelvis'), kl: knee('l'), kr: knee('r') }; };
     const a = put(A, S.from), b = put(B, S.at), left = new THREE.Vector3(1, 0, 0).applyQuaternion(this.object.quaternion), ahead = new THREE.Vector3(0, 0, 1).applyQuaternion(this.object.quaternion);
-    if (!S.feet) { S.feet = Math.min(0.95, Math.max(0.3, 0.2 + 1.5 * Math.max(a.l.p.distanceTo(b.l.p), a.r.p.distanceTo(b.r.p)))); S.dur += S.feet * (down ? 1.1 : 0.75); }
+    if (!K && !S.feet) { S.feet = Math.min(0.95, Math.max(0.3, 0.2 + 1.5 * Math.max(a.l.p.distanceTo(b.l.p), a.r.p.distanceTo(b.r.p)))); S.dur += S.feet * (down ? 1.1 : 0.75); }
     // the trunk's own share of the time, the feet's after it or before
     const main = S.dur - S.feet * (down ? 1.1 : 0.75), sec = S.t; u = Math.min(1, Math.max(0, down ? sec / main : (sec - S.feet * 0.75) / main));
     // how far the hips are back, and down; the arms; how the trunk leans; when each foot goes over
-    const back = down ? E(0.04, 0.66) : 1 - E(0.22, 0.74), low = down ? E(0.13, 0.8) : 1 - E(0.32, 0.93), arms = down ? E(0.3, 0.95) : 1 - E(0.3, 0.85), lean = (down ? (32 + 8 * this.stiff) * E(0.02, 0.46) * (1 - E(0.6, 1)) : (38 + 10 * this.stiff) * E(0.02, 0.36) * (1 - E(0.42, 0.95))) * (Math.PI / 180), f0 = main * 0.88, foot = down ? { l: E(f0, f0 + S.feet, sec), r: E(f0 + S.feet * 0.35, S.dur, sec) } : { r: 1 - E(0, S.feet, sec), l: 1 - E(S.feet * 0.35, S.feet * 1.35, sec) };
-    if (S.t >= S.dur && down) { if (was) S.told?.(); return; } // (he sits: the clip has him)
+    const back = down ? E(0.04, 0.66) : 1 - E(0.22, 0.74), low = down ? E(0.13, 0.8) : 1 - E(0.32, 0.93), arms = down ? E(0.3, 0.95) : 1 - E(0.3, 0.85), lean = (down ? (32 + 8 * this.stiff) * E(0.02, 0.46) * (1 - E(0.6, 1)) : (38 + 10 * this.stiff) * E(0.02, 0.36) * (1 - E(0.42, 0.95))) * (Math.PI / 180), f0 = main * 0.88, foot = down ? { l: E(f0, f0 + S.feet, sec), r: E(f0 + S.feet * 0.35, S.dur, sec) } : { r: 1 - E(0, S.feet, sec), l: 1 - E(S.feet * 0.35, S.feet * 1.35, sec) }; if (K) foot.l = foot.r = 0; // (on a stool they stay on the floor until he turns)
+    if (S.t >= S.dur && down && !K) { if (was) S.told?.(); return; } // (he sits: the clip has him)
     const table = S.clip === 'seat_6'; // (at a counter the hands lie on it, not on the legs)
     const hold = down ? E(0.42, 0.8) : 1 - E(0.36, 0.66), rest = {} as Record<'l' | 'r', THREE.Vector3>; for (const s of ['l', 'r'] as const) { const h = worldPos(this.bones[JI[`hand_${s}`]], new THREE.Vector3()); rest[s] = table ? h : this.bones[JI[`thigh_${s}`]].worldToLocal(h); }
     for (let j = 0; j < this.bones.length; j++) { _cq4.set(A.q[j * 4], A.q[j * 4 + 1], A.q[j * 4 + 2], A.q[j * 4 + 3]); this.bones[j].quaternion.copy(_cq4.slerp(this.bones[j].quaternion, arms)); }
@@ -1735,7 +1788,7 @@ export class Character {
     }
     // the hands on the thighs while they are something to lean on
     for (const s of ['l', 'r'] as const) { if (hold < 0.01) continue; const up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], ha = this.bones[JI[`hand_${s}`]], keep = ha.getWorldQuaternion(new THREE.Quaternion()); twoBoneIK(up, lo, ha, table ? rest[s] : this.bones[JI[`thigh_${s}`]].localToWorld(rest[s].clone()), worldPos(up, new THREE.Vector3()).addScaledVector(left, s === 'l' ? 0.35 : -0.35).addScaledVector(ahead, -0.3).add(new THREE.Vector3(0, -0.2, 0)), hold); ha.quaternion.copy(ha.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(keep)); ha.updateMatrixWorld(true); }
-    if (S.t >= S.dur && !down) { const h = worldPos(pel, new THREE.Vector3()); this.object.position.copy(S.from); this.object.updateMatrixWorld(true); pel.position.copy(this.object.worldToLocal(h)); this.object.updateMatrixWorld(true); this.sat = null; this.risen = { t: 0, pel: worldPos(pel, new THREE.Vector3()), q: this.bones.map((o) => o.quaternion.clone()) }; this.animator.keepStand = false; this.animator.steps = true; this.animator.stop('full'); this.animator.cut(S.clip); this.resetFootLocks(); this.lookSnap = false; S.told?.(); }
+    if (S.t >= S.dur && !down) { const h = worldPos(pel, new THREE.Vector3()); this.object.position.copy(S.from); this.object.updateMatrixWorld(true); pel.position.copy(this.object.worldToLocal(h)); this.object.updateMatrixWorld(true); this.sat = null; this.risen = { t: 0, feet: { l: { p: worldPos(this.bones[JI.foot_l], new THREE.Vector3()) }, r: { p: worldPos(this.bones[JI.foot_r], new THREE.Vector3()) } }, pel: worldPos(pel, new THREE.Vector3()), q: this.bones.map((o) => o.quaternion.clone()) }; this.animator.keepStand = false; this.animator.steps = true; this.animator.stop('full'); this.animator.cut(S.clip); this.resetFootLocks(); this.lookSnap = false; S.told?.(); }
   }
   /** from between the eyes to where the lips meet, on this person's own head at rest, on the face's middle line (m) */
   private lips: { of: unknown; y: number; z: number } | null = null;
