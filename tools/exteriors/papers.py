@@ -160,7 +160,7 @@ def renamed(name, im): # titles changed by narrative on 30 December: the old let
 def own(name):
     im = inks(renamed(name, Image.open(os.path.join(OWN, f'cover_{name}.jpg')).convert('RGB'))).resize((512, 680), Image.LANCZOS); a = np.asarray(im, float); y, x = np.mgrid[0:680, 0:512]; a *= (1 - 0.2 * np.exp(-x / 9.0) - 0.10 * (np.abs(x - 26) < 2))[..., None]
     return Image.fromarray(np.clip(a, 0, 255).astype('uint8')).resize((256, 340), Image.LANCZOS)
-for i, n in {1: 'manhattan_now', 2: 'ballpark', 3: 'good_hearth', 4: 'speed_spark', 5: 'tele_week', 6: 'casebook_detective', 7: 'shop_bench', 13: 'stargazer', 14: 'rod_creel', 16: 'prize_fight', 19: 'nest_egg', 21: 'gloss'}.items(): covers[i] = own(n)
+for i, n in {0: 'gotham_nights', 8: 'counter_stool', 9: 'screen_whispers', 11: 'cornice', 1: 'manhattan_now', 2: 'ballpark', 3: 'good_hearth', 4: 'speed_spark', 5: 'tele_week', 6: 'casebook_detective', 7: 'shop_bench', 13: 'stargazer', 14: 'rod_creel', 16: 'prize_fight', 19: 'nest_egg', 21: 'gloss'}.items(): covers[i] = own(n)
 pages = [front('front_ticker_egg'), front('front_tomes_debt'), front('front_ticker_pigeon'), front('front_dispatch_heat')]
 for i, p in enumerate(pages): img.paste(p, (i * 512, 0))
 for i, p in enumerate(covers): img.paste(p, ((i % 8) * 256, 1024 + (i // 8) * 340))
