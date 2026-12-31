@@ -2087,9 +2087,9 @@ async function main() {
   };
   // "Press F to get out": the car stands where a step goes on on foot (a help card that nobody had ever asked for)
   /** the march of M28 as its steps want it (engine/marchGlue) */
-  const marchGlue = createMarchGlue({ sim: () => (sim as unknown as { march?: MarchSim } | null)?.march, place: (r) => { const q = missions?.where(r); return q ? { x: q.x, z: q.z } : null; }, who: (w) => whereIs(w), player: () => player.pos });
+  const marchGlue = createMarchGlue({ sim: () => simReady ? (sim as unknown as { march?: MarchSim }).march : undefined, place: (r) => { const q = missions?.where(r); return q ? { x: q.x, z: q.z } : null; }, who: (w) => whereIs(w), player: () => player.pos });
   const marchTick = (dt: number) => { const a = missions?.active, o = a?.def.objectives[a.idx]; marchGlue.update(dt, a && o ? `${a.def.id}#${o.id}` : '', o?.march);
-    const M = (sim as unknown as { march?: { running: boolean; list: { p: Bearer & { alive: boolean }; row: number; col: number }[] } } | null)?.march, L = M?.running ? M.list.filter((q) => q.p.alive) : []; const two = L.filter((q) => q.row === 2 && (q.col === 2 || q.col === 4)).map((q) => bearer(q.p)); marchSigns.update(L.length ? held(L.map((q) => bearer(q.p)), two.length === 2 ? [two[0], two[1]] : null) : []); };
+    if (!simReady) return; /* (a loaded save asks for it before the streets are there) */ const M = (sim as unknown as { march?: { running: boolean; list: { p: Bearer & { alive: boolean }; row: number; col: number }[] } } | null)?.march, L = M?.running ? M.list.filter((q) => q.p.alive) : []; const two = L.filter((q) => q.row === 2 && (q.col === 2 || q.col === 4)).map((q) => bearer(q.p)); marchSigns.update(L.length ? held(L.map((q) => bearer(q.p)), two.length === 2 ? [two[0], two[1]] : null) : []); };
   const bearer = (q: Bearer): Bearer => ({ x: q.x, y: surfaceAt(q.x, q.z), z: q.z, yaw: q.yaw, carry: q.carry }), marchSigns = new MarchSigns(scene);
   const exitCard = () => { const T = gp?.g.teach as { need(v: string): void; did(v: string): void } | undefined, a = missions?.active, o = a?.def.objectives[a.idx], q = objective?.target; if (!T) return; if (!driving?.driving) { if (exitAsked) { exitAsked = false; T.did('exit'); } return; }
     if (driving.car && Math.abs(driving.car.v.speed) < 1 && o && q && !/^(drive|deliver|chase|race|evade|enter_vehicle|follow|escort)/.test(o.type) && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 25) { exitAsked = true; T.need('exit'); } }; let exitAsked = false;
@@ -2430,7 +2430,7 @@ async function main() {
       const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
       // a save made indoors stands on the room's floor, which comes after the street's: released early he fell through to the ground below
       // (playtest: Continue in the Corwin). 4 s of game time at most (a save made in mid-air has no floor)
-      const landMost = landY === null ? 0 : landWaitS(landY, surfaceAt(player.pos.x, player.pos.z)), landed = landY === null || floorUnder(landY) || (ready && (landT += waitStep(dt)) > landMost);
+      const landMost = landY === null ? 0 : landWaitS(landY, surfaceAt(player.pos.x, player.pos.z)), landed = landY === null || floorUnder(landY) || (ready && ui.state === 'play' /* (behind the title no room is built: he was let go there and lifted to the street, M32) */ && (landT += waitStep(dt)) > landMost);
       if ((ready && landed) || lost) {
         // saved under the street, with no floor there (a save from when he could sink into it): on top of it, or he is stuck in the ground for good
         const g = player.pos, sunk = landY !== null && landT > landMost && !interiors?.inside(g.x, g.y, g.z) && g.y < surfaceAt(g.x, g.z) - 0.4; if (sunk) { player.teleport(g.x, surfaceAt(g.x, g.z) + 0.02, g.z, player.heading); orbit.snap(player.pos, player.heading); }
