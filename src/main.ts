@@ -448,6 +448,7 @@ async function main() {
     if (m === undefined) { m = BUSY[districtOf.district(x, z)] ?? 0.7; densityCache.set(key, m); }
     return kind === 'ped' ? m : Math.min(1, m + 0.15); // avenues carry through-traffic even past quiet blocks
   });
+  if (contact) contact.surface = (x, z) => surfaceAt(x, z);
   const standOnGround = () => params.get('contact') !== 'movers' && contact?.setThings([...furniture.obstacles(true, true), ...poleObstacles(placeStreetLights(streets), furniture.signPosts()).map((p) => ({ ...p, r: 0.2 }))], (x, z) => heightAt(x, z) + CURB_HEIGHT); standOnGround(); // the shade under bags, cans and posts; ?contact=movers without
   let tellWalkers = () => {}; // what stands on the sidewalk, once the sim is in
   sim?.load().then(() => afterTitle).then(() => {
