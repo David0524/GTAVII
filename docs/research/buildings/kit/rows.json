@@ -42441,6 +42441,8 @@
 "windows": "same",
 "words": "the same white base and brick"
 },
+"bands": "pale stone base of three floors",
+"trait": "pale stone corner, wide windows in pairs",
 "material": "limestone",
 "grades": {
 "shape": "C",
@@ -42448,13 +42450,11 @@
 "wall": "A",
 "color": "C",
 "crown": "C",
-"ground": "A"
+"ground": "A",
+"heads": "C"
 },
 "record": "784/39",
-"words": "both: Four stories of smooth pale stone, large plain window groups set between flat piers, no ornament to speak of.",
-"blank": [
-"heads"
-]
+"words": "both: Four stories of smooth pale stone, large plain window groups set between flat piers, no ornament to speak of."
 },
 {
 "id": 4731,
@@ -42472,6 +42472,8 @@
 "window": "paired",
 "color": "tan",
 "shade": "middle",
+"bands": "white stone base with a row of small arches at its top",
+"trait": "tall tan brick tower set back in steps, pale bands near the top",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -42480,12 +42482,12 @@
 "wall": "A",
 "color": "A",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "784/41",
 "words": "Tall narrow pinkish-tan brick tower over a high base, cut-out corners, repeated setbacks, colored panels between the floors, windows in upright strips of two and three.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -42506,6 +42508,7 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"trait": "low white front with a sign wall over the top (1980s)",
 "material": "stucco",
 "grades": {
 "shape": "C",
@@ -42513,13 +42516,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/47",
-"words": "seventhAvenue: Two low stories: one row of windows over the shop, a wide sign board above it reaching past the roof, delicatessen below.",
-"blank": [
-"heads"
-]
+"words": "seventhAvenue: Two low stories: one row of windows over the shop, a wide sign board above it reaching past the roof, delicatessen below."
 },
 {
 "id": 3196,
@@ -42538,6 +42539,13 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same white front"
+},
+"trait": "white front with two wide windows, one over the other",
 "material": "stucco",
 "grades": {
 "shape": "C",
@@ -42545,13 +42553,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/48",
-"words": "both: Three stories, broad show windows on every floor in white bands, awning and signs.",
-"blank": [
-"heads"
-]
+"words": "both: Three stories, broad show windows on every floor in white bands, awning and signs."
 },
 {
 "id": 920176,
@@ -42573,6 +42579,7 @@
 "ground": "shops",
 "color": "red",
 "shade": "middle",
+"trait": "1980s photograph shows only the bare steel frame during rebuilding: front of 1974 not seen",
 "material": "brick",
 "grades": {
 "shape": null,
@@ -42580,13 +42587,13 @@
 "wall": "A",
 "color": "A",
 "crown": "A",
-"ground": "A"
+"ground": "A",
+"heads": "C"
 },
 "record": "784/1",
 "words": "both: In the 1980s only a three-story steel frame of a new building stood there. corner, 1979: Four stories, red-painted brick, flat top with a dark cornice. Small single windows in even rows on both streets, about five to a floor on Eighth, a wider shop-like window on the second floor. At the corner a yellow painted strip two floors high with lettering. Shops round the corner: green-white and dark sign bands. On the roof large advertising boards on steel legs, one facing Eighth, two or three facing W 34th.",
 "blank": [
-"bays",
-"heads"
+"bays"
 ]
 },
 {
@@ -42610,6 +42617,7 @@
 "ground": "shops",
 "color": "blue-gray",
 "shade": "middle",
+"trait": "windowless blue-gray panel wall over the shop (1980s)",
 "material": "metal",
 "grades": {
 "shape": "C",
@@ -42617,13 +42625,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/7",
-"words": "west34th: Two-story store with a flat blue panel over the shop.",
-"blank": [
-"heads"
-]
+"words": "west34th: Two-story store with a flat blue panel over the shop."
 },
 {
 "id": 920019,
@@ -42646,6 +42652,7 @@
 "ground": "shops",
 "color": "cream",
 "shade": "light",
+"trait": "windowless cream panel wall over the shop (1980s)",
 "material": "stucco",
 "grades": {
 "shape": "C",
@@ -42653,13 +42660,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/8",
-"words": "west34th: Two stories, blank cream wall with big red letters over open shop windows.",
-"blank": [
-"heads"
-]
+"words": "west34th: Two stories, blank cream wall with big red letters over open shop windows."
 },
 {
 "id": 920065,
@@ -42686,6 +42691,7 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"trait": "white-gray concrete, wide steel window on each floor, side wall free",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -42693,13 +42699,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/12",
-"words": "west34th: Two old lofts side by side: a white one of six stories with wide windows, a tan one of four beside it; the photo cuts off the rest.",
-"blank": [
-"heads"
-]
+"words": "west34th: Two old lofts side by side: a white one of six stories with wide windows, a tan one of four beside it; the photo cuts off the rest."
 },
 {
 "id": 2350,
@@ -42720,6 +42724,7 @@
 "ground": "shops",
 "color": "light gray",
 "shade": "light",
+"trait": "tall narrow gray front, three windows together on each floor, cornice",
 "material": "limestone",
 "grades": {
 "shape": "C",
@@ -42728,13 +42733,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "784/15",
-"words": "west34th: Narrow seven-story gray loft, broad window groups between slim piers, a plain top.",
-"blank": [
-"heads"
-]
+"words": "west34th: Narrow seven-story gray loft, broad window groups between slim piers, a plain top."
 },
 {
 "id": 920021,
@@ -42761,6 +42764,7 @@
 "ground": "shops",
 "color": "tan",
 "shade": "middle",
+"trait": "long sign wall (1980s) hides the lower floors, tan brick with a low gable above",
 "shaped": true,
 "material": "brick",
 "grades": {
@@ -42769,13 +42773,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/17",
-"words": "west34th: Low building with a stepped brick gable, a wide window strip, a white sign band across the shop.",
-"blank": [
-"heads"
-]
+"words": "west34th: Low building with a stepped brick gable, a wide window strip, a white sign band across the shop."
 },
 {
 "id": 1689,
@@ -42797,6 +42799,8 @@
 "ground": "lobby",
 "color": "brown",
 "shade": "dark",
+"bands": "pale stone base of three floors with an arched entrance",
+"trait": "large dark brown brick block, window pairs",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -42805,13 +42809,11 @@
 "wall": "B",
 "color": "B",
 "crown": "C",
-"ground": "B"
+"ground": "B",
+"heads": "C"
 },
 "record": "784/19",
-"words": "west34th: Dark brown brick mass over a three-story carved stone base with a big arched entrance; small paired windows; arched loggias near the top; corbelled ledges at the setbacks.",
-"blank": [
-"heads"
-]
+"words": "west34th: Dark brown brick mass over a three-story carved stone base with a big arched entrance; small paired windows; arched loggias near the top; corbelled ledges at the setbacks."
 },
 {
 "id": 920070,
@@ -42839,6 +42841,7 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"trait": "narrow white front, steel windows in small panes; lower than the hotel beside it",
 "material": "stucco",
 "grades": {
 "shape": "C",
@@ -42846,13 +42849,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/28",
-"words": "west34th: White four-story front with wide windows and a neon-like yellow sign, a taller old house with a fire escape beside it.",
-"blank": [
-"heads"
-]
+"words": "west34th: White four-story front with wide windows and a neon-like yellow sign, a taller old house with a fire escape beside it."
 },
 {
 "id": 1518,
@@ -42872,6 +42873,7 @@
 "ground": "shops",
 "color": "dark gray",
 "shade": "dark",
+"trait": "narrow dark front with an upright and a wide sign (1980s)",
 "material": "glass",
 "grades": {
 "shape": "C",
@@ -42879,13 +42881,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/34",
-"words": "west34th: White front with broad window groups and tall piers beside a gap; a yellow wine shop sign.",
-"blank": [
-"heads"
-]
+"words": "west34th: White front with broad window groups and tall piers beside a gap; a yellow wine shop sign."
 },
 {
 "id": 338,
@@ -42908,6 +42908,7 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"trait": "white two-story front, five wide windows, plain top wall",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -42915,13 +42916,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/54",
-"words": "west35th: Two stories, white painted brick, wide windows upstairs, sign bands below.",
-"blank": [
-"heads"
-]
+"words": "west35th: Two stories, white painted brick, wide windows upstairs, sign bands below."
 },
 {
 "id": 2237,
@@ -42945,6 +42944,8 @@
 "windows": "same",
 "words": "the same upright piers"
 },
+"bands": "stone line over the base",
+"trait": "dark brick tower, upright strips, stepped back top",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -42953,13 +42954,11 @@
 "wall": "C",
 "color": null,
 "crown": "C",
-"ground": "D"
+"ground": "D",
+"heads": "C"
 },
 "record": "784/77",
-"words": "Slim dark brick tower, upright strips of windows, setbacks at the top, stone at the lowest floors.",
-"blank": [
-"heads"
-]
+"words": "Slim dark brick tower, upright strips of windows, setbacks at the top, stone at the lowest floors."
 },
 {
 "id": 2635,
@@ -42980,6 +42979,8 @@
 ],
 "color": "light gray",
 "shade": "light",
+"bands": "white grooved stone base of three floors",
+"trait": "pale brick, middle window groups set a little back",
 "material": "limestone",
 "grades": {
 "shape": "C",
@@ -42987,12 +42988,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "784/51",
 "words": "west35th: Pale brick, wide window groups, stone base with a carved top.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -43012,6 +43013,8 @@
 "window": "paired",
 "color": "tan",
 "shade": "middle",
+"bands": "pale base of three floors",
+"trait": "tan brick, small windows in rows, large tan side wall",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -43019,12 +43022,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "784/60",
 "words": "west35th: Tan brick, tight rows of windows, a high stone base.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -43049,6 +43052,8 @@
 "ground": "shops",
 "color": "tan",
 "shade": "middle",
+"bands": "white base with tall piers",
+"trait": "tan brick, stepped back top",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -43056,13 +43061,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "D"
+"ground": "D",
+"heads": "C"
 },
 "record": "784/64",
-"words": "west35th: Brick with a white stone base of three floors, wide show windows on the second.",
-"blank": [
-"heads"
-]
+"words": "west35th: Brick with a white stone base of three floors, wide show windows on the second."
 },
 {
 "id": 933,
@@ -43080,6 +43083,8 @@
 "window": "triple",
 "color": "tan",
 "shade": "middle",
+"bands": "stone base with heavy ledges",
+"trait": "upright brick piers, stepped back top",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -43087,12 +43092,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "784/68",
 "words": "west35th: Brick piers over a stone base with strong ledges.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -43114,6 +43119,8 @@
 "ground": "shops",
 "color": "dark gray",
 "shade": "dark",
+"bands": "white ledges over the base",
+"trait": "dark brick, window groups between flat piers",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -43121,13 +43128,11 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "D"
+"ground": "D",
+"heads": "C"
 },
 "record": "784/71",
-"words": "west35th: Brick piers over a stone base with strong ledges.",
-"blank": [
-"heads"
-]
+"words": "west35th: Brick piers over a stone base with strong ledges."
 },
 {
 "id": 2059,
@@ -43145,6 +43150,8 @@
 "window": "triple",
 "color": "tan",
 "shade": "middle",
+"bands": "white ledges over the base",
+"trait": "tan brick, window groups, wide base windows",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -43152,12 +43159,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "784/74",
 "words": "west35th: Brick piers over a white stone base.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -43184,6 +43191,9 @@
 "ground": "shops",
 "color": "light gray",
 "shade": "light",
+"fireAt": "1",
+"fireFlights": "zigzag",
+"trait": "gray stone front, stair sticking out far on the left, sign and awning over the shop",
 "material": "limestone",
 "grades": {
 "shape": "C",
@@ -43192,13 +43202,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "784/50",
-"words": "west35th: Narrow pale house, fire escape with slanted ladders down the whole front, a bracketed sign, an awning.",
-"blank": [
-"heads"
-]
+"words": "west35th: Narrow pale house, fire escape with slanted ladders down the whole front, a bracketed sign, an awning."
 },
 {
 "id": 920066,
@@ -43225,6 +43233,7 @@
 "height": 13.7,
 "color": "brown",
 "shade": "dark",
+"trait": "red-brown brick, three plain windows, dark cornice, glazed bar front two floors high",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -43232,7 +43241,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/10",
 "words": "west34th: Old brown brick house, three windows a floor with plain lintels, a wide pale-framed window on the second floor, bar front below (Blarney Stone in the 1980s), dark cornice line."
@@ -43256,6 +43266,7 @@
 "ground": "shops",
 "color": "dark gray",
 "shade": "dark",
+"trait": "two broad sign bands across the whole front between window bands (1980s)",
 "material": null,
 "grades": {
 "shape": "C",
@@ -43263,13 +43274,11 @@
 "wall": null,
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/11",
-"words": "west34th: Narrow front almost covered by red and white signs one over the other, with dark window bands between.",
-"blank": [
-"heads"
-]
+"words": "west34th: Narrow front almost covered by red and white signs one over the other, with dark window bands between."
 },
 {
 "id": 920068,
@@ -43302,6 +43311,9 @@
 "color": "white",
 "shade": "light",
 "sideWall": "sign painted on it",
+"fireAt": "3 fire escapes side by side",
+"fireFlights": "parallel",
+"trait": "white hotel front, sign letters along the roof, upright hotel sign, painted advertisement on the side wall",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -43309,7 +43321,8 @@
 "wall": "B",
 "color": "C",
 "crown": "C",
-"ground": "B"
+"ground": "B",
+"heads": "C"
 },
 "record": "784/29",
 "words": "west34th: White painted hotel, two equal halves side by side. Round-headed windows with small keystones on the second floor from the top, square ones elsewhere, small windows between; two black fire escapes; a cornice with the hotel's name in gold letters on the frieze under it; stone corner blocks at the east edge. sign: Tall upright HOTEL sign in the middle; HOTEL again in letters over the shops. west34th, street level, 1977: A long flat-topped cloth canopy from the door to the curb with a scalloped edge, the hotel's name and PERMANENT TRANSIENT in white on it. At the west a nut and candy shop with a striped awning, a row of bare bulbs and open bins; over the canopy a big black board with a seafood restaurant's name in white; above it a hanging white board of a steak house; an upright hotel sign. wall: Yellow brick on an advertising card mailed in 1959 (a drawing, so not proof of the tone); white paint in the 1980s. Which it was in 1974 is open."
@@ -43333,6 +43346,7 @@
 "height": 13.7,
 "color": "tan",
 "shade": "middle",
+"trait": "tan brick with a low gable, wide windows; same shape as 245-247",
 "shaped": true,
 "material": "brick",
 "grades": {
@@ -43341,13 +43355,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/18",
-"words": "west34th: Narrow. Tan brick with a low curved gable; one tall blanked window opening over the shop, partly behind the wide sign of the shop next door.",
-"blank": [
-"heads"
-]
+"words": "west34th: Narrow. Tan brick with a low curved gable; one tall blanked window opening over the shop, partly behind the wide sign of the shop next door."
 },
 {
 "id": 920131,
@@ -43365,6 +43377,7 @@
 "shop": true,
 "ground": "shops",
 "shade": "light",
+"trait": "white panel front with a few small square windows (1980s)",
 "material": null,
 "grades": {
 "shape": null,
@@ -43372,14 +43385,14 @@
 "wall": null,
 "color": null,
 "crown": null,
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/4 and 5",
 "words": "486: Pawnshop. A closed front of 1959: large square dark gray enamel panels from the shop to the roof, about three stories high, no windows; a tall narrow recess in the middle with an upright stainless-steel neon sign LOANS under three golden balls; big plain white letters over the shop window. 488: Pale low house of about three floors with small windows upstairs, shop below. roofs: Big advertising boards in the 1980s photo.",
 "blank": [
 "bays",
 "crown",
-"heads",
 "window"
 ]
 },
@@ -43404,6 +43417,7 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"trait": "white tile wall with a painted bell tower sign over the shop (1980s)",
 "material": "metal",
 "grades": {
 "shape": "C",
@@ -43411,13 +43425,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/6",
-"words": "west34th: Low store with a blank white panel front and a tall advertising board above.",
-"blank": [
-"heads"
-]
+"words": "west34th: Low store with a blank white panel front and a tall advertising board above."
 },
 {
 "id": 920133,
@@ -43440,6 +43452,7 @@
 "ground": "shops",
 "color": "buff",
 "shade": "light",
+"trait": "yellow-tan brick, six small windows a floor, white brick patterns along a wavy top",
 "material": "brick",
 "grades": {
 "shape": null,
@@ -43447,13 +43460,13 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "784/13 and 14",
 "words": "west34th: Yellow-buff brick, six windows on each of the two upper floors, a parapet with patterns in the brick and small blocks on top; second floor of large dark show windows; two shops.",
 "blank": [
-"bays",
-"heads"
+"bays"
 ]
 },
 {
