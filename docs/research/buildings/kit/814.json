@@ -139,9 +139,9 @@
   "grades": {
    "shape": "D",
    "window": "C",
-   "wall": "C",
-   "color": "C",
-   "crown": "C",
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
    "ground": null
   },
   "assumed": [],

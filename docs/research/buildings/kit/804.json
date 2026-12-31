@@ -283,7 +283,8 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "storeysNote": "lower limit: the top is cut off in the photograph"
  },
  "17": {
   "ids": [
@@ -521,7 +522,7 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": "C",
+   "shape": null,
    "window": "C",
    "wall": "C",
    "color": "C",
@@ -529,7 +530,8 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "missing"
+  "verdict": "missing",
+  "storeysNote": "lower limit: the top is cut off in the photograph"
  },
  "24": {
   "ids": [
@@ -714,7 +716,7 @@
   "grades": {
    "shape": "D",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "D",
    "crown": "C",
    "ground": "B"
@@ -856,14 +858,15 @@
   "grade": "B",
   "grades": {
    "shape": "D",
-   "window": "C",
-   "wall": "C",
-   "color": "C",
+   "window": "B",
+   "wall": "B",
+   "color": "B",
    "crown": "C",
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "missing"
+  "verdict": "missing",
+  "storeysNote": "lower limit: the top is cut off in the photograph"
  },
  "36": {
   "ids": [
@@ -1781,8 +1784,8 @@
   "grade": "B",
   "grades": {
    "shape": "D",
-   "window": "C",
-   "wall": "C",
+   "window": "B",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": null

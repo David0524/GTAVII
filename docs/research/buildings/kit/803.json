@@ -428,9 +428,9 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": "C",
-   "window": "C",
-   "wall": "C",
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": "B"
@@ -756,7 +756,7 @@
   "grades": {
    "shape": "D",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": "B"
@@ -1856,8 +1856,8 @@
   "grade": "B",
   "grades": {
    "shape": "D",
-   "window": "C",
-   "wall": "C",
+   "window": "B",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": "B"

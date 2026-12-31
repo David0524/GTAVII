@@ -715,7 +715,7 @@
   "address": "478-480 Tenth Avenue, corner of W 37th (today 458 West 37th)",
   "covers": null,
   "kind": "house",
-  "storeys": 4,
+  "storeys": 5,
   "height": null,
   "bays": null,
   "window": null,
@@ -751,6 +751,7 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "storeysNote": "city tax record; at least 4 seen"
  }
 }

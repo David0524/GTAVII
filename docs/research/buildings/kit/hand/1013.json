@@ -1,0 +1,148 @@
+{
+ "29": {
+  "kind": "open ground"
+ },
+ "34": {
+  "bays": 3,
+  "crown": "shaped parapet",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "window": "single"
+ },
+ "35": {
+  "crown": "plain parapet",
+  "grade.crown": "C",
+  "note": "wall fully covered by signs"
+ },
+ "37": {
+  "bays": 3,
+  "color": "brown",
+  "crown": "plain cornice",
+  "grade.color": "D",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "triple"
+ },
+ "39": {
+  "crown": "plain cornice",
+  "grade.crown": "C"
+ },
+ "40": {
+  "bays": 1,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "metal",
+  "window": "blank panels"
+ },
+ "41": {
+  "bays": 1,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "metal",
+  "window": "blank panels"
+ },
+ "42": {
+  "bays": 3,
+  "color": "cream",
+  "crown": "bracketed cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "limestone",
+  "window": "single"
+ },
+ "45": {
+  "bays": 3,
+  "crown": "plain cornice",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "note": "arched window in the middle over the marquee",
+  "window": "single"
+ },
+ "46": {
+  "bays": 11,
+  "color": "white",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "nearly blank wall, one row of small windows low down",
+  "shade": "light",
+  "wall": "stucco",
+  "window": "single"
+ },
+ "49": {
+  "bays": 1,
+  "color": "tan",
+  "crown": "shaped parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "stucco",
+  "window": "band"
+ },
+ "50": {
+  "bays": 1,
+  "crown": "plain cornice",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "window": "arched"
+ },
+ "53": {
+  "bays": 3,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "wide group in the middle, single windows at the sides",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "triple"
+ },
+ "55": {
+  "bays": 1,
+  "color": "black",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "metal",
+  "window": "blank panels"
+ },
+ "59": {
+  "kind": "open ground"
+ }
+}

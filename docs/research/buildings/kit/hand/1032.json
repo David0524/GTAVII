@@ -1,0 +1,86 @@
+{
+ "1": {
+  "bays": 1,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "bank: a blank box with one deep glass slot",
+  "shade": "light",
+  "wall": "concrete",
+  "window": "blank panels"
+ },
+ "101": {
+  "bays": 4,
+  "color": "tan",
+  "crown": "bracketed cornice",
+  "fireEscape": true,
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "single"
+ },
+ "5": {
+  "bays": 3,
+  "color": "brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "band"
+ },
+ "54": {
+  "bays": 5,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "concrete",
+  "window": "band"
+ },
+ "57": {
+  "bays": 1,
+  "color": "brown",
+  "crown": "shaped parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "band"
+ },
+ "58": {
+  "kind": "open ground"
+ },
+ "7": {
+  "bays": 1,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "truckDoors": 1,
+  "wall": "brick",
+  "window": "band"
+ }
+}

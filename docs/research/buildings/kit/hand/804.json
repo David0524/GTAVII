@@ -76,6 +76,8 @@
   "grade.wall": "C",
   "grade.window": "C",
   "shade": "middle",
+  "storeys": 3,
+  "storeysNote": "lower limit: the top is cut off in the photograph",
   "wall": "brick",
   "window": "triple"
  },
@@ -148,6 +150,10 @@
   "shade": "light",
   "wall": "metal",
   "window": "band"
+ },
+ "22": {
+  "storeys": 5,
+  "storeysNote": "lower limit: the top is cut off in the photograph"
  },
  "24": {
   "bays": 3,
@@ -238,6 +244,8 @@
   "grade.wall": "C",
   "grade.window": "C",
   "shade": "dark",
+  "storeys": 3,
+  "storeysNote": "lower limit: the top is cut off in the photograph",
   "wall": "brick",
   "window": "triple"
  },

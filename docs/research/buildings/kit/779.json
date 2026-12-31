@@ -266,7 +266,7 @@
   "grades": {
    "shape": "C",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": null
@@ -311,9 +311,9 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": "C",
+   "shape": "B",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": null
@@ -360,7 +360,7 @@
   "grades": {
    "shape": "D",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": null
@@ -1346,7 +1346,7 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": "C",
+   "shape": "B",
    "window": "C",
    "wall": "B",
    "color": "C",
@@ -1397,8 +1397,8 @@
    "shape": "C",
    "window": "C",
    "wall": "C",
-   "color": "C",
-   "crown": "C",
+   "color": "B",
+   "crown": "B",
    "ground": null
   },
   "assumed": [],

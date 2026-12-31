@@ -38,7 +38,8 @@ def norm(x):
     h = x.get('heightM')
     if h is not None and not isinstance(h, (int, float)): m = re.search(r'\d+(?:\.\d+)?', str(h)); x['heightM'] = float(m[0]) if m else None
     s = x.get('storeys')
-    if isinstance(s, str) and not re.match(r'(?:about )?\d', s): m = re.search(r'\b(\d{1,2})\b(?! ?(?:m|to)\b)', s) if not re.match(r'(?:not|none|no )', s) else None; w = re.match(r'(?:about )?' + NUM + r'\b', s.lower()); x['storeys'] = str(num(w[1])) if w else m[1] if m else None
+    if isinstance(s, str) and re.match(r'\s*(?:at least|more than|no\. ?\d|\w+ two-stor)', s.lower()): x['storeys'] = None  # a lower limit, a house number or double storeys are no count
+    elif isinstance(s, str) and not re.match(r'(?:about )?\d', s): m = re.search(r'\b(\d{1,2})\b(?! ?(?:m|to)\b)', s) if not re.match(r'(?:not|none|no )', s) else None; w = re.match(r'(?:about )?' + NUM + r'\b', s.lower()); x['storeys'] = str(num(w[1])) if w else m[1] if m else None
     return x
 def read(x):
     raw = (x.get('front') or ''); t = re.sub(r'\s+', ' ', raw.split('DESCRIBED BY THE CITY')[0]).lower(); allt = raw.lower(); u = (x.get('use') or '').lower()
@@ -87,7 +88,13 @@ if __name__ == '__main__':
         for x in X:
             l = x['lot'].split('-')[-1].lstrip('0'); n[l] += 1; k = l + (f'#{n[l]}' if cnt[x['lot']] > 1 else ''); r = read(x); r['record'] = b
             r['verdict'] = r.pop('gradeAllOther')
-            for a, v in H.get(k, {}).items(): (r['grades'] if a.startswith('grade.') else r)[a.replace('grade.', '')] = v
+            h = H.get(k, {}); r0 = dict(r); g0 = dict(r['grades'])
+            for a, v in h.items():
+                if a.startswith('grade.'):
+                    q = a[6:]; f = 'bays' if q == 'shape' else q
+                    if v == 'C' and g0.get(q) in ('A', 'B') and (f not in h or h[f] == r0.get(f)): continue  # the picture only repeats what better evidence says: the better grade stays
+                    r['grades'][q] = v
+                else: r[a] = v
             o[k] = r
             for i in r['ids']: users[i].append((b, k))
         all_.append((b, o))

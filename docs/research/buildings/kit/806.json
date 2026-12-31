@@ -318,7 +318,7 @@
   "grades": {
    "shape": "D",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": "B"
@@ -718,10 +718,10 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": "C",
+   "shape": "B",
    "window": "C",
    "wall": "C",
-   "color": "C",
+   "color": "B",
    "crown": "C",
    "ground": "B"
   },

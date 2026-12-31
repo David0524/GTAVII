@@ -316,7 +316,7 @@
   "grades": {
    "shape": "D",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": null
@@ -361,9 +361,9 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": "C",
+   "shape": "B",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": null
@@ -408,9 +408,9 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": "C",
+   "shape": "B",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": null
@@ -457,8 +457,8 @@
   "grades": {
    "shape": "C",
    "window": "C",
-   "wall": "C",
-   "color": "C",
+   "wall": "B",
+   "color": "B",
    "crown": "C",
    "ground": null
   },
@@ -503,11 +503,11 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": "C",
+   "shape": "B",
    "window": "C",
-   "wall": "C",
-   "color": "C",
-   "crown": "C",
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
    "ground": "B"
   },
   "assumed": [],
@@ -554,8 +554,8 @@
   "grades": {
    "shape": "C",
    "window": "C",
-   "wall": "C",
-   "color": "C",
+   "wall": "B",
+   "color": "B",
    "crown": "C",
    "ground": "B"
   },
@@ -600,9 +600,9 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": "C",
+   "shape": "B",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": null
@@ -650,11 +650,11 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": "C",
+   "shape": "B",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "C",
-   "crown": "C",
+   "crown": "B",
    "ground": "B"
   },
   "assumed": [],
@@ -746,7 +746,7 @@
   "grades": {
    "shape": "C",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "D",
    "crown": "C",
    "ground": null
@@ -1304,9 +1304,9 @@
   "grades": {
    "shape": "C",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "C",
-   "crown": "C",
+   "crown": "B",
    "ground": null
   },
   "assumed": [],
@@ -1937,8 +1937,8 @@
   "grades": {
    "shape": "D",
    "window": "C",
-   "wall": "C",
-   "color": "C",
+   "wall": "B",
+   "color": "B",
    "crown": "C",
    "ground": "B"
   },
