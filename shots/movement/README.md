@@ -48,7 +48,7 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 
 ## Weight in the walk, living fingers (31 December)
 
-- `walk_weight.mp4` (8 s, 30 frames a second, High, WebGL2, clear) and `walk_weight_sheet.jpg`: Teddy and two passers-by walk up Fifth Avenue at 1.35 m/s, then his hand from the side. Staged: they were placed and sent along. Movement 154a22b04. All frames were looked at, small; four large.
+- `walk_weight.mp4` (8 s, 30 frames a second, High, WebGL2, clear) and `walk_weight_sheet.jpg`: Teddy and two passers-by walk along a sidewalk at 1.35 m/s, then his hand from the side. Staged: they were placed and sent along. Movement 154a22b04. All frames were looked at, small; four large.
 - The numbers against measured people: `docs/refs/movement-keyed.md`, section 11.
 - Seen in it, not the movement's: dark stains on Teddy's trousers.
 
