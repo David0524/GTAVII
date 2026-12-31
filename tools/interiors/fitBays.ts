@@ -32,6 +32,8 @@ function deep(q: Rect, r: V[], others: Rect[], cap: number) { let d = 0; for (le
 const DEEP: Record<string, number> = { diner: 18, bar: 18, laundromat: 18, office_lobby: 18, tenement: 16, loft: 14 }, ANY = ['newsstand', 'deli', 'tailor', 'barber', 'bodega', 'liquor', 'coffee_shop', 'shoe_repair', 'hardware', 'laundromat'];
 /** doors where the shop on the sign does not fit behind them (building:meters along the face) */
 const ODD = new Set(['2006:9', '2005:4', '1438:15']);
+/** W 34th St's stores keep the trades of exteriors 2's boards, which follow the photographs (their record has stair doors only for some of them) */
+const TRADE: Record<number, string> = { 2148: 'clothing', 3065: 'clothing', 2938: 'clothing', 603: 'clothing', 2462: 'clothing', 1323: 'clothing', 547: 'tailor', 1518: 'tailor', 610: 'pawn', 2529: 'pawn', 1572: 'newsstand' };
 const live: Record<string, SliceHero> = {}; let made = 0, halls = 0, off = 0, none = 0, tight = 0, nostreet = 0, away = 0; const lost: string[] = [];
 const STREETS = JSON.parse(fs.readFileSync(path.join(DATA, 'streets.json'), 'utf8')) as { n: string; p: number[] }[], named = new Map<string, number[][]>(); for (const { n, p } of STREETS) named.set(n, [...(named.get(n) ?? []), p]);
 /** how far the middle of a named street is (running along `t`, if given) */
@@ -59,6 +61,7 @@ for (const list of process.argv.slice(2)) for (const f of ((q: { fronts: Front[]
       if (kind === 'office_lobby' || (!kind && narrow)) { if (hall) { if (kind) { own[i] = -1; continue; } /* a second entrance hall: its bay stays exteriors' own */ } else { kind = coreKind; hall = true; } if (!kind) kind = 'newsstand'; } if (!kind) { const near = old.map((u) => ({ u, d: Math.hypot((u[1] as number) + Math.cos(u[3] as number) * (u[6] as number) - face.a[0] - tx * d.s, (u[2] as number) + Math.sin(u[3] as number) * (u[6] as number) - face.a[1] - tz * d.s) })).filter((q) => !isCoreKind(I.kinds[q.u[0] as number]) && q.d < 6).sort((p, q) => p.d - q.d)[0]; kind = near ? I.kinds[near.u[0] as number] : ANY[(f.building * 7 + Math.round(d.s * 3)) % ANY.length]; if (['pool_hall', 'gym'].includes(kind) && !narrow) kind = ANY[(f.building + i) % ANY.length]; }
       if (kind === 'pool_hall' || kind === 'gym') kind = ANY[(f.building + i) % ANY.length];   // an upstairs hall's stair is laid out for its own door
       if (ODD.has(`${f.building}:${Math.round(d.s)}`)) kind = 'tailor';
+      if (TRADE[f.building] && !isCoreKind(kind)) kind = TRADE[f.building];
       own[i] = door.length; door.push({ i, s: d.s, w: d.w, h: d.h, kind }); }
     // a bay without a door is the show window of the shop beside it (a hall keeps its one bay)
     for (let k = 0; k < nb; k++) for (let i = 0; i < nb; i++) if (own[i] === null) for (const j of [i - 1, i + 1]) { const o = own[j]; if (o !== null && o !== undefined && o >= 0 && !isCoreKind(door[o].kind)) { const span = own.reduce<number>((m, v, q) => m + (v === o ? P[q + 1] - P[q] : 0), 0) + P[i + 1] - P[i]; if (span < 13) { own[i] = o; break; } } }
