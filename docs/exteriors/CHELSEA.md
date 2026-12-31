@@ -54,7 +54,7 @@ and those too high on the map (LOWER_IN for 136-140; 124-128, 322-324, 336, 350-
 ## Side streets (12-30)
 `side.ts` builds 676 houses from one table, `side_houses.json`: W 20th (north side) to W 26th, block 753 (W 29th north side, W 30th south side), W 23rd west of Ninth, and Seventh, Eighth, Ninth and Tenth Avenue (79, `ave`: shop at the foot, corner houses with their side street wall). `tools/exteriors/chelsea/side.py` and `side_faces.ts` write
 it from building research 2's records and the city data. Each row says what the record leaves open (`guess`). Three kinds: 588 from a record (B 125, C 461, D with a description 2); among them 17 whose height on the map does not fit the record, drawn with the record's wall on the map's height
-(`storeys` in `guess`, list in chelsea_side_left.txt); and 88 without any usable record, a typical front of their height by research 1's TYPICAL_FRONTS.md (`guess: ["all"]`, conf D, `address` only the street). Not in it (`NOT` in side_faces.ts): lots and houses that were not there in 1974, churches, the seminary, houses that wait for a new map.
+(`storeys` in `guess`, list in chelsea_side_left.txt); and 88 without any usable record, a typical front of their height by research 1's TYPICAL_FRONTS.md (`guess: ["all"]`, conf D, `address` only the street). `s` in a row: bare side walls over lower neighbors, taken from the map alone. Not in it (`NOT` in side_faces.ts): lots and houses that were not there in 1974, churches, the seminary, houses that wait for a new map.
 The stoops stand up to 1.9 m on the walk and have no collision yet. To write the table again: `git fetch`, then the two commands at the head of `side.py`; do it after every new map.
 
 ## London Terrace (12-30)

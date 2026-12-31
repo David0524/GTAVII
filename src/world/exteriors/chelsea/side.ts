@@ -7,7 +7,7 @@ import ROWS from './side_houses.json';
 import { begin, paint, plain, win, type V3 } from './parts';
 import { house, onBrick } from './w23south';
 
-interface Row { ave?: number; id: number; address: string; street: number; storeys: number; wall: string; conf: string; bays?: number; raised?: boolean; attic?: boolean; stoop?: boolean; fire?: string; crown: string; trim: string; heads: string; wide?: boolean; shop?: boolean; base?: string; north: boolean; h: number; f: number[][] }
+interface Row { ave?: number; id: number; address: string; street: number; storeys: number; wall: string; conf: string; bays?: number; raised?: boolean; attic?: boolean; stoop?: boolean; fire?: string; crown: string; trim: string; heads: string; wide?: boolean; shop?: boolean; base?: string; north: boolean; h: number; f: number[][]; /** bare side walls: from a to b, from the neighbor's roof up */ s?: number[][] }
 const rand = (n: number, q: number) => { const v = Math.sin(n * 12.9898 + q * 78.233) * 43758.5453; return v - Math.floor(v); };
 /** wall by its word in the record: the set and its reflectance */
 const WALLS: Record<string, [MatKey, V3]> = {
@@ -33,6 +33,8 @@ function make(r: Row): BuildingSpec[] {
     cornice: r.crown === 'bracket' ? { h: ch, proj: 0.6, frieze: 'paint', corbel: 'paint', cap: 'paint' } : r.crown === 'plain' ? { h: ch, proj: 0.38, frieze: 'paint', corbel: 'paint', cap: 'paint' } : { h: ch, proj: 0.07, frieze: mat, corbel: mat, cap: 'stone' }, crown: r.crown === 'parapet' ? 'parapet' : 'bracket',
     tint: { ...(mat === 'brick' ? { brick: c } : {}), ...(mat === 'limestone_smooth' ? { limestone_smooth: c } : {}), brick_paint: paintT, limestone: [0.62, 0.58, 0.5], paint: TRIM[r.trim] ?? TRIM.dark, stone, slate: [0.8, 0.85, 0.85], shopfront: ([[0.6, 0.55, 0.5], [1.2, 0.45, 0.4], [0.5, 0.6, 0.75], [0.4, 0.4, 0.4]] as V3[])[Math.floor(rand(r.id, 9) * 4)] },
     ...(attic ? { more: { mansard: { h: attic, inset: 0.9, dormers: true } } } : {}) });
+  // short returns at both ends: where a neighbor stands a little farther back his party wall would show the cut edge of the old shell
+  spec.lots = [...(r.s ?? []).map((q, i) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4], plain: rand(r.id, 40 + i) < 0.6 })), ...faces.flatMap((q) => { const l = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]), tx = (q.b[0] - q.a[0]) / l, tz = (q.b[1] - q.a[1]) / l, e = 0.02, d = 0.7, at = (p: [number, number], s: number, o: number): [number, number] => [p[0] + tx * s + tz * o, p[1] + tz * s - tx * o]; return [...(q.hipA ? [] : [{ a: at(q.a, -e, d), b: at(q.a, -e, 0.005), from: 0, fill: true }]), ...(q.hipB ? [] : [{ a: at(q.b, e, 0.005), b: at(q.b, e, d), from: 0, fill: true }])]; })];
   spec.id = `cs${r.id}`; if (shop) return [spec];
   // the house door: at one end of the front, up a stoop or two steps; frame, hood, a glazed transom
   const main = faces.reduce((q, e) => (Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) > Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) ? e : q)), n = Math.max(1, Math.round((L - 2 * main.margin!) / main.bay!)), at = main.margin! + main.bay! * (L > 12 ? Math.floor(n / 2) + 0.5 : rand(r.id, 10) < 0.5 ? 0.5 : n - 0.5), rise = r.stoop ? 1.1 : 0.32, leaf = DOORS[Math.floor(rand(r.id, 11) * DOORS.length)], frame: V3 = r.wall === 'white' || rand(r.id, 12) < 0.4 ? [0.42, 0.4, 0.35] : [0.2, 0.14, 0.105];
