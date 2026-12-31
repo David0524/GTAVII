@@ -10,6 +10,7 @@
  * {eval?, only?, tag?}, {"quit":1} ends it: a level or a shader uniform is tried in seconds.
  * A spot that never settles is recorded as settled: false. Nothing here says anything about a graphics card's frame rate.
  */
+import { holdStill, letGo } from './holdStill';
 import { chromium } from 'playwright';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 
@@ -93,7 +94,7 @@ const place = (n: string) => page.evaluate(async (S) => {
 }, SPOTS[n]);
 let failed = 0;
 const shoot = async (list: string[], tag = '') => { for (const n of list) try {
-  await page.evaluate('__T74.freeze?.(false)'); // (a picture that failed may have left the street frozen)
+  await letGo(page); // (a picture that failed may have left the street frozen)
   const t = Date.now(), at = await place(n); await frames(8); const ok = await settle(150_000); await frames(60); /* near parked cars get their detailed form over some 60 frames */ await carts();
   await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(4); const ok2 = await settle(60_000);
   // the clock's eye adaptation and Ultra's temporal filter need some frames
@@ -113,13 +114,13 @@ const shoot = async (list: string[], tag = '') => { for (const n of list) try {
   }
   // cars within 15 m and people within 13 m get their detailed form over some 60 frames; the first pictures were taken before that (simple cars with a faceless driver named first by
   // three of three blind helpers, 2026-12-31): hold the street still and let the detail come
-  await page.evaluate('__T74.freeze?.(true)'); await page.setViewportSize(SMALL); await frames(80); await settle(60_000);
+  await page.setViewportSize(SMALL); { const h = await holdStill(page); say(`${n}${tag}: held still ${h.frames} frames${h.ready ? '' : ', NOT READY'}`); }
   await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(4);
   const f = path.join(OUT, `${n}${tag}.png`);
   if (GPU) fs.writeFileSync(f, Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64')); else await page.screenshot({ path: f, timeout: 240_000 });
   const info = await page.evaluate(() => { const T = (window as any).__T74, r = T.renderer.info; return { clock: T.worldClock.minutes, weather: T.worldClock.weather, rain: T.weather.rain, wet: T.weather.wet, sun: T.atmosphere.state?.sunElevation ?? null, exposure: T.renderer.toneMappingExposure, gi: T.gi ? { mix: T.gi.mix } : null, draws: r.render.drawCalls, tris: r.render.triangles, frameErrors: T.frameGuard?.total ?? 0 }; });
   const gpu = GPU ? await page.evaluate('({ errors: __wgpu.errorCount, refused: __wgpu.failed.length, lost: __wgpu.lost.length })') : null;
-  await page.evaluate('__T74.freeze?.(false)'); await page.setViewportSize(SMALL); const bad = log.filter((l) => !/404|deprecat|GPU stall|ReadPixels/i.test(l)); log = [];
+  await letGo(page); await page.setViewportSize(SMALL); const bad = log.filter((l) => !/404|deprecat|GPU stall|ReadPixels/i.test(l)); log = [];
   fs.writeFileSync(f.replace('.png', '.json'), JSON.stringify({ name: n, label: SPOTS[n].label, tier: TIER, backend: GPU ? 'webgpu' : 'webgl2', settled: ok && ok2, at, ...info, gpu, log: bad.slice(0, 12) }, null, 1));
   say(`${n}${tag}${ok && ok2 ? '' : ' NOT SETTLED'} ${((Date.now() - t) / 1000).toFixed(0)} s, ${info.draws} draws, ${(info.tris / 1e6).toFixed(2)}M tris${gpu ? ` gpu ${JSON.stringify(gpu)}` : ''}${bad.length ? ` | ${bad[0].slice(0, 160)}` : ''}`);
 } catch (e) { failed = 1; say(`${n} FAILED ${(e as Error).message.slice(0, 300)}`); } };

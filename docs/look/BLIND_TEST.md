@@ -9,9 +9,9 @@
 | road, dry | 31 Dec | 15 | join8, streets eb78fae7d | streets |
 | trees | 31 Dec | 14 | join8, vegetation 6ae1773d7 | vegetation |
 | shop front | 31 Dec | 8 | join8, madison 833f3064c | exteriors 1, interiors |
-| car | 31 Dec | 6 | join9, vehicles 1f994e0b4 | vehicles |
+| car | 31 Dec | 6 (possibly simple form; no baseline) | join9, vehicles 1f994e0b4 | vehicles |
 | house by day | 31 Dec | 6 | join8, madison 833f3064c | exteriors 1 |
-| people | 31 Dec | 4 | join8, crowd 854efbbe4 | crowd, characters |
+| people | 31 Dec | 4 (possibly simple form; no baseline) | join8, crowd 854efbbe4 | crowd, characters |
 | whole pictures | 31 Dec | 5 of 5 found at once | rain, McAlpin (nearest), W 34th, park, W 23rd | all |
 | whole pictures | 31 Dec | 3 of 3 found at once | 20:45 nearer (97 % sure), sunset under the canopy (99), church at W 29th by day (97, "the strongest of the three") | all |
 | house by night | 31 Dec | 9 (was 22) | join10, exteriors-herald of 03:44 UTC; pair test: new clearly better | exteriors 2 |
@@ -21,19 +21,22 @@
 | scale check: the wet road of join9 again | 31 Dec | 14 (was 18) | the very same crop | |
 | road, dry | 31 Dec | 42 (35 to 45) | streets' own picture, 62455bb7c, not a joined copy; pair against join9: new better, 3 of 3 | streets |
 | road, wet | 31 Dec | 40 (38 to 45) | streets' own picture, 62455bb7c; pair against join9: new better, 3 of 3 (one: tiny) | streets, weather |
-| car (cab, 13:00) | 31 Dec | 4 (4 to 5) | vehicles' own board, 0136baade; a placed cab without contact patch, so judged unfairly; pair: no difference, 3 of 3 | vehicles |
+| car (cab, 13:00) | 31 Dec | 4 (4 to 5) (detailed, but placed without contact patch; no baseline) | vehicles' own board, 0136baade; a placed cab without contact patch, so judged unfairly; pair: no difference, 3 of 3 | vehicles |
 | shop front (Fifth, door) | 31 Dec | 5 (5 to 6) | join10 | exteriors 1 |
-| people | 31 Dec | 4 (3 to 4) | join10, crowd of 03:44 UTC | crowd, characters |
+| people | 31 Dec | 4 (3 to 4) (possibly simple form; no baseline) | join10, crowd of 03:44 UTC | crowd, characters |
 | street at sunset, W 34th | 31 Dec | 9 (8 to 12) | join10 | weather, streets, baked light |
 | canopy, Mercy's | 31 Dec | pair only | join10, exteriors-herald of 03:44 UTC, against join9: new better, 2 of 3 | exteriors 2 |
 | ANCHOR: wet road of join9 | 31 Dec | 25 (22 to 30) | the very same crop; before: 18, 14 | |
 | whole picture: after rain, 18:10 | 31 Dec | 7 (6 to 7) | join11 with streets 62455bb7c; pair against join9: new better, 3 of 3 (tiny to clear) | all |
 | road, wet, in that picture | 31 Dec | 24 (22 to 25) | join11, weather still the old water; pair against join9: new better, 3 of 3 (clear) | streets, weather |
-| moving car at 8 m | 31 Dec | 2 (2 to 2) | join11; its SIMPLE form, my script took the picture too early | vehicles |
+| moving car at 8 m | 31 Dec | 2 (2 to 2) (simple form; no baseline) | join11; its SIMPLE form, my script took the picture too early | vehicles |
 | ANCHOR: wet road of join9 | 31 Dec | 30 (22 to 30) | the very same crop; before: 18, 14, 25 | |
 
 How to read it: the same old crop got 18 from one helper and 14 from the next, so numbers this low say only "seen through"; a few points up or down mean nothing. Whether a piece got
 better is told by the PAIR test since test 5: old and new crop side by side, order drawn by lot, a new helper who isn't told which is new.
+
+Cars and near people of tests 1 to 7 were possibly drawn in their simple form (see test 7): their numbers are no baseline. The first detailed cab and walker set the new one.
+The road after 62455bb7c stands at 24 to 42: three different crops (dry 42, wet 40, wet with a water patch 24).
 
 Photographs are only looked at. None is kept in this repository: links, authors and licenses stand in `refs.json` (oversight, 31 December).
 A new line for every new test, the old ones stay. Now and then one of our older pictures goes along, to see that the scale stays the same.
