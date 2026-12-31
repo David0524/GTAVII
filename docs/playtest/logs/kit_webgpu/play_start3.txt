@@ -1,0 +1,196 @@
+title {"b":"webgpu","q":"high","hook":true,"n":69,"e":0}
+t00 37.3s title lum 77 max 197
+t01 94.1s title lum 77 max 140
+t02 118.4s title lum 78 max 141
+t03 155.9s title lum 78 max 152
+f04 186.7s cutscene lum 115 max 187
+f05 206.1s cutscene lum 110 max 187
+f06 237.3s cutscene lum 111 max 187
+f07 256.0s cutscene lum 110 max 187
+f08 272.4s cutscene lum 114 max 187
+CARD GONE, film on screen 295s
+f09 295.2s cutscene lum 114 max 187
+held Enter 22s
+control after 340s, screen play
+p10 340.1s play lum 114 max 161
+p11 362.2s play lum 108 max 224
+p12 386.1s play lum 80 max 191
+p13 406.4s play lum 66 max 138
+p14 431.8s play lum 75 max 214
+p15 458.5s play lum 76 max 214
+p16 485.7s play lum 77 max 216
+p17 517.9s play lum 78 max 178
+p18 548.9s play lum 79 max 182
+p19 578.7s play lum 79 max 185
+p20 609.9s play lum 79 max 182
+p21 640.9s play lum 80 max 194
+p22 672.2s play lum 79 max 194
+p23 703.6s play lum 79 max 196
+p24 733.5s play lum 80 max 220
+p25 761.8s play lum 81 max 208
+p26 791.5s play lum 81 max 208
+p27 820.8s play lum 81 max 208
+p28 852.9s play lum 81 max 208
+p29 886.0s play lum 81 max 186
+p30 918.5s play lum 81 max 184
+p31 948.9s play lum 79 max 183
+p32 979.5s play lum 80 max 184
+p33 1009.5s play lum 81 max 190
+p34 1040.3s play lum 82 max 191
+p35 1070.4s play lum 82 max 192
+p36 1100.0s play lum 82 max 189
+EMPTY 0
+
+ROWS 148 play 54
+1  g0.00 58ms get0 pass0 draw0 submit0 pending? level
+2  g0.00 126ms get0 pass0 draw0 submit0 pending? level
+3  g0.00 7ms get0 pass0 draw0 submit0 pending? level
+4  g0.00 11ms get0 pass0 draw0 submit0 pending? level
+5  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+6  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+7  g0.00 125ms get0 pass0 draw0 submit0 pending? level
+8  g0.00 3ms get0 pass0 draw0 submit0 pending? level
+9  g0.00 5ms get0 pass0 draw0 submit0 pending? level
+10  g0.00 20ms get0 pass0 draw0 submit0 pending? level
+11  g0.00 14ms get0 pass0 draw0 submit0 pending? level
+12  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+13  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+14  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+15  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+16  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+17  g0.00 24ms get0 pass0 draw0 submit0 pending? level
+18  g0.00 9ms get0 pass0 draw0 submit0 pending? level
+19  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+20  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+21  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+22  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+23  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+24  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+25  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+26  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+27  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+28  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+29  g0.00 16ms get0 pass0 draw0 submit0 pending? level
+30  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+31  g0.00 86ms get0 pass0 draw0 submit0 pending? level
+32  g0.00 6ms get0 pass0 draw0 submit0 pending? level
+33  g0.00 26ms get0 pass0 draw0 submit0 pending? level
+34  g0.00 297ms get0 pass0 draw0 submit0 pending? level
+35  g0.00 20ms get0 pass0 draw0 submit0 pending? level
+36  g0.00 3ms get0 pass0 draw0 submit0 pending? level
+37  g0.00 168ms get0 pass0 draw0 submit0 pending? level
+38  g0.00 19ms get0 pass0 draw0 submit0 pending? level
+39  g0.00 10ms get0 pass0 draw0 submit0 pending? level
+40  g0.00 25ms get0 pass0 draw0 submit0 pending? level
+41  g0.00 13ms get0 pass0 draw0 submit0 pending? level
+42  g0.00 10ms get0 pass0 draw0 submit0 pending? level
+43  g0.00 18ms get0 pass0 draw0 submit0 pending? level
+44  g0.00 30ms get0 pass0 draw0 submit0 pending? level
+45  g0.00 21ms get0 pass0 draw0 submit0 pending? level
+46  g0.00 19ms get0 pass0 draw0 submit0 pending? level
+47  g0.00 15ms get0 pass0 draw0 submit0 pending? level
+48  g0.00 14ms get0 pass0 draw0 submit0 pending? level
+49  g0.00 17ms get0 pass0 draw0 submit0 pending? level
+50  g0.00 19ms get0 pass0 draw0 submit0 pending? level
+51  g0.00 14ms get0 pass0 draw0 submit0 pending? level
+52  g0.00 18ms get0 pass0 draw0 submit0 pending? level
+53  g0.00 18ms get0 pass0 draw0 submit0 pending? level
+54  g0.00 15ms get0 pass0 draw0 submit0 pending? level
+55  g0.00 15ms get0 pass0 draw0 submit0 pending? level
+56  g0.00 21ms get0 pass0 draw0 submit0 pending? level
+57  g0.00 13ms get0 pass0 draw0 submit0 pending? level
+58  g0.00 378ms get0 pass0 draw0 submit4 pending? level
+59 title g0.00 2689ms get0 pass0 draw0 submit0 pending0 level0
+60 title g0.00 1004ms get1 pass1 draw1 submit19 pending3 level0
+61 title g0.00 1327ms get1 pass1 draw1 submit16 pending8 level0
+62 title g0.00 1346ms get1 pass1 draw1 submit16 pending14 level0
+63 title g0.00 1674ms get1 pass1 draw1 submit16 pending18 level0
+64 title g0.00 1053ms get1 pass1 draw1 submit16 pending24 level0
+65 title g0.00 3921ms get1 pass1 draw1 submit16 pending27 level0
+66 title g0.00 1469ms get1 pass1 draw1 submit16 pending27 level0
+67 title g0.00 4893ms get1 pass1 draw1 submit17 pending27 level0
+68 title g0.00 3733ms get1 pass1 draw1 submit16 pending26 level0
+69 title g0.00 6887ms get1 pass1 draw1 submit16 pending29 level0
+70 title g0.00 8427ms get1 pass1 draw1 submit61 pending43 level0
+71 title g0.00 17799ms get1 pass1 draw1 submit21 pending28 level0
+72 title g0.00 14098ms get1 pass1 draw1 submit64 pending31 level0
+73 title g0.00 27292ms get1 pass1 draw1 submit18 pending28 level0
+74 title g0.00 26175ms get1 pass1 draw1 submit34 pending10 level0
+75 title g0.00 9872ms get1 pass1 draw1 submit24 pending7 level0
+76 title g0.00 15182ms get1 pass1 draw1 submit18 pending5 level0
+77 title g0.00 23994ms get1 pass1 draw1 submit20 pending11 level0
+78 title g0.00 13991ms get1 pass1 draw1 submit18 pending10 level0
+79 title g0.00 15471ms get1 pass1 draw1 submit19 pending6 level0
+80 cutscene g0.00 15943ms get1 pass1 draw1 submit20 pending1 level0
+81 cutscene g0.00 11532ms get1 pass1 draw1 submit23 pending3 level0
+82 cutscene g0.00 8386ms get1 pass1 draw1 submit38 pending6 level0
+83 cutscene g0.00 23142ms get1 pass1 draw1 submit19 pending2 level0
+84 cutscene g0.00 8221ms get1 pass1 draw1 submit18 pending2 level0
+85 cutscene g0.00 11053ms get1 pass1 draw1 submit19 pending30 level0
+86 cutscene g0.00 8070ms get1 pass1 draw1 submit18 pending18 level0
+87 cutscene g0.00 7736ms get1 pass1 draw1 submit21 pending11 level0
+88 cutscene g0.00 8572ms get1 pass1 draw1 submit18 pending1 level0
+89 cutscene g0.00 11993ms get1 pass1 draw1 submit19 pending0 level0
+90 cutscene g0.00 10836ms get1 pass1 draw1 submit18 pending0 level0
+91 cutscene g0.00 11381ms get1 pass1 draw1 submit19 pending0 level0
+92 cutscene g0.00 11169ms get1 pass1 draw1 submit21 pending4 level0
+93 cutscene g0.00 11183ms get1 pass1 draw1 submit24 pending1 level0
+94 cutscene g0.00 10374ms get1 pass1 draw1 submit22 pending1 level0
+95 play g0.10 11008ms get1 pass1 draw1 submit19 pending0 level0
+96 play g0.20 11963ms get1 pass1 draw1 submit18 pending1 level0
+97 play g0.30 12376ms get1 pass1 draw1 submit20 pending0 level0
+98 play g0.40 11499ms get1 pass1 draw1 submit20 pending0 level0
+99 play g0.50 9478ms get1 pass1 draw1 submit22 pending1 level0
+100 play g0.60 10891ms get1 pass1 draw1 submit19 pending3 level0
+101 play g0.70 10318ms get1 pass1 draw1 submit21 pending0 level1
+102 play g0.80 14171ms get1 pass1 draw1 submit20 pending1 level1
+103 play g0.90 12193ms get1 pass1 draw1 submit24 pending3 level1
+104 play g1.00 12576ms get1 pass1 draw1 submit28 pending11 level1
+105 play g1.10 14131ms get1 pass1 draw1 submit25 pending4 level1
+106 play g1.20 15957ms get1 pass1 draw1 submit19 pending1 level1
+107 play g1.30 16710ms get1 pass1 draw1 submit23 pending1 level2
+108 play g1.40 15551ms get1 pass1 draw1 submit19 pending0 level2
+109 play g1.50 15225ms get1 pass1 draw1 submit20 pending0 level2
+110 play g1.60 15808ms get1 pass1 draw1 submit20 pending0 level2
+111 play g1.70 14805ms get1 pass1 draw1 submit22 pending0 level2
+112 play g1.80 14912ms get1 pass1 draw1 submit19 pending0 level2
+113 play g1.90 15414ms get1 pass1 draw1 submit23 pending1 level3
+114 play g2.00 15889ms get1 pass1 draw1 submit21 pending1 level3
+115 play g2.10 15382ms get1 pass1 draw1 submit20 pending0 level3
+116 play g2.20 15522ms get1 pass1 draw1 submit19 pending0 level3
+117 play g2.30 15606ms get1 pass1 draw1 submit22 pending0 level3
+118 play g2.40 15679ms get1 pass1 draw1 submit19 pending0 level3
+119 play g2.50 15329ms get1 pass1 draw1 submit10 pending0 level4
+120 play g2.60 16103ms get1 pass1 draw1 submit7 pending0 level4
+121 play g2.70 15644ms get1 pass1 draw1 submit8 pending0 level4
+122 play g2.80 14272ms get1 pass1 draw1 submit7 pending0 level4
+123 play g2.90 14826ms get1 pass1 draw1 submit10 pending0 level4
+124 play g3.00 13543ms get1 pass1 draw1 submit7 pending0 level4
+125 play g3.10 15001ms get1 pass1 draw1 submit10 pending0 level5
+126 play g3.20 14683ms get1 pass1 draw1 submit7 pending0 level5
+127 play g3.30 15145ms get1 pass1 draw1 submit8 pending0 level5
+128 play g3.40 14146ms get1 pass1 draw1 submit7 pending0 level5
+129 play g3.50 15549ms get1 pass1 draw1 submit10 pending0 level5
+130 play g3.60 16452ms get1 pass1 draw1 submit7 pending0 level5
+131 play g3.70 16493ms get1 pass1 draw1 submit10 pending0 level6
+132 play g3.80 16637ms get1 pass1 draw1 submit7 pending0 level6
+133 play g3.90 16454ms get1 pass1 draw1 submit8 pending0 level6
+134 play g4.00 16136ms get1 pass1 draw1 submit9 pending0 level6
+135 play g4.10 15317ms get1 pass1 draw1 submit10 pending0 level6
+136 play g4.20 15057ms get1 pass1 draw1 submit7 pending0 level6
+137 play g4.30 15321ms get1 pass1 draw1 submit10 pending0 level7
+138 play g4.40 15287ms get1 pass1 draw1 submit7 pending0 level7
+139 play g4.50 15583ms get1 pass1 draw1 submit8 pending0 level7
+140 play g4.60 14392ms get1 pass1 draw1 submit7 pending0 level7
+141 play g4.70 15304ms get1 pass1 draw1 submit10 pending0 level7
+142 play g4.80 15538ms get1 pass1 draw1 submit7 pending0 level7
+143 play g4.90 14965ms get1 pass1 draw1 submit10 pending0 level8
+144 play g5.00 15095ms get1 pass1 draw1 submit7 pending0 level8
+145 play g5.10 14626ms get1 pass1 draw1 submit8 pending0 level8
+146 play g5.20 14938ms get1 pass1 draw1 submit7 pending0 level8
+147 play g5.30 15402ms get1 pass1 draw1 submit10 pending0 level8
+148 play g5.40 14585ms get1 pass1 draw1 submit7 pending0 level8
+LOST {"lost":[],"errs":0,"first":[],"failed":[]}
+ROOMS {"live":4,"ids":["interior.mad_prow_cigar","b436s1","b436s12","b436s2"],"pending":0,"units":8846,"ready":{},"stats":"{\"nearMs\":0,\"nearSwaps\":0,\"live\":4,\"pending\":0,\"built\":4,\"buildMsAvg\":709.4999999997672,\"buildMsMax\":904.2999999998137,\"streamMsAvg\":4925.550000000047,\"streamMsMax\":9213.5,\"visibleCells\":1,\"drawCalls\":4,\"cullMs\":0.09999999962747097,\"colliders\":139,\"lightmapMB\":0,\"installMsMax\":9.900000000372529,\"ins"}
+ERRORS ["[0s] warning: [fronts] 1 left out, their house is no longer in the city data: tl_highline (990001)","[0s] error: Failed to load resource: the server responded with a status of 404 (Not Found) /favicon.ico","[16s] error: Failed to load resource: the server responded with a status of 404 (Not Found) /favicon.ico","[17s] warning: THREE.TSL: Vertex attribute \"normal\" not found on geometry. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces.","[69s] warning: Calling [RenderPassEncoder (unlabeled)].Draw with an index count of 0 is unusual."]
+(1164.7 s)

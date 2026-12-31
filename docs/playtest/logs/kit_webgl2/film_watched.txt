@@ -1,0 +1,185 @@
+title {"b":"webgl2","gl":true,"q":"high","hook":null}
+t00 12.3s title
+t01 26.0s title
+t02 45.4s title
+t03 77.1s title
+t04 97.0s title
+t05 136.5s title
+t06 152.3s title
+t07 171.0s cutscene
+f08 187.3s cutscene
+f09 203.7s cutscene
+f10 226.7s cutscene
+f11 248.0s cutscene
+f12 263.9s cutscene
+CARD GONE, film on screen 270s
+f13 277.5s cutscene
+f14 292.2s cutscene
+f15 305.0s cutscene
+f16 318.5s cutscene
+f17 334.7s cutscene
+f18 351.8s cutscene
+f19 368.3s cutscene
+f20 384.2s cutscene
+f21 400.1s cutscene
+f22 415.7s cutscene
+f23 431.7s cutscene
+f24 447.4s cutscene
+f25 462.4s cutscene
+f26 474.6s cutscene
+f27 489.3s cutscene
+f28 504.3s cutscene
+f29 520.1s cutscene
+f30 532.9s cutscene
+f31 548.4s cutscene
+f32 561.7s cutscene
+f33 574.6s cutscene
+f34 586.7s cutscene
+f35 598.4s cutscene
+f36 610.4s cutscene
+f37 623.3s cutscene
+f38 635.5s cutscene
+f39 646.7s cutscene
+f40 656.9s cutscene
+f41 667.0s cutscene
+f42 677.0s cutscene
+f43 688.8s cutscene
+f44 698.6s cutscene
+f45 708.2s cutscene
+f46 718.0s cutscene
+f47 728.5s cutscene
+f48 737.9s cutscene
+f49 747.0s cutscene
+f50 755.9s cutscene
+f51 766.3s cutscene
+f52 779.2s cutscene
+f53 792.4s cutscene
+f54 805.4s cutscene
+f55 818.7s cutscene
+f56 832.1s cutscene
+f57 846.0s cutscene
+f58 862.4s cutscene
+f59 876.4s cutscene
+f60 890.4s cutscene
+f61 902.0s cutscene
+f62 913.6s cutscene
+f63 924.9s cutscene
+f64 936.2s cutscene
+f65 947.5s cutscene
+f66 958.6s cutscene
+f67 971.3s cutscene
+f68 982.6s cutscene
+f69 996.0s cutscene
+f70 1009.0s cutscene
+f71 1022.0s cutscene
+f72 1035.2s cutscene
+f73 1048.3s cutscene
+f74 1061.7s cutscene
+f75 1074.4s cutscene
+f76 1085.4s cutscene
+f77 1096.7s cutscene
+f78 1107.7s cutscene
+f79 1118.8s cutscene
+f80 1129.5s cutscene
+f81 1140.0s cutscene
+f82 1150.1s cutscene
+f83 1161.5s cutscene
+f84 1174.1s cutscene
+f85 1186.7s cutscene
+f86 1199.4s cutscene
+f87 1212.5s cutscene
+f88 1225.8s cutscene
+f89 1239.3s cutscene
+control after 1249s, screen play
+p90 1261.8s play
+p91 1271.7s play
+p92 1281.6s play
+p93 1292.0s play
+p94 1302.0s play
+p95 1312.6s play
+p96 1322.4s play
+p97 1331.7s play
+p98 1341.0s play
+p99 1350.7s play
+p100 1359.8s play
+p101 1369.0s play
+p102 1378.1s play
+p103 1387.5s play
+hook object
+EMPTY 0
+   quality level undefined -> 0 @g0.00 frame 0
+   glow undefined -> {"bloom":true,"halation":true} frame 0 @g0.00
+   quality level 0 -> 1 @g0.70 frame 567
+   quality level 1 -> 2 @g1.30 frame 573
+   quality level 2 -> 3 @g1.90 frame 579
+   quality level 3 -> 4 @g2.50 frame 585
+   glow {"bloom":true,"halation":true} -> {"bloom":false,"halation":false} frame 585 @g2.50
+   quality level 4 -> 5 @g3.10 frame 591
+   quality level 5 -> 6 @g3.70 frame 597
+   quality level 6 -> 7 @g4.30 frame 603
+   quality level 7 -> 8 @g4.90 frame 609
+PLAY FRAMES 61
+562 play 0.1 2508 clear1 draw1 blit0  0
+563 play 0.2 2153 clear1 draw1 blit0  0
+564 play 0.3 2809 clear1 draw1 blit0  3
+565 play 0.4 2421 clear1 draw1 blit0  4
+566 play 0.5 3648 clear1 draw1 blit0  1
+567 play 0.6 2428 clear1 draw1 blit0  0
+568 play 0.7 2822 clear1 draw1 blit0  0
+569 play 0.8 3735 clear1 draw1 blit0  1
+570 play 0.9 2379 clear1 draw1 blit0  0
+571 play 1 2551 clear1 draw1 blit0  1
+572 play 1.1 2500 clear1 draw1 blit0  0
+573 play 1.2 2528 clear1 draw1 blit0  0
+574 play 1.3 2413 clear1 draw1 blit0  0
+575 play 1.4 2461 clear1 draw1 blit0  0
+576 play 1.5 2496 clear1 draw1 blit0  0
+577 play 1.6 2507 clear1 draw1 blit0  0
+578 play 1.7 2472 clear1 draw1 blit0  0
+579 play 1.8 2483 clear1 draw1 blit0  0
+580 play 1.9 2555 clear1 draw1 blit0  0
+581 play 2 2805 clear1 draw1 blit0  0
+582 play 2.1 2626 clear1 draw1 blit0  0
+583 play 2.2 2514 clear1 draw1 blit0  0
+584 play 2.3 2474 clear1 draw1 blit0  0
+585 play 2.4 2443 clear1 draw1 blit0  0
+586 play 2.5 3409 clear1 draw1 blit0  0
+587 play 2.6 2423 clear1 draw1 blit0  0
+588 play 2.7 2403 clear1 draw1 blit0  0
+589 play 2.8 2439 clear1 draw1 blit0  0
+590 play 2.9 2398 clear1 draw1 blit0  0
+591 play 3 2355 clear1 draw1 blit0  0
+592 play 3.1 2411 clear1 draw1 blit0  0
+593 play 3.2 2583 clear1 draw1 blit0  0
+594 play 3.3 2321 clear1 draw1 blit0  0
+595 play 3.4 2256 clear1 draw1 blit0  0
+596 play 3.5 2289 clear1 draw1 blit0  0
+597 play 3.6 2357 clear1 draw1 blit0  0
+598 play 3.7 2277 clear1 draw1 blit0  0
+599 play 3.8 2370 clear1 draw1 blit0  0
+600 play 3.9 2366 clear1 draw1 blit0  0
+601 play 4 2406 clear1 draw1 blit0  0
+602 play 4.1 2535 clear1 draw1 blit0  0
+603 play 4.2 2331 clear1 draw1 blit0  0
+604 play 4.3 2294 clear1 draw1 blit0  0
+605 play 4.4 2450 clear1 draw1 blit0  0
+606 play 4.5 2255 clear1 draw1 blit0  0
+607 play 4.6 2252 clear1 draw1 blit0  0
+608 play 4.7 2331 clear1 draw1 blit0  0
+609 play 4.8 2289 clear1 draw1 blit0  0
+610 play 4.9 2329 clear1 draw1 blit0  0
+611 play 5 2384 clear1 draw1 blit0  0
+612 play 5.1 2257 clear1 draw1 blit0  0
+613 play 5.2 2249 clear1 draw1 blit0  0
+614 play 5.3 2235 clear1 draw1 blit0  0
+615 play 5.4 2229 clear1 draw1 blit0  0
+616 play 5.5 2266 clear1 draw1 blit0  0
+617 play 5.6 2371 clear1 draw1 blit0  0
+618 play 5.7 2394 clear1 draw1 blit0  0
+619 play 5.8 2306 clear1 draw1 blit0  0
+620 play 5.9 2346 clear1 draw1 blit0  0
+621 play 6 2335 clear1 draw1 blit0  0
+622 play 6.1 2468 clear1 draw1 blit0  0
+ROOMS {"live":4,"ids":["interior.mad_prow_cigar","b436s1","b436s12","b436s2"],"pending":0,"units":8846,"ready":{},"stats":"{\"nearMs\":0,\"nearSwaps\":0,\"live\":4,\"pending\":0,\"built\":4,\"buildMsAvg\":461.02499999990687,\"buildMsMax\":588.5999999996275,\"streamMsAvg\":13864.824999999953,\"streamMsMax\":15461,\"visibleCells\":1,\"drawCalls\":4,\"cullMs\":0,\"colliders\":139,\"lightmapMB\":0,\"installMsMax\":13.5,\"installMsLast\":1.7,\"cardMsMax\":27"}
+ERRORS ["[0s] warning: [fronts] 1 left out, their house is no longer in the city data: tl_highline (990001)","[0s] error: Failed to load resource: the server responded with a status of 404 (Not Found) /favicon.ico","[4s] warning: THREE.TSL: Vertex attribute \"normal\" not found on geometry. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces.","[209s] warning: THREE.TSL: Vertex attribute \"normal\" not found on geometry. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces.","[211s] warning: [characters] character:char.carl_mayhew:11: staged build still running after 6000 ms (sliced, 78 stages so far)","[279s] error: Failed to load resource: the server responded with a status of 404 (Not Found) /favicon.ico"]
+(1464.2 s)
