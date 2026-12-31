@@ -4,6 +4,7 @@ import { generate, type GeneratedModel } from './gen/body';
 import { addDamageMorphs, damageMorphSteps, stripDamageMorphs, DMG_P, DMG_N } from './gen/morphs';
 import { GeoBuilder, rng } from './gen/builder';
 import { strHash } from './gen/rng';
+import { FLEET_LIVERIES, fleetLiveryIndex } from './brands';
 import { unpackModel, type PackedModel } from './geoTransfer';
 import type { ModelSpec } from './gen/spec';
 
@@ -48,6 +49,14 @@ export function shadeOf(hex: number, h: number): number {
   return _sc.getHex(THREE.SRGBColorSpace);
 }
 
+/** A cab's own yellow: one paint code, but two years of sun, polish and touch-up between one cab and the next. */
+export function cabPaint(hex: number, age: number, h: number): number {
+  const u = (k: number) => (((h >>> (k * 8)) & 255) / 255) * 2 - 1, hsl = { h: 0, s: 0, l: 0 };
+  _sc.setHex(hex, THREE.SRGBColorSpace).getHSL(hsl, THREE.SRGBColorSpace);
+  _sc.setHSL(hsl.h + u(0) * 0.005, Math.max(0, hsl.s * (1 - age * 0.13 + u(1) * 0.04)), Math.max(0, hsl.l * (1 - age * 0.06 + u(2) * 0.1)), THREE.SRGBColorSpace);
+  return _sc.getHex(THREE.SRGBColorSpace);
+}
+
 /**
  * HDR audit (oversight): body paint base colour at most sRGB 214 per channel (~0.67 linear). Real white and cream car
  * paint sits near 0.6-0.7 linear; the palette's near-whites (sRGB 240) rendered near clip on every face at night.
@@ -80,7 +89,7 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
   let wDirt = dirt, age: number, rust: number;
   if (kept) { age = 0.1 + a * 0.35; rust = b * 0.25; wDirt = Math.max(dirt * 0.7, 0.2); }
   else if (fleetHard) { age = 0.45 + a * 0.5; rust = 0.25 + b * 0.65; wDirt = Math.max(dirt, spec.cls === 'garbage' ? 0.75 : 0.5 + c * 0.35); }
-  else { age = a * a * 0.95; rust = Math.max(0, b * b * 1.1 - 0.1) * (0.4 + age); wDirt = dirt; }
+  else { age = a * a * 0.95; rust = Math.max(0, b * b * 1.1 - 0.1) * (0.4 + age); wDirt = Math.min(0.95, dirt * (0.45 + 1.1 * age) + 0.04); } // a new car is washed, an old one is not
   const mismatchChance = kept ? 0 : spec.cls === 'taxi' ? 0.16 : fleetHard ? 0.14 : 0.2 * (0.3 + age);
   const mismatch = d < mismatchChance ? {
     // a whole hood in primer is one worn cab among many (1 in 60), not every fourth patched one
@@ -104,8 +113,23 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
   const paintBase = paint;
   const LIVERY = ['taxi', 'police', 'bus', 'garbage', 'ambulance', 'fire', 'ladder', 'mail', 'icecream'];
   if (!LIVERY.includes(spec.cls)) paint = shadeOf(paintBase, (variant * 2654435761 + strHash(spec.id) * 40503) >>> 0);
+  if (spec.cls === 'taxi') paint = cabPaint(paintBase, age, (variant * 2654435761 + strHash(spec.id) * 40503) >>> 0);
+  // a firm that paints its own vans: Moretti's are dark green
+  if (spec.cls === 'van' && FLEET_LIVERIES[fleetLiveryIndex(variant)] === 'brand.moretti_sons_wholesale_florists') paint = 0x1f3d2b;
   if (!wearEnabled) return { seed: variant, paint, paintBase, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt, wear: { age: 0, rust: 0, mismatch: null, dents: 0 }, interior };
   return { seed: variant, paint, paintBase, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt: wDirt, wear: { age, rust, mismatch, dents }, interior };
+}
+
+/** The small old dings a car starts with, in car space: spawned cars bend their panels, parked cars draw them as relief. */
+export function oldDents(spec: ModelSpec, v: Variant, g: { minZ: number; maxZ: number; halfW: number }) {
+  return Array.from({ length: v.wear.dents }, (_, k) => {
+    // (bits of a small product: every ding of a low-numbered car came out at the least size and depth)
+    const f = rng((Math.imul(v.seed + 1, 2654435761) ^ Math.imul(k + 1, 40503) ^ strHash(spec.id)) >>> 0);
+    const side = f() < 0.5 ? -1 : 1;
+    const z = g.minZ + 0.5 + f() * (g.maxZ - g.minZ - 1.0);
+    const y = spec.sillY + 0.05 + f() * Math.max(0.1, spec.beltY - spec.sillY - 0.1);
+    return { x: side * g.halfW, y, z, amount: 0.012 + f() * 0.025, radius: 0.16 + f() * 0.14, seed: v.seed * 13.1 + k * 3.3 };
+  });
 }
 
 export interface ModelAsset {
@@ -333,9 +357,9 @@ export function setHeroDensity(n: 1 | 2) { heroDensity = n; }
 let heroPhoto = false;
 export function setHeroPhoto(on: boolean) { heroPhoto = on; }
 export function heroDensityLevel() { return heroDensity; }
-/** Which hero mesh: 'near' the tier's full mesh for the car beside you, 'mid' the same at standard density. */
-export type HeroDetail = 'near' | 'mid';
-const heroBuild = (d: HeroDetail) => ({ heroSub: d === 'near' ? heroDensity : 1, photo: heroPhoto });
+/** Which hero mesh: 'near' the tier's full mesh for the car beside you, 'mid' the same at standard density, 'street' the lean one for traffic beside the camera. */
+export type HeroDetail = 'near' | 'mid' | 'street';
+const heroBuild = (d: HeroDetail) => ({ heroSub: d === 'near' ? heroDensity : d === 'mid' ? 1 : 0, photo: heroPhoto, lean: d === 'street' });
 const heroKey = (spec: ModelSpec, v: TrimKey, d: HeroDetail) => { const b = heroBuild(d); return `${spec.id}|${v.vinyl}|${v.whitewall ? 1 : 0}|${v.wheelStyle}|h${b.heroSub}${b.photo && spec.photo ? 'p' : ''}`; };
 
 // ---- worker pipeline: hero meshes are built off the main thread, never during a frame
@@ -344,7 +368,7 @@ const pending = new Map<string, Promise<GeneratedModel>>();
 const waiters = new Map<string, { resolve: (g: GeneratedModel) => void; reject: (e: unknown) => void }>();
 /** Worker generation times (ms), for the budget report. */
 export const heroGenTimes: number[] = [];
-function heroWorker(): Worker | null {
+export function heroWorker(): Worker | null {
   if (worker !== undefined) return worker;
   try {
     worker = typeof Worker !== 'undefined' ? new Worker(new URL('./heroWorker.ts', import.meta.url), { type: 'module' }) : null;
@@ -435,9 +459,7 @@ export function getHeroModel(spec: ModelSpec, v: TrimKey, d: HeroDetail = 'near'
   let g = heroCache.get(key);
   if (g) return g;
   g = generate(spec, { lod: 0, hero: true, ...heroBuild(d), ...v });
-  addDamageMorphs(g.body, g, strHash(spec.id) % 97);
-  if (g.hood) addDamageMorphs(g.hood, g, strHash(spec.id) % 97);
-  for (const bg of [g.bumperF, g.bumperR, ...g.doors.map((d) => d.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);
+  if (d !== 'street') for (const bg of [g.body, g.hood, g.bumperF, g.bumperR, ...g.doors.map((q) => q.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);
   heroCached(key, g);
   return g;
 }

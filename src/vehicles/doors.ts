@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { ModelSpec } from './gen/spec';
 import type { GeneratedModel } from './gen/body';
-import { CAR_FLOOR, CUSHION_DOWN, PASSENGER, stepRange } from './gen/body';
+import { CAR_FLOOR, COACH_DOOR, CUSHION_DOWN, PASSENGER, stepRange } from './gen/body';
 import { SLOTS } from './gen/builder';
 
 /**
@@ -13,8 +13,11 @@ export type P3 = [number, number, number];
 export interface DoorData {
   seat: 'driver' | 'passenger' | 'rearLeft' | 'rearRight';
   side: 'left' | 'right';
-  /** hinged: a door that swings (Vehicle.setDoor). open: a doorway without a door (walk-in vans). none: no way in is modeled (bus). */
-  kind: 'hinged' | 'open' | 'none';
+  /**
+   * hinged: a door that swings (Vehicle.setDoor). open: a doorway without a door (walk-in vans). folding: a coach's front
+   * door, two leaves that turn inward together (setDoor too; everyone gets on there, the driver included). none: no way in.
+   */
+  kind: 'hinged' | 'open' | 'folding' | 'none';
   /** The hinge line (vertical, at its middle height) and the most it opens, radians. The rear edge swings outward. */
   hinge: P3; maxOpen: number;
   /** The outside pull, door shut: the middle of the grip. */
@@ -33,6 +36,8 @@ export interface DoorData {
 
 /** The angle of a fully open door (Vehicle.updateDoors: setDoor's 0..1 times this). */
 export const DOOR_SWING = 1.22;
+/** A door's rotation about its hinge at fully open, signed. */
+export const doorTurn = (d: { side: 1 | -1; turn?: number }) => d.turn ?? d.side * DOOR_SWING;
 const CHROME = SLOTS.indexOf('chrome');
 
 /** The grip's middle, found on the door's own chrome: the outermost piece below the belt, in the door's rear third. */
@@ -49,7 +54,23 @@ function grip(geo: THREE.BufferGeometry, side: 1 | -1, z0: number, z1: number, b
   return seen.length ? [side * out, (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2] : null;
 }
 
+/** A coach: one doorway for all, up two steps at the front right. */
+function coachData(spec: ModelSpec, g: GeneratedModel): DoorData[] {
+  const [a, c] = g.doors, z0 = a.z0, z1 = c.z1, zm = (z0 + z1) / 2, x = a.hinge[0], floor = COACH_DOOR.floor;
+  return (['driver', 'passenger'] as const).map((seat) => {
+    const hip: P3 = [...spec.seats[seat]];
+    return {
+      seat, side: 'right', kind: 'folding', hinge: [...a.hinge] as P3, maxOpen: a.turn!,
+      handle: [x - COACH_DOOR.well - 0.03, 1.35, z1 + 0.05], pull: [x - 0.05, 1.05, (a.z0 + a.z1) / 2], // the pole beside the steps; the push bar
+      opening: { z0, z1, sill: COACH_DOOR.step, top: g.doors[0].hinge[1] * 2 - COACH_DOOR.step, x },
+      stand: [x + 0.5, 0, zm], hip, cushion: hip[1] - 0.05,
+      feet: [[hip[0] - 0.1, floor, hip[2] - 0.5], [hip[0] + 0.1, floor, hip[2] - 0.5]], floor,
+    };
+  });
+}
+
 export function doorData(spec: ModelSpec, g: GeneratedModel): DoorData[] {
+  if (g.doors[0]?.turn !== undefined) return coachData(spec, g);
   const car = PASSENGER.has(spec.cls), step = stepRange(spec), d = spec.seats.driver, mid = spec.sF + spec.wheelbase / 2;
   const four = car && spec.cls !== 'coupe';
   const floor = car ? spec.sillY + CAR_FLOOR : step ? spec.sillY + 0.3 : spec.sillY + 0.055;

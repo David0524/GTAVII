@@ -173,14 +173,20 @@ export function trunkRemove(t: Trunk, id: string, qty = 1): number {
   return qty - left;
 }
 
-/** 1974-style plate: 3 letters, 3 digits (commercial: digits then letters). Invented, random. */
+const OWN_CARS = new Set(['sedan', 'coupe', 'compact', 'wagon']);
+/**
+ * A 1974 plate, random. New York: 12-ABC or 123-ABC. One private car in eight is a commuter's from New Jersey
+ * (ABC-123, the 1959-79 base) and one in twenty-five from Connecticut (AB-1234). The serial's form says which state it is.
+ */
 export function plateFor(spec: ModelSpec, r: () => number): string {
   const L = 'ABCDEFGHJKLMNPRSTUVWXYZ', D = '0123456789';
   const l = () => L[Math.floor(r() * L.length)], d = () => D[Math.floor(r() * 10)];
-  void spec; void d;
   // 1973–80 New York base: 12-ABC / 123-ABC, numbers 51–999
   const n = 51 + Math.floor(r() * 949);
-  return `${n}-${l()}${l()}${l()}`;
+  const abc = l() + l() + l(), away = OWN_CARS.has(spec.cls) ? r() : 1;
+  if (away < 0.125) return `${abc}-${d()}${d()}${1 + Math.floor(r() * 9)}`;
+  if (away < 0.165) return `${abc.slice(0, 2)}-${1 + Math.floor(r() * 9)}${d()}${d()}${d()}`;
+  return `${n}-${abc}`;
 }
 
 // ============================================================================ engine systems
