@@ -190,6 +190,9 @@ export function createCastStage(d0: CastStageDeps) {
     const d = d0.indoors ? { ...d0, ground: (x: number, z: number, y0: number) => { const y = d0.ground(x, z, y0); return y !== null && d0.indoors!(x, y + 0.2, z) === !!s.room ? y : null; } } : d0;
     if (s.room) {
       const spot = s.cell ? d.cellSpot?.(s.room, s.cell, s.from) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], here = d.inside(s.room); if (!slots.length && !here) return false;
+      // the room the step names isn't built yet (Retry brings him back from the hospital): not beside the player instead. Mr. Hollis was put next to Teddy inside 1112, the scene
+      // wanted Teddy in the corridor, and the marker led him to a man behind a wall (M2 o4c). A house without such a room: after 8 s as before
+      if (s.cell && !spot && d.cellSpot && performance.now() - (s.far ??= performance.now()) < 8000) return false;
       const taken = new Set(slots.filter((q) => [...actors].some((a) => a.scene !== s && a.at && Math.abs(a.at.y - q.y) < 1 && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.35)));
       for (const a of s.actors) { const q = slotFor(a.person, slots, taken); if (q) { taken.add(q); a.at = into(a, q, slots); } else rest.push(a); }
       // 'at the table', with no place of his own: a free chair of the room, nearest to the others

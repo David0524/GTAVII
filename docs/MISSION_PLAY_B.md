@@ -30,6 +30,7 @@ The talk by the compressors is nearly black (mean brightness 2 to 5; z15 and c15
 |---|---|---|
 | M1 o7, stick-up | The hint on disarming came while the gunman could not be seen | He is seen at once (g1) |
 | M2 o4b, corridor | The two movers come only once Teddy is out of Mr. Hollis's door. Five blows in 10 s end it for someone who does not hit back (g1: 14, 28, 14 and 28, health 72 to 0) | To look at in h1: is it clear that he must fight, and with which key? |
+| M2 o4c, after losing the corridor fight and Retry | The marker led to Mr. Hollis inside 1112, the scene waited for Teddy in the corridor, nobody spoke for 286 game s (g1, frame m2_g1_hollis_not_at_door). He was placed while the house was not built again | Cured in CastStage.ts with a test; not yet seen in the game |
 | M3 to M4 | M3 ends about 4 AM, M4 opens at 8 AM the same day | "Go there / wait until then" card added by UI logic; not yet seen here |
 | M15 o7, ice truck | "Lead the ice truck": lead it or follow it? | Both work now |
 
