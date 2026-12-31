@@ -54,6 +54,7 @@ import { npcSeed } from './engine/npcSeed';
 import { createEdgeLook } from './engine/edgeLook';
 import { SharedButton, carFirst } from './input/sharedButton';
 import { createFightCam } from './engine/fightCam';
+import { deadTurnsOf } from './ui/map/Route';
 import { hurtBy } from './ui/hurtWords';
 import { ahead, before, createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
 import { createTalkLight, liftSpeaker, roomSource } from './engine/talkLight';
@@ -169,6 +170,7 @@ import { attachHaze, updateGroundFog, updateHaze } from './render/haze';
 import { heat } from './render/Shimmer';
 import { Windblown } from './world/Windblown';
 import { windiness } from './world/gusts';
+import { setHairWind } from './characters/hair';
 import { STEAM_VENTS } from './world/steamVents';
 import { Lightning } from './render/Lightning';
 import { storm, stormy, updateStorm } from './world/storm';
@@ -597,6 +599,7 @@ async function main() {
   const vehEuler = new THREE.Euler();
   let beatPosts = false;
   const crowdFeed: NonNullable<typeof sim>['peds'][number][] = []; // street peds + interior occupants (their pose: sit/lie floor-root anchors), one array reused per frame
+  let crowdDrawn: typeof crowdFeed = crowdFeed; // those of them who are in the picture
   afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then(async (f) => {
     chars = f;
     f.setShadowWarm?.(queueShadowWarm); // characters cb13781b: new bodies, near-ring Characters (incl. LOD 0 upgrades), crowd template meshes
@@ -1649,7 +1652,7 @@ async function main() {
     drawnFrames: () => drawnFrames,
     /* what the build budget has put off counts too: its people were not in the picture yet, and M17's film opened on an empty office */
     pendingLinks: () => links.pending() + builds.skipped + 11 * world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length, pendingCast: () => links.castPending(),
-    cutsceneGround: (g) => { (sim as unknown as { setFilm?(g: unknown): void } | null)?.setFilm?.(g); carts?.film(g); steam.film(g); },
+    cutsceneGround: (g) => { (sim as unknown as { setFilm?(g: unknown): void } | null)?.setFilm?.(g); carts?.film(g); steam.film(g); if (g) castStage.sweep(); /* whose own scene is over (Mr. Ostrow after the notice, between Vic and Mrs. Pruitt in M2's film) is gone behind the black */ },
     cutsceneSet: (st) => {
       // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
       // end jumping > 2 m in a frame, or a new anchor), so its clearing of marks and the lens happens on the cut, out of sight
@@ -1695,6 +1698,7 @@ async function main() {
     },
     // Retry (request 20): gameplay's mid-objective save first (put the player back there), else the scripted checkpoint
     storyGap: () => missions?.storyGap() ?? null,
+    deadTurns: () => (simReady ? deadTurnsOf(sim?.network as never) : null),
     skipToStory: () => { const g = missions?.storyGap(); if (g) { worldClock.date = g.date; worldClock.minutes = g.minutes; } },
     skipObjective: () => {
       if (!missions?.canSkip) return;
@@ -2668,6 +2672,7 @@ async function main() {
         camera.updateMatrixWorld();
         steam.update(dt, camera, { minutes: worldClock.minutes, wet, rain: wetU.rain.value as number, wind: rain.wind.value as THREE.Vector2, lampsOn: light.lightsOn, sun: atmosphere.sun, sunDir: atmosphere.lightDir, sky: wetU.sky.value as THREE.Color, fog, signs: storefronts.list, cars: steamCars, sunBlocked });
       } else { steam.hide(); spray.object.visible = false; }
+      { const w = rain.wind.value as THREE.Vector2; setHairWind(w.x, w.y, insideKind || params.get('wind') === '0' ? 0 : params.has('wind') ? Number(params.get('wind')) : windiness(worldClock.date, wetU.rain.value as number, storm.strength)); }
       if (WIND) windblown.update(dt, camera.position, rain.wind.value as THREE.Vector2, params.has('wind') ? Number(params.get('wind')) : windiness(worldClock.date, wetU.rain.value as number, storm.strength), wet, !insideKind);
       // the hour's own numbers, five times a second (0 frozen clock: every frame, for boards)
       const slow = (slowT -= dt) <= 0 || worldClock.scale === 0; if (slow) { slowT = 0.2;
@@ -3040,7 +3045,7 @@ async function main() {
     guard.run('ground items', () => groundItems?.update());
     guard.run('burden', () => carryLoad(playing ? dt : 0));
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z) && !(swept() && a.role === 'public_bar' && a.interior === 'interior.arden_lobby') && !(chair.at && Math.abs(chair.at.y - a.y) < 1.2 && Math.hypot(chair.at.x - a.x, chair.at.z - a.z) < 0.6)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size || unseen.size ? all.filter((p) => !unseen.has(p) && !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z) && !(swept() && a.role === 'public_bar' && a.interior === 'interior.arden_lobby') && !(chair.at && Math.abs(chair.at.y - a.y) < 1.2 && Math.hypot(chair.at.x - a.x, chair.at.z - a.z) < 0.6)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowdDrawn = cutSet || hid?.size || unseen.size ? all.filter((p) => !unseen.has(p) && !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all; crowd!.setAgents(crowdDrawn as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
     // the sky each car and person hides from the ground under them (the bake holds only what stands still); ?contact=0
     if (contact) guard.run('contact shade', () => {
       const D = VEHICLE_DIMS, car = (c: Mover, k: string) => { const [l, w] = D[k] ?? D.sedan; if (w > 1) contact!.car(c, l, w); };
@@ -3049,7 +3054,7 @@ async function main() {
       if (driving) for (const o of driving.cars) { const q = o.v.object; car({ x: q.position.x, y: q.position.y, z: q.position.z, yaw: Math.atan2(2 * (q.quaternion.w * q.quaternion.y + q.quaternion.x * q.quaternion.z), 1 - 2 * (q.quaternion.x ** 2 + q.quaternion.y ** 2)) }, o.vclass); }
       if (traffic && sim && simReady) for (const v of sim.vehicles) if (!cutHold?.hidden.has(v.id)) car(v, v.vclass);
       if (parked && !driving?.takenParked.size) for (const c of parkedList) car(c, c.vclass); else if (parked) for (const c of parkedList) if (!driving!.takenParked.has(c.id)) car(c, c.vclass);
-      if (crowd) for (const p of crowdFeed as unknown as (Mover & { pose?: string; alive?: boolean; inVehicle?: unknown })[]) if (!p.pose && !p.inVehicle && p.alive !== false) contact!.person(p, (p as unknown as { id: number }).id);
+      if (crowd) for (const p of crowdDrawn /* whom a film hides has no shade either: a black patch lay on the crossing at the end of the opening */ as unknown as (Mover & { pose?: string; alive?: boolean; inVehicle?: unknown })[]) if (!p.pose && !p.inVehicle && p.alive !== false) contact!.person(p, (p as unknown as { id: number }).id);
       for (const c of companions) contact!.person(c.ch.object.position, -c.ch.object.id);
       if (body.object.visible && !driving?.car) contact!.person(body.object.position, -body.object.id);
       contact!.end();
