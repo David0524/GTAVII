@@ -38,6 +38,7 @@ export interface FloorSpec {
   /** false: no applied stone surround (terracotta-clad shafts) */
   surround?: boolean;
   /** 'paired': round heads on both windows */ arch?: boolean;
+  /** 'triple': which of the three have round heads; `sides`: the width of the outer two (m) where the middle one is wider */ arches?: number[]; sides?: number;
   /** a storey of show windows: never painted over, boarded or bricked up */ show?: boolean;
   /** painted stone round every window, on High too (stoneFrame.ts); it takes the place of `surround` */ frame?: FrameSpec;
   /** a small balcony under every window: a slab on two brackets, an iron rail (crown.ts); 'long': one unbroken from end to end */ balcony?: boolean | 'long';
@@ -1141,8 +1142,9 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const sill = y0 + (f.sill ?? 0.75), head = y0 + (f.head ?? f.h - 0.7);
       for (const c of centers) {
         if (f.kind === 'triple') {
-          const w = face.w ?? f.w ?? 0.95, st = w + 0.12;
-          for (const j of [-1, 0, 1]) hs.push({ s0: c + j * st - w / 2, s1: c + j * st + w / 2, y0: sill, y1: head, arch: false });
+          const w = face.w ?? f.w ?? 0.95;
+          const ws = f.sides ?? w, stS = (w + ws) / 2 + (f.sides ? 0.35 : 0.12);
+          for (const j of [-1, 0, 1]) { const wj = j ? ws : w, round = !!f.arches?.includes(j + 1); hs.push({ s0: c + j * stS - wj / 2, s1: c + j * stS + wj / 2, y0: sill, y1: round ? head - wj / 2 : head, arch: round }); }
         } else if (f.kind === 'paired') {
           const w = face.w ?? f.w ?? 0.92, gap = face.gap ?? 0.42;
           const hy = f.arch ? head - w / 2 : head; hs.push({ s0: c - gap / 2 - w, s1: c - gap / 2, y0: sill, y1: hy, arch: !!f.arch }, { s0: c + gap / 2, s1: c + gap / 2 + w, y0: sill, y1: hy, arch: !!f.arch });
@@ -1166,7 +1168,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const framed = (h: Hole) => !f.frame?.every || Math.floor(hs.indexOf(h) / (f.kind === 'paired' ? 2 : 1)) % f.frame.every === 1;
       k.grime = 0.92;
       // the loft's triple window past the nearest version: one wide opening, its slim mullions back at the sash
-      const wide = f.kind === 'triple' && (LOD === 1 || (LOD === 0 && (spec.base ?? 0) + (spec.lift ?? 0) + sill > 11)), spans: Hole[] = wide ? Array.from({ length: mainHoles.length / 3 }, (_, i) => ({ ...mainHoles[i * 3], s1: mainHoles[i * 3 + 2].s1, part: 'reveal' as const })) : mainHoles;
+      const wide = f.kind === 'triple' && !f.arches && (LOD === 1 || (LOD === 0 && (spec.base ?? 0) + (spec.lift ?? 0) + sill > 11)), spans: Hole[] = wide ? Array.from({ length: mainHoles.length / 3 }, (_, i) => ({ ...mainHoles[i * 3], s1: mainHoles[i * 3 + 2].s1, part: 'reveal' as const })) : mainHoles;
       LEDGE = fi === spec.floors.length - 1 ? (spec.cornice.proj > 0.3 ? 0.36 : 0.75) : (f.courseAbove ?? 0) > 0.15 ? 0.6 : 1;
       wallWithHoles(k, WM, 0, L, y0, y1, LOD === 2 ? [] : spans); LEDGE = 1;
       if (wide) spans.forEach((h, i) => { k.grime = 0.9; opening(k, h, spec.reveal, WM, { lit: false, seed: 0, blind: 0, ac: false, streak: 0 }, y0); for (const j of [0, 1]) { k.grime = 0.6; k.wall(WM, mainHoles[i * 3 + j].s1 - 0.025, mainHoles[i * 3 + j + 1].s0 + 0.025, h.y0 - 0.01, h.y1 + 0.01, -spec.reveal - 0.03); } k.box(f.trim ?? WM, h.s0 - 0.06, h.s1 + 0.06, h.y0 - 0.1, h.y0, 0, 0.09, HIGH ? ['back', 'top', 'left', 'right'] : ['back'], 1.0, 0.35); });

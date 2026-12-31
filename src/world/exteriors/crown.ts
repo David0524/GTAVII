@@ -140,3 +140,14 @@ export function pediment(k: Kit, f: Kit['f'], s0: number, s1: number, y: number,
   for (const [s, d] of [[s0, -1], [s1, 1]] as const) k.poly('paint', d < 0 ? [[s, y, B], [s, y, E], [s, y + T, E], [s, y + T, B]] : [[s, y, E], [s, y, B], [s, y + T, B], [s, y + T, E]], [d, 0, 0], 0.8);
   k.col = null; k.resetState();
 }
+
+/** the middle of a long front, one storey higher than its wings and a little forward: `n` windows between posts, a cornice of its own, painted like the front */
+export function pavilion(k: Kit, f: Kit['f'], s0: number, s1: number, y: number, h: number, n: number, col: [number, number, number], lod: 0 | 1 | 2, shadow: boolean) {
+  void shadow; k.f = f; k.resetState(); k.col = col; k.grime = 0.9; const D = 0.3, y0 = y - 0.2, top = y + h, w = (s1 - s0) / n, sill = y + 0.7, head = top - 1.15;
+  k.box('paint', s0, s1, y0, top - 0.5, -9, D - 0.25, ['bottom', 'front'], 0.9, 0.8); k.wall('paint', s0, s1, y0, sill, D); k.wall('paint', s0, s1, head, top - 0.5, D);
+  for (let i = 0; i <= n; i++) { const c = Math.min(s1 - 0.22, Math.max(s0 + 0.22, s0 + w * i)); k.wall('paint', c - 0.22, c + 0.22, sill, head, D); if (lod < 2) k.box('paint', c - 0.12, c + 0.12, y0, top - 0.5, D, D + 0.14, ['back', 'bottom'], 1, 0.85); }
+  for (const e of [s0, s1]) k.poly('paint', e === s0 ? [[e, y0, D - 0.25], [e, y0, D], [e, top - 0.5, D], [e, top - 0.5, D - 0.25]] : [[e, y0, D], [e, y0, D - 0.25], [e, top - 0.5, D - 0.25], [e, top - 0.5, D]], [e === s0 ? -1 : 1, 0, 0], 0.8);
+  k.box('paint', s0 - 0.35, s1 + 0.35, top - 0.5, top, -9, D + 0.55, [], 1, 0.45); k.col = null;
+  for (let i = 0; i < n; i++) { const c = s0 + w * (i + 0.5), r = w / 2 - 0.22, sd = ((i * 0.618 + 0.21) % 1) * 0.49; k.rgb = [sd, r, Math.round((head - sill) * 20) + 0.9]; k.uvMap = (s, yy) => [s - c, yy - sill]; k.wall('glass', c - r - 0.01, c + r + 0.01, sill - 0.01, head + 0.01, D - 0.22); k.rgb = null; k.uvMap = null; }
+  k.resetState();
+}
