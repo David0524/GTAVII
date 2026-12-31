@@ -58,30 +58,31 @@ export const streetTurn = (b: any): any => b.sub(select(runsEast(b), float(4), f
 export const wetMapAt = (xz: any): any => wetMap.sample(xz.sub(wetU.origin).div(WET_SPAN)).level(0);
 
 /**
- * Water on the ground at this fragment: x film (damp and shiny, 0..1), y puddle (standing water), z how thick the film is. n2, n3, n4: the ground material's own noise layers (3 m, 11 cm, 1.1 m), `fine` its near-detail fade.
+ * Water on the ground at this fragment, in three states (blind test of 31 Dec: it lay in clouds, one milky sheen between wet and dry).
+ *   y  standing water: a sharp, dark mirror with a clear edge, where the street's own hollows (`hold`, meters deep) lie under the waterline; stones stand out of its shallow rim
+ *   x  damp, 0..1: dark. The stones' tops dry first, then the hollows between them, the crown before the gutter, the wheel tracks before the rest
+ *   z  how much of the damp ground is under a film that shines: all of it while it rains, afterwards only round standing water; the rest is dull
+ * `stones`: the photographed grain's height, 0..1 (streets); n2, n4: the ground's slow noises (11 m, 3 m), here only to fray; `fine` how much of the grain is seen
  */
-export function groundWater(o: { low: any; n2: any; n3: any; n4: any; fine: any; onRoad: any; /** 0..1 the wheel tracks as the dry asphalt draws them (streets): the same two lines dry first */ track: any; /** 0..1 joints and gutters, which dry last */ late: any; /** 0..1 this flag's own thirst: some lie damp long after their neighbours */ slab: any }): any {
+export function groundWater(o: { low: any; hold: any; stones: any; n2: any; n4: any; fine: any; onRoad: any; /** 0..1 the wheel tracks as the dry asphalt draws them (streets): the same two lines dry first */ track: any; /** 0..1 joints and gutters, which dry last */ late: any; /** 0..1 this flag's own thirst: some lie damp long after their neighbours */ slab: any }): any {
   return Fn(() => {
     const out: any = vec3(0, 0, 0).toVar();
     If(wetU.wet.greaterThan(0.001), () => {
-      const xz: any = positionWorld.xz;
-      // the ground's own relief (streets: crown, gutter, dips, joints, holes), in meters below the local waterline; ragged by a few mm
-      const low: any = (o.low as any).add(o.n4.sub(0.5).mul(0.007)).add(o.n3.sub(0.5).mul(0.004).mul(o.fine)).toVar();
-      // tyres squeeze the film thin along the wheel paths, spray it aside and dry the two lines long before the rest
-      const track: any = o.track;
-      // (as height for the film: 0 the gutter .. 1 the crown, which dries first)
-      const h: any = clamp(float(0.3).sub(low.mul(5)).add(o.n2.sub(0.5).mul(0.5)).add(o.n4.sub(0.5).mul(0.35)).add(select(o.onRoad, track.mul(0.42), (o.slab as any).mul(0.5).sub(0.42))).sub(o.late.mul(0.4)), 0, 1.3).toVar();
-      const w: any = wetU.wet;
+      const xz: any = positionWorld.xz, w: any = wetU.wet, raining: any = smoothstep(0, 0.4, wetU.rain).toVar();
+      const stone: any = (o.stones as any).sub(0.5).mul(o.fine).toVar();
       // dry under an awning, a marquee, a scaffold; the edge wanders with the drips and the splash
-      const cover: any = shelterAt(xz.add(vec2(o.n4.sub(0.5), o.n2.sub(0.5)).mul(0.9)).add(o.n3.sub(0.5).mul(0.12)), positionWorld.y), open: any = float(1).sub(cover.mul(0.92));
+      const cover: any = shelterAt(xz.add(vec2(o.n4.sub(0.5), o.n2.sub(0.5)).mul(0.9)).add(stone.mul(0.12)), positionWorld.y).toVar(), open: any = float(1).sub(cover.mul(0.92));
+      // how far the hollow lies under the waterline, meters: full after a shower, down to nothing at a third of the wetness
+      const deep: any = (o.hold as any).sub(mix(float(0.03), float(0.0045), smoothstep(0.25, 1, w))).add(raining.mul(0.0015)).toVar();
+      const pool: any = smoothstep(-0.0004, 0.0009, deep.sub(stone.mul(0.0035))).mul(step(cover, 0.5)).toVar();
+      // the order of drying: 0 the gutter .. 1 the crown
+      const h: any = clamp(float(0.3).sub(o.low.mul(5)).add(o.n2.sub(0.5).mul(0.3)).add(o.n4.sub(0.5).mul(0.16)).add(stone.mul(0.5)).add(select(o.onRoad, o.track.mul(0.42), (o.slab as any).mul(0.5).sub(0.42))).sub(o.late.mul(0.4)), 0, 1.3).toVar();
       // while it rains the whole street is damp within seconds, high spots too; the relief decides only what stays wet after
       const falling: any = clamp(w.mul(4), 0, 1).mul(smoothstep(0, 0.25, wetU.rain)).mul(0.65);
-      out.x.assign(open.mul(max(falling, clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.52), 0, 1))));
-      // z: how thick the film is (the mirror's strength), 0.35 .. 1: patches a metre or two across, thin in the wheel paths
-      out.z.assign(clamp(float(1.12).sub(smoothstep(0.35, 0.72, o.n4.mul(0.55).add(o.n2.mul(0.45))).mul(0.86)).sub(select(o.onRoad, track.mul(0.4), float(0))), mix(float(0.16), float(0.6), smoothstep(0, 0.4, wetU.rain)), 1)); // (while it falls the film is whole)
-      out.y.assign(step(cover, 0.5).mul(smoothstep(-0.01, 0.02, low.add(smoothstep(0.6, 0.78, o.n4).mul(0.017)).add(w.mul(0.061)).sub(0.0565))));
+      out.x.assign(max(pool, open.mul(max(falling, clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.52), 0, 1)))));
+      out.z.assign(clamp(max(mix(mix(float(0.16), float(0.5), smoothstep(0.5, 1, w)), float(0.72), raining), smoothstep(-0.006, 0, deep)).sub(select(o.onRoad, o.track.mul(0.25), float(0))), 0.1, 1));
       // a puddle is its mirror image: without the pass (Low, Medium) it is a pale cut-out, so only a hint of it stays
-      out.y.mulAssign(mix(float(0.18), float(1), wetU.ssr));
+      out.y.assign(pool.mul(mix(float(0.18), float(1), wetU.ssr)));
     });
     return out;
   })();

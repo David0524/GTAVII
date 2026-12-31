@@ -199,7 +199,7 @@ export class WetReflectionNode extends Base {
           const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), soft: any = texture(this.soft.texture, p).toVar();
           const raw: any = soft.rgb.div(max(soft.a, 1e-3)).toVar(), L: any = dot(raw, vec3(0.2126, 0.7152, 0.0722));
           // next to the film's smear a mirror of the sky round the sun is a white cut-out: its brightest part is held down
-          const refl: any = raw.mul(mix(float(1), float(1).div(L.mul(0.3).add(1)), sharp)), F: any = waterFresnel(dir.y.negate(), rough).mul(coverOf(m)).mul(smoothstep(0, 0.25, soft.a)).mul(mix(float(1), float(0.55), sharp.mul(graze)))
+          const refl: any = raw.mul(mix(float(1), float(1).div(L.mul(0.3).add(1)), sharp)), F: any = waterFresnel(dir.y.negate(), rough).mul(mix(coverOf(m), coverOf(m).sqrt(), graze)) /* (at a slant one looks over the stones' dry tops into the wet between them: far off even a damp road shines) */.mul(smoothstep(0, 0.25, soft.a)).mul(mix(float(1), float(0.55), sharp.mul(graze)))
             // looked at from above, the grit stands out of a thin film and only specks of it mirror: the sky's band ends a few metres before the feet. Standing water keeps it
             .mul(mix(float(1).sub(smoothstep(0.07, 0.34, dir.y.negate()).mul(mix(float(0.78), float(0.35), lampUniforms.on))), float(1), sharp));
           c.assign(mix(c, refl, min(F.mul(float(1).add(foot.mul(2.6))), 0.85))); // (close to a thing the grain has no room to scatter its image: the film mirrors it nearly as water does)

@@ -19,7 +19,7 @@ import { unlessBaked } from './gi/BakedLight';
 import { frameUniform } from './frameUniform';
 
 /** Call `material.detail.load(renderer, quality)` once; until then the ground is drawn with its slow variation only. `relief` is for the wet street. */
-export type GroundMaterial = THREE.MeshStandardNodeMaterial & { detail: ReturnType<typeof groundDetail>; relief: { low: unknown; porosity: unknown; block: unknown } };
+export type GroundMaterial = THREE.MeshStandardNodeMaterial & { detail: ReturnType<typeof groundDetail>; relief: { low: unknown; hold: unknown; porosity: unknown; block: unknown } };
 
 /**
  * How much of the sky fill the street floor gets (1 by day). The hemisphere fill lights an up-facing surface as if it
@@ -109,7 +109,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const nraw: any = V(lite ? nA : mix(nA, nB, wB)), steep: any = V(nraw.length()), old: any = B(cobbled);
   // the old stones have had eighty years of wheels: level with the road, their edges gone round. A low lamp or a headlight still finds them, but no longer a white rim
   const nd: any = V(nraw.mul(mix(float(1), float(0.46).div(steep.mul(1.5).add(1)), old))); // x east, y north (-z)
-  const grain: any = V(mix(float(1), d.r.mul(2), near.mul(select(onRoad, mix(float(1), float(0.3), bare), float(0.95))))), height: any = V(mix(float(0.5), d.a, near)), n3 = height;
+  const grain: any = V(mix(float(1), d.r.mul(2), near.mul(select(onRoad, mix(float(1), float(0.3), bare), float(0.95))))), height: any = V(mix(float(0.5), d.a, near));
 
   // oil soaks in between the stones and falls in drops: thick and unbroken only where a lane is always full
   const drops: any = lite ? float(0) : det.sample(vec2(z, x).div(1.35), FEATURES).b;
@@ -163,11 +163,18 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   // between and round the stones: tar and street dirt, up to their worn shoulders
   const packed: any = bare.mul(near).mul(clamp(smoothstep(0.52, 0.24, height).mul(0.42).add(smoothstep(0.16, 0.6, steep).mul(0.32)), 0, 0.5));
   const col: any = base.mul(float(1).sub(packed)).mul(select(isPark, float(1), grain)).mul(float(1).sub(crack.mul(select(onRoad, mix(float(0.3), float(0.88), smoothstep(0.4, 0.8, crack)), float(0.5))))); // a black core, dirt beside it
-  /** weather's drainage: meters below the local waterline (+ holds water) and how much the surface drinks. Crown 2%, sidewalk pitch 1.5% to the kerb */
-  const dips: any = n2.sub(0.5).mul(0.035).add(n4.sub(0.5).mul(0.012));
+  /** the street's own drainage, for the order it dries in: meters below the local waterline, and how much the surface drinks. Crown 2%, sidewalk pitch 1.5% to the kerb */
+  const dips: any = n2.sub(0.5).mul(0.012);
+  /** where water stays standing (weather, for the blind test of 31 Dec): how deep each hollow is, meters. Never by a noise alone: the two ruts of a lane (deep in some stretches, shallow in others,
+   *  crossings too: that is where buses brake), the last hand's widths before the curb, a flag that has settled to one side, holes to the old block, and few wide sags */
+  const soft: any = lite ? mid : V(det.sample(vec2(x.mul(0.8).sub(z.mul(0.6)), x.mul(0.6).add(z.mul(0.8))).div(11.3), NOISE).level(float(5))); // (the same noise without its small octaves: a road sags in smooth bowls, and its fine shape comes from the stones. With them a puddle's edge was torn like old paint)
+  const stretch: any = smoothstep(0.4, 0.62, soft.b.mul(0.55).add(big.b.mul(0.45))), rut: any = V(max(track.mul(0.6), smoothstep(0.55, 0.0, abs(inLane.add(soft.g.sub(0.5).mul(0.22)).sub(0.78))).mul(smoothstep(2.6, 3.4, kerb)).mul(inside).mul(B(isRoad)).mul(0.8)));
+  const sag: any = smoothstep(0.54, 0.76, soft.r).mul(0.015);
+  const lying: any = fract(fq).sub(0.5), flagDip: any = h2.sub(0.6).mul(0.013).add(lying.x.mul(h1.sub(0.5)).add(lying.y.mul(h2.sub(0.5))).mul(0.02)).add(joint.mul(0.003));
   m.relief = {
     block: bare, // for the check of world/streets/surface.ts
-    low: select(onRoad, float(0.022).sub(clamp(kerb, 0, 9).mul(0.011)).add(dips).add(track.mul(0.004)).add(bare.mul(0.012)), dips.mul(0.5).sub(0.004).sub(kerb.negate().max(0).mul(0.004)).add(h2.sub(0.5).mul(0.008)).add(joint.mul(0.003))),
+    low: select(onRoad, float(0.022).sub(clamp(kerb, 0, 9).mul(0.011)).add(dips).add(rut.mul(0.004)).add(bare.mul(0.012)), dips.mul(0.5).sub(0.004).sub(kerb.negate().max(0).mul(0.004)).add(h2.sub(0.5).mul(0.008)).add(joint.mul(0.003))),
+    hold: select(onRoad, max(max(rut.mul(float(0.002).add(stretch.mul(0.011))), smoothstep(0.95, 0.05, kerb.add(soft.a.sub(0.5).mul(0.9))).mul(inside).mul(B(isRoad)).mul(0.024)), max(sag, bare.mul(0.008))), max(flagDip, sag.mul(0.5))),
     porosity: select(isPaint, float(0.3), select(isCurb, float(0.35), select(onRoad, mix(float(1), float(0.72), smoothA), mix(float(0.77), float(0.74), trowel)))),
   };
   /** the grain's and the flags' own shape; `rough`, `tilt`: what of it stands out of the water */
@@ -194,7 +201,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   // of the shine (grass and dirt drink it), but it does darken
   // no two lanes carry the same traffic, and none carries it evenly: each lane's two lines dry in their own time, broken and frayed along the way
   const busy: any = float(0.35).add(hash(floor(kerb.div(laneW)).add(floor(turn.mul(37)).mul(13)).add(5000)).mul(0.65)), fray: any = smoothstep(0.3, 0.68, mid.a.mul(0.5).add(low.b.mul(0.5)));
-  const water: any = V(groundWater({ low: m.relief.low, n2, n3, n4, fine, onRoad, track: track.mul(busy).mul(float(0.45).add(fray.mul(0.55))), late: max(max(joint, smoothstep(-0.9, -0.15, kerb).mul(low.g.mul(0.6).add(0.5))).mul(isWalk), gutter), slab: h1.mul(0.7).add(run.mul(0.3)) }));
+  const water: any = V(groundWater({ low: m.relief.low, hold: m.relief.hold, stones: height, n2, n4, fine: near, onRoad, track: track.mul(busy).mul(float(0.45).add(fray.mul(0.55))), late: max(max(joint, smoothstep(-0.9, -0.15, kerb).mul(low.g.mul(0.6).add(0.5))).mul(isWalk), gutter), slab: h1.mul(0.7).add(run.mul(0.3)) }));
   // the more porous, the darker when it drinks: old open asphalt to a third, worn wheel paths to half, flags to 55 %, granite and paint a little
   const drunk: any = select(isPark, float(0.62), float(1).sub((m.relief.porosity as any).mul(select(onRoad, float(1).sub((wetU.dark as any).x).mul(1.56), float(1).sub((wetU.dark as any).y).mul(1.4)))));
   const shine: any = select(isPark, float(0), select(isCurb, float(0.5), float(1)));
