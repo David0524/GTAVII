@@ -10,7 +10,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
 import { attribute, positionWorld, vec3, vec2, float, floor, fract, cos, sin, smoothstep, mix, select, step, normalWorld, cameraPosition, cameraViewMatrix, Fn, If, hash, fwidth, min, abs, max, clamp, normalize, transformNormalToView, normalView, output, vec4, specularColor, specularColorBlended, specularF90 } from 'three/tsl';
-import { ASPHALT_OPEN, ASPHALT_TIGHT, POLISHED, BLOCK, CONCRETE, FEATURES, LAYER_TILE, NOISE, groundDetail } from './groundDetail';
+import { ASPHALT_OPEN, ASPHALT_TIGHT, POLISHED, BLOCK, CONCRETE, FEATURES, LAYER_TILE, NOISE, groundDetail, stones } from './groundDetail';
 import { CURB_TOP } from '../world/streets/dressing';
 import { FILM_MASK } from './WetReflections';
 import { WET_N, WET_SPAN, decodeKerb, groundWater, skySheen, streetTurn, wetMap, wetU } from './wetness';
@@ -107,7 +107,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const nraw: any = V(lite ? nA : mix(nA, nB, wB)), steep: any = V(nraw.length()), old: any = B(cobbled);
   // the old stones have had eighty years of wheels: level with the road, their edges gone round. A low lamp or a headlight still finds them, but no longer a white rim
   const nd: any = V(nraw.mul(mix(float(1), float(0.46).div(steep.mul(1.5).add(1)), old))); // x east, y north (-z)
-  const grain: any = V(mix(float(1), d.r.mul(2), near.mul(select(onRoad, mix(float(1), float(0.3), bare), float(0.95))))), height: any = V(mix(float(0.5), d.a, near)), n3 = height;
+  const grain: any = V(mix(float(1), select(onRoad, stones(d.r, px), d.r.mul(2)), near.mul(select(onRoad, mix(float(1), float(0.3), bare), float(0.95))))), height: any = V(mix(float(0.5), d.a, near)), n3 = height;
 
   // oil soaks in between the stones and falls in drops: thick and unbroken only where a lane is always full
   const drops: any = lite ? float(0) : det.sample(vec2(z, x).div(1.35), FEATURES).b;

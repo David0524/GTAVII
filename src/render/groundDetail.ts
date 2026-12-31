@@ -7,7 +7,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { texture, uniform } from 'three/tsl';
+import { float, mix, smoothstep, texture, uniform } from 'three/tsl';
 import { assembleArray } from './MaterialLibrary';
 import { loadTexture, type QualityName } from './Textures';
 
@@ -15,6 +15,10 @@ export const GROUND_LAYERS = ['0_asphalt_open', '1_asphalt_tight', '2_concrete',
 export const ASPHALT_OPEN = 0, ASPHALT_TIGHT = 1, CONCRETE = 2, BLOCK = 3, FEATURES = 4, NOISE = 5, POLISHED = 6;
 /** meters a repeat, by surface layer */
 export const LAYER_TILE = [2, 2, 1.25, 2.35, 1, 1, 2.2]; // both asphalts alike: the ground chooses between them within one read
+
+/** asphalt's light and dark round 1, from a surface layer's r. A picture's smaller copies average the stones away faster than a lens does (a photograph of a crossing keeps a spread of 9 to 10 of 255 in 30 x 30 pixels at 3 to 4 m,
+ *  docs/refs/streets.md), so the contrast grows as they shrink. `px`: meters per pixel, both directions added up */
+export const stones = (r: any, px: any): any => (r.mul(2).sub(1) as any).mul(mix(float(1.45), float(2.6), smoothstep(0.006, 0.03, px))).add(1).clamp(0.3, 2.6);
 
 export function groundDetail(lite = false) {
   const data = new Uint8Array(4 * GROUND_LAYERS.length).fill(128); for (const l of [FEATURES]) data.fill(0, l * 4, l * 4 + 4);
