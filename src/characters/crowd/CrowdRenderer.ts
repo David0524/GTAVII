@@ -26,6 +26,8 @@ import { computeTemplate, templateKit, type TemplateSpec, type TemplateResult } 
 import { apart, dyesOf, lendDye, loud as loudOfColour, loudOf, linOf, packGain, wearDye, type Dye, type RGB } from '../wardrobe/dye';
 import { crowdMaterial, ATLAS_ROWS, BONE_TEXELS, CROWD_PALETTE, FAR_CLOTH, PALETTE_ACCENTS } from './crowdMaterial';
 import { occupantClass, OCCUPANT_CLASS_ROLE } from '../wardrobe/outfit';
+/** the time a frame gives to new near bodies: 3 ms, on a slow machine a fifteenth of its frame, or with three frames a second ten people would wait minutes for theirs */
+export const raiseMs = (frame: number) => Math.max(3, Math.min(200, frame / 15));
 /** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 5% in all, the rest even; not `avoid`. */
 export function paletteIndex(u: number, avoid = -1): number {
   const n = CROWD_PALETTE.length, base = n - PALETTE_ACCENTS;
@@ -860,6 +862,7 @@ export class CrowdRenderer {
   }
   /** near bodies under way: assembled by the worker, put together here a few ms a frame. In one go each was one long frame, a third of all the work at Times Square (perf, 31 Dec).
    *  Until theirs is whole a person stays the body they were. ?nearwhole */
+  private raisedAt = 0;
   private raising: { ch: Character; st: AgentState; id: number; req: number; /** held while it waits: the body takes its own hold when it dresses */ kit?: string; whole: () => void }[] = [];
   private queue(m: any, st: AgentState, ch: Character, whole: () => void) { const kit = m.outfit?.modelled?.id as string | undefined; if (kit) acquireKit(kit); this.raising.push({ ch, st, id: m.id, req: m.req, kit, whole }); if (NEAR_WHOLE) this.raise(1e9); }
   private raise(ms: number) {
@@ -1054,7 +1057,7 @@ export class CrowdRenderer {
     const nearCands = this.nearCands; nearCands.length = 0;
     const sphere = this.sphere;
     const states = this.frameStates; states.length = 0;
-    this.castNearest(list); if (this.raising?.length) this.raise(3);
+    this.castNearest(list); { const n = performance.now(), last = this.raisedAt; this.raisedAt = n; if (this.raising.length) this.raise(raiseMs(n - last)); }
     let coreNew = false;
     for (const a of list) {
       let st = this.agents.get(a.id);

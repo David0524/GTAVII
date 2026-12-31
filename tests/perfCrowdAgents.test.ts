@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { CrowdRenderer } from '../src/characters/crowd/CrowdRenderer';
+import { CrowdRenderer, raiseMs } from '../src/characters/crowd/CrowdRenderer';
 import { TurnGate } from '../src/characters/crowd/nearPick';
 import { adultSeed } from '../src/characters/body/adult';
 import { KIND, personSeed } from '../src/characters/persons';
@@ -28,7 +28,7 @@ export function crowd(Cls: any) {
     templates, toBuild: [], warmMeshes: [], realDrawn: false, lastT: 0, clock: 0, atlasData: new Uint16Array(0), tplInFlight: 0, bumped: new Set(),
     stats: { templatesReady: 10, nearBuilds: 0, overflow: 0, nearLod0: 0 }, readyN: -1, ready: [], byFamily: new Map(), byArch: new Map(), farSet: new Map(), midSet: new Map(), simplified: 0,
     cp: new THREE.Vector3(), frustum: new THREE.Frustum(), pv: new THREE.Matrix4(), sphere: new THREE.Sphere(new THREE.Vector3(), 1.2), cartM: new THREE.Matrix4(), frameNo: 0, turnGate: new TurnGate(), nearCands: [], frameStates: [], lastPos: new Map(), poolIdx: new Map(), umbrellaIds: new Set(), dyeCache: new Map(), umbrellas: [], grips: new Map(), pool: null,
-    raising: [], agents: new Map(), planCache: new Map(ARCH.map((a, i) => [a, [i, i + 5]])), plan: [], planArch: [], yawOff: Math.PI, max: 100,
+    raising: [], raisedAt: 0, agents: new Map(), planCache: new Map(ARCH.map((a, i) => [a, [i, i + 5]])), plan: [], planArch: [], yawOff: Math.PI, max: 100,
     q: { near: 6, spare: 2, nearR: 11, midR: 40, farR: 130, occLod0: 2 }, nearLod: 1, nearPool: new Map(), reqNo: 0, casting: new Map(), workerReady: true, worker: { postMessage: (m: any) => posted.push(m) }, heads: null,
     carts: new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), 12),
   });
@@ -98,6 +98,7 @@ test('near bodies are put together a few ms a frame, one after the other; who le
     r.embody = (m: any) => body(m.id, 20); for (const id of [1, 2, 3]) { r.agents.set(id, { req: id, pending: true, near: null }); r.onWorker({ type: 'built', id, req: id, outfit: {} }); }
     assert.ok(![1, 2, 3].some((id) => r.agents.get(id).near), 'nothing is built in the worker\'s message'); r.agents.get(2).pending = false; let frames = 0, most = 0;
     while (r.raising.length && frames < 100) { const t = clock; r.raise(3); most = Math.max(most, clock - t); frames++; }
+    assert.equal(raiseMs(16), 3); assert.equal(raiseMs(42), 3); assert.equal(raiseMs(300), 20); assert.equal(raiseMs(1e6), 200);
     assert.ok(most <= 4.5, `${most} ms in one frame`); assert.ok(frames >= 9 && frames < 20, `${frames}`); assert.ok(r.agents.get(1).near && r.agents.get(3).near && !r.agents.get(1).pending); assert.equal(r.agents.get(2).near, null); assert.deepEqual(gone, [2]); assert.equal(r.stats.nearBuilds, 2);
     r.agents.set(4, { req: 4, pending: true, near: null }); r.embody = () => ({ object: new THREE.Object3D(), dispose() { gone.push(4); }, buildFor() { throw new Error('no'); } }); r.onWorker({ type: 'built', id: 4, req: 4, outfit: {} }); const w = console.warn; console.warn = () => {}; r.raise(3); console.warn = w; assert.equal(r.agents.get(4).pending, false); assert.ok(r.agents.get(4).retryAt > clock); assert.deepEqual(gone, [2, 4]);
   } finally { performance.now = realNow; }
