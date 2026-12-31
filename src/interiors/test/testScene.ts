@@ -40,10 +40,13 @@ import { roofHatchesWorld } from '../layout';
 import { validateBuilt } from '../validate';
 import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
+import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP, viewInside } from '../runtime/material';
 import { startFineTextures, fineStats } from '../../render/fineTextures';
-import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
 import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign, paperFontsReady } from '../runtime/artCards';
+import { picOf, picVerts, acquireSheet } from '../runtime/roomArt';
+import { loadTexture } from '../../render/Textures';
+import { pageTextures } from '../runtime/cardPainter';
 import { atlasCard, cardVerts, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin, nearAtlasStart, nearAtlasStep } from '../runtime/cardAtlas';
 import type { MeshArrays } from '../spec';
 import { hm, isOpen } from '../catalog';
@@ -72,7 +75,7 @@ export async function runInteriorsTest() {
   const base = import.meta.env.BASE_URL + 'data/';
   await loadTerrain();
 
-  useLightBlocks(renderer);
+  useLightBlocks(renderer); pageTextures();   // (this page paints its own cards)
   useCompressedRooms(renderer);
   const interiors = createInteriors({ quality: quality.name, content: { interiors: null, places: null }, propModels: !params.has('noModels') });
   await interiors.ready;
@@ -96,14 +99,14 @@ export async function runInteriorsTest() {
       const g = new THREE.PlaneGeometry(bw, bh), m = new THREE.MeshBasicNodeMaterial();
       const uvA = T.uv(), px = uvA.x.sub(0.5).mul(bw), py = uvA.y.mul(bh);
       const V = T.normalize(T.positionWorld.sub(T.cameraPosition));
-      m.colorNode = shopRoomNode({ px, py, view: T.vec3(V.x, V.y, V.z.negate()), halfW: T.float(bw / 2), seed: T.float((i * 0.137) % 1), kind: T.float(kd), lit: T.float(open), daylight: T.float(day) });
+      m.colorNode = shopRoomNode({ px, py, view: T.vec3(V.x, V.y, V.z.negate()), halfW: T.float(bw / 2), seed: T.float(params.has('variants') ? ((i % 4) + 0.37) / 4 : (i * 0.137) % 1), kind: T.float(kd), lit: T.float(open), daylight: T.float(day) });
       const me = new THREE.Mesh(g, m); me.position.set((i - (kinds.length - 1) / 2) * (bw + 0.5), 0.55 + bh / 2, 0); scene.add(me);
       const pier = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4, 0.3), new THREE.MeshBasicMaterial({ color: 0x3a2e26 })); pier.position.set(me.position.x + (bw + 0.5) / 2, 2, 0.1); scene.add(pier);
     });
     const cp = params.get('cam')?.split(',').map(Number) ?? [0, 1.6, 9, 0, 0];
     camera.position.set(cp[0], cp[1], cp[2]); camera.rotation.set(THREE.MathUtils.degToRad(cp[4] ?? 0), THREE.MathUtils.degToRad(cp[3] ?? 0), 0, 'YXZ');
     renderer.setAnimationLoop(() => { renderer.render(scene, camera); hud.textContent = `shoprooms kinds ${kinds.join(',')} open ${open}`; });
-    debug.ready = true; (debug as Record<string, unknown>).gallery = { label: 'shoprooms' }; return;
+    debug.whenIdle = () => new Promise((ok) => setTimeout(ok, 1500)); debug.ready = true; (debug as Record<string, unknown>).gallery = { label: 'shoprooms' }; return;
   }
   // ------------------------------------------------------------------ gallery mode: one interior, no city
   const galleryKind = params.get('gallery');
@@ -153,7 +156,7 @@ export async function runInteriorsTest() {
       const vIssues = params.has('validate') ? validateBuilt(built) : null;
       if (vIssues) { console.log('[validate]', vIssues); (debug as Record<string, unknown>).validate = vIssues; }
       if (built.tv) { look.tv = new THREE.Vector4(built.tv[0], built.tv[1], built.tv[2], 1); look.tvDir = new THREE.Vector3(built.tv[3], 0, built.tv[4]).normalize(); }
-      if (isTraced(built.cells)) windowLight(look.window, day, true);
+      if (isTraced(built.cells)) { windowLight(look.window, day, true); viewInside.value = 1; }
       look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);
       const ms = performance.now() - t0;
       let tris = 0;
@@ -243,10 +246,13 @@ export async function runInteriorsTest() {
         (window as unknown as { __nearStep: () => [number, boolean] }).__nearStep = () => { const t0 = performance.now(), m = nearAtlasStep(3); return [performance.now() - t0, !!m]; };
         return nearAtlasBegin(texs); })() : new Map();
       const merged = new Map<THREE.Material, { pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
+      const pics = new Map<string, { pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
       for (const a of built.art) {
         if (!shown(a.when)) continue;
         if (useAtlas) {
           if (!cardAtlasInfo().pages) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);   // after any Interiors ctor has set its own
+          const pic = picOf(a);   // the owner's picture, as the game hangs it
+          if (pic) { let acc = pics.get(pic.page); if (!acc) pics.set(pic.page, acc = { pos: [], uv: [], nrm: [], col: [] }); picVerts(a, pic, acc, quality.name !== 'low'); continue; }
           const t = acquireCardTexture(a), at = t && atlasCard(t, isLitSign(a.art)); if (!at) continue;
           const nearAt = params.has('near') && !isLitSign(a.art) ? nearCards.get(t!) : undefined;   // &near=1: the 9.5 near page (as the runtime does inside a unit)
           const mt = (nearAt ?? at).mat; let acc = merged.get(mt); if (!acc) merged.set(mt, acc = { pos: [], uv: [], nrm: [], col: [] }); cardVerts(a, (nearAt ?? at).uv, acc);   // merged per page, as the runtime does
@@ -259,6 +265,7 @@ export async function runInteriorsTest() {
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         holder.add(me);
       }
+      await Promise.all([...pics].map(async ([page, acc]) => { merged.set(await acquireSheet(page, (b) => loadTexture(renderer, b, { quality: quality.name as never, kind: 'color', fallbackExt: [] })), acc); }));
       for (const [mt, acc] of merged) {
         const pg = new THREE.BufferGeometry(); for (const [nm, arr, n] of [['position', acc.pos, 3], ['uv', acc.uv, 2], ['normal', acc.nrm, 3], ['color', acc.col, 3]] as [string, number[], number][]) pg.setAttribute(nm, new THREE.Float32BufferAttribute(arr, n));
         const me = new THREE.Mesh(pg, mt), c0 = built.cells[0]; me.userData.cardLook = c0?.lampDay !== undefined ? dayLampLook(look, c0.lampDay, c0) : look; holder.add(me);
@@ -514,7 +521,7 @@ function textCard(t: ArtText, aspect: number): THREE.Texture {
 /** Gallery stand-in for a branded giveaway calendar (1974 grammar): a picture on top, the business name and address,
  *  then the month grid. Parody businesses only. */
 /** Giveaway-calendar name lines per brand (narrative-approved copy; the id-derived title is only a fallback). */
-const CAL_NAME: Record<string, string> = { 'brand.hoarder_hart': 'HOARDER & HART AUTOMAT', 'brand.ny_tomes': 'MANHATTAN TOMES', 'brand.shafter': 'SHUFFLER', 'brand.cola_coma': 'COLA-COMA' };   // registered names (narrative brands.json)
+const CAL_NAME: Record<string, string> = { 'brand.hoarder_hart': 'HOARDER & HART AUTOMAT', 'brand.ny_tomes': 'GOTHAM TOMES', 'brand.shafter': 'SHUFFLER', 'brand.cola_coma': 'COLA-COMA' };   // registered names (narrative brands.json)
 /**
  * A 1974 giveaway calendar (gallery stand-in for the engine art): picture, business name and address, the month grid.
  * Automat brand (narrative 9 Dec): a generic chrome coin-slot window wall with a slice of pie behind one little glass
@@ -658,7 +665,7 @@ function placeholderArt(use: string, title: string, aspect: number, art?: string
     const P2 = [['#f2ead6', '#1a1a1a', '#c8302a'], ['#1a2a4a', '#f0e8d0', '#e8a830'], ['#c8302a', '#f8f0e0', '#1a1a1a'], ['#2a4a3a', '#f0e0b0', '#d8603a'], ['#e8b830', '#2a1a10', '#b02a24'], ['#3a2a4a', '#f0d8e0', '#e86a8a']][(h >>> 4) % 6];
     let tag = ['Made in New York', 'Ask for it by name', 'Now in the big size', 'Taste the city', 'Always a good time', 'Go further for less', 'Smoother. Cooler. Yours.', 'Fresh from the fountain'][(h >>> 8) % 8];   // no real-slogan echoes
     g.fillStyle = P2[0]; g.fillRect(0, 0, W, H);
-    const LAY: Record<string, number> = { 'COLA-COMA': 1, 'MANHATTAN TOMES': 0, SHUFFLER: 5, 'COLA COMA': 1, 'PEP UP': 1, MARLBRAWL: 3, GHOUL: 3, SHAFTER: 5, RHINEGILT: 5, NADINES: 0, 'HOARDER HART': 0, 'HOARDER & HART AUTOMAT': 0, 'CHOCK NERVES': 0, 'NY TOMES': 0, MERCYS: 2, GAMBLES: 2, 'PAN AMITY': 4, 'KOMODO COLOR': 2 };   // layout by product category
+    const LAY: Record<string, number> = { 'COLA-COMA': 1, 'GOTHAM TOMES': 0, SHUFFLER: 5, 'COLA COMA': 1, 'PEP UP': 1, MARLBRAWL: 3, GHOUL: 3, SHAFTER: 5, RHINEGILT: 5, NADINES: 0, 'HOARDER HART': 0, 'HOARDER & HART AUTOMAT': 0, 'CHOCK NERVES': 0, 'NY TOMES': 0, MERCYS: 2, GAMBLES: 2, 'PAN AMITY': 4, 'KOMODO COLOR': 2 };   // layout by product category
     let lay = LAY[title] ?? h % 6, ink = P2[1], acc = P2[2], cx = W * 0.5; tcol = ink;
     if (title === 'PEP UP') { g.fillStyle = '#f2e6c8'; g.fillRect(0, 0, W, H); ink = '#3a2a1a'; acc = '#e8781e'; tcol = ink; tag = 'EST. 1931'; lay = 1; }   // narrative 679ba6d8: orange and cream, clear bottle with an orange label; never red, white and blue or a red bottle
     const sans = (px: number) => `bold ${Math.round(px)}px Helvetica, Arial, sans-serif`;

@@ -1,36 +1,193 @@
 {
  "note": "Block 753: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/753.json",
- "buildings": [],
- "open": [
+ "buildings": [
   {
+   "building": 920158,
+   "new": true,
+   "replaces": [
+    3037
+   ],
+   "lot": "753/42",
+   "name": null,
    "address": "397 Eighth Avenue",
-   "building": [
-    3037
+   "built": "not known",
+   "storeys": "about 4",
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -914.5,
+       -565.6
+      ],
+      [
+       -893.6,
+       -565.6
+      ],
+      [
+       -893.6,
+       -558.9
+      ],
+      [
+       -914.5,
+       -558.9
+      ],
+      [
+       -914.5,
+       -565.6
+      ]
+     ]
+    }
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "ready": true
   },
   {
+   "building": 920159,
+   "new": true,
+   "replaces": [
+    3037
+   ],
+   "lot": "753/43",
+   "name": null,
    "address": "399 Eighth Avenue",
-   "building": [
-    3037
+   "built": "not known",
+   "storeys": "about 4",
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -914.5,
+       -572.3
+      ],
+      [
+       -893.6,
+       -572.3
+      ],
+      [
+       -893.6,
+       -565.6
+      ],
+      [
+       -914.5,
+       -565.6
+      ],
+      [
+       -914.5,
+       -572.3
+      ]
+     ]
+    }
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "ready": true
   },
   {
+   "building": 920160,
+   "new": true,
+   "replaces": [
+    3037
+   ],
+   "lot": "753/44",
+   "name": null,
    "address": "401 Eighth Avenue, near W 30th",
-   "building": [
-    3037
+   "built": "not known",
+   "storeys": "about 5",
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -914.5,
+       -579.0
+      ],
+      [
+       -893.6,
+       -579.0
+      ],
+      [
+       -893.6,
+       -572.3
+      ],
+      [
+       -914.5,
+       -572.3
+      ],
+      [
+       -914.5,
+       -579.0
+      ]
+     ]
+    }
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "ready": true
   },
   {
-   "address": "302 West 30th Street",
-   "building": [
+   "building": 920161,
+   "new": true,
+   "replaces": [
     3037
    ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
+   "lot": "753/45",
+   "name": null,
+   "address": "302 West 30th Street",
+   "built": "not known",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -922.2,
+       -579.0
+      ],
+      [
+       -914.5,
+       -579.0
+      ],
+      [
+       -914.5,
+       -558.9
+      ],
+      [
+       -922.2,
+       -558.9
+      ],
+      [
+       -922.2,
+       -579.0
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
   {
    "building": 1023,
    "address": "342-350 Ninth Avenue, corner of W 30th",

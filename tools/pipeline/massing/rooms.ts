@@ -17,7 +17,7 @@ import { floorHeight } from '../../../src/shared/facade';
 import { heightAt, setTerrainData } from '../../../src/shared/terrain';
 import { inRing, wallDist } from './spots';
 const DIR = import.meta.dirname, D = path.resolve(DIR, '../../../public/data'), FILE = path.join(D, 'interiors/index.json');
-type Entry = { building: number; waits?: string; add?: boolean; with?: number; parts?: unknown[] };
+type Entry = { building: number; waits?: string; add?: boolean; with?: number; parts?: unknown[]; /** its rooms were made up for a house that wasn't there */ noRooms?: boolean };
 const shapes = new Map<number, Entry>();
 for (const f of fs.readdirSync(DIR).filter((n) => n.endsWith('.json'))) for (const e of (JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) as { buildings: Entry[] }).buildings) { if (e.waits) continue; shapes.set(e.building, e); if (e.with !== undefined) shapes.set(e.with, { building: e.with }); }
 const built = new Map<number, { height: number; minHeight: number; floors: number; rings: [number, number][][]; ox: number; oz: number; use: number; style: number; year: number }>();
@@ -46,10 +46,11 @@ for (const a of I.b as unknown as unknown[][]) {
   const hero = units.find((u) => (I.kinds as unknown as string[])[u[0]] === 'hero' && !(u[11] & GONE));
   if (!q && hero) throw new Error(`${a[0]} is gone, and the story room ${hero[13]} with it`);
   if (!q) { for (const u of units) if (!(u[11] & GONE)) { u[11] |= GONE; stats.gone++; } continue; }
+  if (e.noRooms) for (const u of units) if (!(u[11] & GONE)) { if ((I.kinds as unknown as string[])[u[0]] === 'hero') throw new Error(`${a[0]} holds the story room ${u[13]}`); u[11] |= GONE; stats.gone++; }
   // the door's middle: `t` along the front from the room's corner; it must still be on a wall
   if (e.parts) for (const u of [...units]) { if (u[11] & GONE) continue; const x = u[1] + Math.cos(u[3]) * u[6] - q.ox, z = u[2] + Math.sin(u[3]) * u[6] - q.oz;
     const far = Math.min(...q.rings.map((r) => wallDist(x, z, r)));
-    if (far < 0.7) continue; if ((I.kinds as unknown as string[])[u[0]] === 'hero') { move(a, u, far); units.splice(units.indexOf(u), 1); continue; } u[11] |= GONE; stats.moved++; }
+    if (far < 0.7) continue; if ((I.kinds as unknown as string[])[u[0]] === 'hero') { if (far < 2 && q.rings.some((r) => inRing(x, z, r))) continue; /* set back in the house's own entrance (the store's lunch counter) */ move(a, u, far); units.splice(units.indexOf(u), 1); continue; } u[11] |= GONE; stats.moved++; }
   const top = +((a[9] as number) + Math.max(q.height, q.minHeight + 0.5)).toFixed(3), fr = a[13] as number[];
   if (Math.abs(top - (a[8] as number)) > 0.01) {
     const xs = fr.filter((_, k) => k % 5 === 0 || k % 5 === 2), zs = fr.filter((_, k) => k % 5 === 1 || k % 5 === 3); if (xs.length) stale.push([Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]);

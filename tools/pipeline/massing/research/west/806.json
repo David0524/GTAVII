@@ -97,8 +97,7 @@
      ]
     }
    ],
-   "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3466: about 1248 of 1800 m2"
+   "ready": true
   },
   {
    "building": 920048,
@@ -149,8 +148,7 @@
      ]
     }
    ],
-   "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3466: about 1248 of 1800 m2"
+   "ready": true
   },
   {
    "building": 920049,
@@ -197,8 +195,283 @@
      ]
     }
    ],
-   "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3466: about 1248 of 1800 m2"
+   "ready": true
+  },
+  {
+   "building": 920135,
+   "new": true,
+   "replaces": [
+    3466
+   ],
+   "lot": "806/34",
+   "name": null,
+   "address": "845-855 Sixth Avenue, corner of W 30th",
+   "built": "not known, 1950s or 1960s by its look",
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 23.5,
+     "ring": [
+      [
+       -392.6,
+       -627.1
+      ],
+      [
+       -391.7,
+       -627.3
+      ],
+      [
+       -389.3,
+       -627.8
+      ],
+      [
+       -376.1,
+       -630.5
+      ],
+      [
+       -373.8,
+       -631
+      ],
+      [
+       -364.8,
+       -632.8
+      ],
+      [
+       -364.7,
+       -632.3
+      ],
+      [
+       -363.6,
+       -626.8
+      ],
+      [
+       -362.6,
+       -621.7
+      ],
+      [
+       -361.4,
+       -616.2
+      ],
+      [
+       -360.4,
+       -611.1
+      ],
+      [
+       -353.9,
+       -611.1
+      ],
+      [
+       -345.9,
+       -611.1
+      ],
+      [
+       -345.9,
+       -597.4
+      ],
+      [
+       -403.7,
+       -597.3
+      ],
+      [
+       -408.4,
+       -620.3
+      ],
+      [
+       -409.1,
+       -623.8
+      ],
+      [
+       -392.6,
+       -627.1
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920136,
+   "new": true,
+   "replaces": [
+    3466,
+    3467
+   ],
+   "lot": "806/36",
+   "name": null,
+   "address": "Sixth Avenue, old lot 36 (north of 855)",
+   "built": "not known",
+   "storeys": "3, perhaps 4",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -345.9,
+       -616.3
+      ],
+      [
+       -345.9,
+       -615.1
+      ],
+      [
+       -345.9,
+       -611.1
+      ],
+      [
+       -353.9,
+       -611.1
+      ],
+      [
+       -360.4,
+       -611.1
+      ],
+      [
+       -361.4,
+       -616.2
+      ],
+      [
+       -345.9,
+       -616.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920137,
+   "new": true,
+   "replaces": [
+    3466,
+    3467
+   ],
+   "lot": "806/40",
+   "name": null,
+   "address": "Sixth Avenue, old lot 40 (between 39 and the corner of W 31st)",
+   "built": "not known",
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 21.6,
+     "ring": [
+      [
+       -346,
+       -642.3
+      ],
+      [
+       -346,
+       -632.3
+      ],
+      [
+       -364.5,
+       -632.3
+      ],
+      [
+       -364.5,
+       -634.4
+      ],
+      [
+       -373.8,
+       -634.4
+      ],
+      [
+       -373.8,
+       -631
+      ],
+      [
+       -376.1,
+       -630.5
+      ],
+      [
+       -376.2,
+       -642.3
+      ],
+      [
+       -346,
+       -642.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920138,
+   "new": true,
+   "replaces": [],
+   "lot": "806/50",
+   "name": null,
+   "address": "114 West 31st Street",
+   "built": "not known",
+   "storeys": "4 to 5 (few windows)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.9,
+     "ring": [
+      [
+       -395.6,
+       -657.2
+      ],
+      [
+       -395.6,
+       -632.1
+      ],
+      [
+       -395.5,
+       -627.1
+      ],
+      [
+       -408.1,
+       -627.1
+      ],
+      [
+       -408.1,
+       -627.5
+      ],
+      [
+       -408.1,
+       -641.6
+      ],
+      [
+       -408.1,
+       -650.2
+      ],
+      [
+       -408.2,
+       -657.2
+      ],
+      [
+       -395.6,
+       -657.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [

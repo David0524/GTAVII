@@ -3,10 +3,12 @@
  * on whichever branch's index is there; not before, because until then the old walls have openings for what it takes out. It
  * can be run again without harm.
  *   npx tsx tools/interiors/heraldFronts.ts && npx tsx tools/interiors/clearHeroes.ts && npx tsx tools/interiors/bakeCuts.ts
+ *   --rooms: only 2 to 4 (before fitBays.ts, which puts real shops behind these fronts)
  *   1. No generated shops in the buildings docs/exteriors/herald_bays.json lists: exteriors' own glass has mapped rooms there.
  *      Story rooms stay.
  *   2. Mercy's lunch counter (Mission 12) moves into Mercy's (1948): behind the middle Broadway entrance, its front 1.6 m in from
  *      the wall, the back of a porch. The room itself does not change, so what is staged in it moves rigidly (MOVE below).
+ *      The hotel's lobby (gen/heroes/mcalpin.ts) stands behind its own entrance.
  *   3. The old lunch counter room in the McAlpin stays open as an ordinary coffee shop.
  *   4. The ballroom follows the hotel's Seventh Avenue wall from x -590.32 to -586.70.
  */
@@ -25,7 +27,7 @@ const LIST = path.resolve(import.meta.dirname, '../../docs/exteriors/herald_bays
 if (!fs.existsSync(LIST)) { console.error('docs/exteriors/herald_bays.json is not here: run this in the merge that brings the Herald fronts in'); process.exit(2); }
 const HB = JSON.parse(fs.readFileSync(LIST, 'utf8')) as { noShops: number[]; towerParts: Record<string, number[]>; fronts: { building: number }[] };
 const here = new Set(I.b.map((b) => (b as unknown[])[0] as number)), SHOPS = [...new Set([...HB.noShops, ...Object.values(HB.towerParts).flat(), ...HB.fronts.map((f) => f.building)])].filter((id) => here.has(id));
-for (const id of SHOPS) units(id).forEach((u, k) => { if (I.kinds[u[0] as number] === 'hero' || (id === 5652 && k === 0) || (u[11] as number) & GONE) return; u[11] = (u[11] as number) | GONE; off++; });
+if (!process.argv.includes('--rooms')) for (const id of SHOPS) units(id).forEach((u, k) => { if (I.kinds[u[0] as number] === 'hero' || (id === 5652 && k === 0) || (u[11] as number) & GONE) return; u[11] = (u[11] as number) | GONE; off++; });
 // ---- Mercy's, Broadway: the front runs from W 34th to W 35th; the middle entrance is halfway along it
 const LUNCH = 'interior.herald_lunch_counter', A = [-372.27, -933.09], B = [-391.92, -983.66], L = Math.hypot(B[0] - A[0], B[1] - A[1]), IN = 1.6;
 const u = [(A[0] - B[0]) / L, (A[1] - B[1]) / L], n = [-u[1], u[0]], door = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], back = [door[0] + n[0] * IN, door[1] + n[1] * IN];   // u along the room's front, n into the building
@@ -38,5 +40,7 @@ if (old[13] === LUNCH) {
   console.log(`lunch counter: door ${r2(back[0])}, ${r2(back[1])}, floor ${now[9]}`);
   console.log(`MOVE  x' = ${r2(ox, 1000)} + (x - ${was.ox}) * ${c.toFixed(6)} - (z - ${was.oz}) * ${s.toFixed(6)};  z' = ${r2(oz, 1000)} + (x - ${was.ox}) * ${s.toFixed(6)} + (z - ${was.oz}) * ${c.toFixed(6)};  y' = y + ${r2((now[9] as number) - was.y)};  heading' = heading - ${da.toFixed(5)} rad (atan2(x, z) headings)`);
 }
+// ---- the Hotel McAlpin's lobby behind its W 34th St doors (exteriors' herald/square.ts ENT0..ENT1: 7.88 m centered on x -273.42)
+if (!units(5652).some((q) => q[13] === 'interior.mcalpin_lobby')) { units(5652).push([I.kinds.indexOf('hero'), -283.17, -893.05, -0.0014, 19.5, 29, 9.75, 1.6, 0, r2(heightAt(-273.42, -892.5) + 0.15 + 0.02), I.streets.indexOf('West 34th Street'), 4, 56521912, 'interior.mcalpin_lobby', 0, 1]); console.log('McAlpin lobby placed'); }
 const ball = units(4138).find((q) => q[13] === 'interior.pennsylvania_ballroom'); if (ball && (ball[1] as number) < -588) { ball[1] = r2((ball[1] as number) + 3.62); console.log('ballroom origin x', ball[1]); }
 fs.writeFileSync(FILE, JSON.stringify(I) + (raw.endsWith('\n') ? '\n' : '')); console.log(`${off} generated units taken out`);

@@ -53,6 +53,68 @@
    ]
   },
   {
+   "building": 2834,
+   "new": false,
+   "replaces": [
+    2834,
+    2835
+   ],
+   "lot": "862/4",
+   "name": null,
+   "address": "323-325 Fifth Avenue",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "estimate from two photographs, between No. 321 (13.7 m) and No. 329 (18.3 m); the demolition filing says 5 storeys, 50 ft (15.2 m)",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 16.5,
+     "ring": [
+      [
+       19.5,
+       -799.3
+      ],
+      [
+       19.6,
+       -789.6
+      ],
+      [
+       23.3,
+       -789.6
+      ],
+      [
+       23.4,
+       -783.9
+      ],
+      [
+       19.4,
+       -783.9
+      ],
+      [
+       19.5,
+       -773.8
+      ],
+      [
+       -6.3,
+       -773.9
+      ],
+      [
+       -6.4,
+       -799.3
+      ],
+      [
+       19.5,
+       -799.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "building": 3483,
    "new": false,
    "replaces": [

@@ -26,7 +26,10 @@ import { frameUniform } from '../../render/frameUniform';
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
 export interface InteriorLook { /** a television that is on, in the world: the middle of its screen (w = 1), and where it faces */ tv?: THREE.Vector4; tvDir?: THREE.Vector3; /** its light is traced: daylight at full strength (daylight.ts) */ traced?: boolean; /** 0 night .. 1 day (drives CellOut.lampDay) */ day?: number; lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
   /** direct sun for window sun patches: xyz = interior-local direction toward the sun, w = strength 0..1 (0 = none) */
-  sun?: THREE.Vector4 }
+  sun?: THREE.Vector4;
+  /** a shop shut for the night: xyz = its one night light in the interior's frame, w = 1 (0: the lamps burn as ever) */
+  shut?: THREE.Vector4 }
+const NOT_SHUT = new THREE.Vector4(0, 0, 0, 0);   // (a bare Vector4 has w = 1)
 
 // TSL node graphs are typed loosely here: the generic node types don't compose across Fn boundaries.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -183,6 +186,17 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
     const c = base.toVar();
     const col = vec3(c).toVar();
     const uvv = uvA.toVar();
+    // a level top people lean on: the lamps and the far wall stand in the shine, sliding as one moves; a wet cloth's arcs and old rings break it up.
+    // `ring` tints what a wet glass left: pale on varnish, brown on a coffee counter
+    const lived = (base: N, gloss: N, ring: N): N => {
+      const q = mod(positionWorld.xz, float(67)), w = normalize(positionWorld.sub(cameraPosition)), up = w.y.negate().max(0.03), rx = w.xz.div(up), fres = float(0.04).add(pow(float(1).sub(up), 4).mul(0.42)), px = length(fwidth(q));
+      const at = mod(positionWorld.xz.add(rx.mul(1.7)), float(71)), far = smoothstep(2.2, 5.5, length(rx).mul(1.7));   // where the mirrored ray meets the ceiling; seen flat it meets the wall behind instead
+      const lampR = smoothstep(0.66, 0.84, noise2(at.mul(0.8))).mul(3.4), wallR = noise2(vec2(atan(w.x, w.z).mul(9), 2.7)).mul(0.34).add(0.04), env = mix(vec3(0.16, 0.135, 0.1).add(vec3(1, 0.84, 0.6).mul(lampR)), vec3(1, 0.76, 0.5).mul(wallR), far);
+      const arc = q.add(vec2(noise2(q.mul(1.3)), noise2(q.mul(1.3).add(9))).mul(0.35)), wipe = noise2(vec2(length(arc.sub(floor(arc.div(1.1)).add(0.5).mul(1.1))).mul(34), noise2(floor(arc.div(1.1))).mul(20))), rub = smoothstep(0.42, 0.7, fbm(q.mul(1.7).add(3))), shine = gloss.mul(float(1).sub(rub.mul(0.55))).mul(wipe.mul(0.5).add(0.7));
+      const cq = q.div(0.31), cc = floor(cq), jit = vec2(h21(cc.add(3.3)), h21(cc.add(8.8))).sub(0.5).mul(0.6), rr = length(fract(cq).sub(0.5).sub(jit)).mul(0.31), R0 = h21(cc.add(5.5)).mul(0.008).add(0.033), gap = smoothstep(0.25, 0.6, noise2(q.mul(16)));
+      const ringA = smoothstep(px.add(0.0032), 0.0006, abs(rr.sub(R0))).mul(step(0.74, h21(cc.add(1.1)))).mul(gap).mul(0.5), scr = smoothstep(0.35, 0.05, abs(noise2(q.mul(vec2(3, 9)).add(noise2(q.mul(2)).mul(3))).sub(0.5).mul(60))).mul(smoothstep(0.004, 0.001, px)).mul(0.12);
+      return mix(base, base.mul(ring), ringA).mul(float(1).add(wipe.sub(0.5).mul(0.07))).mul(float(1).sub(scr)).add(env.mul(fres).mul(shine));
+    };
     // 1 checker
     If(id.equal(1), () => {
       const s = select(scl.greaterThan(0.001), scl, float(0.3));
@@ -190,7 +204,16 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const dark = select(variant.greaterThan(0.5), vec3(0.32, 0.035, 0.03), c.mul(0.045));
       // Ultra (oversight: "too crisp and uniform"): every tile a shade off its neighbours, and grime packed into the grout
       const tone = ultra ? h21(cell).sub(0.5).mul(0.1).add(1) : float(1), gl = ultra ? float(0.035) : float(0.02), gd = ultra ? float(0.42) : float(0.25);
-      col.assign(mix(dark, c, par).mul(tone).mul(lines(fract(uvv.div(s)), gl).mul(gd).add(float(1).sub(gd))));
+      // laid once and walked on for thirty years (oversight, Dec 2026: "too contrasty and flawless"): the white yellowed under old wax, the black
+      // gone gray where feet go, streaks of marbling in each tile, corners broken off, black heel marks
+      const age = clamp(pat.z.mul(1.6), 0, 1), px = length(fwidth(uvv)), near = smoothstep(0.02, 0.004, px), th = h21(cell.add(17.3)), wax = fbm(uvv.mul(0.42).add(4.7)), foot = smoothstep(0.4, 0.66, fbm(uvv.mul(vec2(0.62, 0.24)).add(9.1)));
+      const along0 = select(th.lessThan(0.5), uvv, uvv.yx), streak = noise2(along0.mul(vec2(11, 90)).add(th.mul(50))).mul(near).sub(near.mul(0.5));
+      const wh = c.mul(mix(vec3(1, 1, 1), vec3(0.86, 0.75, 0.52), smoothstep(0.3, 0.7, wax).mul(age).mul(0.85))).mul(float(1).sub(foot.mul(age).mul(0.24))).mul(streak.mul(0.16).add(1));
+      const bk = mix(dark, vec3(0.115, 0.1, 0.082).add(dark.mul(0.6)), foot.mul(0.75).add(0.25).mul(age).mul(0.8)).mul(streak.mul(0.35).add(1));
+      const tq = fract(uvv.div(s)), cq = min(tq, float(1).sub(tq)), chip = smoothstep(0.012, 0.0, cq.x.add(cq.y).sub(h21(cell.add(step(0.5, tq).mul(3.7)).add(2.2)).sub(0.8).mul(0.75)).add(noise2(uvv.mul(60)).sub(0.5).mul(0.05))).mul(age).mul(near);
+      const hq = uvv.div(0.41), hc = floor(hq), ha = h21(hc.add(6.1)).mul(6.283), hp = fract(hq).sub(0.5), hu = hp.x.mul(cos(ha)).add(hp.y.mul(sin(ha))), hv = hp.y.mul(cos(ha)).sub(hp.x.mul(sin(ha))).add(hu.mul(hu).mul(0.9)), heel = smoothstep(0.014, 0.004, abs(hv)).mul(smoothstep(0.17, 0.09, abs(hu))).mul(step(0.62, h21(hc.add(1.9)))).mul(age).mul(foot.mul(0.6).add(0.25)).mul(near);
+      const laid = mix(bk, wh, par).mul(h21(cell).sub(0.5).mul(age.mul(0.14)).add(1)).mul(tone).mul(lines(tq, gl).mul(gd).add(float(1).sub(gd)));
+      col.assign(mix(mix(laid, vec3(0.03, 0.027, 0.024), heel.mul(0.75)), vec3(0.17, 0.14, 0.105), chip));
     });
     // 2 hex mosaic (approximated by offset round tiles)
     If(id.equal(2), () => {
@@ -318,7 +341,7 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
         const raw = mix(c, c.mul(vec3(1.18, 0.96, 0.8)), s2).mul(s1.mul(0.42).add(0.74)).mul(select(s2.greaterThan(0.93), float(0.55), float(1)));
         const red = mix(vec3(0.3, 0.115, 0.075), vec3(0.36, 0.17, 0.11), s2).mul(s1.mul(0.4).add(0.75));
         const off = smoothstep(0.66, 0.72, fbm(uvv.mul(1.15).add(4.1)).add(noise2(uvv.mul(26)).mul(0.09)).add(pat.z.mul(0.09)).sub(0.045)).mul(paint.select(float(1), float(0)));
-        const wall = mix(c.mul(s1.mul(0.1).add(0.93)), red, off), mort = select(paint, mix(c.mul(0.6), vec3(0.3, 0.28, 0.25), off), vec3(0.31, 0.285, 0.25).mul(noise2(uvv.mul(70)).mul(0.3).add(0.8)));
+        const wall = mix(c.mul(s1.mul(0.1).add(0.93)), red, off), mort = select(paint, mix(c.mul(0.6), vec3(0.3, 0.28, 0.25), off), vec3(0.31, 0.285, 0.25).mul(smoothstep(0.03, 0.085, dot(c, vec3(0.3, 0.59, 0.11))).mul(0.72).add(0.13)).mul(noise2(uvv.mul(70)).mul(0.3).add(0.8)).mul(fbm(uvv.mul(1.7)).mul(0.6).add(0.6)));   // a dark wall is a smoked one: its joints are as black
         col.assign(mix(mort, select(paint, wall, raw).mul(lip.mul(select(paint, float(1.15), float(1))).add(1)), face).mul(grit).mul(fbm(uvv.mul(0.8)).mul(0.24).add(0.85)));
       });
     });
@@ -341,7 +364,9 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const r = reflect(normalize(positionWorld.sub(cameraPosition)), normalize(normalWorld));
       // floor bounce below the horizon, bright ceiling/fixtures above, a narrow dark horizon band (studio-chrome look)
       const env = mix(float(0.5), float(1.05), smoothstep(-0.15, 0.55, r.y)).mul(float(1).sub(smoothstep(0.12, 0.0, abs(r.y.add(0.05))).mul(0.35)));
-      col.assign(c.mul(select(variant.greaterThan(0.5), env.mul(0.5).add(0.5), env)));
+      // what stands round it: walls lighter and darker by direction, and the lamps, small and hard (matte plastic without them)
+      const azC = atan(r.x, r.z), around = noise2(vec2(azC.mul(2.6), r.y.mul(2.2).add(5))).mul(0.62).add(0.66), lampC = smoothstep(0.72, 0.9, noise2(vec2(azC.mul(4.3).add(2), r.y.mul(3.1)))).mul(smoothstep(0.12, 0.4, r.y)).mul(1.5);
+      col.assign(c.mul(select(variant.greaterThan(0.5), env.mul(0.5).add(0.5), env.mul(around))).add(c.mul(0.5).add(0.3).mul(lampC).mul(select(variant.greaterThan(0.5), float(0.3), float(1)))));
     });
     // 14 vinyl upholstery: tufted diamond + sheen
     If(id.equal(14), () => {
@@ -353,15 +378,63 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const rub = smoothstep(0.55, 0.95, normalWorld.y).mul(fbm(uvv.mul(3.0)).mul(0.5).add(0.5)).mul(0.22);
       const sheen = smoothstep(0.3, 1.0, normalView.y.abs().oneMinus()).mul(0.08);
       // variant 1: plain leather (chesterfields, club chairs: the buttons are geometry), grain + rub wear + sheen only
-      col.assign(select(variant.greaterThan(0.5), c.mul(float(1).add(rub).add(sheen.mul(1.6))), c.mul(tuft).mul(float(1).sub(seam)).mul(float(1).add(rub).add(sheen.mul(1.6)))));
+      // variant 2: a booth's sheet vinyl over channels: no grain, a soft shine from the lamps overhead, darker where backs and thighs have rubbed the
+      // dye, fine cracks where it bends. By place in the room, as the channels' own uv runs round each roll
+      const vw = normalize(positionWorld.sub(cameraPosition)), vr = reflect(vw, normalize(normalWorld)), wq2 = vec2(positionWorld.x.add(positionWorld.z.mul(0.7)), positionWorld.y.add(positionWorld.z.mul(0.31))), vnv = float(1).sub(abs(dot(vw, normalize(normalWorld))));
+      const shine = pow(max(vr.y, float(0)), float(7)).mul(0.6).add(vnv.pow(4).mul(0.3)), crack = smoothstep(0.035, 0.012, abs(fbm(mod(wq2, float(41)).mul(vec2(9, 26))).sub(0.5))).mul(smoothstep(0.5, 0.68, fbm(mod(wq2, float(41)).mul(1.9).add(3)))).mul(pat.z.mul(0.5).add(0.25));
+      const sheet = mix(c.mul(fbm(mod(wq2, float(41)).mul(2.2)).mul(0.22).add(0.86)), c.mul(1.7).add(0.05), crack.mul(smoothstep(0.5, 0.9, normalWorld.y).mul(0.4).add(0.1))).add(vec3(0.32, 0.3, 0.27).mul(shine).mul(float(1).sub(crack)));
+      col.assign(select(variant.greaterThan(1.5), sheet, select(variant.greaterThan(0.5), c.mul(float(1).add(rub).add(sheen.mul(1.6))), c.mul(tuft).mul(float(1).sub(seam)).mul(float(1).add(rub).add(sheen.mul(1.6))))));
+    });
+    // 41 stainless steel (oversight: "gray boxes"): the room as a brushed sheet shows it, by the reflected ray: lamps and ceiling above, the wall behind the
+    // viewer with its lit and dark places, the counter's shade below; drawn out along the grain, dulled and smeared by wear
+    If(id.equal(41), () => {
+      const sw = normalize(positionWorld.sub(cameraPosition)), sr = reflect(sw, normalize(normalWorld)), az = atan(sr.x, sr.z), pol = step(1.5, variant), plate = step(0.5, variant).mul(float(1).sub(pol));
+      const grain = noise2(vec2(uvv.x.mul(3), uvv.y.mul(720))).sub(0.5).mul(smoothstep(0.0022, 0.0007, fwidth(uvv.y))), up = sr.y.add(grain.mul(0.12).mul(float(1).sub(pol)));
+      const wallS = mix(vec3(0.42, 0.385, 0.33), vec3(0.72, 0.68, 0.6), noise2(vec2(az.mul(mix(float(1.7), float(3.4), pol)), sr.y.mul(2.2)))), dark = smoothstep(0.52, 0.66, noise2(vec2(az.mul(2.6).add(9), 3.3))).mul(0.5);
+      const lampsS = smoothstep(0.7, 0.95, noise2(vec2(az.mul(4.1).add(2), 7.7))).mul(smoothstep(0.18, 0.36, up)).mul(smoothstep(0.75, 0.5, up)).mul(mix(float(0.7), float(1.5), pol));
+      const pic0 = mix(mix(vec3(0.25, 0.245, 0.23), wallS.mul(float(1).sub(dark)), smoothstep(mix(float(-0.34), float(-0.12), pol), mix(float(0.1), float(-0.02), pol), up)), vec3(0.8, 0.78, 0.71), smoothstep(mix(float(0.16), float(0.34), pol), mix(float(0.72), float(0.46), pol), up)).add(vec3(1, 0.94, 0.82).mul(lampsS));
+      const smear = fbm(uvv.mul(vec2(26, 3.2))), film = smoothstep(0.42, 0.75, smear).mul(pat.z);
+      const steel = pic0.mul(c.mul(1.55)).mul(grain.mul(0.35).mul(float(1).sub(pol)).add(1)).mul(float(1).sub(film.mul(0.3))).add(vec3(0.05, 0.047, 0.04).mul(film));
+      // the plate: black where it is seasoned, brown and dull at the scraped edges, wet with fat in the middle
+      const burnt = fbm(uvv.mul(3.3).add(1.7)), oil = smoothstep(0.42, 0.62, fbm(uvv.mul(2.1).add(5))), dry = mix(vec3(0.026, 0.022, 0.019), vec3(0.11, 0.07, 0.038), smoothstep(0.45, 0.7, burnt)).mul(noise2(uvv.mul(vec2(140, 9))).mul(0.4).add(0.8));
+      col.assign(mix(steel, dry.add(pic0.mul(oil.mul(0.16).add(0.03))), plate));
+    });
+    // 42 a printed label: paper, a border, lines of type too small to read, a device; inks from the fraction of p
+    If(id.equal(42), () => {
+      const v = floor(pat.y), s0 = fract(pat.y), px = fwidth(uvv.y), is = (n: number) => step(abs(v.sub(n)), float(0.5)), s1 = fract(s0.mul(7.3)), s2 = fract(s0.mul(23.7));
+      const ink = select(s0.lessThan(0.22), vec3(0.3, 0.035, 0.025), select(s0.lessThan(0.42), vec3(0.03, 0.028, 0.026), select(s0.lessThan(0.6), vec3(0.03, 0.09, 0.045), select(s0.lessThan(0.78), vec3(0.03, 0.05, 0.13), vec3(0.2, 0.085, 0.025)))));
+      const gold = vec3(0.42, 0.27, 0.075), alt = select(s1.lessThan(0.5), gold, select(s1.lessThan(0.75), vec3(0.42, 0.13, 0.03), vec3(0.32, 0.31, 0.26)));
+      const X = uvv.x, Y = uvv.y, ed = min(min(X, float(1).sub(X)).mul(1.3), min(Y, float(1).sub(Y))), frame = smoothstep(0.03, 0.045, ed).mul(smoothstep(0.085, 0.07, ed));
+      // type: letters as blocks with gaps, softened to an even gray once they are smaller than a pixel
+      const type = (y: N, h: number, w: number, n: number, sd: number) => { const q = X.sub(0.5).div(w).add(0.5), l = q.mul(n), g = h21(vec2(floor(l).add(s2.mul(91)), sd)), inside = step(float(0), q).mul(step(q, float(1))).mul(step(abs(Y.sub(y)), float(h / 2)));
+        const fx = fract(l), ty = Y.sub(y).div(h).add(0.5), stem = step(float(0.12), fx).mul(step(fx, float(0.4))).add(step(float(0.62), fx).mul(step(fx, float(0.86))).mul(step(float(0.35), g))), bar = step(abs(ty.sub(g.mul(0.8).add(0.1))), float(0.13)).mul(step(float(0.12), fx)).mul(step(fx, float(0.86)));
+        return inside.mul(mix(clamp(stem.add(bar), 0, 1).mul(step(float(0.06), g)), float(0.55), smoothstep(0.35 * h, 0.9 * h, px.mul(1.6)))); };
+      const oval = (rx: number, ry: number, cy: number) => length(vec2(X.sub(0.5).div(rx), Y.sub(cy).div(ry)));
+      const small = max(max(type(float(0.24), 0.05, 0.62, 22, 3), type(float(0.16), 0.045, 0.5, 18, 5)), type(float(0.86), 0.05, 0.55, 17, 9));
+      const word = type(float(0.6), 0.2, 0.78, 7, 1), crest = smoothstep(0.98, 1.02, oval(0.17, 0.13, 0.4)).oneMinus();
+      const l0 = mix(mix(mix(c, ink, max(frame, small.mul(0.8))), ink, word), alt, crest.mul(0.85));
+      const l1 = mix(ink.mul(0.55).add(0.008), gold, max(max(frame, small.mul(0.8)), max(word, crest.mul(0.6))));
+      const sash = abs(Y.sub(0.52).sub(X.sub(0.5).mul(0.55))), l2 = mix(mix(c, ink, max(small.mul(0.7), smoothstep(0.2, 0.19, sash))), mix(ink, c, type(float(0.52).add(X.sub(0.5).mul(0.55)), 0.17, 0.8, 8, 2)), smoothstep(0.16, 0.15, sash));
+      const l3 = mix(mix(select(Y.greaterThan(0.52), ink, c), select(Y.greaterThan(0.52), c, ink), max(type(float(0.74), 0.18, 0.7, 6, 4), type(float(0.2), 0.07, 0.6, 14, 6))), alt, smoothstep(1.02, 0.98, oval(0.15, 0.17, 0.5)));
+      const o4 = oval(0.5, 0.5, 0.5), l4 = mix(mix(mix(c, ink, max(type(float(0.55), 0.2, 0.66, 6, 7), type(float(0.32), 0.07, 0.5, 12, 8))), alt, smoothstep(0.84, 0.87, o4)), vec3(0.03, 0.028, 0.02), smoothstep(0.97, 1.0, o4));
+      const l5 = mix(mix(c, alt, step(float(0.8), Y).add(step(Y, float(0.1)))), ink, max(max(type(float(0.5), 0.36, 0.42, 2, 11), type(float(0.9), 0.08, 0.7, 12, 12)), max(step(abs(Y.sub(0.76)), float(0.012)), type(float(0.2), 0.06, 0.7, 16, 13))));
+      const lab = l0.mul(is(0)).add(l1.mul(is(1))).add(l2.mul(is(2))).add(l3.mul(is(3))).add(l4.mul(is(4))).add(l5.mul(is(5)));
+      col.assign(lab.mul(noise2(vec2(X.mul(5).add(s2.mul(40)), Y.mul(4))).mul(0.22).add(0.84)));
+    });
+    // polished marble under foot: the lamps lie in it, long and warm, until the wear takes them (pat.z)
+    If(id.equal(5).and(variant.greaterThan(1.5)).and(normalWorld.y.greaterThan(0.7)), () => { col.assign(lived(col, float(1.5).sub(pat.z.mul(0.7)), vec3(1, 1, 1))); });
+    // 40 glazed china: plates, cups, bowls. The glaze shows the lamps above as a soft light where it curves up to them, and the room at its edges
+    If(id.equal(40), () => {
+      const cw = normalize(positionWorld.sub(cameraPosition)), cn = normalize(normalWorld), cr = reflect(cw, cn), cf = float(1).sub(abs(dot(cw, cn)));
+      col.assign(c.mul(noise2(uvv.mul(14)).mul(0.05).add(0.96)).add(vec3(0.5, 0.48, 0.44).mul(smoothstep(0.62, 0.98, cr.y).pow(2).mul(0.8).add(cf.pow(4).mul(0.35)))));
     });
     // 15 formica (variant 0 boomerang-dots, 1 linen, 2 speckle)
     If(id.equal(15), () => {
       // v5 (oversight 10 Dec: "flat blank white, no material"): the three period patterns at real scale
       const ln = noise2(uvv.mul(120)).mul(0.05).add(0.975);
       // 1 linen: a fine woven crosshatch of slubby threads
-      const tx = sin(uvv.x.mul(900).add(noise2(uvv.mul(vec2(4, 60))).mul(6))).mul(0.5).add(0.5), ty = sin(uvv.y.mul(900).add(noise2(uvv.mul(vec2(60, 4))).mul(6))).mul(0.5).add(0.5);
-      const linen = float(1).sub(smoothstep(0.75, 1.0, tx).mul(0.07)).sub(smoothstep(0.75, 1.0, ty).mul(0.06));
+      const tx = sin(uvv.x.mul(5200).add(noise2(uvv.mul(vec2(4, 60))).mul(6))).mul(0.5).add(0.5), ty = sin(uvv.y.mul(5200).add(noise2(uvv.mul(vec2(60, 4))).mul(6))).mul(0.5).add(0.5);
+      const lpx = max(fwidth(uvv.x), fwidth(uvv.y)), linen = float(1).sub(smoothstep(0.75, 1.0, tx).mul(0.07).add(smoothstep(0.75, 1.0, ty).mul(0.06)).mul(smoothstep(0.0006, 0.0002, lpx))).mul(fbm(uvv.mul(1.6)).mul(0.1).add(0.95));   // threads 1.2 mm apart, gone before they can alias (a 7 mm grid showed on the counters)
       // 0 boomerang: scattered angled V shapes in two tones on a 9 cm cell
       const bc = floor(uvv.div(0.09)), bf = fract(uvv.div(0.09)).sub(0.5), ang = h21(bc).mul(6.283);
       const ca = cos(ang), sa = sin(ang), bq = vec2(bf.x.mul(ca).sub(bf.y.mul(sa)), bf.x.mul(sa).add(bf.y.mul(ca)));
@@ -372,13 +445,21 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const sp1 = step(0.88, noise2(uvv.mul(160))), sp2 = step(0.9, noise2(uvv.mul(170).add(9.1)));
       const speck = c.mul(float(1).sub(sp1.mul(0.25))).add(sp2.mul(0.08));
       col.assign(select(variant.lessThan(0.5), boomCol, select(variant.lessThan(1.5), c.mul(linen), speck)).mul(ln));
+      If(normalWorld.y.greaterThan(0.7), () => { col.assign(lived(col, float(0.55), vec3(0.62, 0.47, 0.32))); });
+    });
+    // 43 a bar's top: grain under varnish
+    If(id.equal(43), () => {
+      const gr = noise2(uvv.mul(vec2(2.2, 46))).mul(0.5).add(noise2(uvv.mul(vec2(7, 170))).mul(0.3)), wood = c.mul(gr.mul(0.75).add(0.68)).mul(fbm(uvv.mul(vec2(0.9, 2.4))).mul(0.3).add(0.85));
+      col.assign(select(normalWorld.y.greaterThan(0.7), lived(wood, float(1), vec3(1.7, 1.55, 1.35)), wood));
     });
     // 38 a filled bottle: liquid and glass swallow the light in the middle, the edges glow with what comes through, and a lamp and a
     // window stand in it as tall narrow highlights
     If(id.equal(38), () => {
       const n = normalize(normalWorld), v = normalize(cameraPosition.sub(positionWorld)), nv = abs(dot(n, v)), r = reflect(v.negate(), n);
       const side = atan(r.x, r.z), bar = smoothstep(0.17, 0.05, abs(side.sub(0.9))).mul(0.9).add(smoothstep(0.1, 0.03, abs(side.add(1.7))).mul(0.6)).mul(smoothstep(0.75, 0.35, abs(r.y)));
-      col.assign(c.mul(float(1).sub(nv).pow(1.6).mul(1.9).add(0.3)).add(vec3(0.85, 0.83, 0.78).mul(bar)));
+      // p above 0: how far up its height it is filled; empty glass over the liquid lets the shelf behind through. wear: dust lying on the shoulders
+      const empty = step(0.001, pat.y).mul(smoothstep(pat.y.sub(0.002), pat.y.add(0.002), uvv.y)), full = c.mul(float(1).sub(nv).pow(1.6).mul(1.9).add(0.3)), hollow = mix(c, vec3(0.13, 0.125, 0.11), 0.4).mul(float(1).sub(nv).pow(1.8).mul(1.5).add(0.38)), dust = pat.z.mul(smoothstep(-0.1, 0.75, n.y)).mul(0.6).add(pat.z.mul(0.12));
+      col.assign(mix(mix(full, hollow, empty).add(vec3(0.85, 0.83, 0.78).mul(bar).mul(float(1).sub(pat.z.mul(0.55)))), vec3(0.3, 0.27, 0.22), dust));
     });
     // 17 mirror: dark, silvered, view dependent
     If(id.equal(17), () => {
@@ -406,7 +487,13 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const dado = mix(wall0, wall0.mul(vec3(0.5, 0.44, 0.38)), step(hy, float(-0.42))), wallC = mix(mix(mix(dado, vec3(0.13, 0.08, 0.05), door), vec3(0.09, 0.065, 0.045), inF(0)), vec3(0.36, 0.33, 0.27).mul(pw.mul(0.8).add(0.5)), inF(0.035));
       const room = mix(mix(wallC, vec3(0.66, 0.68, 0.66), winB), mix(vec3(0.1, 0.075, 0.055), vec3(0.2, 0.13, 0.09), noise2(vec2(al.mul(2.3), 4.4))), stuff).mul(select(hy.lessThan(-0.36).and(hy.greaterThan(-0.42)), float(0.55), float(1)));
       const below = mix(room, vec3(0.13, 0.105, 0.085), smoothstep(-1.2, -1.45, hy)), pic = mix(below, vec3(0.47, 0.44, 0.37), smoothstep(1.15, 1.3, hy)).add(vec3(1.0, 0.84, 0.6).mul(lampB));
-      col.assign(pic.mul(1.3).mul(float(1).sub(fox.mul(0.16))).mul(tintK));
+      // variant 2: behind a bar. The bottles stand a hand's breadth in front of it, so their backs show in it, sliding against the fronts as one moves
+      const dn = float(0.13).div(max(abs(dot(rw, normalWorld)), float(0.2))), bu = uvv.x.add(rw.x.mul(normalWorld.z).add(rw.z.mul(normalWorld.x)).mul(dn)), by = uvv.y.add(rw.y.mul(dn));
+      const row = select(variant.greaterThan(2.5), select(by.greaterThan(1.82), float(1.82), select(by.greaterThan(1.46), float(1.46), float(1.1))) /* 3: the hotel bar's shelves */, select(by.greaterThan(1.565), float(1.565), float(1.265))), bc = floor(bu.div(0.108)), h1 = h21(vec2(bc, row)), h2 = h21(vec2(bc.add(3.7), row.mul(5))), bh = h1.mul(0.1).add(0.2), hy2 = by.sub(row), bx = abs(fract(bu.div(0.108)).sub(0.5).add(h2.sub(0.5).mul(0.2))).mul(0.108);
+      const rad = mix(float(0.034), float(0.012), smoothstep(bh.mul(0.6), bh.mul(0.78), hy2)), glassy = smoothstep(rad.add(0.003), rad.sub(0.003), bx).mul(step(float(0), hy2)).mul(step(hy2, bh)).mul(step(float(0.1), h2)).mul(step(by, select(variant.greaterThan(2.5), float(2.2), float(1.9))));
+      const tone = select(h1.lessThan(0.3), vec3(0.16, 0.075, 0.03), select(h1.lessThan(0.55), vec3(0.05, 0.1, 0.045), select(h1.lessThan(0.75), vec3(0.3, 0.18, 0.06), vec3(0.24, 0.25, 0.23)))).mul(smoothstep(0, 0.034, bx).mul(0.8).add(0.55)), tag = step(hy2, bh.mul(0.5)).mul(step(bh.mul(0.18), hy2)).mul(step(float(0.25), h2)), shelfB = step(abs(by.sub(row).add(0.012)), float(0.013));
+      const bar = mix(mix(pic, mix(tone, vec3(0.42, 0.37, 0.28).mul(h2.mul(0.5).add(0.5)), tag), glassy), vec3(0.07, 0.045, 0.03), shelfB);
+      col.assign(select(variant.greaterThan(1.5), bar, pic).mul(1.3).mul(float(1).sub(fox.mul(0.16))).mul(tintK));
     });
     // 18 baize felt
     If(id.equal(18), () => { col.assign(c.mul(noise2(uvv.mul(90)).mul(0.12).add(0.9))); });
@@ -484,6 +571,7 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
     feat = select(id.equal(10).and(variant.lessThan(1.5)), float(0.022), feat); feat = select(id.equal(7).and(variant.lessThan(0.5)), float(0.02), feat);
     feat = select(id.equal(21).and(variant.equal(1)), float(0.05), feat);   // a newspaper filters its own small print
     feat = select(id.equal(3).and(variant.greaterThan(0.5)), float(0.03), feat);   // the strip floor keeps its strips to mid distance
+    feat = select(id.greaterThan(37.5).and(id.lessThan(43.5)), float(99), feat);   // bottles, china, steel and labels: uv 0..1 or none, they soften themselves
     const fade = float(1).sub(smoothstep(feat.mul(0.3), feat.mul(1.1), fw));
     col.assign(mix(c.mul(0.84), col, fade));
     // a hex floor walked on for sixty years (wear over 0.8): every tile its own shade, dirt in the joints, squares laid again in a lighter
@@ -508,7 +596,7 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       [5, 'terrazzo', 0.5, 1, () => variant.lessThan(0.5)], [5, 'terrazzo', 0.32, 1, () => variant.greaterThan(0.5).and(variant.lessThan(1.5))], [10, 'plaster_painted', 1.2, 0, () => variant.greaterThan(1.5)], [11, 'wood_paneling', 1.0, 0, null],
       [14, 'leather_worn', 0.2, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
       [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],
-      [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
+      [26, 'wood_paneling', 0.8, 0, null], [43, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
       [3, 'wood_planks_good', 1.5, 1, () => pat.z.lessThan(0.55).and(variant.lessThan(0.5))], [3, 'wood_planks_worn', 1.5, 1, () => pat.z.greaterThanEqual(0.55).and(variant.lessThan(0.5))], [3, 'wood_paneling', 0.9, 0, () => variant.greaterThan(0.5)],
       // Ultra only (slotIndex is -1 elsewhere, so these entries drop out): later entries win
       [5, 'marble_beige', 2.6, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 5.2, 1, () => variant.greaterThan(2.5).and(variant.lessThan(3.5))],
@@ -539,7 +627,7 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const cavity = det.b.mul(0.35).add(0.65).mul(nz.mul(0.3).add(0.7));
       const lumA = dot(a, vec3(0.3, 0.59, 0.11)), lumM = dot(mean, vec3(0.3, 0.59, 0.11));
       const replaced = a.mul(c).div(mean);
-      const detailed = col.mul(mix(float(1), clamp(lumA.div(max(lumM, float(0.02))), 0.6, 1.4), select(id.equal(14), float(0.22), float(0.55))));   // leather: a fine grain, not blotches (oversight)
+      const detailed = col.mul(mix(float(1), clamp(lumA.div(max(lumM, float(0.02))), 0.6, 1.4), select(id.equal(14), select(variant.greaterThan(1.5), float(0), float(0.22)), float(0.55))));   // leather: a fine grain, not blotches (oversight)
       // v4: terrazzo keeps its chip contrast (oversight: 'lost the polished-stone read')
       // v4 redo: variant 1 is the muted lobby terrazzo (finer tile, chips at 60%); hex mosaic grout pulled up so it reads at 2 m
       const tz = select(variant.greaterThan(3.5), float(1.05), select(variant.greaterThan(2.5), float(0.62), select(variant.greaterThan(1.5), float(1.35), select(variant.greaterThan(0.5), float(0.6), float(1.55)))));   // marble variants (Ultra scans) at their own contrast
@@ -625,11 +713,14 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
   })();
 }
 
+/** after closing the lamps are off but for one at the back: near it the baked light stands, away from it next to nothing is left */
+const nightLight = (): N => { const q = uniform(new THREE.Vector4(0, 0, 0, 0)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.shut ?? NOT_SHUT) as N, d = positionLocal.sub(q.xyz); return mix(float(1), float(0.012).add(float(1).div(dot(d, d).mul(0.9).add(1))), q.w); };
+
 export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: boolean; /** High and Ultra: rooms with an atlas (traced light, or Ultra's own bake) read it */ lightmap?: boolean; /** write the 'metalrough' MRT slot (only when the scene pass declares it: engine Ultra SSR) */ ssrMRT?: boolean } = {}): THREE.MeshBasicNodeMaterial {
   if (o.ultra) useUltraSlots();   // Ultra: the photoscanned marble, brass, chrome, wallpaper, enamel, vinyl and quarry-tile layers
   void loadSurfaceTextures((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/', o.texSize ?? 512);
   const mat = new THREE.MeshBasicNodeMaterial();
-  const lampPower = uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1);
+  const lampPower: N = (uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1) as N).mul(nightLight());
   const flick = uniform(0).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.flicker ?? 0);
   const lampTint = uniform(new THREE.Color(1, 1, 1)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampTint ?? new THREE.Color(1, 1, 1));
   const win = uniform(new THREE.Color(0.6, 0.62, 0.66)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.window ?? new THREE.Color(0.6, 0.62, 0.66));
@@ -696,7 +787,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   // a television that is on (variant 3): gray shapes in shots cut every few seconds, a bright studio, a dark scene, scan lines, a roll now and then
   const tvPic = (Fn(() => { const shot = floor(time.div(3.7)), k = h21(vec2(shot, 3.1)), s = vec2(positionWorld.x.add(positionWorld.z), positionWorld.y), roll = step(0.93, h21(vec2(floor(time.mul(0.7)), 8.8))).mul(time.mul(0.9)), at = s.mul(6.5).add(vec2(shot.mul(7.3).add(time.mul(k.sub(0.5)).mul(0.5)), shot.mul(3.9).add(roll)));
     return smoothstep(0.32, 0.62, noise2(at)).mul(0.85).add(smoothstep(0.4, 0.7, noise2(at.mul(2.7).add(4))).mul(0.3)).mul(k.mul(0.8).add(0.45)).add(0.06).mul(sin(s.y.mul(1500)).mul(0.08).add(0.96)).mul(noise2(vec2(time.mul(17), 1)).mul(0.1).add(0.95)); }) as N)();
-  const emissive = attribute('color', 'vec3').mul(pat.w).mul(lampPower.mul(fl)).mul(select(floor(pat.y.add(0.0005)).equal(5), glowS, select(floor(pat.y.add(0.0005)).equal(3), tvPic, float(1))));
+  const emissive = attribute('color', 'vec3').mul(pat.w).mul(lampPower.mul(fl)).mul(nightLight().min(1).pow(3))   /* a tube or a neon word that is off shows its gray glass */.mul(select(floor(pat.y.add(0.0005)).equal(5), glowS, select(floor(pat.y.add(0.0005)).equal(3), tvPic, float(1))));
   const haze = uniform(0).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.haze ?? 0);
   // smoke haze: exponential fog by view distance toward a warm, lamp-lit grey (scattering by the room's lamps)
   const hz = float(1).sub(exp(length(positionView).mul(haze).negate()));
@@ -727,7 +818,7 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const light = attribute('light', 'vec4');
   // the window/sky colour by time of day (same uniform as the opaque material): decals in the window channel follow it
   const winG = uniform(new THREE.Color(0.6, 0.62, 0.66)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.window ?? new THREE.Color(0.6, 0.62, 0.66));
-  const lampPower = uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1);
+  const lampPower: N = (uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1) as N).mul(nightLight());
   const fres = float(1).sub(abs(dot(normalView, positionViewDirection))).pow(3);
   // world position wrapped before hashing: the sin hash (h21) breaks down at |p| ~ 1e2..1e3 in float32 and turned
   // the dirt into per-pixel noise on storefront glass (engine, 2026-11-27). 23 m wrap: seams never show on a pane
@@ -754,7 +845,10 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   // before (no brightening); smoky panes (ratio luminance under ~0.6) blend in fully
   const rG = min(attribute('color', 'vec3').div(vec3(0.624, 0.69, 0.667)), vec3(1)), tintG = mix(vec3(1), rG, float(1).sub(smoothstep(0.55, 0.75, dot(rG, vec3(0.3, 0.59, 0.11)))));
   const reflW = upright.mul(min(fres.mul(0.45).add(0.05), float(o.low ? 0.16 : 0.32))), glassColR = mix(glassCol.mul(tintG), reflC.mul(tintG.add(0.5).div(1.5)), reflW);
-  const glassOp = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)).add(gSpec.mul(0.6)).add(reflW.mul(0.35)), 0, 0.85);
+  // seen from the street an upright pane is clear head-on and mirrors the street at a flat angle; the old fixed veil (a fifth of every pane, twice
+  // over: panes are thin boxes) made each lit room behind glass look gray (oversight and look critic, the McAlpin's doors)
+  const fromStreet = upright.mul(uniform(0).onRenderUpdate(() => 1 - viewInside.value)), bare = fres.mul(0.62).add(0.018).add(dirt.mul(0.03)).add(reflW.mul(0.25));
+  const glassOp = clamp(mix(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)).add(reflW.mul(0.35)), bare, fromStreet).add(gSpec.mul(0.6)), 0, 0.85);
   // 28 projector beam (v3): a pale shaft through the haze, brightest near the port, soft at its edges, dust motes drifting,
   // flickering with the film's 18 fps shutter. uv.x = 0 at the port .. 1 at the screen, uv.y = -1..1 across the face
   const patG = attribute('pat', 'vec4'), uvG = attribute('uv', 'vec2');
@@ -786,14 +880,15 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   // (half-width in pat.y). A wide Gaussian across the lane whose centre line and width wander with low-frequency noise,
   // broken up by mid-frequency noise, faded at the ends; darker and matte, and stronger at grazing angles where it
   // cancels the floor's polish (reduced sheen where worn)
-  const isWear = floor(patG.x.add(0.5)).equal(30);
+  const isWear = floor(patG.x.add(0.5)).equal(30), isFoot = floor(patG.x.add(0.5)).equal(44);
+  const footOp = float(1).sub(smoothstep(0.3, 1.0, vec2(uvG.x.div(patG.w.mul(0.5).max(0.001)).sub(1), uvG.y.div(patG.y.max(0.001))).length())).mul(0.5);
   const wHw = max(patG.y, float(0.2)), wLen = max(patG.w, float(0.5));
   const nLo = (Fn(() => fbm(wq.mul(0.22)))()), nMid = (Fn(() => fbm(wq.mul(0.9).add(7.3)))());
   const wAcross = uvG.y.div(wHw).add(nLo.sub(0.5).mul(0.9)).div(nMid.mul(0.5).add(0.75));
   const wEnds = smoothstep(0, wHw.mul(1.2), uvG.x).mul(smoothstep(0, wHw.mul(1.2), wLen.sub(uvG.x)));
   const wAmt = exp(wAcross.mul(wAcross).mul(-1.6)).mul(wEnds).mul(smoothstep(0.1, 0.62, nMid.mul(0.7).add(nLo.mul(0.5))));
   const wGraze = float(1).sub(gvy).pow(3);
-  const wearOp = wAmt.mul(float(0.46).add(wGraze.mul(0.4)));
+  const wearOp = wAmt.mul(smoothstep(1, 0.55, abs(uvG.y.div(wHw)))).mul(float(0.34).add(wGraze.mul(0.14)));   // gone before the card's own edge (a stripe with straight sides in a narrow bar), and thin enough that a checkered floor still shows through (look critic 19)
   // pat.z > 0.5: buffed rather than worn (Penn m09: "lighter patches near the doors"): a pale polished tone, same soft edges
   const wearCol = mix(vec3(0.26, 0.245, 0.215), vec3(0.74, 0.71, 0.64), step(0.5, patG.z)).mul(attribute('color', 'vec3')).mul(litG);
   // 31 puddle: uv in metres from its centre (radius in pat.y); a noisy, wandering outline; dark water with a sharp
@@ -816,10 +911,12 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const sV = clamp(uvG.y.div(sH), 0, 1), sEnd = smoothstep(0, min(sLen.mul(0.3), float(0.5)), uvG.x).mul(smoothstep(0, min(sLen.mul(0.3), float(0.5)), sLen.sub(uvG.x)));
   const sN = sin(uvG.x.mul(2.3).add(uvG.y.mul(1.1))).mul(0.5).add(0.5).mul(sin(uvG.x.mul(0.7).add(1.3)).mul(0.5).add(0.5));   // cheap variation (an fbm here returned NaN on walls)
   // v2 (oversight 9 Dec: "barely visible"; measured ~8% at mid-band): a fuller rise toward the ceiling, up to 60%, warmer
-  const smokeOp = pow(sV, float(0.7)).mul(sEnd).mul(sN.mul(0.25).add(0.75)).mul(0.6);
+  // e below 0: the shadow under the edge of what hangs on the wall (kit/edges.ts): uv in metres from the middle, half-sizes in p and -e, softness in wear
+  const eBlur = max(patG.z.mul(0.1), float(0.004)), eD = length(max(abs(uvG).sub(vec2(patG.y, patG.w.negate())).add(eBlur.mul(0.25)), vec2(0, 0))), edgeOp = float(1).sub(smoothstep(0, eBlur, eD)).mul(0.5);
+  const isEdge = patG.w.lessThan(0), smokeOp = select(isEdge, edgeOp, pow(sV, float(0.7)).mul(sEnd).mul(sN.mul(0.25).add(0.75)).mul(0.6));
   // a stain only darkens: a fixed dark nicotine brown, never scaled up by the lamp level (above 1 it came out lighter than
   // the lit wall it sat on, which is why the decal looked absent)
-  const smokeCol = vec3(0.075, 0.055, 0.025);
+  const smokeCol = select(isEdge, vec3(0.012, 0.01, 0.008), vec3(0.075, 0.055, 0.025));
   // 33 clear plastic slipcover (oversight: "red sofa, plastic over it"). v2 (9 Dec, "reads lavender-grey"): fresnel rim
   // only. The rim is (1 - |n.v|)^8, so face-on opacity is ~0 and the sofa's own colour comes through untouched; the creases
   // glint only where the rim already is. The colour is a reflection of the lamps (no constant white base); shaded by
@@ -859,11 +956,17 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const hNV = abs(dot(normalize(normalWorld), normalize(cameraPosition.sub(positionWorld))));
   const haloOp = pow(hNV, float(4)).mul(patG.y).mul(min(lampPower, float(1)));
   const haloCol = attribute('color', 'vec3').mul(lampPower.mul(1.3));
-  mat.colorNode = select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassColR)))))))));
-  mat.opacityNode = select(isHalo, haloOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp)))))))));
+  // 39 a window's pane, seen from the room by day. The street outside is lit for the eye in the street, so through a clean pane it came out
+  // darker than the window's own reveal. In a photograph it is the other way round: daylight in the soot and an exposure set for the
+  // room wash the view out toward white, most in the corners nobody wipes. Nothing at night or from the street
+  const inside = uniform(0).onRenderUpdate(() => viewInside.value), winL = dot(streetG, vec3(0.3, 0.59, 0.11)), byDay = smoothstep(0.25, 1.1, winL).mul(inside);
+  const isPane = floor(patG.x.add(0.5)).equal(39).and(byDay.greaterThan(0.001)), soot = (Fn(() => { const q = mod(positionWorld.xy.add(positionWorld.zy), float(23)); return fbm(q.mul(vec2(2.2, 0.8))).mul(0.6).add(fbm(q.mul(9)).mul(0.4)); }))();
+  const paneOp = clamp(byDay.mul(soot.mul(0.3).add(0.6)), 0, 0.85) /* one face: the pane is a thin box, so two lie over each other */, paneCol = streetG.div(max(winL, float(0.05))).mul(vec3(1.04, 0.99, 0.93)).mul(soot.mul(2.2).add(0.75)).mul(roomLevel);
+  mat.colorNode = select(isPane, paneCol, select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isFoot, attribute('color', 'vec3').mul(litG).mul(0.12), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassColR)))))))))));
+  mat.opacityNode = select(isPane, max(paneOp, glassOp), select(isHalo, haloOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isFoot, footOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp)))))))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   // engine SSR: panes and puddles reflect (0.05); decals (wear lanes, stains, peel, halos, beams, glints) write matte
-  if (o.ssrMRT) mat.mrtNode = mrt({ metalrough: vec2(0, select(isWear.or(isSmoke).or(isPeel).or(isNeon).or(isHalo).or(isBeam).or(isGlint).or(isPlastic), float(1), float(0.05))) });
+  if (o.ssrMRT) mat.mrtNode = mrt({ metalrough: vec2(0, select(isWear.or(isFoot).or(isSmoke).or(isPeel).or(isNeon).or(isHalo).or(isBeam).or(isGlint).or(isPlastic), float(1), float(0.05))) });
   void vec4; void min;
   return mat;
 }
@@ -932,6 +1035,7 @@ const NO_WINDOW = new THREE.Color(0, 0, 0), LAMP_ON_PAPER = new THREE.Color(1.07
 export function createCardMaterial(map: THREE.Texture, lit = false): THREE.MeshBasicNodeMaterial {
   const m = new THREE.MeshBasicNodeMaterial();
   const tx = texture(map), ex = roomLevel;
+  m.userData.cardMap = tx;   // roomArt.ts hangs another sheet on the same material
   // lit = a backlit sign face (Penn m09: "lit faces"): the light letters emit (about 2.6x, into bloom), the dark ground stays
   // dark; an emitter, so no viewer adaptation
   // paper follows its room's lamps (a shut shop after dusk is at 0.35): without this, packaging and notices glowed in a dark
@@ -939,7 +1043,11 @@ export function createCardMaterial(map: THREE.Texture, lit = false): THREE.MeshB
   const lampK = uniform(1).onObjectUpdate(({ object }) => { const k = object?.userData.cardLook as InteriorLook | undefined; return k ? Math.min(1, k.lampPower + 0.25 * (k.day ?? 0)) : 1; });
   const winC = uniform(new THREE.Color(0, 0, 0)).onObjectUpdate(({ object }) => (object?.userData.cardLook as InteriorLook | undefined)?.window ?? NO_WINDOW);
   const lampC = uniform(new THREE.Color(1, 1, 1)).onObjectUpdate(({ object }) => { const k = object?.userData.cardLook as InteriorLook | undefined; return k ? PAPER_LIT.copy(k.lampTint).multiply(LAMP_ON_PAPER) : PAPER_PLAIN; });   // a warm lamp on it, as on the wall beside
-  m.colorNode = lit ? tx.rgb.mul(tx.r.mul(0.3).add(tx.g.mul(0.59)).add(tx.b.mul(0.11)).mul(2.4).add(0.5)).mul(ex) : tx.rgb.mul(0.74).mul(attribute('color', 'vec3').x.mul(lampK).mul(lampC).add(winC.mul(attribute('color', 'vec3').y))).mul(ex).mul(viewAdapt);   // vertex colour r = the card's lamp shade, g = its daylight (ArtSlotOut.shade, sky): paper picks up the room's light level
+  const gloss = positionWorld.sub(cameraPosition).normalize().reflect(normalWorld).y.max(0).pow(2);   // glass and enamel above the eye mirror the lamplit ceiling, more toward the top
+  m.colorNode = lit ? tx.rgb.mul(tx.r.mul(0.3).add(tx.g.mul(0.59)).add(tx.b.mul(0.11)).mul(2.4).add(0.5)).mul(ex) : tx.rgb.mul(0.74).mul(attribute('color', 'vec3').x.mul(lampK).mul(lampC).add(winC.mul(attribute('color', 'vec3').y))).mul(ex).mul(viewAdapt)
+    // color b above 0: a sign lit from inside, its light parts shine; below 0: a frame's glass over the picture, the room and the window in it at a slant
+    .add(tx.rgb.mul(tx.r.mul(0.3).add(tx.g.mul(0.59)).add(tx.b.mul(0.11))).mul(attribute('color', 'vec3').z.max(0)).mul(1.9).mul(ex))
+    .add(winC.mul(0.5).add(lampC.mul(lampK).mul(0.16)).mul(positionViewDirection.dot(normalView).abs().oneMinus().pow(4).mul(0.9).add(0.03)).add(lampC.mul(lampK).mul(gloss.mul(0.2))).mul(attribute('color', 'vec3').z.negate().max(0)).mul(ex).mul(viewAdapt));   // vertex colour r = the card's lamp shade, g = its daylight (ArtSlotOut.shade, sky): paper picks up the room's light level
   m.opacityNode = tx.a; m.alphaTest = 0.5;   // cut-out cards (the Low showcase impostors); opaque paper is unaffected
   m.side = THREE.FrontSide; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
   return m;

@@ -1,0 +1,119 @@
+{
+ "note": "Block 718: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/718.json",
+ "buildings": [
+  {
+   "building": 920095,
+   "new": true,
+   "replaces": [
+    175,
+    176,
+    177
+   ],
+   "lot": "718/1",
+   "name": "St. Mark's Library, General Theological Seminary",
+   "address": "175 Ninth Avenue, W 20th to W 21st (seminary library and administration building)",
+   "built": "1960 (landmark report)",
+   "storeys": 4,
+   "confidence": "B",
+   "outlineFrom": "city record of the building taken down in 2008",
+   "heightFrom": "city record of the building taken down in 2008",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 13.4,
+     "ring": [
+      [
+       -1167.6,
+       141.6
+      ],
+      [
+       -1167.6,
+       166
+      ],
+      [
+       -1167.6,
+       176.7
+      ],
+      [
+       -1167.6,
+       197.7
+      ],
+      [
+       -1193.9,
+       197.6
+      ],
+      [
+       -1213.4,
+       197.6
+      ],
+      [
+       -1213.4,
+       197.4
+      ],
+      [
+       -1213.4,
+       190.2
+      ],
+      [
+       -1213.4,
+       184.3
+      ],
+      [
+       -1196.5,
+       184.4
+      ],
+      [
+       -1196.5,
+       171.9
+      ],
+      [
+       -1196.5,
+       168.8
+      ],
+      [
+       -1196.5,
+       155.3
+      ],
+      [
+       -1194.1,
+       155.3
+      ],
+      [
+       -1194.1,
+       152.1
+      ],
+      [
+       -1192.9,
+       152.1
+      ],
+      [
+       -1192.9,
+       151
+      ],
+      [
+       -1192.9,
+       142.2
+      ],
+      [
+       -1192.9,
+       141.5
+      ],
+      [
+       -1167.6,
+       141.5
+      ],
+      [
+       -1167.6,
+       141.6
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": []
+}

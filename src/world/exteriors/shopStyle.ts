@@ -44,11 +44,11 @@ export function shopGroups(bays: { unit?: string | null; kindId?: number }[], wh
   let g = 0, run = 0; return bays.map((b, i) => { if (!i) return 0; const p = bays[i - 1], same = whole || (b.unit || p.unit ? b.unit === p.unit : b.kindId === p.kindId && run < 1); if (same) run++; else { g++; run = 0; } return g; });
 }
 /** the shops of one front, by group. `salt` 0..1 per front, `side` 0 or 1: the half the outer shops take (neighbors pass different ones) */
-export function shopStyles(kinds: number[], salt: number, side: number): ShopStyle[] {
+export function shopStyles(kinds: number[], salt: number, side: number, /** the makes by id, where a front names its shops' */ named?: string[]): ShopStyle[] {
   const out: ShopStyle[] = [], n = kinds.length;
   for (let i = 0; i < n; i++) {
     const outer = i === 0 || i === n - 1, L = HALF[(side + (outer ? 0 : i)) % 2].filter((q) => !out.slice(-2).some((p) => p.id === q.id) && out[i - 1]?.pier !== q.pier), had = (id: string) => out.filter((p) => p.id === id).length;
-    const m = (L.length ? L : HALF[(side + 1) % 2]).map((q, j) => ({ q, v: hash(salt * 97 + i * 7.3 + j * 1.7) + (q.for?.includes(kinds[i]) ? 0.55 : 0) - had(q.id) * 0.8 })).sort((a, b) => b.v - a.v)[0].q, h = hash(salt * 53 + i * 3.1);
+    const m = (named?.[i] ? HALF.flat().filter((q) => q.id === named[i]) : L.length ? L : HALF[(side + 1) % 2]).map((q, j) => ({ q, v: hash(salt * 97 + i * 7.3 + j * 1.7) + (q.for?.includes(kinds[i]) ? 0.55 : 0) - had(q.id) * 0.8 })).sort((a, b) => b.v - a.v)[0].q, h = hash(salt * 53 + i * 3.1);
     const { for: _, ...s } = m; void _; out.push({ ...s, sill: [0.55, 0.62, 0.55, 0.78][Math.floor(hash(h * 11) * 4)], band0: [1.0, 1.0, 1.3, 1.72][Math.floor(hash(h * 29) * 4)], bars: Math.floor(hash(h * 41) * 3) });
   }
   return out;

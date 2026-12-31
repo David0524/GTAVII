@@ -127,7 +127,7 @@ const COFFEE = { id: 1896, x0: -684.25, x1: -677.7, text: 'CUPPA & CRUST · COFF
 function coffeeShop(id: number, parts: BuildingSpec[]): void {
   if (id !== COFFEE.id) return; for (const p of parts) if (!p.lift && p.floors[0].kind === 'shop') for (const f of p.faces) {
     if (Math.abs(f.a[1] + 1141.1) > 1 || f.a[0] < f.b[0]) continue; const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), s0 = f.a[0] - COFFEE.x1, s1 = f.a[0] - COFFEE.x0, e = [...shopEdges(f, L).filter((s) => s < s0 - 1.4 || s > s1 + 1.4), s0, s1].sort((a, b) => a - b).map((v) => +v.toFixed(2)), at = e.indexOf(+s0.toFixed(2));
-    f.shopEdges = e; f.named = [at]; const D: NonNullable<FaceSpec['dress']> = []; D[at] = { trade: 'COFFEE SHOP', awning: 'stripe' }; f.dress = D;
+    f.shopEdges = e; f.named = [at]; const D: NonNullable<FaceSpec['dress']> = []; D[at] = { trade: 'COFFEE SHOP', open: true, awning: 'stripe' }; f.dress = D;
   }
 }
 /** where each of narrative's plain shops hangs */

@@ -4,6 +4,7 @@
  * public-domain sources listed in the plan. Only board 1's building is specified so far.
  */
 import { facesFromRing, type BuildingSpec } from './facade';
+import { dropGoneFronts } from '../goneFronts';
 import { ROW_FRONTS } from './rowFronts';
 import { FOOTBRIDGE } from './footbridge';
 import { flatironRoof, forwardBays, roofLife } from './crown';
@@ -112,6 +113,14 @@ HERO_BUILDINGS.f200 = {
   bbox: [-105.2, -32.4, -87.4, -45.9], collapse: 'faces',
   // record 825 (confidence C): two storeys at the foot, smooth, with flat pilasters; nine of pairs; three on top with an arch over every bay, brackets, a balustrade
   tint: { limestone_smooth: [0.86, 0.85, 0.82], limestone: [0.86, 0.85, 0.82] }, lit: [0, 0.05, ...Array.from({ length: 12 }, (_, i) => (i % 4 === 1 ? 0.09 : 0.025))],
+  // W 23rd St from the west: beauty parlor, loans, coffee, bodega, cleaners, bar, laundry, shoe repair, stationery, luncheonette; grounds one can tell apart
+  makes: { 0: ['porcelain_blue', 'stainless', 'wood_ocher', 'porcelain_cream', 'wood_green', 'wood_red', 'porcelain_blue', 'wood_green', 'vitrolite_black', 'porcelain_cream'] },
+  // a summer evening, a quarter to nine: a few firms still at it, the cleaners at work on the third floor of W 23rd; floors between them dark
+  late: [
+    { face: 0, floor: 3, cols: [14, 17], tubes: true, late: true }, { face: 0, floor: 2, cols: [19, 19], late: true }, { face: 0, floor: 5, cols: [19, 20] }, { face: 0, floor: 5, cols: [9, 9], late: true }, { face: 0, floor: 7, cols: [12, 12] }, { face: 0, floor: 3, cols: [5, 5] }, { face: 0, floor: 7, cols: [16, 17] }, { face: 0, floor: 9, cols: [6, 6], late: true },
+    { face: 1, floor: 4, cols: [3, 3], late: true }, { face: 1, floor: 6, cols: [8, 10], tubes: true }, { face: 1, floor: 6, cols: [1, 1] }, { face: 1, floor: 9, cols: [5, 5], late: true }, { face: 1, floor: 2, cols: [11, 11] },
+    { face: 2, floor: 5, cols: [2, 3] }, { face: 3, floor: 4, cols: [6, 8], tubes: true, late: true }, { face: 3, floor: 8, cols: [15, 15] }, { face: 3, floor: 6, cols: [20, 21], late: true },
+  ],
   floors: [
     { kind: 'shop', h: 5.5, mat: 'limestone_smooth', trim: 'limestone_smooth', courseAbove: 0.24 },
     { kind: 'triple', h: 4.7, mat: 'limestone_smooth', trim: 'limestone_smooth', w: 1.5, sill: 0.55, head: 3.75, surround: false, courseAbove: 0.55 },
@@ -237,6 +246,7 @@ Object.assign(HERO_BUILDINGS, AREA_BUILDINGS);
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
 export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107', 'bridge24'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], nylife: ['nylife'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.filter((id) => HERO_BUILDINGS[`row${id}`]).flatMap((id) => (NEXT_DOOR[id] ? [`row${id}`, `row${id}b`] : [`row${id}`]))])), ...AREA_GROUPS };
+dropGoneFronts(HERO_BUILDINGS, HERO_GROUPS); // a front whose house has left the city data stays out (engine)
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */

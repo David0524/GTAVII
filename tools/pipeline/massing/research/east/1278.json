@@ -1,6 +1,32 @@
 {
  "note": "Block 1278: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
  "source": "docs/research/buildings/1278.json",
- "remove": [],
+ "remove": [
+  {
+   "id": 4893,
+   "certain": false,
+   "why": "In 1974 this was the Biltmore Hotel, closed in August 1981 and rebuilt as an office tower in brown granite by 1984. The game has the rebuilt block with a covered court. In 1974 the court was open to the sky and to Vanderbilt Avenue above the base: take away 4893, 4895, 4896, 4898 and 4899 (the glass roof of the court) and open the gap from there to the east side."
+  },
+  {
+   "id": 4895,
+   "certain": false,
+   "why": "In 1974 this was the Biltmore Hotel, closed in August 1981 and rebuilt as an office tower in brown granite by 1984. The game has the rebuilt block with a covered court. In 1974 the court was open to the sky and to Vanderbilt Avenue above the base: take away 4893, 4895, 4896, 4898 and 4899 (the glass roof of the court) and open the gap from there to the east side."
+  },
+  {
+   "id": 4896,
+   "certain": false,
+   "why": "In 1974 this was the Biltmore Hotel, closed in August 1981 and rebuilt as an office tower in brown granite by 1984. The game has the rebuilt block with a covered court. In 1974 the court was open to the sky and to Vanderbilt Avenue above the base: take away 4893, 4895, 4896, 4898 and 4899 (the glass roof of the court) and open the gap from there to the east side."
+  },
+  {
+   "id": 4898,
+   "certain": false,
+   "why": "In 1974 this was the Biltmore Hotel, closed in August 1981 and rebuilt as an office tower in brown granite by 1984. The game has the rebuilt block with a covered court. In 1974 the court was open to the sky and to Vanderbilt Avenue above the base: take away 4893, 4895, 4896, 4898 and 4899 (the glass roof of the court) and open the gap from there to the east side."
+  },
+  {
+   "id": 4899,
+   "certain": false,
+   "why": "In 1974 this was the Biltmore Hotel, closed in August 1981 and rebuilt as an office tower in brown granite by 1984. The game has the rebuilt block with a covered court. In 1974 the court was open to the sky and to Vanderbilt Avenue above the base: take away 4893, 4895, 4896, 4898 and 4899 (the glass roof of the court) and open the gap from there to the east side."
+  }
+ ],
  "buildings": []
 }

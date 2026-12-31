@@ -26,6 +26,7 @@ import type { Kit, Opening } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
 import { phoneBooth } from '../../kit/dress';
+import { clerkStool } from '../../kit/seventies';
 import { wornLane } from './pennDress';
 import { gcLower, corridorX, RAMP_DOOR } from './gcLower';
 import { type GenCtx } from '../common';
@@ -344,7 +345,7 @@ function body(c: GenCtx) {
     }
     // the grand stair, from the concourse floor up to the balcony edge
     const n = Math.round(6.5 / 0.19), run = 0.3, L = n * run;
-    k.stair(edge + inX * L, inX > 0 ? sz0 : sz1, -inX, 0, sw, yC, BY, MARBLE_W, { run, rail: 'both', railMat: BRASS });
+    k.stair(edge + inX * L, inX > 0 ? sz1 : sz0 /* the flight's right-hand edge: with the other one it stood 11 m beside the gap in the balustrade */, -inX, 0, sw, yC, BY, MARBLE_W, { run, rail: 'both', railMat: BRASS });
     for (const z of [sz0 - 0.3, sz1 + 0.3]) { k.box(edge + inX * L - 0.4, yC, z - 0.3, edge + inX * L + 0.4, yC + 1.4, z + 0.3, MARBLE_W, { collide: true }); P.globeLight(k, edge + inX * L, z, yC + 2.3, 0.0); k.cyl(edge + inX * L, yC + 1.4, z, 0.03, 0.55, BRASS, 6); }
     k.light(edge + inX * L, yC + 1.95, ZC, [1, 0.85, 0.62], 2.5, 'bulb');
     // under the balcony: the soffit and a strip of lamps
@@ -382,7 +383,7 @@ function body(c: GenCtx) {
       for (let q = 0; q <= (k.low ? 2 : 10); q++) k.box(x - 0.55 + q * (1.1 / (k.low ? 2 : 10)) - 0.008, yC + 1.1, z + 0.12, x - 0.55 + q * (1.1 / (k.low ? 2 : 10)) + 0.008, yC + 2.3, z + 0.14, BRONZE, { occlude: false });
       k.box(x - 0.6, yC + 1.1, z + 0.1, x - 0.55, yC + 2.3, z + 0.2, BRONZE, { occlude: false }); k.box(x + 0.55, yC + 1.1, z + 0.1, x + 0.6, yC + 2.3, z + 0.2, BRONZE, { occlude: false });
       k.artSlot('notice', x, yC + 1.45, z + 0.15, 0.35, 0.2, 0, 1, undefined, undefined, card);
-      if (card !== 'int.gc.window_closed') { k.use(offices[t0 < cx ? 0 : 1]); k.slot('ticket_clerk', x, yC, z - 0.6, 0, { hours: ['05:30', '01:30'], serves: `gc_window_${wn}` }); k.use(main); k.at(yC, () => k.queueSlots('commuter', `gc_window_${wn}`, x, z + 1.2, 0, 1, 3)); }
+      if (card !== 'int.gc.window_closed') { k.use(offices[t0 < cx ? 0 : 1]); k.at(yC, () => { const seat = clerkStool(k, x, z - 0.42, 0); k.slot('ticket_clerk', x, 0, z - 0.42, 0, { hours: ['05:30', '01:30'], serves: `gc_window_${wn}`, pose: 'sit', seat }); }); k.use(main); k.at(yC, () => k.queueSlots('commuter', `gc_window_${wn}`, x, z + 1.2, 0, 1, 3)); }
       wn++;
     }
     for (let x = t0 + 2; x < t1; x += 5) k.light(x, yC + 2.7, z + 0.8, [1, 0.86, 0.66], 1.6, 'tube');
@@ -448,7 +449,7 @@ function body(c: GenCtx) {
     k.box(x - 3.0, yC + 1.1, z + 0.02, x + 3.0, yC + 2.4, z + 0.04, M.glass, { glass: true, occlude: false });
     for (let q = 0; q < 4; q++) k.box(x - 2.4 + q * 1.6 - 0.25, yC + 1.1, z + 0.15, x - 2.4 + q * 1.6 + 0.25, yC + 1.12, z + 0.5, M.paper, { occlude: false });   // blank pads on the counter
     k.artSlot('sign', x, yC + 2.8, z + 0.05, 2.6, 0.5, 0, 1, undefined, undefined, 'int.gc.sign_atlas_wire');
-    k.use(offices[2]); k.slot('clerk', x, yC, z - 0.6, 0, { hours: ['07:00', '23:00'] }); k.use(main);
+    k.use(offices[2]); k.at(yC, () => { const seat = clerkStool(k, x, z - 0.42, 0); k.slot('clerk', x, 0, z - 0.42, 0, { hours: ['07:00', '23:00'], pose: 'sit', seat }); }); k.use(main);
     k.light(x, yC + 2.4, z + 0.9, [1, 0.9, 0.7], 1.2, 'tube');
     k.marker('shop', x, yC, z + 1.6, 'Western Reunion Telegrams', { shop: 'biz.gc_atlas_wire' }); }
 

@@ -1,0 +1,55 @@
+diff --git a/tools/integration/play.ts b/tools/integration/play.ts
+index e5efcefc5..ece3e4602 100644
+--- a/tools/integration/play.ts
++++ b/tools/integration/play.ts
+@@ -22,8 +22,9 @@ const srv = http.createServer((q, r) => {
+   r.writeHead(200, { 'content-type': TYPES[path.extname(p)] ?? 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
+ });
+ await new Promise<void>((r) => srv.listen(0, r));
+-const browser = await chromium.launch({ args: GPU
+-  ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist']
++// --exe=<browser>: the test browser on lavapipe (six.ts)
++const browser = await chromium.launch({ ...(opt.exe ? { executablePath: path.resolve(opt.exe) } : {}), args: GPU
++  ? [...(opt.exe ? ['--no-sandbox', '--disable-gpu-sandbox'] : []), '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist']
+   : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+ const page = await browser.newPage({ viewport: { width: +(opt.w ?? 480), height: +(opt.h ?? 270) } });
+ page.setDefaultTimeout(BUDGET);
+diff --git a/tools/integration/six.ts b/tools/integration/six.ts
+index b0db42816..c73b1938b 100644
+--- a/tools/integration/six.ts
++++ b/tools/integration/six.ts
+@@ -28,6 +28,7 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
+   // the same views from the sidewalk or plaza, 1.4 m clear of the road, so no vehicle can stand on the camera: use these for new sets
+   // (the four above stand in the road; they stay for comparing with older sets). --spots=walk takes all six
+   w23rd: { at: [-29, 1.7, -42], to: [-75, 5, -31] },
++  w23back: { at: [-29, 1.7, -42], to: [-75, 5, -31] }, // the same view again, at the end of a trip
+   wshops: { at: [-90, 1.7, -42], to: [-104, 2.2, -45.6] },
+   wflatiron: { at: [28, 1.6, -60], to: [7, 20, 0] },
+   wavenue: { at: [-29, 1.7, -70], to: [-18, 13, -230] },
+@@ -55,7 +56,7 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
+   diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
+   bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
+ };
+-const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], noon: ['13:00', 'clear'], rush: ['17:45', 'clear'], golden: ['19:15', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
++const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], noon: ['13:00', 'clear'], rush: ['17:45', 'clear'], golden: ['19:15', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'], nightrain: ['22:30', 'rain'] };
+ const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
+ const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu;
+ if (opt.more) Object.assign(SPOTS, JSON.parse(fs.readFileSync(opt.more, 'utf8'))); // --more=<file.json>: extra spots, { name: { at: [x, eye height, z], to: [x, y, z] } }
+@@ -80,13 +81,15 @@ const pose = (n: string) => {
+   const v = SPOTS[n], [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y;
+   return [x, +y.toFixed(2), z, +(-Math.atan2(dx, -dz) * 180 / Math.PI).toFixed(1), +(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI).toFixed(1)];
+ };
+-const browser = await chromium.launch({ args: GPU
+-  ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist']
++// --exe=<browser>: own engine's copy of the test browser whose WebGPU runs on lavapipe, about 5 times faster (tools/engine/fastcard)
++const browser = await chromium.launch({ ...(opt.exe ? { executablePath: path.resolve(opt.exe) } : {}), args: GPU
++  ? [...(opt.exe ? ['--no-sandbox', '--disable-gpu-sandbox'] : []), '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist']
+   : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+ const page = await browser.newPage({ viewport: { width: 192, height: 108 }, deviceScaleFactor: 1 });
+ page.setDefaultTimeout(1_500_000);
+ let log: string[] = [];
+ page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') log.push(`${m.type()}: ${m.text().slice(0, 500)}`); });
++page.on('crash', () => { say('FAIL the page crashed'); process.exit(3); });
+ page.on('pageerror', (e) => log.push(`PAGEERROR ${e.message.slice(0, 500)}`));
+ await page.addInitScript('globalThis.__name = (f) => f;');
+ if (GPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });

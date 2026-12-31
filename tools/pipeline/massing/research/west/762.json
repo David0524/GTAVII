@@ -99,6 +99,54 @@
    ],
    "ready": false,
    "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 139: about 411 of 575 m2"
+  },
+  {
+   "building": 920129,
+   "new": true,
+   "replaces": [],
+   "lot": "762/13",
+   "name": null,
+   "address": "West 38th Street, old lot 13 (beside 341)",
+   "built": "not known",
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4,
+     "ring": [
+      [
+       -1048.9,
+       -1267.5
+      ],
+      [
+       -1048.9,
+       -1237.6
+      ],
+      [
+       -1056.9,
+       -1237.6
+      ],
+      [
+       -1056.9,
+       -1248.2
+      ],
+      [
+       -1057,
+       -1267.5
+      ],
+      [
+       -1048.9,
+       -1267.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [

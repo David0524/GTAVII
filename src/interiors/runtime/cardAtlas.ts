@@ -9,6 +9,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { createCardMaterial } from './material';
+import type { Piece } from './cardPainter';
 
 type Rect = { x: number; y: number; w: number; h: number };
 interface Entry { tex: THREE.Texture; page: Page; rect: Rect; refs: number; version: number }
@@ -41,19 +42,25 @@ function place(p: { x: number; y: number; row: number }, w: number, h: number, S
   if (p.y + h > S) return null;
   const r = { x: p.x, y: p.y, w, h }; p.x += w + PAD; p.row = Math.max(p.row, h); return r;
 }
+/** a card's picture is a canvas, or a piece of a sheet from the card worker (cardPainter.ts) */
+function blit(g: CanvasRenderingContext2D, img: CanvasImageSource | Piece, x: number, y: number, w: number, h: number) { const p = img as Piece; if (p.sheet) g.drawImage(p.sheet.bmp, p.x, p.y, p.width, p.height, x, y, w, h); else g.drawImage(img as CanvasImageSource, x, y, w, h); }
 function draw(e: Entry) {
   const img = e.tex.image as CanvasImageSource & { width: number; height: number };
   e.page.g.clearRect(e.rect.x, e.rect.y, e.rect.w, e.rect.h);
-  e.page.g.drawImage(img, e.rect.x, e.rect.y, e.rect.w, e.rect.h); e.page.dirty = true; e.version = e.tex.version; waiting.add(e);
+  blit(e.page.g, img, e.rect.x, e.rect.y, e.rect.w, e.rect.h); e.page.dirty = true; e.version = e.tex.version; waiting.add(e);
 }
 /** cards drawn on their page's canvas but not on the GPU yet */
 const waiting = new Set<Entry>();
+/** how many: a picture taken before they are up shows empty frames (Mercy's menu boards, black on a slow WebGPU run) */
+export const atlasWaiting = () => waiting.size;
 /** has every one of these cards reached the GPU? (their mesh stays off until then) */
 export function atlasUploaded(texs: Iterable<THREE.Texture>): boolean { if (waiting.size) for (const t of texs) { const e = entries.get(t); if (e && waiting.has(e)) return false; } return true; }
 interface Copier { initTexture(t: THREE.Texture): void; copyTextureToTexture(src: THREE.Texture, dst: THREE.Texture, region: THREE.Box2, at: THREE.Vector2): void }
 let copier: Copier | null = null;
 /** Card meshes carry this as onBeforeRender: the first one drawn (the warm-up card) hands the atlas its renderer. */
 export function atlasRenderer(this: unknown, renderer: unknown) { const c = renderer as Partial<Copier>; if (c?.copyTextureToTexture && c.initTexture) copier = c as Copier; }
+/** the renderer the cards are drawn with, once the first one was (the room pictures load through it) */
+export const cardRenderer = () => copier as unknown as THREE.Renderer | null;
 const STAGE = 512;
 let stageCv: { cv: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture } | null = null;
 function stageOf(S: number) {
@@ -111,7 +118,7 @@ export function releaseAtlasCard(tex: THREE.Texture) {
 /** Once a frame: re-copy cards whose canvas changed (late photos) and upload the pages that changed. */
 export function syncCardAtlas() {
   for (const e of entries.values()) if (e.tex.version !== e.version) draw(e);
-  if (nearPg && !nearJob) for (const [t, e] of nearCards) if (t.version !== e.version) { const { x, y, w, h } = e.rect; nearPg.g.clearRect(x, y, w, h); nearPg.g.drawImage(t.image as CanvasImageSource, x, y, w, h); e.version = t.version; nearPg.dirty = true; }
+  if (nearPg && !nearJob) for (const [t, e] of nearCards) if (t.version !== e.version) { const { x, y, w, h } = e.rect; nearPg.g.clearRect(x, y, w, h); blit(nearPg.g, t.image as CanvasImageSource, x, y, w, h); e.version = t.version; nearPg.dirty = true; }
   if (nearPg?.dirty && !nearJob) { nearPg.tex.needsUpdate = true; nearPg.dirty = false; }
   flushWaiting();
 }
@@ -165,7 +172,7 @@ export function nearAtlasStep(budgetMs: number): NearMap | null {
   while (j.i < j.texs.length && (j.i === 0 || performance.now() - t0 < budgetMs)) {
     const t = j.texs[j.i++], img = t.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!img?.width) continue;
     const [w, h] = nearSize(t, j.fit), r = place(p, w, h, NEAR); if (!r) continue;
-    p.g.drawImage(img, r.x, r.y, r.w, r.h); nearCards.set(t, { rect: r, version: t.version });
+    blit(p.g, img, r.x, r.y, r.w, r.h); nearCards.set(t, { rect: r, version: t.version });
     j.out.set(t, { mat: p.mat, uv: [r.x / NEAR, 1 - (r.y + r.h) / NEAR, (r.x + r.w) / NEAR, 1 - r.y / NEAR] });
   }
   if (j.i < j.texs.length) return null;
@@ -190,9 +197,9 @@ export function nearAtlasEnd() { nearJob = null; nearCards.clear(); if (!nearPg 
  * A card's triangles in the unit's frame, for the merged card mesh: a flat plane, or (ArtSlotOut.curve) a label wrapped
  * round the front of a can or bottle. Vertex colour r = lamp shade, g = daylight (createCardMaterial).
  */
-export function cardVerts(a: { x: number; y: number; z: number; w: number; h: number; nx: number; nz: number; ny?: number; yaw?: number; shade?: number; sky?: number; curve?: number }, uv: [number, number, number, number], out: { pos: number[]; uv: number[]; nrm: number[]; col: number[] }) {
-  const [u0, v0, u1, v1] = uv, sh = a.shade ?? 1, sky = a.sky ?? 0;
-  const push = (p: number[], n: number[], u: number, v: number, k = 1) => { out.pos.push(p[0], p[1], p[2]); out.nrm.push(n[0], n[1], n[2]); out.uv.push(u, v); out.col.push(sh * k, sky * k, 0); };
+export function cardVerts(a: { x: number; y: number; z: number; w: number; h: number; nx: number; nz: number; ny?: number; yaw?: number; shade?: number; sky?: number; curve?: number; use?: string }, uv: [number, number, number, number], out: { pos: number[]; uv: number[]; nrm: number[]; col: number[] }) {
+  const [u0, v0, u1, v1] = uv, sh = a.shade ?? 1, sky = a.sky ?? 0, shine = a.use === 'sign' ? -0.45 : 0;
+  const push = (p: number[], n: number[], u: number, v: number, k = 1) => { out.pos.push(p[0], p[1], p[2]); out.nrm.push(n[0], n[1], n[2]); out.uv.push(u, v); out.col.push(sh * k, sky * k, shine); };
   const quad = (c: number[][], n: number[][], us: number[], ks: number[]) => { for (const q of [0, 1, 2, 0, 2, 3]) push(c[q], n[q], us[q], q < 2 ? v0 : v1, ks[q]); };
   if (a.curve) {
     const r = a.curve + 0.0012, th = Math.min(1.45, a.w / a.curve / 2), base = Math.atan2(a.nx, a.nz), S = 6;

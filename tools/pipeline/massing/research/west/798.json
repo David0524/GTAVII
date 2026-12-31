@@ -1,0 +1,157 @@
+{
+ "note": "Block 798: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/798.json",
+ "buildings": [
+  {
+   "building": 920107,
+   "new": true,
+   "replaces": [
+    240
+   ],
+   "lot": "798/19",
+   "name": null,
+   "address": "143-145 West 22nd Street (now part of 133 West 22nd)",
+   "built": "before 1980s photo (year unknown)",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -495.5,
+       25.7
+      ],
+      [
+       -483.5,
+       25.7
+      ],
+      [
+       -483.5,
+       30.1
+      ],
+      [
+       -483.5,
+       32.2
+      ],
+      [
+       -483.3,
+       44.6
+      ],
+      [
+       -495.6,
+       44.6
+      ],
+      [
+       -495.6,
+       38.9
+      ],
+      [
+       -495.5,
+       30.1
+      ],
+      [
+       -495.5,
+       25.7
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 240: about 122 of 598 m2"
+  },
+  {
+   "building": 920108,
+   "new": true,
+   "replaces": [
+    240
+   ],
+   "lot": "798/21",
+   "name": null,
+   "address": "139-141 West 22nd Street (now part of 133 West 22nd)",
+   "built": "before 1980s photo (year unknown)",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -483.5,
+       25.7
+      ],
+      [
+       -483.6,
+       16.8
+      ],
+      [
+       -470.6,
+       16.7
+      ],
+      [
+       -470.5,
+       25
+      ],
+      [
+       -470.5,
+       25.2
+      ],
+      [
+       -470.5,
+       44.6
+      ],
+      [
+       -483.3,
+       44.6
+      ],
+      [
+       -483.5,
+       32.2
+      ],
+      [
+       -483.5,
+       30.1
+      ],
+      [
+       -483.5,
+       25.7
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 240: about 122 of 598 m2"
+  }
+ ],
+ "open": [
+  {
+   "address": "124-128 West 23rd Street",
+   "building": [
+    469
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "130 West 23rd Street",
+   "building": [
+    2520
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 1083,
+   "address": "142-146 West 23rd Street",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}
