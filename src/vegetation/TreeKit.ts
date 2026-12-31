@@ -271,6 +271,9 @@ export class TreeKit {
     bark.colorNode = Fn(() => {
       const c = scan.mul(mix(0.85, 1.1, tint)).mul(spBark.xyz).toVar();
       If(sp.equal(0), () => { c.assign(planeBark(scan, p, iXf.y, ph).mul(mix(0.88, 1.1, tint))); });
+      // the foot: soil splashed up by rain and dogs, a little moss in it, so bark and ground do not meet in a clean ring
+      const up = p.y.mul(iXf.y), foot = smoothstep(0.34, 0.02, up.add(mx_noise_float(positionWorld.mul(5)).mul(0.16)));
+      c.assign(mix(c, mix(vec3(0.125, 0.1, 0.074), vec3(0.07, 0.082, 0.036), smoothstep(0.1, 0.5, mx_noise_float(positionWorld.mul(3.1)))), foot.mul(0.8)));
       return c.mul(mix(float(1), float(0.5), wetB)).mul(limbShade(p, uH, uW, uBase));
     })();
     bark.normalNode = normalMap(layer(this.tex.get('bark_normal')!), vec2(form.w, form.w));
@@ -325,8 +328,8 @@ export class TreeKit {
     // one leaf against the sun is about as bright as a leaf lit from the front, and yellower; deeper in, leaves behind leaves pass little (look critic, 2026-12-25)
     // a leaf passes about half as much red as green (0.78 on this albedo): more, and a low red sun turned June crowns yellow (2026-12-23)
     // one leaf stands in the sun, the next in its shade: leaf-sized cells of the card pass more or less of it (no two or three flat tones)
-    const lq = uv().mul(LEAVES * 2).floor(), sunny = smoothstep(0.25, 0.75, sin(lq.x.mul(12.99).add(lq.y.mul(78.23)).add(ph.mul(7))).mul(43758.5).fract()).mul(1.1).add(0.45);
-    const glow = albedo.mul(sunny).mul(LEAF_OLD ? vec3(1) : mix(vec3(0.72, 1.0, 0.44), vec3(1.0, 1.08, 0.34), outer)).mul(U.sunColor).mul(back).mul(outer.mul(outer).mul(outer));
+    const lq = uv().mul(LEAVES * 2).floor(), sunny = smoothstep(0.25, 0.75, sin(lq.x.mul(12.99).add(lq.y.mul(78.23)).add(ph.mul(7))).mul(43758.5).fract()).mul(0.6).add(0.7), mass = sin(positionWorld.x.mul(1.9).add(ph)).add(sin(positionWorld.y.mul(2.3).add(ph.mul(3)))).add(sin(positionWorld.z.mul(2.1).add(ph.mul(5)))).mul(0.24).add(1); // leaves stand in masses a meter or two across, one lit, the next in its shade
+    const glow = albedo.mul(sunny).mul(mass.mul(mass)).mul(LEAF_OLD ? vec3(1) : mix(vec3(0.72, 1.0, 0.44), vec3(1.0, 1.08, 0.34), outer)).mul(U.sunColor).mul(back).mul(outer.mul(outer).mul(outer));
     // and sky light through the crown: leaf masses overhead whose bent normals face down went black
     leaf.emissiveNode = TRANS_OLD ? glow : glow.add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4))).add(leafShine(faceN).mul(outer));
     // cards of the sprays that stand as real leaves round the camera (NearLeaves.ts) fold up to a point: by the place of their twig, the same for every corner
@@ -362,7 +365,7 @@ export class TreeKit {
       const tn = normalMap(layer(hang), vec2(1, 1)) as never as ReturnType<typeof vec3>; // view space, about the bent normal
       const lean = dot(tn, normalize(normalViewGeometry)); // 1: as the crown faces; lower: turned away from it
       leaf.normalNode = tn;
-      leaf.colorNode = albedo.mul(1.16); // turned leaves catch less: back to the level the far trees are matched to (measured)
+      leaf.colorNode = albedo.mul(mass).mul(1.16); // turned leaves catch less: back to the level the far trees are matched to (measured)
       leaf.emissiveNode = (leaf.emissiveNode as ReturnType<typeof vec3>).mul(mix(float(0.55), float(1.15), lean.clamp(0, 1))).add(leafShine(tn, 0.45).mul(outer));
     }
     return { bark, leaf, leafFar };

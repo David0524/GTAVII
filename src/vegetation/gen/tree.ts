@@ -22,11 +22,13 @@ export interface MeshData {
   position: Float32Array; normal: Float32Array; uv: Float32Array;
   windA: Float32Array; windB: Float32Array; index: Uint32Array;
 }
-export const SPRAY = 17;
+export const SPRAY = 17, TWIG = 11;
 export interface TreeMesh {
   bark: MeshData; leaves: MeshData;
   /** SPRAY numbers a leaf card: foot, size · the way it grows, its limb's phase · face, its twig's phase · twig, foot to twig, foot to limb (NearLeaves.ts) */
   sprays: number[];
+  /** TWIG numbers a stretch of wood too thin for this mesh: from, radius · to, radius · its limb's phase, how far each end is from the limb's foot */
+  twigs: number[];
   /** bounds: crown centre (for impostors/sphere normals), radius and height */
   bounds: { cx: number; cy: number; cz: number; r: number; h: number; w: number };
   stats: { nodes: number; tips: number; chains: number; barkTris: number; leafTris: number; cards: number };
@@ -254,16 +256,18 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
 
   // ---- bark
   const bark = new Builder();
-  let barkTris = 0;
+  let barkTris = 0; const twigs: number[] = [];
   for (let c = 0; c < chains.length; c++) {
     const ch = chains[c];
     let ids = ch.ids;
     const r0 = nodes[ids[Math.min(1, ids.length - 1)]].r;
-    if (r0 < lod.minR || ids.length < 2) continue;
+    const thin = (from: number) => { if (lod.hullK !== 6) return; const q = ch.primary >= 0 ? pivotOf(ch.primary) : nodes[ch.ids[0]].p, ph = ch.primary >= 0 ? chains[ch.primary].phase : 0; for (let k = Math.max(1, from); k < ch.ids.length; k++) { const a = nodes[ch.ids[k - 1]], b = nodes[ch.ids[k]]; // (the pipe model leaves them all 1 cm thick; a real twig thickens by the year toward its limb)
+      const n = ch.ids.length, ga = 0.004 + 0.0024 * (n - k), gb = 0.004 + 0.0024 * (n - 1 - k); twigs.push(...a.p, Math.max(k === 1 ? Math.min(a.r, b.r * 1.3) : a.r, ga), ...b.p, k + 1 < n ? Math.max(b.r, gb) : b.r * 0.5, ph, len(sub(a.p, q)), len(sub(b.p, q))); } };
+    if (r0 < lod.minR || ids.length < 2) { thin(1); continue; }
     if (lod.stride > 1) ids = ids.filter((_, k) => k === 0 || k === ids.length - 1 || k % lod.stride === 0);
     // chain trimmed where it gets thinner than half the LOD's floor (twigs vanish into the leaves)
     let end = ids.length; while (end > 2 && nodes[ids[end - 1]].r < lod.minR * 0.5) end--;
-    ids = ids.slice(0, end);
+    if (lod.stride === 1) thin(end); ids = ids.slice(0, end);
     // trunk and scaffold limbs are seen from 1-2 m at eye level: rounder than the thin limbs (LOD0 only)
     const seg = Math.max(lod.minSeg, Math.min(lod.hullK === 6 && r0 > 0.16 ? 16 : lod.maxSeg, Math.ceil(r0 * lod.segPerM)));
     // radii along the chain, smoothed where a limb leaves it (the pipe model drops the radius in one step at a fork, which
@@ -378,7 +382,7 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
   const tips = nodes.filter((n) => !n.children.length).length;
   const w = Math.max(maxX - minX, maxZ - minZ);
   return {
-    bark: bark.done(), leaves: leaves.done(), sprays,
+    bark: bark.done(), leaves: leaves.done(), sprays, twigs,
     bounds: { cx: cc[0], cy: cc[1], cz: cc[2], r: Math.hypot(w / 2, maxY / 2) + sp.card, h: maxY + sp.card * 0.5, w: w + sp.card },
     stats: { nodes: nodes.length, tips, chains: chains.length, barkTris, leafTris: leaves.idx.length / 3, cards },
   };

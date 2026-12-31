@@ -8,7 +8,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { Fn, abs, attribute, cos, float, max, mix, mx_noise_float, normalLocal, normalize, sin, smoothstep, step, varyingProperty, vec3, vec4 } from 'three/tsl';
-import { applyLampLight } from '../render/lampLight';
+import { applyLampLight, lampUniforms } from '../render/lampLight';
 import type { QualityName } from '../render/textureTiers';
 import { beastGeometry, PLANS, type Species } from './beastMesh';
 
@@ -124,14 +124,15 @@ function material(shells: boolean) {
   // coat: clumps and hairs laid along the body, a pale underside that blends in, then the markings. fine = hairs to the meter: a squirrel's are finer than a dog's
   const seed = vU.w, kind = vC.w, near = (v: any, k: number) => step(abs(v.sub(k)), 0.5), is = (k: number) => near(kind, k), sk = (k: number) => near(vS.z, k), q = vP, fine = mix(float(1500), float(1050), smoothstep(0, 3, vF.z)), big = mx_noise_float(q.mul(9).add(seed.mul(31)));
   const strand = mx_noise_float(q.mul(fine)).mul(0.5).add(0.5), clump = mx_noise_float(q.mul(fine.mul(vec3(0.16, 0.16, 0.05)))), hair = clump.mul(0.3).add(mx_noise_float(q.mul(fine.mul(vec3(0.5, 0.5, 0.1)))).mul(0.24)).add(1);
-  const legs = smoothstep(0.1, 0.3, float(0.2).sub(q.y)), warp = mx_noise_float(q.mul(11).add(seed.mul(9))), stripes = smoothstep(0.05, 0.75, sin(q.z.mul(mix(float(190), float(40), legs)).add(q.y.mul(legs).mul(190)).add(warp.mul(5)).add(abs(q.x).mul(60))).add(mx_noise_float(q.mul(26)).mul(0.9))).mul(is(1)).max(smoothstep(0.012, 0.004, abs(q.x)).mul(smoothstep(0.24, 0.26, q.y)).mul(is(1)).mul(0.7));
+  const legs = smoothstep(0.1, 0.3, float(0.2).sub(q.y)), warp = mx_noise_float(q.mul(11).add(seed.mul(9))), stripes = smoothstep(0.05, 0.75, sin(q.z.mul(mix(float(190), float(40), legs)).add(q.y.mul(legs).mul(190)).add(warp.mul(5)).add(abs(q.x).mul(60))).add(mx_noise_float(q.mul(26)).mul(1.3)).add(mx_noise_float(q.mul((vec3 as any)(7, 30, 9)).add(seed.mul(5))).mul(1.1)).sub(0.12)).mul(is(1)).max(smoothstep(0.012, 0.004, abs(q.x)).mul(smoothstep(0.24, 0.26, q.y)).mul(is(1)).mul(0.7));
   const patches = smoothstep(0, 0.09, mx_noise_float(q.mul(5.5).add(seed.mul(57))).add(clump.mul(0.06))).mul(is(2)), saddle = smoothstep(0.4, 0.52, q.y.add(big.mul(0.07)).add(clump.mul(0.03))).mul(smoothstep(0.35, 0.05, vS.x)).mul(is(3));
   let c: any = mix(vC.xyz, vU.xyz, smoothstep(0.35, 1.05, sk(1).add(big.mul(0.2)).add(clump.mul(0.15)))); c = mix(c, vC.xyz.mul(0.3), stripes.mul(0.62)); c = mix(c, vec3(0.05, 0.037, 0.029), patches); c = mix(c, vec3(0.04, 0.032, 0.027), saddle);
   // gray squirrels are grizzled, rust along the flank and brow; the tail is dark within and edged in silver
   const sq = near(vF.z, 0).mul(step(0.05, vC.x)); c = mix(c, vec3(0.2, 0.11, 0.05), sq.mul(smoothstep(0.55, 0.95, abs(vS.w))).mul(step(vS.y, 0.001)).mul(0.18)); c = c.mul(mix(float(1), strand.mul(1.2).add(0.4), sq)); c = mix(c, vec3(0.5, 0.48, 0.45), sq.mul(step(0.001, vS.y)).mul(smoothstep(0.45, 1, vF.x)).mul(0.75));
   // between the hairs it is dark; the tips take the light
-  c = c.mul(hair).mul(mix(float(1), mix(float(0.42), float(1.12), vF.x), step(0.0005, vF.y).mul(shells ? 1 : 0))); c = mix(c, vec3(0.3, 0.17, 0.14).mul(hair), sk(3)); c = mix(c, vC.xyz.mul(0.45).mul(hair), sk(5)); c = mix(c, vec3(0.012, 0.01, 0.01), sk(2)); c = mix(c, vec3(0.3, 0.27, 0.05), sk(4)); c = mix(c, vec3(0.01, 0.01, 0.01), sk(4).mul(smoothstep(0.0022, 0.0014, abs(q.z.add(0.2655)))));
+  c = c.mul(hair).mul(mix(float(1), mix(float(0.42), float(1.12), vF.x), step(0.0005, vF.y).mul(shells ? 1 : 0))); c = mix(c, vec3(0.3, 0.17, 0.14).mul(hair), sk(3)); c = mix(c, vC.xyz.mul(0.45).mul(hair), sk(5)); c = mix(c, vec3(0.012, 0.01, 0.01), sk(2)); c = mix(c, vec3(0.55, 0.53, 0.5), sk(6)); c = mix(c, vec3(0.3, 0.27, 0.05), sk(4)); c = mix(c, vec3(0.01, 0.01, 0.01), sk(4).mul(smoothstep(0.0022, 0.0014, abs(q.z.add(0.2655)))));
   if (shells) m.maskNode = vF.x.lessThan(0.001).or(strand.add(clump.mul(0.18)).greaterThan(vF.x.mul(0.5).add(0.26))) as never;
   c = mix(c, mix(vec3(0.05, 0.028, 0.016), vec3(0.3, 0.02, 0.018), step(0.6, seed)), vF.w.mul(step(abs(vS.x.sub(0.3)), 0.075)).mul(step(vS.y, 0.001)).mul(step(vP.z, 0))); // a leashed dog's collar
+  m.emissiveNode = vec3(0.1, 0.16, 0.05).mul(sk(4)).mul(lampUniforms.on) as never;
   m.colorNode = c; m.roughnessNode = mix(float(0.92), float(0.12), sk(2).max(sk(4))); applyLampLight(m as never); return m;
 }

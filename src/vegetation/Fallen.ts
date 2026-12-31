@@ -8,12 +8,12 @@ import { CURB_HEIGHT, heightAt } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
 import { blade } from './NearLeaves';
 import { soak } from './wet';
-import type { ViewSet } from './view';
+import { perPass, setCounts, type ViewSet } from './view';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const R = 9, CELL = 0.8, CAP = 700, hash = (a: number, b: number) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 export class FallenLeaves {
-  readonly mesh: THREE.Mesh<THREE.InstancedBufferGeometry>; private ib = new THREE.InstancedInterleavedBuffer(new Float32Array(CAP * 8), 8); private last = new THREE.Vector3(1e9, 0, 0); count = 0;
+  readonly mesh: THREE.Mesh<THREE.InstancedBufferGeometry>; private ib = new THREE.InstancedInterleavedBuffer(new Float32Array(CAP * 8), 8); private last = new THREE.Vector3(1e9, 0, 0); count = 0; private hooked = false;
   /** ground: 1 grass, 2 paving, 0 neither · trunk: meters to the next one */
   constructor(sheet: THREE.Texture, private ground: (x: number, z: number) => number, private trunk: (x: number, z: number) => number) {
     const g = new THREE.InstancedBufferGeometry(), pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [], N = 4;
@@ -39,9 +39,10 @@ export class FallenLeaves {
     for (let i = Math.floor((cam.x - R) / CELL); i <= (cam.x + R) / CELL; i++) for (let j = Math.floor((cam.z - R) / CELL); j <= (cam.z + R) / CELL; j++) {
       const h = hash(i, j), x = (i + hash(i + 7, j)) * CELL, z = (j + hash(i, j + 9)) * CELL; if (n >= CAP || Math.hypot(x - cam.x, z - cam.z) > R) continue; const g = this.ground(x, z); if (!g) continue;
       // more where the wind leaves them: at the trunks' feet; few on the paving
-      const td = this.trunk(x, z); if (td < 0.55 || h > (td < 1.8 ? 0.6 : g === 1 ? 0.3 : 0.13)) continue; const y = heightAt(x, z) + CURB_HEIGHT; if (view && !view.sees(x, y, z, -1.5)) continue;
+      const td = this.trunk(x, z); if (td < 0.55 || h > (td < 1.8 ? 0.7 : g === 1 ? 0.42 : 0.16)) continue; const y = heightAt(x, z) + CURB_HEIGHT; if (view && !view.sees(x, y, z, -1.5)) continue;
       const k = hash(j * 3, i) < 0.72 ? 0 : hash(j, i * 5) < 0.5 ? 1 : 2; a.set([x, y + (g === 1 ? 0.036 : 0.024), z, (k ? 0.1 : 0.14) * (0.75 + 0.6 * hash(i * 5, j)), h * 97, hash(i, j * 13), (hash(i * 11, j) - 0.5) * 0.7, k], n++ * 8);
     }
-    this.count = n; this.mesh.geometry.instanceCount = n; this.mesh.visible = n > 0; if (n) { this.ib.clearUpdateRanges(); this.ib.addUpdateRange(0, n * 8); this.ib.needsUpdate = true; }
+    if (view && !this.hooked) { perPass(this.mesh, view); this.hooked = true; }
+    this.count = n; if (this.hooked) setCounts(this.mesh, n, n, 0); /* a shadow in the finest map only */ else { this.mesh.geometry.instanceCount = n; this.mesh.visible = n > 0; } if (n) { this.ib.clearUpdateRanges(); this.ib.addUpdateRange(0, n * 8); this.ib.needsUpdate = true; }
   }
 }

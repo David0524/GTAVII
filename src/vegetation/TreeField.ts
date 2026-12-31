@@ -214,7 +214,7 @@ export class TreeField {
     data.copyWithin(N * 8, 0, N * 8); // the second copy, for the bark's second set of numbers
     const treeTex = new THREE.DataTexture(data, N * 4, 1, THREE.RGBAFormat, THREE.FloatType); treeTex.name = 'vegetation:trees'; treeTex.needsUpdate = true;
     const sheet = NearLeaves.on(this.quality.name) ? await loadTexture(renderer, 'vegetation/tex/leaf_single_albedo', { quality: this.quality.name }) : null;
-    if (sheet && this.lod.lod0 > 0) this.near = new NearLeaves(this.quality.name, this.inst.map((it, i) => ({ ...it, kind: this.kit.variants[it.variant].kind, H: FORMS[this.kit.variants[it.variant].form].H, W: FORMS[this.kit.variants[it.variant].form].crownWidth * FORMS[this.kit.variants[it.variant].form].H, m: new THREE.Matrix4().fromArray(mats4, i * 16) })), (v) => this.kit.geometry(v, 'lod0').mesh.sprays, sheet);
+    if (sheet && this.lod.lod0 > 0) this.near = new NearLeaves(this.quality.name, this.inst.map((it, i) => ({ ...it, kind: this.kit.variants[it.variant].kind, H: FORMS[this.kit.variants[it.variant].form].H, W: FORMS[this.kit.variants[it.variant].form].crownWidth * FORMS[this.kit.variants[it.variant].form].H, m: new THREE.Matrix4().fromArray(mats4, i * 16) })), (v) => this.kit.geometry(v, 'lod0').mesh, sheet);
     const mats = this.kit.materials(treeTex, this.near?.places);
     for (const lod of lods) {
       const gs = slots.map((v) => this.kit.geometry(v, lod));
@@ -258,7 +258,7 @@ export class TreeField {
         .then(() => Promise.all([lt('vegetation/tex/lawn_albedo'), lt('vegetation/tex/ground_wear_albedo'), lt('vegetation/tex/tuft_albedo'), lt('vegetation/tex/paver_albedo'), lt('vegetation/tex/paver_normal')]))
         .then(([lawn, wear, tuft, paver, paverN]) => { lawns.build({ lawn, wear, tuft, paver, paverN }, { time: vegUniforms.time as never, wind: vegUniforms.wind as never }); this.lawns = lawns; this.root.add(lawns.root); })
         .catch((e) => console.warn('[vegetation] lawns', e));
-      this.lawns?.setTrees(this.trees.filter((t) => t[2] >= 13).map((t) => [t[0], t[1]]));
+      this.lawns?.setTrees(this.trees.filter((t) => t[2] >= 13).map((t) => [t[0], t[1], this.girths.get(`${t[0]},${t[1]}`) ?? 0.4]));
       if (this.lawns) this.ground?.clipToLawn((x: number, z: number) => this.lawns!.lawnAt(x, z)); // decals stay off walks and pavement
       if (this.lawns) { const L = this.lawns; if (sheet && VEG_NEW) { this.fallen = new FallenLeaves(sheet, (x, z) => (L.lawnAt(x, z) ? 1 : L.walkAt(x, z) ? 2 : 0), (x, z) => L.trunkDist(x, z)); this.root.add(this.fallen.mesh); } parkLife.plant(this.trunks, (x, z) => L.lawnAt(x, z), (x, z) => heightAt(x, z) + CURB_HEIGHT); }
       // weeds at the rail bases (High/Ultra, inside the tuft radius): ?novegrailweeds

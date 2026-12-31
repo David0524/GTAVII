@@ -174,6 +174,8 @@ function finish(m: THREE.MeshStandardNodeMaterial, vP: any, vS: any, vQ: any, vI
   // house sparrows: streaked brown back and wings over gray-buff; the cock has a gray crown, chestnut nape, pale cheek, black bib and one white bar
   const sp = step(4.5, morphN), cock = is(5), streak = smoothstep(-0.05, 0.22, mx_noise_float(vP.mul(vec3(260, 260, 32)).add(seed.mul(9)))), upper = max(wing, max(tail, smoothstep(0.125, 0.15, vP.y).mul(neck.oneMinus()))), brown = mix(mix(vec3(0.135, 0.095, 0.062), vec3(0.15, 0.078, 0.042), cock.mul(0.6)), vec3(0.035, 0.025, 0.018), streak.mul(0.75));
   let sw: any = mix(vec3(0.33, 0.29, 0.235), brown, upper); sw = mix(sw, vec3(0.6, 0.57, 0.5), wing.mul(smoothstep(0.05, 0.03, abs(place.sub(0.3)))).mul(mix(float(0.35), float(0.9), cock)));
+  // rows of feathers with pale edges on the wing, darker quills; streaks run with the body
+  const row = sin(place.mul(34).add(u.mul(9)).add(fine.mul(2))); sw = mix(sw, sw.mul(1.7).add(0.03), wing.mul(smoothstep(0.72, 0.97, row)).mul(0.75)); sw = mix(sw, vec3(0.03, 0.023, 0.018), wing.mul(smoothstep(0.55, 0.85, u)).mul(0.6)); sw = sw.mul(mx_noise_float(vP.mul(vec3(420, 420, 60))).mul(0.3).add(1));
   const head = smoothstep(0.35, 0.6, neck).mul(wing.oneMinus()), hi = vP.y, front = smoothstep(-0.085, -0.1, vP.z); let hc: any = mix(vec3(0.36, 0.33, 0.28), vec3(0.17, 0.115, 0.07), smoothstep(0.236, 0.243, hi)); const male = mix(mix(vec3(0.42, 0.4, 0.37), vec3(0.12, 0.055, 0.03), smoothstep(-0.088, -0.078, vP.z).max(smoothstep(0.236, 0.242, hi))), vec3(0.17, 0.17, 0.17), smoothstep(0.243, 0.249, hi));
   hc = mix(hc, male, cock); sw = mix(sw, hc, head); sw = mix(sw, vec3(0.018, 0.016, 0.015), cock.mul(front.max(smoothstep(-0.075, -0.09, vP.z))).mul(smoothstep(0.232, 0.224, hi)).mul(smoothstep(0.17, 0.185, hi)).mul(wing.oneMinus()).mul(smoothstep(0.024, 0.016, abs(vP.x)))); col = mix(col, sw, sp);
   // the neck's sheen: green turning to purple with the angle it is seen at
@@ -181,7 +183,7 @@ function finish(m: THREE.MeshStandardNodeMaterial, vP: any, vS: any, vQ: any, vI
   col = mix(col, sheen, collar.mul(0.72).mul(float(1).sub(is(4).mul(pied).mul(0.8)))); col = mix(col, col.mul(0.72), smoothstep(0.9, 1, neck).mul(sp.oneMinus()));
   col = col.mul(fine.mul(0.16).add(1)).mul(smoothstep(0.02, 0.12, vP.y).mul(0.3).add(0.75)); // barbs; the belly in its own shade
   col = mix(col, vec3(0.05, 0.045, 0.045), mt(1)); col = mix(col, mix(vec3(0.6, 0.57, 0.53), vec3(0.05, 0.045, 0.045), sp), mt(2)); col = mix(col, mix(vec3(0.006), vec3(0.55, 0.16, 0.03), smoothstep(0.42, 0.55, vS.y)), mt(3));
-  const band = vI.z.mul(smoothstep(0.004, 0.002, abs(vP.y.sub(0.024)))).mul(step(vP.x, 0)); col = mix(col, mix(vec3(0.33, 0.085, 0.07), vec3(0.03, 0.2, 0.5), band), mt(4));
+  const band = vI.z.mul(smoothstep(0.004, 0.002, abs(vP.y.sub(0.024)))).mul(step(vP.x, 0)); col = mix(col, mix(mix(vec3(0.33, 0.085, 0.07), vec3(0.17, 0.1, 0.075), sp), vec3(0.03, 0.2, 0.5), band), mt(4)); col = mix(col, mix(vec3(0.004), col, sp.oneMinus()), mt(3)); // a sparrow's legs are dull brown, its eye all dark
   m.colorNode = col; m.roughnessNode = mix(mix(float(0.78), float(0.42), collar), float(0.12), mt(3));
   applyLampLight(m as never); return m;
 }

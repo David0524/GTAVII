@@ -101,7 +101,7 @@ export class LitterDrift {
 
     // out on the grass, where people sat: last fall's leaves and green ones the wind took, butts, a wrapper, a sheet of paper. turf: [x, z] by the square meter
     const tr = mul(630);
-    for (const [x, z] of turf) for (const [kind, p, size] of [['debris', 0.5, 0.9], ['speck', dens > 0.4 ? 0.2 : 0, 0.9], ['scrap', dens > 0.4 ? 0.05 : 0, 0.8], ['paper', 0.008, 0.8], ['card', 0.003, 0.7]] as [Kind, number, number][]) {
+    for (const [x, z] of turf) for (const [kind, p, size] of [['debris', 0.5, 0.9], ['speck', dens > 0.4 ? 0.2 : 0, 0.9], ['scrap', dens > 0.4 ? 0.1 : 0, 0.8], ['paper', 0.018, 0.8], ['card', 0.003, 0.7]] as [Kind, number, number][]) {
       if (tr() > p * dens) continue; const px = x + tr() - 0.5, pz = z + tr() - 0.5; buckets[kind].push([px, heightAt(px, pz) + CURB_HEIGHT + 0.05, pz, size * (0.85 + tr() * 0.3), tr() * Math.PI * 2, tr()]);
     }
 

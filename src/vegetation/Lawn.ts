@@ -85,10 +85,12 @@ export class Lawns {
   /** weed points along the park rails (x, z, scale, rot), grid-bucketed by 20 m: unmown grass and weeds at the fence feet */
   private railWeeds = new Map<string, number[]>();
   /** park trunks: tufts stay off the bare dirt ring (~0.9 m) and thin out to ~1.4 m */
-  private trunks = new Map<string, number[]>();
+  private trunks = new Map<string, number[]>(); private girth = new Map<string, number>();
+  /** meters from the bark of the nearest trunk */
+  private barkDist(x: number, z: number) { let b = 99; const gx = Math.floor(x / 10), gz = Math.floor(z / 10); for (let i = gx - 1; i <= gx + 1; i++) for (let j = gz - 1; j <= gz + 1; j++) { const t = this.trunks.get(`${i},${j}`); if (t) for (let k = 0; k < t.length; k += 2) b = Math.min(b, Math.hypot(t[k] - x, t[k + 1] - z) - (this.girth.get(`${t[k]},${t[k + 1]}`) ?? 0.4)); } return b; }
   setTrees(pts: number[][]) {
     this.patches.clear();
-    for (const [x, z] of pts) { const k = `${Math.floor(x / 10)},${Math.floor(z / 10)}`; (this.trunks.get(k) ?? this.trunks.set(k, []).get(k)!).push(x, z); }
+    for (const [x, z, g] of pts) { this.girth.set(`${x},${z}`, g ?? 0.4); const k = `${Math.floor(x / 10)},${Math.floor(z / 10)}`; (this.trunks.get(k) ?? this.trunks.set(k, []).get(k)!).push(x, z); }
   }
   /** weeds in the sidewalk tree pits: most in the empty ones */
   setPits(pits: { x: number; z: number; state: string }[]) {
@@ -356,6 +358,8 @@ export class Lawns {
     mat.opacityNode = WORN ? m.r.add(smoothstep(0.02, 0.3, m.r).mul(0.2)) : m.r;
     // rain: bare earth turns to mud, darker than turf, with small pools in the hollows beside the walks (High, Ultra: a pool is its reflection)
     const POOLS = this.quality === 'high' || this.quality === 'ultra';
+    // under the blades near the eye the ground lies in their shade: they stand out from it
+    if (VEG_NEW && TUFT_RADIUS[this.quality] > 0) mat.colorNode = vec3(mat.colorNode as never).mul(mix(float(1), mix(float(0.6), float(1), bald.max(rim)), smoothstep(TUFT_RADIUS[this.quality], TUFT_RADIUS[this.quality] * 0.6, camD)));
     mat.colorNode = vec3(mat.colorNode as never).mul(soak(0.78, bald.max(rim)));
     const muddy = bald.max(rim), mudPool = POOLS && WORN ? pools(() => lie(w).add(clumpB.sub(0.35).mul(0.2).mul(float(1).sub(rim)))).mul(smoothstep(0.75, 0.98, muddy)) : null;
     wetGround(mat, mudPool ? { drink: 0.68, gloss: 0, mirror: 0.85, film: muddy.mul(0.12), pool: mudPool } : { drink: 0.68, gloss: 0 });
@@ -445,7 +449,7 @@ export class Lawns {
         const d = length(foot.sub(cameraPosition.xz)), rnd = B.z, r2 = fract(rnd.mul(91.7)), r3 = fract(rnd.mul(47.3));
         // worn as the ground below is worn (wearAt, above): a blade in ten holds on in the bare places, short and dry
         const bareHere = wearAt(foot, A.z, true), lives = step(bareHere, r2.mul(0.95).add(0.06)), rank = step(1.5, A.w);
-        const far1 = smoothstep(float(R), float(R * 0.66), d), h = C.y.mul(r3.mul(0.6).add(0.55)).mul(mix(float(1), float(0.6), bareHere)).mul(far1).mul(lives.max(rank));
+        const far1 = smoothstep(float(R), float(R * 0.66), d), h = C.y.mul(r3.mul(0.6).add(0.55)).mul(mix(float(1), float(0.6), bareHere)).mul(smoothstep(0.05, 0.3, bareHere).mul(smoothstep(0.7, 0.4, bareHere)).mul(0.75).add(1)) /* it stands taller along the edge of the bare earth, where nobody treads it and no other grass shades it */.mul(far1).mul(lives.max(rank));
         const ang = rnd.mul(43.9), side = vec2(cos(ang), sin(ang)), lean = vec2(sin(ang.mul(1.7)), cos(ang.mul(1.7))), wide = mix(float(0.0021), float(0.0062), smoothstep(1.5, float(R), d)).mul(r2.mul(0.5).add(0.75)).mul(rank.mul(0.6).add(1));
         const air: any = wind ? sin((wind.time as never as ReturnType<typeof float>).mul(2.6).add(foot.x.mul(1.1)).add(foot.y.mul(0.7))).mul(0.12).mul(wind.wind as never as ReturnType<typeof float>).add(0.1) : float(0.1);
         const blade: any = (vec3 as any)((foot.x as any).add(side.x.mul(B.w).mul(wide)).add(lean.x.mul(tip).mul(h).mul(r2.mul(0.75).add(air))), C.x.add(h.mul(tip)), foot.y.add(side.y.mul(B.w).mul(wide)).add(lean.y.mul(tip).mul(h).mul(r2.mul(0.75).add(air))));
@@ -456,7 +460,7 @@ export class Lawns {
       })();
       const foot = vT.xy, own = fract(vT.w.mul(17.3)), c0 = natural(texture(tex.lawn, foot.div(2.7)).rgb, 'lawn').mul(relLum(texture(tex.lawn, foot.div(11.3).add(0.37)).rgb, 'lawn')).mul(TURF).mul(sin(foot.x.mul(0.9).add(foot.y.mul(1.1))).mul(0.5).add(0.5).mul(0.08).add(0.96));
       // dark at the foot where blades shade each other, pale at the tip; one in six is dry
-      const green = mix(c0.mul(1.12), vec3(0.052, 0.098, 0.038), vF.x.mul(0.75)).mul(mix(float(0.5), float(1.42), vT.z)).mul(own.mul(0.5).add(0.78)), dryB = step(fract(vT.w.mul(71.9)), vF.y.mul(0.5).add(0.13)).mul(vF.x.oneMinus());
+      const green = mix(c0.mul(1.12), vec3(0.052, 0.098, 0.038), vF.x.mul(0.75)).mul(mix(float(0.4), float(1.8), vT.z)).mul(own.mul(0.5).add(0.78)), dryB = step(fract(vT.w.mul(71.9)), vF.y.mul(0.5).add(0.13)).mul(vF.x.oneMinus());
       tm.colorNode = mix(green, vec3(0.2, 0.172, 0.1).mul(mix(float(0.65), float(1.25), vT.z)), dryB).mul(soak(0.8));
       tm.emissiveNode = skyFill(tm.colorNode as TslNode) as never; applyLampLight(tm as never);
       tm.normalNode = normalize(cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz); // lit like the lawn they stand in
@@ -470,8 +474,9 @@ export class Lawns {
   private patchAt(i: number, j: number, x: number, z: number) {
     const key = i * 1048576 + j, had = this.patches.get(key); if (had !== undefined) return had; if (this.patches.size > 24000) this.patches.clear();
     let c: { y: number; press: number; kind: number; tall: number } | null = null;
-    if (this.lawnAt(x, z)) { const td = this.trunks.size ? this.trunkDist(x, z) : 99, h = hash1(i, j); // bare round a trunk, where dogs and roots leave nothing
-      if (td >= 0.7 && !(td < 1.7 && h > (td - 0.7) * 0.9)) { const v = vnoise(x * 0.7 + 31, z * 0.7), leg = this.benchNear(x, z, 0.5); c = { y: heightAt(x, z) + CURB_HEIGHT, press: leg ? 0 : 1 - smooth01((this.edgeAt(x, z) - 0.55) / 0.45), kind: vnoise(x * 0.45 + 7, z * 0.45 + 63) > 0.66 && h < 0.55 ? 1 : 0, tall: (0.038 + 0.03 * v) * (leg ? 1.6 : 1) }; } }
+    if (this.lawnAt(x, z)) { const td = this.trunks.size ? this.barkDist(x, z) : 99, h = hash1(i, j); // bare round a trunk, where dogs and roots leave nothing, but for what no mower reaches: long grass against the bark
+      if (td > -0.05 && td < 0.24 && vnoise(x * 1.7, z * 1.7 + 12) > 0.4) c = { y: heightAt(x, z) + CURB_HEIGHT, press: 0, kind: 3, tall: 0.11 + 0.07 * h };
+      else if (td < 0.24 ? false : !(td < 1.3 && h > (td - 0.24) * 0.85)) { const v = vnoise(x * 0.7 + 31, z * 0.7), leg = this.benchNear(x, z, 0.5); c = { y: heightAt(x, z) + CURB_HEIGHT, press: leg ? 0 : 1 - smooth01((this.edgeAt(x, z) - 0.55) / 0.45), kind: vnoise(x * 0.45 + 7, z * 0.45 + 63) > 0.66 && h < 0.55 ? 1 : 0, tall: (0.036 + 0.036 * v) * (leg ? 1.6 : h > 0.93 ? 2 : 1) }; } }
     this.patches.set(key, c); return c;
   }
   /** lay the grass out again round the camera when it has moved a meter */
