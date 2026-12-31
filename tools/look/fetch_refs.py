@@ -1,7 +1,7 @@
 """Fetches reference photographs to look at (never into the repository). List: one line each, `name url`.
    python3 -I tools/look/fetch_refs.py <list.txt> <out folder outside the repository>
 Read the site's robots.txt and terms first. At least 6 s between requests; the FIRST refusal (429, 403, 503) or failed connection ends the run, and that host is left alone
-for the rest of the day (a note beside the pictures: refused_<host>_<date>). Wikimedia is not asked at all until the owner names a contact address (oversight, 31 December 2026)."""
+for the rest of the day (a note beside the pictures: refused_<host>_<date>). Wikimedia and Wikipedia are never asked (the owner's decision, 31 December 2026)."""
 import sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
