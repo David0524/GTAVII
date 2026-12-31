@@ -93,7 +93,7 @@ const place = (n: string) => page.evaluate(async (S) => {
 }, SPOTS[n]);
 let failed = 0;
 const shoot = async (list: string[], tag = '') => { for (const n of list) try {
-  const t = Date.now(), at = await place(n); await frames(8); const ok = await settle(150_000); await carts();
+  const t = Date.now(), at = await place(n); await frames(8); const ok = await settle(150_000); await frames(60); /* near parked cars get their detailed form over some 60 frames */ await carts();
   await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(4); const ok2 = await settle(60_000);
   // the clock's eye adaptation and Ultra's temporal filter need some frames
   await adapt(); await frames(TIER === 'ultra' ? 10 : 2);
@@ -126,7 +126,7 @@ const snap = async (n: string, tags: Record<string, string>) => {
   await page.setViewportSize(SMALL);
 };
 try {
-  const s = SPOTS[names[0] ?? 'street_noon'], q = new URLSearchParams({ quality: TIER, look: 'hdr', gi: '1', clouds: 'clear' /* a cloud's shadow drifts with real time */, fresh: '1', title: '0', hud: '0', minimap: '0', sound: '0', seed: '1974', autoq: '0', adaptive: '0', warm: '0', timescale: '0', time: s.time, weather: s.weather, cam: `${s.at[0]},2,${s.at[2]},0,0`, ...(GPU ? {} : { webgl: '1' }), ...(TIER === 'ultra' && !GPU ? { ultrapost: '1' } : {}), ...Object.fromEntries(new URLSearchParams(opt.q ?? '')) });
+  const s = SPOTS[names[0] ?? 'street_noon'], q = new URLSearchParams({ quality: TIER, look: 'hdr', gi: '1', clouds: 'clear' /* a cloud's shadow drifts with real time */, fresh: '1', title: '0', hud: '0', minimap: '0', sound: '0', seed: '1974', autoq: '0', adaptive: '0', warm: '0', parkedlod0: '1' /* else software WebGL keeps every parked car in its simple form (vehicles, 2026-12-31) */, timescale: '0', time: s.time, weather: s.weather, cam: `${s.at[0]},2,${s.at[2]},0,0`, ...(GPU ? {} : { webgl: '1' }), ...(TIER === 'ultra' && !GPU ? { ultrapost: '1' } : {}), ...Object.fromEntries(new URLSearchParams(opt.q ?? '')) });
   await page.goto(`http://localhost:${(srv.address() as { port: number }).port}/?${q}`);
   await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0');
   await page.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
