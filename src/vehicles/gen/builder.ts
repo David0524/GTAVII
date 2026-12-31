@@ -369,6 +369,19 @@ export function angleWeightedNormals(g: THREE.BufferGeometry) {
  * whose test passes (cx, cy, cz, material index), else stays in `rest`. Outputs are compact
  * geometries with their own vertices, the same groups (material slots) and attributes.
  */
+/** Moves the triangles `pick` chooses to another slot, in place (new index and groups; the vertices stay). */
+export function reslot(g: THREE.BufferGeometry, to: Slot, pick: (cx: number, cy: number, cz: number, slot: number) => boolean) {
+  const pos = g.getAttribute('position'), idx = g.index!, by = new Map<number, number[]>(), t = SLOTS.indexOf(to);
+  for (const grp of g.groups) for (let k = grp.start; k < grp.start + grp.count; k += 3) {
+    const a = idx.getX(k), b = idx.getX(k + 1), c = idx.getX(k + 2), s = grp.materialIndex ?? 0;
+    const o = pick((pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3, (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3, (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3, s) ? t : s;
+    let l = by.get(o); if (!l) by.set(o, (l = [])); l.push(a, b, c);
+  }
+  const ix: number[] = []; g.clearGroups();
+  for (const s of [...by.keys()].sort((x, y) => x - y)) { const l = by.get(s)!; g.addGroup(ix.length, l.length, s); for (const v of l) ix.push(v); }
+  g.setIndex(ix);
+}
+
 export function extractRegions(g: THREE.BufferGeometry, tests: ((cx: number, cy: number, cz: number, slot: number) => boolean)[]): { rest: THREE.BufferGeometry; parts: THREE.BufferGeometry[] } {
   const pos = g.getAttribute('position'), idx = g.index!;
   const buckets: Map<number, number[]>[] = [new Map(), ...tests.map(() => new Map<number, number[]>())]; // per output: slot -> indices
@@ -421,7 +434,7 @@ export function withInnerSkin(g: THREE.BufferGeometry, slot: Slot, offset = 0.00
     P[(n + i) * 3] = pos.getX(i) - nx * offset; P[(n + i) * 3 + 1] = pos.getY(i) - ny * offset; P[(n + i) * 3 + 2] = pos.getZ(i) - nz * offset;
     N[(n + i) * 3] = -nx; N[(n + i) * 3 + 1] = -ny; N[(n + i) * 3 + 2] = -nz;
   }
-  const ix: number[] = [];
+  const ix: number[] = [], wallP: number[] = [], wallN: number[] = [], wallI: number[] = [];
   const out = new THREE.BufferGeometry();
   for (const grp of g.groups) { const start = ix.length; for (let k = grp.start; k < grp.start + grp.count; k++) ix.push(idx.getX(k)); out.addGroup(start, ix.length - start, grp.materialIndex); }
   // inner copy of every skinned triangle (reversed); glass etc. in opts.skip stays single-sided
@@ -446,13 +459,21 @@ export function withInnerSkin(g: THREE.BufferGeometry, slot: Slot, offset = 0.00
       if (ex) ex.c++; else edges.set(kk, { a, b, c: 1 });
     }
     const rs = ix.length;
-    for (const e of edges.values()) if (e.c === 1) ix.push(e.b, e.a, n + e.a, e.b, n + e.a, n + e.b);
+    // (corners of their own, facing off the edge: with the panel's normals the wall was lit like the panel's face)
+    const ab = new THREE.Vector3(), ac = new THREE.Vector3(), at = (i: number, v: THREE.Vector3) => v.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]), o = new THREE.Vector3();
+    for (const e of edges.values()) if (e.c === 1) {
+      const q = [e.b, e.a, n + e.a, n + e.b], k = 2 * n + wallP.length / 3;
+      at(q[0], o); at(q[1], ab).sub(o); at(q[2], ac).sub(o); ab.cross(ac).normalize();
+      for (const i of q) { wallP.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); wallN.push(ab.x, ab.y, ab.z); wallI.push(i % n); }
+      ix.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    }
     if (ix.length > rs) out.addGroup(rs, ix.length - rs, SLOTS.indexOf(opts.rim));
   }
-  out.setAttribute('position', new THREE.BufferAttribute(P, 3));
-  out.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  const W = wallI.length, join = (a: Float32Array, w: number[]) => { if (!W) return a; const r = new Float32Array(a.length + w.length); r.set(a); r.set(w, a.length); return r; };
+  out.setAttribute('position', new THREE.BufferAttribute(join(P, wallP), 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(join(N, wallN), 3));
   const uv = g.getAttribute('uv');
-  if (uv) { const U = new Float32Array(n * 4); U.set(uv.array as ArrayLike<number>, 0); U.set(uv.array as ArrayLike<number>, n * 2); out.setAttribute('uv', new THREE.BufferAttribute(U, 2)); }
+  if (uv) { const U = new Float32Array(n * 4); U.set(uv.array as ArrayLike<number>, 0); U.set(uv.array as ArrayLike<number>, n * 2); out.setAttribute('uv', new THREE.BufferAttribute(join(U, wallI.flatMap((i) => [uv.getX(i), uv.getY(i)])), 2)); }
   // one group per slot: the inner skin or the rim often shares a slot with the outer panel, and each group is a draw
   const bySlot = new Map<number, number[]>();
   for (const q of out.groups) { let l = bySlot.get(q.materialIndex ?? 0); if (!l) bySlot.set(q.materialIndex ?? 0, (l = [])); for (let k = q.start; k < q.start + q.count; k++) l.push(ix[k]); }

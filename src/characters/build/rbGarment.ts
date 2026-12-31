@@ -107,16 +107,20 @@ export const kitsLoaded = () => [...READY.keys()].filter((id) => kitLoads.has(id
 
 /** a pattern's repeat in metres, by id (1..12; wardrobe/kits.ts gives the wearer's own as a fraction of it) */
 export const PATTERN_REPEAT = [0.011, 0.011, 0.085, 0.022, 0.014, 0.045, 0.06, 0.012, 0.03, 0.01, 0.006, 0.005];
+/** the same patterns as ties were woven and printed: figures of 1 to 2 cm, stripes of a finger's width */
+const TIE_REPEAT = [1, 0.6, 0.35, 0.7, 1, 0.3, 0.3, 2.2, 1, 1, 1, 1];
 const OLD_CLOTH = typeof location !== 'undefined' && location.search.includes('oldcloth');
+/** the slots whose cloth is measured: top, bottom, outer, tie */
+const MEASURED = [1, 2, 3, 5];
 const CLOTHS = new WeakMap<GarmentAsset, Look>();
 function clothOf(g: GarmentAsset, pos: Float32Array): Look {
-  let l = CLOTHS.get(g); if (!l) { const u = [1, 2, 3].map(() => ({ value: new THREE.Vector3(1.5, 1.5, 0.4) })); measureCloth(g, pos, u); CLOTHS.set(g, (l = { cloth1: u[0].value, cloth2: u[1].value, cloth3: u[2].value })); }
+  let l = CLOTHS.get(g); if (!l) { const u = MEASURED.map(() => ({ value: new THREE.Vector3(1.5, 1.5, 0.4) })); measureCloth(g, pos, u); CLOTHS.set(g, (l = Object.fromEntries(MEASURED.map((k, i) => [`cloth${k}`, u[i].value])))); }
   return l;
 }
 /** a draped kit's cloth per slot (1 top, 2 bottom, 3 outer), once: metres of cloth per atlas unit across and along, and its median luminance (linear) */
 function measureCloth(g: GarmentAsset, pos: Float32Array, u: { value: THREE.Vector3 }[]) {
   const { idx, uv, slot, vcol } = g; if (!slot) return;
-  for (let k = 1; k <= 3; k++) {
+  for (const [at, k] of MEASURED.entries()) {
     let aa = 0, ab = 0, bb = 0, ac = 0, bc = 0; const lum: number[] = [];
     for (let i = 0; i < idx.length; i += 3) { if (slot[idx[i]] !== k) continue; for (let c = 0; c < 3; c++) {
       const a = idx[i + c], b = idx[i + ((c + 1) % 3)], du = ((uv[a * 2] - uv[b * 2]) / 65535) ** 2, dv = ((uv[a * 2 + 1] - uv[b * 2 + 1]) / 65535) ** 2, d = (pos[a * 3] - pos[b * 3]) ** 2 + (pos[a * 3 + 1] - pos[b * 3 + 1]) ** 2 + (pos[a * 3 + 2] - pos[b * 3 + 2]) ** 2;
@@ -125,7 +129,7 @@ function measureCloth(g: GarmentAsset, pos: Float32Array, u: { value: THREE.Vect
     const det = aa * bb - ab * ab; if (det <= 0) continue;
     if (vcol) for (let v = 0; v < slot.length; v++) if (slot[v] === k) lum.push(0.2126 * lin1(vcol[v * 3]) + 0.7152 * lin1(vcol[v * 3 + 1]) + 0.0722 * lin1(vcol[v * 3 + 2]));
     lum.sort((a, b) => a - b);
-    const x = (ac * bb - bc * ab) / det, y = (bc * aa - ac * ab) / det; if (x > 0 && y > 0) u[k - 1].value.set(Math.sqrt(x), Math.sqrt(y), Math.max(0.004, lum[Math.floor(lum.length * 0.6)] ?? 0.4));
+    const x = (ac * bb - bc * ab) / det, y = (bc * aa - ac * ab) / det; if (x > 0 && y > 0) u[at].value.set(Math.sqrt(x), Math.sqrt(y), Math.max(0.004, lum[Math.floor(lum.length * 0.6)] ?? 0.4));
   }
 }
 const lin1 = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -205,11 +209,13 @@ export function garmentMaterial(g: GarmentAsset) {
         // atlas unit and the cloth's mean luminance, per slot): stripes hang down the leg and turn with the sleeve. Other kits: rest-pose
         // metres, front/back faces use x, side faces z
         const pid = floor(gc.w.add(0.01)), pf = gc.w.sub(pid);
-        const flat = g.hung ? (() => { const c = [1, 2, 3].map((k) => own(`cloth${k}`, new THREE.Vector3(1.5, 1.5, 0.4))); return (pk.z.lessThan(1.5) as any).select(c[0], (pk.z.lessThan(2.5) as any).select(c[1], c[2])) as any; })() : null;
+        // (a tie is cut on the bias: its stripes run aslant)
+        const isTie: any = pk.z.greaterThan(4.5).and(pk.z.lessThan(5.5));
+        const flat = g.hung ? (() => { const c = MEASURED.map((k) => own(`cloth${k}`, new THREE.Vector3(1.5, 1.5, 0.4))); return (pk.z.lessThan(1.5) as any).select(c[0], (pk.z.lessThan(2.5) as any).select(c[1], (pk.z.lessThan(4) as any).select(c[2], c[3]))) as any; })() : null;
         const sideW = smoothstep(0.55, 0.8, abs(normalGeometry.x));
-        const pu: any = flat ? uvNode().x.mul(flat.x) : mix(p.x, p.z, sideW), pv = flat ? uvNode().y.mul(flat.y) : p.y;
+        const pu: any = flat ? (uvNode().x.mul(flat.x) as any).add(isTie.select(uvNode().y.mul(flat.y), float(0))) : mix(p.x, p.z, sideW), pv = flat ? uvNode().y.mul(flat.y) : p.y;
         const pick = (v: number[]): any => { let e: any = float(v[v.length - 1]); for (let i = v.length - 2; i >= 0; i--) e = pid.lessThan(i + 1.5).select(typeof v[i] === 'number' ? float(v[i]) : v[i], e); return e; };
-        const sc = pick(PATTERN_REPEAT).mul(pf.clamp(0, 0.4).div(0.4).add(0.6));
+        const sc = pick(PATTERN_REPEAT).mul(pf.clamp(0, 0.4).div(0.4).add(0.6)).mul(isTie.select(pick(TIE_REPEAT), float(1)));
         const U = pu.div(sc), V = pv.div(sc), fu = fract(U), fv = fract(V), eu = fwidth(U).max(1e-4), ev = fwidth(V).max(1e-4);
         // a stripe's share of the pixel (a box filter): thin lines pale with distance and never break into dots
         const line = (f: any, e: any, at: number, h: number) => { const d = abs(f.sub(at)); return min(d.add(e.mul(0.5)), float(h)).sub(max(d.sub(e.mul(0.5)), float(-h))).div(e).clamp(0, 1); };
@@ -245,7 +251,7 @@ export function garmentMaterial(g: GarmentAsset) {
         let cloth = mix(gc.xyz, g2, pmA) as any;
         if (flat && !OLD_CLOTH) {
           // seams, plackets, pocket edges and the shade in the folds, from the kit's own colour map (the recolour threw them away: clay at 2 m)
-          const t = tx('c').rgb, onKit = smoothstep(3.4, 3.2, pk.z).mul(smoothstep(0.45, 0.43, pf));
+          const t = tx('c').rgb, onKit = max(smoothstep(3.4, 3.2, pk.z), isTie.select(float(1), float(0))).mul(smoothstep(0.45, 0.43, pf));
           cloth = cloth.mul(mix(float(1), dot(t, vec3(0.2126, 0.7152, 0.0722)).div(flat.z).clamp(0.38, 1.15), onKit));
           // yarn: the weave's hollows darker than its threads, and an uneven dye
           const onCloth = smoothstep(3.5, 3.3, pk.z);

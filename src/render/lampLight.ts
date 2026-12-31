@@ -14,6 +14,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, vec2, vec3, ivec2, normalize } from 'three/tsl';
+import { SPOT_ANGLE, SPOT_DROP, SPOT_TILT } from '../world/lampField';
 import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE, LAMP_ROW, LAMP_SLOTS, type LampGrid } from '../world/lampField';
 import { frameUniform } from './frameUniform';
 
@@ -41,7 +42,10 @@ type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 let field: { grid: LampGrid; cells: THREE.DataTexture; lamps: THREE.DataTexture } | null = null;
 
-export function setLampGrid(grid: LampGrid) {
+let realSpots = true;
+/** `spots`: does this tier light the nearest lamps as real spots? Low has none, and its shaders leave the exchange with them out */
+export function setLampGrid(grid: LampGrid, spots = true) {
+  realSpots = spots;
   const cells = new THREE.DataTexture(grid.cells, grid.nx, grid.nz, THREE.RGBAFormat, THREE.FloatType);
   const lamps = new THREE.DataTexture(grid.lamps, LAMP_ROW * 2, grid.lampRows, THREE.RGBAFormat, THREE.FloatType);
   for (const t of [cells, lamps]) { t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; }
@@ -86,8 +90,10 @@ export function lampIrradiance(normal: N = normalWorld, at: N = positionWorld): 
       const tint: N = mix(mix(vec3(mercuryU as N), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), clamp(a.w, 0, 1)), vec3(INCANDESCENT_RGB.r, INCANDESCENT_RGB.g, INCANDESCENT_RGB.b), inc);
       // a lamp that holds a real spot (lampSpots.ts) is faded out of the field by as much as its spot is faded in
       const eq = (e: N): N => float(1).sub((step as N)(0.5, e.sub(id).abs()));
-      const keep: N = float(1).sub(dot(lampUniforms.exclFade[0], eq(lampUniforms.exclId[0]))).sub(dot(lampUniforms.exclFade[1], eq(lampUniforms.exclId[1])));
-      E.addAssign(tint.mul(D.mul(A).mul(ndl).mul(W.mul(W)).mul(on).mul(valid).mul(keep).div(d2)));
+      // ... but a spot is a cone that ends 69 degrees out: what the lamp throws farther stays in the field (without it the road between lamps was black round the camera, 2026-12-30)
+      const real: N = dot(lampUniforms.exclFade[0], eq(lampUniforms.exclId[0])).add(dot(lampUniforms.exclFade[1], eq(lampUniforms.exclId[1])));
+      const cone: N = smoothstep(Math.cos(SPOT_ANGLE), 1, dot(l, normalize(vec3(b.x.mul(-SPOT_TILT), SPOT_DROP, b.y.mul(-SPOT_TILT)))));
+      E.addAssign(tint.mul((realSpots ? max(D.mul(A).sub(real.mul(cone)), 0) : D.mul(A)).mul(ndl).mul(W.mul(W)).mul(on).mul(valid).div(d2)));
     }
     });
     return E.mul(lampUniforms.intensity);

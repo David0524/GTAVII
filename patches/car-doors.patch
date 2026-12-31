@@ -1,9 +1,9 @@
 diff --git a/src/engine/CarDoor.ts b/src/engine/CarDoor.ts
 new file mode 100644
-index 000000000..a1eaed542
+index 000000000..883cc43c3
 --- /dev/null
 +++ b/src/engine/CarDoor.ts
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,143 @@
 +/**
 + * Getting into and out of a car on screen. The rules (theft, missions, the sim) take the car the moment `use` is pressed, as before; this
 + * only carries the body there: along the car to the nearest free door, the door open, in, the door shut, and across the bench if it was the
@@ -19,15 +19,19 @@ index 000000000..a1eaed542
 +  walk(x: number, y: number, z: number, yaw: number, vx: number, vz: number): void;
 +  /** the body in a seat; without a clip: as people sit there */
 +  seat(m: THREE.Matrix4, side: Side, c?: SeatClip): void;
++  /** the hand next to the door on the door's grip (told every frame, the door moves); null: let go */
++  hand?(which: 'l' | 'r', at: THREE.Vector3 | null, what?: string): void;
 +}
 +export interface DoorWorld { ray(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number): number | null; ground(x: number, z: number): number }
 +
-+/** seconds in the clips car_enter_* and car_exit_* (tools/characters/moves-keyed.ts): the door starts to open, starts to shut, the hips are on the seat, the end */
-+const IN = { open: 0.3, shut: 1.4, seated: 1.72, end: 1.95, rise: [1.12, 1.5] }, OUT = { open: 0.14, shut: 1.25, end: 1.45, rise: [0.3, 0.6] };
++/** seconds in the clips car_enter_* and car_exit_* (tools/characters/moves-keyed.ts): the hips are on the seat, the end, and while the body goes from the road's height to the floor's */
++const IN = { seated: 1.72, end: 1.95, rise: [1.12, 1.5] }, OUT = { end: 1.45, rise: [0.3, 0.6] };
 +/** where the clips stand: this far out from the seat and behind it, facing the car */
-+export const STAND = { out: 1.12, back: 0.55 };
++export const STAND = { out: 1.04, back: 0.42 };
 +/** the longest walk to a door, then the rest is made up in SLIP seconds */
 +const WALK_MAX = 1.5, SLIP = 0.2, SEAT_DROP = 0.514, SLIDE = 0.55;
++/** how far the door goes open (of its whole swing); it moves as an arm moves it, not on a spring: seconds in the clips over which it is pulled open and drawn or sent shut */
++const WIDE = 0.68, SWING = { in: [0.18, 0.62, 1.1, 1.66], out: [0.08, 0.5, 0.98, 1.44] };
 +const ease = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 +
 +export class CarDoor {
@@ -85,8 +89,21 @@ index 000000000..a1eaed542
 +  /** where the clip out ends, on the ground */
 +  exitSpot(v: Vehicle) { const s = v.seatPose('driver'), p = new THREE.Vector3(-STAND.out, 0, STAND.back).applyMatrix4(s); return p.setY(v.movementAnchors().doors[0].stand.y); }
 +
++  /**
++   * The hand on the door. In: on the handle while it opens, along its rear edge as he goes round it, on the inside pull, which he draws after him as he drops into the seat.
++   * Out: the pull, pushing; the edge as he gets up; and he sends it shut by the edge.
++   */
++  private grip(v: Vehicle, side: Side, t: number, getIn: boolean) {
++    if (!this.body.hand || !v.onDoor) return; const d = v.doorData?.find((x) => x.seat === side), a = v.doorOpen(side) ?? 0; if (!d) return;
++    const edge: [number, number, number] = [d.handle[0], d.handle[1] + 0.1, d.opening.z1 - 0.04];
++    const what = getIn ? (t < 0.06 ? null : t < 0.62 ? 'handle' as const : t < 0.98 ? edge : t < 1.9 && (t < 1.6 || a > 0.07) ? 'pull' as const : null) : t < 0.02 ? null : t < 0.52 ? 'pull' as const : t < 1.2 ? edge : null;
++    this.body.hand(side === 'driver' ? 'l' : 'r', what && v.onDoor(side, what), typeof what === 'string' ? what : 'edge');
++  }
++  /** he sits already, and the hand is still at the pull until the door is shut */
++  private after: { v: Vehicle; side: Side; t: number } | null = null;
++  private letGo() { this.body.hand?.('l', null); this.body.hand?.('r', null); }
 +  /** Drop it at once; the doors shut by themselves. */
-+  stop() { if (this.v && this.phase) this.closing.push({ v: this.v, side: this.side, at: this.clock }); this.phase = null; this.v = null; }
++  stop() { this.letGo(); this.after = null; if (this.v && this.phase) this.closing.push({ v: this.v, side: this.side, at: this.clock }); this.phase = null; this.v = null; }
 +
 +  /** a seat clip's root: on the road while the feet are on the road, on the car's floor once they are in it */
 +  private place(v: Vehicle, up: number) {
@@ -95,6 +112,13 @@ index 000000000..a1eaed542
 +
 +  /** Each frame. Returns 'seated' in the frame the lead can drive off, 'out' when the body is the player's again. */
 +  update(dt: number): 'seated' | 'out' | null {
++    const r = this.step(dt), A = this.after;
++    if (this.v && (this.phase === 'in' || this.phase === 'out')) this.grip(this.v, this.side, this.t, this.phase === 'in');
++    else if (A) { A.t += dt * this.speed; A.v.setDoor(A.side, WIDE * (1 - ease(SWING.in[2], SWING.in[3], A.t))); this.grip(A.v, A.side, A.t, true); if (A.t > 2.1) { this.after = null; this.letGo(); } }
++    else if (this.phase !== 'walk') this.letGo();
++    return r;
++  }
++  private step(dt: number): 'seated' | 'out' | null {
 +    this.clock += dt; for (let i = this.closing.length - 1; i >= 0; i--) if (this.clock >= this.closing[i].at) { const c = this.closing.splice(i, 1)[0]; c.v.setDoor(c.side, 0); }
 +    const v = this.v; if (!v || !this.phase) return null; this.t += dt * (this.phase === 'walk' ? 1 : this.speed);
 +    const side = this.side === 'driver' ? 'l' : 'r';
@@ -109,8 +133,8 @@ index 000000000..a1eaed542
 +      return null;
 +    }
 +    if (this.phase === 'in') {
-+      if (this.t >= IN.open) v.setDoor(this.side, this.t < IN.shut ? 1 : 0);
-+      if (this.t < IN.end) { this.body.seat(this.place(v, ease(IN.rise[0], IN.rise[1], this.t)), this.side, { clip: `car_enter_${side}`, speed: this.speed, blendIn: 0.3 }); if (this.side === 'driver' && this.t >= IN.seated) { /* the wheel is his while the door still shuts */ this.phase = null; this.v = null; this.closing.push({ v, side: this.side, at: this.clock }); return 'seated'; } return null; }
++      v.setDoor(this.side, WIDE * (ease(SWING.in[0], SWING.in[1], this.t) - ease(SWING.in[2], SWING.in[3], this.t)));
++      if (this.t < IN.end) { this.body.seat(this.place(v, ease(IN.rise[0], IN.rise[1], this.t)), this.side, { clip: `car_enter_${side}`, speed: this.speed, blendIn: 0.3 }); if (this.side === 'driver' && this.t >= IN.seated) { /* the wheel is his while the door still shuts */ this.after = { v, side: this.side, t: this.t }; this.phase = null; this.v = null; return 'seated'; } return null; }
 +      this.phase = 'slide'; this.t = 0;
 +    }
 +    if (this.phase === 'slide') {
@@ -118,13 +142,13 @@ index 000000000..a1eaed542
 +      const k = ease(0, SLIDE, this.t), a = this.seatOf(v, 'passenger'), b = this.seatOf(v, 'driver'), m = b.clone(); for (const i of [12, 13, 14]) m.elements[i] = a.elements[i] + (b.elements[i] - a.elements[i]) * k; m.elements[13] += 0.035 * Math.sin(Math.PI * k);
 +      this.body.seat(m, this.t < SLIDE * 0.5 ? 'passenger' : 'driver'); if (this.t < SLIDE) return null; this.phase = null; this.v = null; return 'seated';
 +    }
-+    v.setDoor(this.side, this.t < OUT.open ? 0 : this.t < OUT.shut ? 1 : 0);
++    v.setDoor(this.side, WIDE * (ease(SWING.out[0], SWING.out[1], this.t) - ease(SWING.out[2], SWING.out[3], this.t)));
 +    this.body.seat(this.place(v, 1 - ease(OUT.rise[0], OUT.rise[1], this.t)), this.side, { clip: `car_exit_${side}`, speed: this.speed, blendIn: 0.2 });
 +    if (this.t < OUT.end) return null; this.phase = null; this.v = null; v.setDoor(this.side, 0); return 'out';
 +  }
 +}
 diff --git a/src/engine/Driving.ts b/src/engine/Driving.ts
-index 4d719a53f..44ba04607 100644
+index 3981b0398..6db2a946e 100644
 --- a/src/engine/Driving.ts
 +++ b/src/engine/Driving.ts
 @@ -21,6 +21,7 @@ import type { Gameplay } from '../gameplay';
@@ -135,7 +159,7 @@ index 4d719a53f..44ba04607 100644
  import type { MissionCar } from '../mission/MissionRuntime';
  
  /** the id main.ts gives a parked car (renderer list, takenParked): from its kerb position */
-@@ -38,8 +39,17 @@ export interface DrivingDeps {
+@@ -38,8 +39,19 @@ export interface DrivingDeps {
    /** parked cars currently drawn (engine list); the one taken is hidden through `takenParked` */
    parked: () => readonly ParkedRef[];
    attachAudio?: (v: Vehicle, vclass: string) => (() => void) | undefined;
@@ -145,6 +169,8 @@ index 4d719a53f..44ba04607 100644
 +  seat: (m: THREE.Matrix4 | null, passenger?: boolean, clip?: SeatClip | null, floor?: number) => void;
 +  /** the lead's body on foot while it walks to the door: ground point, facing (0 = +z), velocity. Without it (or with `doors` false) getting in and out is instant. */
 +  walk?: (x: number, y: number, z: number, yaw: number, vx: number, vz: number) => void;
++  /** a hand on the car door's grip, every frame while it is there (Character.setGrip) */
++  hand?(which: 'l' | 'r', at: THREE.Vector3 | null, what?: string): void;
 +  /** where the lead's body is now, and which way it faces (0 = +z) */
 +  body?: () => { x: number; y: number; z: number; yaw: number };
 +  /** the walkable surface */
@@ -155,7 +181,7 @@ index 4d719a53f..44ba04607 100644
    /** hands on the wheel (Character.setWheel), world space; null releases */
    wheel?: (w: { center: THREE.Vector3; axis: THREE.Vector3; up: THREE.Vector3; radius: number } | null, steer: number) => void;
  }
-@@ -68,6 +78,9 @@ export function carState(v: Vehicle): MissionCar['state'] {
+@@ -68,6 +80,9 @@ export function carState(v: Vehicle): MissionCar['state'] {
   *  8 cm into the cushion: at the seat's own height the crown of a tall man came through a sedan's roof. */
  export const seatFacing = (v: { seatPose(s: 'driver' | 'passenger'): THREE.Matrix4 }, seat: 'driver' | 'passenger') => v.seatPose(seat).multiply(new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, -0.08, 0));
  
@@ -165,7 +191,7 @@ index 4d719a53f..44ba04607 100644
  export class Driving {
    /** the car being driven, or null on foot */
    car: Owned | null = null;
-@@ -78,22 +91,33 @@ export class Driving {
+@@ -78,22 +93,33 @@ export class Driving {
    private camPos = new THREE.Vector3(); private camLook = new THREE.Vector3(); private camInit = false;
    private tmp = new THREE.Vector3(); private fwd = new THREE.Vector3();
    lastEnter = '';
@@ -195,12 +221,12 @@ index 4d719a53f..44ba04607 100644
  
    constructor(private d: DrivingDeps) {
      this.assist = new DriverAssist(d.input.isTouch ? TOUCH_DEFAULTS : PAD_DEFAULTS);
-+    this.door = new CarDoor({ walk: (...a) => d.walk?.(...a), seat: (m, side, c) => d.seat(m, side === 'passenger' && !c, c, this.car ? seatFloor(this.car.v) : undefined) }, seatFacing,
++    this.door = new CarDoor({ walk: (...a) => d.walk?.(...a), seat: (m, side, c) => d.seat(m, side === 'passenger' && !c, c, this.car ? seatFloor(this.car.v) : undefined), hand: (...a) => d.hand?.(...a) }, seatFacing,
 +      (v) => { const c = v.body.collider(0) as RAPIER.Collider; return { ray: (ox, oy, oz, dx, dy, dz, max) => d.physics.ray(ox, oy, oz, dx, dy, dz, max, c), ground: (x, z) => d.ground?.(x, z) ?? heightAt(x, z) }; });
    }
  
    /** gameplay.bindVehicles target: impacts and destructions of every physics car */
-@@ -303,6 +327,7 @@ export class Driving {
+@@ -303,6 +329,7 @@ export class Driving {
    private roleSlot = new Map<Owned, number[]>();
    /** The story goes over to another lead: this one gets out, and his car waits for him (one each). */
    leaveFor(lead: string) {
@@ -208,7 +234,7 @@ index 4d719a53f..44ba04607 100644
      const o = this.car; if (!o) return;
      for (const c of this.cars) if (c.keptFor === lead) c.keptFor = undefined;
      this.tryExit(true); o.keptFor = lead;
-@@ -330,8 +355,12 @@ export class Driving {
+@@ -330,8 +357,12 @@ export class Driving {
    /** the id of the car being driven */
    get drivingId(): string | null { return this.car?.v.id ?? null; }
  
@@ -223,7 +249,7 @@ index 4d719a53f..44ba04607 100644
      const c = this.candidate(); if (!c) return false;
      let owned: Owned, id: string, vclass: string, driver: string | null = null;
      if (c.kind === 'own') { owned = c.o; id = owned.v.id; vclass = owned.vclass; }
-@@ -368,35 +397,65 @@ export class Driving {
+@@ -368,28 +399,58 @@ export class Driving {
        if (res && (res as { needsHotwire?: boolean }).needsHotwire) { const h = g.hotwire(); if (h && h.ok) owned.v.hotwire(); else this.hotwiring = true; }
        if (method === 'smash') owned.v.breakWindow('left');
      }
@@ -279,8 +305,10 @@ index 4d719a53f..44ba04607 100644
      this.car = null;
      this.d.wheel?.(null, 0);
 -    this.d.seat(null);
+-    const y = heightAt(door.x, door.z) + 0.2;
 +    if (!shown) this.d.seat(null);
-     const y = heightAt(door.x, door.z) + 0.2;
++    // (stepping out he stands on the road already: put down 20 cm over it he fell for a tenth of a second, arms out)
++    const road = shown ? this.d.ground?.(door.x, door.z) : undefined, y = road === undefined ? heightAt(door.x, door.z) + 0.2 : road + 0.02;
      this.d.player.collider.setEnabled(true);
 -    this.d.player.teleport(door.x, y, door.z, o.v.object.rotation.y);
 +    this.d.player.teleport(door.x, y, door.z, heading);
@@ -288,17 +316,18 @@ index 4d719a53f..44ba04607 100644
 -    return door;
    }
  
-   /** Every fixed physics step (before world.step). */
+   /** behind a black picture (a jump): the car stands, whatever the player is holding */
+@@ -417,7 +478,8 @@ export class Driving {
    fixed(h: number) {
      const i = this.d.input;
      for (const o of this.cars) {
--      if (o === this.car) {
+-      if (o === this.car && !this.held) {
 +      if (o === this.car && this.door.entering) o.v.setInput({ throttle: 0, brake: 0, steer: 0, handbrake: true });
-+      else if (o === this.car) {
++      else if (o === this.car && !this.held) {
          const raw = { throttle: i.gas, brake: i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
          o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
        } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
-@@ -406,16 +465,17 @@ export class Driving {
+@@ -427,16 +489,17 @@ export class Driving {
  
    /** Every frame after physics: seat, player position, actors, gameplay context, camera, hero ring, despawn. */
    update(dt: number, night: number, cam: THREE.PerspectiveCamera) {
@@ -321,7 +350,7 @@ index 4d719a53f..44ba04607 100644
          const w = o.v.steeringWheelPose();
          this.d.wheel({ center: w.centre, axis: w.axis, up: w.up, radius: w.radius }, Math.max(-1, Math.min(1, this.d.input.move.x)));
        }
-@@ -453,6 +513,8 @@ export class Driving {
+@@ -475,6 +538,8 @@ export class Driving {
  
    /** who speaks to the player in his car, and from where the camera shows him (engine/sceneFrame carTalk); null: behind the car as ever */
    talk: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null;
@@ -330,7 +359,7 @@ index 4d719a53f..44ba04607 100644
    private chase(dt: number, cam: THREE.PerspectiveCamera, v = this.car!.v) {
      const p = v.object.position;
      this.fwd.set(0, 0, -1).applyQuaternion(v.object.quaternion); this.fwd.y = 0; this.fwd.normalize();
-@@ -464,8 +526,9 @@ export class Driving {
+@@ -486,8 +551,9 @@ export class Driving {
      if (hit !== null) want.set(p.x + (dx / L) * Math.max(1.2, hit - 0.3), roofY + (dy / L) * Math.max(1.2, hit - 0.3), p.z + (dz / L) * Math.max(1.2, hit - 0.3));
      const look = new THREE.Vector3().copy(p).addScaledVector(this.fwd, 4 + speed * 0.15); look.y = p.y + 1.1;
      if (this.talk && speed < 1) { want.set(this.talk.from.x, this.talk.from.y, this.talk.from.z); look.set(this.talk.to.x, this.talk.to.y + 1.35, this.talk.to.z); }
@@ -343,10 +372,10 @@ index 4d719a53f..44ba04607 100644
    }
  }
 diff --git a/src/main.ts b/src/main.ts
-index e960e5d5d..093fdde6a 100644
+index c6f2cb4ae..3c2855ca9 100644
 --- a/src/main.ts
 +++ b/src/main.ts
-@@ -437,7 +437,13 @@ async function main() {
+@@ -472,7 +472,14 @@ async function main() {
        parked: () => parkedList,
        attachAudio: (v, vclass) => audioGlue?.audio.attachVehicle({ id: v.id, rpm: () => v.rpm, load: () => v.load, speed: () => v.speed, position: () => { const p = v.object.position; return [p.x, p.y, p.z]; }, on: (t, cb) => v.on(t as never, cb) }, vclass),
        // seated (characters 396a88c): setSeat with the hip seat point starts the drive loop and places the root
@@ -356,12 +385,13 @@ index e960e5d5d..093fdde6a 100644
 +      doors: () => params.get('cardoors') !== '0' && !(body instanceof StandInBody),
 +      body: () => { const p = body.object.position; return { x: p.x, y: p.y, z: p.z, yaw: player.heading + faceOffset() }; },
 +      walk: (x, y, z, yaw, vx, vz) => { body.object.position.set(x, y, z); body.setLocomotion({ ...bodyLoco(), velocity: [vx, 0, vz], heading: yaw, grounded: true, mode: Math.hypot(vx, vz) > 2.2 ? 'run' : 'walk' } as never); },
++      hand: (which, at, what) => (body as unknown as { setGrip?: (s: 'l' | 'r', at: THREE.Vector3 | null, what?: string) => void }).setGrip?.(which, at, what),
 +      ground: (x, z) => surfaceAt(x, z),
 +      hurry: () => !!gp && (gp.g as unknown as { policeSys: { phase(id: string): string }; player?: { id: string } }).policeSys.phase((gp.g as unknown as { player?: { id: string } }).player?.id ?? '') !== 'none',
        wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
      });
      traffic = vf.createTrafficRenderer(quality.name === 'low' ? 100 : 160);
-@@ -836,6 +842,7 @@ async function main() {
+@@ -904,6 +911,7 @@ async function main() {
        const actorPos = (id: string) => { const a = (x.g as unknown as { actors: Map<string, { pos(): [number, number, number] }> }).actors.get(id)?.pos(); return a ? { x: a[0], z: a[2] } : undefined; };
        x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null; dir?: [number, number, number]; heavy?: boolean }) => {
          const onPlayer = e.target === 'player';
@@ -369,7 +399,7 @@ index e960e5d5d..093fdde6a 100644
          if (onPlayer && (e.heavy || e.downed || e.killed || e.damage >= 12)) ladders.knockOff(); // hit on a ladder: the hands come off
          // the lead flinches (characters 7ffa7f5): direction of travel picks front/back and the head snap
          if (onPlayer && (body as unknown as { blockImpact?: unknown }).blockImpact) applyHit(body as never, e as never);
-@@ -966,6 +973,7 @@ async function main() {
+@@ -1034,6 +1042,7 @@ async function main() {
        // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
        type Spot = { x: number; z: number; heading?: number; name?: string };
        const respawnAt = (p: Spot, hours: number) => {
@@ -377,7 +407,7 @@ index e960e5d5d..093fdde6a 100644
          if (driving?.driving) { if (driving.car) driving.tryExit(true); else driving.getOut(); } // whatever the car is still doing: a polite exit is refused above a walking pace, and he came round in the street still at the wheel
          // a place's point may lie in the roadway (both hospitals: a car hit him as he woke) or past the city's edge (the
          // Gramercy infirmary and station house): stand him on the nearest sidewalk (playtest)
-@@ -1629,7 +1637,7 @@ async function main() {
+@@ -1727,7 +1736,7 @@ async function main() {
              if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
              // a car nearby used to win the one touch button over gameplay's verb (a payphone by a parked car opened the
              // car door, board 17); gameplay's context ranks its own verbs (enterVehicle included) and goes first
@@ -386,7 +416,7 @@ index e960e5d5d..093fdde6a 100644
              if (elevPrompt) { useElevOrRest(); return; }
              gameplayDoContext(d);
            }) as typeof base.doContext,
-@@ -2224,13 +2232,13 @@ async function main() {
+@@ -2358,13 +2367,13 @@ async function main() {
        const inCar = !!driving?.driving;
        if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
        player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
@@ -402,7 +432,7 @@ index e960e5d5d..093fdde6a 100644
        guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
        guard.run('player body', () => body.update(wdt));
        // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
-@@ -2302,7 +2310,7 @@ async function main() {
+@@ -2436,7 +2445,7 @@ async function main() {
        if (playing && !frozen && !elevFrozen && !ladders.climbing) {
          if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
          else if (elevPrompt && input.pressed('use')) useElevOrRest();
@@ -472,4 +502,32 @@ index 000000000..55649df46
 +test('blocked on both sides, or no doors: says no', () => {
 +  const v = car(0), d = new CarDoor({ walk() {}, seat() {} }, seatFacing, () => ({ ray: () => 0.3, ground: () => 0 })); assert.equal(d.begin(v as never, { x: 18, y: 0, z: -6, yaw: 0 }, false), false);
 +  const w = car(0); w.doorOpen = () => null as never; assert.equal(new CarDoor({ walk() {}, seat() {} }, seatFacing, () => ({ ray: () => null, ground: () => 0 })).begin(w as never, { x: 18, y: 0, z: -6, yaw: 0 }, false), false);
++});
+diff --git a/tests/door-hand.test.ts b/tests/door-hand.test.ts
+new file mode 100644
+index 000000000..5da8b5c2d
+--- /dev/null
++++ b/tests/door-hand.test.ts
+@@ -0,0 +1,22 @@
++/** Whose hand opens the door: the palm stays at the grip while the door moves, and never jumps, on the real models' doors (engine/CarDoor.ts grip, Character.setGrip). */
++import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import * as THREE from 'three/webgpu';
++(THREE.TextureLoader.prototype as any).load=function(){return new THREE.Texture();};
++test('the hand is on the door while it moves: handle, edge, inside pull, on every passenger car', async () => {const {BodyModel}=await import('../src/characters/body/BodyModel'),{AnimLibrary}=await import('../src/characters/anim/AnimLibrary'),{registerAuthored}=await import('../src/characters/anim/authored'),{Character}=await import('../src/characters/Character'),{HEROES}=await import('../src/characters/heroes'),{formatReady}=await import('../src/characters/format'),{CarDoor}=await import('../src/engine/CarDoor'),{seatFacing}=await import('../src/engine/Driving'),{MODELS}=await import('../src/vehicles/models'),{getAsset}=await import('../src/vehicles/assets'),{doorData,onDoor}=await import('../src/vehicles/doors');
++await formatReady();const rd=(f:string)=>{const b=fs.readFileSync('public/characters/'+f);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length) as ArrayBuffer;};
++const body=new BodyModel(rd('body.bin')),lib=new AnimLibrary();for(const f of['anims.bin','moves.bin'])lib.addContainer(rd(f));registerAuthored(lib);const dt=1/60,bad:string[]=[];
++for(const id of ['bancroft','tiverton','ferris','homestead','fareway','promenade'])for(const who of ['char.teddy_arce','char.nick_varelas','char.delphine_moore']){const m=MODELS.find((x:any)=>x.id===id)!,g=getAsset(m,{vinyl:'none',whitewall:false,wheelStyle:m.wheelStyle} as any).lod0,dd=doorData(m,g),object=new THREE.Object3D();object.updateMatrixWorld();
++const doors:any={driver:{a:0,to:0},passenger:{a:0,to:0}},D=(s:string)=>dd.find((d:any)=>d.seat===s)!;
++const v:any={object,doorData:dd,asset:{lod0:g},seatPose:(s:string)=>new THREE.Matrix4().makeTranslation(...(m.seats as any)[s] as [number,number,number]),doorOpen:(s:string)=>doors[s].a,setDoor:(s:string,o:number)=>{doors[s].to=o;return true;},onDoor:(s:string,w:any='handle')=>new THREE.Vector3(...onDoor(D(s),typeof w==='string'?(D(s) as any)[w]:w,doors[s].a)),movementAnchors:()=>({doors:['driver','passenger'].map(seat=>({seat,stand:new THREE.Vector3(...D(seat).stand),standYaw:seat==='driver'?Math.PI/2:-Math.PI/2}))})};
++const ch:any=new Character(body,lib,{seed:7,hero:who} as any,{lod:3,build:HEROES[who]()} as any);ch.setGround(()=>({y:0}));const loco=(vx:number,vz:number,h:number)=>ch.setLocomotion({velocity:[vx,0,vz],grounded:true,heading:h,mode:'walk'});
++const floor=D('driver').floor;const door=new CarDoor({walk:(x:number,y:number,z:number,h:number,vx:number,vz:number)=>{ch.object.position.set(x,y,z);loco(vx,vz,h);},seat:(M:any,side:any,c:any)=>ch.setSeat(M,{hip:true,...c,floor}),hand:(s:any,at:any,w:any)=>ch.setGrip(s,at,w)},seatFacing,()=>({ray:()=>null,ground:()=>0}));
++const p=new THREE.Vector3(-2.3,0,1.4);ch.object.position.copy(p);for(let i=0;i<40;i++){loco(0,0,Math.PI/2);ch.update(dt);}
++const W=(n:string)=>{ch.object.updateMatrixWorld(true);return ch.jointWorld(n).clone() as THREE.Vector3;};let last=W('hand_l'),fast=0,fa='';let off=0;
++const palm=()=>W('hand_l').lerp(W('middle_01_l'),0.95);
++const see=(tag:string,t:number)=>{ch.update(dt);for(const s of['driver','passenger'])doors[s].a+=(doors[s].to-doors[s].a)*Math.min(1,dt*5);const h=W('hand_l'),q=h.distanceTo(last)/dt;last=h;if(q>fast){fast=q;fa=tag+t.toFixed(2);}const P=palm().distanceTo(ch.grips.l.goal);if(tag==='in'&&t>0.3&&t<0.6)off=Math.max(off,P);};
++assert.ok(door.begin(v,{x:p.x,y:0,z:p.z,yaw:Math.PI/2},false),id);let t=0,seated=false,tin=0;for(;t<4&&!seated;t+=dt){seated=door.update(dt)==='seated';if(seated)ch.setSeat(seatFacing(v,'driver'),{hip:true,floor});if((door as any).phase==='in')tin+=dt;see('in',tin);}
++for(let i=0;i<40;i++){door.update(dt);ch.setSeat(seatFacing(v,'driver'),{hip:true,floor});see('drv',i*dt);}
++const a=fast,af=fa;fast=0;door.leave(v,false);let o=false;const sp=door.exitSpot(v);for(let i=0;i<120;i++){if(!o){o=door.update(dt)==='out';if(o)ch.setSeat(null);}if(o){ch.object.position.set(sp.x,0,sp.z);loco(0,0,Math.PI*4/3);}see('out',i*dt);}
++if(a>5)bad.push(`${id} ${who}: in, hand at ${a.toFixed(1)} m/s at ${af}`);if(fast>5)bad.push(`${id} ${who}: out, hand at ${fast.toFixed(1)} m/s at ${fa}`);if(off>0.12)bad.push(`${id} ${who}: palm ${(off*100).toFixed(0)} cm from the handle while the door opens`);}
++
++assert.deepEqual(bad, []);
 +});

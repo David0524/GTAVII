@@ -78,7 +78,8 @@ function heroCuts(): HeroCut[] {
     const spec = HERO_BUILDINGS[parts[0]], bb = parts.map((p) => HERO_BUILDINGS[p].bbox).reduce((u, b) => [Math.min(u[0], b[0]), Math.max(u[1], b[1]), Math.min(u[2], b[2]), Math.max(u[3], b[3])]);
     const faces = (g: number): Rect[] => fs.filter((f) => f.kind === 'street').map((f) => [Math.min(f.a[0], f.b[0]) - g, Math.max(f.a[0], f.b[0]) + g, Math.min(f.a[1], f.b[1]) - g, Math.max(f.a[1], f.b[1]) + g]);
     const by = spec.collapse === 'faces';
-    return { id, rects: by ? faces(0.35) : [bb as Rect], detailRects: by ? faces(1.6) : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] };
+    const polys = parts.flatMap((p) => HERO_BUILDINGS[p].cut ?? []); // the map's whole old shell goes where the front has an outline for it (left standing it was a black block beside the new house: exteriors 4, 2026-12-30)
+    return { id, ...(polys.length ? { polys } : {}), rects: by ? faces(0.35) : [bb as Rect], detailRects: by ? faces(1.6) : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] };
   });
 }
 

@@ -54,7 +54,7 @@ export function farCloth(c: RGB): [number, number] {
 }
 import { cutFor } from '../face/cuts';
 import { pedSheet } from '../hair';
-import { SHELL_STYLES, headLive, stitched, tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
+import { SHELL_STYLES, headLive, stitched, fitTint, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
 import { generateAppearance, type Appearance } from '../body/appearance';
 import type { HandPropKind } from '../weaponRig';
 import { Character, type GroundFn } from '../Character';
@@ -72,6 +72,8 @@ import { pickNear, TurnGate, DWELL_MS, type NearCand } from './nearPick';
 let simplifierReady = false;
 void MeshoptSimplifier.ready.then(() => { simplifierReady = true; }).catch(() => {});
 /** far-ring triangle budget per person (sim's profile: LOD3's ~1.8k tris at 9-30 px tall were mostly sub-pixel). ?fartris= */
+/** ?nofaces: walkers at the scan's neutral, as before 31 Dec */
+const NO_LINES = {}, LIVE_FACES = !(typeof location !== 'undefined' && location.search.includes('nofaces'));
 const MID_ALL = typeof location !== 'undefined' && location.search.includes('midall');
 const FAR_ALL = typeof location !== 'undefined' && location.search.includes('farall');
 const FAR_GENERAL = typeof location !== 'undefined' && location.search.includes('fargen=') ? +new URLSearchParams(location.search).get('fargen')! : 2;
@@ -795,7 +797,7 @@ export class CrowdRenderer {
 
   /** a pool person on a common head wears a cut that is fetched apart (face/groom.ts): not built until it is here, or they would come near bald. After 6 s without it they come as they are */
   private cutHere(who: { seed: number; headId?: string | null } | null, st: AgentState): boolean {
-    if (!who?.headId?.startsWith('ict_') || !this.heads?.cutReady) return true; const app = generateAppearance(who.seed);
+    if (!who || (who.headId && !who.headId.startsWith('ict_')) || !this.heads?.cutReady) return true; const app = generateAppearance(who.seed);
     if (pedSheet(app.hair, app.sex < 0.5) || SHELL_STYLES.has(app.hair.style) || !cutFor('', app) || this.heads.cutReady(app)) return true; // (pedSheet: hair grown on the spot, nothing to fetch)
     const t = performance.now(); st.cutSince ??= t; return t - st.cutSince > 6000;
   }
@@ -841,15 +843,17 @@ export class CrowdRenderer {
     if (!this.heads) { post(null); return; }
     const used = new Set<string>(roomRole(a.archetype) || this.adultPlace(a) ? [...YOUNG_HEADS, ...SMOOTH_HEADS] : YOUNG_HEADS);
     for (const s of this.agents.values()) if (s.headId && (s.near || s.pending)) used.add(s.headId);
-    const id = who ? who.headId : this.heads.pick(generateAppearance(seed), used);
+    const id = who?.headId ?? this.heads.always(generateAppearance(seed), roomRole(a.archetype) || this.adultPlace(a) ? [...YOUNG_HEADS, ...SMOOTH_HEADS] : YOUNG_HEADS, used);
     st.headId = id;
-    if (!id) { post(null); return; }
-    this.heads.load(id).then(post, () => { st.headId = null; post(null); });
+    // no head yet (its hair is on the way, or the file did not come): their far body goes on being drawn, and they are asked for again
+    const wait = (ms: number) => { if (st.req !== req) return; st.headId = null; st.pending = false; st.retryAt = performance.now() + ms; };
+    if (!id) { wait(500); return; }
+    this.heads.load(id).then(post, () => wait(2000));
   }
 
   private reqNo = 0;
   private embody(m: any, head: HeadAsset | null, lod: number): Character {
-    return new Character(this.body, this.lib, { seed: m.appearance.seed, overrides: head ? { rbHead: head, headTint: tintFor(head, m.appearance.skin.tone) } : undefined }, { lod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined, deferBuild: true });
+    return new Character(this.body, this.lib, { seed: m.appearance.seed, overrides: head ? { rbHead: head, headTint: fitTint(head, m.appearance.skin.tone) } : undefined }, { lod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined, deferBuild: true });
   }
   /** near bodies under way: assembled by the worker, put together here a few ms a frame. In one go each was one long frame, a third of all the work at Times Square (perf, 31 Dec).
    *  Until theirs is whole a person stays the body they were. ?nearwhole */
@@ -1155,6 +1159,8 @@ export class CrowdRenderer {
           const own = !g1 && st.atTable && a.sitting?.table !== undefined, up = own && (this.clock * 0.11 + st.phase * 7) % 1 > 0.72, side = (((st.phase * 97) | 0) % 2 ? 0.45 : -0.45);
           if (own) st.near.lookAt(up ? GAZE.set(a.x + Math.sin(facing + side) * 3, a.sitting!.top + 0.72, a.z + Math.cos(facing + side) * 3) : GAZE.set(a.x + Math.sin(facing) * 0.42, a.sitting!.table!, a.z + Math.cos(facing) * 0.42));
           else if (g1) st.near.lookAt(GAZE.set(a.x + Math.sin(facing + g1) * 4, a.y + T.height * 0.93, a.z + Math.cos(facing + g1) * 4)); else if (g0 || st.ate) st.near.lookAt(null); st.ate = own;
+          // a living face on whoever is near enough to look at (lids, blinks, the eyes' small jumps, a look of their own): without it they walked by as masks
+          if (LIVE_FACES) { const at = this.q.near < 5 ? 5 : 8; if (d < at && !st.near.faceRig) st.near.setFace(NO_LINES); st.near.faceStill = d > at + 1; }
           if (visible) { const tn = performance.now(); st.near.update(dt); nearMs += performance.now() - tn; if (this.batch) this.serve(a); if (a.umbrella && st.nearAction === 'umbrella' && this.batch) { const h = st.near.jointWorld('hand_r'), m = st.near.jointWorld('middle_01_r'); this.umbrellaAt(a.id, h.x * 0.35 + m.x * 0.65, h.y * 0.35 + m.y * 0.65, h.z * 0.35 + m.z * 0.65); } }
           st.near.object.visible = visible;
           near++; if (visible) shown++;

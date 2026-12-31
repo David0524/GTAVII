@@ -13,6 +13,8 @@ import { HEROES } from '../../src/characters/heroes.ts';
 import { castBuild } from '../../src/characters/cast.ts';
 import { formatReady } from '../../src/characters/format.ts';
 import { JOINT_INDEX as JI } from '../../src/characters/rig.ts';
+// (every clip starts at a random moment: the same ones each run, others with --seed n)
+{ let r = +(process.argv[process.argv.indexOf('--seed') + 1] || 0) * 7919 + 74; if (!process.argv.includes('--seed')) r = 74; Math.random = () => { r = (r + 0x6d2b79f5) | 0; let t = Math.imul(r ^ (r >>> 15), 1 | r); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as any;
 await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };

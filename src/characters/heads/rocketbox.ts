@@ -8,7 +8,7 @@
  * One draw per head (face skin and hair/lash cards share one material), so a character is
  * 2 draws: main (body, clothes) + head.
  */
-import { own, ownTexture, type Look } from '../render/perObject';
+import { own, ownTexture, smoothPixel, type Look } from '../render/perObject';
 import { releaseAfterUpload } from '../render/releaseTexture';
 import { fastTangentsSteps } from '../render/tangents';
 import { SLICE_MS, runToEnd } from '../slice';
@@ -27,7 +27,7 @@ export interface HeadTag { sex: 0 | 1; age: [number, number]; anc: [number, numb
 export interface HeadIndexEntry { id: string; source: string; bytes: number; tag: HeadTag | null; skinRGB: number[]; lead: string | null; ownHair?: boolean; /** maps also shipped as KTX2 (tools/characters/ktx2.ts) */ ktx2?: string[]; /** lighter LOD of another head: textures are that head's */ tex?: string; lodOf?: string; /** maps shipped as KTX2 quality tiers (<tex>_<m>.{512,1024,2048}.ktx2 + .json, tools/characters/head-ktx2.ts) */ tiers?: string[] }
 export interface HeadAsset {
   id: string;
-  meta: { bbox: { min: number[]; max: number[] }; skinIdx: number; cardIdx: number; skinRGB: number[]; neckRGB: number[]; neckMinY: number; neckRing?: number[]; face?: { browZ: number; hx: number; zmin: number; zmax: number; /** crown to chin (m, head space): pool heads only, for fitHead's size */ tall?: number }; landmarks: Record<string, number[]>; tag: HeadTag | null; lead: string | null };
+  meta: { bbox: { min: number[]; max: number[] }; skinIdx: number; cardIdx: number; skinRGB: number[]; neckRGB: number[]; neckMinY: number; neckRing?: number[]; face?: { /** where the arms of glasses run, right and left: head-space points from beside the eye to the top of the ear */ arms?: number[][][]; browZ: number; hx: number; zmin: number; zmax: number; /** crown to chin (m, head space): pool heads only, for fitHead's size */ tall?: number }; landmarks: Record<string, number[]>; tag: HeadTag | null; lead: string | null };
   pos: Float32Array; nrm: Float32Array; uv: Float32Array; sj: Uint16Array; sw: Float32Array; kind: Float32Array; idx: Uint16Array | Uint32Array;
   /** ICT heads: per-vertex scalp-hair weight (0..255) for the runtime coil shells. */
   hair?: Uint8Array;
@@ -123,7 +123,14 @@ export class HeadLibrary {
    * being given a face that doesn't fit); tone close enough that a ≤ 25% tint matches it.
    */
   /** loose: wider gates (a cast member's fallback: a pool face a little off in age or tone beats our generated head) */
-  pick(app: Appearance, exclude: Set<string>, loose = false): string | null {
+  /** A head for anybody: a fair match, a loose one, else the nearest of the same sex and age group (its colour drawn further to the body's: fitTint). Null only while
+   *  the hair for it is on its way, or with no library: then wait, or draw the far body; the generated head is nobody's face any more (oversight, 31 Dec).
+   *  exclude: never these; others: rather not these (somebody near wears one) */
+  always(app: Appearance, exclude: Iterable<string>, others: Iterable<string> = []): string | null {
+    const no = new Set(exclude), all = new Set([...no, ...others]);
+    return this.pick(app, all) ?? this.pick(app, no) ?? this.pick(app, no, true) ?? this.pick(app, no, 'nearest');
+  }
+  pick(app: Appearance, exclude: Set<string>, loose: boolean | 'nearest' = false): string | null {
     const sex = app.sex >= 0.5 ? 1 : 0;
     const m = app.body.macro as unknown as { african: number; asian: number; caucasian: number };
     const s = m.african + m.asian + m.caucasian || 1;
@@ -145,17 +152,22 @@ export class HeadLibrary {
       const toneRatio = Math.max(...[0, 1, 2].map((i) => Math.abs(Math.log((tone[i] + 0.01) / (hl[i] + 0.01)))));
       // gate on what the player will see: the head's skin after the clamped tint vs the body's
       // tone, in CIELAB (an RGB ratio let hue/chroma breaks through on darker heads)
-      const tint = tintFor(h, app.skin.tone), tinted = hl.map((c, i) => c * tint[i]);
+      const tint = loose === 'nearest' ? fitTint(h, app.skin.tone) : tintFor(h, app.skin.tone), tinted = hl.map((c, i) => c * tint[i]);
       const dE = labDist(tinted, tone);
-      if (ancGap > (loose ? 0.8 : 0.6) || dE > (loose ? 12 : 7) || ageGap > (loose ? 25 : 15)) continue;
+      if (loose === 'nearest' ? ageGap > 25 : ancGap > (loose ? 0.8 : 0.6) || dE > (loose ? 12 : 7) || ageGap > (loose ? 25 : 15)) continue;
       const hairGap = cut || hairCat(app.hair.style) === t.hair ? 0 : 0.3;
-      const score = ancGap * 2 + toneRatio * 2 + ageGap / 10 + hairGap;
+      const score = ancGap * 2 + toneRatio * 2 + ageGap / 10 + hairGap + (loose === 'nearest' ? dE / 1.5 : 0);
       if (score < bestScore) { bestScore = score; best = h.id; }
     }
     return best;
   }
 }
 
+/** tintFor, and past its limits where a head was taken as the nearest one: the face must have the body's colour */
+export function fitTint(h: HeadAsset | HeadIndexEntry, targetHex: string): [number, number, number] {
+  const t = tintFor(h, targetHex), src = ('meta' in h ? h.meta.skinRGB : h.skinRGB).map(toLin), dst = hexRGB(targetHex).map(toLin);
+  return labDist(src.map((c, i) => c * t[i]), dst) > 7 ? tintFor(h, targetHex, 0.35, 2.6) : t;
+}
 /** hairstyles the scalp-shell hair (scalpHair.ts) can show */
 export const SHELL_STYLES = new Set(['afro', 'afroShort', 'buzz', 'bald']);
 const hexRGB = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -246,6 +258,7 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
   const [color, normal, opacity] = await Promise.all([load(`${tex}_c.webp`, true), load(`${tex}_n.webp`, false), meta.cardIdx > 0 ? load(`${tex}_o.webp`, true).catch(() => null) : Promise.resolve(null)]); // a missing card map (Nick ships none) must not take down the head
   if (SKIN_AS_IS[id] && !(typeof location !== 'undefined' && location.search.includes('sheettone'))) meta.skinRGB = SKIN_AS_IS[id];
   meta.face = faceOf(pos, kind, meta.landmarks);
+  if (meta.face) meta.face.arms = armsOf(pos, kind, meta.landmarks);
   if (!meta.lead) { // (the leads and the cast's own heads are sized by their sheets: body.head)
     const L = meta.landmarks.LEye, R = meta.landmarks.REye, ey = (L[1] + R[1]) / 2, ez = (L[2] + R[2]) / 2, cx = (L[0] + R[0]) / 2; let top = -Infinity, chin = Infinity;
     for (let v = 0; v < n; v++) { if (kind[v]) continue; const y = pos[v * 3 + 1]; if (y > top) top = y; if (Math.abs(pos[v * 3] - cx) < 0.012 && pos[v * 3 + 2] > ez - 0.012 && y > ey - 0.17 && y < chin) chin = y; }
@@ -255,6 +268,17 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
   const asset: HeadAsset = { id, meta, pos, nrm, uv: uvs, sj, sw, kind, idx: B('idx'), color, normal, opacity, bytes: buf.byteLength, hair: c.blobs.get('hair') as Uint8Array | undefined, brow: c.blobs.get('brow') as Uint8Array | undefined };
   owned.add(asset);
   return asset;
+}
+
+/** The arms of glasses lie on the head's own temples (they ran straight to a guess and sank into the skin half way: Marjorie, cast board of 30 December). */
+function armsOf(pos: Float32Array, kind: ArrayLike<number>, lm: Record<string, number[]>): number[][][] | undefined {
+  const L = lm.LEye, R = lm.REye; if (!L || !R) return undefined; const mx = (L[0] + R[0]) / 2, ey = (L[1] + R[1]) / 2, ez = (L[2] + R[2]) / 2, STEP = 0.01, N = 11;
+  return [1, -1].map((s) => {
+    const hi = new Float32Array(N), lo = new Float32Array(N); // widest skin by depth: just over the ear, and across its top
+    for (let v = 0; v < pos.length / 3; v++) { if (kind[v]) continue; const x = (pos[v * 3] - mx) * s, y = pos[v * 3 + 1] - ey, i = Math.round((ez - pos[v * 3 + 2]) / STEP); if (x <= 0 || i < 0 || i >= N) continue; if (Math.abs(y - 0.012) < 0.007) hi[i] = Math.max(hi[i], x); if (Math.abs(y) < 0.008) lo[i] = Math.max(lo[i], x); }
+    let ear = 7; for (let i = 5; i < N; i++) if (hi[i] && lo[i] > hi[i] + 0.005) { ear = i; break; }
+    const out: number[][] = []; let w = 0; for (let i = 2; i <= ear + 1 && i < N; i++) { if (!hi[i]) continue; w = Math.max(w, Math.min(hi[i], (hi[i - 1] || hi[i]) + 0.008)); out.push([mx + s * (w + 0.0022), ey + 0.01, ez - i * STEP]); } return out;
+  });
 }
 
 const RING = 16;
@@ -388,7 +412,7 @@ const ICT_TRIM = typeof location !== 'undefined' && location.search.includes('ic
 const EDGE_DITHER = !(typeof location !== 'undefined' && location.search.includes('edgeblend')); // ?edgeblend: alpha blending (no visible fade with the skin material yet)
 /** hair weight from which a head's painted crop is covered with plain skin (0: from its first trace, a finger's breadth down a real forehead, which went smooth). ?bare0 */
 const BARE_FROM = typeof location !== 'undefined' && location.search.includes('bare0') ? 0 : 0.3;
-const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('edgefade=') ? +new URLSearchParams(location.search).get('edgefade')! : 8) / 1000; // 8 mm: at 4 the dither's band read as a speckled necklace (Odessa, board 113); 12 read best but took Mei-lin's open seam ΔE from 8.4 to 10.2 (8 mm: 8.96)
+const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('edgefade=') ? +new URLSearchParams(location.search).get('edgefade')! : 6) / 1000; // 8 mm: at 4 the dither's band read as a speckled necklace (Odessa, board 113); 12 read best but took Mei-lin's open seam ΔE from 8.4 to 10.2 (8 mm: 8.96)
 const NAPE_OUT = (typeof location !== 'undefined' && location.search.includes('napeout=') ? +new URLSearchParams(location.search).get('napeout')! : 6) / 1000;
 const NECK_DROP = (typeof location !== 'undefined' && location.search.includes('neckdrop=') ? +new URLSearchParams(location.search).get('neckdrop')! : 10) / 1000;
 const DROP_W = (typeof location !== 'undefined' && location.search.includes('dropw=') ? +new URLSearchParams(location.search).get('dropw')! : 14) / 1000;
@@ -418,7 +442,7 @@ export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Par
   const z = (v: number) => fit.map(0, 0, v)[2];
   // the head's own eyes (glasses sit on them: placed on our hidden head's eyes they rode low on Carmen's face, board 84)
   const lm = h.meta.landmarks, eye = (k: string) => (lm?.[k] ? fit.map(lm[k][0], lm[k][1], lm[k][2]) as [number, number, number] : undefined);
-  return { browZ: z(f.browZ), hx: f.hx * fit.s, hz: ((f.zmax - f.zmin) / 2) * fit.s, cz: z((f.zmax + f.zmin) / 2), eyeL: eye('LEye'), eyeR: eye('REye') };
+  return { browZ: z(f.browZ), hx: f.hx * fit.s, hz: ((f.zmax - f.zmin) / 2) * fit.s, cz: z((f.zmax + f.zmin) / 2), eyeL: eye('LEye'), eyeR: eye('REye'), arms: f.arms?.map((a) => a.map((p) => fit.map(p[0], p[1], p[2]) as [number, number, number])) };
 }
 export type HeadFace = NonNullable<ReturnType<typeof headFaceExtents>>;
 
@@ -748,7 +772,8 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   // (off by default since the level neck top: our neck now runs continuous, matched in colour and normal, under the head's
   // edge, and the dither's stipple read as a pale grainy line under the jaw at 50 mm (oversight on board 149: Carl, Augie,
   // Bernard, Sam, Ricky, Gordon, Otto) where a plain edge reads as skin. ?edgedissolve: the dissolve; ?noedgefade: off)
-  const EDGE_DISSOLVE = typeof location !== 'undefined' && location.search.includes('edgedissolve');
+  // (31 Dec: on again. Blended now, not dithered, it is smooth; the plain edge showed its triangles' teeth on Delphine's neck in low sun. ?hardedge)
+  const EDGE_DISSOLVE = !(typeof location !== 'undefined' && location.search.includes('hardedge'));
   if ((h.meta as { packed?: boolean }).packed && o.neck && EDGE_DISSOLVE && !(typeof location !== 'undefined' && location.search.includes('noedgefade'))) {
     // from the head's own lowest skin point at each angle round the neck (48 bins; its front edge can sit well above the
     // ring: Mi-sook's open collar), dissolving over EDGE_FADE
@@ -828,7 +853,7 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
     }
   }
   const geo = new THREE.BufferGeometry(); if ((h.meta as { packed?: boolean }).packed) geo.userData.faceMoves = true;
-  // the lids' shadow on the eyeball (packed heads): dark under the upper lid's edge, a thin line over the lower one, deeper in the corners.
+  // the lids' shadow on the eyeball (packed heads): dark under the upper lid's edge, hardly any over the lower one, where the wet line lies, deeper in the corners.
   // Measured from each eye's own opening; without it the whites stood flat and bright. ?noeyeshade
   if ((h.meta as { packed?: boolean }).packed && lmA.LEye && lmA.REye && !(typeof location !== 'undefined' && location.search.includes('noeyeshade'))) for (const k of ['LEye', 'REye']) {
     const E = fit.map(lmA[k][0], lmA[k][1], lmA[k][2]), s = fit.s, B = 17, W = 0.017 * s, up = new Float32Array(B).fill(9), lo = new Float32Array(B).fill(-9);
@@ -840,8 +865,8 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
     const at = (a: Float32Array, x: number, none: number) => { const f = ((x / W + 1) / 2) * (B - 1), i = Math.max(0, Math.min(B - 2, Math.floor(f))), t = f - i, p = Math.abs(a[i]) > 1 ? none : a[i], q = Math.abs(a[i + 1]) > 1 ? none : a[i + 1]; return p * (1 - t) + q * t; };
     for (let v = 0; v < n; v++) {
       if (h.kind[v] || cell(v) !== 1) continue; const x = MP[v * 3] - E[0], y = MP[v * 3 + 1] - E[1]; if (Math.abs(x) > W || Math.abs(y) > 0.02 * s) continue;
-      const u = Math.max(0, at(up, x, 0.004 * s) - y) / (0.0032 * s), d = Math.max(0, y - at(lo, x, -0.004 * s)) / (0.0016 * s), c = Math.max(0, Math.abs(x) / (0.0135 * s) - 0.55) / 0.45;
-      hage[v] = Math.min(0.8, 0.74 * Math.exp(-u * u) + 0.3 * Math.exp(-d * d) + 0.32 * Math.min(1, c * c));
+      const u = Math.max(0, at(up, x, 0.004 * s) - y) / (0.0038 * s), d = Math.max(0, y - at(lo, x, -0.004 * s)) / (0.0016 * s), c = Math.max(0, Math.abs(x) / (0.0135 * s) - 0.4) / 0.6;
+      hage[v] = Math.min(0.8, 0.76 * Math.exp(-u * u) + 0.08 * Math.exp(-d * d) + 0.55 * Math.min(1, c * c));
     }
   }
   geo.setAttribute('hage', new THREE.BufferAttribute(hage, 1));
@@ -884,7 +909,8 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   const bare = !!((o.bareScalp || o.roots) && h.hair && (h.meta as { packed?: boolean }).packed);
   // the painted area is the baked hair weight; two rings wider, so its hard edge is covered too
   if (bare) { let w = Float32Array.from(h.hair!, (x) => (x > BARE_FROM ? 1 : 0)); for (let it = 0; it < (o.roots ? 0 : 1); it++) { const q = Float32Array.from(w); for (let i = 0; i < h.meta.skinIdx; i += 3) { const k = Math.max(w[h.idx[i]], w[h.idx[i + 1]], w[h.idx[i + 2]]); for (let e = 0; e < 3; e++) q[h.idx[i + e]] = Math.max(q[h.idx[i + e]], k); } w = q; if (it === 0) yield; } geo.setAttribute('hbare', new THREE.BufferAttribute(w, 1)); }
-  const lk = headLook(h, o.tint ?? [1, 1, 1], bt as [number, number, number] | null, o.roots, o.jaw), m = new THREE.SkinnedMesh(geo, headMaterial(h, !!bt, (lk.far as number) > 0.01, bare)); m.userData.look = lk; m.userData.maps = { get c() { return h.color; }, n: h.normal, get o() { return h.opacity ?? h.color; } }; // (read as they are now: a film puts a larger colour map under a face on screen, setHeadColour)
+  else if ((h.meta as { packed?: boolean }).packed) geo.setAttribute('hbare', new THREE.BufferAttribute(new Float32Array(geo.getAttribute('position').count), 1)); // (none bare: one shader for both)
+  const lk = headLook(h, o.tint ?? [1, 1, 1], bt as [number, number, number] | null, o.roots, o.jaw), m = new THREE.SkinnedMesh(geo, headMaterial(h, !!bt, (lk.far as number) > 0.01)); m.userData.look = lk; m.userData.maps = { get c() { return h.color; }, n: h.normal, get o() { return h.opacity ?? opaque(); } }; // (read as they are now: a film puts a larger colour map under a face on screen, setHeadColour)
   m.bind(skeleton, bindMatrix);
   if (typeof location !== 'undefined' && location.search.includes('nohead')) m.visible = false; // debug: our neck alone
   m.frustumCulled = false; m.castShadow = !(typeof location !== 'undefined' && location.search.includes('hshadow0'));
@@ -906,13 +932,15 @@ export function lashMesh(hm: THREE.SkinnedMesh, h: HeadAsset): THREE.SkinnedMesh
   g.setIndex(new THREE.BufferAttribute(h.idx.slice(h.meta.skinIdx), 1)); g.boundingSphere = hm.geometry.boundingSphere;
   // unlit and nearly black: hairs this thin are dark in any light, and lit they turned white under the baked light's fill. The cards' own
   // edges fade out (six strips lie close together in the map: a neighbour's roots drew an outline)
-  const t = texture(h.opacity, uv()), m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false }); m.fog = false;
+  const m = (LASHES ??= (() => {
+  const t = ownTexture('o', h.opacity!), m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false }); m.fog = false;
   // (and at the tips and the ends, by a pixel more than the card: an edge pixel reads past the card, where the map is solid skin, and
   // drew a hairline loop round each eye at three quarters)
   const sv: any = uv().y.sub(0.25).mul(4).sub(0.006).div(0.988).mul(6), su: any = uv().x.sub(0.75).mul(4).sub(0.006).div(0.988), pv: any = fwidth(sv).min(0.35), pu: any = fwidth(su).min(0.2), strip: any = fract(sv);
   const edge: any = smoothstep(pv.add(0.03), pv.add(0.16), strip).mul(smoothstep(float(0.985).sub(pv.mul(0.8)), float(0.84).sub(pv.mul(0.8)), strip)).mul(smoothstep(pu, pu.add(0.02), su)).mul(smoothstep(pu, pu.add(0.02), float(1).sub(su))).mul(step(0, sv)).mul(step(sv, 6));
   m.colorNode = t.rgb.mul(0.08); m.opacityNode = t.a.mul(1.25).min(0.95).mul(edge);
-  const r = new THREE.SkinnedMesh(g, m); r.name = 'lashes'; r.bind(hm.skeleton, hm.bindMatrix); r.frustumCulled = false; r.renderOrder = 1; return r;
+  return m; })()); // (one for every head: its picture comes from the mesh)
+  const r = new THREE.SkinnedMesh(g, m); r.name = 'lashes'; r.userData.maps = { o: h.opacity }; r.bind(hm.skeleton, hm.bindMatrix); r.frustumCulled = false; r.renderOrder = 1; return r;
 }
 
 /**
@@ -926,8 +954,9 @@ export function lashMesh(hm: THREE.SkinnedMesh, h: HeadAsset): THREE.SkinnedMesh
  * the eye fill and catchlight scale with it, so at night the eyes take the scene's light like the skin does (board 110:
  * a constant fill made every sclera a bright disc in the night row, on Odessa the only thing visible).
  */
+const NO_EYE_SKY = typeof location !== 'undefined' && location.search.includes('noeyesky');
 export { eyeLight } from '../render/skinLighting';
-import { eyeLight } from '../render/skinLighting';
+import { eyeLight, eyeSky, eyeSkyOn } from '../render/skinLighting';
 const hemiOf = new WeakMap<THREE.Object3D, THREE.HemisphereLight[]>();
 let eyeLightFrame = -1;
 export function updateEyeLight(scene: THREE.Object3D, frame: number) {
@@ -938,14 +967,22 @@ export function updateEyeLight(scene: THREE.Object3D, frame: number) {
   eyeLight.value = hs.length ? Math.min(1, f / 1.0) : 1;
 }
 /** Sclera albedo cap (linear luminance): ~0.62 sRGB, a real sclera's 0.55-0.65; the ICT texels were 0.9+ */
-const SCLERA_MAX = 0.34;
+const SCLERA_MAX = 0.44;
 
 /** Skin and cards in one material: the per-vertex kind picks the texture set. */
 const sm01 = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const chins = new WeakMap<HeadAsset, number>();
+/** how far under the eyes a head's chin ends (head units, m), measured on it: 100 to 150 mm, a heavy man's lowest. It was 110 for all, so half the
+ *  men wore the jaw's shade, the end of their beard and the cords of the neck across the chin itself */
+export function chinDrop(h: HeadAsset): number {
+  let d = chins.get(h); if (d !== undefined) return d; const L = h.meta.landmarks, ey = (L.LEye[1] + L.REye[1]) / 2, ez = (L.LEye[2] + L.REye[2]) / 2, mx = (L.LEye[0] + L.REye[0]) / 2; let y = ey - 0.09;
+  for (let v = 0; v < h.pos.length / 3; v++) if (!h.kind[v] && Math.abs(h.pos[v * 3] - mx) < 0.012 && h.pos[v * 3 + 2] > ez - 0.012 && h.pos[v * 3 + 1] < y) y = h.pos[v * 3 + 1];
+  chins.set(h, (d = ey - Math.max(y, h.meta.neckMinY + 0.01))); return d;
+}
 /** how much light a jaw leaves on the neck under it (1 = all): most just below it, in front, gone a hand's breadth lower. The neck stood as bright
  *  as the chin, which no neck does; measured openness covers the head alone (Nick, board 1). ?nojaw */
 export const NO_JAW = typeof location !== 'undefined' && location.search.includes('nojaw');
-export function jawShade(j: readonly number[], y: number, z: number): number { const d = j[0] - y; return 1 - j[3] * sm01(-0.012, 0.006, d) * Math.exp(-Math.max(0, d - 0.012) / 0.05) * (0.45 + 0.55 * sm01(-0.03, 0.03, z - j[1])) * (1 - sm01(-0.045, -0.02, z - j[2])); }
+export function jawShade(j: readonly number[], y: number, z: number): number { const d = j[0] - y; return 1 - j[3] * sm01(-0.02, 0.014, d) * Math.exp(-Math.max(0, d - 0.012) / 0.05) * (0.45 + 0.55 * sm01(-0.03, 0.03, z - j[1])) * (1 - sm01(-0.045, -0.02, z - j[2])); }
 /** a shaved beard's shade goes on down the throat, gone at the Adam's apple: what is taken from the skin's red, green and blue */
 const BEARD_TAKES = [0.27, 0.2, 0.13] as const;
 export function beardShade(j: readonly number[], y: number): [number, number, number] { const w = (j[4] ?? 0) * (1 - sm01(0.035, 0.08, j[0] - y)); return BEARD_TAKES.map((k) => 1 - k * w) as [number, number, number]; }
@@ -964,13 +1001,17 @@ export function setHeadColour(h: HeadAsset, t: THREE.Texture) {
   requestAnimationFrame(() => requestAnimationFrame(() => old.dispose())); // (a frame may be on its way with the old one)
 }
 const HEAD_MATS = new Map<string, SkinNodeMaterial>();
+let LASHES: THREE.MeshBasicNodeMaterial | null = null;
+let WHITE: THREE.DataTexture | null = null;
+/** what a head without cards has in their place; sampled like the real ones (warmPicture below) */
+const opaque = () => (WHITE ??= smoothPixel([255, 255, 255, 255]));
 /** one for all heads of a kind (common, or photographed; with cards or without): each mesh brings its pictures and its person (userData). onBody: its bottom edge takes our neck's tone; spread: a pale photo on deep skin */
-export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'opacity'>, onBody: boolean, spread: boolean, bare = false) {
-  const key = `${(h.meta as { packed?: boolean }).packed ? 'p' : 'r'}${h.opacity ? 1 : 0}${onBody ? 1 : 0}${spread ? 1 : 0}${bare ? 1 : 0}`, had = HEAD_MATS.get(key); if (had) return had;
+export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'opacity'>, onBody: boolean, spread: boolean) {
+  const key = `${(h.meta as { packed?: boolean }).packed ? 'p' : 'r'}${onBody ? 1 : 0}${spread ? 1 : 0}`, had = HEAD_MATS.get(key); if (had) return had;
   const m = new SkinNodeMaterial({ side: typeof location !== 'undefined' && location.search.includes('rbfront') ? THREE.FrontSide : THREE.DoubleSide, roughness: 0.5 });
   // ICT heads pack roughness (r), cavity (g) and skin weight (b) into the card texture's RGB on
   // the non-card texels (stored sRGB-encoded so the sampled linear value is the datum)
-  const packed = !!(h.meta as { packed?: boolean }).packed;
+  const packed = !!(h.meta as { packed?: boolean }).packed, bare = packed; // (a head without a bare scalp has hbare 0, one without cards an opaque picture: their own shaders cost 160,000 characters each to compile)
   // kind, neck fade, bottom edge, age folds: one value passed to the pixels, not four (WebGPU gives 16 in all; with the bare scalp's there were 17)
   const HV: any = varying(vec4(attribute('hkind', 'float'), attribute('hfade', 'float'), attribute('hedge', 'float'), attribute('hage', 'float')));
   const kind = HV.x;
@@ -979,14 +1020,14 @@ export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'o
   // dome as the view turns (eye texels: packed roughness < 0.1; the eye atlas cell is centred at
   // (0.125, 0.375) with the iris inside a radius of ~0.031)
   const packedH = !!(h.meta as { packed?: boolean }).packed;
-  const irisW = packedH ? ownTexture('o', h.opacity ?? h.color).r.lessThan(0.1).select(smoothstep(0.042, 0.035, uv().distance(vec2(0.125, 0.375))), float(0)) : float(0);
+  const irisW = packedH ? ownTexture('o', h.opacity ?? opaque()).r.lessThan(0.1).select(smoothstep(0.042, 0.035, uv().distance(vec2(0.125, 0.375))), float(0)) : float(0);
   const uvC: any = packedH ? (mix as any)(uv(), parallaxUV(uv(), float(0.011)), irisW) : uv();
   const farU = own('far', 0), skinU = own('skin', new THREE.Vector3(0.45, 0.3, 0.22));
   const tc0 = ownTexture('c', h.color, uvC), tn = ownTexture('n', h.normal);
   // bare scalp: the head's own mean skin tone, mottled like the rest of it, where the crop was painted
   const bareW: any = bare ? smoothstep(0.15, 0.85, attribute('hbare', 'float')).mul(float(1).sub(step(0.5, HV.x))) : float(0);
   const tc: any = bare ? vec4(mix(tc0.rgb, own('scalp', new THREE.Vector3(0.45, 0.3, 0.22)).mul(mx_noise_float(positionGeometry.mul(60)).mul(0.07).add(mx_noise_float(positionGeometry.mul(420)).mul(0.05)).add(1)), bareW), tc0.a) : tc0;
-  const to = ownTexture('o', h.opacity ?? h.color);
+  const to = ownTexture('o', h.opacity ?? opaque());
   const tintU = own('tint', new THREE.Color(1, 1, 1)), neckU = own('neck', new THREE.Vector3());
   const fadeW = HV.y.mul(onBody ? 1 : 0);
   // keep the texture's fine detail (luminance ratio) while the colour moves to the body tone
@@ -1014,9 +1055,10 @@ export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'o
   const deepC: any = CARVED ? cavity : mix(cavity, float(1), smoothstep(0.28, 0.72, cavity).mul(0.8));
   if (packed && !CARVED) (m as any).aoNode = isCard.select(float(1), mix(cavity.div(deepC.max(0.05)).pow(1.7), float(1), fadeW));
   // (the head's own strip of neck: the same shade as on the body's, jawShade)
-  const jU: any = own('jaw', new THREE.Vector3()), jK: any = own('jawK', 0), pg: any = positionGeometry, jd: any = jU.x.sub(pg.y), jawN: any = packed ? float(1).sub(jK.mul(smoothstep(-0.012, 0.006, jd)).mul(jd.sub(0.012).max(0).div(-0.05).exp()).mul(smoothstep(-0.03, 0.03, pg.z.sub(jU.y)).mul(0.55).add(0.45)).mul(float(1).sub(smoothstep(-0.045, -0.02, pg.z.sub(jU.z))))) : float(1);
+  const jU: any = own('jaw', new THREE.Vector3()), jK: any = own('jawK', 0), pg: any = positionGeometry, jd: any = jU.x.sub(pg.y), jawN: any = packed ? float(1).sub(jK.mul(smoothstep(-0.02, 0.014, jd)).mul(jd.sub(0.012).max(0).div(-0.05).exp()).mul(smoothstep(-0.03, 0.03, pg.z.sub(jU.y)).mul(0.55).add(0.45)).mul(float(1).sub(smoothstep(-0.045, -0.02, pg.z.sub(jU.z))))) : float(1);
+  if (packed && onBody) m.facetGuard = fadeW; // (the strip as the body it lies on, so no step where they meet)
   const beardW: any = packed ? own('beard', 0).mul(float(1).sub(smoothstep(0.035, 0.08, jd))) : float(0), hairs: any = packed ? smoothstep(0.05, 0.5, mx_noise_float(pg.mul(1500))).mul(smoothstep(0.0011, 0.0004, fwidth(pg).length())) : float(0); // (cut hairs, a point each, gone before they are smaller than a pixel)
-  const beardN: any = packed ? vec3(1).sub(vec3(...BEARD_TAKES).mul(beardW).mul(hairs.mul(1.6).add(0.8))).max(0.2) : vec3(1); // (on the strip that has the body's tone; above it the map has the beard)
+  const beardN: any = packed ? vec3(1).sub(vec3(...BEARD_TAKES).mul(beardW).mul(hairs.mul(0.8).add(0.85))).max(0.2) : vec3(1); // (on the strip that has the body's tone; above it the map has the beard)
   m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(deepC), hairC, hairM), seamC.mul(beardN), fadeW).mul(jawN));
   // ?ictdbg=eye: the ICT eye texels in magenta (are the eyeballs drawn, and where)
   if (typeof location !== 'undefined' && location.search.includes('ictdbg=eye') && packed) m.colorNode = mix(m.colorNode as any, vec3(1, 0, 1), smoothstep(0.12, 0.08, to.r));
@@ -1053,12 +1095,12 @@ export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'o
   // packed heads' bottom edge: a screen-space dithered dissolve (hash threshold), so it works without MSAA (alpha-to-
   // coverage alone cut hard at the alpha test in software and non-MSAA paths). Only headMesh builds packed heads (hedge).
   const dith = fract(sin(dot(screenCoordinate.xy, vec2(12.9898, 78.233))).mul(43758.5453));
-  m.opacityNode = isCard.select(h.opacity ? to.a : float(1), packed ? (EDGE_DITHER ? step(dith, smoothstep(0, 1, HV.z)) : smoothstep(0, 1, HV.z)) : float(1));
+  m.opacityNode = isCard.select(to.a, packed ? (EDGE_DITHER ? step(dith, smoothstep(0, 1, HV.z)) : smoothstep(0, 1, HV.z)) : float(1));
   // the smooth fade blends (the dither read as stubble over the darker neck under it): packed heads draw in the
   // transparent pass, still writing depth (one mesh: no sorting between its parts that matters at this fade)
   if (packed && !EDGE_DITHER) { m.transparent = true; m.depthWrite = true; }
   m.alphaTest = packed && !EDGE_DITHER ? 0.01 : 0.4;
-  m.alphaToCoverage = true;
+  m.alphaToCoverage = !(packed && !EDGE_DITHER); // (with it the blended edge broke into specks)
   m.normalNode = isCard.select(normalView, normalMap(tn));
   // the neck (the 6.5 cm fade band above the seam) is matte: lit at 0.5 the nape under the hairline glowed (Teddy at 85 mm)
   // packed heads' seam band: the ICT roughness (glossier than our neck's 0.64) moves to our skin's along the same fade as the
@@ -1084,7 +1126,9 @@ export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'o
     const R = reflect(positionViewDirection.negate(), normalView), L = vec3(-0.3, 0.42, 1).normalize();
     // the window or sky each wet eye mirrors, broad and soft like the photo heads' (a pinpoint alone read as glass), where the light really is
     const Lc = catchDir, tx = vec3(Lc.z, 0, Lc.x.negate()).normalize(), ty = Lc.cross(tx), off = R.sub(Lc.mul(dot(R, Lc))), wu = dot(off, tx).div(catchSize.x.mul(1.5)), wv = dot(off, ty).div(catchSize.y.mul(1.7));
-    m.eyeCatchNode = isCard.select(float(0), float(1).sub(smoothstep(0.55, 1.1, wu.mul(wu).mul(wu).mul(wu).add(wv.mul(wv).mul(wv).mul(wv)).sqrt())).mul(step(0, dot(R, Lc))).mul(eyeP).mul(1.6));
+    // the sky's strip above the houses: wide and soft, brightest at its top, cut off below by the roofs
+    const sx = R.x.div(eyeSky.y), sy = R.y.sub(eyeSky.x).div(eyeSky.z), skyW: any = float(1).sub(smoothstep(0.5, 1, sx.mul(sx))).mul(float(1).sub(smoothstep(0.35, 1, sy.mul(sy)))).mul(step(0, R.z)).mul(eyeSky.w).mul(eyeSkyOn);
+    m.eyeCatchNode = isCard.select(float(0), float(1).sub(smoothstep(0.55, 1.1, wu.mul(wu).mul(wu).mul(wu).add(wv.mul(wv).mul(wv).mul(wv)).sqrt())).mul(step(0, dot(R, Lc))).mul(1.6).add(NO_EYE_SKY ? float(0) : skyW).mul(eyeP));
     const glint = pow(max(dot(R, L), float(0)), float(120)).mul(0.9).add(pow(max(dot(R, L), float(0)), float(12)).mul(0.04));
     // and an eye fill: a floor of light on the eye (≈0.1 of its albedo), what a film eye light adds; nothing next to
     // daylight, but in a dim house the sclera no longer drops below the skin

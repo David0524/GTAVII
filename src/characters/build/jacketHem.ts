@@ -26,7 +26,7 @@ export function jacketClose(g: GarmentAsset, Q: Float32Array, J: Float32Array) {
     const c = at(v, CELL), near: [number, number][] = []; for (let a = -2; a <= 2; a++) for (let b = -1; b <= 1; b++) for (let e = -2; e <= 2; e++) for (const u of G.get([c[0] + a, c[1] + b, c[2] + e].join()) ?? []) near.push([(Q[u * 3] - Q[v * 3]) ** 2 + (Q[u * 3 + 1] - Q[v * 3 + 1]) ** 2 + (Q[u * 3 + 2] - Q[v * 3 + 2]) ** 2, u]);
     if (!near.length) continue; near.sort((p, q) => p[0] - q[0]); let t = 0, s = 0; const m = [0, 0, 0];
     for (const [d2, u] of near.slice(0, 6)) { const w = 1 / (d2 + 1e-4); t += w; for (let k = 0; k < 3; k++) { s += w * (Q[v * 3 + k] - Q[u * 3 + k]) * N[u * 3 + k]; m[k] += w * N[u * 3 + k]; } }
-    s /= t; const l = Math.hypot(m[0], m[1], m[2]) || 1, by = s > HI ? ((HI - s) * 0.7) / l : 0; D.set(v, m.map((x) => x * by)); put(H, at(v, WIDE).join(), v);
+    s /= t; const l = Math.hypot(m[0], m[1], m[2]) || 1, by = s > HI ? (((HI - s) * 0.7) / l) * (1 - st(0.045, 0.08, s) * st(0.3, 0.6, m[2] / l)) : 0; /* (a front that far off the legs hangs from a belly: drawn in, it tucked in under it and folded) */ D.set(v, m.map((x) => x * by)); put(H, at(v, WIDE).join(), v);
   }
   const out: [number, number[]][] = [];
   for (const v of D.keys()) {
@@ -77,6 +77,6 @@ export function trousersUnderJacket(g: GarmentAsset, Q: Float32Array, J: Float32
     if ((slot[v] !== 2 && slot[v] !== 4) || Q[v * 3 + 1] < hem || Q[v * 3 + 1] > hip + 0.25) continue; const l = Math.hypot(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]); if (l < 1e-9) continue; const d = [N[v * 3] / l, N[v * 3 + 1] / l, N[v * 3 + 2] / l], h = Math.hypot(d[0], d[2]) || 1, s = [d[2] / h, 0, -d[0] / h], p = [Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2]];
     if (!hit(p, d)) continue; under[v] = 1; if (hit([p[0], p[1] - 0.032, p[2]], d) && hit([p[0] + s[0] * 0.032, p[1], p[2] + s[2] * 0.032], d) && hit([p[0] - s[0] * 0.032, p[1], p[2] - s[2] * 0.032], d)) under[v] = 2;
   }
-  const o: number[] = []; for (let i = 0; i < idx.length; i += 3) if (!(under[idx[i]] && under[idx[i + 1]] && under[idx[i + 2]])) /* (a triangle with a corner outside stays: the margin) */ o.push(idx[i], idx[i + 1], idx[i + 2]);
+  const o: number[] = []; for (let i = 0; i < idx.length; i += 3) if (!(under[idx[i]] === 2 && under[idx[i + 1]] === 2 && under[idx[i + 2]] === 2)) /* (well under with all three corners: cut right up to the hem, the torn upper edge showed below Delphine's jacket) */ o.push(idx[i], idx[i + 1], idx[i + 2]);
   const out = o.length < idx.length ? Uint32Array.from(o) : null; cut.set(g, out); return out;
 }

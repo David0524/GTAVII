@@ -35,7 +35,7 @@ const PROFILE: [number, [number, number, number]][] = [
 ];
 export const SSS_SAMPLES = 11;
 /** kernel half-width on the skin (mm) */
-export const SSS_WIDTH_MM = 3;
+export const SSS_WIDTH_MM = 2.4;
 
 /** offsets (mm, ±, denser near 0) and per-channel weights, each channel summing to 1 */
 export function sssKernel(n = SSS_SAMPLES, range = SSS_WIDTH_MM) {
@@ -51,7 +51,10 @@ export function sssKernel(n = SSS_SAMPLES, range = SSS_WIDTH_MM) {
     w.push(c);
   }
   const sum = [0, 1, 2].map((k) => w.reduce((s, c) => s + c[k], 0));
-  return { offs, w: w.map((c) => c.map((x, k) => x / sum[k]) as [number, number, number]) };
+  // the measured profile alone, on a picture as contrasty as a sunlit street, drew a glowing red band at every shadow's edge: a few percent
+  // of the sun outweigh the shade, in red only. The three channels are drawn together, so the edge stays soft and warm, not red. ?redsss
+  const even = typeof location !== 'undefined' && location.search.includes('redsss') ? 0 : 0.62;
+  return { offs, w: w.map((c) => { const q = c.map((x, k) => x / sum[k]), m = (q[0] + q[1] + q[2]) / 3; return q.map((x) => x + (m - x) * even) as [number, number, number]; }) };
 }
 
 export const sssUniforms = {

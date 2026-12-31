@@ -26,7 +26,7 @@ export interface Layer {
   /** below this height over the eyes (mm) it hangs free, straight down, clear of the neck */ hang?: number;
   /** roots spread this far (mm) outside the hairline */ edge?: number;
   /** kept however far away the detail drops */ core?: boolean;
-  /** fine single hairs (the hairline): part cover instead of a cut-out edge */ soft?: boolean; /** half as strong: the haze */ faint?: boolean; /** thins toward the edge: lighter hairs nearer the skin */ rim?: boolean;
+  /** fine single hairs (the hairline): part cover instead of a cut-out edge */ soft?: boolean; /** half as strong: the haze */ faint?: boolean; /** thins toward the edge: lighter hairs nearer the skin */ rim?: boolean; /** patches of clipped hair in the skin (beard.ts stubble), `depth` their strength */ shade?: boolean;
 }
 export interface Style {
   line: Hairline; /** raises (+) or lowers the whole front, mm */ front?: number;
@@ -121,8 +121,8 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
         w = rg(L.w) * wide * mm * (L.soft ? 1 : (0.42 + 0.58 * smooth(6, 26, edge0)) * (L.stand ? 1 : clamp(len / 42, detail > 0.32 ? 0.3 : 0.7, 1))), tile = L.tiles[Math.floor(rnd() * L.tiles.length)], cr = rnd(), dep = rg(L.depth ?? [0.5, 1]);
       if (detail < 0.32 && !L.soft && !L.stand && rnd() > smooth(14, 36, len)) continue; // (clipped hair from a metre off is its tone: single short locks stood on it as chips)
       // the comb direction, turned a little for this card (a slow drift neighbours share, and its own)
-      const drift = (L.jit ?? 0.12) * (1.1 * field(d0, 7, 11) + 0.9 * (rnd() - 0.5) * 2), past = (L.past ?? 4) * (L.soft ? 1 : 0.25 + 1.1 * rnd()), stand = L.stand ?? 0, lie = (L.soft ? (st.capH ?? 0.9) + 0.25 : 0.3) + (L.base ? rg(L.base) * (st.vol?.(s) ?? 1) : 0) + sag; // (single hairs lie over the scalp's tone, root and all)
-      let p = sc.point(d0, lie * mm, L.over), sN = segs, step = (len / segs) * mm; const pts: V3[] = [p], nor: V3[] = [], tan: V3[] = []; let dir: V3 | null = null;
+      const stand0 = L.stand ?? 0, drift = (L.jit ?? 0.12) * (1.1 * field(d0, 7, 11) + 0.9 * (rnd() - 0.5) * 2), past = L.soft ? L.past ?? 4 : s.az > 122 && detail > 0.32 ? lerp(-11, L.past ?? 4, rnd() ** 0.7) /* (at the nape no two locks end at one height: level ends hung together in clumps) */ : detail > 0.32 && !stand0 && s.az < 80 ? lerp(-9, (L.past ?? 4) * 0.5, rnd() ** 1.6) /* (nor does a whole lock run along the front line: it was a painted stroke; the single hairs are the edge) */ : (L.past ?? 4) * (0.25 + 1.1 * rnd()), stand = L.stand ?? 0, lie = (L.soft ? (st.capH ?? 0.9) + 0.25 : 0.3) + (L.base ? rg(L.base) * (st.vol?.(s) ?? 1) : 0) + sag; // (single hairs lie over the scalp's tone, root and all)
+      let p = sc.point(d0, lie * mm, L.over), sN = segs, step = (len / segs) * mm; let ear = 0; const earMax = 5 + 9 * cr, pts: V3[] = [p], nor: V3[] = [], tan: V3[] = []; let dir: V3 | null = null;
       for (let i = 0; i < sN; i++) {
         const d = sc.dir(p), rHere = sc.r(d, L.over), q = spot(d), N = sc.normal(d, L.over); let f = st.flow(q, sc); f = norm(mad(f, N, -dot(f, N)));
         const c = Math.cos(drift), sn = Math.sin(drift), x = cross(N, f); f = norm([f[0] * c + x[0] * sn, f[1] * c + x[1] * sn, f[2] * c + x[2] * sn]);
@@ -141,7 +141,10 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
           // it ends where the haircut does
           if (sc.inside(dm) < -past && i >= 1) { sN = i; break; }
           // over the rim of an ear it bridges the step, as hair does, instead of folding down it
-          p = mad(sc.c, dm, clamp(sc.r(dm, L.over), rHere - step * 0.45, rHere + step * 0.6) + hh * mm);
+          // the ear: its folds are finer than the measured map, and a short lock led across them came through in black bits. It ends on the ear's
+          // upper edge, now shorter, now longer; what lies under the ear ends before it. (long hair, `hang`, falls clear of it)
+          const rr = sc.r(dm, L.over); if (L.hang === undefined && i >= 1 && sc.r(dm, true) - sc.r(dm) > 3.5 * mm) { ear += step / mm; if (!L.over || ear > earMax) { sN = i; break; } }
+          p = mad(sc.c, dm, clamp(rr, rHere - step * 0.45, rHere + step * 0.6) + hh * mm);
         }
         pts.push(p);
       }
@@ -151,14 +154,14 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
       // how a card meets the skin. Single hairs: 0.2 (strong) .. 0.4 (faint), weaker the nearer the edge. Locks: 0 .. 0.1, how far their roots
       // break up into single hairs (near the edge or a parting no lock starts whole)
       const ed = edge0, pt = st.part && d0[1] > 0 ? toPart(d0, st.part) : null, pm = pt ? lerp(99, Math.abs(pt.mm), pt.along) : 99;
-      const mark = L.soft ? 0.4 - 0.2 * (L.faint ? 0.45 : L.rim ? 0.14 + 0.86 * smooth(-3, 17, Math.min(ed, pm + 9)) : 1) : 0.1 * Math.max(smooth(30, 12, ed), smooth(14, 3, pm));
+      const mark = L.shade ? 0.47 : L.soft ? 0.4 - 0.2 * (L.faint ? 0.45 : L.rim ? 0.14 + 0.86 * smooth(-3, 17, Math.min(ed, pm + 9)) : 1) : 0.1 * Math.max(smooth(30, 12, ed), smooth(14, 3, pm));
       emit(L, pts, nor, d0, len, w, tile, dep, cr, mark);
       card++;
     }
   }
   // ---- cornrows: each a run of short locks crossing in from its two sides by turns, over a dark core as wide as the braid; bare scalp between
   if (st.rows && !speck) {
-    const R = st.rows, close = detail > 0.32, pitch = R.pitch * (close ? 1 : 2.2), half = Math.floor(82 / R.gap);
+    const R = st.rows, close = detail > 0.32, pitch = R.pitch * (detail > 0.6 ? 1 : close ? 1.35 : 2.2), half = Math.floor(82 / R.gap);
     for (let k = -half; k < half; k++) {
       const la = ((k + 0.5) * R.gap * Math.PI) / 180, line: V3[] = [], keepLine = (run: V3[]) => { if (run.length > line.length) { line.length = 0; line.push(...run); } }; let run: V3[] = [];
       if (performance.now() - t0 > slice) { yield; t0 = performance.now(); }

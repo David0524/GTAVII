@@ -12,8 +12,9 @@ import { BOXES, fillBoxes, placeAt, sampleBox, TEX, type Block, type BoxName } f
 import { sunTint, clearSkyFill } from '../../src/world/skyModel';
 import { sunVector } from '../../src/render/gi/sunKeys';
 import { sunPosition } from '../../src/world/Clock';
-import { heightAt, CURB_HEIGHT } from '../../src/shared/terrain';
-import { placeStreetLights, lampsOf } from '../../src/world/StreetLights';
+import { heightAt } from '../../src/shared/terrain';
+import { allLamps } from './lamps.mts';
+import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE } from '../../src/world/lampField'; // (the game's own reach: a bake with another one gives back light the lamps don't throw)
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const min = Number(arg('time', '12:00').slice(0, 2)) * 60 + Number(arg('time', '12:00').slice(3)), at = arg('at', '-10,1.6,0').split(';').map((p) => p.split(',').map(Number)), N = Number(arg('paths', '6000')), block = arg('block', 'madison');
 const file = (f: string) => { const b = fs.readFileSync(path.join(ROOT, 'public/data/gi', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
@@ -27,9 +28,9 @@ let s = 7; const rnd = () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^
 const normal = (f: number, d: number[]) => { const a = I3[f * 3] * 3, b = I3[f * 3 + 1] * 3, c = I3[f * 3 + 2] * 3, u = [0, 1, 2].map((k) => V[b + k] - V[a + k]), v = [0, 1, 2].map((k) => V[c + k] - V[a + k]); let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map((q) => q / l); return n[0] * d[0] + n[1] * d[1] + n[2] * d[2] > 0 ? n.map((q) => -q) : n; };
 const lit = (P: number[], n: number[]) => { const c = n[0] * L[0] + n[1] * L[1] + n[2] * L[2]; return c > 0 && tr.closest(P[0], P[1], P[2], L[0], L[1], L[2], 1e9, true) < 0 ? c : 0; };
 // after dark (--night): street lamps at the game's strength and lit shop windows; the lamps' own direct light is live in the game and counted on neither side
-const night = process.argv.includes('--night'), J = (f: string) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data', f), 'utf8'));
+const night = process.argv.includes('--night');
 const TINT = [[0.73, 0.87, 0.83], [1, 0.56, 0.2], [1, 0.72, 0.42]];
-const lamps = night ? [...lampsOf(placeStreetLights(J('streets.json'))), ...(J('parks.json').lamps as number[][]).map(([x, z]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 }))] : [];
+const lamps = night ? await allLamps() : [];
 const hidden = (P: number[], d: number[], l: number) => tr.closest(P[0], P[1], P[2], d[0], d[1], d[2], l, true) >= 0;
 // how far a window or sign is followed, squared: the rule in worker.mts
 const reach2 = glows.map((w) => { const A = 4 * Math.hypot(w.u[1] * w.v[2] - w.u[2] * w.v[1], w.u[2] * w.v[0] - w.u[0] * w.v[2], w.u[0] * w.v[1] - w.u[1] * w.v[0]); return Math.min(90, 15 * Math.max(1, Math.sqrt((A * Y(w.rgb)) / 3))) ** 2; });
@@ -37,8 +38,8 @@ const reach2 = glows.map((w) => { const A = 4 * Math.hypot(w.u[1] * w.v[2] - w.u
 function artificial(P: number[], n: number[], own: boolean): number[] {
   const E = [0, 0, 0];
   if (!own) for (const l of lamps) {
-    const v = [l.x - P[0], l.y - P[1], l.z - P[2]], d2 = Math.max(0.3, v[0] ** 2 + v[1] ** 2 + v[2] ** 2), park = l.kind === 2, R = park ? 10 : 20; if (d2 > R * R) continue; const d = Math.sqrt(d2), u = v.map((q) => q / d), c = n[0] * u[0] + n[1] * u[1] + n[2] * u[2]; if (c <= 0) continue;
-    const ct = Math.max(u[1], 0), D = park ? (0.5 + 0.5 * ct * ct) * 0.1 : (0.05 + 0.95 * ct * ct) * ramp(-0.08, 0.3, u[1]), h = Math.hypot(v[0], v[2]) || 1, A = 1 + ((-v[0] / h) * l.ax + (-v[2] / h) * l.az) * 0.6 * (1 - ct), W = (1 - (d / R) ** 4) ** 2; if (hidden(P, u, d - 0.45)) continue;
+    const v = [l.x - P[0], l.y - P[1], l.z - P[2]], d2 = Math.max(0.3, v[0] ** 2 + v[1] ** 2 + v[2] ** 2), park = l.kind === 2, R = park ? INCANDESCENT_RANGE : LAMP_RANGE; if (d2 > R * R) continue; const d = Math.sqrt(d2), u = v.map((q) => q / d), c = n[0] * u[0] + n[1] * u[1] + n[2] * u[2]; if (c <= 0) continue;
+    const ct = Math.max(u[1], 0), D = park ? (0.5 + 0.5 * ct * ct) * INCANDESCENT_GAIN : (0.05 + 0.95 * ct * ct) * ramp(-0.08, 0.3, u[1]), h = Math.hypot(v[0], v[2]) || 1, A = 1 + ((-v[0] / h) * l.ax + (-v[2] / h) * l.az) * 0.6 * (1 - ct), W = (1 - (d / R) ** 4) ** 2; if (hidden(P, u, d - 0.45)) continue;
     for (let k = 0; k < 3; k++) E[k] += (170 * TINT[l.kind][k] * D * A * c * W) / d2;
   }
   for (let i = 0; i < glows.length; i++) { const w = glows[i], R2 = reach2[i];

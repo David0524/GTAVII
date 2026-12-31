@@ -11,11 +11,11 @@ const REAR: Omit<PoseKey, 't'> = { ...SEAT, l: { at: [0.17, 0.24], up: 0.31, yaw
  * He stands behind the handle, clear of the door's swing (hinge 0.27 m ahead of the root and 0.62 out, door 1.05 m long), facing the car.
  */
 const DRIVER_IN: PoseKey[] = [
-  { t: 0, hips: [1.12, -0.005, -0.83], hipTurn: [0, -88, 0], chest: [2, 0, 0], head: [6, 6, 0], l: { at: [1.2, -0.7], yaw: -78 }, r: { at: [1.0, -0.93], yaw: -96 }, lh: 'hang', rh: 'hang' },
-  { t: 0.24, hips: [1.08, -0.025, -0.82], hipTurn: [3, -86, 0], chest: [8, -6, 2], head: [14, 8, 0], lh: { at: [0.73, 0.84, -0.66], elbow: [0.4, -0.9, 0.1] } },
-  { t: 0.36, l: { at: [1.2, -0.7], yaw: -78 }, lh: { at: [0.8, 0.85, -0.66], elbow: [0.4, -0.9, 0.1] } },
-  { t: 0.52, hips: [1.1, -0.02, -0.74], hipTurn: [2, -74, 0], chest: [4, 8, 0], head: [10, -4, 0], lh: { at: [1.16, 0.92, -0.5], elbow: [0.7, -0.7, -0.1] } },
-  { t: 0.62, l: { at: [1.0, -0.34], yaw: -34 }, r: { at: [1.0, -0.93], yaw: -96 }, rh: 'hang' },
+  { t: 0, hips: [1.04, -0.005, -0.7], hipTurn: [0, -88, 0], chest: [2, 0, 0], head: [6, 6, 0], l: { at: [1.12, -0.57], yaw: -78 }, r: { at: [0.92, -0.8], yaw: -96 }, lh: 'hang', rh: 'hang' },
+  { t: 0.24, hips: [1.0, -0.025, -0.68], hipTurn: [3, -86, 0], chest: [8, -6, 2], head: [14, 8, 0], lh: { at: [0.73, 0.84, -0.66], elbow: [0.4, -0.9, 0.1] } },
+  { t: 0.36, l: { at: [1.12, -0.57], yaw: -78 }, lh: { at: [0.8, 0.85, -0.66], elbow: [0.4, -0.9, 0.1] } },
+  { t: 0.52, hips: [1.05, -0.02, -0.62], hipTurn: [2, -74, 0], chest: [4, 8, 0], head: [10, -4, 0], lh: { at: [1.16, 0.92, -0.5], elbow: [0.7, -0.7, -0.1] } },
+  { t: 0.62, l: { at: [1.0, -0.34], yaw: -34 }, r: { at: [0.92, -0.8], yaw: -96 }, rh: 'hang' },
   { t: 0.76, hips: [0.93, -0.05, -0.5], hipTurn: [6, -44, 2], chest: [12, -6, 6], head: [14, -10, 4], lh: { at: [1.2, 1.06, -0.16], elbow: [0.7, -0.7, -0.2] } },
   { t: 1.04, hips: [0.56, -0.16, -0.38], hipTurn: [12, -16, 8], chest: [27, -8, 12], head: [18, -10, 8], r: { at: [0.06, 0.12], up: 0.35, yaw: -8 }, rh: { at: [0.06, 0.92, 0.12], elbow: [-0.6, -0.7, -0.4] } },
   { t: 1.18, l: { at: [1.0, -0.34], yaw: -30 }, lh: { at: [1.06, 1.05, -0.08], elbow: [0.7, -0.7, -0.2] } },
@@ -33,10 +33,10 @@ const DRIVER_OUT: PoseKey[] = [
   { t: 0.58, l: { at: [0.86, -0.26], yaw: 48 }, r: { at: [-0.12, 0.34], up: 0.31, yaw: 0, pitch: -16 } },
   { t: 0.74, hips: [0.44, -0.24, -0.33], hipTurn: [12, 40, -6], chest: [30, 6, -8], head: [6, 8, 0], lh: { at: [1.04, 1.02, -0.02], elbow: [0.6, -0.8, -0.3] }, rh: { at: [0.1, 0.76, -0.2], elbow: [-0.6, -0.6, -0.6] } },
   { t: 0.96, hips: [0.8, -0.07, -0.42], hipTurn: [6, 50, 0], chest: [16, 2, -2], head: [2, 4, 0], lh: { at: [1.2, 1.06, -0.1], elbow: [0.6, -0.8, -0.3] } },
-  { t: 1.06, l: { at: [0.86, -0.26], yaw: 48 }, r: { at: [0.94, -0.64], yaw: 50 } },
-  { t: 1.2, hips: [1.0, -0.02, -0.62], hipTurn: [2, 58, 0], chest: [4, -6, 0], head: [2, -10, 0], lh: { at: [1.3, 1.0, -0.3], elbow: [0.6, -0.8, -0.3] }, rh: 'hang' },
-  { t: 1.36, l: { at: [1.17, -0.76], yaw: 62 } },
-  { t: 1.45, hips: [1.12, -0.005, -0.83], hipTurn: [0, 60, 0], chest: [0, 0, 0], head: [0, 0, 0], l: { at: [1.17, -0.76], yaw: 66 }, r: { at: [1.04, -0.92], yaw: 52 }, lh: 'hang', rh: 'hang' },
+  { t: 1.06, l: { at: [0.86, -0.26], yaw: 48 }, r: { at: [0.9, -0.54], yaw: 50 } },
+  { t: 1.2, hips: [0.95, -0.02, -0.53], hipTurn: [2, 58, 0], chest: [4, -6, 0], head: [2, -10, 0], lh: { at: [1.3, 1.0, -0.3], elbow: [0.6, -0.8, -0.3] }, rh: 'hang' },
+  { t: 1.36, l: { at: [1.09, -0.63], yaw: 62 } },
+  { t: 1.45, hips: [1.04, -0.005, -0.7], hipTurn: [0, 60, 0], chest: [0, 0, 0], head: [0, 0, 0], l: { at: [1.09, -0.63], yaw: 66 }, r: { at: [0.96, -0.79], yaw: 52 }, lh: 'hang', rh: 'hang' },
 ];
 const mirror = (keys: PoseKey[]): PoseKey[] => keys.map((k) => {
   const f = (x?: PoseKey['l']) => x && { ...x, at: [-x.at[0], x.at[1]] as [number, number], yaw: x.yaw === undefined ? undefined : -x.yaw }, h = (x?: PoseKey['lh']): PoseKey['lh'] => (x === undefined || x === 'hang' ? x : { at: [-x.at[0], x.at[1], x.at[2]], elbow: x.elbow && [-x.elbow[0], x.elbow[1], x.elbow[2]], turn: x.turn && -x.turn }), a = (v?: [number, number, number]) => v && [v[0], -v[1], -v[2]] as [number, number, number];

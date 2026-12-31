@@ -73,7 +73,7 @@ export interface ShoesDesc {
   /** Ankle strap (platforms). */
   strap?: boolean;
 }
-export type HatKind = 'nurseCap' | 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'pillbox' | 'bellhopCap' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
+export type HatKind = 'nurseCap' | 'paperCap' | 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'pillbox' | 'bellhopCap' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
 export interface HatDesc { kind: HatKind; fabric: Fabric }
 export interface GlassesDesc { kind: 'clear' | 'sun' | 'catEye' | 'aviator' | 'horn' | 'half'; frame: string; tint: number; scale: number }
 export interface Outfit {
@@ -262,11 +262,13 @@ export const UPPER_OFF_SKIN = 20, LOWER_OFF_SKIN = 17;
 const OVER = ['#5d6a75', '#75746f', '#55563a', '#8d9196', '#66625c'], SHIRTS = ['#dedad0', '#a9bccd', '#7f93a8', '#5d6a75', '#7c8f78', '#4a6186'], UNDER = ['#283148', '#3b3b3e', '#75746f', '#55563a', '#44597a', '#5d6a75'];
 const labOff = (a: string, b: string) => { const p = hexToLab(a), q = hexToLab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
 /** clothes somebody wrote down, and uniforms, keep their colour's name: it goes darker or lighter, whichever is nearer, until it is off the skin */
-function shadedOff(o: Outfit, seed: number): Outfit {
-  const skin = generateAppearance((seed ^ 0x5bd1e995) >>> 0).skin.tone;
+function shadedOff(o: Outfit, seed: number): Outfit { return offSkin(o, generateAppearance((seed ^ 0x5bd1e995) >>> 0).skin.tone); }
+/** the same against a given skin: the written cast's (cast.ts, heroes.ts). A suit stays one cloth */
+export function offSkin(o: Outfit, skin: string): Outfit {
+  const suit = !!o.outer && o.outer.fabric.color === o.bottom.fabric.color;
   const off = (c: string, least: number) => { if (labOff(c, skin) >= least) return c; const [L, a, b] = hexToLab(c); for (let d = 2; d < 60; d += 2) for (const e of L < hexToLab(skin)[0] ? [-1, 1] : [1, -1]) { const l = L + d * e; if (l < 8 || l > 92) continue; const n = labToHex(l, a, b); if (labOff(n, skin) >= least) return n; } return c; };
   const put = (f: Fabric, least: number): Fabric => { const c = off(f.color, least); return c === f.color ? f : { ...f, color: c }; };
-  if (o.outer) o.outer = { ...o.outer, fabric: put(o.outer.fabric, UPPER_OFF_SKIN) }; o.top = { ...o.top, fabric: put(o.top.fabric, o.outer ? LOWER_OFF_SKIN : UPPER_OFF_SKIN) }; o.bottom = { ...o.bottom, fabric: put(o.bottom.fabric, o.dress ? UPPER_OFF_SKIN : LOWER_OFF_SKIN) }; o.shoes = { ...o.shoes, color: off(o.shoes.color, 18) };
+  if (o.outer) o.outer = { ...o.outer, fabric: put(o.outer.fabric, UPPER_OFF_SKIN) }; o.top = { ...o.top, fabric: put(o.top.fabric, o.outer ? LOWER_OFF_SKIN : UPPER_OFF_SKIN) }; o.bottom = { ...o.bottom, fabric: put(o.bottom.fabric, o.dress || suit ? UPPER_OFF_SKIN : LOWER_OFF_SKIN) }; o.shoes = { ...o.shoes, color: off(o.shoes.color, 18) };
   return o;
 }
 function dressed(o: Outfit, seed: number) {
@@ -595,11 +597,12 @@ export function occupantClass(role: string): string | null {
   if (/patient_bed/.test(r)) return 'patient';
   if (/^doorman/.test(r)) return 'doorman';
   if (/^waitress/.test(r)) return 'waitress';
-  if (/counterman|cook|^barber/.test(r)) return 'counter';
+  if (/^barber/.test(r)) return 'barber';
+  if (/counterman|soda_jerk|short_order|(^|_)cook/.test(r)) return 'counter';
   return null;
 }
 /** one representative role per class (the crowd's template plan) */
-export const OCCUPANT_CLASS_ROLE: Record<string, string> = { nurse: 'staff_nurse', doctor: 'staff_doctor', orderly: 'staff_orderly', hotel: 'staff_desk_clerk', office: 'staff_teller', bellhop: 'staff_bellhop', usher: 'staff_usher', guard: 'staff_guard', concession: 'staff_concession', patient: 'public_patient_bed', doorman: 'doorman', counter: 'counterman', waitress: 'waitress' };
+export const OCCUPANT_CLASS_ROLE: Record<string, string> = { nurse: 'staff_nurse', doctor: 'staff_doctor', orderly: 'staff_orderly', hotel: 'staff_desk_clerk', office: 'staff_teller', bellhop: 'staff_bellhop', usher: 'staff_usher', guard: 'staff_guard', concession: 'staff_concession', patient: 'public_patient_bed', doorman: 'doorman', barber: 'barber', counter: 'counterman', waitress: 'waitress' };
 function occupantPreset(role: string): Preset | null {
   const white = (rng: Rng) => fabric(rng, CLOTH.white, { rough: 0.75, fade: 0 });
   const whiteShoes = (heel = 0.025): ShoesDesc => ({ kind: 'oxford', color: '#e8e4dc', color2: '#c8c4bc', sole: 0.016, heel, wear: 0.1 });
@@ -653,10 +656,10 @@ function occupantPreset(role: string): Preset | null {
     o.top = { ...o.top, kind: 'blouse', sleeve: 0.45, collar: 'spread', collarPoint: 0.06, open: 0, tucked: true, fabric: cloth }; o.bottom = { ...o.bottom, kind: 'skirt', length: 0.115, flare: 0.04, fabric: cloth }; o.dress = true;
     o.outer = null; o.tie = null; o.hat = null; o.props = []; o.hosiery = 0.35; o.shoes = whiteShoes(0.02); if ((o.glasses?.tint ?? 0) > 0.5) o.glasses = null; o.uniform = 'waitress'; return o;
   };
-  // behind a lunch counter, at the grill, at a barber's chair: a white short-sleeved work shirt, worn out, dark trousers, black shoes
-  if (/counterman|cook|^barber/.test(role)) return (rng, _male, age) => {
+  // at a barber's chair: a white short-sleeved work shirt, worn out, dark trousers, black shoes
+  if (/^barber/.test(role)) return (rng, _male, age) => {
     const o = menOutfit(rng, age, true); o.top = { ...plainShirt(rng, CLOTH.white, 0.45), kind: 'workShirt', tucked: false }; o.bottom = plainTrousers(rng, rng.pick([CLOTH.charcoal, CLOTH.navy, CLOTH.black]), 0.02);
-    o.outer = null; o.tie = null; o.hat = null; o.props = []; o.shoes = { kind: 'oxford', color: LEATHER.black, color2: '#1a1614', sole: 0.016, heel: 0.022, wear: 0.4 }; o.socks = CLOTH.black; if ((o.glasses?.tint ?? 0) > 0.5) o.glasses = null; o.uniform = 'counter'; return o;
+    o.outer = null; o.tie = null; o.hat = null; o.props = []; o.shoes = { kind: 'oxford', color: LEATHER.black, color2: '#1a1614', sole: 0.016, heel: 0.022, wear: 0.4 }; o.socks = CLOTH.black; if ((o.glasses?.tint ?? 0) > 0.5) o.glasses = null; o.uniform = 'barber'; return o;
   };
   if (/guard/.test(role)) return (rng, male, age) => { const o = workUniform(rng, male, age, '#4a4e58', 'guard'); o.hat = { kind: 'peakedCap', fabric: fabric(rng, '#30333a') }; o.tie = { ...fabric(rng, '#30333a'), width: 0.07 }; o.top = { ...o.top, sleeve: 1.97 }; return o; };
   if (/concession|projectionist/.test(role)) return (rng, male, age) => {
@@ -676,6 +679,13 @@ function occupantPreset(role: string): Preset | null {
     o.outer = null; o.tie = null; o.hat = null; o.glasses = null; o.hosiery = 0; o.socks = null; o.props = []; o.uniform = 'patient';
     o.shoes = { kind: 'slipOn', color: '#d8d4cc', color2: '#c8c4bc', sole: 0.008, heel: 0.01, wear: 0.2 };
     return o;
+  };
+  if (/counterman|soda_jerk|short_order|(^|_)cook/.test(role)) return (rng, male, age) => { // behind a lunch counter: white shirt, sleeves up, a waist apron, a paper cap
+    const o = male ? menOutfit(rng, age, true) : womenOutfit(rng, age, true, true);
+    o.top = { ...o.top, kind: male ? 'dressShirt' : 'blouse', sleeve: rng.chance(0.5) ? 0.45 : 1.25, collar: 'spread', collarPoint: 0.075, open: 1, tucked: true, fabric: white(rng) };
+    if (male || o.dress) { o.bottom = plainTrousers(rng, rng.pick([CLOTH.charcoal, CLOTH.black, CLOTH.suitGrey]), 0.02); o.dress = false; }
+    o.outer = null; o.tie = null; o.braces = null; o.glasses = o.glasses && o.glasses.tint > 0.5 ? null : o.glasses; o.uniform = null; o.props = ['waistApron'];
+    o.hat = { kind: 'paperCap', fabric: fabric(rng, CLOTH.white, { rough: 0.95, fade: 0 }) }; return o;
   };
   return null; // public roles (customers, audience, relatives, waiting patients) and residents: street clothes
 }

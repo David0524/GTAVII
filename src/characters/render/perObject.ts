@@ -5,7 +5,7 @@
  *   const tint = own('tint', new THREE.Color(1, 1, 1)); ... mesh.userData.look = { tint: new THREE.Color(...) };
  */
 import { texture, uniform, uv } from 'three/tsl';
-import type * as THREE from 'three/webgpu';
+import * as THREE from 'three/webgpu';
 
 export type LookValue = number | THREE.Vector3 | THREE.Color;
 export type Look = Record<string, LookValue>;
@@ -21,3 +21,7 @@ export function ownTexture(key: string, init: THREE.Texture, at?: unknown): any 
   n.getUniformHash = () => `own:${key}`;
   return n.onObjectUpdate(({ object }: { object: THREE.Object3D | null }) => ((object?.userData as { maps?: Record<string, THREE.Texture | null> } | undefined)?.maps?.[key] ?? undefined));
 }
+
+/** one pixel that stands for a picture still to come. Filtered as the pictures are: with a DataTexture's own nearest filter three writes another
+ *  shader (textureLoad for textureSample), so the warm-up compiled programs nobody wears and the real ones came in play */
+export function smoothPixel(rgba: [number, number, number, number], name = ''): THREE.DataTexture { const t = new THREE.DataTexture(new Uint8Array(rgba), 1, 1); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.name = name; t.needsUpdate = true; return t; }

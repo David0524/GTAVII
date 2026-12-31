@@ -47,3 +47,11 @@ test('eating and drinking on the way: the hand stays before the chest, what it h
   }
   assert.deepEqual(bad, []);
 });
+test('hands behind the back meet there, standing and walking', async () => {
+  const make = await setup();
+  for (const who of ['char.nick_varelas', 5, 24]) for (const v of [0, 1.05]) {
+    const c = make(who); if (v) c.animator.setWalk('walk_handsback'); let z = 0; const go = () => { z += v / HZ; c.object.position.z = z; c.setLocomotion({ velocity: [0, 0, v], grounded: true, heading: 0, mode: 'walk' }); c.update(1 / HZ); c.object.updateMatrixWorld(true); }; if (!v) void c.play('rest_behind', { loop: true });
+    for (let i = 0; i < 4 * HZ; i++) { go(); if (i < 2 * HZ) continue; const l = c.jointWorld('hand_l').clone(), r = c.jointWorld('hand_r').clone(), p = c.jointWorld('pelvis').clone(); assert.ok(l.distanceTo(r) < 0.2, `${who} at ${v}: ${(l.distanceTo(r) * 100).toFixed(0)} cm apart`); assert.ok(l.z < p.z - 0.05 && r.z < p.z - 0.05, `${who} at ${v}: not behind`); }
+    c.dispose();
+  }
+});

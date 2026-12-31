@@ -1,0 +1,166 @@
+{
+ "sha": "8c8d0652e",
+ "built": "2026-12-30 22:02",
+ "quality": "low",
+ "gpu": false,
+ "res": [
+  {
+   "tiles": [
+    {
+     "gi": "0;dayeye=0",
+     "key": "e_jam 18:10 clear",
+     "stats": {
+      "draws": 162,
+      "passes": 4,
+      "prof": "cpu/frame: render submit 369.9 · player+physics+gameplay 15.3 · interiors 11.2 · atmosphere+env 3.7 · input+ui 2.9 · world streaming 1.8 ms",
+      "mem": {
+       "attributes": 1306,
+       "attributesSize": 85631524,
+       "geometries": 251,
+       "indexAttributes": 258,
+       "indexAttributesSize": 10887792,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 168,
+       "programsSize": 2851044,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 6,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 131,
+       "texturesSize": 44019414,
+       "uniformBuffers": 315,
+       "uniformBuffersSize": 94128,
+       "total": 143483902
+      },
+      "gi": null,
+      "exposure": 1.004190117211547,
+      "sun": 4.65,
+      "hemi": 1.938
+     }
+    },
+    {
+     "gi": "0;dayeye=0",
+     "key": "e_jam 22:30 clear",
+     "stats": {
+      "draws": 163,
+      "passes": 4,
+      "prof": "cpu/frame: render submit 12.4 · player+physics+gameplay 4.0 · world streaming 2.0 · atmosphere+env 1.0 · input+ui 0.5 · interiors 0.5 ms",
+      "mem": {
+       "attributes": 1351,
+       "attributesSize": 95018164,
+       "geometries": 251,
+       "indexAttributes": 267,
+       "indexAttributesSize": 11750088,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 168,
+       "programsSize": 2851044,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 6,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 131,
+       "texturesSize": 44019414,
+       "uniformBuffers": 315,
+       "uniformBuffersSize": 94128,
+       "total": 153732838
+      },
+      "gi": null,
+      "exposure": 1.841115481399187,
+      "sun": 0.12,
+      "hemi": 1.1
+     }
+    }
+   ],
+   "boot": {
+    "marks": [],
+    "gi": null,
+    "inputs": null,
+    "errors": 0
+   },
+   "errs": []
+  },
+  {
+   "tiles": [
+    {
+     "gi": "0;dayeye=1",
+     "key": "e_jam 18:10 clear",
+     "stats": {
+      "draws": 162,
+      "passes": 4,
+      "prof": "cpu/frame: render submit 331.4 · player+physics+gameplay 24.0 · interiors 11.1 · atmosphere+env 4.9 · input+ui 3.2 · world streaming 1.7 ms",
+      "mem": {
+       "attributes": 1291,
+       "attributesSize": 84716148,
+       "geometries": 248,
+       "indexAttributes": 255,
+       "indexAttributesSize": 10847004,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 168,
+       "programsSize": 2851044,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 6,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 131,
+       "texturesSize": 44019414,
+       "uniformBuffers": 312,
+       "uniformBuffersSize": 93520,
+       "total": 142527130
+      },
+      "gi": null,
+      "exposure": 1.8398532241111014,
+      "sun": 4.65,
+      "hemi": 1.938
+     }
+    },
+    {
+     "gi": "0;dayeye=1",
+     "key": "e_jam 22:30 clear",
+     "stats": {
+      "draws": 163,
+      "passes": 4,
+      "prof": "cpu/frame: render submit 8.0 · player+physics+gameplay 4.5 · atmosphere+env 1.0 · world streaming 0.6 · input+ui 0.5 · interiors 0.3 ms",
+      "mem": {
+       "attributes": 1336,
+       "attributesSize": 94102788,
+       "geometries": 248,
+       "indexAttributes": 264,
+       "indexAttributesSize": 11709300,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 168,
+       "programsSize": 2851044,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 6,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 131,
+       "texturesSize": 44019414,
+       "uniformBuffers": 312,
+       "uniformBuffersSize": 93520,
+       "total": 152776066
+      },
+      "gi": null,
+      "exposure": 2.104578347181843,
+      "sun": 0.12,
+      "hemi": 1.1
+     }
+    }
+   ],
+   "boot": {
+    "marks": [],
+    "gi": null,
+    "inputs": null,
+    "errors": 0
+   },
+   "errs": []
+  }
+ ]
+}

@@ -1,10 +1,12 @@
 /**
  * What the drape needs of a lead: the body and its kit at rest, their skin weights, and the joints' skinning matrices in the poses
  * asked for (idle, a walk, seated, aiming). tools/characters/drape/drape.py hangs the garment on it.
- *   npx tsx tools/characters/drape/export.ts --who teddy --out <dir> [--set act1] [--q lift=-0.05]
+ *   npx tsx tools/characters/drape/export.ts --who teddy --out <dir> [--set act1] [--q lift=-0.05] [--macro JSON] [--locals JSON]
  */
 import fs from 'node:fs';
 const args = process.argv.slice(2), arg = (k: string, d = '') => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
+// the same stand every time: which leg he rests on is drawn by lot, and a coat hung on one stand does not fit a shirt exported on the other
+let rs = 7; Math.random = () => { rs = (rs + 0x6d2b79f5) | 0; let t = Math.imul(rs ^ (rs >>> 15), 1 | rs); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 (globalThis as { location?: unknown }).location = { search: `?${arg('q')}` };
 const THREE = await import('three/webgpu'), { BodyModel } = await import('../../../src/characters/body/BodyModel.ts'), { AnimLibrary } = await import('../../../src/characters/anim/AnimLibrary.ts'), { registerAuthored } = await import('../../../src/characters/anim/authored.ts');
 const { Character } = await import('../../../src/characters/Character.ts'), { HEROES } = await import('../../../src/characters/heroes.ts'), { formatReady } = await import('../../../src/characters/format.ts'), { JOINTS } = await import('../../../src/characters/rig.ts');
@@ -19,6 +21,7 @@ const who = arg('who', 'teddy'), dir = arg('out'); let b: any;
 if (HEROES[who]) b = HEROES[who]();
 else if (/^\d+$/.test(who)) { const { generateAppearance } = await import('../../../src/characters/body/appearance.ts'), { generateOutfit } = await import('../../../src/characters/wardrobe/outfit.ts'); const a = generateAppearance(+who); b = { appearance: a, outfit: generateOutfit(+who, { sex: a.sex, age: a.age }) }; }
 else { const { castBuild } = await import('../../../src/characters/cast.ts'); const e = ['cast_principals', 'cast_secondary', 'cast_side'].flatMap((f) => JSON.parse(fs.readFileSync(`src/characters/test/fixtures/${f}.json`, 'utf8'))).find((x: { id: string }) => x.id === who); if (!e) throw new Error(`${who}: not in the cast`); b = castBuild(e); } fs.mkdirSync(dir, { recursive: true });
+if (arg('macro')) Object.assign(b.appearance.body.macro, JSON.parse(arg('macro'))); if (arg('locals')) b.appearance.body.locals = JSON.parse(arg('locals')); // (another build than the wearer's own: the street suit hangs on the average man below)
 if (arg('set')) b.outfit = b.wardrobeSets[arg('set')](0);
 if (arg('kit')) b.outfit = { ...b.outfit, modelled: { id: arg('kit'), keep: [], style: arg('style') ? JSON.parse(arg('style')) : {} } };
 const F = (n: string, a: ArrayBufferView) => fs.writeFileSync(`${dir}/${n}`, Buffer.from(a.buffer, a.byteOffset, a.byteLength));

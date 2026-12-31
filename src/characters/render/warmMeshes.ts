@@ -19,7 +19,7 @@ export interface Layout { kind: string; bones: number; attrs: Attr[] }
 export function warmKinds(px: THREE.Texture): Map<string, () => THREE.Material | null> {
   const out = new Map<string, () => THREE.Material | null>([['body', characterMaterial], ['hair', () => hairMaterial()], ['groom', groomKind]]), bit = [0, 1];
   for (const hung of bit) for (const n of bit) for (const r of bit) out.set(`cloth ${hung}${n}${r}`, () => garmentMaterial({ meta: { id: 'warmup', kind: 'mh' }, fab: [0], slot: [0], hung: hung ? [0] : undefined, maps: { c: px, n: n ? px : null, r: r ? px : null } } as unknown as GarmentAsset));
-  for (const p of bit) for (const o of bit) for (const b of bit) for (const s of bit) for (const a of bit) out.set(`head ${p}${o}${b}${s}${a}`, () => headMaterial({ meta: { packed: !!p }, color: px, normal: px, opacity: o ? px : null } as unknown as Parameters<typeof headMaterial>[0], !!b, !!s, !!a));
+  for (const p of bit) for (const b of bit) for (const s of bit) out.set(`head ${p}${b}${s}`, () => headMaterial({ meta: { packed: !!p }, color: px, normal: px, opacity: px } as unknown as Parameters<typeof headMaterial>[0], !!b, !!s));
   return out;
 }
 /** how a mesh is laid out, in the list's words */

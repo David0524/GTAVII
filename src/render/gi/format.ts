@@ -78,8 +78,11 @@ export const fromS8 = (q: number) => (q - 127) / 63.5;
 export function encodeSky(a: number, bx: number, by: number, bz: number, c: number, d: number, out: Uint8Array, o: number) {
   const k = a > 1e-6 ? 1 / a : 0; out[o] = u8(a); out[o + 1] = s8(bx * k); out[o + 2] = s8(by * k); out[o + 3] = s8(bz * k); out[o + 4] = s8(c * k); out[o + 5] = s8(d * k);
 }
-export function encodeLayer(rgb: ArrayLike<number>, i: number, b: ArrayLike<number>, j: number, c2: number, d2: number, peak: number, out: Uint8Array, o: number) {
-  const y = lum(rgb[i], rgb[i + 1], rgb[i + 2]), k = 1 / (y + 0.015 * peak); // where a layer brings next to nothing, its direction is only ray noise
+/** `calm`, a share of the layer's peak: below it a probe's direction fades out. For the windows' and signs' direct light, which has no ray noise and a peak right at the glass, 0.015
+ *  took a third of the direction away meters from a sign, and its light leaked onto the wall behind it (2026-12-30) */
+export const calmOf = (name: string) => (name === 'shopsDirect' ? 0.0005 : name === 'lamps' || name === 'shops' ? 0.004 : 0.015);
+export function encodeLayer(rgb: ArrayLike<number>, i: number, b: ArrayLike<number>, j: number, c2: number, d2: number, peak: number, out: Uint8Array, o: number, calm = 0.015) {
+  const y = lum(rgb[i], rgb[i + 1], rgb[i + 2]), k = 1 / (y + calm * peak); // where a layer brings next to nothing, its direction is only ray noise
   for (let c = 0; c < 3; c++) { out[o + c] = u8(Math.sqrt(Math.max(0, rgb[i + c]) / peak)); out[o + 3 + c] = s8(b[j + c] * k); }
   out[o + 6] = s8(c2 * k); out[o + 7] = s8(d2 * k);
 }

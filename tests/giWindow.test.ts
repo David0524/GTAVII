@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { groundAt, LAYER_BYTES, SKY_BYTES } from '../src/render/gi/format';
 import { atlasOf, relight, sampleAtlas } from '../src/render/gi/relight';
+import { DayEye, shadeStops, sunAhead } from '../src/render/dayEye';
 import { LightFile } from '../src/render/gi/unpack';
 import { blend, BOXES, eyeStops, fillBoxes, hasLight, latticeOf, Lead, nightStops, placeAt, RADIUS, refineWalls, sampleBox, sampleGround, TEX, type Block, type BoxName } from '../src/render/gi/window';
 
@@ -90,4 +91,11 @@ test('a blackout takes lamp and window light out of its zone alone, softly over 
 test('the eye does not open for streets without a bake, and does for a baked one without light', () => {
   const night = { ...(L as object), sky: [0.001, 0.001, 0.001], sun: [0, 0, 0], lamps: 0 } as never, p = placeAt(0, -40), t = new Uint8Array(size), at = [[0, 5, -40], [3, 5, -40]], none = new Uint8Array(size);
   fillBoxes(src, p, night, t); assert.ok(hasLight(t, BOXES.near, 0, -40) && !hasLight(none, BOXES.near, 0, -40)); assert.ok(nightStops(t, p, at, [], 1) > 1); assert.equal(nightStops(none, p, at, [], 1), 0);
+});
+test('the eye by day: a stop more over shaded ground, as before over sunlit, little in the evening, half under a high sun, nothing under cloud', () => {
+  const near = (a: number, b: number, d: number) => assert.ok(Math.abs(a - b) <= d, `${a} ${b}`);
+  near(shadeStops(0, 24, 0), 1, 0.02); assert.equal(shadeStops(1, 24, 0), 0); assert.ok(shadeStops(0, 8.5, 0) <= 0.55 && shadeStops(0, 8.5, 0) > 0.2); near(shadeStops(0, 70, 0), 0.4, 0.03); assert.equal(shadeStops(0, 24, 1), 0); near(shadeStops(0.5, 24, 0), 0.5, 0.02);
+  const level = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 5, 0, 1]; assert.equal(sunAhead(level, 0, 0, () => 0, (_x, _y, z) => z > -20), 0.5); assert.equal(sunAhead([1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 5, 0, 1], 0, 0, () => 0, () => true), null);
+  const e = new DayEye(); let was = 1, most = 0; for (let t = 0; t < 180; t++) { const v = e.update(level, true, 24, 0, 0, 1 / 60, () => 0, () => false); most = Math.max(most, Math.log2(v / was)); was = v; } near(Math.log2(was), 1 - Math.exp(-3), 0.05); assert.ok(most < 0.03, 'no jump in a frame');
+  assert.equal(new DayEye().update(level, true, 24, 0, 1, 1, () => 0, () => false), 1);
 });

@@ -14,7 +14,7 @@ import { generateOutfit } from '../../../src/characters/wardrobe/outfit';
 import { NPC_MH_HAIR, loadMhHair, mhHairFor } from '../../../src/characters/build/hairMap';
 import { loadHairAtlas } from '../../../src/characters/hair/material';
 import { kitFor } from '../../../src/characters/wardrobe/kits';
-import { SHELL_STYLES, tintFor } from '../../../src/characters/heads/rocketbox';
+import { SHELL_STYLES, fitTint } from '../../../src/characters/heads/rocketbox';
 import { cutFor } from '../../../src/characters/face/cuts';
 import { YOUNG_HEADS } from '../../../src/characters/body/adult';
 
@@ -39,7 +39,7 @@ async function build(seed: number, archetype: string, paint?: [string, string], 
   const k = Q.has('nokit') ? null : kitFor(o, app.sex, seed);
   // paint: the upper and the lower garment in one plain colour each (clothMask)
   const plain = (f: object, c: string) => ({ fabric: { ...f, color: c, color2: c, pattern: 'solid' } }), ow = paint ? { ...(o.outer ? { outer: plain(o.outer.fabric, paint[0]) } : { top: plain(o.top.fabric, paint[0]) }), bottom: plain(o.bottom.fabric, paint[1]) } : {};
-  const ch = await factory.spawnAsync(g, { seed, archetype, overrides: { ...ow, ...(head ? { rbHead: head, headTint: tintFor(head, app.skin.tone) } : {}), ...(k ? { modelled: { id: k.id, keep: k.keep, style: k.style } } : {}) } });
+  const ch = await factory.spawnAsync(g, { seed, archetype, overrides: { ...ow, ...(head ? { rbHead: head, headTint: fitTint(head, app.skin.tone) } : {}), ...(k ? { modelled: { id: k.id, keep: k.keep, style: k.style } } : {}) } });
   return { ch, g, app, o, headId: id };
 }
 

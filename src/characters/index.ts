@@ -22,6 +22,7 @@ import { setMhHairLoader, NPC_MH_HAIR } from './build/hairMap';
 import { setShadowWarmHook, shadowWarm } from './render/shadowWarm';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
+import { smoothPixel } from './render/perObject';
 import { hairSheet, loadHairAtlas, setHairAtlasBase, setHairHashed, setHairLow } from './hair';
 import { BodyModel } from './body/BodyModel';
 import { AnimLibrary } from './anim/AnimLibrary';
@@ -29,15 +30,16 @@ import { registerAuthored } from './anim/authored';
 import { Character, type CharacterDesc, type GroundFn } from './Character';
 import { HEROES } from './heroes';
 import { CrowdRenderer, type AgentView } from './crowd/CrowdRenderer';
-import { charUniforms, setFabricMaps, setSkinMaps, hairStrandsReady } from './render/materials';
+import { charUniforms, setFabricMaps, setSkinMaps, setHandMap, hairStrandsReady } from './render/materials';
 import { ArchetypeRegistry, personSeed, type ArchetypeDef } from './archetypes';
 import { castBuild, type CastEntry } from './cast';
 import { cutFor, faceHairFor } from './face/cuts';
 import { loadGroom, readyGroom } from './face/groom';
 import { loadFaceShapes, readyShapes } from './face/FaceRig';
 import { streetCut, type Appearance } from './body/appearance';
-import { lowCut } from './body/adult';
-import { headLive, setHeadColour, HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
+import { lowCut, SMOOTH_HEADS, YOUNG_HEADS } from './body/adult';
+import { generateAppearance } from './body/appearance';
+import { headLive, setHeadColour, HeadLibrary, SHELL_STYLES, fitTint, tintFor, type HeadAsset } from './heads/rocketbox';
 export type { CastEntry } from './cast';
 export { CAST_PROPS, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 export type { ArchetypeDef } from './archetypes';
@@ -102,6 +104,8 @@ export interface CharacterFactory {
 /** kits loaded but drawn by no character, kept for reuse before eviction (build/rbGarment.ts) */
 const KIT_POOL: Partial<Record<Quality, number>> = { medium: 3, high: 4, ultra: 6 };
 
+const GENHEAD = typeof location !== 'undefined' && location.search.includes('genhead');
+const LIVE_STRANGERS = !(typeof location !== 'undefined' && location.search.includes('nofaces'));
 export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string): Promise<void> {
   const base = (baseUrl ?? import.meta.env.BASE_URL) + 'characters/', tag = quality === 'low' ? 'lo' : 'hi';
   const get = (u: string) => fetch(u, { cache: 'force-cache' }).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
@@ -156,6 +160,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     const layers = Math.round((t.image as { height: number }).height / (t.image as { width: number }).width);
     setSkinMaps(t, layers);
   }).catch((e) => console.warn('characters: skin maps', e));
+  const handP = opts.quality === 'low' ? Promise.resolve() : tl.loadAsync(`${base}hand_skin.webp`).then((t) => { t.name = 'characters:hand skin'; t.colorSpace = THREE.NoColorSpace; t.flipY = true; t.generateMipmaps = true; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; setHandMap(t); }).catch((e) => console.warn('characters: hand skin', e));
   // Rocketbox / ICT heads (Medium and above): the leads' heads are preloaded; the near-ring pool
   // loads on demand. Low keeps our generated heads everywhere.
   // one KTX2 loader for heads and garments (needs the initialised renderer; none on Low)
@@ -205,7 +210,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   // WebP is ~21 MB of VRAM each; ETC1S ~2.7 MB)
   // (Low: no authored hair either: its cards cut hard there too; the loader stays unset, so none ever loads)
   if (opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards'))) setMhHairLoader(async (id) => { const k = await ktx2P; return loadGarment(base + 'rbh/', id, { quality: opts.quality, renderer: k && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }); });
-  const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP, hairStrandsReady()]);
+  const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP, hairStrandsReady(), handP]);
   registerAuthored(anims);
   const leadOf = (hero: string) => (/teddy/.test(hero) ? 'teddy' : /delphine/.test(hero) ? 'delphine' : /nick/.test(hero) ? 'nick' : '');
   let ground: GroundFn | null = null;
@@ -309,6 +314,21 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const castPick = new Map<string, { id: string; own: boolean } | null>(), castLoads = new Map<string, Promise<void>>(), headWarned = new Set<string>();
   /** Loads the heads (and the cast's authored hair) of these leads and cast members, once each; spawnAsync awaits it, and
    *  sync spawns (cutscenes) should be preceded by it (ActorHost.preload) */
+  /** Somebody without a written name (a scene's bystander, an enemy, a person placed for a picture) gets the head the street would give them: the crowd's own choice and tint,
+   *  never one that could pass for under 25. Until 31 Dec only the crowd asked, and all of these wore our generated head, in close-up too. ?genhead */
+  const strangerHead = async (desc: CharacterDesc): Promise<CharacterDesc> => {
+    if (!heads || opts.quality === 'low' || desc.overrides?.rbHead !== undefined || GENHEAD) return desc;
+    const app = generateAppearance(desc.archetype ? personSeed(desc.archetype, desc.seed) : desc.seed), cut = SHELL_STYLES.has(app.hair.style) ? null : cutFor('', app), not = new Set<string>([...YOUNG_HEADS, ...SMOOTH_HEADS]);
+    try {
+      if (cut) await Promise.all([loadGroom(base, cut.cut), loadFaceShapes(base + 'rb/')]);
+      for (const wait of [0, 300, 1000, 3000, 8000]) { // (the file may fail to come: asked for again)
+        if (wait) await new Promise((r) => setTimeout(r, wait));
+        const id = heads.always(app, not); if (!id) continue;
+        const head = await heads.load(id).catch(() => null); if (head) return { ...desc, overrides: { ...desc.overrides, rbHead: head, headTint: fitTint(head, app.skin.tone) } };
+      }
+    } catch (e) { console.warn('[characters] a stranger\'s head', e); }
+    return desc;
+  };
   const ensureCastHeads = (ids: readonly string[]): Promise<void> => Promise.all(ids.map((id) => {
     // their garment kit (default outfit; spawnAsync adds an act's set), alongside the head; asked each time (the pool may
     // have evicted it since)
@@ -409,9 +429,12 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       // a synchronous build is one task: recorded with the staged ones for load probes (__charBuilds)
       const t0 = performance.now(), r = spawnImpl(scene, desc, false); r.finish();
       const g = globalThis as { __charBuilds?: unknown[] }; (g.__charBuilds ??= []).push({ name: r.ch.object.name + ' (sync)', at: Math.round(performance.now()), stages: 1, maxMs: Math.round(performance.now() - t0), maxTag: 'spawn', totalMs: Math.round(performance.now() - t0) });
+      // a stranger built at once (a film's bystander) stands unseen until the head from the street is on, some tenths of a second
+      if (!desc.hero && heads && !GENHEAD && desc.overrides?.rbHead === undefined) { const o = r.ch.object; o.visible = false; void strangerHead(desc).then((d) => { if (r.ch.isDisposed) return; const v = d.overrides as { rbHead?: HeadAsset; headTint?: [number, number, number] } | undefined; if (v?.rbHead && r.ch.adoptHead({ rbHead: v.rbHead, headTint: v.headTint })) { if (LIVE_STRANGERS) r.ch.setFace({}); o.visible = true; } else console.error(`characters: ${desc.archetype ?? desc.seed} is left out: no head came`); /* (never with the old head: oversight, 31 Dec) */ }); }
       return r.ch;
     },
     async spawnAsync(scene, desc, o) {
+      if (!desc.hero) { desc = await strangerHead(desc); if (heads && desc.overrides?.rbHead === undefined && !GENHEAD) throw new Error(`characters: ${desc.archetype ?? desc.seed} is left out: no head came`); }
       if (desc.hero) await Promise.all([ensureCastHeads([desc.hero]), desc.act ? garmentsP.then(() => ensureKits([kitOf(desc.hero!, `act${desc.act}`)])) : null]);
       // the build in stages, each its own task (Character.buildAsync); the character joins the scene only when complete
       const r = spawnImpl(scene, desc, true);
@@ -420,7 +443,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (want.length) { await ensureKits(want); r.ch.adoptKits(); if (o?.signal?.aborted) { r.ch.dispose(); throw new DOMException('characters: spawnAsync aborted', 'AbortError'); } }
       // a cine body on Low is the full model; the worker holds body_low: assemble it here
       if (!(await r.ch.buildAsync(o?.signal, r.cine ? undefined : remoteAssemble))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
-      r.finish(); return r.ch;
+      r.finish(); if (!desc.hero && desc.overrides?.rbHead && LIVE_STRANGERS) { r.ch.setFace({}); await loadFaceShapes(base + 'rb/').catch(() => undefined); } return r.ch;
     },
     createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, pictures: ktx2P, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
     registerArchetypes(defs) { archetypes.register(defs); },
@@ -455,7 +478,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     async warmup(group) {
       // one triangle for every material and layout people are drawn with (render/warmMeshes.ts), for the engine to compile off-scene. Nine whole
       // people stood here: 6 to 9 s of building for these few programs. The maps are 1x1 (the real ones: 23.9 MB uploaded, 9.4 blocker, PERF bd78e2ce)
-      const PH = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); PH.needsUpdate = true; PH.name = 'characters:warmup 1x1';
+      const PH = smoothPixel([128, 128, 128, 255], 'characters:warmup 1x1');
       const mine: THREE.Object3D[] = [...warmMeshes(PH, opts.quality === 'low'), weaponMesh('revolver')];
       // the authored hair (hairMH): it loads on demand, so no warm ped has it, and its program and shadow linked in play
       if (NPC_MH_HAIR) mine.push(mhHairWarmMesh(PH, NUM_JOINTS));

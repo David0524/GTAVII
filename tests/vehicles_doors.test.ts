@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MODELS } from '../src/vehicles/models';
-import { getAsset } from '../src/vehicles/assets';
+import { busRoute } from '../src/vehicles/gen/decals';
+import { getAsset, variantOf } from '../src/vehicles/assets';
+import { FLEET_LIVERIES, fleetLiveryIndex, fleetVariant } from '../src/vehicles/brands';
 import { doorData, onDoor } from '../src/vehicles/doors';
 import { PASSENGER } from '../src/vehicles/gen/body';
 
@@ -22,4 +24,29 @@ test('every seat has a way in, with the handle on its own door and the hinge ahe
       assert.ok(x.feet[0][1] < x.hip[1] - 0.1, at + ' feet below the hips');
     }
   }
+});
+
+test('a coach opens its front door: two leaves that turn inward together, one doorway for driver and riders', () => {
+  const s = MODELS.find((m) => m.cls === 'bus')!, { g, d: data } = of(s);
+  assert.equal(g.doors.length, 2);
+  assert.ok(data.every((d) => d.kind === 'folding' && d.side === 'right'));
+  const o = data[0].opening;
+  assert.ok(o.z1 - o.z0 > 1 && o.top - o.sill > 1.7, 'wide and tall enough to climb in');
+  // both leaves stand inside the skin when open
+  for (const d of g.doors) {
+    const p = d.geo.getAttribute('position'), c = Math.cos(d.turn!), n = Math.sin(d.turn!);
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i) - d.hinge[0], z = p.getZ(i) - d.hinge[2]; assert.ok(d.hinge[0] + x * c + z * n < d.hinge[0] + 0.06); }
+  }
+});
+
+test("a mission's Moretti van: the lettering by name, on the firm's dark green", () => {
+  const v = fleetVariant('moretti'), s = MODELS.find((m) => m.id === 'bandbox')!;
+  assert.equal(FLEET_LIVERIES[fleetLiveryIndex(v)], 'brand.moretti_sons_wholesale_florists');
+  assert.equal(variantOf(s, v).paint, 0x1f3d2b);
+});
+
+test('a bus runs one line: its signs are chosen by the bus alone, and every line turns up', () => {
+  const seen = new Set<string>();
+  for (let s = 1; s < 200; s++) { const [n, , sign] = busRoute(s); assert.equal(busRoute(s)[0], n); assert.ok(sign.startsWith(`${n}  `)); seen.add(n); }
+  assert.equal(seen.size, 5);
 });

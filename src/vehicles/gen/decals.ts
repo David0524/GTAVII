@@ -1,10 +1,14 @@
-import { LETTER, paintSideLay, skinLay, seeded } from './boxSkin';
+import { DARK_PAINT, FACES, GOTHIC, GROT, fleetLivery, paintFleetSide, signWriterWear } from './fleetSide';
+import { hatchRect, paintVendorSide } from './vendorSide';
+import { takeSide } from '../sidePaint';
 import * as THREE from 'three/webgpu';
 import type { DecalAnchor } from './body';
 import { rng } from './builder';
 import { sharedDecalMaterial, bindTex, bindNum } from './objTex';
 import { busInteriorMaterial, BUS_CABIN } from './busInterior';
 import { brandName, brandLivery, FLEET_LIVERIES, TANKER_LIVERIES } from '../brands';
+export { fleetLiveryIndex } from '../brands';
+export { DARK_PAINT } from './fleetSide';
 
 /**
  * Period lettering painted on as canvas textures. All text is generic or invented: no real
@@ -16,21 +20,21 @@ export function loadDecalFonts(): Promise<void> {
   if (!fontsReady) {
     // the project's type direction A faces (public/fonts; the earlier League Gothic / Courier Prime / Archivo
     // files were removed with it, so decals use the same families as the UI)
-    const faces = [
-      new FontFace('T74 Heros Cn', `url(${BASE}fonts/T74HerosCn-700.woff2)`, { weight: '700' }),
-      new FontFace('T74 Cursor', `url(${BASE}fonts/T74Cursor-400.woff2)`),
-      new FontFace('Libre Franklin', `url(${BASE}fonts/LibreFranklin-500-900.woff2)`, { weight: '500 900' }),
-    ];
+    const faces = FACES.map(([name, file, d]) => new FontFace(name, `url(${BASE}fonts/${file})`, d));
     fontsReady = Promise.all(faces.map((f) => f.load().then((ff) => { document.fonts.add(ff); }).catch(() => undefined))).then(() => undefined);
   }
   return fontsReady;
 }
 
-const GOTHIC = '"T74 Heros Cn", "Arial Narrow", Impact, sans-serif';
 const MONO = '"T74 Cursor", "Courier New", monospace';
-const GROT = '"Libre Franklin", Helvetica, Arial, sans-serif';
 
-const ROUTES = ['34  CROSSTOWN', '42  CROSSTOWN', '6  AVENUE  UPTOWN', '7  AVENUE  DOWNTOWN', '23  CROSSTOWN', 'NOT IN SERVICE'];
+/** A coach's line: the number on the card behind the windshield, and where the roll signs (front and curb side) say it goes. */
+const ROUTES: [number: string, over: string, sign: string][] = [
+  ['34', 'CROSSTOWN', '34  CROSSTOWN'], ['42', 'CROSSTOWN', '42  CROSSTOWN'], ['23', 'CROSSTOWN', '23  CROSSTOWN'],
+  ['6', 'UPTOWN', '6  AVENUE  UPTOWN'], ['7', 'DOWNTOWN', '7  AVENUE  DOWNTOWN'],
+];
+/** One line per bus: every sign on it asks here. */
+export const busRoute = (seed: number) => ROUTES[Math.floor(rng(seed * 7919 + 8)() * ROUTES.length)];
 
 /** Backlit signs (a coach's roll sign and route card) by day: lit, not as bright as with the lamps on. */
 const DAY_LIT = 0.6;
@@ -146,18 +150,18 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
       g.fillStyle = '#0b0b0a'; g.fillRect(0, 0, 1024, 128);
       g.fillStyle = '#ffd98a'; g.font = `104px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
       g.shadowColor = 'rgba(255,200,110,0.55)'; g.shadowBlur = 10;
-      g.fillText(ROUTES[Math.floor(r() * ROUTES.length)], 512, 68);
+      g.fillText(busRoute(seed)[2], 512, 68);
       return { c, emissive: true };
     }
     case 'route': {
-      // the route card behind the windscreen: the number big, the line's letter above it
+      // the route card behind the windscreen: the number big, which way it runs above it
       const c = canvas(256, 160), g = c.getContext('2d')!;
       g.fillStyle = '#121110'; g.fillRect(0, 0, 256, 160);
       g.strokeStyle = '#d8cfb6'; g.lineWidth = 6; g.strokeRect(8, 8, 240, 144);
-      const n = [34, 42, 23, 7, 6, 104][Math.floor(r() * 6)];
+      const [n, over] = busRoute(seed);
       g.fillStyle = '#ffd98a'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = `30px ${GOTHIC}`; g.fillText(n === 7 || n === 6 || n === 104 ? 'M' : 'CROSSTOWN', 128, 36);
-      g.font = `96px ${GOTHIC}`; g.fillText(String(n), 128, 102);
+      g.font = `30px ${GOTHIC}`; g.fillText(over, 128, 36);
+      g.font = `96px ${GOTHIC}`; g.fillText(n, 128, 102);
       return { c, emissive: true };
     }
     case 'busCab': {
@@ -220,14 +224,7 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
       return { c, emissive: false };
     }
     case 'boxSide': case 'vanSide': {
-      // the livery picked as the instanced trucks pick theirs (fleetLiveryIndex); lettering first, the years over it
-      const k = kind === 'boxSide' ? 'box' : 'van', W = k === 'box' ? 1536 : 1280, H = k === 'box' ? 644 : 366, l = LETTER[k];
-      const c = canvas(W, H), g = c.getContext('2d')!, r2 = rng(seed * 7919 + 'fleet'.length), t = canvas(1024, 256), tg = t.getContext('2d')!;
-      const id = FLEET_LIVERIES[Math.floor(r2() * FLEET_LIVERIES.length)];
-      fleetLivery(tg, id, r2, onDark); signWriterWear(tg, 1024, 256, r2);
-      g.drawImage(t, l.x * W, l.y * H, l.w * W, l.h * H);
-      const L = k === 'box' ? 5.8 : 4.64, D = k === 'box' ? 2.43 : 1.33;
-      g.scale(W / L, H / D); paintSideLay(g, L, D, k, () => seeded(k === 'box' ? 41 : 97), skinLay(seed));
+      const c = paintFleetSide(kind, seed, onDark, canvas) as HTMLCanvasElement;
       return { c, emissive: false };
     }
     case 'rollDoor': {
@@ -243,25 +240,8 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
       g.fillText('MAIL', 512, 82);
       return { c, emissive: false };
     }
-    case 'icecream': {
-      const c = canvas(1024, 192), g = c.getContext('2d')!;
-      g.fillStyle = '#7a2a4a'; g.textBaseline = 'middle'; g.textAlign = 'center';
-      g.font = `italic 800 92px ${GROT}`; g.fillText('Soft Ice Cream', 512, 70, 980);
-      g.font = `600 40px ${GROT}`; g.fillText('CONES  ·  SUNDAES  ·  SHAKES  ·  15¢', 512, 158, 980);
-      return { c, emissive: false };
-    }
-    case 'coffee': {
-      // Narrative's brand.sunrise_cart: "Sunrise Coffee & Roll", orange
-      const c = canvas(1024, 192), g = c.getContext('2d')!;
-      g.fillStyle = '#c4581a'; g.textBaseline = 'middle'; g.textAlign = 'center';
-      // a half sun with rays to the left of the name
-      g.beginPath(); g.arc(92, 96, 44, Math.PI, 0); g.fill();
-      for (let k = 0; k < 7; k++) { const a = Math.PI + (k + 0.5) * Math.PI / 7; g.fillRect(92 + Math.cos(a) * 54 - 4, 96 + Math.sin(a) * 54 - 4, 8, 8); }
-      g.fillRect(36, 100, 112, 6);
-      g.font = `italic 800 84px ${GROT}`; g.fillText('Sunrise Coffee & Roll', 580, 68, 820);
-      g.font = `600 38px ${GROT}`; g.fillText('COFFEE 20¢  ·  BUTTERED ROLL 15¢  ·  DANISH 30¢', 512, 158, 980);
-      return { c, emissive: false };
-    }
+    case 'icecream': case 'icecreamHatch': case 'coffee': case 'coffeeHatch':
+      return { c: paintVendorSide({ livery: kind.startsWith('coffee') ? 'coffee' : 'icecream', hatch: kind.endsWith('Hatch') }, r, GROT, canvas), emissive: false };
     case 'hatchIce':
     case 'hatchCoffee': {
       // the inside of a serving hatch, painted with depth: warm-lit back wall, darker side walls
@@ -342,29 +322,6 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
       return { c, emissive: false };
     }
   }
-}
-
-/**
- * Sign-writer enamel after a few years of washes (oversight): the lettering a touch faded toward the base, pin chips
- * and short horizontal scuffs at loading height, and the odd brushed-out edge. Only removes paint (destination-out).
- */
-function signWriterWear(g: CanvasRenderingContext2D, W: number, H: number, r: () => number) {
-  g.save();
-  g.globalCompositeOperation = 'destination-out';
-  const fade = g.createLinearGradient(0, 0, 0, H);
-  fade.addColorStop(0, 'rgba(0,0,0,0.04)'); fade.addColorStop(1, 'rgba(0,0,0,0.16)');
-  g.fillStyle = fade; g.fillRect(0, 0, W, H);
-  for (let k = 0; k < 260; k++) { // pin chips, denser low down
-    const y = H * Math.pow(r(), 0.6), a = 0.5 + r() * 0.5;
-    g.fillStyle = `rgba(0,0,0,${a})`; g.beginPath(); g.ellipse(r() * W, y, 0.6 + r() * 2.2, 0.5 + r() * 1.4, r() * 3, 0, Math.PI * 2); g.fill();
-  }
-  g.lineCap = 'round';
-  for (let k = 0; k < 14; k++) { // scuffs from the loading dock
-    const x = r() * W, y = H * (0.55 + r() * 0.45), l = 20 + r() * 90;
-    g.strokeStyle = `rgba(0,0,0,${0.25 + r() * 0.4})`; g.lineWidth = 0.8 + r() * 2;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + (r() - 0.5) * 4); g.stroke();
-  }
-  g.restore();
 }
 
 /** Maker badges (brands.json art notes; all drawn fresh, never the real marks). */
@@ -460,13 +417,6 @@ export function rollDoor(g: CanvasRenderingContext2D, r: () => number) {
   g.fillText(`TRUCK No. ${100 + Math.floor(r() * 899)}`, 256, 175, 470);
 }
 /** Fleet livery lettering per brand (brands.json names; art notes as listed there). */
-/**
- * The fleet livery a car's box carries (the 'fleet' decal's first draw from its seeded stream): distant
- * instanced trucks look it up in the shared atlas, so a truck keeps its name when it drops to LOD1.
- */
-export function fleetLiveryIndex(seed: number): number {
-  return Math.floor(rng(seed * 7919 + 'fleet'.length)() * FLEET_LIVERIES.length);
-}
 /** A cab's medallion number (door, fender and roof light all draw it from the same seed): digit, letter, two digits. */
 function medallion(r: () => number) { return `${1 + Math.floor(r() * 9)}${String.fromCharCode(65 + Math.floor(r() * 12))}${Math.floor(10 + r() * 89)}`; }
 /** The middle of a cab's roof light, 256 x 128 px: clear letters in a black face, lit from behind while the cab is free. */
@@ -597,9 +547,11 @@ export function rearOpenTexture(): THREE.Texture {
 }
 const atlases = new Map<number, THREE.CanvasTexture>();
 /** Slots in the fleet atlas, top to bottom in canvas space (one per FLEET_LIVERIES entry). */
-export const FLEET_ATLAS_SLOTS = FLEET_LIVERIES.length + 1;
+export const FLEET_ATLAS_SLOTS = FLEET_LIVERIES.length + 3;
 /** The atlas slot after the box trucks' liveries: the cab's door roundel, in the middle quarter of the 4:1 strip. */
 export const CAB_ROUNDEL_SLOT = FLEET_LIVERIES.length;
+/** Then the ice cream and the coffee van: the street side in the left half, the kerb side with its hatch in the right. */
+export const VENDOR_SLOT = CAB_ROUNDEL_SLOT + 1;
 /** The cab's roof sign face in the same strip (of 1024 x 256, y down), right of the roundel. */
 export const CAB_SIGN = { x: 680, y: 87, w: 336, h: 81, /** share of the width each OFF DUTY lamp takes */ lamp: 66 / 256 } as const;
 /**
@@ -615,6 +567,11 @@ export function fleetAtlas(half = false): THREE.CanvasTexture {
     g.clearRect(0, 0, W, H * FLEET_ATLAS_SLOTS);
     FLEET_LIVERIES.forEach((id, k) => { g.save(); g.translate(0, k * H); g.scale(W / 1024, H / 256); fleetLivery(g, id, rng(k * 131 + 17)); g.restore(); });
     g.save(); g.translate(0, CAB_ROUNDEL_SLOT * H); g.scale(W / 1024, H / 256); g.translate(384, 0); cabRoundel(g); g.translate(CAB_SIGN.x - 384, CAB_SIGN.y); g.scale(CAB_SIGN.w / 256, CAB_SIGN.h / 62); cabSignStrip(g); g.restore();
+    (['icecream', 'coffee'] as const).forEach((id, k) => {
+      const y = (VENDOR_SLOT + k) * H, w = W / 2, [hx, hy, hw, hh] = hatchRect(id);
+      g.drawImage(draw(id, 3).c, 0, y, w, H); g.drawImage(draw(`${id}Hatch`, 3).c, w, y, w, H);
+      g.drawImage(draw(id === 'coffee' ? 'hatchCoffee' : 'hatchIce', 3).c, w + hx * w, y + hy * H, hw * w, hh * H);
+    });
   };
   paint();
   const atlas = new THREE.CanvasTexture(c);
@@ -623,92 +580,33 @@ export function fleetAtlas(half = false): THREE.CanvasTexture {
   loadDecalFonts().then(() => { paint(); atlas.needsUpdate = true; }).catch(() => {});
   return atlas;
 }
-/**
- * Painted fleet numbers: only 555-0100..0199 is reserved for fiction, so liveries draw from that block,
- * skipping narrative's allocations (0100 0105 0109 0122 0131 0133 0147 0151 0168 0176) and 0199 (subway ad).
- */
-const NARRATIVE_LINES = new Set([100, 105, 109, 122, 131, 133, 147, 151, 168, 176, 199]);
-const LIVERY_LINES = Array.from({ length: 100 }, (_, k) => 100 + k).filter((n) => !NARRATIVE_LINES.has(n));
-/** Paint darker than this (linear luminance) takes cream lettering. */
-export const DARK_PAINT = 0.18;
-function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number, onDark = false) {
-  // on dark paint a sign writer reaches for cream (the traffic shader does the same: boxSkinLook)
-  const ink = (c: string) => (onDark ? (c === '#f4f0e6' ? '#1a1712' : '#eadfbe') : c);
-  const name = brandName(id);
-  const phone = 'NEW YORK, N.Y.  •  KLondike 5-0' + LIVERY_LINES[Math.floor(r() * LIVERY_LINES.length)];
-  g.textBaseline = 'middle'; g.textAlign = 'center';
-  if (id === 'brand.mercys') {
-    // red slab-serif caps and a red price ticket: a tag with a pointed end and a punched hole, tilted a little (no star or rays)
-    g.fillStyle = ink('#b8161e');
-    g.save(); g.translate(142, 122); g.rotate(-0.2);
-    g.beginPath(); g.moveTo(-92, 0); g.lineTo(-50, -48); g.lineTo(84, -48); g.lineTo(84, 48); g.lineTo(-50, 48); g.closePath();
-    g.moveTo(-43, 0); g.arc(-54, 0, 11, 0, Math.PI * 2); g.fill('evenodd');
-    g.restore();
-    g.font = `900 120px Rockwell, "Courier New", serif`; g.fillText(name.toUpperCase(), 590, 110, 760);
-    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? 'HERALD SQUARE  •  DELIVERY').toUpperCase(), 590, 205, 760);
-    return;
-  }
-  if (id === 'brand.confused_edison') {
-    // blue-and-white utility type; a lightbulb with a question mark in it
-    g.fillStyle = ink('#1d4f9a');
-    g.beginPath(); g.arc(130, 105, 62, 0, Math.PI * 2); g.fill(); g.fillRect(104, 160, 52, 40);
-    g.fillStyle = ink('#f4f0e6'); g.font = `900 90px ${GROT}`; g.fillText('?', 130, 108);
-    g.fillStyle = ink('#1d4f9a'); g.font = `800 92px ${GROT}`; g.fillText(name.toUpperCase(), 600, 105, 760);
-    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? 'GAS  •  ELECTRIC  •  STEAM').toUpperCase(), 600, 200, 760);
-    return;
-  }
-  if (id === 'brand.daily_ticker') {
-    g.fillStyle = ink('#121212'); g.font = `900 110px "Old English Text MT", Georgia, serif`; g.fillText(name, 512, 100, 960);
-    g.fillStyle = ink('#b8161e'); g.fillRect(80, 172, 864, 8);
-    g.fillStyle = ink('#121212'); g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 512, 212, 900);
-    return;
-  }
-  if (id === 'brand.cola_coma' || id === 'brand.shafter') {
-    g.fillStyle = ink(id === 'brand.cola_coma' ? '#b8161e' : '#1d2c4a');
-    g.font = `italic 900 128px Georgia, serif`; g.fillText(name, 512, 108, 960);
-    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 512, 206, 940);
-    return;
-  }
-  if (id === 'brand.komodo_color') {
-    // Kodger Color: burnt orange and cream, a squinting old man's head in a circle (never yellow with red, no lizard)
-    const O = '#b4501c', C = '#f0e4c8';
-    g.fillStyle = O; g.beginPath(); g.arc(140, 120, 96, 0, Math.PI * 2); g.fill();
-    g.fillStyle = C;
-    g.beginPath(); g.ellipse(140, 122, 50, 62, 0, 0, Math.PI * 2); g.fill();                                      // head
-    for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(140 + sx * 52, 126, 11, 18, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(140 + sx * 50, 98, 15, 13, 0, 0, Math.PI * 2); g.fill(); } // ears, tufts
-    g.strokeStyle = O; g.lineCap = 'round'; g.lineWidth = 6;
-    const line = (...p: number[]) => { g.beginPath(); g.moveTo(p[0], p[1]); g.quadraticCurveTo(p[2], p[3], p[4], p[5]); g.stroke(); };
-    line(104, 118, 116, 111, 130, 119); line(176, 118, 164, 111, 150, 119);                                      // eyes screwed up
-    g.lineWidth = 9; line(100, 104, 116, 95, 132, 106); line(180, 104, 164, 95, 148, 106);                       // brows
-    g.lineWidth = 4; line(118, 82, 140, 76, 162, 82); line(122, 72, 140, 67, 158, 72);                           // forehead
-    g.lineWidth = 5; line(140, 118, 126, 146, 142, 146);                                                         // nose
-    g.fillStyle = O; g.beginPath(); g.moveTo(140, 150); g.quadraticCurveTo(108, 152, 104, 170); g.quadraticCurveTo(126, 164, 140, 162); g.quadraticCurveTo(154, 164, 176, 170); g.quadraticCurveTo(172, 152, 140, 150); g.fill(); // mustache
-    g.fillStyle = ink(O); g.font = `800 100px ${GROT}`; g.fillText(name, 620, 100, 720);
-    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 620, 196, 720);
-    return;
-  }
-  // hand-lettered: a hand of its own per firm, a drop shade, and a swelled rule under the name
-  const col = ink(['#7a1d16', '#1d2c4a', '#2a3d22', '#5a3a1a'][Math.floor(r() * 4)]), k = [...id].reduce((h, c) => h + c.charCodeAt(0), 0) % 3;
-  const text = k === 1 ? name : name.toUpperCase();
-  g.font = [`italic 800 92px ${GROT}`, 'italic 700 104px Georgia, "Times New Roman", serif', `124px ${GOTHIC}`][k];
-  g.fillStyle = col; g.globalAlpha = 0.35; g.fillText(text, 517, 101, 960); g.globalAlpha = 1; g.fillText(text, 512, 96, 960);
-  const w = Math.min(960, g.measureText(text).width) * 0.46;
-  g.beginPath(); g.moveTo(512 - w, 160); g.quadraticCurveTo(512, 151, 512 + w, 160); g.quadraticCurveTo(512, 169, 512 - w, 160); g.fill();
-  g.font = `600 40px ${GROT}`; g.fillText(brandLivery(id) ? `${brandLivery(id)!.toUpperCase()}  •  ${phone.split('•')[1].trim()}` : phone, 512, 206, 940);
-}
-
 /** Build the decal meshes for a vehicle. `seed` picks the lettering (unit numbers, routes). */
-export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'ladder' | 'other', shared = false, deepCabin = false, paint = 0xffffff): { group: THREE.Group; setLit(on: boolean, cab?: { roof: boolean; offDuty: boolean }): void; dispose(): void } {
+/** Paint (sRGB hex) a sign writer letters in cream. */
+export function darkPaint(paint: number): boolean { const c = new THREE.Color(paint); return c.r * 0.299 + c.g * 0.587 + c.b * 0.114 < DARK_PAINT; }
+export type Decals = { group: THREE.Group; setLit(on: boolean, cab?: { roof: boolean; offDuty: boolean }): void; dispose(): void };
+/** All at once (`decalSteps` in one go). */
+export function buildDecals(...a: Parameters<typeof decalSteps>): Decals { const it = decalSteps(...a); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+/** One canvas a step. `sheeted`: the car's signs go onto one sheet, so a side the worker painted (sidePaint.ts) will do as it is. */
+export function* decalSteps(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'ladder' | 'other', shared = false, deepCabin = false, paint = 0xffffff, sheeted = false): Generator<void, Decals> {
   const group = new THREE.Group();
   group.name = 'decals';
-  const pc = new THREE.Color(paint), onDark = pc.r * 0.299 + pc.g * 0.587 + pc.b * 0.114 < DARK_PAINT;
+  const onDark = darkPaint(paint);
+  const drawn = new Map<string, { tex: THREE.CanvasTexture; emissive: boolean }>();
   const mats: THREE.Material[] = [], texs: THREE.Texture[] = [], lit: THREE.Mesh[] = [], geos: THREE.BufferGeometry[] = [];
   for (const a of anchors) {
     const s = a.kind === 'operator' ? (opKind === 'bus' ? 1 : 0) : a.kind === 'fireDept' && opKind === 'ladder' ? -1 - seed : a.kind === 'riders' && a.normal[0] < 0 ? seed + 7 : seed; // each side its own riders
     const deep = deepCabin && a.kind === 'riders'; // High/Ultra cabin in depth (its own material, shared sets or not): no flat card to paint
-    const { c, emissive } = deep ? { c: canvas(1, 1), emissive: true } : draw(a.kind, s, onDark && a.kind === 'vanSide');
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const dark = onDark && a.kind === 'vanSide', key = `${a.kind}|${s}`; // a truck's two sides read the same: one picture for both
+    let made = deep ? undefined : drawn.get(key);
+    if (!made) {
+      const side = sheeted && (a.kind === 'boxSide' || a.kind === 'vanSide') ? takeSide(a.kind, s, dark) : null;
+      const { c, emissive } = deep ? { c: canvas(1, 1), emissive: true } : side ? { c: side, emissive: false } : draw(a.kind, s, dark);
+      const tex = new THREE.CanvasTexture(c as HTMLCanvasElement);
+      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+      made = { tex, emissive }; if (!deep) drawn.set(key, made);
+      yield;
+    }
+    const { tex, emissive } = made;
     const practical = a.kind === 'hatchIce' || a.kind === 'hatchCoffee'; // a warm bulb that is always on
     const dayLit = a.kind === 'destSign' || a.kind === 'route'; // backlit signs: on by day, brighter with the lamps
     const cabin = a.kind === 'riders' || a.kind === 'busCab'; // the coach's fluorescent cabin: dark by day, a soft glow at night
@@ -716,7 +614,8 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
     if (shared && !deep) m = sharedDecalMaterial(emissive); // one material for every car's decals; the mesh brings its texture
     else if (deep) {
       // High/Ultra: the cabin in depth across to the far side's card (busInterior); the flat card is the fallback
-      const cab = busInteriorMaterial(a.w, a.h, Math.abs(a.pos[0]) * 2, [riderRow(s * 3 + 1), riderRow(s * 3 + 2, 0.72)]);
+      const row = riderRow(s * 3 + 1); yield;
+      const cab = busInteriorMaterial(a.w, a.h, Math.abs(a.pos[0]) * 2, [row, riderRow(s * 3 + 2, 0.72)]);
       cab.material.emissiveIntensity = 0;
       mats.push(cab.material); texs.push(...cab.textures); m = cab.material;
     } else {
@@ -749,27 +648,36 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
 }
 
 /**
- * Licence plate texture. Generic period plate: dark blue characters on a goldenrod field with a
- * state legend (state names are public facts, not trademarks). Exact 1974 NY colours: (verify).
- */
-/**
  * New York passenger plate as issued 1973–80 (the base on the street in 1974): embossed dark-blue
  * serial on reflective orange, a border line, "NEW YORK" centred at the bottom, no slogan, and a
  * bordered (never used) sticker spot at the bottom right; revalidation was a windshield decal.
  * Serials are digits-dash-letters, 12-ABC / 123-ABC (state.ts plateFor). Commercial vehicles use
  * the same base here (their 1974 variants are not verified, so no invented legend).
+ * New Jersey (ABC-123): black on buff, N.J. above and GARDEN STATE below, 1959-79. Connecticut (AB-1234): white on blue
+ * (its layout is ours: not verified). Every plate has its bolts, road film and a rust run, by its own serial.
  */
 export function drawPlate(text: string, _opts: { commercial?: boolean } = {}): HTMLCanvasElement {
   const c = canvas(256, 128), g = c.getContext('2d')!;
-  const BLUE = '#1c2850';
-  g.fillStyle = '#e08a2a'; g.fillRect(0, 0, 256, 128);
-  // reflective sheeting sheen
-  const sh = g.createLinearGradient(0, 0, 256, 128); sh.addColorStop(0, 'rgba(255,230,180,0.18)'); sh.addColorStop(0.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(120,50,0,0.12)');
-  g.fillStyle = sh; g.fillRect(0, 0, 256, 128);
-  g.strokeStyle = BLUE; g.lineWidth = 4; g.strokeRect(7, 7, 242, 114);
-  g.lineWidth = 2; g.strokeRect(206, 96, 36, 20); // sticker spot (unused in New York)
-  g.fillStyle = BLUE; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `78px ${GOTHIC}`; g.fillText(text, 128, 58, 232);
-  g.font = `700 17px ${GROT}`; g.fillText('NEW YORK', 128, 107);
+  const nj = /^[A-Z]{3}-\d{3}$/.test(text), ct = /^[A-Z]{2}-\d{4}$/.test(text);
+  const INK = nj ? '#15130f' : ct ? '#dfe3e4' : '#1c2850';
+  g.fillStyle = nj ? '#cfbd8e' : ct ? '#22417c' : '#e08a2a'; g.fillRect(0, 0, 256, 128);
+  if (!nj && !ct) { // reflective sheeting sheen
+    const sh = g.createLinearGradient(0, 0, 256, 128); sh.addColorStop(0, 'rgba(255,230,180,0.18)'); sh.addColorStop(0.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(120,50,0,0.12)');
+    g.fillStyle = sh; g.fillRect(0, 0, 256, 128);
+  }
+  g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(7, 7, 242, 114);
+  if (!nj && !ct) { g.lineWidth = 2; g.strokeRect(206, 96, 36, 20); } // sticker spot (unused in New York)
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `${nj ? 66 : 78}px ${GOTHIC}`; g.fillText(text, 128, nj ? 65 : 58, 232);
+  g.font = `700 17px ${GROT}`; g.fillText(nj ? 'GARDEN STATE' : ct ? 'CONNECTICUT' : 'NEW YORK', 128, 107);
+  if (nj) { g.font = `700 15px ${GROT}`; g.fillText('N.J.', 128, 22); }
+  // road film from below, two bolts at the top, a rust run under one of them
+  let h = 7; for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const film = g.createLinearGradient(0, 128, 0, 20), k = 0.12 + (h % 100) / 260;
+  film.addColorStop(0, `rgba(58,48,36,${k})`); film.addColorStop(1, 'rgba(58,48,36,0)'); g.fillStyle = film; g.fillRect(0, 0, 256, 128);
+  for (const [x, on] of [[50, h & 1], [206, h & 2]] as const) {
+    if (on) { const run = g.createLinearGradient(0, 18, 0, 70); run.addColorStop(0, 'rgba(96,48,20,0.6)'); run.addColorStop(1, 'rgba(96,48,20,0)'); g.fillStyle = run; g.fillRect(x - 3, 18, 6, 52); }
+    g.fillStyle = '#4c4840'; g.beginPath(); g.arc(x, 18, 6, 0, 7); g.fill(); g.fillStyle = '#8b867a'; g.beginPath(); g.arc(x - 1, 17, 3.4, 0, 7); g.fill();
+  }
   return c;
 }

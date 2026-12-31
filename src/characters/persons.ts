@@ -14,6 +14,9 @@ const F = 0, M = 1;
 export const ONE: Record<string, WrittenPerson> = {
   fit_model: { seed: 59941, sex: F, age: [34, 34] }, club_newcomer: { seed: 59134, sex: F, age: [34, 36] },
   fare_runner: { seed: 5038, sex: M, age: [30, 48], wear: 'white short-sleeve shirt, grey trousers, worn oxfords' },
+  // two people everybody works on (the look critic's ref_person views): never sent into the street by the sim
+  reference_man: { seed: 70919, sex: M, age: [44, 46], wear: 'grey suit, pale blue shirt, maroon tie, black oxfords' },
+  reference_woman: { seed: 77892, sex: F, age: [39, 42], wear: 'green dress, cream jacket, black pumps' },
   lisle_driver: { seed: 5072, sex: M, age: [32, 45], wear: 'charcoal suit, white shirt, black tie, black oxfords' },
   kallis_driver: { seed: 5138, sex: M, age: [30, 50], wear: 'black suit, white shirt, no tie, sunglasses, black loafers' },
   hired_firebug: { seed: 5176, sex: M, age: [30, 50], wear: 'navy work shirt, brown trousers, newsboy cap, work boots' },
