@@ -265,6 +265,16 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
 **Confidence B** for shape and heights. **Night in 1974:** the crown's lamps are said to have been lit first in 1981 (common accounts; no source found yet that proves it was dark in 1974), so the triangles are dark. **Assumed:** floor heights inside the steps, soot, the courts' walls, ground-floor shops.
 
+### Graybar Building, 420 Lexington Avenue (block 1280, lot 7501; map pieces 5549-5585, and 396 for the covered line of E 43rd Street)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| Landmarks Preservation Commission, report LP-2554, https://s-media.nyc.gov/agencies/lpc/lp/2554.pdf | 2016 | city document, photographs study only, not copied | Every portal from the front, the middle, court, setbacks, water spouts, gilded tile panels, what was changed later |
+| Building research, docs/research/buildings/1280.md | 2026 | project record | Pieces of the map, the wrong loft on E 43rd Street |
+| The map's survey pieces | recent | public data | Outline, every step's height |
+
+**Confidence B** for masses, materials and the three portals. **Assumed:** windows of the courts and the rear, the front of the low structure on E 43rd Street in 1974, the shops' trades (LUGGAGE, CIGARS, SHIRTS, DRUGS, HATS: placeholders until narrative names them), the flagpole's colors, lamps by night. The eagle over the passage is left out (put there later).
+
 ### American Radiator Building, 40 West 40th Street (block 841, lot 71; map pieces 4571-4584 and 4375-4379)
 
 | Source | Date | License | What it shows |

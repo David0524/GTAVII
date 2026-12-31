@@ -30,3 +30,14 @@ export const bands = (c: V3, a: number, b: number, y0: number, y1: number, n: nu
 export function around(P: P2[], f: (len: number, i: number) => void) { for (let i = 0; i < P.length; i++) f(face(P[(i + 1) % P.length], P[i]), i); }
 export const rect = (x0: number, x1: number, z0: number, z1: number): P2[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 export function top(P: P2[], y: number, c: V3 = [0.2, 0.19, 0.18]) { K.resetState(); for (let i = 1; i + 1 < P.length; i++) { const t: V3[] = [P[0], P[i + 1], P[i]].map(([x, z]) => [x, OY + y, z]); if (FAR) K.farRoof(t, c); else { K.rgb = c; K.worldPoly(M(), t, [0, 1, 0]); } } K.resetState(); }
+
+/** A stepped mass from boxes [x0, x1, z0, z1, top]: the highest box counts on every spot, and only walls that show are drawn, each straight run once.
+ *  `wall(len, lo, hi, side, at)`: frame set, left to right from outside; side 0 north, 1 east, 2 south, 3 west; `at` the line's x or z, `mid` the run's middle on it */
+export function terraces(B: [number, number, number, number, number][], foot: number, wall: (len: number, lo: number, hi: number, side: 0 | 1 | 2 | 3, at: number, mid: number) => void, roof: V3 = [0.2, 0.19, 0.18]) {
+  const uniq = (v: number[]) => [...new Set(v)].sort((a, b) => a - b), xs = uniq(B.flatMap((b) => [b[0], b[1]])), zs = uniq(B.flatMap((b) => [b[2], b[3]])), nx = xs.length - 1, nz = zs.length - 1;
+  const H = Array.from({ length: nz }, (_, j) => Array.from({ length: nx }, (_, i) => { const x = (xs[i] + xs[i + 1]) / 2, z = (zs[j] + zs[j + 1]) / 2; return Math.max(foot, ...B.filter((b) => x > b[0] && x < b[1] && z > b[2] && z < b[3]).map((b) => b[4])); })), at = (i: number, j: number) => H[j]?.[i] ?? foot;
+  const line = (n: number, m: number, here: (u: number) => number, there: (u: number) => number, emit: (u0: number, u1: number, lo: number, hi: number) => void) => { void m; for (let u = 0; u < n; ) { const hi = here(u), lo = there(u); let v = u + 1; while (v < n && here(v) === hi && there(v) === lo) v++; if (hi > lo) emit(u, v, lo, hi); u = v; } };
+  for (let j = 0; j <= nz; j++) { line(nx, j, (i) => at(i, j), (i) => at(i, j - 1), (a, b, lo, hi) => wall(face([xs[b], zs[j]], [xs[a], zs[j]]), lo, hi, 0, zs[j], (xs[a] + xs[b]) / 2)); line(nx, j, (i) => at(i, j - 1), (i) => at(i, j), (a, b, lo, hi) => wall(face([xs[a], zs[j]], [xs[b], zs[j]]), lo, hi, 2, zs[j], (xs[a] + xs[b]) / 2)); }
+  for (let i = 0; i <= nx; i++) { line(nz, i, (j) => at(i - 1, j), (j) => at(i, j), (a, b, lo, hi) => wall(face([xs[i], zs[b]], [xs[i], zs[a]]), lo, hi, 1, xs[i], (zs[a] + zs[b]) / 2)); line(nz, i, (j) => at(i, j), (j) => at(i - 1, j), (a, b, lo, hi) => wall(face([xs[i], zs[a]], [xs[i], zs[b]]), lo, hi, 3, xs[i], (zs[a] + zs[b]) / 2)); }
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; ) { const h = at(i, j); let v = i + 1; while (v < nx && at(v, j) === h) v++; if (h > foot) top(rect(xs[i], xs[v], zs[j], zs[j + 1]), h, roof); i = v; }
+}
