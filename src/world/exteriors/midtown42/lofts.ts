@@ -13,8 +13,8 @@ import { banded } from './banded';
 
 /** drawn by the neighbors' areas: the Garment District (Sixth to Ninth, 35th to 40th) and Fifth Avenue's first block */
 export const THEIRS = new Set([992, 3800, 586, 1568]);
-/** W 40th opposite the park: parkSide.ts */
-const PARK = new Set([1787, 1067, 1883, 2499]);
+/** W 40th opposite the park: parkSide.ts; Sixth's west side at W 42nd: sixthWest.ts */
+const PARK = new Set([1787, 1067, 1883, 2499, 1169]);
 const LOFTS = ALL.filter((p) => !THEIRS.has(p[0]) && p[0] !== 2980 /* the hotel: hotel.ts */ && !PARK.has(p[0]) && p[0] !== 2362 /* broadwaySouth.ts */);
 const LS: MatKey = 'limestone_smooth', TC: MatKey = 'terracotta_buff';
 /** wall, its tint, the base's stone: eight houses, no two neighbors alike */
