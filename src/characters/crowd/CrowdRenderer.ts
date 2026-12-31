@@ -177,7 +177,7 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
 /** What someone with a bag in the right hand does: nobody smokes or hails with a briefcase before their face (they stand); under an umbrella, eating
  *  or drinking the bag is put away (`tuck`) */
 const RIGHT_BAG = new Set(['briefcase', 'shoppingBag', 'paperBag', 'umbrella', 'envelope', 'book', 'lunchPail', 'lunchBag', 'rolledPaper', 'parcel', 'coffee', 'jacketOverArm']);
-export const withBag = (crowd: string | undefined, bag: boolean): 'no' | 'tuck' | null => (!bag || !crowd ? null : /^(smoke|hail)$/.test(crowd) ? 'no' : /^(walk_umb|idle_umb|walk_eat|walk_sip|sit|sit_high|stoop|sit_grass|lie_bed)$/.test(crowd) ? 'tuck' : null);
+export const withBag = (crowd: string | undefined, bag: boolean): 'no' | 'tuck' | null => (!bag || !crowd ? null : /^(smoke|hail|gawk|hold_face|point)$/.test(crowd) ? 'no' : /^(walk_umb|idle_umb|walk_eat|walk_sip|sit|sit_high|stoop|sit_grass|lie_bed)$/.test(crowd) ? 'tuck' : null);
 
 interface Template {
   /** the baked mid body (bakedPool.ts), also in lods */ baked?: Template['lods'][number]; /** its shape in the batch (crowdBatch.ts) */ shape?: number; /** the baked body holds something */ holds?: boolean; /** in the right hand: a bag */ bag?: boolean; /** its body in the shadow batch, and how much taller or shorter it is */ shadow?: number; shadowScale?: number;
