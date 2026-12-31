@@ -6,8 +6,9 @@ import { preetham, hemisphereMean, sunTint, clearSkyFill, duskSky, sunOverSky } 
 import { moonAt, type Moon } from './moon';
 /** a street lamp gives its foot some 30 lux and 2.46 here: the brightest night of that summer (0.09 lux) is 0.01, seen on roofs and in the park, never beside a lamp */
 const MOON_PER_LUX = 0.11;
-/** ?sunwarm=1.1: a trial (look critic, 31 Dec): the high sun's red against blue, times this; its brightness stays */
-const SUNWARM = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('sunwarm') ?? 1) || 1 : 1;
+/** ?sunwarm=1, a trial (31 Dec): the high sun as warm as tools/weather/sunColor.py calculates it for an ordinary summer haze and an eye adapted to sun and sky together:
+ *  red against blue 1.22 at 70 degrees (ours 1.08), 1.56 at 27 (1.47); at 15 ours is right. Its brightness stays, and so does the shade */
+const SUNWARM = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('sunwarm') ?? 0) || 0 : 0;
 const LOWSUN = typeof location === 'undefined' || !/[?&]lowsun=0/.test(location.search);
 import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
 import { TRUE_NORTH } from '../shared/geo';
@@ -197,7 +198,8 @@ export class Atmosphere {
     const lumOf = (c: THREE.Color) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
     // sun / moon light
     lerpC(C(1.0, 0.95, 0.86), C(1.0, 0.62, 0.36), golden, this.sun.color);
-    if (this.neutralFill) this.sun.color.setRGB(...sunTint(el)); if (SUNWARM !== 1) { const k = 1 + (SUNWARM - 1) * smooth(10, 20, el), c = this.sun.color, y = lumOf(c); c.setRGB(c.r * Math.sqrt(k), c.g, c.b / Math.sqrt(k)); c.multiplyScalar(y / lumOf(c)); } // HDR look: warm from the air the light crosses, not a film cast
+    if (this.neutralFill) this.sun.color.setRGB(...sunTint(el)); // HDR look: warm from the air the light crosses, not a film cast
+    if (SUNWARM && this.neutralFill) { const k = 1 + SUNWARM * (el < 27 ? 0.065 * Math.max(0, el - 15) / 12 : 0.065 + 0.06 * Math.min(1, (el - 27) / 43)), c = this.sun.color, y = lumOf(c); c.setRGB(c.r * Math.sqrt(k), c.g, c.b / Math.sqrt(k)); c.multiplyScalar(y / lumOf(c)); }
     if (moonUp > 0.5) this.sun.color.set(0.55, 0.62, 0.85);
     this.sun.intensity = moonUp > 0.5 ? MOON_PER_LUX * moon.lux * moonUp * (1 - this.overcast) : 3.1 * this.sunK * day * (1 - 0.45 * golden);
     // street bounce from the anti-sun side (moonlight bounces too little to matter): a lower sun lights more wall

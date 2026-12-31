@@ -470,7 +470,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const crk: N = sin(p.x.add(sin(p.y.mul(1.3).add(p.z)).mul(2.2))).mul(sin(p.z.mul(1.1).sub(p.y.mul(0.7)))).mul(0.5).add(0.5);
     const dust: N = float(1).sub(crk).mul(0.12); // dull, scuffed folds
     const alb: N = mix(vc.mul(crk.mul(0.35).add(0.8)), vec3(0.16, 0.15, 0.13), dust);
-    bm.colorNode = alb; bm.roughnessNode = mix(float(0.18), float(0.5), crk).add(dust); bm.metalnessNode = float(0);
+    bm.colorNode = alb; bm.roughnessNode = mix(float(0.36), float(0.62), crk).add(dust) /* (at 0.18 it mirrored the pale sidewalk and read as glass) */; bm.metalnessNode = float(0);
     // the skin crumples between what pushes from inside: ridges at a hand's width and a finger's
     const s1: N = sin(p.yzx.mul(2.1).add(sin(p.zxy.mul(1.7)).mul(2.4))), s2: N = sin(p.zxy.mul(5.3).add(sin(p.yzx.mul(3.9)).mul(2.1)));
     bm.normalNode = normalize(T.normalView.add(T.cameraViewMatrix.transformDirection(s1.mul(0.34).add(s2.mul(0.26)).add(vec3(0.0001, 0, 0))).mul(s1.length().mul(0.32).add(s2.length().mul(0.16)))));

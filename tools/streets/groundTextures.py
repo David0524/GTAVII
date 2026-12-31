@@ -2,7 +2,7 @@
   python3 -I tools/streets/groundTextures.py <dir with unzipped ambientCG sets and Poly Haven 2K files> <out dir>
 Surface layers (photographs, CC0): R brightness relative to the neighborhood (0.5 = same), G/B normal x/y (OpenGL), A height.
 Everything slower than about 10 cm is taken out, so no blotch can repeat on the tile grid; slow variation comes from the noise layer.
-  0 asphalt, worn open: light stones in dark binder   1 asphalt, newer, tight   2 concrete   3 Belgian block   6 asphalt polished to the stone by tires (--asphalt: only 0, 1 and 6)
+  0 asphalt, worn open: light stones in dark binder   1 asphalt, newer, tight   2 concrete worn to its stones   3 Belgian block   7 concrete with some of its skin left   6 asphalt polished to the stone by tires (--asphalt: only 0, 1, 2, 6 and 7)
   4 features: R crack network, G long wandering cracks, B spots (gum, drips), A the cracks' walls
   5 noise: four independent tiling fields"""
 import sys, os, glob
@@ -33,11 +33,9 @@ def scan(name, set_, s, gain=1.0, ngain=1.0):
     n = rd('nor_gl', 'RGB'); nx, ny = [n[..., k] * 2 - 1 for k in (0, 1)]; nx -= blur(nx, s); ny -= blur(ny, s); h = rd('Displacement', 'L'); h = h - blur(h, s); h = 0.5 + h / (6 * h.std() + 1e-6)
     print(name, 'brightness spread', r.std().round(3), 'normal spread', nx.std().round(3)); save(name, [0.5 * (1 + (r - 1) * gain), 0.5 + 0.5 * nx * ngain, 0.5 + 0.5 * ny * ngain, h])
 scan('0_asphalt_open', 'asphalt_pit_lane', 56); scan('1_asphalt_tight', 'asphalt_05', 56, 1.2); scan('6_asphalt_polished', 'asphalt_floor', 56)
+scan('2_concrete', 'granular_concrete', 48); scan('7_concrete_skin', 'gravel_concrete_03', 48)
 if '--asphalt' in sys.argv: sys.exit()
-# concrete: the tight stone's fine grain at a third, a float finish's faint sweeps, small air holes
-g = ratio('Asphalt031', 12); sweep = field(20, 0.6); hole = blur((rng.random((N, N)) > 0.9994).astype(float), 1.3); hole = np.clip(hole / hole.max() * 1.6, 0, 1)
-h = 0.02 * sweep + 0.05 * (g - 1) - 0.35 * hole; gx = (np.roll(h, 1, 1) - np.roll(h, -1, 1)) * 0.9; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.9
-save('2_concrete', [0.5 * (1 + (g - 1) * 0.34 + 0.018 * sweep - 0.5 * hole), 0.5 + 0.5 * gx, 0.5 + 0.5 * gy, 0.5 + 0.08 * sweep - 0.4 * hole])
+field(20, 0.6); rng.random((N, N)) # (dice of the drawn concrete that stood here, for the pictures after it)
 surface('3_belgian_block', 'PavingStones070', 160, 0.8)
 # cracks: cell borders, bent by noise, broken up along their length
 def cells(k, warp):
