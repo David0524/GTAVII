@@ -169,3 +169,8 @@ Counted by test, since the early ones have one helper and the last three. A test
 | 10 | Low sun: a smooth glow, no long shadows toward us, no rims of light | 2, 4, 6 | weather, streets, baked light |
 
 Going by the first thing named rather than by all of them, people and things that float come first: where one of them is in the picture, it is named at a glance.
+
+## Own engine, step 2, second round (31 December): my eye alone, without knowing which was which
+
+Pictures: claude/own-engine-74, `shots/engine/step2/second/`. 20:45: B, A close behind, C last (wall over the shops 62 and evenly lit; A and B 42). 22:30: B clearly (wall 36, A 57).
+Sidewalk before the lit band: A by a little. Headlights: B clearly. Goes to three helpers when both B of 22:30 are one picture.
