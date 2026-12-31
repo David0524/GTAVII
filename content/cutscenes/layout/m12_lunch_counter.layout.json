@@ -27,24 +27,6 @@
  },
  "props": [
   {
-   "kind": "prop:sandwich",
-   "at": {
-    "x": -285.16,
-    "y": 3.23,
-    "z": -884.84
-   },
-   "heading": 1.57
-  },
-  {
-   "kind": "prop:sandwich",
-   "at": {
-    "x": -285.14,
-    "y": 3.23,
-    "z": -884.22
-   },
-   "heading": 1.97
-  },
-  {
    "kind": "prop:accordion_file",
    "at": {
     "x": -285.18,
