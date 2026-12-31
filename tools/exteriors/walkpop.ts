@@ -5,9 +5,9 @@ import { chromium } from 'playwright'; import { spawn } from 'node:child_process
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 const [tier = 'high', only] = process.argv.slice(2), PORT = +(process.env.PORT ?? 8795), OUT = process.env.OUT ?? 'shots/exteriors/survey';
 interface Case { path: [number, number][]; to: [number, number]; step: number; ring: number }
-/** walking: 0.75 m in 16 frames at 30 a second; driving: 8 m, and the ring that ExteriorHeroes takes at that speed */
+/** walking: 0.75 m in 16 frames at 30 a second (3 m here: four times as stale); driving: 8 m, and the ring that ExteriorHeroes takes at that speed */
 const CASES: Record<string, Case> = {
-  walk_29_5: { path: [[-30, -462], [-30, -430]], to: [-120, -430], step: 1.5, ring: 5 }, walk_31_6: { path: [[-336, -700], [-336, -660]], to: [-250, -664], step: 1.5, ring: 5 },
+  walk_29_5: { path: [[-24, -466], [-24, -424]], to: [-120, -430], step: 3, ring: 5 }, walk_31_6: { path: [[-330, -706], [-330, -652]], to: [-250, -664], step: 3, ring: 5 },
   drive_29_5: { path: [[-22, -520], [-22, -400]], to: [-110, -430], step: 8, ring: 12 }, drive_31_6: { path: [[-332, -730], [-332, -640]], to: [-240, -664], step: 8, ring: 12 } };
 const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
 for (let i = 0; i < 90; i++) { if (await fetch(`http://localhost:${PORT}/`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 1000)); }
@@ -24,9 +24,10 @@ try { for (const [id, c] of Object.entries(CASES)) { if (only && !only.split(','
   const frames = async (k: number) => { const f = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${f + k}`); };
   let last: string[] = [];
   for (let i = 1; i <= n; i++) { const a = at(i - 1), q = at(i); await p.evaluate(`window.__T74.setCamera(${q.join(',')})`); await frames(4);
-    const hid = await p.evaluate(`window.__ask(${a[0]}, ${a[2]}, true)`) as string[], gone = last.filter((v) => !hid.includes(v)), come = hid.filter((v) => !last.includes(v)); last = hid; await frames(3); const s1 = await p.screenshot({ type: 'png', timeout: 600000 });
-    await p.evaluate(`window.__ask(${a[0]}, ${a[2]}, false)`); await frames(3); const s2 = await p.screenshot({ type: 'png', timeout: 600000 });
-    const d = await p.evaluate(`(async ([a, b]) => { const im = async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; }; const p = await im(a), q = await im(b); let n = 0, m = 0; for (let i = 0; i < p.length; i += 4) { const e = Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2])); if (e > 12) n++; if (e > m) m = e; } return [n, m]; })(${JSON.stringify([s1.toString('base64'), s2.toString('base64')])})`) as [number, number];
+    const shot = async (on: boolean) => { const h = await p.evaluate(`window.__ask(${a[0]}, ${a[2]}, ${on})`) as string[]; await frames(3); return { h, png: await p.screenshot({ type: 'png', timeout: 600000 }) }; };
+    // in full, as the game draws it, in full again: what differs from both, where those two agree, is a front and not the drifting light
+    const f1 = await shot(false), { h: hid, png: s1 } = await shot(true), f2 = await shot(false), s2 = f2.png, gone = last.filter((v) => !hid.includes(v)), come = hid.filter((v) => !last.includes(v)); last = hid;
+    const d = await p.evaluate(`(async (S) => { const im = async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; }; const [a, q, b] = [await im(S[0]), await im(S[1]), await im(S[2])], e = (u, v, i) => Math.max(Math.abs(u[i] - v[i]), Math.abs(u[i + 1] - v[i + 1]), Math.abs(u[i + 2] - v[i + 2])); let n = 0, m = 0; for (let i = 0; i < q.length; i += 4) { if (e(a, b, i) > 5) continue; const w = Math.min(e(a, q, i), e(b, q, i)); if (w > 12) n++; if (w > m) m = w; } return [n, m]; })(${JSON.stringify([f1.png, s1, s2].map((v) => v.toString('base64')))})`) as [number, number];
     fs.writeFileSync(`${OUT}/${id}_${String(i).padStart(2, '0')}.png`, s1); if (d[0] > 40) fs.writeFileSync(`${OUT}/${id}_${String(i).padStart(2, '0')}_full.png`, s2);
     console.log(id, `step ${i}/${n}`, `at ${q[0]},${q[2]}`, `hidden ${hid.length}`, gone.length ? `now in full: ${gone.join(' ')}` : '', come.length ? `now far: ${come.join(' ')}` : '', `| pixels that differ ${d[0]}, by at most ${d[1]}`); }
   await p.close(); } } finally { await b.close(); process.kill(-srv.pid!); }

@@ -4,7 +4,7 @@
 import type { BuildingSpec, FacadeTools, FaceSpec } from '../facade';
 import type { Kit } from '../kit';
 import { roofOf, shadowOf, withFar, type Lod, type P2, type V3 } from './roofs';
-import { drawSign, line } from './signs';
+import { drawSign, line, lowBays } from './signs';
 
 const none = { floors: [{ kind: 'single' as const, h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [] as FaceSpec[], blades: [] as number[], collapse: 'faces' as const };
 const boxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
@@ -33,7 +33,7 @@ export const CAPS = new Set([954, 4356, 1215]);
 export function capPart(id: string, spec: BuildingSpec, i: number, gameId: number): BuildingSpec {
   const f = spec.faces[i], H = spec.roofH, LIGHT: V3 = [0.42, 0.4, 0.35];
   const draw = (k: Kit, oy: number, lod: Lod, t: FacadeTools) => { const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; k.resetState();
-    if (gameId === 954) { k.col = LIGHT; k.grime = 0.92; k.box('limestone_smooth', -0.02, L + 0.02, H, H + 0.16, -0.3, 0.12, [], 1, 0.6); k.box('limestone_smooth', -0.02, L + 0.02, H + 0.84, H + 1.0, -0.26, 0.1, [], 1, 0.6); const n = Math.round(L / 0.3); if (lod === 2) k.wall('limestone_smooth', 0, L, H + 0.16, H + 0.84, -0.08, [0.55, 0.55, 0.55, 0.55]);
+    if (gameId === 954) { if (lod === 2) { lowBays(k, t, oy, f, spec.floors[0].h); k.f = fr; } k.col = LIGHT; k.grime = 0.92; k.box('limestone_smooth', -0.02, L + 0.02, H, H + 0.16, -0.3, 0.12, [], 1, 0.6); k.box('limestone_smooth', -0.02, L + 0.02, H + 0.84, H + 1.0, -0.26, 0.1, [], 1, 0.6); const n = Math.round(L / 0.3); if (lod === 2) k.wall('limestone_smooth', 0, L, H + 0.16, H + 0.84, -0.08, [0.55, 0.55, 0.55, 0.55]);
       else for (let j = 0; j <= n; j++) { const s = (L * j) / n, p = j % 8 === 0 ? 0.16 : 0.065; k.box('limestone_smooth', Math.max(0, s - p), Math.min(L, s + p), H + 0.16, H + 0.84, -0.08 - p, -0.08 + p, ['top', 'bottom']); }
       let y = 0; spec.floors.forEach((q, j) => { y += q.h; if (!j || j >= spec.floors.length - 1) return; const W = [['BELTS - BUCKLES', [0.05, 0.075, 0.13], [0.56, 0.53, 0.45]], ['SCARVES', [0.5, 0.47, 0.38], [0.24, 0.04, 0.03]]] as [string, V3, V3][], [w, g, n2] = W[(j + i) % 2]; drawSign(k, oy, lod, t, { a: f.a, b: f.b, s: L / 2, y: y - 0.42, w: L - 0.9, h: 0.72, lines: [w], style: 'board', ground: g, ink: n2 }); k.f = fr; k.resetState(); }); }
     if (gameId === 4356) { const n = i ? Math.max(1, Math.round(L / 4.2)) : 10; for (let j = 0; j <= n; j++) { const s = Math.min(L - 0.3, Math.max(0.3, (L * j) / n)); k.col = [0.36, 0.3, 0.22]; k.grime = 0.92; k.box('terracotta_buff', s - 0.3, s + 0.3, H - 0.8, H + 0.5, -0.34, 0.16, ['bottom'], 1, 0.7); k.box('terracotta_buff', s - 0.2, s + 0.2, H + 0.5, H + 0.8, -0.24, 0.1, ['bottom'], 1, 0.7); if (lod < 2) k.box('terracotta_buff', s - 0.1, s + 0.1, H + 0.8, H + 1.02, -0.14, 0.04, ['bottom'], 1, 0.7); } }

@@ -11,7 +11,7 @@ import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { corniceMitre, litRooms, shadowOf, withFar } from './roofs';
 import { strokes, strokeWidth } from '../herald/strokes';
-import { drawSign, line } from './signs';
+import { drawSign, line, lowBays } from './signs';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 const A: P2 = [-297.26, -675.08], B: P2 = [-267.02, -675.1], C: P2 = [-264.91, -678.38], D: P2 = [-273.15, -699.13];
@@ -120,6 +120,7 @@ function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   const GREEN = TINT!.paint!, yC = SHOP_H + 10 * H, yb = yC + 1.9 * 0.62; corniceMitre(k, oy, [A, B, C], yC, 1.9, 1.35, GREEN); corniceMitre(k, oy, [B, C, D], yC, 1.9, 1.35, GREEN);
   if (lod < 2) for (const [a, b] of [[A, B], [B, C], [C, D]] as [P2, P2][]) { const q = t.frameFor(a, b, oy), n = Math.max(3, Math.round(q.L / 1.05)); k.f = q.fr; k.resetState();
     for (let i = 0; i < n; i++) { const s = ((i + 0.5) * q.L) / n; k.col = GREEN; k.box('paint', s - 0.19, s + 0.19, yb - 0.42, yb, 0.07, 1.0, ['back', 'top', 'front'], 0.75, 0.55); k.col = GREEN.map((v) => v * 1.9) as V3; k.wall('paint', s - 0.19, s + 0.19, yb - 0.42, yb, 1.0); } k.col = null; }
+  if (lod === 2) for (const f of [bway.faces[0], corner.faces[0]]) lowBays(k, t, oy, f, SHOP_H);
   k.f = fr; k.resetState();
   // ---- the vertical sign: a sheet-steel box on brackets, red neon tubes over painted letters, both faces
   const { s: S, y0, y1, in: di, out: dq } = SIGN, w = dq - di, th = 0.17, n = WORD.length, pitch = (y1 - y0 - 0.9) / n, lh = pitch * 0.72;
