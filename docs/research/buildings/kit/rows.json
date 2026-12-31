@@ -246,6 +246,44 @@
 ]
 },
 {
+"id": 3349,
+"address": "12 West 44th Street",
+"street": 44,
+"side": "W",
+"ave": 0,
+"no": 12,
+"storeys": 12,
+"wall": "red",
+"conf": "D",
+"attic": true,
+"crown": "plain",
+"wide": true,
+"windowSome": [
+"arched",
+"bay window"
+],
+"ground": "lobby",
+"height": 43.1,
+"color": "red",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": null,
+"window": null,
+"wall": "D",
+"color": "D",
+"crown": "D",
+"ground": "D"
+},
+"record": "1259/47",
+"words": "Beaux-Arts hotel: two-storey rusticated limestone base with a round-arched entrance, big cartouche and brackets, and a balustraded second-floor balcony; red brick above, framed by stone quoins, with vertical stacks of angular copper-clad oriel windows from the 3rd to the 8th floor; arched, grouped windows at the 9th under a huge bracketed copper cornice with a metal railing; a stone and copper crown and a curving slate mansard with three large arched dormers. H-shaped plan with two light courts.",
+"blank": [
+"bays",
+"heads",
+"window"
+]
+},
+{
 "id": 3223,
 "address": "20-24 West 44th Street",
 "street": 44,
@@ -386,6 +424,49 @@
 "crown",
 "heads",
 "ground"
+]
+},
+{
+"id": 2822,
+"address": "35 West 44th Street",
+"street": 44,
+"side": "W",
+"ave": 0,
+"no": 35,
+"storeys": 3,
+"wall": "tan",
+"conf": "C",
+"part": {
+"from": 0.0,
+"to": 0.2
+},
+"bays": 3,
+"crown": "plain",
+"trim": "dark",
+"heads": "lintel",
+"wide": true,
+"shop": true,
+"window": "single",
+"windowSome": [
+"wide"
+],
+"ground": "shops",
+"height": 10.7,
+"color": "tan",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1260/1#2",
+"words": "Small house of tan brick, 3 bays: two upper floors of double-hung windows with light lintels and sills (a wide middle window on the second floor), dark cornice; shop front with a sign band and a narrow door at the right.",
+"blank": [
+"part"
 ]
 },
 {
@@ -13681,7 +13762,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
-"shop": true,
 "window": "single",
 "second": "show window",
 "ground": "house door",
@@ -16120,24 +16200,10 @@
 ],
 [
 [
-3349
-],
-"12 West 44th Street",
-"no description"
-],
-[
-[
 3527
 ],
 "36 West 44th Street",
 "no description"
-],
-[
-[
-2822
-],
-"35 West 44th Street",
-"the map has another building there and no new outline is made yet"
 ],
 [
 [
