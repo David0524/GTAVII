@@ -22,6 +22,7 @@ const STYLES: Style[] = [
   { name: 'Elliott Houses', group: 'ch_elliott', ids: [1538, 1771, 2727, 4027, 45], wall: [0.155, 0.095, 0.07], trim: [0.33, 0.31, 0.26], fl: 2.9, each: 2.7, w: 1.15, n: 1, sill: 0.95, top: 0.5, ac: 0.12, crown: 'flat' },
   { name: 'Chelsea Addition', group: 'ch_addition', ids: span(5317, 5320), wall: [0.2, 0.105, 0.075], trim: [0.36, 0.33, 0.28], fl: 2.65, each: 2.45, w: 1.3, n: 1, sill: 0.85, top: 0.4, ac: 0.15, crown: 'flat' },
   { name: 'School, 281 Ninth Avenue', group: 'ch_school9', ids: [1295], wall: [0.21, 0.115, 0.08], trim: [0.34, 0.31, 0.26], fl: 3.6, each: 3.2, w: 1.7, n: 2, sill: 1.0, top: 0.7, foot: { h: 2.4, kind: 'red', stone: [0.2, 0.05, 0.04] }, crown: 'flat', blank: true },
+  { name: '326-330 West 30th Street', group: 'ch_326w30', ids: [2826], wall: [0.27, 0.2, 0.13], trim: [0.42, 0.39, 0.32], fl: 3.75, each: 3.1, w: 1.25, n: 1, sill: 0.9, top: 0.75, foot: { h: 8.2, kind: 'plain', stone: [0.4, 0.37, 0.3] }, ac: 0.12, crown: 'deco' },
 ];
 const inside = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 /** the lower fronts of 252 Seventh, which are drawn in seventh.ts: what its upper pieces stand on */

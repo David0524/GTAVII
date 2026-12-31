@@ -3,7 +3,7 @@ stoop and fire escape. What the words leave open is filled by research 1's TYPIC
   python3 tools/exteriors/chelsea/side.py > rows.json     then     npx tsx tools/exteriors/chelsea/side_faces.ts rows.json > src/world/exteriors/chelsea/side_houses.json"""
 import json, re, subprocess, sys
 REF = 'origin/claude/building-research-74-west:docs/research/buildings/'
-BLOCKS = [719, 720, 722, 744, 745, 746, 748, 749, 770, 771, 772, 773, 774, 775, 776, 796, 797, 798, 799, 800, 801, 802]
+BLOCKS = [753, 719, 720, 722, 744, 745, 746, 748, 749, 770, 771, 772, 773, 774, 775, 776, 796, 797, 798, 799, 800, 801, 802]
 NUM = dict(two=2, three=3, four=4, five=5, six=6, seven=7, eight=8, nine=9, ten=10, eleven=11, twelve=12)
 # first match wins: the wall as named, most exact first
 WALL = [(r'ivy|brick rowhouse|brick house', None), (r'cast[- ]iron', 'iron'), (r'(white|pale)[- ](painted|glazed)|painted white|white (brick|front|stucco|loft|stone)|^white', 'white'), (r'cream', 'cream'), (r'(near[- ]black|very dark|black[- ]painted|black) (brick|front|paint)', 'nearblack'),
@@ -15,8 +15,9 @@ def num(s): s = s.lower(); return NUM.get(s) or (int(s) if s.isdigit() else None
 rows = []; left = []
 for b in BLOCKS:
     for r in json.loads(subprocess.check_output(['git', 'show', f'{REF}{b}.json'])):
-        a, g = r.get('address', ''), r.get('gameId'); m = re.match(r'(?:about )?(\d+)(?:-\d+)? West (2[0-7])', a); v = re.match(r'(?:about )?(\d+)(?:-\d+)? (Sixth|Seventh|Eighth|Ninth|Tenth|6|7|8|9|10)(?:th)? Avenue', a)
+        a, g = r.get('address', ''), r.get('gameId'); m = re.match(r'(?:about )?(\d+)(?:-\d+)? West (2[0-79]|30)', a); v = re.match(r'(?:about )?(\d+)(?:-\d+)? (Sixth|Seventh|Eighth|Ninth|Tenth|6|7|8|9|10)(?:th)? Avenue', a)
         if isinstance(g, str) and re.match(r'\d+, \d+$', g): g = int(g.split(',')[0]) # (one house in two pieces: its front is the first)
+        if (b == 753) != bool(m and int(m.group(2)) > 28) and not (b == 753 and v): continue # (W 29th and W 30th: only block 753)
         if not (m or v) or not isinstance(g, int) or (m and m.group(2) == '20' and int(m.group(1)) % 2 == 0): continue # (of W 20th only the north side)
         t = words(r.get('front')); low = t.lower(); st = re.match(r'(?:about )?(\d+)', str(r.get('storeys') or '')); st = int(st.group(1)) if st else None
         if not t or r.get('confidence') == 'E' or (r.get('confidence') == 'D' and (len(t) < 60 or re.search(r'not (seen|known)|no photo', low))): left.append([g, a, 'no description']); continue

@@ -93,6 +93,12 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   side20: { at: [-1000, 1.7, 210], to: [-1040, 6, 198] },          // W 20th between Eighth and Ninth, the Cushman row
   sev25: { at: [-618, 1.7, -190], to: [-572, 34, -235] },          // 275 Seventh, W 25th to W 26th
   houses25: { at: [-1300, 1.7, -192], to: [-1250, 24, -232] },     // Chelsea and Elliott Houses from W 25th
+  side29: { at: [-1040, 1.7, -512], to: [-1080, 6, -524] },        // W 29th, the old brick row (block 753)
+  ninth21: { at: [-1146, 1.7, 134], to: [-1168, 5.5, 114] },       // 183 to 193 Ninth: the corner house of 1831, wooden houses
+  library20: { at: [-1140, 1.7, 204], to: [-1168, 7, 172] },       // the seminary's library
+  church22: { at: [-958, 1.7, 61], to: [-953, 13, 43] },           // 315 W 22nd
+  chapel26: { at: [-1052, 1.7, -279], to: [-1061, 6, -264] },      // 348 W 26th
+  w23s256: { at: [-790, 1.7, -42], to: [-818, 9, -2] },            // 254 to 266 W 23rd
   side26: { at: [-405, 1.7, -272], to: [-450, 13, -276] },         // W 26th west of Sixth, lofts
   side24: { at: [-1175, 1.7, -116], to: [-1215, 6, -126] },        // W 24th west of Ninth
   side21: { at: [-880, 1.7, 132], to: [-930, 6, 124] },            // W 21st west of Eighth
