@@ -27,6 +27,10 @@
 | street at sunset, W 34th | 31 Dec | 9 (8 to 12) | join10 | weather, streets, baked light |
 | canopy, Mercy's | 31 Dec | pair only | join10, exteriors-herald of 03:44 UTC, against join9: new better, 2 of 3 | exteriors 2 |
 | ANCHOR: wet road of join9 | 31 Dec | 25 (22 to 30) | the very same crop; before: 18, 14 | |
+| whole picture: after rain, 18:10 | 31 Dec | 7 (6 to 7) | join11 with streets 62455bb7c; pair against join9: new better, 3 of 3 (tiny to clear) | all |
+| road, wet, in that picture | 31 Dec | 24 (22 to 25) | join11, weather still the old water; pair against join9: new better, 3 of 3 (clear) | streets, weather |
+| moving car at 8 m | 31 Dec | 2 (2 to 2) | join11; its SIMPLE form, my script took the picture too early | vehicles |
+| ANCHOR: wet road of join9 | 31 Dec | 30 (22 to 30) | the very same crop; before: 18, 14, 25 | |
 
 How to read it: the same old crop got 18 from one helper and 14 from the next, so numbers this low say only "seen through"; a few points up or down mean nothing. Whether a piece got
 better is told by the PAIR test since test 5: old and new crop side by side, order drawn by lot, a new helper who isn't told which is new.
@@ -174,3 +178,24 @@ Going by the first thing named rather than by all of them, people and things tha
 
 Pictures: claude/own-engine-74, `shots/engine/step2/second/`. 20:45: B, A close behind, C last (wall over the shops 62 and evenly lit; A and B 42). 22:30: B clearly (wall 36, A 57).
 Sidewalk before the lit band: A by a little. Headlights: B clearly. Goes to three helpers when both B of 22:30 are one picture.
+
+## Test 7: after rain with the new road, whole and in parts (31 December, 09:05 UTC)
+
+Three new helpers, as in test 6. `shots/look/candidates/after_rain_1810_join11.jpg` among photographs (11b with real rain; Library of Congress 2018701086, -128, -080, -097: by day; cuts of 05a, 06b, 2018701096). Photographs 97 to 99.
+I had thought it our strongest picture. No pass: 7, 6, 7, at a glance by all three, and all three named the same thing first: the green car at 8 m.
+
+| | helper 1, 2, 3 | first giveaway |
+| --- | --- | --- |
+| whole picture | 7, 6, 7 | the green car: flat paint, milky glass, no reflections (3); then stiff people (3), clean, evenly lit fronts (3) |
+| that car alone | 2, 2, 2 | faceless driver behind milky glass (2), jagged pale rims round the wheel arches (1) |
+| wet road alone | 24, 25, 22 | the pale wet patch: a soft cloud without a water's edge or a mirrored picture (3) |
+| anchor | 22, 30, 30 | blotches without stones (3) |
+
+Pairs, join9 against join11: whole picture better 3 of 3 (a little; the green car aside); road better 3 of 3 (clear: stony grain). Worse in the new: grain too even, fainter stains and patches, and the car's mirror image in the road is a
+hard-edged, torn orange wedge that doesn't match the car (all three named it first).
+By its number the road is no better than the anchor, by the pair it clearly is. Streets' own picture of the same commit got 40 without a water patch: so it is the patch that pulls it down.
+
+The car's fault is partly mine: cars nearer than 15 m and people nearer than 13 m change to a detailed form over some 60 frames, and my script took the picture three frames after the street was clear. From the twelfth copy on it holds
+the street still for 80 frames first. All numbers for MOVING cars up to here, and perhaps some for near people, were numbers for simple forms.
+
+Of the ten reasons, seen in this test: glass, even walls and grounds, cars, people, road marks (the crack a drawn line). Not named here: lights that light nothing, floating things, leaves, plain boxes, low sun (hardly anything of these in the picture).
