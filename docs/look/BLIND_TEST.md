@@ -157,13 +157,15 @@ Counted by test, since the early ones have one helper and the last three. A test
 
 | | reason | tests | whose |
 | --- | --- | --- | --- |
-| 1 | People: molded clothes without folds, mitten or waxy hands, stiff, alike | 1, 2, 3, 4, 6 | crowd, characters |
-| 2 | Glass with nothing believable in or behind it; lit windows as flat cards; windows without depth | 1, 2, 3, 4, 5, 6 | exteriors, interiors |
-| 3 | Things don't sit on the ground: shadow missing or apart from cars, people, bags | 1, 2, 3, 4, 6 | baked light, vehicles, crowd |
-| 4 | Large walls and grounds in one even tone, no stains, repairs, history | 1, 2, 3, 4, 5, 6 | exteriors, streets |
-| 5 | Cars: paint and glass mirror nothing, flat panels, toy shapes | 1, 2, 3, 4, 5, 6 | vehicles |
-| 6 | Road marks drawn on: cracks, covers, patches, stains without depth, rim or stones | 1, 3, 5, 6 | streets |
-| 7 | Light sources don't light what is next to them: shop light on the sidewalk, neon on its wall, lamps | 2, 3, 4, 5, 6 | baked light, own engine, exteriors |
+| 1 | Glass with nothing believable in or behind it; lit windows as flat cards; windows without depth | 1, 2, 3, 4, 5, 6 | exteriors, interiors |
+| 2 | Large walls and grounds in one even tone, no stains, repairs, history | 1, 2, 3, 4, 5, 6 | exteriors, streets |
+| 3 | Cars: paint and glass mirror nothing, flat panels, toy shapes | 1, 2, 3, 4, 5, 6 | vehicles |
+| 4 | People: molded clothes without folds, mitten or waxy hands, stiff, alike | 1, 2, 3, 4, 6 | crowd, characters |
+| 5 | Light sources don't light what is next to them: shop light on the sidewalk, neon on its wall, lamps | 2, 3, 4, 5, 6 | baked light, own engine, exteriors |
+| 6 | Things don't sit on the ground: shadow missing or apart from cars, people, bags | 1, 3, 4, 6 | baked light, vehicles, crowd |
+| 7 | Road marks drawn on: cracks, covers, patches, stains without depth, rim or stones | 3, 5, 6 | streets |
 | 8 | Leaves as flat cut-outs in clumps, no light through them | 2, 3, 5 | vegetation |
 | 9 | Plain building parts: door frames and lamps of simple boxes and few-sided shapes, no joints | 3, 4, 6 | exteriors |
 | 10 | Low sun: a smooth glow, no long shadows toward us, no rims of light | 2, 4, 6 | weather, streets, baked light |
+
+Going by the first thing named rather than by all of them, people and things that float come first: where one of them is in the picture, it is named at a glance.
