@@ -72,3 +72,13 @@ test('a piece on a slab leans back: its far side rises, its top turns toward the
   const d = load('market_cuts'), flat = mergeDishes([{ d, p: { dish: '', x: 0, y: 0, z: 0, yaw: 0 }, step: 2 }]), t = 0.4, lean = mergeDishes([{ d, p: { dish: '', x: 0, y: 0, z: 0, yaw: 0, tilt: t }, step: 2 }]);
   for (let i = 0; i < flat.pos.length / 3; i++) { const y = flat.pos[i * 3 + 1], z = flat.pos[i * 3 + 2]; assert.ok(Math.abs(lean.pos[i * 3 + 1] - (y * Math.cos(t) - z * Math.sin(t))) < 1e-5); if (flat.nrm[i * 4 + 1] > 120) assert.ok(lean.nrm[i * 4 + 2] > 30); }
 });
+
+test('a dish on a table under a pulled-down lamp gets the light of the table top, not only that of the coarse light points', async () => {
+  const { Tops } = await import('../src/food/tops'), { personLight, lightInVolume, softLimit } = await import('../src/interiors/runtime/peopleLight');
+  const P: number[] = [], N: number[] = [], L: number[] = [], pat: number[] = []; for (let i = 0; i <= 10; i++) for (let k = 0; k <= 10; k++) { P.push(1.5 + i * 0.1, 0.75, 1.5 + k * 0.1); N.push(0, 1, 0); L.push(2.6, 2.3, 1.9, 0); pat.push(0, 0, 0, 0); }
+  const n = 27, data = new Float32Array(n * 4); for (let i = 0; i < n; i++) data.set([0.1, 0.09, 0.08, 0], i * 4);
+  const cell = { id: 0, name: 'x', box: [0, 0, 0, 4, 3, 4], opaque: { position: Float32Array.from(P), normal: Float32Array.from(N), light: Float32Array.from(L), pat: Float32Array.from(pat) }, irradiance: { origin: [0, 0, 0], cell: 2, dims: [3, 3, 3], data } } as never;
+  const look = { lampPower: 1, lampTint: { r: 1, g: 1, b: 1 }, window: { r: 0, g: 0, b: 0 }, ambient: 0.01 }, tops = new Tops([cell]), at = (x: number, y: number, z: number) => tops.lift(x, y + 0.12, z, look, softLimit(lightInVolume((cell as { irradiance: never }).irradiance, x, y + 0.12, z, look, personLight())));
+  const l = at(2, 0.75, 2), up = l.fillUp[0] + l.key[0] * Math.max(0, l.dir[1]); assert.ok(up > 1 && up < 1.5, `as bright as the cloth, softly limited: ${up}`); assert.ok(l.dir[1] > 0.6 && Math.abs(Math.hypot(...l.dir) - 1) < 1e-6);
+  const far = at(0.3, 0.75, 0.3); assert.ok(far.fillUp[0] < 0.2, 'away from the table nothing changes');
+});

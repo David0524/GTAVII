@@ -74,6 +74,10 @@ Steam rises by itself over `coffee`, `cup_held`, `coffee_paper`, `beef_soup`, `s
 
 `pernil` (the burnt shoulder on its platter, 0.40 x 0.27 m, carved at one end), `pernil_plate` (served: pork, crackling, rice with pigeon peas, three tostones), `pernil_plate_end` (eaten), `tostones` (a dish of ten, 0.20 m). All on the `sunday` sheet: one call. `ma_plate` is her clean plate; three lie on the table when no scene is on. Place the dinner under the name `'#table'` and it takes their place; cleared with null, they come back. The table in `interior.carmen_apartment`: top y 11.586, x -1.02 to -0.02, z 6.05 to 6.80.
 
+The whole dinner at her table (one call under the name `#table`, which takes her clean plates away; y 11.586): `pernil` at -0.27, 6.43, yaw 1.75; `ma_sides` (one piece: the bowl of rice in the middle, red beans, a bottle of hot sauce) at -0.55, 6.43, yaw 0; `pernil_plate` at (-0.88, 6.43, yaw -PI/2), (-0.60, 6.68, yaw 0), (-0.60, 6.18, yaw PI), each going to `pernil_plate_end` when eaten.
+
+Light: a room's light points are too far apart to hold the cone of a lamp pulled down over a table. When a room is built, `tops.ts` notes the baked light on its table tops (`shown(id, frame, cells)` and the option `look`, both in the one line of main.ts), and a dish gets at least what the top under it shows. The same gap leaves hands and faces over such a table too dark; the cure for them is in the room's points (every point, not every fourth, near a lamp with a cone).
+
 ## Bakery and cake
 
 Sheet `bakery` (NVIDIA's models, CC-BY 4.0): `doughnut`, `bagel` on a small plate, with item pictures, and Zelnick's `deli_bagels`, `deli_rolls`, `deli_loaves`, `deli_sausages`, in the group `interior.zelnicks#bread`.
