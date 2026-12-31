@@ -223,6 +223,8 @@ let SASH_TO = 11, OWN_BOARDS = false;
 let RELIEF = false;
 
 /** Wall plane with rectangular / round-arched holes, between y0 and y1, s0..s1. Holes must not overlap. */
+/** how dark the wall is right under what juts out over this storey: 1 nothing there, set by the storey while its wall is built */
+let LEDGE = 1;
 export function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: number, y1: number, holes: Hole[], d = 0) {
   const hs = holes.filter((h) => h.s1 > s0 && h.s0 < s1).sort((a, b) => a.s0 - b.s0);
   if (RELIEF && m !== 'relief') { const c = [k.col, k.rgb, k.uvMap] as const; k.col = k.rgb = k.uvMap = null; wallWithHoles(k, 'relief', s0, s1, y0, y1, holes, d - 0.02); [k.col, k.rgb, k.uvMap] = c; }
@@ -230,7 +232,7 @@ export function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: num
   if (m !== 'relief' && y0 > 1) y0 -= 0.01;
   let s = s0;
   if ((HIGH || m === 'relief') && hs.length > 1 && hs.every((h) => !h.arch && h.y0 === hs[0].y0 && h.y1 === hs[0].y1)) {
-    k.wall(m, s0, s1, hs[0].y1, y1, d);
+    { const g = k.grime, e = m === 'relief' ? 1 : LEDGE; k.wall(m, s0, s1, hs[0].y1, y1, d, [g, g, g * e, g * e]); }
     // below the sills: soot thickest right under each (a pair counts as one), gone a meter down
     if (m === 'relief' || LOD === 2 || hs[0].y0 - y0 < 0.5) k.wall(m, s0, s1, y0, hs[0].y0, d);
     else { const g = k.grime, runs: [number, number][] = []; for (const h of hs) { const e = runs[runs.length - 1]; if (e && h.s0 - e[1] < 0.6) e[1] = h.s1; else runs.push([h.s0, h.s1]); }
@@ -239,21 +241,24 @@ export function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: num
     for (const h of hs) { k.wall(m, s, h.s0, h.y0 - lap, h.y1 + lap, d); s = h.s1; }
     k.wall(m, s, s1, hs[0].y0 - lap, hs[0].y1 + lap, d); return;
   }
+  // (under a cornice or a course the wall darkens over the last bit above the windows: its own strip, so that the shade doesn't run down the whole pier)
+  const e = m === 'relief' || LOD === 2 ? 1 : LEDGE, yh = hs.length ? Math.max(y0, ...hs.map((h) => h.y1 + (h.arch ? (h.s1 - h.s0) / 2 : 0)), y1 - 1.3) : y1 - 1.3;
+  const pier = (a: number, b: number) => { if (e === 1 || y1 - yh < 0.1) return k.wall(m, a, b, y0, y1, d); const g = k.grime; k.wall(m, a, b, y0, yh, d); k.wall(m, a, b, yh, y1, d, [g, g, g * e, g * e]); };
   for (const h of hs) {
-    k.wall(m, s, h.s0, y0, y1, d);
+    pier(s, h.s0);
     // below the sill: soot and shade are thickest right under it and gone a meter down (in the vertex colors)
     const under = m !== 'relief' && LOD < 2 && h.y0 - y0 > 0.4 ? h.y0 - 0.2 : 0, g = k.grime;
     if (under) { k.wall(m, h.s0, h.s1, under, h.y0, d, [g * 0.8, g * 0.8, g * 0.42, g * 0.42]); k.wall(m, h.s0, h.s1, y0, under, d, [g, g, g * 0.8, g * 0.8]); } else k.wall(m, h.s0, h.s1, y0, h.y0, d);
-    if (!h.arch) k.wall(m, h.s0, h.s1, h.y1, y1, d);
+    if (!h.arch) { const g = k.grime; k.wall(m, h.s0, h.s1, h.y1, y1, d, [g, g, g * e, g * e]); }
     else {
       const r = (h.s1 - h.s0) / 2, cx = h.s0 + r, N = 10;
       const arc: [number, number, number][] = [], top: [number, number, number][] = [];
-      for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([cx + r * Math.cos(t), h.y1 + r * Math.sin(t), d]); top.push([cx + r * Math.cos(t), y1, d]); }
-      k.strip(m, arc, top);
+      for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([cx + r * Math.cos(t), h.y1 + r * Math.sin(t), d]); top.push([cx + r * Math.cos(t), e < 1 ? yh : y1, d]); }
+      k.strip(m, arc, top); if (e < 1 && y1 - yh > 0.001) { const g = k.grime; k.wall(m, h.s0, h.s1, yh, y1, d, [g, g, g * e, g * e]); }
     }
     s = h.s1;
   }
-  k.wall(m, s, s1, y0, y1, d);
+  pier(s, s1);
 }
 
 /** Per-window dressing: lit room, room seed, blind (fraction of the pane covered from the top), window AC unit. */
@@ -1162,7 +1167,8 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       k.grime = 0.92;
       // the loft's triple window past the nearest version: one wide opening, its slim mullions back at the sash
       const wide = f.kind === 'triple' && (LOD === 1 || (LOD === 0 && (spec.base ?? 0) + (spec.lift ?? 0) + sill > 11)), spans: Hole[] = wide ? Array.from({ length: mainHoles.length / 3 }, (_, i) => ({ ...mainHoles[i * 3], s1: mainHoles[i * 3 + 2].s1, part: 'reveal' as const })) : mainHoles;
-      wallWithHoles(k, WM, 0, L, y0, y1, LOD === 2 ? [] : spans);
+      LEDGE = fi === spec.floors.length - 1 ? (spec.cornice.proj > 0.3 ? 0.36 : 0.75) : (f.courseAbove ?? 0) > 0.15 ? 0.6 : 1;
+      wallWithHoles(k, WM, 0, L, y0, y1, LOD === 2 ? [] : spans); LEDGE = 1;
       if (wide) spans.forEach((h, i) => { k.grime = 0.9; opening(k, h, spec.reveal, WM, { lit: false, seed: 0, blind: 0, ac: false, streak: 0 }, y0); for (const j of [0, 1]) { k.grime = 0.6; k.wall(WM, mainHoles[i * 3 + j].s1 - 0.025, mainHoles[i * 3 + j + 1].s0 + 0.025, h.y0 - 0.01, h.y1 + 0.01, -spec.reveal - 0.03); } k.box(f.trim ?? WM, h.s0 - 0.06, h.s1 + 0.06, h.y0 - 0.1, h.y0, 0, 0.09, HIGH ? ['back', 'top', 'left', 'right'] : ['back'], 1.0, 0.35); });
       // soot caught under a belt course and washed down from it (glazed shafts only: on rough stone the pier runs carry it)
       const belt = (s0: number, s1: number) => { if (LOD === 2 || !fi || f.surround !== false || (f.courseAbove ?? 0) < 0.28) return;
@@ -1179,6 +1185,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         // (high up a pair shares one sill and one lintel: from the street the 40 cm between them can't be told)
         const twin = HIGH && f.kind === 'paired' && !orielBays.length ? mainHoles.indexOf(h) : -1; if (twin % 2 === 1) { holes++; continue; }
         const dressed = twin >= 0 && mainHoles[twin + 1] ? { ...h, s1: mainHoles[twin + 1].s1 } : h;
+        k.grime = 0.9 * (0.8 + 0.26 * fract(Math.sin(h.s0 * 12.9898 + h.y0 * 78.233) * 43758.5453)); // (no two stone frames weathered alike)
         if (f.frame && framed(h)) { holes++; continue; }
         if (f.surround !== false) surround(k, dressed, { lintel: 0.28, band: 0.14, proj: 0.035 });
         else if (LOD < 2) {
