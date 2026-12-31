@@ -30,3 +30,7 @@ The map cuts some houses in two or more. `pieces.json` lists the pieces; `kit_ro
 - `columns`: how many columns of windows were counted on that side, bricked-up ones not included. Left out where they were not counted.
 - `shop`: `along` the whole side; `corner` only, with a plain wall behind it; `none`. `fire`: a fire escape on that side.
 - `words`: what a drawing should not miss. Grade C: seen in the 1980s, so paint and boards may be later than 1974.
+
+## Doors and fire escapes of tenements (December 31, 2026)
+
+`doorAt`, `fireAt` (windows counted from the left, seen from the street) and `bands` are read so far only for block 1055, from its tax photographs. What they show holds for most five-story houses with four windows a floor there: the house door is in the middle, often in a pale frame, with two windows on each side; the fire escape hangs on the two middle windows, over the door; its flights all lean the same way, parallel, and do not zigzag.

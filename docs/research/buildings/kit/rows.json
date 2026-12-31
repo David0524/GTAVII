@@ -9414,6 +9414,8 @@
 "height": 15.1,
 "color": "red-brown",
 "shade": "dark",
+"doorAt": "right end, beside the shop",
+"fireAt": "2-3",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -9444,6 +9446,8 @@
 "height": 16.2,
 "color": "white",
 "shade": "light",
+"doorAt": "middle",
+"fireAt": "2-3",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -9480,6 +9484,8 @@
 "height": 15.9,
 "color": "red-brown",
 "shade": "dark",
+"doorAt": "middle",
+"fireAt": "2-3",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -9513,6 +9519,9 @@
 "height": 16.2,
 "color": "red-brown",
 "shade": "dark",
+"doorAt": "middle",
+"fireAt": "2-3",
+"bands": "narrow pale bands",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -9546,6 +9555,9 @@
 "height": 16.9,
 "color": "red-brown",
 "shade": "dark",
+"doorAt": "middle, white frame",
+"fireAt": "2-3",
+"bands": "narrow pale bands",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -9579,6 +9591,9 @@
 "height": 17.2,
 "color": "tan",
 "shade": "middle",
+"doorAt": "middle, pale frame",
+"fireAt": "2-3",
+"bands": "pale bands at sills and heads",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -9612,6 +9627,9 @@
 "height": 17.5,
 "color": "tan",
 "shade": "middle",
+"doorAt": "middle, small gable",
+"fireAt": "3-4",
+"bands": "pale bands at sills and heads",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -9676,6 +9694,8 @@
 "height": 19.3,
 "color": "tan",
 "shade": "middle",
+"doorAt": "middle, wide pale frame",
+"fireAt": "3-4",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -9985,6 +10005,8 @@
 "height": 18.7,
 "color": "cream",
 "shade": "light",
+"doorAt": "middle",
+"fireAt": "2-3",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10019,6 +10041,7 @@
 "height": 18.7,
 "color": "brown",
 "shade": "dark",
+"doorAt": "right, dark porch",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -10053,6 +10076,9 @@
 "height": 19.1,
 "color": "red-brown",
 "shade": "dark",
+"doorAt": "middle",
+"fireAt": "2-3",
+"bands": "pale window heads",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10089,6 +10115,9 @@
 "height": 18.6,
 "color": "red-brown",
 "shade": "dark",
+"doorAt": "middle",
+"fireAt": "2-3",
+"bands": "pale arch bands, pale lines between",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10121,6 +10150,8 @@
 "height": 15.5,
 "color": "red-brown",
 "shade": "dark",
+"doorAt": "middle",
+"fireAt": "1-3, full balconies",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10158,6 +10189,7 @@
 "height": 15.5,
 "color": "red-brown",
 "shade": "dark",
+"fireAt": "2-3",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -10193,6 +10225,8 @@
 "height": 16.8,
 "color": "tan",
 "shade": "middle",
+"doorAt": "middle",
+"fireAt": "2-3",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10261,6 +10295,8 @@
 "height": 15.1,
 "color": "red-brown",
 "shade": "dark",
+"fireAt": "2-3",
+"bands": "pale sills and heads",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10293,6 +10329,7 @@
 "height": 14.5,
 "color": "white",
 "shade": "light",
+"fireAt": "2-3",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10325,6 +10362,8 @@
 "height": 14.5,
 "color": "white",
 "shade": "light",
+"doorAt": "middle",
+"fireAt": "2-3",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10358,6 +10397,7 @@
 "height": 14.2,
 "color": "tan",
 "shade": "middle",
+"fireAt": "1",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10424,6 +10464,7 @@
 "height": 17.9,
 "color": "red-brown",
 "shade": "dark",
+"fireAt": "2-3",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10460,6 +10501,7 @@
 "height": 16.6,
 "color": "tan",
 "shade": "middle",
+"fireAt": "2-3",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10496,6 +10538,8 @@
 "height": 17.1,
 "color": "tan",
 "shade": "middle",
+"doorAt": "middle",
+"fireAt": "2-3",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10674,6 +10718,7 @@
 "height": 18.0,
 "color": "mid gray",
 "shade": "middle",
+"doorAt": "middle, wide pale porch",
 "material": "brownstone",
 "grades": {
 "shape": "C",
