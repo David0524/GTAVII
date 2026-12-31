@@ -9,3 +9,11 @@ test('the open lots: the asphalt faces up', async () => { const { LOTS, openLot 
   for (const l of LOTS) { const a = (buildHeroBuilding(openLot(l), 0, { lod: 1, bays: () => null } as never).kit.finish() as Record<string, { position: Float32Array; index: Uint32Array }>).roof, p = a.position; let up = 0; for (let i = 0; i < a.index.length; i += 3) { const [q, r, s] = [0, 1, 2].map((j) => a.index[i + j] * 3), u = [0, 2].map((c) => p[r + c] - p[q + c]), v = [0, 2].map((c) => p[s + c] - p[q + c]); if (u[1] * v[0] - u[0] * v[1] > 0) up++; } assert.equal(up, a.index.length / 3, `lot ${l.old}: ${up} of ${a.index.length / 3} face up`); } });
 test('the food row: every face looks the way its normal says', async () => { const { buildHeroBuilding } = await import('../src/world/exteriors/facade'); const parts = buildHeroBuilding(AREA_BUILDINGS.lr1122, 0, { lod: 1, bays: () => null } as never).kit.finish() as Record<string, { position: Float32Array; normal: Float32Array; index: Uint32Array }>;
   for (const [m, g] of Object.entries(parts)) { let bad = 0; for (let i = 0; i < g.index.length; i += 3) { const [q, r, s] = [0, 1, 2].map((j) => g.index[i + j] * 3), P = g.position, u = [0, 1, 2].map((c) => P[r + c] - P[q + c]), v = [0, 1, 2].map((c) => P[s + c] - P[q + c]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); if (l < 1e-7) continue; if ((n[0] * g.normal[q] + n[1] * g.normal[q + 1] + n[2] * g.normal[q + 2]) / l < -0.1) bad++; } assert.ok(bad < g.index.length / 3 * 0.003, `${m}: ${bad} of ${g.index.length / 3} face away`); } });
+
+test('counted stories stand in the height the house has', async () => {
+  const { COUNTED } = await import('../src/world/exteriors/garment/stories'), { RECORDS } = await import('../src/world/exteriors/garment/records'), { AREA_BUILDINGS } = await import('../src/world/exteriors/garment/index');
+  let seen = 0;
+  for (const [id, n] of Object.entries(COUNTED)) { const p = AREA_BUILDINGS[`row${id}`]; if (!p || RECORDS[+id]) continue; seen++; assert.equal(p.floors.length, n, id);
+    for (const f of p.floors.slice(1)) assert.ok(f.h > 2.45 && f.h < 6.2 && (f.head ?? 2) - (f.sill ?? 0) > 1.2, `${id}: floors of ${f.h} m, window ${f.sill} to ${f.head}`); }
+  assert.ok(seen > 20, `${seen}`);
+});
