@@ -105,18 +105,95 @@
     }
    ],
    "ready": true
-  }
- ],
- "open": [
-  {
-   "address": "123-125 West 28th Street",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
   },
   {
+   "building": 920231,
+   "new": true,
+   "replaces": [],
+   "lot": "804/34",
+   "name": null,
    "address": "815-817 Sixth Avenue, corner of W 28th",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "built": null,
+   "storeys": 3,
+   "confidence": "B",
+   "outlineFrom": "the ground left between 584 (103 W 28th), 875 (819 Sixth) and the two street lines",
+   "heightFrom": "at least three floors, the top is cut off in the photograph: 12 m assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 12,
+     "ring": [
+      [
+       -368.8,
+       -454.5
+      ],
+      [
+       -344.9,
+       -454.5
+      ],
+      [
+       -344.9,
+       -439.8
+      ],
+      [
+       -368.8,
+       -439.8
+      ],
+      [
+       -368.8,
+       -454.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920232,
+   "new": true,
+   "replaces": [],
+   "lot": "804/22",
+   "name": null,
+   "address": "123-125 West 28th Street",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "the ground left between 3967 or 920026 (127) and 412 (121)",
+   "heightFrom": "at least five floors, the top is cut off in the photograph: 18 m assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18,
+     "ring": [
+      [
+       -451.8,
+       -467
+      ],
+      [
+       -436.7,
+       -467
+      ],
+      [
+       -436.7,
+       -439.8
+      ],
+      [
+       -451.8,
+       -439.8
+      ],
+      [
+       -451.8,
+       -467
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
- ]
+ ],
+ "open": []
 }

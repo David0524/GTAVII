@@ -1,6 +1,6 @@
 # Buildings changed from the research (batch: all)
 
-Written by research.ts. 95 gone, 191 new, 65 with a new outline, 29 with a new height.
+Written by research.ts. 103 gone, 199 new, 65 with a new outline, 29 with a new height.
 
 | Block | Building | Address | Change |
 |---|---|---|---|
@@ -91,11 +91,22 @@ Written by research.ts. 95 gone, 191 new, 65 with a new outline, 29 with a new h
 | 775 | 920056 | 320 Eighth Avenue, corner of W 26th (now part of 306) | new, 9.8 m, on an empty lot |
 | 778 | 4036 |  | gone |
 | 778 | 4059 |  | gone |
+| 778 | 4060 |  | gone |
+| 778 | 4062 |  | gone |
+| 778 | 4063 |  | gone |
+| 778 | 4064 |  | gone |
+| 778 | 4065 |  | gone |
+| 778 | 4066 |  | gone |
 | 778 | 920039 | 225-227 West 28th Street | new, 9.8 m, in place of 4036 |
 | 778 | 920040 | 223 West 28th Street (number by position) | new, 9.1 m, in place of 4036 |
 | 778 | 920041 | 221 West 28th Street (number by position) | new, 21.3 m, in place of 4036 |
+| 778 | 920042 | 215 West 28th Street (number by position) | new, 12.2 m, in place of 4060 |
+| 778 | 920043 | 213 West 28th Street (number by position) | new, 16.8 m, in place of 4060 |
 | 778 | 920044 | 322-326 Seventh Avenue, corner of W 28th | new, 22 m, in place of 4059 |
 | 778 | 920130 | 326 Seventh Avenue | new, 17.7 m, in place of 4059 |
+| 778 | 920234 | 241-243 West 28th Street | new, 24.5 m, in place of 4062 |
+| 778 | 920235 | 250 West 29th Street | new, 9 m, in place of 4062 |
+| 779 | 3948 |  | gone |
 | 784 | 61 |  | gone |
 | 784 | 454 |  | gone |
 | 784 | 455 |  | gone |
@@ -131,10 +142,14 @@ Written by research.ts. 95 gone, 191 new, 65 with a new outline, 29 with a new h
 | 800 | 920060 | 112-118 West 25th Street | new, 13.1 m, in place of 3395 |
 | 803 | 2976 | 801 6 AVENUE | height 13.7 m, 4 storeys |
 | 803 | 2977 | 799 6 AVENUE | height 13.7 m, 4 storeys |
+| 803 | 3810 |  | gone |
+| 803 | 920023 | 112 West 28th Street (the city record says 114) | new, 15 m, in place of 3810 |
 | 804 | 567 | 156 WEST 29TH STREET | height 11 m, 3 storeys |
 | 804 | 3967 |  | gone |
 | 804 | 920025 | 129 West 28th Street | new, 8 m, in place of 3967 |
 | 804 | 920026 | 127 West 28th Street | new, 8 m, in place of 3967 |
+| 804 | 920231 | 815-817 Sixth Avenue, corner of W 28th | new, 12 m, on an empty lot |
+| 804 | 920232 | 123-125 West 28th Street | new, 18 m, on an empty lot |
 | 805 | 213 |  | gone |
 | 805 | 306 |  | gone |
 | 805 | 307 |  | gone |
@@ -338,6 +353,7 @@ Written by research.ts. 95 gone, 191 new, 65 with a new outline, 29 with a new h
 | 1014 | 920034 | about 255-257 West 42nd Street | new, 18.5 m, in place of 278 |
 | 1014 | 920035 | about 259 West 42nd Street | new, 9 m, in place of 278 |
 | 1014 | 920036 | 660-666 Eighth Avenue with the corner of West 42nd Street | new, 8 m, on an empty lot |
+| 1014 | 920230 | 1485 Broadway | new, 13 m, on an empty lot |
 | 1017 | 920109 | 724 Eighth Avenue, corner of W 45th (today part of lot 1, 740 Eighth Avenue) | new, 13.4 m, on an empty lot |
 | 1017 | 920110 | 738 Eighth Avenue (now part of lot 1) | new, 13 m, on an empty lot |
 | 1017 | 920111 | about 263 West 45th Street (number partly cut off in the caption) | new, 14 m, on an empty lot |
@@ -405,7 +421,6 @@ Written by research.ts. 95 gone, 191 new, 65 with a new outline, 29 with a new h
 | 775 | 301, 920057, 920058 | West 26th Street near Eighth Avenue, old lot 77 (now part of 306 Eighth Avenue): ground under the replaced building stays empty, its other houses are not outlined yet: 301: about 667 of 667 m2; West 26th Street near Eighth Avenue, old lot 78 (now part of 306 Eighth Avenue): ground under the replaced building stays empty, its other houses are not outlined yet: 301: about 667 of 667 m2 |
 | 775 | 2409, 920166 | exteriors gave 2409 a shape |
 | 777 | 1200 | 220 W 28th: the map's 46.6 m stands, measured before the storey was added (research 1); the filing's 34.7 m is wrong |
-| 778 | 4060, 920042, 920043 | 215 West 28th Street (number by position): ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2; 213 West 28th Street (number by position): ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2 |
 | 780 | 1454 | 410 EIGHTH AVENUE: old height 12.2 m waits with its group or exteriors' shape |
 | 780 | 1454 | 410 Eighth Avenue: old height 12.2 m waits with its group or exteriors' shape |
 | 784 | 4126, 920065, 920067, 920133 | 255 West 34th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2; 257 West 34th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2; 251-253 West 34th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 234 of 720 m2; exteriors gave 4126 a shape |
@@ -416,8 +431,8 @@ Written by research.ts. 95 gone, 191 new, 65 with a new outline, 29 with a new h
 | 799 | 1917, 920173 | exteriors gave 1917 a shape |
 | 799 | 4037 | 140 West 24th Street (old lot 63): height 11.5 m is assumed |
 | 800 | 1630, 920059 | Sixth Avenue, corner of W 25th (now part of 101 West 24th Street): ground under the replaced building stays empty, its other houses are not outlined yet: 1630: about 279 of 465 m2 |
-| 803 | 288, 3810, 920023 | 114 West 28th Street: ground under the replaced building stays empty, its other houses are not outlined yet: 288: about 228 of 228 m2 |
 | 803 | 920024 | 132 West 28th Street would stand on 37 places of the story in cutscenes/layout/m10_five_am.layout |
+| 803 | 920233 | 134 West 28th Street would stand on 2 places of the story in cutscenes/layout/m10_five_am.layout |
 | 804 | 3957 | 149 West 28th Street: height 15 m is assumed |
 | 804 | 5123 | 117 West 28th Street: height 15 m is assumed |
 | 805 | 4123, 4124, 920045 | 155-163 West 29th Street (old lot 7): ground under the replaced building stays empty, its other houses are not outlined yet: 4123: about 255 of 465 m2 |
@@ -453,7 +468,7 @@ Written by research.ts. 95 gone, 191 new, 65 with a new outline, 29 with a new h
 | 835 | 42 | building 42: not proven open in 1974; exteriors gave 42 a shape |
 | 836 | 626, 112, 900089 | exteriors gave 626, 112 a shape |
 | 837 | 2330 | building 2330: not proven open in 1974 |
-| 837 | 2742 | 57-63 West 35th Street: outline not certain |
+| 837 | 2742 | 57-63 West 35th Street: outline not certain; exteriors gave 2742 a shape |
 | 837 | 344 | 50 West 36th Street: outline not certain |
 | 837 | 158 | 52-56 West 36th Street: outline not certain |
 | 837 | 1767 | 960 6TH AVENUE: old height 61 m waits with its group or exteriors' shape |

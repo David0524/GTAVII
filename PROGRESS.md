@@ -1030,3 +1030,10 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **Frame error at the start**: mission points went to traffic before it had loaded ("reading keepClear"); now waits for it.
 - Tool: `tools/dev/lookAt.ts` (pictures of places by plan coordinates, day or night, WebGL2 or WebGPU). Pictures: `shots/shop_rooms_lots.png`.
 - **WebGPU** (High): the first version drew fine dots over the goods. The pane's seed came interpolated, its last bits differ from pixel to pixel, and `shopRoomNode`'s hashes turn that into noise; a flat varying cures it (`shots/shop_rooms_webgpu.png`, before above, after below). Exteriors' shops take their seed from an interpolated vertex color and may have the same fault: told them, not checked. The two backends pick different goods for the same pane (their sin() differs), which harms nothing.
+
+### 31 Dec: map step, research 2's newest houses west of Sixth
+- **Gone:** 3948, 4060, 4062-4066, 3810. **New:** 920023, 920042, 920043, 920230-920232, 920234, 920235. **Redrawn:** 1599 (convent, 19 m, with a low building 940065 of 3.7 m), 2742 (parking deck, 21.3 m, out to the sidewalk). Research files can carry `carParks`: what they replace goes, and the ground stays as a bare lot.
+- **Doors:** a door is only put where the spot before it is open. 8 other doors that faced a wall moved, 14 went.
+- **Held:** 920233 (134 W 28th) stands on two places of M10's film; it waits until that film has moved. The gate line and steps of the church on W 30th are not built.
+- **Checked:** full suite 818 tests, 816 pass, 0 fail, 2 known TODO; nine views at noon on Medium: no holes, no overlaps. **Not seen clearly:** the car parks themselves and the convent (cars or the angle in the way).
+- Start-up: loading's one line of programs, most wanted first (9cf7b26df), is joined with the cure for refused pipelines (4d2b88b05).

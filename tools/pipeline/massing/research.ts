@@ -20,9 +20,9 @@ import { inRing, storySpots, wallDist, type Spot } from './spots';
 
 type P = [number, number];
 export interface Src { building: string | number; new: boolean; replaces: (string | number)[]; address?: string; built?: string | null; storeys?: string | null; heightCertain: boolean; outlineCertain: boolean; ready?: boolean; notReadyBecause?: string; parts: { id: string; top: number; ring: P[] }[] }
-export interface File { remove?: { id: string | number; certain: boolean; why: string }[]; buildings: Src[] }
-export interface Entry { building: number; address?: string; add?: boolean; like?: number; remove?: boolean; top?: number; floors?: number; parts?: { id: string; keepsId?: boolean; top: number; floors?: number; year?: number; ring: P[] }[] }
-interface Item { block: string; old: number[]; gone?: string; src?: Src; ok: boolean; why?: string }
+export interface File { /** houses the generator invented on lots that were car parks: taken out, and the ground is a bare lot */ carParks?: { replaces: number[]; address?: string }[]; remove?: { id: string | number; certain: boolean; why: string }[]; buildings: Src[] }
+export interface Entry { building: number; address?: string; add?: boolean; like?: number; remove?: boolean; lot?: boolean; top?: number; floors?: number; parts?: { id: string; keepsId?: boolean; top: number; floors?: number; year?: number; ring: P[] }[] }
+interface Item { block: string; old: number[]; gone?: string; src?: Src; ok: boolean; why?: string; lot?: boolean }
 export interface Held { block: string; ids: number[]; why: string }
 
 const MADISON = ['824', '825', '826', '827', '849', '850', '851', '853', '854', '855', '856', '857'];
@@ -36,6 +36,7 @@ export function convert(files: { side: 'east' | 'west'; block: string; data: Fil
   const items: Item[] = [];
   for (const { side, block, data } of files) {
     for (const r of data.remove ?? []) items.push({ block, old: [+r.id], gone: r.why, ok: r.certain, why: `building ${r.id}: not proven open in 1974` });
+    for (const c of data.carParks ?? []) items.push({ block, old: c.replaces.map(Number), gone: 'car park', ok: true, lot: true });
     for (const b of data.buildings) items.push({ block, old: b.replaces.map(Number), src: b, ok: !!asked.accept?.[b.building] || (side === 'west' ? !!b.ready : b.heightCertain && b.outlineCertain),
       why: `${b.address ?? b.building}: ${side === 'west' ? b.notReadyBecause ?? 'not ready' : [!b.heightCertain && 'height', !b.outlineCertain && 'outline'].filter(Boolean).join(' and ') + ' not certain'}` });
   }
@@ -53,7 +54,7 @@ export function convert(files: { side: 'east' | 'west'; block: string; data: Fil
       if (!src) continue; const floors = first(src.storeys, 1, 110), year = first(src.built, 1800, 1974), id = +src.building;
       entries.push({ block, building: id, ...(src.address ? { address: src.address } : {}), ...(src.new ? { add: true, ...(src.replaces.length ? { like: +src.replaces[0] } : {}) } : {}), parts: src.parts.map((p, k) => ({ id: p.id, ...(k ? {} : { keepsId: true }), top: p.top, ...(floors && src.parts.length === 1 ? { floors } : {}), ...(year ? { year } : {}), ring: p.ring })) });
     }
-    for (const id of goes) entries.push({ block: g.find((i) => i.old.includes(id))!.block, building: id, remove: true });
+    for (const id of goes) entries.push({ block: g.find((i) => i.old.includes(id))!.block, building: id, remove: true, ...(g.some((i) => i.lot && i.old.includes(id)) ? { lot: true } : {}) });
   }
   return { entries, held };
 }

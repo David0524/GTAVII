@@ -51,6 +51,7 @@
 1438: body 1438
 1474: part0 1474, part1 6251, part2 6252, part3 6253
 1489: part0 1489, part1 6226, part2 6227, part3 6228
+1599: convent 1599, low 940065
 1629: back 1629, shops 6379
 1767: part0 1767, part1 6320
 1778: part0 1778, part1 6363, part2 6364, part3 6365, part4 6366, part5 6367, part6 6368
@@ -78,6 +79,7 @@
 2693: part0 2693, part1 6270, part2 6271, part3 6272
 2705: part0 2705, part1 6321, part2 6322, part3 6323, part4 6324, part5 6325
 2730: part0 2730, part1 6211, part2 6212, part3 6213
+2742: deck 2742
 2749: part0 2749, part1 6214, part2 6215, part3 6216
 2764: part0 2764, part1 6169, part2 6170, part3 6171
 2799: 506 2799, 508 940062

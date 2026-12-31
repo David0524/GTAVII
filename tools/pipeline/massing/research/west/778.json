@@ -284,8 +284,9 @@
      ]
     }
    ],
-   "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2"
+   "ready": true,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2",
+   "note": "4060 goes. Its other ground, 219 and 217 W 28th (x -702.5 to -687.3), stays open on purpose: car park."
   },
   {
    "building": 920043,
@@ -395,8 +396,9 @@
      ]
     }
    ],
-   "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2"
+   "ready": true,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4060: about 360 of 630 m2",
+   "note": "4060 goes. Its other ground, 219 and 217 W 28th (x -702.5 to -687.3), stays open on purpose: car park."
   },
   {
    "building": 920044,
@@ -493,40 +495,153 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920234,
+   "new": true,
+   "replaces": [
+    4062,
+    4063,
+    4064,
+    4065,
+    4066
+   ],
+   "lot": "778/18",
+   "name": null,
+   "address": "241-243 West 28th Street",
+   "built": null,
+   "storeys": 7,
+   "confidence": "C",
+   "outlineFrom": "two house numbers of 7.6 m beside 239 (647), as deep as 239; the long side wall in the photograph of lot 16 fits that",
+   "heightFrom": "about seven floors x 3.5 m",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 24.5,
+     "ring": [
+      [
+       -786,
+       -469.4
+      ],
+      [
+       -770.8,
+       -469.4
+      ],
+      [
+       -770.8,
+       -439.5
+      ],
+      [
+       -786,
+       -439.5
+      ],
+      [
+       -786,
+       -469.4
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920235,
+   "new": true,
+   "replaces": [
+    4062,
+    4063,
+    4064,
+    4065,
+    4066
+   ],
+   "lot": "778/66",
+   "name": null,
+   "address": "250 West 29th Street",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "the narrow brick house between the car park and 252-258 (1340) in the photograph of lot 66; width and depth by eye",
+   "heightFrom": "two tall floors, about as high as the stone base of 252-258: by eye",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 9,
+     "ring": [
+      [
+       -816.4,
+       -499.4
+      ],
+      [
+       -809,
+       -499.4
+      ],
+      [
+       -809,
+       -484
+      ],
+      [
+       -816.4,
+       -484
+      ],
+      [
+       -816.4,
+       -499.4
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
   {
-   "building": 4064,
-   "address": "247 West 28th Street",
-   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
-  },
-  {
-   "address": "241-243 West 28th Street",
-   "building": [
-    4064
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "building": 4060,
-   "address": "219 West 28th Street (number by position)",
-   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
-  },
-  {
-   "building": 4060,
-   "address": "217 West 28th Street (number by position)",
-   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
-  },
-  {
    "address": "238 West 29th Street",
    "building": null,
    "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ],
+ "carParks": [
+  {
+   "replaces": [
+    4062,
+    4063,
+    4064,
+    4065,
+    4066
+   ],
+   "x": [
+    -816.4,
+    -770.8
+   ],
+   "z": [
+    -499.4,
+    -439.5
+   ],
+   "address": "247 West 28th Street through to 240-250 West 29th Street, except 920234 and 920235",
+   "grade": "guess for 1974, C for the 1980s",
+   "why": "invented by the map's generator for an empty lot of today (standIn in the lot data): no source shows it. The 1980s photograph shows a car park here. For 1974 a car park is the better GUESS; proven it is not",
+   "looks": "asphalt right through from street to street, rows of cars, boards with prices on the side walls, one large board PARK toward W 29th"
   },
   {
-   "building": 4063,
-   "address": "250 West 29th Street",
-   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+   "replaces": [
+    4060
+   ],
+   "x": [
+    -702.5,
+    -687.3
+   ],
+   "z": [
+    -469,
+    -439.5
+   ],
+   "address": "217-219 West 28th Street",
+   "grade": "guess for 1974, C for the 1980s",
+   "why": "invented by the map's generator for an empty lot of today (standIn in the lot data): no source shows it. The 1980s photograph shows a car park here. For 1974 a car park is the better GUESS; proven it is not",
+   "looks": "asphalt, small booth with a pointed roof at the west wall of 215"
   }
  ]
 }

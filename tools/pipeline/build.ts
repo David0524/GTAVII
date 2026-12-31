@@ -866,6 +866,8 @@ const doorOf = new Map<number, DoorRecC>();
       let nx = (c[1] - a[1]) / L, nz = -(c[0] - a[0]) / L; const m: P = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
       if (pointInRing([m[0] + nx * 0.4, m[1] + nz * 0.4], r)) { nx = -nx; nz = -nz; }
       if (!open([m[0] + nx * 4, m[1] + nz * 4]) || !open([m[0] + nx * 1.5, m[1] + nz * 1.5])) continue;
+      // (and where the door will stand, a bay off the middle: 112 W 28th's opened into the wall next door)
+      const by = BAY[b.style] ?? 2.45, q = Math.min(L - 0.9, Math.max(0.9, (Math.round((along[k] + L / 2) / by - 0.5) + 0.5) * by - along[k])), d: P = [a[0] + ((c[0] - a[0]) / L) * q, a[1] + ((c[1] - a[1]) / L) * q]; if (!open([d[0] + nx * 1.2, d[1] + nz * 1.2])) continue;
       best = k; bestL = L; bn = [nx, nz];
     }
     if (best < 0) continue;
