@@ -60,7 +60,10 @@ Fits: Altman's, 355-371 Fifth, very well (an earlier note of stripes was a fault
 
 - December 31, exteriors-madison-sq 66d196e46: 174 to 184 Fifth, 23, 25, 27-33, 43-47, 49-51 W 23rd and the open lot at 39-41 now agree with the evidence. Left: 18 W 23rd still gray instead of white, its second floor; 178-180 Fifth needs more glass in the metal bays; 184 one band of sashes; the round-headed middle window of 16.
 
+- December 31, exteriors-tenderloin-74 9b5582f9e: Wilson Building, the three houses on Broadway from W 29th to W 30th, 1162 Broadway: right.
+- December 31, exteriors-fifth-74 e713e53e3: 349, 375, 377, 379 and 384 Fifth, Altman's, the Gorham: right.
+- 1140 to 1146 Broadway (exteriors-madison-sq 5ba1d1efe): fits: pale terracotta, three-storey base, close piers.
+
 ## Not decided
 
 - **Soot on red brick.** The photograph dated 1974 shows the brick round the corner nearly black, but black and white film darkens red. No color picture of a red brick corner nearby of 1970 to 1976 was found that may be fetched. 186 Fifth was cleaned and repointed only in 2007. Do not darken a whole wall because of this.
-- 1140 to 1146 Broadway: not looked at.
