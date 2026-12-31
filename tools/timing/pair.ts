@@ -116,12 +116,14 @@ const block = async (s: Side, ks: number[], night: boolean, real: boolean, settl
     if (settleN > 20) await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(settleN); let fronts = null; if (real && g.__blank) { g.__blank = false; for (const q of T.lampShadows?.slots ?? []) if (q.drawn) q.stale = true; /* own engine's maps are drawn once and kept: what was drawn while draws were dropped is blank */ } if (real) { if (wait) await g.__quiet(quietMs); fronts = g.__fronts(); if (fronts?.light) fronts.lightWhy = JSON.stringify(g.__light()); } return { ok: await g.__finish(), fronts };
   }, { pose: poses(ks[0]), night, real, settleN, wait: !opt.nowait, gpu: GPU, quietMs: +(opt.quiet ?? 120) * 1000 });
   const p0 = ticks(s.gpu);
-  const { F, after } = await s.page.evaluate(async ({ ks, P, night }) => {
-    const g = globalThis as any, T = g.__T74, E = g.__ev, out: Frame[] = []; let last = performance.now(), cpu = E.cpu;
+  const { F, after } = await s.page.evaluate(async ({ ks, P, night, real }) => {
+    const g = globalThis as any, T = g.__T74, E = g.__ev, out: Frame[] = [];
+    if (real) { T.setCamera(...P[0]); await g.__wait(1); } /* 12-31: one frame unrecorded. A frame's time holds the drawing of the frame BEFORE it, and the renderer was just made to finish: without this the first reading of every block was the main thread alone, about 30 ms on High */
+    let last = performance.now(), cpu = E.cpu;
     for (let i = 0; i < ks.length; i++) { T.setCamera(...P[i]); g.__proof(); await g.__wait(1); const now = performance.now(); const c = P[i]; const LS = T.lampShadows?.stats; out.push({ people: [...(T.sim?.peds ?? []), ...(T.sim?.occupants ?? [])].filter((v: { x: number; z: number }) => Math.hypot(v.x - c[0], v.z - c[2]) < 60).length, ...(LS ? { maps: [LS.drawn, LS.live, LS.waiting] } : {}), cars: (T.sim?.vehicles ?? []).filter((v: { x: number; z: number }) => Math.hypot(v.x - c[0], v.z - c[2]) < 60).length, k: ks[i], night, ms: now - last, cpu: E.cpu - cpu, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles }); last = now; cpu = E.cpu; }
     await g.__finish(); const after = g.__fronts(); g.__drop(false);
     g.__freeze(true); return { F: out, after };
-  }, { ks, P: ks.map(poses), night });
+  }, { ks, P: ks.map(poses), night, real });
   if (real) states.push({ side: s.name, x: poses(ks[0])[0], z: poses(ks[0])[2], night, before: settle.fronts, after });
   return { F, pix: (ticks(s.gpu) - p0) / ks.length, settle: settle.ok };
 };

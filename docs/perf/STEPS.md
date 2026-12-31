@@ -19,29 +19,45 @@
 | **Every comparison of game builds up to 12-30**, High and Low, on this page and in the raw readings | **UNCONFIRMED** on one point: nobody checked that the rooms had loaded in each session. Rooms ready before the street sim were lost for the whole session, in about 2 starts of 7 by sim's count with the title skipped, as this timer does. If that rate held here, about half the comparisons had a side without rooms. Worked out, not counted. Sim's fix is fd8cf0e7c; from 12-31 the timer checks it and both sides carry the fix |
 | Own engine's lamps, main thread about +5 ms | **OPEN**: repeats differ too much; needs both states in one page |
 
+## A fault in my timer: the first frame of every block (found 12-31)
+The renderer is made to finish before a block starts, and a frame's time holds the drawing of the frame before it. So the first frame of each block showed the main thread alone:
+about 30 ms on High instead of 2000 to 3000. That was a quarter of the frame readings on High standing, 7 to 17% on Low. They pulled the middle, mostly towards no difference.
+Mended in pair.ts. **Every frame figure further down this page that was given before 12-31, 08:57 UTC is the old one**; all 104 comparisons, old and corrected, are in timing-runs/first-frame.txt.
+Half of them move by 0.6 points or less. Main thread figures are not touched. Void and unconfirmed runs stay so (rooms). Those that matter most:
+
+| High | frame as given | corrected |
+|---|---|---|
+| **044040817 against 9.4, the look we ship** | +21.6% | **+34.9%** (20.9 to 57.2) |
+| 044040817 against 9.4, film look | +14.2% | +26.9% (11.8 to 41.4) |
+| 5ce7563fb against 9.4 | +14.9% | +23.3% (9.8 to 51.4) |
+| baked light on against off, 5b1ace231 | +10.0% | +14.2% (8.5 to 17.3) |
+| baked light on against off, 15b9e197f | +11.2% | +11.5% (9.6 to 11.9) |
+| c96fa64fc against 9bcaf1b92, clear | -16.7% | -17.7% (-19.0 to -15.8) |
+| the same in rain | -21.4% | -21.4% (-24.3 to -19.8) |
+| 9bcaf1b92 against 044040817 | -14.1% | -10.9% (-20.3 to 1.6) |
+
 ## High with the same rooms on both sides (12-31)
 Every side carries sim's fix for lost rooms (fd8cf0e7c), added on the test machine. `look=hdr&gi=1`, clear, day and night, standing, one start a side.
 Software rendering: compare, never read as a frame rate. Ranges are 95%.
 
 | pair | place | visits a side | frame | main thread | cars | people | rooms |
 |---|---|---|---|---|---|---|---|
-| vehicles fc837f1c5 / KIT ec4861d42 | both | 6 | **-3.5%** (-6.8 to -1.0) | **-0.6%** (-2.2 to 1.3) | 34, 36 | 231, 236 | same |
-| | W 23rd | 3 day + 3 night | -1.5% (-5.8 to 2.6) | +1.7% (-1.0 to 4.3) | 34, 33 | 250, 244 | same |
-| | Fifth | 3 + 3 | -6.0% (-9.3 to -2.2) | -2.1% (-4.4 to 0.4) | 35, 36 | 225, 230 | same |
-| KIT / c96fa64fc | both | 6 | **-3.5%** (-5.0 to -1.9) | **+4.4%** (1.8 to 6.7) | 21, 20 | 126, 123 | same |
-| | W 23rd | 3 + 3 | -4.5% (-6.4 to -0.7) | +2.7% (0.5 to 4.9) | 19, 21 | 171, 170 | same |
-| | Times Square | 3 + 3 | -2.5% (-4.9 to -0.4) | **+6.7%** (3.5 to 11.6) | 22, 20 | 76, 82 | same |
-| KIT / c96fa64fc | Sixth, W 30th | 8 | -11.7% (-16.4 to -8.5) | +9.0% (7.0 to 11.8) | 23, 24 | 184, 180 | **4 against 0** |
+| vehicles fc837f1c5 / KIT ec4861d42 | both | 6 | **-5.1%** (-8.6 to -1.8) | **-0.6%** (-2.2 to 1.3) | 34, 36 | 231, 236 | same |
+| | W 23rd | 3 day + 3 night | -1.8% (-8.7 to 0.9) | +1.7% (-1.0 to 4.3) | 34, 33 | 250, 244 | same |
+| | Fifth | 3 + 3 | -7.1% (-9.9 to -3.6) | -2.1% (-4.4 to 0.4) | 35, 36 | 225, 230 | same |
+| KIT / c96fa64fc | both | 6 | **-3.1%** (-4.7 to -1.3) | **+4.4%** (1.8 to 6.7) | 21, 20 | 126, 123 | same |
+| | W 23rd | 3 + 3 | -4.5% (-6.4 to -1.6) | +2.7% (0.5 to 4.9) | 19, 21 | 171, 170 | same |
+| | Times Square | 3 + 3 | -2.2% (-4.0 to 0.5) | **+6.7%** (3.5 to 11.6) | 22, 20 | 76, 82 | same |
+| KIT / c96fa64fc | Sixth, W 30th | 8 | -13.9% (-18.5 to -11.5) | +9.0% (7.0 to 11.8) | 23, 24 | 184, 180 | **4 against 0** |
 
-| frame, ms | typical | 99th percentile | longest | main typical | main p99 | main longest |
-|---|---|---|---|---|---|---|
-| KIT, beside vehicles | 2156 | 3548 | 3548 | 27.8 | 77 | 96 |
-| vehicles | 2040 | 3291 | 3291 | 28.2 | 81 | 114 |
-| c96fa64fc | 1710 | 3148 | 3148 | 26.7 | 92 | 118 |
-| KIT, beside c96fa64fc | 1949 | 3171 | 3171 | 27.1 | 91 | 269 |
+| frame, ms | typical | longest of 36 | main typical | main p99 | main longest |
+|---|---|---|---|---|---|
+| KIT, beside vehicles | 2437 | 3548 | 27.8 | 77 | 96 |
+| vehicles | 2417 | 3291 | 28.2 | 81 | 114 |
+| c96fa64fc | 2383 | 3148 | 26.7 | 92 | 118 |
+| KIT, beside c96fa64fc | 2233 | 3171 | 27.1 | 91 | 269 |
 
-The frame rows have 48 frames a side, so the 99th percentile there is the longest one.
-Vehicles pass. KIT is over the 2% for the main thread; the cause is open. A few blocks had shaders still linking; without them the frame figures are -4.0% and -3.5%.
+Vehicles pass. KIT is over the 2% for the main thread; the cause is open. A few blocks had shaders still linking; without them the frame figures are -5.1% and -3.4%.
 **Sixth is not a like-for-like pair.** KIT closed the doors of b3499's four shops there in 6bd05904b ("120 closed where a house of 1974 stands in front or no room is behind"), so no rooms load.
 Its frame figure includes four rooms fewer to draw; its main thread is dearer although there is less to do.
 Not measured: against 9.4, equal streets (`sim=0`), Low, rain.
