@@ -123,13 +123,13 @@ function clearDoors(id: number, parts: BuildingSpec[]) {
     const to = i === 0 ? s - need : i === e.length - 1 ? s + need : e[i] < s ? s - need : s + need; if (to < 0.28 || to > L - 0.28) continue; e[i] = +to.toFixed(2); f.shopEdges = e;
   }
 }
-/** interiors' coffee shop on W 37th, south side (their unit b1896u7, x -684.19 to -677.85, door -681.02): one bay as wide as the room, its window open on it. The name is one of narrative's
+/** interiors' coffee shop on W 37th, south side (their unit b1896s6, x -684.25 to -677.7, door -681.02, flush): one bay as wide as the room, its window open on it. The name is one of narrative's
  *  plain shops, its trade the room's */
 const COFFEE = { id: 1896, x0: -684.25, x1: -677.7, text: 'CUPPA & CRUST · COFFEE', look: 2 };
 function coffeeShop(id: number, parts: BuildingSpec[]): void {
   if (id !== COFFEE.id) return; for (const p of parts) if (!p.lift && p.floors[0].kind === 'shop') for (const f of p.faces) {
     if (Math.abs(f.a[1] + 1141.1) > 1 || f.a[0] < f.b[0]) continue; const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), s0 = f.a[0] - COFFEE.x1, s1 = f.a[0] - COFFEE.x0, e = [...shopEdges(f, L).filter((s) => s < s0 - 1.4 || s > s1 + 1.4), s0, s1].sort((a, b) => a - b).map((v) => +v.toFixed(2)), at = e.indexOf(+s0.toFixed(2));
-    f.shopEdges = e; f.named = [at]; const D: NonNullable<FaceSpec['dress']> = []; D[at] = { trade: 'COFFEE SHOP', open: true, awning: 'stripe', panes: [[0.42, 1.995], [4.345, 5.92]].map(([p, q]): [number, number] => [f.a[0] + 677.85 + p, f.a[0] + 677.85 + q]) }; f.dress = D; // (panes: the room's own two windows beside its doorway, interiors/facade.ts)
+    f.shopEdges = e; f.named = [at]; const D: NonNullable<FaceSpec['dress']> = []; D[at] = { trade: 'COFFEE SHOP', open: true, awning: 'stripe', panes: [[0.42, 2.645], [3.995, 6.13]].map(([p, q]): [number, number] => [f.a[0] - COFFEE.x1 + p, f.a[0] - COFFEE.x1 + q]) }; f.dress = D; // (panes: the room's own two windows beside its doorway, interiors/facade.ts)
   }
 }
 /** where each of narrative's plain shops hangs */
