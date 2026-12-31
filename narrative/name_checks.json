@@ -7614,6 +7614,54 @@
    "link": "",
    "query": "\"Weigh My Thumb\" New York",
    "query2": "\"Weigh My Thumb\" butcher meat market"
+  },
+  {
+   "name": "BIG TIPPER",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Big Tipper\" Broadway musical show New York",
+   "query2": "\"Big Tipper\" musical OR play OR film title"
+  },
+  {
+   "name": "NEPHEW!",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Nephew!\" musical Broadway 1970s New York",
+   "query2": ""
+  },
+  {
+   "name": "DUCKTAIL",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Ducktail\" musical OR play New York stage show title",
+   "query2": ""
+  },
+  {
+   "name": "SIX IN TWO ROOMS",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Six in Two Rooms\" play OR musical New York",
+   "query2": ""
+  },
+  {
+   "name": "MIND THE DOORS",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Mind the Doors\" musical OR play Broadway New York",
+   "query2": ""
+  },
+  {
+   "name": "THE SILENT SUPPER",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"The Silent Supper\" play New York theater",
+   "query2": ""
   }
  ]
 }

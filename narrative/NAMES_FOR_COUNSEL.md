@@ -2,7 +2,7 @@
 
 *Working list from the narrative team, not legal advice. "Why it should be safe" is our reasoning. **It does not replace a lawyer.** Our checks were quick web searches; nobody has searched the trademark registers.*
 
-**Searched or not.** ✓ = one web search in the last days of 2026 (name, trade, New York) showed no real firm of that name. ≈ = searched, and a real firm comes close; see section 5. **No mark = not searched.** 1144 names were searched. Without a mark are only plain words such as BAR or HOTEL, and real places. Every name was searched twice, the second time without New York; names that replaced an earlier one were searched once. A last test of 40 random names found no real firm. A clear web search is not proof: small or closed firms often don't show up.
+**Searched or not.** ✓ = one web search in the last days of 2026 (name, trade, New York) showed no real firm of that name. ≈ = searched, and a real firm comes close; see section 5. **No mark = not searched.** 1150 names were searched. Without a mark are only plain words such as BAR or HOTEL, and real places. Every name was searched twice, the second time without New York; names that replaced an earlier one were searched once. A last test of 40 random names found no real firm. A clear web search is not proof: small or closed firms often don't show up.
 
 **Our rules.** A joke name must be plainly a parody, must not contain a whole real mark, must not be a one-letter swap, and must use its own colors, lettering and slogan. When we found that an original name matched a real business, we changed it. **Read first:** the 26 rows marked ▲, then the real places at the end.
 
