@@ -36,7 +36,7 @@ export interface AudioGlue {
 export function createAudio(o: { quality: QualityName; streets: unknown; sim: Simulation | null; /** the gust that moves the papers and flags at the player (Windblown.gust) */ gust?: () => number }): AudioGlue {
   const audio = new AudioSystem({ quality: o.quality });
   // A desk or a television gets the whole range; the squeezed sound is for a phone's speaker.
-  void audio.whenReady().then(() => { if (!matchMedia('(pointer: coarse)').matches) audio.setLoudnessProfile('homeTheatre'); });
+  void audio.whenReady().then(() => { if (!matchMedia('(pointer: coarse)').matches) audio.setLoudnessProfile('desktop'); });
   audio.followWeather(weather);
   let loaded = false;
   audio.whenReady().then(() => audio.load({ streets: o.streets })).then(() => { loaded = true; if (o.sim) audio.bindSim(o.sim as never); applyVolumes();
