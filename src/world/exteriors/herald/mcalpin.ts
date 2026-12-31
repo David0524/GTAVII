@@ -112,6 +112,15 @@ export function joints(k: Kit, y0: number, y1: number, d: number, free: (y: numb
 }
 /** a banquet in one hall on W 34th tonight, every lamp on behind four neighboring arches. GUESS: that the hotel let function rooms is known, not which arches were theirs */
 const PARTY = HALL.high[Math.floor(HALL.high.length * 0.5)];
+/** the hall seen through its net curtains: brightest round a chandelier, darker toward the floor and the far side; tied drapes at the edges */
+function banquet(k: Kit, c: number, y0: number, y1: number, d: number, q: number) {
+  const um = k.uvMap, cx = c + ((q * 0.618) % 1 - 0.5) * 0.9, cy = 4.15 + ((q * 0.37) % 1) * 0.35; k.uvMap = () => [0, 2500]; // (a lamp's mark: by day the nets are plain gray)
+  const at = (s: number, y: number): V3 => { const g = 0.3 + 0.95 * Math.exp(-((s - cx) ** 2 / 1.1 + (y - cy) ** 2 / 1.5)) + 0.1 * Math.max(0, (y - 3) / 3); return [1.3 * g, 0.92 * g * (0.94 + 0.1 * g), 0.5 * g * (0.8 + 0.3 * g)]; };
+  const P = (z: [number, number][]) => { const v = z.map(([s, y]): V3 => [s, y, d]); k.lit('globe', v, v.map((): V3 => [0, 0, 1]), z.map(([s, y]) => at(s, y))); };
+  for (const [a, b] of [[c - 1.06, c - 0.1], [c + 0.1, c + 1.06]]) for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) { const s = (n: number) => a + ((b - a) * n) / 4, y = (n: number) => y0 + ((y1 - y0) * n) / 7; P([[s(i), y(j)], [s(i + 1), y(j)], [s(i + 1), y(j + 1)], [s(i), y(j + 1)]]); }
+  for (let i = 0; i < 8; i++) { const g = (n: number): [number, number] => [c + 1.06 * Math.cos((Math.PI * n) / 8), y1 + 0.02 + 1.06 * Math.sin((Math.PI * n) / 8)]; P([[c, y1 + 0.02], g(i), g(i + 1)]); }
+  k.uvMap = um; for (const e of [-1, 1]) { const x = c + e * 1.06, w = [0.5, 0.36, 0.2, 0.44], h = [y1, 3.9, 2.9, y0]; for (let i = 0; i < 3; i++) for (let n = 0; n < 4; n++) { const z: V3[] = [[x - (e * w[i + 1] * n) / 4, h[i + 1], d + 0.004], [x - (e * w[i + 1] * (n + 1)) / 4, h[i + 1], d + 0.004], [x - (e * w[i] * (n + 1)) / 4, h[i], d + 0.004], [x - (e * w[i] * n) / 4, h[i], d + 0.004]]; paint([0.2, 0.07, 0.05], [1, 0.6, 0.9, 0.55][n]); k.poly('roofkit', e < 0 ? z : [...z].reverse(), [0, 0, 1]); } }
+}
 const wingArches = (from: number, len: number) => [0.21, 0.5, 0.79].map((t) => from + t * len);
 /** each front of the podium: where its arches stand, and the recess with two columns at a light court */
 const PODIUM_FRONTS: { arches: (L: number) => number[]; court?: number }[] = [
@@ -129,7 +138,7 @@ export const podiumBuild = (base: P2[]): BuildingSpec['build'] => (k, oy, lod, t
     if (lod < 2) { k.box(STONE, -0.1, L + 0.1, BELT - 0.2, BELT, 0.24, 0.36, ['back'], 1, 0.5); k.box(STONE, -0.1, L + 0.1, 0, 0.22, 0.24, 0.34, ['back'], 1, 0.4); }
     if (lod < 2) for (const c of arches) { const n = 9; for (let q = 0; q < n; q++) { const v = 0.6 + ((q * 0.618 + c) % 1) * 0.12; paint([0.92 * v, 0.9 * v, 0.88 * v], 0.95); /* round posts catch the whole sky: sooted darker than the flat wall, or they stand out as white stripes */  const s = c - 0.84 + (q * 1.68) / (n - 1); k.lathe(STONE, [s, 0.32, 0.145], [0, 1, 0], lod ? [[0.07, 0], [0.09, 0.3], [0.07, BELT - 0.56]] : [[0.075, 0], [0.045, 0.1], [0.085, 0.32], [0.045, 0.6], [0.075, BELT - 0.56]], lod ? 5 : 8, [false, false]); } /* turned balusters, let into the belt */ }
     // the arches, then the windows with their balconies
-    paint(null, 0.97); storey(STONE, L, BELT, 7.3, arches.map((c, q): Group => ({ c, w: 2.15, n: 2, y0: BELT + 0.08, y1: 6.45, arch: true, on: i === 0 && q >= 6 && q <= 9 ? PARTY : undefined })), 0.6, { lit: 0.46 /* at half past nine half the lounges and meeting rooms are dark */, blinds: 0.05, whole: true, seed: hall }); if (lod < 2) for (const c of arches) if (rnd() < 0.82) drapes(k, c, BELT + 0.1, 5.4, -0.585);
+    paint(null, 0.97); storey(STONE, L, BELT, 7.3, arches.map((c, q): Group => ({ c, w: 2.15, n: 2, y0: BELT + 0.08, y1: 6.45, arch: true, on: i === 0 && q >= 6 && q <= 9 ? PARTY : undefined })), 0.6, { lit: 0.46 /* at half past nine half the lounges and meeting rooms are dark */, blinds: 0.05, whole: true, seed: hall }); if (lod < 2) arches.forEach((c, q) => { if (i === 0 && q >= 6 && q <= 9) banquet(k, c, BELT + 0.1, 5.375, -0.588, q); else if (rnd() < 0.82) drapes(k, c, BELT + 0.1, 5.4, -0.585); });
     const over = flat.map((c): Group => ({ c, w: 1.35, n: 1, y0: 9.2, y1: 10.95 })); paint(null, 0.97); storey(STONE, L, 7.3, H - 0.95, over, 0.34, { ...ROOMS, lit: 0.45 });
     if (lod < 2) {
       for (const c of arches) { paint(null, 1); archRing({ c, w: 2.15, n: 1, y0: BELT, y1: 6.45, arch: true }, STONE, 0.42, 0.09); k.box(STONE, c - 0.26, c + 0.26, 6.35, 7.15, 0, 0.3, ['back'], 1, 0.5); }
