@@ -1,0 +1,4 @@
+async (a) => { // runs the game at some places for a while, for a CPU profile taken from outside; draws dropped by the harness
+  const T = __T74, raf = () => new Promise((r) => requestAnimationFrame(r)); if (a.go === undefined) return 'pass go'; const [min, [x, z, yaw, y]] = a.go; if (T.worldClock.minutes !== min) T.worldClock.minutes = min; T.setCamera(x, y ?? 3.5, z, yaw, 2);
+  if (a.wait) { const t0 = performance.now(); let ok = 0; await raf(); while (ok < 3 && performance.now() - t0 < 300000) { ok = eval(a.fronts).ready ? ok + 1 : 0; await new Promise((r) => setTimeout(r, 1500)); } const t1 = performance.now(); while (performance.now() - t1 < 8000) await raf(); return 'ready ' + !!T.interiors; }
+  const d = T.drawnFrames; for (let i = 0; i < a.n; i++) await raf(); return `frames ${T.drawnFrames - d}`; }

@@ -1,24 +1,26 @@
-From f658556c1909845cdb14ce63f0331126506cf237 Mon Sep 17 00:00:00 2001
+From 7539821a09b29236bbd1fb25d40d245f59333b88 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 08:38:26 +0000
 Subject: [PATCH] Fronts' shadows shared by squares of 256 m: one draw a kind
  and square, not one a kind and house
+
+With a still camera neither the squares nor the loader go through every house each frame any more (0.4 to 0.7 ms on High).
 
 What casts is the same house by house: a house, or a part of its ironwork, is a run of the index that is written or left out. High, a frame: fronts' shadow draws 14 to 81 -> 2 to 11, all draws 521 -> 453 at Fifth and W 31st at dusk; objects in the scene 812 -> 55. ?herocells=0: each its own.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01H4ZSJ52TcBDp8z541BmvaN
 ---
- src/world/ExteriorHeroes.ts      | 25 ++++++---
- src/world/exteriors/castCells.ts | 93 ++++++++++++++++++++++++++++++++
- tests/castCells.test.ts          | 51 ++++++++++++++++++
+ src/world/ExteriorHeroes.ts      | 33 ++++++++---
+ src/world/exteriors/castCells.ts | 99 ++++++++++++++++++++++++++++++++
+ tests/castCells.test.ts          | 55 ++++++++++++++++++
  tests/heroInstall.test.ts        |  2 +-
- 4 files changed, 163 insertions(+), 8 deletions(-)
+ 4 files changed, 181 insertions(+), 8 deletions(-)
  create mode 100644 src/world/exteriors/castCells.ts
  create mode 100644 tests/castCells.test.ts
 
 diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
-index 9ff1505d0..1ab015c57 100644
+index 9ff1505d0..50f4f39ef 100644
 --- a/src/world/ExteriorHeroes.ts
 +++ b/src/world/ExteriorHeroes.ts
 @@ -17,6 +17,7 @@ import { LOW as LOW_GLOW, TowerSignal } from './exteriors/towerSignal';
@@ -55,7 +57,25 @@ index 9ff1505d0..1ab015c57 100644
      this.showMerged();
      // (the mesh, not the material: the warm-up still has to link these programs by day)
      const lit = (this.host.lightsOn?.value ?? 1) > 0.002;
-@@ -297,7 +303,7 @@ export class ExteriorHeroes {
+@@ -282,9 +288,17 @@ export class ExteriorHeroes {
+   private tallOf(h: Installed): number {
+     return (h.tall ??= Math.max(...(HERO_GROUPS[h.id] ?? [h.id]).map((q) => { const s = HERO_BUILDINGS[q]; return (s.base ?? 0) + (s.lift ?? 0) + Math.max(s.roofH, ...(s.mass?.masses.map((m) => m.h) ?? [0])); })));
+   }
++  private stood = { x: NaN, z: NaN, at: -99, rev: -1, n: -1 };
++  /** Has the camera moved a hand's breadth, or a house come, gone or changed? Else every distance stands as it was (looked at again every 15 frames all the
++   *  same, for the sun and what else is slow). Going through 250 houses each frame was 0.7 ms on High */
++  private moved(cam: { x: number; z: number }): boolean {
++    const s = this.stood; if (Math.abs(cam.x - s.x) < 0.25 && Math.abs(cam.z - s.z) < 0.25 && s.rev === this.rev && s.n === this.heroes.size && this.frame - s.at < 15) return false;
++    s.x = cam.x; s.z = cam.z; s.at = this.frame; s.rev = this.rev; s.n = this.heroes.size; return true;
++  }
+   private updateNear(cam: { x: number; z: number }) {
+     if (!MERGE) return;
+     if (this.host.lod === 0) this.settleClose();
++    if (!this.moved(cam)) return;
+     for (const h of this.heroes.values()) {
+       if (!h.group || !h.arrays) continue;
+       const b = (h.box ??= this.boxOf(h.id)), d = Math.hypot(Math.max(b[0] - cam.x, 0, cam.x - b[1]), Math.max(b[2] - cam.z, 0, cam.z - b[3]));
+@@ -297,7 +311,7 @@ export class ExteriorHeroes {
          // a shadow is as long as the sun is low: at noon in June a third of the building's height, four times it with the sun 14 degrees up. A front that stands
          // farther off than 110 m and its own shadow casts nothing one can see
          const sy = Math.min(0.999, Math.max(0.2425, SUN.value.y)), reach = 110 + this.tallOf(h) * Math.sqrt(1 / (sy * sy) - 1); h.casts = d < (h.casts === false ? reach : reach + 25);
@@ -64,7 +84,7 @@ index 9ff1505d0..1ab015c57 100644
          for (const c of h.byPart ?? []) { this.writeParts(c, cam, CAST_NEAR, CAST_FAR); if (!h.casts) c.mesh.visible = false; else c.mesh.visible = c.mesh.geometry.drawRange.count > 0; }
        }
        else { const now = h.mileShown ? 2 : h.farShown ? 1 : 0; for (const o of h.group.children) o.visible = (o.userData.far ?? 0) === now; }
-@@ -431,7 +437,7 @@ export class ExteriorHeroes {
+@@ -431,7 +445,7 @@ export class ExteriorHeroes {
      const g = h.group!; h.group = null;
      this.free(g);
      this.host.parent.remove(g);
@@ -73,7 +93,7 @@ index 9ff1505d0..1ab015c57 100644
      h.nearArrays = null; h.nearReady = h.nearShown = false;
      if (h.arrays) { this.showMerged(); void this.rebuild(); }
      if (this.heroIds.delete(h.id)) this.changed();
-@@ -505,13 +511,17 @@ export class ExteriorHeroes {
+@@ -505,13 +519,17 @@ export class ExteriorHeroes {
      return group;
    }
  
@@ -94,7 +114,7 @@ index 9ff1505d0..1ab015c57 100644
    private byPart(mesh: THREE.Mesh, a: CastArrays, want: ByPart['want']): ByPart {
      mesh.geometry.index!.setUsage(THREE.DynamicDrawUsage); mesh.geometry.setDrawRange(0, 0); mesh.visible = false;
      return { mesh, full: a.index.slice(), parts: a.parts!, on: new Uint8Array(a.parts!.length / 6).fill(3), want };
-@@ -520,7 +530,7 @@ export class ExteriorHeroes {
+@@ -520,7 +538,7 @@ export class ExteriorHeroes {
      const group = new THREE.Group(), byPart: ByPart[] = []; group.name = name;
      for (const [k, a] of Object.entries(cast) as [keyof HeroCast, CastArrays | undefined][]) {
        if (!a) continue;
@@ -103,7 +123,7 @@ index 9ff1505d0..1ab015c57 100644
        // (with one layer for every cascade a house casts either its real ironwork or the simple one. The stand-in always casts: without it the sun came
        // through every window of the houses within 26 m)
        // (with engine's split layers the simple ironwork also stays while its house is near, for the farther cascades; past IRON_END it goes all the same)
-@@ -558,8 +568,9 @@ export class ExteriorHeroes {
+@@ -558,8 +576,9 @@ export class ExteriorHeroes {
      }
      h.building = false;
      if (h.gone) { this.heroes.delete(r.id); return; } // its chunks left while it was building
@@ -116,10 +136,10 @@ index 9ff1505d0..1ab015c57 100644
      if (this.merging) {
 diff --git a/src/world/exteriors/castCells.ts b/src/world/exteriors/castCells.ts
 new file mode 100644
-index 000000000..e2a56a110
+index 000000000..0636b33e6
 --- /dev/null
 +++ b/src/world/exteriors/castCells.ts
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,99 @@
 +/**
 + * The fronts' shadow casters, shared by area (15X, 2026-12-31). Every house brought its own stand-in, simple ironwork and near ironwork, each a draw in every
 + * shadow map that saw it, so shadow draws grew with every finished block. Here all houses whose middle lies in one square of CELL meters share one mesh per kind.
@@ -167,7 +187,8 @@ index 000000000..e2a56a110
 +
 +export class CastCells {
 +  private cells = new Map<string, Cell>(); private of = new Map<string, Cell[]>();
-+  stats = { rebuilds: 0, writes: 0 };
++  stats = { rebuilds: 0, writes: 0, looked: 0 };
++  private stood = { x: NaN, z: NaN}; private fresh = true; private was = new Map<string, boolean>();
 +  constructor(private parent: THREE.Object3D, private make: (kind: CastKind) => THREE.Mesh, private want: (kind: CastKind, parts: boolean) => Want, private size: number, private range: { on: number; off: number; end: number; back: number }) {}
 +
 +  add(id: string, cast: Partial<Record<CastKind, CastSource>>, x: number, z: number) {
@@ -183,15 +204,20 @@ index 000000000..e2a56a110
 +  /** gone from the shadows with the next frame; its room is given back when the square is rebuilt */
 +  remove(id: string) {
 +    for (const c of this.of.get(id) ?? []) { c.wait = c.wait.filter((w) => w.id !== id); const h = c.store.houses.find((q) => q.id === id); if (h) { for (const r of h.runs) if (r.on) { r.on = false; c.dirty = true; } h.runs = []; c.wait.push({ id, a: null }); } }
-+    this.of.delete(id);
++    this.of.delete(id); this.was.delete(id);
 +  }
 +  /** once a frame. `casts`: does this house cast now? */
 +  update(cam: { x: number; z: number } | undefined, casts: (id: string) => boolean) {
-+    let built = false; const R = this.range;
++    let built = false; const R = this.range, s = this.stood;
++    // distances only when the camera has moved a hand's breadth; which houses cast is asked every frame, once a house
++    const far = !!cam && !(Math.abs(cam.x - s.x) < 0.25 && Math.abs(cam.z - s.z) < 0.25); let turned = this.fresh || far; this.fresh = false; if (far) { s.x = cam.x; s.z = cam.z; }
++    for (const id of this.of.keys()) { const y = casts(id); if (this.was.get(id) !== y) { this.was.set(id, y); turned = true; } }
++    if (!turned && ![...this.cells.values()].some((c) => c.wait.length || c.dirty)) return;
++    this.stats.looked++;
 +    for (const [key, c] of this.cells) {
-+      if (c.wait.length && !built) { built = true; this.rebuild(c); if (!c.store.houses.length) { this.parent.remove(c.mesh); c.mesh.geometry.dispose(); this.cells.delete(key); continue; } }
++      if (c.wait.length && !built) { built = true; this.fresh = true; this.rebuild(c); if (!c.store.houses.length) { this.parent.remove(c.mesh); c.mesh.geometry.dispose(); this.cells.delete(key); continue; } }
 +      for (const h of c.store.houses) {
-+        const yes = casts(h.id);
++        const yes = this.was.get(h.id) ?? false;
 +        for (const r of h.runs) {
 +          if (cam && r.box) { const b = r.box; r.state = reachState(r.state, Math.hypot(Math.max(b[0] - cam.x, 0, cam.x - b[1]), Math.max(b[2] - cam.z, 0, cam.z - b[3])), R.on, R.off, R.end, R.back); }
 +          const on = yes && (r.box ? r.state !== 3 && wanted(c.want, r.state) : true); if (on !== r.on) { r.on = on; c.dirty = true; }
@@ -215,10 +241,10 @@ index 000000000..e2a56a110
 +}
 diff --git a/tests/castCells.test.ts b/tests/castCells.test.ts
 new file mode 100644
-index 000000000..8d2071d91
+index 000000000..cbe626c61
 --- /dev/null
 +++ b/tests/castCells.test.ts
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,55 @@
 +// The fronts' shadow casters shared by area must cast, house by house, what each house cast by itself.
 +import { test } from 'node:test';
 +import assert from 'node:assert/strict';
@@ -269,6 +295,10 @@ index 000000000..8d2071d91
 +});
 +test('nothing is written while nothing changes', () => {
 +  const { c } = cells(); c.add('a', { stand: house(1, 2) }, 1, 0); settle(c, { x: 0, z: 0 }); const w = c.stats.writes; settle(c, { x: 3, z: 0 }); assert.equal(c.stats.writes, w);
++});
++test('a still camera costs nothing: no square is looked at again', () => {
++  const { c } = cells(); c.add('a', { stand: house(1, 2), iron: house(1, 2, true) }, 1, 0); settle(c, { x: 0, z: 0 }); const n = c.stats.looked; settle(c, { x: 0.1, z: 0 }); assert.equal(c.stats.looked, n);
++  settle(c, { x: 0.1, z: 0 }, () => false); assert.equal(c.meshes.flatMap(drawn).length, 0, 'but a house that stops casting is noticed at once');
 +});
 diff --git a/tests/heroInstall.test.ts b/tests/heroInstall.test.ts
 index 8e27d4b0b..5027daaec 100644
