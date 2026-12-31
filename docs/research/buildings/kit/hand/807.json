@@ -1,16 +1,30 @@
 {
  "1": {
+  "bands": "pale stone base of four floors",
   "bays": 7,
   "crownColor": "light",
   "grade.crownColor": "D",
+  "grade.heads": "C",
   "grade.shape": "D",
   "grade.window": "C",
+  "heads": "arch",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick and stone"
+  },
+  "trait": "long dark hotel block, light courts open to Seventh",
   "window": "single"
  },
  "17": {
+  "bands": "stone lines over the first and second floor",
   "bays": 3,
+  "grade.heads": "C",
   "grade.shape": "C",
   "grade.window": "C",
+  "heads": "arch",
+  "trait": "gray-tan brick friary with a many-sided corner bay under a pointed roof",
   "window": "single"
  },
  "18": {
@@ -20,21 +34,30 @@
   "window": "arched"
  },
  "22": {
+  "bands": "stone line over the first floor",
   "bays": 5,
+  "grade.heads": "C",
   "grade.shape": "D",
   "grade.window": "C",
+  "heads": "arch",
+  "trait": "tan brick, round arches at the ground, bay with a pointed roof and a cross, gable with small arches",
   "window": "arched"
  },
  "24": {
+  "bands": "cornice over the fourth floor",
   "bays": 2,
   "color": "light gray",
   "crown": "bracketed cornice",
+  "doorAt": "under round arches",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.heads": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "heads": "none",
   "shade": "light",
+  "trait": "pale stone, brown arched ground floor",
   "wall": "limestone",
   "window": "triple"
  },
@@ -42,27 +65,45 @@
   "bays": 4,
   "color": "cream",
   "crown": "shaped parapet",
+  "doorAt": "middle",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.heads": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "heads": "none",
   "shade": "light",
+  "trait": "low cream brick with a slightly stepped top, glass blocks beside the door",
   "wall": "brick",
   "window": "paired"
  },
  "28": {
+  "bands": "white stone base of three floors with tall openings",
   "grade": "A",
   "grade.ground": "D",
+  "grade.heads": "C",
   "ground": "shops",
-  "sideWall": "dark gray-brown brick with worn white painted store names"
+  "heads": "none",
+  "sideWall": "dark gray-brown brick with worn white painted store names",
+  "trait": "dark steel windows in upright strips"
  },
  "39": {
+  "bands": "white tiled base of four floors",
   "bays": 7,
   "crownColor": "light",
   "grade.crownColor": "D",
+  "grade.heads": "C",
   "grade.shape": "D",
   "grade.window": "C",
+  "heads": "none",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick and base"
+  },
+  "trait": "tan brick shaft, ornate top floors",
   "window": "single"
  },
  "43": {
@@ -85,12 +126,20 @@
   "crown": "plain parapet",
   "grade.color": "D",
   "grade.crown": "C",
+  "grade.heads": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "heads": "none",
   "shade": "dark",
+  "trait": "gray stone frame around a dark steel front, big sign over the shop",
   "wall": "brick",
   "window": "band"
+ },
+ "50": {
+  "grade.heads": "C",
+  "heads": "none",
+  "trait": "pale gray brick hotel, free side wall with old painted advertisements and an upright sign"
  },
  "57": {
   "bays": 2,
@@ -98,10 +147,13 @@
   "crown": "shaped parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.heads": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "heads": "none",
   "shade": "dark",
+  "trait": "dark brown timber-like front with a gable, wide windows",
   "wall": "brick",
   "window": "band"
  },
@@ -111,11 +163,14 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.heads": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "heads": "none",
   "second": "blank",
   "shade": "light",
+  "trait": "pale frame, one wide window, giant camera as a sign (1980s)",
   "wall": "stucco",
   "window": "band"
  },
@@ -126,11 +181,14 @@
   "grade": "A",
   "grade.color": "A",
   "grade.crown": "C",
+  "grade.heads": "C",
   "grade.shape": "C",
   "grade.wall": "A",
   "grade.window": "C",
+  "heads": "none",
   "shade": "dark",
   "sideWall": "dark brick with a big painted camera advertisement",
+  "trait": "dark brown brick, wide window bands, stepped top, bare side wall",
   "wall": "brick",
   "window": "band"
  },
@@ -141,10 +199,13 @@
   "grade": "A",
   "grade.color": "A",
   "grade.crown": "C",
+  "grade.heads": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "heads": "none",
   "shade": "dark",
+  "trait": "low dark brick with a stepped top, three tall windows",
   "wall": "brick",
   "window": "single"
  },
@@ -156,10 +217,13 @@
   "grade": "A",
   "grade.color": "A",
   "grade.crown": "C",
+  "grade.heads": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "heads": "none",
   "shade": "dark",
+  "trait": "narrow black-brown front, orange panel wall over the shop (1980s)",
   "wall": "brick",
   "window": "single"
  },
@@ -170,11 +234,14 @@
   "grade": "A",
   "grade.color": "A",
   "grade.crown": "C",
+  "grade.heads": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "A",
+  "heads": "arch",
   "kind": "house",
   "shade": "light",
+  "trait": "tan stucco, three small round-headed windows together, small teeth under the roof edge",
   "wall": "stucco",
   "window": "arched"
  }

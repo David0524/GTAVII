@@ -19,7 +19,7 @@
   "shade": "middle",
   "crown": "plain parapet",
   "crownColor": null,
-  "heads": null,
+  "heads": "none",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -42,11 +42,20 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": null,
+   "heads": "C"
   },
   "assumed": [],
   "verdict": "wrong front",
-  "note": "few narrow slits, one column of wide windows in a deep slot"
+  "bands": "pale concrete lines at every floor",
+  "note": "few narrow slits, one column of wide windows in a deep slot",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "none",
+   "windows": "same",
+   "words": "the same blocks, few windows"
+  },
+  "trait": "rough brown-gray block, windows sunk in few narrow groups"
  },
  "18": {
   "ids": [
@@ -68,7 +77,7 @@
   "shade": "middle",
   "crown": "plain parapet",
   "crownColor": null,
-  "heads": null,
+  "heads": "none",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -89,11 +98,13 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": null,
+   "heads": "C"
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "upright ribbed panels"
+  "note": "upright ribbed panels",
+  "trait": "windowless wall of upright concrete folds; behind it the gold-brown wall of small pyramids"
  },
  "37": {
   "ids": [

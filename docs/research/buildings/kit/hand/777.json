@@ -1,15 +1,25 @@
 {
  "1": {
+  "bands": "pale concrete lines at every floor",
   "bays": 4,
   "color": "tan",
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.heads": "C",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "heads": "none",
   "note": "few narrow slits, one column of wide windows in a deep slot",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "none",
+   "windows": "same",
+   "words": "the same blocks, few windows"
+  },
   "shade": "middle",
+  "trait": "rough brown-gray block, windows sunk in few narrow groups",
   "wall": "limestone",
   "window": "single"
  },
@@ -19,11 +29,14 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.heads": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "heads": "none",
   "note": "upright ribbed panels",
   "shade": "middle",
+  "trait": "windowless wall of upright concrete folds; behind it the gold-brown wall of small pyramids",
   "wall": "concrete",
   "window": "blank panels"
  },
