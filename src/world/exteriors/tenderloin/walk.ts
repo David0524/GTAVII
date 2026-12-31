@@ -12,7 +12,7 @@ import { letters } from '../props';
 import { bell, corniceJoint, cresting, litRooms, mansard, roofOf, shadowOf, withFar, type Lod, type P2, type V3 } from './roofs';
 import { hooded } from './grand';
 import { pierced, rect, type Skin } from './mason';
-import { drawSign, line, tubes } from './signs';
+import { drawSign, line } from './signs';
 
 const LIME: MatKey = 'limestone_smooth';
 const boxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
@@ -24,9 +24,9 @@ type Build = NonNullable<BuildingSpec['build']>;
 /** `cut`: a round corner's own segments, listed as street walls: the shell cutter only follows those, and left the old corner standing */
 const part = (id: string, of: BuildingSpec, roofH: number, build: Build, cut: P2[] = []): BuildingSpec => ({ ...none, faces: cut.slice(0, -1).map((a, i) => ({ a, b: cut[i + 1], kind: 'street' as const })), id, name: `${of.name}, top and signs`, address: of.address, gameId: of.gameId, bbox: of.bbox, collapse: of.collapse, seat: of.seat, tint: of.tint, roofH, build: withFar(build), ownFar: true, proxy: shadowOf(build) });
 /** a sheet-metal blade with its letters stacked, standing out from a front at s */
-export function blade(k: Kit, t: FacadeTools, oy: number, lod: Lod, a: P2, b: P2, s: number, y0: number, y1: number, word: string, ground: V3, ink: V3, wide = 1.35, lit = false) {
+export function blade(k: Kit, t: FacadeTools, oy: number, lod: Lod, a: P2, b: P2, s: number, y0: number, y1: number, word: string, ground: V3, ink: V3, wide = 1.35) {
   const { fr } = t.frameFor(a, b, oy), d0 = 0.5, d1 = d0 + wide, n = word.length, pitch = (y1 - y0 - 0.6) / n; k.f = fr; k.resetState(); k.col = ground; k.box('roofkit', s - 0.13, s + 0.13, y0, y1, d0, d1, ['left', 'right'], 0.95, 0.8);
-  for (const e of [-1, 1]) { const dd = e > 0 ? d1 : d0; k.f = { ox: fr.ox + fr.tx * (s + e * 0.13) + fr.nx * dd, oy: fr.oy, oz: fr.oz + fr.tz * (s + e * 0.13) + fr.nz * dd, tx: -e * fr.nx, tz: -e * fr.nz, nx: e * fr.tx, nz: e * fr.tz }; k.col = ground; k.grime = 0.9; k.wall('roofkit', 0, wide, y0, y1, 0); k.col = ink; k.grime = 1; [...word].forEach((c, i) => { if (c === ' ') return; k.col = ink; line(k, c, wide / 2, y1 - 0.3 - (i + 0.86) * pitch, 0.012, pitch * 0.72, wide * 0.8, 0.19); if (lit) tubes(k, c, wide / 2, y1 - 0.3 - (i + 0.86) * pitch, 0.07, pitch * 0.72, wide * 0.8); }); }
+  for (const e of [-1, 1]) { const dd = e > 0 ? d1 : d0; k.f = { ox: fr.ox + fr.tx * (s + e * 0.13) + fr.nx * dd, oy: fr.oy, oz: fr.oz + fr.tz * (s + e * 0.13) + fr.nz * dd, tx: -e * fr.nx, tz: -e * fr.nz, nx: e * fr.tx, nz: e * fr.tz }; k.col = ground; k.grime = 0.9; k.wall('roofkit', 0, wide, y0, y1, 0); k.col = ink; k.grime = 1; [...word].forEach((c, i) => { if (c === ' ') return; k.col = ink; line(k, c, wide / 2, y1 - 0.3 - (i + 0.86) * pitch, 0.012, pitch * 0.72, wide * 0.8, 0.19); }); }
   k.f = fr; k.resetState(); if (lod < 2) for (let y = y0 + 1; y < y1; y += 4.5) { k.grime = 0.7; k.bar('iron', [s, y, 0], [s, y, d0], 0.07); for (const e of [-0.9, 0.9]) k.bar('iron', [s + e, y + 0.8, 0], [s, y, d1 * 0.8], 0.03); }
 }
 
@@ -113,7 +113,7 @@ function terra(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
 }
 const breslinSigns = part('tl_breslin_signs', breslin, B_H + 6, (k, oy, lod, t) => {
   terra(k, oy, lod, t);
-  blade(k, t, oy, lod, BC, BD, 2.6, 11, 33.5, 'HOTEL BRESLIN', [0.05, 0.06, 0.085], [0.62, 0.56, 0.42], 1.6, true);
+  blade(k, t, oy, lod, BC, BD, 2.6, 11, 33.5, 'HOTEL BRESLIN', [0.05, 0.06, 0.085], [0.62, 0.56, 0.42], 1.6);
   drawSign(k, oy, lod, t, { a: BC, b: BD, s: 9.5, y: 4.0, w: 17, h: 1.15, lines: ['SLOW BY FIVE WATCHES'], style: 'board', ground: [0.55, 0.53, 0.46], ink: [0.05, 0.05, 0.055] });
   if (lod < 2) { k.f = t.frameFor(BC, BD, oy).fr; for (const [a, b] of BR.slice(0, -1).map((p, i) => [p, BR[i + 1]] as [P2, P2])) { const q = t.frameFor(a, b, oy); k.f = q.fr; cresting(k, 0, q.L, 8.7, 0.4, lod); } } // the iron rail over the second floor
 }, BR);

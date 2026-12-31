@@ -252,7 +252,7 @@ export class ExteriorHeroes {
   private get merging() { return MERGE; }
   /** the LOD every hero stands at (Ultra's near ones get LOD0 on top) */
   private get standLod(): 0 | 1 | 2 { return this.host.lod === 0 && MERGE ? 1 : this.host.lod; }
-  private turns = 0; /** the camera over the sidewalk (m) */ private eyeUp = 1.7;
+  /** fronts hidden by the houses in between draw their far version (sight.ts) */ sight = SIGHT; private ring = 5; private was = { x: NaN, z: NaN }; private turns = 0; /** the camera over the sidewalk (m) */ private eyeUp = 1.7;
   private frontsOf(id: string): number[][] {
     return (HERO_GROUPS[id] ?? []).filter((q) => !HERO_BUILDINGS[q].lift).flatMap((q) => HERO_BUILDINGS[q].faces).filter((f) => f.kind === 'street' && (f.minLod ?? 0) < 2).map((f) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) || 1; return [f.a[0], f.a[1], -(f.b[1] - f.a[1]) / L, (f.b[0] - f.a[0]) / L, L]; }).filter((f) => f[4] > 1.5);
   }
@@ -289,6 +289,8 @@ export class ExteriorHeroes {
   private updateNear(cam: { x: number; z: number }) {
     if (!MERGE) return;
     if (this.host.lod === 0) this.settleClose();
+    // as far as the camera comes in 24 frames at this speed, 5 m at least; it settles back slowly, and after a jump at once
+    { const step = Math.hypot(cam.x - this.was.x, cam.z - this.was.z); if (step < 4) this.ring = Math.min(25, Math.max(5, this.ring * 0.98, step * 24)); this.was.x = cam.x; this.was.z = cam.z; }
     for (const h of this.heroes.values()) {
       if (!h.group || !h.arrays) continue;
       const b = (h.box ??= this.boxOf(h.id)), d = Math.hypot(Math.max(b[0] - cam.x, 0, cam.x - b[1]), Math.max(b[2] - cam.z, 0, cam.z - b[3]));
@@ -296,7 +298,7 @@ export class ExteriorHeroes {
       h.mileShown = !whole && !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
       // a house whose every street front faces away stands on the next street, behind the block: its far version (the side walls are in it) from 25 m
       const back = AWAY && d > 25 && (h.fronts ??= this.frontsOf(h.id)).length > 0 && h.fronts.every(([x, z, nx, nz]) => (cam.x - x) * nx + (cam.z - z) * nz < (h.farShown ? 0.5 : -0.5));
-      const ask = SIGHT && !back && d > 25 && d < FAR_ON + 5; if (!ask) h.hid = undefined; else if (h.hid === undefined || (this.frame + (h.turn ??= this.turns++)) % 16 === 0) h.hid = outOfSight(h.id, cam.x, cam.z, this.eyeUp);
+      const ask = this.sight && !back && d > 25 && d < FAR_ON + 5; if (!ask) h.hid = undefined; else if (h.hid === undefined || (this.frame + (h.turn ??= this.turns++)) % 16 === 0) h.hid = outOfSight(h.id, cam.x, cam.z, this.eyeUp, this.ring);
       h.farShown = !whole && !!h.far && !h.mileShown && (back || h.hid === true || d > (h.farShown ? FAR_OFF : FAR_ON));
       if (LIGHT_CAST) {
         // a shadow is as long as the sun is low: at noon in June a third of the building's height, four times it with the sun 14 degrees up. A front that stands

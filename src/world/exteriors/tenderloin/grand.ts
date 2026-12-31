@@ -8,7 +8,7 @@
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { litRooms, roofOf, shadowOf, tower, withFar, type P2 } from './roofs';
-import { drawSign, line, tubes } from './signs';
+import { drawSign, line } from './signs';
 
 const E1: P2 = [-195.24, -656.61], N0: P2 = [-230.42, -656.41], W0: P2 = [-231.31, -655.2], W1: P2 = [-220.32, -626.84], S1: P2 = [-206.87, -626.92], S2: P2 = [-206.89, -629.15], S3: P2 = [-195.17, -629.21];
 const RING: P2[] = [W0, W1, S1, S2, S3, E1, N0], SEAT = RING, BOX: BuildingSpec['bbox'] = [-231.31, -179.9, -657.41, -626.84];
@@ -81,7 +81,7 @@ function extras(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
   // THE GRAND, a painted sheet-metal blade on each front, and a small board over the lobby door
   for (const [a, b, s] of [[W0, W1, 11.5], [E1, N0, 23.4]] as [P2, P2, number][]) {
     const q = t.frameFor(a, b, oy), y0 = 8.2, y1 = 19.4, d0 = 0.5, d1 = 1.75, f = q.fr; k.f = f; k.resetState(); k.col = [0.3, 0.035, 0.03]; k.box('roofkit', s - 0.12, s + 0.12, y0, y1, d0, d1, ['left', 'right'], 0.95, 0.8);
-    for (const e of [-1, 1]) { const dd = e > 0 ? d1 : d0; k.f = { ox: f.ox + f.tx * (s + e * 0.12) + f.nx * dd, oy: f.oy, oz: f.oz + f.tz * (s + e * 0.12) + f.nz * dd, tx: -e * f.nx, tz: -e * f.nz, nx: e * f.tx, nz: e * f.tz }; k.col = [0.3, 0.035, 0.03]; k.grime = 0.9; k.wall('roofkit', 0, d1 - d0, y0, y1, 0); k.col = [0.6, 0.55, 0.44]; k.grime = 1; [...'THE GRAND'].forEach((c, i) => { if (c === ' ') return; k.col = [0.6, 0.55, 0.44]; line(k, c, (d1 - d0) / 2, y1 - 1.2 - i * 1.18, 0.012, 0.85, 1, 0.2); tubes(k, c, (d1 - d0) / 2, y1 - 1.2 - i * 1.18, 0.07, 0.85, 1); }); }
+    for (const e of [-1, 1]) { const dd = e > 0 ? d1 : d0; k.f = { ox: f.ox + f.tx * (s + e * 0.12) + f.nx * dd, oy: f.oy, oz: f.oz + f.tz * (s + e * 0.12) + f.nz * dd, tx: -e * f.nx, tz: -e * f.nz, nx: e * f.tx, nz: e * f.tz }; k.col = [0.3, 0.035, 0.03]; k.grime = 0.9; k.wall('roofkit', 0, d1 - d0, y0, y1, 0); k.col = [0.6, 0.55, 0.44]; k.grime = 1; [...'THE GRAND'].forEach((c, i) => { if (c === ' ') return; k.col = [0.6, 0.55, 0.44]; line(k, c, (d1 - d0) / 2, y1 - 1.2 - i * 1.18, 0.012, 0.85, 1, 0.2); }); }
     k.f = f; k.resetState(); if (lod < 2) for (const y of [y0 + 1, (y0 + y1) / 2, y1 - 1]) { k.grime = 0.7; k.bar('iron', [s, y, 0], [s, y, d0], 0.07); k.bar('iron', [s - 0.9, y + 0.8, 0], [s, y, d1 * 0.8], 0.03); k.bar('iron', [s + 0.9, y + 0.8, 0], [s, y, d1 * 0.8], 0.03); }
   }
   const NAVY: [number, number, number] = [0.03, 0.04, 0.1], BONE: [number, number, number] = [0.52, 0.5, 0.42];

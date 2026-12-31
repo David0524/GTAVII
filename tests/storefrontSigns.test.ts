@@ -44,3 +44,9 @@ test('sign wording is generic: trade words and common names only', () => {
     assert.ok(words.has(rest ? s.text.slice(rest.length + 1) : s.text), `"${s.text}" is a trade word (with an owner's name)`);
   }
 });
+
+test("one owner's name over one trade hangs seldom twice in walking distance", () => {
+  const idx = JSON.parse(readFileSync('public/data/interiors/index.json', 'utf8')), named = planStorefrontSigns(idx).filter((s) => OWNERS.some((o) => s.text.startsWith(`${o} `)));
+  let near = 0; named.forEach((s, i) => { if (named.some((q, j) => j !== i && q.text === s.text && Math.hypot(q.x - s.x, q.z - s.z) < 250)) near++; });
+  assert.ok(near < named.length * 0.05, `${near} of ${named.length}`);
+});

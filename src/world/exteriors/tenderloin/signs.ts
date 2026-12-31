@@ -27,10 +27,6 @@ export function drawSign(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, g: 
   k.col = worn(g.ink, 0.7); k.grime = 1; const size = g.lines.map((_, i) => (i === 0 ? 1 : i === 1 ? 0.55 : 0.32)), tot = size.reduce((a, b) => a + b * 1.45, 0), u = (lines * 0.9) / tot; let y = g.y + g.h * 0.93;
   g.lines.forEach((l, i) => { const h = size[i] * u; y -= h * 1.12; if (lod < 2 || i < 2) line(k, l, g.s, y, D + 0.012, h, g.w * 0.9, i ? 0.13 : 0.17); y -= h * 0.33; }); k.resetState();
 }
-/** a plain neon tube down painted letters, one word: gray glass by day (nodes.ts, 'globe' over 2000), warm white after dark */
-export function tubes(k: Kit, text: string, s: number, y: number, d: number, h: number, max: number) {
-  k.col = [1.15, 0.86, 0.52]; k.grime = 1; k.uvMap = () => [0, 2500]; line(k, text, s, y + h * 0.04, d, h * 0.92, max, 0.085, 'globe'); k.uvMap = null; k.col = null;
-}
 /** the signs of one run as a part of its hero group */
 export function signPart(id: string, seat: P2[], gameId: number, list: WallSign[]): BuildingSpec {
   const xs = list.flatMap((g) => [g.a[0], g.b[0]]), zs = list.flatMap((g) => [g.a[1], g.b[1]]);

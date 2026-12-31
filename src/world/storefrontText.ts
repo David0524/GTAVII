@@ -47,6 +47,9 @@ export const MAX_SIGN_TEXTS = 256;
 export const OWNERS = ["SAL'S", "TONY'S", 'MORRIS', 'KAPLAN', "ROSA'S", "LEE'S", "DUFFY'S", "NICK'S", 'ESPOSITO', 'SANTOS', "O'NEILL'S",
   'FINKEL', "MARTY'S", "CARMEN'S", 'WONG', 'VITALE', "HERMAN'S", "GUS'S", 'RIVERA', 'KOVACS', "MAX'S", 'DIAMOND', "LOU'S", 'PAPPAS'];
 
+/** the same owner's name over the same trade not twice within this (m) */
+export const OWNER_FAR = 300;
+
 /** sign colour schemes, sRGB hex [board, letters], per mode */
 const SCHEMES: Record<SignMode, [number, number][]> = {
   0: [[0x1f3a2a, 0xe8d9a8], [0x5a1a18, 0xf0e2c0], [0x141414, 0xd9b24a], [0xe9e1cc, 0x7a1a14], [0x1b2a48, 0xf2ecd8], [0x2b2622, 0xe6c46a]],
@@ -68,7 +71,7 @@ const pick = <T,>(a: T[], r: number) => a[Math.min(a.length - 1, Math.floor(r * 
 export interface WireIndexLike { kinds: string[]; b: unknown[][] }
 
 export function planStorefrontSigns(idx: WireIndexLike): PlannedSign[] {
-  const out: PlannedSign[] = [];
+  const out: PlannedSign[] = [], owners = new Map<string, [number, number][]>(); // where each owner's name hangs: one Rosa has one bar in walking distance
   for (const b of idx.b) {
     const fh = b[7] as number, units = b[14] as number[][], hung = new Set<string>(); // no name twice on one house
     for (const u of units) {
@@ -82,12 +85,11 @@ export function planStorefrontSigns(idx: WireIndexLike): PlannedSign[] {
       const nx = left ? -uz : uz, nz = left ? ux : -ux;   // inward normal
       const k0 = Math.floor(hash(seed, 11) * spec.words.length), n = spec.words.length, own = hash(seed, 12) < spec.owner, half = hash(seed, 13) < 0.5 ? 0 : 7;
       // the wording drawn for this shop, else the trade's next one, else the same with an owner's name (or the other owner's)
-      let text = '', mode: SignMode = 0;
-      for (let t = 0; t < n * 3; t++) {
-        const k = (k0 + t) % n, word = spec.words[k], owner = t < n ? own : true, oi = (strHash(word) + (t < 2 * n ? half : 7 - half)) % OWNERS.length, long = `${OWNERS[oi]} ${word}`;
-        const q = owner && long.length <= 24 ? long : word, free = !hung.has(q); if (!t || free) { text = q; mode = spec.modes[k] ?? 0; } if (free) break;
-      }
-      hung.add(text);
+      const at = (t: number) => { const k = (k0 + t) % n, word = spec.words[k], owner = t < n ? own : true, oi = (strHash(word) + (t < 2 * n ? half : 7 - half)) % OWNERS.length, long = `${OWNERS[oi]} ${word}`, named = owner && long.length <= 24; return { word, named, text: named ? long : word, mode: spec.modes[k] ?? 0 as SignMode }; };
+      const all = Array.from({ length: n * 3 }, (_, t) => at(t)), far = (q: string) => !owners.get(q)?.some(([x, z]) => Math.hypot(x - ox, z - oz) < OWNER_FAR);
+      // else the trade's bare word, which may hang on any house; at the least nothing twice on this one
+      const best = all.find((q) => !hung.has(q.text) && (!q.named || far(q.text))) ?? all.map((q) => ({ ...q, named: false, text: q.word })).find((q) => !hung.has(q.text)) ?? all.find((q) => !hung.has(q.text)) ?? all[0], { text, mode } = best;
+      hung.add(text); if (best.named) { const seen = owners.get(text); if (seen) seen.push([ox, oz]); else owners.set(text, [[ox, oz]]); }
       // (two owner names per wording, fixed by the wording: enough variety on a block, and the atlas stays ≤ 256 cells)
       const [board, letters] = pick(SCHEMES[mode], hash(seed, 14));
       // above the storefront glass (interiors' window top) on the fascia band, below the second-floor sills

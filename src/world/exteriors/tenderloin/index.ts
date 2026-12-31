@@ -30,6 +30,7 @@ import { FRAMES, FRAME_GROUPS } from './frame340';
 import { LOT1241, LOT_SIGNS } from './lot1241';
 import { TOWER1250, TOWER1250_GROUPS } from './tower1250';
 import { CAPS, CAPS_BUILDINGS, CAPS_GROUPS, capPart, LOW1162, LOW_H } from './caps';
+import { STYLE_778, TOWERS_778 } from './block778';
 import { NW29, NW29_BUILDINGS, NW29_GROUPS } from './nw29';
 
 /** seventy years of soot fell unevenly: the kit's red brick as it comes, plum, brown, liver-gray, near-black by turns, so a block isn't one color */
@@ -86,16 +87,16 @@ function entrances(spec: BuildingSpec) {
 }
 /** the three setback towers of the 1920s (Seventh Avenue at W 31st and at W 28th, Sixth at W 31st), each one house in place of the map's stack of footprints */
 const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 2, wall: 'terracotta_buff', baseFloors: 2 } /* (no arcade: building research 2, 807) */, 5603: { manner: 0, wall: 'brick', brick: 1, baseFloors: 5 }, 2525: { manner: 3, wall: 'brick', baseFloors: 1, bay: 3.6, tint: { brick: [0.86, 1.02, 1.12], limestone_smooth: [0.86, 0.84, 0.8] } } /* grayish-pink tan brick over a pale base, tall arches on the second floor */, 5155: { manner: 2, wall: 'brick', brick: 3, baseFloors: 2, tint: { limestone: [1, 0.98, 0.94], limestone_smooth: [1, 0.98, 0.94] } } /* tan brick (below) over a white stone base */ };
-const TOWERS = [...TENDERLOIN_SETBACKS, CLINTON], STACKED = new Set(TOWERS.flatMap((q) => q.parts));
+const TOWERS = [...TENDERLOIN_SETBACKS, CLINTON, ...TOWERS_778], STACKED = new Set(TOWERS.flatMap((q) => q.parts));
 for (const d of TOWERS) {
-  const own = TENDERLOIN_FRONTS.filter((q) => d.parts.includes(q.id)), front: RowFront = { ...own.find((q) => q.id === d.id)!, faces: own.flatMap((q) => q.faces) }, { specs } = setbackSpecs(d, front, STYLE[d.id]);
+  const own = TENDERLOIN_FRONTS.filter((q) => d.parts.includes(q.id)), front: RowFront = { ...own.find((q) => q.id === d.id)!, faces: own.flatMap((q) => q.faces) }, { specs } = setbackSpecs(d, front, STYLE[d.id] ?? STYLE_778[d.id]);
   for (const p of specs) { AREA_BUILDINGS[p.id] = p;
     // a street front cut up by courts: each wing takes the doors that lie on it
     if (d.id === 2525 && !p.lift) for (const f of p.faces) { if (f.doors?.length || f.minLod) continue; const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), tx = (f.b[0] - f.a[0]) / L, tz = (f.b[1] - f.a[1]) / L; f.doors = front.faces.flatMap((q) => { const M = Math.hypot(q[2] - q[0], q[3] - q[1]), ux = (q[2] - q[0]) / M, uz = (q[3] - q[1]) / M; return ux * tx + uz * tz < 0.99 ? [] : q[4].map((v) => ({ s: (q[0] + ux * v[0] - f.a[0]) * tx + (q[1] + uz * v[0] - f.a[1]) * tz, w: Math.max(0.95, v[1]), kindId: v[2] || undefined, off: Math.abs((q[0] - f.a[0]) * -tz + (q[1] - f.a[1]) * tx) })).filter((v) => v.off < 0.6 && v.s > 0.6 && v.s < L - 0.6).map(({ s, w, kindId }) => ({ s: +s.toFixed(2), w, kindId })); }); }
     entrances(p); if (d.id === 5155) p.tint = { ...p.tint, brick: [1.1, 1.28, 1.22] }; /* tan brick: seen behind 1261 Broadway in its 2026 photograph */ } AREA_GROUPS[`t_sb${d.id}`] = specs.map((p) => p.id);
 }
 /** houses that touch no street: only their bare side walls show, over the roofs in front of them */
-const INNER = [4043].filter((id) => TENDERLOIN_FRONTS.some((q) => q.id === id));
+const INNER = [4043, 4063].filter((id) => TENDERLOIN_FRONTS.some((q) => q.id === id));
 for (const id of INNER) {
   const f = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(f).spec, xs = f.lots.flatMap((q) => [q[0], q[2]]), zs = f.lots.flatMap((q) => [q[1], q[3]]);
   AREA_BUILDINGS[`tl${id}_walls`] = { ...r, id: `tl${id}_walls`, faces: [], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, piers: undefined, seat: f.lots.map((q) => [q[0], q[1]]), roof: f.lots.map((q) => [q[0], q[1]]), cut: { ring: f.lots.flatMap((q) => [q[0], q[1]]), h: f.h }, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }; AREA_GROUPS[`t_in${id}`] = [`tl${id}_walls`];
