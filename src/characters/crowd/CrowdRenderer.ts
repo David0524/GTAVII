@@ -50,6 +50,7 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 import { mergeHair } from './lodPrep';
 import { grownSeed } from './behind';
 import { CLOTHS, SHAPES, umbrellaMesh } from './umbrella';
+import { tableware, WARE } from './tableware';
 import { JOINT_INDEX as JI } from '../rig';
 import { BakedPool, CROWD_BAKE, JOBS_MAX, onSkirtBones, type BakedMesh, type PictureLoader } from './bakedPool';
 import { CrowdBatch, peopleTexture, EMPTY_HANDS } from './crowdBatch';
@@ -84,7 +85,7 @@ export interface AgentView {
   /** sim PedView.carry: what the ped holds ('frank', 'pretzel', 'coffee', 'newspaper', ...); '' or undefined = nothing */
   carry?: string;
   /** sim occupancy (OccView.pose): 'lie' on a bed, 'sit', 'stand', ... (street peds: undefined) */
-  pose?: string; /** pose 'sit': the seat's top above y (m) */ seat?: number; /** as built, world heights: it goes before `seat` and y */ sitting?: { top: number; floor: number; table?: number };
+  pose?: string; /** pose 'sit': the seat's top above y (m) */ seat?: number; /** as built, world heights: it goes before `seat` and y */ sitting?: { top: number; floor: number; table?: number; /** room for a plate and for a cup on it: metres ahead, metres to their right */ plate?: [number, number]; cup?: [number, number] };
   /** sim PedView.startled: true for a moment after a bang; an upper-body start over whatever they are doing */
   startled?: boolean;
   /** sim PedView: the spot they look at (NaN: nothing in particular) */
@@ -454,6 +455,12 @@ export class CrowdRenderer {
   /** open umbrellas in the batch, by cloth; where each template's fist is in each frame of its umbrella clips; the atlas's one frame at rest */
   private umbrellas: number[] = []; private grips = new Map<number, { f0: number; xyz: Float32Array }>(); private restFrame = -1;
   private umbrellaAt(id: number, x: number, y: number, z: number) { const s = this.umbrellas; if (s.length) this.batch!.push(s[hash2(id, 0x0b) % s.length], x, y, z, (hash2(id, 7) % 628) / 100, this.restFrame, this.restFrame, 0, 1); }
+  /** plates, cups and glasses in the batch (tableware.ts WARE), set down before whoever eats or drinks at a table */
+  private ware: number[] = [];
+  private serve(a: AgentView) {
+    if (!this.ware.length || a.sitting?.table === undefined || a.pose !== 'sit') return; const w = a.yaw + this.yawOff, s = Math.sin(w), k = Math.cos(w);
+    for (const [ware, ahead, right] of tableware(a.archetype, hash2(a.id, 0x7a), a.sitting)) this.batch!.push(this.ware[ware], a.x + s * ahead - k * right, a.sitting.table, a.z + k * ahead + s * right, w + (hash2(a.id, 0x31 + ware) % 100) / 100, this.restFrame, this.restFrame, 0, 1);
+  }
   private does(T: Template, a: AgentView) { const r = a.id === this.pusher && a.speed > 0.15 && !/^down|get_?up|stumble/i.test(a.state) ? { crowd: 'push', near: 'push_rack' } : stateAction(T.kind, a); return r && (withBag(r.crowd, !!T.bag) === 'no' || (r.crowd === 'sit_grass' && T.outfit.bottom.kind === 'skirt')) ? null : r?.near === 'seat' ? { crowd: r.crowd, near: `seat_${T.seat}` } : r?.crowd === 'sit_high' ? { crowd: r.crowd, near: `seat_${+r.near.slice(5) + 2 * leanOf(T.appearance.seed)}` } : r; }
   private umbrellaOf(a: AgentView, T: Template, f0: number, f1: number, t: number) {
     const g = this.grips.get(T.index); if (!g) return; const at = (f: number, c: number) => g.xyz[(T.frameBase + f - g.f0) * 3 + c], m = (c: number) => at(f0, c) + (at(f1, c) - at(f0, c)) * t, w = a.yaw + this.yawOff, s = Math.sin(w), k = Math.cos(w), x = m(0), z = m(2);
@@ -480,7 +487,7 @@ export class CrowdRenderer {
       for (const st of this.agents.values()) st.want = undefined; // (who stands for whom is decided over the people who are there now)
       this.poolWait = false; // (the templates only need to know who they are)
       await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = roomLitCrowd(crowdMaterial(this.atlas, { baked: pool.texture! }));
-      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = SHAPES.map(umbrellaMesh); this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[SHAPES.indexOf(c)]); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(e, this.restFrame, 1, false); } this.object.add(this.batch); shadowWarm(this.batch); }
+      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = [...SHAPES.map(umbrellaMesh), ...WARE.map((w) => w())]; this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[SHAPES.indexOf(c)]); this.ware = ids.slice(SHAPES.length); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(e, this.restFrame, 1, false); } this.object.add(this.batch); shadowWarm(this.batch); }
       // everyone's shadow comes from a few simple bodies on the engine's shadow-only layer: a sixth of the triangles, six draws a pass
       if (this.batch && pool.shadows.length && !FULL_SHADOWS) {
         const people = peopleTexture(this.max), S = pool.shadows, b = (this.shadowBatch = new CrowdBatch(this.max, 3 + S.reduce((t, s) => t + s.body.verts, 0), 3 + S.reduce((t, s) => t + s.body.tris * 3, 0), crowdMaterial(this.atlas, { people, shadow: true }), people));
@@ -1114,7 +1121,7 @@ export class CrowdRenderer {
           const own = !g1 && st.atTable && a.sitting?.table !== undefined, up = own && (this.clock * 0.11 + st.phase * 7) % 1 > 0.72, side = (((st.phase * 97) | 0) % 2 ? 0.45 : -0.45);
           if (own) st.near.lookAt(up ? GAZE.set(a.x + Math.sin(facing + side) * 3, a.sitting!.top + 0.72, a.z + Math.cos(facing + side) * 3) : GAZE.set(a.x + Math.sin(facing) * 0.42, a.sitting!.table!, a.z + Math.cos(facing) * 0.42));
           else if (g1) st.near.lookAt(GAZE.set(a.x + Math.sin(facing + g1) * 4, a.y + T.height * 0.93, a.z + Math.cos(facing + g1) * 4)); else if (g0 || st.ate) st.near.lookAt(null); st.ate = own;
-          if (visible) { const tn = performance.now(); st.near.update(dt); nearMs += performance.now() - tn; if (a.umbrella && st.nearAction === 'umbrella' && this.batch) { const h = st.near.jointWorld('hand_r'), m = st.near.jointWorld('middle_01_r'); this.umbrellaAt(a.id, h.x * 0.35 + m.x * 0.65, h.y * 0.35 + m.y * 0.65, h.z * 0.35 + m.z * 0.65); } }
+          if (visible) { const tn = performance.now(); st.near.update(dt); nearMs += performance.now() - tn; if (this.batch) this.serve(a); if (a.umbrella && st.nearAction === 'umbrella' && this.batch) { const h = st.near.jointWorld('hand_r'), m = st.near.jointWorld('middle_01_r'); this.umbrellaAt(a.id, h.x * 0.35 + m.x * 0.65, h.y * 0.35 + m.y * 0.65, h.z * 0.35 + m.z * 0.65); } }
           st.near.object.visible = visible;
           near++; if (visible) shown++;
           continue;
@@ -1140,7 +1147,7 @@ export class CrowdRenderer {
       const off = TD.clipOff[cD];
       const fp = cc.loop ? st.phase * cc.frames : Math.min(st.phase, 1) * (cc.frames - 1), f0 = Math.floor(fp) % cc.frames, f1 = cc.loop ? (f0 + 1) % cc.frames : Math.min(f0 + 1, cc.frames - 1);
       if (inBatch) {
-        if (this.batch!.push(T.shape!, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped || c.name === 'sit_high' || withBag(c.name, !!T.bag) === 'tuck' ? 1 + EMPTY_HANDS : 1, st.dyeU, st.dyeL)) { mid++; if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
+        if (this.batch!.push(T.shape!, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped || c.name === 'sit_high' || withBag(c.name, !!T.bag) === 'tuck' ? 1 + EMPTY_HANDS : 1, st.dyeU, st.dyeL)) { mid++; this.serve(a); if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
         continue;
       }
       let lod = own ? T.baked! : TD.lods[isMid ? 0 : 1];
