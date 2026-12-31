@@ -335,6 +335,8 @@ export class BakedLight {
   private evWant = 0; private faceWant = 0; private faceEv = 0;
   /** a talk in play, close up: the middle of the face (world) and the part of the picture's height it fills. Never in a cutscene, which has its own face light */
   face: { p: readonly [number, number, number]; share: number } | null = null;
+  /** a picture rig keeps its own `face` (the game leaves it alone) */
+  faceHeld = false;
   /** stops more for such a face when it stands in shade (look critic, 2026-12-31: on). ?facestop=0: off */
   faceStop = Number(new URLSearchParams(globalThis.location?.search ?? '').get('facestop') ?? 1) || 0;
   /** how far a point stands in open shade by day, 0..1: 0 in the sun, at night and where nothing is baked; 1 from three stops under level open ground */
