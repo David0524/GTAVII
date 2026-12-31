@@ -176,3 +176,12 @@ test('a fist fight waits until he is out of his car, though not for ever; a gunf
   let r = mk('melee'); r.run(10); assert.equal(began, 0); r.p.inCar = false; r.run(1); assert.equal(began, 1);
   r = mk('melee'); r.run(40); assert.equal(began, 1, 'he will not get out: they come'); r = mk('shootout'); r.run(1); assert.equal(began, 1);
 });
+
+test('over the roofs and in at the stairhead he has shaken him, however near the man stands in the street below (M8)', async () => {
+  const hops: Record<string, { a: number[]; b: number[] }> = { L: { a: [0, 0, 0], b: [0, 5, 0] }, G: { a: [0, 17, 10], b: [-4, 16, 10] }, H: { a: [-6, 16, 20], b: [-6, 16, 22] } };
+  const r = rig([{ id: 'e', type: 'evade', from: ['char.b'], text: 'Up', traversal: [{ move: 'drop_ladder', marker: 'L' }, { move: 'roof_jump', marker: 'G' }, { move: 'hang_drop', marker: 'H' }] } as never, END], {}, {
+    climb: (m: string) => hops[m] ?? null, streetY: () => 0, agentBegin: () => true, agentState: () => ({ x: 0, z: 9, state: 'moving', distance: 12, visible: true, closeS: 0, notice: 0, unseenS: 0 }), agentEnd: () => {} } as never);
+  const p = r.p as { x: number; y?: number; z: number }; p.x = 0; p.y = 0; p.z = 1; r.rt.begin(r.def); r.run(6); assert.equal(r.cur(), 'e');
+  Object.assign(p, { x: 0, y: 5, z: 0 }); r.run(2); Object.assign(p, { x: -4, y: 16, z: 10 }); r.run(2); assert.equal(r.cur(), 'e', 'on the low roof, not in yet');
+  Object.assign(p, { x: -6, y: 16, z: 22 }); r.run(2); assert.equal(r.cur(), 'end'); assert.deepEqual(r.ends, []);
+});

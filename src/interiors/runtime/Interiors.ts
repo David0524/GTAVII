@@ -4,6 +4,7 @@
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
 import { FarRooms, farQuads } from './farRooms';
+import { leafRay } from './leaf';
 import { OPEN_COUNTERS } from '../facade';
 import { doorSides } from './doorSides';
 import { isTraced, windowLight } from './daylight';
@@ -46,7 +47,7 @@ export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 import { lightInVolume, softLimit, type PersonLight } from './peopleLight';
 import { camPanes, frontPanes } from './camGlass';
 import { GROUPS } from '../../shared/physicsGroups';
-import { pickCell, WantList, type CellLike } from './locate';
+import { cameraCell, pickCell, WantList, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 /** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
 const PROP_NEAR = Number(globalThis.location ? new URLSearchParams(globalThis.location.search).get('propnear') ?? 20 : 20) || 20;
@@ -286,6 +287,7 @@ export class Interiors {
     for (const L of this.live.values()) {
       p.set(x, y + 0.9, z).applyMatrix4(L.inv);
       const hit = pickCell(L.built.cells, [p.x, p.y, p.z]);
+      if (hit?.cell.outdoor && p.z < 0 && p.y < 3) continue; // before the house front, at street height: that is the street (the sidewalk under the Arden's fire escape, M8)
       if (hit && (!best || hit.score < best.score)) best = { L, c: hit.cell, score: hit.score };
     }
     if (!best) return null;
@@ -450,6 +452,16 @@ export class Interiors {
     return (L.built.traversal ?? []).map((t) => ({ ...t, a: w(t.a), b: w(t.b), n: t.n ? [f.ux * t.n[0] + f.nx * t.n[1], f.uz * t.n[0] + f.nz * t.n[1]] as [number, number] : undefined }));
   }
   /** Ensure an interior is built (missions, previews); resolves when resident. */
+  private leafO = new THREE.Vector3(); private leafD = new THREE.Vector3();
+  /** how far along a ray (world) an open door leaf stands before it, null: none within `len`. Shut ones have their collider */
+  leafAt(x: number, y: number, z: number, dx: number, dy: number, dz: number, len: number): number | null {
+    let best: number | null = null;
+    for (const L of this.live.values()) { let o: THREE.Vector3 | null = null;
+      for (const d of L.doors) { if (d.collider || d.out.glazed || d.open < 0.08) continue;
+        if (!o) { o = this.leafO.set(x, y, z).applyMatrix4(L.inv); this.leafD.set(dx, dy, dz).transformDirection(L.inv); }
+        const t = leafRay(d.out.hinge, d.out.w, d.out.h, d.obj.rotation.y, o, this.leafD, best ?? len); if (t !== null) best = t; } }
+    return best;
+  }
   /** Build (or return) an interior by unit id; a child id (HERO_CHILDREN: the IND platform, the Corwin basement) builds its
    *  parent and resolves with it; the child is the parent's cell named with the child id. */
   /** Debug (gameplay M1.3, 10 Dec): a door's live state: open 0..1, target, locked, whether its leaf collider exists, and
@@ -898,6 +910,8 @@ export class Interiors {
       // a room may stand in another (Whitlock's office in the banking hall): from all he is in, or it was gone as soon as its door was out of the picture (M16)
       const start: number[] = [];
       for (const c of L.built.cells) { if (c.variant) continue; const b = c.box; if (local.x >= b[0] - 0.05 && local.x <= b[3] + 0.05 && local.y >= b[1] - 0.05 && local.y <= b[4] + 0.05 && local.z >= b[2] - 0.05 && local.z <= b[5] + 0.05) start.push(c.id); }
+      // a yard or an alley is no room: only when he is in no closed cell (missions 1: locate.ts cameraCell)
+      { const shut = start.filter((id) => !L.built.cells.find((c) => c.id === id)?.outdoor); if (shut.length) start.splice(0, start.length, ...shut); }
       const mvp = vp.clone().multiply(L.matrix);
       let streetVisible = false;
       const walk = (cell: number, rect: Rect, depth: number) => {
