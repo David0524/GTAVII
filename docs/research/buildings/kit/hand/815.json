@@ -1,0 +1,95 @@
+{
+ "1": {
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.wall": "C",
+  "note": "level bands of windows between pale walls",
+  "shade": "light",
+  "wall": "concrete",
+  "window": "band"
+ },
+ "14": {
+  "bays": 6,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "paired"
+ },
+ "20": {
+  "bays": 1,
+  "color": "mid gray",
+  "crown": "bracketed cornice",
+  "grade.color": "D",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "triple"
+ },
+ "21": {
+  "color": "green",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.wall": "C",
+  "note": "dark green glass between slim uprights, white blank wall on the avenue",
+  "shade": "middle",
+  "wall": "glass",
+  "window": "band"
+ },
+ "26": {
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.wall": "C",
+  "note": "close upright pale fins with dark glass between",
+  "shade": "light",
+  "wall": "concrete",
+  "window": "band"
+ },
+ "39": {
+  "bays": 3,
+  "color": "cream",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "terracotta",
+  "window": "triple"
+ },
+ "46": {
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.wall": "C",
+  "shade": "light",
+  "wall": "limestone",
+  "window": "band"
+ },
+ "49": {
+  "color": "black",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.wall": "C",
+  "note": "upright black fins",
+  "shade": "dark",
+  "wall": "metal",
+  "window": "band"
+ }
+}
