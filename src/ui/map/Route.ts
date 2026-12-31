@@ -10,6 +10,14 @@ import type { StreetRec } from './grid';
 export type RouteMode = 'foot' | 'car';
 interface Edge { to: number; len: number; street: number; fwd: boolean }
 
+/** a turn no car can finish (sim network.deadTurns: Fifth's left onto W 23rd stands at a light that never lets it through): where, the way in and the way out (unit) */
+export interface DeadTurn { x: number; z: number; ix: number; iz: number; ox: number; oz: number }
+/** the sim's dead turns by place and direction; its connector numbers change with every new map. Null: the network is not there yet */
+export function deadTurnsOf(net: { deadTurns?: ReadonlySet<number>; g?: { links: { pts: ArrayLike<number> }[] } } | null | undefined): DeadTurn[] | null {
+  if (!net?.g) return null; const way = (ax: number, az: number, bx: number, bz: number) => { const L = Math.hypot(bx - ax, bz - az) || 1; return [(bx - ax) / L, (bz - az) / L]; };
+  return [...(net.deadTurns ?? [])].flatMap((c) => { const p = net.g!.links[c]?.pts, n = p?.length ?? 0; if (n < 4) return []; const i = way(p[0], p[1], p[2], p[3]), o = way(p[n - 4], p[n - 3], p[n - 2], p[n - 1]); return [{ x: (p[0] + p[n - 2]) / 2, z: (p[1] + p[n - 1]) / 2, ix: i[0], iz: i[1], ox: o[0], oz: o[1] }]; });
+}
+
 const Q = 2; // quantise vertices to 0.5 m so shared OSM nodes merge
 
 export class RouteGraph {
@@ -39,6 +47,12 @@ export class RouteGraph {
       const ck = `${Math.floor(x / 50)},${Math.floor(z / 50)}`; const c = this.cellIdx.get(ck) ?? []; c.push(i); this.cellIdx.set(ck, c);
     }
     return i;
+  }
+  /** turns a car's line keeps off */
+  dead: readonly DeadTurn[] = [];
+  private isDead(w: number, u: number, v: number): boolean {
+    const ux = this.nx[u], uz = this.nz[u], a = Math.hypot(ux - this.nx[w], uz - this.nz[w]) || 1, b = Math.hypot(this.nx[v] - ux, this.nz[v] - uz) || 1;
+    return this.dead.some((q) => Math.hypot(q.x - ux, q.z - uz) < 30 && ((ux - this.nx[w]) * q.ix + (uz - this.nz[w]) * q.iz) / a > 0.8 && ((this.nx[v] - ux) * q.ox + (this.nz[v] - uz) * q.oz) / b > 0.8);
   }
   get nodeCount() { return this.nx.length; }
 
@@ -89,6 +103,7 @@ export class RouteGraph {
       if (u === t.a || (u === t.b && both(t))) reach(u);
       for (const e of this.adj[u]) {
         if (!this.usable(e, mode)) continue;
+        if (mode === 'car' && this.dead.length && prev[u] >= 0 && this.isDead(prev[u], u, e.to)) continue;
         const ng = g[u] + e.len;
         if (ng < g[e.to]) { g[e.to] = ng; prev[e.to] = u; via[e.to] = e.street < 0 ? ~e.street : e.street; heap.push(e.to, ng + h(e.to)); }
       }

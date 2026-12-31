@@ -28,14 +28,29 @@ Played to the end otherwise, 17 of 17 steps: lost fight and Retry, blows land, q
 
 Run f15 (set 66, room light off): both faces readable by the compressors again, 13 to 15 (m15_f15_compressors).
 
+## Runs of 31 Dec, second half (sets 66 and 67)
+
+| Run | Mission | Steps | What the pictures show |
+|---|---|---|---|
+| f15 | M15 | 17 of 17, no jump | Compressor talk readable. Street without power too bright: with engine |
+| i1 | M1 to M4, one new game | M1, M4 without a jump; M2 two steps skipped, M3 one | Does not count. Mr. Hollis stood before the elevator after Retry (fixed); a cab crumpled into spikes; a car through Teddy at the cab line; Dwayne in pure blue. The card after M3 names M4's place and 8:00 AM |
+| m16 | M16 | 12 of 12, no jump | Lisle's long white hair: with characters |
+| x17 | M17 | 15 of 15, no jump | Delphine bends over sideways in the talk with Tina: with characters |
+| g14 | M14 | 13 of 13, no jump | Half of Mayhew in the glass by the Corwin (fixed, seen right in n14) |
+| n14 (set 68) | M14 | 14 of 14, no jump | Mayhew whole. New: in the vault the camera finds no shot for three lines and Yiannis speaks twice behind Teddy (right in g14): with UI logic |
+| a22 (set 69) | M22 | 15 of 15, no jump, from the Corwin's new point | Nick takes Lisle's call with both hands empty (so it was in x22 as well, overlooked; fixed, to be seen); Nora's hair before Nick in his last line: with UI logic |
+| i2 (set 67) | M1, first of four | 10 of 10, no jump | Mr. Lefkowitz runs as himself. A door leaf before Mrs. Pruitt in her first line of the last scene: with UI logic |
+
+Full suite on 1efae0732: 2815 tests, 2 failures, both known (skin through clothing; 30 old names).
+
 ## Where a new player may hesitate
 
 | Place | What | State |
 |---|---|---|
 | M1 o7, stick-up | The hint on disarming came while the gunman could not be seen | He is seen at once (g1) |
 | M2 o4b, corridor | The two movers come only once Teddy is out of Mr. Hollis's door. Five blows in 10 s end it for someone who does not hit back (g1: 14, 28, 14 and 28, health 72 to 0) | To look at in h1: is it clear that he must fight, and with which key? |
-| M2 o4c, after losing the corridor fight and Retry | The marker led to Mr. Hollis inside 1112, the scene waited for Teddy in the corridor, nobody spoke for 286 game s (g1, frame m2_g1_hollis_not_at_door). He was placed while the house was not built again | Cured in CastStage.ts with a test; not yet seen in the game |
-| M3 to M4 | M3 ends about 4 AM, M4 opens at 8 AM the same day | "Go there / wait until then" card added by UI logic; not yet seen here |
+| M2 o4c, after losing the corridor fight and Retry | The marker led to Mr. Hollis inside 1112, the scene waited for Teddy in the corridor, nobody spoke for 286 game s (g1, frame m2_g1_hollis_not_at_door). He was placed while the house was not built again | Cured in CastStage.ts with tests and seen in i2: lost on purpose, Retry, won, he talks at his door and the elevator is free (m2_i2_hollis_after_retry, m2_i2_hollis_door_way_free) |
+| M3 to M4 | M3 ends about 4 AM, M4 opens at 8 AM the same day | "Wait until then" card with place and hour seen in i1 |
 | M15 o7, ice truck | "Lead the ice truck": lead it or follow it? | Both work now |
 
 ## To play again after others' changes

@@ -1208,8 +1208,18 @@
       "script": "dlg.m15_ice_house",
       "lead": "char.nick_varelas",
       "place": "W 37th St & 9th Ave",
-      "mode": "voice",
-      "people": [],
+      "mode": "live",
+      "people": [
+        {
+          "who": "npc.ice_house_worker",
+          "carries": [
+            "ledger_closed"
+          ],
+          "spot": "under the streetlight at the ice house curb",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
       "placeNotEntered": true
     },
     {
@@ -1300,6 +1310,9 @@
         },
         {
           "who": "char.mi_sook_baek",
+          "carries": [
+            "bank_envelope"
+          ],
           "spot": "beside him with an envelope",
           "pose": "stand",
           "faces": "player"
@@ -1490,6 +1503,9 @@
       "people": [
         {
           "who": "char.nick_varelas",
+          "carries": [
+            "bank_envelope"
+          ],
           "spot": "by the green sedan with an envelope",
           "pose": "stand",
           "faces": "char.dennis_wurtz"

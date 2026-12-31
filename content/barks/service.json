@@ -28,11 +28,6 @@
     },
     {
       "context": "idle",
-      "emotion": "wry",
-      "text": "Convention in the ballroom. Thousand guests, ten tips."
-    },
-    {
-      "context": "idle",
       "emotion": "low",
       "text": "They're cutting staff. Again. Last in, first out."
     },
@@ -72,21 +67,6 @@
       "text": "Night shift. Just me and the radiator."
     },
     {
-      "context": "idle",
-      "emotion": "proud",
-      "text": "Thirty years. I know every guest by their shoes."
-    },
-    {
-      "context": "greet",
-      "emotion": "formal",
-      "text": "Next window, please."
-    },
-    {
-      "context": "idle",
-      "emotion": "wry",
-      "text": "Building's quiet at night. Too quiet. I sing."
-    },
-    {
       "context": "greet",
       "emotion": "wry",
       "text": "Afternoon. Tip jar's that way. Very subtle, I know.",
@@ -94,16 +74,6 @@
         "12:00",
         "17:30"
       ]
-    },
-    {
-      "context": "greet",
-      "emotion": "tired",
-      "text": "Elevator's slow. Stairs are slower. Pick your poison."
-    },
-    {
-      "context": "greet",
-      "emotion": "friendly",
-      "text": "Lost? Everybody's lost here. Information's by the clock."
     },
     {
       "context": "player_running",
@@ -455,6 +425,31 @@
       "context": "body",
       "emotion": "worried",
       "text": "Somebody fell! Somebody's down out front!"
+    },
+    {
+      "context": "greet",
+      "emotion": "easy",
+      "text": "Be right with you. That's what I tell everybody."
+    },
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "What can I do for you? Within reason."
+    },
+    {
+      "context": "greet",
+      "emotion": "weary",
+      "text": "Yes? Quick, before somebody else asks."
+    },
+    {
+      "context": "idle",
+      "emotion": "weary",
+      "text": "My break's at four. It's always almost four."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Smile, they said. Nobody said for how long."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

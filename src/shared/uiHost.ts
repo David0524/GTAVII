@@ -387,6 +387,8 @@ export interface UiHost {
   skipObjective?(): void;
   /** the person or thing the step of the job asks for (feet, or as far under it as feet are under a head): a mark over it; null when he is near enough for the key */
   talkMark?(): { x: number; y: number; z: number } | null;
+  /** turns no car can finish (sim); null while the streets are still loading */
+  deadTurns?(): { x: number; z: number; ix: number; iz: number; ox: number; oz: number }[] | null;
   /** a place as content names it ('interior.corwin_lobby', 'W 41st St & 8th Ave') */
   placeAt?(ref: string): { x: number; z: number } | null;
   /** the player is ahead of the story: nothing of it is open before `date` (YYYY-MM-DD), `minutes`; `where` it goes on. Null: something is open, or a job is on */

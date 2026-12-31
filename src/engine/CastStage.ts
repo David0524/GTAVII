@@ -7,6 +7,7 @@
  *    lamp post (streetSpot.ts). Who is to lean has a wall at his back; with none near he stands.
  * Bodies go through CastBodies, so they can be hurt and photographed.
  */
+import { RECEIVER } from './onTheLine';
 import * as THREE from 'three/webgpu';
 import type { CastBody, CastHandle } from './CastBodies';
 import { halfCircle, LIT, type StagePerson } from '../mission/staging';
@@ -22,7 +23,7 @@ export function talkerOf(ch: { object: THREE.Object3D; jointWorld?(n: string, ou
 }
 /** how high his eyes are over the floor he is on, now: next to nothing for one who lies on it, and he hides nobody then */
 export function eyesOver(ch: { object: THREE.Object3D; jointWorld?(n: string, out?: THREE.Vector3): THREE.Vector3 }): number { const y = ch.jointWorld ? ch.jointWorld('eye_l', eyeL).y - ch.object.position.y : 1.6; return y > -0.5 && y < 2.2 ? Math.max(0.1, y) : 1.6; }
-export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; stopAct?(name: string): void; attachProp?(id: string | null, bone?: string): unknown; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void; /** a body keeps its own heading and writes it over object.rotation at every update: the way he faces goes in here */ setLocomotion(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: 'walk' }): void; teleport(x: number, y: number, z: number, yaw?: number): void }
+export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; stopAct?(name: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void; /** a body keeps its own heading and writes it over object.rotation at every update: the way he faces goes in here */ setLocomotion(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: 'walk' }): void; teleport(x: number, y: number, z: number, yaw?: number): void }
 export interface StageSlot { role: string; x: number; y: number; z: number; yaw: number; pose?: string; seat?: number; /** inside a kiosk whose solid part covers it */ booth?: boolean }
 export interface CastStageDeps {
   /** the character factory is up */
@@ -191,6 +192,8 @@ export function createCastStage(d0: CastStageDeps) {
     // people of a room stay inside, and a scene of the street stays out of the shops: their floors lie as high as a sidewalk (M18: Brannock 'at the dock' sat in the beauty parlor next door)
     const d = d0.indoors ? { ...d0, ground: (x: number, z: number, y0: number) => { const y = d0.ground(x, z, y0); return y !== null && d0.indoors!(x, y + 0.2, z) === !!s.room ? y : null; } } : d0;
     if (s.room) {
+      // (nobody of it was here before: from the place in the house that has his name. After Retry Mr. Hollis stood in the middle of the corridor, before the elevator, and nobody got past him: M2)
+      if (s.cell && !s.from) for (const a of s.actors) { const parts = a.who.replace(/^(char|npc)\./, '').split('_'), q = d.slots(s.room).find((q) => q.role.length > 3 && parts.includes(q.role.split('_')[0])); if (q) { s.from = { x: q.x, y: q.y, z: q.z }; break; } }
       const spot = s.cell ? d.cellSpot?.(s.room, s.cell, s.from) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], here = d.inside(s.room); if (!slots.length && !here) return false;
       // the room the step names isn't built yet (Retry brings him back from the hospital): not beside the player instead. Mr. Hollis was put next to Teddy inside 1112, the scene
       // wanted Teddy in the corridor, and the marker led him to a man behind a wall (M2 o4c). A house without such a room: after 8 s as before
@@ -283,7 +286,7 @@ export function createCastStage(d0: CastStageDeps) {
       a.ch = ch; ch.object.position.set(a.at.x, a.at.y, a.at.z); face(a, a.at.seat !== undefined || a.at.wall ? a.at.yaw : faceYaw(a) ?? a.at.yaw, true);
       if (a.at.car) inCar(a);
       else if (a.at.seat !== undefined) ch.setSeat(new THREE.Matrix4().makeRotationY(a.at.yaw).setPosition(a.at.x, a.at.y + a.at.seat, a.at.z), { hip: true, clip: 'sit' });
-      else if (a.at.phone) ch.act(POSE.phone);
+      else if (a.at.phone) { ch.act(POSE.phone); ch.attachProp?.('phone_handset', 'hand_r', RECEIVER.at, RECEIVER.turn); } // (Tina had her empty hand at her ear, M22)
       else if (a.person.pose && a.person.pose !== 'sit' && POSE[a.person.pose] && !(a.person.pose === 'lean' && !a.scene.room && d.street && !a.at.wall)) ch.act(POSE[a.person.pose]);
       for (const [i, p] of (a.person.carries ?? []).slice(0, 2).entries()) ch.attachProp?.(p, i ? 'hand_l' : undefined);
       a.cast = d.bind(a.who, ch);

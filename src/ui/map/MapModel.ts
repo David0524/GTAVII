@@ -4,7 +4,7 @@
  * Serialises into the save's `ui` section (ENGINE_REQUESTS ui 2).
  */
 import { Discovery, type DiscoveryState } from './Discovery';
-import { RouteGraph, turns, type Turn, type RouteMode } from './Route';
+import { RouteGraph, turns, type Turn, type RouteMode, type DeadTurn } from './Route';
 import { CATEGORIES, FILTER_GROUPS, type FilterGroup, type Place, type PlacesFile } from './places';
 import type { StreetRec } from './grid';
 import { Explored } from './Explored';
@@ -77,6 +77,8 @@ export class MapModel {
   private objDone = '';
   private objKey(t: { x: number; z: number }) { return `${Math.round(t.x)},${Math.round(t.z)}`; }
 
+  /** turns no car can finish: the line of a car keeps off them, the one that lies there now too */
+  setDeadTurns(list: readonly DeadTurn[]) { this.graph.dead = list; if (list.length && this.waypoint) this.routeT = 0, this.route = null; }
   /** The player's own pin (or none). Removing an objective's route counts as "not this one": it stays off for that target. */
   setWaypoint(at: { x: number; z: number } | null, from?: { x: number; z: number; inVehicle: boolean }) {
     if (!at && this.waypointBy === 'objective' && this.waypoint) this.objDone = this.objKey(this.waypoint);
