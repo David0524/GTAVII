@@ -67529,12 +67529,12 @@
    "off": 12.9731
   },
   "a1ec51808fd5d1bd": {
-   "dur": 3.6234,
+   "dur": 4.4234,
    "speaker": "char.delphine_moore",
    "emotion": "inner",
-   "voice": "kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1",
-   "bank": "m09-afbd40cd",
-   "off": 15.923
+   "voice": "kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 beat0,0.8",
+   "bank": "m09-339957d5",
+   "off": 0.3
   },
   "78a5559f012bc52c": {
    "dur": 2.895,
@@ -76273,16 +76273,24 @@
    "onset": 0.05,
    "lines": 80,
    "bytesOpus": 2047550
+  },
+  "m09-339957d5": {
+   "opus": "audio/voice_kokoro/m09-339957d5.webm",
+   "sr": 24000,
+   "dur": 4.873,
+   "onset": 0.05,
+   "lines": 1,
+   "bytesOpus": 33657
   }
  },
  "cast": {},
  "engine": "Kokoro-82M v1.0 (hexgrad/Kokoro-82M, Apache-2.0 weights; model card: trained on permissive/non-copyrighted audio incl. synthetic audio from closed commercial TTS), ONNX onnx-community/Kokoro-82M-v1.0-ONNX-timestamped fp32 model.onnx sha256 651ea8291843a92276a4a003581a215cb07d15e47dde6fcfb1b768f9a1682054, run by kokoro-js 1.2.1 (Apache-2.0); stock voice packs only (af_aoede, af_bella, af_heart, af_kore, af_nicole, af_sarah, am_fenrir, am_michael, am_onyx, am_puck), no cloning; lexicon tools/audio/kokoro/lexicon.json; rendered 2026-12-31",
  "targetLufs": -18,
  "totals": {
-  "dur": 20369.650900000004,
-  "opus": 183131595,
+  "dur": 20370.450900000003,
+  "opus": 183165252,
   "aac": 0,
-  "banks": 118,
+  "banks": 119,
   "lines24k": 9416
  }
 }
