@@ -513,6 +513,8 @@ export class Ambience {
     }
     // Fourth of July fireworks over the East River.
     if (env.clock.date.endsWith('-07-04') && h > 21.2 && h < 21.8 && this.every('firework', 1.5, dt)) env.oneShot('firework', { category: 'siren', gain: 0.8, at: [1600, 120, lz + this.rng.range(-800, 400)], wet: 2.2 });
+    // And firecrackers in the side streets that evening, 8 to 1: a string of small cracks two or three blocks off, never one hard bang near by (that would be a shot).
+    if (((env.clock.date.endsWith('-07-04') && h >= 20) || (env.clock.date.endsWith('-07-05') && h < 1)) && this.every('firecracker', 0.03, dt)) { const a = this.rng2.range(0, Math.PI * 2), d = this.rng2.range(130, 260), x = lx + Math.cos(a) * d, z = lz + Math.sin(a) * d; env.oneShot('firecracker', { category: 'siren', gain: 0.35, at: [x, gh(x, z) + 1, z], wet: 1.8, rate: this.rng2.range(0.9, 1.1), priority: 3 }); }
     // Signal controller relays: each nearby signal steps phase twice per 90 s cycle.
     if (env.power(lx, lz) === 'on') {
       const t = (env.clock.minutes * 60) / 90; // game seconds / 90
