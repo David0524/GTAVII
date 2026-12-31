@@ -104,7 +104,7 @@ function front(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   paint(null, 1);
 }
 const box = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
-const common = { name: 'General Post Office', address: '421 Eighth Avenue', gameId: 5491, collapse: 'faces' as const, seat: POST_RINGS[5491], blades: [], ownSigns: true };
+const common = { name: 'General Post Office', address: '421 Eighth Avenue', gameId: 5491, collapse: 'faces' as const, seat: POST_RINGS[5491], blades: [], ownSigns: true, ownFoot: true };
 /** the front's own little returns and jogs, so that the old shell is cut there too */
 const JOGS: [P2, P2][] = [[[-909.25, -685.2], [-908.5, -687.1]], [[-908.5, -687.1], [-908.5, -699.7]], [[-909.25, -699.7], [-909.3, -788.3]], [[-908.7, -788.9], [-908.7, -800.9]], [[-909.4, -800.9], [-909.4, -803.2]]];
 /** 31st, 33rd and Ninth: pilasters over a plain foot, three tiers of windows */
