@@ -4,6 +4,7 @@
  *  WGPU_PROBE=<path to tools/perf/wgpuProbe.js of claude/perf-74> draws with WebGPU instead of WebGL2: each frame waits for the GPU to finish the one
  *  before, and the picture is read back from the frame's own texture (this container can't put a WebGPU canvas on a page).
  *  Prints draws and triangles of the whole frame, and of exteriors' own: facades (seen, before culling), shadow casters (never seen), road dressing. */
+import { holdStill } from '../look/holdStill';
 import { chromium } from 'playwright'; import { spawn } from 'node:child_process'; import fs from 'node:fs';
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 type P3 = [number, number, number];
@@ -59,7 +60,7 @@ try {
   const vs = names === 'all' ? Object.keys(VIEWS) : names.split(',');
   const p = await b.newPage({ viewport: { width: +(process.env.W ?? 1280), height: Math.round((+(process.env.W ?? 1280) * 9) / 16) } }); p.setDefaultTimeout(600_000); p.on('pageerror', (e) => console.log('pageerror', e.message)); p.on('console', (m) => { if (/exteriors|hero/i.test(m.text()) && m.type() !== 'log') console.log(m.type(), m.text().slice(0, 300)); });
   if (PROBE) await p.addInitScript({ path: PROBE });
-  await p.goto(`http://localhost:${PORT}/?${PROBE ? 'webgpu=1' : 'webgl=1'}&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time}&weather=clear&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&story=0&edge=0&cam=${pose(vs[0]).join(',')}${extra ? '&' + extra : ''}`);
+  await p.goto(`http://localhost:${PORT}/?${PROBE ? 'webgpu=1' : 'webgl=1'}&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time}&weather=clear&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&story=0&edge=0&parkedlod0=1&cam=${pose(vs[0]).join(',')}${extra ? '&' + extra : ''}`);
   await p.waitForFunction('window.__T74'); await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.addStyleTag({ content: 'body *{visibility:hidden!important}#surveycv{visibility:visible!important}' });
   for (const n of vs) {
     const t0 = Date.now(); await p.evaluate(`window.__T74.setCamera(${pose(n).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(4000);
@@ -73,8 +74,10 @@ try {
     // FREE=5: the picture waits for a moment when nobody walks nearer than that in front of the camera and at least three come toward it. This machine draws too few frames
     // for the street to move on by itself: the sim runs on between them at a tenth of a second a step, up to ten minutes; then it holds still for the picture
     if (process.env.FREE) { let r = ''; for (let c = 0; c < 60 && !r; c++) { r = (await p.evaluate(`(() => { const t = window.__T74, c = t.camera, S = t.sim, e = c.matrixWorld.elements, fx = -e[8], fz = -e[10], l = Math.hypot(fx, fz); if (!S?.peds) return 'no sim';
-        for (let i = 0; i < 100; i++) { S.update(0.1, { x: c.position.x, z: c.position.z }); let near = 0, come = 0; for (const q of S.peds) { if (!q.alive) continue; const x = q.x - c.position.x, z = q.z - c.position.z, d = Math.hypot(x, z), a = (x * fx + z * fz) / l; if (a < 0.2 || a < d * 0.62) continue; if (d < ${+process.env.FREE}) near++; else if (d < 20 && ((q.x - (q.px ?? q.x)) * fx + (q.z - (q.pz ?? q.z)) * fz) < 0) come++; } if (!near && come >= 3) { t.freeze(true); return 'free view, ' + come + ' coming'; } } return ''; })()`)) as string; const g0 = (await p.evaluate('window.__T74.drawnFrames')) as number; await p.waitForFunction(`window.__T74.drawnFrames > ${g0}`); }
+        for (let i = 0; i < 100; i++) { S.update(0.1, { x: c.position.x, z: c.position.z }); let near = 0, come = 0; for (const q of S.peds) { if (!q.alive) continue; const x = q.x - c.position.x, z = q.z - c.position.z, d = Math.hypot(x, z), a = (x * fx + z * fz) / l; if (a < 0.2 || a < d * 0.62) continue; if (d < ${+process.env.FREE}) near++; else if (d < 20 && ((q.x - (q.px ?? q.x)) * fx + (q.z - (q.pz ?? q.z)) * fz) < 0) come++; } if (!near && come >= (${c} < 8 ? 3 : 0)) { t.freeze(true); return 'free view, ' + come + ' coming'; } } return ''; })()`)) as string; const g0 = (await p.evaluate('window.__T74.drawnFrames')) as number; await p.waitForFunction(`window.__T74.drawnFrames > ${g0}`); }
       console.log(n, r || 'NO FREE VIEW'); await p.waitForTimeout(8000); const g1 = (await p.evaluate('window.__T74.drawnFrames')) as number; await p.waitForFunction(`window.__T74.drawnFrames > ${g1 + 6}`); }
+    // near cars and people get their detailed form over some sixty drawn frames (tools/look/holdStill.ts): quick in a small window
+    const size = p.viewportSize()!; await p.setViewportSize({ width: 480, height: 270 }); const held = await holdStill(p); if (!held.ready) console.log(n, 'NOT HELD STILL', JSON.stringify(held)); await p.setViewportSize(size); { const g2 = (await p.evaluate('window.__T74.drawnFrames')) as number; await p.waitForFunction(`window.__T74.drawnFrames > ${g2 + 6}`); }
     const file = `${out}/${n}_${time.replace(':', '')}${PROBE ? '_webgpu' : ''}.jpg`;
     if (!PROBE) await p.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 300_000 });
     else {
