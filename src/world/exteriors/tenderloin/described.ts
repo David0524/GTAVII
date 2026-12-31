@@ -212,9 +212,13 @@ export const DESCRIBED: Record<number, Described> = {
   577: LOFT(6, 21, 'buffgray', { k: 'single', p: 1.7, piers: undefined, crown: 'parapet' }),
   2338: LOFT(6, 11, 'tan', { crown: 'corbel', at: BASE('stone') }),
   2896: { up: 2, n: 8, wall: 'stone', k: 'triple', p: 0.12, crown: 'parapet', sill: 1.3, head: 1.2 },
-  4341: LOFT(10, 11, 'redbrown', { k: 'triple', p: 1.0, at: { 1: { wall: 'stone', belt: 0.46 }, [-2]: { belt: 0.36 } } }),
+  4341: LOFT(10, 11, 'tan', { k: 'triple', p: 1.0, at: { 1: { wall: 'stone', belt: 0.46 }, [-2]: { belt: 0.36 } } }),
   1000: { up: 7, n: 2, wall: 'stone', k: 'triple', p: 1.9, crown: 'corbel', at: { 1: { belt: 0.36 }, [-2]: { belt: 0.36 } } },
-  2821: LOFT(6, 16, 'tan', { crown: 'parapet', at: BASE('stone', 1, 2) }),
+  /* its W 31st side; W 30th is loft2821.ts */ 2821: LOFT(6, 16, 'tan', { crown: 'parapet', k: 'single', piers: undefined, at: BASE('stone', 1, 2) }),
+  // 355-359 Seventh with 3538 and 3531: one cream terracotta house of three floors on the corner of W 30th (806)
+  3858: { up: 2, n: 4, wall: 'creamstone', k: 'triple', p: 0.6, crown: 'corbel' },
+  // across from it: 122-128, a plain modern block, four floors, strip windows between pale bands (C); 120, gray-tan brick, seven rows of window groups between piers (C); 140-142, one painted front with 2704
+  5590: { up: 3, n: 5, wall: 'buffgray', k: 'triple', p: 0.25, sill: 1.35, head: 0.55, crown: 'parapet', belt: 0.24 }, 5597: LOFT(4, 6, 'buffgray', { k: 'triple', p: 0.8, crown: 'bracket', trim: 'dark', at: BASE('stone', 1, 1) }), 5600: { up: 5, n: 8, wall: 'cream', p: 1.0, crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] },
   808: { up: 3, n: 5, wall: 'graystone', k: 'triple', p: 0.45, crown: 'parapet', piers: true },
   564: { up: 2, n: 4, wall: 'red', p: 1.9, crown: 'corbel', heads: 'lintel', stone: 1.8, at: { 1: { belt: 0.4 } } },
   3434: { up: 0, wall: 'cream' }, 2182: { up: 7, n: 5, wall: 'buffgray', p: 1.9, crown: 'bracket', trim: 'dark', heads: 'lintel' },

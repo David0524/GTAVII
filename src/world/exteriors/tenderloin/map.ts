@@ -1,7 +1,8 @@
-/** Which of engine's maps the fronts stand on; it must match the city data in public/data/chunks, or fronts stand on houses that aren't there. 946: engine 9.4.6 (in the game since Dec 25).
+/** 950 is also the outline of the three houses at Broadway and W 29th in engine's a8c5f39fe (nw29.ts).
+ *  Which of engine's maps the fronts stand on; it must match the city data in public/data/chunks, or fronts stand on houses that aren't there. 946: engine 9.4.6 (in the game since Dec 25).
  *  950: the third batch of 1974 houses, 0c21c139f. Change this one number in the commit that brings that map in. The old map is fronts.ts, rows.ts and returns.ts alone; each new one is kept as
  *  the difference to it. */
-const MAP = 946 as 946 | 950;
+export const MAP = 946 as 946 | 950;
 import { TENDERLOIN_FRONTS as F } from './fronts';
 import { TENDERLOIN_ROWS as R } from './rows';
 import { RETURNS as E } from './returns';

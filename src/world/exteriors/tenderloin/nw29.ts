@@ -9,16 +9,17 @@ import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit } from '../kit';
 import { watertank } from '../props';
 import { eyeLevelPart } from './eyeLevel';
-import { FRONTS } from './map';
+import { FRONTS, MAP } from './map';
 import { roofOf, shadowOf, withFar, type Lod, type P2, type V3 } from './roofs';
 import { dressShops } from './shops';
 import { drawSign, type WallSign } from './signs';
 import { blade } from './walk';
 
 export const NW29 = new Set([365, 366, 367, 368]);
-const K: P2 = [-203.74, -518.34], W0: P2 = [-246.74, -519.63], M: P2 = [-209, -532.19], N0: P2 = [-226.58, -578.48], N1: P2 = [-245.19, -571.81], N2: P2 = [-247.67, -577.93], N3: P2 = [-254.6, -577.46];
+/** engine's next map has the record's outlines: W 30th's front is straight there */
+const NEW = MAP === 950, K: P2 = [-203.74, -518.34], W0: P2 = NEW ? [-246.7, -519] : [-246.74, -519.63], M: P2 = NEW ? [-209, -531.8] : [-209, -532.19], N0: P2 = NEW ? [-227.1, -578.6] : [-226.58, -578.48], N1: P2 = [-245.19, -571.81], N2: P2 = [-247.67, -577.93], N3: P2 = NEW ? [-254.6, -578.5] : [-254.6, -577.46];
 /** along Broadway from M; the two borders, moved within the record's 3 m so that no street door of the map stands on one */
-const on = (s: number): P2 => [+(M[0] - 0.35503 * s).toFixed(2), +(M[1] - 0.93486 * s).toFixed(2)], B1 = on(14.6), B2 = on(38.6), C1: P2 = [-205.74, -518.4], C2: P2 = [-204.45, -520.21];
+const on = (s: number): P2 => [+(M[0] - (NEW ? 0.3607 : 0.35503) * s).toFixed(2), +(M[1] - (NEW ? 0.9327 : 0.93486) * s).toFixed(2)], B1 = on(14.6), B2 = on(38.6), C1: P2 = [-205.74, -518.4], C2: P2 = [-204.45, -520.21];
 /** the map's street doors that lie on a new front */
 const DOORS = FRONTS.filter((q) => NW29.has(q.id)).flatMap((q) => q.faces.flatMap((f) => { const L = Math.hypot(f[2] - f[0], f[3] - f[1]), x = (f[2] - f[0]) / L, z = (f[3] - f[1]) / L; return f[4].map((d) => ({ x: f[0] + x * d[0], z: f[1] + z * d[0], w: Math.max(0.95, d[1]), kindId: d[2] || undefined })); }));
 const st = (a: P2, b: P2, o: Partial<FaceSpec> = {}): FaceSpec => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (b[0] - a[0]) / L, z = (b[1] - a[1]) / L; return { a, b, kind: 'street', margin: 0.45, shopBay: 3.7,
@@ -33,7 +34,7 @@ const aUp: FloorSpec = { kind: 'single', h: A_UP, mat: 'terracotta_buff', trim: 
 const corner: BuildingSpec = { ...none, id: 'tl_1205', name: '1205-1213 Broadway', address: '1205-1213 Broadway', gameId: 367, bbox: boxOf(A_RING), seat: SEAT, crown: 'parapet', heads: 'brick', use: 'office', wash: 0.5, phase: 2, reveal: 0.2, roofH: A_H,
   tint: { terracotta_buff: YELLOW, stone: [1.25, 1.22, 1.12], paint: [0.1, 0.1, 0.095], brick_paint: [1.6, 1.35, 1.1] }, floors: [{ kind: 'shop', h: A_SHOP, mat: 'terracotta_buff', courseAbove: 0.16 }, aUp, { ...aUp }], cornice: { h: +(A_H - A_SHOP - 2 * A_UP).toFixed(2), proj: 0.04, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
   faces: [st(W0, C1, { bay: 5.85 }), st(C1, C2, { at: [1.1], w: 0.9, margin: 0.1, shopBay: 2 }), st(C2, B1, { bay: 5.4 })], lots: [lot(X0, W0, 0), lot(X1, X0, 0)],
-  cut: { ring: [N3, N2, N1, N0, M, K, W0, [-246.89, -546.18] as P2, [-246.91, -549.13] as P2, [-254.6, -549.06] as P2].flat(), h: 50.2 } };
+  cut: { ring: (NEW ? [N3, N0, [-225.3, -574], [-223.1, -568.3], [-214.2, -545.3], [-209.05, -532.25], K, W0, [-246.8, -545.3], [-240.8, -545.3], [-242.3, -548.5], [-245.1, -548.5], [-245.8, -552.5], [-254.6, -551], [-254.6, -568.3]] as P2[] : [N3, N2, N1, N0, M, K, W0, [-246.89, -546.18] as P2, [-246.91, -549.13] as P2, [-254.6, -549.06] as P2]).flat(), h: 50.2 } };
 // ---------------------------------------------------------------- 1215-1225, the tall one
 const T_H = 37.8, T_SHOP = 4.9, T_2 = 4.7, T_BASE = T_SHOP + T_2, T_UP = 3.72, T_CORN = +(T_H - T_BASE - 7 * T_UP).toFixed(2), S1: P2 = [-254.6, -551.9], S2: P2 = [-254.6, -568.3], T_RING: P2[] = [B1, B2, S2, S1, X1];
 const T_TINT: BuildingSpec['tint'] = { limestone_smooth: [0.92, 0.9, 0.86], brick_soot: [0.86, 0.84, 0.84], stone: [0.8, 0.78, 0.74], paint: [0.075, 0.07, 0.065] }, T_L = Math.hypot(B2[0] - B1[0], B2[1] - B1[1]), BAYS = 4, BW = (T_L - 0.9) / BAYS;
@@ -45,10 +46,10 @@ const shaft: BuildingSpec = { ...none, id: 'tl_1215_shaft', name: '1215-1225 Bro
   faces: [{ a: B1, b: B2, kind: 'street', margin: 0.45, at: Array.from({ length: BAYS * 3 }, (_, i) => +(0.45 + BW * (Math.floor(i / 3) + 0.5) + ((i % 3) - 1) * 1.62).toFixed(3)) }],
   lots: [lot(X1, B1, A_H - T_BASE, true), lot(B2, S2, 12.8 - T_BASE), lot(S2, S1, 0), lot(S1, X1, 0)] };
 // ---------------------------------------------------------------- 1227, corner of W 30th
-const P_H = 12.8, P_SHOP = 3.7, P_UP = 2.72, P_RING: P2[] = [B2, N0, N1, N2, N3, S2], pUp: FloorSpec = { kind: 'single', h: P_UP, mat: 'brick', trim: 'stone', w: 1.1, sill: 0.62, head: 2.25, surround: true };
+const P_H = 12.8, P_SHOP = 3.7, P_UP = 2.72, P_RING: P2[] = NEW ? [B2, N0, N3, S2] : [B2, N0, N1, N2, N3, S2], pUp: FloorSpec = { kind: 'single', h: P_UP, mat: 'brick', trim: 'stone', w: 1.1, sill: 0.62, head: 2.25, surround: true };
 const park: BuildingSpec = { ...none, id: 'tl_1227', name: '1227 Broadway', address: '1227 Broadway', gameId: 366, bbox: boxOf(P_RING), seat: SEAT, crown: 'parapet', heads: 'lintel', use: 'office', phase: 3, reveal: 0.18, roofH: P_H,
   tint: { brick: [0.56, 0.66, 0.74], stone: [0.72, 0.7, 0.66], brick_paint: [0.9, 0.75, 0.72], paint: [0.1, 0.095, 0.085] }, floors: [{ kind: 'shop', h: P_SHOP, mat: 'brick_paint', courseAbove: 0.18 }, { ...pUp, mat: 'brick_paint' }, pUp, { ...pUp, courseAbove: 0.14 }], cornice: { h: +(P_H - P_SHOP - 3 * P_UP).toFixed(2), proj: 0.06, frieze: 'brick', corbel: 'brick', cap: 'brick' },
-  faces: [st(B2, N0, { at: [4.75, 6.25], w: 1.3 }), st(N0, N1, { bay: 2.75 }), st(N2, N3, { bay: 2.75 })], lots: [lot(N1, N2, 0, true), lot(N3, S2, 0)] };
+  faces: [st(B2, N0, { at: [4.75, 6.25], w: 1.3 }), ...(NEW ? [st(N0, N3, { bay: 2.75 })] : [st(N0, N1, { bay: 2.75 }), st(N2, N3, { bay: 2.75 })])], lots: [...(NEW ? [] : [lot(N1, N2, 0, true)]), lot(N3, S2, 0)] };
 const HOUSES = [corner, tallBase, park], BOARDS = HOUSES.map((s) => s.faces.map((f, i) => dressShops(s, f, `${s.id}:${i}`, i)));
 
 /** narrative's Kodger ad (content/wall_ads.json) on the tall house's bare south wall */
