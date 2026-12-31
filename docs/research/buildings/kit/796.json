@@ -62,7 +62,7 @@
   "color": "dark gray",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -84,7 +84,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong building"
@@ -116,7 +117,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": true,
@@ -138,7 +139,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong building"
@@ -170,7 +172,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "tan",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": true,
@@ -192,7 +194,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong building"
@@ -224,7 +227,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": true,
@@ -246,7 +249,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong building"
@@ -433,7 +437,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "loading",
   "sideWall": "bare brick",
   "front": "west21st: Tall dark loft with a dense grid of windows.",
   "newestPicture": 1983,
@@ -447,7 +451,7 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -526,7 +530,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west21st: Six stories of plain pale brick, regular single windows, flat parapet.",
   "newestPicture": 1983,
@@ -540,7 +544,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -572,7 +576,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Six stories of pale masonry with a regular grid of windows, two-story lower section with a cornice, fire escape at the corner, plain top.",
   "newestPicture": 1983,
@@ -586,7 +590,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -750,7 +754,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -758,7 +762,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": "bare brick",
   "front": "west20th: Narrow tall loft building in dark brick and terracotta: a two-story base with piers, a shaft with three bays of wide windows, a band and heavy top floors under a projecting cornice. Plain pale side wall above the neighbor to the east.",
   "newestPicture": 1983,
@@ -772,7 +776,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -807,7 +812,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west20th: Buff brick loft with banded stone, six stories. Ground floor under a dark sign band; four wide round-arched windows on the second floor, three floors of flat-headed windows, a top row of small round-arched windows, five bays. Central black iron fire escape.",
   "newestPicture": 1983,
@@ -821,7 +826,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -855,7 +860,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west20th: Wide buff-tan brick loft, six stories, about 20 m: banded brick piers, round-arched windows on the second and top floors, flat-headed windows between, a large black fire escape left of center. Ground floor under a dark band. Plain flat top.",
   "newestPicture": 1983,
@@ -869,7 +874,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -903,7 +908,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west20th: Yellow-orange brick loft, six stories, three wide bays of grouped dark-framed windows, the fifth floor under broad arches, small paired windows on top, dark projecting cornice, black iron fire escape in the middle bay. Two water tanks above.",
   "newestPicture": 1983,
@@ -917,7 +922,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1035,7 +1040,7 @@
   "color": null,
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": "hood",
   "fireEscape": null,
   "stoop": null,
@@ -1057,7 +1062,8 @@
    "wall": "C",
    "color": null,
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"

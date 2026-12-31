@@ -65,7 +65,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -88,7 +88,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong building"
@@ -112,7 +113,7 @@
   "color": "mid gray",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -135,7 +136,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong building",
@@ -168,7 +170,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "material: Tan brick. layout: Two long houses of six storeys with a court between: flat front, pairs of windows, fire escapes on every second bay, stepped parapet, a little zigzag brickwork.",
   "newestPicture": 1983,
@@ -182,7 +184,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -206,7 +208,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -228,7 +230,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "D"
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -252,7 +255,7 @@
   "color": "mid gray",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -275,7 +278,8 @@
    "wall": "B",
    "color": "B",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -307,7 +311,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "material: Dark in the photograph: brown brick. layout: Long front of about 40 m, seven storeys.",
   "newestPicture": 1983,
@@ -321,7 +325,7 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -754,7 +758,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west24: Long brown-brick front with pale piers or trim, even rows of windows, iron fire escapes; seen only at a sharp angle.",
   "newestPicture": 1983,
@@ -768,7 +772,7 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -944,7 +948,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west24: Dark red brick front set between taller neighbors, flat top, plain windows, wide opening at street level.",
   "newestPicture": 1983,
@@ -958,7 +962,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1084,7 +1088,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west24: Cream brick with stone window heads, about six bays, fire escape in the middle, deep dark cornice, rusticated ground floor with arched windows and a central door.",
   "newestPicture": 1983,
@@ -1098,7 +1102,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"

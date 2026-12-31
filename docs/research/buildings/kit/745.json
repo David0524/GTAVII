@@ -18,7 +18,7 @@
   "color": "red-brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": null,
@@ -40,7 +40,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -64,7 +65,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -86,7 +87,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -110,7 +112,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -132,7 +134,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -340,7 +343,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": true,
@@ -362,7 +365,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -394,7 +398,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Red brick, pale lintels, flat top; behind trees.",
   "newestPicture": 1983,
@@ -408,7 +412,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -432,7 +436,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": true,
@@ -454,7 +458,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -628,7 +633,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Pale brick tenement with white bands, red fire escapes, cornice.",
   "newestPicture": 1983,
@@ -642,7 +647,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -666,7 +671,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -674,7 +679,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Tenement, brick with white stone lintels, fire escape, deep cornice.",
   "newestPicture": 1983,
@@ -688,7 +693,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -712,7 +718,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -734,7 +740,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -854,7 +861,7 @@
   "color": "dark gray",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "arch",
   "fireEscape": true,
   "stoop": null,
@@ -862,7 +869,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Near-black painted tenement, pairs of round-arched windows, arched cornice, two brown stone arches at the street.",
   "newestPicture": 1983,
@@ -876,7 +883,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -902,7 +910,7 @@
   "color": "cream",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -910,7 +918,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Cream painted front with a black fire escape; two arches of brown stone at the foot are the neighbor's.",
   "newestPicture": 1983,
@@ -924,7 +932,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1002,7 +1011,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Gray refaced front, twin of 321.",
   "newestPicture": 1983,
@@ -1016,7 +1025,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1048,7 +1057,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Gray refaced front, twin of 321.",
   "newestPicture": 1983,
@@ -1062,7 +1071,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1094,7 +1103,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Pale brick apartment house of the 1930s, fire escape in a shallow recess.",
   "newestPicture": 1983,
@@ -1108,7 +1117,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1132,7 +1141,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "green",
   "heads": null,
   "fireEscape": true,
   "stoop": true,
@@ -1154,7 +1163,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1186,7 +1196,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Red brick, one of a row with a joined blue-green cornice, fire escape, blue painted ground floor.",
   "newestPicture": 1983,
@@ -1200,7 +1210,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1232,7 +1242,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Red brick, blue-green cornice, white lintels, blue painted ground floor.",
   "newestPicture": 1983,
@@ -1246,7 +1256,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1278,7 +1288,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Pale stone tenement, three windows, fire escape, light blue cornice, doorway with columns.",
   "newestPicture": 1983,
@@ -1292,7 +1302,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1370,7 +1380,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Corner of Eighth and W 22nd: dark brown brick hotel or flats with a white stone base, white bands and a deep white cornice, about nine windows on the avenue.",
   "newestPicture": 1983,
@@ -1384,7 +1394,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1418,7 +1428,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Modern brown brick front with wide strip windows, no cornice.",
   "newestPicture": 1983,
@@ -1432,7 +1442,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1510,7 +1520,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Painted dark gray to black, green cornice, small paired windows below.",
   "newestPicture": 1983,
@@ -1524,7 +1534,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1694,7 +1704,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Orange-red brick, tall white parlor windows, cornice.",
   "newestPicture": 1983,
@@ -1708,7 +1718,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1732,7 +1742,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": true,
@@ -1754,7 +1764,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -2008,7 +2019,7 @@
   "color": "white",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": null,
   "fireEscape": null,
   "stoop": true,
@@ -2030,7 +2041,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared",
@@ -2063,7 +2075,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Dark apartment house with a rusticated foot, fire escape, dark cornice.",
   "newestPicture": 1983,
@@ -2077,7 +2089,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -2331,7 +2343,7 @@
   "color": "red-brown",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": true,
@@ -2353,7 +2365,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -2536,7 +2549,7 @@
   "color": "dark gray",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -2558,7 +2571,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong building"
@@ -2589,7 +2603,7 @@
   "color": "red-brown",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light gray",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -2611,7 +2625,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"

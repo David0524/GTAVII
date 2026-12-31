@@ -26,7 +26,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Tall dark brick setback tower over a two-story base framed in pale stone.",
   "newestPicture": 1983,
@@ -40,7 +40,7 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -65,7 +65,7 @@
   "color": "cream",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -88,7 +88,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -112,7 +113,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -134,7 +135,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -158,7 +160,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "hood",
   "fireEscape": true,
   "stoop": null,
@@ -180,7 +182,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -204,7 +207,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "hood",
   "fireEscape": true,
   "stoop": null,
@@ -226,7 +229,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -448,7 +452,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west26th: Narrow seven-story front of banded brick and pale stone with arched window heads and a central fire escape; rusticated base.",
   "newestPicture": 1983,
@@ -462,7 +466,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -636,7 +640,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west27th: Ten-story slab of tan brick and concrete with a dense grid of small windows and a blank end tower.",
   "newestPicture": 1983,
@@ -650,7 +654,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -730,7 +734,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west27th: Five stories of tan brick, four windows across with arched heads, dark cornice, zigzag fire escapes.",
   "newestPicture": 1983,
@@ -744,7 +748,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -865,7 +869,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "tan",
   "heads": "arch",
   "fireEscape": true,
   "stoop": null,
@@ -873,7 +877,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west27th: Pale tan brick, very wide: a top row of small arched windows under a corbelled cornice, a floor of large round-arched windows, paired square windows below, iron balconies and fire escapes on every floor.",
   "newestPicture": 1983,
@@ -887,7 +891,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -911,7 +916,7 @@
   "color": "green",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "red",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -933,7 +938,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared",

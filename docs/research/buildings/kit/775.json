@@ -18,7 +18,7 @@
   "color": "mid gray",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -41,7 +41,8 @@
    "wall": "B",
    "color": "C",
    "crown": "C",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -65,7 +66,7 @@
   "color": "white",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -87,7 +88,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -567,7 +569,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west25th: Long brick apartment block with fire escapes, set behind trees.",
   "newestPicture": 1983,
@@ -581,7 +583,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -613,7 +615,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west25th: Long dark brick apartment block, fire escapes, pale base.",
   "newestPicture": 1983,
@@ -627,7 +629,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -659,7 +661,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west25th: Long dark brick apartment block in stepped wings with fire escapes.",
   "newestPicture": 1983,
@@ -673,7 +675,7 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -800,7 +802,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "loading",
   "sideWall": null,
   "front": "west26th: Pale front with wide office windows and a stone band.",
   "newestPicture": 1983,
@@ -814,7 +816,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -886,7 +888,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -894,7 +896,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": "bare brick",
   "front": "west26th: Buff brick, arched ground floor, three floors of paired windows, small corbelled cornice; parking lot beside it.",
   "newestPicture": 1983,
@@ -908,7 +910,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"

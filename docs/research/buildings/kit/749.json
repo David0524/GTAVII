@@ -73,7 +73,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Pair of old Italian-style buildings: a cream front with bracketed cornice and stone lintels, and a taller-looking one with rounded bays.",
   "newestPicture": 1983,
@@ -87,7 +87,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -229,7 +229,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Plain buff brick block, small paired windows, almost blank side.",
   "newestPicture": 1983,
@@ -243,7 +243,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"

@@ -20,7 +20,7 @@
   "color": null,
   "shade": null,
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "tan",
   "heads": "arch",
   "fireEscape": null,
   "stoop": null,
@@ -42,7 +42,8 @@
    "wall": "B",
    "color": null,
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -253,7 +254,7 @@
   "color": "dark gray",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -275,7 +276,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -299,7 +301,7 @@
   "color": "dark gray",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -321,7 +323,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "D"
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -534,7 +537,7 @@
   "color": "mid gray",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "tan",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -557,7 +560,8 @@
    "wall": "B",
    "color": "D",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -685,7 +689,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west22: Very dark brick, many single windows in even bays, dark cornice, rusticated base.",
   "newestPicture": 1983,
@@ -699,7 +703,7 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -725,7 +729,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -747,7 +751,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1211,7 +1216,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "tan",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -1233,7 +1238,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"

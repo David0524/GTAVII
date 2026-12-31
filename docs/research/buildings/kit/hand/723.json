@@ -5,9 +5,11 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "D",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "dark",
   "wall": "brick",
   "window": "single"
@@ -18,9 +20,11 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "D",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "dark",
   "wall": "brick",
   "window": "paired"

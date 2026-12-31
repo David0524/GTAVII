@@ -55,15 +55,21 @@
   "wall": "brick",
   "window": "paired"
  },
+ "29": {
+  "grade.ground": "C",
+  "ground": "house door"
+ },
  "30": {
   "bays": 2,
   "color": "cream",
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "light",
   "wall": "brick",
   "window": "single"
@@ -72,11 +78,15 @@
   "bays": 2,
   "color": "light gray",
   "crown": "plain cornice",
+  "crownColor": "light",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "D",
+  "grade.ground": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "light",
   "wall": "brick",
   "window": "single"
@@ -87,12 +97,18 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "light",
   "wall": "stucco",
   "window": "single"
+ },
+ "33": {
+  "grade.ground": "D",
+  "ground": "house door"
  },
  "35": {
   "bays": 2,
@@ -152,12 +168,18 @@
   "crown": "plain cornice",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "D",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "middle",
   "wall": "brick",
   "window": "single"
+ },
+ "40": {
+  "grade.ground": "D",
+  "ground": "house door"
  },
  "41": {
   "bays": 2,
@@ -165,9 +187,11 @@
   "crown": "bracketed cornice",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "light",
   "wall": "brick",
   "window": "single"
@@ -178,9 +202,11 @@
   "crown": "bracketed cornice",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "light",
   "wall": "brick",
   "window": "single"
@@ -191,9 +217,11 @@
   "crown": "bracketed cornice",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "light",
   "wall": "brick",
   "window": "single"
@@ -230,8 +258,10 @@
   "bays": 2,
   "color": "light gray",
   "crown": "plain cornice",
+  "crownColor": "dark",
   "grade.color": "D",
   "grade.crown": "C",
+  "grade.crownColor": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
@@ -257,7 +287,9 @@
  "52": {
   "bays": 1,
   "color": "light gray",
+  "crownColor": "dark",
   "grade.color": "C",
+  "grade.crownColor": "C",
   "grade.shape": "C",
   "grade.window": "C",
   "shade": "light",
@@ -317,8 +349,10 @@
   "bays": 4,
   "color": "brown",
   "crown": "bracketed cornice",
+  "crownColor": "green",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "D",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
@@ -345,9 +379,11 @@
   "bays": 1,
   "color": "cream",
   "crown": "plain cornice",
+  "crownColor": "dark",
   "fireEscape": true,
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
@@ -393,6 +429,10 @@
   "shade": "middle",
   "wall": "brick",
   "window": "paired"
+ },
+ "79": {
+  "crownColor": "light",
+  "grade.crownColor": "C"
  },
  "80": {
   "bays": 3,

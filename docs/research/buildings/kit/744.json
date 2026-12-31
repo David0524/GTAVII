@@ -162,7 +162,7 @@
   "color": "white",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -170,7 +170,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "White painted twin of 205 Eighth.",
   "newestPicture": 1983,
@@ -184,7 +184,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -265,7 +266,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "White painted tenement, arched windows low down, black fire escape.",
   "newestPicture": 1983,
@@ -279,7 +280,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -311,7 +312,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Pale gray painted tenement, fire escape, raised cornice.",
   "newestPicture": 1983,
@@ -325,7 +326,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -357,7 +358,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Cream painted brick over a white foot, small windows, dark cornice, one of a row.",
   "newestPicture": 1983,
@@ -371,7 +372,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -397,7 +398,7 @@
   "color": "dark gray",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "tan",
   "heads": "arch",
   "fireEscape": true,
   "stoop": null,
@@ -405,7 +406,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Dark brown brick tenement, arched windows, dark fire escape.",
   "newestPicture": 1983,
@@ -419,7 +420,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -496,7 +498,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": "bare brick",
   "front": "Brown brick apartment house, fire escape, plain top.",
   "newestPicture": 1983,
@@ -510,7 +512,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -628,7 +630,7 @@
   "color": "red-brown",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light gray",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": true,
@@ -650,7 +652,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -674,7 +677,7 @@
   "color": "red-brown",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light gray",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": true,
@@ -696,7 +699,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -728,7 +732,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Blue-gray painted brick with white stone blocks round the windows, white cornice.",
   "newestPicture": 1983,
@@ -742,7 +746,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -774,7 +778,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Apartment house of tan brick over two or three pale stone floors, even windows, thin pale bands, the top set back in stepped blocks with pale trim. 1941: Same tower: even rows of paired windows, a belt under the upper floors, set-back top with a tall narrow roof house; awnings at many windows.",
   "newestPicture": 1983,
@@ -789,7 +793,7 @@
    "wall": "B",
    "color": "B",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1767,7 +1771,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west20th: Wide red brick house front, 50 feet, four stories, about eight bays of small windows with pale stone lintels. Iron fire escape near the west end. Dark bracketed cornice along the whole width. Ground floor windows with pale lintels and dark doors.",
   "newestPicture": 1983,
@@ -1781,7 +1785,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1813,7 +1817,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west20th: Gray-olive front, three bays, four stories, with a black iron fire escape over the upper floors. Plain lintels. A raised stepped parapet with end caps instead of a bracketed cornice. Door on the ground floor left of the middle.",
   "newestPicture": 1983,
@@ -1827,7 +1831,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -2045,7 +2049,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west21st: Pale yellow painted brick above a white painted ground floor, four stories, one long front shared with No. 308 (lot 46) with about ten small bays across both, small square-headed windows, a fire escape, a dark cornice. Several doors and windows at sidewalk level.",
   "newestPicture": 1983,
@@ -2059,7 +2063,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "wrong front"

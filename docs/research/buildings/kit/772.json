@@ -70,7 +70,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -92,7 +92,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front",
@@ -119,7 +120,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -142,7 +143,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -307,7 +309,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "green",
   "heads": "arch",
   "fireEscape": null,
   "stoop": null,
@@ -330,7 +332,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -356,7 +359,7 @@
   "color": "cream",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -379,7 +382,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -549,7 +553,7 @@
   "color": "mid gray",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": null,
   "fireEscape": null,
   "stoop": true,
@@ -572,7 +576,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -1321,7 +1326,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west22: Tan painted or tan brick, two bays of tall windows on floors 2 and 3, a top floor with a wide studio window band, ground floor with one round-headed window and an arched door. No bracketed cornice, no fire escape.",
   "newestPicture": 1983,
@@ -1335,7 +1340,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1369,7 +1374,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west22: Flat pale cream front, two bays of single windows on floors 2 to 4, plain top with no bracketed cornice, a thin band over the ground floor with arched door openings. No fire escape.",
   "newestPicture": 1983,
@@ -1383,7 +1388,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1409,7 +1414,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -1417,7 +1422,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west22: Flat pale grey-cream front, two bays of single windows on floors 2 to 4, plain top with no bracketed cornice, a thin band over the ground floor with arched door openings. No fire escape.",
   "newestPicture": 1983,
@@ -1431,7 +1436,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1463,7 +1469,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west22: Pale cream painted front, two bays of tall windows, plain flat parapet, round-headed ground-floor openings. A dark set-back structure shows on the roof. No fire escape. 1931: Same height and openings, west end of the pale three-story row; the row cornice still ran across it. In the 1980s the top is a plain parapet.",
   "newestPicture": 1983,
@@ -1478,7 +1484,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1510,7 +1516,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west22: Orange-brown brick, four bays of single windows, flat top with a plain coping and no cornice. No fire escape.",
   "newestPicture": 1983,
@@ -1524,7 +1530,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1744,7 +1750,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west22: Italianate row house, cream (mostly hidden by a tree), two bays of windows on floors 2 to 4, shorter on top, deep dark bracketed cornice running along the row, rusticated ground floor with a round-headed door and window. No fire escape.",
   "newestPicture": 1983,
@@ -1759,7 +1765,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1791,7 +1797,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west22: Italianate row house, tan brick, two bays of windows on floors 2 to 4, shorter on top, deep dark bracketed cornice running along the row, rusticated ground floor with a round-headed door and window. No fire escape.",
   "newestPicture": 1983,
@@ -1806,7 +1812,7 @@
    "wall": "B",
    "color": "B",
    "crown": "B",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1838,7 +1844,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west22: Italianate row house, white painted, two bays of windows on floors 2 to 4, shorter on top, deep dark bracketed cornice running along the row, rusticated ground floor with a round-headed door and window. No fire escape.",
   "newestPicture": 1983,
@@ -1853,7 +1859,7 @@
    "wall": "C",
    "color": "C",
    "crown": "B",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1885,7 +1891,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west22: Italianate row house, white painted, two bays of windows on floors 2 to 4, shorter on top, deep dark bracketed cornice running along the row, rusticated ground floor with a round-headed door and window. No fire escape.",
   "newestPicture": 1983,
@@ -1900,7 +1906,7 @@
    "wall": "C",
    "color": "C",
    "crown": "B",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1932,7 +1938,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west22: Italianate row house, white painted, two bays of windows on floors 2 to 4, shorter on top, deep dark bracketed cornice running along the row, rusticated ground floor with a round-headed door and window. No fire escape.",
   "newestPicture": 1983,
@@ -1947,7 +1953,7 @@
    "wall": "C",
    "color": "C",
    "crown": "B",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
