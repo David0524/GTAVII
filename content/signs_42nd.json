@@ -394,7 +394,7 @@
   {
    "id": "shopsign.42_rare_to_never",
    "mapIds": [],
-   "address": "Sixth Avenue, W 42nd to W 43rd St",
+   "address": "101-103 West 42nd Street",
    "replaces": "STEAK AND BREW",
    "sign": "RARE TO NEVER",
    "small": "STEAK · BEER · MOSTLY BEER"
@@ -402,7 +402,7 @@
   {
    "id": "shopsign.42_ink_on_your_hands",
    "mapIds": [],
-   "address": "Sixth Avenue, W 42nd to W 43rd St",
+   "address": "1111 Sixth Avenue",
    "replaces": "STATE OF MIND",
    "sign": "INK ON YOUR HANDS",
    "small": "NEWS · MAGAZINES"
@@ -410,7 +410,7 @@
   {
    "id": "shopsign.42_one_small_flaw",
    "mapIds": [],
-   "address": "Sixth Avenue, W 42nd to W 43rd St",
+   "address": "1113-1115 Sixth Avenue",
    "replaces": "BARGAIN SPOT",
    "sign": "ONE SMALL FLAW",
    "small": "EVERYTHING REDUCED"
@@ -418,7 +418,7 @@
   {
    "id": "shopsign.42_worth_a_look",
    "mapIds": [],
-   "address": "Sixth Avenue, W 42nd to W 43rd St",
+   "address": "1117 Sixth Avenue",
    "replaces": "WORTH A LOOK",
    "sign": "WORTH A LOOK",
    "small": "NOT MUCH MORE"
@@ -426,7 +426,7 @@
   {
    "id": "shopsign.42_two_left_gloves",
    "mapIds": [],
-   "address": "West 42nd Street, between 319 and 361",
+   "address": "327 West 42nd Street",
    "replaces": "EAGLE EYE SUPPLY CO",
    "sign": "TWO LEFT GLOVES",
    "small": "WORK CLOTHES · TOOLS"
@@ -434,7 +434,7 @@
   {
    "id": "shopsign.42_missed_my_bus",
    "mapIds": [],
-   "address": "West 42nd Street, corner of Ninth Avenue",
+   "address": "582 Ninth Avenue",
    "replaces": "THE LAST STOP",
    "sign": "MISSED MY BUS",
    "small": "BAR · NEXT ONE'S AT SIX"
