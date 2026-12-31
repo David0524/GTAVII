@@ -157,9 +157,13 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const along2: N = positionWorld.x.add(positionWorld.z);
     const dirt: N = sin(along2.mul(23).add(sin(along2.mul(7.3)).mul(3))).mul(0.5).add(0.5).mul(0.03).add(sin(along2.mul(2.1).add(positionWorld.y.mul(1.7))).mul(0.02)).add(0.04);
     // day: the street dominates and the room shows where the reflection is dark; night: the lit room, a faint sheen
-    const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt).mul(dayLevel)), day);
+    let near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt).mul(dayLevel)), day), amount: N = M ? M.amount : F.mul(0.85).add(mix(float(0.03), float(0.2), day));
+    if (hasStreetMirror()) { // the real street over the real room (render/own/mirrors.ts): two faces of glass, a little wavy
+      const Ng: N = normalize(vec3(normalWorld.x, 0, normalWorld.z)), bend: N = sin(positionWorld.y.mul(2.3).add(along2.mul(0.8))).mul(0.006), nW: N = normalize(Ng.add(vec3(Ng.z, 0, Ng.x.negate()).mul(bend)).add(vec3(0, 1, 0).mul(bend.mul(0.6))));
+      const real: N = streetMirror(T.reflect(V, nW), positionWorld, float(0)).toVar(); near = mix(near, real.rgb.add(vec3(0.1, 0.095, 0.09).mul(dirt).mul(dayLevel)), real.a); amount = mix(amount, F.mul(2).div(F.add(1)).mul(1.5).add(0.03), real.a);
+    }
     room.emissiveNode = mix(near, room.emissiveNode, far);
-    room.opacityNode = mix(clamp(dirt.add(M ? M.amount : F.mul(0.85).add(mix(float(0.03), float(0.2), day))), 0, 1).mul(float(1).sub(way)), float(1), far);
+    room.opacityNode = mix(clamp(dirt.add(amount), 0, 1).mul(float(1).sub(way)), float(1), far);
     return room;
   }
   if (def.kind === 'spikes') {
