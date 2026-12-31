@@ -43,7 +43,7 @@ For exteriors 6. 338-350 Fifth Avenue, block 835 lot 41, Shreve, Lamb & Harmon, 
 |---|---|
 | About 6,400 to 6,500, all of 1930-31 in 1974: old, leaking, worn; replaced only from 1993 | PPG; LP-2000, A |
 | Frame color: the paint of 1993 was matched to the old windows by chemical analysis and named "Empire Red"; an essay calls the frames of 1931 "tomato-red" | PPG, B; AG, D |
-| Sash: one over one, two equal halves, the upper one outside; many stood open a hand's width at top or bottom | P1, A |
+| Sash: one over one, two equal halves; many stood open a hand's width at top or bottom | P1, A |
 | Blinds: in the photograph of the "1978" set few are fully down; upper sashes often pale from a half-drawn shade; no two neighbors alike | P1, A |
 | Frames from the street: a thin line; in the small 1980s color photograph they look only dark, not red | P10 |
 | In 1974 therefore dull, weathered RED frames, thin, between bright steel and gray plates | B for red (the analysis of 1993), wear assumed. No color picture of the 1970s sharp enough was found |
