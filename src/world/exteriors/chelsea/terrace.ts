@@ -16,8 +16,6 @@ const sideOf = (q: (typeof P)[0], a: P2, b: P2): { s: Side; h: number } => { con
   const o = P.filter((e) => e !== q && e.h > 9 && inside(e.r, x + nx * 0.3, z + nz * 0.3)).sort((c, d) => d.h - c.h)[0]; if (o) return { s: 'shared', h: o.h };
   return { s: (nz > 0.9 && z > -48) || (nx > 0.9 && x > -1168) || (nx < -0.9 && x < -1409) ? 'arcade' : nz < -0.9 && z < -98 ? 'garden' : 'court', h: 0 }; };
 
-/** the height each drawn wall starts at (a stepped top stands on the roof below it): for the gap check */
-export const TERRACE_FROM: Record<string, number[]> = {};
 const block = (q: (typeof P)[0]): BuildingSpec => { const E = q.r.map((a, i) => sideOf(q, a, q.r[(i + 1) % q.r.length])), y00 = under(q), stacked = y00 > 5;
   const spec = outlined(q.id, 'London Terrace', q.h, q.r, TINT, (k, l, t, L, i) => {
     const e = E[i], m = 'brick' as const, H = q.h, top = H - 0.1, cs = (each: number) => { const n = Math.max(L > 1.7 ? 1 : 0, Math.round((L - 0.8) / each)); return Array.from({ length: n }, (_, j) => ((j + 0.5) * L) / n); };
@@ -26,19 +24,19 @@ const block = (q: (typeof P)[0]): BuildingSpec => { const E = q.r.map((a, i) => 
     if (stacked || e.s === 'shared' || (H < 12 && e.s !== 'arcade')) { // the stepped tops, the low halls in the garden
       paint(null, 0.92); k.wall(m, 0, L, lo, top, 0); const h = top - Math.max(lo, 0), a = Math.max(lo, 0); if (h > 2.6 && L > 1.7) for (const c of cs(H > 62 ? 2.4 : 2.9)) { const w: Win = { c, w: 1.0, y0: a + h * 0.3, y1: Math.min(a + h * 0.3 + 1.5, top - 0.9), rise: 0.5 }; paint(null, 0.9); win(w, m, 0.012, 0, 0.3); if (l < 2 && H > 50) { paint(STONE.map((v) => v * 0.6) as V3, 1); ring(c, 0.5, w.y1, 0.5, 0.16, 'paint', 0, 0.05); } }
       paint([0.4, 0.365, 0.29], 1); k.box('paint', 0, L, H - 0.3, H + 0.05, -0.3, 0.12, ['bottom'], 1, 0.5); return; }
-    const street = e.s !== 'court', arc = e.s === 'arcade', y0 = arc ? FOOT : 0, n = arc ? 13 : 16, h = (H - 2.0 - y0) / n, col = cs(2.35);
+    const street = e.s !== 'court', arc = e.s === 'arcade'; let y0 = arc ? FOOT : 0; const [pa, pb] = [q.r[i], q.r[(i + 1) % q.r.length]], mx = (pa[0] + pb[0]) / 2, mz = (pa[1] + pb[1]) / 2, near = e.s === 'court' && (mz > -52.5 || mx > -1172 || mx < -1405); if (near) y0 = FOOT; /* a recess of the street side keeps the stone foot */ const n = y0 ? 13 : 16, h = (H - 2.0 - y0) / n, col = cs(2.35);
     if (arc) { const m2 = 'limestone_smooth' as const, a = cs(4.3), w = a.map((c): Win => ({ c, w: Math.min(2.9, L / Math.max(1, a.length) - 0.9), y0: 0.35, y1: 3.3, rise: 1.4 })), two = a.flatMap((c) => [-0.62, 0.62].map((s): Win => ({ c: c + s, w: 0.72, y0: 6.5, y1: 8.0 })));
       paint(null, 0.92); wallWith(m2, 0, L, -1.2, 5.6, w); wallWith(m2, 0, L, 5.6, FOOT, two); for (const o of two) { paint(null, 0.9); win(o, m2, 0, 0.2, 0.3); }
       for (const [j, o] of w.entries()) { const d = l === 2 ? 0.012 : -0.45; paint(null, 0.85); win(o, m2, 0, 0.45, 0.8); k.col = null; k.grime = 1; k.rgb = t.shopRGB(j % 4 !== 1, (0.31 * j + 0.13 * i) % 1, o.w / 2, [7, 23, 5, 10, 21, 0][(j + i * 2) % 6], 2.9); k.uvMap = (s, y) => [s - o.c, y - o.y0]; k.wall('shopglass', o.c - o.w / 2, o.c + o.w / 2, o.y0, o.y1, d + 0.01); k.rgb = null; k.uvMap = null;
         if (l < 2) { paint([0.05, 0.06, 0.05], 1); for (const s of [-o.w / 2 + 0.04, -o.w / 6, o.w / 6, o.w / 2 - 0.04]) k.box('paint', o.c + s - 0.04, o.c + s + 0.04, o.y0, o.y1, d, d + 0.08, ['back']); k.box('paint', o.c - o.w / 2, o.c + o.w / 2, o.y1 - 0.12, o.y1 + 0.06, d, d + 0.12, ['back']); }
         paint(null, 1.05); ring(o.c, o.w / 2 + 0.02, o.y1, 1.42, 0.3, m2, 0, 0.06); }
       paint(null, 1); k.box(m2, -0.04, L + 0.04, FOOT - 0.35, FOOT, 0, 0.28, ['back'], 1, 0.4); k.box(m2, 0, L, 5.75, 5.95, 0, 0.1, ['back'], 1, 0.6); soot(0.2, L - 0.2, FOOT - 0.4, 1.6, 0.4, 0, 2.6); }
-    else { paint(null, 0.8); k.wall(m, 0, L, -1.2, 0, 0); }
+    else { paint(null, near ? 0.9 : 0.8); k.wall(near ? 'limestone_smooth' : m, 0, L, -1.2, near ? FOOT : 0, 0); if (near) { paint(null, 1); k.box('limestone_smooth', 0, L, FOOT - 0.35, FOOT, 0, 0.12, ['back'], 1, 0.4); } }
     if (H < 12) { paint(null, 0.92); k.wall(m, 0, L, FOOT, top, 0); paint([0.42, 0.38, 0.3], 1); k.box('paint', 0, L, H - 0.3, H + 0.05, -0.3, 0.14, ['bottom'], 1, 0.5); return; }
     // floors: true reveals low down on the street, flat panes higher up and toward the garden
-    const near = l === 0 ? n : l === 1 && street ? 5 : 0, yf = (r: number) => y0 + r * h;
-    for (let r = 0; r < near; r++) { const w = col.map((c, j): Win => ({ c, w: j % 5 === 3 ? 0.6 : 1.05, y0: yf(r) + 0.8, y1: yf(r) + h - 0.45 })); paint(null, 0.9 + 0.06 * (r % 2)); wallWith(m, 0, L, yf(r), yf(r + 1), w); for (const o of w) { paint(null, 0.9); win(o, m, 0, 0.16, 0.3); } }
-    if (near < n) { paint(null, 0.93); k.wall(m, 0, L, yf(near), yf(n), 0); for (let r = near; r < n; r++) for (const [j, c] of col.entries()) win({ c, w: j % 5 === 3 ? 0.6 : 1.05, y0: yf(r) + 0.8, y1: yf(r) + h - 0.45 }, m, l === 2 ? 0 : 0.012, 0, 0.3); }
+    const rows = l === 0 ? n : l === 1 && street ? 5 : 0, yf = (r: number) => y0 + r * h;
+    for (let r = 0; r < rows; r++) { const w = col.map((c, j): Win => ({ c, w: j % 5 === 3 ? 0.6 : 1.05, y0: yf(r) + 0.8, y1: yf(r) + h - 0.45 })); paint(null, 0.9 + 0.06 * (r % 2)); wallWith(m, 0, L, yf(r), yf(r + 1), w); for (const o of w) { paint(null, 0.9); win(o, m, 0, 0.16, 0.3); } }
+    if (rows < n) { paint(null, 0.93); k.wall(m, 0, L, yf(rows), yf(n), 0); for (let r = rows; r < n; r++) for (const [j, c] of col.entries()) win({ c, w: j % 5 === 3 ? 0.6 : 1.05, y0: yf(r) + 0.8, y1: yf(r) + h - 0.45 }, m, l === 2 ? 0 : 0.012, 0, 0.3); }
     if (l < 2 && street) { // thin ribs of brick between the windows, an air conditioner in many of them
       for (let j = 0; j + 1 < col.length; j++) if (j % 2) { const s = (col[j] + col[j + 1]) / 2; paint(null, 1.05); k.box(m, s - 0.11, s + 0.11, y0, H - 2.6, 0, 0.1, ['back', 'bottom']); }
       for (let r = 1; r < n; r++) for (const c of col) if (rnd() < 0.16) { paint([0.4, 0.39, 0.35], 0.9); k.box('paint', c - 0.32, c + 0.32, yf(r) + 0.8, yf(r) + 1.2, 0, 0.3, ['back']); } }
@@ -49,7 +47,7 @@ const block = (q: (typeof P)[0]): BuildingSpec => { const E = q.r.map((a, i) => 
     if (arc && L > 30 && l < 2) { paint([0.5, 0.46, 0.34], 1); fit(k, 'roofkit', 'LONDON TERRACE', L / 2, 5.98, 0.104, 0.34, 6, l, 0.4); }
   });
   // walls that two pieces share are drawn by neither
-  const keep = q.r.map((a, i): [P2, P2, number] => [a, q.r[(i + 1) % q.r.length], i]).filter(([, , i]) => !(E[i].s === 'shared' && E[i].h > q.h - 0.6)); TERRACE_FROM[spec.id] = keep.map(([, , i]) => (stacked ? y00 : E[i].s === 'shared' ? E[i].h : 0)); return { ...spec, faces: keep.map(([a, b]) => ({ a, b, kind: 'street' as const })) }; };
+  const keep = q.r.map((a, i): [P2, P2, number] => [a, q.r[(i + 1) % q.r.length], i]).filter(([, , i]) => !(E[i].s === 'shared' && E[i].h > q.h - 0.6)); return { ...spec, solid: keep.map(([, , i]): [number, number] => [stacked ? y00 : E[i].s === 'shared' ? E[i].h : 0, q.h - 0.1]), faces: keep.map(([a, b]) => ({ a, b, kind: 'street' as const })) }; };
 export const TERRACE: BuildingSpec[] = P.map(block);
 const quarter = (q: (typeof P)[0]) => { const x = q.r[0][0], z = q.r.reduce((m, a) => m + a[1], 0) / q.r.length; return `ch_lt${z > -73 ? 's' : 'n'}${Math.min(4, Math.floor((-x - 1166) / 49))}`; };
 export const TERRACE_GROUPS: Record<string, string[]> = {}; P.forEach((q, i) => (TERRACE_GROUPS[quarter(q)] ??= []).push(TERRACE[i].id));

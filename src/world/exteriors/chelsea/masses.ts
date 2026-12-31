@@ -14,11 +14,11 @@ interface Style { name: string; group: string; ids: number[]; /** reflectance of
 const ALL: Piece[] = (RINGS as { id: number; h: number; p: number[] }[]).map((q) => ({ id: q.id, h: q.h, r: Array.from({ length: q.p.length / 2 }, (_, i): P2 => [q.p[i * 2], q.p[i * 2 + 1]]) }));
 const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const STYLES: Style[] = [
-  { name: '275 Seventh Avenue', group: 'ch_lefcourt', ids: span(4752, 4758), wall: [0.33, 0.255, 0.165], trim: [0.42, 0.36, 0.26], fl: 3.62, each: 5.0, w: 3.5, n: 3, sill: 0.85, top: 0.65, foot: { h: 18.6, kind: 'loft', stone: [0.4, 0.34, 0.245] }, piers: 0.28, ac: 0.08, crown: 'deco' },
+  { name: '275 Seventh Avenue', group: 'ch_lefcourt', ids: span(4752, 4758), wall: [0.33, 0.255, 0.165], trim: [0.42, 0.36, 0.26], fl: 3.62, each: 5.0, w: 3.5, n: 3, sill: 0.85, top: 0.65, foot: { h: 18.6, kind: 'loft', stone: [0.385, 0.35, 0.285] }, piers: 0.28, ac: 0.08, crown: 'deco' },
   { name: '233 West 24th Street', group: 'ch_w24school', ids: span(5250, 5265), wall: [0.31, 0.235, 0.16], trim: [0.42, 0.39, 0.31], fl: 4.05, each: 3.3, w: 2.3, n: 2, sill: 1.0, top: 0.6, foot: { h: 5.2, kind: 'plain', stone: [0.42, 0.39, 0.32] }, piers: 0.14, crown: 'deco' },
   { name: '360 West 22nd Street', group: 'ch_360w22', ids: span(4928, 4934), wall: [0.45, 0.435, 0.385], trim: [0.4, 0.39, 0.35], fl: 2.92, each: 3.5, w: 2.1, n: 2, sill: 0.8, top: 0.45, foot: { h: 3.6, kind: 'plain', stone: [0.3, 0.3, 0.28] }, ac: 0.7, crown: 'flat' },
   { name: '252 Seventh Avenue', group: 'ch_252up', ids: [5664, 5668, ...span(5670, 5679)] /* (5665 to 5667 are boxes on its inner roof that no street sees) */, wall: [0.325, 0.262, 0.175], trim: [0.42, 0.395, 0.34], fl: 3.5, each: 4.6, w: 3.0, n: 3, sill: 0.85, top: 0.7, piers: 0.1, crown: 'deco' },
-  { name: 'Chelsea Houses', group: 'ch_houses', ids: [1351, 2445], wall: [0.27, 0.19, 0.125], trim: [0.38, 0.355, 0.3], fl: 2.64, each: 3.1, w: 1.5, n: 1, sill: 0.85, top: 0.4, foot: { h: 3.2, kind: 'plain', stone: [0.25, 0.18, 0.12] }, ac: 0.15, crown: 'flat' },
+  { name: 'Chelsea Houses', group: 'ch_houses', ids: [1351, 2445], wall: [0.27, 0.19, 0.125], trim: [0.38, 0.355, 0.3], fl: 2.64, each: 3.1, w: 1.5, n: 1, sill: 0.85, top: 0.4, foot: { h: 3.2, kind: 'plain', stone: [0.215, 0.18, 0.15] }, ac: 0.15, crown: 'flat' },
   { name: 'Elliott Houses', group: 'ch_elliott', ids: [1538, 1771, 2727, 4027, 45], wall: [0.155, 0.095, 0.07], trim: [0.33, 0.31, 0.26], fl: 2.9, each: 2.7, w: 1.15, n: 1, sill: 0.95, top: 0.5, ac: 0.12, crown: 'flat' },
   { name: 'Chelsea Addition', group: 'ch_addition', ids: span(5317, 5320), wall: [0.2, 0.105, 0.075], trim: [0.36, 0.33, 0.28], fl: 2.65, each: 2.45, w: 1.3, n: 1, sill: 0.85, top: 0.4, ac: 0.15, crown: 'flat' },
   { name: 'School, 281 Ninth Avenue', group: 'ch_school9', ids: [1295], wall: [0.21, 0.115, 0.08], trim: [0.34, 0.31, 0.26], fl: 3.6, each: 3.2, w: 1.7, n: 2, sill: 1.0, top: 0.7, foot: { h: 2.4, kind: 'red', stone: [0.2, 0.05, 0.04] }, crown: 'flat', blank: true },
@@ -26,8 +26,6 @@ const STYLES: Style[] = [
 const inside = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 /** the lower fronts of 252 Seventh, which are drawn in seventh.ts: what its upper pieces stand on */
 const LOWER: Piece[] = [{ id: 5669, h: 64, r: [[-693.94, -184.4], [-693.94, -124.4], [-618, -124.6], [-618.2, -184.5]] }];
-/** the height each drawn wall starts at: for the gap check */
-export const MASS_FROM: Record<string, number[]> = {};
 
 function mass(q: Piece, S: Style): BuildingSpec {
   const all = ALL.filter((o) => S.ids.includes(o.id)), own = S.group === 'ch_252up' ? [...all, ...LOWER] : all, cx = q.r.reduce((m, a) => m + a[0], 0) / q.r.length, cz = q.r.reduce((m, a) => m + a[1], 0) / q.r.length;
@@ -58,7 +56,7 @@ function mass(q: Piece, S: Style): BuildingSpec {
     cap();
   });
   const keep = q.r.map((a, i): [P2, P2, number] => [a, q.r[(i + 1) % q.r.length], i]).filter(([a, b, i]) => from[i] <= H - 0.6 && Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.02);
-  MASS_FROM[spec.id] = keep.map(([, , i]) => from[i]); return { ...spec, faces: keep.map(([a, b]) => ({ a, b, kind: 'street' as const })) };
+  return { ...spec, solid: keep.map(([, , i]): [number, number] => [from[i], H - 0.1]), faces: keep.map(([a, b]) => ({ a, b, kind: 'street' as const })) };
 }
 export const MASSES: BuildingSpec[] = [], MASS_GROUPS: Record<string, string[]> = {};
 for (const S of STYLES) for (const id of S.ids) { const q = ALL.find((o) => o.id === id); if (!q) continue; const b = mass(q, S); MASSES.push(b); (MASS_GROUPS[S.group === 'ch_elliott' || S.group === 'ch_houses' ? `${S.group}_${id}` : S.group] ??= []).push(b.id); }

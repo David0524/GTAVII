@@ -16,6 +16,7 @@ rows = []; left = []
 for b in BLOCKS:
     for r in json.loads(subprocess.check_output(['git', 'show', f'{REF}{b}.json'])):
         a, g = r.get('address', ''), r.get('gameId'); m = re.match(r'(?:about )?(\d+)(?:-\d+)? West (2[0-7])', a); v = re.match(r'(?:about )?(\d+)(?:-\d+)? (Sixth|Seventh|Eighth|Ninth|Tenth|6|7|8|9|10)(?:th)? Avenue', a)
+        if isinstance(g, str) and re.match(r'\d+, \d+$', g): g = int(g.split(',')[0]) # (one house in two pieces: its front is the first)
         if not (m or v) or not isinstance(g, int) or (m and m.group(2) == '20' and int(m.group(1)) % 2 == 0): continue # (of W 20th only the north side)
         t = words(r.get('front')); low = t.lower(); st = re.match(r'(?:about )?(\d+)', str(r.get('storeys') or '')); st = int(st.group(1)) if st else None
         if not t or r.get('confidence') == 'E' or (r.get('confidence') == 'D' and (len(t) < 60 or re.search(r'not (seen|known)|no photo', low))): left.append([g, a, 'no description']); continue

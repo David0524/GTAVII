@@ -59,11 +59,14 @@ The stoops stand up to 1.9 m on the walk and have no collision yet. To write the
 
 ## London Terrace (12-30)
 `terrace.ts`, record 721 (B), photograph https://80snyc.bdon.org/photos/1/00721/0007.jpg. 71 pieces of the map (`terrace_rings.json`, written by `tools/exteriors/chelsea/terrace.ts`), in eight groups. Guessed: window widths and rhythm, where the porches on W 24th stand, all shops and
-the gardens' sides. A piece that stands on a lower roof starts there, and walls two pieces share are drawn by one or neither: `TERRACE_FROM` says from which height the gap check has to count.
+the gardens' sides. A piece that stands on a lower roof starts there, and walls two pieces share are drawn by one or neither: `solid` in the spec says between which heights the gap check has to find a closed wall (also in masses.ts and ninth22.ts).
 
 ## Big buildings in many pieces (12-30)
 `masses.ts`, outlines `mass_rings.json`: 275 Seventh (801, B), 233 W 24th (774/19, C), 360 W 22nd (745/2, C), Chelsea Houses, Elliott Houses, Chelsea Addition and the school at 281 Ninth (723, 724, C), the upper part of 252 Seventh (guess, D). One style a building; window widths, doors and ground floors are guessed.
-Still old boxes on purpose: 160 (401-409 W 22nd), 1023 (342-350 Ninth), 2811, 2409 with 2408 (gas station), 323, 334, 595, 596, 1083, 1917, 2056, 3915, 3919 (lots in 1974 or not there): the map should drop or change them. Not drawn yet: the seminary (438, 4078, 1712, 175 to 177), 1099 and 814, 896 and 3991, the churches 1120, 2390, 4861.
+Still old boxes on purpose: 160 (401-409 W 22nd), 1023 (342-350 Ninth), 2811, 2409 with 2408 (gas station), 323, 334, 595, 596, 1083, 1917, 2056, 3915, 3919 (lots in 1974 or not there): the map should drop or change them. Not drawn yet: the seminary's Gothic ranges (438, 4078, 1712: the map has the chapel tower's height over all of them), 896 and 3991, the church 1120 (city: 1975).
+
+## Ninth Avenue at W 21st and two churches (12-30)
+`ninth22.ts`: 183 to 189 Ninth (719, B; https://80snyc.bdon.org/photos/1/00719/0038.jpg, 0040, 0041), the seminary library 175 Ninth (718, B; …/00718/0001.jpg), the church 315 W 22nd (746, C; …/00746/0028.jpg), the chapel house 348 W 26th (749, C; …/00749/0069.jpg). The boarded shop of 189 is of the 1980s and is drawn open.
 
 ## Names (12-30)
 `names.ts` hangs narrative's boards from content/signs_chelsea.json (its copy here is narrative's file, change it there): by game id, wall and first bay. A house in that file carries no stock board.

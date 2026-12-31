@@ -122,6 +122,8 @@ export interface BuildingSpec {
   distant?: boolean;
   /** `build` draws its own version for past 260 m too (its last argument 'distant'; far.ts takes it), without standing at any distance: a building whose
    *  outline from afar is not its street faces */
+  /** per face: from and to which height its wall has to be closed, for the gap check only (tools/exteriors/closed.ts). For a piece that stands on a lower roof and for a gable over its eaves; left out: the whole height */
+  solid?: [number, number][];
   ownFar?: boolean;
   /** keeps its LOD 2 past 260 m: a sign or slab tower whose face is more than windows, light enough as it is */
   keepFar?: boolean;
