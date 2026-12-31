@@ -11,6 +11,7 @@ import { GARMENT_SETBACKS } from './setbacks';
 import { GARMENT_ROWS as WEST_ROWS } from './rows';
 import { EAST_ROWS } from './east';
 import { ARDEN, roofThings } from './arden';
+import { chaseRoof, CORNER_ROOFS, LOW_ROOF_LIFE, WING_ROOF } from './chaseRoofs';
 import { byRecord, RECORDS } from './records';
 import { church, CHURCH } from './holyInnocents';
 import { parkingLot, SILK, silkWindow } from './places';
@@ -245,10 +246,11 @@ for (const [run, ids0] of Object.entries(GARMENT_ROWS)) {
   const ids = [...new Set(ids0.map((id) => LEAD.get(id) ?? id))].filter((id) => { if (!LEAD.has(id)) return true; if (stood.has(id)) return false; stood.add(id); return true; });
   const list = READY.test(run) ? ids : ids.filter((id) => ALSO.has(id)); if (!list.length) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
   for (const id of list) {
+    if (id === 522) { prev = undefined; continue; } // the map's invented house on the Arden's rear lot: arden.ts's wing stands there
     if (id === TWO_SHIFT /* needs engine 9.5.0's map: before it nine floors of rooms stood on this lot */) { const q = twoShift(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     if (id === CHURCH) { const q = church(); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[`g_sb${id}`] = [q.id]; prev = undefined; continue; }
     const s = GARMENT_SETBACKS.find((q) => q.id === id), one = GARMENT_FRONTS.find((q) => q.id === id), all = s?.slices ? GARMENT_FRONTS.filter((q) => s.slices!.includes(q.id)) : [], f0 = all.length ? { ...(one ?? all[0]), id, address: one?.address || all.find((q) => q.address)?.address || '', faces: all.flatMap((q) => q.faces) } : one, f = f0 && withStory(f0);
-    if (s) { const r = setbackSpecs(notched(s), f, STYLE[id], last); last = r; prepare811(id, r.specs); r.specs.forEach(tone); coffeeShop(id, r.specs); clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
+    if (s) { const r = setbackSpecs(notched(s), f, STYLE[id], last); last = r; prepare811(id, r.specs); r.specs.forEach(tone); coffeeShop(id, r.specs); clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0]), chaseRoof('arden_lowroof', r.specs[0], LOW_ROOF_LIFE)); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
     else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; if (RECORDS[id]) r.spec = byRecord(r.spec); else dress(r.spec, row.length); if (id === 309) redraw481(r.spec); if (id === 3925) { const f = r.spec.faces[0]; f.shopEdges = [0.3, 4.6, 10.2, 13.8, 16.6, 22.2, 27.8, 30.1]; f.freight = [1, 4, 5]; f.dress = []; r.spec.blades = []; } /* the long garage's three car doors */ if (id === 920157) { r.spec.floors = [{ ...r.spec.floors[0], h: 3.3 }]; r.spec.cornice = { h: 0.25, proj: 0.5 }; r.spec.mansard = { h: 1.45, inset: 1.6, dormers: false }; r.spec.tint = { ...r.spec.tint, slate: [1.5, 1.05, 0.8] }; } if (id === LOFT_523) redraw523(r.spec); if (id === 863) r.spec.faces.forEach((f) => { if (Math.abs(f.a[0] - f.b[0]) < 1) f.shopEdges = [0.37, 3.1, 7.11]; }); /* the shop's own door stands just past the middle of the front */ if (id === ZELNICKS) { fitDeli(r.spec); const z = zelnicks(r.spec); AREA_BUILDINGS[z.id] = z; }
       if (id === BEAUTY.id) { // a narrow stair door and one shop; the paper is garment/signs.ts
         const q = r.spec.faces[0], s0 = Math.abs(BEAUTY.shop[1] - q.a[0]), s1 = Math.abs(BEAUTY.shop[0] - q.a[0]), L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]);
@@ -261,8 +263,8 @@ for (const [run, ids0] of Object.entries(GARMENT_ROWS)) {
   row.forEach((id, i) => { const [x, z] = mid(id), [x0, z0] = mid(row[from]); if (part.length > 1 && AREA_BUILDINGS[id].gameId !== AREA_BUILDINGS[row[i - 1]].gameId && Math.hypot(x - x0, z - z0) > 32) { AREA_GROUPS[k ? `${run}_${k}` : run] = part; k++; part = []; from = i; } part.push(id); });
   if (part.length === 1 && k) AREA_GROUPS[k > 1 ? `${run}_${k - 1}` : run].push(...part); else if (part.length) AREA_GROUPS[k ? `${run}_${k}` : run] = part;
 }
-for (const p of ARDEN) AREA_BUILDINGS[p.id] = p;
-AREA_GROUPS.g_arden_wing = ARDEN.map((p) => p.id);
+for (const p of [...ARDEN, chaseRoof('arden_wing_life', ARDEN[0], WING_ROOF)]) (AREA_BUILDINGS[p.id] = p, (AREA_GROUPS.g_arden_wing ??= []).push(p.id));
+for (const [id, R] of Object.entries(CORNER_ROOFS)) { const of = AREA_BUILDINGS[`row${id}`], g = Object.values(AREA_GROUPS).find((q) => q.includes(`row${id}`)); if (of && g) { const p = chaseRoof(`roof${id}`, of, R); AREA_BUILDINGS[p.id] = p; g.push(p.id); } }
 
 /** Two neighbors' footprints that stop a hand short of each other leave a slit with the sky in it now that the old shell is cut: each is closed, 6 cm
  *  behind the wall line, up to the lower of the two, as a part of the first one's group */
