@@ -1084,7 +1084,8 @@ export class MissionRuntime {
       const far = this.host.roadway?.() ? 1.5 : a.heldT ? 1.25 : 1; if (far > 1) { const at = this.nudged(a, p)!; c.spec.x = at.x + (c.spec.x - at.x) * far; c.spec.z = at.z + (c.spec.z - at.z) * far; } } return c; };
     // it is out on the street and he is still in the building (nine floors up in Feld's loft, and Dwayne was lost in half a minute): it sets off
     // when he comes out, with the marker on the door. A build that never says he is out gives it five minutes
-    const inn = a.chase === undefined ? this.host.player() : null; if (inn?.interior && (a.heldT = (a.heldT ?? 0) + dt) < 300) {
+    // (up on the roofs already, after Retry or Continue: the roof is a room to the house, "Out to the street" sent her down again and into his arms, M8)
+    const inn = a.chase === undefined ? this.host.player() : null; if (inn?.interior && !(this.overRoofs(a, o), a.roofs && a.hops) && (a.heldT = (a.heldT ?? 0) + dt) < 300) {
       if (a.said !== 'street') { a.said = 'street'; const w = this.roomOf(inn.where?.ids[0] ?? ''); this.host.objective({ text: (inn.y ?? 0) > (this.host.streetY?.() ?? 1e9) + 2.5 ? 'Down to the street' : 'Out to the street', target: w ? { x: w.x, z: w.z } : undefined, mission: a.def.id }); }
       a.t = 0; return true;
     }
@@ -1118,7 +1119,7 @@ export class MissionRuntime {
     }
     let end = judgeChase(c, o, s, p, a.chaseT, minds);
     // up on the ironwork or the roof nobody has him from the sidewalk under it (how far off he is is counted flat)
-    if (a.roofs) { const y = this.host.player().y, g = this.host.streetY?.(); if (y !== undefined && g !== undefined) { a.lowT = y > g + 1.8 ? 0 : (a.lowT ?? LOW_S) + dt; if (end === 'caught' && a.lowT < LOW_S) end = null; } } // (nor in the moment she comes down: he had been under her all the while, so whoever fell was "caught" a blink before the ground, unhurt)
+    if (a.roofs) { const y = this.host.player().y, h = this.host.streetY?.(), g = h !== undefined && h < 1e6 ? h : a.roofs[0].b[1] - 4.6; /* (the street's height is known only in the house, and on the ladder she is before it: the first balcony hangs so high over the sidewalk) */ if (y !== undefined) { a.lowT = y > g + 1.8 ? 0 : (a.lowT ?? LOW_S) + dt; if (end === 'caught' && a.lowT < LOW_S) end = null; } } // (nor in the moment she comes down: he had been under her all the while, so whoever fell was "caught" a blink before the ground, unhurt)
     if (over && end === 'done' && a.chaseT < ROOFS_S) end = null; // the way is over the roofs, not in by the door round the corner; if it cannot be climbed, that will do in the end
     // across, and in at the stairhead: he is too heavy for the gap and shouts after her from the other roof (narrative's note). Down the stair and out she is by herself (M8)
     if (a.roofs && (a.hops ?? 0) >= a.roofs.length) end = 'done';
