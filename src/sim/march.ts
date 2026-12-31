@@ -21,7 +21,7 @@ export interface MarchSpec {
   archetype?: string;
   /** a mixed crowd: these in turn, the first `once` of them only one time each (M28: one clergyman, not three) */ mix?: string[]; once?: number;
 }
-interface Marcher { p: Ped; row: number; col: number; jit: number; s: number; l: number; v: number; /** gathering: where to, and when they set off */ tx: number; tz: number; go: number; there: boolean }
+interface Marcher { p: Ped; row: number; col: number; jit: number; s: number; l: number; v: number; /** gathering: where to, and when they set off */ tx: number; tz: number; go: number; there: boolean; /** holds an end of a cloth: stays right on his spot */ cloth?: boolean; /** the way round her he has taken, 1 or -1 */ bow?: number }
 /** ahead of the first row (m), between rows, side by side at the most, how fast they can go */
 const GAP = 3.5, ROW = 1.35, ABREAST_W = 1.05, TOP = 1.65, OWNER = -28, /** the bedsheet of the second row (engine/marchSigns SHEET, m) */ SHEET_W = 2.2;
 const o4 = [0, 0, 0, 0], h01 = (a: number, b: number) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 1, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
@@ -83,13 +83,14 @@ export class March {
     if (yaw === undefined || !Number.isFinite(yaw)) { let mx = 0, mz = 0; for (const m of this.list) { mx += m.p.x - x; mz += m.p.z - z; } yaw = Math.atan2(-mx, -mz); }
     // first the two cloths, each held open between its two, with nobody between it and the middle: a man stood before the bedsheet's HOME for the whole talk (M28)
     const open: { a: number; q: number; half: number }[] = [], placed = new Set<Marcher>(), free = (px: number, pz: number) => !inSolid(S, px, pz) && (roadway(S, px, pz) || kerbside(S, px, pz)), turn = (u: number) => Math.atan2(Math.sin(u), Math.cos(u));
-    for (const [two, w, first] of [[this.list.filter((m) => m.row === 2 && (m.col === 2 || m.col === 4)), SHEET_W, -0.7], [this.list.filter((m) => m.row === 0), SIGNS.banner.sizeM[0], 0.7]] as [Marcher[], number, number][]) {
+    const pl = S.actors.find((q) => q.kind === 'player'), beyond = pl && hyp(x - pl.x, z - pl.z) > 0.5 ? Math.atan2(-(x - pl.x), -(z - pl.z)) : null; // the bedsheet behind her, as whoever comes up to her sees her
+    for (const [two, w, first, to] of [[this.list.filter((m) => m.row === 2 && (m.col === 2 || m.col === 4)), SHEET_W, -0.7, beyond], [this.list.filter((m) => m.row === 0), SIGNS.banner.sizeM[0], 0.7, null]] as [Marcher[], number, number, number | null][]) {
       if (two.length !== 2) continue; let done = false;
-      for (let q = 4; q <= 6.5 && !done; q += 0.5) for (const off of [first, first * 1.4, first * 0.6, first * 1.9, -first, -first * 1.6, 0]) {
+      for (let q = to === null ? 4 : 3.4; q <= 6.5 && !done; q += 0.5) for (const off of [...(to === null ? [] : [to - yaw, to - yaw + 0.3, to - yaw - 0.3, to - yaw + 0.55, to - yaw - 0.55]), first, first * 1.4, first * 0.6, first * 1.9, -first, -first * 1.6, 0]) {
         const a = yaw + off, half = Math.atan((w / 2 + 0.45) / q), dx = -Math.sin(a), dz = -Math.cos(a), at2 = [-1, 1].map((e) => [x + dx * q + dz * e * w / 2, z + dz * q - dx * e * w / 2]);
         if (open.some((o) => Math.abs(turn(o.a - a)) < o.half + half) || !free(x + dx * q, z + dz * q) || at2.some(([px, pz]) => !free(px, pz))) continue;
         if (hyp(two[0].p.x - at2[0][0], two[0].p.z - at2[0][1]) + hyp(two[1].p.x - at2[1][0], two[1].p.z - at2[1][1]) > hyp(two[0].p.x - at2[1][0], two[0].p.z - at2[1][1]) + hyp(two[1].p.x - at2[0][0], two[1].p.z - at2[0][1])) at2.reverse();
-        two.forEach((m, i) => { m.tx = at2[i][0]; m.tz = at2[i][1]; m.go = S.t; m.there = false; placed.add(m); }); open.push({ a, q, half }); done = true; break;
+        two.forEach((m, i) => { m.tx = at2[i][0]; m.tz = at2[i][1]; m.go = S.t; m.there = false; m.cloth = true; m.bow = undefined; placed.add(m); }); open.push({ a, q, half }); done = true; break;
       }
     }
     const spots: [number, number, number][] = []; let k = 0;
@@ -97,7 +98,7 @@ export class March {
       const q = near + ring * 1.0; if (q > far && spots.length >= this.list.length * 0.6 && q > far + 6) break; const span = Math.min(2.6, 1.75 + ring * 0.06), m = Math.floor((2 * span * q) / 1.0);
       for (let i = 0; i <= m; i++, k++) { const a = yaw - span + (2 * span * i) / Math.max(1, m) + (h01(k, 7) - 0.5) * (0.4 / q), d = q + (h01(k, 9) - 0.5) * 0.5, sx = x - Math.sin(a) * d, sz = z - Math.cos(a) * d; if (inSolid(S, sx, sz) || !(roadway(S, sx, sz) || kerbside(S, sx, sz)) || open.some((o) => d < o.q + 0.8 && Math.abs(turn(a - o.a)) < o.half)) continue; spots.push([sx, sz, ring]); }
     }
-    const left = this.list.filter((m) => !placed.has(m)), t = S.t;
+    const left = this.list.filter((m) => !placed.has(m)), t = S.t; for (const m of left) m.cloth = false;
     for (const [sx, sz, ring] of spots) { if (!left.length) break; let b = 0, bd = Infinity; for (let i = 0; i < left.length; i++) { const d = hyp(left[i].p.x - sx, left[i].p.z - sz); if (d < bd) { bd = d; b = i; } } const m = left[b]; left[b] = left[left.length - 1]; left.pop(); m.tx = sx; m.tz = sz; m.go = t + ring * 0.25 + m.jit * 1.5; m.there = false; }
     for (const m of left) { m.tx = m.p.x; m.tz = m.p.z; m.go = t; m.there = true; }
     this.mode = 'gather'; this.cx = x; this.cz = z; S.emit('march', { phase: 'gather', x, z });
@@ -182,21 +183,28 @@ export class March {
   private crowd(dt: number) {
     const S = this.S; for (const m of this.list) {
       const p = m.p; p.px = p.x; p.pz = p.z; p.pyaw = p.yaw; p.lodN = 1; p.lodT = S.t; let x = p.x, z = p.z, v = 0;
-      const dx = m.tx - p.x, dz = m.tz - p.z, d = hyp(dx, dz);
-      if (S.t >= m.go && d > (m.there ? 0.6 : 0.06)) {
-        m.there = false; let fx = dx / d, fz = dz / d; v = Math.min(1.25 + 0.3 * m.jit, 0.35 + d);
+      let dx = m.tx - p.x, dz = m.tz - p.z; const d = hyp(dx, dz);
+      // who carries the cloth and has to get to the other side of her goes round her in a wide bow, on the side where the player is not
+      let bow = false; if (m.cloth && d > 1.5) { const th = Math.atan2(p.x - this.cx, p.z - this.cz), to = Math.atan2(m.tx - this.cx, m.tz - this.cz), un = (u: number) => Math.atan2(Math.sin(u), Math.cos(u)); let rest = un(to - th); if (Math.abs(rest) > 0.5) { if (m.bow === undefined) m.bow = this.bowSide(th, to); if (rest * m.bow < 0) rest += m.bow * 2 * Math.PI; const n = th + m.bow * Math.min(0.5, Math.abs(rest)); dx = this.cx + Math.sin(n) * 4.6 - p.x; dz = this.cz + Math.cos(n) * 4.6 - p.z; bow = true; } }
+      if (S.t >= m.go && d > (m.there ? (m.cloth ? 0.12 : 0.6) : 0.06)) {
+        m.there = false; const dn = hyp(dx, dz) || 1; let fx = dx / dn, fz = dz / dn; v = Math.min(1.25 + 0.3 * m.jit, 0.35 + d);
         // round whoever stands in the middle, not past their nose
-        const ox = this.cx - p.x, oz = this.cz - p.z, al = ox * fx + oz * fz, si = ox * -fz + oz * fx; if (al > 0 && al < d && al < 6 && Math.abs(si) < 2.5) { const k = si > 0 ? -1 : 1, w = 1 - Math.max(0, al - 3) / 3; fx += -fz * k * w * 1.4; fz += dx / d * k * w * 1.4; const L = hyp(fx, fz) || 1; fx /= L; fz /= L; }
+        const ox = this.cx - p.x, oz = this.cz - p.z, al = ox * fx + oz * fz, si = ox * -fz + oz * fx; if (!bow && al > 0 && al < d && al < 6 && Math.abs(si) < 2.5) { const k = si > 0 ? -1 : 1, w = 1 - Math.max(0, al - 3) / 3; fx += -fz * k * w * 1.4; fz += dx / dn * k * w * 1.4; const L = hyp(fx, fz) || 1; fx /= L; fz /= L; }
         // and round each other
         S.pGrid.query(p.x, p.z, 1, (i) => { const q = S.peds[i]; if (!q || q === p || !q.alive) return; const qx = p.x - q.x, qz = p.z - q.z, qd = hyp(qx, qz); if (qd > 0.02 && qd < 0.75) { const f = (0.75 - qd) * 1.6; fx += (qx / qd) * f; fz += (qz / qd) * f; } });
         const L = Math.min(1, hyp(fx, fz)); x += fx * v * dt; z += fz * v * dt; v *= L; if (L > 0.3) this.turn(p, Math.atan2(-fx, -fz), dt);
       } else { m.there = true; this.turn(p, Math.atan2(-(this.cx - p.x), -(this.cz - p.z)) + Math.sin(S.t * 0.09 * (1 + m.jit) + m.col) * 0.12, dt); }
-      const [gx, gz] = this.giveWay(p, x, z); p.v = Math.min(v || hyp(gx - p.x, gz - p.z) / dt, 1.9); p.x = gx; p.z = gz; const road = roadway(S, gx, gz); p.onRoad = road; p.y = road ? 0 : 0.15;
+      const [gx, gz] = this.giveWay(p, x, z, 1.15); p.v = Math.min(v || hyp(gx - p.x, gz - p.z) / dt, 1.9); p.x = gx; p.z = gz; const road = roadway(S, gx, gz); p.onRoad = road; p.y = road ? 0 : 0.15;
     }
   }
+  /** which way round the middle from one bearing to the other: not past the player, nor through a wall; else the shorter */
+  private bowSide(th: number, to: number): number {
+    const pl = this.S.actors.find((q) => q.kind === 'player'), cost = (k: number) => { let way = (to - th) * k; way -= Math.floor(way / (2 * Math.PI)) * 2 * Math.PI; let c = way; for (let u = 0; u < way; u += 0.25) { const x = this.cx + Math.sin(th + k * u) * 4.6, z = this.cz + Math.cos(th + k * u) * 4.6; if (inSolid(this.S, x, z)) c += 4; if (pl && hyp(pl.x - x, pl.z - z) < 1.8) c += 4; } return c; };
+    return cost(1) <= cost(-1) ? 1 : -1;
+  }
   /** a step aside for the player and whoever walks with them */
-  private giveWay(p: Ped, x: number, z: number): [number, number] {
-    for (const a of this.S.actors) { if (a.kind !== 'player') continue; const dx = x - a.x, dz = z - a.z, d = hyp(dx, dz), r = a.radius + 0.55; if (d < r) { const k = r / (d || 1); x = a.x + (d ? dx : 1) * k; z = a.z + (d ? dz : 0) * k; } }
+  private giveWay(p: Ped, x: number, z: number, room = 0.55 /* when they listen: more, nobody at his shoulder while he talks */): [number, number] {
+    for (const a of this.S.actors) { if (a.kind !== 'player') continue; const dx = x - a.x, dz = z - a.z, d = hyp(dx, dz), r = a.radius + room; if (d < r) { const k = r / (d || 1); x = a.x + (d ? dx : 1) * k; z = a.z + (d ? dz : 0) * k; } }
     const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); return d > 0.07 ? [p.x + (dx / d) * 0.07, p.z + (dz / d) * 0.07] : [x, z];
   }
   private turn(p: Ped, to: number, dt: number) { const d = Math.atan2(Math.sin(to - p.yaw), Math.cos(to - p.yaw)); p.yaw += Math.max(-2.6 * dt, Math.min(2.6 * dt, d * Math.min(1, dt * 5))); }

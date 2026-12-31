@@ -1263,8 +1263,13 @@ export class Gameplay {
   /** Clear the objective. Fighters still standing (not down, not surrendered) leave the scene. */
   /** the weapon the step put in his hand, and what he had there before */
   private drew: { now: string; was: string } | null = null;
+  /** those of the fights that are over who still live: beaten, or on their knees */
+  private beaten: string[] = [];
+  /** the story is somebody else's now, and the picture is black: they are gone (two of Prentiss's men still crouched in Herald Square among the marchers, M28) */
+  sweepBeaten() { for (const id of this.beaten) { const h = this.healthSys.state(id); if (!h || h.dead || this.combatObj?.ids.includes(id)) continue; this.ai.remove(id); this.melee.remove(id); this.healthSys.remove(id); this.actors.delete(id); } this.beaten = []; }
   endCombatObjective() {
     const C = this.combatObj; if (!C) return;
+    this.beaten.push(...C.ids);
     // what was drawn for him is put away for him: Teddy walked on with the revolver out, everybody on the street reported it, and the police never let go
     // (mission play: M26, after the firebug's crew)
     if (this.drew && this.pc.weapon === this.drew.now) { this.setAiming(false); this.setFiring(false); this.equip(this.drew.was); } this.drew = null;

@@ -34,17 +34,17 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
       closing = 0; led = wish.lead;
       const w = wish.route.join('|'), all = wish.route.map((r) => d.place(r)).filter((q): q is P => !!q);
       // a column that has gathered does not form up again by itself: the next way, or the same one tried again, is a new one. And one that is still far off when it is to stand round her is brought there
-      const late = !!wish.gather && gathered !== key && !!head() && all.length > 1 && dist(head()!, all[all.length - 1]) > 45;
+      const late = !!wish.gather && !wish.walk && !gathered && !!head() && all.length > 1 && dist(head()!, all[all.length - 1]) > 45;
       if (way && (w !== way || !m.running || m.size === 0 /* (he went too far from them) */ || (gathered && !wish.gather) || late)) off();
       if (!way) {
         if (tryAt > 0) return; tryAt = 1; let at = all; if (at.length < 2) return; const T = along(at, d.player());
-        if (wish.gather) at = rest(at, T.total - 14); // from a saved game or after Retry: they come the last few steps, not the whole way
+        if (wish.gather && !wish.walk) at = rest(at, T.total - 14); // from a saved game or after Retry: they come the last few steps, not the whole way
         // (the lead is being switched: the player is still the one before, at 34th and Seventh, and the column began past Nick)
         else if (wish.ahead && T.off > 45) { tryAt = 0; return; }
         else if (wish.ahead) at = rest(at, Math.max(0, Math.min(T.total - 14, T.s - wish.ahead)));
         if (!m.begin({ route: at, ...(wish.mix ? { mix: wish.mix, once: wish.once ?? 0 } : {}) })) return; way = w;
       }
-      if (wish.gather) { const q = d.who(wish.gather); /* (she is put on the sidewalk a moment later than the step begins, and not where its place is) */ if (q && (gathered !== key || !round || dist(q, round) > 3)) { gathered = key; round = { x: q.x, z: q.z }; m.gather(q.x, q.z, wish.r ?? 12); } return; }
+      if (wish.gather && !(wish.walk && !d.who(wish.gather)) /* (on the way to her, and she is not there yet: they walk on) */) { const key = `at ${wish.gather}`, q = d.who(wish.gather); /* (she is put on the sidewalk a moment later than the step begins, and not where its place is) */ if (q && (gathered !== key || !round || dist(q, round) > 3)) { gathered = key; round = { x: q.x, z: q.z }; m.gather(q.x, q.z, wish.r ?? 12); } return; }
       if (wish.lead) { const q = d.who(wish.lead); if (q) m.lead(q.x, q.z); return; }
       if (wish.meet && !met) { const h = head(), T = along(all, d.player()); if (h && T.s - along(all, h).s > BEFORE && T.total - T.s < SEEN) { met = true; const e = rest(all, T.total - STOP_SHORT)[0]; m.lead(e.x, e.z); } }
       m.walk(met ? 0 : wish.walk ?? 0);

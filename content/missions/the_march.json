@@ -236,6 +236,8 @@
           "Broadway & W 34th St"
         ],
         "ahead": 26,
+        "gather": "char.odessa_pruitt",
+        "r": 12,
         "meet": true,
         "mix": [
           "npc.parish_priest",
