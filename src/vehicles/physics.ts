@@ -243,6 +243,12 @@ export class VehiclePhysics {
     const arF = [ar(0, 1), -ar(0, 1)], arR = this.wheels.length > 3 ? [ar(2, 3), -ar(2, 3)] : [0, 0];
 
     const mEff = p.mass / this.wheels.length;
+    // standing on its brakes a car stays on its spot. A brake alone only slows it: the springs push along the car's own
+    // tilted up, and against that steady push it crept about a meter a minute.
+    const held = (drive < 0.02 || !mods.engineOn) && (this.input.handbrake || brake >= 0.02) && Math.hypot(_v.x, _v.z) < (this.stood ? 0.6 : 0.12);
+    if (!held) this.stood = null;
+    else if (!this.stood || Math.hypot(t.x - this.stood.x, t.z - this.stood.z) > 0.08) this.stood = { x: t.x, z: t.z }; // (shoved off it: the new spot)
+    const back = this.stood ? _o.set(t.x - this.stood.x, 0, t.z - this.stood.z).multiplyScalar(6).clone() : null; // the speed that takes it back, reversed
     this.wheels.forEach((w, i) => {
       w.slip = 0; w.locked = false; w.spinning = false;
       if (!w.contact) { w.load = 0; w.omega *= 0.995; if (this.input.handbrake && !w.front) w.omega = 0; w.spin += w.omega * dt; return; }
@@ -265,7 +271,7 @@ export class VehiclePhysics {
       w.point.copy(_cp);
       const pv = body.velocityAtPoint(vec(_cp));
       _bf.set(pv.x, pv.y, pv.z);
-      const vLong = _bf.dot(_f), vLat = _bf.dot(_s);
+      const vLong = _bf.dot(_f), vLat = _bf.dot(_s), oLong = back ? back.dot(_f) : 0, oLat = back ? back.dot(_s) : 0;
       const Fz = w.load;
       const grip = mods.mu * (w.flat ? 0.5 : 1);
       const limit = p.muPeak * grip * Fz, slide = p.muSlide * grip * Fz;
@@ -290,7 +296,7 @@ export class VehiclePhysics {
         // brakes: below ~1 m/s act as a hold that cannot reverse the car
         let fBrake = 0;
         if (fBrakeMax > 0 || hand) {
-          const hold = THREE.MathUtils.clamp(-vLong * mEff / dt, -(fBrakeMax || slide), fBrakeMax || slide);
+          const hold = THREE.MathUtils.clamp(-(vLong + oLong) * mEff / dt, -(fBrakeMax || slide), fBrakeMax || slide);
           fBrake = Math.abs(vLong) < 1 ? hold : -Math.sign(vLong) * fBrakeMax;
         }
         const roll = -Math.sign(vLong) * Math.min(Math.abs(vLong) * 40, (w.flat ? 0.035 : 0.013) * Fz);
@@ -299,7 +305,7 @@ export class VehiclePhysics {
         const alpha = Math.atan2(vLat, Math.max(Math.abs(vLong), 0.6));
         let fy = p.muPeak * grip * Fz * Math.sin(p.tyreC * Math.atan(p.tyreB * Math.abs(alpha)));
         fy = Math.min(fy, Math.abs(vLat) * mEff / dt);
-        Fy = -Math.sign(vLat) * fy;
+        Fy = back ? THREE.MathUtils.clamp(-(vLat + oLat) * mEff / dt, -slide, slide) : -Math.sign(vLat) * fy;
         const tot = Math.hypot(Fx, Fy);
         if (tot > limit) {
           const sc = slide / tot;
@@ -330,6 +336,8 @@ export class VehiclePhysics {
     // velocity as this step hands it to the solver (see sampleContacts' trimesh fallback)
     const ve = body.linvel(); this.vEnd.set(ve.x, ve.y, ve.z); this.vEndOk = true;
   }
+  /** Where a car standing on its brakes stands; null while it rolls. */
+  private stood: { x: number; z: number } | null = null;
   private vEnd = new THREE.Vector3(); private vEndOk = false;
 
   /** Total contact impulse on the chassis from the last world.step(), with its strongest point. Contacts with
