@@ -21,14 +21,14 @@
   "shade": "middle",
   "crown": "plain parapet",
   "crownColor": null,
-  "heads": "arch",
+  "heads": null,
   "fireEscape": true,
   "stoop": null,
   "airConditioners": null,
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "tenthAvenue: Large plain factory block in tan-brown brick, many single windows in close even bays, flat stone lintels on the face with the fire escape, segment-arched windows on the face beside it, small iron anchor plates between floors, no heavy cornice. A set-back top part shows at the far end. One fire escape up the middle of the long face. west45th: Same brick and window rhythm; fenced planting in front in the 1980s.",
   "newestPicture": 1983,
@@ -42,10 +42,12 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "heads": "D"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "apartment house, no shops: windows and a hedge with an iron fence on both streets; about 12 windows on W 45th with the fire escape in the middle of that side, 7 on Tenth"
  },
  "3": {
   "ids": [
@@ -577,12 +579,12 @@
   "crownColor": "dark",
   "heads": "hood",
   "fireEscape": true,
-  "stoop": null,
+  "stoop": true,
   "airConditioners": null,
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west45th: Tan brick striped with pale stone bands, four bays, dark cornice with a raised triangular pediment, fire escape on the right bays, door under a pointed pediment.",
   "newestPicture": 1983,
@@ -596,10 +598,11 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "pointed gable in the cornice; door under a small pointed roof, up a few steps"
  },
  "23": {
   "ids": [
@@ -768,7 +771,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west45th: Wide apartment house of dark brown brick, six or more bays of paired sash, plain parapet without cornice, one fire escape in the middle, white classical door surround with columns at the ground floor.",
   "newestPicture": 1983,
@@ -782,10 +785,11 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "two doors side by side in one white frame"
  },
  "29": {
   "ids": [
@@ -1088,7 +1092,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "plain parapet",
-  "crownColor": null,
+  "crownColor": "tan",
   "heads": "hood",
   "fireEscape": true,
   "stoop": null,
@@ -1110,7 +1114,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1142,7 +1147,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west46th: Plain tan brick front without ornament or cornice, four bays of squarish windows, fire escape up the two middle bays, central dark door with a window each side.",
   "newestPicture": 1983,
@@ -1156,10 +1161,11 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "wide dark door in the middle, one wide window at each side"
  },
  "39": {
   "ids": [
@@ -1180,7 +1186,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "hood",
   "fireEscape": null,
   "stoop": null,
@@ -1188,7 +1194,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west46th: Brown brick with dark window hoods, three bays, bracketed cornice, grey rusticated stone ground floor with a columned porch at the right.",
   "newestPicture": 1983,
@@ -1202,10 +1208,12 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "pale gray ground floor in blocks, two tall windows, door at the west side under a white porch on columns"
  },
  "40": {
   "ids": [
@@ -1328,7 +1336,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west46th: Red brick, four bays, dark cornice, long iron fire escape balconies across the upper floors, grey-painted ground floor with a small central door.",
   "newestPicture": 1983,
@@ -1342,10 +1350,11 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "ground floor painted gray: door in the middle, two windows at each side; fire balcony over the whole width"
  },
  "43": {
   "ids": [
@@ -1376,7 +1385,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west46th: Deeper red brick, three bays, dark bracketed cornice, fire escape balconies, grey-painted ground floor with a dark doorway and an arched opening at the right.",
   "newestPicture": 1983,
@@ -1390,10 +1399,11 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "ground floor painted gray, a wide dark door left of the middle, one window at each side; fire balcony over the whole width"
  },
  "44": {
   "ids": [
@@ -1469,7 +1479,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west46th: Two matching light brick houses with pale lintels and a bracketed cornice; the left one has tall ground-floor windows and no fire escape in front, the right one a fire escape and a stair balcony at the second floor.",
   "newestPicture": 1983,
@@ -1483,10 +1493,11 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "high cellar floor behind a railing, tall windows on the first floor"
  },
  "47": {
   "ids": [
@@ -1515,7 +1526,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west46th: Dark red brick with white lintels, four bays, pale patterned parapet cornice, fire escape on the left middle bays, very dark ground floor with two lamps.",
   "newestPicture": 1983,
@@ -1529,10 +1540,11 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "dark front with two round white lamps over the door: probably a bar or restaurant in the 1980s"
  },
  "48": {
   "ids": [
@@ -1561,7 +1573,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west46th: Front painted white with dark projecting hoods and sills, about five bays, dark bracketed cornice, fire escape over two bays, brown wooden ground-floor front at the right.",
   "newestPicture": 1983,
@@ -1575,7 +1587,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1607,7 +1619,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west46th: White-painted front with dark hoods like 426, dark bracketed cornice, fire escape on the right-hand bays, plain white ground floor with a central dark door and four windows.",
   "newestPicture": 1983,
@@ -1621,7 +1633,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1833,7 +1845,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "hood",
   "fireEscape": true,
   "stoop": null,
@@ -1841,7 +1853,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west46th: Grey-tan brick with dark flat hoods, four bays, bracketed cornice, fire escape on the second and third bays, dark ground floor with round-arched openings.",
   "newestPicture": 1983,
@@ -1855,7 +1867,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"

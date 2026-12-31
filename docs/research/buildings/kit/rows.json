@@ -9061,12 +9061,11 @@
 "bays": 7,
 "fire": "one",
 "crown": "parapet",
-"heads": "arched",
-"shop": true,
 "window": "single",
 "windowSome": [
 "arched"
 ],
+"ground": "house door",
 "height": 24.7,
 "color": "tan",
 "shade": "middle",
@@ -9078,12 +9077,13 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C",
+"heads": "D"
 },
 "record": "1055/1",
 "words": "tenthAvenue: Large plain factory block in tan-brown brick, many single windows in close even bays, flat stone lintels on the face with the fire escape, segment-arched windows on the face beside it, small iron anchor plates between floors, no heavy cornice. A set-back top part shows at the far end. One fire escape up the middle of the long face. west45th: Same brick and window rhythm; fenced planting in front in the 1980s.",
 "blank": [
-"ground"
+"heads"
 ]
 },
 {
@@ -9426,11 +9426,13 @@
 "wall": "tan",
 "conf": "C",
 "bays": 4,
+"stoop": true,
 "fire": "one",
 "crown": "bracket",
 "trim": "dark",
 "heads": "hood",
 "window": "single",
+"ground": "house door",
 "height": 17.5,
 "color": "tan",
 "shade": "middle",
@@ -9441,13 +9443,10 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "1055/22",
-"words": "west45th: Tan brick striped with pale stone bands, four bays, dark cornice with a raised triangular pediment, fire escape on the right bays, door under a pointed pediment.",
-"blank": [
-"ground"
-]
+"words": "west45th: Tan brick striped with pale stone bands, four bays, dark cornice with a raised triangular pediment, fire escape on the right bays, door under a pointed pediment."
 },
 {
 "id": 413,
@@ -9497,6 +9496,7 @@
 "fire": "one",
 "crown": "parapet",
 "window": "single",
+"ground": "house door",
 "height": 19.3,
 "color": "tan",
 "shade": "middle",
@@ -9507,13 +9507,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "1055/28",
 "words": "west45th: Wide apartment house of dark brown brick, six or more bays of paired sash, plain parapet without cornice, one fire escape in the middle, white classical door surround with columns at the ground floor.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -9724,6 +9723,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "parapet",
+"trim": "tan",
 "heads": "hood",
 "shop": true,
 "window": "single",
@@ -9741,7 +9741,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "1055/37",
 "words": "west46th: Dark red-brown brick, four bays, windows under pale arched hoods and bands, plain brick parapet, fire escape down the middle right. Dark shop-like ground floor with a white door frame."
@@ -9760,6 +9761,7 @@
 "fire": "one",
 "crown": "parapet",
 "window": "single",
+"ground": "house door",
 "height": 18.7,
 "color": "cream",
 "shade": "light",
@@ -9770,13 +9772,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "1055/38",
 "words": "west46th: Plain tan brick front without ornament or cornice, four bays of squarish windows, fire escape up the two middle bays, central dark door with a window each side.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -9791,8 +9792,10 @@
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
+"trim": "dark",
 "heads": "hood",
 "window": "single",
+"ground": "house door",
 "height": 18.7,
 "color": "brown",
 "shade": "dark",
@@ -9803,14 +9806,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C",
+"crownColor": "C"
 },
 "record": "1055/39",
-"words": "west46th: Brown brick with dark window hoods, three bays, bracketed cornice, grey rusticated stone ground floor with a columned porch at the right.",
-"blank": [
-"trim",
-"ground"
-]
+"words": "west46th: Brown brick with dark window hoods, three bays, bracketed cornice, grey rusticated stone ground floor with a columned porch at the right."
 },
 {
 "id": 770,
@@ -9898,6 +9898,7 @@
 "crown": "bracket",
 "trim": "dark",
 "window": "single",
+"ground": "house door",
 "height": 15.5,
 "color": "red-brown",
 "shade": "dark",
@@ -9908,13 +9909,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "1055/42",
 "words": "west46th: Red brick, four bays, dark cornice, long iron fire escape balconies across the upper floors, grey-painted ground floor with a small central door.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -9935,6 +9935,7 @@
 "windowSome": [
 "arched"
 ],
+"ground": "house door",
 "height": 15.5,
 "color": "red-brown",
 "shade": "dark",
@@ -9945,13 +9946,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "1055/43",
 "words": "west46th: Deeper red brick, three bays, dark bracketed cornice, fire escape balconies, grey-painted ground floor with a dark doorway and an arched opening at the right.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -10004,6 +10004,7 @@
 "crown": "bracket",
 "heads": "lintel",
 "window": "single",
+"ground": "house door",
 "color": "red-brown",
 "shade": "dark",
 "material": "brick",
@@ -10013,13 +10014,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "1055/45",
 "words": "west46th: Two matching light brick houses with pale lintels and a bracketed cornice; the left one has tall ground-floor windows and no fire escape in front, the right one a fire escape and a stair balcony at the second floor.",
 "blank": [
-"trim",
-"ground"
+"trim"
 ]
 },
 {
@@ -10037,7 +10037,9 @@
 "crown": "bracket",
 "trim": "pale",
 "heads": "lintel",
+"shop": true,
 "window": "single",
+"ground": "shops",
 "height": 15.1,
 "color": "red-brown",
 "shade": "dark",
@@ -10048,13 +10050,10 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "1055/47",
-"words": "west46th: Dark red brick with white lintels, four bays, pale patterned parapet cornice, fire escape on the left middle bays, very dark ground floor with two lamps.",
-"blank": [
-"ground"
-]
+"words": "west46th: Dark red brick with white lintels, four bays, pale patterned parapet cornice, fire escape on the left middle bays, very dark ground floor with two lamps."
 },
 {
 "id": 2975,
@@ -10072,6 +10071,7 @@
 "trim": "dark",
 "heads": "hood",
 "window": "single",
+"ground": "house door",
 "height": 14.5,
 "color": "white",
 "shade": "light",
@@ -10082,13 +10082,10 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "1055/48",
-"words": "west46th: Front painted white with dark projecting hoods and sills, about five bays, dark bracketed cornice, fire escape over two bays, brown wooden ground-floor front at the right.",
-"blank": [
-"ground"
-]
+"words": "west46th: Front painted white with dark projecting hoods and sills, about five bays, dark bracketed cornice, fire escape over two bays, brown wooden ground-floor front at the right."
 },
 {
 "id": 1171,
@@ -10106,6 +10103,7 @@
 "trim": "dark",
 "heads": "hood",
 "window": "single",
+"ground": "house door",
 "height": 14.5,
 "color": "white",
 "shade": "light",
@@ -10116,13 +10114,10 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "1055/49",
-"words": "west46th: White-painted front with dark hoods like 426, dark bracketed cornice, fire escape on the right-hand bays, plain white ground floor with a central dark door and four windows.",
-"blank": [
-"ground"
-]
+"words": "west46th: White-painted front with dark hoods like 426, dark bracketed cornice, fire escape on the right-hand bays, plain white ground floor with a central dark door and four windows."
 },
 {
 "id": 1116,
@@ -10275,11 +10270,13 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "hood",
 "window": "single",
 "windowSome": [
 "arched"
 ],
+"ground": "house door",
 "height": 17.1,
 "color": "tan",
 "shade": "middle",
@@ -10290,14 +10287,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C",
+"crownColor": "C"
 },
 "record": "1055/58",
-"words": "west46th: Grey-tan brick with dark flat hoods, four bays, bracketed cornice, fire escape on the second and third bays, dark ground floor with round-arched openings.",
-"blank": [
-"trim",
-"ground"
-]
+"words": "west46th: Grey-tan brick with dark flat hoods, four bays, bracketed cornice, fire escape on the second and third bays, dark ground floor with round-arched openings."
 },
 {
 "id": 1106,
@@ -27014,7 +27008,6 @@
 "stoop": true,
 "crown": "bracket",
 "heads": "lintel",
-"shop": true,
 "window": "paired",
 "windowSome": [
 "arched"
