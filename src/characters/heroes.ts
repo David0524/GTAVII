@@ -7,7 +7,7 @@
  * ring, camera bag) are noted for the gameplay/prop pass; garments and colours are here.
  */
 import { generateAppearance, type Appearance } from './body/appearance';
-import { generateOutfit, type Fabric, type Outfit } from './wardrobe/outfit';
+import { generateOutfit, offSkin, type Fabric, type Outfit } from './wardrobe/outfit';
 import { CLOTH, LEATHER } from './wardrobe/palette';
 import type { CharacterBuild } from './Character';
 import { skinAlbedo } from './face/skinTone';
@@ -140,6 +140,9 @@ function nick(): CharacterBuild {
   return { appearance, outfit: act2(), wardrobeSets: { act1: act2, act2, act3, act3_closing: act3Closing, epilogue, default: act2 } };
 }
 
+/** nobody in cloth of their own skin's colour (crowd's measure): on Low, without a weave, they would seem undressed */
+const clothed = (f: () => CharacterBuild) => (): CharacterBuild => { const b = f(), skin = b.appearance.skin.tone, sets = b.wardrobeSets; offSkin(b.outfit, skin); if (sets) for (const k of Object.keys(sets)) { const g = sets[k]; sets[k] = (seed: number) => offSkin(g(seed), skin); } return b; };
+const T = clothed(teddy), D = clothed(delphine), N = clothed(nick);
 export const HEROES: Record<string, () => CharacterBuild> = {
-  'char.teddy_arce': teddy, teddy, 'char.delphine_moore': delphine, delphine, 'char.nick_varelas': nick, nick,
+  'char.teddy_arce': T, teddy: T, 'char.delphine_moore': D, delphine: D, 'char.nick_varelas': N, nick: N,
 };

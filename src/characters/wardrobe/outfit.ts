@@ -262,11 +262,13 @@ export const UPPER_OFF_SKIN = 20, LOWER_OFF_SKIN = 17;
 const OVER = ['#5d6a75', '#75746f', '#55563a', '#8d9196', '#66625c'], SHIRTS = ['#dedad0', '#a9bccd', '#7f93a8', '#5d6a75', '#7c8f78', '#4a6186'], UNDER = ['#283148', '#3b3b3e', '#75746f', '#55563a', '#44597a', '#5d6a75'];
 const labOff = (a: string, b: string) => { const p = hexToLab(a), q = hexToLab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
 /** clothes somebody wrote down, and uniforms, keep their colour's name: it goes darker or lighter, whichever is nearer, until it is off the skin */
-function shadedOff(o: Outfit, seed: number): Outfit {
-  const skin = generateAppearance((seed ^ 0x5bd1e995) >>> 0).skin.tone;
+function shadedOff(o: Outfit, seed: number): Outfit { return offSkin(o, generateAppearance((seed ^ 0x5bd1e995) >>> 0).skin.tone); }
+/** the same against a given skin: the written cast's (cast.ts, heroes.ts). A suit stays one cloth */
+export function offSkin(o: Outfit, skin: string): Outfit {
+  const suit = !!o.outer && o.outer.fabric.color === o.bottom.fabric.color;
   const off = (c: string, least: number) => { if (labOff(c, skin) >= least) return c; const [L, a, b] = hexToLab(c); for (let d = 2; d < 60; d += 2) for (const e of L < hexToLab(skin)[0] ? [-1, 1] : [1, -1]) { const l = L + d * e; if (l < 8 || l > 92) continue; const n = labToHex(l, a, b); if (labOff(n, skin) >= least) return n; } return c; };
   const put = (f: Fabric, least: number): Fabric => { const c = off(f.color, least); return c === f.color ? f : { ...f, color: c }; };
-  if (o.outer) o.outer = { ...o.outer, fabric: put(o.outer.fabric, UPPER_OFF_SKIN) }; o.top = { ...o.top, fabric: put(o.top.fabric, o.outer ? LOWER_OFF_SKIN : UPPER_OFF_SKIN) }; o.bottom = { ...o.bottom, fabric: put(o.bottom.fabric, o.dress ? UPPER_OFF_SKIN : LOWER_OFF_SKIN) }; o.shoes = { ...o.shoes, color: off(o.shoes.color, 18) };
+  if (o.outer) o.outer = { ...o.outer, fabric: put(o.outer.fabric, UPPER_OFF_SKIN) }; o.top = { ...o.top, fabric: put(o.top.fabric, o.outer ? LOWER_OFF_SKIN : UPPER_OFF_SKIN) }; o.bottom = { ...o.bottom, fabric: put(o.bottom.fabric, o.dress || suit ? UPPER_OFF_SKIN : LOWER_OFF_SKIN) }; o.shoes = { ...o.shoes, color: off(o.shoes.color, 18) };
   return o;
 }
 function dressed(o: Outfit, seed: number) {
