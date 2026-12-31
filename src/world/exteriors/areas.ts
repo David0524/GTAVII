@@ -22,7 +22,10 @@ import * as tenderloin from './tenderloin';
 import * as fifth from './fifth';
 
 // ---- Sixth Avenue and west of it, W 21st to W 27th (exteriors 7)
-// import * as chelsea from './chelsea';
+import * as chelsea from './chelsea';
+
+// ---- side streets from research's table, any block (exteriors 1; the areas' owners roll it out)
+import * as side from './side';
 
 interface Area { AREA_BUILDINGS: Record<string, BuildingSpec>; AREA_GROUPS: Record<string, string[]> }
 const AREAS: Area[] = [
@@ -42,7 +45,10 @@ const AREAS: Area[] = [
   fifth,
 
   // ---- Sixth Avenue and west of it, W 21st to W 27th (exteriors 7)
-  // chelsea,
+  chelsea,
+
+  // ---- side streets from the table
+  side,
 
 ];
 

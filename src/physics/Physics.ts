@@ -65,6 +65,10 @@ export function compactPieces(pos: ArrayLike<number>, idx: ArrayLike<number>, ox
   return out;
 }
 
+/** a box that never moves: center, half sizes, turn about y, then tilt about its own x (a ramp) */
+export interface FixedBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch?: number }
+const turned = (yaw: number, pitch: number) => { const cy = Math.cos(yaw / 2), sy = Math.sin(yaw / 2), cp = Math.cos(pitch / 2), sp = Math.sin(pitch / 2); return { w: cy * cp, x: cy * sp, y: sy * cp, z: -sy * sp }; }; // yaw(about y) * pitch(about x)
+
 export class Physics {
   static async create(): Promise<Physics> { await RAPIER.init(); return new Physics(); }
 
@@ -87,20 +91,24 @@ export class Physics {
   private constructor() { this.world.timestep = this.step; }
 
   // ---- street posts (vehicles request 18): fixed thin cylinders, streamed in 100 m cells with the chunk radius
-  private postCells = new Map<string, { posts: { x: number; y: number; z: number; r: number; h: number }[]; colliders: RAPIER.Collider[] | null; cx: number; cz: number }>();
+  private postCells = new Map<string, { posts: { x: number; y: number; z: number; r: number; h: number }[]; boxes: FixedBox[]; colliders: RAPIER.Collider[] | null; cx: number; cz: number }>();
   /** Register solid posts (lamp poles, sign posts): radius r, height h from the base y. Colliders exist near the focus only. */
   addPosts(posts: { x: number; y: number; z: number; r: number; h: number }[]) {
-    for (const p of posts) {
-      const cx = Math.floor(p.x / 100), cz = Math.floor(p.z / 100), k = `${cx},${cz}`;
-      let c = this.postCells.get(k); if (!c) this.postCells.set(k, c = { posts: [], colliders: null, cx: (cx + 0.5) * 100, cz: (cz + 0.5) * 100 });
-      c.posts.push(p);
-    }
+    for (const p of posts) this.cellAt(p.x, p.z).posts.push(p);
+  }
+  /** Register solid boxes (house stoops). Streamed in the same cells as the posts. */
+  addFixedBoxes(boxes: FixedBox[]) { for (const b of boxes) this.cellAt(b.x, b.z).boxes.push(b); }
+  private cellAt(x: number, z: number) {
+    const cx = Math.floor(x / 100), cz = Math.floor(z / 100), k = `${cx},${cz}`;
+    let c = this.postCells.get(k); if (!c) this.postCells.set(k, c = { posts: [], boxes: [], colliders: null, cx: (cx + 0.5) * 100, cz: (cz + 0.5) * 100 });
+    return c;
   }
   private syncPosts(x: number, z: number) {
     for (const c of this.postCells.values()) {
       const d = Math.hypot(Math.max(Math.abs(x - c.cx) - 50, 0), Math.max(Math.abs(z - c.cz) - 50, 0));
       if (d <= this.radius && !c.colliders) {
         c.colliders = c.posts.map((p) => this.world.createCollider(RAPIER.ColliderDesc.cylinder(p.h / 2, p.r).setTranslation(p.x, p.y + p.h / 2, p.z).setFriction(0.6).setCollisionGroups(GROUPS.world)));
+        for (const b of c.boxes) c.colliders.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation(turned(b.yaw, b.pitch ?? 0)).setFriction(0.8).setCollisionGroups(GROUPS.world)));
       } else if (d > this.radius + 120 && c.colliders) { this.drop(c.colliders); c.colliders = null; }
     }
   }
@@ -108,10 +116,7 @@ export class Physics {
   /** Permanent fixed boxes (the BMT stair wells: a handful city-wide, so they are not streamed). */
   addStatic(boxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }[]) {
     for (const b of boxes) {
-      const cy = Math.cos(b.yaw / 2), sy = Math.sin(b.yaw / 2), cp = Math.cos(b.pitch / 2), sp = Math.sin(b.pitch / 2);
-      // q = yaw(about y) * pitch(about x)
-      const rot = { w: cy * cp, x: cy * sp, y: sy * cp, z: -sy * sp };
-      this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation(rot).setFriction(0.8).setCollisionGroups(GROUPS.world));
+      this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation(turned(b.yaw, b.pitch)).setFriction(0.8).setCollisionGroups(GROUPS.world));
     }
   }
 
