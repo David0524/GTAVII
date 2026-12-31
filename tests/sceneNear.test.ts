@@ -190,3 +190,11 @@ test('a scene on the street does not begin from inside the house beside it; one 
   const room = make(undefined, 'interior.r', null); await room.run(6); assert.equal(room.w.said, 0, 'nobody there yet'); room.w.at = { x: 1, y: 0, z: 0 }; await room.run(2); assert.equal(room.w.said, 1);
   const never = make(undefined, 'interior.r', null); await never.run(20); assert.equal(never.w.said, 1, 'never stuck');
 });
+
+test('a bargain face to face: he gets out of the car for it (M15, the ice man), and is told so', async () => {
+  const p = { x: 0, z: 0, lead: 'char.nick_varelas', inCar: true, interior: null }, d3 = { ...def, objectives: [def.objectives[0], { ...def.objectives[1], text: 'Buy every block of ice', onFoot: true }, def.objectives[2]] } as unknown as MissionDef, hud: string[] = []; let said = 0;
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-07-19' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective: (h: { text: string } | null) => { if (h) hud.push(h.text); }, notify() {}, discover() {}, addMoney() {}, missionEnd() {},
+    loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.augie', text: 'Hold on.' }] }), say: async () => { said++; }, stage: () => () => {}, staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.augie' }] }), stagedAt: () => ({ x: 5, y: 0, z: 0 }), nameOf: () => 'the ice man' } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d3]]), [], new Map()); rt.begin(d3); const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
+  await run(90); assert.equal(said, 0); assert.equal(hud.at(-1), 'Get out and buy every block of ice'); p.inCar = false; p.x = 3; await run(2); assert.equal(said, 1);
+});

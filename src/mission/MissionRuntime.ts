@@ -78,6 +78,7 @@ export interface Objective { /** what goes through his head on the way, by the s
   /** dialogue: speakers on a telephone or a radio (never brought), and where the others sit */
   /** the card's words when whom he protects goes down: 'Mrs. Pruitt got hurt' */ hurtText?: string;
   /** how hard this fight is, where the mission's number would make it harder or easier than it is meant (M28: fists against crowbars, and somebody to protect) */ level?: 'easy' | 'normal' | 'hard';
+  /** a talk he gets out of the car for */ onFoot?: boolean;
   /** the march up Broadway in this step (engine/marchGlue.ts) */ march?: import('../engine/marchGlue').MarchWish;
   offstage?: string[]; seats?: Record<string, string>; /** the thing in the room at which this scene plays (interiors' marker): he has to have walked up to it. 'coin locker' */ beside?: string; /** what the subject of a photo has in his hands (staging.ts `carries`) */ carries?: string[]; /** and where he stands, in staging's words: 'under the street lamp' */ spot?: string;
   /** dialogue: all of it on the telephone */
@@ -1067,6 +1068,12 @@ export class MissionRuntime {
   private apart(a: NonNullable<MissionRuntime['active']>, p: { x: number; z: number; inCar: boolean }, dt: number): boolean {
     const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.near] : []; if (!who.length || !this.host.stagedAt) return false;
     const here = who.map((w) => ({ w, at: this.host.stagedAt!(w) })).filter((q): q is { w: string; at: { x: number; y: number; z: number } } => !!q.at).map((q) => ({ ...q, d: Math.hypot(q.at.x - p.x, q.at.z - p.z) })).sort((u, v) => u.d - v.d)[0];
+    // a bargain face to face is not struck through a car window (M15: Nick bought all the ice at the wheel, and the ice man was not in the picture)
+    const o = a.def.objectives[a.idx]; if (o.onFoot && p.inCar && here && here.d < 45) {
+      if (a.said !== 'out') { a.said = 'out'; const t = o.text ?? ''; this.host.objective({ text: `Get out and ${t.charAt(0).toLowerCase()}${t.slice(1)}`, target: { x: here.at.x, z: here.at.z, label: this.host.nameOf?.(here.w) }, mission: a.def.id }); }
+      return true;
+    }
+    if (a.said === 'out' && !p.inCar) { a.said = undefined; a.heldT = 0; }
     // nobody talks to a cab that rolls past him: when it has stopped (M3: Delroy's last words were said behind it)
     const rolls = p.inCar && (this.host.player().speed ?? 0) > 1.5;
     if (!rolls && here && here.d <= Math.max(p.inCar ? TALK_M.car : TALK_M.foot, (this.host.staging?.(a.def.id, a.def.objectives[a.idx].id)?.watch ?? 0) * 1.4)) return false;

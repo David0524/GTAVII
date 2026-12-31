@@ -86,6 +86,7 @@
       "type": "dialogue",
       "text": "Buy every block of ice they have",
       "script": "dlg.m15_ice_house",
+      "onFoot": true,
       "place": "W 37th St & 9th Ave"
     },
     {
