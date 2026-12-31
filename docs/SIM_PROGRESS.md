@@ -3072,4 +3072,18 @@ Tests: `npx tsx tools/sim/hotel.ts`, `reactions.ts`, `newsstands.ts`, `strip.ts`
 
 **The map against the ground** (30 Dec): every walking edge was checked against the roadway, all 1,247. 35 let people stand 5 to 35 cm (one: 1.2 m) into the road at a rounded corner; the pipeline now trims those widths itself, and the check finds none.
 **Cabs**: a called cab stuck in a queue is replaced by one closer by; a cab without the road left to steer over drives a few meters on instead of stopping halfway out.
-**How full the sidewalks are** (`tools/sim/density.ts`, beside research 2's SIDEWALK_CROWDS.md, people on one sidewalk per 30 m, seed 7): ours are too even. W 34th at Herald Square at 13:00: ours 15, theirs 50. W 29th at 13:00: ours 11, theirs 5; at 21:30 ours 9, theirs 1. Most of their table is advice, not counts; their counted places are W 42nd, Broadway and Seventh, and Fifth at 23rd. Next to do.
+**How full the sidewalks are** (`tools/sim/density.ts`, beside research 2's SIDEWALK_CROWDS.md; people on one sidewalk per 30 m, seed 7, High; most of the table is advice, not counts). Each cell: before / now / table.
+
+| Place | 9:00 | 13:00 | 18:00 | 21:30 |
+|---|---|---|---|---|
+| W 34th at Herald | 16 / 28 / 25 | 15 / 27 / 50 | 18 / 26 / 45 | 12 / 7 / 10 |
+| W 42nd, Seventh to Eighth | 14 / 27 / 15 | 15 / 19 / 30 | 22 / 28 / 35 | 27 / 34 / 35 |
+| Fifth at W 23rd | 12 / 9 / 15 | 10 / 12 / 12 | 11 / 10 / 15 | 10 / 6 / 3 |
+| Broadway, W 28th to 31st | 13 / 10 / 8 | 13 / 11 / 6 | 14 / 9 / 6 | 10 / 1 / 1 |
+| W 29th | 11 / 6 / 3 | 11 / 9 / 5 | 10 / 6 / 4 | 9 / 4 / 1 |
+
+Each street has its own number by the hour (districts.ts, `sidewalkFull`). Quiet streets no longer fill up with the pool; where the streets want more people than the 500 it holds, they gather within 45 m of the player and thin out past 80 m. Herald at lunch would take about 800 people for its one block, so it stays short of the table.
+**Found on the way**: people crossing in mid-block stopped 30 cm from a standing car's bumper and stood in the road for good, with the street behind them (W 37th at 10:00, cars through in 220 s on six seeds: 5, 9, 15, 6, 17, 11 before, 14, 18, 17, 16, 17, 19 now). A police car on the wrong side of the road took itself for somebody alongside and crept the block at 0.4 m/s (the slowest first unit at the Flatiron: 104 s before, 42 s now). Open: in one run on seed 1974 one person walked through a film's picture; twelve seeds since are clean, and the cause isn't found.
+**Evening**: no box trucks or vans parked outside the Garment District from seven at night to six in the morning; cars stand in their places. Nobody crosses in mid-block through a march.
+
+**vs GTA V / VI / RDR2** (from memory, not measured): GTA V also fills streets by zone and hour, with far fewer people than a Midtown lunch hour. RDR2's Saint Denis has the contrast between market and back street that we're after, and ours has it now in numbers. It hasn't been watched in the game yet.

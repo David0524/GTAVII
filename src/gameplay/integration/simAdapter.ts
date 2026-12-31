@@ -93,8 +93,8 @@ export function simAgentPort(sim: SimLike): AgentPort {
   const idx = new Map<unknown, SimPedView>(); let idxArr: readonly SimPedView[] | null = null, idxLen = -1, idxAt = -1e9;
   const snaps = new Map<unknown, PedSnapshot>(), seen = new Set<unknown>();
   const byId = () => {
-    const arr = sim.peds, t = Date.now();
-    if (arr !== idxArr || arr.length !== idxLen || t - idxAt > 50) {
+    const arr = sim.peds, t = (sim as { time?: number }).time ?? Date.now() / 1000; // (the sim's own time: by the wall clock a run faster than life looked people up in an index seconds old, and no two runs were alike)
+    if (arr !== idxArr || arr.length !== idxLen || Math.abs(t - idxAt) > 0.05) {
       idx.clear(); seen.clear();
       for (let i = 0; i < arr.length; i++) { idx.set(arr[i].id, arr[i]); seen.add(arr[i].id); }
       for (const k of snaps.keys()) if (!seen.has(k)) snaps.delete(k); // peds the sim dropped
@@ -111,13 +111,15 @@ export function simAgentPort(sim: SimLike): AgentPort {
   // a small ring of arrays, so a peds() loop that calls peds() again inside doesn't have its array cut from under it
   const ring: PedSnapshot[][] = [[], [], [], []]; let ringAt = 0;
   const pedsNow = () => { const out = ring[ringAt = (ringAt + 1) & 3]; const arr = sim.peds; byId(); out.length = arr.length; for (let i = 0; i < arr.length; i++) out[i] = snap(arr[i]); return out; };
+  /** the sim's views are used again for other people: whoever answers must still be the one asked for */
+  const find = (n: number) => { const p = byId().get(n); if (!p || p.id === n) return p; idxLen = -1; return byId().get(n); };
   return {
     peds: pedsNow,
     // an id → ped map, rebuilt when the sim's array changes or every 50 ms: actor pos() calls this per ped per frame,
     // and a linear find made aim targets and melee O(actors × peds)
-    ped: (id) => { const n = pedId(id); const p = byId().get(n); return p ? snap(p) : undefined; },
+    ped: (id) => { const p = find(pedId(id)); return p ? snap(p) : undefined; },
     // position-only reads (actor pos()/yaw() run per ped per frame): the live view itself, no snapshot or id string
-    at: (id) => byId().get(pedId(id)),
+    at: (id) => find(pedId(id)),
     countNear: (x, z, r) => { let n = 0; for (const p of sim.peds) if (p.state !== 'dead' && Math.hypot(p.x - x, p.z - z) < r) n++; return n; },
     command: (id, c: AgentCommand) => {
       const n = pedId(id);
@@ -185,7 +187,7 @@ export class PoliceMirror {
         const me = views.get(id), d = s ? Math.hypot(s.x - u.x, s.z - u.z) : Infinity, busy = u.state === 'approach' || u.state === 'pursuit' || u.state === 'encounter';
         // held up (seconds): 0.3 s when his man stands before him, three when he is across the street: then he raises a hand and steps out into the traffic
         if (!(busy && !u.inside && me && me.speed < 0.3 && d < 32)) u.heldT = undefined; else u.heldT ??= this.police.time; const held = u.heldT === undefined ? 0 : this.police.time - u.heldT, stopped = held > (d < 16 ? 0.3 : 3);
-        const on = busy && !u.inside && u.lostFor < 0.6 && d < (u.byHand || stopped ? 34 : 16) && (u.byHand || stopped || (u.state === 'pursuit' && d < 5) /* (who follows a man in the sim stays 2.5 m behind him: nobody who jogged was ever caught) */) && !s?.inVehicle;
+        const on = busy && !u.inside && u.lostFor < 0.6 && d < (u.byHand || stopped ? 34 : 16) && (u.byHand || stopped || (u.state === 'pursuit' && d < 5) /* (who follows a man in the sim stays 2.5 m behind him: nobody who jogged was ever caught) */) && !(s?.inVehicle && Math.hypot(s.vx, s.vz) > 1.5); // (to the door of a car that stands; a moving one is for the cars)
         if (on !== !!u.byHand && sim.releasePed && sim.reclaimPed) { const ped = me?.agentId ?? id; if (on) { if (sim.releasePed(ped)) u.byHand = true; } else { sim.reclaimPed(ped); u.byHand = false; this.lastGoal.delete(u.id); } }
         if (u.byHand) { sim.moveReleasedPed?.(me?.agentId ?? id, u.x, u.z, u.yaw, u.speed); continue; }
       }

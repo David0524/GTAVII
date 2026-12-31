@@ -28,8 +28,10 @@ export interface PublicRoom { key: string; y: number; door: [number, number]; in
 export type UnitState = 'inside' | 'post' | 'enroute' | 'search' | 'suspicious' | 'approach' | 'encounter' | 'pursuit' | 'arrest' | 'leave' | 'roadblock' | 'combat' | 'down' | /** a car on the scene: its two officers are out of it */ 'parked';
 /** s a car on a call stands in traffic, and m from the place, before its men go on on foot */
 const JAM_S = 8, JAM_M = 180;
+/** s both cars stand, and how close (m), before they come to his door; m from the middle of his car at which they are at it */
+const DOOR_S = 3, DOOR_M = 16, AT_DOOR = 2.6;
 export interface Unit {
-  /** s it has stood on its way */ jam?: number;
+  /** s it has stood on its way */ jam?: number; /** s it has stood by his car, which does not move either */ byHim?: number;
   id: string; kind: UnitKind; precinct: string; report: number | null;
   x: number; z: number; yaw: number; state: UnitState; t: number;
   /** 0 = honest; else the share of the time this cop takes money */
@@ -187,7 +189,7 @@ const LOOK_ROUND = 20;
 /** out of breath an officer falls into a jog, and which jog depends on the man (his wind is 70 to 110): the heavy one drops behind a lead who is winded himself (3.2 m/s), the fit one gains on him */
 const JOG = [2.8, 3.8] as const;
 /** ... and on the man they want: nobody runs his heart out over a bloody nose, everybody does after a shooting (by level) */
-const PUSH = [-0.3, -0.3, 0.15, 0.5, 0.6, 0.6] as const;
+const PUSH = [-0.3, -0.3, 0.15, 0.4, 0.6, 0.6] as const;
 export function winded(u: Pick<Unit, 'stamina'>, pace: number, tier = 1): number { const f = Math.max(0, Math.min(1, (u.stamina.base - 70) / 40)), jog = JOG[0] + (JOG[1] - JOG[0]) * f + PUSH[tier], k = Math.min(1, u.stamina.value / u.stamina.max / 0.35); return Math.min(pace, jog + (pace - jog) * k); }
 /** a beat cop who did not see it comes from within this (m); farther than that they send a car, which leaves after NO_BEAT seconds and drives half a minute or more */
 const BEAT_R = 100, NO_BEAT = 45;
@@ -519,12 +521,17 @@ export class Police extends Emitter<PoliceEvents> {
     if (u.state === 'leave') { if (u.t > 25 || u.ped) this.units.delete(u.id); return; }
     if (u.state === 'parked') { // it waits for its men, and goes after him when he drives off
       const men = [...this.units.values()].filter((q) => q.crewOf === u.id && q.state !== 'leave' && q.state !== 'down'), s = suspects[0];
-      if (r && s?.inVehicle && s.speed > 3 && men.some((q) => q.state === 'pursuit' || q.state === 'approach' || q.state === 'encounter') && this.canSee(u, s.pos, this.sightFor(u, s))) { for (const q of men) if (Math.hypot(q.x - u.x, q.z - u.z) < 40) this.units.delete(q.id); u.lastSeen = [s.pos[0], s.pos[2]]; u.ownDesc ??= r.description; this.setState(u, 'pursuit'); this.emit('pursuit', { unit: u.id, suspect: s.id }); }
+      if (r && s?.inVehicle && s.speed > 3 && men.some((q) => q.state === 'pursuit' || q.state === 'approach' || q.state === 'encounter') && this.canSee(u, s.pos, this.sightFor(u, s))) { for (const q of men) if (Math.hypot(q.x - u.x, q.z - u.z) < 40) this.units.delete(q.id); else this.setState(q, 'leave'); /* (left behind: else the same car let out two more at every light, 40 in one chase) */ u.lastSeen = [s.pos[0], s.pos[2]]; u.ownDesc ??= r.description; this.setState(u, 'pursuit'); this.emit('pursuit', { unit: u.id, suspect: s.id }); }
       else if (!r || !men.length) { this.setState(u, 'leave'); this.emit('standDown', { unit: u.id }); }
       return;
     }
     // it stands in traffic within a walk of the place (two minutes on Times Square, with a man reported a block on): they get out and go on foot
     if (u.state === 'enroute' && r && u.kind !== 'foot' && u.kind !== 'roadblock' && !u.crewOf) { u.jam = u.speed < 0.6 ? (u.jam ?? 0) + dt : 0; if (u.jam > JAM_S && Math.hypot(r.lastKnown[0] - u.x, r.lastKnown[1] - u.z) < JAM_M && !suspects[0]?.inVehicle) { u.jam = 0; this.crewOut(u.id); return; } }
+    // his car is stuck and theirs stands by it: they get out and come to his door (it stayed a chase at eight meters for as long as the traffic did)
+    if (u.kind !== 'foot' && u.kind !== 'roadblock' && !u.crewOf && r && ['pursuit', 'approach', 'encounter', 'suspicious'].includes(u.state)) {
+      const s = suspects[0], stuck = !!s?.inVehicle && s.speed < 1 && u.speed < 1 && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < DOOR_M; u.byHim = stuck ? (u.byHim ?? 0) + dt : 0;
+      if (u.byHim > DOOR_S && ![...this.units.values()].some((q) => q.crewOf === u.id && q.state !== 'leave' && q.state !== 'down')) { u.byHim = 0; for (const q of this.crewOut(u.id)) this.setState(q, 'pursuit'); return; }
+    }
     // a man on foot is not arrested through a car window
     if ((u.state === 'approach' || u.state === 'encounter') && u.kind !== 'foot' && u.kind !== 'roadblock' && !u.crewOf && r && suspects[0] && !suspects[0].inVehicle && suspects[0].speed < 3) { const d = Math.hypot(suspects[0].pos[0] - u.x, suspects[0].pos[2] - u.z); if (d < 30 || (d < 60 && u.speed < 3)) { this.crewOut(u.id); return; } }
     // a drawn gun in plain sight needs no description
@@ -605,6 +612,8 @@ export class Police extends Emitter<PoliceEvents> {
     }
     // he stands there and has not run from anybody: stopped first, hands up or a bill in the license, and only then the cuffs (an officer four meters off had him in one second)
     if (u.state === 'pursuit' && s && seen && !s.inVehicle && !s.surrendered && !s.weaponDrawn && s.speed < 1.2 && r && !r.kinds.includes('resisting') && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 5) { this.setState(u, 'encounter'); this.emit('stop', { unit: u.id, suspect: s.id }); }
+    // at the door of his car: out with him, unless he finds a gap and drives (then they are after him again, as from any stop)
+    if (u.kind === 'foot' && u.state === 'pursuit' && s?.inVehicle && seen && s.speed < 1.2 && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < AT_DOOR) { this.setState(u, 'encounter'); this.emit('stop', { unit: u.id, suspect: s.id }); }
     if (u.state === 'pursuit' && s && seen && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 1.8 && (s.speed < 1.2 || s.surrendered)) this.arrest(u, s);
     // run down: a cop on foot who reaches him while he's only jogging (out of wind) tackles him; a radio car that pulls
     // alongside a man on foot, two officers out and on him. A full sprint still slips them (CATCH.sprint m/s).
