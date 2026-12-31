@@ -80,3 +80,10 @@ test('eye adaptation: next to nothing in the open, up to its limit in a deep str
   assert.ok(e(-10, -60) < 0.35, `open crossing ${e(-10, -60)}`); assert.ok(e(-40, -18) > e(-10, -60)); for (const [x, z] of pts) { const v = e(x, z, 0.3); assert.ok(v >= 0 && v <= 0.3); }
   const g = groundAt(fine.header.grids[0], fine.ground, -30, -18) + 1.6; assert.equal(eyeStops(t, new Uint8Array(open.length), at, [[-30, g, -18]], day, 1), 0); // (nothing open: no opinion)
 });
+test('a blackout takes lamp and window light out of its zone alone, softly over the border, and leaves the sky', () => {
+  const N0 = { sky: [0.01, 0.01, 0.012], fill: [0.1, 0.1, 0.1], ground: [0.1, 0.1, 0.1], sun: [0, 0, 0], minutes: 1310, lamps: 0.33, shops: 2 }, rect: [number, number, number, number] = [-128, -128, 0, 128], p = placeAt(0, -40);
+  const go = (o: object) => { const t = new Uint8Array(size); fillBoxes(src, p, { ...N0, ...o } as never, t); return t; }, at = (t: Uint8Array, x: number, z: number) => sampleBox(t, BOXES.near, x, 1.4, z, [0, 1, 0])[1];
+  const on = go({}), off = go({ dark: [{ rect, level: 0 }] }), none = go({ lamps: 0, shops: 0 }); let inZone = 0, out = 0, lit = 0;
+  for (const [x, z] of pts) { if (z < -100 || z > 60) continue; if (x < -8) { inZone++; assert.ok(Math.abs(at(off, x, z) - at(none, x, z)) < 0.02 * at(none, x, z) + 1e-3); if (at(on, x, z) > at(none, x, z) * 1.5) lit++; } else if (x > 8) { out++; assert.equal(at(off, x, z), at(on, x, z)); } }
+  assert.ok(inZone > 50 && out > 50 && lit > 20, `${inZone} ${out} ${lit}`);
+});

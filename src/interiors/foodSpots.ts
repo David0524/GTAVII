@@ -11,7 +11,6 @@ export const FOOD_SPOTS: Record<string, FoodSpot[]> = {
   'interior.royal_cafeteria': [at(6.52, 0.75, 2.56, 0), at(6.52, 0.75, 4.76, 0)],
   'interior.carmen_apartment': [at(-0.88, 11.586, 6.43, -E, 0.24, 0.24), at(-0.6, 11.586, 6.68, Math.PI, 0.24, 0.24), at(-0.6, 11.586, 6.18, 0, 0.24, 0.24)],   // dinner at Ma's (M7); her roast stands at -0.27, 6.43
   'interior.iron_gate': [at(5.6, 0.75, 2.47, 0, 0.7, 0.5)],
-  'interior.hanyang_house': [at(6.42, 0.75, 2.92, 0, 0.7, 0.7), at(3.8, 0.75, 6.8, 0, 0.7, 0.7)],
 };
 /** what food has standing about besides: no marker, but nothing of the room's on it. x, z, half widths */
 const KEPT: Record<string, [number, number, number, number][]> = { 'interior.herald_lunch_counter': [[1.79, 4.81, 0.16, 0.16], [1.99, 4.62, 0.09, 0.09]] };

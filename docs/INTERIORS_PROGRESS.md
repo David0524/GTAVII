@@ -1510,3 +1510,14 @@ Follow-ups: bottle rim highlights from the green tubes; a less uniform top-shelf
   mailboxes hung across the basement door.
 - `validate.ts` without arguments now covers every story room and slice shop (80). It used to cover 16, so older notes here that say
   "all rooms" from a run without arguments mean those 16.
+
+## Rooms on the new map (30 Dec)
+
+- `tools/exteriors/heraldbays.ts '.'` lists every front that has shops; without the department stores and offices that is `docs/exteriors/all_bays.json`. `tools/interiors/fitBays.ts`
+  puts a room behind each of its doors. A house with several fronts is fitted as one house, and its old shops on streets without a new front stay.
+- Order, on an index that has not been fitted: `heraldFronts.ts --rooms`, `addRooms.ts`, `m8Roofs.ts`, `fitBays.ts docs/exteriors/all_bays.json`, `clearHeroes.ts`, `shopsOff.ts 3486`,
+  `bakeCuts.ts`, `bakeBelow.ts`, `doorsOpen.ts`, `goneBays.ts`, `sliceBays.ts`, `goneBays.ts` again, `tools/exteriors/bayfloors.ts`, `tools/exteriors/shopBays.ts`, `shopfronts.ts`.
+- Traced light: the game had refused the files since 24 Dec, because worn floor lanes were counted on from room to room (`tests/roomLightSame.test.ts`).
+- Ways: `tools/interiors/clearance.ts` measures every door, stair and landing; `tests/clearance.test.ts` has the player walk the story's stairs. Known and open: the half landings of
+  M8's stairhead stair (72 cm), and a chair in the way to the back room in some bars and diners.
+- Seen in the browser on High with WebGL2 only: W 37th St by day, Fifth Avenue at 27th to 30th in the evening, the Corwin's lobby. Not seen on WebGPU.

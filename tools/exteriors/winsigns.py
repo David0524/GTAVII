@@ -1,39 +1,36 @@
-"""Shop-window cards (1024x1024 RGBA, 4x4 tiles of 256), taped inside the plate glass at eye level (facade.ts), keyed to
-the bay's interiors shop kind (facade.ts CARDS_BY_KIND). v2 (oversight, live boards: "too clean and digital, perfect
+"""Shop-window cards (2048x2048 RGBA, 16 x 16 cells), taped inside the plate glass at eye level (facade.ts), keyed to
+the bay's interiors shop kind (windowCards.ts). v2 (oversight, live boards: "too clean and digital, perfect
 sans-serif on white"): hand-lettered in marker and poster paint (each glyph jittered in size, slant, baseline and
 weight, ragged ink edges, uneven paint), a few printed stock cards; sun-faded stock (fluorescent board bleached toward
 pastel, white card yellowed), yellowed tape with a lifted corner, a crease, edge grime. No brands, no phone numbers.
   python3 -I tools/exteriors/winsigns.py -> public/textures/exteriors/signs/winsigns.png
-Cells:  0 OPEN  1 SALE  2 HELP WANTED  3 CLOSING OUT!  4 PERMANENT WAVES $12.50  5 WALK-INS WELCOME  6 WE BUY GOLD
-        7 LOANS ON ANYTHING  8 COLD BEER · SODA  9 LOTTERY TICKETS  10 HOT COFFEE 15¢  11 BREAKFAST SPECIAL 99¢
-        12 SHOE SHINE 50¢  13 KEYS MADE  14 WASH 25¢ DRY 10¢  15 ALTERATIONS"""
-import os, random, math
+Words and trades: content/window_cards.json and content/window_prices.json (narrative). The small price cards stand two to a cell, 2:1, from the
+end of the sheet back; the big cards fill the rest. The cells by trade go to
+src/world/exteriors/windowCards.ts."""
+import json, os, random, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 F = '/usr/share/fonts/truetype/dejavu/'
 L = '/usr/share/fonts/truetype/liberation/'
 rnd = random.Random(1974)
+N, CELL, WORK = 16, 128, 256  # cells a side, their size on the sheet, the size they are drawn at
 # (lines, stock, ink, style)  style: 'marker' | 'paint' | 'print'
 PINK, ORANGE, YELLOW, GREEN, WHITE, BUFF = (250, 120, 160), (250, 140, 60), (245, 232, 90), (150, 235, 130), (246, 244, 236), (232, 214, 170)
 BLACK, RED, BLUE, GREENI = (28, 26, 24), (176, 30, 28), (30, 46, 140), (30, 90, 40)
-CARDS = [
-    (['OPEN'], WHITE, RED, 'print'),
-    (['SALE'], ORANGE, BLACK, 'paint'),
-    (['HELP', 'WANTED'], WHITE, BLACK, 'marker'),
-    (['CLOSING', 'OUT!'], PINK, BLUE, 'paint'),
-    (['PERMANENT', 'WAVES', '$12.50'], WHITE, RED, 'marker'),
-    (['WALK-INS', 'WELCOME'], PINK, BLACK, 'marker'),
-    (['WE BUY', 'GOLD'], YELLOW, BLACK, 'paint'),
-    (['LOANS ON', 'ANYTHING'], WHITE, BLUE, 'marker'),
-    (['COLD BEER', 'SODA'], GREEN, BLACK, 'paint'),
-    (['LOTTERY', 'TICKETS'], YELLOW, RED, 'print'),
-    (['HOT', 'COFFEE', '15¢'], WHITE, BLACK, 'marker'),
-    (['BREAKFAST', 'SPECIAL', '99¢'], BUFF, RED, 'marker'),
-    (['SHOE SHINE', '50¢'], YELLOW, BLACK, 'paint'),
-    (['KEYS', 'MADE'], WHITE, BLUE, 'print'),
-    (['WASH 25¢', 'DRY 10¢'], WHITE, BLUE, 'marker'),
-    (['ALTERATIONS'], BUFF, BLACK, 'marker'),
-]
+STOCK = dict(pink=PINK, orange=ORANGE, yellow=YELLOW, green=GREEN, white=WHITE, buff=BUFF)
+INK = dict(black=BLACK, red=RED, blue=BLUE, green=GREENI)
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
+trades = json.load(open(os.path.join(ROOT, 'content/window_cards.json')))['trades']
+known = [t for t in trades if t.get('kindId') is not None]
+prices = [(t['kindId'], c) for t in json.load(open(os.path.join(ROOT, 'content/window_prices.json')))['trades'] if t.get('kindId') is not None and not t.get('inside') for c in t['cards']]
+BIG = N * N - (len(prices) + 1) // 2
+# the first cards of every trade that shop fronts know, in turn, until the sheet is full
+picked = []
+for n in range(40):
+    for t in known:
+        if n < len(t['cards']) and len(picked) < BIG: picked.append((t['kindId'], t['cards'][n]))
+picked.sort(key=lambda q: q[0])
+CARDS = [([l for l in c['lines']], STOCK[c['stock']], INK[c['ink']], c['style']) for _, c in picked]
 
 def fade(c, k):
     """sun-bleach: toward a warm pale grey, more for the saturated colours"""
@@ -71,7 +68,7 @@ def ragged(mask, amt):
     m = ImageChops.multiply(mask, n.point(lambda v: 255 if v > 128 - amt else int(v * 1.6)))
     return m.filter(ImageFilter.GaussianBlur(0.5))
 
-img = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+img = Image.new('RGBA', (2048, 2048), (0, 0, 0, 0))
 for i, (lines, stock, ink, style) in enumerate(CARDS):
     T = 256; t = Image.new('RGBA', (T, T), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
     m = 12; top, bot = m + 14, T - m - 14
@@ -97,7 +94,7 @@ for i, (lines, stock, ink, style) in enumerate(CARDS):
         fp = (L + 'LiberationSans-Bold.ttf') if style == 'print' else (F + ('DejaVuSans-Bold.ttf'))
         strip = hand_line(text, fp, size, inkc, style, 230)
         sw = strip.size[0]
-        if sw > T - 2 * m - 16: strip = strip.resize((T - 2 * m - 16, strip.size[1]), Image.LANCZOS); sw = strip.size[0]
+        if sw > T - 2 * m - 16: strip = strip.resize((T - 2 * m - 16, max(8, int(strip.size[1] * ((T - 2 * m - 16) / sw) ** 0.65))), Image.LANCZOS); sw = strip.size[0]
         if style != 'print': strip = ragged(strip, 40 if style == 'marker' else 60)
         layer = Image.new('RGBA', strip.size, inkc + (0,)); layer.putalpha(strip.point(lambda v: int(v * 0.93)))
         x0 = (T - sw) // 2 + (rnd.randint(-6, 6) if style != 'print' else 0)
@@ -112,6 +109,29 @@ for i, (lines, stock, ink, style) in enumerate(CARDS):
         if lift: ImageDraw.Draw(tp).polygon([(0, 0), (14, 0), (0, 10)], fill=(190, 168, 112, 220))
         t.alpha_composite(tp, (x, yy))
     t = t.rotate(rnd.uniform(-3.5, 3.5), resample=Image.BICUBIC).filter(ImageFilter.GaussianBlur(0.45))
-    img.alpha_composite(t, ((i % 4) * 256, (i // 4) * 256))
+    x0, x1 = round((i % N) * 2048 / N), round((i % N + 1) * 2048 / N); y0, y1 = round((i // N) * 2048 / N), round((i // N + 1) * 2048 / N)
+    img.alpha_composite(t.resize((x1 - x0, y1 - y0), Image.LANCZOS), (x0, y0))
+
+# the price cards: marker or brush, the thing in black, its price larger and red, a word under it; white or yellowed stock
+halves = []
+for i, (kind, c) in enumerate(prices):
+    W, H = 256, 128; t = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(t); kraft = kind == 21; bg = (176, 142, 98) if kraft else fade(rnd.choice([WHITE, WHITE, BUFF, YELLOW]), rnd.uniform(0.2, 0.5))
+    d.rectangle([7, 7, W - 7, H - 7], fill=bg + (255,)); [d.rectangle([7 + k, 7 + k, W - 7 - k, H - 7 - k], outline=tuple(int(v * (0.84 + k * 0.05)) for v in bg) + (255,)) for k in range(3)]
+    small = c.get('small'); rows = [(c['item'], 34 if small else 42, BLACK, 10 if small else 14), (c['price'], 44 if small else 56, BLACK if kraft else RED, 42 if small else 58)] + ([(small, 21, BLACK, 90)] if small else [])
+    for j, (text, size, ink, y) in enumerate(rows):
+        strip = hand_line(text, F + 'DejaVuSans-Bold.ttf', size, ink, 'marker', 230); box = strip.getbbox(); strip = strip.crop(box); w = min(strip.size[0], W - 34); h = round(size * (0.86 if j else 0.8)); strip = strip.resize((w, h), Image.LANCZOS); strip = ragged(strip, 30)
+        layer = Image.new('RGBA', strip.size, ink + (0,)); layer.putalpha(strip); x = (W - w) // 2; t.alpha_composite(layer, (x, y))
+        if j == 0 and not small and rnd.random() < 0.5: d.line([(x, y + h + 3), (x + w, y + h + 1)], fill=ink + (220,), width=3)
+    t = t.rotate(rnd.uniform(-2.5, 2.5), resample=Image.BICUBIC); q = N * N * 2 - 1 - i; cell = q // 2
+    x0, y0 = (cell % N) * CELL, (cell // N) * CELL + (q % 2) * (CELL // 2); img.alpha_composite(t.resize((CELL, CELL // 2), Image.LANCZOS), (x0, y0)); halves.append((kind, q, bool(c.get('wide'))))
 
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../public/textures/exteriors/signs/winsigns.png'); img.save(out); print(out)
+by = {}
+for i, (kind, _) in enumerate(picked): by.setdefault(kind, []).append(i)
+with open(os.path.join(ROOT, 'src/world/exteriors/windowCards.ts'), 'w') as f:
+    f.write('/** GENERATED by tools/exteriors/winsigns.py from content/window_cards.json (narrative): cells of the winsigns sheet by SHOP_KIND_ID, in order of use. */\n')
+    f.write(f'export const CARD_GRID = {N};\nexport const CARD_CELLS: Record<number, number[]> = {json.dumps(by)};\n'.replace('"', ''))
+    pr = {}
+    for kind, q, wide in halves: pr.setdefault(kind, []).append(q)
+    f.write(f'/** the small price cards (content/window_prices.json) by SHOP_KIND_ID: half cells, 2 x the cell + 1 for its lower half; the first of a trade is its larger one */\nexport const PRICE_HALVES: Record<number, number[]> = {json.dumps(pr)};\n'.replace('"', ''))
+print(len(picked), 'cards of', sum(len(t['cards']) for t in trades), 'in', len(by), 'trades')

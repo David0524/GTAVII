@@ -1,7 +1,7 @@
 /** The floor height (world y) of the interiors unit behind each shop bay: npx tsx tools/exteriors/bayfloors.ts [index.json]
  *    -> src/world/exteriors/bayFloors.ts. Rerun when interiors' index or a bay layout changes (engine cuts the ground to these floors). */
 import fs from 'node:fs'; import { HERO_BUILDINGS } from '../../src/world/exteriors/buildings'; import { heroBays } from '../../src/world/exteriors/facade'; import { SHOP_KIND_ID } from '../../src/interiors/windowRooms';
-const idx = JSON.parse(fs.readFileSync(process.argv[2] ?? 'public/data/interiors/index.json', 'utf8')) as { kinds: string[]; b: any[][] }, units = idx.b.flatMap((b) => b[14] as number[][]);
+const idx = JSON.parse(fs.readFileSync(process.argv[2] ?? 'public/data/interiors/index.json', 'utf8')) as { kinds: string[]; b: any[][] }, units = idx.b.flatMap((b) => (b[14] as number[][]).filter((u) => !(u[11] & 16))); // 16: taken out
 const out: string[] = [], kinds: string[] = []; let n = 0, miss = 0;
 for (const [id, spec] of Object.entries(HERO_BUILDINGS)) for (const f of heroBays(spec, 0)) {
   if (!f.shopH) continue; const ys: (number | null)[] = [], ks: number[] = [];

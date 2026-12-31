@@ -108,7 +108,7 @@ export function genStationHouse(c: GenCtx) {
   const book = k.cell('precinct_booking', [x0, 0, rear0, xBook1, H, zEnd], 0);
   k.portalRect(hall, book, dBook, rear0, dBook + 0.9, rear0, 0, 2.1);
   k.door(`${u.id}:booking`, dBook, 0, rear0 + 0.04, 0.9, 2.1, 0, 1, { cellA: hall, cellB: book, mat: tint(M.paintBrown, '#4a3a2a'), glazed: true });
-  k.room(x0, rear0, xBook1, zEnd, 0, H, { floor: tint(M.lino, '#5e6250'), wall: GREEN, ceiling: M.acoustic }, {}, { skip: ['z0'] });
+  k.room(x0, rear0, xBook1, zEnd, 0, H, { floor: tint(M.lino, '#5e6250'), wall: GREEN, ceiling: M.acoustic }, { z0: [{ s0: dBook - x0, s1: dBook + 0.9 - x0, y0: 0, y1: 2.1 }] });   // (these three rooms had no front wall of their own)
   const cellD = Math.min(2.4, (zEnd - rear0) * 0.4), zc = zEnd - cellD;          // two cells along the back wall
   const cw = (xBook1 - x0) / 2;
   for (let q = 0; q < 2; q++) {
@@ -145,7 +145,7 @@ export function genStationHouse(c: GenCtx) {
   const must = k.cell('precinct_muster', [xBook1, 0, rear0, xProp0, H, zEnd], 0);
   k.portalRect(hall, must, dMuster, rear0, dMuster + 0.9, rear0, 0, 2.1);
   k.door(`${u.id}:muster`, dMuster, 0, rear0 + 0.04, 0.9, 2.1, 0, 1, { cellA: hall, cellB: must, mat: tint(M.paintBrown, '#4a3a2a') });
-  k.room(xBook1, rear0, xProp0, zEnd, 0, H, { floor: tint(M.planksWorn, '#5a4634'), wall: GREEN, ceiling: M.tin }, {}, { skip: ['z0', 'x0'] });
+  k.room(xBook1, rear0, xProp0, zEnd, 0, H, { floor: tint(M.planksWorn, '#5a4634'), wall: GREEN, ceiling: M.tin }, { z0: [{ s0: dMuster - xBook1, s1: dMuster + 0.9 - xBook1, y0: 0, y1: 2.1 }] }, { skip: ['x0'] });
   k.wall(xBook1, zEnd, xBook1, rear0, 0, H, GREEN, 1); // faces +x, into the muster room
   const mw = xProp0 - xBook1;
   k.at(0, () => {
@@ -160,7 +160,7 @@ export function genStationHouse(c: GenCtx) {
   // ------------------------------------------------ property clerk's cage
   const prop = k.cell('precinct_property', [xProp0, 0, rear0, x1, H, zEnd], 0);
   k.portalRect(hall, prop, dProp, rear0, dProp + 0.9, rear0, 0, 2.1);
-  k.room(xProp0, rear0, x1, zEnd, 0, H, { floor: tint(M.concrete, '#6a665e'), wall: GREEN, ceiling: M.ceilingPlaster }, {}, { skip: ['z0', 'x0'] });
+  k.room(xProp0, rear0, x1, zEnd, 0, H, { floor: tint(M.concrete, '#6a665e'), wall: GREEN, ceiling: M.ceilingPlaster }, { z0: [{ s0: dProp - xProp0, s1: dProp + 0.9 - xProp0, y0: 0, y1: 2.1 }] }, { skip: ['x0'] });
   k.wall(xProp0, zEnd, xProp0, rear0, 0, H, GREEN, 1); // faces +x, into the property room
   // wire-mesh cage across the room with a pass-through counter; steel shelves of envelopes and tagged evidence behind
   const zCage = rear0 + 1.4;
@@ -190,6 +190,8 @@ export function genStationHouse(c: GenCtx) {
     D.typewriter(k, cx + 0.9, ty, cz, Math.PI);
     for (const px of [cx - 1.0, cx + 1.6]) { k.bbox(px, ty + 0.035, cz, 0.1, 0.035, 0.12, 0, M.black, 0.02, { occlude: false }); k.tube([px - 0.12, ty + 0.08, cz], [px + 0.12, ty + 0.08, cz], 0.022, M.black, 6); }
     D.paperStacks(k, cx - 1.6, ty, cz, 3);
+    // solid, for the camera of a talk: it looked for Kearney's face straight through the radio, the typewriter and the rail (M7)
+    for (const [x, y, z, a, b, c] of [[dx0 + 0.45, ty + 0.14, cz + 0.05, 0.3, 0.14, 0.2], [cx + 0.9, ty + 0.16, cz, 0.24, 0.16, 0.15], [(dx0 + dx1) / 2, 1.82, zDesk - 0.14, (dx1 - dx0) / 2, 0.02, 0.02]]) k.collider({ c: [x, y, z], h: [a, b, c], yaw: 0 });
     k.cyl(cx - 0.75, ty, cz + 0.2, 0.04, 0.01, BRASS, 8); k.cyl(cx - 0.75, ty + 0.01, cz + 0.2, 0.003, 0.16, M.steel, 4);
     for (let q = 0; q < 6; q++) k.box(cx - 0.76, ty + 0.03 + q * 0.012, cz + 0.17, cx - 0.66, ty + 0.032 + q * 0.012, cz + 0.25, tint(M.paper, q % 2 ? '#f0e8d0' : '#e8d8c8'), { occlude: false });
     k.box(cx + 0.35, ty, cz - 0.1, cx + 0.6, ty + 0.03, cz + 0.05, tint(M.woodDark, '#5a3a24'), { occlude: false });
@@ -305,7 +307,7 @@ export function genStationHouse(c: GenCtx) {
   /** grubby hand-height smudges and chair-rail scrapes along an axis-aligned wall (the wall's outward normal nx/nz) */
   const wear = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number) => {
     const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
-    const slab = (s0: number, s1: number, y0: number, y1: number, pale: boolean) => WR.rubbed(k, ax, az, ux, uz, nx, nz, s0, s1, (y0 + y1) / 2, pale);
+    const slab = (s0: number, s1: number, y0: number, y1: number, pale: boolean) => { if (!pale) WR.rubbed(k, ax, az, ux, uz, nx, nz, s0, s1, (y0 + y1) / 2); };
     for (let q = 0; q < (k.low ? Math.ceil(n / 2) : n * 2); q++) { const sMid = r.range(0.2, L - 0.3), w = r.range(0.08, 0.45), y = r.range(0.8, 1.2); slab(sMid, sMid + w, y, y + r.range(0.02, 0.09), false); }
     for (let q = 0; q < (k.low ? 2 : n / 2); q++) { const sMid = r.range(0.2, L - 0.3); slab(sMid, sMid + r.range(0.1, 0.4), 1.17, 1.2 + r.range(0, 0.03), true); }
     WR.smokeStain(k, ax, az, bx, bz, nx, nz, H - 1.7, H - 0.02);   // nicotine: a gradient decal heaviest under the ceiling (was a hard band)

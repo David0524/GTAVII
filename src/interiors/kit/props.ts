@@ -352,7 +352,9 @@ export function displayCase(k: Kit, f: Frame, len: number, o: { h?: number; d?: 
 // ---------------------------------------------------------------- light fixtures (emissive geometry + bake light)
 export function pendant(k: Kit, x: number, z: number, ceil: number, drop = 0.7, intensity = 2.2, shade: Mat = M.enamelCream) {
   k.cyl(x, ceil - drop + 0.18, z, 0.008, drop - 0.18, M.black, 4, { top: false });
-  k.cyl(x, ceil - drop, z, 0.22, 0.18, shade, 12, { top: true, r1: 0.06 });
+  // the shade, inside and out (seen from below or close by a one-sided one looked torn open)
+  const y = ceil - drop, seg = k.low ? 12 : 24, ring = ([r, h]: [number, number]) => Array.from({ length: seg }, (_, i): V3 => { const a = (i / seg) * Math.PI * 2; return [x + Math.cos(a) * r, y + h, z - Math.sin(a) * r]; });
+  k.loft(([[0.03, 0.165], [0.1, 0.14], [0.17, 0.08], [0.2, 0.02], [0.212, 0]] as [number, number][]).map(ring), tint(M.enamelWhite, '#efe6d2')); k.loft(([[0.212, 0], [0.221, 0.003], [0.215, 0.02], [0.182, 0.088], [0.112, 0.15], [0.05, 0.178], [0.04, 0.21]] as [number, number][]).map(ring), shade, { capEnd: true });
   k.cyl(x, ceil - drop - 0.005, z, 0.06, 0.04, M.bulb, 8);
   k.light(x, ceil - drop - 0.08, z, [1.0, 0.78, 0.5], intensity, 'shade');
 }

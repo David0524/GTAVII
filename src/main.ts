@@ -1,6 +1,10 @@
 import { RoomPeople, ROOM_PEOPLE } from './characters/render/roomPeople';
+import { lotCars } from './world/exteriors/garment/lotCars';
 import { personLight } from './interiors/runtime/peopleLight';
 let roomPeople: RoomPeople | null = null;
+import { HERO_BUILDINGS, HERO_GROUPS } from './world/exteriors/buildings';
+import { NearEscapes } from './world/exteriors/escapeParts';
+import { AirShot } from './world/AirShot';
 import { charactersActors } from './cinematics/charactersActors';
 import * as THREE from 'three/webgpu';
 import './ui/theme.css';
@@ -13,6 +17,7 @@ import { createRenderer, webglForced } from './engine/renderer';
 import { frameStateGuard } from './render/frameState';
 import { installBuildBudget, staged } from './render/buildBudget';
 import { keepShaders } from './render/keepShaders';
+import { guardShaderOutputs } from './render/shaderOutputs';
 import { applyLoss, type LossPhase } from './engine/graphicsLoss';
 import { pictureOut } from './ui/screens/PictureOut';
 import { frameBudget, installAsyncLinks } from './render/asyncLinks';
@@ -32,6 +37,8 @@ import { DebugHud, FrameStats } from './engine/debug/DebugHud';
 import { unproject } from './shared/geo';
 import { SIDEWALK_H } from './world/meshBuilder';
 import { loadTerrain, heightAt, CURB_HEIGHT } from './shared/terrain';
+import { GarmentRacks } from './world/exteriors/garment/rackView';
+import loadingBays from '../content/exteriors/loading_bays.json';
 import { Input, type ButtonAction } from './input/Input';
 import { loadReport } from './engine/debug/LoadReport';
 import { AdaptiveResolution } from './engine/AdaptiveResolution';
@@ -54,8 +61,10 @@ const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json',
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries, speakerName } from './cinematics/content';
 import { startFineTextures, fineStats, onNearFine, setFineBusy, loadTexture, setTextureCap } from './render/Textures';
-import { ExteriorHeroes } from './world/ExteriorHeroes';
+import { ExteriorHeroes, floodlitOn, updateTower } from './world/ExteriorHeroes';
+import { frontBoxes, frontOpen, frontPosts, raisedAt } from './world/frontSolids';
 import { lightShaft } from './render/lightShaft';
+import { crownLight } from './vegetation/crowns';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
@@ -64,6 +73,10 @@ import { createCastStage, type StageBody } from './engine/CastStage';
 import { streetSpots } from './engine/streetSpot';
 import { ShopTalk, type Bark, type Look } from './engine/ShopTalk';
 import { isDimNight } from './mission/activities';
+import { paperFor, type NewsPage } from './engine/DailyPaper';
+import { drawNumber } from './gameplay/economy/gambling';
+import { NUMBER_MAX_STAKE } from './gameplay/economy';
+import NEWS_JSON from '../content/newspapers.json';
 import { HERO_CHILDREN } from './interiors/heroChildren';
 import { createMissionAgents } from './engine/MissionAgents';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
@@ -82,6 +95,7 @@ import { createAudio } from './engine/AudioGlue';
 import { createInteriors, useLightBlocks, type Interiors } from './interiors';
 import { useCompressedRooms } from './interiors/runtime/roomTextures';
 import { Driving, parkedId } from './engine/Driving';
+import { VendorCarts, CART_REACH, type VendorSim } from './engine/vendorCarts';
 import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
 import type { MissionRuntime, SavedMission } from './mission/MissionRuntime';
@@ -101,7 +115,7 @@ import { SaveManager } from './save/SaveManager';
 import { registerSection, type SaveData } from './save/schema';
 import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
 import { poleObstacles } from './world/streets/poleObstacles';
-import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius } from './world/StreetLights';
+import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius, streetLightUniforms } from './world/StreetLights';
 import { buildLampGrid, type Lamp } from './world/lampField';
 import { vertexColor } from 'three/tsl';
 import { PowerGrid, type PowerSave } from './world/PowerGrid';
@@ -110,11 +124,14 @@ import { groundSkyView } from './render/GroundMaterial';
 import { wetU, WetMap } from './render/wetness';
 import { weather, updateWeather, saveWeather, loadWeather, weatherParams, type WeatherSave } from './world/weather';
 import { Rain } from './world/Rain';
-import { wetFloor, wetWall } from './render/wetSurfaces';
+import { evenRain, updateWetSurfaces, wetFloor, wetWall } from './render/wetSurfaces';
 import { RainShelter } from './render/RainShelter';
 import { StreetGlow } from './render/streetGlow';
 import { Steam } from './render/Steam';
+import { Spray } from './render/Spray';
 import { attachCloudShade, blockShade, slide as cloudSlide, updateCloudShade } from './render/cloudShade';
+import { STAND_OUT_CIRCLES } from './world/exteriors/fifth/standOut';
+import { GARMENT_CIRCLES } from './world/exteriors/garment';
 import { cloudCover, cloudsFor, dawnFogAt, hazeAt, heatAt, hotDay, mistAt, type Clouds } from './world/air';
 import { attachHaze, updateGroundFog, updateHaze } from './render/haze';
 import { heat } from './render/Shimmer';
@@ -123,6 +140,7 @@ import { windiness } from './world/gusts';
 import { STEAM_VENTS } from './world/steamVents';
 import { Lightning } from './render/Lightning';
 import { storm, stormy, updateStorm } from './world/storm';
+import { airAt, climate, heatOf, holdClimate, updateClimate, wetAt } from './world/climate';
 import { mirrorSky } from './render/WetReflections';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
 import { Locator } from './world/Districts';
@@ -139,6 +157,7 @@ import { Pigeons } from './wildlife/Pigeons';
 import { warmLead } from './engine/warmLead';
 import { HOLD_MS, NEAR_M, NearStreet, streetLine } from './engine/nearStreet';
 import { JumpCover } from './engine/jumpCover';
+import { CityEdge, laneSpot, type Spot } from './engine/cityEdge';
 import { Simulation, type ArchetypeDef } from './sim';
 import { DIMS as VEHICLE_DIMS } from './sim/traffic';
 import { ContactShade, type Mover } from './render/gi/ContactShade';
@@ -181,6 +200,7 @@ async function main() {
   const tier = pickTier({ url: params.get('quality'), preset: presetSetting, coarse, gatesFail: facts ? ultraGates(facts) : null, cached: facts && params.get('tierbench') !== '1' ? loadVerdict(tierKey) : null });
   if (params.get('tierbench') === '1' && tier.name === 'ultra') tier.bench = true; // ?tierbench=1: re-run the benchmark
   const quality = { ...PRESETS[tier.name] };
+  evenRain.on = params.has('wetlite') ? params.get('wetlite') !== '0' : quality.name === 'low'; // before any material is made
   // 9.4 gate (Low textures): exteriors' facade sets, the PBR material sets (2D and MaterialLibrary arrays) and vegetation's
   // maps load their 512 files at 256 on Low; sign lettering stays 512 (set before any load starts)
   if (quality.name === 'low' && params.get('texcap') !== '0') setTextureCap(256, ['textures/exteriors/', 'textures/materials/', 'textures/streets/cover_', 'vegetation/'], ['textures/exteriors/signs/']);
@@ -219,6 +239,7 @@ async function main() {
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.15, 30000);
   let leadRoot: THREE.Object3D | null = null; // set each frame: the budget never puts the player off
   const isLead = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (o === leadRoot) return true; return false; };
+  const shaderOutputs = guardShaderOutputs(renderer, (m) => console.warn(m)); // before the others wrap the same calls
   const kept = keepShaders(renderer, params.get('keepshaders') === '0' ? 0 : undefined);
   const builds = installBuildBudget(renderer, params.get('buildbudget') !== '0', undefined, (o) => (o.parent?.name === 'crowd' && !(o as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh) || (!!leadRoot && isLead(o)), camera, params.get('budgetfast') !== '0'); // new shaders built per frame
   links.first = builds.wanted; // what the card waits for links first (engine/nearStreet.ts)
@@ -227,7 +248,7 @@ async function main() {
   setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
   const atmosphere = new Atmosphere(scene);
   if (params.has('lampint')) lampUniforms.intensity.value = Number(params.get('lampint')); // boards: another lamp strength
-  if (params.get('cloudshade') !== '0') attachCloudShade(atmosphere.sun);
+  if (params.get('cloudshade') !== '0') attachCloudShade(atmosphere.sun, quality.name === 'low');
   // shadow-pass warm-up for objects made in play (PERF 9.4 car-enter: per-material Shadow Map setups); queueShadowWarm()
   // Low draws no shadows: nothing is queued (PERF heap diff 05e75c7f); nearest the camera first, staged cars before all
   const shadowWarm = new ShadowWarmer(scene, () => atmosphere.csm as unknown as { lights?: { shadow: { camera: THREE.Camera; needsUpdate: boolean } }[] } | null,
@@ -260,7 +281,8 @@ async function main() {
   const giWanted = wantsBake(params, quality.name === 'low');
   const giStart = ((v) => (v.length >= 3 ? [v[0], v[2]] : [0, -40]) as [number, number])((params.get('cam') ?? '').split(',').map(Number)); // boot files round here first (the game starts at Madison Square; a save elsewhere loads its own as it goes)
   const [physics, , gi] = await Promise.all([Physics.create(), loadTerrain(), giWanted ? BakedLight.load(`${import.meta.env.BASE_URL}data/gi/`, atmosphere, ...giStart) : null]);
-  const contact = gi && params.get('contact') !== '0' ? new ContactShade() : null; if (contact) scene.add(contact.mesh);
+  const contact = (gi || lookOf(params) !== 'film') && params.get('contact') !== '0' ? new ContactShade() : null; // (Low has the HDR look without the bake: people stand on nothing there else)
+  if (contact) scene.add(contact.mesh);
   if (gi) gi.fine = params.get('gifine') !== '0'; // the world waits for the boot files only; the full ones blend in while playing
   setWetSource(() => ({ wet: weather.wet, rain: weather.rain })); setWetFloor(wetFloor); // the park gets wet by the street's own state, and its paths mirror; before the park loads
   if (gi) { atmosphere.useBaked(gi.light); setBakedWeight(bakedWeight); /* vegetation drops its own stand-ins for sky light inside the block */ loadReport.mark(`baked light: ${gi.stats.downloadMB.toFixed(1)} MB, ${gi.stats.gpuMB.toFixed(0)} MB on the GPU, unpacked in ${gi.stats.unpackMs.toFixed(0)} ms`); }
@@ -301,11 +323,12 @@ async function main() {
   let parkSpots: { x: number; z: number; r: number }[] = []; // trees, benches and park lamps
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][]; trees?: number[][]; benches?: number[][] }) => { parkSpots = [...(d.trees ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.benches ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.lamps ?? []).map(([x, z]) => ({ x, z, r: 0.3 }))]; return d; }).then((d) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
   const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps];
-  setLampGrid(buildLampGrid(outdoorLamps)); if (gi) gi.lamps = outdoorLamps; if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null;
+  setLampGrid(buildLampGrid(outdoorLamps)); if (gi) gi.lamps = outdoorLamps; if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null && crownLight(x, y, z, d) > 0.4; if (contact && (quality.name === 'high' || quality.name === 'ultra')) contact.sunAt = /* Low has no sun shadows, Medium's are too coarse for a person */ (x, y, z) => { const d = atmosphere.sunDir; return atmosphere.state.sunElevation > 1 && atmosphere.overcast < 0.5 && physics.ray(x, y, z, d.x, d.y, d.z, 250) === null; };
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
   const windblown = new Windblown(streets as unknown as { p: number[]; w: number }[], quality.name === 'low' ? 8 : quality.name === 'medium' ? 16 : 26, () => storefronts.list); if (params.get('wind') !== '0') scene.add(windblown.object);
   weatherParams(params);
+  const spray = new Spray(quality.name === 'low' ? 0 : quality.name === 'medium' ? 240 : 480); if (quality.name !== 'low') scene.add(spray.object);
   const steam = new Steam(streetLights.userData.lamps, quality.name === 'low' ? 1 : quality.name === 'medium' ? 2 : 4), steamCars: { x: number; y: number; z: number; yaw: number; speed: number }[] = []; steam.enabled = params.get('steam') !== '0';
   const sunRay = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }), sunBlocked = (x: number, y: number, z: number) => { Object.assign(sunRay.origin, { x, y, z }); const d = atmosphere.lightDir; Object.assign(sunRay.dir, { x: d.x, y: d.y, z: d.z }); return !!physics.world.castRay(sunRay, 400, true, RAPIER.QueryFilterFlags.ONLY_FIXED); };
   if (steam.enabled) { applyLampLight(steam.material, vertexColor()); scene.add(steam.object); physics.addPosts(Steam.posts()); }
@@ -319,19 +342,28 @@ async function main() {
     rooms: (r, st) => interiors?.setPower(`rect:${r.x0},${r.z0},${r.x1},${r.z1}`, st),
     sound: (r, st) => audioGlue?.audio.setPower(`${(r.x0 + r.x1) / 2},${(r.z0 + r.z1) / 2},${Math.sqrt(((r.x1 - r.x0) * (r.z1 - r.z0)) / Math.PI)}`, st),
   });
+  if (gi) gi.powerCuts = () => power.cuts(); // a street without power throws no light back either
   const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0));
   wetWall(world.buildingMat, { drink: 0.52, gloss: 0.15, runs: false }); // before the lamps: their light on it darkens too
-  for (const m of [world.groundMat, world.streetDecalMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
+  for (const m of [world.groundMat, world.groundDry, world.streetDecalMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
   // exteriors hero-block hook (oversight 9.4): the slice's hero buildings replace their shells on every tier, at the
   // tier's LOD (Ultra 0, High/Medium 1, Low 2), plus the slice's road dressing; ?heroes=0 keeps the plain shells
   // interiors 9.4 (fba7a6f8): the shop-window goods atlas and street strip at 512 on Low / phones. Set here, before the
   // heroes, because their shop glass (shopRoomNode) can build the atlas before new Interiors() applies the same cap
   if (quality.name === 'low' || /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) goodsTexCap(512);
   if (params.get('heroes') !== '0') world.heroes = new ExteriorHeroes({
-    lod: quality.name === 'ultra' ? 0 : quality.name === 'low' ? 2 : 1,
+    lod: quality.name === 'ultra' ? 0 : quality.name === 'low' ? 2 : 1, shadows: quality.shadows,
     loadTexture: (b) => loadTexture(renderer, b, { quality: quality.name as never }),
-    lampE: world.propMat.emissiveNode, lampAt: (n) => lampIrradiance(n).mul(1 / Math.PI), lightsOn: lampUniforms.on, parent: world.root, base, shown: (g) => builds.shown(g),
+    lampE: world.propMat.emissiveNode, lampAt: (n) => lampIrradiance(n).mul(1 / Math.PI), lightsOn: lampUniforms.on, parent: world.root, base, shown: (g) => builds.shown(g), hold: (g) => builds.hold(g),
   });
+  /** a cutscene's view from the air draws the fronts whole (High and Ultra; ?airshot=0) */
+  const airShot = (quality.name === 'high' || quality.name === 'ultra') && params.get('airshot') !== '0' ? new AirShot() : null;
+  /** the kit's fire escapes as something to stand on within 60 m; escapes.ladders is what movement climbs (?escapes=0) */
+  const escapes = world.heroes && params.get('escapes') !== '0' ? new NearEscapes(HERO_BUILDINGS, HERO_GROUPS, (b) => physics.addBoxes(b), (x, z) => heightAt(x, z) + CURB_HEIGHT) : null;
+  registerWarmup('rain on the ground', (g) => world.ground.warm(g, world.root, scene));
+  if (world.heroes) { // steps, arcades and booths that belong to a front: only for fronts in this build
+    const has = (id: string) => id in HERO_BUILDINGS; world.frontOpen = frontOpen(has); physics.addStatic(frontBoxes(has, heightAt)); physics.addPosts(frontPosts(has, heightAt));
+  }
   if (world.heroes) { const xh = world.heroes; registerWarmup('exteriors', (g, ctx) => xh.warm(g, ctx.signal)); }
   const parks = new Parks(quality);
   await parks.load(base + 'parks.json', renderer).catch((e) => console.warn('parks', e));
@@ -348,7 +380,7 @@ async function main() {
     const xh = world.heroes;
     // the flower market's drawn heads and leaves are streets' own material; everything else is exteriors'
     let flora: Promise<THREE.Material> | null = null, iron: Promise<THREE.Material> | null = null; // painted and galvanized metal too: its rust is streets' own
-    void furniture.useKits({ lod: xh.lod, material: (k) => (k === FLORA ? (flora ??= floraMaterial(renderer, quality.name as never)) : k === 'paint' ? (iron ??= Promise.resolve(ironPaint())) : xh.material(k)), materialWith: (k, f) => xh.materialWith(k, f) }).then((r) => {
+    void furniture.useKits({ lod: xh.lod, close: params.has('nearprops') ? Number(params.get('nearprops')) || 0 : undefined /* ?nearprops=<m>: how close High draws the full model of street furniture; 0 as before 24 December */, material: (k) => (k === FLORA ? (flora ??= floraMaterial(renderer, quality.name as never)) : k === 'paint' ? (iron ??= Promise.resolve(ironPaint())) : xh.material(k)), materialWith: (k, f) => xh.materialWith(k, f) }).then((r) => {
       if (!r) return;
       loadReport.mark(`prop kits: ${r.types.length} types, ${r.draws} draws, ${r.tris} tris per set`);
       // their programs (instanced, per material) in the shared warm passes: one piece in each draw
@@ -384,6 +416,10 @@ async function main() {
     for (const [id, e] of horseViews!.horses) if (!horseAudio.has(id) && A?.bindHorse) horseAudio.set(id, A.bindHorse(e.h));
     for (const [id, off] of horseAudio) if (!horseViews!.horses.has(id)) { off(); horseAudio.delete(id); }
   };
+  // The Garment District's racks, hand trucks and cloth carts (sim.racks(), drawn by exteriors' rackView): between the freight doors of exteriors'
+  // loading_bays.json. In the fronts' own plain material, so nothing new compiles.
+  let garmentRacks: GarmentRacks | null = null;
+  if (sim && world.heroes && params.get('racks') !== '0') { const xh = world.heroes; sim.setLoadingBays(loadingBays.bays as never); void Promise.resolve().then(() => afterTitle).then(() => { garmentRacks = new GarmentRacks(scene, (k) => xh.material(k), (x, z) => surfaceAt(x, z), quality.name === 'low'); }); }
   // Everything that brings new materials (signals, traffic, bodies, crowd) waits for the title: their shader
   // compiles otherwise land on the title's critical path (load test 2026-11-27: title-ready 25 s, a 12 s
   // first-frame hitch). They load and compile while the player reads the menu; with no title, at once.
@@ -411,7 +447,7 @@ async function main() {
     if (!sim) return;
     // the sim's signal heads replace the OSM poles: every lit head is one the cars obey
     signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); furniture.signalGroup.visible = false;
-    tellWalkers = () => sim.setObstacles([...furniture.obstacles(false), ...signals!.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps)]); tellWalkers();
+    tellWalkers = () => sim.setObstacles([...furniture.obstacles(false), ...signals!.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps), ...STAND_OUT_CIRCLES, ...GARMENT_CIRCLES]); tellWalkers();
     (sim as unknown as { setKerbBlocks?(p: readonly { x: number; z: number }[]): void }).setKerbBlocks?.(STEAM_VENTS.filter((v) => v.kind === 'stack')); // nobody parks on a steam stack (sim 4de0c3f8)
     simReady = true; loadReport.mark('sim');
   }).catch((e) => console.warn('sim', e));
@@ -446,7 +482,7 @@ async function main() {
   let randomT = 0;
   let parkedModelW: ((vclass: string, variant: number) => number | undefined) | null = null;
   // the arrival pass waits for vehicles' warm provider (vehicles 8b1ea442: all of its work behind the card)
-  let vehiclesWarmRegistered = !sim;
+  let vehiclesWarmRegistered = !sim, carts: VendorCarts | null = null; // carts: the street vendors' (?carts=0 leaves them out)
   if (sim) void afterTitle.then(async () => {
     const vf = createVehicleFactory({ quality: quality.name, renderer });
     parkedModelW = (vc, v) => { try { return MODEL_BY_ID.get(vf.resolve(vc as never, v).modelId)?.W; } catch { return undefined; } };
@@ -460,6 +496,9 @@ async function main() {
       seat: (m, passenger) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }) => void }).setSeat?.(m, { hip: true, ...(passenger ? { clip: 'sit' } : {}) }); },
       wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
     });
+    if (params.get('carts') !== '0') carts = new VendorCarts(vf.createVendorProps(physics.world, scene), sim as unknown as VendorSim, {
+      reach: CART_REACH[quality.name] ?? 125, ground: (x, z) => physics.ray(x, heightAt(x, z) + 0.75, z, 0, -1, 0, 1.5) !== null,
+      game: () => gp?.g ?? null });
     traffic = vf.createTrafficRenderer(quality.name === 'low' ? 100 : 160);
     scene.add(traffic.object);
     // vehicles 15070a6b8: nearest parked cars as LOD0 (oversight P1). Not on WebGL without KHR_parallel_shader_compile
@@ -498,7 +537,7 @@ async function main() {
   let combatants: ReturnType<typeof createCombatantBodies> | null = null;
   /** The walkable surface at (x, z): kerb top on a sidewalk, asphalt in the road. `heightAt + SIDEWALK_H` put things
    *  15 cm in the air over every road. A short ray from just above the kerb, under awnings and car roofs. */
-  const surfaceAt = (x: number, z: number) => { const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
+  const surfaceAt = (x: number, z: number) => { const up = raisedAt(x, z, heightAt); if (up !== null) return up; const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
   // the street under a cutscene's cast: the fixed city only (ground, kerbs, stoops), from knee height. surfaceAt also hits the
   // player's capsule and traffic, both hidden in a scene but still solid: Teddy stood 0.4 m up on the player, and Mayhew's feet
   // climbed an unseen car while he walked in the road
@@ -590,6 +629,9 @@ async function main() {
   /** the opening mission's named cast prebuilt behind the card (prebuildCast below) */
   let prebuilt: PrebuildPool<Awaited<ReturnType<CharacterFactory['spawnAsync']>>> | null = null;
   let prebuildIds: string[] = [];
+  /** the opening mission's named people (its giver and escort) */
+  const openingCast = () => { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; return [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; };
+  let titleCast = false; // asked for while he reads the menu, once
   /** the card's cap on waiting for the prebuild: wall clock from the first build's start (a starved poll doesn't stretch it) */
   const PREBUILD_CARD_MS = 20_000;
   /** the lead's real body has its pipelines compiled (it draws on its first frame, no stall, no capsule); and the
@@ -613,6 +655,20 @@ async function main() {
     const m = Math.floor(worldClock.minutes), h = Math.floor(m / 60) % 24, at = host.location();
     return { hour: `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: at.crossing || at.district || 'Manhattan' };
   });
+  // the end of the walkable city, and the net under falling cars (engine/cityEdge.ts; ?edge=0: off, for looking at the streets beyond)
+  const cityEdge = new CityEdge(), edgeOn = params.get('edge') !== '0';
+  const cityEdgeFrame = (dt: number) => {
+    const inCar = !!driving?.driving; if (!edgeOn || (!inCar && !player.active)) return;
+    const P = player.pos, why = cityEdge.frame({ x: P.x, y: P.y, z: P.z, yaw: player.heading }, heightAt(P.x, P.z), inCar ? driving!.upright : player.grounded, inCar, dt);
+    if (!why || (inCar && !driving!.car && why !== 'fall')) return; // (beside somebody who drives, it is his way)
+    if (why === 'say') { const text = cityEdge.words(); uiEvents.emit('subtitle', { speaker: party.active.displayName, text, channel: 'scene', seconds: 3 }); return; }
+    const clear = (r: number) => (s: Spot) => !sim?.vehicles.some((v) => Math.hypot(v.x - s.x, v.z - s.z) < r) && !driving?.cars.some((c) => c !== driving!.car && Math.hypot(c.v.object.position.x - s.x, c.v.object.position.z - s.z) < r);
+    const lane = () => (sim?.network ? laneSpot(sim.network, P.x, P.z, why === 'turn', clear(inCar ? 8 : 4)) : null), trail = () => cityEdge.back(P, why, clear(inCar ? 7 : 2.5));
+    const to = inCar && why === 'turn' ? lane() ?? trail() : trail() ?? lane();
+    console.info(`[edge] ${why} at ${P.x.toFixed(0)}, ${P.z.toFixed(0)}${to ? ` -> ${to.x.toFixed(0)}, ${to.z.toFixed(0)}` : ': nowhere to go back to'}`);
+    if (!to) return;
+    if (inCar) driving!.putBack(to); else { player.teleport(to.x, surfaceAt(to.x, to.z) + 0.05, to.z, to.yaw); orbit.snap(player.pos, player.heading); }
+  };
   const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, coming: () => { const p = player.pos, n = world.progressNear(p.x, p.z, NEAR_M); return [...(n.ready < n.total ? ['blocks still loading'] : []), ...world.shellsNear(p.x, p.z, NEAR_M)]; }, holdMs: nearHold, frames: () => drawnFrames,
     people: () => [...(body instanceof StandInBody ? [] : [body.object]), ...(prebuilt?.bodies() ?? []).map((b) => b.object)] });
   nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
@@ -642,7 +698,7 @@ async function main() {
     // the opening's named cast: start their builds once the factory and cast sheets are in; the card waits for them (20 s cap)
     if (prebuildIds.length && chars && castHeads) { for (const id of prebuildIds) prebuildCast(id); prebuildIds = []; }
     // past the cap the card lifts with builds still running: they finish (sliced) after play starts
-    const preDone = !prebuilt || prebuilt.settled || prebuilt.sinceStart > PREBUILD_CARD_MS;
+    const preDone = !prebuilt || prebuilt.settled || Math.min(prebuilt.sinceStart, castPollT0 ? now - castPollT0 : 0) > PREBUILD_CARD_MS; // (from the card on: they may have begun at the menu)
     if (prebuilt?.size) castMark(prebuilt.settled ? 'cast-prebuilt' : `cast-prebuild capped at ${PREBUILD_CARD_MS / 1000} s`, preDone);
     if (lead && !cardStreet) nearStreet.begin(); // drawn whole from here, so that it is built while the other gates are still shut
     const ready0 = lead && castHeads && preDone && ((arrivalWarmed && warmIdle && builds.skipped === 0) || warmCapped); // skipped: the street in view is still being built
@@ -751,6 +807,7 @@ async function main() {
   /** the act gameplay was last told (random events, the phone): follows missions and loaded saves */
   let storyAct = 1;
   let narrativeState: SaveData['narrative'] = { act: 1, flags: {}, missions: {}, relationships: {} };
+  if (world.heroes) world.heroes.floodlit = () => floodlitOn(worldClock.date, worldClock.minutes); // the Empire State's floodlights
   let streetLabel = '';
   const storeActiveLead = () => { const a = party.active; a.at = { x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }; };
   registerSection<WeatherSave | null>({ name: 'weather', version: 1, migrations: {}, empty: () => null });
@@ -989,6 +1046,7 @@ async function main() {
       });
       x.g.on('money', (e: { lead: string; delta: number }) => uiEvents.emit('money', { lead: e.lead as never, delta: e.delta / 100, cash: cashOf(e.lead, 0) }));
       x.g.on('notice', (e: { kind: string; vendor?: string; menu?: { kind: string; regular?: boolean; refuses?: boolean; open?: boolean; goods: { id: string; name: string; cents: number }[] } | null }) => { if (e.kind === 'vendorMenu' && e.vendor && e.menu) uiEvents.emit('vendorMenu', { vendor: e.vendor, kind: e.menu.kind, regular: e.menu.regular, refuses: e.menu.refuses, open: e.menu.open, goods: e.menu.goods }); });
+      x.g.on('notice', (e: { kind: string; vendor?: string; by?: string }) => { if (e.kind === 'cartOverturned' && e.vendor) carts?.overturned(e.vendor, e.by ?? 'npc', player.pos); });
       // the phone (gameplay 01fb4e7a): a booth's 'Phone 10c' opens UI's dial; slips picked up at the desk or under the door
       x.g.on('notice', (e: { kind: string; where?: 'booth' | 'own'; how?: 'desk' | 'underDoor'; slips?: unknown[] }) => {
         if (e.kind === 'phoneOpen') { (x.g as unknown as { phoneOpen?(w: string, p?: string): void }).phoneOpen?.(e.where ?? 'booth', loc.crossing || undefined); uiRef.ui?.show('phone'); }
@@ -1118,16 +1176,22 @@ async function main() {
     renderer.setSize(w, h, false); // CSS owns the element size; this sets the drawing buffer + viewport
     facadeUniforms.pixelAngle.value = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / Math.max(1, h * renderer.getPixelRatio());
   };
-  window.addEventListener('resize', () => onResize());
-  window.addEventListener('orientationchange', () => onResize());
-  window.visualViewport?.addEventListener('resize', () => onResize());
+  // Setting a canvas's size empties it. Every change waits here for the start of the next frame, which draws at once: the
+  // size observer reports after a frame's drawing and before the browser shows it, so a resize there showed the page's
+  // background for one picture (playtest, 24 Dec: High, 2.3 s after control)
+  let sizeWish: { force: boolean; pr?: number } | null = null;
+  const wantSize = (force = false, pr?: number) => { sizeWish = { force: force || !!sizeWish?.force, pr: pr ?? sizeWish?.pr }; };
+  const applySize = () => { const w = sizeWish; if (!w) return false; sizeWish = null; if (w.pr !== undefined && w.pr !== renderer.getPixelRatio()) renderer.setPixelRatio(w.pr); onResize(w.force); return true; };
+  window.addEventListener('resize', () => wantSize());
+  window.addEventListener('orientationchange', () => wantSize());
+  window.visualViewport?.addEventListener('resize', () => wantSize());
   // The canvas's own layout size: fires on any change, whatever window events iOS does or doesn't send.
-  new ResizeObserver(() => onResize()).observe(view);
+  new ResizeObserver(() => wantSize()).observe(view);
   onResize(true);
   const adaptiveOn = params.get('adaptive') === '1' || (params.get('adaptive') !== '0' && matchMedia('(pointer: coarse)').matches);
   const basePr = renderer.getPixelRatio();
   const adaptive = adaptiveOn ? new AdaptiveResolution(basePr, basePr * 0.8, Math.max(basePr, Math.min(window.devicePixelRatio || 1, 2)), (pr) => {
-    renderer.setPixelRatio(pr); onResize(true); // also refreshes the drawing buffer size and the window-LOD pixel angle
+    wantSize(true, pr); // also refreshes the drawing buffer size and the window-LOD pixel angle
   }) : null;
   // Film-look post stack (bloom, halation, tonemap, 1974 grade, grain); ?post=0 renders raw.
   const postfx = params.get('post') === '0' ? null : new PostFX(renderer, scene, camera, quality, params.get('ultrapost') === '1');
@@ -1135,13 +1199,15 @@ async function main() {
   // lifted black, the p98~0.9 roll-off), leaving ACES + sRGB (with ?look=film)
   if (params.get('lookgrade') === '0') postUniforms.gradeAmount.value = 0;
   // the neutral HDR look (agx tone curve; Low waits, render/lookName.ts), or ?look=film | hdr-neutral (render/look.ts); switchable live: __T74.setLook
+  /** an object's programs for the frame's own render context, built away from the frame */
+  const compileInFrame = (o: THREE.Object3D): Promise<unknown> => { if (postfx) return postfx.compileForFrame(renderer, o, camera, scene); const v = o.visible; o.visible = true; try { return (renderer as unknown as { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<void> }).compileAsync(o, camera, scene).catch(() => undefined); } finally { o.visible = v; } };
   const setLook = (n: LookName) => { if (postfx) applyLook(n, postfx, atmosphere); };
-  { const look = lookOf(params, quality.name === 'low'); if (look !== 'film') setLook(look); }
+  { const look = lookOf(params); if (look !== 'film') setLook(look); }
   // ?bench=1: on-device A/B of each cost suspect (see engine/debug/Bench.ts); results go into the perf report
   const benchFlags = { noPost: false, noDom: false, noResolve: false };
   let lastGpuMs: number | null = null;
   const domHide = document.createElement('style'); domHide.textContent = 'body > *:not(#app):not(.t74-bench) { visibility: hidden !important }';
-  const prFixed = (v: number) => ({ apply: () => { renderer.setPixelRatio(v); onResize(true); }, revert: () => { renderer.setPixelRatio(adaptive?.scale ?? basePr); onResize(true); } });
+  const prFixed = (v: number) => ({ apply: () => { wantSize(true, v); }, revert: () => { wantSize(true, adaptive?.scale ?? basePr); } });
   const hideMesh = (n: string) => ({ apply: () => { world.debugHide.add(n); }, revert: () => { world.clearDebugHide(); } });
   const hideObj = (o: THREE.Object3D) => ({ apply: () => { o.visible = false; }, revert: () => { o.visible = true; } });
   // ?bench=lamps: only the baseline and the lamp cases (streetlight round 2)
@@ -1209,11 +1275,11 @@ async function main() {
   let sizeProbeT = 0;
   const checkSize = () => {
     const now = performance.now();
-    if (!resizeQueued && now - sizeProbeT > 2000) { sizeProbeT = now; setTimeout(() => { if (view.clientWidth !== lastW || view.clientHeight !== lastH) onResize(); }, 0); }
+    if (!resizeQueued && now - sizeProbeT > 2000) { sizeProbeT = now; setTimeout(() => { if (view.clientWidth !== lastW || view.clientHeight !== lastH) wantSize(); }, 0); }
     if (resizeQueued || (window.devicePixelRatio || 1) === lastDpr) return; // sizes: the observer + window events + the 2 s probe
-    resizeQueued = true; setTimeout(() => { resizeQueued = false; onResize(); }, 0);
+    resizeQueued = true; setTimeout(() => { resizeQueued = false; wantSize(); }, 0);
   };
-  settings.subscribe((_s, k) => { if (k === 'fov') onResize(true); });
+  settings.subscribe((_s, k) => { if (k === 'fov') wantSize(true); });
 
   // ?time=HH:MM sets the clock (screenshot rig), ?timescale=0 freezes it; ?night= overrides window lighting.
   if (params.has('time')) setTime(params.get('time')!);
@@ -1221,6 +1287,9 @@ async function main() {
   // ?weather=clear|overcast|rain: boards pin one preset on every tier (exteriors). It swaps the sky picture and the IBL;
   // the sun light and its glare are not weather-aware yet. A new game's mission weather still overrides it.
   const wq = params.get('weather'); if (wq === 'clear' || wq === 'overcast' || wq === 'rain') worldClock.weather = wq;
+  let slowT = 0, airK = 1.2e-4, mistK = 0; const AIR = params.get('air') !== '0', WIND = params.get('wind') !== '0';
+  const weatherMs = { sum: 0, frames: 0 }; let airNow: number | null = null; // the climate's dry air, eased from hour to hour
+  climate.on = !wq && params.get('climate') !== '0'; if (climate.on) weather.history = wetAt; // the real summer of 1974, hour by hour (world/climate.ts), unless a board pins the weather
   const nightOverride = params.has('night') ? Number(params.get('night')) : null;
   if (params.has('lit')) facadeUniforms.litScale.value = Number(params.get('lit'));
   // ordered auto-quality (engine/AutoQuality.ts): cadence -> shadow distance -> bloom -> resolution (desktop), remembered
@@ -1236,7 +1305,7 @@ async function main() {
       crowdShadows = crowdSh;
     },
     glow: (on) => postfx?.setGlow(on),
-    resolution: (scale) => { if (!input.isTouch && !adaptive) { renderer.setPixelRatio(basePr * scale); onResize(true); } },
+    resolution: (scale) => { if (!input.isTouch && !adaptive) wantSize(true, basePr * scale); },
     // Ultra rungs (plan section 6): GTAO full/lite/off and TRAA via PostFX (a rebuild only when a pass turns on or off);
     // shadow maps resize in place (mapSize is a uniform and the targets follow it), cascades re-render next frame
     ultra: (u) => {
@@ -1254,7 +1323,7 @@ async function main() {
   // is the ceiling; AutoQuality's resolution rungs step below it. Phones keep AdaptiveResolution.
   function applyResCeiling() {
     const r = Math.max(0.5, Math.min(1, Number(settings.get('resolutionScale')) || 1)) * benchScale;
-    if (autoq) autoq.setResBase(r); else if (!input.isTouch && !adaptive) { renderer.setPixelRatio(basePr * r); onResize(true); }
+    if (autoq) autoq.setResBase(r); else if (!input.isTouch && !adaptive) wantSize(true, basePr * r);
   }
   applyVerdict(tier.verdict ?? null, 'cached benchmark');
   if (benchScale === 1 && Number(settings.get('resolutionScale') ?? 1) !== 1) applyResCeiling();
@@ -1264,7 +1333,7 @@ async function main() {
   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    frameState: frameState.stats, builds, kept, power, fineTextures: fineStats, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    frameState: frameState.stats, builds, kept, shaderOutputs, get carts() { return carts; }, power, fineTextures: fineStats, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     /** staging for picture boards (tools/gi/board.ts): the character factory and parked cars */
     get chars() { return chars; }, createStaticCar, surfaceAt,
     /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
@@ -1274,7 +1343,7 @@ async function main() {
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && links.pending() === 0 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
     setCamera: (x: number, y: number, z: number, yawDeg: number, pitchDeg = 0) => { setMode('photo'); fly.set(x, y, z, THREE.MathUtils.degToRad(yawDeg), THREE.MathUtils.degToRad(pitchDeg)); },
   };
-  Object.assign(debug, { weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, storm, windblown, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
+  Object.assign(debug, { weatherMs, wetU, climate, weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, storm, windblown, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
   (window as unknown as { __T74: typeof debug }).__T74 = debug;
   Object.assign(debug, { still });
   // fixed-frame A/B boards: freeze the sim (agents hold their poses) and the film grain's per-frame pattern
@@ -1574,7 +1643,11 @@ async function main() {
       }
       return { id, name: d.name, kind: (kindMap[d.kind] ?? d.kind) as never, keeper: sc?.keeper ?? '', greeting: sc?.greeting ?? '', items, open };
     },
-    newspaper: () => null, businesses: () => [], completion: () => [], achievements: () => [],
+    newspaper: () => (gp ? paperFor(worldClock, {
+      pages: NEWS_JSON.pages as unknown as NewsPage[], nameOf: (id) => (Array.isArray(BIZ_JSON) ? BIZ_JSON : BIZ_JSON?.businesses ?? []).find((b) => b.id === id)?.name ?? 'The Daily Ticker',
+      flag: (id) => !!(narrativeState.flags as Record<string, unknown>)[id], number: (day) => drawNumber(gp!.g.clock.clock.day + day, gp!.g.economy.numberSeed),
+    }) : null),
+    businesses: () => [], completion: () => [], achievements: () => [],
     stats: () => [{ group: 'Time', label: 'Play time', value: `${Math.floor(performance.now() / 60000)} min this session` }],
     act: (a) => {
       if (a.kind === 'switchLead') {
@@ -1607,6 +1680,20 @@ async function main() {
       // the weapon wheel and Pockets (playtest: a gun could be won and never held; gauze could not be put on). `equip` names the item, null is bare hands
       if (a.kind === 'equip' && gp) { const w = a.item ? gp.g.reg.items.get(a.item)?.weapon : 'weapon.fists'; return w && gp.g.equip(w) ? { ok: true } : { ok: false, text: 'Not possible' }; }
       if (a.kind === 'use' && gp) return gp.g.usable(a.item) && gp.g.use(a.item) ? { ok: true } : { ok: false, text: 'Not possible' };
+      // the number (the slip beside the paper): a runner takes it, and it pays 600 to 1 when the day is over
+      if (a.kind === 'betNumber' && gp) {
+        const cents = Math.round(a.stake * 100), said = cents < 100 ? `${cents}¢` : `$${cents / 100}`;
+        if (gp.g.economy.placeNumber(party.activeId, Number(a.digits), cents)) return { ok: true, text: `${said} on ${a.digits}. The number comes out at midnight.` };
+        return { ok: false, text: gp.g.inv.ensure(party.activeId).money < cents ? "You don't have it on you" : `He won't take more than $${NUMBER_MAX_STAKE / 100} a day off you` };
+      }
+      // a gun put down lies there and can be picked up again; anything else is gone
+      if (a.kind === 'drop' && gp) {
+        const w = gp.g.reg.items.get(a.item)?.weapon, held = w && gp.g.pc.weapon === w;
+        if (!gp.g.inv.take(party.activeId, a.item)) return { ok: false, text: 'Not possible' };
+        if (held) gp.g.equip('weapon.fists');
+        if (w) gp.g.droppedGuns.push({ id: `drop.lead.${w}.${Math.round(performance.now())}`, weapon: w, x: player.pos.x, z: player.pos.z, faction: 'hood' });
+        return { ok: true };
+      }
       return { ok: false, text: 'Not in the game yet' };
     },
     // gameplay 1ae804a9 (request 30, never a silent no): the bed's reason in the world's words, and when it will pass
@@ -1709,14 +1796,14 @@ async function main() {
       narrativeState.relationships = { ...(RELATIONSHIP_SEEDS.seeds ?? {}), ...narrativeState.relationships };
       power.restore(); loadReport.mark('new-game'); if (lossStage === 'boot') lossStage = 'opening';
       // M1's named cast (its giver and escort) prebuilt behind the card (?prebuild=0 turns it off, for A/B card times)
-      if (params.get('prebuild') !== '0') { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; prebuildIds = [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; }
+      if (params.get('prebuild') !== '0') prebuildIds = openingCast(); // (standing already when he took a moment at the menu: titleCast)
       // gameplay's first-hour bot: a new game left the clock at the demo's 12:31, and M1 (dusk_on_broadway) needs 20:15-21:45
       // on 1974-06-21, clear: eight game-hours with nothing to do. The opening starts at the top of M1's window (?time= still wins).
       if (!params.get('time')) {
         const req = (M1_JSON as { requires?: { timeWindow?: string[]; dateRange?: string[]; weather?: string[] } }).requires;
         worldClock.date = req?.dateRange?.[0] ?? '1974-06-21';
         worldClock.weather = (req?.weather?.[0] ?? 'clear') as typeof worldClock.weather;
-        setTime(req?.timeWindow?.[0] ?? '20:15');
+        setTime(req?.timeWindow?.[0] ?? '20:15'); holdClimate(worldClock, 90); // the opening's own sky, then the day's
       }
       // the prow's sidewalk: world.json's spawn, which spawns.json's player_start matches (oversight: the old resolve of
       // 'Broadway & 5th Ave & E 23rd St' put the lead 120 m up Broadway in the middle of the avenue)
@@ -2098,6 +2185,7 @@ async function main() {
     const rawDt = clock.getDelta(); loadReport.frame(rawDt * 1000); if (frameCount > 0) perfSamples.interval.push(rawDt * 1000);
     if (adaptive && !(bench && !bench.done) && frameCount > 0 && (ui.state === 'play' || titleReady) && world.idle) adaptive.update(rawDt * 1000, rawDt);
     if (autoq && !(bench && !bench.done) && frameCount > 0 && ui.state === 'play' && !ui.paused && !ui.hub.open && world.idle) autoq.update(rawDt * 1000, rawDt);
+    const resized = applySize(); // such a frame is drawn, also behind a pause
     if (crowd && crowdShadows !== crowdShadowsApplied) { crowdShadowsApplied = crowdShadows; crowd.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = crowdShadows; }); }
     const dt = Math.min(rawDt, 0.1);
     // world time (gameplay 7142b3db: the weapon wheel's slow-mo, stackable via g.setTimeScale): physics, sim, bodies,
@@ -2123,6 +2211,9 @@ async function main() {
       }
       // perf baseline #5: once the first view is in, draw every mesh class once (all materials, shadow variants,
       // the real post context) behind the menu, so nothing compiles on first sight in play
+      // the opening's cast is built while he reads the menu, after the lead: it held the card for 20 s after the click, and nothing about it waits for
+      // the click (25 Dec). A save loaded instead lets it go (continueGame). ?titlecast=0
+      if (!titleCast && titleReady && ui.state === 'title' && chars && castHeads && !(body instanceof StandInBody) && params.get('prebuild') !== '0' && params.get('titlecast') !== '0') { titleCast = true; loadReport.mark('title-cast start'); for (const id of openingCast()) prebuildCast(id); }
       if (near.ready === near.total && shadersReady && !warmedTitle && !warm && !warmPending) { warmedTitle = true; titleWarmFrame = drawnFrames; startWarm('title'); }
       // ...but a slow device must not sit at the title for it: after TITLE_WARM_MS the menu opens and the pass goes on
       // behind it (software GPU, 23 Dec: 192 classes held the menu for two minutes, 9.3.4's 41 for ten seconds)
@@ -2167,41 +2258,57 @@ async function main() {
     const light = atmosphere.update(); lightsOnLevel = light.lightsOn;
     if (gi) { gi.sunShade = blockShade.value; guard.run('baked light', () => gi.update(renderer, camera)); }
     groundSkyView.value = 1 - 0.5 * Math.max(light.blueHour, light.night); // the street floor sees a strip of the dusk / night sky
-    setVehicleEnvironmentIntensity(1 - 0.88 * light.lightsOn); // vehicles: 1 by day … 0.12 at night
+    { const s = Math.min(1, 1.4 / Math.max(0.01, renderer.toneMappingExposure)); setVehicleEnvironmentIntensity(1 - 0.88 * light.lightsOn, s + (1 - s) * light.lightsOn); } // vehicles: 1 by day … 0.12 at night
     atmosphere.updateEnvironment(renderer);
     // weather: one state for the streets, the rain, the sound and the clothes (world/weather.ts). Dry: a few compares
-    if (playing || ui.state === 'cutscene' || frameCount === 0) updateWeather(dt);
+    const wt0 = performance.now();
+    if (playing || ui.state === 'cutscene' || frameCount === 0) {
+      const sky = updateClimate(worldClock, missions?.active?.def.requires?.weather); if (sky && sky.kind === 'rain') weather.intensity = sky.rain;
+      updateWeather(dt);
+    }
     guard.run('weather', () => {
       const wet = weather.enabled ? weather.wet : 0, fog = scene.fog as THREE.Fog;
       wetU.wet.value = wet; wetU.rain.value = weather.enabled ? weather.rain : 0;
-      if (storm.pinned || stormy(worldClock.date)) weather.intensity = 1; else if (weather.intensity === 1) weather.intensity = 0.7;
-      { const gentle = !!settings.get('reduceFlashing'); updateStorm(weather.enabled ? dt : 0, worldClock.date, wetU.rain.value as number, gentle); lightning.update(camera.position, !insideKind, gentle); }
+      const sky = climate.now; if (storm.pinned || !sky && stormy(worldClock.date)) weather.intensity = 1; else if (!sky && weather.intensity === 1) weather.intensity = 0.7;
+      { const gentle = !!settings.get('reduceFlashing'); updateStorm(weather.enabled ? dt : 0, worldClock.date, wetU.rain.value as number, gentle, sky ? sky.thunder : null); lightning.update(camera.position, !insideKind, gentle); }
       rainOutside += ((insideKind ? 0 : 1) - rainOutside) * Math.min(1, dt * 6);
       if (atmosphere.hdri?.mesh.visible) (wetU.sky.value as THREE.Color).copy(atmosphere.hdri.horizon); else (wetU.sky.value as THREE.Color).copy(fog.color);
       if (storm.flash > 0) { const c = wetU.sky.value as THREE.Color, f = storm.flash * 0.8; c.r += 0.78 * f; c.g += 0.86 * f; c.b += f; } // drops, steam and the street's own sheen catch it
       if (wet > 0) { wetU.time.value = (wetU.time.value + dt) % 600; }
       wetMap.update(camera.position.x, camera.position.z, frameCount < 2); // the dry ground reads it too
+      updateWetSurfaces(wet);
+      world.ground.update(world.root, scene, wet, atmosphere.overcast, frameCount < 2, (o) => compileInFrame(o));
       if (wet > 0 && frameCount > 1) shelter.update(renderer, camera.position, (x, z, r) => world.stamp(x, z, r));
       if (wet > 0 && wetU.ssr.value > 0) streetGlow.update(dt, camera, storefronts.list, lightsOnLevel, light.lightsOn);
       rain.update(rainOutside, wetU.sky.value as THREE.Color, 0.8);
       if (steam.enabled && rainOutside > 0.5) {
-        steamCars.length = 0; if (sim && simReady) for (const v of sim.vehicles) if (Math.abs(v.x - camera.position.x) < 130 && Math.abs(v.z - camera.position.z) < 130) steamCars.push(v);
-        for (const c of driving?.cars ?? []) { const b = c.v.body.translation(), l = c.v.body.linvel(), speed = Math.hypot(l.x, l.z); if (speed > 1.5 && Math.abs(b.x - camera.position.x) < 60 && Math.abs(b.z - camera.position.z) < 60) steamCars.push({ x: b.x, y: b.y, z: b.z, yaw: Math.atan2(-l.x, -l.z), speed }); }
+        steamCars.length = 0; const throwing = quality.name !== 'low' && wet > 0.35; if ((steam.stats.inView || throwing) && sim && simReady) for (const v of sim.vehicles) if (Math.abs(v.x - camera.position.x) < 130 && Math.abs(v.z - camera.position.z) < 130) steamCars.push(v);
+        if (steam.stats.inView || throwing) for (const c of driving?.cars ?? []) { const b = c.v.body.translation(), l = c.v.body.linvel(), speed = Math.hypot(l.x, l.z); if (speed > 1.5 && Math.abs(b.x - camera.position.x) < 60 && Math.abs(b.z - camera.position.z) < 60) steamCars.push({ x: b.x, y: b.y, z: b.z, yaw: Math.atan2(-l.x, -l.z), speed }); }
+        if (throwing || spray.object.visible) spray.update(dt, camera.position, steamCars, wet, wetU.sky.value as THREE.Color, light.lightsOn);
         camera.updateMatrixWorld();
         steam.update(dt, camera, { minutes: worldClock.minutes, wet, rain: wetU.rain.value as number, wind: rain.wind.value as THREE.Vector2, lampsOn: light.lightsOn, sun: atmosphere.sun, sunDir: atmosphere.lightDir, sky: wetU.sky.value as THREE.Color, fog, signs: storefronts.list, cars: steamCars, sunBlocked });
-      } else steam.hide();
-      if (params.get('wind') !== '0') windblown.update(dt, camera.position, rain.wind.value as THREE.Vector2, params.has('wind') ? Number(params.get('wind')) : windiness(worldClock.date, wetU.rain.value as number, storm.strength), wet, !insideKind);
-      const hot = params.has('hot') ? Number(params.get('hot')) : hotDay(worldClock.date);
-      heat.k.value = heatAt(hot, worldClock.minutes, wet, atmosphere.overcast) * (insideKind ? 0 : 1); if (heat.k.value > 0) { heat.time.value = (heat.time.value + dt) % 3600; heat.ground.value = heightAt(camera.position.x, camera.position.z); }
-      if (params.get('air') !== '0') updateGroundFog(params.has('fog') ? Number(params.get('fog')) : dawnFogAt(worldClock.date, worldClock.minutes, wetU.rain.value as number), camera.position, dt);
-      if (params.get('air') !== '0') updateHaze(fog, hazeAt(worldClock.minutes, wet, wetU.rain.value as number, hot), mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation), heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation, wetU.rain.value as number, camera.position.y, atmosphere.hdri);
+      } else { steam.hide(); spray.object.visible = false; }
+      if (WIND) windblown.update(dt, camera.position, rain.wind.value as THREE.Vector2, params.has('wind') ? Number(params.get('wind')) : windiness(worldClock.date, wetU.rain.value as number, storm.strength), wet, !insideKind);
+      // the hour's own numbers, five times a second (0 frozen clock: every frame, for boards)
+      const slow = (slowT -= dt) <= 0 || worldClock.scale === 0; if (slow) { slowT = 0.2;
+      const hot = params.has('hot') ? Number(params.get('hot')) : sky ? heatOf(sky.high) : hotDay(worldClock.date);
+      heat.k.value = heatAt(hot, worldClock.minutes, wet, atmosphere.overcast) * (insideKind ? 0 : 1); if (heat.k.value > 0) { heat.ground.value = heightAt(camera.position.x, camera.position.z); }
+      if (AIR) updateGroundFog(params.has('fog') ? Number(params.get('fog')) : dawnFogAt(worldClock.date, worldClock.minutes, wetU.rain.value as number), camera.position, 0.2);
+      const dryAir = sky && !params.has('hot') ? airAt(worldClock.date, worldClock.minutes) : null; airNow = dryAir === null ? null : airNow === null || worldClock.scale === 0 ? dryAir : airNow + (dryAir - airNow) * (0.2 / 15);
+      airK = hazeAt(worldClock.minutes, wet, wetU.rain.value as number, hot, airNow); mistK = mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation); }
+      if (heat.k.value > 0) heat.time.value = (heat.time.value + dt) % 3600;
+      if (AIR) updateHaze(camera.matrixWorldInverse, fog, airK, mistK, heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation, wetU.rain.value as number, atmosphere.overcast, camera.position.y, atmosphere.hdri);
       // the day's clouds change only by night, when every set shows the same picture
-      if (!clouds || atmosphere.state.sunElevation < -17) clouds = cloudPin ?? cloudsFor(worldClock.date);
+      if (sky) clouds = cloudPin ?? sky.clouds; // (HdriSky fades from one to the next)
+      else if (!clouds || atmosphere.state.sunElevation < -17) clouds = cloudPin ?? cloudsFor(worldClock.date);
+      else if (!cloudPin && atmosphere.overcast > 0.995 && wetU.rain.value as number > 0.3) clouds = 'broken'; // rain breaks up into cumulus, whatever the day began with (nobody sees the change under the deck)
+      { const e = Math.min(1, Math.max(0, (1.5 - atmosphere.state.sunElevation) / 5)); streetLightUniforms.dark.value = 0.12 + 0.88 * Math.max(e, atmosphere.overcast); }
       if (atmosphere.hdri) atmosphere.hdri.clouds = clouds;
-      updateCloudShade(atmosphere.sun, atmosphere.lightDir, clouds, 1 - atmosphere.overcast, dt, rain.wind.value as THREE.Vector2, camera.position); atmosphere.cloudCover = cloudCover(clouds, atmosphere.overcast); // baked lighting reads it
+      updateCloudShade(atmosphere.sun, atmosphere.lightDir, clouds, 1 - atmosphere.overcast, dt, rain.wind.value as THREE.Vector2, camera.position); { const c = cloudCover(clouds, atmosphere.overcast); atmosphere.cloudCover = worldClock.scale === 0 ? c : atmosphere.cloudCover + (c - atmosphere.cloudCover) * Math.min(1, dt / 12); } // baked lighting reads it
     });
+    weatherMs.sum += performance.now() - wt0; weatherMs.frames++; // tools/weather/cpu.ts
     facadeUniforms.night.value = nightOverride ?? light.night;
-    facadeUniforms.minutes.value = worldClock.minutes;
+    facadeUniforms.minutes.value = worldClock.minutes; updateTower(worldClock.minutes, dt);
     parks.update(dt, camera.position, camera);
     if (furniture.setTime(worldClock.minutes)) tellWalkers(); // the flower market comes and goes
     furniture.update(dt, camera.position);
@@ -2213,7 +2320,7 @@ async function main() {
     { const P = mode === 'onfoot' ? player.pos : camera.position; guard.run('power', () => power.update(playing && !frozen ? dt : 0, P.x, P.z)); }
     const eye = gi && adaptOn() ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
     atmosphere.eye = adaptMode() === '2' ? eye : 1;
-    renderer.toneMappingExposure = light.exposure * expMul * eye * 2 ** (1.5 * power.adapted * light.lightsOn);
+    renderer.toneMappingExposure = light.exposure * expMul * eye * 2 ** (1.5 * power.adapted * light.lightsOn) * (1 - 0.62 * storm.strength * (1 - light.night)); // a thunderhead takes most of the day's light; the eye makes up for half of it
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
     postfx?.setTimeOfDay(light.night, light.blueHour, atmosphere.overcast);
@@ -2235,6 +2342,8 @@ async function main() {
     physics.pump(spawnWait ? 8 : 4);
     // put back on an upstairs floor: held until that floor is built (at most 20 s of play; then he goes to the street door, never through the building)
     if (floorWait && !player.active) { floorWait.t += dt; const P = player.pos, there = physics.ray(P.x, floorWait.y + 0.9, P.z, 0, -1, 0, 1.6, player.collider) !== null; if (there) floorWait = null; else if (floorWait.t > 20) { console.warn('[retry] no floor where the step began; at street level'); floorWait = null; player.teleport(P.x, heightAt(P.x, P.z) + SIDEWALK_H, P.z, player.heading); placeAt(); } } else floorWait = null;
+    if (playing && ui.state === 'play' && mode === 'onfoot' && !insideKind && !elevFrozen && !floorWait && !cover.on) cityEdgeFrame(wdt);
+    if (driving) driving.held = cover.on;
     if (cover.frame(player.pos, ui.state)) { nearStreet.end(); nearStreet.begin(); if (!driving?.driving) player.active = false; }
     if (cover.on) cover.progress(nearStreet.progress());
     // carried there in a car: nothing holds him, only the picture waits
@@ -2265,7 +2374,9 @@ async function main() {
       const inCar = !!driving?.driving;
       if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
       player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
+      guard.run('vendor carts', () => carts?.sync(player.pos));
       physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
+      guard.run('vendor carts', () => carts?.update(wdt));
       const rp = player.renderPos(physics.alpha);
       if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
       guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
@@ -2364,6 +2475,8 @@ async function main() {
     director.update(dt);
     // a cutscene streams the world around its camera (the scene may be away from where the player stands)
     fringe?.update(camera.position);
+    escapes?.update(body.object.position.x, body.object.position.z, dt, () => world.heroes!.standing());
+    if (airShot) world.heroes?.fullIn(airShot.view(ui.state === 'cutscene', camera, heightAt(camera.position.x, camera.position.z), dt));
     world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position, camera);
     // drop chunk vertex arrays three.js keeps after upload (World.releaseUploaded; ~250 MB at minute 1 on Low)
     if ((releaseT -= dt) <= 0) { releaseT = 1; const A = (renderer as unknown as { _attributes?: { has(a: object): boolean; update(a: object, type: number): void; delete(a: object): unknown } })._attributes;
@@ -2384,6 +2497,7 @@ async function main() {
     }
     prof.mark('sim');
     if (horseViews && sim && simReady) syncHorses(wdt);
+    if (sim && simReady) garmentRacks?.update(sim.racks(), camera.position, wdt);
     if (pigeons && sim && simReady) guard.run('pigeons', () => pigeons.sync(sim!.wildlife, wdt, camera.position));
     if (traffic && sim && simReady) {
       setGroundLightLevel(light.lightsOn);
@@ -2472,6 +2586,7 @@ async function main() {
           const x = c.x + (c.kerbX ?? 0) * d, z = c.z + (c.kerbZ ?? 0) * d;
           return { id: parkedId(c.x, c.z), vclass: c.vclass as string, variant: c.variant, x, y: heightAt(x, z), z, yaw: c.yaw, lights: 0 };
         });
+        for (const c of lotCars(f.x, f.z, R)) parkedList.push({ ...c, id: parkedId(c.x, c.z), y: heightAt(c.x, c.z), lights: 0 }); // the open lot on W 37th (exteriors 5)
       }
       guard.run('parked', () => parked!.setInstances((driving?.takenParked.size ? parkedList.filter((c) => !driving!.takenParked.has(c.id)) : parkedList) as never, camera.position));
     }
@@ -2498,9 +2613,9 @@ async function main() {
       if (driving) for (const o of driving.cars) { const q = o.v.object; car({ x: q.position.x, y: q.position.y, z: q.position.z, yaw: Math.atan2(2 * (q.quaternion.w * q.quaternion.y + q.quaternion.x * q.quaternion.z), 1 - 2 * (q.quaternion.x ** 2 + q.quaternion.y ** 2)) }, o.vclass); }
       if (traffic && sim && simReady) for (const v of sim.vehicles) car(v, v.vclass);
       if (parked && !driving?.takenParked.size) for (const c of parkedList) car(c, c.vclass); else if (parked) for (const c of parkedList) if (!driving!.takenParked.has(c.id)) car(c, c.vclass);
-      if (crowd) for (const p of crowdFeed as unknown as (Mover & { pose?: string; alive?: boolean; inVehicle?: unknown })[]) if (!p.pose && !p.inVehicle && p.alive !== false) contact!.person(p);
-      for (const c of companions) contact!.person(c.ch.object.position);
-      if (body.object.visible && !driving?.car) contact!.person(body.object.position);
+      if (crowd) for (const p of crowdFeed as unknown as (Mover & { pose?: string; alive?: boolean; inVehicle?: unknown })[]) if (!p.pose && !p.inVehicle && p.alive !== false) contact!.person(p, (p as unknown as { id: number }).id);
+      for (const c of companions) contact!.person(c.ch.object.position, -c.ch.object.id);
+      if (body.object.visible && !driving?.car) contact!.person(body.object.position, -body.object.id);
       contact!.end();
     });
     prof.mark('combat bodies+fx+crowd');
@@ -2514,7 +2629,7 @@ async function main() {
     const vw = view.width, vh = view.height;
     // Battery on phones (engine): the title drift renders at 24 fps on touch devices.
     const capTitle = ui.state === 'title' && input.isTouch && frameCount > 3 && t - lastRenderT < 1000 / 24;
-    if (!gpuDead && !capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
+    if (!gpuDead && (!capTitle || resized) && (resized || !hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
       // class warm-up frames (render/warmup.ts): one representative per mesh class drawn for real, then restored
       // oversight 9.3.1: a pass held in play (no veil) is not dropped: after 5 s held it draws one class at a time on
       // frames with headroom (every 4th frame), until the veil returns or it completes.
@@ -2549,7 +2664,7 @@ async function main() {
       leadRoot = body.object;
       // in play the builds get 4 ms, or 15 % of a frame that is long anyway: a slow machine must not wait in frames
       links.syncMs = frameBudget(rawDt * 1000, warmHidden());
-      try { shadowWarm.begin(); builds.frame(warmHidden() ? Math.max(12, renderBaseMs) : Math.min(300, Math.max(4, rawDt * 150)), () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
+      try { shadowWarm.begin(); builds.frame(warmHidden() ? Math.max(12, renderBaseMs) : nearStreet.catchingUp ? Math.min(1500, Math.max(8, rawDt * 500)) : Math.min(300, Math.max(4, rawDt * 150)), () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
       finally {
         shadowWarm.end();
         if (w) {

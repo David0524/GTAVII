@@ -197,9 +197,9 @@ export function nearAtlasEnd() { nearJob = null; nearCards.clear(); if (!nearPg 
  * A card's triangles in the unit's frame, for the merged card mesh: a flat plane, or (ArtSlotOut.curve) a label wrapped
  * round the front of a can or bottle. Vertex colour r = lamp shade, g = daylight (createCardMaterial).
  */
-export function cardVerts(a: { x: number; y: number; z: number; w: number; h: number; nx: number; nz: number; ny?: number; yaw?: number; shade?: number; sky?: number; curve?: number }, uv: [number, number, number, number], out: { pos: number[]; uv: number[]; nrm: number[]; col: number[] }) {
-  const [u0, v0, u1, v1] = uv, sh = a.shade ?? 1, sky = a.sky ?? 0;
-  const push = (p: number[], n: number[], u: number, v: number, k = 1) => { out.pos.push(p[0], p[1], p[2]); out.nrm.push(n[0], n[1], n[2]); out.uv.push(u, v); out.col.push(sh * k, sky * k, 0); };
+export function cardVerts(a: { x: number; y: number; z: number; w: number; h: number; nx: number; nz: number; ny?: number; yaw?: number; shade?: number; sky?: number; curve?: number; use?: string }, uv: [number, number, number, number], out: { pos: number[]; uv: number[]; nrm: number[]; col: number[] }) {
+  const [u0, v0, u1, v1] = uv, sh = a.shade ?? 1, sky = a.sky ?? 0, shine = a.use === 'sign' ? -0.45 : 0;
+  const push = (p: number[], n: number[], u: number, v: number, k = 1) => { out.pos.push(p[0], p[1], p[2]); out.nrm.push(n[0], n[1], n[2]); out.uv.push(u, v); out.col.push(sh * k, sky * k, shine); };
   const quad = (c: number[][], n: number[][], us: number[], ks: number[]) => { for (const q of [0, 1, 2, 0, 2, 3]) push(c[q], n[q], us[q], q < 2 ? v0 : v1, ks[q]); };
   if (a.curve) {
     const r = a.curve + 0.0012, th = Math.min(1.45, a.w / a.curve / 2), base = Math.atan2(a.nx, a.nz), S = 6;

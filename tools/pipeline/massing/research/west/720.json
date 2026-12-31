@@ -1,0 +1,19 @@
+{
+ "note": "Block 720: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/720.json",
+ "buildings": [],
+ "open": [
+  {
+   "building": 160,
+   "address": "401-409 West 22nd Street, corner of Ninth Avenue",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "420-424 West 23rd Street",
+   "building": [
+    2417
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

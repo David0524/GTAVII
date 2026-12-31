@@ -1,15 +1,15 @@
 {
  "interior.arden_lobby": {
   "texel": 0.05,
-  "hash": "923462e"
+  "hash": "24103cf1"
  },
  "interior.corwin_lobby": {
   "texel": 0.05,
-  "hash": "aec2aa7d"
+  "hash": "2589db1b"
  },
  "interior.feld_loft": {
   "texel": 0.05,
-  "hash": "e358c0f5"
+  "hash": "95499c4a"
  },
  "interior.herald_lunch_counter": {
   "texel": 0.05,
@@ -21,7 +21,7 @@
  },
  "interior.mcalpin_lobby": {
   "texel": 0.1,
-  "hash": "ef1fcd1e"
+  "hash": "c015b616"
  },
  "interior.zelnicks": {
   "texel": 0.05,

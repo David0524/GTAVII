@@ -16,6 +16,9 @@ import { TreeKit, vegUniforms, type LodName } from './TreeKit';
 import { loadTexture } from '../render/Textures';
 import { Impostors } from './Impostors';
 import { BRYANT_HEDGES, plantBryant } from './bryant';
+import { plantSquares } from './squares';
+import { setCrowns } from './crowns';
+import { Florists, type Shop } from './Florists';
 import { streetPlan, type Pit } from './streetPlan';
 import { TreeBatch } from './TreeBatch';
 import { Drips, updateWet } from './wet';
@@ -45,7 +48,8 @@ export const TREE_LOD: Record<QualityName, { lod0: number; lod1: number; far: nu
   low: { lod0: 0, lod1: 25, far: 700, shadowLod1: false }, // 25 m + impostor clusters: Low back to +1% fragments vs the pre-canopy baseline
 };
 
-interface Inst { /** a dead street tree: bark only, at every distance it is drawn */ dead: boolean; id: number; x: number; y: number; z: number; s: number; sw: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number; thick: number; cr: number; park: boolean; cl?: Cluster }
+const OLD_STREET = typeof location !== 'undefined' && location.search.includes('vegstreetform=0'); // A/B: street trees as shrunken park trees
+interface Inst { /** a dead street tree: bark only, at every distance it is drawn */ dead: boolean; id: number; x: number; y: number; z: number; s: number; sw: number; /** the same for its card, whose drawing may be another form's */ cs: number; csw: number; /** height (m) */ ht: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number; thick: number; cr: number; park: boolean; cl?: Cluster }
 /** Low: 2-4 overlapping park crowns drawn far away as one widened impostor card (overdraw, oversight 2026-12-17) */
 interface Cluster { leader: Inst; x: number; z: number; sw: number; s: number }
 /** one variant at one detail level: who stands in range (seen: in the covered view), and the crown's middle and radius */
@@ -59,7 +63,8 @@ export class TreeField {
   private inst: Inst[] = [];
   private buckets: Bucket[] = [];
   private bucketOf = new Map<string, Bucket>();
-  private batches: Partial<Record<LodName, { bark: TreeBatch; leaves: TreeBatch }>> = {};
+  /** bark: every tree twice, full mesh (number i) and reduced (i + trees), as the two share a material */
+  private bark: TreeBatch | null = null; private leaves: Partial<Record<LodName, TreeBatch>> = {};
   private t = 0;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private s = new THREE.Vector3(); private p = new THREE.Vector3();
   private lod: (typeof TREE_LOD)[QualityName];
@@ -75,7 +80,7 @@ export class TreeField {
   ground: TreeGround | null = null;
   lawns: Lawns | null = null;
   dressing: ParkDressing | null = null;
-  litter: LitterDrift | null = null;
+  litter: LitterDrift | null = null; florists: Florists | null = null;
   shrubs: Shrubs | null = null;
   roots: SurfaceRoots | null = null;
   flowers: FlowerBeds | null = null;
@@ -112,7 +117,7 @@ export class TreeField {
     await this.kit.loadSkeletons(import.meta.env.BASE_URL);
     this.dataBase = _dataBase ?? `${import.meta.env.BASE_URL}data/`;
     await this.thinPark(this.dataBase);
-    this.trees = plantBryant(this.trees);
+    this.trees = plantSquares(plantBryant(this.trees));
     this.pits = streetPlan(this.trees).filter((p) => p.state !== 'gone');
     this.trees = [...this.trees.filter((t) => t[2] >= 13), ...this.pits.filter((p) => p.state !== 'empty').map((p) => [p.x, p.z, p.h, p.r, p.kind, 0, p.state === 'dead' ? 1 : 0])];
     if (renderer) return this.finish(renderer);
@@ -166,9 +171,9 @@ export class TreeField {
     const count = new Map<string, number>();
     const oldCanopy = typeof location !== 'undefined' && location.search.includes('vegcanopy=0');
     for (const [x, z, h, r, kind, , dead] of this.trees) {
-      const sp = speciesByKind(kind), vs = this.kit.variantsOf(sp.kind);
+      const big = speciesByKind(kind), bigs = this.kit.variantsOf(big.kind), a = hash1(x * 29, z * 31), st = OLD_STREET || (h >= 13 && a >= 0.25) ? null : this.kit.smallOf(big.kind, h >= 13), sp = st?.form ?? big, vs = st?.variants ?? bigs;
       const variant = vs[Math.floor(hash1(x * 3, z) * vs.length) % vs.length];
-      const park = h >= 13, a = hash1(x * 29, z * 31);
+      const park = h >= 13;
       // park: 10% veterans (1890s plantings), 25% young fill (postwar replacements), the rest mature
       const age = !park ? 1 : a > 0.9 ? 1.28 + (a - 0.9) * 1.5 : a < 0.25 ? 0.62 + a * 0.4 : 0.9 + (a - 0.25) * 0.25;
       const s = (h / sp.H) * age;
@@ -176,36 +181,46 @@ export class TreeField {
       // park crowns: mature 1970s planes spread wider than the data's radius suggests (canopy read from above)
       const sw = s * Math.max(park ? 0.82 : 0.62, Math.min(1.18, 1 + (want - 1) * (park ? 0.5 : 0.8))) * (park && a > 0.9 ? 1.15 : 1) * (park && a >= 0.25 && !oldCanopy ? 1.12 : 1);
       // extra trunk girth on top of the uniform scale: veterans x1.7, young x0.75 (with scale: ~3.5x diameter range)
-      const thick = !park ? 0.85 : a > 0.9 ? 1.7 : a < 0.25 ? 0.75 : 1 + (a - 0.25) * 0.35;
+      const thick = st ? 0.9 + a * 0.3 : !park ? 0.85 : a > 0.9 ? 1.7 : a < 0.25 ? 0.75 : 1 + (a - 0.25) * 0.35;
       // impostors bake at most 2 variants per species (texture memory): far trees use their variant's pair
-      const impVariant = vs[vs.indexOf(variant) % Math.min(2, vs.length)];
-      this.inst.push({ dead: !!dead, id: this.inst.length + 1, cr: sp.crownWidth * sp.H * sw * 0.5, park, x, y: heightAt(x, z) + CURB_HEIGHT, z, s, sw, yaw: hash1(z, x * 7) * Math.PI * 2, lean: hash1(x, z * 3) * 0.05, leanDir: hash1(z * 5, x) * Math.PI * 2, variant, impVariant, phase: hash1(x * 13, z * 3) * 6.283, tint: hash1(z * 11, x * 17), thick });
+      const impVariant = bigs[Math.max(0, vs.indexOf(variant)) % Math.min(2, bigs.length)];
+      // a street tree's card is a park tree's, made small: past the switch its leaves are under a pixel, and the atlas need not grow
+      const cs = st ? (h * age) / big.H : s, csw = st ? (sw * sp.crownWidth * sp.H) / (big.crownWidth * big.H) : sw;
+      this.inst.push({ dead: !!dead, id: this.inst.length + 1, cr: sp.crownWidth * sp.H * sw * 0.5, park, x, y: heightAt(x, z) + CURB_HEIGHT, z, s, sw, cs, csw, ht: s * sp.H, yaw: hash1(z, x * 7) * Math.PI * 2, lean: hash1(x, z * 3) * 0.05, leanDir: hash1(z * 5, x) * Math.PI * 2, variant, impVariant, phase: hash1(x * 13, z * 3) * 6.283, tint: hash1(z * 11, x * 17), thick });
       count.set(`${variant}`, (count.get(`${variant}`) ?? 0) + 1);
     }
+    setCrowns(this.inst.filter((i) => !i.dead).map((i) => ({ x: i.x, y: i.y + i.ht * 0.62, z: i.z, r: Math.max(1, i.cr * 1.6), h: i.ht * 0.34 }))); // cr is half the crown's half width
     if (this.quality.name === 'low' && !(typeof location !== 'undefined' && location.search.includes('vegcluster=0'))) this.cluster();
     const lods: LodName[] = this.lod.lod0 > 0 ? ['lod0', 'lod1'] : ['lod1'];
     // every tree once, in every batch, with the same number: the passes pick from them (TreeBatch.ts)
-    const N = this.inst.length, slots = [...count.keys()].map(Number), slotOf = new Uint8Array(N), mats4 = new Float32Array(N * 16), data = new Float32Array(N * 8);
+    const N = this.inst.length, slots = [...count.keys()].map(Number), slotOf = new Uint8Array(N), mats4 = new Float32Array(N * 16), data = new Float32Array(N * 16);
     this.inst.forEach((it, i) => {
       slotOf[i] = slots.indexOf(it.variant);
       this.e.set(Math.cos(it.leanDir) * it.lean, it.yaw, Math.sin(it.leanDir) * it.lean, 'YXZ');
       this.m.compose(this.p.set(it.x, it.y - 0.05 * it.s, it.z), this.q.setFromEuler(this.e), this.s.set(it.sw, it.s, it.sw)).toArray(mats4, i * 16);
-      data.set([it.yaw, it.s, it.sw, this.kit.variants[it.variant].kind, it.phase, it.tint, it.thick, 0], i * 8);
+      data.set([it.yaw, it.s, it.sw, this.kit.variants[it.variant].kind, it.phase, it.tint, it.thick, this.kit.variants[it.variant].form], i * 8);
     });
-    const treeTex = new THREE.DataTexture(data, N * 2, 1, THREE.RGBAFormat, THREE.FloatType); treeTex.name = 'vegetation:trees'; treeTex.needsUpdate = true;
+    data.copyWithin(N * 8, 0, N * 8); // the second copy, for the bark's second set of numbers
+    const treeTex = new THREE.DataTexture(data, N * 4, 1, THREE.RGBAFormat, THREE.FloatType); treeTex.name = 'vegetation:trees'; treeTex.needsUpdate = true;
     const mats = this.kit.materials(treeTex);
     for (const lod of lods) {
       const gs = slots.map((v) => this.kit.geometry(v, lod));
-      const bark = new TreeBatch(`tree:bark:${lod}`, gs.map((g) => g.bark), slotOf, mats4, mats.bark, this.view), leaves = new TreeBatch(`tree:leaves:${lod}`, gs.map((g) => g.leaves), slotOf, mats4, lod === 'lod1' ? mats.leafFar : mats.leaf, this.view);
+      const leaves = new TreeBatch(`tree:leaves:${lod}`, gs.map((g) => g.leaves), slotOf, mats4, lod === 'lod1' ? mats.leafFar : mats.leaf, this.view);
       // Ultra: near trees cast LOD1 bark (a fifth of the triangles, the same limbs) and their own leaves: LOD1's fewer, larger
       // cards closed the sun flecks up. Every other tree and tier casts light-facing cards (shadowProxy)
-      bark.castShadow = !this.proxyAll && lod === (this.lightCasters ? 'lod1' : 'lod0'); leaves.castShadow = !this.proxyAll && lod === 'lod0';
-      this.batches[lod] = { bark, leaves }; this.root.add(bark, leaves);
+      leaves.castShadow = !this.proxyAll && lod === 'lod0';
+      this.leaves[lod] = leaves; this.root.add(leaves);
       gs.forEach((g, k) => {
         const bb = new THREE.Box3().setFromBufferAttribute(g.bark.getAttribute('position') as THREE.BufferAttribute).union(new THREE.Box3().setFromBufferAttribute(g.leaves.getAttribute('position') as THREE.BufferAttribute));
         const b: Bucket = { variant: slots[k], lod, seen: [], rest: [], cy: (bb.min.y + bb.max.y) / 2, r: Math.hypot(Math.max(-bb.min.x, bb.max.x), Math.max(-bb.min.z, bb.max.z), (bb.max.y - bb.min.y) / 2) + 0.5 }; // + sway
         this.buckets.push(b); this.bucketOf.set(`${b.variant}:${lod}`, b);
       });
+    }
+    {
+      const two = lods.length > 1, K = slots.length, both = new Uint8Array(N * 2), m2 = new Float32Array(N * 32);
+      both.set(slotOf); for (let i = 0; i < N; i++) both[N + i] = slotOf[i] + (two ? K : 0); m2.set(mats4); m2.set(mats4, N * 16);
+      this.bark = new TreeBatch('tree:bark', lods.flatMap((lod) => slots.map((v) => this.kit.geometry(v, lod).bark)), both, m2, mats.bark, this.view);
+      this.bark.castShadow = !this.proxyAll; this.root.add(this.bark);
     }
     heap('2-buckets');
     const impVariants = [...new Set(this.inst.map((i) => i.impVariant))];
@@ -237,13 +252,13 @@ export class TreeField {
       // shrub borders inside the Madison hoop fences (eye-level pass): ?novegshrubs
       if (!new URLSearchParams(location.search).has('novegshrubs') && this.lawns) {
         await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/leaf_privet_albedo'), lt('vegetation/tex/ground_dirt_albedo')])
-          .then(([d, leaf, dirt]) => { const sh = new Shrubs(this.quality.name); sh.build(d.rails ?? [], leaf, (x: number, z: number) => this.lawns!.lawnAt(x, z), this.trees.map((t) => [t[0], t[1]]), dirt, BRYANT_HEDGES); this.shrubs = sh; this.root.add(sh.root); })
+          .then(([d, leaf, dirt]) => { const sh = new Shrubs(this.quality.name); sh.build(d.rails ?? [], leaf, (x: number, z: number) => this.lawns!.lawnAt(x, z), this.trees.map((t) => [t[0], t[1]]), dirt, BRYANT_HEDGES, this.view); this.shrubs = sh; this.root.add(sh.root); })
           .catch((e) => console.warn('[vegetation] shrubs', e));
       }
       // surface roots at the park trunks, as geometry (eye-level pass): ?novegroots
       if (!new URLSearchParams(location.search).has('novegroots')) {
         await lt('vegetation/tex/bark_plane_albedo')
-          .then((bark) => { const rs = new SurfaceRoots(this.quality.name); rs.build(this.trees, bark, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined); this.roots = rs; this.root.add(rs.root); })
+          .then((bark) => { const rs = new SurfaceRoots(this.quality.name); rs.build(this.trees, bark, this.view, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined); this.roots = rs; this.root.add(rs.root); })
           .catch((e) => console.warn('[vegetation] roots', e));
       }
       // ivy on shaded hoops and lamp bases (eye-level pass): ?novegivy
@@ -258,17 +273,22 @@ export class TreeField {
           .then(([d, tex]) => { const f = new FlowerBeds(this.quality.name); f.build(d.rails ?? [], tex, (x: number, z: number) => this.lawns!.lawnAt(x, z)); this.flowers = f; this.root.add(f.root); })
           .catch((e) => console.warn('[vegetation] flowers', e));
       }
+      // plants for sale on W 28th Street (exteriors 3's list of shops; none until it is there): ?vegnoflorists
+      if (!new URLSearchParams(location.search).has('vegnoflorists')) {
+        const list = Object.values(import.meta.glob('../../content/exteriors/florists_w28.json'))[0];
+        if (list) await list().then((d) => { const f = new Florists(this.quality.name, this.view); f.build(((d as { default?: { shops: Shop[] } }).default ?? (d as { shops: Shop[] })).shops); this.florists = f; this.root.add(f.root); }).catch((e) => console.warn('[vegetation] florists', e));
+      }
       // litter and leaf drift along the park fences (one draw, every tier)
       if (!new URLSearchParams(location.search).has('noveglitter')) {
         const sides = fetch(`${import.meta.env.BASE_URL}vegetation/railsides.bin`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
         await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/litter_albedo'), lt('vegetation/tex/litter_nr'), sides])
-          .then(([d, albedo, nr, sb]) => { const l = new LitterDrift(this.quality.name); l.build(d.rails ?? [], { albedo, nr }, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined, sb ? new Uint8Array(sb) : undefined, location.search.includes('veglawnold') ? [] : this.lawns?.walkEdges(-20, 140, -280, -30), this.pits, BRYANT_HEDGES); this.litter = l; this.root.add(l.root); })
+          .then(([d, albedo, nr, sb]) => { const l = new LitterDrift(this.quality.name); l.build(d.rails ?? [], { albedo, nr }, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined, sb ? new Uint8Array(sb) : undefined, location.search.includes('veglawnold') ? [] : this.lawns?.walkEdges(-20, 140, -280, -30), this.pits, BRYANT_HEDGES, this.view); this.litter = l; this.root.add(l.root); })
           .catch((e) => console.warn('[vegetation] litter', e));
       }
       // park furniture from exteriors' kit (board accepted 2026-12-17): on by default, ?novegdress kills it; when built,
       // dressesPark is true and engine's Parks skips its own benches, lamps and rails
       if (!new URLSearchParams(location.search).has('novegdress')) {
-        const dress = new ParkDressing(this.quality.name);
+        const dress = new ParkDressing(this.quality.name, this.view);
         await dress.build(this.dataBase, lt, streetLightUniforms.lightsOn, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined).then(() => {
           if (dress.dressed) { this.dressing = dress; this.root.add(dress.root); }
         }).catch((e) => console.warn('[vegetation] park dressing', e));
@@ -312,7 +332,7 @@ export class TreeField {
     const turned = !!camera && !this.view.covers(camera);
     if (turned) { this.view.aim(camera); this.t = 0; }
     this.dressing?.update(dt, cam, this.view, turned);
-    this.litter?.update(dt, cam);
+    this.litter?.update(dt, cam, this.view, turned); this.florists?.update(dt, cam, turned);
     this.shrubs?.update(dt, cam, this.view, turned);
     this.roots?.update(dt, cam, this.view, turned);
     this.flowers?.update(cam);
@@ -330,25 +350,25 @@ export class TreeField {
         continue;
       }
       if (it.dead && d > lod1 * 2) continue; // bare limbs are a few pixels by then, and the cards are all in leaf
-      if (d > lod1 && imp && !it.dead) { imp.add(it.impVariant, it.x, it.y - 0.05 * it.s, it.z, it.yaw, it.s, it.sw, it.tint); continue; }
+      if (d > lod1 && imp && !it.dead) { imp.add(it.impVariant, it.x, it.y - 0.05 * it.cs, it.z, it.yaw, it.cs, it.csw, it.tint); continue; }
       const lod: LodName = d <= lod0 ? 'lod0' : 'lod1';
-      if ((lod === 'lod1' || this.proxyAll) && sh && !it.dead) sh.add(it.impVariant, it.x, it.y - 0.05 * it.s, it.z, it.yaw, it.s, it.sw, it.tint);
+      if ((lod === 'lod1' || this.proxyAll) && sh && !it.dead) sh.add(it.impVariant, it.x, it.y - 0.05 * it.cs, it.z, it.yaw, it.cs, it.csw, it.tint);
       const b = this.bucketOf.get(`${it.variant}:${lod}`); if (!b) continue;
       const w = Math.max(it.s, it.sw); (this.view.sees(it.x, it.y + b.cy * it.s, it.z, b.r * w) ? b.seen : b.rest).push(it);
     }
     // Ultra: the near trees cast with their own meshes into the finest cascade only. The far cascades (13 cm a texel and up, from
     // ~100 m out) take their cards, like every other tree's; those come last, so the finest cascade can leave them out
     const nearCards = sh?.count ?? 0, cards = !!sh && !this.proxyAll;
-    if (cards) for (const b of this.buckets) if (b.lod === 'lod0') for (const l of [b.seen, b.rest]) for (const it of l) if (!it.dead) sh!.add(it.impVariant, it.x, it.y - 0.05 * it.s, it.z, it.yaw, it.s, it.sw, it.tint);
+    if (cards) for (const b of this.buckets) if (b.lod === 'lod0') for (const l of [b.seen, b.rest]) for (const it of l) if (!it.dead) sh!.add(it.impVariant, it.x, it.y - 0.05 * it.cs, it.z, it.yaw, it.cs, it.csw, it.tint);
     imp?.end();
     if (sh) { sh.end(); setCounts(sh.mesh, -1, nearCards, sh.count); } // shadows only: the main pass skips them
     const near = cards || (!this.proxyAll && !sh);
     const ids = (lod: LodName, rest: boolean, leaves: boolean) => { const out: number[] = []; for (const b of this.buckets) if (b.lod === lod) for (const l of rest ? [b.seen, b.rest] : [b.seen]) for (const it of l) if (!leaves || !it.dead) out.push(it.id - 1); return out; };
     for (const lod of ['lod0', 'lod1'] as const) {
-      const t = this.batches[lod]; if (!t) continue;
-      t.bark.setLists(ids(lod, false, false), ids(lod, true, false), near && t.bark.castShadow ? ids('lod0', true, false) : []);
-      t.leaves.setLists(ids(lod, false, true), ids(lod, true, true), near && t.leaves.castShadow ? ids('lod0', true, true) : []);
+      const t = this.leaves[lod]; if (t) t.setLists(ids(lod, false, true), ids(lod, true, true), near && t.castShadow ? ids('lod0', true, true) : []);
     }
+    const N = this.inst.length, far1 = (l: number[]) => l.map((i) => i + N), all = (rest: boolean) => [...ids('lod0', rest, false), ...far1(ids('lod1', rest, false))], c0 = near && this.bark?.castShadow ? ids('lod0', true, false) : [];
+    this.bark?.setLists(all(false), all(true), this.lightCasters ? far1(c0) : c0);
   }
 
   /** false when no engine uniform was handed over: the field advances its own clock */
@@ -380,7 +400,7 @@ export class TreeField {
   get stats() {
     let draws = 0, tris = 0; const per: Record<string, number> = {};
     for (const b of this.buckets) { const n = b.seen.length; per[b.lod] = (per[b.lod] ?? 0) + n + b.rest.length; per[`${b.lod}Seen`] = (per[`${b.lod}Seen`] ?? 0) + n; }
-    let geo = 0; for (const t of Object.values(this.batches)) for (const m of [t.bark, t.leaves]) { draws += m.mainCount ? 1 : 0; tris += m.mainTris; geo += m.bytes; }
+    let geo = 0; for (const m of [this.bark, ...Object.values(this.leaves)]) if (m) { draws += m.mainCount ? 1 : 0; tris += m.mainTris; geo += m.bytes; }
     const ni = this.impostors?.count ?? 0;
     if (ni) { draws += 1; tris += ni * 2; per.impostor = ni; }
     if (this.shadows?.count) per.shadowProxies = this.shadows.count;

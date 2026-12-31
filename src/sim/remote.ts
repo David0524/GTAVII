@@ -34,13 +34,17 @@ export function serveSimulation(port: Port, make: (opts: SimOptions) => Promise<
   const strings = new Map<string, number>(); let sent = 0; const table: string[] = [];
   const id = (s: string) => { let i = strings.get(s); if (i === undefined) { i = table.length; strings.set(s, i); table.push(s); } return i; };
   let events: unknown[] = [];
-  port.onmessage = async (ev) => {
+  /** orders that came while the lanes were loading: carried out once they are, in turn (rooms built before the sim was ready were lost, or threw) */
+  let early: { data: any }[] | null = [];
+  const handle = async (ev: { data: any }) => {
     const m = ev.data;
+    if (early && (m.t === 'cmd' || m.t === 'call')) { early.push(ev); return; }
     try {
       if (m.t === 'init') {
         sim = await make(m.opts);
         if (sim.load && !sim.ready) await sim.load();
         sim.on('*', (e: unknown) => events.push(e));
+        const waiting = early ?? []; early = null; for (const q of waiting) void handle(q);
         port.postMessage({ t: 'ready', signalHeads: sim.signalHeads(), stations: sim.subwayStations?.() ?? [] });
       } else if (m.t === 'frame' && sim) {
         if (m.view) sim.setView(m.view.x, m.view.z, m.view.fx, m.view.fz, m.view.fov, m.view.fade);
@@ -86,6 +90,7 @@ export function serveSimulation(port: Port, make: (opts: SimOptions) => Promise<
       else port.postMessage({ t: 'error', err: String((err as Error)?.stack ?? err) });
     }
   };
+  port.onmessage = handle;
 }
 
 // ------------------------------------------------------------------ client
@@ -186,7 +191,7 @@ export class RemoteSimulation {
     V.length = vn;
     for (let k = 0; k < vn; k++) { const o = V[k], a = k * VI, b = k * VF; o.id = m.vi[a]; o.vclass = T[m.vi[a + 1]] as VehicleClass; o.lights = m.vi[a + 2]; o.variant = m.vi[a + 3]; o.state = T[m.vi[a + 4]]; o.rearOpen = m.vi[a + 5] === 1; o.x = m.vf[b]; o.y = m.vf[b + 1]; o.z = m.vf[b + 2]; o.yaw = m.vf[b + 3]; o.speed = m.vf[b + 4]; }
     const pn = m.pi.length / PI_; const P = this.peds as PedView[];
-    while (P.length < pn) P.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', umbrella: false, dropped: false, x: 0, y: 0, z: 0, yaw: 0, turnTo: 0, speed: 0, state: '', variant: 0, lookX: NaN, lookZ: NaN, groupId: 0 });
+    while (P.length < pn) P.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', umbrella: false, dropped: false, x: 0, y: 0, z: 0, yaw: 0, turnTo: 0, speed: 0, state: '', variant: 0, lookX: NaN, lookZ: NaN, groupId: 0, startled: false });
     P.length = pn;
     for (let k = 0; k < pn; k++) { const o = P[k], a = k * PI_, b = k * PF; o.id = m.pi[a]; o.archetype = T[m.pi[a + 1]]; o.state = T[m.pi[a + 2]]; o.variant = m.pi[a + 3]; o.carry = T[m.pi[a + 4]]; o.onRoad = (m.pi[a + 5] & 1) === 1; o.umbrella = (m.pi[a + 5] & 2) !== 0; o.dropped = (m.pi[a + 5] & 4) !== 0; o.cast = T[m.pi[a + 6]]; o.regular = T[m.pi[a + 8]]; { const br = T[m.pi[a + 7]] as PedView['brace']; if (br || o.brace) o.brace = br; } if (o.state === 'bench') { o.pose = 'sit'; o.seat = 0.45; } else if (o.pose) { o.pose = undefined; o.seat = undefined; } o.x = m.pf[b]; o.y = m.pf[b + 1]; o.z = m.pf[b + 2]; o.yaw = m.pf[b + 3]; o.speed = m.pf[b + 4]; o.nerve = m.pf[b + 5]; o.turnTo = m.pf[b + 6]; o.lookX = m.pf[b + 7]; o.lookZ = m.pf[b + 8]; o.groupId = m.pi[a + 9]; }
     const wn = m.wi.length / WI; const W = this.wildlife as WildlifeView[];

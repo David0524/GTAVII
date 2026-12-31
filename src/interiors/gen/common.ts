@@ -126,7 +126,7 @@ export interface ShopShell {
  * windows with a raised display bed, transom; a back room behind a partition if deep enough.
  */
 /** shops behind a front whose windows are clear glass on the real room (exteriors' ShopDress.open) */
-export const OPEN_FRONTS = new Set(['b1896u7', 'interior.zelnicks']);
+export const OPEN_FRONTS = new Set(['b1896u7', 'b1896s6', 'interior.zelnicks']);
 /** shops whose show windows are closed boxes of exteriors' own (541 to 547 Ninth Avenue, garment/longRow.ts: 1.42 m behind the wall line): how deep that strip is.
  *  The room starts behind it; a short passage leads in from the street door. */
 export const BOXED_FRONTS: Record<string, number> = { b1122u1: 1.5, b1122u2: 1.5, b1122u3: 1.5 };
@@ -225,6 +225,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     k.portalRect(main, -1, a0, 0.0, a1, 0.0, 0, doorH);
   }
   k.door(`${u.id}:street`, dt - dw / 2, 0, doorZ + 0.03, dw, doorH, 0, -1, { street: true, glazed: true, locked: u.locked, cellA: main, cellB: -1, mat: c.era === 'modern' ? tint(M.chrome, '#a8a49a') : M.woodDark });
+  if (!u.locked) for (const shut of [false, true]) { k.artSlot('notice', dt, Math.min(1.62, doorH - 0.45), doorZ - 0.012, 0.27, 0.17, 0, -1, undefined, undefined, 'int.shop.turncard'); Object.assign(k.art[k.art.length - 1], { text: shut ? 'CLOSED|PLEASE CALL AGAIN' : 'OPEN|COME IN', when: { shut } }); }
   k.marker('spawn', dt, 0, doorZ + 1.2, 'entry');
   // room shell (facade wall built above)
   // architecture layer: pre-war shops get a dado (tile for food, beadboard or panelled wainscot elsewhere)

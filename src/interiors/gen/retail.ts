@@ -117,19 +117,20 @@ export function genBarber(c: GenCtx, beauty = false) {
 export function genLaundromat(c: GenCtx) {
   const { k, r } = c; const s = shopShell(c, 'laundromat'); shopLights(c, s, { kind: 'fluor' });
   const D = s.z1 - s.z0, W = s.x1 - s.x0;
+  const offDoor = (x: number, z: number) => s.backDoorX === null || z < s.z1 - 1.6 || Math.abs(x - s.backDoorX) > 1.25;   // no machine in the way to the back room's door
   // washers along one wall, dryers stacked along the other, folding table + plastic chairs in the middle
-  for (let z = s.z0 + 1.6; z < s.z1 - 0.8; z += 0.72) P.washer(k, { x: s.x0 + 0.45, z, yaw: -Math.PI / 2 });
-  for (let z = s.z0 + 1.6; z < s.z1 - 0.8; z += 0.72) P.washer(k, { x: s.x1 - 0.45, z, yaw: Math.PI / 2 }, true);
+  for (let z = s.z0 + 1.6; z < s.z1 - 0.8; z += 0.72) if (offDoor(s.x0 + 0.45, z)) P.washer(k, { x: s.x0 + 0.45, z, yaw: -Math.PI / 2 });
+  for (let z = s.z0 + 1.6; z < s.z1 - 0.8; z += 0.72) if (offDoor(s.x1 - 0.45, z)) P.washer(k, { x: s.x1 - 0.45, z, yaw: Math.PI / 2 }, true);
   if (W > 4) { const tx = (s.x0 + s.x1) / 2; let tl = Math.min(3, D - 4), tz = s.z0 + D / 2; if (!clearOfDoor(s, tx - 0.4, tx + 0.4, tz - tl / 2)) { const f = doorPath(s).z, back = s.z1 - 1.0; tl = Math.min(tl, back - f); tz = f + tl / 2; }   // the folding table starts behind the door's path
-    if (tl >= 0.8) P.table(k, { x: tx, z: tz, yaw: 0 }, 0.8, tl, M.formicaCream); for (let z = s.z0 + 2; z < s.z1 - 2; z += 1.1) if (r.chance(0.6)) P.chromeChair(k, { x: (s.x0 + s.x1) / 2 + 0.7, z, yaw: Math.PI / 2 }, M.vinylOrange); }
+    if (tl >= 0.8) P.table(k, { x: tx, z: tz, yaw: 0 }, 0.8, tl, M.formicaCream); for (let z = s.z0 + 2; z < s.z1 - 2; z += 1.1) if (r.chance(0.6) && W > 4.9 /* or it stands in the only way through */) P.chromeChair(k, { x: (s.x0 + s.x1) / 2 + 0.7, z, yaw: Math.PI / 2 }, M.vinylOrange); }
   // change machine, soap vending, bulletin board, laundry carts
-  k.box(s.x0 + 0.2, 0, s.z1 - 0.5, s.x0 + 0.8, 1.6, s.z1 - 0.1, M.steel, { collide: true });
+  const cm = s.backDoorX !== null && s.backDoorX < (s.x0 + s.x1) / 2 ? s.x1 - 0.8 : s.x0 + 0.2; k.box(cm, 0, s.z1 - 0.5, cm + 0.6, 1.6, s.z1 - 0.1, M.steel, { collide: true });   // the change machine, not before the back room's door
   k.box(s.x1 - 2.2, 1.2, s.z1 - 0.04, s.x1 - 1.0, 1.9, s.z1 - 0.01, tint(M.paper, '#a8834a'), { occlude: false });
   for (let q = 0; q < 6; q++) k.box(s.x1 - 2.15 + r.range(0, 1.0), 1.25 + r.range(0, 0.5), s.z1 - 0.045, s.x1 - 2.0 + r.range(0, 1.0), 1.4 + r.range(0, 0.5), s.z1 - 0.04, M.paper, { occlude: false });
-  for (let q = 0; q < r.int(1, 3); q++) { const x = (s.x0 + s.x1) / 2 + r.range(-0.8, 0.8), z = s.z0 + 2 + r.range(0, D - 4); if (clearOfDoor(s, x - 0.3, x + 0.3, z - 0.25)) k.box(x - 0.3, 0.2, z - 0.25, x + 0.3, 0.75, z + 0.25, M.chrome, { collide: 'cover', occlude: false }); }
-  k.slot('attendant', s.x0 + 1.2, 0, s.z1 - 1.0, Math.PI);
+  let cs = 0; for (let q = 0; q < r.int(1, 3); q++) { const u = r.range(-0.8, 0.8), x = W > 4.9 ? (s.x0 + s.x1) / 2 + u : (cs ||= u) < 0 ? s.x0 + 1.12 : s.x1 - 1.12, z = s.z0 + 2 + r.range(0, D - 4); if (clearOfDoor(s, x - 0.3, x + 0.3, z - 0.25) && (W > 4.9 || W > 3.3 && z < s.z1 - 2.2))   /* a narrow one's baskets stand against the machines */ k.box(x - 0.3, 0.2, z - 0.25, x + 0.3, 0.75, z + 0.25, M.chrome, { collide: 'cover', occlude: false }); }
+  k.slot('attendant', cm > s.x0 + 1 ? cm - 0.4 : s.x0 + 1.2, 0, s.z1 - 1.0, Math.PI);
   for (let q = 0; q < 3; q++) if (2 + q * 1.5 < s.z1 - s.z0 - 0.6) k.slot('customer', (s.x0 + s.x1) / 2, 0, s.z0 + 2 + q * 1.5, Math.PI / 2);
-  k.marker('shop', s.x0 + 0.6, 0, s.z1 - 0.9, 'change machine');
+  k.marker('shop', cm + 0.4, 0, s.z1 - 0.9, 'change machine');
   backRoom(c, s, 'storage');
 }
 
@@ -155,7 +156,8 @@ export function genTailor(c: GenCtx) {
   const side = frontCounter(c, s, Math.min(2.4, s.z1 - s.z0 - 3), { front: M.panelingLight });
   const D = s.z1 - s.z0;
   for (let q = 0; q < r.int(1, 3); q++) { const fx = (s.x0 + s.x1) / 2 + r.range(-0.5, 0.5); P.dressForm(k, fx, (inDoorPath(s, fx - 0.25, fx + 0.25) ? doorPath(s).z + 0.3 : s.z0 + 1.0) + q * 0.6); }
-  { const mx = (s.x0 + s.x1) / 2, mz = clearOfDoor(s, mx - 0.6, mx + 0.6, s.z1 - 1.35) ? s.z1 - 1.0 : -1; if (mz > 0) P.sewingMachine(k, { x: mx, z: mz, yaw: 0 }); else P.sewingMachine(k, { x: s.doorX < mx ? s.x1 - 0.8 : s.x0 + 0.8, z: s.z1 - 1.0, yaw: 0 }); }
+  const off = (w: number) => { const m = (s.x0 + s.x1) / 2, b = s.backDoorX; return b === null || Math.abs(m - b) >= w + 1.0 ? m : b < m ? Math.min(s.x1 - w - 0.1, b + w + 1.0) : Math.max(s.x0 + w + 0.1, b - w - 1.0); };   // the middle, or as far beside it as the back room's door asks
+  { const mx = off(0.55), mz = clearOfDoor(s, mx - 0.6, mx + 0.6, s.z1 - 1.35) ? s.z1 - 1.0 : -1; if (mz > 0) P.sewingMachine(k, { x: mx, z: mz, yaw: 0 }); else P.sewingMachine(k, { x: s.doorX < mx ? s.x1 - 0.8 : s.x0 + 0.8, z: s.z1 - 1.0, yaw: 0 }); }
   { const [ra, rl] = runClear(s, opp(side), 0.65, 1.0, Math.min(2.5, D - 2)); P.rollingRack(k, wallFrame(s, opp(side), ra, 0.35), rl, 0.7); }
   P.mirror(k, wallFrame(s, opp(side), D - 0.8, 0), 0.6, 1.6, 0.3);
   // fitting curtain booth in the corner
@@ -192,7 +194,7 @@ export function genClothing(c: GenCtx, kind: ShopKind) {
   // racks: rows in the middle, folded goods on wall shelves, mirror + fitting room
   // a lane along the shelf wall all the way back, and nothing beside the counter: between them the rows once shut the shop's far end off
   const xa = side === 'x1' ? s.x0 + 1.35 : s.x0 + 0.2, xb = side === 'x1' ? s.x1 - 0.2 : s.x1 - 1.35, n = Math.max(1, Math.floor((xb - xa + 0.4) / 1.8)), rl = Math.max(0.6, Math.min(1.4, xb - xa));
-  for (let z = Math.max(s.z0 + 2.4, doorPath(s).z + 0.35); z < s.z1 - 1.6; z += 1.6) for (let q = 0; q < n; q++) {
+  for (let z = Math.max(s.z0 + 2.4, doorPath(s).z + 0.35); z < s.z1 - (kind === 'garment_showroom' || kind === 'fur_showroom' ? 3.2 : 1.6); z += 1.6) for (let q = 0; q < n; q++) {
     const x = side === 'x1' ? xb - rl - q * 1.8 : xa + q * 1.8, byCounter = kind !== 'garment_showroom' && z < s.z0 + 3.8 && (side === 'x1' ? x + rl > s.x1 - 2.2 : x < s.x0 + 2.2);
     if (!byCounter) P.rollingRack(k, { x, z, yaw: 0 }, rl, kind === 'fur_showroom' ? 0.6 : 0.85);
   }
@@ -200,8 +202,9 @@ export function genClothing(c: GenCtx, kind: ShopKind) {
   P.mirror(k, wallFrame(s, 'z1', W / 2 - 0.4, 0), 0.8, 1.7, 0.25);
   if (kind === 'garment_showroom' || kind === 'fur_showroom') {
     // salesman's desk, armchairs for buyers, a dress form
-    { const dx2 = clearOfDoor(s, (s.x0 + s.x1) / 2 - 0.7, (s.x0 + s.x1) / 2 + 0.7, s.z1 - 1.95) ? (s.x0 + s.x1) / 2 : s.doorX < (s.x0 + s.x1) / 2 ? s.x1 - 1.0 : s.x0 + 1.0; P.desk(k, { x: dx2, z: s.z1 - 1.6, yaw: 0 }, 1.4, 0.7, M.woodDark); }   // the salesman's desk off the door's path
-    P.armchair(k, { x: (s.x0 + s.x1) / 2 - 0.6, z: s.z1 - 2.6, yaw: Math.PI }, r.pick([M.fabricCamel, M.vinylBrown]));
+    const off = (w: number) => { const m = (s.x0 + s.x1) / 2, b = s.backDoorX; return b === null || Math.abs(m - b) >= w + 1.0 ? m : b < m ? Math.min(s.x1 - w - 0.1, b + w + 1.0) : Math.max(s.x0 + w + 0.1, b - w - 1.0); };   // the middle, or as far beside it as the back room's door asks
+    { const ox2 = off(0.7), dx2 = clearOfDoor(s, ox2 - 0.7, ox2 + 0.7, s.z1 - 1.95) ? ox2 : s.doorX < (s.x0 + s.x1) / 2 ? s.x1 - 1.0 : s.x0 + 1.0; P.desk(k, { x: dx2, z: s.z1 - 1.6, yaw: 0 }, 1.4, 0.7, M.woodDark); }   // the salesman's desk off the door's path
+    P.armchair(k, { x: Math.max(s.x0 + 0.5, off(0.7) - 0.6), z: s.z1 - 2.6, yaw: Math.PI }, r.pick([M.fabricCamel, M.vinylBrown]));
     P.dressForm(k, s.x0 + 0.8, s.z0 + 1.6);
     k.slot('salesman', (s.x0 + s.x1) / 2, 0, s.z1 - 1.0, Math.PI);
   }

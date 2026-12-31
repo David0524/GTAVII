@@ -1,0 +1,1 @@
+{"kind":"color","codec":"uastc","tiers":[512,1024,2048],"bytes":{"512":309310,"1024":1194621,"2048":4827782},"gpuBytes":{"512":349525,"1024":1398101,"2048":5592405},"src":"public/textures/exteriors/signs/story.png","size":[2048,2048]}

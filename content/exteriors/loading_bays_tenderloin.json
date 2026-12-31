@@ -117,18 +117,6 @@
    "freight": true
   },
   {
-   "id": "bay_tl3967_0_0_f3",
-   "gameId": 3967,
-   "x": -454.03,
-   "z": -445.33,
-   "yaw": -3.1409,
-   "width": 3.03,
-   "floor": 0,
-   "building": "",
-   "load": "flowers",
-   "freight": true
-  },
-  {
    "id": "bay_tl5122_0_0_f0",
    "gameId": 5122,
    "x": -405.02,
@@ -261,6 +249,18 @@
    "freight": true
   },
   {
+   "id": "bay_tl4114_0_0_f5",
+   "gameId": 4114,
+   "x": -83.02,
+   "z": -518.59,
+   "yaw": -3.1371,
+   "width": 2.95,
+   "floor": 0,
+   "building": "",
+   "load": "cartons",
+   "freight": true
+  },
+  {
    "id": "bay_tl1183_0_0_f0",
    "gameId": 1183,
    "x": -273.23,
@@ -369,24 +369,12 @@
    "freight": true
   },
   {
-   "id": "bay_tl3499_0_0_f9",
-   "gameId": 3499,
-   "x": -313.56,
-   "z": -579.04,
-   "yaw": 0.0026,
-   "width": 3.12,
-   "floor": 0,
-   "building": "",
-   "load": "cartons",
-   "freight": true
-  },
-  {
    "id": "bay_tl4099_0_0_f7",
    "gameId": 4099,
-   "x": -108.26,
-   "z": -579.05,
-   "yaw": 0,
-   "width": 3.1,
+   "x": -108.93,
+   "z": -578.51,
+   "yaw": 0.0033,
+   "width": 3.04,
    "floor": 0,
    "building": "",
    "load": "cartons",

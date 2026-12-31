@@ -29,7 +29,7 @@ export function genArdenRoofs(c: GenCtx) {
   const solid = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => k.collider({ c: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], h: [Math.abs(x1 - x0) / 2, Math.abs(y1 - y0) / 2, Math.abs(z1 - z0) / 2], yaw: 0 });
 
   // ------------------------------------------------ what exteriors draw, made solid
-  solid(w0, -2, 0, w1, WR, Z(-1283.11)); solid(w0, -2, Z(-1283.11), X(-923.82), WR, D); solid(X(-923.82), -2, Z(-1283.11), X(-910.08), WR, Z(-1267.51));
+  solid(w0, -2, 0, w1, WR, Z(-1283.11)); solid(w0, -2, Z(-1283.11), X(-923.82), WR, D); solid(X(-923.82), -2, Z(-1281.84), X(-910.08), WR, Z(-1267.51)); solid(X(-923.82), WR - 0.15, Z(-1283.11), X(-910.45), WR, Z(-1281.84));   // (the Arden's own rooms and fire stair reach 1.2 m into the wing: over them only its roof)
   solid(l1, -2, D - 0.15, w0, 6, D + 0.15);   // the shaft's end
   const B = { x0: X(M8.bulkhead.x[0]), x1: X(M8.bulkhead.x[1]), z0: Z(M8.bulkhead.z[0]), z1: Z(M8.bulkhead.z[1]) }, T = 0.35;   // the low roof is a slab with a hole at the stairhead; the shop and the hall are under it
   solid(l0, LR - T, 0, l1, LR, B.z0); solid(l0, LR - T, B.z1, l1, LR, D); solid(l0, LR - T, B.z0, B.x0, LR, B.z1); solid(B.x1, LR - T, B.z0, l1, LR, B.z1);
@@ -38,14 +38,14 @@ export function genArdenRoofs(c: GenCtx) {
   { const q = M8.deck, a = X(q.x[0]), b = X(q.x[1]), e = Z(q.z[0]), f = Z(q.z[1]), t = Y(q.y); solid(a, t - 0.16, e, b, t, f); for (const x of [a + 0.12, b - 0.12]) for (const z of [e + 0.12, f - 0.12]) solid(x - 0.08, LR, z - 0.08, x + 0.08, t, z + 0.08); solid(X(M8.tank.x[0]), t, Z(M8.tank.z[0]), X(M8.tank.x[1]), t + M8.tank.h, Z(M8.tank.z[1])); }
 
   // ------------------------------------------------ the fire escape: a balcony a floor, a stair between, the last one to the roof
-  const A = w0 + 0.2, E = w1 - 0.14, OUT = -1.5, MID = -0.76, lv = [...M8.floors.map((h) => Y(M8.base + h) + 0.08), WR];
+  const A = w0 + 0.2, E = w1 - 0.14, OUT = -1.7, MID = -0.8, /* two lanes the player fits in: he is 70 cm wide (0.32 m and a skin of 3 cm a side), and at 74 cm between centers the rails left him 66 */ lv = [...M8.floors.map((h) => Y(M8.base + h) + 0.08), WR];
   const bar = (a: V3, b: V3, r: number, m: Mat = IRON) => k.tube(a, b, r, m, low ? 4 : 5);
   /** a stretch of walkway: flat-bar grating on an angle frame, solid */
   const grate = (x0: number, z0: number, x1: number, z1: number, y: number) => { if (x1 - x0 < 0.05) return; solid(x0, y - 0.07, z0, x1, y, z1); for (const z of [z0, z1]) k.box(x0, y - 0.07, z - 0.02, x1, y, z + 0.02, IRON, { occlude: false }); for (const x of [x0, x1]) k.box(x - 0.02, y - 0.07, z0, x + 0.02, y, z1, IRON, { occlude: false }); const n = Math.max(2, Math.round((z1 - z0) / (low ? 0.24 : 0.09))); for (let q = 1; q < n; q++) { const z = z0 + (z1 - z0) * q / n; k.box(x0, y - 0.035, z - 0.007, x1, y, z + 0.007, q % 7 === 3 ? RUST : IRON, { occlude: false }); } };
   const rail = (a: [number, number], b: [number, number], y: number) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.1) return; bar([a[0], y + 0.95, a[1]], [b[0], y + 0.95, b[1]], 0.019); bar([a[0], y + 0.14, a[1]], [b[0], y + 0.14, b[1]], 0.012); const n = Math.max(1, Math.round(L / (low ? 0.45 : 0.15))); for (let q = 0; q <= n; q++) { const t = q / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; bar([x, y, z], [x, y + 0.95, z], q === 0 || q === n ? 0.02 : 0.008); } k.collider({ c: [(a[0] + b[0]) / 2, y + 0.5, (a[1] + b[1]) / 2], h: [Math.max(0.03, Math.abs(b[0] - a[0]) / 2), 0.5, Math.max(0.03, Math.abs(b[1] - a[1]) / 2)], yaw: 0 }); };
   const run0 = A + 0.75, lad = E - 0.62;   // every stair starts at the west end and arrives at the east; the drop ladder hangs at the east end of the first balcony
   k.asArch(() => lv.forEach((y, i) => {
-    const top = i === lv.length - 1, below = i > 0 ? y - lv[i - 1] : 0, len = (h: number) => Math.min(3.35, h * 0.98), end = run0 + len(below), hole0 = i ? end - 2.3 : E;   // the opening over the stair that comes up
+    const top = i === lv.length - 1, below = i > 0 ? y - lv[i - 1] : 0, len = (h: number) => Math.min(3.6, h * 0.98), end = run0 + len(below), hole0 = i ? end - 2.3 : E;   // the opening over the stair that comes up
     if (top) { grate(end, OUT, E, 0.05, y); rail([end + 0.02, OUT], [E, OUT], y); rail([E, OUT], [E, 0], y); rail([end, OUT + 0.02], [end, OUT + 0.02], y); rail([end, MID], [end, 0], y); }
     else {
       grate(A, MID, E, -0.03, y); if (i) { grate(A, OUT, hole0, MID, y); grate(end, OUT, E, MID, y); rail([hole0, MID], [end, MID], y); rail([hole0, OUT], [hole0, MID], y); } else grate(A, OUT, E, MID, y);
@@ -57,7 +57,7 @@ export function genArdenRoofs(c: GenCtx) {
     for (const z of [za, zb]) k.beam([run0, y - 0.02, z], [run0 + L, up - 0.02, z], 0, 0.012, 0.085, IRON);
     for (let q = 1; q <= n; q++) { const x = run0 + L * (q - 0.5) / n, yy = y + (up - y) * q / n; k.box(x - 0.11, yy - 0.025, za, x + 0.11, yy, zb, q % 5 === 2 ? RUST : IRON, { occlude: false }); }
     for (const z of [za, zb]) { bar([run0, y + 0.88, z], [run0 + L, up + 0.88, z], 0.017); for (let q = 0; q <= (low ? 2 : 5); q++) { const t = q / (low ? 2 : 5); bar([run0 + L * t, y + (up - y) * t, z], [run0 + L * t, y + (up - y) * t + 0.88, z], 0.012); } }
-    const pitch = Math.atan2(up - y, L), yaw = Math.PI / 2; k.collider({ c: [run0 + L / 2, (y + up) / 2 - 0.09, (za + zb) / 2], h: [(zb - za) / 2, 0.08, Math.hypot(L, up - y) / 2 + 0.04], yaw, pitch }); for (const z of [za - 0.02, zb + 0.02]) k.collider({ c: [run0 + L / 2, (y + up) / 2 + 0.5, z], h: [0.02, 0.42, Math.hypot(L, up - y) / 2 - 0.15], yaw, pitch });
+    const pitch = Math.atan2(up - y, L), yaw = Math.PI / 2; k.collider({ c: [run0 + L / 2, (y + up) / 2 - 0.09, (za + zb) / 2], h: [(zb - za) / 2, 0.08, Math.hypot(L, up - y) / 2 + 0.04], yaw, pitch }); for (const z of [za - 0.02, zb + 0.02]) { const f = 0.12; /* solid from a step above its foot: he turns in there */ k.collider({ c: [run0 + L * (0.5 + f / 2), (y + up) / 2 + (up - y) * f / 2 + 0.5, z], h: [0.02, 0.42, Math.hypot(L, up - y) * (1 - f) / 2 - 0.15], yaw, pitch }); }
   }));
   // lived on: a geranium pot, a milk bottle, a mop, washing on a line under the third balcony
   { const [, y2, y3] = lv, z = -0.3; turned(k, A + 0.3, z, [[0.07, y2], [0.1, y2 + 0.16], [0.11, y2 + 0.17]], tint(M.brick, '#a85a38', { wear: 0 }), 10); for (let q = 0; q < 6; q++) { const a = q * 1.05; k.tube([A + 0.3, y2 + 0.16, z], [A + 0.3 + Math.cos(a) * 0.09, y2 + 0.32 + (q % 3) * 0.04, z + Math.sin(a) * 0.09], 0.004, tint(M.fabricOlive, '#47632f'), 3); turned(k, A + 0.3 + Math.cos(a) * 0.09, z + Math.sin(a) * 0.09, [[0.01, y2 + 0.31 + (q % 3) * 0.04], [0.03, y2 + 0.34 + (q % 3) * 0.04], [0.01, y2 + 0.365 + (q % 3) * 0.04]], tint(M.paper, '#b2302a'), 6); }

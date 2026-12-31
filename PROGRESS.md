@@ -917,3 +917,91 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **Cars no longer blink out as they come near.** The detailed double took a passing car's place after a set number of frames, whether or not the build budget had let it be built: a shadow without a car until its turn came, 20 frames and more here. It now waits until it has been drawn whole (`staged` in buildBudget.ts). A checker had reported cars missing on 9.4.2 and engine put it down to the checker: that was wrong.
 - **Two patches of the 15x series** (4ea8d3b67): shop plugs upload only when they change (0001), seven savings in game logic (0004, fitted to the crowd's new near ring). 0002 waits for its pictures, 0003 (replay, off by default) for 0002.
 - Tests: 652, 650 pass, 0 fail, 2 TODO.
+
+## 9.4.4 (2026-12-24): the light step, behind `?look=hdr`
+- **Day:** sun half as strong again, exposure at high sun 1.8 times as wide, deep shade lifted before the tone curve (0.7, knee 0.03), contrast 1.1, saturation 1.25. **Bloom 0.05**, only what the eye itself scatters. Mercury lamps in their true color.
+- The film's passes (grade, grain, vignette, halation) are not built at all in this look. Glow is one chain for bloom and halation (`src/render/glow.ts`).
+- Switches for boards: `?noon= ?lift= ?sun= ?contrast=`.
+- Pictures: `shots/hdr_light_day.jpg` (13:00, High, WebGL2; film left, HDR right). Honest: the film look at 1 PM reads as dusk; the HDR one as day. Fronts in full shade under a dark cornice are still near black.
+- **Film stays the default** until the look critic picks. **Open:** no good night picture (a bus stood in front of the camera), WebGPU not looked at, eye adaptation and the critic's `true-color.patch` need the baked light and weather's haze from the integration branch.
+- Tests: 656, 654 pass, 0 fail, 2 TODO.
+
+## 9.4.5 (2026-12-24)
+- **The city has an end** (`src/engine/cityEdge.ts`, `?edge=0` off). Until now a car driven north fell for ever past the last street, and a man on foot sank and was put back over and over. At the line on the map the lead says it is not his part of town; 45 m on (`EDGE.RESET`) the picture cuts and he stands just inside, facing back. A car comes along, whole, engine running, on the nearest lane that does not lead out again. The line itself is still `PLAYABLE_CORE` in `shared/bounds.ts`, one number a side.
+- **A net under cars**, anywhere: more than 5 m under the street, the player's car goes back to where it last stood well; a job's car too; any other is removed.
+- **The start** (loading, 93721177d): about 25 MB before first control; the gate waits for new fronts that still show their plain shell; a jump across town is black till the street is drawn. The cars no longer fetch six maps twice.
+- **The newspaper** on the pause menu is narrative's page for the week, with yesterday's number, the one bets are paid by. Its slip takes a bet. "Drop it" works; a gun can be picked up again, without its rounds and in a new condition (gameplay's rule for guns on the ground).
+- **Plain stoops** no longer stand in front of new fronts.
+- **Open:** the things that visibly close the streets (barricades, a trench, the film shoot) are still to be built by exteriors and streets. The three lines he says are engine's; narrative may replace them (`EDGE_WORDS`), and nobody speaks them yet. Businesses, the car lot, tickets and home upgrades still answer "Not in the game yet".
+- **Checked:** 734 tests, 732 pass, 0 fail, 2 known TODO; type check and build. In the browser (Low, WebGL2) the edge on all four sides on foot and at 45 m/s by car, and a car dropped 9 m through the street. North and south with traffic, west and east by car without it (with it the car, driven blind, met another and the driver died first). **Not looked at yet:** WebGPU, High, New Game on this build, and the newspaper, the bet and Drop it on the screen.
+
+## 9.4.9 (2026-12-25): Ultra on WebGPU near shops; fronts without a house; one camera
+
+- **Black picture on Ultra, fixed** (`src/render/shaderOutputs.ts`). When a tile unloads, three built the shader of every mesh that never had one, only to list what to release. Those builds run outside any pass and had one output for the main pass's two targets, but were kept under its key. Now nothing is built only to be thrown away, and every new shader is compared with its pass: `__T74.shaderOutputs.wrong` must stay empty. Measured on integration's tree (7e2461348 plus this), WebGPU Ultra, 13:00: shops, Broadway at W 29th and the Flatiron, 0 errors each; at the shops 670 errors and a black picture before.
+- **A front whose house has left the city data stays out**, with one line in the log (`src/world/goneFronts.ts`, list written by `houseIds.ts` with `data:shapes` and `data:graft`). On integration's fronts: none left out with its own city data, 35 parts with 9.4.7's, all Tenderloin's.
+- **What 9.4.7 changed, by area:** `tools/pipeline/massing/CHANGES_9.4.7.md`; for the next batch `npx tsx tools/pipeline/massing/diff.ts <before> <after>`.
+- **One camera on foot:** mission play's look over a car that hides him (`src/camera/overCars.ts`), together with the arm that stops short of buses.
+- **Tests:** 770, 768 pass, 0 fail, 2 known TODO. **Not checked:** the fix on Low, Medium and High in integration's tree, night, rain; frame time.
+
+## 9.5.1 (2026-12-25): the street vendors' carts, no empty picture on a resize, a fairer wait for the street
+
+- **Carts:** hot dog, pretzel, ices, nut and coffee carts, newsstands, flower and fruit stands, shoeshine boxes and peddlers' cases stand on the street (`src/engine/vendorCarts.ts` runs vehicles' `VendorProps`; `?carts=0` off). Before, their owners sold from thin air. They exist near the player only (High 110 m), one new one a frame, never over ground that isn't solid yet. Hit by a car or a man running, a cart spills its goods.
+  - **Not right yet:** a cart knocked over on foot spills but stays upright (vehicles owns the tipping). A hot dog cart costs 21 draws, a flower stand up to 9. The keeper of a newsstand stands in front of it, not inside. The hot dog cart's steam is a thick white column.
+- **Empty picture:** setting a canvas's size empties it, and the browser's size observer reports after the drawing and before the picture is shown. All size changes now wait for the start of the next frame, and such a frame is always drawn, also behind a pause. This fits playtest's one empty picture on High; that it was the cause is not proven.
+- **The wait for the near street** never gives up before 12 pictures (60 s at the very most). For 60 pictures after giving up, builds get half of each picture's time instead of 15 %.
+- **Openings in the ground** past a chunk's edge count for a room's floor laid across it (interiors' patch, Grand Central's ticket offices).
+
+## 9.5.2 (2026-12-30): a trip across town on High and Ultra; shop boards with the rooms' names
+- **Trip** (W 23rd, Greeley Square, Broadway & 38th, Times Square & 44th, back) on the joined game, WebGPU: High at noon, Ultra at noon, Ultra at 22:30 in rain. All 15 stops settled, 0 graphics errors, nothing lost. Pictures: `shots/v095/board_*.jpg`. A software card, so it proves no frame times.
+- **Memory** stays level from stop to stop (page 3.0 to 5.2 GB, graphics process up to 8.6 GB on Ultra, on the software card). The High run the kernel killed earlier had the tests running beside it.
+- **New game:** near fronts at control 16 of 16 on Ultra (1 of 15 on c96fa64fc) and 16 of 16 on High; the first picture seen has 6 of 6 on both.
+- **Open:** on High at New game WebGPU refused `veh-shared-signs` (a buffer where the layout has a sampler): lettering and plates of near cars not drawn there. Once in one run; not on Ultra, not on the trips. Dry ground under an awning in rain has too hard an edge.
+- **Map:** 511 to 517 Ninth three floors, 11.5 m (were 22 and 15 m); outlines not proven, still one per pair.
+- **Map, twelve more by their photographs** (exteriors 5 and 7, heights estimated): 319 W 35th 17.5 m (was 76), 333 W 38th, 592 Eighth, 314 to 318 W 36th, 502-504 Ninth (one story), 258-278 Eighth (8.2 m, was up to 50), 204 and 350-352 W 23rd.
+- **Mended:** 9.5.1 had lost the three houses beside the Kress store on Fifth and put the 122 m tower of today back: the combined list was built from research's newer file, where they have other numbers. A test now holds every house taken on request.
+- **Shop boards** take the name from interiors' `shopfronts.json` when it is there.
+
+## 9.5.1 (2026-12-30): records of the last days; every frame has a picture
+- **Empty picture in play:** auto-quality's "no glow" step rebuilt the post passes in play and they waited in the link queue. A full-screen pass never waits now, and the glow switches without a rebuild (loading's fix, 8c61db540). Proof: loading 8 starts on High, 0 empty frames; here on the joined game 6 more, 0 empty (`tools/load/emptyFrame.ts`).
+- **A link counts as given up** only after 15 s and 40 pictures: slow machines gave up fronts that were still linking.
+- **Map:** 439 Seventh, 738 Eighth, 523-529 Eighth (fills its front now), 412 Eighth (5 floors) and 334 Ninth (1 floor) by the records, the last two estimated. 2815 (E 22nd St), 3461 and 3462 are gone: open ground in 1974. 2814 stays. New wall colors where the records changed.
+- **Not taken:** 1023 and 2811 on Ninth, empty in the 1980s but unproven for 1974; new numbers for the houses beside the Kress store, which exteriors draw under the old ones.
+- **`tools/pipeline/massing/keepMine.ts`:** the public map sources drift, so a build today moves 20 tiles nobody touched. This keeps only one's own change. `data:graft` now joins a tile's houses one by one when both sides changed some.
+- **Checked:** 779 tests, 777 pass, 0 fail, 2 known TODO. **Not looked at:** the changed houses in the game.
+
+## 9.5.0 (2026-12-25): real walls, third batch of houses
+
+- **1,502 recorded houses wear their real walls** (`src/shared/wallKinds.ts`, `tools/pipeline/massing/walls.ts`): 505 tan, 272 brown and 177 red brick, 204 pale and 159 gray stone, 92 with ribbon windows, 61 glass curtain walls, 32 white or gray brick; 208 with a pale stone base. From research's list of wall families, only its sure ones. Before, a plain house took its color from its style alone. `npm run data:walls` fills any tree's tiles.
+- **Third batch of shapes:** list in `tools/pipeline/massing/CHANGES_BATCH3.md`. 268 stays although it was an open yard: a story room (the carriers' garage) is in it.
+- **Looked at** on integration's tree (044040817), High, WebGL2, 13:00, six places before and after. The glass tower was too black there; its panes mirror about a fifth now, **not yet looked at again**. WebGPU, night and frame time not checked.
+- **Tests:** 774, 772 pass, 0 fail, 2 known TODO.
+
+## 9.4.8 (2026-12-25): what one owns; fronts with their own collision; first view past the pillar
+
+- **Owning things works.** Businesses, home improvements, the two car dealers, one's cars, summonses, the pound and the record page show gameplay's real books (`src/engine/OwnersBook.ts`). Dealers: Galloway at W 25th and Ninth, Park Lane Motors at Madison and E 39th, 9 to 21 h, on foot, "Go in".
+- **A bought car has a body:** it waits at the curb by the dealer, stays where it is left, and carries the plate from the papers. In the pound or a garage it is off the street.
+- **Tills are paid out** at the week's end. Before, a business filled its till and nobody ever got the money.
+- **Fronts' collision** (`src/world/frontSolids.ts`): the Post Office steps and columns, the arcade under 1411 Broadway, flagpoles, the lot on W 37th. Each counts only when its front is in the build, so none does here yet; they start with the Herald and Garment fronts.
+- **First view of the game** (playtest): with a post at the edge and no room to turn, the camera comes nearer.
+- **Shared frame values** (15X): clock, sun, night, wind and blackout are written once per pass instead of into every object's buffer. The skin's eye and catch lights stay as they were: they are set while a pass is drawn and would have come a picture late.
+- **Checked:** 759 tests, 757 pass, 0 fail, 2 known TODO. New Game on High through the opening into play, WebGL2 and WebGPU, 0 graphics errors. A car bought, driven, left and found again in the running game (Low, WebGL2): `shots/9.4.8/`.
+- **Open:** private sellers in the paper (no way to call them yet), the limousine (no body), the weekly trouble as a choice (gameplay settles it by itself), achievements (none written), last weeks' takings (not recorded). Frame time not measured.
+
+## 9.4.7 (2026-12-25): second batch of 1974 houses, the lens stays out of buses, the buildings go into any tree
+
+- **Houses:** the newest research (both streams) and what the exteriors chats asked for (`tools/pipeline/massing/asked.json`). Since 9.4.4 in all: 92 gone, 185 new, 60 redrawn, 38 with a new height; 118 groups wait. Holy Innocents on W 37th is a 25 m church again: 9.4.6 had it at 8 m, a mistake in the research file. All changed ids: `tools/pipeline/massing/CHANGES.md`.
+- **Waiting for a yes:** 416, 3845, 3846 (exteriors 4), 61, 2598 (exteriors 2): their fronts stand on these.
+- **`npm run data:graft -- <commit>`** puts only the buildings into a tree where others changed the same city files. Tried on integration: 34 tiles, no part changed twice.
+- **Camera on foot:** traffic and parked cars are drawn without a collider, so the lens stood inside buses and vans. They are boxes for the arm now (`src/engine/lensCars.ts`), and it begins to come in 0.7 s before a moving one is there. Ordinary cars pass under it. `?lenscars=0`: as before.
+- **Checked:** 749 tests, 747 pass, 0 fail, 2 known TODO. Collision and far version against the new height at every changed house (764 tops, within 0.5 m). Camera in the running game, Low, WebGL2, beside large vehicles: inside one in 286 of 480 samples before, in 0 of 480 after. Eight places from the sidewalk: `shots/9.4.7/`.
+- **New Game** on High into play, WebGL2 and WebGPU: 0 graphics errors. **Not checked:** frame time, the open plaza beside the Garden.
+- **Open:** fronts drawn on houses that are gone are not skipped; their owners regenerate them (Tenderloin, Herald).
+
+## 9.4.6 (2026-12-25)
+- **The buildings of 1974.** What the two research chats found goes into the city in one step: `npx tsx tools/pipeline/massing/research.ts [madison|chelsea|all]`, then `npm run data:shapes` (city data, rooms, room cuts). 117 new houses, 59 redrawn, 54 gone, 28 lower. Every changed id, and every group that waits and why, is in `tools/pipeline/massing/CHANGES.md`. New research: copy its files into `massing/research/east|west` and run both commands.
+- **Exteriors' own shapes** for Herald Square, 42nd Street, the Garment District and the Tenderloin come with it. W 41st Street is open past the bus terminal, with the low row on Eighth Avenue; the Royal Cafeteria moved with its corner.
+- **What it refuses:** half a group, an uncertain height or outline, a house exteriors have shaped, one with a story room, one that would stand on a place of the story. `tests/cityShapes.test.ts` checks the result: no lane, sidewalk path, door or story place in a wall, no house in another.
+- **Waiting on others:** the Hotel Pennsylvania's shape (4138; interiors' heraldFronts.ts has the ballroom's new door) and 132 W 28th St (920024: mission 10's last scene is played on its lot).
+- **Rooms:** 101 generated rooms are gone with their houses and 81 whose door lost its wall. New houses have a closed door and no rooms yet; interiors can index them.
+- `PowerGrid.cuts()`: the zones without full power, for baked light.
+- **Checked:** 741 tests, 739 pass, 0 fail, 2 known TODO; type check; build. New Game on High, WebGL2, through the opening into play, no errors (built before `cuts()` was added, which nothing calls yet). Six places looked at from the air, before and after: `shots/9.4.6/`. **Not looked at:** the new houses from the sidewalk, WebGPU, frame time.

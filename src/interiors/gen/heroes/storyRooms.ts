@@ -253,8 +253,8 @@ export function dressBail(k: Kit, b: Box) {
   const y0 = b[1], W = b[3] - b[0];
   k.at(y0, () => {
     const gz = b[5] - 2.6;                                                             // counter with a grille above it, a pass slot
-    bb(k, { x: (b[0] + b[3]) / 2, z: gz, yaw: 0 }, -W / 2 + 0.6, 0, -0.25, W / 2 - 0.9, 1.05, 0.25, tint(M.woodDark, '#4a3424'), 0.02, { collide: true });
-    for (let x = b[0] + 0.65; x < b[3] - 0.95; x += 0.07) k.tube([x, 1.05, gz], [x, 2.25, gz], 0.004, M.steel, 3);
+    bb(k, { x: (b[0] + b[3]) / 2, z: gz, yaw: 0 }, -W / 2 + 0.95, 0, -0.25, W / 2 - 0.9, 1.05, 0.25, tint(M.woodDark, '#4a3424'), 0.02, { collide: true });
+    for (let x = b[0] + 1.0; x < b[3] - 0.95; x += 0.07) k.tube([x, 1.05, gz], [x, 2.25, gz], 0.004, M.steel, 3);
     k.box(b[0] + 0.6, 2.25, gz - 0.03, b[3] - 0.9, 2.3, gz + 0.03, M.steel, { occlude: false });
     k.box(b[0] + W / 2 - 0.2, 1.05, gz - 0.27, b[0] + W / 2 + 0.2, 1.08, gz + 0.27, M.chrome, { occlude: false });
     for (let q = 0; q < lowN(k, 8); q++) { const x = b[0] + 0.012, z = b[2] + 1.2 + (q % 4) * 0.5, y = 1.3 + Math.floor(q / 4) * 0.45; k.box(x, y, z, x + 0.004, y + 0.38, z + 0.28, tint(M.paper, '#e8e0c4'), { occlude: false }); k.box(x + 0.004, y + 0.12, z + 0.06, x + 0.006, y + 0.3, z + 0.22, tint(M.paper, '#8a8478'), { occlude: false }); }

@@ -1,3 +1,4 @@
+import { openShell } from './frontSolids';
 import * as THREE from 'three/webgpu';
 import type { ChunkRequest, ChunkResponse } from './chunkWorker';
 import type { ChunkMeshes, MeshArrays } from './meshBuilder';
@@ -6,6 +7,7 @@ import { heightAt, terrainLoaded } from '../shared/terrain';
 import { CHUNK_SIZE } from '../shared/geo';
 import { createFacadeMaterial } from '../render/FacadeMaterial';
 import { createGroundMaterial } from '../render/GroundMaterial';
+import { DryGround } from '../render/dryGround';
 import { additiveLight } from '../render/additive';
 import { createStreetDecalMaterial } from '../render/streetDecals';
 import type { Avoid, Dressing, DressStreet, Mark } from './streets/dressing';
@@ -94,6 +96,8 @@ export class World {
   private pendingCount = 0;
   readonly buildingMat = createFacadeMaterial();
   readonly groundMat: ReturnType<typeof createGroundMaterial>;
+  /** the same without rain in its shader, and which of the two is out (weather) */
+  readonly groundDry: ReturnType<typeof createGroundMaterial>; readonly ground: DryGround;
   /** covers, patches, cellar doors: everything flat that lies on the ground (world/streets/dressing.ts) */
   readonly streetDecalMat: ReturnType<typeof createStreetDecalMaterial>;
   /** Curbstones and street decals, from now on for every chunk. Call before the first update. */
@@ -118,6 +122,8 @@ export class World {
   })();
   /** Exteriors hero-block hook (ExteriorHeroes, set before the first update): chunks cut the heroes' shells out. */
   heroes: ExteriorHeroes | null = null;
+  /** x0, x1, z0, z1: where a front opens the house at the ground; the shell's walls inside stop nobody (frontSolids) */
+  frontOpen: [number, number, number, number][] = [];
   /** Interiors hookup: cut facades at doors and storefronts (set before the first update). */
   interiorCuts = false;
   readonly plugMat = createPlugMaterial();
@@ -155,7 +161,7 @@ export class World {
 
   constructor(private quality: QualitySettings, private base = import.meta.env.BASE_URL + 'data/') {
     this.root.name = 'world';
-    this.groundMat = createGroundMaterial(quality.name === 'low'); this.streetDecalMat = createStreetDecalMaterial(this.groundMat.detail);
+    this.groundMat = createGroundMaterial(quality.name === 'low'); this.groundDry = createGroundMaterial(quality.name === 'low', { water: false, detail: this.groundMat.detail }); this.ground = new DryGround(this.groundDry, this.groundMat, new URLSearchParams(location.search).get('dryground') !== '0'); this.streetDecalMat = createStreetDecalMaterial(this.groundMat.detail);
   }
 
   async load() {
@@ -354,7 +360,7 @@ export class World {
     group.position.set(c.cx, 0, c.cz);
     const lod0 = new THREE.Group();
     const b = new THREE.Mesh(toGeometry(m.buildings), this.buildingMat); b.name = 'buildings';
-    const g = new THREE.Mesh(toGeometry(m.ground), this.groundMat); g.name = 'ground';
+    const g = new THREE.Mesh(toGeometry(m.ground), this.ground.now); g.name = 'ground';
     b.userData.linkPriority = g.userData.linkPriority = 0.5; // the city before anything standing in it (asyncLinks)
     b.castShadow = b.receiveShadow = true; g.receiveShadow = true;
     const pr = new THREE.Mesh(toGeometry(m.props), this.propMat); pr.name = 'props'; pr.castShadow = true; pr.receiveShadow = true;
@@ -364,7 +370,7 @@ export class World {
     if (m.marquee.index.length) { const mm = new THREE.Mesh(toGeometry(m.marquee), this.marqueeMat); mm.name = 'marquee'; lights.push(mm); }
     const street: THREE.Mesh[] = [];
     if (dressing) setCovers(m.key, dressing.covers);
-    if (dressing) for (const [name, mat, a] of [['curbs', this.groundMat, { position: dressing.curb.position, normal: dressing.curb.normal, facade: dressing.curb.facade!, index: dressing.curb.index }], ['streetDecals', this.streetDecalMat, dressing.decals]] as [string, THREE.Material, Record<string, Float32Array | Uint32Array>][]) {
+    if (dressing) for (const [name, mat, a] of [['curbs', this.ground.now, { position: dressing.curb.position, normal: dressing.curb.normal, facade: dressing.curb.facade!, index: dressing.curb.index }], ['streetDecals', this.streetDecalMat, dressing.decals]] as [string, THREE.Material, Record<string, Float32Array | Uint32Array>][]) {
       if (!a.index.length) continue;
       const sg = new THREE.BufferGeometry(); for (const k of Object.keys(a)) if (k !== 'index') sg.setAttribute(k, new THREE.BufferAttribute(a[k], k === 'uv' ? 2 : k === 'facade' || k === 'decal' ? 4 : 3));
       sg.setIndex(new THREE.BufferAttribute(a.index, 1)); sg.computeBoundingSphere(); sg.computeBoundingBox();
@@ -394,6 +400,7 @@ export class World {
     if (!upgrading) this.stats.ready++;
     // exteriors heroes: their shells were cut from the drawn meshes; physics keeps colliding with them (never drawn)
     const parts = [b.geometry, g.geometry, pr.geometry];
+    if (heroShell && this.frontOpen.length) heroShell.index = openShell(heroShell.position, heroShell.index, this.frontOpen, (m.i + 0.5) * this.manifest.chunkSize, (m.j + 0.5) * this.manifest.chunkSize);
     if (heroShell?.index.length) { const hs = new THREE.BufferGeometry(); hs.setAttribute('position', new THREE.BufferAttribute(heroShell.position, 3)); hs.setIndex(new THREE.BufferAttribute(heroShell.index, 1)); parts.push(hs); }
     c.heroCut = heroes?.length && this.heroes ? heroes.slice() : undefined;
     if (heroes?.length) this.heroes?.chunkFull(m.key, heroes);

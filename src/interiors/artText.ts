@@ -16,6 +16,13 @@ export interface ArtText {
 }
 
 export const ART_TEXT: Record<string, ArtText> = {
+  // ------------------------------------------------ Hanyang House (interior.hanyang_house): one board, two languages, 1974 prices
+  'int.hanyang.menu': { kind: 'letterboard', title: 'HANYANG HOUSE', lines: ['BUL KO KI  (BEEF, YOUR TABLE)  3.75', 'KAL BI  (SHORT RIBS)  4.25', 'BI BIM BAP  2.25', 'MANDU KUK  1.95', 'NAENG MYUN  (COLD NOODLES)  2.50', 'KIM CHEE  .50', 'SPAGHETTI  1.75', 'BARLEY TEA  NO CHARGE'] },
+  'int.hanyang.hours': { kind: 'typed', title: 'OPEN ALL NIGHT', lines: ['PLEASE PAY MRS. BAEK'] },
+  'int.hanyang.calendar': { kind: 'flyer', title: 'JUNE 1974', lines: ['HAN RIVER BANK — SEOUL', '6월'], paper: '#e6ecea' },
+  'int.hanyang.kye': { kind: 'typed', title: '계 — 일요일', lines: ['KYE MEETING', 'SUNDAY 2 P.M.', 'BACK ROOM. BE ON TIME.'] },
+  'int.hanyang.spaghetti': { kind: 'typed', title: 'SPAGHETTI NO. 8', lines: ['20 LBS NET'], paper: '#c8a268' },
+  'int.hanyang.soy': { kind: 'typed', title: 'SOY SAUCE', lines: ['4 / 1 GALLON'], paper: '#c8a268' },
   // ------------------------------------------------ Midtown Central station house (interior.station_house_desk)
   'int.precinct_duty_roster': { kind: 'typed', title: 'MIDTOWN CENTRAL — DUTY ROSTER', lines: ['WEEK OF JUNE 17, 1974', 'DAY TOUR 0800-1600 . . SGT. KEARNEY (DESK)', 'SECTOR A . . PTL. OSTROWSKI / PTL. NAVARRO', 'SECTOR B . . PTL. HALLORAN / PTL. WEBB', '4 TO 12 . . . . . LT. MARCHETTI', 'MIDNIGHTS . . . . SGT. RUIZ', 'NO SWAPS WITHOUT C.O. APPROVAL'] },
   'int.precinct_bail_schedule': { kind: 'typed', title: 'STATION HOUSE BAIL', lines: ['SET BY THE DESK OFFICER', 'DISORDERLY CONDUCT . . . . . $25', 'LOITERING . . . . . . . . . $25', 'CRIM. TRESPASS 3RD DEG. . . . $50', 'PETIT LARCENY . . . . . . . $100', 'ASSAULT 3RD DEG. . . . . . . $250', 'FELONIES: NO BAIL AT THE DESK'], paper: '#e8e2cc' },

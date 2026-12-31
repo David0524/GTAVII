@@ -1,0 +1,32 @@
+{
+ "note": "Block 853: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground. \"remove\" lists game buildings to take away; \"certain\" false means the lot is known to be open only from a 1980s photograph, and 1974 is not proven.",
+ "source": "docs/research/buildings/853.json",
+ "remove": [
+  {
+   "id": 4653,
+   "certain": true,
+   "why": "The game has five masses of 119 to 142 m on this block (games 4653 to 4656 and 4658). They are the office tower put on top in the 2020s. By the city filing of 2019 the building had 14 storeys and 150 ft (45.7 m) before that. Keep only the low parts (4651, 4652, 4657: 36 to 48 m)."
+  },
+  {
+   "id": 4654,
+   "certain": true,
+   "why": "The game has five masses of 119 to 142 m on this block (games 4653 to 4656 and 4658). They are the office tower put on top in the 2020s. By the city filing of 2019 the building had 14 storeys and 150 ft (45.7 m) before that. Keep only the low parts (4651, 4652, 4657: 36 to 48 m)."
+  },
+  {
+   "id": 4655,
+   "certain": true,
+   "why": "The game has five masses of 119 to 142 m on this block (games 4653 to 4656 and 4658). They are the office tower put on top in the 2020s. By the city filing of 2019 the building had 14 storeys and 150 ft (45.7 m) before that. Keep only the low parts (4651, 4652, 4657: 36 to 48 m)."
+  },
+  {
+   "id": 4656,
+   "certain": true,
+   "why": "The game has five masses of 119 to 142 m on this block (games 4653 to 4656 and 4658). They are the office tower put on top in the 2020s. By the city filing of 2019 the building had 14 storeys and 150 ft (45.7 m) before that. Keep only the low parts (4651, 4652, 4657: 36 to 48 m)."
+  },
+  {
+   "id": 4658,
+   "certain": true,
+   "why": "The game has five masses of 119 to 142 m on this block (games 4653 to 4656 and 4658). They are the office tower put on top in the 2020s. By the city filing of 2019 the building had 14 storeys and 150 ft (45.7 m) before that. Keep only the low parts (4651, 4652, 4657: 36 to 48 m)."
+  }
+ ],
+ "buildings": []
+}

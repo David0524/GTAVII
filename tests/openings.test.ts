@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { readChunk } from '../src/shared/chunkFormat';
 import { buildChunk, type MeshArrays } from '../src/world/meshBuilder';
 import { decodeIndex, type WireIndex } from '../src/interiors/indexFormat';
+import { heightAt, setTerrainData } from '../src/shared/terrain';
 import { setOpeningsIndex, edgeOpenings, overGone, readGone } from '../src/world/openings';
 
 // Interiors hookup (docs/HANDOFF_WIRING.md): facades are cut where interiors' units open onto the street, the
@@ -32,8 +33,10 @@ test('facades are cut at interiors openings and plugs fill exactly the removed w
   const S = world.chunkSize as number;
   const data = readChunk(fs.readFileSync(`public/data/chunks/${key}.bin`).buffer as ArrayBuffer);
   const ox = (data.i + 0.5) * S, oz = (data.j + 0.5) * S;
-  const plain = buildChunk(data, S, () => 0, ox);
-  const cut = buildChunk(data, S, () => 0, ox, { oz, openings: edgeOpenings });
+  // on the real ground: the units' floors are absolute, and south of 24th St the city lies 4 to 6 m under zero
+  setTerrainData(fs.readFileSync('public/data/terrain.bin').buffer as ArrayBuffer); const hf = (x: number, z: number) => heightAt(ox + x, oz + z);
+  const plain = buildChunk(data, S, hf, ox);
+  const cut = buildChunk(data, S, hf, ox, { oz, openings: edgeOpenings });
   const plugArea = area(cut.plugs, () => true);
   const removed = area(plain.buildings, walls) - area(cut.buildings, walls);
   assert.ok(cut.plugUnits.length > 10, `chunk ${key}: only ${cut.plugUnits.length} plug quads (building ids don't match the index?)`);

@@ -5,6 +5,8 @@
  *   npx tsx tools/integration/six.ts --dist=<dist> --out=<dir> [--tier=high] [--gpu] [--size=960x540]
  *        [--spots=23rd,shops,...] [--states=noon,golden,night,rain] [--q=extra&params]
  *
+ * --more=<file.json> adds spots. A trip over tiles that come and go: --spots=w23rd,greeley,bway38,tsq44,w23rd --states=noon
+ *
  * --gpu runs WebGPU on SwiftShader with tools/integration/wgpuProbe.js (from tools/perf): every frame waits for earlier
  * GPU work, and the picture is read back from the stand-in canvas. Default: WebGL2. Frame times here say nothing about a
  * graphics card. A picture is taken only after streaming is idle and no pipeline is pending; a spot that never gets there
@@ -16,7 +18,7 @@ import fs from 'node:fs'; import http from 'node:http'; import path from 'node:p
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 
 type V3 = [number, number, number];
-export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number[] }> = {
+export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number[]; pose?: number[] }> = {
   '23rd': { at: [-22, 1.7, -33], to: [-60, 5, -30] },          // west along W 23rd: road, shops, traffic
   shops: { at: [-90, 1.7, -36], to: [-104, 2.2, -45.6] },      // storefronts and the sidewalk's people
   flatiron: { at: [21, 1.6, -57], to: [7, 20, 0] },            // the hero building from the park's corner
@@ -43,6 +45,12 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   loft: { at: [0, 0, 0], to: [0, 0, 1], cam: [-764.58, 30.97, -1138.71, 180, -8] },
   arden: { at: [0, 0, 0], to: [0, 0, 1], cam: [-913.34, 0.2, -1293.78, 120, -6] },
   south: { at: [-58.5, 1.65, -20.6], to: [-63, 0.8, -23] }, // look critic's taxi_shade: the south sidewalk of W 23rd, in the shade of its own row at 13:00
+  // streets' new ground, their own cameras (tools/streets/views.ts)
+  bway38: { at: [0, 0, 0], to: [0, 0, 1], pose: [-447.5, 4.839, -1165, 15.28, 0.1] },
+  tsq44: { at: [0, 0, 0], to: [0, 0, 1], pose: [-588, 5.173, -1728, 13.5, -2.23] },
+  w24cross: { at: [0, 0, 0], to: [0, 0, 1], pose: [-33, 1.234, -108, 45, -7.69] },
+  greeley: { at: [0, 0, 0], to: [0, 0, 1], pose: [-317.3, 2.583, -758, 1.25, -1.09] },
+  stand: { at: [0, 0, 0], to: [0, 0, 1], pose: [-230.5, 2.342, -648.9, 137.6, -6.88] }, // the newsstand's open side
   // rooms (look critic's cameras): heights are above the street door's floor. Not first in a list: the page opens outdoors
   diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
   bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
@@ -50,6 +58,7 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
 const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], noon: ['13:00', 'clear'], rush: ['17:45', 'clear'], golden: ['19:15', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu;
+if (opt.more) Object.assign(SPOTS, JSON.parse(fs.readFileSync(opt.more, 'utf8'))); // --more=<file.json>: extra spots, { name: { at: [x, eye height, z], to: [x, y, z] } }
 const [W, H] = (opt.size ?? '960x540').split('x').map(Number);
 const ROAD = ['23rd', 'shops', 'flatiron', 'park', 'avenue', 'above'], WALK = ['w23rd', 'wshops', 'wflatiron', 'park', 'wavenue', 'above'];
 const spots = opt.spots === 'walk' ? WALK : (opt.spots ?? ROAD.join(',')).split(','), states = (opt.states ?? 'noon,golden,night,rain').split(',');
@@ -67,6 +76,7 @@ await new Promise<void>((r) => srv.listen(0, r));
 const base = `http://localhost:${(srv.address() as { port: number }).port}`;
 await loadTerrain(`${base}/data/terrain.bin`);
 const pose = (n: string) => {
+  if (SPOTS[n].pose) return [...SPOTS[n].pose!]; // x, y in the world, z, yaw, pitch as given
   const v = SPOTS[n], [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y;
   return [x, +y.toFixed(2), z, +(-Math.atan2(dx, -dz) * 180 / Math.PI).toFixed(1), +(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI).toFixed(1)];
 };
@@ -132,6 +142,8 @@ try {
         ps[1] = +(y0 + S.at[1]).toFixed(2); ps[4] = +(Math.atan2(S.to[1] - S.at[1], Math.hypot(S.to[0] - S.at[0], S.to[2] - S.at[2])) * 180 / Math.PI).toFixed(1);
       }
       if (S.cam) { ps.splice(0, 5, ...S.cam); await page.evaluate(([x, y, z, yaw]) => { const T = (window as any).__T74; T.player.teleport(x, y - 1.6, z, yaw * Math.PI / 180); T.scene.traverse((o: any) => { if (/^character:char\.teddy_arce/.test(o.name)) o.traverse((m: any) => m.layers.disableAll()); }); }, S.cam); } // (the lead stands where the camera is: without his body, or it looks out of his head)
+      // the lead goes along (unseen): houses are solid only round him, and the eye by day asks them whether it stands in the sun (baked light, 12-30)
+      if (!S.cam && !S.room) await page.evaluate(([x, , z, yaw]) => { const T = (window as any).__T74, y = T.surfaceAt?.(x, z); if (y == null || !T.player?.teleport) return; T.player.teleport(x, y, z, yaw * Math.PI / 180); T.scene.traverse((o: any) => { if (/^character:char\.teddy_arce/.test(o.name)) o.traverse((m: any) => m.layers.disableAll()); }); }, ps);
       const arrived = await page.evaluate('__T74.drawnFrames') as number; await page.evaluate((p) => (window as any).__T74.setCamera(...p), ps);
       if (S.cam) await frames(120); // the room streams in
       // small picture while the sky eases over, streaming catches up and shadows refresh
@@ -166,6 +178,9 @@ try {
       await page.waitForFunction('__T74.renderer.domElement.width > 192');
       await frames(4); const b = await settle(GPU ? 900_000 : 90_000); await frames(2);
       const ran = await page.evaluate('__T74.backend') as string; Object.assign(info, { heapMB, fronts: front });
+      // a shader built while its tile was being unloaded can carry the wrong outputs and draw black (WebGPU, Ultra): only a trip with several tiles shows it
+      const sh = await page.evaluate('({ wrong: __T74.shaderOutputs?.wrong?.length ?? null, stale: __T74.links?.stats?.stale ?? null, dropped: __T74.links?.stats?.dropped ?? null })') as { wrong: number | null; stale: number | null }; (info as any).shaders = sh;
+      if (sh.wrong) { say(`FAIL ${name}: ${sh.wrong} shaders with the wrong outputs`); process.exitCode = 1; }
       // a lost WebGPU device makes the game reload on WebGL2 without a word: ask what runs now, not what was asked for
       if (ran !== (GPU ? 'webgpu' : 'webgl2')) { say(`FAIL ${name}: the game runs on ${ran}, not on ${GPU ? 'webgpu' : 'webgl2'}`); process.exitCode = 1; throw new Error(`wrong backend: ${ran}`); }
       if (GPU) {
@@ -175,6 +190,12 @@ try {
         await page.screenshot({ path: path.join(OUT, `${name}.png`) });
         (info as any).glError = await page.evaluate('__T74.renderer.backend.gl ? __T74.renderer.backend.gl.getError() : null');
       }
+      // who stands near the camera: height as drawn, age, what they do, where in the picture (a low head at the picture's edge: somebody bending, or somebody too short?)
+      (info as any).people = await page.evaluate(() => {
+        const T = (window as any).__T74; let c: any = null; T.scene.traverse((o: any) => { if (o.userData?.crowd) c = o.userData.crowd; }); if (!c?.agents) return null; const out: unknown[] = [];
+        for (const [id, st] of c.agents) { const n = st.near; if (!n?.jointWorld || !n.appearance || !(st.d < 12)) continue; const h = n.jointWorld('Head').clone(), f = Math.min(n.jointWorld('ball_l').y, n.jointWorld('ball_r').y), up = h.y - f, q = h.project(T.camera); if (q.z > 1 || Math.abs(q.x) > 1.2 || q.y < -2) continue;
+          out.push({ id, arch: st.archetype ?? null, seed: st.seed, action: st.nearAction ?? null, tall: +n.appearance.stature.toFixed(2), headOverFeet: +up.toFixed(2), age: Math.round(n.appearance.age), man: n.appearance.sex > 0.5, d: +st.d.toFixed(1), at: [+((q.x + 1) / 2).toFixed(2), +((1 - q.y) / 2).toFixed(2)] }); }
+        return out; }).catch((e: Error) => String(e).slice(0, 200));
       const third = await lowerThird(page, path.join(OUT, `${name}.png`)); (info as any).lowerThird = third; if (noStreet(third)) { say(`FAIL ${name}: lower third mean ${third.mean}, ${Math.round(third.black * 100)}% black`); process.exitCode = 1; }
       await page.setViewportSize({ width: 192, height: 108 });
       const bad = log.filter((l) => !/404|deprecat|GPU stall|ReadPixels/i.test(l)); log = [];
@@ -185,4 +206,4 @@ try {
 } catch (e) { failed = 1; say(`FAILED ${(e as Error).message.slice(0, 800)}`); for (const l of log.slice(0, 10)) say(`  ${l}`); }
 if (missing.size) say(`missing files: ${[...missing].slice(0, 20).join(' ')}`);
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 15_000))]); srv.close(); srv.closeAllConnections();
-process.exit(failed);
+process.exit(failed || Number(process.exitCode ?? 0));

@@ -7,7 +7,7 @@
 import type { BuildingSpec } from './facade';
 
 // ---- Herald Square, W 34th St, Penn (exteriors 2)
-// import * as herald from './herald';
+import * as herald from './herald';
 
 // ---- W 27th to W 33rd St (exteriors 3)
 import * as tenderloin from './tenderloin';
@@ -16,15 +16,18 @@ import * as tenderloin from './tenderloin';
 // import * as midtown42 from './midtown42';
 
 // ---- Garment District, W 35th to W 40th (exteriors 5)
-// import * as garment from './garment';
+import * as garment from './garment';
 
 // ---- Fifth Ave W 27th to 35th, Empire State, Madison Ave (exteriors 6)
-// import * as fifth from './fifth';
+import * as fifth from './fifth';
+
+// ---- Sixth Avenue and west of it, W 21st to W 27th (exteriors 7)
+// import * as chelsea from './chelsea';
 
 interface Area { AREA_BUILDINGS: Record<string, BuildingSpec>; AREA_GROUPS: Record<string, string[]> }
 const AREAS: Area[] = [
   // ---- Herald Square, W 34th St, Penn (exteriors 2)
-  // herald,
+  herald,
 
   // ---- W 27th to W 33rd St (exteriors 3)
   tenderloin,
@@ -33,10 +36,13 @@ const AREAS: Area[] = [
   // midtown42,
 
   // ---- Garment District, W 35th to W 40th (exteriors 5)
-  // garment,
+  garment,
 
   // ---- Fifth Ave W 27th to 35th, Empire State, Madison Ave (exteriors 6)
-  // fifth,
+  fifth,
+
+  // ---- Sixth Avenue and west of it, W 21st to W 27th (exteriors 7)
+  // chelsea,
 
 ];
 

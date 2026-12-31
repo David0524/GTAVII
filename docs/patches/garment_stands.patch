@@ -1,0 +1,13 @@
+diff --git a/src/main.ts b/src/main.ts
+index 1b64e83..15baa48 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -124,2 +124,3 @@ import { attachCloudShade, blockShade, slide as cloudSlide, updateCloudShade } f
+ import { STAND_OUT_CIRCLES } from './world/exteriors/fifth/standOut';
++import { GARMENT_CIRCLES } from './world/exteriors/garment';
+ import { cloudCover, cloudsFor, dawnFogAt, hazeAt, heatAt, hotDay, mistAt, type Clouds } from './world/air';
+@@ -427,3 +428,3 @@ async function main() {
+     signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); furniture.signalGroup.visible = false;
+-    tellWalkers = () => sim.setObstacles([...furniture.obstacles(false), ...signals!.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps), ...STAND_OUT_CIRCLES]); tellWalkers();
++    tellWalkers = () => sim.setObstacles([...furniture.obstacles(false), ...signals!.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps), ...STAND_OUT_CIRCLES, ...GARMENT_CIRCLES]); tellWalkers();
+     (sim as unknown as { setKerbBlocks?(p: readonly { x: number; z: number }[]): void }).setKerbBlocks?.(STEAM_VENTS.filter((v) => v.kind === 'stack')); // nobody parks on a steam stack (sim 4de0c3f8)

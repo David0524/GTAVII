@@ -1,5 +1,7 @@
 # What is in claude/integration-74, and what is not
 
+**Unreal is off (docs/PLAN.md on claude/awesome-keller-i9tmmu, December 30, 2026). The build goes on here: our own engine, grown from this game. Order and state are at "Next steps" below; the tables of areas and branches above it are from December 24 and older than the steps.**
+
 Updated with every push. "Newest" is the newest commit on the owner's branch when this list was written (12-24, 18:08 UTC), not a promise that it passed.
 "Tested by the owner" is what the owner reported; nothing counts as tested here until it is in the build.
 
@@ -57,7 +59,7 @@ Seen since the push, all with ?look=hdr&gi=1: Low at noon, 19:15, in rain and at
 WebGPU High here, Low and High at oversight. The film look is still the default; the switch to HDR and baked light is its own commit, coming next.
 Known: cars look as if they hover by day; the look critic's shadow fix comes later.
 
-## Savings, camera, HDR default, shadows (12-25; NOT PASSED YET: rain, night, WebGPU and timing are still to come)
+## Savings, camera, HDR default, shadows (12-25, 7e2461348; PASSED: WebGPU Low, High and Ultra at oversight, WebGPU High, WebGL2 High and Low here, rain and night on High; timing to come)
 
 - 15X's shared values and still tables: about 10% less main thread on Low, 4 to 6% on High (15X's numbers); ?stilltables=0 for before.
 - Playtest's camera 0c122ce62: no pillar in the player's first view. Engine is agreeing one version with missions; that one replaces it.
@@ -67,6 +69,43 @@ Known: cars look as if they hover by day; the look critic's shadow fix comes lat
 
 Tests: 1865 unit, 405 gameplay, 0 failures. New Game on High (WebGL2) without any look parameter: passes, all fronts in, first view clear.
 RULES from here on: a value set once a frame is frameUniform(), not uniform(); an instanced buffer that is written sets needsUpdate, or it stands still.
+
+## The Fifth step (12-25, 13:50 UTC; passed here on WebGL2 Low and High and WebGPU High; oversight's three WebGPU levels and timing to come)
+
+Fifth and Madison from W 27th to 35th with the Empire State and the department store (exteriors 6, 271dc10c7), its light far version and its floodlights by the calendar (dark
+until dusk on July 3, 1974); plants 225538de; the checkerboard on sidewalks from above gone (47ad59f35); loading 9066f6653, 5619da0ed, 88510b90c, cc18d7684.
+Fix: on Low a set of fronts above 4 MB was never reported complete, and New Game came up without a single modelled front (buildBudget.hold). tools/integration/play.ts now fails when a front
+near the player is missing. Tests: 2116 unit, 405 gameplay, 0 failures. Shop windows: ten each on Fifth and at Madison Square, no sky through any shop.
+
+## The houses of 1974 (12-25, engine 9.4.6 cccf36c3f)
+
+117 houses new, 59 redrawn, 54 gone, 28 lower, joined with streets' curbs and W 33rd (tools/integration/mergeTiles.py: tile section by tile section). At 22 redrawn houses the modelled front is
+off until its owner has fitted it: 17 of the Tenderloin's (back with KIT 1.4), 7 on and near Fifth (2834, 4130, 319, 3934, 3981, 2835, 4030). They look plain, and on Low dark at street level;
+none hangs in the air (tools/integration/frontsOffWalls.ts). Baked light for Madison, Corwin, W 23rd and W 28th done again with these houses. From vehicles: no black teeth in windshields, a
+headlight beam without hard edges. From 15X: tools/perf/unmarked.ts (instance data written without saying so).
+Tests: 2115 unit, 405 gameplay, 0 failures. Pictures: shots/integration/houses (20 of the redrawn houses on Low, four streets on High). Not seen on High: the redrawn houses one by one.
+
+## The streets step (12-25)
+
+Streets 5250a3510 with weather (Broadway W 27th to 32nd and W 35th to 42nd, Times Square's east side, the crosswalk over W 24th, Greeley Square's sidewalk, lanes, a wet street, clear air, the
+newsstand's own light); baked light 15b9e197f; look critic: foot shade, car cabins and paint under cloud, Low's shop glass, the darkest values lifted, Medium's near sun shadows to 40 m; engine
+c98adf4cc: WebGPU Ultra no longer black. One plane in Greeley Square moved back into its bed.
+Low stayed in the film look in this step. Correction (12-30): commit c39f3d1ff says HDR with baked light costs Low 2.2 to 2.5% a frame. That was a rough measurement of mine that never checked whether
+the baked light had finished loading; do not use it. Valid is the timing chat's: +21.5% with baked light, +1.8% (within noise) without, on 9bcaf1b92. ?look=hdr tries it.
+Tests: 2122 of 2123 unit (camera timing, passes alone), 405 gameplay. New Game with all near fronts at control on WebGPU High (alone on the machine), WebGL2 High and Low. WebGPU Ultra at three
+places: 0 errors, no wrong shader. tools/perf/unmarked.ts on Low: nothing unsaid. New Game now starts on wet asphalt. Pictures: shots/integration/streets.
+
+## The KIT step (12-30)
+
+In: building kit 1.4 and 1.5 (exteriors 1, dad6779a6), Tenderloin 219cf35b2, plants b01aa98e, engine 9475ebe76 + 1f28867a0 (carts, wait for the near street) + fe599fe89 + the
+asyncLinks part of 8c61db540, look critic's low-contact shade and headlight pools (037bd05f7), 15X's lamp saving by day, neutral HDR on Low without the baked light,
+239 blocked street doors repaired (119 open, 120 closed; tests/doorsOpen), new light for Madison, W 23rd, Corwin and W 28th.
+Tests: 2393 unit and 405 gameplay pass, 0 fail. New Game passes on WebGPU High and on WebGL2 High and Low: every front within 120 m is there at the first picture.
+Pictures: shots/integration/kit/high.jpg, low.jpg, new_game.jpg, ultra.jpg.
+WebGPU Ultra at noon in four places from W 23rd to Times Square: 0 graphics errors, 0 refused, 0 wrong shaders. Broadway north of Greeley Square, where fronts stayed away on Low after a visit to the
+square: complete in all four visits. The empty picture at the start: loading's test says cured; not called so before playtest's eight High starts.
+The parking lot at Broadway and W 31st is not in yet: its houses go with engine's third batch.
+Low against c96fa64fc in six pictures here (software renderer, not a timing): draws 215 to 254 against 221 to 259, triangles -4% to +6%, main-thread drawing no slower. Timing (timing chat, against c96fa64fc): Low standing -2.2% a frame, -3.0% main thread, on a walk -1.6% and -1.6%: passes. High -0.4% and +1.0%: passes; Sixth Avenue at W 30th on High main thread +5.0%, two visits only, to be measured again.
 
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
@@ -84,22 +123,24 @@ loading's patch is in.
 | fault | where | owner | state |
 |---|---|---|---|
 | on Low the dark plate that closes a shop bay stops 10 to 20 cm above a sloping sidewalk | Broadway near W 29th, camera [-167, 1.7, -470] to [-182, 5, -512]; shots/integration/light/low_window_gap.jpg | exteriors 3 | told 12-25 |
-| on Low a headlight pool ends at a hard straight edge on one side | Fifth at Madison Square, 21:50, camera [-16, 1.25, 12] to [-18.5, 0.6, -40]; shots/integration/light/low_headlight_edge.jpg | vehicles | told 12-25 |
-| the newsstand on Broadway is nearly black at noon with the baked light (counter 3, 6, 5 of 255 against 48, 65, 57 with ?gi=0) | -233, -646.5, 12:30, High | look critic: the curve for the darkest values | being tested 12-25 |
-| WebGPU Ultra is black near modelled shop fronts (shop glass built for one target, used with two) | shops, bway29, flatiron | engine | fix in the making 12-25 |
+| WebGPU Ultra: 78 stale links at three spots; New Game not seen since the fix | New Game | engine, oversight | c98adf4cc in; oversight tests |
+| on Low, by day, most shop windows are plain gray panes; at dusk most show goods, a few stay plain | Sixth Ave at W 30th and W 28th; shots/integration/kit/low.jpg | exteriors 1 | better than on 12-25, told 12-30 |
+| on Low shirts end in ragged points over the waistband near the camera | Greeley Square, camera streets' greeley; shots/integration/streets/low_ragged_shirts.jpg | characters | told 12-25; to be looked at again in the crowd step |
+| at the moment of control the near houses can still be plain for a few pictures | New Game on a very slow machine, WebGPU High | engine | told 12-25 |
 | seated guests in the diner look too small | the diner | crowd | in the making 12-25; no pictures with seated people until then |
-| black teeth along the bottom of cab windshields: dashboard and glass cut into each other | Fifth at Madison Square, 19:15, High; shots/integration/light/cab_windshield.jpg | vehicles | told 12-25 |
-| leaves turn milky white in rain, High and Low | Madison Square; shots/integration/light/rain_leaves.jpg | vegetation | told 12-25 |
+| too much shop light at night on High: the bake reads the kit's shop hours as window width | Madison, W 23rd, Corwin, W 28th; W 23rd's sidewalk about 174 where 100 to 130 is wanted | baked light | bakes the four blocks again on this commit |
+| the Corwin's lobby is lit by its simple light: its traced light no longer fits the room ("stale or missing file for interior.corwin_lobby") | near the Hotel Corwin, High | interiors | told 12-30; to be baked again with the map step |
+| some mannequins in short flared dresses can be taken for girls (hard rule: no children) | show windows on Fifth | exteriors 2 | fixed (f8813dd96), in the next push |
+| a plume of steam from the street breaks into a coarse checker pattern at the right edge of the first view | New Game, High; also in c96fa64fc | weather | their newest Steam.ts alone doesn't cure it (shots/integration/people/plume_checker_4x.png) |
+| the low hoop fence is gray at noon on Low; a plane tree stands on the fence line | Greeley Square, camera greeley | vegetation | told 12-30 |
+| the hot dog cart's steam is a large round gray ball | New Game, Madison Square; shots/integration/kit/new_game.jpg | vehicles | cured in the crowd step, seen in a New Game on High |
+| New Game on a machine without a graphics card: the wait for the near street gave up after 60 s; the pictures were complete all the same | WebGPU High | engine | to be seen on a real card |
 
-## Next steps, in order (oversight, 12-25)
+## Next steps, in order (oversight, 12-30)
 
-1. (in, passed but for timing) Light step. 2. (in, not passed yet) Savings, camera, HDR default, shadows.
-3. Fifth, the Empire State, the park's plants, loading's savings, and the fix for fronts that never came in on Low.
-4. Engine 9.4.6's houses (cccf36c3f), joined with streets' curbs by tools/integration/mergeTiles.py.
-5. Streets with weather's ground, one joint commit to come.
-6. KIT 1.4 (09d4c6fc6, 64cd87d93) with Tenderloin 3572c938e and plants dd2ce2bc.
-7. Herald (new sha 25828907c) with rooms 020532ee1, food e27897bbc. 8. 42nd a516e7f14. 9. Garment 66d7c986a with engine 9.4.7. 10. Chelsea 0ab1107d5. 11. Sim, crowd,
-   characters 0a4ddae20 with movement and faces, hair, gameplay's set, UI, the rest of weather. Crowd's fix for seated guests moves ahead when it is ready.
+1. (in) KIT. 2. The crowd (6b19e6c30, then the owner's rule for short adults; no build is called done before that rule is in) with the small step: camera, loading, hair, movement, level hems on Low.
+3. Engine's third batch of houses with Herald 1e044b9c3 and Garment cf808c931, kit 2ac365a16 and interiors' fitted rooms. Then Fifth (final commit to come; Low within its limit, WebGPU to be seen). 4. Shops: gameplay and UI joined in fae2b2be7. 5. 42nd St. 6. Chelsea 5bc3fdc0f. 7. Times Square.
+8. Sim 37f250703. 9. Weather 4a1411423 with streets to d2cee346e (moves up if a step before it is blocked). Then the four cutscenes.
 
 ## Waiting, not tied to an area
 

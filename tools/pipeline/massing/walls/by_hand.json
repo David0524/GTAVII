@@ -1,0 +1,4 @@
+{"note": "Walls the reading of the records gets wrong or leaves open; stronger than walls.ts --read. 5066 to 5069: Pershing Square Building, brick from cream to brown to gray on a granite base (COLORS_EAST.md). 3989 and 4173 to 4176: 1095 Sixth, light strips with dark glass between.", "walls": {
+"3989": [9, 0], "4173": [9, 0], "4174": [9, 0], "4175": [9, 0], "4176": [9, 0],
+"5066": [3, 3], "5067": [3, 3], "5068": [3, 3], "5069": [3, 3]
+}}

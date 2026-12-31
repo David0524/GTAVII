@@ -14,8 +14,8 @@ import {
   cameraPosition, positionWorld, smoothstep, mx_noise_float, length, clamp, dFdx, dFdy, log2, normalMap, vec2, normalLocal, normalViewGeometry, positionView, cross, abs,
   Fn, If, int, ivec2, textureLoad, uniformArray, varyingProperty, batchIndirectIndex,
 } from 'three/tsl';
-import { SPECIES, type Species } from './gen/species';
-import { buildTree, unpackSkeleton, LOD0, LOD1, LOD0_FULL_BARK, type LodOpts, type MeshData, type SkeletonNode, type TreeMesh } from './gen/tree';
+import { FORMS, SPECIES, STREET_FORMS, YOUNG_FORMS, type Species } from './gen/species';
+import { lodFor, buildTree, unpackSkeleton, LOD0, LOD1, LOD0_FULL_BARK, type LodOpts, type MeshData, type SkeletonNode, type TreeMesh } from './gen/tree';
 import { naturalBy, naturalGain, LEAF_OLD } from './foliage';
 import { assembleArray } from '../render/MaterialLibrary';
 import { whereBaked } from './gi';
@@ -130,13 +130,18 @@ const limbShade = (p: THREE.Node, H: THREE.Node, W: THREE.Node, base: THREE.Node
 const ELM_BARK = [0.72, 0.64, 0.5] as const;
 
 /** what differs between species, looked up per tree (SPECIES order = layer in the texture arrays) */
-const V4 = (f: (sp: Species) => [number, number, number, number]) => uniformArray(SPECIES.map((sp) => new THREE.Vector4(...f(sp))), 'vec4');
-const SP_FORM = V4((sp) => [sp.H, sp.crownWidth * sp.H, sp.crownBase * sp.H * 1.2, sp.key === 'plane' ? 0.6 : 1.2]); // height, crown half-width, girth fade, bark relief
-const SP_LEAF = V4((sp) => [...naturalGain(sp.key), sp.key === 'pinoak' ? PINOAK_LOD1_GAIN : 1]); // leaf gain, LOD1 gain
-const SP_BARK = V4((sp) => [...(sp.key === 'elm' ? ELM_BARK : [1, 1, 1] as const), sp.key === 'pinoak' ? PINOAK_LOD1_SAT : 1]); // bark tint, LOD1 saturation
+// one buffer for all of it: three sends every uniform array again with every draw
+const SP_ALL = /*@__PURE__*/ uniformArray(([
+  (sp) => [sp.H, sp.crownWidth * sp.H, sp.crownBase * sp.H * 1.2, sp.key === 'plane' ? 0.6 : 1.2], // height, crown half-width, girth fade, bark relief
+  (sp) => [...naturalGain(sp.key), sp.key === 'pinoak' ? PINOAK_LOD1_GAIN : 1], // leaf gain, LOD1 gain
+  (sp) => [...(sp.key === 'elm' ? ELM_BARK : [1, 1, 1] as const), sp.key === 'pinoak' ? PINOAK_LOD1_SAT : 1], // bark tint, LOD1 saturation
+] as ((sp: Species) => [number, number, number, number])[]).flatMap((f) => FORMS.map((sp) => new THREE.Vector4(...f(sp)))), 'vec4');
+const spRow = (k: number) => ({ element: (i: ReturnType<typeof int>) => SP_ALL.element(i.add(k * FORMS.length)) });
+const SP_FORM = spRow(0), SP_LEAF = spRow(1), SP_BARK = spRow(2);
 
 export class TreeKit {
-  variants: { kind: number; seed: number; nodes: SkeletonNode[] | null }[] = [];
+  /** form: index into FORMS (0-3 the species, then the street trees) */
+  variants: { kind: number; form: number; seed: number; nodes: SkeletonNode[] | null }[] = [];
   private geoms = new Map<string, TreeGeom>();
   private mats: ReturnType<TreeKit['makeMaterials']> | null = null;
   private tex = new Map<string, THREE.Texture>();
@@ -157,9 +162,9 @@ export class TreeKit {
     ]);
     const all = new Float32Array(bin);
     const seen = new Map<number, number>();
-    for (const v of meta.variants as { kind: number; seed: number; offset: number; nodes: number }[]) {
-      const k = seen.get(v.kind) ?? 0; if (k >= this.perSpecies) continue; seen.set(v.kind, k + 1);
-      this.variants.push({ kind: v.kind, seed: v.seed, nodes: unpackSkeleton(all.subarray(v.offset, v.offset + v.nodes * 5)) });
+    for (const v of meta.variants as { kind: number; seed: number; offset: number; nodes: number; form?: number }[]) {
+      const form = v.form ?? v.kind, k = seen.get(form) ?? 0; if (k >= (v.form ? Math.min(2, this.perSpecies) : this.perSpecies)) continue; seen.set(form, k + 1);
+      this.variants.push({ kind: v.kind, form, seed: v.seed, nodes: unpackSkeleton(all.subarray(v.offset, v.offset + v.nodes * 5)) });
     }
   }
 
@@ -185,22 +190,24 @@ export class TreeKit {
   }
 
   /** variant indices (into this.variants) for a species */
-  variantsOf(kind: number): number[] { return this.variants.map((v, i) => (v.kind === kind ? i : -1)).filter((i) => i >= 0); }
+  variantsOf(kind: number): number[] { return this.variants.map((v, i) => (v.form === kind ? i : -1)).filter((i) => i >= 0); }
+  /** a species' street trees or young park trees, and their form */
+  smallOf(kind: number, young: boolean): { form: Species; variants: number[] } | null { const f = FORMS.findIndex((s) => (young ? YOUNG_FORMS : STREET_FORMS).includes(s) && s.kind === kind), vs = f < 0 ? [] : this.variantsOf(f); return vs.length ? { form: FORMS[f], variants: vs } : null; }
 
   geometry(variant: number, lod: LodName): TreeGeom {
     const key = `${variant}:${lod}`;
     let g = this.geoms.get(key);
     if (!g) {
-      const v = this.variants[variant], sp = SPECIES[v.kind];
+      const v = this.variants[variant], sp = FORMS[v.form];
       if (!v.nodes) throw new Error(`vegetation: skeleton ${variant} already released`);
-      const mesh = buildTree(sp, v.nodes, v.seed, abOpts(LOD_OPTS[lod], lod));
+      const mesh = buildTree(sp, v.nodes, v.seed, lodFor(sp, abOpts(LOD_OPTS[lod], lod)));
       g = { bark: toGeometry(mesh.bark), leaves: toGeometry(mesh.leaves), mesh };
       this.geoms.set(key, g);
     }
     return g;
   }
 
-  /** trees: 2 texels a tree, (yaw, height scale, width scale, species) and (phase, tint, girth, -); tree number = batch index */
+  /** trees: 2 texels a tree, (yaw, height scale, width scale, species) and (phase, tint, girth, form); tree number = batch index */
   materials(trees: THREE.DataTexture) { return (this.mats ??= this.makeMaterials(trees)); }
 
   /** One bark, one leaf and one far-leaf material for all species: numbers come from the SP_ tables, scans from the arrays. */
@@ -212,7 +219,7 @@ export class TreeKit {
     const vA = varyingProperty('vec4', 'vTreeA'), vB = varyingProperty('vec4', 'vTreeB');
     const iXf = vA.xyz, iVar = vB.xyz;
     const passOn = () => { vA.assign(t0); vB.assign(t1); };
-    const sp = int(vA.w.add(0.5)), form = SP_FORM.element(sp) as never as ReturnType<typeof vec4>, spLeaf = SP_LEAF.element(sp) as never as ReturnType<typeof vec4>, spBark = SP_BARK.element(sp) as never as ReturnType<typeof vec4>;
+    const sp = int(vA.w.add(0.5)), fm = int(vB.w.add(0.5)), form = SP_FORM.element(fm) as never as ReturnType<typeof vec4>, spLeaf = SP_LEAF.element(sp) as never as ReturnType<typeof vec4>, spBark = SP_BARK.element(sp) as never as ReturnType<typeof vec4>;
     const uH = form.x, uW = form.y, uBase = form.z;
     const layer = <T extends THREE.Texture>(t: T) => texture(t, uv()).depth(sp);
     const ph = iVar.x;
@@ -230,19 +237,22 @@ export class TreeKit {
     // random per tree, so the canopy shivered everywhere at once. positionLocal is already in world space here
     const front = positionLocal.x.mul(0.8).add(positionLocal.z.mul(0.6)).mul(WIND_OLD ? 0 : 0.09);
     const gust = sin(U.time.mul(WIND_OLD ? 0.31 : 0.63).sub(front).add(ph.mul(WIND_OLD ? 1 : 0.15))).mul(0.5).add(0.5).mul(sin(U.time.mul(0.13).add(ph.mul(0.7))).mul(0.3).add(0.7));
+    // a big plane sways at about 0.24 Hz (a broadleaf's 0.26 Hz: Jackson et al. 2019, docs/refs/vegetation.md); a small tree is stiffer for its
+    // size and quicker, up to 1.8 times at 7 m (from general knowledge)
+    const quick = mix(float(1.8), float(1), smoothstep(7, 18, uH.mul(iXf.y))), time = WIND_OLD ? U.time : U.time.mul(quick);
     const windOffset = (leaf: boolean) => {
       const h = clamp(p.y.div(H), 0, 1);
       // whole-tree bend (quadratic in height), slow and gusty
-      const bend = U.wind.mul(float(WIND_OLD ? 0.006 : 0.002).add(gust.mul(WIND_OLD ? 0.012 : 0.007))).mul(sin(U.time.mul(WIND_OLD ? 0.7 : 1.5).add(ph)).mul(0.4).add(1)).mul(h.mul(h)).mul(H);
+      const bend = U.wind.mul(float(WIND_OLD ? 0.006 : 0.002).add(gust.mul(WIND_OLD ? 0.012 : 0.007))).mul(sin(time.mul(WIND_OLD ? 0.7 : 1.5).add(ph)).mul(0.4).add(1)).mul(h.mul(h)).mul(H);
       // primary limb sway around its pivot (grows with the square of the distance, capped)
       const dA = length(p.sub(wa.xyz));
-      const limb = sin(U.time.mul(1.45).add(wa.w).add(ph)).mul(U.wind).mul(gust.add(0.4)).mul(0.0022).mul(dA.mul(dA).min(60));
+      const limb = sin(time.mul(1.45).add(wa.w).add(ph)).mul(U.wind).mul(gust.add(0.4)).mul(0.0022).mul(dA.mul(dA).min(60));
       // twig sway around its own pivot
       const dB = length(p.sub(wb.xyz));
-      const twig = sin(U.time.mul(2.9).add(wb.w.mul(1.7)).add(ph)).mul(U.wind).mul(gust.add(0.3)).mul(0.03).mul(dB.min(3));
+      const twig = sin(time.mul(2.9).add(wb.w.mul(1.7)).add(ph)).mul(U.wind).mul(gust.add(0.3)).mul(0.03).mul(dB.min(3));
       let off: THREE.Node = vec3(bend.add(limb.mul(0.8)).add(twig), limb.mul(0.25).add(twig.mul(0.4)), bend.mul(0.35).add(limb.mul(0.6)).sub(twig.mul(0.5)));
       if (leaf) {
-        const flutter = sin(U.time.mul(9.5).add(wb.w.mul(5)).add(p.x.mul(2.3)).add(p.z.mul(1.7))).mul(U.wind).mul(gust.add(0.2)).mul(0.035);
+        const flutter = sin(U.time.mul(WIND_OLD ? 9.5 : 17).add(wb.w.mul(5)).add(p.x.mul(2.3)).add(p.z.mul(1.7))).mul(U.wind).mul(gust.add(0.2)).mul(0.022);
         off = (off as ReturnType<typeof vec3>).add(nRaw.mul(flutter));
       }
       return off as ReturnType<typeof vec3>;
@@ -283,7 +293,7 @@ export class TreeKit {
     // from ~12 m the mips melt a sprig's leaves into one blob with one outline: a crown of half-metre paper leaves (oversight
     // 2026-12-24). Leaf-sized cells of the card are opened or closed and shaded apart again while they are a few pixels across
     const speck = leafSpeck(uv().mul(LEAVES * 2), ph);
-    leaf.opacityNode = tx.a.mul(float(1).add(mip.mul(0.2))).add(speck.x.mul(1.35)).mul(edge);
+    leaf.opacityNode = tx.a.mul(float(1).add(mip.mul(0.2))).add(speck.x.mul(1.35).mul(smoothstep(0.1, 0.45, tx.a))).mul(edge); // (only at a leaf's own rim: beside it the scan is black, and opened cells there were black specks)
     // crown-depth occlusion: leaves deep inside the crown (near the trunk axis, low in the crown) are darker
     const cx = float(0), cy = uH.mul(0.62);
     const rel = vec2(length(vec2(p.x.sub(cx), p.z)).div(uW), p.y.sub(cy).div(uH.mul(0.4)));
@@ -305,10 +315,10 @@ export class TreeKit {
     const Fv = faceN.mul(sign(dot(faceN, toEye)));
     const thru = max(dot(Fv, Lv).negate(), 0);
     const lobe = pow(max(dot(V, L), 0), 3.0);
-    const back = TRANS_OLD ? lobe.mul(0.55).add(0.06) : thru.mul(0.85).add(lobe.mul(0.42)).add(0.03); // a leaf lets through nearly as much green as it reflects
+    const back = TRANS_OLD ? lobe.mul(0.55).add(0.06) : thru.mul(0.66).add(lobe.mul(0.26)).add(0.03); // a leaf lets through nearly as much green as it reflects
     // transmitted light is yellower than reflected: a leaf passes little blue (chlorophyll and carotenoids absorb it twice)
     // a leaf passes about half as much red as green (0.78 on this albedo): more, and a low red sun turned June crowns yellow (2026-12-23)
-    const glow = albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.78, 1.15, 0.42)).mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
+    const glow = albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.8, 1.06, 0.46)).mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
     // and sky light through the crown: leaf masses overhead whose bent normals face down went black
     leaf.emissiveNode = TRANS_OLD ? glow : glow.add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4))).add(leafShine(faceN).mul(outer));
     leaf.positionNode = Fn(() => { passOn(); return positionLocal.add(toInstance(windOffset(true))); })();

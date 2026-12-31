@@ -63,7 +63,7 @@ export interface CellOut {
   variant?: { id: string; of: number; when: VariantWhen };
 }
 /** quest: show 'before' (quest unmet) or 'after' (quest done); all/none: flags (content/flags.json). All given parts must hold. */
-export interface VariantWhen { /** distance level: 'near' while the player is inside the unit or about to enter it, 'far' otherwise (Interiors.tickInterior) */ lod?: 'near' | 'far'; quest?: string; show?: 'before' | 'after'; all?: string[]; none?: string[]; /** game dates, inclusive ('1974-08-01'): content dateVariants */ from?: string; until?: string }
+export interface VariantWhen { /** by the shop's own hours: true only while it is shut, false only while it is open */ shut?: boolean; /** distance level: 'near' while the player is inside the unit or about to enter it, 'far' otherwise (Interiors.tickInterior) */ lod?: 'near' | 'far'; quest?: string; show?: 'before' | 'after'; all?: string[]; none?: string[]; /** game dates, inclusive ('1974-08-01'): content dateVariants */ from?: string; until?: string }
 /** A rectangular opening between two cells (or a cell and the street, b = -1). Local coords. */
 export interface PortalOut {
   a: number; b: number;
@@ -197,6 +197,8 @@ export interface BuiltInterior {
   colliders: ColliderOut[];
   doors: DoorOut[];
   slots: SlotOut[];
+  /** a lunch counter's stools, taken or not: x, z, yaw toward the counter, seat height (gameplay: sitting down to eat) */
+  stools?: [number, number, number, number][];
   markers: MarkerOut[];
   lights: LightOut[];
   movers: MoverOut[];

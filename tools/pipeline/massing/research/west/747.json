@@ -1,0 +1,165 @@
+{
+ "note": "Block 747: masses set by hand. Meters above the sidewalk, rings in world x, z. \"new\": false keeps the id and only changes outline or height.",
+ "source": "docs/research/buildings/747.json",
+ "buildings": [
+  {
+   "building": 3171,
+   "new": false,
+   "replaces": [
+    3171
+   ],
+   "lot": "747/1",
+   "name": "Cinema of Penn South",
+   "address": "W 23rd Street",
+   "built": "1963",
+   "storeys": "1 to 2",
+   "confidence": "C",
+   "outlineFrom": "city footprint record without the canopy (points at z -41.6 to -46.5 and x -1008 to -1000 left out); the canopy hangs over a free sidewalk",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 10.8,
+     "ring": [
+      [
+       -1000.8,
+       -47.0
+      ],
+      [
+       -1000.8,
+       -66.2
+      ],
+      [
+       -1046.8,
+       -66.4
+      ],
+      [
+       -1046.8,
+       -47.9
+      ],
+      [
+       -1012.6,
+       -47.8
+      ],
+      [
+       -1012.6,
+       -47.0
+      ],
+      [
+       -1000.8,
+       -47.0
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 1629,
+   "new": false,
+   "replaces": [
+    1629
+   ],
+   "lot": "747/1",
+   "name": "Low commercial building of Penn South",
+   "address": "Eighth Avenue, northwest corner of W 23rd",
+   "built": "about 1961 to 1963",
+   "storeys": "3 behind, 1 in front on Eighth",
+   "confidence": "D",
+   "outlineFrom": "city footprint record; cut 10 m behind the Eighth Avenue front: the depth is ASSUMED, the source only says that a three-story part sits back from a one-story part on Eighth",
+   "heightFrom": "back part: city footprint record; shop row 4.5 m: ASSUMED",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "back",
+     "top": 15.9,
+     "ring": [
+      [
+       -927.4,
+       -46.5
+      ],
+      [
+       -927.4,
+       -53.4
+      ],
+      [
+       -927.2,
+       -71.5
+      ],
+      [
+       -916.4,
+       -71.6
+      ],
+      [
+       -914.7,
+       -72.5
+      ],
+      [
+       -914.7,
+       -86.7
+      ],
+      [
+       -909.5,
+       -86.7
+      ],
+      [
+       -909.5,
+       -94.5
+      ],
+      [
+       -902.5,
+       -94.5
+      ],
+      [
+       -902.5,
+       -46.6
+      ],
+      [
+       -927.4,
+       -46.5
+      ]
+     ]
+    },
+    {
+     "id": "shops",
+     "top": 4.5,
+     "ring": [
+      [
+       -902.5,
+       -46.6
+      ],
+      [
+       -902.5,
+       -94.5
+      ],
+      [
+       -901.3,
+       -94.6
+      ],
+      [
+       -901.3,
+       -96.5
+      ],
+      [
+       -892.6,
+       -96.5
+      ],
+      [
+       -892.2,
+       -46.7
+      ],
+      [
+       -902.5,
+       -46.6
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": []
+}
