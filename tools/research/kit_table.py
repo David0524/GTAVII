@@ -64,7 +64,7 @@ def read(x):
     r['crown'] = ('mansard' if re.search(r'mansard', t) else 'plain parapet' if nocor and not re.search(r'stepped|peaked|gable', t) else 'shaped parapet' if re.search(r'(?:stepped|peaked|shaped|notched|curved) (?:\w+ )?(?:parapet|gable|top)|gable', t) and not (m and not nocor) else
                   'bracketed cornice' if m and re.search(r'bracket|dentil|toothed|ornate|heavy|deep', t) else 'plain cornice' if m and not nocor else 'plain parapet' if re.search(r'parapet|flat top|flat roof|flat stone band|flat coping|flat edge', t) else None)
     r['crownColor'] = first(COLOR, m[1]) if m and not nocor else None
-    r['heads'] = first([('hood', r'hood|pediment'), ('arch', r'arched windows|arched heads|round-headed'), ('lintel', r'lintel')], t)
+    r['heads'] = 'none' if re.search(r'\bno (hoods|lintels)|without (hoods|lintels)', t) else first([('hood', r'hood|pediment'), ('arch', r'arched windows|arched heads|round-headed'), ('lintel', r'lintel')], t)
     r['fireEscape'] = True if re.search(r'fire escape', t) and not re.search(r'no fire escape', t) else None; r['stoop'] = True if re.search(r'stoop', t) else None; r['airConditioners'] = True if re.search(r'air condition', t) else None
     r['setback'] = None; r['steps'] = None
     m = re.search(r'(?:set(?:ting)?s?[- ]?backs?|steps? back|stepping back|stepped back)[^.;]*?(?:' + NUM + r')(?:st|nd|rd|th)', t); r['stepsBack'] = True if re.search(r'set-?backs?|steps? back|stepping back|stepped back|setback', t) else None

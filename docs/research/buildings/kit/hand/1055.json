@@ -260,6 +260,19 @@
   "wall": "brick",
   "window": "single"
  },
+ "31 (north part)": {
+  "bays": 2,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "single"
+ },
  "33": {
   "bays": 4,
   "color": "brown",

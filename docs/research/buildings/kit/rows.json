@@ -9565,7 +9565,6 @@
 "conf": "C",
 "bays": 4,
 "crown": "parapet",
-"heads": "hood",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -9582,6 +9581,35 @@
 "ground": "C"
 },
 "record": "1055/31",
+"words": "ninthAvenue: Double front of plain brown brick (stripped), about six bays of flat openings with no hoods, no cornice, flat parapet. Dark shop fronts behind a street tree. No fire escape seen on the front."
+},
+{
+"id": 1376,
+"address": "649-651 Ninth Avenue",
+"street": 0,
+"ave": 9,
+"no": 649,
+"storeys": 5,
+"wall": "tan",
+"conf": "C",
+"bays": 2,
+"crown": "parapet",
+"shop": true,
+"window": "single",
+"ground": "shops",
+"height": 16.9,
+"color": "tan",
+"shade": "middle",
+"material": "brick",
+"grades": {
+"shape": "D",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C"
+},
+"record": "1055/31 (north part)",
 "words": "ninthAvenue: Double front of plain brown brick (stripped), about six bays of flat openings with no hoods, no cornice, flat parapet. Dark shop fronts behind a street tree. No fire escape seen on the front."
 },
 {
