@@ -58053,8 +58053,10 @@
 "grade": "C",
 "shop": "along",
 "windows": "same",
-"words": "the same"
+"words": "the same pale front"
 },
+"bands": "pale frame lines",
+"trait": "pale two-story corner front, wide window groups, long striped awning (1980s)",
 "material": "limestone",
 "grades": {
 "shape": "D",
@@ -58063,13 +58065,11 @@
 "color": null,
 "crown": "C",
 "ground": "A",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "810/78",
-"words": "seventhAvenue: Two stories in pale painted stone or stucco: broad groups of three tall windows upstairs under a plain ledge; shops below with a striped awning. about 1977: Pale walls; upstairs a framed cigar advertisement (Te-Amo) covers the middle on each street side; under it a cigar shop's name band and a tie shop, small awnings round the corner.",
-"blank": [
-"heads"
-]
+"words": "seventhAvenue: Two stories in pale painted stone or stucco: broad groups of three tall windows upstairs under a plain ledge; shops below with a striped awning. about 1977: Pale walls; upstairs a framed cigar advertisement (Te-Amo) covers the middle on each street side; under it a cigar shop's name band and a tie shop, small awnings round the corner."
 },
 {
 "id": 2519,

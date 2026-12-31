@@ -73,7 +73,7 @@
   "shade": "light",
   "crown": "plain cornice",
   "crownColor": "light",
-  "heads": null,
+  "heads": "none",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -96,16 +96,19 @@
    "color": null,
    "crown": "C",
    "ground": "A",
-   "crownColor": "C"
+   "crownColor": "C",
+   "heads": "C"
   },
   "assumed": [],
   "verdict": "ok",
+  "bands": "pale frame lines",
   "secondStreet": {
    "grade": "C",
    "shop": "along",
    "windows": "same",
-   "words": "the same"
-  }
+   "words": "the same pale front"
+  },
+  "trait": "pale two-story corner front, wide window groups, long striped awning (1980s)"
  },
  "1#2": {
   "ids": [
