@@ -1234,6 +1234,11 @@ export function stepVehicles(S: SimCore, dt0: number) {
     if (w.chase) { const fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw), e = w.len / 2 - 1.1; for (let k = -1; k < 2; k++) S.contraActors.push({ id: `contra${w.id}`, x: w.x + fx * e * k, z: w.z + fz * e * k, vx: fx * w.v, vz: fz * w.v, radius: 1.1, kind: 'vehicle' as const }); } // (its whole length: traffic runs alongside it)
     else if (w.state === 'contraflow' || w.state === 'ramming') S.contraActors.push({ id: `contra${w.id}`, x: w.x, z: w.z, vx: -Math.sin(w.yaw) * w.v, vz: -Math.cos(w.yaw) * w.v, radius: w.len / 2, kind: 'vehicle' as const });
   }
+  // a siren stuck behind a queue at a light: the drivers ahead of it edge out on the red as soon as the crossing is clear, first the one at the line
+  for (let k = 0; k < S.vehicles.length; k++) {
+    const w = S.vehicles[k]; if (!w.alive || !w.cop?.siren || (w.cop.quiet && !w.cop.urgent) || w.state !== 'drive' || w.v > 2 || w.stopT < 1.5 || S.net.g.links[w.link].kind !== LinkKind.Lane) continue;
+    const q = S.occ[w.link]; for (let j = 0; j < q.length; j++) { const u = q[j]; if (u !== w && !u.cop && u.state === 'drive' && u.s > w.s && u.s - w.s < 60 && u.v < 3) u.scaredT = S.t + 1.5; }
+  }
   { const lc = S.lcList; let n = 0; for (let k = 0; k < lc.length; k++) { const w = lc[k]; if (w.alive && w.lcT < 1 && w.lcFrom >= 0) lc[n++] = w; } lc.length = n; }
   RAIN[0] = 1 - 0.18 * Math.min(1, S.rain / 0.7);
   for (let i_v = 0, a_v = S.vehicles, v = a_v[0]; i_v < a_v.length; v = a_v[++i_v]) {
