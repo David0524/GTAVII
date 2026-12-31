@@ -2093,7 +2093,9 @@ async function main() {
         document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1'; const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
         try {
           await wait(550); if (driving?.driving) { if (driving.car) driving.tryExit(true); else driving.getOut(); }
-          player.teleport(x, heightAt(x, z) + 0.2, z, player.heading); placeAt(); for (let t = 0; !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
+          const at = player.pos, from = { x: at.x, z: at.z }; player.teleport(x, heightAt(x, z) + 0.2, z, player.heading); placeAt(); for (let t = 0; !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
+          // a corner's mark is the middle of its crossing: on to the sidewalk (Delphine stood among the cars of Fifth Avenue, M12)
+          { const q = player.active ? castStage.sidewalk(x, z, from) : null; if (q) { player.teleport(q.x, q.y + 0.05, q.z, player.heading); placeAt(); } }
           return player.active;
         } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
       },
@@ -2174,7 +2176,7 @@ async function main() {
           c = { ch, vx: 0, vz: 0, cast: castBodies.add(castId, ch) }; companions.push(c);
         }).catch((e) => { clearTimeout(late); if ((e as Error)?.name !== 'AbortError') { rec.error = String((e as Error)?.message ?? e); console.error(`[characters] companion ${castId} failed to build`, e); } });
         // released (fail, abandon, finish): he walks off rather than popping out beside the lead (oversight: below the bar)
-        return () => { companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0, down: c.cast.down }); c.cast.release(); } };
+        return () => { castStage.parts(castId); companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0, down: c.cast.down }); c.cast.release(); } };
       },
       spawnCast: (castId, x, y, z) => {
         if (!chars) return null;
@@ -2387,7 +2389,9 @@ async function main() {
   /** M8 o6: what the six left standing at Rita's bar when they were walked out, a glass before each stool */
   let glassesOut = false; const leftGlasses = () => { const on = swept(); if (on === glassesOut || !roomFood) return; const R = 'interior.arden_lobby', S = on ? (interiors?.slots(R) ?? []).filter((q) => q.role === 'public_bar').slice(0, 6) : []; if (on && !S.length) return; glassesOut = on;
     roomFood.place(R, 'sweep', on ? S.flatMap((q, i) => { const f = inFrame(R, q.x + Math.sin(q.yaw) * 0.42 + Math.cos(q.yaw) * 0.1 * (i % 2 ? 1 : -1), q.y, q.z + Math.cos(q.yaw) * 0.42 - Math.sin(q.yaw) * 0.1 * (i % 2 ? 1 : -1), q.yaw); return f ? [{ dish: i % 3 === 1 ? 'beer_short' : 'highball', x: f.x, y: 1.05, z: f.z, yaw: f.yaw + Math.PI }] : []; }) : null); };
-  const dishes = (n: 0 | 1 | 2 | null) => { if (lunch) { lunchPlate = n === null ? null : [FOOD_SCENES.m12.served, FOOD_SCENES.m12.half, FOOD_SCENES.m12.done][n]; return; } if (!mealAt || !roomFood) return; const p = inFrame(mealAt.room, mealPlate.x, mealPlate.y, mealPlate.z, mealPlate.yaw); if (!p) return;
+  /** his pie a hand's breadth further in than food lays it: over his shoulder the mustard and the ketchup stood before it */
+  const LUNCH = [FOOD_SCENES.m12.served, FOOD_SCENES.m12.half, FOOD_SCENES.m12.done].map((f): FoodScene => ({ ...f, places: f.places.map((q) => (q.z < 8.4 ? { ...q, x: q.x - 0.14 } : q)) }));
+  const dishes = (n: 0 | 1 | 2 | null) => { if (lunch) { lunchPlate = n === null ? null : LUNCH[n]; return; } if (!mealAt || !roomFood) return; const p = inFrame(mealAt.room, mealPlate.x, mealPlate.y, mealPlate.z, mealPlate.yaw); if (!p) return;
     const c = Math.cos(p.yaw), s = Math.sin(p.yaw), off = (a: number, b: number) => ({ x: p.x + a * c + b * s, y: p.y, z: p.z - a * s + b * c }); // (a to the eater's right, b toward him)
     roomFood.place(mealAt.room, 'meal', n === null ? null : [{ dish: (['eggs', 'eggs_half', 'eggs_end'] as const)[n], x: p.x, y: p.y, z: p.z, yaw: p.yaw }, { dish: 'setting', ...off(0, 0.03), yaw: p.yaw }, { dish: 'coffee', ...off(0.23, -0.12), yaw: p.yaw + 0.5 }]); };
   const sitDown = () => {

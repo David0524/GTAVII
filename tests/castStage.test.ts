@@ -342,4 +342,5 @@ test('switched to in a big room: not at the newsstand\'s booth, nor where there 
 test('who joins the player is in no scene any more: one Mrs. Pruitt, and she is where she walks (M28 o2)', async () => {
   const r = rig([{ role: 'chair', x: 52, y: 1, z: 3, yaw: 1 }]); Object.assign(r.player, { x: 52, y: 1, z: 1 }); r.w.built = r.w.inside = true;
   r.s.stage([{ who: 'char.odessa_pruitt' }, { who: 'char.carmen_arce' }], { x: 50, z: 0 }, 'interior.r'); await r.tick(); assert.ok(r.s.where('char.odessa_pruitt')); r.s.joins('char.odessa_pruitt'); assert.equal(r.s.where('char.odessa_pruitt'), null); assert.ok(r.s.where('char.carmen_arce'));
+  await r.tick(); assert.equal(r.s.where('char.odessa_pruitt'), null, 'as long as she walks with him'); r.s.parts('char.odessa_pruitt'); await r.tick(); await r.tick(); assert.ok(r.s.where('char.odessa_pruitt'), 'and then she has her place in the scene again (M12: Calloway spoke from nowhere)');
 });
