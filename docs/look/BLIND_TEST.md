@@ -14,6 +14,14 @@
 | people | 31 Dec | 4 | join8, crowd 854efbbe4 | crowd, characters |
 | whole pictures | 31 Dec | 5 of 5 found at once | rain, McAlpin (nearest), W 34th, park, W 23rd | all |
 | whole pictures | 31 Dec | 3 of 3 found at once | 20:45 nearer (97 % sure), sunset under the canopy (99), church at W 29th by day (97, "the strongest of the three") | all |
+| house by night | 31 Dec | 9 (was 22) | join10, exteriors-herald of 03:44 UTC; pair test: new clearly better | exteriors 2 |
+| road, dry | 31 Dec | 12 (was 15) | join10, streets 1ef890802; pair test: new clearly better | streets |
+| house by day | 31 Dec | 3 (was 6) | join10, madison cfe203936; pair test: OLD clearly better | exteriors 1 |
+| trees | 31 Dec | 3 (was 14; another tree) | join10; pair test: no difference | vegetation |
+| scale check: the wet road of join9 again | 31 Dec | 14 (was 18) | the very same crop | |
+
+How to read it: the same old crop got 18 from one helper and 14 from the next, so numbers this low say only "seen through"; a few points up or down mean nothing. Whether a piece got
+better is told by the PAIR test since test 5: old and new crop side by side, order drawn by lot, a new helper who isn't told which is new.
 
 Photographs are only looked at. None is kept in this repository: links, authors and licenses stand in `refs.json` (oversight, 31 December).
 A new line for every new test, the old ones stay. Now and then one of our older pictures goes along, to see that the scale stays the same.
@@ -95,3 +103,17 @@ All three found at a glance, all five photographs right at 99 %.
 | church, W 29th, day | 97 | the tan houses' windows as flat brown rectangles; stone in one tone, hardly any soot or stains; cars and small people in like brown coats; shade evenly filled | proportions, view upward, sky, cast shadows, the far tower ("cropped to steeple, sky and tower, it might fool me briefly") |
 
 Common to all three: large surfaces have no history of their own, glass has nothing believable in or behind it, people look placed rather than caught.
+
+## Test 5: single things of the tenth copy (31 December)
+
+Two new helpers. The first scored thirteen crops: four of the tenth copy, one old one as scale check, eight photographs (seven of them new: Library of Congress 2018701086, -096, -081, -128, -078,
+-100, 2018700030; and 12a, which stood in an earlier test as a whole picture; the only night one, a weakness for the hotel). All thirteen told apart: ours 3 to 14, photographs 96 to 98. The second compared old and new
+crops in pairs without knowing which was new (`pairs/t5_*.jpg`).
+
+| piece | score | pair, old (join8) against new (join10) | what gives it away most now |
+| --- | --- | --- | --- |
+| hotel by night | 9 | new, clear: rooms differ in color and brightness, the sign lights the brick | lit windows still flat colored rectangles without visible rooms; brick without stains or repairs |
+| road, dry | 12 | new, clear: stony grain in front, cracks less drawn-on. Worse: grain even like noise, gone in shade and distance | cracks and stains flat and soft, no dark core, edge or grit; the ruler-straight change of tone between lanes; sun patches as smears |
+| house by day | 3 | OLD, clear (I agree). New: panes in the arched row and the dormers milky gray, like flat panels; brick busier. Old had depth, but its dark panes were like holes | windows without depth or shadow around them, identical frames, invented shop names |
+| tree | 3 | no difference | leaves as flat cut-outs in clumps, no light through them, no stems |
+| street and sidewalk, lower half | not scored | no difference to tiny. In disfavor of the new: hard-edged dark slabs, plain nearest cab | cars: plastic paint, opaque glass |
