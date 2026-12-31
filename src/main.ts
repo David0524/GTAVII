@@ -2382,7 +2382,7 @@ async function main() {
     const free = has && mode === 'onfoot' && !driving?.driving && uiRef.ui?.state !== 'cutscene' && !gp?.g.inFight, hands = body as unknown as { act?(n: string): void; stopAct?(n: string): void; jointWorld?(n: string, out?: THREE.Vector3): THREE.Vector3 };
     if (free && !foil && roomFood) { foil = roomFood.hold(PLATE); foil.ready.catch(() => undefined); } if (!has && foil) { foil.dispose(); foil = null; }
     const arms = free ? body : null; if (arms !== foilArms) { (foilArms as typeof hands | null)?.stopAct?.('carry'); if (arms) hands.act?.('carry'); foilArms = arms; }
-    if (!foil) return; const l = free ? hands.jointWorld?.('middle_01_l') : null, r = free ? hands.jointWorld?.('middle_01_r') : null; if (!l || !r) { foil.at(null); return; }
+    if (!foil) return; if (free && camera.position.distanceTo(foilPos) < 0.7) { foilPos.set(player.pos.x, player.pos.y + 1, player.pos.z); foil.at(null); return; } /* (the lens is at his back and he is not drawn: a plate alone in the air) */ const l = free ? hands.jointWorld?.('middle_01_l') : null, r = free ? hands.jointWorld?.('middle_01_r') : null; if (!l || !r) { foil.at(null); return; }
     // between his knuckles (24 cm apart), the rim on his fingers, level
     const yaw = player.heading + Math.PI; foilPos.addVectors(l, r).multiplyScalar(0.5); foilPos.x += Math.sin(yaw) * 0.03; foilPos.z += Math.cos(yaw) * 0.03; foilPos.y += 0.01; foil.at(foilAt.compose(foilPos, foilTurn.setFromAxisAngle(UP, yaw), ONE)); };
   /** M8 o6: what the six left standing at Rita's bar when they were walked out, a glass before each stool */
