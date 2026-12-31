@@ -62,7 +62,8 @@ The text falls to about half, the time only by 11 to 41 %, and nearly all of tha
 **As one loop** (T, 31 Dec, three's own DynamicLighting; two rounds in one session): the 80 materials that both recordings hold in the same number take **28.8 and 29.1 s as
 they are, 18.6 and 18.4 s with the loop**, 36 % less. Cop's skin 4.7 to 3.9 (two shaders), crowd 3.1 to 2.7, hair 2.6 to 1.7, ground 1.6 to 1.4, traffic 1.2 to 0.8.
 three's loop as it comes needs 14 uniform buffers and WebGPU allows 12: the browser refused 135 of 179 shaders. With each kind of light packed into one buffer all are accepted
-(light-loop.patch, `?lights=loop`; for measuring only, not in the game). **Not tested: frame time and whether the picture stays the same.**
+(light-loop.patch, for measuring only). **In the game as src/render/lightLoop.ts, off, `?lights=loop`:** one loop for points and spots, one buffer, lights that are off or out of reach
+passed over. A small scene is the same with and without it on WebGL2 and WebGPU (largest difference 0.00001). **Not tested: frame time, and the picture in the game.**
 
 ## Compiled twice for one object
 A material is compiled again when one of its meshes takes sun shadows and another does not. On my branch the police belt did that to the skin (2.9 s) and `hairCap` to the hair (1.5 s).
@@ -81,6 +82,16 @@ each for hair, heads and draped cloth, with what differs read from the mesh. T, 
 
 The two states differ in more than this, so not all of the gain need come from the shared materials. Left on fdd1d2473: eyelashes (26 in each run; one material since 57e9d9976, not measured), the
 bus cabin on parked and passing cars (10 and 6), the shop cards `art_cards` (4). In integration 85 % of the repeats were people's hair and skin with their shadows.
+
+**The same count later that day**, each step against the very state it was built on (two runs each; interiors one):
+| | builds of a source built before | their largest kinds |
+|---|---|---|
+| integration 29d794215 (hair, heads and cloth already shared) | 51, 52 | eyelashes 30, 26; bus cabin 6, 4; shop cards 3, 3 |
+| characters' shared materials ec030a163 on it | 25, 23 | bus cabin 8, 5; eyelashes 1, 0 |
+| interiors fe7cbd1d4 (another base) | 51 | shop cards 0 |
+
+Shader builds are 0 to 11 ms of an average frame over 100 ms on ec030a163 (0 to 19 on its base). The number of such frames cannot be compared with the table above: the machine was about
+half as fast, an ordinary frame took 85 to 90 ms.
 
 ## A 1x1 placeholder can make a second shader
 A `DataTexture` starts with nearest filtering, and three then writes `textureLoad` instead of `textureSample`: another text, compiled again when the real picture comes.
