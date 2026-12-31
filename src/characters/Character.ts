@@ -975,7 +975,7 @@ export class Character {
     (this.faceActor ??= new FaceActor(this.desc.seed, this.desc.hero ? restOf(this.desc.hero) : restOfSeed(this.desc.seed))).input = f;
     const on = this.faceOn; if (!on || this.faceFor === on.mesh || !(on.head.meta as { packed?: boolean }).packed || NO_FACE) return;
     this.faceFor = on.mesh; this.faceRig = null;
-    void loadFaceShapes(import.meta.env.BASE_URL + 'characters/rb/').then((S) => {
+    void loadFaceShapes((import.meta.env?.BASE_URL ?? '/') + 'characters/rb/').then((S) => {
       if (this.disposed || this.faceFor !== on.mesh || this.faceOn !== on) return;
       const r = new FaceRig(S, on.mesh, on.head, on.scale); for (const m of this.meshes) if (m !== on.mesh && FACE_HAIR.test(m.name)) r.ride(m, m.userData.grownOn); this.faceRig = r;
     }).catch((e) => console.warn('[characters] face shapes', e));
