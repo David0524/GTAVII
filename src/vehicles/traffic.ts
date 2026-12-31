@@ -2,23 +2,28 @@ import { shadeInHaze } from '../render/additive';
 import { SHADOW_ONLY_LAYER } from './shadowLayer';
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
-import { trafficSlotColor, sharesMaterials, reflective, streetMirror, vehicleSkyNode, type Quality } from './gen/materials';
+import { trafficSlotColor, sharesMaterials, reflective, streetMirror, GLASS_RANGE, GLASS_WEIGHT, crownNormal, CROWN, COAT_GAIN, vehicleSkyNode, type Quality } from './gen/materials';
+import { streetReflections } from './streetReflect';
+import { DriverFigures } from './driverFigure';
+import { busPane } from './gen/busInterior';
+import { cabinTone, carPane } from './gen/cabin';
 import { bindTex, objTextureNode } from './gen/objTex';
 import { skinAtlas, skinUV, skinPanel, seeded, skinLay, VAN_LETTER_UV, VAN_U, VAN_UV, BOX_UV } from './gen/boxSkin';
-import { DARK_PAINT, rollDoor, fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, CAB_SIGN, rearOpenTexture, REAR_TEX } from './gen/decals';
+import { DARK_PAINT, rollDoor, fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, VENDOR_SLOT, CAB_SIGN, rearOpenTexture, REAR_TEX } from './gen/decals';
 import { sMid } from './gen/spec';
-import { getAsset, hasAsset, requestAsset, variantOf } from './assets';
+import type { GeneratedModel } from './gen/body';
+import { getAsset, hasAsset, requestAsset, variantOf, heroModelIfReady, requestHeroModel, holdHero, releaseHero } from './assets';
 import type { ModelSpec } from './gen/spec';
 import { MODEL_BY_ID } from './models';
-import { createStaticCar } from './staticCar';
+import { staticCarReady, staticCarSteps, type StaticCar } from './staticCar';
 import { steerCode, steerOf, type Roll } from './steer';
 import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
-import { uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionViewDirection, pow, reflectVector } from 'three/tsl';
+import { Fn, If, property, uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionView, positionViewDirection, pow, reflectVector, select } from 'three/tsl';
 import { onGround } from './groundQuad';
-import { shadowBake, floorLift, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, rearPoolQuad, type Footprint, type LightCandidate } from './lighting';
-import { CarInstances, VEH_INST, carP, carN, carPosition } from './carInstances';
+import { shadowBakeSteps, floorLift, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, rearPoolQuad, type Footprint, type LightCandidate } from './lighting';
+import { CarInstances, VEH_INST, shareCornersSteps, carP, carN, carDuck, headingWith, carPosition } from './carInstances';
 import { TrafficDecals, VEH_DECAL, shadowSlot, type Quad, type ShadowSlot } from './trafficDecals';
 
 /**
@@ -30,14 +35,14 @@ import { TrafficDecals, VEH_DECAL, shadowSlot, type Quad, type ShadowSlot } from
 /** The fixed mesh's surface per vertex ('kind'): 0 matte trim, 1 glass, 2 chrome, 3 wood panel, 4 second paint, 5 grille, 6 rubber and underside. */
 const KIND: Partial<Record<Slot, number>> = { glass: 1, glassF: 1, glassB: 1, glassL: 1, glassR: 1, chrome: 2, wood: 3, grille: 5, rubber: 6, under: 6 };
 interface SplitOpts { paint2?: number; roofColor?: ModelSpec['roofColor']; signWhite: boolean }
-function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
+function* splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
   const pos = g.getAttribute('position'), nrm = g.getAttribute('normal'), uvA = g.getAttribute('uv');
   const idx = g.index!;
   const lampUv: number[] = []; // lamps keep their uv: a radial lens coordinate on the round lenses' caps
   const lampUvs: Partial<Record<'tail' | 'head' | 'sign', number[]>> = {};
   const out = { paint: [] as number[], fixed: [] as number[], fixedCol: [] as number[], fixedKind: [] as number[], fixedUv: [] as number[], tail: [] as number[], head: [] as number[], sign: [] as number[], vinyl: [] as number[] };
   const roofFixed = typeof spec.roofColor === 'number' ? spec.roofColor : spec.roofColor === 'paint2' ? spec.paint2 ?? 0xffffff : null;
-  const c = new THREE.Color();
+  const c = new THREE.Color(); let seen = 0;
   const push = (arr: number[], i: number) => arr.push(pos.getX(i), pos.getY(i), pos.getZ(i), nrm.getX(i), nrm.getY(i), nrm.getZ(i));
   for (const grp of g.groups) {
     const slot = SLOTS[grp.materialIndex!] as Slot;
@@ -55,6 +60,7 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
     }
     if (col !== null) c.setHex(col); // setHex already gives linear: converting again drew LOD1's wood, chrome and second paint ~3-7x too dark
     for (let k = grp.start; k < grp.start + grp.count; k++) {
+      if (++seen % 8192 === 0) yield;
       const i = idx.getX(k);
       push(out[target], i);
       if (target === 'fixed') { out.fixedCol.push(c.r, c.g, c.b); out.fixedKind.push(kind); out.fixedUv.push(uvA && kind === 6 ? uvA.getX(i) : -1, uvA && kind === 6 ? uvA.getY(i) : -1); }
@@ -63,10 +69,10 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
   }
   const mk = (a: number[], col?: number[]) => {
     const geo = new THREE.BufferGeometry();
-    const p: number[] = [], n: number[] = [];
-    for (let i = 0; i < a.length; i += 6) { p.push(a[i], a[i + 1], a[i + 2]); n.push(a[i + 3], a[i + 4], a[i + 5]); }
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-    geo.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+    const m = a.length / 6, p = new Float32Array(m * 3), n = new Float32Array(m * 3);
+    for (let i = 0; i < m; i++) for (let k = 0; k < 3; k++) { p[i * 3 + k] = a[i * 6 + k]; n[i * 3 + k] = a[i * 6 + 3 + k]; }
+    geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(n, 3));
     if (col) geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     return geo;
   };
@@ -79,12 +85,15 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
     geo.setAttribute('part', new THREE.Float32BufferAttribute(part, 1));
     return geo;
   };
+  yield;
   const fixed = mk(out.fixed, out.fixedCol);
   lampUv.push(...(lampUvs.tail ?? []), ...(lampUvs.head ?? []), ...(lampUvs.sign ?? []));
   fixed.setAttribute('kind', new THREE.Float32BufferAttribute(out.fixedKind, 1));
   fixed.setAttribute('tireUV', new THREE.Float32BufferAttribute(out.fixedUv, 2)); // liveryUV folds it into 'livUV'
+  yield;
   const lamps = merged([out.tail, out.head, out.sign]);
   lamps.setAttribute('uv', new THREE.Float32BufferAttribute(lampUv, 2));
+  yield;
   return { body: merged([out.paint, out.vinyl]), fixed, lamps };
 }
 
@@ -101,10 +110,10 @@ function bikeGeometry(b: BikeSpec): THREE.BufferGeometry {
   return mergeGrouped(parts);
 }
 
-const TIRE_UV = 10, GLASS_UV = 40; // 'livUV' offsets: a tire's plane, a passenger car's glass (both clear of a livery's 0..1)
+const TIRE_UV = 10, GLASS_UV = 40, BUS_UV = 100; // 'livUV' offsets: a tire's plane, a passenger car's glass (both clear of a livery's 0..1)
 const posKey = (p: { getX(i: number): number; getY(i: number): number; getZ(i: number): number }, i: number) => `${p.getX(i)},${p.getY(i)},${p.getZ(i)}`;
 /** Body + wheels merged into one geometry so a whole car is three instanced draws. */
-function withWheels(spec: ModelSpec, lod: 1 | 2): THREE.BufferGeometry {
+function* withWheels(spec: ModelSpec, lod: 1 | 2): Generator<void, THREE.BufferGeometry> {
   // models that come with vinyl roofs carry the vinyl panel; cars without one get it painted (per instance)
   const vinyl = spec.vinylChance > 0 ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none';
   const a = getAsset(spec, { vinyl, whitewall: false, wheelStyle: spec.wheelStyle });
@@ -123,11 +132,12 @@ function withWheels(spec: ModelSpec, lod: 1 | 2): THREE.BufferGeometry {
     for (let i = 0; i < wp.count; i++) { wu[i * 2] = TIRE_UV + wp.getY(i) / spec.wheelR; wu[i * 2 + 1] = TIRE_UV + wp.getZ(i) / spec.wheelR; }
     wg.setAttribute('uv', new THREE.BufferAttribute(wu, 2));
     wg.translate(w.x, w.y, w.z);
+    yield;
     if (w.dual) { const w2 = wg.clone(); w2.translate(-w.side * (spec.tireW + 0.04), 0, 0); parts.push(w2); }
     if (w.front) { const p = wg.getAttribute('position'), code = steerCode(w.x, w.z); for (let i = 0; i < p.count; i++) steer.set(posKey(p, i), code); }
     parts.push(wg);
   }
-  const out = mergeGrouped(parts); out.userData.steer = steer;
+  yield; const out = mergeGrouped(parts); out.userData.steer = steer;
   return out;
 }
 /** Merge indexed geometries keeping material groups (same slot indices). */
@@ -175,6 +185,7 @@ type Copies = THREE.InstancedMesh | CarInstances;
 const isInst = (m: Copies): m is CarInstances => (m as CarInstances).isCarInstances === true;
 interface ModelDims { minZ: number; maxZ: number; halfW: number; headY: number }
 
+export interface DriverSeat { id: number | string; model: string; variant: number; x: number; y: number; z: number; yaw: number; duck: number }
 /**
  * Visual-only traffic: per model and LOD, three InstancedMeshes. No physics bodies.
  * Pass the camera position to setInstances to get LOD selection (else everything is LOD1).
@@ -213,6 +224,8 @@ export class TrafficRenderer {
    * frames before it replaces its instance. 0 = off. Suggested: 6-8 (High/Ultra), 3-4 (Low/Medium).
    */
   lod0Near = 0;
+  private readonly order: number[] = [];
+  private readonly orderD: number[] = [];
   lod0Radius = 22;
   /**
    * Moving traffic (oversight VISUAL_BAR, exteriors 1b): the promoted LOD0 cars follow their instances every frame,
@@ -230,7 +243,7 @@ export class TrafficRenderer {
   skipped = 0;
   private lastPromo = -1e9;
   private decals: TrafficDecals | null = null;
-  private promo = new Map<string, { car: ReturnType<typeof createStaticCar>; live: boolean; settle: number; hidden: THREE.Material[]; compiling: boolean }>();
+  private promo = new Map<string, { car: StaticCar; live: boolean; settle: number; hidden: THREE.Material[]; compiling: boolean; modelId: string; variant: number; fine: GeneratedModel | null }>();
   /**
    * Engine's async precompile (render/warmup.ts, faab24b7): compiles an object's node graphs and programs in sliced
    * steps, in the frame's own render context. When set, a promoted car waits hidden (in the scene) until it
@@ -260,7 +273,7 @@ export class TrafficRenderer {
     // the street panorama the physics cars reflect: glass and chrome read as glass and chrome, paint has a sheen
     reflective(this.mats.paint, 0.9); reflective(this.mats.fixed, 1.1);
     lampColours(this.mats.lamp as THREE.MeshBasicNodeMaterial);
-    if (VEH_MERGE) { this.mats.merged = mergedLook(this.quality === 'low', this.movingU, MIRROR && (this.quality === 'high' || this.quality === 'ultra')); reflective(this.mats.merged, 1); }
+    if (VEH_MERGE) { this.mats.merged = mergedLook(this.quality === 'low', this.movingU, MIRROR && (this.quality === 'high' || this.quality === 'ultra'), VEH_LEAN && this.quality === 'low'); reflective(this.mats.merged, 1); }
     if (VEH_DECAL) this.decals = new TrafficDecals(maxInstances + 32, this.object);
   }
 
@@ -283,8 +296,18 @@ export class TrafficRenderer {
   }
 
   private batch(modelId: string, lod: 0 | 1): ModelBatch {
-    let b = this.batches.get(modelId);
-    if (!b) {
+    if (!this.batches.has(modelId)) this.stepBatch(modelId, Infinity);
+    return this.batches.get(modelId)![lod];
+  }
+  private making = new Map<string, Generator<void, void>>();
+  /** A model's first car: its meshes in steps, `ms` a frame; true when they are there. */
+  private stepBatch(modelId: string, ms: number): boolean {
+    let it = this.making.get(modelId); if (!it) this.making.set(modelId, (it = this.batchSteps(modelId)));
+    if (!runFor(it, ms)) return false;
+    this.making.delete(modelId); return true;
+  }
+  private *batchSteps(modelId: string): Generator<void, void> {
+    {
       const spec = MODEL_BY_ID.get(modelId);
       const bike = BIKE_BY_ID.get(modelId);
       if (!spec && !bike) throw new Error(`unknown vehicle model ${modelId}`);
@@ -299,7 +322,8 @@ export class TrafficRenderer {
         headY = 0.85;
       }
       this.dims.set(modelId, { minZ: fp.minZ, maxZ: fp.maxZ, halfW: fp.halfW, headY });
-      const bake = shadowBake('traffic:' + modelId, fp);
+      yield;
+      const bake = yield* shadowBakeSteps('traffic:' + modelId, fp);
       // share tiers: one shadow material for every model (each mesh samples its own bake), so a model first seen in
       // play (a carjack's replacement) builds nothing; else one per model
       let smat: THREE.Material | null = null;
@@ -312,18 +336,23 @@ export class TrafficRenderer {
       const gm = groundLightMats();
       const quad: ModelBatch['quad'] = this.decals ? { shadow: shadowSlot('traffic:' + modelId, bake, MODEL_BY_ID.size + BIKE_BY_ID.size), pool: headPoolQuad(fp.minZ, fp.halfW), glow: glowQ } : null;
       const door = spec ? rearDoorQuad(spec) : null;
-      const mk = (lodLevel: 1 | 2, far?: ModelBatch): ModelBatch => {
-        const whole = spec ? withWheels(spec, lodLevel) : null, steer = whole?.userData.steer as Map<string, number> | undefined;
+      yield;
+      const mk = function* (this: TrafficRenderer, lodLevel: 1 | 2, far?: ModelBatch): Generator<void, ModelBatch> {
+        const whole = spec ? yield* withWheels(spec, lodLevel) : null, steer = whole?.userData.steer as Map<string, number> | undefined; yield;
         const parts = spec
-          ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, whole!)
-          : splitForInstancing({ paint2: bike!.paint2, signWhite: !!bike!.police }, bikeGeometry(bike!));
+          ? yield* splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, whole!)
+          : yield* splitForInstancing({ paint2: bike!.paint2, signWhite: !!bike!.police }, bikeGeometry(bike!));
+        yield;
         liveryUV(parts.fixed, spec);
         if (lodLevel === 1 && spec?.cls === 'taxi') parts.fixed = withCabDecals(parts.fixed, getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod0.decals);
         boxAttr(parts.body, spec); boxAttr(parts.fixed, spec);
         if (INST) {
           boxAttr(parts.lamps, spec);
           const add = (m: CarInstances, name: string) => { m.name = name; m.castShadow = false; this.object.add(m); return m; };
-          const body = add(new CarInstances(mergeSegs(parts.body, parts.fixed, parts.lamps, steer), this.mats.merged!, this.maxInstances,
+          yield;
+          const all = yield* mergeSegs(parts.body, parts.fixed, parts.lamps, steer); yield;
+          const geo = yield* shareCornersSteps(all); yield;
+          const body = add(new CarInstances(geo, this.mats.merged!, this.maxInstances,
             [['instPaint', 4], ['instVinyl', 4], ['instWear', 4], ['instTail', 4], ['instHead', 4], ['instFade', 1]]), 'traffic-paint');
           body.castShadow = lodLevel === 1; body.receiveShadow = false;
           const A = { paint: body.value('instPaint'), vinyl: body.value('instVinyl'), wear: body.value('instWear'), tail: body.value('instTail'), head: body.value('instHead') };
@@ -331,8 +360,9 @@ export class TrafficRenderer {
           const rear = door ? add(new CarInstances(door, rearOpenMaterial(), this.maxInstances), 'traffic-rear-open') : null;
           let casters: ModelBatch['casters'];
           if (far && spec && LOD2_CAST) {
-            const mkC = (g: THREE.BufferGeometry, name: string) => { const c = add(new CarInstances(positionsOnly([g]), casterMaterial(), this.maxInstances, [['instFade', 1]]), name); c.castShadow = true; c.layers.set(SHADOW_ONLY_LAYER); return c; };
-            casters = { near: mkC(body.geometry, 'traffic-caster-near'), far: mkC(far.body.geometry, 'traffic-caster'), nn: 0, nf: 0 };
+            yield;
+            const cap = this.maxInstances, mkC = function* (g: THREE.BufferGeometry, name: string): Generator<void, CarInstances> { const c = add(new CarInstances(yield* positionsOnly([g]), casterMaterial(), cap, [['instFade', 1]]), name); c.castShadow = true; c.layers.set(SHADOW_ONLY_LAYER); return c; };
+            casters = { near: yield* mkC(body.geometry, 'traffic-caster-near'), far: yield* mkC(far.body.geometry, 'traffic-caster'), nn: 0, nf: 0 };
             body.castShadow = false;
           }
           return { body, fixed: body, lamps: body, att, shadow: null, pool: null, brake: null, tailGlow: null, quad, meshes: [body], n: 0, np: 0, nb: 0, nt: 0, rear, nr: 0, casters } as unknown as ModelBatch;
@@ -350,7 +380,7 @@ export class TrafficRenderer {
         // PERF 15x L1: one mesh and one draw for body, trim and lamps (vertex 'seg' picks the look); ?vehmerge=0 three
         const merged = this.mats.merged;
         if (merged) boxAttr(parts.lamps, spec);
-        const body = merged ? im(mergeSegs(parts.body, parts.fixed, parts.lamps), merged, false) : im(parts.body, this.mats.paint, false);
+        const body = merged ? im(yield* shareCornersSteps(yield* mergeSegs(parts.body, parts.fixed, parts.lamps)), merged, false) : im(parts.body, this.mats.paint, false);
         const fixed = merged ? body : im(parts.fixed, this.mats.fixed, false), lamps = merged ? body : im(parts.lamps, this.mats.lamp, false);
         const n4 = merged ? 4 : 3;
         const ia = (m: THREE.InstancedMesh, name: string) => { const x = new THREE.InstancedBufferAttribute(new Float32Array(this.maxInstances * n4), n4); x.setUsage(THREE.DynamicDrawUsage); m.geometry.setAttribute(name, x); return x; };
@@ -373,25 +403,23 @@ export class TrafficRenderer {
         // the LOD1 meshes no longer cast. Off: ?vehcast=lod1.
         let casters: ModelBatch['casters'];
         if (far && spec && LOD2_CAST && body.castShadow) {
-          const mkC = (geos: THREE.BufferGeometry[], name: string) => {
-            const c = new THREE.InstancedMesh(positionsOnly(geos), casterMaterial(), this.maxInstances);
-            const fa = new THREE.InstancedBufferAttribute(new Float32Array(this.maxInstances).fill(1), 1); fa.setUsage(THREE.DynamicDrawUsage);
+          const self = this, mkC = function* (geos: THREE.BufferGeometry[], name: string): Generator<void, THREE.InstancedMesh> {
+            const c = new THREE.InstancedMesh(yield* positionsOnly(geos), casterMaterial(), self.maxInstances);
+            const fa = new THREE.InstancedBufferAttribute(new Float32Array(self.maxInstances).fill(1), 1); fa.setUsage(THREE.DynamicDrawUsage);
             c.geometry.setAttribute('instFade', fa);
             c.count = 0; c.frustumCulled = false; c.castShadow = true; c.receiveShadow = false;
             c.layers.set(SHADOW_ONLY_LAYER); c.name = name;
-            this.object.add(c); return c;
+            self.object.add(c); return c;
           };
           const g = (b: { body: THREE.InstancedMesh; fixed: THREE.InstancedMesh }) => b.fixed === b.body ? [b.body.geometry] : [b.body.geometry, b.fixed.geometry];
-          casters = { near: mkC(g({ body, fixed }), 'traffic-caster-near'), far: mkC(g(far), 'traffic-caster'), nn: 0, nf: 0 };
+          casters = { near: yield* mkC(g({ body, fixed }), 'traffic-caster-near'), far: yield* mkC(g(far), 'traffic-caster'), nn: 0, nf: 0 };
           body.castShadow = fixed.castShadow = false;
         }
         return { body, fixed, lamps, att, shadow, pool, brake, tailGlow, quad, meshes: [...(merged ? [body] : [body, fixed, lamps]), ...(shadow ? [shadow] : [])], n: 0, np: 0, nb: 0, nt: 0, rear, nr: 0, casters };
       };
-      const farB = mk(2);
-      b = [mk(1, farB), farB];
-      this.batches.set(modelId, b);
+      const make = mk.bind(this), farB = yield* make(2); yield;
+      this.batches.set(modelId, [yield* make(1, farB), farB]);
     }
-    return b[lod];
   }
 
   private resolved(vclass: TrafficInstance['vclass'], variant: number) {
@@ -403,19 +431,40 @@ export class TrafficRenderer {
       const v = spec ? variantOf(spec, variant) : null;
       const paint = new THREE.Color(x.paint);
       const boxed = !!spec && !!skinPanel(spec);
-      r = { modelId: x.modelId, paint, vinyl: v && v.vinyl !== 'none' ? new THREE.Color(v.vinylColor) : paint, wear: v ? [v.dirt, v.wear.rust, v.wear.age] : [0.3, 0, 0], livery: boxed && v ? fleetLiveryIndex(v.seed) + LAY_STEP * skinLay(v.seed) : spec?.cls === 'taxi' ? CAB_ROUNDEL_SLOT : v?.whitewall ? WHITEWALL : -1 };
+      r = { modelId: x.modelId, paint, vinyl: v && v.vinyl !== 'none' ? new THREE.Color(v.vinylColor) : paint, wear: v ? [v.dirt, v.wear.rust, v.wear.age] : [0.3, 0, 0], livery: boxed && v ? fleetLiveryIndex(v.seed) + LAY_STEP * skinLay(v.seed) : spec?.cls === 'taxi' ? CAB_ROUNDEL_SLOT : spec?.cls === 'icecream' ? VENDOR_SLOT + (spec.livery === 'coffee' ? 1 : 0) : v?.whitewall ? WHITEWALL : -1 };
       byV.set(variant, r);
     }
     return r;
+  }
+
+  /**
+   * Seats of the moving cars drawn in full detail this frame, for a real seated figure each (the simple cars have a driver of
+   * their own in the glass, gen/cabin.ts): the hip joint in the world, the car's heading, how far ducked. Reused every frame.
+   */
+  readonly drivers: DriverSeat[] = [];
+  /** Plain figures in those seats, one draw. False once real ones are seated from `drivers`. `?vehdrivers=0`: empty seats. */
+  driverFigures = DRIVERS;
+  private figures: DriverFigures | null = null;
+  /** Drivers on their way down or up: 0.25 s to duck at `alarmed`, a second and a half to look up again. */
+  private readonly ducking = new Map<unknown, { k: number; at: number }>();
+  private ducked(it: TrafficInstance, dt: number): number {
+    const { id, alarmed } = it as TrafficInstance & { id?: number | string; alarmed?: boolean };
+    if (id === undefined) return alarmed ? 1 : 0;
+    let s = this.ducking.get(id);
+    if (!s) { if (!alarmed) return 0; if (this.ducking.size > 64) this.ducking.clear(); this.ducking.set(id, (s = { k: 0, at: this.frame })); }
+    if (s.at !== this.frame) { s.at = this.frame; s.k = Math.min(1, Math.max(0, s.k + (alarmed ? dt / 0.25 : -dt / 1.5))); }
+    if (!s.k && !alarmed) this.ducking.delete(id);
+    return s.k;
   }
 
   /** Instances follow the shared contract (src/shared/traffic.ts); light bits drive the lamp parts. */
   setInstances(list: readonly TrafficInstance[], camera?: THREE.Vector3, lit?: { litHead: Set<string>; litRear: Set<string> }) {
     const t0 = performance.now();
     this.movingU.value = this.moving ? 1 : 0;
+    if (this.moving && camera && (this.quality === 'high' || this.quality === 'ultra')) streetReflections(this.object, camera, true);
     const dt = this.lastT < 0 ? 1e9 : Math.min(0.25, (t0 - this.lastT) / 1000);
     const first = this.lastT < 0;
-    this.lastT = t0; this.frame++;
+    this.lastT = t0; this.frame++; this.drivers.length = 0;
     const pools = groundLightLevel() > 0.02;
     const d2 = this.lod2Distance * this.lod2Distance;
     const blink = Math.floor(t0 / 380) % 2 === 0;
@@ -426,7 +475,7 @@ export class TrafficRenderer {
       if (!this.ready(r.modelId)) { S.dirty = true; return; }
       // at most one new model batch per frame (two LODs of meshes, geometry clones, bakes): a street of models
       // first seen together comes in over a few frames (PERF Corwin, Low: 32-42 ms in setInstances)
-      if (!this.batches.has(r.modelId)) { S.dirty = true; if (this.builtFrame === this.frame) return; this.builtFrame = this.frame; }
+      if (!this.batches.has(r.modelId)) { S.dirty = true; if (this.builtFrame === this.frame) return; this.builtFrame = this.frame; if (!this.stepBatch(r.modelId, this.frame < 120 ? 30 : STEP_MS)) return; }
       if (fade > 0 && fade < 1 || fade < 0 && fade > -1 || idx < 0) S.dirty = true; // dithering in or out
       if (it.lights & (VehicleLights.Hazard | VehicleLights.IndicatorLeft | VehicleLights.IndicatorRight | VehicleLights.Siren)) S.dirty = true; // blinks
       if (camera) { const d = Math.hypot(it.x - camera.x, it.z - camera.z); slack = Math.min(slack, Math.abs(d - this.lod2Distance), Math.abs(d - CAST_NEAR)); }
@@ -435,9 +484,20 @@ export class TrafficRenderer {
       if (b.n >= this.maxInstances) return;
       this._q.setFromAxisAngle(this._y, it.yaw);
       this._m.compose(this._p.set(it.x, it.y, it.z), this._q, this._s);
-      const i = b.n++;
+      const i = b.n++, duck = this.moving ? this.ducked(it, dt) : 0, heading = duck ? headingWith(it.yaw, duck) : it.yaw;
+      if (this.moving && fade < 0) {
+        const spec = MODEL_BY_ID.get(r.modelId), id = (it as { id?: number | string }).id;
+        if (spec && id !== undefined) {
+          const [sx, sy, sz] = spec.seats.driver, c = Math.cos(it.yaw), s = Math.sin(it.yaw);
+          this.drivers.push({ id, model: r.modelId, variant: it.variant, x: it.x + sx * c + sz * s, y: it.y + sy, z: it.z + sz * c - sx * s, yaw: it.yaw, duck });
+          if (this.driverFigures) {
+            if (!this.figures) { this.figures = new DriverFigures(10); this.object.add(this.figures.mesh); }
+            const n = typeof id === 'number' ? id : it.variant; this.figures.add(it.x + sx * c + sz * s, it.y + sy, it.z + sz * c - sx * s, it.yaw, spec.gh.roofY - sy, duck, (((n * 0.6180339) % 1) + 1) % 1);
+          }
+        }
+      }
       for (const m of b.meshes) {
-        if (isInst(m)) m.place(i, it.x, it.y, it.z, it.yaw, was); else m.setMatrixAt(i, this._m);
+        if (isInst(m)) m.place(i, it.x, it.y, it.z, m === b.body ? heading : it.yaw, was); else m.setMatrixAt(i, this._m);
         const fa = m.geometry.getAttribute('instFade') as THREE.InstancedBufferAttribute | undefined;
         // moving promoted cars keep the instance's lamps (lit tail, brake, head, sign): the static car has none
         // (a merged batch takes the signed fade: its shader keeps the lamps of a promoted moving car)
@@ -462,7 +522,7 @@ export class TrafficRenderer {
       const lt = it.lights;
       if (pools && idx >= 0 && (fade > 0.5 || (this.moving && fade < -0.5))) {
         const key = litKey(idx);
-        if (lt & VehicleLights.Head && !lit?.litHead.has(key)) { if (b.quad) this.decals!.addPool(this._m, b.quad.pool); else b.pool!.setMatrixAt(b.np++, this._m); }
+        if (lt & VehicleLights.Head) { if (b.quad) this.decals!.addPool(this._m, b.quad.pool); else b.pool!.setMatrixAt(b.np++, this._m); }
         if (!lit?.litRear.has(key)) {
           if (lt & VehicleLights.Brake) { if (b.quad) this.decals!.addBrake(this._m, b.quad.glow); else b.brake!.setMatrixAt(b.nb++, this._m); }
           else if (lt & VehicleLights.Head) { if (b.quad) this.decals!.addTail(this._m, b.quad.glow); else b.tailGlow!.setMatrixAt(b.nt++, this._m); }
@@ -480,9 +540,14 @@ export class TrafficRenderer {
     if (!this.moving && PARK_SKIP && camera && !lit && this.unchanged(list, camera, pools)) { this.skipped++; this.lastMs = performance.now() - t0; return; }
     const S = this.still; S.dirty = this.moving || !PARK_SKIP || !camera || !!lit; let slack = 1e9;
     for (const pair of this.batches.values()) for (const b of pair) { b.n = 0; b.np = 0; b.nb = 0; b.nt = 0; b.nr = 0; if (b.casters) { b.casters.nn = 0; b.casters.nf = 0; } }
-    this.decals?.begin();
+    this.decals?.begin(); this.figures?.begin();
     // live instances: new keys (sim view id, else class+variant) dither in over fadeTime
-    list.forEach((it, idx) => {
+    // the nearest first: a car standing in front hides the ones behind it before their paint is worked out
+    const order = this.order; order.length = list.length;
+    for (let i = 0; i < list.length; i++) order[i] = i;
+    if (camera && NEAR_FIRST) { const D = this.orderD; for (let i = 0; i < list.length; i++) D[i] = (list[i].x - camera.x) ** 2 + (list[i].z - camera.z) ** 2; order.sort((a, b) => D[a] - D[b]); }
+    order.forEach((idx) => {
+      const it = list[idx];
       const key = keyOf(it);
       let f = this.fades.get(key);
       if (!f) { f = { t: first ? 1 : 0, seen: 0, gone: false, last: it, was: Float64Array.of(it.x, it.y, it.z, it.yaw), roll: { x: it.x, z: it.z, yaw: it.yaw, to: 0, at: 0 } }; this.fades.set(key, f); }
@@ -493,6 +558,8 @@ export class TrafficRenderer {
       if (pr?.live && this.moving) { pr.car.object.position.set(it.x, it.y, it.z); pr.car.object.rotation.y = it.yaw; }
       const spec = this.moving ? MODEL_BY_ID.get(this.resolved(it.vclass, it.variant).modelId) : undefined, steer = spec ? steerOf(f.roll, it, spec.wheelbase, dt) : 0;
       if (pr?.live && this.moving) pr.car.steer?.(steer);
+      const dr = this.doorsOpen.size ? this.doorsOpen.get(key) : undefined;
+      if (dr) { dr.t += Math.min(dt, 0.25); if (pr?.live) pr.car.door?.(dr.side, dr.rear, doorSwing(dr.t / dr.dur)); if (dr.t >= dr.dur) this.doorsOpen.delete(key); }
       draw(it, idx, pr?.live ? -f.t : f.t, f.was, steer);
       f.was[0] = it.x; f.was[1] = it.y; f.was[2] = it.z; f.was[3] = it.yaw;
     });
@@ -540,6 +607,7 @@ export class TrafficRenderer {
     this.decals?.flush();
     if (!S.dirty && camera) this.remember(list, camera, pools, slack);
     else S.n = -1;
+    this.figures?.end();
     this.lastMs = performance.now() - t0;
   }
 
@@ -575,8 +643,9 @@ export class TrafficRenderer {
       if (Math.abs(it.x - cam.x) > far || Math.abs(it.z - cam.z) > far) continue;
       let d2 = bodyDist2(it, this.dims.get(this.resolved(it.vclass, it.variant).modelId), cam);
       if (this.moving) { const k = this.sizeK(it); d2 /= k * k; } // screen size: a 12 m bus at 30 m ~ a car at 12 m
-      if (d2 > keep2) continue;
       const key = keyOf(it);
+      if (this.doorsOpen.has(key)) d2 /= 4;
+      if (d2 > keep2 || widthPx(it, this.dims.get(this.resolved(it.vclass, it.variant).modelId), cam) < (this.promo.has(key) ? DETAIL_PX * 0.8 : DETAIL_PX) && !this.doorsOpen.has(key)) continue;
       if ((this.fades.get(key)?.t ?? 0) < 1 && !this.promo.has(key)) continue; // still dithering in
       near.push({ it, key, d2 });
     }
@@ -602,6 +671,12 @@ export class TrafficRenderer {
       p.car.object.traverse((o) => { o.frustumCulled = true; });
       p.live = true;
     }
+    if (FINE_NEAR && this.closeUps(near)) return;
+    if (this.building) { // begun: finished even if it is out of reach by now (the drop above takes it next frame)
+      const r = this.building(); if (!r) return;
+      this.building = null; r();
+      return;
+    }
     // add: one new car at a time (none while one is staging), nearest first, at least PROMO_GAP_MS apart
     if (this.promo.size >= this.lod0Near || performance.now() - this.lastPromo < PROMO_GAP_MS) return;
     for (const p of this.promo.values()) if (!p.live) return;
@@ -616,7 +691,10 @@ export class TrafficRenderer {
         // thread when it was generated here); the next car meanwhile, this one once it has landed
         const v = variantOf(spec, x.it.variant);
         if (!hasAsset(spec, v)) { void requestAsset(spec, v).catch(() => undefined); continue; }
-        const car = createStaticCar(this.object, r.modelId, { x: x.it.x, y: x.it.y - STAGE_DEPTH, z: x.it.z, yaw: x.it.yaw }, { variant: x.it.variant, quality: this.quality, merged: true, onGround: true, share: true });
+        if (STEP_MS < Infinity && !staticCarReady(r.modelId, x.it.variant)) continue; // a truck's sides, in the worker as well
+        let car!: StaticCar;
+        const it = staticCarSteps(this.object, r.modelId, { x: x.it.x, y: x.it.y - STAGE_DEPTH, z: x.it.z, yaw: x.it.yaw }, { variant: x.it.variant, quality: this.quality, merged: true, onGround: true, share: true });
+        const enter = () => {
         const hidden = new Set<THREE.Material>();
         // materials another promoted car draws (the share tiers' per-signature sets: paint, glass, lamps) stay on:
         // hiding them while this car staged blanked the live car's paint for a few frames, its dark inner skin showing
@@ -631,7 +709,7 @@ export class TrafficRenderer {
           const mm = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
           if (mm) for (const m of Array.isArray(mm) ? mm : [mm]) if (m.visible && !m.userData.shared && !m.userData.shareReused && !inUse.has(m)) hidden.add(m); // shared ones: other cars show them
         });
-        const entry = { car, live: false, settle: 2, hidden: [] as THREE.Material[], compiling: false };
+        const entry = { car, live: false, settle: 2, hidden: [] as THREE.Material[], compiling: false, modelId: r.modelId, variant: x.it.variant, fine: null as GeneratedModel | null };
         if (this.precompile) {
           // the engine compiles it off the frame, hidden from the frames until it resolves. compileAsync gathers what
           // to compile synchronously, as the call starts, and skips invisible objects: visible only around the call.
@@ -646,6 +724,9 @@ export class TrafficRenderer {
         }
         this.promo.set(x.key, entry);
         this.lastPromo = performance.now();
+        };
+        this.building = () => { try { const t0 = performance.now(); do { const n = it.next(); if (n.done) { car = n.value; return enter; } } while (performance.now() - t0 < STEP_MS); return null; } catch (e) { console.warn('[vehicles] parked LOD0', r.modelId, e); this.building = null; return null; } };
+        const now = STEP_MS === Infinity ? this.building() : null; if (now) { this.building = null; now(); }
       } catch (e) { console.warn('[vehicles] parked LOD0', r.modelId, e); }
       break;
     }
@@ -656,13 +737,44 @@ export class TrafficRenderer {
     const len = d ? d.maxZ - d.minZ : 4.8;
     return Math.min(2.5, Math.max(1, len / 4.8));
   }
+  /** The near car being built: a step a frame; gives what puts it on stage once it is whole. */
+  private building: (() => (() => void) | null) | null = null;
+  /** The one or two cars right beside the camera draw a finer mesh of themselves; true on the frame one changes over. */
+  private closeUps(near: readonly { key: string; d2: number }[]): boolean {
+    if (this.quality !== 'high' && this.quality !== 'ultra') return false;
+    let rank = 0; const keep = new Set<string>(); let want: { key: string } | null = null;
+    for (const x of near) {
+      const p = this.promo.get(x.key); if (!p?.live || !p.car.closeUp) continue;
+      const spec = MODEL_BY_ID.get(p.modelId)!; if (!spec.photo) continue;
+      if (rank < FINE_NEAR + (p.fine ? 1 : 0) && x.d2 < (p.fine ? FINE_OUT : FINE_IN) ** 2) { keep.add(x.key); if (!p.fine && !want) want = x; }
+      rank++;
+    }
+    let fine = 0;
+    for (const [k, p] of this.promo) if (p.fine) { if (keep.has(k)) { fine++; continue; } p.car.closeUp!(null); releaseHero(p.fine); p.fine = null; return true; }
+    if (!want || fine >= FINE_NEAR) return false;
+    const p = this.promo.get(want.key)!, spec = MODEL_BY_ID.get(p.modelId)!, v = variantOf(spec, p.variant), g = heroModelIfReady(spec, v, 'street');
+    if (!g) { void requestHeroModel(spec, v, 'street').catch(() => undefined); return false; }
+    holdHero(g); p.fine = g; p.car.closeUp!(g);
+    return true;
+  }
   private unpromoteAll() { for (const [k, p] of this.promo) this.dropPromo(k, p); }
   /** Dispose a promoted car; one dropped mid-staging turns its still-hidden materials back on (a later car of the same set draws them). */
-  private dropPromo(key: string, p: { car: { dispose(): void }; hidden: THREE.Material[] }) {
+  private dropPromo(key: string, p: { car: { dispose(): void }; hidden: THREE.Material[]; fine: GeneratedModel | null }) {
     for (const m of p.hidden) m.visible = true;
     p.hidden.length = 0;
     p.car.dispose(); this.promo.delete(key);
+    if (p.fine) { releaseHero(p.fine); p.fine = null; }
   }
+
+  /**
+   * A door on a car near the camera opens, lets someone through and shuts again within `duration` seconds: the sim's
+   * `carDoor { vehicle, door: 'rear_r' | 'rear_l' | 'front_r' | 'front_l', duration }`. Only cars drawn in full detail
+   * have doors; the car moves up in that queue while its door is in use. No draw, no upload of its own.
+   */
+  carDoor(e: { vehicle: number | string; door: string; duration: number }) {
+    this.doorsOpen.set('i' + e.vehicle, { side: e.door.endsWith('_l') ? -1 : 1, rear: e.door.startsWith('rear'), t: 0, dur: Math.max(0.6, e.duration) });
+  }
+  private doorsOpen = new Map<string, { side: 1 | -1; rear: boolean; t: number; dur: number }>();
 
   /** Drop instances by sim view id at once, with no dither-out (a promoted car's physics body replaces it). */
   cut(ids: Iterable<number | string>) { for (const id of ids) this.fades.delete('i' + id); this.still.n = -1; }
@@ -680,14 +792,13 @@ export class TrafficRenderer {
       const d2 = (it.x - camera.x) ** 2 + (it.z - camera.z) ** 2;
       if (d2 > r2) return;
       const r = this.resolved(it.vclass, it.variant);
-      if (!this.ready(r.modelId)) return;
-      this.batch(r.modelId, 0);
+      if (!this.batches.has(r.modelId)) return; // not drawn yet
       const d = this.dims.get(r.modelId)!;
       const s = Math.sin(it.yaw), c = Math.cos(it.yaw);
       const at = (z: number, y: number) => new THREE.Vector3(it.x + s * z, it.y + y, it.z + c * z);
       out.push({
         key: litKey(i), dist2: d2,
-        head: lt & VehicleLights.Head ? { pos: at(d.minZ - 0.05, d.headY), target: at(d.minZ - 20, d.headY - 0.45) } : null,
+        head: lt & VehicleLights.Head ? { pos: at(d.minZ - 0.4, d.headY), target: at(d.minZ - 20, d.headY - 0.1) } : null,
         rear: { pos: at(d.maxZ + 0.6, 0.8), brake: !!(lt & VehicleLights.Brake) },
       });
     });
@@ -695,6 +806,7 @@ export class TrafficRenderer {
   }
 
   dispose() {
+    this.figures?.dispose(); this.figures = null;
     this.unpromoteAll();
     for (const pair of this.batches.values()) for (const b of pair) for (const m of [...b.meshes, b.pool, b.brake, b.tailGlow, ...(b.casters ? [b.casters.near, b.casters.far] : [])]) if (m) { m.geometry.dispose(); (m as THREE.InstancedMesh).dispose?.(); }
     this.decals?.dispose();
@@ -705,6 +817,17 @@ export class TrafficRenderer {
 }
 
 /** Squared distance on the ground from a point to a vehicle's footprint (0 inside it), or to its center when the size is unknown. */
+/** Cars are drawn nearest first. `?vehorder=0`: in the list's order. */
+const NEAR_FIRST = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehorder') !== '0'; } catch { return true; } })();
+/** Full detail only for a car at least this wide on a 720-line screen (`?vehpx=0`: by distance alone). */
+const DETAIL_PX = (() => { try { return Number(new URLSearchParams(globalThis.location?.search ?? '').get('vehpx') ?? 300); } catch { return 300; } })();
+/** How many pixels wide a car's near face stands on a 720-line screen (50 degrees high): long from the side, narrow from the front. */
+export function widthPx(it: { x: number; z: number; yaw: number }, dims: { minZ: number; maxZ: number; halfW: number } | undefined, cam: { x: number; z: number }): number {
+  const dx = it.x - cam.x, dz = it.z - cam.z, d = Math.hypot(dx, dz), L = dims ? dims.maxZ - dims.minZ : 5.4, W = dims ? dims.halfW * 2 : 2;
+  if (d < 3) return Infinity;
+  const along = Math.abs((dx * Math.sin(it.yaw) + dz * Math.cos(it.yaw)) / d), wide = L * Math.sqrt(1 - Math.min(1, along * along)) + W * along;
+  return (wide / Math.max(1.5, d - (L * along + W * Math.sqrt(1 - Math.min(1, along * along))) / 2)) * 772;
+}
 export function bodyDist2(it: { x: number; z: number; yaw: number }, d: { minZ: number; maxZ: number; halfW: number } | undefined, p: { x: number; z: number }): number {
   const dx = p.x - it.x, dz = p.z - it.z;
   if (!d) return dx * dx + dz * dz;
@@ -724,6 +847,8 @@ export function displaced(near: readonly { key: string; d2: number }[], promo: R
   return null;
 }
 
+/** How far a door is open through its use (0..1 of the time): out in the first quarter, held, shut in the last. */
+export const doorSwing = (k: number) => { const e = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); }; return e(k / 0.25) * (1 - e((k - 0.75) / 0.23)); };
 const STAGE_DEPTH = 400;
 /** Least time between two parked-car promotions. */
 const PROMO_GAP_MS = 250;
@@ -756,6 +881,10 @@ function sharedTrafficShadow() {
  * attributes (its unpacked union was 21 and failed to link): 'kps' = (kind, part, seg), 'lvb' = (livUV, vbox), the lamps'
  * lens uv in 'color'.xy, the livery slot in instWear.w, the sign colour in the w of instPaint, instVinyl and instTail.
  */
+/** Lamps that burn toward you, curved flanks under the street lights, more road dirt on the sills. `?vehnight=0`: as before. */
+const NIGHTLY = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehnight') !== '0'; } catch { return true; } })();
+/** Seats, wheel and the far windows followed through a car's glass (gen/cabin.ts). `?vehcabin=0`: the drawn-on seats. */
+const CABIN = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehcabin') !== '0'; } catch { return true; } })();
 let MIRRORED = false; // the glass gets the real reflection, so none is painted into its color
 let PACKED = false;
 /** Batches drawn by CarInstances (carInstances.ts): the merged look with the shared ground quads. */
@@ -785,58 +914,113 @@ function at(name: string, type: 'float' | 'vec2' | 'vec3'): any {
  */
 const VEH_MERGE = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmerge') !== '0'; } catch { return true; } })();
 /** High and Ultra: paint and glass of the traffic's near level mirror the street panorama as the close cars do (`?vehmirror=0` for the painted-on one). */
+const DRIVERS = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehdrivers') !== '0'; } catch { return true; } })();
 const MIRROR = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmirror') !== '0'; } catch { return true; } })();
-function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false): THREE.Material {
+/**
+ * One of two looks per pixel, `k` 0 or 1 over a whole triangle: a branch, so a pixel pays for its own look only. As a
+ * mix every pixel of the merged mesh ran paint, trim and lamps, about 11 noises and 5 texture reads against 4 and none
+ * before the merge. Same picture (texture gradients hold: a triangle never straddles). `?vehbranch=0` mixes as before.
+ */
+const BRANCH = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehbranch') !== '0'; } catch { return true; } })();
+const pick = (off: any, on: any, k: any): any => (BRANCH ? select(k.greaterThan(0.5), on, off) : mix(off, on, k)); // eslint-disable-line @typescript-eslint/no-explicit-any
+/**
+ * Low: past some 25 m the paint's dust, streaks and grain are finer than a pixel or two, so they fade out from 18 m and
+ * a pixel beyond 26 m doesn't work them out (up to four noises each). `?vehlean=0`: at every distance.
+ */
+const VEH_LEAN = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehlean') !== '0'; } catch { return true; } })();
+let LEAN = false;
+/** On Low the paint's tone, its dust and the grime's edge read one noise (three elsewhere): `own` is the place each reads otherwise. */
+let DUST: any = null; // eslint-disable-line @typescript-eslint/no-explicit-any
+/** Where in the noise this car's dirt lies: without it a row of cabs carried the same stain on the same door. `?vehsame=1` as before. */
+const OWN_DIRT = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehsame') !== '1'; } catch { return true; } })();
+const own1 = (): any => (OWN_DIRT ? (at('instWear', 'vec3') as any).dot(vec3(61.7, 43.3, 87.1)) : float(0)); // eslint-disable-line @typescript-eslint/no-explicit-any
+const dust = (own: any): any => (LEAN ? (DUST ??= grit((posC() as any).mul(2.6).add(vec3(0, 0, own1())))) : grit(own.add(vec3(0, 0, own1())))); // eslint-disable-line @typescript-eslint/no-explicit-any
+function grit(at: any): any { // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (!LEAN) return mx_noise_float(at);
+  const near: any = smoothstep(float(-26), float(-18), (positionView as any).z); // eslint-disable-line @typescript-eslint/no-explicit-any
+  return select(near.greaterThan(0), (mx_noise_float(at) as any).mul(near), float(0)); // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+/** `on(off)` where `k` is 1, else `off`: `off` is worked out once, ahead of the branch (as a pick, both halves spelled it out). */
+const over = (off: any, k: any, on: (c: any) => any): any => (BRANCH ? (Fn(() => { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const c: any = off.toVar(); If(k.greaterThan(0.5), () => { c.assign(on(c)); }); return c; // eslint-disable-line @typescript-eslint/no-explicit-any
+}) as any)() : mix(off, on(off), k)); // eslint-disable-line @typescript-eslint/no-explicit-any
+function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = false): THREE.Material {
   /* eslint-disable @typescript-eslint/no-explicit-any */
-  PACKED = true;
+  PACKED = true; LEAN = lean;
   MIRRORED = mirrored;
-  const a = new THREE.MeshStandardNodeMaterial() as any; wearTint(a, halfAtlas);
-  const f = new THREE.MeshStandardNodeMaterial() as any; fixedLook(f, halfAtlas); MIRRORED = false;
+  const a = new THREE.MeshStandardNodeMaterial() as any; DUST = null; wearTint(a, halfAtlas);
+  const f = new THREE.MeshStandardNodeMaterial() as any; DUST = null; fixedLook(f, halfAtlas, movingU); MIRRORED = false;
   const l = new THREE.MeshBasicNodeMaterial() as any; lampColours(l);
+  const lens = LENS ? lensLook() : null; // (here: `at` reads the packed attributes only while PACKED)
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.4, metalness: 0.1 });
   const seg: any = at('seg', 'float');
   const isF: any = (step(float(0.5), seg) as any).mul(step(seg, float(1.5))), isL: any = step(float(1.5), seg);
-  m.colorNode = mix(mix(a.colorNode, f.colorNode, isF), vec3(0, 0, 0), isL);
-  m.roughnessNode = mix(mix(a.roughnessNode, f.roughnessNode, isF), float(0.2), isL);
-  m.metalnessNode = mix(mix(a.metalnessNode, f.metalnessNode, isF), float(0), isL);
   m.aoNode = lod1AO();
-  let glow: any = (f.emissiveNode as any).mul(isF);
+  let glow: any;
+  if (BRANCH) {
+    // one choice for the whole look: the color runs first and leaves the rest for three to read
+    const rough: any = property('float', 'vehRough'), metal: any = property('float', 'vehMetal'); const own: any = property('vec3', 'vehGlow'); glow = own; // (`own` in the body: it runs at build, when `glow` has the mirror added, and writing there wiped the mirror)
+    m.colorNode = (Fn(() => {
+      if (NIGHTLY) (normalView as any).x.toVar(); // the bent normal is worked out here, for every branch below
+      const c: any = vec3(0, 0, 0).toVar(); rough.assign(0.2); metal.assign(0); own.assign(vec3(0, 0, 0));
+      If(isL.greaterThan(0.5), () => { if (lens) { c.assign(lens); rough.assign(0.12); } own.assign(l.colorNode); })
+        .ElseIf(isF.greaterThan(0.5), () => { c.assign(f.colorNode); rough.assign(f.roughnessNode); metal.assign(f.metalnessNode); own.assign(f.emissiveNode); })
+        .Else(() => { c.assign(a.colorNode); rough.assign(a.roughnessNode); metal.assign(a.metalnessNode); });
+      return c;
+    }) as any)();
+    m.roughnessNode = rough; m.metalnessNode = metal;
+  } else {
+    m.colorNode = pick(pick(a.colorNode, f.colorNode, isF), vec3(0, 0, 0), isL);
+    m.roughnessNode = pick(pick(a.roughnessNode, f.roughnessNode, isF), float(0.2), isL);
+    m.metalnessNode = pick(pick(a.metalnessNode, f.metalnessNode, isF), float(0), isL);
+    glow = pick(vec3(0, 0, 0), f.emissiveNode, isF);
+  }
   if (mirrored) {
     // one read for both: paint under its lacquer (duller with dirt and age; vinyl has none; truck enamel a fifth), glass sharp.
     // The weights are the close cars' (gen/materials)
     const w: any = at('instWear', 'vec3'), gl: any = isF.mul((step(float(0.5), at('kind', 'float')) as any).mul(step(at('kind', 'float'), float(1.5))));
     const pt: any = float(1).sub(isF).mul(float(1).sub(isL)).mul(float(1).sub(at('part', 'float') as any)), up: any = smoothstep(float(0.75), float(0.35), (nrmC().y as any).abs());
     const dull: any = clamp((w.x as any).mul(0.35).add(w.z.mul(0.35)), 0, 0.7), truck: any = step(float(-0.5), (at('vbox', 'vec2') as any).x);
-    const seen: any = streetMirror(mix(up.mul(3.2).add(3.8), float(1.9), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).add(gl));
+    const flatN: any = normalView; let dome: any = flatN;
+    if (CROWN) { // the lamps' light runs along a curved side too, not only the mirror
+      const bent: any = (mix(flatN, crownNormal(posC(), normalView, nrmC().y), pt.mul(float(1).sub(truck))) as any).normalize();
+      if (NIGHTLY) m.normalNode = bent; else dome = bent;
+    }
+    const roof: any = NIGHTLY ? mix(float(1), float(0.45), smoothstep(float(1.15), float(1.3), posC().y as any).mul(float(1).sub(truck)).mul(float(1).sub(gl))) : float(1); // dust lies on a roof
+    const seen: any = streetMirror(mix(CROWN ? float(COAT_GAIN * 0.7) : up.mul(3.2).add(3.8), float(GLASS_WEIGHT), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).mul(roof).add(gl), dome, mix(float(4), float(GLASS_RANGE), gl));
     if (seen) glow = glow.add(seen);
   }
-  m.emissiveNode = mix(glow, l.colorNode, isL);
+  m.emissiveNode = BRANCH ? glow : pick(glow, l.colorNode, isL); // (a lamp has no share in the mirror's weights)
   const fa: any = attribute('instFade', 'float');
   (m as any).maskNode = (interleavedGradientNoise(screenCoordinate.xy) as any).lessThan(mix(fa.max(0), fa.abs(), isL.mul(movingU)));
   if (INST) (m as any).positionNode = carPosition;
   m.name = 'veh-traffic-merged';
-  PACKED = false;
+  PACKED = LEAN = false; DUST = null;
   return m;
 }
 /** Concatenates the split parts (non-indexed) into one geometry with a per-vertex 'seg', filling missing attributes. */
-function mergeSegs(body: THREE.BufferGeometry, fixed: THREE.BufferGeometry, lamps: THREE.BufferGeometry, steer?: Map<string, number>): THREE.BufferGeometry {
+function* mergeSegs(body: THREE.BufferGeometry, fixed: THREE.BufferGeometry, lamps: THREE.BufferGeometry, steer?: Map<string, number>): Generator<void, THREE.BufferGeometry> {
   const gs = [body, fixed, lamps], out = new THREE.BufferGeometry();
-  const pos: number[] = [], nrm: number[] = [], col: number[] = [], kps: number[] = [], lvb: number[] = [];
-  gs.forEach((g, seg) => {
-    const P = g.getAttribute('position'), N = g.getAttribute('normal'), C = g.getAttribute('color'), K = g.getAttribute('kind'), R = g.getAttribute('part');
-    const U = g.getAttribute('uv'), L = g.getAttribute('livUV'), V = g.getAttribute('vbox');
+  const n = gs.reduce((a, g) => a + g.getAttribute('position').count, 0);
+  const made = (name: string, size: number) => { const a = new Float32Array(n * size); out.setAttribute(name, new THREE.BufferAttribute(a, size)); return a; };
+  const pos = made('position', 3), nrm = made('normal', 3), col = made('color', 3), kps = made('kps', 4), lvb = made('lvb', 4);
+  // only the front wheels' corners are in `steer`: ask for those alone (a text key each)
+  let z0 = Infinity, z1 = -Infinity; if (steer) for (const k of steer.keys()) { const z = +k.slice(k.lastIndexOf(',') + 1); if (z < z0) z0 = z; if (z > z1) z1 = z; }
+  let at = 0;
+  for (let seg = 0; seg < gs.length; seg++) {
+    const g = gs[seg], arr = (name: string) => g.getAttribute(name)?.array as Float32Array | undefined;
+    const P = g.getAttribute('position'), C = arr('color'), K = arr('kind'), R = arr('part'), U = arr('uv'), L = arr('livUV'), V = arr('vbox');
+    pos.set(P.array as Float32Array, at * 3); nrm.set(arr('normal')!, at * 3); if (C) col.set(C, at * 3); else if (!U) col.fill(1, at * 3, (at + P.count) * 3);
     for (let i = 0; i < P.count; i++) {
-      pos.push(P.getX(i), P.getY(i), P.getZ(i)); nrm.push(N.getX(i), N.getY(i), N.getZ(i));
-      if (C) col.push(C.getX(i), C.getY(i), C.getZ(i)); else if (U) col.push(U.getX(i), U.getY(i), 0); else col.push(1, 1, 1);
-      kps.push(K ? K.getX(i) : -1, R ? R.getX(i) : 0, seg, steer?.get(posKey(P, i)) ?? 0); // w: a front wheel's kingpin (carInstances steerCode)
-      lvb.push(L ? L.getX(i) : -1, L ? L.getY(i) : -1, V ? V.getX(i) : 0, V ? V.getY(i) : 0);
+      if (i % 6144 === 6143) yield;
+      const o = at + i;
+      if (!C && U) { col[o * 3] = U[i * 2]; col[o * 3 + 1] = U[i * 2 + 1]; }
+      // w: a front wheel's kingpin (carInstances steerCode)
+      kps[o * 4] = K ? K[i] : -1; kps[o * 4 + 1] = R ? R[i] : 0; kps[o * 4 + 2] = seg; kps[o * 4 + 3] = steer?.size && P.getZ(i) >= z0 && P.getZ(i) <= z1 ? steer.get(posKey(P, i)) ?? 0 : 0;
+      lvb[o * 4] = L ? L[i * 2] : -1; lvb[o * 4 + 1] = L ? L[i * 2 + 1] : -1; lvb[o * 4 + 2] = V ? V[i * 2] : 0; lvb[o * 4 + 3] = V ? V[i * 2 + 1] : 0;
     }
-  });
-  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  out.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  out.setAttribute('kps', new THREE.Float32BufferAttribute(kps, 4));
-  out.setAttribute('lvb', new THREE.Float32BufferAttribute(lvb, 4));
+    at += P.count;
+  }
   return out;
 }
 /** Screen-door dissolve driven by the per-instance 'instFade' attribute (stays in the opaque pass). */
@@ -850,6 +1034,26 @@ function fadeMask(m: THREE.Material) {
  * rust browns the rocker band, and age lightens the up-facing panels.
  */
 /** Lamps merged in one mesh: the vertex 'part' picks the instance's tail (0), head (1) or sign (2) colour. */
+/**
+ * A lens by the light that falls on it, not by a glow of its own: a chrome rim, red plastic with fluted ribs, the reflector's
+ * two bowls and their bulbs a few centimeters behind it (they slide as you pass), headlamps silvered. `?vehlens=0`: painted bars.
+ */
+const LENS = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehlens') !== '0'; } catch { return true; } })();
+function lensLook(lit = false): any { // eslint-disable-line @typescript-eslint/no-explicit-any
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const uv: any = at('uv', 'vec2'), part: any = at('part', 'float'), p: any = posC(), v: any = positionViewDirection, near: any = smoothstep(float(16), float(5), (positionView as any).z.negate());
+  const e: any = vec2(0.5, 0.5).sub(uv.sub(0.5).abs()), rim: any = smoothstep(float(0.03), float(0.022), e.x).max(smoothstep(float(0.1), float(0.075), e.y));
+  const slope: any = (normalView as any).xy.sub(v.xy), q: any = uv.add(vec2(slope.x.mul(0.06), slope.y.mul(0.2)));
+  const bowl: any = vec2(q.x.mul(2).fract().sub(0.5).mul(1.7), q.y.sub(0.5)).length();
+  const flute: any = (sin(p.x.add(p.z).mul(500)) as any).mul(0.22).mul(near).add(0.8), tier: any = float(1).sub(smoothstep(float(0.03), float(0.015), q.y.mul(3).fract().sub(0.5).abs()).mul(0.45));
+  const red: any = mix(vec3(0.085, 0.006, 0.005), vec3(0.36, 0.022, 0.014), smoothstep(float(0.52), float(0.12), bowl)).add(vec3(0.3, 0.05, 0.03).mul(smoothstep(float(0.11), float(0.05), bowl))).mul(flute).mul(tier);
+  // lit: the bulbs burn in their bowls, the ribs draw lines across, the rim stays dark
+  if (lit) return mix(float(0.62), float(1.45), smoothstep(float(0.5), float(0.08), bowl)).add(smoothstep(float(0.2), float(0.04), bowl).mul(NIGHTLY ? 1.6 : 0)).mul(flute.mul(1.15)).mul(tier).mul(float(1).sub(rim.mul(0.96)));
+  const r: any = (uv.sub(0.5) as any).length().mul(2), hq: any = (uv.add(slope.mul(0.1)).sub(0.5) as any).length().mul(2);
+  const prism: any = (sin(p.x.mul(420)) as any).mul(0.14).mul(near).add(0.86);
+  const clear: any = mix(mix(float(0.42), float(0.12), smoothstep(float(0.12), float(0.75), hq)).mul(prism), float(0.36), smoothstep(float(0.86), float(0.93), r));
+  return mix(mix(red, vec3(0.5, 0.5, 0.49), rim), vec3(1, 0.99, 0.96).mul(clear), step(float(0.5), part)).mul(step(part, float(1.5)));
+}
 function lampColours(m: THREE.MeshBasicNodeMaterial) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const part: any = at('part', 'float');
@@ -863,10 +1067,12 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
   const head: any = step(float(0.5), part).mul(step(part, float(1.5)));
   // a lit headlamp: the LOD0 lens's hot core (about 4x the paper white) falling to about 1x at the rim, not a flat disc
   const litHead: any = head.mul(step(float(1), (at('instHead', 'vec3') as any).x));
-  const beam: any = mix(float(2.05), float(0.5), smoothstep(float(0.1), float(1.1), r));
+  // a sealed beam throws its light ahead: seen from the front the brightest thing in the street, from the side a dim lens
+  const ahead: any = NIGHTLY ? pow((normalView as any).dot(positionViewDirection).clamp(0, 1), float(6)) : float(0);
+  const beam: any = mix(float(NIGHTLY ? 1.3 : 2.05).add(ahead.mul(9)), float(NIGHTLY ? 0.4 : 0.5).add(ahead.mul(0.8)), smoothstep(float(0.1), float(NIGHTLY ? 0.95 : 1.1), r));
   // tail lenses are evenly lit, as LOD0's (radial only on the headlamps)
   const core: any = mix(float(0.55).add(facing.pow(3).mul(0.25)).mul(mix(float(1.2), radial, head)), beam, litHead); // <1 at the rim: a near-white lens keeps its gradient
-  const ribs: any = mix((sin(p.y.mul(420)) as any).mul(0.12).add(0.94), (mx_noise_float(p.mul(160)) as any).mul(0.14).add(0.97), head);
+  const ribs: any = mix((sin(p.y.mul(420)) as any).mul(0.12).add(0.94), (grit(p.mul(160)) as any).mul(0.14).add(0.97), head);
   // a coach's roll sign (the only 'sign' part above 2.4 m; taxi signs and beacons sit lower): a plain lit amber bar
   // at LOD1, a touch dimmer than the lamp colour so it reads as a backlit blind rather than a cream panel (the
   // lettering lives on the LOD0 atlas)
@@ -874,8 +1080,10 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
   const signK: any = mix(float(1), float(0.72), busSign);
   // an unlit lens gives back the daylight; the colors in lampCols are its night level (brake and running colors are above 0.2)
   const off: any = mix(step((at('instTail', 'vec3') as any).x, float(0.2)).mul(2.2), step((at('instHead', 'vec3') as any).x, float(0.9)).mul(0.9), head).mul(step(part, float(1.5)));
-  const byDay: any = float(1).add(off.mul(smoothstep(float(0.5), float(1), vehicleSkyNode())));
-  m.colorNode = base.mul(core).mul(mix(ribs, float(1), step(float(1.5), part))).mul(signK).mul(byDay); // the sign box stays flat
+  const lit: any = mix(step(float(0.2), (at('instTail', 'vec3') as any).x), step(float(0.9), (at('instHead', 'vec3') as any).x), head);
+  const byDay: any = LENS && PACKED && BRANCH ? mix(float(0.15), float(1), lit.max(step(float(1.5), part))) : float(1).add(off.mul(smoothstep(float(0.5), float(1), vehicleSkyNode())));
+  const shape: any = LENS && PACKED && BRANCH ? mix(lensLook(true), float(1), step(float(0.5), part)) : float(1);
+  m.colorNode = base.mul(shape).mul(core).mul(mix(ribs, float(1), step(float(1.5), part))).mul(signK).mul(byDay); // the sign box stays flat
 }
 
 /**
@@ -912,7 +1120,7 @@ function casterMaterial() {
   return casterMat;
 }
 /** One position-only geometry from several (indexed or not): a shadow caster needs nothing else. */
-function positionsOnly(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
+function* positionsOnly(geos: THREE.BufferGeometry[]): Generator<void, THREE.BufferGeometry> {
   let nv = 0, ni = 0;
   for (const g of geos) { const n = g.getAttribute('position').count; nv += n; ni += g.index ? g.index.count : n; }
   const pos = new Float32Array(nv * 3), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
@@ -925,9 +1133,16 @@ function positionsOnly(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
   }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setIndex(new THREE.BufferAttribute(idx, 1));
-  return out;
+  yield;
+  return yield* shareCornersSteps(out.index ? out.toNonIndexed() : out);
 }
+/** Nothing a car needs as it comes near takes more of one frame than this (ms), a step in hand finished. `?vehsteps=0`: all at once. */
+const STEP_MS = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehsteps') === '0' ? Infinity : 1.5; } catch { return 1.5; } })();
+/** Runs `it` for `ms`; true at its end. */
+function runFor(it: Generator<void, unknown>, ms: number): boolean { const t0 = performance.now(); do { if (it.next().done) return true; } while (performance.now() - t0 < ms); return false; }
 const PARKED_PROMO = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('parkedpromo') === '1'; } catch { return false; } })();
+/** Cars per renderer that draw the close-up mesh, from this near (m, to the body) and until this far; High and Ultra. `?vehfine=0`: none. */
+const FINE_NEAR = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehfine') !== '0' ? 2 : 0; } catch { return 2; } })(), FINE_IN = 9, FINE_OUT = 12;
 /** Near parked cars drawn as LOD0 by tier (createTrafficRenderer { parked: true }). */
 export function parkedLod0Near(q: Quality) { return q === 'low' ? 3 : q === 'medium' ? 4 : q === 'high' ? 6 : 8; }
 /** Near moving traffic drawn as LOD0 by tier (createTrafficRenderer without { parked }); `?movpromo=0` off. */
@@ -978,6 +1193,8 @@ function rearDoorQuad(spec: ModelSpec): THREE.BufferGeometry | null {
 const OFF_DUTY = 256;
 /** 'instLivery' of a car on whitewalls (a livery is >= 0, none is -1). */
 const WHITEWALL = -2;
+/** A vendor hatch's own light, as on the detailed van (gen/decals `practical`). */
+const HATCH_GLOW = 0.55;
 /** A cab's door roundels (two 16-sided discs just off the doors) and roof sign faces (two quads), on the trim mesh, textured from the livery atlas. */
 function withCabDecals(fixed: THREE.BufferGeometry, decals: { kind: string; pos: number[]; normal: number[]; w: number; h: number }[]): THREE.BufferGeometry {
   const P: number[] = [], N: number[] = [], L: number[] = [], S = 16;
@@ -1002,6 +1219,8 @@ function rearOpenMaterial() {
   return rearMat;
 }
 
+/** Trucks whose cab is seen into: 'livUV' x another TRUCK_UV on, y from the height a car's belt would have under this driver. */
+const CABS = new Set(['boxtruck', 'stepvan', 'garbage', 'ambulance', 'fire', 'icecream', 'pickup', 'van']), TRUCK_UV = 10;
 const PASSENGER = new Set(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
 function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   const pos = geo.getAttribute('position'), nrm = geo.getAttribute('normal'), kind = geo.getAttribute('kind');
@@ -1010,6 +1229,9 @@ function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   if (tire) { for (let i = 0; i < uv.length; i++) if (tire.array[i] > TIRE_UV - 2) uv[i] = tire.array[i]; geo.deleteAttribute('tireUV'); }
   // a car's glass: metres behind the driver's hip and above the belt, for the seats seen through it
   if (spec && kind && PASSENGER.has(spec.cls)) for (let i = 0; i < pos.count; i++) if (kind.getX(i) === 1) { uv[i * 2] = GLASS_UV + pos.getZ(i) - spec.seats.driver[2]; uv[i * 2 + 1] = GLASS_UV + pos.getY(i) - spec.beltY; }
+  if (spec && kind && CABS.has(spec.cls)) for (let i = 0; i < pos.count; i++) { const z = pos.getZ(i) - spec.seats.driver[2]; if (kind.getX(i) === 1 && z < 0.9) { uv[i * 2] = GLASS_UV + TRUCK_UV + z; uv[i * 2 + 1] = GLASS_UV + pos.getY(i) - spec.seats.driver[1] - 0.27; } }
+  if (spec?.cls === 'bus' && kind) for (let i = 0; i < pos.count; i++) if (kind.getX(i) === 1) { uv[i * 2] = BUS_UV + pos.getZ(i); uv[i * 2 + 1] = BUS_UV + pos.getY(i) - spec.beltY; }
+  if (nrm) vendorUV(geo, spec, uv, 0, 0.012); // the hatch: what is seen through it
   const c = spec?.cls === 'boxtruck' ? spec.cargo?.[0] : undefined;
   if (c && c.kind === 'box' && nrm && kind) {
     const mid = sMid(spec!), zc = (c.s0 + c.s1) / 2 - mid, w = (c.s1 - c.s0) * 0.8, h = Math.min(w / 4, (c.y1 - c.y0) * 0.6), yc = (c.y0 + c.y1) / 2 + 0.1;
@@ -1023,10 +1245,29 @@ function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   geo.setAttribute('livUV', new THREE.Float32BufferAttribute(uv, 2));
 }
 
+/** 'vbox' offset of a vendor van's sides: their pictures share the fleet atlas (gen/decals VENDOR_SLOT). */
+const VEND_U = -20;
+/** A vendor van's box sides (or its hatch, `out` meters outside them) laid on their picture. Triangle soup. */
+function vendorUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined, uv: Float32Array, off: number, out: number) {
+  const c = spec?.cls === 'icecream' ? spec.cargo?.find((k) => k.kind === 'box') : undefined; if (!c || geo.index) return;
+  const pos = geo.getAttribute('position'), nrm = geo.getAttribute('normal'), mid = sMid(spec!), z0 = c.s0 - mid, z1 = c.s1 - mid, hatch = spec!.extras.includes('serviceWindow');
+  for (let t = 0; t + 2 < pos.count; t += 3) {
+    let y = 0, on = true;
+    for (let i = t; i < t + 3; i++) { y += pos.getY(i) / 3; if (Math.abs(nrm.getX(i)) < 0.7 || Math.abs(Math.abs(pos.getX(i)) - c.hw - out) > 0.003 || pos.getZ(i) < z0 - 0.01 || pos.getZ(i) > z1 + 0.01) on = false; }
+    if (!on || y < c.y0 || y > c.y1) continue;
+    for (let i = t; i < t + 3; i++) {
+      const f = (pos.getZ(i) - z0) / (z1 - z0), kerb = pos.getX(i) > 0;
+      uv[i * 2] = off + 0.5 * (kerb ? 1 - f : f) + (kerb && hatch ? 0.5 : 0); uv[i * 2 + 1] = (pos.getY(i) - c.y0) / (c.y1 - c.y0);
+    }
+  }
+}
+
 /** 'vbox' on the instanced geometry: the truck skin's atlas uv (gen/boxSkin) on the sheet it covers, (-1, -1) elsewhere. */
 function boxAttr(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   const kind = geo.getAttribute('kind'), part = geo.getAttribute('part'), box = spec?.cls === 'boxtruck';
-  geo.setAttribute('vbox', new THREE.Float32BufferAttribute(skinUV(geo, spec, (i) => (box ? !!kind && Math.abs(kind.getX(i) - 4) < 0.5 : !!part && part.getX(i) < 0.5)), 2));
+  const uv = skinUV(geo, spec, (i) => (box ? !!kind && Math.abs(kind.getX(i) - 4) < 0.5 : !!part && part.getX(i) < 0.5));
+  if (part) vendorUV(geo, spec, uv, VEND_U, 0);
+  geo.setAttribute('vbox', new THREE.Float32BufferAttribute(uv, 2));
 }
 /** A truck's 'instLivery' is its livery slot plus LAY_STEP times its skin lay; these read them back (negatives pass through). */
 const LAY_STEP = 64;
@@ -1043,19 +1284,19 @@ function skinned(col: any, half: boolean): any {
   const onSide: any = van.max(step(float(BOX_UV[1] - 0.002), uv.y)).mul(step(float(0.5), lay));
   const t: any = texture(skinAtlas(half, (g) => rollDoor(g, seeded(5))), vec2(mix(uv.x, moved, onSide), uv.y).clamp(0.001, 0.999));
   const inside: any = (step(float(x0), uv.x) as any).mul(step(uv.x, float(x1))).mul(step(float(y0), uv.y)).mul(step(uv.y, float(y1)));
-  return mix(col, t.rgb, t.a.mul(step(float(-0.5), vb.x)).mul(mix(float(1), inside, van)));
+  return over(col, step(float(-0.5), vb.x), (c) => mix(c, t.rgb, t.a.mul(step(float(-0.5), vb.x)).mul(mix(float(1), inside, van))));
 }
 /** A van's lettering on its own paint: the fleet atlas's slot, in cream on dark paint as gen/decals draws it. */
 function vanLetters(col: any, luma: any, half: boolean): any {
   const vb: any = at('vbox', 'vec2'), li: any = liveryOf(at('instLivery', 'float')), [x, y, w, h] = VAN_LETTER_UV, N = FLEET_ATLAS_SLOTS;
-  const u: any = vb.sub(vec2(x + VAN_U, y)).div(vec2(w, h));
+  const vend: any = step(vb.x, float(VEND_U / 2)), u: any = mix(vb.sub(vec2(x + VAN_U, y)).div(vec2(w, h)), vb.sub(vec2(VEND_U, 0)), vend);
   const on: any = (step(float(0), u.x) as any).mul(step(u.x, float(1))).mul(step(float(0), u.y)).mul(step(u.y, float(1))).mul(step(float(-0.5), li));
   const t: any = texture(fleetAtlas(half), vec2(u.x.clamp(0.002, 0.998), (float(N - 1).sub(li.max(0)).add(u.y.clamp(0.01, 0.99)) as any).div(N)));
   const cream: any = mix(vec3(0.82, 0.74, 0.51), vec3(0.01, 0.009, 0.006), step(float(0.5), t.g));
-  return mix(col, mix(t.rgb, cream, step(luma, float(DARK_PAINT))), t.a.mul(on));
+  return over(col, step(float(VAN_U - 0.5), vb.x).max(vend), (c) => mix(c, mix(t.rgb, cream, step(luma, float(DARK_PAINT))), t.a.mul(on)));
 }
 
-function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
+function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false, movingU?: any) { // eslint-disable-line @typescript-eslint/no-explicit-any
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const k: any = at('kind', 'float'), p: any = posC();
   const is = (v: number): any => (step(float(v - 0.5), k) as any).mul(step(k, float(v + 0.5)));
@@ -1066,8 +1307,8 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const chrome: any = is(2).add(bars);
   // wood: planks along the car (~0.14 m), each a shade of its own, fine grain streaks along them
   const plank: any = (p.y.mul(7).floor() as any);
-  const shade: any = (mx_noise_float(vec3(plank.mul(3.7), 0, 0)) as any).mul(0.18);
-  const grain: any = (mx_noise_float(vec3(p.z.mul(1.3), p.y.mul(55), p.x.mul(2))) as any).mul(0.5).add(0.5);
+  const shade: any = (grit(vec3(plank.mul(3.7), 0, 0)) as any).mul(0.18);
+  const grain: any = (grit(vec3(p.z.mul(1.3), p.y.mul(55), p.x.mul(2))) as any).mul(0.5).add(0.5);
   const f: any = p.y.mul(7).fract(), seam: any = smoothstep(float(0.0), float(0.07), (f.min(float(1).sub(f)) as any)); // 0 at a plank joint
   const woodTint: any = (float(1.0).add(grain.mul(0.6)).add(shade) as any).mul(mix(float(0.55), float(1), seam));
   // the vertex colour read here (not vertexColors: that multiplies after, and the grille bars must lift a near-black panel)
@@ -1079,7 +1320,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const rib: any = (smoothstep(float(0.06), float(0.0), rf) as any).add(smoothstep(float(0.94), float(1.0), rf));
   const ribLit: any = (smoothstep(float(0.06), float(0.1), rf) as any).mul(smoothstep(float(0.16), float(0.1), rf));
   const ribK: any = mix(float(1), float(1).sub(rib.mul(0.45)).add(ribLit.mul(0.12)), side);
-  const base: any = mix((attribute('color', 'vec3') as any).mul(mix(float(1), woodTint, wood)).mul(ribK), vec3(0.42, 0.42, 0.4), bars);
+  const base: any = mix((attribute('color', 'vec3') as any).mul(pick(float(1), woodTint, wood)).mul(ribK), vec3(0.42, 0.42, 0.4), bars);
   // a box truck's fleet livery from the shared atlas: 'livUV' maps the box-side panel onto the LOD0 decal's rect
   // (outside it, or on any other part, it is -1), 'instLivery' picks the slot (-1 none); canvas rows run top-down
   const lu: any = at('livUV', 'vec2'), li: any = liveryOf(at('instLivery', 'float'));
@@ -1104,13 +1345,18 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const day: any = vehicleSkyNode();
   // through the panes of a car: the street beyond, dim, with the seat backs dark against it (a bench from the side,
   // two headrests over a bench from the front and rear)
-  const cab: any = step(float(GLASS_UV - 10), lu.x), gz: any = lu.x.sub(GLASS_UV), gy: any = lu.y.sub(GLASS_UV);
+  const coach: any = glass.mul(step(float(BUS_UV - 20), lu.x)).greaterThan(0.5);
+  const cab: any = step(float(GLASS_UV - 10), lu.x), truckCab: any = step(float(GLASS_UV + TRUCK_UV / 2), lu.x), gz: any = lu.x.sub(GLASS_UV).sub(truckCab.mul(TRUCK_UV)), gy: any = lu.y.sub(GLASS_UV);
   const paneS: any = smoothstep(float(0.35), float(0.65), (nrmC().x as any).abs());
   const backAt = (z: number, top: number): any => { const lean: any = gz.sub(z).sub(gy.mul(0.2)); return (smoothstep(float(0.1), float(0.075), lean.abs()) as any).mul(smoothstep(float(top + 0.02), float(top - 0.02), gy)); };
   const seatS: any = (backAt(0.24, 0.42) as any).max(backAt(1.19, 0.2));
   const ends: any = smoothstep(float(0.17), float(0.14), (p.x as any).abs().sub(0.38).abs()).mul(smoothstep(float(0.44), float(0.4), gy)).max(smoothstep(float(0.16), float(0.12), gy));
   const seats: any = clamp(mix(ends, seatS, paneS), 0, 1);
-  const through: any = mix(vec3(0.018, 0.02, 0.022), mix(vec3(0.04, 0.038, 0.036), vec3(0.012, 0.012, 0.012), seats), cab);
+  const inCoach = (what: 'col' | 'glow'): any => { const ny: any = nrmC(); return busPane(mix(p.x, lu.x.sub(BUS_UV), step(float(0.5), ny.x.abs())), lu.y.sub(BUS_UV), ny.x, ny.z, day)[what]; };
+  const car: any = mix(vec3(0.018, 0.02, 0.022), mix(vec3(0.04, 0.038, 0.036), vec3(0.012, 0.012, 0.012), seats), cab);
+  const tone: any = cabinTone((at('instPaint', 'vec3') as any).add((at('instWear', 'vec3') as any).mul(0.37))), lean = LEAN; // (wear too: cabs are all one paint)
+  const pane = CABIN ? (Fn(() => { const c: any = car.toVar(); If(cab.greaterThan(0.5), () => { c.assign(carPane(vec3(p.x, gy, gz), nrmC(), tone, day, lean, INST && movingU ? { on: movingU, duck: carDuck } : undefined, truckCab)); }); return c; }) as any)() : car;
+  const through: any = select(coach, inCoach('col'), pane); // a coach shows its cabin (a branch: the cars don't pay for it)
   const glassCol: any = MIRRORED ? through : mix(through, mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)).mul(mix(float(1), float(0.72), cab)));
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood
   const plain: any = clamp(float(1).sub(glass).sub(chrome).sub(wood), 0, 1);
@@ -1120,15 +1366,17 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const tr: any = (vec2(lu.x.sub(TIRE_UV), lu.y.sub(TIRE_UV)) as any).length();
   const ring: any = (smoothstep(float(0.64), float(0.67), tr) as any).mul(smoothstep(float(0.9), float(0.87), tr)).mul(rubber)
     .mul(step(float(0.3), (nrmC().x as any).mul(p.x.sign()))).mul(step(li, float(-1.5)));
-  const body: any = mix(roadGrime(mix(base, vec3(0.62, 0.6, 0.56), ring).mul(mix(float(1), lod1Weather(float(0.6)), painted)), painted.add(rubber.mul(0.1))), glassCol, glass);
-  m.colorNode = believable(skinned(mix(body, lt.rgb, lt.a.mul(inR)), halfAtlas)); // the box truck's load box (paint2) and its doors
+  const body: any = pick(roadGrime(mix(base, vec3(0.62, 0.6, 0.56), ring).mul(mix(float(1), lod1Weather(float(0.6)), painted)), painted.add(rubber.mul(0.1))), glassCol, glass);
+  m.colorNode = believable(skinned(over(body, step(float(0), lu.x).mul(step(lu.x, float(1.01))), (c) => mix(c, lt.rgb, lt.a.mul(inR))), halfAtlas)); // the box truck's load box (paint2) and its doors
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2).add(rubber.mul(0.28));
   // a cab's roof sign lit from inside (the merged mesh carries the instance's sign color; ?vehmerge=0 keeps it unlit)
   if (PACKED) {
     const sg: any = at('instSign', 'vec3');
     const across: any = lu.x.sub(CAB_SIGN.x / 1024).div(CAB_SIGN.w / 1024), number: any = step(float(CAB_SIGN.lamp), float(0.5).sub(float(0.5).sub(across).abs())); // 1 on the medallion number, 0 on the OFF DUTY lamps
     const lamp: any = mix(number, float(1).sub(number), step(sg.z, float(0)));
-    m.emissiveNode = lt.rgb.mul(sg.abs()).mul(lamp).mul(step(float(1), sg.x)).mul(inR).mul(step(float(CAB_SIGN.x / 1024), lu.x)).mul(step(float(CAB_ROUNDEL_SLOT - 0.5), li));
+    m.emissiveNode = lt.rgb.mul(sg.abs()).mul(lamp).mul(step(float(1), sg.x)).mul(inR).mul(step(float(CAB_SIGN.x / 1024), lu.x)).mul(step(float(CAB_ROUNDEL_SLOT - 0.5), li)).mul(step(li, float(CAB_ROUNDEL_SLOT + 0.5)))
+      .add(lt.rgb.mul(inR).mul(step(float(VENDOR_SLOT - 0.5), li)).mul(HATCH_GLOW)) // the bulb in a vendor's hatch is always on
+      .add(select(coach, inCoach('glow'), vec3(0, 0, 0)).mul(step(float(1), (at('instHead', 'vec3') as any).x)));
   }
   m.aoNode = lod1AO();
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
@@ -1142,9 +1390,9 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
 function lod1Weather(amount: any): any {
   const p: any = posC(), n: any = nrmC();
   const upright: any = smoothstep(float(0.55), float(0.85), (n.x as any).abs());
-  const streak: any = (smoothstep(float(0.5), float(0.85), mx_noise_float(vec3(p.z.mul(6.5), p.y.mul(0.35), p.x.sign().mul(3.1))) as any) as any)
+  const streak: any = (smoothstep(float(0.5), float(0.85), grit(vec3(p.z.mul(6.5).add(own1()), p.y.mul(0.35), p.x.sign().mul(3.1))) as any) as any)
     .mul(smoothstep(float(0.4), float(1.4), p.y)).mul(upright);
-  const broad: any = (mx_noise_float(p.mul(0.9).add(5.3)) as any).mul(0.15);
+  const broad: any = (dust(p.mul(0.9).add(5.3)) as any).mul(0.15);
   // value breakup that carries at 20-40 m (oversight): the roof catches the sky, the sides run lighter at the top,
   // the sills sit in road grime and arch shadow
   const roof: any = smoothstep(float(0.35), float(0.85), n.y).mul(0.08);
@@ -1174,7 +1422,7 @@ function wearTint(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const w: any = at('instWear', 'vec3');
   const p: any = posC(), n: any = nrmC();
-  const noise: any = (mx_noise_float(p.mul(3.1)) as any).mul(0.5).add(0.5);
+  const noise: any = (dust(p.mul(3.1)) as any).mul(0.5).add(0.5);
   const low: any = smoothstep(float(0.95), float(0.15), p.y);
   const grime: any = clamp(low.mul(0.7).add(noise.mul(0.3)).sub(0.25), 0, 1).mul(w.x);
   const rocker: any = (smoothstep(float(0.55), float(0.25), p.y) as any).mul(smoothstep(float(0.4), float(0.8), n.x.abs())).mul(smoothstep(float(0.4), float(0.75), w.y.add(noise.sub(0.5).mul(0.6))));
@@ -1203,9 +1451,10 @@ function wearTint(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
 function roadGrime(col: any, k: any): any {
   const p: any = posC(), n: any = nrmC();
   const up: any = smoothstep(float(0.85), float(0.12), p.y);
-  const brk: any = (mx_noise_float(vec3(p.z.mul(2.3), p.y.mul(5.0), p.x.sign().mul(1.7))) as any).mul(0.25).add(0.85);
+  const brk: any = (dust(vec3(p.z.mul(2.3), p.y.mul(5.0), p.x.sign().mul(1.7))) as any).mul(0.25).add(0.85);
   const side: any = smoothstep(float(0.2), float(0.7), (n.x as any).abs().add(n.z.abs().mul(0.6)));
-  return mix(col, vec3(0.3, 0.27, 0.23), clamp(up.mul(brk).mul(side).mul(0.55).mul(k), 0, 0.6));
+  const sill: any = NIGHTLY ? (smoothstep(float(0.62), float(0.28), p.y.add(brk.sub(0.85).mul(0.6))) as any).mul(0.45) : float(0); // spray off the wheels: heaviest under the rub strip
+  return mix(col, vec3(0.3, 0.27, 0.23), clamp(up.mul(brk).mul(side).mul(0.55).mul(k).add(sill.mul(side).mul(k)), 0, NIGHTLY ? 0.7 : 0.6));
 }
 
 /**
