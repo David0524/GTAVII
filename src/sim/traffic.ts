@@ -1274,7 +1274,7 @@ function stepVehicle(S: SimCore, v: Vehicle, every: number) {
     const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), rx = a.x - v.x, rz = a.z - v.z;
     if (Math.abs(rx * fx + rz * fz) < v.len / 2 + a.radius + 0.5 && Math.abs(rx * fz - rz * fx) < v.wid / 2 + a.radius + 1.2) { holdLat = true; break; }
   }
-  if (holdLat && L.kind === LinkKind.Lane && Math.abs(v.lat) + v.wid / 2 > L.width / 2 + 0.3) v.v = Math.min(v.v, 0.3);
+  if (holdLat && v.state !== 'contraflow' && v.state !== 'ramming' && L.kind === LinkKind.Lane && Math.abs(v.lat) + v.wid / 2 > L.width / 2 + 0.3) v.v = Math.min(v.v, 0.3); // (a wrong-way unit found itself alongside, and crept the whole block at 0.4 m/s)
   // physically: where cars are parked alongside, nobody's body reaches into the parking lane
   if (L.kind === LinkKind.Lane && S.parked && Math.abs(v.lat) + v.wid / 2 > L.width / 2 + 0.2) {
     const side = v.lat > 0 ? 1 : -1, maxLat = Math.max(0, (L.width - v.wid) / 2 + 0.2);

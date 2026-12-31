@@ -1,0 +1,68 @@
+diff --git a/src/mission/failLines.ts b/src/mission/failLines.ts
+index 856b77f89..b24346e64 100644
+--- a/src/mission/failLines.ts
++++ b/src/mission/failLines.ts
+@@ -8,14 +8,15 @@ import type { DialogueLine } from './MissionRuntime';
+ type Line = DialogueLine;
+ export interface FailsFile {
+   reasons?: Record<string, string>;
+-  own?: Record<string, { kind?: string; fail?: Line[]; retry?: Line[] }>;
++  /** `hurt`: said in place of `fail` when the one he protects went down */
++  own?: Record<string, { kind?: string; fail?: Line[]; retry?: Line[]; hurt?: Line[] }>;
+   pools?: Record<string, { fail?: Record<string, Line[]>; retry?: Record<string, Line[]> }>;
+   street?: { down?: Line[]; arrested?: Line[] };
+ }
+ /** what has been said out of each pool since it was last full */
+ export type Heard = Record<string, string[]>;
+ 
+-const DOWN = /^(wasted|died)$/i, ARRESTED = /^arrested$/i;
++const DOWN = /^(wasted|died)$/i, ARRESTED = /^arrested$/i, HURT = / got hurt$/i;
+ 
+ /** the next line of a pool: any not heard yet; once all are, a new round that does not begin with the last one heard */
+ export function draw(pool: readonly Line[] | undefined, key: string, heard: Heard, rnd: () => number): Line | null {
+@@ -29,7 +30,7 @@ export function draw(pool: readonly Line[] | undefined, key: string, heard: Hear
+ export function failLine(f: FailsFile, o: { at: string | null; type?: string; reason: string; lead: string; n: number }, heard: Heard, rnd: () => number = Math.random): Line | null {
+   const down = DOWN.test(o.reason), taken = ARRESTED.test(o.reason);
+   if ((down || taken) && o.type !== 'combat') return draw(f.street?.[down ? 'down' : 'arrested'], down ? 'street.down' : 'street.arrested', heard, rnd);
+-  const own = o.at ? f.own?.[o.at]?.fail?.[o.n - 1] : undefined; if (own) return own;
++  const step = o.at ? f.own?.[o.at] : undefined, own = (HURT.test(o.reason) ? step?.hurt : undefined)?.[o.n - 1] ?? step?.fail?.[o.n - 1]; if (own) return own;
+   if (down || taken) return draw(f.street?.[down ? 'down' : 'arrested'], down ? 'street.down' : 'street.arrested', heard, rnd);
+   const kind = o.reason === 'timeout' ? 'late' : o.type === 'photo' ? 'photo' : /^spotted$/i.test(o.reason) ? 'spotted' : o.reason === 'lost' ? 'lost' : null;
+   return kind ? draw(f.pools?.[o.lead]?.fail?.[kind], `${o.lead}.${kind}`, heard, rnd) : null; // somebody died, a car is wrecked: nothing funny to say
+diff --git a/tests/failLines.test.ts b/tests/failLines.test.ts
+index 4b86c7ef9..294f510ca 100644
+--- a/tests/failLines.test.ts
++++ b/tests/failLines.test.ts
+@@ -8,7 +8,7 @@ import { Places } from '../src/mission/places';
+ 
+ const L = (id: string) => ({ id, text: id, speaker: 'char.t' }), F: FailsFile = {
+   reasons: { lost: 'You lost them.', '{who} went down': '{who} went down.', '{who} died': '{who} is dead.', timeout: 'You ran out of time.' },
+-  own: { 'm#a': { fail: [L('f1'), L('f2')], retry: [L('r1')] }, 'm#c': { fail: [L('c1')] } },
++  own: { 'm#a': { fail: [L('f1'), L('f2')], retry: [L('r1')], hurt: [L('h1')] }, 'm#c': { fail: [L('c1')] } },
+   pools: { 'char.t': { fail: { lost: [L('p1'), L('p2'), L('p3')], late: [L('late')], photo: [L('ph')], spotted: [L('sp')] }, retry: { any: [L('any')], combat: [L('hit')] } } },
+   street: { down: [L('d1'), L('d2')], arrested: [L('j')] },
+ };
+@@ -21,6 +21,10 @@ test('which line: own first and second, then the pool of its kind; a death gets
+   const r = (o: object) => retryLine(F, { at: 'm#a', type: 'chase', lead: 'char.t', n: 1, ...o }, {}, () => 0)?.id; assert.deepEqual([r({}), r({ n: 2 }), r({ n: 2, type: 'combat' })], ['r1', 'any', 'hit']);
+ });
+ 
++test('the one he protects is hurt: that line and not the crew\'s; without one, the step\'s own', () => {
++  assert.deepEqual([say({ reason: 'Mrs. Pruitt got hurt' }), say({ reason: 'Mrs. Pruitt got hurt', n: 2 }), say({ reason: 'Mrs. Pruitt got hurt', at: 'm#c' })], ['h1', 'f2', 'c1']);
++});
++
+ test('a pool is heard to its end before any line comes again, and never one twice running', () => {
+   const heard: Heard = {}, pool = [L('1'), L('2'), L('3'), L('4')]; let last = ''; for (let round = 0; round < 50; round++) { const got = pool.map(() => draw(pool, 'k', heard, Math.random)!.id); assert.equal(new Set(got).size, round === 0 ? 4 : new Set(got).size); assert.notEqual(got[0], last); for (let i = 1; i < 4; i++) assert.notEqual(got[i], got[i - 1]); last = got[3]; }
+   const a: Heard = {}; draw(pool, 'k', a, () => 0); assert.equal(draw(pool, 'k', JSON.parse(JSON.stringify(a)), () => 0)!.id, '2', 'a save remembers');
+diff --git a/tools/gameplay/storyRun.cjs b/tools/gameplay/storyRun.cjs
+index 446cca928..9c4c46b5b 100644
+--- a/tools/gameplay/storyRun.cjs
++++ b/tools/gameplay/storyRun.cjs
+@@ -360,7 +360,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
+         } else if (s.type === 'switch_to') { const w = Date.now(); await until(90); const q = await state(); const to = await ev(([m, k]) => window.__T74.missions.missions.get(m)?.objectives.find((x) => x.id === k)?.character ?? null, [id, s.id]); /* (often it has happened before the bot looks) */ ok = q.lead !== s.lead || (typeof to === 'string' && q.lead === to); notes = `${s.lead} → ${q.lead} by itself in ${Math.round((Date.now() - w) / 1000)} s, at ${q.x.toFixed(0)},${q.z.toFixed(0)}`; }
+         else if (s.type === 'enter_vehicle') {
+           let way = ''; if (PLAY) { let c = null; for (let i = 0; i < 20 && !c && !(await left()); i++) { c = await ev(() => { const m = window.__T74.missions, o = m.active?.def.objectives[m.active.idx]; return (o && m.host.missionVehicle(o.vehicle)) || null; }); if (!c || c.__err) { c = null; await sleep(1500); } }
+-            if (!c) way = 'NO mission car in the world; '; else { const ready = () => ev(() => window.__T74.driving?.nearestCar?.()?.kind === 'own').then((v) => v === true), w = (await ready()) ? { ok: true, path: 0 } : await L.walkTo({ x: c.x, z: c.z }, { radius: 1.6, budget: 420, stop: async () => (await left()) || (await ready()) }); way = w.ok ? `WALKED to it, ${w.path} m; ` : `(${w.why}) `;
++            if (!c) way = 'NO mission car in the world; '; else { const ready = () => ev(() => window.__T74.driving?.nearestCar?.()?.kind === 'own').then((v) => v === true), inside = !(await ready()) && !!(await L.where()).in, x = inside ? await L.goOut() : { ok: true } /* down in the elevator and out first: he paced the cutting floor for seven minutes, M32 */, w = (await ready()) ? { ok: true, path: 0 } : !x.ok ? { ok: false, why: `the way out: ${x.why}` } : await L.walkTo({ x: c.x, z: c.z }, { radius: 1.6, budget: 420, stop: async () => (await left()) || (await ready()) }); way = `${x.note ?? ''}${w.ok ? `WALKED to it, ${w.path} m; ` : `(${w.why}) `}`;
+               for (let i = 0; i < 4 && !(await left()) && await ready(); i++) { await shot(`${name} at the car`); await tap('KeyF'); await sleep(3500); } } if (!(await left())) way += 'JUMPED to the car; '; }
+           for (let i = 0; i < 4 && !(await left()); i++) { await ev(() => { const T = window.__T74, m = T.missions, o = m.active.def.objectives[m.active.idx], c = m.host.missionVehicle(o.vehicle); if (c) T.player.teleport(c.x + 1.9, T.player.pos.y + 0.2, c.z, 0); }); await sleep(3500); await tap('KeyF'); await sleep(3500); }
+           ok = await left(); notes = way + (ok ? 'in the mission car with F' : 'F did not board it');

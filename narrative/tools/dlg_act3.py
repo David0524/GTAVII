@@ -341,7 +341,7 @@ S("dlg.m30_eleni", "M30 o1. Varelas office. Eleni's grey travelling suit. A suit
   (N, "quiet", "I own a building I've never stood in, Eleni. Today I go inside. Like a tenant."),
   (ELE, "softening", "…Then I'll unpack after. If you come back the right man."))
 S("dlg.m30_baeks", "M30 o3. Seoul Star Imports. The deed on the counter. Mrs. Baek with a fountain pen.",
-  L("l1a", BAE, "dry", "Mr. Varelas. You sold us the building in July. Today you visit as a guest.", requires={"all": ["flag.baek_bought_building"]}),
+  L("l1a", BAE, "dry", "Mr. Varelas. You sold us the building in July. Today you visit as a guest.", requires={"all": ["flag.baek_bought_building"]}, goto="l_end"),
   L("l1b", MIS, "sharp", "August. You said August. It's August. Sign or don't.", requires={"none": ["flag.baek_bought_building"]}),
   C(ch("Sign the deed.", "l_sign", setFlags=["flag.baek_bought_building"], setRelationships=r((N, BAE, 1), (N, MIS, 1)),
        requires={"none": ["flag.baek_bought_building"]}, disabledText="Already sold in July."),

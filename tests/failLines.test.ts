@@ -8,7 +8,7 @@ import { Places } from '../src/mission/places';
 
 const L = (id: string) => ({ id, text: id, speaker: 'char.t' }), F: FailsFile = {
   reasons: { lost: 'You lost them.', '{who} went down': '{who} went down.', '{who} died': '{who} is dead.', timeout: 'You ran out of time.' },
-  own: { 'm#a': { fail: [L('f1'), L('f2')], retry: [L('r1')] }, 'm#c': { fail: [L('c1')] } },
+  own: { 'm#a': { fail: [L('f1'), L('f2')], retry: [L('r1')], hurt: [L('h1')] }, 'm#c': { fail: [L('c1')] } },
   pools: { 'char.t': { fail: { lost: [L('p1'), L('p2'), L('p3')], late: [L('late')], photo: [L('ph')], spotted: [L('sp')] }, retry: { any: [L('any')], combat: [L('hit')] } } },
   street: { down: [L('d1'), L('d2')], arrested: [L('j')] },
 };
@@ -19,6 +19,10 @@ test('which line: own first and second, then the pool of its kind; a death gets 
   assert.deepEqual([say({ at: 'm#x', reason: 'timeout' }), say({ at: 'm#x', type: 'photo', reason: 'Spotted' }), say({ at: 'm#x', reason: 'Spotted' }), say({ at: 'm#x', reason: 'Mayhew died' }), say({ at: 'm#x', lead: 'char.nobody' })], ['late', 'ph', 'sp', null, null]);
   assert.deepEqual([say({ reason: 'Wasted' }), say({ reason: 'Arrested' }), say({ reason: 'Wasted', type: 'combat', at: 'm#c' }), say({ reason: 'Wasted', type: 'combat', at: 'm#c', n: 2 }), say({ at: null, reason: 'Wasted' })], ['d1', 'j', 'c1', 'd1', 'd1'], 'down in a fight: the other man has the word');
   const r = (o: object) => retryLine(F, { at: 'm#a', type: 'chase', lead: 'char.t', n: 1, ...o }, {}, () => 0)?.id; assert.deepEqual([r({}), r({ n: 2 }), r({ n: 2, type: 'combat' })], ['r1', 'any', 'hit']);
+});
+
+test('the one he protects is hurt: that line and not the crew\'s; without one, the step\'s own', () => {
+  assert.deepEqual([say({ reason: 'Mrs. Pruitt got hurt' }), say({ reason: 'Mrs. Pruitt got hurt', n: 2 }), say({ reason: 'Mrs. Pruitt got hurt', at: 'm#c' })], ['h1', 'f2', 'c1']);
 });
 
 test('a pool is heard to its end before any line comes again, and never one twice running', () => {
