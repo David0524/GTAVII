@@ -112,14 +112,24 @@ function lowYard(k: Kit, lod: Lod, f0: Frame, g: (s: number, d: number) => numbe
 }
 
 export const church3851 = (s: BuildingSpec): BuildingSpec => ({ ...s, id: 'row3851', name: 'Church of St. John the Baptist', address: '207-223 W 30 STREET', floors: [{ kind: 'single', h: 10.3 }], cornice: { h: 0, proj: 0 }, roofH: 10.4, piers: undefined, roof: undefined, blades: [], lots: [], reveal: 0.2, faces: [{ a: [A[0], A[1] + BACK], b: [B[0], B[1] + BACK], kind: 'street' }] /* the front's own line, behind its steps */, ownFar: true, ownSigns: true,
-  bbox: [-697.5, -650, -647.5, -596.7], tint: {}, enamels: undefined,
+  bbox: [-671.8, -650, -647.5, -596.7], tint: {}, enamels: undefined,
   cut: { h: 26, ring: [-671.54, -599.6, -649.96, -599.6, -650.05, -623.44, -650.08, -643.04, -657.15, -643.04, -658.7, -647.34, -664.4, -647.34, -666.6, -643.38, -670.9, -643.4, -671.65, -628.41] },
   build: (k, oy, lod, t, part) => {
     begin(k, lod, t, 3851); const { fr } = t.frameFor(A, B, oy), g = (q: number, d: number) => { const keep = k.f; k.f = fr; const p = k.w(q, 0, d); k.f = keep; const v = t.groundAt(p[0], p[2]); return v === null ? 0 : v + 0.15 - oy; };
     if (part === 'distant') { // flat colors: the body, the convent, the tower and its spire
       farOnly(k, [0.17, 0.125, 0.105]); k.f = fr; const c: V3 = [0.165, 0.122, 0.104], D = BACK; k.col = c; k.box('stone', 0, L0, -1.5, 10.4, D - DEPTH, D, ['bottom', 'top']); k.col = [0.1, 0.1, 0.105]; k.poly('stone', [[0, 10.4, D - DEPTH], [0, 10.4, D], [M, 21.2, D], [M, 21.2, D - DEPTH]], [-0.71, 0.7, 0]); k.poly('stone', [[M, 21.2, D - DEPTH], [M, 21.2, D], [L0, 10.4, D], [L0, 10.4, D - DEPTH]], [0.71, 0.7, 0]); k.col = c; k.poly('stone', [[0, 10.4, D], [L0, 10.4, D], [M, 21.2, D]], [0, 0, 1]);
       const d1 = D + 0.9, d0 = d1 - 5.7; k.box('stone', M - 2.85, M + 2.85, -1.5, 38.5, d0, d1, ['bottom']); k.lathe('stone', [M, 38.5, (d0 + d1) / 2], [0, 1, 0], [[2.6, 0], [0.1, 20]], 6, [false, true]); k.col = [0.03, 0.03, 0.033]; for (const e of [-1.05, 1.05]) k.wall('stone', M + e - 0.6, M + e + 0.6, 28.2, 35, d1 + 0.03); k.wall('stone', M - 1.6, M + 1.6, 14.4, 20, d1 + 0.03);
-      k.col = [0.17, 0.085, 0.065]; k.box('stone', -11.3, -0.35, -1.5, 15.3, -15.5, -1, ['bottom', 'top']); k.col = [0.1, 0.1, 0.105]; k.box('stone', -10.4, -1.3, 15.3, 19.2, -14.6, -1.9, ['bottom']); k.col = [0.15, 0.115, 0.08]; k.box('stone', -21.2, -12, -1.5, 3.7, -9, 1.9, ['bottom']); k.col = null; return; }
-    church(k, lod, fr); steps(k, lod, fr, g); convent(k, lod, fr, g); lowYard(k, lod, fr, g); k.resetState();
+      k.col = null; return; }
+    church(k, lod, fr); steps(k, lod, fr, g); k.resetState();
   },
-  proxy: (k, oy, t) => { const { fr } = t.frameFor(A, B, oy), D = BACK; k.f = fr; k.box('shadow', 0.15, L0 - 0.15, -0.6, 10.3, D - DEPTH, D - 0.15, []); k.poly('shadow', [[0, 10.3, D - DEPTH], [0, 10.3, D - 0.2], [M, 21, D - 0.2], [M, 21, D - DEPTH]], [-0.71, 0.7, 0]); k.poly('shadow', [[M, 21, D - DEPTH], [M, 21, D - 0.2], [L0, 10.3, D - 0.2], [L0, 10.3, D - DEPTH]], [0.71, 0.7, 0]); k.box('shadow', M - 2.7, M + 2.7, -0.6, 38, D - 4.8, D + 0.8, []); k.lathe('shadow', [M, 38, D - 2], [0, 1, 0], [[2.4, 0], [0.1, 19.6]], 6, [false, true]); k.box('shadow', -11.2, -0.45, -0.6, 18.6, -15.3, -1.2, []); k.box('shadow', -21.1, -12.1, -0.6, 3.6, -9, 1.75, []); } });
+  proxy: (k, oy, t) => { const { fr } = t.frameFor(A, B, oy), D = BACK; k.f = fr; k.box('shadow', 0.15, L0 - 0.15, -0.6, 10.3, D - DEPTH, D - 0.15, []); k.poly('shadow', [[0, 10.3, D - DEPTH], [0, 10.3, D - 0.2], [M, 21, D - 0.2], [M, 21, D - DEPTH]], [-0.71, 0.7, 0]); k.poly('shadow', [[M, 21, D - DEPTH], [M, 21, D - 0.2], [L0, 10.3, D - 0.2], [L0, 10.3, D - DEPTH]], [0.71, 0.7, 0]); k.box('shadow', M - 2.7, M + 2.7, -0.6, 38, D - 4.8, D + 0.8, []); k.lathe('shadow', [M, 38, D - 2], [0, 1, 0], [[2.4, 0], [0.1, 19.6]], 6, [false, true]); } });
+/** the convent and the low yard building stand on the map's house 1599 (a plain box 17.7 m high that hid them both); same level as the church, whose steps and gates run on */
+export const convent1599: BuildingSpec = { id: 'row1599', name: 'Convent of St. John the Baptist', address: '209 WEST 30 STREET', gameId: 1599, bbox: [-697.6, -671.6, -618.2, -596.6], collapse: 'faces', seat: [[A[0], A[1] + BACK], [B[0], B[1] + BACK]], floors: [{ kind: 'single', h: 15.3 }], cornice: { h: 0, proj: 0 }, roofH: 19.2, reveal: 0.2, blades: [], lots: [],
+  faces: [{ a: [A[0] - 11.3, A[1] - 1], b: [A[0] - 0.35, A[1] - 1], kind: 'street' }], ownFar: true, ownSigns: true, cut: { h: 20, ring: [-693.2, -596.5, -671.3, -596.5, -671.3, -618.3, -693.2, -618.3] },
+  build: (k, oy, lod, t, part) => {
+    begin(k, lod, t, 1599); const { fr } = t.frameFor(A, B, oy), g = (q: number, d: number) => { const keep = k.f; k.f = fr; const p = k.w(q, 0, d); k.f = keep; const v = t.groundAt(p[0], p[2]); return v === null ? 0 : v + 0.15 - oy; };
+    if (part === 'distant') { farOnly(k, [0.17, 0.085, 0.065]); k.f = fr;
+      k.col = [0.17, 0.085, 0.065]; k.box('stone', -11.3, -0.35, -1.5, 15.3, -15.5, -1, ['bottom', 'top']); k.col = [0.1, 0.1, 0.105]; k.box('stone', -10.4, -1.3, 15.3, 19.2, -14.6, -1.9, ['bottom']); k.col = [0.15, 0.115, 0.08]; k.box('stone', -21.2, -12, -1.5, 3.7, -9, 1.9, ['bottom']); k.col = null; return; }
+    convent(k, lod, fr, g); lowYard(k, lod, fr, g); k.resetState();
+  },
+  proxy: (k, oy, t) => { k.f = t.frameFor(A, B, oy).fr; k.box('shadow', -11.2, -0.45, -0.6, 18.6, -15.3, -1.2, []); k.box('shadow', -21.1, -12.1, -0.6, 3.6, -9, 1.75, []); } };
