@@ -15,7 +15,7 @@ const WALLS: Record<string, [MatKey, V3]> = {
   white: ['brick_paint', [0.48, 0.468, 0.425]], cream: ['brick_paint', [0.44, 0.405, 0.32]], pale: ['brick_paint', [0.415, 0.395, 0.34]], gray: ['brick_paint', [0.325, 0.323, 0.305]], graytan: ['brick_paint', [0.34, 0.31, 0.255]], tan: ['brick_paint', [0.335, 0.27, 0.18]], tanbrown: ['brick_paint', [0.255, 0.198, 0.135]],
   buff: ['brick_paint', [0.38, 0.315, 0.2]], dark: ['brick_paint', [0.135, 0.105, 0.085]], nearblack: ['brick_paint', [0.07, 0.064, 0.06]], brownstone: ['brick_paint', [0.215, 0.14, 0.1]], stone: ['limestone_smooth', [0.72, 0.68, 0.6]], iron: ['brick_paint', [0.4, 0.37, 0.3]],
 };
-const TRIM: Record<string, V3> = { dark: [0.055, 0.05, 0.047], black: [0.04, 0.038, 0.036], green: [0.07, 0.115, 0.085], brown: [0.12, 0.08, 0.055], red: [0.18, 0.045, 0.035], white: [0.46, 0.45, 0.4], pale: [0.42, 0.4, 0.34], cream: [0.44, 0.4, 0.31], gray: [0.24, 0.24, 0.23] };
+const TRIM: Record<string, V3> = { dark: [0.055, 0.05, 0.047], black: [0.04, 0.038, 0.036], green: [0.07, 0.115, 0.085], brown: [0.12, 0.08, 0.055], red: [0.18, 0.045, 0.035], white: [0.46, 0.45, 0.4], pale: [0.42, 0.4, 0.34], cream: [0.44, 0.4, 0.31], tan: [0.32, 0.26, 0.18], gray: [0.24, 0.24, 0.23] };
 const DOORS: V3[] = [[0.1, 0.05, 0.03], [0.05, 0.08, 0.055], [0.04, 0.04, 0.045], [0.16, 0.03, 0.025], [0.06, 0.07, 0.12], [0.19, 0.12, 0.06]], SILLS: V3[] = [[1.1, 1.05, 0.95], [0.85, 0.8, 0.75], [0.6, 0.5, 0.45]];
 
 /** a stoop as it is drawn: from the door's middle on the wall line (x, z), along the wall (tx, tz), out over the walk on the normal (-tz, tx) */

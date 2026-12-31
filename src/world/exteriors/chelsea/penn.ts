@@ -88,7 +88,7 @@ function tower(id: number, joined?: number): BuildingSpec {
       }
       paint(null, 1); k.f = mid(oy); if (id !== joined) lift(k, 'brick'); k.resetState();
     },
-    proxy: (k, oy, t) => { for (const e of es) { k.f = t.frameFor(e.a, e.b, oy).fr; k.wall('shadow', 0, e.L, -0.6, H, -0.3); const st = stack(e); if (st) { const x0 = st < 0 ? 0.05 : e.L - 3.7; for (let n = 1; n < N; n++) k.wall('shadow', x0, x0 + 3.65, Y(n) - 0.1, Y(n) + 0.06, 1.3); } } },
+    proxy: (k, oy, t) => { for (const e of es) { k.f = t.frameFor(e.a, e.b, oy).fr; k.wall('shadow', 0, e.L, -0.6, H, -0.3); const st = stack(e); if (st) { const x0 = st < 0 ? 0.05 : e.L - 3.7; for (let n = 1; n < N; n++) k.wall('shadowiron' /* the balconies' slabs: with the fine casters, not past CAST_FINE */, x0, x0 + 3.65, Y(n) - 0.1, Y(n) + 0.06, 1.3); } } },
   };
 }
 const A = (id: number, joined?: number) => tower(id, joined);

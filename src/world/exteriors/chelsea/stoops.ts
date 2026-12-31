@@ -15,3 +15,7 @@ export function stoopBoxes(): FixedBox[] {
 }
 /** two circles a stoop: they cover it to within 15 cm of its corners */
 export const STOOP_CIRCLES: { x: number; z: number; r: number }[] = STOOPS.flatMap((s) => { if (!HERO_BUILDINGS[s.spec]) return []; const run = s.land + (s.steps - 1) * s.tread; return [0.35, run - 0.75].map((d) => ({ x: s.x - s.tz * d, z: s.z + s.tx * d, r: 1.0 })); });
+/** for people who climb: the foot of the steps on the walk, the middle of the landing before the door (its height too) and the free width between the cheek walls. Needs the terrain */
+export function stoopClimbs(): { id: number; foot: [number, number]; landing: [number, number, number]; width: number }[] {
+  return STOOPS.flatMap((s) => { const spec = HERO_BUILDINGS[s.spec]; if (!spec) return []; const at = (d: number): [number, number] => [s.x - s.tz * d, s.z + s.tx * d], [x, z] = at(s.land / 2); return [{ id: spec.gameId, foot: at(s.land + s.steps * s.tread + 0.35), landing: [x, heroBaseY(spec) + s.rise, z], width: 1.44 }]; });
+}

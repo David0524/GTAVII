@@ -10,7 +10,7 @@ import { heightAt, setTerrainData } from '../src/shared/terrain';
 import { heroBaseY } from '../src/world/heroBase';
 import { HERO_BUILDINGS } from '../src/world/exteriors/buildings';
 import { STOOPS } from '../src/world/exteriors/chelsea/side';
-import { STOOP_CIRCLES, stoopBoxes } from '../src/world/exteriors/chelsea/stoops';
+import { STOOP_CIRCLES, stoopBoxes, stoopClimbs } from '../src/world/exteriors/chelsea/stoops';
 
 // The side streets' stoops stand up to 1.9 m on the walk: solid for people and cars, and the player climbs them to the door and comes down again.
 setTerrainData(new Uint8Array(fs.readFileSync('public/data/terrain.bin')).buffer as ArrayBuffer);
@@ -37,4 +37,9 @@ test('the player walks up a stoop to the door and down again; from the side he i
 test('the game itself hands the stoops to the physics, the walkers and the street dressing', () => {
   const main = fs.readFileSync('src/main.ts', 'utf8');
   assert.match(main, /physics\.addFixedBoxes\(stoopBoxes\(\)\)/); assert.match(main, /sim\.setObstacles\(\[[^\n]*\.\.\.STOOP_CIRCLES/); assert.match(main, /world\.dressStreets\([^\n]*\.\.\.STOOP_CIRCLES/);
+});
+
+test('the climbing list: foot on the walk, landing on the top box', () => {
+  const boxes = stoopBoxes(), climbs = stoopClimbs(); assert.equal(climbs.length * 6, boxes.length);
+  climbs.forEach((c, i) => { const top = boxes[i * 6]; assert.ok(Math.abs(top.y + top.hy - c.landing[1]) < 0.01 && Math.hypot(top.x - c.landing[0], top.z - c.landing[2]) < 0.2, `${c.id}`); const run = Math.hypot(c.foot[0] - c.landing[0], c.foot[1] - c.landing[2]); assert.ok(run > 1.3 && run < 2.2, `${c.id}: ${run}`); });
 });

@@ -1397,6 +1397,147 @@
   ]
  },
  {
+  "id": "ch5669",
+  "building": 5669,
+  "address": "252 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 5.4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.65,
+   "head": 4.35
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -641.78,
+     -124.56
+    ],
+    "b": [
+     -618.01,
+     -124.64
+    ],
+    "length": 23.77,
+    "pierCentres": [
+     0.4,
+     4.994,
+     9.588,
+     14.182,
+     18.776,
+     23.37
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -618.01,
+     -124.64
+    ],
+    "b": [
+     -618.22,
+     -184.53
+    ],
+    "length": 59.89,
+    "pierCentres": [
+     0.4,
+     4.621,
+     8.841,
+     13.062,
+     17.283,
+     21.504,
+     25.724,
+     29.945,
+     34.166,
+     38.387,
+     42.607,
+     46.828,
+     51.049,
+     55.27,
+     59.49
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -618.22,
+     -184.53
+    ],
+    "b": [
+     -693.94,
+     -184.26
+    ],
+    "length": 75.72,
+    "pierCentres": [
+     0.4,
+     4.562,
+     8.724,
+     12.887,
+     17.049,
+     21.211,
+     25.373,
+     29.536,
+     33.698,
+     37.86,
+     42.022,
+     46.185,
+     50.347,
+     54.509,
+     58.671,
+     62.834,
+     66.996,
+     71.158,
+     75.32
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch5663",
+  "building": 5663,
+  "address": "252 Seventh Avenue, W 24th",
+  "settled": true,
+  "shopHeight": 5.4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.65,
+   "head": 4.35
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -693.74,
+     -124.39
+    ],
+    "b": [
+     -641.78,
+     -124.56
+    ],
+    "length": 51.96,
+    "pierCentres": [
+     0.4,
+     4.663,
+     8.927,
+     13.19,
+     17.453,
+     21.717,
+     25.98,
+     30.243,
+     34.507,
+     38.77,
+     43.034,
+     47.297,
+     51.56
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
   "id": "ch2773",
   "building": 2773,
   "address": "189 Seventh Avenue",
@@ -1876,6 +2017,11697 @@
      0.4,
      3.835,
      7.27
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2666",
+  "building": 2666,
+  "address": "383-385 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.8,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.05,
+   "head": 2.75
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -911.75,
+     -517.52
+    ],
+    "b": [
+     -893.41,
+     -517.53
+    ],
+    "length": 18.34,
+    "pierCentres": [
+     0.4,
+     4.785,
+     9.17,
+     13.555,
+     17.94
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -893.41,
+     -517.53
+    ],
+    "b": [
+     -893.45,
+     -526.65
+    ],
+    "length": 9.12,
+    "pierCentres": [
+     0.4,
+     4.56,
+     8.72
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2774",
+  "building": 2774,
+  "address": "387 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.7,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.95,
+   "head": 2.65
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -893.45,
+     -526.65
+    ],
+    "b": [
+     -893.47,
+     -532.83
+    ],
+    "length": 6.18,
+    "pierCentres": [
+     0.4,
+     3.09,
+     5.78
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1691",
+  "building": 1691,
+  "address": "389 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.85,
+   "head": 2.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -893.47,
+     -532.83
+    ],
+    "b": [
+     -893.5,
+     -539.85
+    ],
+    "length": 7.02,
+    "pierCentres": [
+     0.4,
+     3.51,
+     6.62
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2887",
+  "building": 2887,
+  "address": "391 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -893.5,
+     -539.85
+    ],
+    "b": [
+     -893.52,
+     -545.98
+    ],
+    "length": 6.13,
+    "pierCentres": [
+     0.4,
+     3.065,
+     5.73
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch3401",
+  "building": 3401,
+  "address": "362-366 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 4.2,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.45,
+   "head": 3.15
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -860.31,
+     -462.27
+    ],
+    "b": [
+     -860.11,
+     -453.79
+    ],
+    "length": 8.48,
+    "pierCentres": [
+     0.4,
+     4.241,
+     8.082
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -863.33,
+     -453.73
+    ],
+    "b": [
+     -863.07,
+     -442.8
+    ],
+    "length": 10.93,
+    "pierCentres": [
+     0.4,
+     5.467,
+     10.533
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -861.72,
+     -439.66
+    ],
+    "b": [
+     -838.45,
+     -439.78
+    ],
+    "length": 23.27,
+    "pierCentres": [
+     0.4,
+     4.894,
+     9.388,
+     13.882,
+     18.376,
+     22.87
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch166",
+  "building": 166,
+  "address": "368 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.8,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.05,
+   "head": 2.75
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -863.33,
+     -469.85
+    ],
+    "b": [
+     -863.3,
+     -462.45
+    ],
+    "length": 7.4,
+    "pierCentres": [
+     0.4,
+     3.7,
+     7
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1635",
+  "building": 1635,
+  "address": "370 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 4.1,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.35,
+   "head": 3.05
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -863.35,
+     -476.97
+    ],
+    "b": [
+     -863.33,
+     -469.85
+    ],
+    "length": 7.12,
+    "pierCentres": [
+     0.4,
+     3.56,
+     6.72
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1049",
+  "building": 1049,
+  "address": "372 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.65,
+   "head": 2.35
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -863.38,
+     -482.83
+    ],
+    "b": [
+     -863.35,
+     -476.97
+    ],
+    "length": 5.86,
+    "pierCentres": [
+     0.4,
+     2.93,
+     5.46
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1800",
+  "building": 1800,
+  "address": "376 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.65,
+   "head": 2.35
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -863.42,
+     -493.57
+    ],
+    "b": [
+     -863.4,
+     -488.14
+    ],
+    "length": 5.43,
+    "pierCentres": [
+     0.4,
+     2.715,
+     5.03
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2646",
+  "building": 2646,
+  "address": "378 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.85,
+   "head": 2.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -863.44,
+     -499.34
+    ],
+    "b": [
+     -863.42,
+     -493.57
+    ],
+    "length": 5.77,
+    "pierCentres": [
+     0.4,
+     2.885,
+     5.37
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch3133",
+  "building": 3133,
+  "address": "382 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 4.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.75,
+   "head": 3.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -864.29,
+     -525.49
+    ],
+    "b": [
+     -864.26,
+     -517.5
+    ],
+    "length": 7.99,
+    "pierCentres": [
+     0.4,
+     3.995,
+     7.59
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -864.26,
+     -517.5
+    ],
+    "b": [
+     -843.25,
+     -517.51
+    ],
+    "length": 21.01,
+    "pierCentres": [
+     0.4,
+     4.442,
+     8.484,
+     12.526,
+     16.568,
+     20.61
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch859",
+  "building": 859,
+  "address": "336 Ninth Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1137.69,
+     -536.17
+    ],
+    "b": [
+     -1137.66,
+     -530.2
+    ],
+    "length": 5.97,
+    "pierCentres": [
+     0.4,
+     2.985,
+     5.57
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2037",
+  "building": 2037,
+  "address": "338 Ninth Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1137.71,
+     -542.09
+    ],
+    "b": [
+     -1137.69,
+     -536.17
+    ],
+    "length": 5.92,
+    "pierCentres": [
+     0.4,
+     2.96,
+     5.52
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2158",
+  "building": 2158,
+  "address": "340 Ninth Avenue",
+  "settled": true,
+  "shopHeight": 3.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.85,
+   "head": 2.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1137.74,
+     -548.47
+    ],
+    "b": [
+     -1137.71,
+     -542.09
+    ],
+    "length": 6.38,
+    "pierCentres": [
+     0.4,
+     3.19,
+     5.98
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch3000",
+  "building": 3000,
+  "address": "244 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.15,
+   "head": 2.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -861.4,
+     14.22
+    ],
+    "b": [
+     -861.38,
+     20.44
+    ],
+    "length": 6.22,
+    "pierCentres": [
+     0.4,
+     3.11,
+     5.82
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2682",
+  "building": 2682,
+  "address": "242 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.15,
+   "head": 2.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -861.38,
+     20.44
+    ],
+    "b": [
+     -861.36,
+     26.34
+    ],
+    "length": 5.9,
+    "pierCentres": [
+     0.4,
+     2.95,
+     5.5
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch93",
+  "building": 93,
+  "address": "240 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.15,
+   "head": 2.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -861.36,
+     26.34
+    ],
+    "b": [
+     -861.34,
+     32.33
+    ],
+    "length": 5.99,
+    "pierCentres": [
+     0.4,
+     2.995,
+     5.59
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2493",
+  "building": 2493,
+  "address": "238 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.8,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.05,
+   "head": 2.75
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -861.34,
+     32.33
+    ],
+    "b": [
+     -861.31,
+     38.36
+    ],
+    "length": 6.03,
+    "pierCentres": [
+     0.4,
+     3.015,
+     5.63
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch3061",
+  "building": 3061,
+  "address": "236 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.7,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.95,
+   "head": 2.65
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -861.31,
+     38.36
+    ],
+    "b": [
+     -861.29,
+     44.54
+    ],
+    "length": 6.18,
+    "pierCentres": [
+     0.4,
+     3.09,
+     5.78
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -861.29,
+     44.54
+    ],
+    "b": [
+     -835.89,
+     44.52
+    ],
+    "length": 25.4,
+    "pierCentres": [
+     0.4,
+     4.5,
+     8.6,
+     12.7,
+     16.8,
+     20.9,
+     25
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2810",
+  "building": 2810,
+  "address": "249 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.25,
+   "head": 3.95
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -891.87,
+     18.29
+    ],
+    "b": [
+     -892.41,
+     -16.51
+    ],
+    "length": 34.8,
+    "pierCentres": [
+     0.4,
+     4.651,
+     8.901,
+     13.152,
+     17.402,
+     21.653,
+     25.903,
+     30.154,
+     34.404
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -892.41,
+     -16.51
+    ],
+    "b": [
+     -922.47,
+     -16.14
+    ],
+    "length": 30.06,
+    "pierCentres": [
+     0.4,
+     4.58,
+     8.761,
+     12.941,
+     17.121,
+     21.302,
+     25.482,
+     29.662
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch3167",
+  "building": 3167,
+  "address": "237-247 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 4.1,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.35,
+   "head": 3.05
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -891.47,
+     44.08
+    ],
+    "b": [
+     -891.87,
+     18.29
+    ],
+    "length": 25.79,
+    "pierCentres": [
+     0.4,
+     4.566,
+     8.731,
+     12.897,
+     17.062,
+     21.228,
+     25.393
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -902.9,
+     44.23
+    ],
+    "b": [
+     -891.47,
+     44.08
+    ],
+    "length": 11.43,
+    "pierCentres": [
+     0.4,
+     3.944,
+     7.487,
+     11.031
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -917.99,
+     44.41
+    ],
+    "b": [
+     -907.11,
+     44.28
+    ],
+    "length": 10.88,
+    "pierCentres": [
+     0.4,
+     5.44,
+     10.481
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1502",
+  "building": 1502,
+  "address": "148-156 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.8,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.05,
+   "head": 3.75
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -495.87,
+     -15.98
+    ],
+    "b": [
+     -527.24,
+     -15.96
+    ],
+    "length": 31.37,
+    "pierCentres": [
+     0.4,
+     4.767,
+     9.134,
+     13.501,
+     17.869,
+     22.236,
+     26.603,
+     30.97
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1622",
+  "building": 1622,
+  "address": "119-121 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -412.17,
+     -46.59
+    ],
+    "b": [
+     -397.14,
+     -46.59
+    ],
+    "length": 15.03,
+    "pierCentres": [
+     0.4,
+     5.143,
+     9.887,
+     14.63
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch4108",
+  "building": 4108,
+  "address": "256-262 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.65,
+   "head": 3.35
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -796.95,
+     0.02
+    ],
+    "b": [
+     -825.9,
+     0.02
+    ],
+    "length": 28.95,
+    "pierCentres": [
+     0.4,
+     4.421,
+     8.443,
+     12.464,
+     16.486,
+     20.507,
+     24.529,
+     28.55
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch293",
+  "building": 293,
+  "address": "158 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.65,
+   "head": 3.35
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -527.08,
+     -16
+    ],
+    "b": [
+     -533.62,
+     -16
+    ],
+    "length": 6.54,
+    "pierCentres": [
+     0.4,
+     3.27,
+     6.14
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch3540",
+  "building": 3540,
+  "address": "312-320 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.65,
+   "head": 3.35
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -922.47,
+     -16.14
+    ],
+    "b": [
+     -956,
+     -15.73
+    ],
+    "length": 33.53,
+    "pierCentres": [
+     0.4,
+     4.492,
+     8.583,
+     12.675,
+     16.766,
+     20.858,
+     24.949,
+     29.041,
+     33.133
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2583",
+  "building": 2583,
+  "address": "326 West 23rd Street",
+  "settled": true,
+  "shopHeight": 3.7,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.95,
+   "head": 2.65
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -969.28,
+     -16.06
+    ],
+    "b": [
+     -975.92,
+     -15.98
+    ],
+    "length": 6.64,
+    "pierCentres": [
+     0.4,
+     3.32,
+     6.24
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1429",
+  "building": 1429,
+  "address": "334 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.25,
+   "head": 2.95
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -991.18,
+     -15.79
+    ],
+    "b": [
+     -1006.15,
+     -15.61
+    ],
+    "length": 14.97,
+    "pierCentres": [
+     0.4,
+     5.124,
+     9.847,
+     14.571
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2640",
+  "building": 2640,
+  "address": "360 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.65,
+   "head": 3.35
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1097.69,
+     -15.86
+    ],
+    "b": [
+     -1105.64,
+     -15.76
+    ],
+    "length": 7.95,
+    "pierCentres": [
+     0.4,
+     3.975,
+     7.551
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2249",
+  "building": 2249,
+  "address": "366 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.25,
+   "head": 2.95
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1120.37,
+     -15.58
+    ],
+    "b": [
+     -1127.58,
+     -15.49
+    ],
+    "length": 7.21,
+    "pierCentres": [
+     0.4,
+     3.605,
+     6.811
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1294",
+  "building": 1294,
+  "address": "368 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.65,
+   "head": 3.35
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1127.62,
+     -18.36
+    ],
+    "b": [
+     -1135.78,
+     -18.26
+    ],
+    "length": 8.16,
+    "pierCentres": [
+     0.4,
+     4.08,
+     7.761
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1135.78,
+     -18.26
+    ],
+    "b": [
+     -1137.66,
+     -16.78
+    ],
+    "length": 2.39,
+    "pierCentres": [
+     0.2,
+     2.19
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1137.66,
+     -16.78
+    ],
+    "b": [
+     -1137.36,
+     2.47
+    ],
+    "length": 19.25,
+    "pierCentres": [
+     0.4,
+     5.013,
+     9.626,
+     14.239,
+     18.852
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2520",
+  "building": 2520,
+  "address": "130 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.2,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.45,
+   "head": 3.15
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -434.8,
+     -16.02
+    ],
+    "b": [
+     -442.78,
+     -16.02
+    ],
+    "length": 7.98,
+    "pierCentres": [
+     0.4,
+     3.99,
+     7.58
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch3153",
+  "building": 3153,
+  "address": "132 West 23rd Street",
+  "settled": true,
+  "shopHeight": 3.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.15,
+   "head": 2.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -442.79,
+     -16.01
+    ],
+    "b": [
+     -448.32,
+     -16.01
+    ],
+    "length": 5.53,
+    "pierCentres": [
+     0.4,
+     2.765,
+     5.13
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch1434",
+  "building": 1434,
+  "address": "134 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.25,
+   "head": 2.95
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -448.32,
+     -16.01
+    ],
+    "b": [
+     -454.23,
+     -16
+    ],
+    "length": 5.91,
+    "pierCentres": [
+     0.4,
+     2.955,
+     5.51
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch801",
+  "building": 801,
+  "address": "159 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -534.65,
+     -46.51
+    ],
+    "b": [
+     -526.32,
+     -46.52
+    ],
+    "length": 8.33,
+    "pierCentres": [
+     0.4,
+     4.165,
+     7.93
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch2439",
+  "building": 2439,
+  "address": "155-157 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.8,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.05,
+   "head": 3.75
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -526.32,
+     -46.52
+    ],
+    "b": [
+     -508.6,
+     -46.53
+    ],
+    "length": 17.72,
+    "pierCentres": [
+     0.4,
+     4.63,
+     8.86,
+     13.09,
+     17.32
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs31",
+  "building": 31,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 4.25,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.5,
+   "head": 3.2
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -415.52,
+     215.64
+    ],
+    "b": [
+     -420.32,
+     215.65
+    ],
+    "length": 4.8,
+    "pierCentres": [
+     0.4,
+     4.4
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -395.44,
+     215.64
+    ],
+    "b": [
+     -415.52,
+     215.64
+    ],
+    "length": 20.08,
+    "pierCentres": [
+     0.4,
+     5.22,
+     10.04,
+     14.86,
+     19.68
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2601",
+  "building": 2601,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 3.688,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.938,
+   "head": 2.638
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -420.32,
+     215.65
+    ],
+    "b": [
+     -427.57,
+     215.65
+    ],
+    "length": 7.25,
+    "pierCentres": [
+     0.4,
+     3.625,
+     6.85
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1110",
+  "building": 1110,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 3.852,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.102,
+   "head": 2.802
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -427.57,
+     215.65
+    ],
+    "b": [
+     -435.25,
+     215.65
+    ],
+    "length": 7.68,
+    "pierCentres": [
+     0.4,
+     3.84,
+     7.28
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1905",
+  "building": 1905,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 3.809,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.059,
+   "head": 2.759
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -435.25,
+     215.65
+    ],
+    "b": [
+     -457.61,
+     215.66
+    ],
+    "length": 22.36,
+    "pierCentres": [
+     0.4,
+     4.712,
+     9.024,
+     13.336,
+     17.648,
+     21.96
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs326",
+  "building": 326,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 4.092,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.342,
+   "head": 3.042
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -457.61,
+     215.66
+    ],
+    "b": [
+     -473.31,
+     215.67
+    ],
+    "length": 15.7,
+    "pierCentres": [
+     0.4,
+     5.367,
+     10.333,
+     15.3
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1549",
+  "building": 1549,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 3.829,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.079,
+   "head": 2.779
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -473.31,
+     215.67
+    ],
+    "b": [
+     -481.26,
+     215.67
+    ],
+    "length": 7.95,
+    "pierCentres": [
+     0.4,
+     3.975,
+     7.55
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs446",
+  "building": 446,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 4.037,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.287,
+   "head": 2.987
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -514.71,
+     215.78
+    ],
+    "b": [
+     -521.2,
+     215.78
+    ],
+    "length": 6.49,
+    "pierCentres": [
+     0.4,
+     3.245,
+     6.09
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -521.2,
+     215.78
+    ],
+    "b": [
+     -527.9,
+     215.78
+    ],
+    "length": 6.7,
+    "pierCentres": [
+     0.4,
+     3.35,
+     6.3
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2297",
+  "building": 2297,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 3.646,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.896,
+   "head": 2.596
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -531.3,
+     216.88
+    ],
+    "b": [
+     -538.87,
+     216.88
+    ],
+    "length": 7.57,
+    "pierCentres": [
+     0.4,
+     3.785,
+     7.17
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -527.9,
+     215.78
+    ],
+    "b": [
+     -530.13,
+     215.78
+    ],
+    "length": 2.23,
+    "pierCentres": [
+     0.2,
+     2.03
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2888",
+  "building": 2888,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 3.852,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.102,
+   "head": 2.802
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -538.87,
+     216.88
+    ],
+    "b": [
+     -544.02,
+     216.88
+    ],
+    "length": 5.15,
+    "pierCentres": [
+     0.4,
+     4.75
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1579",
+  "building": 1579,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 3.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.15,
+   "head": 2.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -710.03,
+     215.91
+    ],
+    "b": [
+     -717.42,
+     215.92
+    ],
+    "length": 7.39,
+    "pierCentres": [
+     0.4,
+     3.695,
+     6.99
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2393",
+  "building": 2393,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 4.261,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.511,
+   "head": 3.211
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -725.25,
+     215.94
+    ],
+    "b": [
+     -740.58,
+     215.97
+    ],
+    "length": 15.33,
+    "pierCentres": [
+     0.4,
+     5.243,
+     10.087,
+     14.93
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2200",
+  "building": 2200,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 3.918,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.168,
+   "head": 2.868
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -740.59,
+     214.92
+    ],
+    "b": [
+     -754.63,
+     214.95
+    ],
+    "length": 14.04,
+    "pierCentres": [
+     0.4,
+     4.813,
+     9.227,
+     13.64
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -754.63,
+     214.95
+    ],
+    "b": [
+     -755.71,
+     214.95
+    ],
+    "length": 1.08,
+    "pierCentres": [
+     0.2,
+     0.88
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3477",
+  "building": 3477,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 4.475,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.725,
+   "head": 3.425
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -755.7,
+     216.01
+    ],
+    "b": [
+     -762.2,
+     216.02
+    ],
+    "length": 6.5,
+    "pierCentres": [
+     0.4,
+     3.25,
+     6.1
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1813",
+  "building": 1813,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 3.92,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.17,
+   "head": 2.87
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -822.83,
+     216.15
+    ],
+    "b": [
+     -830.26,
+     216.17
+    ],
+    "length": 7.43,
+    "pierCentres": [
+     0.4,
+     3.715,
+     7.03
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1584",
+  "building": 1584,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 3.747,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.997,
+   "head": 2.697
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -952.05,
+     215.18
+    ],
+    "b": [
+     -967.12,
+     215.27
+    ],
+    "length": 15.07,
+    "pierCentres": [
+     0.4,
+     5.157,
+     9.914,
+     14.67
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3211",
+  "building": 3211,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 3.594,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.844,
+   "head": 2.544
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1310.45,
+     218.73
+    ],
+    "b": [
+     -1318.26,
+     218.73
+    ],
+    "length": 7.81,
+    "pierCentres": [
+     0.4,
+     3.905,
+     7.41
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs4020",
+  "building": 4020,
+  "address": "121 West 20th Street (west wing of the Hugh O'Neill Building)",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -425.61,
+     196.92
+    ],
+    "b": [
+     -390.14,
+     196.9
+    ],
+    "length": 35.47,
+    "pierCentres": [
+     0.4,
+     4.734,
+     9.068,
+     13.401,
+     17.735,
+     22.069,
+     26.403,
+     30.736,
+     35.07
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs437",
+  "building": 437,
+  "address": "127 West 20th Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -446.97,
+     196.94
+    ],
+    "b": [
+     -439.62,
+     196.93
+    ],
+    "length": 7.35,
+    "pierCentres": [
+     0.4,
+     3.675,
+     6.95
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2047",
+  "building": 2047,
+  "address": "129-133 West 20th Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -467.57,
+     196.95
+    ],
+    "b": [
+     -446.97,
+     196.94
+    ],
+    "length": 20.6,
+    "pierCentres": [
+     0.4,
+     4.36,
+     8.32,
+     12.28,
+     16.24,
+     20.2
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2960",
+  "building": 2960,
+  "address": "135-139 West 20th Street",
+  "settled": true,
+  "shopHeight": 4.265,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.515,
+   "head": 3.215
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -487.21,
+     196.96
+    ],
+    "b": [
+     -467.57,
+     196.95
+    ],
+    "length": 19.64,
+    "pierCentres": [
+     0.4,
+     5.11,
+     9.82,
+     14.53,
+     19.24
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3035",
+  "building": 3035,
+  "address": "141 West 20th Street",
+  "settled": true,
+  "shopHeight": 4.245,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.495,
+   "head": 3.195
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -494.7,
+     196.97
+    ],
+    "b": [
+     -487.21,
+     196.96
+    ],
+    "length": 7.49,
+    "pierCentres": [
+     0.4,
+     3.745,
+     7.09
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs705",
+  "building": 705,
+  "address": "143 West 20th Street",
+  "settled": true,
+  "shopHeight": 4.327,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.577,
+   "head": 3.277
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -508.36,
+     196.98
+    ],
+    "b": [
+     -494.7,
+     196.97
+    ],
+    "length": 13.66,
+    "pierCentres": [
+     0.4,
+     4.687,
+     8.973,
+     13.26
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1318",
+  "building": 1318,
+  "address": "201 West 20th Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -632.82,
+     196.76
+    ],
+    "b": [
+     -617,
+     196.69
+    ],
+    "length": 15.82,
+    "pierCentres": [
+     0.4,
+     5.407,
+     10.413,
+     15.42
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -617.02,
+     195.02
+    ],
+    "b": [
+     -617.05,
+     190.48
+    ],
+    "length": 4.54,
+    "pierCentres": [
+     0.4,
+     4.14
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1551",
+  "building": 1551,
+  "address": "205 West 20th Street",
+  "settled": true,
+  "shopHeight": 3.669,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.919,
+   "head": 2.619
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -652.4,
+     196.85
+    ],
+    "b": [
+     -645.12,
+     196.82
+    ],
+    "length": 7.28,
+    "pierCentres": [
+     0.4,
+     3.64,
+     6.88
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2129",
+  "building": 2129,
+  "address": "West 20th Street",
+  "settled": true,
+  "shopHeight": 4.197,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.447,
+   "head": 3.147
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -675.37,
+     196.96
+    ],
+    "b": [
+     -668.01,
+     196.92
+    ],
+    "length": 7.36,
+    "pierCentres": [
+     0.4,
+     3.68,
+     6.96
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs565",
+  "building": 565,
+  "address": "215 West 20th Street",
+  "settled": true,
+  "shopHeight": 4.247,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.497,
+   "head": 3.197
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -683.01,
+     196.99
+    ],
+    "b": [
+     -675.37,
+     196.96
+    ],
+    "length": 7.64,
+    "pierCentres": [
+     0.4,
+     3.82,
+     7.24
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs348",
+  "building": 348,
+  "address": "233 West 20th Street",
+  "settled": true,
+  "shopHeight": 3.787,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.037,
+   "head": 2.737
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -752.02,
+     197.31
+    ],
+    "b": [
+     -744.66,
+     197.28
+    ],
+    "length": 7.36,
+    "pierCentres": [
+     0.4,
+     3.68,
+     6.96
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2253",
+  "building": 2253,
+  "address": "241 West 20th Street",
+  "settled": true,
+  "shopHeight": 3.67,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.92,
+   "head": 2.62
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -774.45,
+     197.42
+    ],
+    "b": [
+     -767.26,
+     197.38
+    ],
+    "length": 7.19,
+    "pierCentres": [
+     0.4,
+     3.595,
+     6.79
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1338",
+  "building": 1338,
+  "address": "313 West 20th Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -959.79,
+     197.38
+    ],
+    "b": [
+     -952.37,
+     197.38
+    ],
+    "length": 7.42,
+    "pierCentres": [
+     0.4,
+     3.71,
+     7.02
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs649",
+  "building": 649,
+  "address": "315 West 20 Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1005.58,
+     197.61
+    ],
+    "b": [
+     -995.03,
+     197.61
+    ],
+    "length": 10.55,
+    "pierCentres": [
+     0.4,
+     5.275,
+     10.15
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -970.03,
+     197.6
+    ],
+    "b": [
+     -959.79,
+     197.57
+    ],
+    "length": 10.24,
+    "pierCentres": [
+     0.4,
+     5.12,
+     9.84
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2046",
+  "building": 2046,
+  "address": "365-367 West 20th Street",
+  "settled": true,
+  "shopHeight": 4.167,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.417,
+   "head": 3.117
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1134.86,
+     197.63
+    ],
+    "b": [
+     -1115.22,
+     197.63
+    ],
+    "length": 19.64,
+    "pierCentres": [
+     0.4,
+     5.11,
+     9.82,
+     14.53,
+     19.24
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1134.94,
+     174.18
+    ],
+    "b": [
+     -1134.86,
+     197.63
+    ],
+    "length": 23.45,
+    "pierCentres": [
+     0.4,
+     4.93,
+     9.46,
+     13.99,
+     18.52,
+     23.05
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs4016",
+  "building": 4016,
+  "address": "112 West 21st Street",
+  "settled": true,
+  "shopHeight": 4.226,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.476,
+   "head": 3.176
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -390.73,
+     141.38
+    ],
+    "b": [
+     -400.62,
+     141.39
+    ],
+    "length": 9.89,
+    "pierCentres": [
+     0.4,
+     4.945,
+     9.49
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs4015",
+  "building": 4015,
+  "address": "114 West 21st Street",
+  "settled": true,
+  "shopHeight": 4.015,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.265,
+   "head": 2.965
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -400.62,
+     141.39
+    ],
+    "b": [
+     -431.02,
+     141.4
+    ],
+    "length": 30.4,
+    "pierCentres": [
+     0.4,
+     4.629,
+     8.857,
+     13.086,
+     17.314,
+     21.543,
+     25.771,
+     30
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs4014",
+  "building": 4014,
+  "address": "West 21st Street",
+  "settled": true,
+  "shopHeight": 4.092,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.342,
+   "head": 3.042
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -431.02,
+     141.4
+    ],
+    "b": [
+     -438.62,
+     141.41
+    ],
+    "length": 7.6,
+    "pierCentres": [
+     0.4,
+     3.8,
+     7.2
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs4013",
+  "building": 4013,
+  "address": "West 21st Street",
+  "settled": true,
+  "shopHeight": 4.111,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.361,
+   "head": 3.061
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -438.62,
+     141.41
+    ],
+    "b": [
+     -461.42,
+     141.42
+    ],
+    "length": 22.8,
+    "pierCentres": [
+     0.4,
+     4.8,
+     9.2,
+     13.6,
+     18,
+     22.4
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs857",
+  "building": 857,
+  "address": "132-134 West 21st Street",
+  "settled": true,
+  "shopHeight": 4.336,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.586,
+   "head": 3.286
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -461.42,
+     141.42
+    ],
+    "b": [
+     -475.17,
+     141.43
+    ],
+    "length": 13.75,
+    "pierCentres": [
+     0.4,
+     4.717,
+     9.033,
+     13.35
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1263",
+  "building": 1263,
+  "address": "136-140 West 21st Street",
+  "settled": true,
+  "shopHeight": 4.279,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.529,
+   "head": 3.229
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -475.17,
+     141.43
+    ],
+    "b": [
+     -496.08,
+     141.45
+    ],
+    "length": 20.91,
+    "pierCentres": [
+     0.4,
+     4.422,
+     8.444,
+     12.466,
+     16.488,
+     20.51
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1511",
+  "building": 1511,
+  "address": "West 21st Street",
+  "settled": true,
+  "shopHeight": 4.415,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.665,
+   "head": 3.365
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -496.08,
+     141.45
+    ],
+    "b": [
+     -523.3,
+     141.46
+    ],
+    "length": 27.22,
+    "pierCentres": [
+     0.4,
+     4.803,
+     9.207,
+     13.61,
+     18.013,
+     22.417,
+     26.82
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1156",
+  "building": 1156,
+  "address": "210-212 West 21st Street",
+  "settled": true,
+  "shopHeight": 3.836,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.086,
+   "head": 2.786
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -660.43,
+     141.58
+    ],
+    "b": [
+     -674.57,
+     141.65
+    ],
+    "length": 14.14,
+    "pierCentres": [
+     0.4,
+     4.847,
+     9.293,
+     13.74
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2594",
+  "building": 2594,
+  "address": "218-220 West 21st Street",
+  "settled": true,
+  "shopHeight": 3.82,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.07,
+   "head": 2.77
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -688.88,
+     141.72
+    ],
+    "b": [
+     -703.35,
+     141.78
+    ],
+    "length": 14.47,
+    "pierCentres": [
+     0.4,
+     4.957,
+     9.513,
+     14.07
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2491",
+  "building": 2491,
+  "address": "234-238 West 21st Street",
+  "settled": true,
+  "shopHeight": 3.967,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.217,
+   "head": 2.917
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -739,
+     141.95
+    ],
+    "b": [
+     -756.78,
+     142.03
+    ],
+    "length": 17.78,
+    "pierCentres": [
+     0.4,
+     4.645,
+     8.89,
+     13.135,
+     17.38
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1891",
+  "building": 1891,
+  "address": "West 21st Street",
+  "settled": true,
+  "shopHeight": 4.092,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.342,
+   "head": 3.042
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -445.68,
+     121.97
+    ],
+    "b": [
+     -437.74,
+     121.96
+    ],
+    "length": 7.94,
+    "pierCentres": [
+     0.4,
+     3.97,
+     7.54
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -437.74,
+     121.96
+    ],
+    "b": [
+     -432.46,
+     121.96
+    ],
+    "length": 5.28,
+    "pierCentres": [
+     0.4,
+     4.88
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -432.46,
+     121.96
+    ],
+    "b": [
+     -417.31,
+     121.94
+    ],
+    "length": 15.15,
+    "pierCentres": [
+     0.4,
+     5.183,
+     9.967,
+     14.75
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1997",
+  "building": 1997,
+  "address": "131 West 21st Street",
+  "settled": true,
+  "shopHeight": 3.551,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.801,
+   "head": 2.501
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -453.73,
+     122.59
+    ],
+    "b": [
+     -446.66,
+     122.6
+    ],
+    "length": 7.07,
+    "pierCentres": [
+     0.4,
+     3.535,
+     6.67
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2079",
+  "building": 2079,
+  "address": "133 West 21st Street",
+  "settled": true,
+  "shopHeight": 4.394,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.644,
+   "head": 3.344
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -484.1,
+     122.54
+    ],
+    "b": [
+     -453.73,
+     122.59
+    ],
+    "length": 30.37,
+    "pierCentres": [
+     0.4,
+     4.624,
+     8.849,
+     13.073,
+     17.297,
+     21.521,
+     25.746,
+     29.97
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2542",
+  "building": 2542,
+  "address": "303 West 21 Street",
+  "settled": true,
+  "shopHeight": 4.152,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.402,
+   "head": 3.102
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -920.74,
+     123.01
+    ],
+    "b": [
+     -891.48,
+     123.24
+    ],
+    "length": 29.26,
+    "pierCentres": [
+     0.4,
+     4.466,
+     8.532,
+     12.598,
+     16.663,
+     20.729,
+     24.795,
+     28.861
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -891.48,
+     123.24
+    ],
+    "b": [
+     -891.44,
+     114.34
+    ],
+    "length": 8.9,
+    "pierCentres": [
+     0.4,
+     4.45,
+     8.5
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1191",
+  "building": 1191,
+  "address": "329 West 21 Street",
+  "settled": true,
+  "shopHeight": 3.577,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.827,
+   "head": 2.527
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1020.88,
+     122.98
+    ],
+    "b": [
+     -1013.45,
+     122.97
+    ],
+    "length": 7.43,
+    "pierCentres": [
+     0.4,
+     3.715,
+     7.03
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2779",
+  "building": 2779,
+  "address": "429-437 West 21st Street",
+  "settled": true,
+  "shopHeight": 4.003,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.253,
+   "head": 2.953
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1297.99,
+     120.15
+    ],
+    "b": [
+     -1272.65,
+     120.13
+    ],
+    "length": 25.34,
+    "pierCentres": [
+     0.4,
+     4.49,
+     8.58,
+     12.67,
+     16.76,
+     20.85,
+     24.94
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs566",
+  "building": 566,
+  "address": "118 West 22nd Street",
+  "settled": true,
+  "shopHeight": 4.308,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.558,
+   "head": 3.258
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -411.86,
+     62.99
+    ],
+    "b": [
+     -434.51,
+     62.95
+    ],
+    "length": 22.65,
+    "pierCentres": [
+     0.4,
+     4.77,
+     9.14,
+     13.51,
+     17.88,
+     22.25
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3498",
+  "building": 3498,
+  "address": "126-130 West 22nd Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -434.51,
+     62.95
+    ],
+    "b": [
+     -451.65,
+     62.92
+    ],
+    "length": 17.14,
+    "pierCentres": [
+     0.4,
+     4.485,
+     8.57,
+     12.655,
+     16.74
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1973",
+  "building": 1973,
+  "address": "132-134 West 22nd Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -451.65,
+     62.92
+    ],
+    "b": [
+     -463.72,
+     62.9
+    ],
+    "length": 12.07,
+    "pierCentres": [
+     0.4,
+     4.157,
+     7.913,
+     11.67
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1674",
+  "building": 1674,
+  "address": "136-138 West 22nd Street",
+  "settled": true,
+  "shopHeight": 3.985,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.235,
+   "head": 2.935
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -463.72,
+     62.9
+    ],
+    "b": [
+     -476.92,
+     62.88
+    ],
+    "length": 13.2,
+    "pierCentres": [
+     0.4,
+     4.533,
+     8.667,
+     12.8
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs292",
+  "building": 292,
+  "address": "140-144 West 22nd Street",
+  "settled": true,
+  "shopHeight": 4.289,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.539,
+   "head": 3.239
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -476.92,
+     62.88
+    ],
+    "b": [
+     -495.63,
+     62.84
+    ],
+    "length": 18.71,
+    "pierCentres": [
+     0.4,
+     4.878,
+     9.355,
+     13.833,
+     18.31
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs187",
+  "building": 187,
+  "address": "146-148 West 22nd Street",
+  "settled": true,
+  "shopHeight": 4.092,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.342,
+   "head": 3.042
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -495.63,
+     63.74
+    ],
+    "b": [
+     -508.6,
+     63.72
+    ],
+    "length": 12.97,
+    "pierCentres": [
+     0.4,
+     4.457,
+     8.513,
+     12.57
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1446",
+  "building": 1446,
+  "address": "150 West 22nd Street",
+  "settled": true,
+  "shopHeight": 4.241,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.491,
+   "head": 3.191
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -508.6,
+     62.82
+    ],
+    "b": [
+     -527.39,
+     62.79
+    ],
+    "length": 18.79,
+    "pierCentres": [
+     0.4,
+     4.898,
+     9.395,
+     13.893,
+     18.39
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2250",
+  "building": 2250,
+  "address": "264 West 22nd Street",
+  "settled": true,
+  "shopHeight": 4.221,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.471,
+   "head": 3.171
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -822.97,
+     62.7
+    ],
+    "b": [
+     -830.85,
+     62.71
+    ],
+    "length": 7.88,
+    "pierCentres": [
+     0.4,
+     3.94,
+     7.48
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1154",
+  "building": 1154,
+  "address": "266 West 22nd Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -830.85,
+     62.71
+    ],
+    "b": [
+     -837.27,
+     62.71
+    ],
+    "length": 6.42,
+    "pierCentres": [
+     0.4,
+     3.21,
+     6.02
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3186",
+  "building": 3186,
+  "address": "129-131 West 22nd Street",
+  "settled": true,
+  "shopHeight": 4.106,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.356,
+   "head": 3.056
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -450.7,
+     44.27
+    ],
+    "b": [
+     -438.45,
+     44.26
+    ],
+    "length": 12.25,
+    "pierCentres": [
+     0.4,
+     4.217,
+     8.033,
+     11.85
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs242",
+  "building": 242,
+  "address": "about 135 West 22nd Street (now part of 133 West 22nd)",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -457.81,
+     43.44
+    ],
+    "b": [
+     -450.79,
+     44.31
+    ],
+    "length": 7.07,
+    "pierCentres": [
+     0.4,
+     3.537,
+     6.674
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs241",
+  "building": 241,
+  "address": "about 137 West 22nd Street (now part of 133 West 22nd)",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -465.41,
+     42.5
+    ],
+    "b": [
+     -457.81,
+     43.44
+    ],
+    "length": 7.66,
+    "pierCentres": [
+     0.4,
+     3.829,
+     7.258
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs240",
+  "building": 240,
+  "address": "143-145 West 22nd Street (now part of 133 West 22nd)",
+  "settled": true,
+  "shopHeight": 4.059,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.309,
+   "head": 3.009
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -495.74,
+     43.69
+    ],
+    "b": [
+     -467.8,
+     43.88
+    ],
+    "length": 27.94,
+    "pierCentres": [
+     0.4,
+     4.923,
+     9.447,
+     13.97,
+     18.494,
+     23.017,
+     27.541
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -467.6,
+     42.23
+    ],
+    "b": [
+     -465.41,
+     42.5
+    ],
+    "length": 2.21,
+    "pierCentres": [
+     0.2,
+     2.007
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1490",
+  "building": 1490,
+  "address": "147-149 West 22nd Street",
+  "settled": true,
+  "shopHeight": 3.927,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.177,
+   "head": 2.877
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -509.34,
+     44.3
+    ],
+    "b": [
+     -495.73,
+     44.3
+    ],
+    "length": 13.61,
+    "pierCentres": [
+     0.4,
+     4.67,
+     8.94,
+     13.21
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1094",
+  "building": 1094,
+  "address": "163 West 22nd Street",
+  "settled": true,
+  "shopHeight": 3.522,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.772,
+   "head": 2.472
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -556.98,
+     44.33
+    ],
+    "b": [
+     -549.89,
+     44.33
+    ],
+    "length": 7.09,
+    "pierCentres": [
+     0.4,
+     3.545,
+     6.69
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2361",
+  "building": 2361,
+  "address": "235 West 22nd Street",
+  "settled": true,
+  "shopHeight": 3.843,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.093,
+   "head": 2.793
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -758.43,
+     42.79
+    ],
+    "b": [
+     -741.92,
+     42.78
+    ],
+    "length": 16.51,
+    "pierCentres": [
+     0.4,
+     4.328,
+     8.255,
+     12.183,
+     16.11
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -741.91,
+     44.15
+    ],
+    "b": [
+     -739.35,
+     44.15
+    ],
+    "length": 2.56,
+    "pierCentres": [
+     0.2,
+     2.36
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -739.35,
+     43.66
+    ],
+    "b": [
+     -738.43,
+     43.66
+    ],
+    "length": 0.92,
+    "pierCentres": [
+     0.2,
+     0.72
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -738.43,
+     44.15
+    ],
+    "b": [
+     -736.08,
+     44.14
+    ],
+    "length": 2.35,
+    "pierCentres": [
+     0.2,
+     2.15
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -736.09,
+     43.54
+    ],
+    "b": [
+     -735.26,
+     43.54
+    ],
+    "length": 0.83,
+    "pierCentres": [
+     0.2,
+     0.63
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -735.26,
+     42.77
+    ],
+    "b": [
+     -697.18,
+     42.75
+    ],
+    "length": 38.08,
+    "pierCentres": [
+     0.4,
+     4.542,
+     8.684,
+     12.827,
+     16.969,
+     21.111,
+     25.253,
+     29.396,
+     33.538,
+     37.68
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1082",
+  "building": 1082,
+  "address": "255 West 22nd Street",
+  "settled": true,
+  "shopHeight": 3.69,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.94,
+   "head": 2.64
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -769.96,
+     44.17
+    ],
+    "b": [
+     -758.42,
+     44.16
+    ],
+    "length": 11.54,
+    "pierCentres": [
+     0.4,
+     5.77,
+     11.14
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2326",
+  "building": 2326,
+  "address": "261 West 22nd Street",
+  "settled": true,
+  "shopHeight": 3.747,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.997,
+   "head": 2.697
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -792.91,
+     44.18
+    ],
+    "b": [
+     -775.65,
+     44.17
+    ],
+    "length": 17.26,
+    "pierCentres": [
+     0.4,
+     4.515,
+     8.63,
+     12.745,
+     16.86
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3976",
+  "building": 3976,
+  "address": "West 22nd Street",
+  "settled": true,
+  "shopHeight": 3.737,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.987,
+   "head": 2.688
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -940.08,
+     42.36
+    ],
+    "b": [
+     -935.34,
+     42.33
+    ],
+    "length": 4.74,
+    "pierCentres": [
+     0.4,
+     4.34
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -935.34,
+     42.33
+    ],
+    "b": [
+     -921.69,
+     42.25
+    ],
+    "length": 13.65,
+    "pierCentres": [
+     0.4,
+     4.683,
+     8.967,
+     13.25
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs27",
+  "building": 27,
+  "address": "West 22nd Street",
+  "settled": true,
+  "shopHeight": 3.843,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.093,
+   "head": 2.793
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1242.36,
+     42.21
+    ],
+    "b": [
+     -1237,
+     42.21
+    ],
+    "length": 5.36,
+    "pierCentres": [
+     0.4,
+     4.96
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2776",
+  "building": 2776,
+  "address": "West 22nd Street",
+  "settled": true,
+  "shopHeight": 3.881,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.131,
+   "head": 2.831
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1290.84,
+     42.17
+    ],
+    "b": [
+     -1278.87,
+     42.18
+    ],
+    "length": 11.97,
+    "pierCentres": [
+     0.4,
+     4.123,
+     7.847,
+     11.57
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3076",
+  "building": 3076,
+  "address": "West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.111,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.361,
+   "head": 3.061
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -389.1,
+     -16.04
+    ],
+    "b": [
+     -412.02,
+     -16.03
+    ],
+    "length": 22.92,
+    "pierCentres": [
+     0.4,
+     4.824,
+     9.248,
+     13.672,
+     18.096,
+     22.52
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs399",
+  "building": 399,
+  "address": "West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.065,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.315,
+   "head": 3.015
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -427.41,
+     -16.02
+    ],
+    "b": [
+     -434.8,
+     -16.02
+    ],
+    "length": 7.39,
+    "pierCentres": [
+     0.4,
+     3.695,
+     6.99
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3149",
+  "building": 3149,
+  "address": "362 West 23 Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1105.64,
+     -15.76
+    ],
+    "b": [
+     -1112.76,
+     -15.67
+    ],
+    "length": 7.12,
+    "pierCentres": [
+     0.4,
+     3.56,
+     6.721
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2417",
+  "building": 2417,
+  "address": "West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.427,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.677,
+   "head": 3.377
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1226.67,
+     -15.54
+    ],
+    "b": [
+     -1249.88,
+     -15.56
+    ],
+    "length": 23.21,
+    "pierCentres": [
+     0.4,
+     4.882,
+     9.364,
+     13.846,
+     18.328,
+     22.81
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3903",
+  "building": 3903,
+  "address": "430-432 West 23rd Street",
+  "settled": true,
+  "shopHeight": 3.843,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.093,
+   "head": 2.793
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1262.79,
+     -15.57
+    ],
+    "b": [
+     -1273,
+     -15.58
+    ],
+    "length": 10.21,
+    "pierCentres": [
+     0.4,
+     5.105,
+     9.81
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1917",
+  "building": 1917,
+  "address": "137-153 West 23rd Street",
+  "settled": true,
+  "shopHeight": 3.507,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.757,
+   "head": 2.457
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -481.04,
+     -41.24
+    ],
+    "b": [
+     -473.52,
+     -41.24
+    ],
+    "length": 7.52,
+    "pierCentres": [
+     0.4,
+     3.76,
+     7.12
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3865",
+  "building": 3865,
+  "address": "271 West 23rd Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -831.17,
+     -46.8
+    ],
+    "b": [
+     -825.47,
+     -46.81
+    ],
+    "length": 5.7,
+    "pierCentres": [
+     0.4,
+     2.85,
+     5.3
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2588",
+  "building": 2588,
+  "address": "118 West 24th Street",
+  "settled": true,
+  "shopHeight": 4.035,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.285,
+   "head": 2.985
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -412.4,
+     -106.67
+    ],
+    "b": [
+     -425.19,
+     -106.66
+    ],
+    "length": 12.79,
+    "pierCentres": [
+     0.4,
+     4.397,
+     8.393,
+     12.39
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs232",
+  "building": 232,
+  "address": "124-128 West 24th Street",
+  "settled": true,
+  "shopHeight": 4.399,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.649,
+   "head": 3.349
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -438.23,
+     -106.65
+    ],
+    "b": [
+     -458.37,
+     -106.64
+    ],
+    "length": 20.14,
+    "pierCentres": [
+     0.4,
+     5.235,
+     10.07,
+     14.905,
+     19.74
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs4037",
+  "building": 4037,
+  "address": "140 West 24th Street (old lot 63)",
+  "settled": true,
+  "shopHeight": 4.092,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.342,
+   "head": 3.042
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -496.48,
+     -98.2
+    ],
+    "b": [
+     -519.26,
+     -98.14
+    ],
+    "length": 22.78,
+    "pierCentres": [
+     0.4,
+     4.796,
+     9.192,
+     13.588,
+     17.984,
+     22.38
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1597",
+  "building": 1597,
+  "address": "148-150 West 24th Street",
+  "settled": true,
+  "shopHeight": 4.451,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.701,
+   "head": 3.401
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -519.3,
+     -106.6
+    ],
+    "b": [
+     -534.37,
+     -106.6
+    ],
+    "length": 15.07,
+    "pierCentres": [
+     0.4,
+     5.157,
+     9.913,
+     14.67
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2315",
+  "building": 2315,
+  "address": "152 West 24th Street",
+  "settled": true,
+  "shopHeight": 4.236,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.486,
+   "head": 3.186
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -534.37,
+     -106.6
+    ],
+    "b": [
+     -541.76,
+     -106.59
+    ],
+    "length": 7.39,
+    "pierCentres": [
+     0.4,
+     3.695,
+     6.99
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs809",
+  "building": 809,
+  "address": "109 West 24th Street",
+  "settled": true,
+  "shopHeight": 3.852,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.102,
+   "head": 2.802
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -389.76,
+     -125.43
+    ],
+    "b": [
+     -374.71,
+     -125.44
+    ],
+    "length": 15.05,
+    "pierCentres": [
+     0.4,
+     5.15,
+     9.9,
+     14.65
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1259",
+  "building": 1259,
+  "address": "119 West 24th Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -443,
+     -125.4
+    ],
+    "b": [
+     -412.87,
+     -125.42
+    ],
+    "length": 30.13,
+    "pierCentres": [
+     0.4,
+     4.59,
+     8.78,
+     12.97,
+     17.16,
+     21.35,
+     25.54,
+     29.73
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3113",
+  "building": 3113,
+  "address": "127-129 West 24th Street",
+  "settled": true,
+  "shopHeight": 3.655,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.905,
+   "head": 2.605
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -458.35,
+     -125.39
+    ],
+    "b": [
+     -443,
+     -125.4
+    ],
+    "length": 15.35,
+    "pierCentres": [
+     0.4,
+     5.25,
+     10.1,
+     14.95
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs935",
+  "building": 935,
+  "address": "131 West 24th Street",
+  "settled": true,
+  "shopHeight": 3.655,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.905,
+   "head": 2.605
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -465.89,
+     -125.39
+    ],
+    "b": [
+     -458.35,
+     -125.39
+    ],
+    "length": 7.54,
+    "pierCentres": [
+     0.4,
+     3.77,
+     7.14
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2184",
+  "building": 2184,
+  "address": "133 West 24th Street",
+  "settled": true,
+  "shopHeight": 3.54,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.79,
+   "head": 2.49
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -473.43,
+     -125.39
+    ],
+    "b": [
+     -465.89,
+     -125.39
+    ],
+    "length": 7.54,
+    "pierCentres": [
+     0.4,
+     3.77,
+     7.14
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1704",
+  "building": 1704,
+  "address": "141-143 West 24th Street",
+  "settled": true,
+  "shopHeight": 4.23,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.48,
+   "head": 3.18
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -503.91,
+     -125.37
+    ],
+    "b": [
+     -493.19,
+     -125.37
+    ],
+    "length": 10.72,
+    "pierCentres": [
+     0.4,
+     5.36,
+     10.32
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs893",
+  "building": 893,
+  "address": "145 West 24th Street",
+  "settled": true,
+  "shopHeight": 3.666,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.916,
+   "head": 2.616
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -511.73,
+     -125.36
+    ],
+    "b": [
+     -503.91,
+     -125.37
+    ],
+    "length": 7.82,
+    "pierCentres": [
+     0.4,
+     3.91,
+     7.42
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs641",
+  "building": 641,
+  "address": "147 West 24th Street",
+  "settled": true,
+  "shopHeight": 3.59,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.84,
+   "head": 2.54
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -519.13,
+     -125.36
+    ],
+    "b": [
+     -511.73,
+     -125.36
+    ],
+    "length": 7.4,
+    "pierCentres": [
+     0.4,
+     3.7,
+     7
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs532",
+  "building": 532,
+  "address": "149-155 West 24th Street",
+  "settled": true,
+  "shopHeight": 4.015,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.265,
+   "head": 2.965
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -544.32,
+     -125.34
+    ],
+    "b": [
+     -519.13,
+     -125.36
+    ],
+    "length": 25.19,
+    "pierCentres": [
+     0.4,
+     4.465,
+     8.53,
+     12.595,
+     16.66,
+     20.725,
+     24.79
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs471",
+  "building": 471,
+  "address": "West 24th Street",
+  "settled": true,
+  "shopHeight": 4.133,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.383,
+   "head": 3.083
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -563.83,
+     -125.33
+    ],
+    "b": [
+     -551.05,
+     -125.34
+    ],
+    "length": 12.78,
+    "pierCentres": [
+     0.4,
+     4.393,
+     8.387,
+     12.38
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2498",
+  "building": 2498,
+  "address": "West 24th Street",
+  "settled": true,
+  "shopHeight": 3.939,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.189,
+   "head": 2.889
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1281.06,
+     -124.91
+    ],
+    "b": [
+     -1273.35,
+     -124.91
+    ],
+    "length": 7.71,
+    "pierCentres": [
+     0.4,
+     3.855,
+     7.31
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3539",
+  "building": 3539,
+  "address": "108-110 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.509,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.759,
+   "head": 3.459
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -374.84,
+     -185.4
+    ],
+    "b": [
+     -386.8,
+     -185.39
+    ],
+    "length": 11.96,
+    "pierCentres": [
+     0.4,
+     4.12,
+     7.84,
+     11.56
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs661",
+  "building": 661,
+  "address": "120 West 25th Street",
+  "settled": true,
+  "shopHeight": 3.761,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.011,
+   "head": 2.711
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -413.1,
+     -186.26
+    ],
+    "b": [
+     -420.23,
+     -186.26
+    ],
+    "length": 7.13,
+    "pierCentres": [
+     0.4,
+     3.565,
+     6.73
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1913",
+  "building": 1913,
+  "address": "120 West 25th Street",
+  "settled": true,
+  "shopHeight": 3.829,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.079,
+   "head": 2.779
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -420.23,
+     -186.26
+    ],
+    "b": [
+     -427.99,
+     -186.25
+    ],
+    "length": 7.76,
+    "pierCentres": [
+     0.4,
+     3.88,
+     7.36
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1065",
+  "building": 1065,
+  "address": "124 West 25th Street",
+  "settled": true,
+  "shopHeight": 3.852,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.102,
+   "head": 2.802
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -427.99,
+     -186.25
+    ],
+    "b": [
+     -435.51,
+     -186.25
+    ],
+    "length": 7.52,
+    "pierCentres": [
+     0.4,
+     3.76,
+     7.12
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2324",
+  "building": 2324,
+  "address": "126 West 25th Street",
+  "settled": true,
+  "shopHeight": 3.714,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.964,
+   "head": 2.664
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -435.51,
+     -186.25
+    ],
+    "b": [
+     -443.36,
+     -186.25
+    ],
+    "length": 7.85,
+    "pierCentres": [
+     0.4,
+     3.925,
+     7.45
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2791",
+  "building": 2791,
+  "address": "130 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.346,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.596,
+   "head": 3.296
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -443.36,
+     -186.25
+    ],
+    "b": [
+     -458.51,
+     -186.24
+    ],
+    "length": 15.15,
+    "pierCentres": [
+     0.4,
+     5.183,
+     9.967,
+     14.75
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs734",
+  "building": 734,
+  "address": "134 West 25th Street",
+  "settled": true,
+  "shopHeight": 3.737,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.987,
+   "head": 2.688
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -458.51,
+     -186.24
+    ],
+    "b": [
+     -474.03,
+     -186.23
+    ],
+    "length": 15.52,
+    "pierCentres": [
+     0.4,
+     5.307,
+     10.213,
+     15.12
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs955",
+  "building": 955,
+  "address": "138-144 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.289,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.539,
+   "head": 3.239
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -474.03,
+     -186.23
+    ],
+    "b": [
+     -501.27,
+     -186.21
+    ],
+    "length": 27.24,
+    "pierCentres": [
+     0.4,
+     4.807,
+     9.213,
+     13.62,
+     18.027,
+     22.433,
+     26.84
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1341",
+  "building": 1341,
+  "address": "150 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.375,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.625,
+   "head": 3.325
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -501.27,
+     -185.42
+    ],
+    "b": [
+     -518.35,
+     -185.41
+    ],
+    "length": 17.08,
+    "pierCentres": [
+     0.4,
+     4.47,
+     8.54,
+     12.61,
+     16.68
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1209",
+  "building": 1209,
+  "address": "152-156 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.193,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.443,
+   "head": 3.143
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -518.35,
+     -186.2
+    ],
+    "b": [
+     -535.3,
+     -186.19
+    ],
+    "length": 16.95,
+    "pierCentres": [
+     0.4,
+     4.438,
+     8.475,
+     12.513,
+     16.55
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3920",
+  "building": 3920,
+  "address": "164 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.327,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.577,
+   "head": 3.277
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -552.3,
+     -185.41
+    ],
+    "b": [
+     -563.86,
+     -185.4
+    ],
+    "length": 11.56,
+    "pierCentres": [
+     0.4,
+     3.987,
+     7.573,
+     11.16
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1020",
+  "building": 1020,
+  "address": "168 West 25th Street",
+  "settled": true,
+  "shopHeight": 3.909,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.159,
+   "head": 2.859
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -563.87,
+     -186.17
+    ],
+    "b": [
+     -570.07,
+     -186.17
+    ],
+    "length": 6.2,
+    "pierCentres": [
+     0.4,
+     3.1,
+     5.8
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1660",
+  "building": 1660,
+  "address": "420-426 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1243.09,
+     -185.03
+    ],
+    "b": [
+     -1280.93,
+     -185.01
+    ],
+    "length": 37.84,
+    "pierCentres": [
+     0.4,
+     4.516,
+     8.631,
+     12.747,
+     16.862,
+     20.978,
+     25.093,
+     29.209,
+     33.324,
+     37.44
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1280.93,
+     -185.31
+    ],
+    "b": [
+     -1288.67,
+     -185.29
+    ],
+    "length": 7.74,
+    "pierCentres": [
+     0.4,
+     3.87,
+     7.34
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3526",
+  "building": 3526,
+  "address": "West 25th Street",
+  "settled": true,
+  "shopHeight": 4.099,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.349,
+   "head": 3.049
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1288.98,
+     -185
+    ],
+    "b": [
+     -1294.66,
+     -185
+    ],
+    "length": 5.68,
+    "pierCentres": [
+     0.4,
+     2.84,
+     5.28
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3095",
+  "building": 3095,
+  "address": "107-113 West 25th Street",
+  "settled": true,
+  "shopHeight": 3.967,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.217,
+   "head": 2.917
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -399.06,
+     -204.1
+    ],
+    "b": [
+     -375.21,
+     -204.11
+    ],
+    "length": 23.85,
+    "pierCentres": [
+     0.4,
+     5.01,
+     9.62,
+     14.23,
+     18.84,
+     23.45
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -390.91,
+     -236.78
+    ],
+    "b": [
+     -390.89,
+     -231.22
+    ],
+    "length": 5.56,
+    "pierCentres": [
+     0.4,
+     2.78,
+     5.16
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2795",
+  "building": 2795,
+  "address": "115 West 25th Street",
+  "settled": true,
+  "shopHeight": 3.896,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.146,
+   "head": 2.846
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -405.11,
+     -204.09
+    ],
+    "b": [
+     -399.06,
+     -204.1
+    ],
+    "length": 6.05,
+    "pierCentres": [
+     0.4,
+     3.025,
+     5.65
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -401.17,
+     -231.21
+    ],
+    "b": [
+     -401.2,
+     -238.03
+    ],
+    "length": 6.82,
+    "pierCentres": [
+     0.4,
+     3.41,
+     6.42
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2150",
+  "building": 2150,
+  "address": "117 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.111,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.361,
+   "head": 3.061
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -413.02,
+     -204.09
+    ],
+    "b": [
+     -405.11,
+     -204.09
+    ],
+    "length": 7.91,
+    "pierCentres": [
+     0.4,
+     3.955,
+     7.51
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1686",
+  "building": 1686,
+  "address": "119-125 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -443.74,
+     -204.07
+    ],
+    "b": [
+     -413.02,
+     -204.09
+    ],
+    "length": 30.72,
+    "pierCentres": [
+     0.4,
+     4.674,
+     8.949,
+     13.223,
+     17.497,
+     21.771,
+     26.046,
+     30.32
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs468",
+  "building": 468,
+  "address": "127-131 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.394,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.644,
+   "head": 3.344
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -466.29,
+     -204.06
+    ],
+    "b": [
+     -443.74,
+     -204.07
+    ],
+    "length": 22.55,
+    "pierCentres": [
+     0.4,
+     4.75,
+     9.1,
+     13.45,
+     17.8,
+     22.15
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs983",
+  "building": 983,
+  "address": "133-135 West 25th Street",
+  "settled": true,
+  "shopHeight": 3.891,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.141,
+   "head": 2.841
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -481.41,
+     -204.05
+    ],
+    "b": [
+     -466.29,
+     -204.06
+    ],
+    "length": 15.12,
+    "pierCentres": [
+     0.4,
+     5.173,
+     9.947,
+     14.72
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3402",
+  "building": 3402,
+  "address": "West 25th Street",
+  "settled": true,
+  "shopHeight": 4.336,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.586,
+   "head": 3.286
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -501.93,
+     -204.04
+    ],
+    "b": [
+     -481.41,
+     -204.05
+    ],
+    "length": 20.52,
+    "pierCentres": [
+     0.4,
+     4.344,
+     8.288,
+     12.232,
+     16.176,
+     20.12
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2404",
+  "building": 2404,
+  "address": "147-149 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.327,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.577,
+   "head": 3.277
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -512.42,
+     -204.03
+    ],
+    "b": [
+     -501.93,
+     -204.04
+    ],
+    "length": 10.49,
+    "pierCentres": [
+     0.4,
+     5.245,
+     10.09
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1080",
+  "building": 1080,
+  "address": "151-155 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.327,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.577,
+   "head": 3.277
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -530.51,
+     -204.02
+    ],
+    "b": [
+     -512.42,
+     -204.03
+    ],
+    "length": 18.09,
+    "pierCentres": [
+     0.4,
+     4.723,
+     9.045,
+     13.368,
+     17.69
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2697",
+  "building": 2697,
+  "address": "159-163 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.298,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.548,
+   "head": 3.248
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -553.32,
+     -204.01
+    ],
+    "b": [
+     -530.51,
+     -204.02
+    ],
+    "length": 22.81,
+    "pierCentres": [
+     0.4,
+     4.802,
+     9.204,
+     13.606,
+     18.008,
+     22.41
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3430",
+  "building": 3430,
+  "address": "217 West 25th Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -687.99,
+     -203.99
+    ],
+    "b": [
+     -649.66,
+     -204.02
+    ],
+    "length": 38.33,
+    "pierCentres": [
+     0.4,
+     4.57,
+     8.74,
+     12.91,
+     17.08,
+     21.25,
+     25.42,
+     29.59,
+     33.76,
+     37.93
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3176",
+  "building": 3176,
+  "address": "231 West 25th Street",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -757.41,
+     -205.37
+    ],
+    "b": [
+     -726.4,
+     -205.39
+    ],
+    "length": 31.01,
+    "pierCentres": [
+     0.4,
+     4.716,
+     9.031,
+     13.347,
+     17.663,
+     21.979,
+     26.294,
+     30.61
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1043",
+  "building": 1043,
+  "address": "110-112 West 26th Street",
+  "settled": true,
+  "shopHeight": 3.852,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.102,
+   "head": 2.802
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -384.31,
+     -263.95
+    ],
+    "b": [
+     -396.9,
+     -263.95
+    ],
+    "length": 12.59,
+    "pierCentres": [
+     0.4,
+     4.33,
+     8.26,
+     12.19
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1034",
+  "building": 1034,
+  "address": "114-120 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.145,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.395,
+   "head": 3.095
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -396.9,
+     -263.95
+    ],
+    "b": [
+     -423.15,
+     -263.93
+    ],
+    "length": 26.25,
+    "pierCentres": [
+     0.4,
+     4.642,
+     8.883,
+     13.125,
+     17.367,
+     21.608,
+     25.85
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs632",
+  "building": 632,
+  "address": "122-126 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.394,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.644,
+   "head": 3.344
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -423.15,
+     -263.93
+    ],
+    "b": [
+     -443.43,
+     -263.92
+    ],
+    "length": 20.28,
+    "pierCentres": [
+     0.4,
+     4.296,
+     8.192,
+     12.088,
+     15.984,
+     19.88
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2784",
+  "building": 2784,
+  "address": "130 West 26th Street",
+  "settled": true,
+  "shopHeight": 3.721,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.971,
+   "head": 2.671
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -451.68,
+     -263.92
+    ],
+    "b": [
+     -458.87,
+     -263.91
+    ],
+    "length": 7.19,
+    "pierCentres": [
+     0.4,
+     3.595,
+     6.79
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3939",
+  "building": 3939,
+  "address": "132 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.154,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.404,
+   "head": 3.104
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -458.87,
+     -263.91
+    ],
+    "b": [
+     -464.79,
+     -263.91
+    ],
+    "length": 5.92,
+    "pierCentres": [
+     0.4,
+     2.96,
+     5.52
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs11",
+  "building": 11,
+  "address": "134-140 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.423,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.673,
+   "head": 3.373
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -464.79,
+     -263.91
+    ],
+    "b": [
+     -489.54,
+     -263.89
+    ],
+    "length": 24.75,
+    "pierCentres": [
+     0.4,
+     4.392,
+     8.383,
+     12.375,
+     16.367,
+     20.358,
+     24.35
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs668",
+  "building": 668,
+  "address": "142-144 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.336,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.586,
+   "head": 3.286
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -489.54,
+     -263.89
+    ],
+    "b": [
+     -502.61,
+     -263.88
+    ],
+    "length": 13.07,
+    "pierCentres": [
+     0.4,
+     4.49,
+     8.58,
+     12.67
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1250",
+  "building": 1250,
+  "address": "146-150 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.453,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.703,
+   "head": 3.403
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -502.61,
+     -263.88
+    ],
+    "b": [
+     -523.81,
+     -263.87
+    ],
+    "length": 21.2,
+    "pierCentres": [
+     0.4,
+     4.48,
+     8.56,
+     12.64,
+     16.72,
+     20.8
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs594",
+  "building": 594,
+  "address": "West 26th Street",
+  "settled": true,
+  "shopHeight": 4.366,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.616,
+   "head": 3.316
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -688.31,
+     -263.98
+    ],
+    "b": [
+     -711.11,
+     -263.97
+    ],
+    "length": 22.8,
+    "pierCentres": [
+     0.4,
+     4.8,
+     9.2,
+     13.6,
+     18,
+     22.4
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2787",
+  "building": 2787,
+  "address": "West 26th Street",
+  "settled": true,
+  "shopHeight": 4.375,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.625,
+   "head": 3.325
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -711.11,
+     -263.97
+    ],
+    "b": [
+     -738.98,
+     -263.96
+    ],
+    "length": 27.87,
+    "pierCentres": [
+     0.4,
+     4.912,
+     9.423,
+     13.935,
+     18.447,
+     22.958,
+     27.47
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2856",
+  "building": 2856,
+  "address": "236-242 West 26th Street",
+  "settled": true,
+  "shopHeight": 3.963,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.213,
+   "head": 2.913
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -745.47,
+     -263.95
+    ],
+    "b": [
+     -770.9,
+     -263.94
+    ],
+    "length": 25.43,
+    "pierCentres": [
+     0.4,
+     4.505,
+     8.61,
+     12.715,
+     16.82,
+     20.925,
+     25.03
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs303",
+  "building": 303,
+  "address": "West 26th Street",
+  "settled": true,
+  "shopHeight": 4.374,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.624,
+   "head": 3.324
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -796.54,
+     -263.92
+    ],
+    "b": [
+     -801.62,
+     -263.92
+    ],
+    "length": 5.08,
+    "pierCentres": [
+     0.4,
+     4.68
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs302",
+  "building": 302,
+  "address": "West 26th Street",
+  "settled": true,
+  "shopHeight": 4.366,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.616,
+   "head": 3.316
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -801.62,
+     -263.92
+    ],
+    "b": [
+     -809.22,
+     -263.91
+    ],
+    "length": 7.6,
+    "pierCentres": [
+     0.4,
+     3.8,
+     7.2
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2279",
+  "building": 2279,
+  "address": "109-115 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.417,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.667,
+   "head": 3.367
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -397.77,
+     -282.42
+    ],
+    "b": [
+     -382.97,
+     -282.43
+    ],
+    "length": 14.8,
+    "pierCentres": [
+     0.4,
+     5.067,
+     9.733,
+     14.4
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3187",
+  "building": 3187,
+  "address": "117-119 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.381,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.631,
+   "head": 3.331
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -412.33,
+     -282.41
+    ],
+    "b": [
+     -397.77,
+     -282.42
+    ],
+    "length": 14.56,
+    "pierCentres": [
+     0.4,
+     4.987,
+     9.573,
+     14.16
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2572",
+  "building": 2572,
+  "address": "127-133 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.413,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.663,
+   "head": 3.363
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -459.06,
+     -282.38
+    ],
+    "b": [
+     -432.23,
+     -282.4
+    ],
+    "length": 26.83,
+    "pierCentres": [
+     0.4,
+     4.738,
+     9.077,
+     13.415,
+     17.753,
+     22.092,
+     26.43
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1922",
+  "building": 1922,
+  "address": "135-139 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.365,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.615,
+   "head": 3.315
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -474.41,
+     -282.37
+    ],
+    "b": [
+     -459.06,
+     -282.38
+    ],
+    "length": 15.35,
+    "pierCentres": [
+     0.4,
+     5.25,
+     10.1,
+     14.95
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2341",
+  "building": 2341,
+  "address": "147-149 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.303,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.553,
+   "head": 3.253
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -498.9,
+     -282.36
+    ],
+    "b": [
+     -489.34,
+     -282.36
+    ],
+    "length": 9.56,
+    "pierCentres": [
+     0.4,
+     4.78,
+     9.16
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1354",
+  "building": 1354,
+  "address": "151-153 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.384,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.634,
+   "head": 3.334
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -544.34,
+     -282.33
+    ],
+    "b": [
+     -498.9,
+     -282.36
+    ],
+    "length": 45.44,
+    "pierCentres": [
+     0.4,
+     4.864,
+     9.328,
+     13.792,
+     18.256,
+     22.72,
+     27.184,
+     31.648,
+     36.112,
+     40.576,
+     45.04
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1649",
+  "building": 1649,
+  "address": "165 West 26th Street",
+  "settled": true,
+  "shopHeight": 3.977,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.227,
+   "head": 2.927
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -558.08,
+     -282.32
+    ],
+    "b": [
+     -544.34,
+     -282.33
+    ],
+    "length": 13.74,
+    "pierCentres": [
+     0.4,
+     4.713,
+     9.027,
+     13.34
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs431",
+  "building": 431,
+  "address": "229 West 26th Street",
+  "settled": true,
+  "shopHeight": 3.672,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.922,
+   "head": 2.622
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -744.27,
+     -282.45
+    ],
+    "b": [
+     -736.91,
+     -282.46
+    ],
+    "length": 7.36,
+    "pierCentres": [
+     0.4,
+     3.68,
+     6.96
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1450",
+  "building": 1450,
+  "address": "233 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.3,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.55,
+   "head": 3.25
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -767.27,
+     -282.44
+    ],
+    "b": [
+     -752.29,
+     -282.45
+    ],
+    "length": 14.98,
+    "pierCentres": [
+     0.4,
+     5.127,
+     9.853,
+     14.58
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1133",
+  "building": 1133,
+  "address": "241-245 West 26th Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -801.47,
+     -282.42
+    ],
+    "b": [
+     -782.77,
+     -282.43
+    ],
+    "length": 18.7,
+    "pierCentres": [
+     0.4,
+     4.875,
+     9.35,
+     13.825,
+     18.3
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1547",
+  "building": 1547,
+  "address": "247 West 26th Street",
+  "settled": true,
+  "shopHeight": 3.532,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.782,
+   "head": 2.482
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -809.31,
+     -282.41
+    ],
+    "b": [
+     -801.47,
+     -282.42
+    ],
+    "length": 7.84,
+    "pierCentres": [
+     0.4,
+     3.92,
+     7.44
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3134",
+  "building": 3134,
+  "address": "249 West 26th Street",
+  "settled": true,
+  "shopHeight": 3.646,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.896,
+   "head": 2.596
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -816.95,
+     -282.41
+    ],
+    "b": [
+     -809.31,
+     -282.41
+    ],
+    "length": 7.64,
+    "pierCentres": [
+     0.4,
+     3.82,
+     7.24
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2400",
+  "building": 2400,
+  "address": "251 West 26th Street",
+  "settled": true,
+  "shopHeight": 3.668,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.918,
+   "head": 2.619
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -824.77,
+     -282.4
+    ],
+    "b": [
+     -816.95,
+     -282.41
+    ],
+    "length": 7.82,
+    "pierCentres": [
+     0.4,
+     3.91,
+     7.42
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3060",
+  "building": 3060,
+  "address": "104-108 West 27th Street",
+  "settled": true,
+  "shopHeight": 4.336,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.586,
+   "head": 3.286
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -375.41,
+     -342.73
+    ],
+    "b": [
+     -393.44,
+     -342.72
+    ],
+    "length": 18.03,
+    "pierCentres": [
+     0.4,
+     4.708,
+     9.015,
+     13.323,
+     17.63
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1833",
+  "building": 1833,
+  "address": "112 West 27th Street",
+  "settled": true,
+  "shopHeight": 3.902,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.152,
+   "head": 2.852
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -393.44,
+     -342.72
+    ],
+    "b": [
+     -405.85,
+     -342.71
+    ],
+    "length": 12.41,
+    "pierCentres": [
+     0.4,
+     4.27,
+     8.14,
+     12.01
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs880",
+  "building": 880,
+  "address": "114-116 West 27th Street",
+  "settled": true,
+  "shopHeight": 4.327,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.577,
+   "head": 3.277
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -406.1,
+     -342.71
+    ],
+    "b": [
+     -419,
+     -342.71
+    ],
+    "length": 12.9,
+    "pierCentres": [
+     0.4,
+     4.433,
+     8.467,
+     12.5
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1670",
+  "building": 1670,
+  "address": "118-120 West 27th Street",
+  "settled": true,
+  "shopHeight": 4.279,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.529,
+   "head": 3.229
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -419,
+     -342.71
+    ],
+    "b": [
+     -430.7,
+     -342.7
+    ],
+    "length": 11.7,
+    "pierCentres": [
+     0.4,
+     4.033,
+     7.667,
+     11.3
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs727",
+  "building": 727,
+  "address": "122-130 West 27th Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -430.7,
+     -342.7
+    ],
+    "b": [
+     -460.53,
+     -342.68
+    ],
+    "length": 29.83,
+    "pierCentres": [
+     0.4,
+     4.547,
+     8.694,
+     12.841,
+     16.989,
+     21.136,
+     25.283,
+     29.43
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1889",
+  "building": 1889,
+  "address": "144-152 West 27th Street",
+  "settled": true,
+  "shopHeight": 4.384,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.634,
+   "head": 3.334
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -497.29,
+     -342.66
+    ],
+    "b": [
+     -517.59,
+     -342.65
+    ],
+    "length": 20.3,
+    "pierCentres": [
+     0.4,
+     4.3,
+     8.2,
+     12.1,
+     16,
+     19.9
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1927",
+  "building": 1927,
+  "address": "154-156 West 27th Street",
+  "settled": true,
+  "shopHeight": 3.869,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.119,
+   "head": 2.819
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -517.59,
+     -342.65
+    ],
+    "b": [
+     -531.44,
+     -342.64
+    ],
+    "length": 13.85,
+    "pierCentres": [
+     0.4,
+     4.75,
+     9.1,
+     13.45
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1142",
+  "building": 1142,
+  "address": "158-164 West 27th Street",
+  "settled": true,
+  "shopHeight": 4.471,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.721,
+   "head": 3.421
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -531.44,
+     -342.64
+    ],
+    "b": [
+     -557.87,
+     -342.62
+    ],
+    "length": 26.43,
+    "pierCentres": [
+     0.4,
+     4.672,
+     8.943,
+     13.215,
+     17.487,
+     21.758,
+     26.03
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs295",
+  "building": 295,
+  "address": "166 West 27th Street",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -557.87,
+     -342.62
+    ],
+    "b": [
+     -567.68,
+     -342.62
+    ],
+    "length": 9.81,
+    "pierCentres": [
+     0.4,
+     4.905,
+     9.41
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3991",
+  "building": 3991,
+  "address": "210 West 27th Street (Fashion Institute of Technology)",
+  "settled": true,
+  "shopHeight": 3.859,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.109,
+   "head": 2.809
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -659.9,
+     -335.88
+    ],
+    "b": [
+     -676.18,
+     -335.87
+    ],
+    "length": 16.28,
+    "pierCentres": [
+     0.4,
+     4.27,
+     8.14,
+     12.01,
+     15.88
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2138",
+  "building": 2138,
+  "address": "220 West 27th Street (Fashion Institute of Technology)",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -676.18,
+     -335.87
+    ],
+    "b": [
+     -720.26,
+     -335.84
+    ],
+    "length": 44.08,
+    "pierCentres": [
+     0.4,
+     4.728,
+     9.056,
+     13.384,
+     17.712,
+     22.04,
+     26.368,
+     30.696,
+     35.024,
+     39.352,
+     43.68
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1681",
+  "building": 1681,
+  "address": "230-232 West 27th Street (Fashion Institute of Technology)",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -720.26,
+     -333.92
+    ],
+    "b": [
+     -724,
+     -333.91
+    ],
+    "length": 3.74,
+    "pierCentres": [
+     0.4,
+     3.34
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -724.01,
+     -335.38
+    ],
+    "b": [
+     -727.84,
+     -335.38
+    ],
+    "length": 3.83,
+    "pierCentres": [
+     0.4,
+     3.43
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -727.84,
+     -333.91
+    ],
+    "b": [
+     -731.25,
+     -333.91
+    ],
+    "length": 3.41,
+    "pierCentres": [
+     0.4,
+     3.01
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -731.26,
+     -335.38
+    ],
+    "b": [
+     -738.7,
+     -335.37
+    ],
+    "length": 7.44,
+    "pierCentres": [
+     0.4,
+     3.72,
+     7.04
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -738.69,
+     -333.9
+    ],
+    "b": [
+     -742.26,
+     -333.9
+    ],
+    "length": 3.57,
+    "pierCentres": [
+     0.4,
+     3.17
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -742.26,
+     -335.37
+    ],
+    "b": [
+     -749.57,
+     -335.36
+    ],
+    "length": 7.31,
+    "pierCentres": [
+     0.4,
+     3.655,
+     6.91
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -749.57,
+     -333.9
+    ],
+    "b": [
+     -752.98,
+     -333.89
+    ],
+    "length": 3.41,
+    "pierCentres": [
+     0.4,
+     3.01
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -752.98,
+     -335.36
+    ],
+    "b": [
+     -756.84,
+     -335.36
+    ],
+    "length": 3.86,
+    "pierCentres": [
+     0.4,
+     3.46
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -756.83,
+     -333.89
+    ],
+    "b": [
+     -760.51,
+     -333.89
+    ],
+    "length": 3.68,
+    "pierCentres": [
+     0.4,
+     3.28
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs852",
+  "building": 852,
+  "address": "236-240 West 27th Street",
+  "settled": true,
+  "shopHeight": 4.443,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.693,
+   "head": 3.393
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -768.78,
+     -342.47
+    ],
+    "b": [
+     -790.49,
+     -342.46
+    ],
+    "length": 21.71,
+    "pierCentres": [
+     0.4,
+     4.582,
+     8.764,
+     12.946,
+     17.128,
+     21.31
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs940",
+  "building": 940,
+  "address": "242 West 27th Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -790.49,
+     -342.46
+    ],
+    "b": [
+     -798.28,
+     -342.45
+    ],
+    "length": 7.79,
+    "pierCentres": [
+     0.4,
+     3.895,
+     7.39
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2966",
+  "building": 2966,
+  "address": "254-258 West 27th Street",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -829.11,
+     -342.43
+    ],
+    "b": [
+     -844.59,
+     -342.42
+    ],
+    "length": 15.48,
+    "pierCentres": [
+     0.4,
+     5.293,
+     10.187,
+     15.08
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1241",
+  "building": 1241,
+  "address": "301 West 29th Street",
+  "settled": true,
+  "shopHeight": 4.011,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.261,
+   "head": 2.961
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -920.53,
+     -517.51
+    ],
+    "b": [
+     -911.75,
+     -517.52
+    ],
+    "length": 8.78,
+    "pierCentres": [
+     0.4,
+     4.39,
+     8.38
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1908",
+  "building": 1908,
+  "address": "321 West 29th Street",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -989.52,
+     -518.09
+    ],
+    "b": [
+     -982.52,
+     -518.09
+    ],
+    "length": 7,
+    "pierCentres": [
+     0.4,
+     3.5,
+     6.6
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1378",
+  "building": 1378,
+  "address": "321 West 29th Street",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -995.62,
+     -518.08
+    ],
+    "b": [
+     -989.52,
+     -518.09
+    ],
+    "length": 6.1,
+    "pierCentres": [
+     0.4,
+     3.05,
+     5.7
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs472",
+  "building": 472,
+  "address": "308-312 West 30th Street",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -935.78,
+     -578.13
+    ],
+    "b": [
+     -955.52,
+     -578.12
+    ],
+    "length": 19.74,
+    "pierCentres": [
+     0.4,
+     5.135,
+     9.87,
+     14.605,
+     19.34
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2516",
+  "building": 2516,
+  "address": "314 West 30th Street",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -955.52,
+     -576.78
+    ],
+    "b": [
+     -989.05,
+     -576.71
+    ],
+    "length": 33.53,
+    "pierCentres": [
+     0.4,
+     4.491,
+     8.583,
+     12.674,
+     16.765,
+     20.856,
+     24.948,
+     29.039,
+     33.13
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1755",
+  "building": 1755,
+  "address": "755 Avenue of the Americas",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -362.63,
+     -209.63
+    ],
+    "b": [
+     -362.61,
+     -203.22
+    ],
+    "length": 6.41,
+    "pierCentres": [
+     0.4,
+     3.205,
+     6.01
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -362.61,
+     -203.22
+    ],
+    "b": [
+     -343.85,
+     -203.23
+    ],
+    "length": 18.76,
+    "pierCentres": [
+     0.4,
+     4.89,
+     9.38,
+     13.87,
+     18.36
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2489",
+  "building": 2489,
+  "address": "761 Avenue of the Americas",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -363,
+     -227.49
+    ],
+    "b": [
+     -362.97,
+     -222.01
+    ],
+    "length": 5.48,
+    "pierCentres": [
+     0.4,
+     2.74,
+     5.08
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2544",
+  "building": 2544,
+  "address": "763 Avenue of the Americas",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -363.02,
+     -233.73
+    ],
+    "b": [
+     -363,
+     -227.49
+    ],
+    "length": 6.24,
+    "pierCentres": [
+     0.4,
+     3.12,
+     5.84
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3327",
+  "building": 3327,
+  "address": "675-691 Sixth Avenue",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -370.53,
+     122.19
+    ],
+    "b": [
+     -343.69,
+     122.24
+    ],
+    "length": 26.84,
+    "pierCentres": [
+     0.4,
+     4.74,
+     9.08,
+     13.42,
+     17.76,
+     22.1,
+     26.44
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -343.78,
+     63.11
+    ],
+    "b": [
+     -404.12,
+     63
+    ],
+    "length": 60.34,
+    "pierCentres": [
+     0.4,
+     4.653,
+     8.906,
+     13.159,
+     17.411,
+     21.664,
+     25.917,
+     30.17,
+     34.423,
+     38.676,
+     42.929,
+     47.182,
+     51.434,
+     55.687,
+     59.94
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -404.12,
+     63
+    ],
+    "b": [
+     -404.03,
+     122.13
+    ],
+    "length": 59.13,
+    "pierCentres": [
+     0.4,
+     4.566,
+     8.733,
+     12.899,
+     17.066,
+     21.232,
+     25.399,
+     29.565,
+     33.731,
+     37.898,
+     42.064,
+     46.231,
+     50.397,
+     54.564,
+     58.73
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -404.03,
+     122.13
+    ],
+    "b": [
+     -370.53,
+     122.19
+    ],
+    "length": 33.5,
+    "pierCentres": [
+     0.4,
+     4.488,
+     8.575,
+     12.663,
+     16.75,
+     20.838,
+     24.925,
+     29.013,
+     33.1
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2954",
+  "building": 2954,
+  "address": "775 Avenue of the Americas",
+  "settled": true,
+  "shopHeight": 4.36,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.61,
+   "head": 3.31
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -374.77,
+     -289.96
+    ],
+    "b": [
+     -374.74,
+     -282.43
+    ],
+    "length": 7.53,
+    "pierCentres": [
+     0.4,
+     3.765,
+     7.13
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -374.74,
+     -282.43
+    ],
+    "b": [
+     -343.92,
+     -282.45
+    ],
+    "length": 30.82,
+    "pierCentres": [
+     0.4,
+     4.689,
+     8.977,
+     13.266,
+     17.554,
+     21.843,
+     26.131,
+     30.42
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs469",
+  "building": 469,
+  "address": "Sixth Avenue at West 23",
+  "settled": true,
+  "shopHeight": 4.404,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.654,
+   "head": 3.354
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -411.9,
+     15.28
+    ],
+    "b": [
+     -411.91,
+     13.66
+    ],
+    "length": 1.62,
+    "pierCentres": [
+     0.2,
+     1.42
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -411.91,
+     13.66
+    ],
+    "b": [
+     -411.92,
+     9.92
+    ],
+    "length": 3.74,
+    "pierCentres": [
+     0.4,
+     3.34
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -411.92,
+     9.92
+    ],
+    "b": [
+     -411.93,
+     6.56
+    ],
+    "length": 3.36,
+    "pierCentres": [
+     0.4,
+     2.96
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -411.93,
+     6.56
+    ],
+    "b": [
+     -411.95,
+     1.81
+    ],
+    "length": 4.75,
+    "pierCentres": [
+     0.4,
+     4.35
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -411.95,
+     1.81
+    ],
+    "b": [
+     -411.96,
+     -0.24
+    ],
+    "length": 2.05,
+    "pierCentres": [
+     0.2,
+     1.85
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -411.96,
+     -0.24
+    ],
+    "b": [
+     -412.02,
+     -16.03
+    ],
+    "length": 15.79,
+    "pierCentres": [
+     0.4,
+     5.397,
+     10.393,
+     15.39
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -412.02,
+     -16.03
+    ],
+    "b": [
+     -427.42,
+     -16.02
+    ],
+    "length": 15.4,
+    "pierCentres": [
+     0.4,
+     5.267,
+     10.133,
+     15
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs5547",
+  "building": 5547,
+  "address": "Sixth Avenue at West 23",
+  "settled": true,
+  "shopHeight": 3.714,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.964,
+   "head": 2.664
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -413.79,
+     -50.59
+    ],
+    "b": [
+     -413.96,
+     -88.19
+    ],
+    "length": 37.6,
+    "pierCentres": [
+     0.4,
+     4.489,
+     8.578,
+     12.667,
+     16.756,
+     20.845,
+     24.934,
+     29.023,
+     33.111,
+     37.2
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs324",
+  "building": 324,
+  "address": "Sixth Avenue at West 22",
+  "settled": true,
+  "shopHeight": 4.329,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.579,
+   "head": 3.279
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -406.52,
+     44.24
+    ],
+    "b": [
+     -406.63,
+     16
+    ],
+    "length": 28.24,
+    "pierCentres": [
+     0.4,
+     4.973,
+     9.547,
+     14.12,
+     18.693,
+     23.267,
+     27.84
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -418.49,
+     44.25
+    ],
+    "b": [
+     -407.4,
+     44.24
+    ],
+    "length": 11.09,
+    "pierCentres": [
+     0.4,
+     5.545,
+     10.69
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -407.4,
+     44.24
+    ],
+    "b": [
+     -406.52,
+     44.24
+    ],
+    "length": 0.88,
+    "pierCentres": [
+     0.2,
+     0.68
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1233",
+  "building": 1233,
+  "address": "229-233 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 4.062,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.312,
+   "head": 3.012
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -557.21,
+     -106.58
+    ],
+    "b": [
+     -587.57,
+     -106.56
+    ],
+    "length": 30.36,
+    "pierCentres": [
+     0.4,
+     4.623,
+     8.846,
+     13.069,
+     17.291,
+     21.514,
+     25.737,
+     29.96
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -587.57,
+     -106.56
+    ],
+    "b": [
+     -587.48,
+     -83.78
+    ],
+    "length": 22.78,
+    "pierCentres": [
+     0.4,
+     4.796,
+     9.192,
+     13.588,
+     17.984,
+     22.38
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2986",
+  "building": 2986,
+  "address": "Seventh Avenue at West 20",
+  "settled": true,
+  "shopHeight": 4.105,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.355,
+   "head": 3.055
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.29,
+     215.98
+    ],
+    "b": [
+     -586.21,
+     238.59
+    ],
+    "length": 22.61,
+    "pierCentres": [
+     0.4,
+     4.762,
+     9.124,
+     13.486,
+     17.848,
+     22.21
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -544.03,
+     215.79
+    ],
+    "b": [
+     -585.14,
+     215.81
+    ],
+    "length": 41.11,
+    "pierCentres": [
+     0.4,
+     4.879,
+     9.358,
+     13.837,
+     18.316,
+     22.794,
+     27.273,
+     31.752,
+     36.231,
+     40.71
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -585.14,
+     215.81
+    ],
+    "b": [
+     -586.29,
+     215.81
+    ],
+    "length": 1.15,
+    "pierCentres": [
+     0.2,
+     0.95
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1419",
+  "building": 1419,
+  "address": "171-177 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.69,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.94,
+   "head": 2.64
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.35,
+     169.24
+    ],
+    "b": [
+     -586.24,
+     197.03
+    ],
+    "length": 27.79,
+    "pierCentres": [
+     0.4,
+     4.898,
+     9.397,
+     13.895,
+     18.393,
+     22.892,
+     27.39
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -586.24,
+     197.03
+    ],
+    "b": [
+     -572.09,
+     197.02
+    ],
+    "length": 14.15,
+    "pierCentres": [
+     0.4,
+     4.85,
+     9.3,
+     13.75
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -566.1,
+     197.01
+    ],
+    "b": [
+     -550.99,
+     197
+    ],
+    "length": 15.11,
+    "pierCentres": [
+     0.4,
+     5.17,
+     9.94,
+     14.71
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs258",
+  "building": 258,
+  "address": "Seventh Avenue at West 21",
+  "settled": true,
+  "shopHeight": 4.092,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.342,
+   "head": 3.042
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.4,
+     155.25
+    ],
+    "b": [
+     -586.35,
+     169.24
+    ],
+    "length": 13.99,
+    "pierCentres": [
+     0.4,
+     4.797,
+     9.193,
+     13.59
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -554.08,
+     141.48
+    ],
+    "b": [
+     -556.69,
+     141.48
+    ],
+    "length": 2.61,
+    "pierCentres": [
+     0.2,
+     2.41
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -556.69,
+     141.48
+    ],
+    "b": [
+     -561.02,
+     141.49
+    ],
+    "length": 4.33,
+    "pierCentres": [
+     0.4,
+     3.93
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2942",
+  "building": 2942,
+  "address": "183-185 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 4.399,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.649,
+   "head": 3.349
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.46,
+     141.5
+    ],
+    "b": [
+     -586.4,
+     155.25
+    ],
+    "length": 13.75,
+    "pierCentres": [
+     0.4,
+     4.717,
+     9.033,
+     13.35
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -561.02,
+     141.49
+    ],
+    "b": [
+     -586.46,
+     141.5
+    ],
+    "length": 25.44,
+    "pierCentres": [
+     0.4,
+     4.507,
+     8.613,
+     12.72,
+     16.827,
+     20.933,
+     25.04
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2386",
+  "building": 2386,
+  "address": "191-199 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.921,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.171,
+   "head": 2.872
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.84,
+     85.21
+    ],
+    "b": [
+     -586.82,
+     97.27
+    ],
+    "length": 12.06,
+    "pierCentres": [
+     0.4,
+     4.153,
+     7.907,
+     11.66
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2732",
+  "building": 2732,
+  "address": "213 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.783,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.033,
+   "head": 2.733
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -586.96,
+     28.89
+    ],
+    "b": [
+     -586.94,
+     34.39
+    ],
+    "length": 5.5,
+    "pierCentres": [
+     0.4,
+     2.75,
+     5.1
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs5247",
+  "building": 5247,
+  "address": "Seventh Avenue at West 23",
+  "settled": true,
+  "shopHeight": 3.709,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.959,
+   "head": 2.659
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -587.14,
+     -15.92
+    ],
+    "b": [
+     -586.96,
+     28.89
+    ],
+    "length": 44.81,
+    "pierCentres": [
+     0.4,
+     4.801,
+     9.202,
+     13.603,
+     18.004,
+     22.405,
+     26.806,
+     31.207,
+     35.608,
+     40.009,
+     44.41
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -533.61,
+     -15.96
+    ],
+    "b": [
+     -547.77,
+     -15.95
+    ],
+    "length": 14.16,
+    "pierCentres": [
+     0.4,
+     4.853,
+     9.307,
+     13.76
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -547.77,
+     -15.95
+    ],
+    "b": [
+     -587.14,
+     -15.92
+    ],
+    "length": 39.37,
+    "pierCentres": [
+     0.4,
+     4.686,
+     8.971,
+     13.257,
+     17.542,
+     21.828,
+     26.113,
+     30.399,
+     34.684,
+     38.97
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -568.74,
+     44.34
+    ],
+    "b": [
+     -557.73,
+     44.33
+    ],
+    "length": 11.01,
+    "pierCentres": [
+     0.4,
+     5.505,
+     10.61
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -543.06,
+     44.32
+    ],
+    "b": [
+     -529.86,
+     44.32
+    ],
+    "length": 13.2,
+    "pierCentres": [
+     0.4,
+     4.533,
+     8.667,
+     12.8
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1234",
+  "building": 1234,
+  "address": "Seventh Avenue at West 23",
+  "settled": true,
+  "shopHeight": 4.361,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.611,
+   "head": 3.311
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -587.43,
+     -68.58
+    ],
+    "b": [
+     -587.39,
+     -59.67
+    ],
+    "length": 8.91,
+    "pierCentres": [
+     0.4,
+     4.455,
+     8.51
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs4298",
+  "building": 4298,
+  "address": "Seventh Avenue at West 20",
+  "settled": true,
+  "shopHeight": 4.384,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.634,
+   "head": 3.334
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -616.25,
+     244.27
+    ],
+    "b": [
+     -616.4,
+     216.45
+    ],
+    "length": 27.82,
+    "pierCentres": [
+     0.4,
+     4.903,
+     9.407,
+     13.91,
+     18.414,
+     22.917,
+     27.42
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -616.4,
+     216.45
+    ],
+    "b": [
+     -652.67,
+     216.53
+    ],
+    "length": 36.27,
+    "pierCentres": [
+     0.4,
+     4.834,
+     9.268,
+     13.701,
+     18.135,
+     22.569,
+     27.003,
+     31.436,
+     35.87
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs5361",
+  "building": 5361,
+  "address": "188-194 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -616.85,
+     123.29
+    ],
+    "b": [
+     -616.94,
+     101.05
+    ],
+    "length": 22.24,
+    "pierCentres": [
+     0.4,
+     4.688,
+     8.976,
+     13.264,
+     17.552,
+     21.84
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1882",
+  "building": 1882,
+  "address": "172 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -617.05,
+     190.48
+    ],
+    "b": [
+     -617.11,
+     183.59
+    ],
+    "length": 6.89,
+    "pierCentres": [
+     0.4,
+     3.445,
+     6.49
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2194",
+  "building": 2194,
+  "address": "174 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -617.11,
+     183.59
+    ],
+    "b": [
+     -617.16,
+     176.66
+    ],
+    "length": 6.93,
+    "pierCentres": [
+     0.4,
+     3.465,
+     6.53
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3143",
+  "building": 3143,
+  "address": "176 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -617.16,
+     176.66
+    ],
+    "b": [
+     -617.22,
+     169.33
+    ],
+    "length": 7.33,
+    "pierCentres": [
+     0.4,
+     3.665,
+     6.93
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3077",
+  "building": 3077,
+  "address": "Seventh Avenue at West 21",
+  "settled": true,
+  "shopHeight": 4.092,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.342,
+   "head": 3.042
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -617.22,
+     169.33
+    ],
+    "b": [
+     -617.27,
+     162.59
+    ],
+    "length": 6.74,
+    "pierCentres": [
+     0.4,
+     3.37,
+     6.34
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs170",
+  "building": 170,
+  "address": "180-182 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.608,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.858,
+   "head": 2.558
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -617.27,
+     162.59
+    ],
+    "b": [
+     -617.38,
+     148.94
+    ],
+    "length": 13.65,
+    "pierCentres": [
+     0.4,
+     4.683,
+     8.967,
+     13.25
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs90",
+  "building": 90,
+  "address": "184 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.608,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.858,
+   "head": 2.558
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -617.44,
+     141.35
+    ],
+    "b": [
+     -639.22,
+     141.45
+    ],
+    "length": 21.78,
+    "pierCentres": [
+     0.4,
+     4.596,
+     8.792,
+     12.988,
+     17.184,
+     21.38
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -617.38,
+     148.94
+    ],
+    "b": [
+     -617.44,
+     141.35
+    ],
+    "length": 7.59,
+    "pierCentres": [
+     0.4,
+     3.795,
+     7.19
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2969",
+  "building": 2969,
+  "address": "214-216 Seventh Avenue",
+  "settled": true,
+  "shopHeight": 3.594,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.844,
+   "head": 2.544
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -617.85,
+     21.66
+    ],
+    "b": [
+     -617.88,
+     13.61
+    ],
+    "length": 8.05,
+    "pierCentres": [
+     0.4,
+     4.025,
+     7.65
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1780",
+  "building": 1780,
+  "address": "232 Seventh Avenue (now part of 232 Seventh Avenue)",
+  "settled": true,
+  "shopHeight": 4.065,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.315,
+   "head": 3.015
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -618.14,
+     -73.61
+    ],
+    "b": [
+     -618.22,
+     -91.95
+    ],
+    "length": 18.34,
+    "pierCentres": [
+     0.4,
+     4.785,
+     9.17,
+     13.555,
+     17.94
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2225",
+  "building": 2225,
+  "address": "234 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 4.068,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.318,
+   "head": 3.018
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -838.64,
+     62.71
+    ],
+    "b": [
+     -861.12,
+     62.73
+    ],
+    "length": 22.48,
+    "pierCentres": [
+     0.4,
+     4.736,
+     9.072,
+     13.408,
+     17.744,
+     22.08
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -861.12,
+     62.73
+    ],
+    "b": [
+     -861.09,
+     69.98
+    ],
+    "length": 7.25,
+    "pierCentres": [
+     0.4,
+     3.625,
+     6.85
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs633",
+  "building": 633,
+  "address": "338 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -851.79,
+     -342.42
+    ],
+    "b": [
+     -862.65,
+     -342.41
+    ],
+    "length": 10.86,
+    "pierCentres": [
+     0.4,
+     5.43,
+     10.46
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -862.65,
+     -342.41
+    ],
+    "b": [
+     -862.61,
+     -330.61
+    ],
+    "length": 11.8,
+    "pierCentres": [
+     0.4,
+     4.067,
+     7.733,
+     11.4
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -844.59,
+     -342.42
+    ],
+    "b": [
+     -851.79,
+     -342.42
+    ],
+    "length": 7.2,
+    "pierCentres": [
+     0.4,
+     3.6,
+     6.8
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2615",
+  "building": 2615,
+  "address": "198 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 4.082,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.332,
+   "head": 3.032
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -860.63,
+     189.9
+    ],
+    "b": [
+     -860.57,
+     197.46
+    ],
+    "length": 7.56,
+    "pierCentres": [
+     0.4,
+     3.78,
+     7.16
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -860.57,
+     197.46
+    ],
+    "b": [
+     -837.91,
+     197.36
+    ],
+    "length": 22.66,
+    "pierCentres": [
+     0.4,
+     4.772,
+     9.144,
+     13.516,
+     17.888,
+     22.26
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs899",
+  "building": 899,
+  "address": "200 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 4.082,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.332,
+   "head": 3.032
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -860.68,
+     184.1
+    ],
+    "b": [
+     -860.63,
+     189.9
+    ],
+    "length": 5.8,
+    "pierCentres": [
+     0.4,
+     2.9,
+     5.4
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1558",
+  "building": 1558,
+  "address": "202 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.967,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.217,
+   "head": 2.917
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -860.72,
+     177.84
+    ],
+    "b": [
+     -860.68,
+     184.1
+    ],
+    "length": 6.26,
+    "pierCentres": [
+     0.4,
+     3.13,
+     5.86
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1526",
+  "building": 1526,
+  "address": "204 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 4.082,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.332,
+   "head": 3.032
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -860.77,
+     172.06
+    ],
+    "b": [
+     -860.72,
+     177.84
+    ],
+    "length": 5.78,
+    "pierCentres": [
+     0.4,
+     2.89,
+     5.38
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1132",
+  "building": 1132,
+  "address": "Eighth Avenue at West 21",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -860.95,
+     149.08
+    ],
+    "b": [
+     -860.83,
+     164.06
+    ],
+    "length": 14.98,
+    "pierCentres": [
+     0.4,
+     5.127,
+     9.854,
+     14.58
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1478",
+  "building": 1478,
+  "address": "Eighth Avenue at West 20",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -860.95,
+     215.72
+    ],
+    "b": [
+     -860.91,
+     223.54
+    ],
+    "length": 7.82,
+    "pierCentres": [
+     0.4,
+     3.91,
+     7.42
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -843.96,
+     215.68
+    ],
+    "b": [
+     -860.95,
+     215.72
+    ],
+    "length": 16.99,
+    "pierCentres": [
+     0.4,
+     4.448,
+     8.495,
+     12.543,
+     16.59
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1021",
+  "building": 1021,
+  "address": "212 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.737,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.987,
+   "head": 2.688
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -861.01,
+     141.32
+    ],
+    "b": [
+     -860.95,
+     149.08
+    ],
+    "length": 7.76,
+    "pierCentres": [
+     0.4,
+     3.88,
+     7.36
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -849.69,
+     141.27
+    ],
+    "b": [
+     -861.01,
+     141.32
+    ],
+    "length": 11.32,
+    "pierCentres": [
+     0.4,
+     5.66,
+     10.92
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2232",
+  "building": 2232,
+  "address": "228-230 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.824,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.074,
+   "head": 2.774
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -861.06,
+     77.23
+    ],
+    "b": [
+     -861.02,
+     89.62
+    ],
+    "length": 12.39,
+    "pierCentres": [
+     0.4,
+     4.263,
+     8.127,
+     11.99
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs743",
+  "building": 743,
+  "address": "232 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.867,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.117,
+   "head": 2.817
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -861.09,
+     69.98
+    ],
+    "b": [
+     -861.06,
+     77.23
+    ],
+    "length": 7.25,
+    "pierCentres": [
+     0.4,
+     3.625,
+     6.85
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2243",
+  "building": 2243,
+  "address": "216 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.939,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.189,
+   "head": 2.889
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -861.54,
+     101.7
+    ],
+    "b": [
+     -861.46,
+     123.49
+    ],
+    "length": 21.79,
+    "pierCentres": [
+     0.4,
+     4.598,
+     8.796,
+     12.994,
+     17.192,
+     21.39
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2778",
+  "building": 2778,
+  "address": "224-226 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.862,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.112,
+   "head": 2.812
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -861.59,
+     89.62
+    ],
+    "b": [
+     -861.54,
+     101.7
+    ],
+    "length": 12.08,
+    "pierCentres": [
+     0.4,
+     4.16,
+     7.92,
+     11.68
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2531",
+  "building": 2531,
+  "address": "322-326 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 4.313,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.563,
+   "head": 3.263
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -862.5,
+     -303.92
+    ],
+    "b": [
+     -862.42,
+     -282.38
+    ],
+    "length": 21.54,
+    "pierCentres": [
+     0.4,
+     4.548,
+     8.696,
+     12.844,
+     16.992,
+     21.14
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -862.42,
+     -282.38
+    ],
+    "b": [
+     -824.77,
+     -282.4
+    ],
+    "length": 37.65,
+    "pierCentres": [
+     0.4,
+     4.494,
+     8.589,
+     12.683,
+     16.778,
+     20.872,
+     24.967,
+     29.061,
+     33.156,
+     37.25
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs814",
+  "building": 814,
+  "address": "Eighth Avenue at West 26",
+  "settled": true,
+  "shopHeight": 3.852,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.102,
+   "head": 2.802
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -862.53,
+     -310.9
+    ],
+    "b": [
+     -862.5,
+     -303.92
+    ],
+    "length": 6.98,
+    "pierCentres": [
+     0.4,
+     3.49,
+     6.58
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1099",
+  "building": 1099,
+  "address": "328-334 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 4.082,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.332,
+   "head": 3.032
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -862.61,
+     -330.61
+    ],
+    "b": [
+     -862.53,
+     -310.9
+    ],
+    "length": 19.71,
+    "pierCentres": [
+     0.4,
+     5.128,
+     9.855,
+     14.583,
+     19.31
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2078",
+  "building": 2078,
+  "address": "Eighth Avenue at West 20",
+  "settled": true,
+  "shopHeight": 4.013,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.263,
+   "head": 2.963
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -891.13,
+     240.35
+    ],
+    "b": [
+     -891.34,
+     216.27
+    ],
+    "length": 24.08,
+    "pierCentres": [
+     0.4,
+     5.056,
+     9.712,
+     14.369,
+     19.025,
+     23.681
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -891.34,
+     216.27
+    ],
+    "b": [
+     -906.51,
+     216.36
+    ],
+    "length": 15.17,
+    "pierCentres": [
+     0.4,
+     5.19,
+     9.98,
+     14.77
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs941",
+  "building": 941,
+  "address": "201 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.967,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.217,
+   "head": 2.917
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -891.21,
+     185.75
+    ],
+    "b": [
+     -891.23,
+     180.36
+    ],
+    "length": 5.39,
+    "pierCentres": [
+     0.4,
+     4.99
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2936",
+  "building": 2936,
+  "address": "203 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 4.006,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.256,
+   "head": 2.956
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -891.23,
+     180.36
+    ],
+    "b": [
+     -891.25,
+     172.79
+    ],
+    "length": 7.57,
+    "pierCentres": [
+     0.4,
+     3.785,
+     7.17
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2843",
+  "building": 2843,
+  "address": "205 8 Avenue",
+  "settled": true,
+  "shopHeight": 4.174,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.424,
+   "head": 3.124
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -891.25,
+     172.79
+    ],
+    "b": [
+     -891.28,
+     165.04
+    ],
+    "length": 7.75,
+    "pierCentres": [
+     0.4,
+     3.875,
+     7.35
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1437",
+  "building": 1437,
+  "address": "207 8 Avenue",
+  "settled": true,
+  "shopHeight": 4.059,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.309,
+   "head": 3.01
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -891.28,
+     165.04
+    ],
+    "b": [
+     -891.31,
+     157.47
+    ],
+    "length": 7.57,
+    "pierCentres": [
+     0.4,
+     3.785,
+     7.17
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs59",
+  "building": 59,
+  "address": "209 8 Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -891.36,
+     141.53
+    ],
+    "b": [
+     -918.51,
+     141.53
+    ],
+    "length": 27.15,
+    "pierCentres": [
+     0.4,
+     4.792,
+     9.183,
+     13.575,
+     17.967,
+     22.358,
+     26.75
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -891.31,
+     157.47
+    ],
+    "b": [
+     -891.36,
+     141.53
+    ],
+    "length": 15.94,
+    "pierCentres": [
+     0.4,
+     4.185,
+     7.97,
+     11.755,
+     15.54
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2027",
+  "building": 2027,
+  "address": "231 8 Avenue",
+  "settled": true,
+  "shopHeight": 4.514,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.764,
+   "head": 3.464
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -891.53,
+     80.34
+    ],
+    "b": [
+     -891.45,
+     62.94
+    ],
+    "length": 17.4,
+    "pierCentres": [
+     0.4,
+     4.55,
+     8.7,
+     12.85,
+     17
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -891.62,
+     62.94
+    ],
+    "b": [
+     -899.24,
+     62.88
+    ],
+    "length": 7.62,
+    "pierCentres": [
+     0.4,
+     3.81,
+     7.22
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -901.84,
+     62.86
+    ],
+    "b": [
+     -909.69,
+     62.79
+    ],
+    "length": 7.85,
+    "pierCentres": [
+     0.4,
+     3.925,
+     7.45
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -912.31,
+     62.77
+    ],
+    "b": [
+     -920.47,
+     62.71
+    ],
+    "length": 8.16,
+    "pierCentres": [
+     0.4,
+     4.08,
+     7.76
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1837",
+  "building": 1837,
+  "address": "223 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -891.79,
+     102.92
+    ],
+    "b": [
+     -891.78,
+     99.88
+    ],
+    "length": 3.04,
+    "pierCentres": [
+     0.4,
+     2.64
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -892.8,
+     99.87
+    ],
+    "b": [
+     -892.78,
+     94.71
+    ],
+    "length": 5.16,
+    "pierCentres": [
+     0.4,
+     4.76
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -891.76,
+     94.72
+    ],
+    "b": [
+     -891.73,
+     87.74
+    ],
+    "length": 6.98,
+    "pierCentres": [
+     0.4,
+     3.49,
+     6.58
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -892.7,
+     87.73
+    ],
+    "b": [
+     -892.67,
+     80.34
+    ],
+    "length": 7.39,
+    "pierCentres": [
+     0.4,
+     3.695,
+     6.99
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1838",
+  "building": 1838,
+  "address": "Eighth Avenue at West 21",
+  "settled": true,
+  "shopHeight": 4.09,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.34,
+   "head": 3.04
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -892.97,
+     114.33
+    ],
+    "b": [
+     -892.95,
+     111.89
+    ],
+    "length": 2.44,
+    "pierCentres": [
+     0.2,
+     2.24
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -892.95,
+     111.89
+    ],
+    "b": [
+     -892.93,
+     106.89
+    ],
+    "length": 5,
+    "pierCentres": [
+     0.4,
+     4.6
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -891.81,
+     106.9
+    ],
+    "b": [
+     -891.79,
+     102.92
+    ],
+    "length": 3.98,
+    "pierCentres": [
+     0.4,
+     3.58
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2230",
+  "building": 2230,
+  "address": "197 Eighth Avenue",
+  "settled": true,
+  "shopHeight": 3.909,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.159,
+   "head": 2.859
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -915.26,
+     197.38
+    ],
+    "b": [
+     -891.17,
+     197.37
+    ],
+    "length": 24.09,
+    "pierCentres": [
+     0.4,
+     5.058,
+     9.716,
+     14.374,
+     19.032,
+     23.69
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -891.17,
+     197.37
+    ],
+    "b": [
+     -891.21,
+     185.75
+    ],
+    "length": 11.62,
+    "pierCentres": [
+     0.4,
+     4.007,
+     7.613,
+     11.22
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2853",
+  "building": 2853,
+  "address": "170 9 Avenue",
+  "settled": true,
+  "shopHeight": 3.737,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.987,
+   "head": 2.688
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1130.36,
+     141.41
+    ],
+    "b": [
+     -1135.05,
+     141.48
+    ],
+    "length": 4.69,
+    "pierCentres": [
+     0.4,
+     4.291
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1135.05,
+     141.48
+    ],
+    "b": [
+     -1135.01,
+     153.13
+    ],
+    "length": 11.65,
+    "pierCentres": [
+     0.4,
+     4.017,
+     7.633,
+     11.25
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1112.18,
+     141.14
+    ],
+    "b": [
+     -1130.36,
+     141.41
+    ],
+    "length": 18.18,
+    "pierCentres": [
+     0.4,
+     4.746,
+     9.091,
+     13.437,
+     17.782
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3634",
+  "building": 3634,
+  "address": "198 9 Avenue",
+  "settled": true,
+  "shopHeight": 4.011,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.261,
+   "head": 2.961
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1134.21,
+     37.24
+    ],
+    "b": [
+     -1134.15,
+     44.94
+    ],
+    "length": 7.7,
+    "pierCentres": [
+     0.4,
+     3.85,
+     7.3
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1134.15,
+     44.94
+    ],
+    "b": [
+     -1111.4,
+     44.84
+    ],
+    "length": 22.75,
+    "pierCentres": [
+     0.4,
+     4.79,
+     9.18,
+     13.57,
+     17.96,
+     22.35
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3784",
+  "building": 3784,
+  "address": "200 9 Avenue",
+  "settled": true,
+  "shopHeight": 3.829,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.079,
+   "head": 2.779
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1134.27,
+     29.47
+    ],
+    "b": [
+     -1134.21,
+     37.24
+    ],
+    "length": 7.77,
+    "pierCentres": [
+     0.4,
+     3.885,
+     7.37
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3574",
+  "building": 3574,
+  "address": "202 9 Avenue",
+  "settled": true,
+  "shopHeight": 4.427,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.677,
+   "head": 3.377
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1134.33,
+     21.71
+    ],
+    "b": [
+     -1134.27,
+     29.47
+    ],
+    "length": 7.76,
+    "pierCentres": [
+     0.4,
+     3.88,
+     7.36
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1444",
+  "building": 1444,
+  "address": "204 9 Avenue",
+  "settled": true,
+  "shopHeight": 4.588,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.838,
+   "head": 3.538
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1134.38,
+     14.38
+    ],
+    "b": [
+     -1134.33,
+     21.71
+    ],
+    "length": 7.33,
+    "pierCentres": [
+     0.4,
+     3.665,
+     6.93
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs127",
+  "building": 127,
+  "address": "206 9 Avenue",
+  "settled": true,
+  "shopHeight": 4.037,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.287,
+   "head": 2.987
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1134.44,
+     6.79
+    ],
+    "b": [
+     -1134.38,
+     14.38
+    ],
+    "length": 7.59,
+    "pierCentres": [
+     0.4,
+     3.795,
+     7.19
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2205",
+  "building": 2205,
+  "address": "170 9 Avenue",
+  "settled": true,
+  "shopHeight": 3.99,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.24,
+   "head": 2.941
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1134.98,
+     164.38
+    ],
+    "b": [
+     -1134.94,
+     174.18
+    ],
+    "length": 9.8,
+    "pierCentres": [
+     0.4,
+     4.9,
+     9.4
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs980",
+  "building": 980,
+  "address": "Ninth Avenue at West 20",
+  "settled": true,
+  "shopHeight": 3.944,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.194,
+   "head": 2.894
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1134.99,
+     216.59
+    ],
+    "b": [
+     -1134.92,
+     224.26
+    ],
+    "length": 7.67,
+    "pierCentres": [
+     0.4,
+     3.835,
+     7.27
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1117.87,
+     216.15
+    ],
+    "b": [
+     -1134.99,
+     216.24
+    ],
+    "length": 17.12,
+    "pierCentres": [
+     0.4,
+     4.48,
+     8.56,
+     12.64,
+     16.72
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2524",
+  "building": 2524,
+  "address": "170 9 Avenue",
+  "settled": true,
+  "shopHeight": 3.944,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.194,
+   "head": 2.894
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1135.01,
+     153.13
+    ],
+    "b": [
+     -1134.98,
+     164.38
+    ],
+    "length": 11.25,
+    "pierCentres": [
+     0.4,
+     5.625,
+     10.85
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1193",
+  "building": 1193,
+  "address": "180 9 Avenue",
+  "settled": true,
+  "shopHeight": 3.803,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.053,
+   "head": 2.753
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1135.23,
+     115.56
+    ],
+    "b": [
+     -1135.19,
+     123.21
+    ],
+    "length": 7.65,
+    "pierCentres": [
+     0.4,
+     3.825,
+     7.25
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1135.19,
+     123.21
+    ],
+    "b": [
+     -1117.07,
+     123.18
+    ],
+    "length": 18.12,
+    "pierCentres": [
+     0.4,
+     4.73,
+     9.06,
+     13.39,
+     17.72
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3985",
+  "building": 3985,
+  "address": "182 Ninth Avenue",
+  "settled": true,
+  "shopHeight": 3.982,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.232,
+   "head": 2.932
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1135.27,
+     108.03
+    ],
+    "b": [
+     -1135.23,
+     115.56
+    ],
+    "length": 7.53,
+    "pierCentres": [
+     0.4,
+     3.765,
+     7.13
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2233",
+  "building": 2233,
+  "address": "184 9 Avenue",
+  "settled": true,
+  "shopHeight": 4.039,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.289,
+   "head": 2.989
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1135.3,
+     100.81
+    ],
+    "b": [
+     -1135.27,
+     108.03
+    ],
+    "length": 7.22,
+    "pierCentres": [
+     0.4,
+     3.61,
+     6.82
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3285",
+  "building": 3285,
+  "address": "186 9 Avenue",
+  "settled": true,
+  "shopHeight": 3.982,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.232,
+   "head": 2.932
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1135.35,
+     92.76
+    ],
+    "b": [
+     -1135.3,
+     100.81
+    ],
+    "length": 8.05,
+    "pierCentres": [
+     0.4,
+     4.025,
+     7.65
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1949",
+  "building": 1949,
+  "address": "Ninth Avenue at West 20",
+  "settled": true,
+  "shopHeight": 3.737,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.987,
+   "head": 2.688
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1164.91,
+     226.84
+    ],
+    "b": [
+     -1164.95,
+     215.74
+    ],
+    "length": 11.1,
+    "pierCentres": [
+     0.4,
+     5.55,
+     10.7
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1164.95,
+     215.74
+    ],
+    "b": [
+     -1175.33,
+     215.75
+    ],
+    "length": 10.38,
+    "pierCentres": [
+     0.4,
+     5.19,
+     9.98
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1175.33,
+     215.75
+    ],
+    "b": [
+     -1186.38,
+     215.75
+    ],
+    "length": 11.05,
+    "pierCentres": [
+     0.4,
+     5.525,
+     10.65
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3780",
+  "building": 3780,
+  "address": "191 Ninth Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1165.46,
+     97.99
+    ],
+    "b": [
+     -1165.49,
+     91.15
+    ],
+    "length": 6.84,
+    "pierCentres": [
+     0.4,
+     3.42,
+     6.44
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs120",
+  "building": 120,
+  "address": "193 Ninth Avenue",
+  "settled": true,
+  "shopHeight": 3.76,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.01,
+   "head": 2.71
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1165.49,
+     91.15
+    ],
+    "b": [
+     -1165.51,
+     84.91
+    ],
+    "length": 6.24,
+    "pierCentres": [
+     0.4,
+     3.12,
+     5.84
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1051",
+  "building": 1051,
+  "address": "Ninth Avenue at West 26",
+  "settled": true,
+  "shopHeight": 4.279,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.529,
+   "head": 3.229
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1165.8,
+     -233.66
+    ],
+    "b": [
+     -1165.79,
+     -264.89
+    ],
+    "length": 31.23,
+    "pierCentres": [
+     0.4,
+     4.747,
+     9.094,
+     13.441,
+     17.789,
+     22.136,
+     26.483,
+     30.83
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1182.37,
+     -264.95
+    ],
+    "b": [
+     -1197.46,
+     -265
+    ],
+    "length": 15.09,
+    "pierCentres": [
+     0.4,
+     5.163,
+     9.927,
+     14.69
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1165.79,
+     -264.89
+    ],
+    "b": [
+     -1182.37,
+     -264.95
+    ],
+    "length": 16.58,
+    "pierCentres": [
+     0.4,
+     4.345,
+     8.29,
+     12.235,
+     16.18
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs552",
+  "building": 552,
+  "address": "233 Ninth Avenue",
+  "settled": true,
+  "shopHeight": 4.039,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.289,
+   "head": 2.989
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1166.76,
+     -139.8
+    ],
+    "b": [
+     -1166.79,
+     -147.57
+    ],
+    "length": 7.77,
+    "pierCentres": [
+     0.4,
+     3.885,
+     7.37
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2405",
+  "building": 2405,
+  "address": "235 Ninth Avenue",
+  "settled": true,
+  "shopHeight": 3.953,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.203,
+   "head": 2.903
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1166.79,
+     -147.57
+    ],
+    "b": [
+     -1166.82,
+     -155.1
+    ],
+    "length": 7.53,
+    "pierCentres": [
+     0.4,
+     3.765,
+     7.13
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2448",
+  "building": 2448,
+  "address": "237 Ninth Avenue",
+  "settled": true,
+  "shopHeight": 3.852,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.102,
+   "head": 2.802
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1166.82,
+     -155.1
+    ],
+    "b": [
+     -1166.85,
+     -162.54
+    ],
+    "length": 7.44,
+    "pierCentres": [
+     0.4,
+     3.72,
+     7.04
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1748",
+  "building": 1748,
+  "address": "239 Ninth Avenue",
+  "settled": true,
+  "shopHeight": 3.783,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.033,
+   "head": 2.733
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1166.85,
+     -162.54
+    ],
+    "b": [
+     -1166.88,
+     -170.3
+    ],
+    "length": 7.76,
+    "pierCentres": [
+     0.4,
+     3.88,
+     7.36
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1968",
+  "building": 1968,
+  "address": "241-243 Ninth Avenue",
+  "settled": true,
+  "shopHeight": 4.362,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.612,
+   "head": 3.312
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1166.92,
+     -180.05
+    ],
+    "b": [
+     -1166.94,
+     -185.09
+    ],
+    "length": 5.04,
+    "pierCentres": [
+     0.4,
+     4.64
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1166.94,
+     -185.09
+    ],
+    "b": [
+     -1197.23,
+     -185.07
+    ],
+    "length": 30.29,
+    "pierCentres": [
+     0.4,
+     4.613,
+     8.826,
+     13.039,
+     17.251,
+     21.464,
+     25.677,
+     29.89
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1166.88,
+     -170.3
+    ],
+    "b": [
+     -1166.92,
+     -180.05
+    ],
+    "length": 9.75,
+    "pierCentres": [
+     0.4,
+     4.875,
+     9.35
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs953",
+  "building": 953,
+  "address": "229-231 Ninth Avenue",
+  "settled": true,
+  "shopHeight": 3.977,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.227,
+   "head": 2.927
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1196.93,
+     -124.97
+    ],
+    "b": [
+     -1166.7,
+     -124.99
+    ],
+    "length": 30.23,
+    "pierCentres": [
+     0.4,
+     4.604,
+     8.809,
+     13.013,
+     17.217,
+     21.421,
+     25.626,
+     29.83
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1166.7,
+     -124.99
+    ],
+    "b": [
+     -1166.76,
+     -139.8
+    ],
+    "length": 14.81,
+    "pierCentres": [
+     0.4,
+     5.07,
+     9.74,
+     14.41
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs261",
+  "building": 261,
+  "address": "Ninth Avenue at West 25",
+  "settled": true,
+  "shopHeight": 4.105,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.355,
+   "head": 3.055
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1166.82,
+     -203.32
+    ],
+    "b": [
+     -1166.81,
+     -233.66
+    ],
+    "length": 30.34,
+    "pierCentres": [
+     0.4,
+     4.62,
+     8.84,
+     13.06,
+     17.28,
+     21.5,
+     25.72,
+     29.94
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1174.85,
+     -203.35
+    ],
+    "b": [
+     -1166.82,
+     -203.32
+    ],
+    "length": 8.03,
+    "pierCentres": [
+     0.4,
+     4.015,
+     7.63
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs538",
+  "building": 538,
+  "address": "Tenth Avenue at West 20",
+  "settled": true,
+  "shopHeight": 4.042,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.292,
+   "head": 2.992
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1408.61,
+     217.79
+    ],
+    "b": [
+     -1408.58,
+     225.38
+    ],
+    "length": 7.59,
+    "pierCentres": [
+     0.4,
+     3.795,
+     7.19
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1386.22,
+     217.78
+    ],
+    "b": [
+     -1408.61,
+     217.79
+    ],
+    "length": 22.39,
+    "pierCentres": [
+     0.4,
+     4.718,
+     9.036,
+     13.354,
+     17.672,
+     21.99
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1726",
+  "building": 1726,
+  "address": "Tenth Avenue at West 22",
+  "settled": true,
+  "shopHeight": 3.617,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.867,
+   "head": 2.567
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1409.93,
+     14.51
+    ],
+    "b": [
+     -1409.9,
+     26.08
+    ],
+    "length": 11.57,
+    "pierCentres": [
+     0.4,
+     3.99,
+     7.58,
+     11.17
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3764",
+  "building": 3764,
+  "address": "188-192 Tenth Avenue",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1410.18,
+     93.78
+    ],
+    "b": [
+     -1410.13,
+     107.61
+    ],
+    "length": 13.83,
+    "pierCentres": [
+     0.4,
+     4.743,
+     9.087,
+     13.43
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3884",
+  "building": 3884,
+  "address": "242 Tenth Avenue",
+  "settled": true,
+  "shopHeight": 4.068,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.318,
+   "head": 3.018
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1410.91,
+     -132.17
+    ],
+    "b": [
+     -1410.88,
+     -124.79
+    ],
+    "length": 7.38,
+    "pierCentres": [
+     0.4,
+     3.69,
+     6.98
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1410.88,
+     -124.79
+    ],
+    "b": [
+     -1399.94,
+     -124.79
+    ],
+    "length": 10.94,
+    "pierCentres": [
+     0.4,
+     5.47,
+     10.54
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1617",
+  "building": 1617,
+  "address": "244 Tenth Avenue",
+  "settled": true,
+  "shopHeight": 4.059,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.309,
+   "head": 3.01
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1410.94,
+     -139.73
+    ],
+    "b": [
+     -1410.91,
+     -132.17
+    ],
+    "length": 7.56,
+    "pierCentres": [
+     0.4,
+     3.78,
+     7.16
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2855",
+  "building": 2855,
+  "address": "246 Tenth Avenue",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1410.97,
+     -147.28
+    ],
+    "b": [
+     -1410.94,
+     -139.73
+    ],
+    "length": 7.55,
+    "pierCentres": [
+     0.4,
+     3.775,
+     7.15
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs972",
+  "building": 972,
+  "address": "248 Tenth Avenue",
+  "settled": true,
+  "shopHeight": 4.6,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.85,
+   "head": 3.55
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1411,
+     -154.66
+    ],
+    "b": [
+     -1410.97,
+     -147.28
+    ],
+    "length": 7.38,
+    "pierCentres": [
+     0.4,
+     3.69,
+     6.98
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs789",
+  "building": 789,
+  "address": "250 Tenth Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1411.03,
+     -160.84
+    ],
+    "b": [
+     -1411,
+     -154.66
+    ],
+    "length": 6.18,
+    "pierCentres": [
+     0.4,
+     3.09,
+     5.78
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs2115",
+  "building": 2115,
+  "address": "252 Tenth Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1411.05,
+     -166.98
+    ],
+    "b": [
+     -1411.03,
+     -160.84
+    ],
+    "length": 6.14,
+    "pierCentres": [
+     0.4,
+     3.07,
+     5.74
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs3166",
+  "building": 3166,
+  "address": "254 Tenth Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1411.07,
+     -172.88
+    ],
+    "b": [
+     -1411.05,
+     -166.98
+    ],
+    "length": 5.9,
+    "pierCentres": [
+     0.4,
+     2.95,
+     5.5
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1500",
+  "building": 1500,
+  "address": "256 Tenth Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1411.1,
+     -178.78
+    ],
+    "b": [
+     -1411.07,
+     -172.88
+    ],
+    "length": 5.9,
+    "pierCentres": [
+     0.4,
+     2.95,
+     5.5
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "cs1175",
+  "building": 1175,
+  "address": "258 Tenth Avenue",
+  "settled": true,
+  "shopHeight": 3.5,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.75,
+   "head": 2.45
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -1411.12,
+     -184.91
+    ],
+    "b": [
+     -1411.1,
+     -178.78
+    ],
+    "length": 6.13,
+    "pierCentres": [
+     0.4,
+     3.065,
+     5.73
+    ],
+    "doors": []
+   },
+   {
+    "a": [
+     -1393.09,
+     -184.93
+    ],
+    "b": [
+     -1411.12,
+     -184.91
+    ],
+    "length": 18.03,
+    "pierCentres": [
+     0.4,
+     4.708,
+     9.015,
+     13.323,
+     17.63
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "ch934",
+  "building": 934,
+  "address": "165 West 23rd Street",
+  "settled": true,
+  "shopHeight": 3.55,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 1.8,
+   "head": 2.5
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -556.98,
+     -46.5
+    ],
+    "b": [
+     -550.14,
+     -46.5
+    ],
+    "length": 6.84,
+    "pierCentres": [
+     0.3,
+     5,
+     6.54
     ],
     "doors": []
    }

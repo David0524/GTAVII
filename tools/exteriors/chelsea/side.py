@@ -1,9 +1,8 @@
 """Chelsea's side street houses (W 21st to W 27th) as a table: building research 2's words (docs/research/buildings/<block>.json on claude/building-research-74-west) turned into storeys, bays, wall, windows, crown,
 stoop and fire escape. What the words leave open is filled by research 1's TYPICAL_FRONTS.md and marked in `guess`.
-  python3 tools/exteriors/chelsea/side.py > rows.json     then     npx tsx tools/exteriors/chelsea/side_faces.ts rows.json > src/world/exteriors/chelsea/side_houses.json"""
+  python3 tools/exteriors/chelsea/side.py > a.json,  python3 tools/exteriors/chelsea/side_fill.py a.json > rows.json,  then  npx tsx tools/exteriors/chelsea/side_faces.ts rows.json > src/world/exteriors/chelsea/side_houses.json"""
 import json, re, subprocess, sys
-REF = 'origin/claude/building-research-74-west:docs/research/buildings/'
-BLOCKS = [753, 719, 720, 722, 744, 745, 746, 748, 749, 770, 771, 772, 773, 774, 775, 776, 796, 797, 798, 799, 800, 801, 802]
+from side_blocks import BLOCKS, REF
 NUM = dict(two=2, three=3, four=4, five=5, six=6, seven=7, eight=8, nine=9, ten=10, eleven=11, twelve=12)
 # first match wins: the wall as named, most exact first
 WALL = [(r'ivy|brick rowhouse|brick house', None), (r'cast[- ]iron', 'iron'), (r'(white|pale)[- ](painted|glazed)|painted white|white (brick|front|stucco|loft|stone)|^white', 'white'), (r'cream', 'cream'), (r'(near[- ]black|very dark|black[- ]painted|black) (brick|front|paint)', 'nearblack'),
