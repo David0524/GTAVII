@@ -15,7 +15,8 @@
 | High crashes while walking | the test machine's memory with two pages, not the game |
 | **Baked light on High 2.5 ms main thread, +10 to 11% frame** | **OPEN**: not checked whether it was still blending in, which costs extra; to be measured again on KIT |
 | Vehicles fc837f1c5 against KIT on High, first run (12-31): -0.3% frame, -1.3% main | **void**: the KIT session had no interiors at all. Run again with rooms on both sides, see below |
-| KIT on High, main thread +1.0% (12-30) | replaced by **+4.4%** (1.8 to 6.7), with the same rooms on both sides |
+| KIT on High, main thread +1.0% (12-30), then **+4.4%** (12-31) | **OPEN**: each from one start a side. PERF: the same build differs by 1 to 8 ms from start to start on High, and three starts of 390ed320a show no such rise at Times Square |
+| Every main thread figure on High from one start a side, vehicles' -0.6% too | the ranges given hold only what varies within a start. Small differences (a few ms) are not shown by them. From now on: three or more fresh starts, tools/timing/starts.ts |
 | **Every comparison of game builds up to 12-30**, High and Low, on this page and in the raw readings | **UNCONFIRMED** on one point: nobody checked that the rooms had loaded in each session. Rooms ready before the street sim were lost for the whole session, in about 2 starts of 7 by sim's count with the title skipped, as this timer does. If that rate held here, about half the comparisons had a side without rooms. Worked out, not counted. Sim's fix is fd8cf0e7c; from 12-31 the timer checks it and both sides carry the fix |
 | Own engine's lamps, main thread about +5 ms | **OPEN**: repeats differ too much; needs both states in one page |
 
@@ -57,7 +58,7 @@ Software rendering: compare, never read as a frame rate. Ranges are 95%.
 | c96fa64fc | 2383 | 3148 | 26.7 | 92 | 118 |
 | KIT, beside c96fa64fc | 2233 | 3171 | 27.1 | 91 | 269 |
 
-Vehicles pass. KIT is over the 2% for the main thread; the cause is open. A few blocks had shaders still linking; without them the frame figures are -5.1% and -3.4%.
+**One start a side, so the main thread columns prove nothing at this size** (PERF, 12-31), KIT's +4.4% and vehicles' -0.6% alike; averaged another way the same vehicles readings give +2.1%. The ranges cover only what varies within a start. A few blocks had shaders still linking; without them the frame figures are -5.1% and -3.4%.
 **Sixth is not a like-for-like pair.** KIT closed the doors of b3499's four shops there in 6bd05904b ("120 closed where a house of 1974 stands in front or no room is behind"), so no rooms load.
 Its frame figure includes four rooms fewer to draw; its main thread is dearer although there is less to do.
 Not measured: against 9.4, equal streets (`sim=0`), Low, rain.
