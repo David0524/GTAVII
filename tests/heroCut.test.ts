@@ -46,7 +46,7 @@ const WHOLE = new Set(['metnorth', 'metsouth', 'mad41', 'nylife']);
 /** fronts on a slope, seated level with the street their doors are on instead of on the outline's mean: checked against that sidewalk, in the
  *  middle of the face named here (the street slopes along it) */
 const SEATED: Record<string, [[number, number], [number, number]]> = {
-  lordling: [[-36, -1240], [-36, -1285]], telephone: [[-352.4, -1480], [-352.4, -1525]], astor1515: [[-624.3, -1725], [-624.3, -1780]], telephone_wing: [[-439, -1533.7], [-423, -1533.7]], row947: [[-36.5, -1084.9], [-36.5, -1106.6]],
+  lordling: [[-36, -1240], [-36, -1285]], telephone: [[-352.4, -1480], [-352.4, -1525]], astor1515: [[-624.3, -1725], [-624.3, -1780]], telephone_wing: [[-439, -1533.7], [-423, -1533.7]], row947: [[-36.5, -1084.9], [-36.5, -1106.6]], row3592: [[-80.3, -1141.9], [-86.5, -1141.9]],
 };
 const boxOf = (r: [number, number][]) => [Math.min(...r.map((p) => p[0])), Math.max(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[1]))];
 for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.filter((q, k) => !k || !HERO_BUILDINGS[q].base)) test(`hero ${part === id ? id : `${id}/${part}`}: its shell is cut from the drawn chunk and kept for physics; its base sits on the shell's ground`, () => {

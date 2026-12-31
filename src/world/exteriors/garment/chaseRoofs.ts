@@ -27,7 +27,7 @@ export const CORNER_ROOFS: Record<number, ChaseRoof> = {
 function field(k: Kit, [x0, x1, z0, z1]: [number, number, number, number], lod: 0 | 1 | 2) {
   const step = lod === 2 ? 5 : 1.5, n = Math.max(1, Math.round((x1 - x0) / step)), m = Math.max(1, Math.round((z1 - z0) / step)), X = (i: number) => x0 + ((x1 - x0) * i) / n, Z = (j: number) => z0 + ((z1 - z0) * j) / m;
   const g = (i: number, j: number) => { const x = X(i), z = Z(j), rim = i === 0 || j === 0 || i === n || j === m ? 0.72 : 1; return rim * (0.78 + 0.2 * Math.sin(x * 0.9 + z * 0.37) * Math.sin(z * 0.63 - x * 0.21) + 0.22 * rnd(Math.round(x * 7) + Math.round(z * 13) * 31)); };
-  k.col = [5.6, 5.2, 4.5]; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) k.poly('roof', [[X(i), 0, Z(j + 1)], [X(i + 1), 0, Z(j + 1)], [X(i + 1), 0, Z(j)], [X(i), 0, Z(j)]], [0, 1, 0], [g(i, j + 1), g(i + 1, j + 1), g(i + 1, j), g(i, j)]);
+  k.col = [2.9, 2.7, 2.35]; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) k.poly('roof', [[X(i), 0, Z(j + 1)], [X(i + 1), 0, Z(j + 1)], [X(i + 1), 0, Z(j)], [X(i), 0, Z(j)]], [0, 1, 0], [g(i, j + 1), g(i + 1, j + 1), g(i + 1, j), g(i, j)]);
   if (lod === 2) return; k.grime = 1;
   for (let z = z0 + 0.95, q = 0; z < z1 - 0.3; z += 1.9, q++) for (let i = 0; i < n; i++) { const a = z + Math.sin(i * 1.7 + q) * 0.05, b = z + Math.sin((i + 1) * 1.7 + q) * 0.05, w = 0.012 + rnd(q + i * 3) * 0.022, c = 0.055 + rnd(q * 17 + i) ** 2 * 0.07; k.col = [c, c * 0.95, c * 0.9]; // (thin where the slag has washed over the lap)
       k.poly('roofkit', [[X(i), 0.012, a + w], [X(i + 1), 0.012, b + w], [X(i + 1), 0.012, b - w], [X(i), 0.012, a - w]], [0, 1, 0]); }
