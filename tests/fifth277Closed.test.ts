@@ -27,6 +27,7 @@ const ROWS: Row[] = [
 for (const [street, ids, eyes, look] of ROWS) for (const lod of [0, 1, 2] as const) test(`no ray gets into ${street} Fifth, step ${lod}`, () => {
   const T: { p: number[]; two: boolean }[] = [];
   for (const id of ids) for (const [k, a] of Object.entries(buildHeroBuilding(HERO_BUILDINGS[id], 0, { night: true, seed: 7, clearGlass: true, lod }).kit.finish())) if (!NOT.has(k)) for (let i = 0; i < a!.index.length; i += 3) T.push({ two: !!EXT_MATS[k as MatKey].doubleSide, p: [0, 1, 2].flatMap((j) => { const v = a!.index[i + j] * 3; return [a!.position[v], a!.position[v + 1], a!.position[v + 2]]; }) });
+  if (ids[0] === 'fifth385') T.push(...[[-0.8, 0, 0.8, 0, 0.8, 2.6], [-0.8, 0, 0.8, 2.6, -0.8, 2.6]].map((v) => ({ two: false, p: [0, 2, 4].flatMap((j) => [-6.06, v[j + 1], -1049.925 + v[j]]) }))); // (interiors' two leaves, shut)
   let through = 0, rays = 0; const at: string[] = [];
   eyes.forEach(([ex, ey, ez], e) => { const [cx, cy, cz] = look(e), l = Math.hypot(cx - ex, cy - ey, cz - ez), f = [(cx - ex) / l, (cy - ey) / l, (cz - ez) / l], rl = Math.hypot(f[0], f[2]), r = [-f[2] / rl, 0, f[0] / rl], u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], W = 520, H = 400, q = 0.9;
     const F = new Float32Array(W * H).fill(1e9), B = new Float32Array(W * H).fill(1e9);

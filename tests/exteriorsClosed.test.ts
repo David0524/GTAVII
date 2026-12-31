@@ -5,10 +5,16 @@ import { HERO_BUILDINGS } from '../src/world/exteriors/buildings';
 
 // every named building, and a third of the row fronts (the row kit is one grammar): no ray gets inside past a frame, a reveal or a door
 // (277 to 281 Fifth turns its corner in a curve and cuts it off below, which rays square to a flat front take for a hole: tests/fifth277Closed.test.ts)
-const ids = Object.keys(HERO_BUILDINGS).filter((id, i) => !HERO_BUILDINGS[id].lot && id !== 'fifth277' && (!id.startsWith('row') || i % 3 === 0));
+const ids = Object.keys(HERO_BUILDINGS).filter((id, i) => !HERO_BUILDINGS[id].lot && id !== 'fifth277' && id !== 'fifth385' /* (its street door is interiors' and stands open here: next test) */ && (!id.startsWith('row') || i % 3 === 0));
 test('no gap in any facade: a ray from the street always meets something solid', () => {
   for (const id of ids) for (const lod of [0, 1] as const) for (const g of gaps(id, lod, [[0, 0], [2.5, 0], [-1, 1.5]]))
     assert.ok(g.m2 < 0.01, `${id} LOD${lod} face ${g.face}: ${g.m2.toFixed(3)} m2 open along ${g.dir} near ${g.at.join(' ')}`);
+});
+
+// 385 Fifth: with interiors' two leaves in their place (1.6 by 2.6 m on the wall line) it is as closed as the others
+const door = (A: any) => { const m = A.roofkit, n = m.position.length / 3, z = -1062.5 + 12.575, q = (dz: number, y: number) => [-6.06, y, z + dz]; m.position = new Float32Array([...m.position, ...q(-0.8, 0), ...q(0.8, 0), ...q(0.8, 2.6), ...q(-0.8, 2.6)]); m.index = new Uint32Array([...m.index, n, n + 1, n + 2, n, n + 2, n + 3]); };
+test('385 Fifth is closed but for its live door', { skip: !HERO_BUILDINGS.fifth385 }, () => {
+  for (const lod of [0, 1] as const) for (const g of gaps('fifth385', lod, [[0, 0], [2.5, 0], [-1, 1.5]], door)) assert.ok(g.m2 < 0.01, `LOD${lod} face ${g.face}: ${g.m2.toFixed(3)} m2 open along ${g.dir} near ${g.at.join(' ')}`);
 });
 
 test('nor round a corner: rays fanned along the curve of the Flatiron\'s prow, up and down, all meet something solid', () => {
