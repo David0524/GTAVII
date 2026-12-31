@@ -7,7 +7,7 @@ import { CHASE, LOW_ROOF, WING_H } from '../src/world/exteriors/garment/arden';
 // M8's chase over the roofs behind the Hotel Arden: the drawn roofs lie where engine's collision is asked to put them.
 const roofY = (id: string, x: number, z: number) => { const a = buildHeroBuilding(AREA_BUILDINGS[id], 0, { lod: 1 }).kit.finish().roof!, P = a.position; let y = -1;
   for (let i = 0; i < a.index.length; i += 3) { const v = [0, 1, 2].map((j) => a.index[i + j] * 3), s = [0, 1, 2].map((j) => { const p = v[j], q = v[(j + 1) % 3]; return (P[q] - P[p]) * (z - P[p + 2]) - (P[q + 2] - P[p + 2]) * (x - P[p]); }); if (s.every((q) => q >= 0) || s.every((q) => q <= 0)) y = Math.max(y, P[v[0] + 1]); } return y; };
-test('the wing: five floors, its roof at 19 m; its fire escape is the one in interiors' room (ardenRoofs.ts), never a second one here', () => {
+test('the wing: five floors, its roof at 19 m; its fire escape is the one of the room behind it (ardenRoofs.ts), never a second one here', () => {
   assert.equal(AREA_BUILDINGS.arden_wing.floors.length, 5); assert.equal(AREA_BUILDINGS.arden_wing.faces[0].fireEscape, undefined);
   assert.ok(Math.abs(roofY('arden_wing_roof', -930, -1290) - WING_H) < 0.05);
 });
