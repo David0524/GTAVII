@@ -38,7 +38,7 @@ export async function runScenesTest(seed = 1974): Promise<{ fail: string[]; repo
     const q = await make(17, { quiet: true, weather: 'clear' }), g = { x: q.pl.x + 9, z: q.pl.z }; q.run(60, undefined, g); if (q.s.scenes.stats.started) fail.push('scenes: one started during a mission');
     q.s.sceneState({ quiet: false }); q.run(90, () => { const L = q.s.scenes.live; if (L && q.C.t - L.t0 > 12 && !q.s.scenes.stats.broken) q.s.emit({ type: 'gunfire', x: g.x, z: g.z, byPlayer: true }); }, g);
     report.shot = { ...q.s.scenes.stats }; if (q.s.scenes.stats.started !== 1 || q.s.scenes.stats.broken !== 1) fail.push(`scenes: a shot during one: ${JSON.stringify(q.s.scenes.stats)}`);
-    if (q.C.peds.some((p: any) => p.alive && p.state === 'act' && p.timer > 1e6 && !p.goal)) fail.push('scenes: somebody was left standing for ever');
+    if (q.C.peds.some((p: any) => p.alive && p.state === 'act' && p.timer > 1e6 && !p.goal && p.id !== (q.s as any).hotels?.man)) /* (the hotel's doorman stands there all day) */ fail.push('scenes: somebody was left standing for ever');
   }
   return { fail, report };
 }

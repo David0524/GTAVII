@@ -188,7 +188,7 @@ export class Scenarios {
         const n = 1 + S.rng.int(3);
         for (let k = 0; k < n; k++) { const [x, z] = at(0.15 + S.rng.range(0, 0.25), (k - (n - 1) / 2) * 0.75); this.place(sc, x, z, sp.heading + S.rng.range(-0.4, 0.4), 'sitStoop'); }
       } else if (kind === 'cards') {
-        const [tx, tz] = at(1.2, 0); sc.x = tx; sc.z = tz; sc.prop = 'card_crate';
+        const [tx, tz] = at(1.2, 0); const E = g.walkEdges[sp.edge], room = E.side > 0 ? -S.net.walkLo[sp.edge] : S.net.walkHi[sp.edge]; if ([0, 1, 2, 3, 4, 5].some((q) => { const w = projectOnPoly(E.pts, tx + Math.cos(q * Math.PI / 3) * 0.75, tz + Math.sin(q * Math.PI / 3) * 0.75); return w.side !== E.side && w.d > room; })) { S.spotOwner[i] = -1; return; } /* (a narrow sidewalk: one of them sat in the road) */ sc.x = tx; sc.z = tz; sc.prop = 'card_crate';
         const n = 3 + S.rng.int(2);
         for (let k = 0; k < n; k++) {
           const ang = (k / n) * Math.PI * 2, x = tx + Math.cos(ang) * 0.75, z = tz + Math.sin(ang) * 0.75;

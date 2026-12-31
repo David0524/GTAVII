@@ -7,7 +7,7 @@
  */
 import { hyp, projectOnPoly, sampleAt } from './geom';
 import { WalkKind } from './laneFormat';
-import { BAND, bandAt, goFree, inCut, inSolid, ordinaryWalker, reproject, spawnPedNear } from './peds';
+import { roadway, BAND, bandAt, goFree, inCut, inSolid, ordinaryWalker, reproject, spawnPedNear } from './peds';
 import { hiddenSpawn } from './state';
 import type { Ped, SimCore } from './state';
 
@@ -15,7 +15,8 @@ import type { Ped, SimCore } from './state';
 export interface Marquee { id: string; x0: number; x1: number; wallZ: number; side: 'north' | 'south'; booth: { x: number } | null; doors: { x: number }[]; line: { x: number; dir: '+x' | '-x' };
   /** a line straight out from the wall (a ticket window on the street) and others at places of their own, instead of the marquee's; yaw 0 faces north */
   at?: { x: number; z: number; yaw: number; act: string; line: number }[];
-  /** how busy at this minute (0: nobody); without it the movie houses' evening */ busy?: (minute: number) => number }
+  /** how busy at this minute (0: nobody); without it the movie houses' evening */ busy?: (minute: number) => number;
+  /** the line at its longest, where that's more than a movie house's eight */ most?: number; /** out on an island: people come from any sidewalk near */ open?: boolean }
 /** exteriors 4's file as of d532ede5 (setMarquees takes a newer one) */
 export const MARQUEES: Marquee[] = [
   { id: 'house.ballyhoo', x0: -658.1, x1: -649.3, wallZ: -1568.16, side: 'north', booth: { x: -653.65 }, doors: [{ x: -655.62 }, { x: -653.65 }, { x: -651.68 }], line: { x: -653.65, dir: '+x' } },
@@ -40,6 +41,11 @@ const gardenSide = (n: string, windows: number[], z: number, out: 1 | -1, seller
     at: [{ x: seller[0], z: seller[1], yaw: away, act: 'waitSomeone', line: -1 }, { x: -775, z: scalpZ, yaw: toWall, act: 'waitSomeone', line: -1 }, { x: -802, z: scalpZ, yaw: toWall, act: 'waitSomeone', line: -1 }] }];
 };
 export const GARDEN: Marquee[] = [...gardenSide('w33', [-781.7, -782.7, -794.9, -795.9], -810.4, -1, [-791.7, -813.3], -818), ...gardenSide('w31', [-781.7, -782.7, -794.9, -795.9], -678.4, 1, [-785.9, -675.5], -671)];
+/** The half-price ticket booth on Duffy Square (exteriors 8's booths.ts; opened June 1973): sells from noon for the matinees and from three for the evening,
+ *  shut at eight. Three windows on its south side, the lines straight out over the island. */
+const boothBusy = (m: number) => (m < 11.5 * 60 || m >= 20 * 60 ? 0 : m < 14 * 60 ? 0.6 : m < 15 * 60 ? 0.8 : m < 17 * 60 ? 1 : m < 19 * 60 ? 0.75 : 0.45);
+export const DUFFY: Marquee[] = [-632, -629.9, -627.8].map((x, k): Marquee => ({ id: `duffy.tickets.${'abc'.slice(0, k + 1)}`, x0: x - 1, x1: x + 1, wallZ: -1923.9, side: 'north', booth: null, doors: [], line: { x, dir: '+x' }, busy: boothBusy, most: 12, open: true,
+  at: Array.from({ length: 12 }, (_, i) => ({ x: x + (i ? ((i * 7 + k * 3) % 5 - 2) * 0.07 : 0), z: -1923.2 + i * 0.86, yaw: 0, act: 'queue', line: i })) }));
 const FROM = 18 * 60, TO = 2 * 60, R = 95, LINE = 0.8;
 interface Spot { x: number; z: number; yaw: number; act: string; /** place in the line (0: at the booth), or -1 */ line: number; /** the one they talk to (spot index) */ pair: number; ped: number; until: number; /** nobody new before */ free: number }
 interface House { m: Marquee; out: 1 | -1; edge: number; spots: Spot[]; want: number; serveT: number }
@@ -48,8 +54,8 @@ const tmp = [0, 0, 0, 0];
 export class Marquees {
   private houses: House[] | null = null; private next = 0; served = 0;
   private held = new Set<number>();
-  constructor(private S: SimCore, private list: Marquee[] = [...MARQUEES, ...GARDEN]) { S.standing = this.held; }
-  set(list: Marquee[]) { this.clear(); this.list = [...list, ...GARDEN]; this.houses = null; }
+  constructor(private S: SimCore, private list: Marquee[] = [...MARQUEES, ...GARDEN, ...DUFFY]) { S.standing = this.held; }
+  set(list: Marquee[]) { this.clear(); this.list = [...list, ...GARDEN, ...DUFFY]; this.houses = null; }
   has(id: number): boolean { return this.held.has(id); }
   get standing(): { id: string; line: number; about: number }[] {
     return (this.houses ?? []).map((h) => { let line = 0, about = 0; for (const s of h.spots) if (this.there(s)) { if (s.line >= 0) line++; else about++; } return { id: h.m.id, line, about }; });
@@ -61,8 +67,8 @@ export class Marquees {
   private build(): House[] {
     const S = this.S, net = S.net, out: House[] = [], later: (() => void)[] = [];
     for (const m of this.list) {
-      const o = m.side === 'north' ? 1 : -1, cx = (m.x0 + m.x1) / 2; let edge = -1, bd = 9;
-      for (const e of net.sidewalksNear(cx, m.wallZ + o * 2, 20, new Set())) { const E = net.g.walkEdges[e]; if (E.kind !== WalkKind.Sidewalk) continue; const d = projectOnPoly(E.pts, cx, m.wallZ + o * 2).d; if (d < bd) { bd = d; edge = e; } }
+      const o = m.side === 'north' ? 1 : -1, cx = (m.x0 + m.x1) / 2; let edge = -1, bd = m.open ? 30 : 9;
+      for (const e of net.sidewalksNear(cx, m.wallZ + o * 2, m.open ? 40 : 20, new Set())) { const E = net.g.walkEdges[e]; if (E.kind !== WalkKind.Sidewalk) continue; const d = projectOnPoly(E.pts, cx, m.wallZ + o * 2).d; if (d < bd) { bd = d; edge = e; } }
       if (edge < 0) continue;
       const E = net.g.walkEdges[edge], wall = E.side > 0 ? 1 : -1, H: House = { m, out: o, edge, spots: [], want: 0, serveT: 0 };
       const put = (x: number, atWall: boolean, act: string, line: number, pair = -1, step = 0) => {
@@ -100,7 +106,7 @@ export class Marquees {
 
   step() {
     const S = this.S; if (S.t < this.next) return; this.next = S.t + 0.25;
-    const open = S.minute >= 17 * 60 || S.minute < TO;
+    const open = S.minute >= 11 * 60 || S.minute < TO;
     if (!open && !this.held.size) return;
     if (!this.houses) { if (!this.list.some((m) => hyp((m.x0 + m.x1) / 2 - S.focus.x, m.wallZ - S.focus.z) < R + 60)) return; this.houses = this.build(); }
     const scale = Math.min(1, S.maxPeds / 400), first = S.t < 3, h = S.minute < TO ? S.minute + 1440 : S.minute;
@@ -108,7 +114,7 @@ export class Marquees {
     for (const H of this.houses) {
       const d = hyp((H.m.x0 + H.m.x1) / 2 - S.focus.x, H.m.wallZ - S.focus.z), busy = H.m.busy ? H.m.busy(S.minute) : S.minute >= FROM || S.minute < TO ? evening : 0, on = busy > 0 && d < R;
       // how long the line is just now: 4 to 8, another every ten minutes
-      const len = Math.round((4 + ((Math.floor(h / 10) * 7 + H.m.id.length * 3) % 5)) * busy * Math.max(0.6, scale));
+      const len = Math.round((H.m.most ? H.m.most - ((Math.floor(h / 10) * 7 + H.m.id.length * 3) % 4) : 4 + ((Math.floor(h / 10) * 7 + H.m.id.length * 3) % 5)) * busy * Math.max(0.6, scale));
       let k = -1;
       for (const s of H.spots) {
         k++; let p = this.ped(s);
@@ -145,16 +151,16 @@ export class Marquees {
       const p = spawnPedNear(S, s.x, s.z, arch, 12); if (!p) return false; this.take(H, s, p, true); return true;
     }
     let best: Ped | null = null, bd = 24;
-    S.pGrid.query(s.x, s.z, 24, (i) => { const q = S.peds[i]; if (!q || !q.alive || q.edge !== H.edge || q.onRoad || !ordinaryWalker(q) || this.held.has(q.id) || q.goalSpot >= 0) return; const d = hyp(q.x - s.x, q.z - s.z); if (d < bd) { bd = d; best = q; } });
+    S.pGrid.query(s.x, s.z, 24, (i) => { const q = S.peds[i]; if (!q || !q.alive || (q.edge !== H.edge && !H.m.open) || q.onRoad || !ordinaryWalker(q) || this.held.has(q.id) || q.goalSpot >= 0) return; const d = hyp(q.x - s.x, q.z - s.z); if (d < bd && !(H.m.open && [0.2, 0.4, 0.6, 0.8].some((f) => roadway(S, s.x + (q.x - s.x) * f, s.z + (q.z - s.z) * f)))) { bd = d; best = q; } }); // (nobody comes to it across the traffic)
     if (!best) return false; this.take(H, s, best, false); return true;
   }
   /** the first in line buys and goes in; everybody steps up */
   private serve(H: House) {
     const S = this.S, L = H.spots.filter((s) => s.line >= 0); if (!L.length) return;
     for (let i = 0; i + 1 < L.length; i++) if (L[i].ped < 0 && L[i + 1].ped >= 0 && this.there(L[i + 1])) { const p = this.ped(L[i + 1])!; L[i].ped = p.id; L[i].free = 0; L[i + 1].ped = -1; L[i + 1].free = S.t + 3; goFree(p, L[i].x, L[i].z, 'marquee'); return; } // (one steps up at a time)
-    if (!this.there(L[0])) { H.serveT = S.t + 14 + (H.m.id.length * 5 + Math.floor(S.t)) % 26; return; }
+    if (!this.there(L[0])) { H.serveT = S.t + (H.m.open ? 45 : 14) + (H.m.id.length * 5 + Math.floor(S.t)) % 26; return; }
     if (S.t < H.serveT || L[1]?.ped < 0) return;
-    const p = this.ped(L[0])!; this.held.delete(p.id); L[0].ped = -1; this.served++; H.serveT = S.t + 14 + (H.m.id.length * 5 + Math.floor(S.t)) % 26; // (the next one takes as long: a short line steps up faster than that)
+    const p = this.ped(L[0])!; this.held.delete(p.id); L[0].ped = -1; this.served++; H.serveT = S.t + (H.m.open ? 45 : 14) + (H.m.id.length * 5 + Math.floor(S.t)) % 26; // (the next one takes as long: a short line steps up faster than that)
     S.emit('ticketSold', { id: p.id, house: H.m.id, x: p.x, z: p.z });
     if (!H.m.doors.length) { reproject(S, p, 3); p.state = 'walk'; p.actName = ''; p.faceYaw = undefined; return; } // (a window on the street: off with the ticket)
     let door = H.m.doors[0]; for (const d of H.m.doors) if (Math.abs(d.x - p.x) < Math.abs(door.x - p.x)) door = d;

@@ -99,7 +99,7 @@ const c4 = [0, 0, 0, 0];
 function cabCurbs(S: SimCore, x: number, z: number, road: number, side: number): CabWay[] {
   const net = S.net, out: CabWay[] = [], seen = new Set<number>();
   for (const l0 of net.lanesNear(x, z, 60, new Set<number>())) {
-    const L0 = net.g.links[l0]; if (L0.kind !== LinkKind.Lane || seen.has(L0.group)) continue; seen.add(L0.group);
+    const L0 = net.g.links[l0]; if (L0.kind !== LinkKind.Lane || seen.has(L0.group) || S.closedRoads.has(L0.owner)) continue; seen.add(L0.group); // (no cab comes into a street that's closed for a march)
     const G = net.groups.get(L0.group)!, one = net.g.roads[L0.owner].oneway !== 0;
     for (const k of one ? [1, -1] as const : [1] as const) {
       const l = k > 0 ? G[0] : G[G.length - 1], N = net.g.links[l], len = net.len[l]; if (len < 34 || !(N.flags & (k > 0 ? LinkFlag.RightKerbRoom : LinkFlag.LeftKerbRoom))) continue;
@@ -125,7 +125,7 @@ function cabWays(S: SimCore, curbs: CabWay[]): CabWay[] {
     for (const e of net.groups.get(A.group)!) {
       const over = Math.abs(net.g.links[e].laneIndex - A.laneIndex); if (over > 2 || need < 22 + 26 * over) continue;
       for (const c of into(S).get(e) ?? []) {
-        const from = S.srcLane[c]; if (from < 0 || net.g.links[from].kind !== LinkKind.Lane) continue;
+        const from = S.srcLane[c]; if (from < 0 || net.g.links[from].kind !== LinkKind.Lane || S.closedRoads.has(net.g.links[from].owner)) continue;
         const n: CabWay = { ...w, lanes: [from, ...w.lanes], conns: [c, ...w.conns] }; out.push(n);
         if (depth < 3) back(n, from, net.len[from], depth + 1);
       }

@@ -11,3 +11,7 @@ test('no street lamp stands in a roadway, none in a house, none beside another',
   assert.equal(bad.length, 0, bad.slice(0, 6).map((l) => `${l.x.toFixed(1)}, ${l.z.toFixed(1)}`).join(' | ')); assert.ok(L.length > 1900, `${L.length}`);
   const inside = L.filter((l) => l.x > -1290 && l.x < 210 && l.z > -1670 && l.z < 90), off = inside.filter((l) => !onWalk(l.x, l.z)); console.log(L.length, 'lamps;', inside.length, 'in the core,', off.length, 'not on a sidewalk:', off.slice(0, 12).map((l) => `${l.x.toFixed(1)},${l.z.toFixed(1)}`).join(' | '));
 });
+test('sodium burns on Sixth Avenue only, and not at Herald and Greeley Square', () => {
+  const S = JSON.parse(fs.readFileSync('public/data/streets.json', 'utf8')), warm = placeStreetLights(S as never).filter((l) => l.sodium);
+  assert.ok(warm.length > 40, `${warm.length}`); assert.ok(warm.every((l) => l.x > -350 && l.x < -305), 'one stands off Sixth Avenue'); assert.ok(warm.every((l) => l.z > -744 || l.z < -992), 'one stands at the squares');
+});

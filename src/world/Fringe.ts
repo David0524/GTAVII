@@ -4,6 +4,7 @@ import { REGION_RECTS, inModelled } from '../shared/geo';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { facadeUniforms } from '../render/FacadeMaterial';
 import { towerMaterial, WALLS } from './Skyline';
+import { inNorth } from './streets/northGround';
 
 /**
  * The city past the map's edge. The modelled streets stop at REGION_RECTS; from there the avenues and side streets go on for five blocks between
@@ -81,7 +82,7 @@ export class Fringe {
   /** a sheet of asphalt under everything, a raised slab of sidewalk under each block */
   private ground(blocks: ReturnType<typeof fringeBlocks>, mat: THREE.Material): THREE.Mesh {
     const pos: number[] = [], col: number[] = [], idx: number[] = []; const quad = (x0: number, x1: number, z0: number, z1: number, up: number, c: number) => { const b = pos.length / 3, nx = Math.max(1, Math.round((x1 - x0) / 90)); for (let i = 0; i <= nx; i++) for (const z of [z0, z1]) { const x = x0 + ((x1 - x0) * i) / nx; pos.push(x, heightAt(x, z) + up, z); col.push(c, c, c); } for (let i = 0; i < nx; i++) { const a = b + i * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } };
-    const slab = (a0: number, a1: number, b0: number, b1: number, za: number, zb: number) => { const b = pos.length / 3, nx = Math.max(1, Math.round((a1 - a0) / 90)); for (let i = 0; i <= nx; i++) for (const [x, z] of [[a0 + ((a1 - a0) * i) / nx, za], [b0 + ((b1 - b0) * i) / nx, zb]]) { pos.push(x, heightAt(x, z) + CURB_HEIGHT, z); col.push(0.3, 0.3, 0.3); } for (let i = 0; i < nx; i++) { const a = b + i * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } };
+    const slab = (a0: number, a1: number, b0: number, b1: number, za: number, zb: number) => { const b = pos.length / 3, nx = Math.max(1, Math.round((a1 - a0) / 90)); for (let i = 0; i <= nx; i++) for (const [x, z] of [[a0 + ((a1 - a0) * i) / nx, za], [b0 + ((b1 - b0) * i) / nx, zb]]) { pos.push(x, heightAt(x, z) + (inNorth(x, z, 12) ? -0.25 /* the real ground lies there (streets/northGround.ts) */ : CURB_HEIGHT), z); col.push(0.3, 0.3, 0.3); } for (let i = 0; i < nx; i++) { const a = b + i * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } };
     for (const b of blocks) { quad(b.x0 - 24, b.x1 + 24, b.z0 - WIDE - 2, b.z1 + WIDE + 2, b.row * 0.001 - 0.02, 0.085); const i = 4.6, s = 3.2; const l = b.cutX === -1 ? b.x0 : b.x0 - i, e = b.cutX === 1 ? b.x1 : b.x1 + i, za = b.z0 - s, zb = b.z1 + s, ba = broadwayAt(za), bb = broadwayAt(zb);
       if (Math.max(ba, bb) + 8 < l || Math.min(ba, bb) - 8 > e) slab(l, e, l, e, za, zb); else { if (Math.min(ba, bb) - 8 > l + 1) slab(l, ba - 8, l, bb - 8, za, zb); if (Math.max(ba, bb) + 8 < e - 1) slab(ba + 8, e, bb + 8, e, za, zb); } }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals(); return this.done(new THREE.Mesh(geo, mat), 'fringe_ground');

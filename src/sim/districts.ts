@@ -82,6 +82,8 @@ function onFifth(S: SimCore): boolean { let z0 = Infinity, z1 = -Infinity, x0 = 
 const FIFTH = (LIFE.districts as unknown as { id: string; people: Row[] }[]).find((d) => d.id === 'fifth_murray')?.people.map((p) => curve(p.at));
 const squareAll = SQUARE.people.map((p) => curve(p.at)), squareAt = (k: number, minute: number) => { let t = 0; for (const c of squareAll) t += blend(c[k], minute); return t; };
 const squarePeak = Math.max(...HOURS.map((h) => squareAt(0, h)));
+/** Broadway and Seventh from W 42nd to W 47th (the named area stops at W 45th) */
+export const inSquare = (f: { x: number; z: number }): boolean => f.z < -1560 && f.x > -720 && f.x < -540;
 interface Lift { t: number; ped: number; veh: number; /** and the most it may be: Fifth Avenue once its stores have shut */ cap: number }
 const lifts = new WeakMap<SimCore, Lift>();
 /** Around the camera now: the least the hour's density may be (0..1), people and cars. Looked up twice a second. */
@@ -90,7 +92,7 @@ export function districtLift(S: SimCore): Lift {
   if (S.t - L.t < 0.5 && S.t >= L.t) return L;
   L.t = S.t; L.ped = L.veh = 0; L.cap = 9;
   const d = districts(S).find((q) => contains(q.areas[0], S.focus.x, S.focus.z));
-  if (d && d.rows === squareRows(S)) { L.ped = Math.min(1, squareAt(kind(S.dow), S.minute) / squarePeak); const h = S.minute / 60; L.veh = h >= 17 || h < 1 ? 1 : 0; } // (cabs nose to tail until the shows have let out)
+  if ((d && d.rows === squareRows(S)) || inSquare(S.focus)) { L.ped = Math.min(1, (squareAt(kind(S.dow), S.minute) / squarePeak) * curtain(S.minute)); const h = S.minute / 60; L.veh = h >= 17 || h < 1 ? 1 : 0; } // (cabs nose to tail until the shows have let out)
   // Fifth lives by its stores and offices: from seven on it thins out as narrative's count for it does (73 people at six, 17 at ten), not at the pace of the rest of the city
   if (FIFTH && districts(S).some((q) => q.id === 'fifth_murray') && onFifth(S) && (S.minute >= 1140 || S.minute < 300)) { const at = (m: number) => { let t = 0; for (const c of FIFTH!) t += blend(c[kind(S.dow)], m); return t; }; L.cap = Math.max(0.15, Math.min(1, at(S.minute) / at(1080))); }
   if (S.focus.x > DEUCE.x0 - 90 && S.focus.x < DEUCE.x1 + 90 && Math.abs(S.focus.z - DEUCE.z) < 90) L.ped = Math.max(L.ped, deuceHour(S.minute));
@@ -120,7 +122,7 @@ const side = [0.4, 3, 5, 4, 1.2], STREETS: { is: (x: number, z: number, av: bool
   { is: (x, z, av) => !av && Math.abs(z + 1549) < 25 && x > -885 && x < -600, n: [6, 15, 30, 35, 35] }, // W 42nd, Seventh to Eighth
   { is: (_x, z, av) => !av && Math.abs(z + 1549) < 25, n: [2, 15, 25, 25, 12] },
   { is: (_x, z, av) => !av && (Math.abs(z + 31) < 25 || Math.abs(z + 909) < 25), n: [1, 15, 12, 15, 3] }, // 23rd; 34th away from Herald
-  { is: (x, z, av) => av && z < -1560 && x > -700 && x < -540, n: [6, 12, 30, 30, 35] }, // Times Square
+  { is: (x, z, av) => av && z < -1560 && x > -700 && x < -540, n: [8, 14, 36, 36, 48] }, // Times Square (corners and the blocks between together)
   { is: (x, z, av) => av && Math.abs(z + 1549) < 170 && x > -960 && x < -800, n: [3, 25, 30, 40, 20] }, // Eighth by the bus terminal
   { is: (x, z, av) => av && z > -1180 && z < -700 && x > -680 && x < -270, n: [1, 25, 38, 40, 9] }, // Sixth, Broadway and Seventh round Herald Square and the station
   { is: (x, z, av) => av && z > -700 && z < -250 && x > -320 && x < -40, n: [1, 8, 8, 6, 7.5] }, // Broadway, W 26th to W 31st: wholesale by day, four hotels and their bars in the evening
@@ -128,6 +130,9 @@ const side = [0.4, 3, 5, 4, 1.2], STREETS: { is: (x: number, z: number, av: bool
   { is: (_x, _z, av) => av, n: [0.8, 12, 15, 15, 5] },
   { is: (x, z) => z < -960 && z > -1500 && x < -330 && x > -885, n: [0.3, 12, 18, 9, 1.5] }, // the Garment District's side streets
 ];
+const SQ_ROW = STREETS.findIndex((q) => q.is(-600, -1700, true));
+/** the theaters' hours: the square fills before the curtain (19:00-20:00), eases while they play, and fills again as they let out (22:30-23:15) */
+export const curtain = (m: number): number => { const h = m / 60, up = (a: number, b: number, c: number, d: number) => Math.max(0, Math.min(1, (h - a) / (b - a), (d - h) / (d - c))); return 1 + 0.5 * Math.max(up(18.5, 19, 20, 20.5), up(22.25, 22.5, 23.25, 23.75)); };
 const kinds = new WeakMap<object, Int8Array>(), now = new WeakMap<SimCore, { t: number; n: Float32Array }>();
 /** people per 30 m wanted on each walking edge now (sidewalks) */
 export function sidewalkFull(S: SimCore): Float32Array {
@@ -137,6 +142,6 @@ export function sidewalkFull(S: SimCore): Float32Array {
   if (S.t - N.t < 20 && S.t >= N.t) return N.n; N.t = S.t;
   const m = S.minute, k = FULL_H.length; let j = 0; while (j < k && FULL_H[j] <= m) j++; const a = (j + k - 1) % k, b = j % k, t = ((m - FULL_H[a] + 1440) % 1440) / ((FULL_H[b] - FULL_H[a] + 1440) % 1440);
   const at = (c: number[]) => c[a] + (c[b] - c[a]) * t, vals = STREETS.map((q) => at(q.n)), s0 = at(side);
-  for (let e = 0; e < E.length; e++) N.n[e] = K[e] < 0 ? s0 : vals[K[e]];
+  vals[SQ_ROW] *= curtain(m); for (let e = 0; e < E.length; e++) N.n[e] = K[e] < 0 ? s0 : vals[K[e]];
   return N.n;
 }

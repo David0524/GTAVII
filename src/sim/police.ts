@@ -14,7 +14,7 @@
  */
 import { gapWay } from './fares';
 import { sampleAt , hyp } from './geom';
-import { edgeDistance } from '../shared/bounds';
+import { simEdge as edgeDistance } from './simBounds';
 import { LinkKind } from './laneFormat';
 import { considerContraflow, considerRam } from './contraflow';
 import type { SimCore, CopState, Vehicle, Ped, Actor } from './state';

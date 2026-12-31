@@ -3,12 +3,12 @@
  * the building line of every sidewalk as a wall nobody sees through.
  *   npx tsx tools/sim/escape.ts [--runs 12] [--minutes 5] [--stars 1,2,3] [--ways straight,corners,door,car] [--seed 1974] [-v]
  * On foot he sprints while they are on him, as long as the game's stamina lets him, then jogs; unseen he walks. `straight`: along the avenue, no turns. `corners`: turns
- * away from those he can see at every corner. `door`: the same, and steps in at the first door once nobody has seen him for 3 s. `car`: 13 m/s along real lanes, turning at random
- * (no traffic, lights or crashes for him: an easier drive than a real one). away: the case is closed; taken: arrested; hunted: neither when the time is up.
+ * away from those he can see at every corner. `door`: the same, and steps in at the first door once nobody has seen him for 3 s. `car`: a car of the street's own in the hands of the sim's
+ * chase driver (chasedrive.ts, normal): through real traffic by the gaps there are, over reds, braking for people, turning as it finds a way. -v prints what the case holds each time its heat passes a whole star. away: the case is closed; taken: arrested; hunted: neither when the time is up.
  */
 import fs from 'node:fs'; import path from 'node:path';
 import { Simulation, SIM_DT } from '../../src/sim/index.ts'; import { LinkKind, WalkKind } from '../../src/sim/laneFormat.ts'; import { sampleAt } from '../../src/sim/geom.ts';
-import { setTerrainData } from '../../src/shared/terrain.ts'; import { Gameplay } from '../../src/gameplay/index.ts';
+import { setTerrainData } from '../../src/shared/terrain.ts'; import { startChase } from '../../src/sim/chasedrive.ts'; import { Gameplay } from '../../src/gameplay/index.ts';
 const ROOT = path.resolve(import.meta.dirname, '../..'), DATA = path.join(ROOT, 'public/data'), args = process.argv.slice(2), arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const RUNS = +arg('runs', '12'), MIN = +arg('minutes', '5'), STARS = arg('stars', '1,2,3').split(',').map(Number), WAYS = arg('ways', 'straight,corners,door,car').split(','), SEED = +arg('seed', '1974'), V = args.includes('-v');
 const HEAT: Record<number, number> = { 1: 1, 2: 2.3, 3: 3.3, 4: 4.3, 5: 5.2 };
@@ -26,25 +26,28 @@ async function run(k: number, star: number, way: string) {
   else { let bd = Infinity; g.walkEdges.forEach((W, i) => { if (W.kind !== WalkKind.Sidewalk || net.walkLen[i] < 50) return; const m = (W.pts.length >> 2) * 2, d = Math.hypot(W.pts[m] - px, W.pts[m + 1] - pz); if (d < bd) { bd = d; ed = i; } }); s = net.walkLen[ed] / 2; }
   const put = () => { if (car) sampleAt(g.links[link].pts, net.cum[link], ls, o); else { sampleAt(g.walkEdges[ed].pts, net.walkCum[ed], s, o); if (dir < 0) { o[2] *= -1; o[3] *= -1; } } pos[0] = o[0]; pos[2] = o[1]; }; put();
   gp.bindPlayer({ id: 'player', lead: 'char.teddy_arce', position: () => pos, aim: () => ({ origin: [pos[0], 1.5, pos[2]], dir: [0, 0, -1] }) }); gp.bindSim(sim as any); const P = gp.policeSys;
-  let v = 0, inside = false; const tick = () => { sim.setExternalActors([{ id: 'player', x: pos[0], z: pos[2], vx: o[2] * v, vz: o[3] * v, radius: car ? 2.6 : 0.3, kind: car ? 'vehicle' : 'player' } as any]); sim.update(SIM_DT, { x: pos[0], z: pos[2] }); gp.setContext({ speed: v, sprinting: !car && v > 4, vehicleYaw: car ? Math.atan2(-o[2], -o[3]) : 0, indoors: inside, indoorsPublic: inside } as any); gp.update(SIM_DT); };
+  let v = 0, inside = false; const tick = () => { sim.setExternalActors(car ? [] : [{ id: 'player', x: pos[0], z: pos[2], vx: o[2] * v, vz: o[3] * v, radius: car ? 2.6 : 0.3, kind: car ? 'vehicle' : 'player' } as any]); sim.update(SIM_DT, { x: pos[0], z: pos[2] }); gp.setContext({ speed: v, sprinting: !car && v > 4, vehicleYaw: car ? Math.atan2(-o[2], -o[3]) : 0, indoors: inside, indoorsPublic: inside } as any); gp.update(SIM_DT); };
   if (car) gp.setContext({ vehicle: { id: 'stolen', vclass: 'sedan', colour: '#5a3a22' } }); for (let i = 0; i < 8 / SIM_DT; i++) tick();
   let taken = false; P.on('arrested' as any, () => { taken = true; });
   const back = car ? 35 : 20, cop = gp.registerPolice(car ? 'radio_car' : 'foot', P.precinctAt(pos[0], pos[2]).id, pos[0] - o[2] * back, pos[2] - o[3] * back, { corrupt: 0 }); cop.yaw = Math.atan2(-o[2], -o[3]);
   gp.crime(car ? 'carjack' : 'assault', { visible: true, noise: 10 }); let t = 0; for (; t < 12 && !P.reports.some((r) => r.perp === 'player'); t += SIM_DT) tick();
-  const rep = P.reports.find((r) => r.perp === 'player'); if (!rep) return { res: 'none', t: 0, seen: 0, near: 0, units: 0 }; rep.heat = HEAT[star];
+  const rep = P.reports.find((r) => r.perp === 'player'); if (!rep) return { res: 'none', t: 0, seen: 0, near: 0, units: 0 }; rep.heat = HEAT[star]; let top = Math.floor(rep.heat);
+  // the car he has taken: one of the street's own, in the hands of the sim's chase driver (through real traffic, by the gaps there are, braking for people)
+  const core = (sim as any).core; let mine: any = null; if (car) { let bd = Infinity; for (const q of core.vehicles) if (q.alive && q.kind === 'car' && q.state === 'drive' && q.lcT >= 1 && g.links[q.link].kind === LinkKind.Lane) { const d = Math.hypot(q.x - pos[0], q.z - pos[2]); if (d < bd) { bd = d; mine = q; } } startChase(core, mine, 'normal', 0.5, k); }
   let unseen = 0, seenT = 0, near = Infinity, units = 0; const N = MIN * 60 / SIM_DT;
   for (let i = 0; i < N; i++) {
     t = i * SIM_DT; const ph = P.phase('player'); if (taken) return { res: 'taken', t, seen: seenT / Math.max(1, t), near, units }; if (ph === 'none') return { res: 'away', t, seen: seenT / Math.max(1, t), near, units };
     const U = [...P.units.values()].filter((u) => u.state !== 'down' && u.state !== 'leave'), on = ph === 'pursuit' || ph === 'spotted'; units = Math.max(units, U.filter((u) => u.state !== 'post').length); near = Math.min(near, ...U.map((u) => Math.hypot(u.x - pos[0], u.z - pos[2])));
     if (on) { unseen = 0; seenT += SIM_DT; inside = false; } else unseen += SIM_DT; if (way === 'door' && unseen > 3) inside = true;
-    if (car) { v = 13; ls += v * SIM_DT; while (ls > net.len[link]) { ls -= net.len[link]; const L = g.links[link]; let nx = L.next.length ? L.next[L.kind === LinkKind.Lane ? Math.floor(rnd() * L.next.length) : 0] : -1; if (nx < 0 || !g.links[nx]) { const e = L.pts.length - 2; let b = 1600; nx = link; g.links.forEach((M, j) => { if (j === link || M.kind !== LinkKind.Lane) return; const d = (M.pts[0] - L.pts[e]) ** 2 + (M.pts[1] - L.pts[e + 1]) ** 2; if (d < b) { b = d; nx = j; } }); } link = nx; } put(); }
+    if (car) { const D = mine.chase; if (!mine.alive) return { res: 'lost', t, seen: seenT / Math.max(1, t), near, units }; if (D) { D.pace = on ? 1.3 : 0.5; D.calm = false; } o[0] = mine.x; o[1] = mine.z; o[2] = -Math.sin(mine.yaw); o[3] = -Math.cos(mine.yaw); pos[0] = mine.x; pos[2] = mine.z; v = mine.v; }
     else { v = inside ? 0 : on ? (gp.canSprint() ? 5 : 3.2) : 1.4; s += dir * v * SIM_DT;
       if (s < 0 || s > net.walkLen[ed]) { const E = g.walkEdges[ed], at = dir > 0 ? E.b : E.a, hx = o[2], hz = o[3]; let best = -1, bs = -Infinity, bn = -1;
         for (const [e2, n2] of net.walkAdj[at]) { if (e2 === ed && net.walkAdj[at].length > 1) continue; const A = g.walkNodes[at], B = g.walkNodes[n2], L = Math.hypot(B.x - A.x, B.z - A.z) || 1, ux = (B.x - A.x) / L, uz = (B.z - A.z) / L, straight = ux * hx + uz * hz; let sc = rnd() * 4;
           if (way === 'straight') sc += straight * 60; else { const C = U.filter((u) => { const dx = u.x - pos[0], dz = u.z - pos[2], d = Math.hypot(dx, dz); return d < 60 && (d < 1 || !gp.world.ray([pos[0], 1.6, pos[2]], [dx / d, 0, dz / d], d - 0.5)); }), tx = A.x + ux * 40, tz = A.z + uz * 40; sc += C.length ? Math.min(60, ...C.map((u) => Math.hypot(u.x - tx, u.z - tz))) : 60; if (Math.abs(straight) < 0.5) sc += 20; if (straight < -0.5) sc -= 40; }
           if (sc > bs) { bs = sc; best = e2; bn = at; } }
         ed = best; const F = g.walkEdges[ed]; dir = F.a === bn ? 1 : -1; s = dir > 0 ? 0.01 : net.walkLen[ed] - 0.01; } put(); }
-    tick(); if (V && i % 300 === 0) console.log(`   ${t.toFixed(0)} ${ph} heat ${P.reports[0]?.heat.toFixed(2)} v ${v} ` + U.map((u) => `${u.kind}:${u.state}@${Math.hypot(u.x - pos[0], u.z - pos[2]).toFixed(0)}`).join(' '));
+    tick(); if (V && Math.floor(rep.heat) > top) { top = Math.floor(rep.heat); console.log(`   run ${k}: heat ${rep.heat.toFixed(2)} at ${t.toFixed(0)} s, kinds ${JSON.stringify([...((rep as any).kinds ?? [])])}`); }
+    if (V && i % 300 === 0) console.log(`   ${t.toFixed(0)} ${ph} heat ${P.reports[0]?.heat.toFixed(2)} v ${v} ` + U.map((u) => `${u.kind}:${u.state}@${Math.hypot(u.x - pos[0], u.z - pos[2]).toFixed(0)}`).join(' '));
   }
   return { res: 'hunted', t: MIN * 60, seen: seenT / (MIN * 60), near, units };
 }

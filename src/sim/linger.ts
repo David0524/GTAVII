@@ -14,6 +14,7 @@ import type { Ped, SimCore } from './state';
 import { hiddenSpawn } from './state';
 import { SpotKind, WalkKind } from './laneFormat';
 import { hyp, sampleAt } from './geom';
+import { inSquare } from './districts';
 import { bandAt, BAND, goFree, inCut, inSolid, joinUp, ordinaryWalker, reproject } from './peds';
 
 const R = 90, SPACING = 5, WALK_ROOM = 2.0;
@@ -74,13 +75,14 @@ export class Linger {
       n++; if (this.recs.has(p.id) || (p.state === 'act' && NAMES.has(p.actName))) { on++; continue; }
       if (p.state === 'walk' && ordinaryWalker(p) && !p.onRoad && !p.cop && !p.jaywalking && p.goalSpot < 0) C.push(p);
     }
-    let want = Math.round(n * share) - on;
+    const square = inSquare(f) && rain < 0.15 && S.minute >= 17 * 60; let want = Math.round(n * (square ? Math.max(share, 0.3) : share)) - on; // (Times Square of an evening: a third of them stand about)
     if (want <= 0 || !C.length) return;
     want = first || S.t < 3 ? want : Math.min(want, 3);
-    const i0 = S.rng.int(C.length);
+    if (square) C.sort((a, b) => this.toCorner(a) - this.toCorner(b)); const i0 = square ? 0 : S.rng.int(C.length); // (and they stand at the corners)
     for (let k = 0; k < C.length && want > 0; k++) if (this.start(C[(i0 + k) % C.length])) want--;
   }
 
+  private toCorner(p: Ped): number { const L = this.S.net.walkLen[p.edge], s = Math.min(p.s, L - p.s); return s < 9 ? 40 + s : s; }
   /** where p could stand: at the building line a little further on; x, z in OUT, facing the street */
   private spotFor(p: Ped, ahead: number): boolean {
     const S = this.S, net = S.net, e = p.edge, E = net.g.walkEdges[e], len = net.walkLen[e];

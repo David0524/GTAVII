@@ -59,11 +59,28 @@ function rightOfWay(name: string): number {
 }
 
 // ------------------------------------------------------------------ input
-interface SRec { np?: number; n: string; c: string; w: number; o: number; p: number[]; g?: number }
+interface SRec { /** travel lanes, where paint says so */ nl?: number; np?: number; n: string; c: string; w: number; o: number; p: number[]; g?: number }
 /** Ground level only: the Park Ave viaduct (g 1) and the tunnels and their portal ramps (g -1) are other
  *  levels; they would make false junctions with the streets they pass over or under. (Their own lane
  *  level comes with the Grand Central bounds change.) */
 const streets: SRec[] = (JSON.parse(fs.readFileSync(path.join(DATA, 'streets.json'), 'utf8')) as SRec[]).filter((s) => !s.g);
+// Times Square from W 45th up to W 47th and on (streets' ground, src/world/streets/northGround.ts): the street list leaves Broadway in pieces that don't meet
+// W 45th, W 46th or W 47th, with a stub of a ramp on what is an island. One line down the middle of streets' roadway, in the four lanes painted there; Seventh in four beside its parked cars.
+{
+  const at = (s: SRec, x: number, z: number) => Math.hypot(s.p[0] - x, s.p[1] - z) < 3 || Math.hypot(s.p[s.p.length - 2] - x, s.p[s.p.length - 1] - z) < 3;
+  const bw = streets.filter((s) => s.n === 'Broadway'), top = bw.find((s) => at(s, -658.6, -1953.7)), mid = bw.find((s) => at(s, -653, -1946.4)), low = bw.find((s) => at(s, -631.9, -1865.5) && at(s, -623.7, -1802.7));
+  const w46 = streets.find((s) => s.n === 'West 46th Street' && s.p.some((x, i) => i % 2 === 0 && Math.abs(x + 642.9) < 1 && Math.abs(s.p[i + 1] + 1873.9) < 1));
+  if (top && mid && low && w46) {
+    top.p = [-671.7, -2032.4, -665, -1990, -658.6, -1953.7]; mid.p = [-658.6, -1953.7, -653.6, -1946.4, -636.3, -1881.6, -634.3, -1874]; low.p = [-634.3, -1874, -631.9, -1865.5, -624.6, -1809.2, -623.4, -1802, -619, -1793.9];
+    for (const s of [top, mid, low]) { s.np = 1; s.nl = 4; s.o = 1; }
+    for (let i = 0; i + 3 < w46.p.length; i += 2) if ((w46.p[i] + 634.3) * (w46.p[i + 2] + 634.3) < 0) { w46.p.splice(i + 2, 0, -634.3, -1874); break; }
+    for (const s of streets) if (s.n === '7th Avenue' && s.p[1] < -1843) s.nl = 4;
+    const stub = streets.findIndex((s) => s.n === '' && at(s, -650.4, -1965.5) && at(s, -647.6, -1953.8)); if (stub >= 0) streets.splice(stub, 1);
+    log('Times Square: Broadway joined up from W 45th to W 47th');
+    // (and the block before One Times Square ends 12 m short of W 42nd in the list: a dead end, so nobody could drive down Broadway from W 44th on)
+    const tower = bw.find((s) => at(s, -582.1, -1643.2) && at(s, -559.5, -1560.4)); if (tower) tower.p.push(-557.5, -1548.9); else log('Times Square: Broadway from W 43rd to W 42nd not found');
+  }
+}
 const world = JSON.parse(fs.readFileSync(path.join(DATA, 'world.json'), 'utf8'));
 
 // chunk ground + POIs in world coords
@@ -104,6 +121,11 @@ class PolyIndex {
     if (l) for (const p of l) if (x >= p.minX && x <= p.maxX && z >= p.minZ && z <= p.maxZ && pointInPolygon(p.rings, x, z)) return true;
     return false;
   }
+}
+// Times Square north of W 46th: the city data has no houses there; the lines of exteriors 8's (src/world/exteriors/timessq/houses.ts)
+{
+  const box = (x0: number, x1: number, z0: number, z1: number) => [x0, z0, x1, z0, x1, z1, x0, z1];
+  for (const r of [box(-595, -540, -1945.5, -1882.5), box(-596, -546, -1993, -1961), box(-594, -571, -2024, -1993), [-650, -1882.5, -660.4, -1924, -666, -1945.5, -705, -1945.5, -723, -1882.5], [-670, -1963, -686, -2023, -715, -2023, -715, -1963], [-645, -1963, -652, -1990, -661, -2023, -625, -2023, -625, -1963]]) buildingsW.push(toWorld([new Float32Array(r)], 0, 0));
 }
 const inBuilding = new PolyIndex(buildingsW), onRoad = new PolyIndex(roadsW);
 /** Inside what the sim fills (src/sim/simBounds.ts) with margin m: no lanes or walk graph beyond the edge. */
@@ -185,13 +207,13 @@ for (const { i } of shortEdges) {
 }
 
 // Working edges between clusters.
-interface WEdge { /** no parking: no room is left for it */ np?: boolean; name: string; cls: string; w: number; oneway: number; pts: number[]; ja: number; jb: number; dead?: boolean }
+interface WEdge { nl?: number; /** no parking: no room is left for it */ np?: boolean; name: string; cls: string; w: number; oneway: number; pts: number[]; ja: number; jb: number; dead?: boolean }
 let edges: WEdge[] = [];
 for (const e of raw) {
   const ja = find(e.a), jb = find(e.b);
   if (ja === jb) continue;
   const s = streets[e.s];
-  edges.push({ np: !!s.np, name: s.n, cls: s.c, w: s.w, oneway: s.o, pts: e.pts.slice(), ja, jb });
+  edges.push({ nl: s.nl, np: !!s.np, name: s.n, cls: s.c, w: s.w, oneway: s.o, pts: e.pts.slice(), ja, jb });
 }
 // Merge plain continuations (2 arms, same street, same width, consistent direction).
 {
@@ -203,7 +225,7 @@ for (const e of raw) {
     for (const [j, list] of inc) {
       if (list.length !== 2 || list[0] === list[1]) continue;
       const e1 = edges[list[0]], e2 = edges[list[1]];
-      if (e1.dead || e2.dead || e1.name !== e2.name || e1.w !== e2.w || e1.np !== e2.np) continue;
+      if (e1.dead || e2.dead || e1.name !== e2.name || e1.w !== e2.w || e1.np !== e2.np || e1.nl !== e2.nl) continue;
       // orient e1 to END at j and e2 to START at j
       const o1 = e1.jb === j ? e1.oneway : -e1.oneway, o2 = e2.ja === j ? e2.oneway : -e2.oneway;
       if (o1 !== o2) continue;
@@ -235,7 +257,7 @@ for (const e of edges) {
   if (e.w >= 15) flags |= RoadFlag.Wide;
   const park = isLink || e.np || e.w - 2 * PARK_W < MIN_LANE_W * (e.oneway === 0 ? 2 : 1) ? 0 : PARK_W;
   const per = (e.w - 2 * park) / (e.oneway === 0 ? 2 : 1);
-  const nLanes = Math.max(1, Math.min(5, Math.floor(per / (e.np ? 3.4 : MIN_LANE_W))));
+  const nLanes = e.nl ?? Math.max(1, Math.min(5, Math.floor(per / (e.np ? 3.4 : MIN_LANE_W))));
   // divided carriageways (Park Avenue's one-way halves): the right-of-way spans both and the mall between,
   // so it says nothing about this half's sidewalk; use the default kerb-side band
   const row = e.oneway !== 0 && /^Park Avenue( South)?$/.test(e.name) ? 0 : rightOfWay(e.name);
@@ -540,6 +562,21 @@ for (let j = 0; j < jArms.length; j++) {
   }
   void signal;
 }
+// Times Square: from W 45th to W 44th Broadway and Seventh share one roadway of five lanes. Broadway comes in on its four east lanes (they take turns at W 45th), and
+// below W 44th the two east lanes go on down Broadway, which starts at a junction of its own a few steps east.
+const squareSplit: number[] = [];
+{
+  const grp = (x: number, z: number, atEnd: boolean) => groupLanes.find((g) => g.some((l) => { const e = endInfo(links[l].pts, atEnd); return Math.hypot(e[0] - x, e[1] - z) < 2.5; }));
+  const bwIn = grp(-630.7, -1812.6, true), shared = grp(-614.2, -1784.4, false), bwOut = grp(-594.5, -1704, false);
+  if (bwIn?.length === 4 && shared?.length === 5 && bwOut?.length === 3) {
+    bwIn.forEach((l, i) => { for (const c of links[l].next) if (links[c].next[0] === shared[i]) { links[c].next[0] = shared[i + 1]; links[c].pts = new Float32Array(connectorPts(links[l].pts, links[shared[i + 1]].pts, true)!); } });
+    const j = links[shared[0]].endJ;
+    const last = links[shared[4]], own = last.next.find((c) => links[c].turn === Turn.Straight); // (the outside lane is Broadway's alone: it would cross the lane beside it)
+    for (const [a, b] of [[3, 0], [4, 1], [4, 2]]) { const n = links.length; makeConnector(j, last.endArm, links[bwOut[0]].startArm, shared[a], bwOut[b], Turn.Straight); if (links.length > n) squareSplit.push(n); }
+    if (squareSplit.length === 3 && own !== undefined) last.next = last.next.filter((q) => q !== own);
+    log(`Times Square: Broadway goes on below W 44th by ${squareSplit.length} connectors`);
+  } else log('Times Square: the split at W 44th not found');
+}
 log(`lanes ${nLanesTotal}, connectors ${links.length - nLanesTotal} (${badConnectors} dropped: no curve stays on the roadway ground)`);
 
 // ------------------------------------------------------------------ 7. walk graph
@@ -605,11 +642,17 @@ for (let j = 0; j < jArms.length; j++) {
 // Times Square: Broadway and 7th Avenue share one roadway from 44th to 45th St, so the corners between them lie in it and
 // no crosswalk joins the outer sidewalks. These do: [from, to, street crossed, the way (dx, dz) its arm leaves the junction]
 // (the long one over the avenues matters: on the east side a building stands at the curb from z -1756 to -1786)
-for (const [ax, az, bx, bz, street, wx, wz] of [[-620, -1787, -633, -1801, 'West 45th Street', -1, 0], [-586, -1786, -592, -1801, 'West 45th Street', 1, 0], [-620, -1787, -586, -1786, '7th Avenue', 0, 1]] as const) {
+// corners computed from the widths that lie in the road there: put where the pavement is (Duffy Square's round south end; the corner of W 45th on the east side)
+for (const [x, z, nx, nz] of [[-626.3, -1881, -625.2, -1887.2], [-621, -1881, -622.2, -1887.2], [-595.8, -1787.1, -594.8, -1785.8]] as const) {
+  const n = walkNodes.findIndex((w) => Math.hypot(w.x - x, w.z - z) < 1); if (n < 0 || !onRoad.has(walkNodes[n].x, walkNodes[n].z) || onRoad.has(nx, nz) || inBuilding.has(nx, nz)) { log(`Times Square: corner ${x}, ${z} left as it is`); continue; }
+  walkNodes[n].x = nx; walkNodes[n].z = nz; for (const e of walkEdges) { if (e.a === n) { e.pts[0] = nx; e.pts[1] = nz; } if (e.b === n) { e.pts[e.pts.length - 2] = nx; e.pts[e.pts.length - 1] = nz; } }
+}
+for (const [ax, az, bx, bz, street, wx, wz] of [[-620, -1787, -633, -1801, 'West 45th Street', -1, 0], [-594.8, -1785.8, -595.8, -1801, 'West 45th Street', 1, 0], [-620, -1787, -594.8, -1785.8, '7th Avenue', 0, 1]] as const) {
   const near = (x: number, z: number) => { let b = -1, d = 5; walkNodes.forEach((n, i) => { const e = Math.hypot(n.x - x, n.z - z); if (e < d && !onRoad.has(n.x, n.z) && !inBuilding.has(n.x, n.z)) { d = e; b = i; } }); return b; };
   const a = near(ax, az), b = near(bx, bz); let own = -1, arm = -1, bd = 30;
   jArms.forEach((arms, j) => arms.forEach((r, k) => { if (names[roads[r.road].name] !== street || r.dx * wx + r.dz * wz < 0.8) return; const d = Math.hypot(r.ox - (ax + bx) / 2, r.oz - (az + bz) / 2); if (d < bd) { bd = d; own = j; arm = k; } }));
   if (a < 0 || b < 0 || own < 0) { log(`Times Square: no crosswalk over ${street} at ${ax}, ${az} (${a}, ${b}, ${own})`); continue; }
+  if (walkEdges.some((e) => e.kind === WalkKind.Crosswalk && (e.a === a && e.b === b || e.a === b && e.b === a))) continue; // (has one)
   const A = walkNodes[a], B = walkNodes[b]; walkEdges.push({ a, b, kind: WalkKind.Crosswalk, owner: own, arm, opposite: -1, side: 0, half: 1.2, pts: new Float32Array([A.x, A.z, B.x, B.z]) });
 }
 for (const [j, w] of wideAt) for (const p of w.walks) {
@@ -845,7 +888,7 @@ const EDGE_EXIT = 60;
   }
   if (!killed) break;
   }
-  const alive = links.map((l, i) => (l.kind === LinkKind.Lane ? gAlive[l.group] : gAlive[links[srcOf.get(i)!].group] && gAlive[tgtGroup(i)]));
+  const alive = links.map((l, i) => (l.kind === LinkKind.Lane ? gAlive[l.group] : gAlive[links[srcOf.get(i)!].group] && gAlive[tgtGroup(i)] && links[srcOf.get(i)!].next.includes(i)));
   // a lane laid over another road's junction path (the unnamed Broadway link at the Flatiron runs inside 5th Avenue's
   // roadway: its west lane passed 1 m from 5th Ave's through path with no conflict between them, and cars on the two
   // drove through each other): dropped, with the connectors into and out of it, when its road keeps another lane
@@ -902,13 +945,16 @@ function nearPoint(a: Float32Array, b: Float32Array, thr: number): [number, numb
   const byJ = new Map<number, number[]>();
   links.forEach((l, i) => { if (l.kind === LinkKind.Connector) (byJ.get(l.owner) ?? byJ.set(l.owner, []).get(l.owner)!).push(i); });
   let nconf = 0;
-  for (const list of byJ.values()) for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) {
+  // (Times Square: the ways into Broadway end in the next junction, among its own paths)
+  const split = links.flatMap((l, i) => (l.kind === LinkKind.Connector && links[l.next[0]].startJ !== l.owner ? [i] : []));
+  const lists = [...byJ.values()]; for (const i of split) for (const c of byJ.get(links[links[i].next[0]].startJ) ?? []) lists.push([i, c]);
+  for (const list of lists) for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) {
     const ca = links[list[a]], cb = links[list[b]];
     // same source lane: they diverge, but bodies overlap until the paths separate (zone conflict below)
     if (ca.next[0] === cb.next[0]) { ca.conflicts.push({ link: list[b], sSelf: polyLength(ca.pts), sOther: polyLength(cb.pts) }); cb.conflicts.push({ link: list[a], sSelf: polyLength(cb.pts), sOther: polyLength(ca.pts) }); nconf++; continue; }
     const ab = nearPoint(ca.pts, cb.pts, 2.6), ba = nearPoint(cb.pts, ca.pts, 2.6);
     const x = src[list[a]] === src[list[b]] ? null : polyIntersect(ca.pts, cb.pts);
-    if (ab || ba || x) {
+    if ((ab && ba) || x) { // (seen from one of them only: they graze at just that distance)
       // zone on b as seen from a, and on a as seen from b (crossing point if they only cross)
       const aStart = ab ? ab[0] : x![0], bEnd = ab ? ab[1] : x![1];
       const bStart = ba ? ba[0] : x![1], aEnd = ba ? ba[1] : x![0];
@@ -925,7 +971,7 @@ function nearPoint(a: Float32Array, b: Float32Array, thr: number): [number, numb
   const byJ = new Map<number, number[]>();
   walkEdges.forEach((e, i) => { if (e.kind === WalkKind.Crosswalk) (byJ.get(e.owner) ?? byJ.set(e.owner, []).get(e.owner)!).push(i); });
   let nx = 0;
-  for (const l of links) if (l.kind === LinkKind.Connector) for (const w of byJ.get(l.owner) ?? []) {
+  for (const l of links) if (l.kind === LinkKind.Connector) for (const w of new Set([...(byJ.get(l.owner) ?? []), ...(byJ.get(links[l.next[0]].startJ) ?? [])])) {
     const h = polyIntersect(l.pts, walkEdges[w].pts);
     if (h) { l.crossings.push({ walkEdge: w, s: h[0] }); nx++; }
   }
