@@ -32,7 +32,7 @@ export const CROWD: [number, number][] = [[JI.root, JI.pelvis], [JI.spine_01, JI
 export const CROWD_DIRS = [28, 152, 208, 332].map((d) => (d * Math.PI) / 180);
 
 /** Reweights main's skirt cloth in place; null when there is none. joints: rest joints, as the mesh is built (lift included). */
-export function rigSkirt(main: GeoArrays, joints: Float32Array, ring: 'near' | 'crowd'): SkirtRig | null {
+export function rigSkirt(main: GeoArrays, joints: Float32Array, ring: 'near' | 'crowd', /** a draped kit: how its thighs stood (GarmentAsset.meta.hang) */ hang?: SkirtSkin['hang'] | null): SkirtRig | null {
   const P = main.position, n = main.vertexCount, hipY = (joints[JI.thigh_l * 3 + 1] + joints[JI.thigh_r * 3 + 1]) / 2;
   const cloth: number[] = [], leg: number[] = [];
   for (let v = 0; v < n; v++) {
@@ -59,7 +59,9 @@ export function rigSkirt(main: GeoArrays, joints: Float32Array, ring: 'near' | '
   };
   const c = take(cloth), l = take(leg);
   const body = { pos: l.pos, nrm: l.pos, joints, ids: Int32Array.from(leg.keys()), skinJ: l.sj, skinW: l.sw } as unknown as FitBody;
-  const skin = skirtSkin(c.pos, { sj: c.sj, sw: c.sw } as unknown as GarmentAsset, body, 1, long ? D : slots.length, 1, ring === 'near' && !long ? evenDirs(slots.length) : CROWD_DIRS); // (all of it: a share left on the leg pulled the cloth back inside)
+  // (a draped kit's cloth is few, large triangles: its radii are taken over them, not at their corners alone, or a knee went through between two)
+  const at = new Map(cloth.map((v, i) => [v, i])), tri: number[] = []; for (let i = 0; i < main.index.length; i += 3) { const a = at.get(main.index[i]), b = at.get(main.index[i + 1]), d = at.get(main.index[i + 2]); if (a !== undefined && b !== undefined && d !== undefined) tri.push(a, b, d); }
+  const skin = skirtSkin(c.pos, { sj: c.sj, sw: c.sw, idx: Uint32Array.from(tri), spread: true } as unknown as GarmentAsset, body, 1, long ? D : slots.length, 1, ring === 'near' && !long ? evenDirs(slots.length) : CROWD_DIRS); // (all of it: a share left on the leg pulled the cloth back inside)
   // a sample with no cloth vertex near it reads as open (9): sparse skirts had holes there, and a leg behind one never moved the
   // cloth. A skirt is closed all round: filled from round the hem, then from the sample above
   const R = skin.radius, B = skin.bones, low = long ? skin.pivot[1] - kneeY : undefined;
@@ -102,7 +104,22 @@ export function rigSkirt(main: GeoArrays, joints: Float32Array, ring: 'near' | '
     P[v * 3] += (joints[p] + (joints[q] - joints[p]) * t - P[v * 3]) * k; P[v * 3 + 2] += (joints[p + 2] + (joints[q + 2] - joints[p + 2]) * t - P[v * 3 + 2]) * k;
   }
   if (o < I.length) { main.index = I.slice(0, o); main.triangleCount = o / 3; }
-  return { skin, low, rest: restNeeds(skin), slots, seated };
+  if (hang) (skin as SkirtSkin).hang = hang;
+  return { skin, low, rest: hang ? hungNeeds(skin, joints) : restNeeds(skin), slots, seated };
+}
+/** a draped skirt's needs: it was hung on a standing body and is bound to the rest pose's parted legs, which are no measure of its
+ *  room. So the points are first turned to how the thighs stood when it was hung. (Counted as they were, the parted legs excused a
+ *  striding thigh through a straight dress.) */
+export function hungNeeds(skin: SkirtSkin, joints: ArrayLike<number>, lift = 0) {
+  const pts = Float32Array.from(skin.pts);
+  for (let i = 0; i < skin.ptsJ.length; i++) {
+    const j = skin.ptsJ[i], s = j === JI.thigh_l || j === JI.calf_l ? 'l' : j === JI.thigh_r || j === JI.calf_r ? 'r' : null; if (!s) continue;
+    const [qx, qy, qz, qw] = skin.hang?.[s] ?? [0, 0, 0, 1], h = JI[`thigh_${s}`] * 3, x = pts[i * 3] - joints[h], y = pts[i * 3 + 1] + lift - joints[h + 1], z = pts[i * 3 + 2] - joints[h + 2];
+    const tx = 2 * (qy * z - qz * y), ty = 2 * (qz * x - qx * z), tz = 2 * (qx * y - qy * x);
+    pts[i * 3] = joints[h] + x + qw * tx + qy * tz - qz * ty; pts[i * 3 + 1] = joints[h + 1] - lift + y + qw * ty + qz * tx - qx * tz; pts[i * 3 + 2] = joints[h + 2] + z + qw * tz + qx * ty - qy * tx;
+  }
+  const need = restNeeds({ ...skin, pts }); for (let i = 0; i < need.length; i++) need[i] = Math.min(need[i], 0.2);
+  return need;
 }
 
 /** half the band of cloth a long skirt bends over at its second joint (m) */

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { groundAt, LAYER_BYTES, SKY_BYTES } from '../src/render/gi/format';
 import { atlasOf, relight, sampleAtlas } from '../src/render/gi/relight';
 import { LightFile } from '../src/render/gi/unpack';
-import { blend, BOXES, eyeStops, fillBoxes, latticeOf, Lead, placeAt, RADIUS, refineWalls, sampleBox, sampleGround, TEX, type Block, type BoxName } from '../src/render/gi/window';
+import { blend, BOXES, eyeStops, fillBoxes, hasLight, latticeOf, Lead, nightStops, placeAt, RADIUS, refineWalls, sampleBox, sampleGround, TEX, type Block, type BoxName } from '../src/render/gi/window';
 
 const open = async (f: string, m: number) => { const b = fs.readFileSync(`public/data/gi/${f}`); return LightFile.open(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, m); };
 const block = (f: LightFile): Block => ({ header: f.header, rec: f.rec, ground: f.ground });
@@ -86,4 +86,8 @@ test('a blackout takes lamp and window light out of its zone alone, softly over 
   const on = go({}), off = go({ dark: [{ rect, level: 0 }] }), none = go({ lamps: 0, shops: 0 }); let inZone = 0, out = 0, lit = 0;
   for (const [x, z] of pts) { if (z < -100 || z > 60) continue; if (x < -8) { inZone++; assert.ok(Math.abs(at(off, x, z) - at(none, x, z)) < 0.02 * at(none, x, z) + 1e-3); if (at(on, x, z) > at(none, x, z) * 1.5) lit++; } else if (x > 8) { out++; assert.equal(at(off, x, z), at(on, x, z)); } }
   assert.ok(inZone > 50 && out > 50 && lit > 20, `${inZone} ${out} ${lit}`);
+});
+test('the eye does not open for streets without a bake, and does for a baked one without light', () => {
+  const night = { ...(L as object), sky: [0.001, 0.001, 0.001], sun: [0, 0, 0], lamps: 0 } as never, p = placeAt(0, -40), t = new Uint8Array(size), at = [[0, 5, -40], [3, 5, -40]], none = new Uint8Array(size);
+  fillBoxes(src, p, night, t); assert.ok(hasLight(t, BOXES.near, 0, -40) && !hasLight(none, BOXES.near, 0, -40)); assert.ok(nightStops(t, p, at, [], 1) > 1); assert.equal(nightStops(none, p, at, [], 1), 0);
 });

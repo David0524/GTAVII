@@ -3,8 +3,8 @@
  * cheap nlerp blending keep the per-character cost to a few microseconds per joint).
  * A Pose is local joint rotations (x,y,z,w per joint) + the pelvis offset from the root.
  */
-import { readContainer, readContainerAsync, formatReady } from '../format';
-import { NUM_JOINTS } from '../rig';
+import { readContainer, readContainerAsync, formatReady, type Container } from '../format';
+import { JOINT_INDEX, NUM_JOINTS } from '../rig';
 
 export interface ClipInfo {
   name: string; duration: number; frames: number; fps: number; loop: boolean;
@@ -14,6 +14,12 @@ export interface ClipInfo {
   contacts: { l: [number, number][]; r: [number, number][] };
   /** Timed events (footstep, contact, hail …), seconds. */
   events?: { t: number; type: string; data?: any }[];
+  /** Captured walks: strides in the loop (each starts at the left heel's strike), and that the clip stands upright as it is. */
+  cycles?: number; natural?: boolean;
+  /** 'held': the hands are kept somewhere (pockets, behind the back, folded, on a stick) */
+  arms?: string; body?: boolean; /** made for the upper body: played by its own name it lies over the legs' own business */ upper?: boolean;
+  /** A first step: the way gone (m, on the neutral body) at each frame. */
+  dist?: number[];
 }
 
 export class Pose {
@@ -33,37 +39,57 @@ export interface Clip {
   mask: Uint8Array | null;
   /** Authored clips store the pelvis as an offset from the body's rest pelvis (else absolute). */
   pelvisRelative?: boolean;
+  /** Captured clips store only the joints that move, in this order (rot is then frames x these x 4). */
+  joints?: Uint8Array;
+  /** The clip's mean pose, made when first asked for (AnimLibrary.mean). */
+  mean?: Pose;
+}
+
+function clipOf(c: Container, info: ClipInfo, i: number): Clip {
+  const rot = c.blobs.get(`rot_${i}`) as Int16Array, pel = c.blobs.get(`pel_${i}`)!;
+  // (a pack may hold both: clips of the whole rig, and body-only ones marked `body`)
+  const list = (c.meta.joints ?? (info.body ? c.meta.bodyJoints : null)) as string[] | null;
+  if (!list) return { info, rot, pelvis: pel as Float32Array, mask: null };
+  const joints = Uint8Array.from(list.map((n) => JOINT_INDEX[n]));
+  return { info, rot, pelvis: Float32Array.from(pel as Int16Array, (v) => v * 1e-4), mask: null, joints, pelvisRelative: true };
 }
 
 export class AnimLibrary {
+  /** fetches the captured talking and listening; called when somebody near first speaks (until it is there, the keyed gestures) */
+  wantAmbient: (() => void) | null = null;
   readonly clips: Clip[] = [];
   readonly byName = new Map<string, number>();
   restPelvisHeight = 0.92;
+  /** thigh and shin of the body the captured clips were made on */
+  legLength = 0;
 
   static async load(url: string): Promise<AnimLibrary> {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`characters: ${url} ${r.status}`);
     const lib = new AnimLibrary();
     await formatReady();
+    // the captured walks travel beside the core clips; without them the stock walk stays
+    const moves = fetch(url.replace('anims.bin', 'moves.bin')).then((m) => (m.ok ? m.arrayBuffer() : null)).catch(() => null);
     await lib.addContainerAsync(await r.arrayBuffer());
+    const m = await moves; if (m) try { await lib.addContainerAsync(m); } catch (e) { console.warn('characters: moves.bin', e); }
     return lib;
   }
 
   /** addContainer, decoded in ~8 ms slices across tasks (perf: one 396 ms task at load). */
   async addContainerAsync(buf: ArrayBuffer) {
     const c = await readContainerAsync(buf);
-    this.restPelvisHeight = c.meta.restPelvisHeight;
+    if (!c.meta.joints) this.restPelvisHeight = c.meta.restPelvisHeight; else this.legLength = c.meta.legLength ?? 0;
     (c.meta.clips as ClipInfo[]).forEach((info, i) => {
-      this.add({ info, rot: c.blobs.get(`rot_${i}`) as Int16Array, pelvis: c.blobs.get(`pel_${i}`) as Float32Array, mask: null });
+      this.add(clipOf(c, info, i));
     });
   }
 
   /** Callers must have awaited formatReady() (load() does). */
   addContainer(buf: ArrayBuffer) {
     const c = readContainer(buf);
-    this.restPelvisHeight = c.meta.restPelvisHeight;
+    if (!c.meta.joints) this.restPelvisHeight = c.meta.restPelvisHeight; else this.legLength = c.meta.legLength ?? 0;
     (c.meta.clips as ClipInfo[]).forEach((info, i) => {
-      this.add({ info, rot: c.blobs.get(`rot_${i}`) as Int16Array, pelvis: c.blobs.get(`pel_${i}`) as Float32Array, mask: null });
+      this.add(clipOf(c, info, i));
     });
   }
 
@@ -80,6 +106,14 @@ export class AnimLibrary {
     return i;
   }
 
+  /** The mean pose of a clip (arms are swung more or less about it). */
+  mean(ci: number): Pose {
+    const c = this.clips[ci]; if (c.mean) return c.mean;
+    const p = new Pose(), n = c.info.frames; clearAcc(p);
+    for (let f = 0; f < n; f++) this.accumulate(ci, f / c.info.fps, 1 / n, p);
+    normalizePose(p); return (c.mean = p);
+  }
+
   /**
    * Accumulates clip `ci` at time t (seconds, wrapped if looping) into `acc` with weight w.
    * Call normalize() on the accumulator after all contributions.
@@ -89,15 +123,18 @@ export class AnimLibrary {
     const c = this.clips[ci];
     const { frames, fps, duration, loop } = c.info;
     let tt = loop ? ((t % duration) + duration) % duration : Math.min(Math.max(t, 0), duration);
-    const fpos = Math.min(tt * fps, frames - 1);
+    // (a captured loop doesn't repeat its first frame at the end: the last one runs on into the first)
+    const fpos = loop && c.joints ? (tt * fps) % frames : Math.min(tt * fps, frames - 1);
     const f0 = Math.floor(fpos), f1 = loop ? (f0 + 1) % frames : Math.min(f0 + 1, frames - 1);
     const u = fpos - f0;
     const scale = c.rot instanceof Int16Array ? 1 / 32767 : 1;
     const r = c.rot, q = acc.q;
     const m = mask ?? c.mask;
-    for (let j = 0; j < NUM_JOINTS; j++) {
+    const js = c.joints, nj = js ? js.length : NUM_JOINTS;
+    for (let i = 0; i < nj; i++) {
+      const j = js ? js[i] : i;
       if (m && !m[j]) continue;
-      const a = (f0 * NUM_JOINTS + j) * 4, b = (f1 * NUM_JOINTS + j) * 4;
+      const a = (f0 * nj + i) * 4, b = (f1 * nj + i) * 4;
       let ax = r[a] * scale, ay = r[a + 1] * scale, az = r[a + 2] * scale, aw = r[a + 3] * scale;
       let bx = r[b] * scale, by = r[b + 1] * scale, bz = r[b + 2] * scale, bw = r[b + 3] * scale;
       if (ax * bx + ay * by + az * bz + aw * bw < 0) { bx = -bx; by = -by; bz = -bz; bw = -bw; }

@@ -47,3 +47,11 @@ export function bufferLines(lines: { pts: P[]; half: number }[]): Poly[] {
   void tree;
   return union(all);
 }
+
+/** The areas grown (d > 0) or shrunk (d < 0) by d metres, round joins, arcs to 1 cm. */
+export function offset(ps: Poly[], d: number): Poly[] {
+  const off = new C.ClipperOffset(2, 0.01 * S);
+  off.AddPaths(toPaths(ps), C.JoinType.jtRound, C.EndType.etClosedPolygon);
+  const t = new C.PolyTree(); off.Execute(t, d * S);
+  return treeToPolys(t);
+}

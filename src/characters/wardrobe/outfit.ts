@@ -3,10 +3,12 @@
  * docs/WARDROBE_1974.md §5 (reference ids there); "P" values there are period knowledge.
  * Everything is generic: no brands, no logos, no real insignia.
  */
+import { hexToLab, labToHex } from '../face/skinTone';
+import { generateAppearance } from '../body/appearance';
 import { Rng } from '../util/rng';
 import { writtenPerson } from '../persons';
 import { outfitFromText } from '../cast';
-import { CLOTH, LEATHER, METAL, UNIFORM, type ClothKey } from './palette';
+import { CLOTH, LEATHER, METAL, UNIFORM, toLinear, type ClothKey } from './palette';
 
 export type Pattern = 'solid' | 'stripeH' | 'stripeV' | 'pinstripe' | 'plaid' | 'check' | 'houndstooth' | 'paisley' | 'floral' | 'rib' | 'tweed' | 'denim' | 'geometric';
 export interface Fabric {
@@ -81,6 +83,8 @@ export interface Outfit {
   dress: boolean;
   outer: OuterDesc | null;
   tie: (Fabric & { width: number; /** a bow tie at the collar instead of a long tie (ushers, waiters) */ bow?: boolean }) | null;
+  /** suspenders over the shirt (draped shirts, wardrobe/kits.ts): their colour */
+  braces?: string | null;
   shoes: ShoesDesc;
   socks: string | null;
   /** Sheer hosiery tint strength 0..1 (0 = bare legs). */
@@ -158,6 +162,20 @@ function patterned(rng: Rng, f: Fabric, opts: [Pattern, number][]) {
   return f;
 }
 
+// --- what people carry -------------------------------------------------------------------------
+const STREET = new Set(['commuter', 'shopper', 'loiterer', 'gc_commuter']), OLD_HANDS = typeof location !== 'undefined' && location.search.includes('oldhands');
+/** How many people hold something, as counted on film and photographs of 1970s Manhattan (docs/refs/crowd.md): about a quarter of the men, nearly two
+ *  thirds of the women, mostly handbags. Some put down what they were given, a few of the others get something that goes with their clothes.
+ *  Its own dice, so that everything else about a person stays as it was */
+function streetThings(o: Outfit, seed: number, male: boolean) {
+  if (OLD_HANDS || o.uniform) return; const rng = new Rng(seed ^ 0x3c6ef35f); if (o.props.length && !rng.chance(male ? 0.36 : 0.76)) o.props = [];
+  // shirt and tie without the jacket, in July: some have it over the arm (oversight; no film shows a count yet)
+  if (male && o.tie && !o.outer && !o.props.length && rng.chance(0.3)) { o.props.push('jacketOverArm'); return; }
+  if (o.props.length || !rng.chance(male ? 0.12 : 0.06)) return;
+  const office = !!o.tie || o.outer?.kind === 'suitJacket' || o.outer?.kind === 'sportCoat', work = o.shoes.kind === 'workBoot' || o.top.kind === 'workShirt';
+  o.props.push(rng.weighted(office ? [['coffee', 2], ['envelope', 4], ['rolledPaper', 3], ['book', 1], ['lunchBag', 1]] : male ? work ? [['lunchPail', 5], ['lunchBag', 3], ['rolledPaper', 1]] : [['coffee', 2], ['rolledPaper', 3], ['lunchBag', 3], ['paperBag', 3], ['parcel', 2], ['book', 1]] : [['coffee', 1], ['parcel', 2], ['paperBag', 3], ['book', 2], ['envelope', 1], ['lunchBag', 1]]));
+}
+
 // --- generator -----------------------------------------------------------------------------------
 export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   // one written person: the clothes of their sheet, not a type's random ones
@@ -166,7 +184,7 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   const male = ctx.sex >= 0.5, age = ctx.age;
   const season = ctx.season ?? 'summer';
   const warm = season === 'summer';
-  const rain = ctx.weather === 'rain';
+  const wet = /rain_pedestrian/.test(ctx.archetype ?? ''), rain = wet || ctx.weather === 'rain'; // (who is only out when it rains has a coat on, whoever asks)
   const grit = ctx.grit ?? rng.range(0, 0.5);
   const arch = (ctx.archetype ?? '').toLowerCase();
   const brief = (ctx.wardrobe ?? '').toLowerCase();
@@ -179,10 +197,10 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   if (ctx.modest && o.top.kind === 'tank') { o.top.kind = 'tee'; o.top.sleeve = 0.32; o.top.collar = 'crew'; }
 
   // weather layers
-  if (!o.outer && (rain || (!warm && rng.chance(0.8)))) {
+  if (wet ? !/trench|raincoat|overcoat/.test(o.outer?.kind ?? '') : !o.outer && (rain || (!warm && rng.chance(0.8)))) {
     o.outer = coatFor(rng, male, age, warm, rain);
   }
-  if (rain && !o.props.includes('umbrella') && rng.chance(0.5)) o.props.push('umbrella');
+  if (rain && !wet && !o.props.includes('umbrella') && rng.chance(0.5)) o.props.push('umbrella');
 
   // narrative archetype palette drives the main colours. Uniform presets (police, sanitation, transit, doorman,
   // construction, vendors) keep theirs: npc.beat_cop's palette [navy, white, black] turned the NYPD trousers white,
@@ -195,6 +213,13 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
       if (pal[2] && o.outer) o.outer.fabric.color = jitter(rng, pal[2], 0.03);
     }
   }
+  if (!OLD_CALM && !o.uniform) calm(o, seed, age, male);
+  // tan leather is the colour of a tanned foot: at 10 m the man in tan loafers was barefoot
+  if (STREET.has(arch.replace(/^npc\./, '')) && o.shoes.color === LEATHER.tan && !/sandal/.test(o.shoes.kind)) o.shoes.color = '#5f3a22';
+  if (!o.uniform || /^vendor/.test(o.uniform)) decent(o, seed, male, age);
+  // as many wear glasses as on film: one man in four, one woman in six, sunglasses few (docs/research/people/STREET_CLOTHES_1974.md). It was more than half
+  if (STREET.has(arch.replace(/^npc\./, '')) && o.glasses && ((Math.imul(seed ^ 0x61a55e5, 0x9e3779b1) >>> 12) & 0xffff) / 65536 > (o.glasses.tint > 0.5 ? (male ? 0.3 : 0.2) : male ? 0.62 : 0.38)) o.glasses = null;
+  if (STREET.has(arch.replace(/^npc\./, '')) && !ctx.propsList?.length) streetThings(o, seed, male);
   for (const p of ctx.propsList ?? []) if (!o.props.includes(p)) o.props.push(p);
 
   // wear: grit raises dirt/fade; workers' shoes scuffed
@@ -205,6 +230,75 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   o.shoes.wear = Math.min(1, o.shoes.wear + grit * 0.5);
   o.sweat = warm ? rng.range(0.3, 1) * (o.outer ? 1.2 : 1) : rng.range(0, 0.2);
   return o;
+}
+
+const OLD_CALM = typeof location !== 'undefined' && location.search.includes('loudclothes');
+/** how strongly a cloth's colour stands out: its OKLab chroma (0 grey, 0.05 navy or khaki, 0.15 a pure red dye), past LOUD it is seen across the street;
+ *  pinks, lilacs and light blues stand out at less, dark burgundies at more */
+export const loudness = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16), [r, g, b] = toLinear([(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]);
+  const l = Math.cbrt(0.4122 * r + 0.5363 * g + 0.0515 * b), m = Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b), s = Math.cbrt(0.0883 * r + 0.2817 * g + 0.63 * b);
+  const A = 1.978 * l - 2.4286 * m + 0.4506 * s, B = 0.026 * l + 0.7828 * m - 0.8087 * s, L = 0.2105 * l + 0.7936 * m - 0.0041 * s;
+  return Math.hypot(A, B) * (B < 0.02 && L > 0.6 ? 1.5 : L < 0.4 ? 0.7 : 1);
+};
+export const LOUD = 0.093;
+/** the quiet neighbour of a loud colour, by hue: red → burgundy or brown, orange and yellow → tans, blue → navy or chambray, green → olive, pink → dusty pink */
+function quiet(rng: Rng, hex: string): string {
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, light = (r + g + b) / 3 > 150;
+  const pick: ClothKey[] = b >= r && b > g ? (light ? ['shirtBlue', 'chambray', 'paleBlue'] : ['navy', 'chambray', 'suitGrey']) : g >= r ? ['olive', 'forest', 'khaki'] : b > g ? (light ? ['shirtPink', 'white', 'cream'] : ['burgundy', 'suitGrey', 'navy'])
+    : g < 0.5 * r ? ['burgundy', 'suitBrown', 'navy', 'chocolate'] : light ? ['cream', 'beige', 'khaki', 'offWhite'] : ['brownTan', 'khaki', 'suitBrown', 'beige'];
+  return jitter(rng, C(rng.pick(pick)), 0.05);
+}
+/** Navy and denim lean to green, not to red: a chance shift of a few points made the trousers of one man in twelve purple, and in a low sun five of fourteen people on one sidewalk
+ *  (oversight, 30 Dec). A strong blue comes down to a work shirt's */
+export function navyNotPurple(hex: string): string {
+  const [L, a, b] = hexToLab(hex); if (!/^#/.test(hex) || b > -5 || a > -b * 1.4) return hex; // (plum and wine stay what they are)
+  const k = Math.min(1, (L < 30 ? 15 : 20) / Math.hypot(a, b)), A = Math.min(a, -b * 0.12); return a === A && k === 1 ? hex : labToHex(L, A * k, b * k);
+}
+/** What nobody goes out in, sellers included: a short skirt, shoes one doesn't see */
+function decent(o: Outfit, seed: number, male: boolean, age: number) {
+  // shoes the colour of the skin over them look like bare feet from across the street (oversight, 30 Dec): such a pair is black. (The body's seed is this one's: every caller mixes it so)
+  const s = o.shoes, who = generateAppearance((seed ^ 0x5bd1e995) >>> 0), bare = o.bottom.kind === 'skirt' || o.bottom.kind === 'shorts';
+  // a skirt ends below the knee: a woman of fifty, 1.75 m, in a short dress on a hotel's sofa could be taken for a girl from the side (integration, 30 Dec)
+  if (!male && o.bottom.kind === 'skirt' && o.bottom.length < 0.11) o.bottom = { ...o.bottom, length: 0.11 + ((seed >>> 9) % 64) / 1000 };
+  // a long coat hangs on the small like a borrowed one, and makes a youth of them from behind (the board of 31 Dec)
+  if (who.stature < 1.7 && /raincoat|trench|overcoat/.test(o.outer?.kind ?? '')) o.outer = null;
+  { const t = hexToLab(who.skin.tone), q = hexToLab(s.color), d = Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]); if (d < 18) s.color = LEATHER.black;
+    // thin straps show less than a shoe: tan sandals on a fair foot were a bare foot
+    if (s.kind === 'sandal' && d < 45) Object.assign(s, { kind: male ? 'loafer' : bare && age < 60 ? 'pump' : 'slipOn', color: t[0] < 45 ? LEATHER.white : LEATHER.brown, color2: '#2a2018', sole: 0.01, heel: male ? 0.024 : bare && age < 60 ? 0.05 : 0.02, strap: false }); }
+}
+/**
+ * Everyday 1974: one loud outfit in ten at most, and then one loud piece with quiet ones; half of the shirts that give up their colour
+ * become stripes, checks or plaids on a quiet ground. Shoes go with the clothes: no sneakers or work boots under dress trousers or a jacket,
+ * platforms lower than a boot's. Its own draws, so no other choice of a seed shifts (oversight on board 190). ?loudclothes
+ */
+function calm(o: Outfit, seed: number, age: number, male: boolean) {
+  const rng = new Rng((seed ^ 0x2f6b91d5) >>> 0), keep = rng.chance(0.28);
+  const fs = [...new Set([o.top.fabric, o.outer?.fabric, o.bottom.fabric].filter(Boolean) as Fabric[])]; let kept = false;
+  for (const f of fs) {
+    if (loudness(f.color) > LOUD) {
+      if (keep && !kept && f !== o.bottom.fabric) kept = true;
+      else {
+        f.color = quiet(rng, f.color);
+        if (f === o.top.fabric && f.pattern === 'solid' && !o.tie && o.top.kind !== 'tank' && rng.chance(0.5)) { f.pattern = o.top.kind === 'dressShirt' || o.top.kind === 'workShirt' ? rng.pick(['check', 'plaid', 'check'] as Pattern[]) : o.top.kind === 'blouse' ? rng.pick(['floral', 'check', 'geometric'] as Pattern[]) : 'solid'; f.color2 = shade(f.color, loudness(f.color) < 0.05 && parseInt(f.color.slice(1, 3), 16) > 150 ? 0.62 : 1.4); }
+      }
+    }
+    if (f.pattern !== 'solid' && loudness(f.color2) > LOUD && !kept) f.color2 = quiet(rng, f.color2);
+  }
+  for (const f of fs) if (f !== o.top.fabric || male) f.color = navyNotPurple(f.color);
+  // a business suit is never denim (the draw gave young men's suits their jeans' cloth)
+  if (o.outer && o.outer.kind === 'suitJacket' && o.outer.fabric.pattern === 'denim') { Object.assign(o.outer.fabric, { pattern: 'solid', color: jitter(rng, C(rng.pick(['navy', 'charcoal', 'suitBrown', 'suitGrey', 'olive'] as ClothKey[])), 0.04), rough: 0.8, scale: 0.02 }); o.bottom = { ...o.bottom, kind: 'trousers', fabric: o.outer.fabric, flare: CUT.straight }; }
+  const s = o.shoes, denim = o.bottom.kind === 'jeans' || o.bottom.kind === 'shorts', dressy = !denim || !!o.outer && o.outer.kind !== 'windbreaker' && o.outer.kind !== 'workJacket' || !!o.tie;
+  if (male) {
+    if ((s.kind === 'sneaker' || s.kind === 'workBoot') && dressy) Object.assign(s, { kind: rng.pick(['oxford', 'loafer', 'oxford'] as ShoeKind[]), color: rng.weighted([[LEATHER.black, 3], [LEATHER.brown, 3], [LEATHER.oxblood, 1]]), color2: '#2a2018', sole: 0.012, heel: 0.022, shaft: undefined });
+    if (s.kind === 'platform') { if (o.tie || age >= 32) Object.assign(s, { kind: 'loafer', sole: 0.012, heel: 0.024 }); else { s.sole = Math.min(s.sole, 0.022); s.heel = Math.min(s.heel, 0.05); } }
+  } else {
+    if (s.kind === 'sneaker' && dressy) Object.assign(s, { kind: 'slipOn', color: LEATHER.tan, color2: '#2a2018', sole: 0.01, heel: 0.018 });
+    if (s.kind === 'platform') { s.sole = Math.min(s.sole * 0.6, 0.026); s.heel = Math.min(s.heel, 0.07); if (s.strap === undefined || s.heel < 0.095) s.strap = false; }
+  }
+  if (loudness(s.color) > 0.12) s.color = s.kind === 'sneaker' ? rng.pick([CLOTH.navy, LEATHER.white, '#2c2a2a']) : rng.pick([LEATHER.oxblood, LEATHER.brown]);
+  // belts: a third of the men's dress trousers and most women's slacks have none (tab or elastic waists)
+  if (!o.dress && o.bottom.belt && o.bottom.kind === 'trousers' && rng.chance(male ? 0.33 : 0.5)) o.bottom.belt = null;
 }
 
 function shoesMen(rng: Rng, age: number, formal: boolean): ShoesDesc {
@@ -231,12 +325,13 @@ function grownShoes(s: ShoesDesc, bottom: BottomDesc, age: number): ShoesDesc {
   return { ...s, kind: 'pump', color: pale ? LEATHER.tan : s.color, sole: 0.01, heel: 0.055, shaft: undefined, strap: false };
 }
 function glasses(rng: Rng, age: number, male: boolean, warm: boolean): GlassesDesc | null {
+  // (who of the street keeps them, one man in four and one woman in six, is thinned by the seed in generateOutfit: the crowd's pictures are made with that. Agreed with faces, 30 Dec)
   const p = age >= 40 ? 0.45 : 0.2;
   if (rng.chance(p)) {
     const kind = !male && age > 45 && rng.chance(0.4) ? 'catEye' : rng.weighted([['horn', 2], ['clear', 2], ['aviator', male ? 1 : 0.6]] as const);
-    return { kind, frame: rng.pick([METAL.blackFrame, METAL.tortoise, METAL.gold, METAL.silver]), tint: kind === 'aviator' && rng.chance(0.3) ? 0.3 : 0, scale: rng.range(1.2, 1.5) };
+    return { kind, frame: rng.pick([METAL.blackFrame, METAL.tortoise, METAL.gold, METAL.silver]), tint: kind === 'aviator' && rng.chance(0.3) ? 0.3 : 0, scale: rng.range(0.98, 1.1) };
   }
-  if (warm && rng.chance(0.15)) return { kind: rng.chance(0.5) ? 'aviator' : 'sun', frame: rng.pick([METAL.gold, METAL.blackFrame, METAL.tortoise]), tint: rng.range(0.6, 0.85), scale: rng.range(1.2, 1.45) };
+  if (warm && rng.chance(0.15)) return { kind: rng.chance(0.5) ? 'aviator' : 'sun', frame: rng.pick([METAL.gold, METAL.blackFrame, METAL.tortoise]), tint: rng.range(0.6, 0.85), scale: rng.range(1.02, 1.16) };
   return null;
 }
 const OLD_CUT = typeof location !== 'undefined' && location.search.includes('oldcut');
@@ -392,7 +487,7 @@ function uniformPreset(arch: string, brief: string): Preset | null {
   if (has('hard hat', 'hardhat', 'construction')) return (r, m, a) => { const o = workUniform(r, m, a, CLOTH.chambray, 'construction'); o.hat = { kind: 'hardHat', fabric: fabric(r, UNIFORM.hardhat, { rough: 0.4, sheen: 0.3 }) }; return o; };
   // street vendors (sim: src/sim/archetypes.ts, docs/SIM_PROGRESS.md "Street vendors"), matched on
   // the archetype id first: 'cart_vendor' must not fall through to the garment worker's handcart
-  const v = VENDOR_PRESETS[arch];
+  const v = VENDOR_PRESETS[arch.replace(/^npc\./, '')]; // (the crowd's near bodies come as 'npc.shoeshine': every vendor near the camera wore a passer-by's clothes)
   if (v) return v;
   if (arch === 'night_watchman') return occupantPreset('staff_guard');
   if (arch === 'fit_model') return null; // ('garment-district' in her sheet dressed her as a garment worker, handcart and all)
@@ -474,10 +569,13 @@ export function occupantClass(role: string): string | null {
   if (/guard/.test(r)) return 'guard';
   if (/concession/.test(r)) return 'concession';
   if (/patient_bed/.test(r)) return 'patient';
+  if (/^doorman/.test(r)) return 'doorman';
+  if (/^waitress/.test(r)) return 'waitress';
+  if (/counterman|cook|^barber/.test(r)) return 'counter';
   return null;
 }
 /** one representative role per class (the crowd's template plan) */
-export const OCCUPANT_CLASS_ROLE: Record<string, string> = { nurse: 'staff_nurse', doctor: 'staff_doctor', orderly: 'staff_orderly', hotel: 'staff_desk_clerk', office: 'staff_teller', bellhop: 'staff_bellhop', usher: 'staff_usher', guard: 'staff_guard', concession: 'staff_concession', patient: 'public_patient_bed' };
+export const OCCUPANT_CLASS_ROLE: Record<string, string> = { nurse: 'staff_nurse', doctor: 'staff_doctor', orderly: 'staff_orderly', hotel: 'staff_desk_clerk', office: 'staff_teller', bellhop: 'staff_bellhop', usher: 'staff_usher', guard: 'staff_guard', concession: 'staff_concession', patient: 'public_patient_bed', doorman: 'doorman', counter: 'counterman', waitress: 'waitress' };
 function occupantPreset(role: string): Preset | null {
   const white = (rng: Rng) => fabric(rng, CLOTH.white, { rough: 0.75, fade: 0 });
   const whiteShoes = (heel = 0.025): ShoesDesc => ({ kind: 'oxford', color: '#e8e4dc', color2: '#c8c4bc', sole: 0.016, heel, wear: 0.1 });
@@ -524,6 +622,17 @@ function occupantPreset(role: string): Preset | null {
     o.hat = bell ? { kind: 'bellhopCap', fabric: fabric(rng, '#8a1f24') } : null;
     o.shoes = { kind: 'oxford', color: LEATHER.patent, color2: '#1a1614', sole: 0.014, heel: 0.022, wear: 0.1 }; o.socks = CLOTH.black; o.hosiery = 0; o.props = []; o.uniform = bell ? 'bellhop' : 'usher';
     return o;
+  };
+  // a luncheonette's waitress: a plain short-sleeved work dress to the knee in one pale colour, white shoes, nothing in her hands
+  if (/^waitress/.test(role)) return (rng, _male, age) => {
+    const o = womenOutfit(rng, age, true, true), cloth = fabric(rng, rng.pick(['#b9c7c0', '#c9a9a4', '#b7bfcc', '#c9bd98', '#dcd8cc']), { fade: 0.1 });
+    o.top = { ...o.top, kind: 'blouse', sleeve: 0.45, collar: 'spread', collarPoint: 0.06, open: 0, tucked: true, fabric: cloth }; o.bottom = { ...o.bottom, kind: 'skirt', length: 0.06, flare: 0.04, fabric: cloth }; o.dress = true;
+    o.outer = null; o.tie = null; o.hat = null; o.props = []; o.hosiery = 0.35; o.shoes = whiteShoes(0.02); if ((o.glasses?.tint ?? 0) > 0.5) o.glasses = null; o.uniform = 'waitress'; return o;
+  };
+  // behind a lunch counter, at the grill, at a barber's chair: a white short-sleeved work shirt, worn out, dark trousers, black shoes
+  if (/counterman|cook|^barber/.test(role)) return (rng, _male, age) => {
+    const o = menOutfit(rng, age, true); o.top = { ...plainShirt(rng, CLOTH.white, 0.45), kind: 'workShirt', tucked: false }; o.bottom = plainTrousers(rng, rng.pick([CLOTH.charcoal, CLOTH.navy, CLOTH.black]), 0.02);
+    o.outer = null; o.tie = null; o.hat = null; o.props = []; o.shoes = { kind: 'oxford', color: LEATHER.black, color2: '#1a1614', sole: 0.016, heel: 0.022, wear: 0.4 }; o.socks = CLOTH.black; if ((o.glasses?.tint ?? 0) > 0.5) o.glasses = null; o.uniform = 'counter'; return o;
   };
   if (/guard/.test(role)) return (rng, male, age) => { const o = workUniform(rng, male, age, '#4a4e58', 'guard'); o.hat = { kind: 'peakedCap', fabric: fabric(rng, '#30333a') }; o.tie = { ...fabric(rng, '#30333a'), width: 0.07 }; o.top = { ...o.top, sleeve: 1.97 }; return o; };
   if (/concession|projectionist/.test(role)) return (rng, male, age) => {

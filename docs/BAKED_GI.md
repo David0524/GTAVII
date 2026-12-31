@@ -89,3 +89,22 @@ chunk data and the exteriors/vegetation builders. Output: KTX2 (UASTC HDR where 
    sessions.
 3. Sun keyframes and the night layer, the probe grid for movers, and tier packaging (KTX2). About 2 sessions.
 4. Full board and the PERF A/B. About 1 session.
+
+## Lamp light on people, cars and posts (`?peoplelamps=0` turns it off)
+
+Real spot lights exist only for the nearest lamps (Medium 4, High 6, Ultra 8). Everything beyond them takes the lamps from the same field as the ground. Boards with the spots switched off, so the field stands alone: `shots/gi/lamps_gl.jpg` (WebGL2) and `lamps_gpu.jpg` (WebGPU, d5ed9544c). The clothes match the spots within 2 levels of 255 and the lamp posts are lit in both.
+
+Limit: the field is plain light from all sides of the normal. Skin and hair get none of the extra terms they have under a real spot (wrap, light through the skin, shine), so dark skin and hair stay nearly black where a spot shows them brown. It concerns only people beyond the nearest lamps. The own renderer's lamps replace this field.
+
+## Hourly sun positions (2026-12-30)
+
+The bake kept the sun's bounced light for six moments, three hours apart, and blended between them. Exact at those moments, wrong in between: a patch of road that is sunlit at 13:00 but not at 12:00 or 15:00 gave nothing. Ten points on and around Fifth and W 23rd, 1.6 m up, path trace against bake (average error, sign ignored):
+
+| Time | Facing | Six positions | Hourly (15) |
+|---|---|---|---|
+| 13:30 | all sides | 21% | 8% |
+| 13:30 | down | 109% | 47% |
+| 16:30 | all sides | 12% | 5% |
+| 16:30 | down | 74% | 35% |
+
+Both times lie midway between hourly positions, so they are the worst case for them. A block's file doubles (Madison 3.3 to 6.4 MB, boot file 0.25 to 0.49 MB). In the game nothing changes: the relight worker still unpacks only the two positions round the clock, and the texture is the same size. The file says which positions it has, so old and new files work side by side.
