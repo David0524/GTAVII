@@ -5,9 +5,10 @@
  *   npx tsx tools/integration/play.ts --dist=<dist> --out=<dir> [--tier=high] [--gpu] [--budget=1800] [--q=extra&params]
  *
  * Fails on: a page error, a WebGL error, any WebGPU error, a refused pipeline, a lost device, a caught frame error, the
- * stand-in body drawn in play, or no companion. Pictures: title, opening, play. Seconds here say nothing about a real card.
+ * stand-in body drawn in play, or no companion. Then into a parked car, drive, out with F, on foot (carStep.ts; --nocar leaves it out). Pictures: title, opening, play, drive, onfoot. Seconds here say nothing about a real card.
  */
 import { lowerThird, noStreet } from './street'; import { judge } from './refused';
+import { carStep } from './carStep';
 import { chromium } from 'playwright';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
@@ -79,6 +80,7 @@ try {
     await fronts('at control'); await shot('play'); await fronts('after the picture', true); say(`play: ${JSON.stringify(last)}`);
     if (!last!.named.includes('char.carl_mayhew')) fail.push('no companion (char.carl_mayhew) in the scene 240 s into play');
     if (last!.standIn && last!.standIn !== 0) fail.push(`stand-in body seen: ${JSON.stringify(last!.standIn)}`);
+    if (!opt.nocar) { const c = await carStep(page, say, (n) => shot(n)).catch((e) => [`car: stopped: ${(e as Error).message.slice(0, 200)}`]); res.car = c.length ? c : 'in, driven, out, on foot'; fail.push(...c); last!.guard = await ask<number>('__T74.frameGuard?.total ?? 0'); }
     if (last!.guard) fail.push(`${last!.guard} caught frame errors: ${await ask('JSON.stringify([...__T74.frameGuard.errors].slice(0, 5))')}`);
   }
   res.last = last; res.render = await ask(`({ draws: __T74.renderer.info.render.drawCalls, tris: __T74.renderer.info.render.triangles, mouseLocked: !!document.pointerLockElement, lockAsked: globalThis.__lockAsked, heapMB: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1048576), marks: __T74.load.marks.slice(-30) })`);
