@@ -27,7 +27,7 @@ export class Footsteps {
   private phase = new Map<number, number>();
   private gratingGrid = new Map<number, Grating[]>();
   private rng = new Rng(55);
-  stats = { steps: 0, external: 0, splashes: 0, wetSteps: 0 };
+  stats = { steps: 0, external: 0, splashes: 0, wetSteps: 0, followed: 0 };
 
   constructor(private env: Env, gratings: Grating[]) {
     for (const g of gratings) { const k = this.key(g.x, g.z); let a = this.gratingGrid.get(k); if (!a) this.gratingGrid.set(k, (a = [])); a.push(g); }
@@ -67,6 +67,17 @@ export class Footsteps {
     if (wet > 0.3 && !this.env.interior && WET_OK.has(surf) && this.rng.next() < pr) { this.stats.splashes++; this.env.oneShot('splash.foot', { category: 'footstep', gain: (player ? 0.4 : 0.25) * intensity, at: [p[0], Math.max(0.05, p[1]), p[2]], priority, rate: this.rng.range(0.9, 1.1) }); }
   }
 
+  /**
+   * Somebody the player is following on foot (M9: "I can hear his shoes from here"): his own leather soles, thin and clear from 16 to 55 m, gone by 70, from where he
+   * walks and at his pace; the left heel is loose and taps again a moment later. So his steps also tell how far off he is.
+   */
+  followed: () => { id: number; x: number; z: number; speed: number } | null = () => null; private tailPh = 0; private left = false;
+  private followedSteps(dt: number, lx: number, lz: number): number {
+    const q = this.followed(); if (!q || q.speed <= 0.3) return q ? q.id : -1; const d = hyp(q.x - lx, q.z - lz); this.tailPh += (1.5 + q.speed * 0.28) * dt; if (this.tailPh < 1) return q.id; this.tailPh %= 1; this.left = !this.left; if (d >= 70) return q.id;
+    const at: Vec3 = [q.x, this.env.vm.listener.position[1] - 1.5, q.z], g = 0.6 * Math.min(1, (70 - d) / 15) * (d < 8 ? 0.6 : 1); this.stats.followed++;
+    this.env.oneShot('step.concrete', { category: 'crowd', gain: g, at, rate: this.rng.range(1.12, 1.18), priority: 6, wet: 0.7 }); if (this.left) this.env.oneShot('step.concrete', { category: 'crowd', gain: g * 0.4, at, rate: 1.5, delay: 0.055, priority: 5, wet: 0.7 });
+    return q.id;
+  }
   /** Procedural steps for the nearest ambient pedestrians. */
   private nP: PedLike[] = new Array(8); private nD = new Float64Array(8);
   /** `indoor`: the people inside the room the player is in (the sim's occupants). */
@@ -74,9 +85,10 @@ export class Footsteps {
     if (!peds || !this.env.live) return;
     const __p1 = this.env.vm.listener.position, lx = __p1[0], lz = __p1[2];
     const K = this.env.q.name === 'low' ? 2 : this.env.q.name === 'medium' ? 3 : 5;
+    const his = this.followedSteps(dt, lx, lz);
     // The K nearest walkers, by insertion into fixed scratch arrays (no per-frame allocation: PERF's churn sampling).
     const nP = this.nP, nD = this.nD; let nn = 0;
-    for (let s = 0; s < 2; s++) for (const q of (s ? indoor ?? [] : peds) as PedLike[]) { const d = hyp(q.x - lx, q.z - lz); if (d >= 16 || q.speed <= 0.3 || (s && Math.abs(q.y - __p1[1] + 1.6) > 3)) continue;
+    for (let s = 0; s < 2; s++) for (const q of (s ? indoor ?? [] : peds) as PedLike[]) { const d = hyp(q.x - lx, q.z - lz); if (d >= 16 || q.speed <= 0.3 || q.id === his || (s && Math.abs(q.y - __p1[1] + 1.6) > 3)) continue;
       if (nn < K) nn++; else if (d >= nD[K - 1]) continue;
       let i = nn - 1; while (i > 0 && nD[i - 1] > d) { nD[i] = nD[i - 1]; nP[i] = nP[i - 1]; i--; } nD[i] = d; nP[i] = q; }
     for (let k = 0; k < nn; k++) { const p = nP[k];

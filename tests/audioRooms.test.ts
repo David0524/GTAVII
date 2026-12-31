@@ -21,6 +21,11 @@ test('a doorman calls what fits his house, does not take a turn from others, and
 });
 test('who works in a room is heard: the sim\'s staff_teller finds the teller\'s lines, and the general ones', async () => {
   const { recordedAs, voiceKey } = await import('../src/audio/dialogue/voiceKey'); assert.deepEqual(recordedAs('npc.occupant.staff_teller'), ['npc.occupant.staff_teller', 'npc.occupant.teller', 'npc.service', 'npc.passerby']); assert.deepEqual(recordedAs('char.nick_varelas'), ['char.nick_varelas']);
-  const M = 'public/audio/voice_kokoro/manifest.json'; if (!existsSync(M)) return; const files = JSON.parse(readFileSync(M, 'utf8')).files, L = JSON.parse(readFileSync('public/content/barks/shops.json', 'utf8')).lines.filter((l: any) => /^desk_clerk\./.test(l.context));
-  if (Object.values<any>(files).some((f) => f.speaker === 'npc.occupant.desk_clerk')) assert.ok(L.some((l: any) => recordedAs('npc.occupant.staff_desk_clerk').some((s) => files[voiceKey(s, l.emotion ?? 'neutral', l.text)])));
+  const M = 'public/audio/voice_kokoro/manifest.json'; if (!existsSync(M)) return; const files = JSON.parse(readFileSync(M, 'utf8')).files, L = JSON.parse(readFileSync('public/content/barks/shops.json', 'utf8')).lines.filter((l: any) => /^bartender\./.test(l.context));
+  if (Object.values<any>(files).some((f) => f.speaker === 'npc.occupant.bartender')) assert.ok(L.some((l: any) => recordedAs('npc.occupant.staff_bartender').some((s) => files[voiceKey(s, l.emotion ?? 'neutral', l.text)])));
+});
+test('the man one follows is heard by his shoes up to 70 m, and only once', async () => {
+  const { Footsteps } = await import('../src/audio/world/footsteps'); const shots: any[] = []; const env = { live: true, interior: null, cover: 0, q: { name: 'high' }, weather: { wet: 0 }, peds: {}, vm: { listener: { position: [0, 1.6, 0] } }, geo: { inPark: () => false, nearestStreet: () => null }, oneShot: (f: string, o: any) => { shots.push([f, o]); return null; } };
+  const F = new Footsteps(env as never, []); let x = 30; F.followed = () => ({ id: 7, x, z: 0, speed: 1.3 }); const walk = (s: number) => { shots.length = 0; for (let i = 0; i < s * 60; i++) F.update(1 / 60, [{ id: 7, x, y: 0, z: 0, speed: 1.3 }]); return shots.length; };
+  const n = walk(10), g30 = shots[0][1].gain; assert.ok(n > 22 && n < 34, `${n}`); assert.ok(shots.every((q) => q[1].category === 'crowd')); x = 10; walk(4); assert.ok(shots.every((q) => q[1].category === 'crowd'), 'not also as a passer-by'); x = 64; walk(4); assert.ok(shots[0][1].gain < g30); x = 75; assert.equal(walk(4), 0);
 });
