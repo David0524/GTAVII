@@ -110,6 +110,8 @@ export function joints(k: Kit, y0: number, y1: number, d: number, free: (y: numb
     if (tones) for (const [a, b] of free(mid)) { const cut = [a, ...S.filter((s) => s > a + 0.12 && s < b - 0.12), b]; for (let j = 0; j + 1 < cut.length; j++) { const s0 = cut[j], s1 = cut[j + 1], v = 0.88 + rnd() * 0.2 - (rnd() < 0.07 ? 0.09 : 0), w = (rnd() - 0.5) * 0.06, c = y + g / 2, e = Math.min(y1, up - g / 2); k.col = [0.92 * v * (1 + w), 0.92 * v, 0.95 * v * (1 - w)]; k.wall(STONE, s0, s1, c, e, d - 0.003, [1 - soot(s0, c), 1 - soot(s1, c), 1 - soot(s1, e), 1 - soot(s0, e)]); } }
     k.col = null; for (const [a, b] of free(mid)) S.forEach((s, j) => { if (s < a + 0.12 || s > b - 0.12) return; const c = y + g / 2 + r, e = up - g / 2 - r; q(s - g / 2, s + g / 2, c, e, [0, 0, 1], mortar(i, j + 90)); q(s - g / 2 - r, s - g / 2, c, e, [N, 0, C], 1); q(s + g / 2, s + g / 2 + r, c, e, [-N, 0, C], 1); }); }
 }
+/** a banquet in one hall on W 34th tonight, every lamp on behind four neighboring arches. GUESS: that the hotel let function rooms is known, not which arches were theirs */
+const PARTY = HALL.high[Math.floor(HALL.high.length * 0.5)];
 const wingArches = (from: number, len: number) => [0.21, 0.5, 0.79].map((t) => from + t * len);
 /** each front of the podium: where its arches stand, and the recess with two columns at a light court */
 const PODIUM_FRONTS: { arches: (L: number) => number[]; court?: number }[] = [
@@ -127,7 +129,7 @@ export const podiumBuild = (base: P2[]): BuildingSpec['build'] => (k, oy, lod, t
     if (lod < 2) { k.box(STONE, -0.1, L + 0.1, BELT - 0.2, BELT, 0.24, 0.36, ['back'], 1, 0.5); k.box(STONE, -0.1, L + 0.1, 0, 0.22, 0.24, 0.34, ['back'], 1, 0.4); }
     if (lod < 2) for (const c of arches) { const n = 9; for (let q = 0; q < n; q++) { const v = 0.6 + ((q * 0.618 + c) % 1) * 0.12; paint([0.92 * v, 0.9 * v, 0.88 * v], 0.95); /* round posts catch the whole sky: sooted darker than the flat wall, or they stand out as white stripes */  const s = c - 0.84 + (q * 1.68) / (n - 1); k.lathe(STONE, [s, 0.32, 0.145], [0, 1, 0], lod ? [[0.07, 0], [0.09, 0.3], [0.07, BELT - 0.56]] : [[0.075, 0], [0.045, 0.1], [0.085, 0.32], [0.045, 0.6], [0.075, BELT - 0.56]], lod ? 5 : 8, [false, false]); } /* turned balusters, let into the belt */ }
     // the arches, then the windows with their balconies
-    paint(null, 0.97); storey(STONE, L, BELT, 7.3, arches.map((c): Group => ({ c, w: 2.15, n: 2, y0: BELT + 0.08, y1: 6.45, arch: true })), 0.6, { lit: 0.46 /* at half past nine half the lounges and meeting rooms are dark */, blinds: 0.05, whole: true, seed: hall }); if (lod < 2) for (const c of arches) if (rnd() < 0.82) drapes(k, c, BELT + 0.1, 5.4, -0.585);
+    paint(null, 0.97); storey(STONE, L, BELT, 7.3, arches.map((c, q): Group => ({ c, w: 2.15, n: 2, y0: BELT + 0.08, y1: 6.45, arch: true, on: i === 0 && q >= 6 && q <= 9 ? PARTY : undefined })), 0.6, { lit: 0.46 /* at half past nine half the lounges and meeting rooms are dark */, blinds: 0.05, whole: true, seed: hall }); if (lod < 2) for (const c of arches) if (rnd() < 0.82) drapes(k, c, BELT + 0.1, 5.4, -0.585);
     const over = flat.map((c): Group => ({ c, w: 1.35, n: 1, y0: 9.2, y1: 10.95 })); paint(null, 0.97); storey(STONE, L, 7.3, H - 0.95, over, 0.34, { ...ROOMS, lit: 0.45 });
     if (lod < 2) {
       for (const c of arches) { paint(null, 1); archRing({ c, w: 2.15, n: 1, y0: BELT, y1: 6.45, arch: true }, STONE, 0.42, 0.09); k.box(STONE, c - 0.26, c + 0.26, 6.35, 7.15, 0, 0.3, ['back'], 1, 0.5); }

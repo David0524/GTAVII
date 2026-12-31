@@ -35,7 +35,7 @@ export const begin = (k: Kit, lod: Lod, t: FacadeTools, seed: number) => { K = k
 export const paint = (c: V3 | null, g = 1) => { K.col = c; K.grime = g; };
 
 /** a window group: `n` sashes side by side in one opening, wood or stone mullions between them */
-export interface Group { c: number; w: number; n: number; y0: number; y1: number; arch?: boolean }
+export interface Group { c: number; w: number; n: number; y0: number; y1: number; arch?: boolean; /** this window's room is lit whatever the draw says, with this seed (windows of one hall share it) */ on?: number }
 const hole = (g: Group): Hole => ({ s0: g.c - g.w / 2, s1: g.c + g.w / 2, y0: g.y0, y1: g.arch ? g.y1 - g.w / 2 : g.y1, arch: !!g.arch });
 /** the reveal, the panes and the mullions of a group. One pane is one quad (the glass shader draws its sash); 11 to 14 triangles a window */
 export function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: MatKey; sill?: MatKey | null; blinds?: number; /** inside a taller recess: no ledge at the foot, no soffit at the head */ noFoot?: boolean; noHead?: boolean; /** picks a pane's seed (its curtains, shades and lamp) */ seed?: (lit: boolean) => number; /** one big room behind the whole opening: its lights are on or off together, and its seed is shared */ whole?: boolean; /** a lit room's light on the window's own jambs (strength): at a flat angle it is all one sees of the window */ glow?: number; /** hangs something of its own behind a pane, before the shader's room: the pane, its depth, whether the room is lit, its seed */ hang?: (s0: number, s1: number, y0: number, y1: number, d: number, lit: boolean, seed: number, l: 0 | 1 | 2) => void } = {}) {
@@ -48,7 +48,7 @@ export function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; 
     if (!g.arch) { if (!o.noHead) K.poly(wall, [[h.s0, h.y1, 0], [h.s0, h.y1, -depth], [h.s1, h.y1, -depth], [h.s1, h.y1, 0]], [0, -1, 0], g0 * 0.4); }
     else { const N = 10, f: V3[] = [], b: V3[] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N), p: P2 = [g.c + r * Math.cos(t), h.y1 + r * Math.sin(t)]; f.push([p[0], p[1], 0]); b.push([p[0], p[1], -depth]); } K.grime = g0 * 0.5; K.strip(wall, f, b, true); K.grime = g0; }
   }
-  const tall = g.y1 - g.y0, on = o.whole ? rnd() < (o.lit ?? 0.3) : null, room = on === null ? 0 : o.seed ? o.seed(on) : rnd();
+  const tall = g.y1 - g.y0, drawn = o.whole ? rnd() < (o.lit ?? 0.3) : null, room0 = drawn === null ? 0 : o.seed ? o.seed(drawn) : rnd(), on = g.on !== undefined ? true : drawn, room = g.on ?? room0;
   for (let i = 0; i < g.n; i++) {
     const a = h.s0 + i * (pw + mw), b = a + pw, m = (a + b) / 2, lit = on ?? rnd() < (o.lit ?? 0.3), blind = rnd() < (o.blinds ?? 0.35) ? tall * (0.3 + rnd() * 0.6) : 99;
     const sd = on !== null ? room : o.seed ? o.seed(lit) : rnd(); K.rgb = T.glassRGB(lit, sd, pw / 2, blind, h.y1 - h.y0); K.uvMap = (s, y) => [s - m, y - g.y0]; K.wall('glass', a - 0.01, b + 0.01, h.y0, h.y1 + (g.arch ? 0.02 : 0), -back + 0.005); K.rgb = null; K.uvMap = null; if (o.hang) o.hang(a, b, h.y0, h.y1, -back + 0.016, lit, sd, L);
