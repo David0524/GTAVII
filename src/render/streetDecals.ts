@@ -39,7 +39,7 @@ export function createStreetDecalMaterial(detail: ReturnType<typeof groundDetail
   const n: any = t.gb.mul(2).sub(1).toVar(), fl: any = g.yz.mul(2).sub(1).mul(near).mul(stony).mul(0.7);
   m.normalNode = transformNormalToView(normalize(vec3(n.x.mul(turn.x).sub(n.y.mul(turn.y)).add(fl.x), 1, n.x.mul(turn.y).add(n.y.mul(turn.x)).sub(fl.y))));
   m.metalnessNode = metal;
-  m.roughnessNode = max(mix(float(0.88), float(0.58).sub(t.r.sub(0.28).mul(0.7)), metal.mul(2).min(1)).sub(evenRain.on ? float(0) : soak.mul(0.35)), 0.2);
+  m.roughnessNode = max(mix(float(0.88), float(0.58).sub(t.r.sub(0.28).mul(0.7)), metal.mul(2).min(1)).sub(evenRain.on ? float(0) : soak.mul(mix(mix(float(0.35), float(0.06), wetU.ssr), float(0.35), metal.mul(2).min(1)))) /* (where the mirror pass draws the shine, a repair has none of its own: under a low sun it was white) */, 0.2);
   m.load = async (renderer, quality) => {
     const layers = await Promise.all(COVER_LAYERS.map((id) => loadTexture(renderer, `textures/streets/cover_${id}`, { quality, upload: false })));
     const a = assembleArray(layers); a.colorSpace = THREE.NoColorSpace; a.name = `streetDecals[${layers.length}]`; a.anisotropy = quality === 'low' ? 2 : 8;
