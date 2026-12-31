@@ -107,9 +107,9 @@ exteriors-tenderloin-74, 1f723cb1e (December 30, 21:24). Nine views at 13:00, an
 | **120 W 30th**, beside it | 5597 | dark red brick, single windows. Was gray-tan brick with even groups of windows between piers, seven rows, dark cornice, pale base in two parts | 805, C |
 | **355-359 Seventh, corner of W 30th** | 3858 | blue-gray painted brick with single windows on the avenue. It is one building with 3531 and 3538: **cream** terracotta, three floors, wide windows between slim piers, flat band at the top, on both streets. The number 3858 was missing in our record, our mistake, now entered | 805, C |
 | **140-142 W 30th**, west of the station house | 5600 | red brick with a fire escape beside the cream front of 2704. It was **one** pale painted front over both: rows of narrow single windows, dark cornice, the fire escape at one end | 805, C |
-| **112 W 28th** | 3810 | gray stone tower of eight floors, one bay wide, high over the flower shops. A row house of **four** floors with rough stone facing stood there, beside it a white one of four (114) where the game has two floors | 803, C. The engine holds it back because the ground under the neighbors has no outlines yet (masses/803.json) |
+| **112 W 28th** | 3810 | gray stone tower of eight floors, one bay wide, high over the flower shops. A row house of **four** floors with rough stone facing stood there, beside it a white one of four (114) where the game has two floors | 803, C. Outline settled: 920023 takes the ground of 3810 alone (masses/803.json) |
 | **Sixth, west side, W 30th to W 31st** | 3466 | pale stone loft of 11 floors over an iron-looking front, wrong building. Fixed by the engine's newer map; the new fronts (920135 and following) are written and wait for the switch | 806, C |
-| corner of Sixth and W 28th, northwest | none | open ground and a bare side wall. A dark brown brick corner house of at least three floors stood there, wide triple windows, brick piers, coffee shop round the corner (815-817 Sixth) | 804, B |
+| corner of Sixth and W 28th, northwest | none | open ground and a bare side wall. A dark brown brick corner house of at least three floors stood there, wide triple windows, brick piers, coffee shop round the corner (815-817 Sixth). Outline now in masses/804.json: 920231; also 123-125 W 28th (920232) and 134 W 28th (920233) | 804, B |
 
 ### Small
 

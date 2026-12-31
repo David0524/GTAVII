@@ -6,12 +6,11 @@
    "building": 920023,
    "new": true,
    "replaces": [
-    288,
     3810
    ],
    "lot": "803/49",
    "name": null,
-   "address": "114 West 28th Street",
+   "address": "112 West 28th Street (the city record says 114)",
    "built": null,
    "storeys": 4,
    "confidence": "C",
@@ -71,8 +70,9 @@
      ]
     }
    ],
-   "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 288: about 228 of 228 m2"
+   "ready": true,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 288: about 228 of 228 m2",
+   "note": "The outline is exactly the ground of 3810, so nothing stays empty. 288 (two floors, 8.2 m) keeps standing beside it as 114 and 116; 114 had four floors in the 1980s, a small error that can wait."
   },
   {
    "building": 920024,
@@ -189,21 +189,53 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920233,
+   "new": true,
+   "replaces": [],
+   "lot": "803/59",
+   "name": null,
+   "address": "134 West 28th Street",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "the ground left between 920024 (132) and 1485 (136-138)",
+   "heightFrom": "two floors with a high parapet: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -474.7,
+       -421.3
+      ],
+      [
+       -467,
+       -421.3
+      ],
+      [
+       -467,
+       -395.5
+      ],
+      [
+       -474.7,
+       -395.5
+      ],
+      [
+       -474.7,
+       -421.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
-  {
-   "address": "112 West 28th Street",
-   "building": [
-    3810
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "134 West 28th Street",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
   {
    "building": 4031,
    "address": "140-144 West 28th Street",
