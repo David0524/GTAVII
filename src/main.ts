@@ -169,6 +169,7 @@ import { attachHaze, updateGroundFog, updateHaze } from './render/haze';
 import { heat } from './render/Shimmer';
 import { Windblown } from './world/Windblown';
 import { windiness } from './world/gusts';
+import { setHairWind } from './characters/hair';
 import { STEAM_VENTS } from './world/steamVents';
 import { Lightning } from './render/Lightning';
 import { storm, stormy, updateStorm } from './world/storm';
@@ -1652,7 +1653,7 @@ async function main() {
     drawnFrames: () => drawnFrames,
     /* what the build budget has put off counts too: its people were not in the picture yet, and M17's film opened on an empty office */
     pendingLinks: () => links.pending() + builds.skipped + 11 * world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length, pendingCast: () => links.castPending(),
-    cutsceneGround: (g) => { (sim as unknown as { setFilm?(g: unknown): void } | null)?.setFilm?.(g); carts?.film(g); steam.film(g); },
+    cutsceneGround: (g) => { (sim as unknown as { setFilm?(g: unknown): void } | null)?.setFilm?.(g); carts?.film(g); steam.film(g); if (g) castStage.sweep(); /* whose own scene is over (Mr. Ostrow after the notice, between Vic and Mrs. Pruitt in M2's film) is gone behind the black */ },
     cutsceneSet: (st) => {
       // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
       // end jumping > 2 m in a frame, or a new anchor), so its clearing of marks and the lens happens on the cut, out of sight
@@ -2671,6 +2672,7 @@ async function main() {
         camera.updateMatrixWorld();
         steam.update(dt, camera, { minutes: worldClock.minutes, wet, rain: wetU.rain.value as number, wind: rain.wind.value as THREE.Vector2, lampsOn: light.lightsOn, sun: atmosphere.sun, sunDir: atmosphere.lightDir, sky: wetU.sky.value as THREE.Color, fog, signs: storefronts.list, cars: steamCars, sunBlocked });
       } else { steam.hide(); spray.object.visible = false; }
+      { const w = rain.wind.value as THREE.Vector2; setHairWind(w.x, w.y, insideKind || params.get('wind') === '0' ? 0 : params.has('wind') ? Number(params.get('wind')) : windiness(worldClock.date, wetU.rain.value as number, storm.strength)); }
       if (WIND) windblown.update(dt, camera.position, rain.wind.value as THREE.Vector2, params.has('wind') ? Number(params.get('wind')) : windiness(worldClock.date, wetU.rain.value as number, storm.strength), wet, !insideKind);
       // the hour's own numbers, five times a second (0 frozen clock: every frame, for boards)
       const slow = (slowT -= dt) <= 0 || worldClock.scale === 0; if (slow) { slowT = 0.2;

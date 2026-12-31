@@ -23,12 +23,13 @@ export interface HeadSurface {
 }
 /** [degrees round from the front, mm above the eye line], one side, front to nape, for a head of 106 mm from eyes to crown */
 export type Hairline = [number, number][];
-export const HAIRLINES: Record<'woman' | 'man' | 'receding' | 'natural', Hairline> = {
+export const HAIRLINES: Record<'woman' | 'man' | 'receding' | 'natural' | 'round', Hairline> = {
   // forehead, temple, before the ear, round the ear, behind it, the nape
   // (drawn with the ear at 102 degrees: setHairline moves it to this head's ear)
   woman: [[0, 0], [18, -1], [30, -9], [42, -23], [54, -40], [66, -53], [76, -66], [83, -84], [88, -86], [92, -70], [98, -65], [106, -72], [112, -90], [117, -112], [125, -128], [145, -133], [165, -136], [180, -133]],
   man: [[0, 0], [18, 2], [31, 0], [42, -13], [52, -32], [62, -50], [74, -66], [80, -98], [88, -102], [92, -71], [98, -65], [106, -72], [112, -90], [117, -112], [125, -127], [145, -132], [165, -134], [180, -131]],
   receding: [[0, 7], [14, 10], [26, 20], [36, 14], [46, -10], [55, -34], [64, -52], [74, -66], [80, -96], [88, -100], [92, -71], [98, -65], [106, -72], [112, -90], [117, -112], [125, -127], [145, -132], [165, -134], [180, -131]],
+  round: [[0, 0], [10, -1], [20, -5], [30, -12], [40, -22], [50, -34], [60, -47], [72, -64], [81, -84], [88, -88], [92, -70], [98, -65], [106, -72], [112, -90], [117, -110], [125, -122], [145, -126], [165, -128], [180, -125]],
   natural: [[0, 0], [20, -2], [34, -9], [45, -22], [54, -39], [64, -52], [74, -66], [81, -84], [88, -88], [92, -70], [98, -65], [106, -72], [112, -90], [117, -110], [125, -122], [145, -126], [165, -128], [180, -125]],
 };
 
@@ -36,12 +37,15 @@ const N = 40, FACES = 6;
 const AX: [V3, V3, V3][] = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 1, 0], [0, 0, 1]], [[0, 1, 0], [1, 0, 0], [0, 0, 1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [1, 0, 0], [0, 1, 0]]];
 
 export class Scalp {
-  readonly c: V3; readonly s: number; readonly eyeY: number; readonly topY: number;
-  /** mm above the eyes of the front hairline (before a style's own offset) */ readonly front: number;
+  c: V3 = [0, 0, 0]; s = 1; eyeY = 0; topY = 0;
+  /** mm above the eyes of the front hairline (before a style's own offset) */ front = 62;
   /** first and last skin hit per cube-map corner: under the ear, and over it */
   private rIn = new Float32Array(FACES * (N + 1) * (N + 1)); private rOut = new Float32Array(FACES * (N + 1) * (N + 1));
-  private line: Hairline = HAIRLINES.woman; /** degrees round to the ear's middle */ readonly ear: number;
-  constructor(h: HeadSurface) {
+  private line: Hairline = HAIRLINES.woman; /** degrees round to the ear's middle */ ear = 102;
+  constructor(h?: HeadSurface) { if (h) { const g = this.measure(h); while (!g.next().done); } }
+  /** the measuring in slices (slice.ts): `const sc = new Scalp(); yield* sc.measure(head)` */
+  *measure(h: HeadSurface): Generator<void, void> {
+    let t0 = performance.now(); const rest = () => performance.now() - t0 > 2.5;
     const { pos: P, idx: I, kind } = h; this.eyeY = h.eyeY;
     // the skull's middle: halfway from forehead to the back of the head, a little above the eyes
     let z0 = Infinity, z1 = -Infinity, top = -Infinity, x0 = 0, nx = 0;
@@ -50,6 +54,7 @@ export class Scalp {
     const c = this.c, S = N + 1;
     this.rIn.fill(Infinity);
     for (let t = 0; t < h.skinIdx; t += 3) {
+      if ((t & 511) < 3 && rest()) { yield; t0 = performance.now(); }
       const a = I[t], b = I[t + 1], d = I[t + 2]; if (kind[a]) continue;
       const A: V3 = [P[a * 3] - c[0], P[a * 3 + 1] - c[1], P[a * 3 + 2] - c[2]], B: V3 = [P[b * 3] - c[0], P[b * 3 + 1] - c[1], P[b * 3 + 2] - c[2]], D: V3 = [P[d * 3] - c[0], P[d * 3 + 1] - c[1], P[d * 3 + 2] - c[2]];
       const e1 = sub(B, A), e2 = sub(D, A), n = cross(e1, e2), nA = dot(n, A), nn = dot(n, n); if (nn < 1e-18) continue;
@@ -68,10 +73,12 @@ export class Scalp {
     }
     // directions with no skin (the open neck): the nearest known radius, spread out
     for (let f = 0; f < FACES; f++) for (let it = 0; it < 60; it++) {
+      if (rest()) { yield; t0 = performance.now(); }
       let open = 0; const add: [number, number][] = [];
       for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const k = (f * S + i) * S + j; if (this.rOut[k]) continue; open++; let s = 0, n = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i + a, y = j + b; if (x < 0 || y < 0 || x > N || y > N) continue; const r = this.rOut[(f * S + x) * S + y]; if (r) { s += r; n++; } } if (n) add.push([k, s / n]); }
       for (const [k, r] of add) { this.rOut[k] = r; this.rIn[k] = r; } if (!open || !add.length) break;
     }
+    yield;
     // the ear: where the outermost skin stands off the skull beside the head
     let es = 0, en = 0;
     for (let a = 78; a <= 126; a += 2) for (const sd of [-1, 1]) for (let u = -48; u <= 0; u += 4) { const t = a * Math.PI / 180, e = Math.asin(clamp((u * this.s / 1000 - (c[1] - h.eyeY)) / 0.085, -1, 1)), d: V3 = [sd * Math.sin(t) * Math.cos(e), Math.sin(e), Math.cos(t) * Math.cos(e)], k = this.r(d, true) - this.r(d); if (k > 0.003) { es += a * k; en += k; } }
