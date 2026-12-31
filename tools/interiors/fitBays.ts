@@ -41,7 +41,7 @@ const STREETS = JSON.parse(fs.readFileSync(path.join(DATA, 'streets.json'), 'utf
 /** how far the middle of a named street is (running along `t`, if given) */
 const toStreet = (n: string, x: number, z: number, t?: V) => { let d = Infinity; for (const p of named.get(n) ?? []) for (let k = 2; k < p.length; k += 2) { const ex = p[k] - p[k - 2], ez = p[k + 1] - p[k - 1], l = Math.hypot(ex, ez) || 1; if (t && Math.abs((ex * t[1] - ez * t[0]) / l) > 0.2) continue; const q = Math.max(0, Math.min(1, ((x - p[k - 2]) * ex + (z - p[k - 1]) * ez) / (l * l))); d = Math.min(d, Math.hypot(p[k - 2] + ex * q - x, p[k - 1] + ez * q - z)); } return d; };
 /** trades of the painted windows that have no room of their own: the nearest one */
-const ROOM_FOR: Record<string, string> = { wholesale: 'garment_showroom', drugstore: 'newsstand', jewelry: 'pawn', services: 'tailor', empty: '', closing: 'clothing', books: 'newsstand', records: 'newsstand' };
+const ROOM_FOR: Record<string, string> = { menswear: 'clothing', wholesale: 'garment_showroom', drugstore: 'newsstand', jewelry: 'pawn', services: 'tailor', empty: '', closing: 'clothing', books: 'newsstand', records: 'newsstand' };
 /** a house with several fronts (a corner, a tower's records): its old units, the rooms its earlier fronts have, their number */
 let stay = 0;
 const done = new Map<number, { old: U[]; n: number; hall: boolean; taken: Rect[]; faces: [V, V][] }>();
