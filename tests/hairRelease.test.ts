@@ -17,3 +17,8 @@ for (const kind of ['bufferGPU', 'buffer']) test(`a draw that was put off frees 
   assert.equal(len(m, 'position'), 0); assert.equal(len(m, 'normal'), 9, 'what the shadow did not need waits for the picture'); assert.ok(m.geometry.boundingSphere!.radius > 0.5);
   r.up.set(m.geometry.attributes.normal, { [kind]: {} }); after(m, r); assert.equal(len(m, 'normal'), 0); assert.ok(Number.isFinite(m.geometry.boundingSphere!.radius)); assert.equal(m.geometry.index!.count, 3);
 });
+
+test('a bald head has no sideburns of its own; a moustache or a beard stays', async () => {
+  const { underBald, BEARDS } = await import('../src/characters/hair/beard');
+  assert.ok(!BEARDS.test(underBald('sideburns'))); assert.equal(underBald('moustacheSideburns'), 'moustache'); for (const k of ['beard', 'goatee', 'moustache', 'horseshoe', 'none']) assert.equal(underBald(k), k);
+});

@@ -30,7 +30,7 @@ import { hairOverClothesSteps } from './build/hairOverClothes';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
 import { beardMeshSteps, hairMeshSteps, hairSheet, pedSheet } from './hair';
 import { releaseWhenUploaded } from './render/releaseCpu';
-import { BEARDS, earFront } from './hair/beard';
+import { BEARDS, earFront, underBald } from './hair/beard';
 import { NO_JAW, jawShade, beardShade, SHELL_STYLES, acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type HeadMeshOpts, type NeckData } from './heads/rocketbox';
 import { PLAIN_NECK, beardOf, carveNeck, type NeckForm } from './face/neck';
 import { assemble, type Assembled } from './build/assemble';
@@ -484,8 +484,9 @@ export class Character {
         tag('grown hair'); const kind = new Uint8Array(M.vertexCount); for (let v = 0; v < kind.length; v++) kind[v] = skin(v) ? 0 : 1; yield;
         const gh = yield* hairMeshSteps({ pos: M.position, idx: M.index, skinIdx: M.index.length, kind, eyeY: (ff.eyeL[1] + ff.eyeR[1]) / 2 + up, centre: [ff.headCenter[0], ff.headCenter[1] + up, ff.headCenter[2]] }, grown, { ...opt, lite: this.lod >= 2, ped }); this.meshes.push(...gh.meshes); this.asm.hairNear = null; views.push(gh.view); yield;
       }
-      if (this.lod <= 1 && BEARDS.test(this.appearance.facialHair)) {
-        tag('beard'); const b = yield* beardMeshSteps({ pos: M.position, nrm: M.normal, idx: M.index, skinJ: M.skinIndex, skinW: M.skinWeight, skin: (v) => Math.round(M.m1[v * 4]) === KIND.skin, face: ff, lift: up }, { kind: this.appearance.facialHair, color: this.appearance.facialHairColor, grey: Math.min(1, this.appearance.hair.grey * 1.15), coily: this.appearance.hair.texture > 0.6 }, { ...opt, press: undefined });
+      const facial = this.appearance.hair.style === 'bald' ? underBald(this.appearance.facialHair) : this.appearance.facialHair;
+      if (this.lod <= 1 && BEARDS.test(facial)) {
+        tag('beard'); const b = yield* beardMeshSteps({ pos: M.position, nrm: M.normal, idx: M.index, skinJ: M.skinIndex, skinW: M.skinWeight, skin: (v) => Math.round(M.m1[v * 4]) === KIND.skin, face: ff, lift: up }, { kind: facial, color: this.appearance.facialHairColor, grey: Math.min(1, this.appearance.hair.grey * 1.15), coily: this.appearance.hair.texture > 0.6 }, { ...opt, press: undefined });
         if (b) { this.meshes.push(...b.meshes); views.push(b.view); } yield;
       }
       if (views.length) { const br = main.onBeforeRender; main.onBeforeRender = (r, sn, cam, ...rest) => { br.call(main, r, sn, cam, ...rest); for (const f of views) f(r, cam); }; }

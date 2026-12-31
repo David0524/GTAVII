@@ -11,6 +11,9 @@ import { smooth, norm, mad, cross, sub, dot, lerp, type V3 } from './scalp';
 export interface BeardOn { /** the body's own arrays, bind pose */ pos: ArrayLike<number>; nrm: ArrayLike<number>; idx: ArrayLike<number>; /** skin of the head or neck */ skin: (v: number) => boolean; face: FaceFrame; /** where the front of the ear meets the cheek, z (measured by `earFront`); without it, a usual place from the head's middle */ ear?: number; /** a heavy moustache: more and longer hairs */ thick?: boolean; /** half the mouth's width: no hair grows on the lips */ lips?: number; /** the body stands this much higher than its face frame, m */ lift: number }
 export const BEARDS = /^(beard|goatee|horseshoe|moustache|moustacheSideburns|sideburns)$/;
 
+/** what grows on a face under a bald head: no sideburns, which with no hair above them stood alone on the cheek as a gray block */
+export const underBald = (kind: string): string => (kind === 'sideburns' ? 'none' : kind === 'moustacheSideburns' ? 'moustache' : kind);
+
 /** a groom whose hairs move with the skin they grow from: `on`, the body's vertex under each of its vertices */
 export interface SkinGroom extends Groom { on: Uint32Array }
 /** z where the ear's front meets the cheek: from the ear's rim (the widest of the head just under the eyes) forward to where the side stops falling in */
