@@ -33,8 +33,8 @@ export function roofThings(of: BuildingSpec): BuildingSpec {
     build: (k, oy, lod, t) => {
       const y = LOW_ROOF; // frames along +x: s = x - x0, outward -z ... (a → b westward looks north)
       { // the bulkhead: brick, a coping, a tin door on the side facing the tank
-        const w = B.x[1] - B.x[0], l = B.z[1] - B.z[0]; k.f = t.frameFor([B.x[1], B.z[0]], [B.x[0], B.z[0]], oy).fr; k.resetState(); k.grime = 0.85; k.col = [0.7, 0.75, 0.8]; k.box('brick', 0, w, y - 0.05, y + B.h, -l, 0, ['bottom']); k.col = null; k.grime = 0.7; k.box('stone', -0.08, w + 0.08, y + B.h, y + B.h + 0.12, -l - 0.08, 0.08, ['bottom']);
-        k.col = [0.13, 0.14, 0.14]; k.box('paint', w / 2 - 0.48, w / 2 + 0.48, y, y + 2.05, 0, 0.05, ['back']); k.col = null; if (lod < 2) { k.grime = 0.6; k.box('iron', w / 2 + 0.3, w / 2 + 0.36, y + 0.95, y + 1.1, 0.05, 0.1, ['back']); }
+        const w = B.x[1] - B.x[0], l = B.z[1] - B.z[0]; k.f = t.frameFor([B.x[1], B.z[0]], [B.x[0], B.z[0]], oy).fr; k.resetState(); k.grime = 0.85; const e = 0.12, m = w / 2; // (a hand's breadth inside interiors' own brick stairhead, which stands here when one is near: in one plane the two flickered; the doorway stays open for their stair)
+        k.col = [0.7, 0.75, 0.8]; k.box('brick', e, w - e, y - 0.05, y + B.h, -l + e, -e, ['bottom', 'front']); k.wall('brick', e, m - 0.5, y - 0.05, y + B.h, -e); k.wall('brick', m + 0.5, w - e, y - 0.05, y + B.h, -e); k.wall('brick', m - 0.5, m + 0.5, y + 2.12, y + B.h, -e); k.col = null; k.grime = 0.7; k.box('stone', 0.02, w - 0.02, y + B.h, y + B.h + 0.1, -l + 0.02, -0.02, ['bottom']);
       }
       { // the tank: cedar staves and hoops under a cone, on a steel platform a person can climb to
         const w = P.x[1] - P.x[0], l = P.z[1] - P.z[0]; k.f = t.frameFor([P.x[1], P.z[0]], [P.x[0], P.z[0]], oy).fr; k.resetState(); k.grime = 0.8; const top = y + P.h, cs = P.x[1] - T.x, cd = -(T.z - P.z[0]);
