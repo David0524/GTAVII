@@ -19,8 +19,8 @@ const people = async () => {
   return (seed: number) => { const c = new Character(body, lib, { seed } as never, { lod: 3 } as never); c.setGround(() => null as never); return c; };
 };
 
-// the same start every time (an animator begins at a random moment): RS=n tries another
-{ let r = (+(process.env.RS ?? 0)) * 7919 + 74; Math.random = () => { r = (r + 0x6d2b79f5) | 0; let t = Math.imul(r ^ (r >>> 15), 1 | r); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// an animator begins at a random moment of ten seconds: the same one every time here, and every quarter second of them in the test after the next
+Math.random = () => 0.5;
 
 test('up and down each ladder: limbs on the rungs, no part jumps, and it ends where it should', async () => {
   const make = await people(); const DT = 1 / 60, bad: string[] = [];
@@ -47,4 +47,18 @@ test('one rung a step, half a meter a second; let go of the stick and the step i
   run(3, 1); const y = c.at().root.y; run(3.1, 1); const v = (c.at().root.y - y) / 3.1; assert.ok(v > 0.4 && v < 0.6, `${v.toFixed(2)} m/s`);
   run(1, 0); assert.equal(c.s, Math.round(c.s)); const s = c.s; run(2, 0); assert.equal(c.s, s); run(1.3, -1); assert.ok(c.s < s - 1.5); assert.equal(c.phase, 'on');
   for (let i = 0; i < 6000 && c.phase !== 'done'; i++) c.update(1 / 60, -1, PACE.hurry); assert.equal(c.ended, 'foot');
+});
+
+test('getting off, whatever moment of his standing it falls on: no foot jumps', async () => {
+  // (his weight goes over to the other leg every 11 to 20 seconds; if that fell on the end of the climb, the right foot went 10 cm in one frame: once in 12 to 40 runs, f69d3cc217)
+  const make = await people(); const DT = 1 / 60, bad: string[] = [];
+  for (let k = 0; k < 40; k++) for (const [name, L] of Object.entries(LADDERS)) for (const seed of [5, 24]) {
+    Math.random = () => k / 40; const c = make(seed), climb = new LadderClimb(L, 'foot', c.shoulderHeight), was: Record<string, THREE.Vector3> = {}; let fast = 0, what = '';
+    for (let t = 0; t < 40 && climb.phase !== 'done'; t += DT) {
+      climb.update(DT, 1, PACE.calm); c.setClimb(climb.at()); c.update(DT); c.object.updateMatrixWorld(true);
+      for (const n of ['foot_l', 'foot_r']) { const p = c.jointWorld(n); if (was[n] && t > 0.3) { const v = p.distanceTo(was[n]) / DT; if (v > fast) { fast = v; what = `${n} at ${climb.phase} ${climb.t.toFixed(2)}`; } } was[n] = p; }
+    }
+    if (fast > 5) bad.push(`${name} seed ${seed}, start ${(k / 4).toFixed(2)}: ${what} moves ${fast.toFixed(1)} m/s`); c.dispose();
+  }
+  assert.deepEqual(bad, []);
 });
