@@ -276,6 +276,11 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
 **Confidence C**; B for the lower part of 292-298 Madison, 521 Fifth, 50 Vanderbilt, 284 Madison and 18 E 41st. **Assumed:** window counts to one or two, every shop, lobby doors in the middle of a front, 90 Park, the tower at 10 E 40th, and 425 and 433 Lexington altogether (no record of what stood there in 1974). Still missing: the tall round-headed openings at the top of 295 Madison (its blue panels are drawn, their number is guessed), the rounded corner of 545 Fifth.
 
+### 10 East 40th Street, 299 and 241 Madison, 307 Fifth again; 501 Fifth, 161 and 232 Madison Avenue (blocks 869, 1276, 867, 861, 862)
+Source: building research's block pages of December 31 (`docs/research/buildings/` on claude/building-research-74), which name their photographs; study only, nothing copied. **Confidence B**, 307 Fifth C.
+**Assumed:** 10 E 40th's roof green in 1974, and three giant arches on its wide sides (east and west in the survey) with one toward the street, where the record says the reverse; all shops; the count of plain windows; 501 Fifth's black granite only round the shops (words of its owner: 1960s to later). Colors are from later pictures, taken down for 1974.
+**Not built:** 101 Park Avenue, the Architects' Building: the map has an open plaza where it stood.
+
 ### 234, 240, 242, 254, 256, 306, 308 and 307 Fifth Avenue (blocks 829, 830, 833, 861)
 
 | Source | Date | License | What it shows |

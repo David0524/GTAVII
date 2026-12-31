@@ -44,6 +44,7 @@ const WHOLE = new Set(['metnorth', 'metsouth', 'mad41']);
 /** fronts on a slope, seated level with the street their doors are on instead of on the outline's mean: checked against that sidewalk, in the
  *  middle of the face named here (the street slopes along it) */
 const SEATED: Record<string, [[number, number], [number, number]]> = {
+  fifth501: [[-8.05,-1511.7], [-8.05,-1533.7]], madison161: [[147.35,-783.95], [147.35,-798.8]], // level with the avenue in front
   madison285: [[143.6,-1395.9], [143.6,-1441.3]], madison340: [[119.8,-1704.7], [119.8,-1644]], madison299: [[144.4,-1474.2], [144.4,-1481.8]], fifth529: [[-7.83,-1704.8], [-7.83,-1677.34]], madison295: [[144.08,-1454.86], [144.08,-1441.19]], park100: [[267.09,-1395.11], [267.09,-1454.74]], e41_18: [[83.11,-1454.33], [67.81,-1454.33]], e40_15: [[76.26,-1394.85], [92.62,-1394.85]], park90: [[267.18,-1358.94], [267.18,-1376.28]], // midtown between Fifth and Park: level with the avenue or street their doors are on
   lex355: [[456.44, -1418.84], [456.44, -1394.65]], lex425n: [[455.01, -1691.86], [455.01, -1673.03]], lex425s: [[458.09, -1657.79], [458.09, -1645.9]], lex437: [[454.51, -1754.76], [454.51, -1724.63]], // and on Lexington
   post450: [[431.1, -1717.75], [431.1, -1784.8]], // its doors stand on Lexington; E 45th climbs three meters behind them
