@@ -9,6 +9,7 @@
  * wallpaper, subway tile, two-tone dado, pressed tin, brick, paneling, acoustic tile, chrome,
  * vinyl, formica, mirror, baize, tar, glass block, lettering, carpet, concrete, fabric, wood.
  */
+import { ownTexture } from '../../characters/render/perObject';
 import * as THREE from 'three/webgpu';
 import {
   positionLocal, Fn, attribute, uniform, vec2, vec3, vec4, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, If,
@@ -1080,9 +1081,10 @@ export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMate
  *  canvas texture at a paper-under-room-light level, held against the street's night iris like the room itself. One
  *  program for every card (the map is a uniform), so a room full of paper costs no compile. */
 const NO_WINDOW = new THREE.Color(0, 0, 0), LAMP_ON_PAPER = new THREE.Color(1.07, 0.98, 0.82), PAPER_LIT = new THREE.Color(), PAPER_PLAIN = new THREE.Color(1, 1, 1);
-export function createCardMaterial(map: THREE.Texture, lit = false): THREE.MeshBasicNodeMaterial {
+/** own: the drawn mesh brings its page (userData.maps.card_page), so all pages share one material and one shader; `map` is what the graph is built with */
+export function createCardMaterial(map: THREE.Texture, lit = false, own = false): THREE.MeshBasicNodeMaterial {
   const m = new THREE.MeshBasicNodeMaterial();
-  const tx = texture(map), ex = roomLevel;
+  const tx = own ? ownTexture('card_page', map) : texture(map), ex = roomLevel;
   m.userData.cardMap = tx;   // roomArt.ts hangs another sheet on the same material
   // lit = a backlit sign face (Penn m09: "lit faces"): the light letters emit (about 2.6x, into bloom), the dark ground stays
   // dark; an emitter, so no viewer adaptation

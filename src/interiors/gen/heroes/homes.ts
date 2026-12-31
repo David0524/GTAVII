@@ -437,7 +437,7 @@ function diningAlcove(k: Kit, d: R4, y0: number, H: number, oldCal = false, clot
   const [x0, , , z1] = d, [cx, cz] = alcoveTable(d);
   k.at(y0, () => {
     G.dinetteTable(k, { x: cx, z: cz, yaw: 0 }, 1.0, 0.75, tint(M.formicaCream, '#d8c8a0'));
-    SG.tableCloth(k, cx - 0.5, cz - 0.375, cx + 0.5, cz + 0.375, 0.76, 0.2, cloth);   // a cloth over the formica
+    { const e = k.low ? 0.008 : 0; SG.tableCloth(k, cx - 0.5 - e, cz - 0.375 - e, cx + 0.5 + e, cz + 0.375 + e, k.low ? 0.764 : 0.76, 0.2, cloth); }   // a cloth over the formica
     for (const [dx, dz, yaw] of [[0, -0.6, Math.PI], [0, 0.6, 0], [-0.75, 0, -Math.PI / 2], [0.75, 0, Math.PI / 2]] as number[][]) (k.low ? G.dinetteChair : P.chromeChair)(k, { x: cx + dx, z: cz + dz, yaw }, tint(M.vinylGreen, '#5a7a5a'));
     hutch(k, { x: x0 + 0.05, z: cz, yaw: -Math.PI / 2 }, tint(M.wood, '#8a5a34', { wear: 0.5 }));
   });
