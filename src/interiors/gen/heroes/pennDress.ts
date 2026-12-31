@@ -50,12 +50,14 @@ export function wallGrime(k: Kit, ax: number, az: number, bx: number, bz: number
   for (let q = 0; q < lowN(k, n); q++) { const s = k.wr.range(0.2, L - 0.3), w = k.wr.range(0.02, 0.09), h = k.wr.range(0.4, Math.min(1.8, y1 - y0 - 0.3)); slab(s, s + w, y1 - h, y1 - 0.02, d + 0.001, WATER); }
 }
 /** A worn walking lane on a floor (glass-pass shader decal, no hard edges): from (ax,az) to (bx,bz), w wide, at floor y. */
-let laneY = 0.0012;
+/** each lane a hair above the last, counted room by room: counted through, a room came out a millimeter different in the game's worker than in the tool that traces its light, and the traced light was refused */
+const lanes = new WeakMap<Kit, number>();
 export function wornLane(k: Kit, ax: number, az: number, bx: number, bz: number, w: number, y: number, /** the dust's own color, for a floor darker than it */ c: [number, number, number] = [1, 1, 1]) {
   const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 0.1) return;
   const px = (-dz / L) * w, pz = (dx / L) * w;
+  const laneY = lanes.get(k) ?? 0.0012;
   k.quad([ax - px / 2, y + laneY, az - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c, pat: Pat.Wear, p: w / 2, wear: 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -w / 2] });
-  laneY = laneY > 0.004 ? 0.0012 : laneY + 0.0004;
+  lanes.set(k, laneY > 0.004 ? 0.0012 : laneY + 0.0004);
 }
 /** A standing suitcase or a duffel beside a bench (floor y 0 inside k.at). */
 function luggage(k: Kit, x: number, z: number) {
@@ -376,11 +378,9 @@ const BRAND_COPY: Record<string, [string, string, string]> = {
   pan_amity: ['PAN AMITY', "We'll get along up there", 'plane'], komodo_color: ['KODGER COLOR', 'Your memories, slightly faded', 'oldman'],
   the_commuter_s_counter: ["THE COMMUTER'S COUNTER", 'Coffee · donuts · papers', 'cup'], mr_lucky_s_lunch: ["MR. LUCKY'S LUNCH", 'Hot lunch all day', 'frank'],
 };
+/** (the station's other signs are the owner's pictures: runtime/roomArt.ts) */
 const PENN_SIGNS: Record<string, string> = {
-  'int.penn_station_sign': 'PENNSYLVANIA STATION · TRAINS · SUBWAY vv', 'int.penn_wayfinding': '<< 8 AV SUBWAY    AMBLETRAK · LI RAILWAY >>', 'int.penn_7th_ave_exit': '7 AV · 32 ST · STREET ^^',
-  'int.penn_amtrak_tickets': 'AMBLETRAK · TICKETS · RESERVATIONS', 'int.penn_lirr_tickets': 'LONG ISLE RAILWAY · TICKETS', 'int.penn_ind_tablet': '34 ST · PENN STATION',
-  'int.penn_information': 'INFORMATION', 'int.penn_police_post': 'POLICE · TRANSIT AUTHORITY',
-  'int.penn_track_0': 'TRACKS 13 · 14 vv', 'int.penn_track_1': 'TRACKS 15 · 16 vv', 'int.penn_track_2': 'TRACKS 17 · 18 vv',
+  'int.penn_amtrak_tickets': 'AMBLETRAK · TICKETS · RESERVATIONS',
   'int.penn_departures_board': 'AMBLETRAK · LI RAILWAY   DEPARTURES|10:45~BOSTON · NEW HAVEN · PROVIDENCE~11|10:52~HUNTINGTON (LI RWY)~19|11:00~PHILADELPHIA · BALTIMORE · WASHINGTON~13|11:05~PORT WASHINGTON (LI RWY)~17|11:22~RONKONKOMA (LI RWY)~20|11:40~NORTH JERSEY COAST~5|12:05~WASHINGTON (NIGHT HERON)~12|12:30~BABYLON (LI RWY)~18',
 };
 /**

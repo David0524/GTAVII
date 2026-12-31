@@ -10,7 +10,7 @@ export interface Shared {
   sPoints: Float32Array; sCount: Uint8Array; sLeaf: Uint8Array; hits: Int32Array; surfelRays: number;
   /** direct light per surfel: sky fraction, then one irradiance per sun key (unit sun) */
   sSky: Float32Array; sSun: Float32Array; suns: number[][]; sLamp: Float32Array; lamps: number[][];
-  /** lit shop windows, marquees, signs: glowing rectangles [centre, half width as a vector, half height as a vector, the way they shine (3 each), rgb: unit radiance x colour]; the last layer. Unlike the lamps, the probes keep their DIRECT light too */
+  /** lit shop windows, marquees, signs: glowing rectangles [centre, half width as a vector, half height as a vector, the way they shine (3 each), rgb: unit radiance x colour]. Their bounced light is the last layer but one ('shops'), and unlike the lamps their DIRECT light at the probes is kept too, as the last ('shopsDirect') */
   sShop: Float32Array; shops: number[][];
   /** outgoing light per surfel, layer × rgb (albedo × irradiance), filled by the main thread between passes */
   sOut: Float32Array; sPrev: Float32Array; direct: Float32Array; albedo: Float32Array; layers: number; missOut: number[];

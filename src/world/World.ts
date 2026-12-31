@@ -250,7 +250,9 @@ export class World {
         if (c.lod === 0) lod0++; else if (c.lod === 1) lod1++;
       }
     }
-    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos, eye);
+    const near = (key: string) => this.chunks.get(key)?.lod === 0; this.heroes?.update(near, camPos, eye);
+    // the last hero a block waited for is in: its shell goes in this same picture, not in the next with both of them drawn
+    if (this.heroes) { let swapped = false; for (const c of this.chunks.values()) if (c.heroWait && c.full && c.heroCut!.every((id) => this.heroes!.heroIds.has(id))) { c.heroWait = false; this.setLod(c, 0); swapped = true; } if (swapped) this.heroes.update(near, camPos, eye); }
     want.sort((a, b) => a.d - b.d);
     for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
     upgrade.sort((a, b) => a.d - b.d);

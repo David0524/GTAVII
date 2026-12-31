@@ -7,6 +7,7 @@
  *      Story rooms stay.
  *   2. Mercy's lunch counter (Mission 12) moves into Mercy's (1948): behind the middle Broadway entrance, its front 1.6 m in from
  *      the wall, the back of a porch. The room itself does not change, so what is staged in it moves rigidly (MOVE below).
+ *      The hotel's lobby (gen/heroes/mcalpin.ts) stands behind its own entrance.
  *   3. The old lunch counter room in the McAlpin stays open as an ordinary coffee shop.
  *   4. The ballroom follows the hotel's Seventh Avenue wall from x -590.32 to -586.70.
  */
@@ -38,5 +39,7 @@ if (old[13] === LUNCH) {
   console.log(`lunch counter: door ${r2(back[0])}, ${r2(back[1])}, floor ${now[9]}`);
   console.log(`MOVE  x' = ${r2(ox, 1000)} + (x - ${was.ox}) * ${c.toFixed(6)} - (z - ${was.oz}) * ${s.toFixed(6)};  z' = ${r2(oz, 1000)} + (x - ${was.ox}) * ${s.toFixed(6)} + (z - ${was.oz}) * ${c.toFixed(6)};  y' = y + ${r2((now[9] as number) - was.y)};  heading' = heading - ${da.toFixed(5)} rad (atan2(x, z) headings)`);
 }
+// ---- the Hotel McAlpin's lobby behind its W 34th St doors (exteriors' herald/square.ts ENT0..ENT1: 7.88 m centered on x -273.42)
+if (!units(5652).some((q) => q[13] === 'interior.mcalpin_lobby')) { units(5652).push([I.kinds.indexOf('hero'), -283.17, -893.05, -0.0014, 19.5, 29, 9.75, 1.6, 0, r2(heightAt(-273.42, -892.5) + 0.15 + 0.02), I.streets.indexOf('West 34th Street'), 4, 56521912, 'interior.mcalpin_lobby', 0, 1]); console.log('McAlpin lobby placed'); }
 const ball = units(4138).find((q) => q[13] === 'interior.pennsylvania_ballroom'); if (ball && (ball[1] as number) < -588) { ball[1] = r2((ball[1] as number) + 3.62); console.log('ballroom origin x', ball[1]); }
 fs.writeFileSync(FILE, JSON.stringify(I) + (raw.endsWith('\n') ? '\n' : '')); console.log(`${off} generated units taken out`);

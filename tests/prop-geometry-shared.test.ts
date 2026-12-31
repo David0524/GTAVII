@@ -21,7 +21,7 @@ const geos = (o: THREE.Object3D) => { const s = new Set<THREE.BufferGeometry>();
 test('hand props and holster leather reuse their geometry', async () => {
   await formatReady();
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-  const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+  const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
   const ch = new Character(body, lib, { seed: 7, hero: 'char.teddy_arce' }, { lod: 3, build: HEROES['char.teddy_arce']() });
   const bones = (ch as any).bones as THREE.Bone[];
   for (const k of ['broom', 'cards', 'notepad', 'frank', 'cup'] as const) {
