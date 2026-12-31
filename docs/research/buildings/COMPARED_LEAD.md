@@ -70,6 +70,8 @@ Fits: Altman's, 355-371 Fifth, very well (an earlier note of stripes was a fault
 
 - December 31, exteriors-fifth-74 0fb85ef6b: Chrysler (5865): right from afar; near by too clean and even. Graybar, 420 Lexington (5550): portals, struts and reliefs after the report; brick must be buff, not rose-brown. Lincoln (4177): masses right; brick tan-brown, windows in upright strips, pale stone round the pointed windows on top, green roof.
 
+- December 31, same commit: American Radiator Building (4571): right; gold a little too pale, window frames too white. Its neighbors on W 40th are drawn by nobody.
+
 ## Not decided
 
 - **Soot on red brick.** The photograph dated 1974 shows the brick round the corner nearly black, but black and white film darkens red. No color picture of a red brick corner nearby of 1970 to 1976 was found that may be fetched. 186 Fifth was cleaned and repointed only in 2007. Do not darken a whole wall because of this.
