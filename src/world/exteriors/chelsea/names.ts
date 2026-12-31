@@ -17,14 +17,12 @@ const PAINTS: [V3, V3, V3][] = [
   [[0.5, 0.36, 0.07], [0.04, 0.035, 0.03], [0.2, 0.03, 0.025]], [[0.5, 0.485, 0.43], [0.035, 0.09, 0.05], [0.05, 0.05, 0.05]], [[0.1, 0.055, 0.03], [0.58, 0.52, 0.36], [0.5, 0.4, 0.2]], [[0.05, 0.13, 0.17], [0.58, 0.57, 0.5], [0.58, 0.57, 0.5]],
 ];
 /** fronts drawn by hand: which wall, and the shop floor's height */
-const BY_HAND: Record<number, [number, number]> = { 920055: [0, 4.2], 920056: [1, 3.8], 1983: [0, 4.0], 1950: [0, 4.0] };
+const BY_HAND: Record<number, [number, number]> = { 920055: [0, 4.2], 920056: [1, 3.8], 1983: [0, 4.0], 1950: [0, 4.0], 925: [0, 3.75], 3071: [0, 3.45], 3740: [0, 3.35] };
 
 const width = (text: string, h: number, track: number) => ([...text].reduce((n, c) => n + (c === ' ' ? 330 : ALL[c]?.[0] ?? 0) / 1000 + track, -track)) * h;
 function line(k: Kit, l: Lod, text: string, c: number, y: number, d: number, h: number, wide: number, track: number) { const q = Math.min(1, wide / width(text, h, track)); letters(k, plain(), text, c, y + (h * (1 - q)) / 2, d, h * q, 0.012, l === 0 ? 1 : 2, track, ALL); }
 
-/** three shops of the 1973 picture (w23n165.ts), named by narrative on December 31 in content/signs_avenues.json (shopsign.the_bosss_old_desk, stir_it_yourself, one_more_winter), which has addresses instead of map ids and is not on this branch yet */
-const GILLON: Row[] = [{ mapIds: [934], wall: 0, firstBay: 1, bays: 1, sign: "THE BOSS'S OLD DESK", small: 'DESKS · FILES · CHAIRS THAT STILL TURN' }, { mapIds: [1950], sign: 'STIR IT YOURSELF', small: 'COFFEE 20¢ · SPOON ON REQUEST' }, { mapIds: [1983], sign: 'ONE MORE WINTER', small: 'SOLES · HEELS · HONEST OPINIONS' }];
-const ROWS = new Map<number, Row[]>(); for (const r of [...SIGNS.shops, ...SIGNS.plain, ...GILLON] as Row[]) for (const id of r.mapIds) ROWS.set(id, [...(ROWS.get(id) ?? []), r]);
+const ROWS = new Map<number, Row[]>(); for (const r of [...SIGNS.shops, ...SIGNS.plain] as Row[]) for (const id of r.mapIds) ROWS.set(id, [...(ROWS.get(id) ?? []), r]);
 const boards = (of: BuildingSpec, rows: Row[]): BuildingSpec => ({
   id: `${of.id}_names`, name: `${of.name}, name boards`, address: '', gameId: of.gameId, bbox: of.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 1, reveal: 0, faces: [], ownFar: true, seat: of.faces.flatMap((f) => [f.a, f.b]),
   build: (k, oy, l, t, part) => {

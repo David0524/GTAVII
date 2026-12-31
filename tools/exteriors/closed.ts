@@ -20,7 +20,7 @@ export function gaps(id: string, lod: 0 | 1 | 2, dirs = DIRS, edit?: (A: any) =>
         const g = new Uint8Array(W * H); // dir = t*ds + up*dy - n
         for (const [k, a] of Object.entries(A) as any) { if (NOT.has(k)) continue; const two = EXT_MATS[k as MatKey].doubleSide, P = a.position, I = a.index;
           for (let i = 0; i < I.length; i += 3) { const q: number[][] = []; let ok = true;
-            for (let j = 0; j < 3; j++) { const v = I[i + j] * 3, x = P[v] - f.a[0], z = P[v + 2] - f.a[1], s = x * t[0] + z * t[1], d = x * n[0] + z * n[1]; if (d < -back || d > 3) { ok = false; break; } q.push([s + d * ds, P[v + 1] + d * dy]); }
+            for (let j = 0; j < 3; j++) { const v = I[i + j] * 3, x = P[v] - f.a[0], z = P[v + 2] - f.a[1], s = x * t[0] + z * t[1], d = x * n[0] + z * n[1]; if (d < -(f.foot ? Math.max(back, 3.2) : back) || d > 3) { ok = false; break; } q.push([s + d * ds, P[v + 1] + d * dy]); }
             if (!ok) continue; const [p0, p1, p2] = q, ar = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]); if (Math.abs(ar) < 1e-9 || (!two && ar < 0)) continue; // seen from outside a front face winds counter-clockwise (s right, y up)
             const tol = SEAM / Math.abs(ar), e0 = tol * Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), e1 = tol * Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), e2 = tol * Math.hypot(p0[0] - p2[0], p0[1] - p2[1]);
             const s0 = Math.max(0, Math.floor(Math.min(p0[0], p1[0], p2[0]) / C)), s1 = Math.min(W - 1, Math.ceil(Math.max(p0[0], p1[0], p2[0]) / C)), y0 = Math.max(0, Math.floor((Math.min(p0[1], p1[1], p2[1]) - bot) / C)), y1 = Math.min(H - 1, Math.ceil((Math.max(p0[1], p1[1], p2[1]) - bot) / C));

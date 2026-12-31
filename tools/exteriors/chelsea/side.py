@@ -1,6 +1,6 @@
 """Chelsea's side street houses (W 21st to W 27th) as a table: building research 2's words (docs/research/buildings/<block>.json on claude/building-research-74-west) turned into storeys, bays, wall, windows, crown,
 stoop and fire escape. What the words leave open is filled by research 1's TYPICAL_FRONTS.md and marked in `guess`.
-  python3 tools/exteriors/chelsea/side.py > rows.json     then     npx tsx tools/exteriors/sidestreets/faces.ts tools/exteriors/sidestreets/chelsea.json rows.json > src/world/exteriors/chelsea/side_houses.json"""
+  python3 tools/exteriors/chelsea/side.py > rows.json     then     npx tsx tools/exteriors/chelsea/side_faces.ts rows.json > src/world/exteriors/chelsea/side_houses.json"""
 import json, re, subprocess, sys
 REF = 'origin/claude/building-research-74-west:docs/research/buildings/'
 BLOCKS = [753, 719, 720, 722, 744, 745, 746, 748, 749, 770, 771, 772, 773, 774, 775, 776, 796, 797, 798, 799, 800, 801, 802]

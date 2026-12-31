@@ -14,4 +14,4 @@ export function stoopBoxes(): FixedBox[] {
     return [box(0, 0.72, -0.1, s.land, foot, s.rise), ramp, ...[-1, 1].flatMap((e) => [box(e * (s.half - 0.1), 0.1, 0, s.land + 0.1, foot, s.rise + 0.92), box(e * (s.half - 0.1), 0.1, s.land + 0.1, run, foot, s.rise * 0.55 + 0.75)])]; });
 }
 /** two circles a stoop: they cover it to within 15 cm of its corners */
-export const STOOP_CIRCLES: { x: number; z: number; r: number }[] = STOOPS.flatMap((s) => { const run = s.land + (s.steps - 1) * s.tread; return [0.35, run - 0.75].map((d) => ({ x: s.x - s.tz * d, z: s.z + s.tx * d, r: 1.0 })); });
+export const STOOP_CIRCLES: { x: number; z: number; r: number }[] = STOOPS.flatMap((s) => { if (!HERO_BUILDINGS[s.spec]) return []; const run = s.land + (s.steps - 1) * s.tread; return [0.35, run - 0.75].map((d) => ({ x: s.x - s.tz * d, z: s.z + s.tx * d, r: 1.0 })); });

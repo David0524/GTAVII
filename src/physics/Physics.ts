@@ -97,7 +97,7 @@ export class Physics {
     for (const p of posts) this.cellAt(p.x, p.z).posts.push(p);
   }
   /** Register solid boxes (house stoops). Streamed in the same cells as the posts. */
-  addBoxes(boxes: FixedBox[]) { for (const b of boxes) this.cellAt(b.x, b.z).boxes.push(b); }
+  addFixedBoxes(boxes: FixedBox[]) { for (const b of boxes) this.cellAt(b.x, b.z).boxes.push(b); }
   private cellAt(x: number, z: number) {
     const cx = Math.floor(x / 100), cz = Math.floor(z / 100), k = `${cx},${cz}`;
     let c = this.postCells.get(k); if (!c) this.postCells.set(k, c = { posts: [], boxes: [], colliders: null, cx: (cx + 0.5) * 100, cz: (cz + 0.5) * 100 });
@@ -118,6 +118,13 @@ export class Physics {
     for (const b of boxes) {
       this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation(turned(b.yaw, b.pitch)).setFriction(0.8).setCollisionGroups(GROUPS.world));
     }
+  }
+
+  /** Fixed boxes that come and go (fire escapes near the player): returns what takes them away again. */
+  addBoxes(boxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; roll?: number }[]): () => void {
+    const made = boxes.map((b) => { const cy = Math.cos(b.yaw / 2), sy = Math.sin(b.yaw / 2), cr = Math.cos((b.roll ?? 0) / 2), sr = Math.sin((b.roll ?? 0) / 2); // yaw (about y) * roll (about its own length's horizontal normal)
+      return this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation({ w: cy * cr, x: sy * sr, y: sy * cr, z: cy * sr }).setFriction(0.8).setCollisionGroups(GROUPS.world)); });
+    return () => this.drop(made);
   }
 
   /** Advance physics; `fixed` runs once per fixed step (before world.step) for kinematic controllers. */
