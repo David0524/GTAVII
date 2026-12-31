@@ -816,7 +816,7 @@ export class Interiors {
     // window light: daylight (warm, low-key per STYLE_GUIDE) or night street light (sodium)
     windowLight(L.look.window, day, L.look.traced ??= isTraced(L.built.cells), pw === 'off' ? 0.35 : 1);
     if (L.look.shut?.w) L.look.window.multiplyScalar(0.4);   // only what falls in from the street lamp
-    L.look.ambient = 0.004 + day * 0.02;
+    L.look.ambient = 0.004 + day * 0.02 + (pw === 'off' ? 0.06 : pw === 'dim' ? 0.025 : 0);   // with the power down eyes open: walls and people alike keep a trace of light (M15's talk by the compressors was black on black)
     // direct sun for the window sun patches (kit/sun.ts): the game date and clock, into this interior's frame
     { const sp = sunPosition(worldClock.date, m), w = compassToWorld(sp.azimuth, sp.elevation, this.tmpSun).transformDirection(L.inv);
       (L.look.sun ??= new THREE.Vector4()).set(w.x, w.y, w.z, Math.max(0, Math.min(1, sp.elevation / 8))); }
