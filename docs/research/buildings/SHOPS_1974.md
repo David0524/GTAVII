@@ -257,6 +257,25 @@ Most often: restaurant (6), bar (4), shoe shop (3), pizza shop (3), delicatessen
 | 360 West 23 Street | bar |
 | 461-469 West 34th Street, corner of Tenth Avenue | gas station |
 
+## Asked by interiors, December 31, 2026: shops at street level or not
+
+No picture of 1974 itself for any of them. "80s" = the city tax photograph of about 1982 to 1988.
+
+| Map number | House | Shops | Source |
+|---|---|---|---|
+| 1169 | Sixth Avenue, W 42nd to W 43rd, several houses in one (1113 to 1121) | **shops**, all along the avenue | 80s, [995/34](https://80snyc.bdon.org/photos/1/00995/0034.jpg), [35](https://80snyc.bdon.org/photos/1/00995/0035.jpg), [36](https://80snyc.bdon.org/photos/1/00995/0036.jpg); research 1, 995.json |
+| 3081 | 50 West 27th Street | **shop** (a leather machinery dealer was in the house 1962 to 2002) | 80s, [828/75](https://80snyc.bdon.org/photos/1/00828/0075.jpg); 14to42.net, in the table above |
+| 4818 | 700 Eighth Avenue, W 44th to W 45th (hotel, open until December 1974). 4818 is an upper part; the ground floor belongs to 4808 | **shops** under the row of big arched windows | 80s, [1016/1](https://80snyc.bdon.org/photos/1/01016/0001.jpg) |
+| 201 | 141-145 West 43rd Street | **no shops**: garage with one wide vehicle door | 80s, [996/12](https://80snyc.bdon.org/photos/1/00996/0012.jpg); garage in 1974 likely, not proven |
+| 529 | 9 Park Avenue | **no shops**: parking garage of 1965, white front, open drive-in the full width | 80s, [890/3](https://80snyc.bdon.org/photos/1/00890/0003.jpg); city tax record |
+| 4941 | 450 West 33rd Street, Dyer Avenue and W 31st side | **no shops**: blank concrete base with loading bays | 80s, [729/15](https://80snyc.bdon.org/photos/1/00729/0015.jpg); 729.json |
+| 5587 | 64 West 21st Street | **no ordinary shop seen**: wooden doors at the street, show window only on the third floor | 80s, [822/75](https://80snyc.bdon.org/photos/1/00822/0075.jpg); research 1, 822.json |
+| 2939 | 838 Sixth Avenue | shop on **Sixth**. **It has no W 29th side:** 4097, 1680 and 4006 stand between it and the street | 80s, [831/2](https://80snyc.bdon.org/photos/1/00831/0002.jpg); the map outlines |
+| 4377 | 50 West 40th Street | not known: no picture of the W 40th side | research 1, 841.json |
+| 4934 | 360 West 22nd Street, apartment slab of 1965 | not known: only seen from far | 745.json |
+| 5185 | 1400 Broadway, W 38th side | not known: tall dark glazed base, no shop to be made out | 80s, [814/19](https://80snyc.bdon.org/photos/1/00814/0019.jpg) |
+| 5219 | probably the W 39th side of 1400 Broadway, by position | not known: no picture of it | 814.json |
+
 ## What was looked for and not found
 
 - Dated proof of single shops in the Fur District (furriers, delicatessens, coffee shops), the fabric and button shops of the Garment District, W 34th Street's shoe and clothes shops, the adult shops on Eighth Avenue, Cuban and Puerto Rican restaurants on Eighth Avenue in Chelsea.
