@@ -48,7 +48,16 @@
    "heading": -2.7,
    "shots": [
     "s4"
-   ]
+   ],
+   "on": {
+    "actor": "teddy",
+    "joint": "index_03_r",
+    "by": [
+     0.004,
+     -0.036,
+     -0.032
+    ]
+   }
   },
   {
    "kind": "prop:radio",

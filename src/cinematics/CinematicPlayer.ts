@@ -21,7 +21,7 @@ import { Rehearsal, REHEARSED, heldLongEnough } from './rehearse';
 import { Timeline } from './Timeline';
 import type { Shot, Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
-import { ownProps, placeProps, showPropsFor } from './setDressing';
+import { followProps, ownProps, placeProps, showPropsFor } from './setDressing';
 import { speakerColour } from '../ui/speakerColour';
 import { kindOf } from './grammar';
 import { faceEV, faceLights, keyAngle, REACH, skinOf, strongestSource, type Face, type FaceFilm, type Source } from './faceLight';
@@ -558,6 +558,7 @@ export class CinematicPlayer {
     // black and white on the game canvas itself (the overlay's backdrop-filter isn't composited over WebGPU everywhere)
     if (this.fx.classList.contains('film49') !== this.mono) this.setMono(!!shot.screen);
     if (this.setProps && this.propShot !== shot.id) { this.propShot = shot.id; showPropsFor(this.setProps, shot.id); }
+    if (this.setProps) followProps(this.setProps, (a, k) => this.host.actors?.joint?.(a, k));
     if (shot.screen) this.fx.classList.toggle('no-flash', !!settings.get('reduceFlashing'));
     // scene defaults (the layout's scene film), the shot's own film over them
     const sf = (this.scene as { film?: ShotFilm } | null)?.film ?? {};

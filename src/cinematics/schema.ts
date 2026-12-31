@@ -35,7 +35,9 @@ export interface ShotFilm { grain?: number; weave?: number; halation?: number; l
  *  'prop:<id>' wait on interiors. state e.g. 'flat' (tyres), 'sheeted' (dust sheets). y defaults to the ground. */
 export interface CutsceneProp { kind: string; at: { x: number; y?: number; z: number }; heading?: number; state?: string;
   /** Only in these shots (a ghost light for the last shot); in every shot when unset. Set dressing built here only. */
-  shots?: string[] }
+  shots?: string[];
+  /** Goes where a joint of one of the cast goes, `by` meters beside it (world axes; the heading stays): what hangs from his fingers. Set dressing built here only. */
+  on?: { actor: string; joint: string; by: [number, number, number] } }
 /** Grade looks for cutscenes (RENDER_TARGET_GTA6 film row): the time-of-day grade, or a light source's own colour. */
 export type FilmGrade = 'auto' | 'dawn' | 'day' | 'dusk' | 'night' | 'tungsten' | 'fluorescent' | 'neon';
 

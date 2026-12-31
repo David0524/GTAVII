@@ -170,8 +170,9 @@ function medal(): THREE.Object3D {
   const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.0135, 0.002, 40), steel); rim.rotation.x = Math.PI / 2; g.add(rim);
   const face = new THREE.Mesh(new THREE.CircleGeometry(0.0132, 40), mat); face.position.z = 0.0012; g.add(face);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.003, 0.0006, 6, 16), steel); ring.position.y = 0.0165; g.add(ring);
-  const bead = new THREE.SphereGeometry(0.0011, 6, 5), beads = new THREE.InstancedMesh(bead, steel, 80), m4 = new THREE.Matrix4();
-  for (let i = 0; i < 80; i++) { const s = i < 40 ? -1 : 1, u = (i % 40) / 39; beads.setMatrixAt(i, m4.makeTranslation(s * (0.002 + 0.05 * u), 0.019 + 0.105 * u, -0.004 + 0.012 * Math.sin(u * 2))); } g.add(beads);
+  const bead = new THREE.SphereGeometry(0.0011, 6, 5), beads = new THREE.InstancedMesh(bead, steel, 180), m4 = new THREE.Matrix4();
+  // up to his collar: held out from the chest between two fingers, so the chain goes back to it
+  for (let i = 0; i < 180; i++) { const s = i < 90 ? -1 : 1, u = (i % 90) / 89; beads.setMatrixAt(i, m4.makeTranslation(s * (0.002 + 0.062 * u), 0.019 + 0.225 * u, -0.004 - 0.055 * Math.sin(u * 1.5))); } g.add(beads);
   return g;
 }
 /** Delphine's photograph (m07 s5a): Mayhew and a man in a good suit over lunch, shot across a hotel dining room. 5x7 glossy, reading from local +z. */
@@ -342,12 +343,18 @@ export function showPropsFor(root: THREE.Object3D, shotId: string) {
   for (const o of root.children) { const s = o.userData.shots as string[] | undefined; if (s) o.visible = s.includes(shotId); }
 }
 
+/** Props that hang on somebody follow him (after the cast has taken its pose of this frame, before the camera). */
+export function followProps(root: THREE.Object3D, joint: (actor: string, joint: string) => readonly number[] | null | undefined) {
+  for (const o of root.children) { const f = o.userData.on as CutsceneProp['on']; if (!f || !o.visible) continue; const j = joint(f.actor, f.joint); if (j) o.position.set(j[0] + f.by[0], j[1] + f.by[1], j[2] + f.by[2]); }
+}
+
 /** Place the props this module builds; y is required (they sit on desks, not the ground). Returns the group to remove. */
 export function placeProps(list: CutsceneProp[], groundY: (x: number, z: number) => number = () => 0): THREE.Group {
   const root = new THREE.Group(); root.name = 'cine-props';
   for (const p of list) {
     const o = BUILD[p.kind]?.(p.state); if (!o) continue;
     o.position.set(p.at.x, p.at.y ?? groundY(p.at.x, p.at.z), p.at.z); o.rotation.y = p.heading ?? 0;
+    if (p.on) o.userData.on = p.on;
     if (p.shots) { o.userData.shots = p.shots; o.visible = false; }
     o.traverse((m) => { if (!(m as THREE.Mesh).isMesh || m.userData.fx) return; (m as THREE.Mesh).castShadow = true; (m as THREE.Mesh).receiveShadow = true; });
     root.add(o);

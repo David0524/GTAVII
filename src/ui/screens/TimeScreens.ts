@@ -73,20 +73,20 @@ export class WaitPrompt extends Modal {
   hide(silent = false) { const r = this.res; this.res = null; super.hide(silent); r?.(false); }
 }
 
-/** "Later that week": nothing of the story opens before a later day. Go there now, or keep the days (ui/storyGap.ts). */
+/** "Later that week", "this morning": nothing of the story is open yet. Where and when it goes on; go straight there, or keep the time (ui/storyGap.ts). */
 export class GapPrompt extends Modal {
   private res: ((go: boolean) => void) | null = null;
   constructor(input: Input) { super(input, 'dimbg u-wait u-gap'); }
-  ask(w: { when: string; day: string; date: string }, at: string, resolve: (go: boolean) => void) {
+  ask(w: { when: string; day: string; date: string }, at: string, o: { today: boolean; where?: string }, resolve: (go: boolean) => void) {
     this.res = resolve; this.show();
     this.root.innerHTML = `<div class="ts-center ts-a"><div class="ts-card">
-        <div class="ts-job"><div class="ts-eyebrow">Nothing doing today</div><div class="ts-mission"><b>The next job is on ${esc(w.day)}.</b></div></div>
-        <div class="ts-hero"><span class="a-label">${esc(w.when)}</span><h2 class="a-num">${esc(w.date)}<small>${esc(at)}</small></h2>
-          <p class="ts-line">Go straight there, or keep the time for yourself.</p></div>
+        <div class="ts-job"><div class="ts-eyebrow">${o.today ? 'Nothing doing yet' : 'Nothing doing today'}</div><div class="ts-mission"><b>The next job is ${o.today ? `at ${esc(at)}` : `on ${esc(w.day)}`}.</b></div>${o.where ? `<div class="ts-window">${esc(o.where)}</div>` : ''}</div>
+        <div class="ts-hero"><span class="a-label">${esc(w.when)}</span><h2 class="a-num">${o.today ? `${esc(at.split(' ')[0])}<small>${esc(at.split(' ')[1] ?? '')}</small>` : `${esc(w.date)}<small>${esc(at)}</small>`}</h2>
+          <p class="ts-line">${o.today ? 'Wait until then, or keep the time for yourself. Home and a diner are good places to sit it out.' : 'Go straight there, or keep the time for yourself.'}</p></div>
         <div class="ts-btns"></div>
       </div></div>`;
     const items: NavItem[] = [], btns = this.root.querySelector('.ts-btns')!;
-    for (const [label, yes] of [['Go there now', true], ['Stay here', false]] as const) {
+    for (const [label, yes] of [[o.today ? 'Wait until then' : 'Go there now', true], ['Stay here', false]] as [string, boolean][]) {
       const b = document.createElement('button'); b.className = 'u-btn ts-big'; b.textContent = label; btns.appendChild(b); items.push({ el: b, activate: () => this.finish(yes) });
     }
     this.setNav(items); this.nav.focus(1); // a press meant for the street keeps him where he is

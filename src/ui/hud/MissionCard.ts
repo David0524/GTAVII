@@ -69,7 +69,8 @@ export class MissionCard {
   }
   private doSkip() { const s = this.skip; this.close(); s?.(); }
   private doRetry() { const r = this.retry; this.retry = null; this.close(); r?.(); }
-  close() { if (this.el.style.display === 'none') return; this.retry = null; this.skip = null; gradeWorld(null); this.el.classList.remove('on'); this.el.classList.add('off'); clearTimeout(this.going); this.going = window.setTimeout(() => { this.el.style.display = 'none'; this.el.classList.remove('off'); }, 380); }
+  /** (already on its way out: once. Called every frame after its time it put its own end off each time, stayed 'open' for good, and the card for the next job never came) */
+  close() { if (this.el.style.display === 'none' || this.el.classList.contains('off')) return; this.retry = null; this.skip = null; gradeWorld(null); this.el.classList.remove('on'); this.el.classList.add('off'); clearTimeout(this.going); this.going = window.setTimeout(() => { this.el.style.display = 'none'; this.el.classList.remove('off'); }, 380); }
   get open() { return this.el.style.display !== 'none'; }
   /** waiting on Retry / Carry on (the HUD keeps the confirm and back presses for it) */
   get asking() { return this.open && !!this.retry; }

@@ -234,7 +234,7 @@ async function main() {
   const tier = pickTier({ url: params.get('quality'), preset: presetSetting, coarse, gatesFail: facts ? ultraGates(facts) : null, cached: facts && params.get('tierbench') !== '1' ? loadVerdict(tierKey) : null });
   if (params.get('tierbench') === '1' && tier.name === 'ultra') tier.bench = true; // ?tierbench=1: re-run the benchmark
   const quality = { ...PRESETS[tier.name] };
-  ROOM_PEOPLE.on = params.has('roomlight') ? params.get('roomlight') !== '0' : quality.name === 'low'; // people take their room's light; before any material is made
+  ROOM_PEOPLE.on = params.has('roomlight') && params.get('roomlight') !== '0'; // people take their room's light; before any material is made. Off until its cost on Low is measured clearly under 2 % (oversight, 31 Dec)
   evenRain.on = params.has('wetlite') ? params.get('wetlite') !== '0' : quality.name === 'low'; // before any material is made
   // 9.4 gate (Low textures): exteriors' facade sets, the PBR material sets (2D and MaterialLibrary arrays) and vegetation's
   // maps load their 512 files at 256 on Low; sign lettering stays 512 (set before any load starts)
@@ -1838,7 +1838,7 @@ async function main() {
     sleepInfo: () => {
       const why = gp?.g.canSleep() ?? null, bed = restSpot?.kind === 'bed';
       const can = !why || (!bed && why === 'notHome');
-      return { canSleep: can, reason: can ? undefined : restLine(why!), bed, restQuality: gp?.g.clock.clock.heatwave ? 'poor' : 'good', nextPinnedDate: missions?.storyGap()?.date }; // the next job's day, as on the card between jobs (the pinned date is only how far the calendar may run)
+      return { canSleep: can, reason: can ? undefined : restLine(why!), bed, restQuality: gp?.g.clock.clock.heatwave ? 'poor' : 'good', nextPinnedDate: ((d) => (d && d > worldClock.date ? d : undefined))(missions?.storyGap()?.date) }; // the next job's day, as on the card between jobs (the pinned date is only how far the calendar may run)
     },
     on: (k, cb) => uiEvents.on(k, cb),
     camera: director, scene,
