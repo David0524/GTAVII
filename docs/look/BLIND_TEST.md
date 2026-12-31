@@ -47,6 +47,12 @@
 | whole picture: up into the crowns, 18:00 | 31 Dec | 9 (7 to 9) | join13, vegetation e7299f82f | vegetation |
 | whole picture: park across, 18:00 | 31 Dec | 6 (4 to 6) | join13; pair against join8: new better, 3 of 3 (all tiny) | vegetation, streets |
 | ANCHOR: wet road of join9 | 31 Dec | 30 (30 to 50) | the very same crop; before: 18, 14, 25, 30, 30, 22 | |
+| REFERENCE CAB, 8 m, 13:00; 21:30 | 31 Dec | 4 (3 to 5); 5 (3 to 6) | join13, vehicles 0868704f3: starting line, goal 40 | vehicles |
+| the cab's mirror | 31 Dec | pair only | vehicles' board, aa6141191 against the old mirror: new better, 3 of 3 (two clear) | vehicles |
+| REFERENCE PEOPLE, 3 m, front: woman; man | 31 Dec | 3 (2 to 3); 2 (2 to 2) | join13, stand-ins (commuter 42 and 5581): starting line, goal 40 | characters |
+| road, dry, fourth round | 31 Dec | 42 (38 to 42) | streets' own picture, 0a055abab; pair against the first round 62455bb7c: new better, 2 of 3 (all tiny) | streets |
+| road, wet | 31 Dec | 30 (20 to 30) | weather's own picture, 59ef237a7; pair against join11: new better, 2 of 3 (all clear) | weather |
+| ANCHOR: wet road of join9 | 31 Dec | 25 (22 to 25) | the very same crop; before: 18, 14, 25, 30, 30, 22, 30 | |
 
 How to read it: the same old crop got 18 from one helper and 14 from the next, so numbers this low say only "seen through"; a few points up or down mean nothing. Whether a piece got
 better is told by the PAIR test since test 5: old and new crop side by side, order drawn by lot, a new helper who isn't told which is new.
@@ -290,3 +296,26 @@ Changes they would make first: crowns: twigs carrying smaller, curled leaves in 
 Pair, park across, join8 against join13: new better 3 of 3, all tiny: lit and shaded leaves apart, more variation; worse: a few near leaves almost lime, standing alone.
 
 A lesson about the scale: whole pictures get 4 to 12 whatever we do; a helper who has found one thing is sure. So the first reason and the pair say more than the number.
+
+## Test 11: starting line for the reference cab and people; mirror, dry road, wet road (31 December, 14:11 UTC)
+
+Three new helpers. Photographs 96 to 99 (06a, 11b; Library of Congress 2018701076, -086), all seen in earlier rounds; none at night, so the night cab has nothing of its kind beside it.
+Reference views `shots/look/candidates/ref_*_join13.jpg`: always the same spots, no crowd or moving cars within 30 m, people held in the same step.
+
+| | helper 1, 2, 3 | first giveaway (how many of three) | then |
+| --- | --- | --- | --- |
+| cab by day | 4, 5, 3 | hood and side matt brown, nose yellow: two paints, no reflection (3) | window trim jagged, sparkling (3); one molded shape without gaps (1); people behind (2) |
+| cab at night | 5, 6, 3 | an even plastic orange body, no gaps (2 first), no mirror of the lit street (1 first) | dotted window trim (3); lamps flat pink discs (2); dull bumper (1) |
+| woman, 3 m | 3, 3, 2 | the face: a mask, blank staring eyes (3) | trousers as molded tubes without folds (3); print stamped on, ignores the cloth (3); hair a cap (2) |
+| man, 3 m | 2, 2, 2 | the face: waxy, dark blank eye sockets (3) | shirt and trousers one smooth shell (3); the cup isn't held, stiff fingers (3) |
+| dry road | 42, 38, 42 | covers and patches lie flat, no height, no worn metal (3) | the sunlit part dull gray, not sunny (3); stains like stacked transparent layers (1) |
+| wet road | 30, 30, 20 | the puddle's mirror image: a bright, streaky cut-out unrelated to the ground around it (3) | blocky fragments of reflection at the left edge and top (3); too dark (2); the sheen begins at a straight upright line (1) |
+| anchor | 25, 25, 22 | smears without stones (3) | |
+
+| pair | votes for the new | why | worse in the new |
+| --- | --- | --- | --- |
+| cab, old against new mirror | 3 of 3 (clear, clear, tiny) | a shaped reflection in the hood: "reads as lacquered metal" | pale, milky, no recognizable thing in it; the yellow washed out more |
+| dry road, first against fourth round | 2 of 3 (all tiny) | stones vary, calm tracks against rough parts, dirt round the cover | flatter in the sun, covers softer |
+| wet road, join11 against 59ef237a7 | 2 of 3 (all clear) | water in defined puddles, stones break through the film. The third liked the old's even, brighter sheen | darker; the puddle pasted in; blocky fragments |
+
+New: the sun on the road by day is called dull and gray by all three, although the shadow is hard. Light, not stones, is what the dry road lacks now.
