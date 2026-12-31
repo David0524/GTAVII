@@ -60,4 +60,21 @@ Drawing people, cars, houses and leaves first and ground, far city and sky last:
 
 **Depends on a real card:** how large the share is there. The rule itself (a hidden pixel costs nothing if its depth is known first) holds on any card.
 
-Tools: `tools/perf/overdraw.js`, `tools/perf/leafpre.js`, `tools/perf/budget.js` (run in the page).
+## Per batch, High (12-31, for own engine)
+ms the frame loses without the part: drawn as usual / with only visible pixels lit. Two rounds each, so single values wander by 50 ms or more.
+
+| place, hour | frame, only seen | houses: plain | houses: detailed fronts | ground and curbs | street furniture and lamps | cars | people | trees and parks | rest |
+|---|---|---|---|---|---|---|---|---|---|
+| W 23rd 13:00 | 1546, 1126 | 148 / 58 | 322 / 292 | 287 / 224 | 56 / 84 | 241 / 233 | 164 / 133 | 37 / 50 | -15 / 81 |
+| Madison Sq 13:00 | 2779, 1873 | 84 / 104 | 52 / 105 | 196 / 214 | 67 / 33 | 412 / 389 | 374 / 230 | 1050 / 816 | 47 / 38 |
+| east side 13:00 | 1975, 1516 | 185 / 92 | 289 / 254 | 78 / 64 | 56 / 49 | 136 / 132 | 131 / 116 | 579 / 751 | 71 / 34 |
+| Fifth 13:00 | 1612, 1189 | 126 / 71 | 289 / 244 | 246 / 190 | 29 / 59 | 143 / 154 | 313 / 249 | 84 / 61 | -234 / 118 |
+| W 23rd 22:30 | 1887, 1349 | 90 / 59 | 271 / 233 | 383 / 206 | 51 / 48 | 298 / 273 | 252 / 177 | 58 / 42 | -19 / 12 |
+| Madison Sq 22:30 | 2851, 2041 | 105 / 116 | 15 / 40 | 510 / 327 | 121 / 126 | 224 / 244 | 450 / 288 | 1093 / 752 | 123 / 102 |
+| east side 22:30 | 2243, 1749 | 205 / 59 | 253 / 204 | 130 / 63 | 75 / 36 | 167 / 232 | 117 / 154 | 627 / 715 | 30 / 93 |
+| Fifth 22:30 | 1899, 1405 | 134 / 73 | 311 / 187 | 304 / 204 | 5 / 53 | 239 / 183 | 300 / 225 | 112 / 69 | -215 / 40 |
+
+- **Read the second number as what the part's visible pixels cost.** First minus second is only a hint at its hidden share: without a part, what stood behind it gets lit, which is why some first numbers are smaller, or negative.
+- **Most is hidden in** ground (4% of the frame on average), people and plain houses (3% each), fronts (2%); trees 1.4% by this count although their own trial saves 7 to 9% at the park: there one tree hides another, and leaving out all trees doesn't show that. The same holds for people and cars: this list is a lower limit for them.
+
+Tools: `tools/perf/hiddenParts.js`, `tools/perf/overdraw.js`, `tools/perf/leafpre.js`, `tools/perf/budget.js` (run in the page).
