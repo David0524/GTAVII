@@ -265,6 +265,15 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
 **Confidence B** for shape and heights. **Night in 1974:** the crown's lamps are said to have been lit first in 1981 (common accounts; no source found yet that proves it was dark in 1974), so the triangles are dark. **Assumed:** floor heights inside the steps, soot, the courts' walls, ground-floor shops.
 
+### 389 and 391 Fifth Avenue, northeast corner of E 36th St (block 866, lots 1 and 3; game houses 2101 and 71)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| 1980s color tax photographs, Municipal Archives, https://80snyc.bdon.org/photos/1/00866/0001.jpg and 0003.jpg | 1980s | study only | 389: pale three-story base, two ledges, dark brown shaft, paler top, small stepped crown at the corner. 391: cream stone, dark two-story base, two niches, balcony, three tall floors, toothed cornice |
+| Building research, block 866 | 2026 | our own | 53.2 m and 43.2 m; 12 and 7 floors. 391's height was in doubt: against its neighbor's floors in the same photograph its seven floors come out at about 5.5 m each, which fits 43 m |
+
+**Confidence C.** **Assumed:** shops and trades, number of bays on E 36th St (15), backs.
+
 ### 375, 377, 379 Fifth Avenue (block 865, lots 2 to 4; game houses 1556, 1925, 662)
 
 | Source | Date | License | What it shows |

@@ -31,7 +31,7 @@ function trim(s0: number, s1: number, r0: number, r1: number, len: number, e0: n
 function avenue(len: number) {
   const R = hole(0, len * 0.79, 5.64, 8.1); wall(WHITE, 0, len, 4.4, TOP, [R]); glaze(WHITE, R, [0.2, 0.4, 0.6, 0.8]); trim(0, len, 0, R.s1 + 0.06, len, 0, 0); wall(WHITE, 0, len, 3.3, 3.97, []);
   shop(0.35, len - 0.35, 3.0, len - 3.4, 6, BLACK, ALU, towels); pool(0.35, len - 0.35); box(P(), [0.3, 0.3, 0.29], 1, 0.35, len - 0.35, 2.98, 3.34, L === 2 ? 0 : -0.1, 0.06); paint(WHITE, 0.9); for (const [p, q] of [[0, 0.35], [len - 0.35, len]]) K.wall(ST, p, q, -0.8, 3.32);
-  if (L < 2) { onGlass('CURTAINS / DRAPES', 1.6, 2.2, 2.2); sign('CURTAINS', len * 0.5, 10.4, 0.02, 1.35, [0.05, 0.05, 0.055], FEDERO, 0.09, 0.28, 'roofkit', [0.42, 0.4, 0.34], len - 3); soot(0.3, len - 0.3, 3.9, 8, 3, 0.5, 0.006); for (const [c, w, h] of [[2.2, 0.9, 2.6], [6.1, 0.5, 1.9], [9.3, 1.1, 2.9], [12.4, 0.7, 2.2]]) run(c, w, TOP - 0.5, h, 0.006, 0.2); run(R.s1 - 0.5, 0.8, 5.5, 0.9, 0.01, 0.3); }
+  if (L < 2) { onGlass('CURTAINS / ALL LENGTHS', 1.6, 2.2, 2.2); sign('NO PEEKING', len * 0.5, 10.4, 0.02, 1.3, [0.05, 0.05, 0.055], FEDERO, 0.09, 0.28, 'roofkit', [0.42, 0.4, 0.34], len - 3); soot(0.3, len - 0.3, 3.9, 8, 3, 0.5, 0.006); for (const [c, w, h] of [[2.2, 0.9, 2.6], [6.1, 0.5, 1.9], [9.3, 1.1, 2.9], [12.4, 0.7, 2.2]]) run(c, w, TOP - 0.5, h, 0.006, 0.2); run(R.s1 - 0.5, 0.8, 5.5, 0.9, 0.01, 0.3); }
 }
 /** the long side: the white return at the corner, then gray stone with louvers and a row of low windows */
 function side(len: number) {

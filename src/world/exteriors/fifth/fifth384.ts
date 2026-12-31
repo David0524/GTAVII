@@ -26,7 +26,7 @@ function front(len: number) {
   paint([0.3, 0.31, 0.3], 1); K.box(P(), 0, len, TOP - 0.38, TOP + 0.05, -0.35, 0.1, [], 1.1, 0.7);
   // the sign band and the shop
   paint(BLACK, 1); K.box(P(), 0.05, len - 0.05, 3.5, LOW, L === 2 ? 0 : -0.3, 0.16, ['back'], 1.6, 0.9); shop(a, b, 3.5, len / 2 + 0.6, 7, BLACK, ALU); pool(a, b);
-  if (L < 2) { board(0.05, len - 0.05, 3.5, LOW, 0.16, [0.34, 0.35, 0.34]); sign('RECORDS', len / 2, 4.95, 0.165, 0.82, [0.5, 0.52, 0.5], FEDERO, 0.05, 0.22, 'roofkit', [0.01, 0.01, 0.01], len - 2); sign('TAPES', len / 2, 3.85, 0.165, 0.7, [0.5, 0.52, 0.5], FEDERO, 0.05, 0.22, 'roofkit', [0.01, 0.01, 0.01], len - 3); onGlass('LPS · 45S / LISTEN FIRST', 2, 2.3, 2.2); }
+  if (L < 2) { board(0.05, len - 0.05, 3.5, LOW, 0.16, [0.34, 0.35, 0.34]); sign('SKIPS', len / 2, 4.95, 0.165, 0.82, [0.5, 0.52, 0.5], FEDERO, 0.05, 0.22, 'roofkit', [0.01, 0.01, 0.01], len - 2); sign('A LITTLE', len / 2, 3.85, 0.165, 0.7, [0.5, 0.52, 0.5], FEDERO, 0.05, 0.22, 'roofkit', [0.01, 0.01, 0.01], len - 3); onGlass('RECORDS · TAPES / SO DOES LIFE', 2, 2.3, 2.2); }
 }
 const S0: P2 = [X, ZS], S1: P2 = [X, ZN], B0: P2 = [XW, ZS], B1: P2 = [XW, ZN];
 export const FIFTH384: BuildingSpec = {

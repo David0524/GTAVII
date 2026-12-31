@@ -27,7 +27,7 @@ def marble(out, n=2048, M=6.0, rows=12):
         w = rng.uniform(.75, 1.45, 5); w *= M / w.sum(); e = np.cumsum(w) - w + rng.uniform(0, M); y0 = r * M / rows; hh = M / rows
         inrow = (Y >= y0) & (Y < y0 + hh); v = np.minimum(Y - y0, y0 + hh - Y)
         for a, l in zip(e, w):
-            u = (X - a) % M; m = inrow & (u < l); t = rng.normal(0, .045); t = min(.07, t) if rng.random() > .14 else -rng.uniform(.08, .15)
+            u = (X - a) % M; m = inrow & (u < l); t = rng.normal(0, .07); t = min(.1, t) if rng.random() > .17 else -rng.uniform(.11, .22)
             tone[m] = 1 + t; warm[m] = rng.normal(.004, .009) + (.022 if t < -.1 and rng.random() < .5 else 0); tilt[m] = ((u[m] / l - .5) * rng.normal(0, 1) + (v[m] / hh) * rng.normal(0, .6)) * .5
             jd[m] = np.minimum(np.minimum(u[m], l - u[m]), v[m]) + wob[m]
             # veins: a few warped bands across the block at its own slope, some blocks nearly plain, some clouded
@@ -38,8 +38,8 @@ def marble(out, n=2048, M=6.0, rows=12):
             if rng.random() < .55:
                 L, W = rng.uniform(.3, 1.1), rng.uniform(.03, .1); du = np.abs((X - a + M / 2) % M - M / 2); dy = (y0 - Y) % M; drip = np.maximum(drip, np.exp(-(du / W) ** 2) * np.clip(1 - dy / L, 0, 1) * (dy < L) * rng.uniform(.35, .9))
     grit = fbm(n, 220, 71, 3, 220) - .5; cloud = fbm(n, 3, 91) - .5; streak = ss(.48, .74, fbm(n, 2, 5, 3, 36)) * ss(.35, .7, fbm(n, 4, 7, 2, 6))
-    joint = ss(.0062, .003, jd); edge = np.exp(-np.clip(jd, 0, None) / .032); low = np.exp(-((Y % (M / rows))) / .09) * .5
-    g = .62 * tone * (1 + cloud * .22 + grit * .16) * (1 - .24 * np.clip(vein, 0, 1.3)) * (1 - .17 * edge) * (1 - .1 * low) * (1 - .32 * drip) * (1 - .3 * streak)
+    joint = ss(.0066, .003, jd) * np.clip(.35 + 1.1 * fbm(n, 14, 41, 3), .3, 1.15); edge = np.exp(-np.clip(jd, 0, None) / .032); low = np.exp(-((Y % (M / rows))) / .09) * .5
+    g = .62 * tone * (1 + cloud * .22 + grit * .16) * (1 - .24 * np.clip(vein, 0, 1.3)) * (1 - .17 * edge) * (1 - .1 * low) * (1 - .42 * drip) * (1 - .36 * streak)
     dirt = np.clip(.55 * edge + .6 * drip + .5 * streak, 0, 1)
     c = np.stack([g * (1 + warm + .03 * dirt), g, g * (1 - warm - .07 * dirt + .05 * np.clip(vein, 0, 1))], -1)  # veins bluish, smoke brown
     c = c * (1 - joint[..., None] * .55); print('marble mean', c.reshape(-1, 3).mean(0).round(4), 'spread', (c[..., 1].std() / c[..., 1].mean()).round(3))

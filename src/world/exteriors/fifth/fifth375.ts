@@ -3,7 +3,7 @@
  * between the floors. 377: six floors in cream stone, a wide bay between two narrow ones, many-paned steel windows, a small pediment over the top middle
  * window, a knob on each end of the parapet. 375: six floors, one wide bay of dark metal between two pale piers, a row of small windows under a dark cornice.
  * After the city's 1980s tax photographs (block 865, lots 2 to 4); outlines and heights from the city data. The open steel gable over 379's shop is seen in
- * the 1980s only and is left out. Assumed: the shops and their trades, floor heights (scaled), the backs.
+ * the 1980s only and is left out. Assumed: the shops and their trades (names: narrative's), floor heights (scaled), the backs.
  */
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import type { Kit, MatKey } from '../kit';
@@ -38,7 +38,7 @@ function street(len: number, c: V3, top: number, col: V3, door: number, kind: nu
 }
 function no379(len: number) {
   const F: P2[] = [[7.8, 9.9], [11.2, 13.3], [14.6, 16.6]], cs = [len * 0.29, len * 0.71]; wall(CREAM, len, 4.6, 7.0, []); rowsOf(F, 7.0, H[0], (lo, hi, [u, v], i) => { const hs = cs.map((c) => hole(c, 2.9, u, v)); wall(CREAM, len, lo, hi, hs); for (const h of hs) { steel(CREAM, h, 3, 3, !i); if (i) box(ST, [1.25, 1.24, 1.16], 1, h.s0, h.s1, F[i - 1][1] + 0.08, u - 0.02, 0, 0.05, ['back'], 1.03, 0.9); } });
-  box(ST, CREAM, 1, 0, len, 7.0, 7.2, 0, 0.14); box(ST, CREAM, 1, 0, len, H[0] - 0.14, H[0] + 0.04, -0.25, 0.1, [], 1.1, 0.75); if (L < 2) soot(0.2, len - 0.2, H[0] - 0.14, 7, 3, 1.1, 0.006); street(len, CREAM, 4.6, [0.09, 0.12, 0.1], 1.5, 9, 'FABRICS', 'BY THE YARD / REMNANTS', FEDERO, [0.6, 0.56, 0.45], towels);
+  box(ST, CREAM, 1, 0, len, 7.0, 7.2, 0, 0.14); box(ST, CREAM, 1, 0, len, H[0] - 0.14, H[0] + 0.04, -0.25, 0.1, [], 1.1, 0.75); if (L < 2) soot(0.2, len - 0.2, H[0] - 0.14, 7, 3, 1.1, 0.006); street(len, CREAM, 4.6, [0.09, 0.12, 0.1], 1.5, 9, 'SHORT MEASURE', 'BY THE YARD / OR NEARLY', FEDERO, [0.6, 0.56, 0.45], towels);
 }
 function no377(len: number) {
   const F: P2[] = [[5.7, 8.1], [9.3, 11.6], [12.8, 15.0], [16.2, 18.3], [19.5, 21.5]], cs: P2[] = [[0.98, 0.95], [len / 2, 2.9], [len - 0.98, 0.95]]; rowsOf(F, 4.4, H[1] - 0.5, (lo, hi, [u, v], i) => { const hs = cs.map(([c, w]) => hole(c, i === 4 && w > 2 ? 1.9 : w, u, v)); wall(TAN, len, lo, hi, hs); for (const h of hs) steel(TAN, h, h.s1 - h.s0 > 1.5 ? 4 : 2, 4); });
@@ -61,7 +61,7 @@ export const FIFTH375: BuildingSpec = {
   build: (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => {
     K = k; T = t; L = part ? 2 : lod; begin(k, t, L, oy, 375); lend(k, t, L); masonry(k, t, L);
     if (part) H.forEach((h, i) => { const l = face(at(i), at(i + 1)), F = farOnly(k, C[i]); k.col = [0.06, 0.06, 0.055]; F.windows(0, l, 0, 4.5, 1, 2, true); k.col = C[i]; F.windows(0, l, 4.5, h, i ? 5 : 3, i ? 3 : 2, false); });
-    else { no379(face(at(0), at(1))); { const l = face(at(1), at(2)); no377(l); street(l, TAN, 4.42, [0.12, 0.035, 0.03], l - 1.5, 6, 'HANDBAGS', 'LEATHER / MOSTLY', JOSEFIN, [0.62, 0.57, 0.45], bags); } { const l = face(at(2), at(3)); no375(l); street(l, PIER, 4.42, [0.5, 0.36, 0.07], 1.5, 5, 'SHIRTS', 'WHITE · BLUE / ALSO WHITE', LIMELIGHT, [0.04, 0.035, 0.03], towels, [0.05, 0.08, 0.12]); } }
+    else { no379(face(at(0), at(1))); { const l = face(at(1), at(2)); no377(l); street(l, TAN, 4.42, [0.12, 0.035, 0.03], l - 1.5, 6, 'NOTHING IN IT', 'HANDBAGS / LOOK INSIDE', JOSEFIN, [0.62, 0.57, 0.45], bags); } { const l = face(at(2), at(3)); no375(l); street(l, PIER, 4.42, [0.5, 0.36, 0.07], 1.5, 5, 'OFF HIS BACK', 'SHIRTS / HE HAS OTHERS', LIMELIGHT, [0.04, 0.035, 0.03], towels, [0.05, 0.08, 0.12]); } }
     H.forEach((h, i) => { const p = at(i), q = at(i + 1), x = XE[i]; for (const [a, b] of [[q, [x, q[1]]], [[x, q[1]], [x, p[1]]], [[x, p[1]], p]] as [P2, P2][]) { const l = face(a, b); if (part) { k.col = [0.26, 0.19, 0.14]; k.wall('paint', 0, l, 0, h); } else { paint([0.75, 0.8, 0.82], 0.85); k.wall('brick', 0, l, -0.8, h); } } k.resetState(0.8); const y = oy + h - 0.2; k.worldPoly(part ? 'paint' : 'roof', [[X, y, p[1]], [X, y, q[1]], [x, y, q[1]], [x, y, p[1]]], [0, 1, 0]); }); k.resetState();
   },
   proxy: (k: Kit, oy: number, t: FacadeTools) => { k.resetState(); H.forEach((h, i) => { const { fr, L: l } = t.frameFor(at(i), at(i + 1), oy); k.f = fr; k.box('shadow', 0.02, l - 0.02, -0.8, h - 0.05, X - XE[i] + 0.1, -0.4, ['bottom']); k.box('shadow', 0, l, i > 1 ? 22.6 : h - 0.3, h, -0.5, i > 1 ? 0.5 : 0, []); }); },
