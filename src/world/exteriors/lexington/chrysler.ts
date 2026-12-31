@@ -17,9 +17,9 @@ import { FAR, K, L, M, around, bands, flat, rect, start, top, windows } from './
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const CX = 488.3, CZ = -1593.8;
-const BRICK: V3 = [0.56, 0.55, 0.51], STEEL: V3 = [0.62, 0.64, 0.66], DULL: V3 = [0.34, 0.355, 0.37], GLASS: V3 = [0.035, 0.04, 0.048], BLACK: V3 = [0.06, 0.06, 0.062], GRAY: V3 = [0.3, 0.3, 0.29], MARBLE: V3 = [0.6, 0.59, 0.55], GRANITE: V3 = [0.03, 0.03, 0.032];
+const BRICK: V3 = [0.56, 0.55, 0.51], STEEL: V3 = [0.47, 0.5, 0.53], DULL: V3 = [0.3, 0.32, 0.34], GLASS: V3 = [0.035, 0.04, 0.048], BLACK: V3 = [0.06, 0.06, 0.062], GRAY: V3 = [0.3, 0.3, 0.29], MARBLE: V3 = [0.6, 0.59, 0.55], GRANITE: V3 = [0.03, 0.03, 0.032];
 /** the crown's sheet steel */
-const S: MatKey = 'bronze';
+let S: MatKey = 'roofkit'; /* sheet steel in its own bright gray: as a mirror ('bronze') the crown hung nearly black against the sky, day and evening */
 
 /** the lower masses: two wings along E 42nd and E 43rd St, light courts between them on the avenue and at the back */
 function body() {
@@ -87,7 +87,7 @@ function crown() {
   face([CX - 1, CZ], [CX + 1, CZ]); paint(STEEL, 1); const n = FAR ? 4 : 8; K.cyl(S, 1, 0, 276, 284, 1.7, 0.95, n, [false, false]); K.cyl(S, 1, 0, 284, 300, 0.95, 0.42, n, [false, false]); K.cyl(S, 1, 0, 300, 319, 0.42, 0.06, n, [false, true]);
 }
 function build(k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') {
-  start(k, oy, lod, t, !!part, 405, BRICK, [S]);
+  start(k, oy, lod, t, !!part, 405, BRICK); S = M();
   body(); shaft(); crown(); k.resetState();
 }
 const corners: P2[] = [[456.1, -1624.5], [519.93, -1624.6], [508.1, -1561.44], [456.26, -1561.66]];
