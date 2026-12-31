@@ -22,7 +22,7 @@ export interface ExtMat {
   /** night: vertex colour is a lit flag → warm emissive × street-lights wave */
   litEmissive?: [number, number, number];
   /** special shading: interior-mapped glass (room depth, extra half width, floor/ceiling heights from the pane bottom), decals, stripes */
-  kind?: 'clockhand' | 'nickel' | 'farwall' | 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'stained';
+  kind?: 'clockhand' | 'polish' | 'nickel' | 'farwall' | 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'stained';
   /** a plain RGBA image (atlas) instead of a KTX2 set: the master, and loadTexture's last fallback */
   png?: string;
   /** what is printed at full white hangs under a newsstand's lamp and takes its light after dusk */
@@ -66,6 +66,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, weather: 0.45, grain: [1.1, 0.5], grainAmp: 0.4, mean: [0.3864, 0.3448, 0.2759], blocks: 0.32, tint: [1.4, 1.46, 1.53], roughMul: 1.0, normalScale: 0.35 },
   esbstone: { set: 'textures/exteriors/esb_limestone', tile: 12, tint: [1.02, 0.935, 0.775], mean: [0.55, 0.55, 0.55], roughMul: 1.0, normalScale: 0.7, weather: 0.35 }, // the Empire State's smooth Indiana limestone, slabs 0.75 m high (tools/exteriors/church_textures.py)
   nickel: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.34, metalness: 0.88, kind: 'nickel' }, // the Empire State's chrome-nickel strips and, where uv.x is over 900, its dull aluminum spandrels (one panel a unit of uv)
+  polish: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.27, metalness: 0.88, kind: 'polish' }, // a grand doorway: bronze; polished granite where uv.x is over 900; the lit hall's marble and floor where it is under -900 (nodes.ts)
   marble: { set: 'textures/exteriors/marble_ashlar', tile: 6, tint: [1.808, 1.826, 1.852], mean: [0.553, 0.548, 0.54], roughMul: 1.0, normalScale: 0.8, weather: 0.45 }, // coursed ashlar, half a meter a course (tools/exteriors/church_textures.py); the tint brings its average to 1, so the vertex color is the stone's own
   stained: { set: null, tile: 1, png: 'textures/exteriors/signs/stained.png', roughness: 0.22, kind: 'stained' }, // leaded church windows, four pictures side by side: vertex red is how bright the glass is by day, green how bright the lamps behind it are there
   terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, weather: 0.8, grain: [0.96, 0.48], grainAmp: 0.4, mean: [0.7414, 0.6788, 0.4762], tint: [0.78, 0.8, 0.96], roughness: 0.55, blocks: 0.55 }, // cream to light buff glaze, clean 0.58 / 0.54 / 0.46 (red/blue 1.27, beside the limestone's 1.29); it was ochre at 2.4
@@ -116,10 +117,10 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
 const UNUSED: readonly MatKey[] = ['kiosk', 'hydrant', 'mailbox', 'walkgrime', 'shadow', 'relief', 'shadowiron'];
 const NOT_AT: Record<0 | 1 | 2, readonly MatKey[]> = {
   0: ['spill'], 1: ['spikes', 'spill'],
-  2: ['sash', 'bronze', 'marble', 'esbstone', 'stained', 'storysign', 'roofkit', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
+  2: ['sash', 'bronze', 'marble', 'esbstone', 'polish', 'stained', 'storysign', 'roofkit', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
 };
-/** The materials a tier really draws (heroes, street and park props, road dressing), for warming only those: Ultra 50,
- *  High and Medium 49, Low 34. Listed from the builders' output (2026-12-23); a new part must be checked against it. */
+/** The materials a tier really draws (heroes, street and park props, road dressing), for warming only those: Ultra 51,
+ *  High and Medium 50, Low 34. Listed from the builders' output (2026-12-23); a new part must be checked against it. */
 export function drawnKeys(lod: 0 | 1 | 2): MatKey[] {
   const no = new Set<MatKey>([...UNUSED, ...NOT_AT[lod]]);
   return (Object.keys(EXT_MATS) as MatKey[]).filter((k) => !no.has(k));

@@ -17,7 +17,7 @@
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import { frame, type Kit, type MatKey } from '../kit';
 import { letters } from '../props';
-import { farOnly } from '../farKit'; import { BRONZE, METAL as POLISH, band, ceilingLight, granite, graniteSide, lattice, reeded } from './doorway'; import { CLEAR, mirrors } from './fifth277'; import { STEEL as NICKEL, drum as turning, hall } from './lobby'; import { noRelief } from './windows';
+import { farOnly } from '../farKit'; import { BRONZE, band, ceilingLight, granite, graniteSide, lattice, reeded } from './doorway'; const POLISH: MatKey = 'polish'; import { CLEAR, mirrors } from './fifth277'; import { STEEL as NICKEL, drum as turning, hall } from './lobby'; import { noRelief } from './windows';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 type Side = 'E' | 'W' | 'N' | 'S';

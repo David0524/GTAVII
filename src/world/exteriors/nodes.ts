@@ -421,6 +421,25 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     dm.emissiveNode = t.rgb.mul(vc).mul(vec3(1.0, 0.74, 0.45)).mul(mix(float(0.03), float(0.2), ctx.lightsOn)).add(t.rgb.mul(ctx.lampE));
     return dm;
   }
+  if (def.kind === 'polish') {
+    // a grand doorway. Bronze, brushed, warmed by the lamps in the ceiling over it; black granite polished like glass (uv.x over 900: meters along the wall); and the hall behind the
+    // doors (uv.x under -900: meters along, meters up), which no sun or sky reaches: its light is in its colors, the marble's veins and what the polish throws back are drawn here
+    const pm = new THREE.MeshStandardNodeMaterial({ side }), q: N = uv(), gran: N = step(900, q.x), hallQ: N = step(q.x, -900), nG: N = normalize(T.normalWorldGeometry), up: N = step(0.7, abs(nG.y));
+    const vn = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)); const h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
+    const V: N = normalize(positionWorld.sub(cameraPosition)), F: N = float(0.05).add(float(0.95).mul(pow(float(1).sub(clamp(dot(V, nG).negate(), 0, 1)), 5)));
+    // the marble: clouds, then two sets of veins, broad soft rust ones and fine pale ones, bent by the clouds
+    const P: N = vec2(q.x.add(4000), q.y), c1: N = vn(P.mul(0.9)), c2: N = vn(P.mul(2.3).add(17)), w: N = c1.mul(2.6).add(c2.mul(1.3)), vein = (a: N, t: number): N => smoothstep(t, 0, abs(fract(a).sub(0.5)));
+    const v1: N = vein(P.x.mul(0.55).add(P.y.mul(0.8)).add(w), 0.09).mul(smoothstep(0.35, 0.75, c2)), v2: N = vein(P.x.mul(1.7).sub(P.y.mul(1.1)).add(w.mul(1.6)), 0.028).mul(smoothstep(0.3, 0.7, vn(P.mul(1.4).add(43))));
+    const stone: N = mix(mix(vc.mul(c1.mul(0.5).add(0.72)).mul(c2.mul(0.3).add(0.85)), vc.mul(vec3(1.25, 0.62, 0.42)), v1.mul(0.7)), vc.mul(1.7).add(0.05), v2.mul(0.75)), slab: N = smoothstep(0.012, 0.004, min(abs(fract(P.x.div(1.55)).sub(0.5)).mul(1.55), abs(fract(P.y.div(2.4)).sub(0.5)).mul(2.4))).mul(0.45);
+    // the luminous ceiling lies in every polished face: on the floor in full, broken by the terrazzo's grain, on the walls as a sheen toward the top
+    const sheen: N = vec3(1.2, 1.12, 0.94).mul(F).mul(mix(float(0.35), vn(P.mul(6)).mul(0.25).add(0.8), up)), inside: N = mix(stone.mul(float(1).sub(slab)), vc.mul(vn(P.mul(55)).mul(0.35).add(0.82)), up).add(sheen.mul(mix(float(0.6), float(1), ctx.lightsOn)));
+    const brush: N = vn(vec2(q.x.mul(9), q.y.mul(140))).sub(0.5), speck: N = step(0.86, vn(q.mul(160))).mul(smoothstep(9, 2, positionWorld.sub(cameraPosition).length()));
+    const isMetal: N = float(1).sub(max(gran, hallQ)), wave: N = vn(P.mul(0.8)).sub(0.5).mul(0.012).mul(gran);
+    pm.normalNode = normalize(T.cameraViewMatrix.mul(T.vec4(nG.add(vec3(0, 1, 0).mul(brush.mul(0.07).mul(isMetal).add(wave))), 0)).xyz);
+    pm.colorNode = mix(vc.mul(brush.mul(0.16).add(1)), vc.add(speck.mul(0.05)), gran).mul(float(1).sub(hallQ)); pm.metalnessNode = K(def.metalness ?? 0.88).mul(isMetal); pm.roughnessNode = mix(mix(K(def.roughness ?? 0.27).add(brush.mul(0.12)), float(0.07), gran), float(1), hallQ);
+    pm.emissiveNode = mix(vc.mul(vec3(1, 0.78, 0.5)).mul(isMetal).mul(max(F.mul(2), nG.y.mul(0.05).add(0.1))).mul(mix(float(0.75), float(1), ctx.lightsOn)).add(vc.mul(ctx.lampE)), inside, hallQ);
+    return pm;
+  }
   if (def.kind === 'nickel') {
     // upright metal on a tower: strips that throw the sky and the sun back, and between the windows cast aluminum gone dull, folded in chevrons. No two panels hang
     // quite true, so on a sunny side some flash and their neighbors stay gray (as in the landmark report's photograph of 1981)
