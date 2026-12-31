@@ -15,6 +15,7 @@ import { byRecord, RECORDS } from './records';
 import { church, CHURCH } from './holyInnocents';
 import { parkingLot, SILK, silkWindow } from './places';
 import { LONG_EDGES, LONG_ROW, longRow } from './longRow';
+export { longRowFood } from './longRow';
 import { DECKS, parkingDeck } from './decks';
 import { LOT_CIRCLES, LOTS, openLot } from './lots';
 import { GAME_ID, rebuild } from './broadway1411';
