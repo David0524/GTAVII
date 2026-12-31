@@ -8,6 +8,7 @@ import type { BuildingSpec, FaceSpec, HeadStyle } from '../facade';
 import type { MatKey } from '../kit';
 import { PAINT } from '../rowKit';
 import { EAST_RECORDS } from './east';
+import { RESEARCHED } from './researched';
 
 type V3 = [number, number, number];
 /** where on the front, by compass: the end a run of windows touches, or 'm' its middle; a number is the share of the front from its north or west end */
@@ -22,7 +23,7 @@ const WALLS: Record<Rec['wall'], [MatKey, V3 | null]> = { red: ['brick', [1, 1, 
 /** sooted stone and lime of different years, so that no two neighbors match */
 const STONES: V3[] = [[0.88, 0.85, 0.8], [0.66, 0.66, 0.68], [0.8, 0.72, 0.6], [0.92, 0.9, 0.87], [0.62, 0.57, 0.5]];
 const BLACK: V3 = [0.035, 0.034, 0.033], GREEN: V3 = [0.07, 0.11, 0.085];
-export const RECORDS: Record<number, Rec> = {
+export const HAND_RECORDS: Record<number, Rec> = {
   ...EAST_RECORDS,
   // block 761, east side, W 37th to W 38th (the roof chase)
   863: { c: 'C', stone: [0.62, 0.42, 0.32], up: 4, ave: 4, side: 7, wall: 'red', heads: 'hood', crown: 'bracket', trim: [0.13, 0.085, 0.06], bands: true, fe: [['ave', 'm', 2], ['side', 0.66, 1]] },
@@ -127,6 +128,8 @@ export const RECORDS: Record<number, Rec> = {
   792: { c: 'C', up: 4, side: 8, wall: 'red', heads: 'lintel', crown: 'bracket', fe: [['side', 0.25, 2], ['side', 0.75, 2]] },
 };
 
+/** by hand first; the rest from research's table (researched.ts) */
+export const RECORDS: Record<number, Rec> = { ...RESEARCHED, ...HAND_RECORDS };
 /** the row kit's house, set right by its record. Doors, shops and lot walls stay as they are */
 export function byRecord(s: BuildingSpec): BuildingSpec {
   const r = RECORDS[s.gameId]; if (!r || (r.max && s.roofH > r.max) || (r.min && s.roofH < r.min)) return s;
@@ -141,7 +144,7 @@ export function byRecord(s: BuildingSpec): BuildingSpec {
     const bays = fe.map(([, at]) => { const g = at === 'n' || at === 'w' ? 0 : at === 's' || at === 'e' ? 1 : at === 'm' ? 0.5 : at, c = up ? 1 - g : g; return Math.max(0, Math.min(n - span, Math.round(typeof at === 'number' || at === 'm' ? c * n - span / 2 : c * (n - span)))); });
     return { ...q, fireEscape: { bays, fromFloor: 1, span, fall: s.gameId === 2994 ? 1 : -1 } }; // (straight stairs, all falling one way: 496's to the other side)
   });
-  const narrowest = Math.min(...faces.filter((f) => f.kind === 'street').map((f) => f.bay ?? 3));
+  const narrowest = Math.min(...faces.filter((f) => f.kind === 'street').map((f) => { const span = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) - 2 * (f.margin ?? 0.8), b = f.bay ?? 3; return Math.min(b, span / Math.max(1, Math.round(span / b))); /* (as the kit rounds them) */ }));
   const floors: BuildingSpec['floors'] = [{ ...s.floors[0], h: +shop.toFixed(3) }, ...share.map((q, i) => { const h = +((rest * q) / sum).toFixed(3); const row = r.rows?.[i] ?? r.all ?? 'one', wide = row === 'show' || row === 'three'; return { kind: row === 'three' ? 'triple' as const : row === 'arches' ? 'paired' as const : row === 'pair' ? 'paired' as const : row === 'arch' ? 'arched' as const : 'single' as const, h, mat: i < base ? 'limestone_smooth' as const : mat, trim: mat === 'limestone_smooth' || i < base ? 'limestone_smooth' as const : 'stone' as const, ...(row === 'arches' ? { arch: true } : {}), w: r.w ?? (row === 'three' ? (narrowest - (r.piers ? 0.85 : 0.5) - 0.24) / 3 /* (the kit takes one sash's width) */ : wide ? narrowest - (r.piers ? 0.85 : 0.4) : row === 'pair' || row === 'arches' ? Math.min(1.2, narrowest / 2 - 0.45) : row === 'arch' ? Math.min(1.5, narrowest - 0.7) : Math.min(1.0, narrowest - 0.62)), sill: Math.min(0.72, h * 0.25), head: +(h - Math.min(0.55, h * 0.18)).toFixed(3), surround: r.up < 8, courseAbove: (r.bands && i < 2) || (base && i === base - 1) || (r.up > 7 && i === r.up - 2) ? 0.24 : undefined }; })];
   if (r.noShops) floors[0] = { ...floors[1], h: floors[0].h, head: floors[0].h - 0.9, sill: 1.4 };
   const tint = { ...s.tint, iron: ([[1.5, 1.2, 1.02], [1.15, 1.12, 1.1], [1.25, 1.35, 1.2]] as V3[])[s.gameId % 3], /* the escapes: rust through black paint, gray, an old green */ ...(tone ? { [mat]: tone } : {}), ...(base || r.wall === 'stone' ? { limestone_smooth: STONES[(s.gameId * 7) % STONES.length] } : {}), ...(r.trim ? { paint: r.trim } : {}), ...(r.stone ? { stone: r.stone } : {}) }, own: MatKey = mat === 'brick_paint' || mat === 'limestone_smooth' || mat === 'terracotta_buff' ? mat : 'brick';
