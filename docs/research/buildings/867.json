@@ -1265,15 +1265,15 @@
    5708
   ],
   "address": "241 Madison Avenue, SE corner of E 38th St",
-  "name": "Madison Towers",
-  "built": 1930,
-  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "name": "Fraternities Clubs Building (1924), Lancaster Hotel in 1974, later Madison Towers",
+  "built": "1923-1924",
+  "builtSource": "Daytonian in Manhattan, November 12, 2016 (opened February 22, 1924)",
   "demolished": null,
   "heightM": 68.6,
   "storeys": 17,
   "footprint": "as in the game",
-  "use": "apartments or hotel",
-  "front": "Dark brick tower with a dense grid of small windows and setbacks at the top, on a light stone base of about three storeys. Round-arched windows in the base and upper storeys, an open arcade below the top and polygonal corner turrets with caps; the caption calls it the Fraternity Clubs Building, built about 1923, which does not fit the recorded 1930.",
+  "use": "hotel; no shops seen at street level",
+  "front": "Red-brown, rough brick tower with a dense grid of small windows, setbacks at the top, an open arcade below the top and polygonal corner turrets with caps. Base of rusticated brown stone with a row of tall round-arched windows above a low, closed street storey, the next storey brick with stone window frames, a stone shield at the corner, small shields between the arches. Main entrance in the middle of the E 38th Street side, between the two wings. No shop fronts in the picture of the 1920s, in the dark 1980s photograph, or today.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1292,13 +1292,21 @@
     "date": "About 1927",
     "shows": "front, seen with the 1980s photograph",
     "rights": "reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2016/11/the-fraternities-clubs-building-no-22.html",
+    "archive": "Daytonian in Manhattan (blog)",
+    "date": "1925 and 2016",
+    "shows": "the front, the base at the corner, and the house's history (Lancaster Hotel from 1961)",
+    "rights": "reference only"
    }
   ],
   "confidence": "B",
   "openQuestions": [
-   "The photograph is dark; 17 storeys is from the tax record. The game has this ground in many pieces of 2 to 17 floors.",
-   "2019 alteration year in the record: later changes possible.",
-   "Grade B: same front in the picture (About 1927) and in the 1980s photograph. No picture of 1974 itself."
+   "The 1980s photograph is dark; 17 storeys is from the tax record. The game has this ground in many pieces of 2 to 17 floors: all one building.",
+   "Color from a present-day picture (C); an older version of this entry called the base light, which was wrong.",
+   "Grade B: same front in the pictures of the 1920s and in the 1980s photograph. No picture of 1974 itself.",
+   "In 1973 the hotel housed a candidate's campaign office; whether it was on the street floor is not said."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

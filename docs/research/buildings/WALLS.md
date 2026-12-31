@@ -11,6 +11,8 @@ The glass and ribbon groups were checked in a sample only, the plain city model'
 
 **Settled on December 30:** 1172 red (not brown), 3427 tan, 3587 white, 3782 brown, 926 not dark (only shade), 2395 light iron on W 23rd and red brick on W 22nd, 669 dark, hue open, 2922 dark (not pale). The tax pictures of W 23rd, Fifth below 23rd and part of W 28th turn grays and browns GREEN: never take a green or olive wall from them. "Drawn" is of December 25 and partly out of date.
 
+**Settled on December 31:** the hotel at Madison and E 38th, SE corner (block 867, lot 55, all twenty pieces, 5015 to 5035, 5707, 5708, 5714, 5715): red-brown rough brick over a brown stone base, not pale and not simply dark.
+
 **Settled since (December 25), not a mistake any more:** 2676 and 791 are drawn in buff and tan by exteriors 7; the material is only named `brick_paint`. 1267 and 1585 must be red-brown, not pale ([OPENING_WALK.md](OPENING_WALK.md)). 1767 (960 Sixth) is pale stone, not dark: the photograph was in shade.
 
 ## Exteriors 2
