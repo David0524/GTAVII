@@ -30,7 +30,7 @@ def tube(side, front):
     def f(p): w = np.interp(-p[:, 1], -side[:, 1], side[:, 0]); th = p[:, 0] / w * np.pi / 2; R = 2 * w / np.pi; cz = 0.045 - 0.02 * np.clip(-p[:, 1] - 0.3, 0, 0.5); return np.c_[1.14 * R * np.sin(th), hps + 0.014 + p[:, 1], cz + (1 if front else -1) * 0.88 * R * np.cos(th)]
     return f
 # ---- the bodice ----
-dress = what in ('shirtwaist', 'shift'); jewel = what == 'shift'; sleeve = opt('sleeve', 'long' if OUT else 'cap' if jewel else 'short' if dress else 'long'); wl = WAIST - hps; hemY = {'coat': knee - 0.085, 'smock': knee + 0.02, 'jacket': hy - float(opt('hem', 0.115)), 'cardigan': hy - 0.03}.get(what, knee - (0.0 if jewel else 0.05)); nx, sx, sy, ah = (0.080, ua[0] + 0.010, 0.046, ua[1] - hps - 0.098) if OUT else (0.070, ua[0] + 0.006, 0.046, ua[1] - hps - 0.075)
+dress = what in ('shirtwaist', 'shift'); jewel = what == 'shift'; sleeve = opt('sleeve', 'long' if OUT else 'short' if dress else 'long'); wl = WAIST - hps; hemY = {'coat': knee - 0.085, 'smock': knee + 0.02, 'jacket': hy - float(opt('hem', 0.115)), 'cardigan': hy - 0.03}.get(what, knee - (0.0 if jewel else 0.05)); nx, sx, sy, ah = (0.080, ua[0] + 0.010, 0.046, ua[1] - hps - 0.098) if OUT else (0.070, ua[0] + 0.006, 0.046, ua[1] - hps - 0.075)
 D = 0.032; EB = {'blouse': 0.125, 'shirtwaist': 0.115, 'shift': 0.10, 'cardigan': 0.15, 'coat': 0.21, 'jacket': 0.165, 'smock': 0.20}.get(what, 0.09); Wf, Wb = (bust + EB) / 4 + 0.008, (bust + EB) / 4 - 0.008; ndf = {'cardigan': -0.19, 'coat': -0.10, 'jacket': -0.11, 'smock': -0.10}.get(what, -0.030 if jewel else -0.075); ndb = -0.014
 half = lambda g, e: (g + e) / 4
 def side_low(front, dy):
@@ -39,7 +39,7 @@ def side_low(front, dy):
     if what == 'blouse': return [(W, ah), (half(waist, 0.11) + s, wl), (half(hip, 0.04) + s, wl - 0.13)], None
     if what == 'shirtwaist': return [(W, ah), (half(waist, 0.10) + s, wl)], None
     if OUT: w_, h_, e_ = {'cardigan': (0.24, 0.07, 0.07), 'coat': (0.26, 0.16, 0.50), 'jacket': (0.15, 0.13, 0.15), 'smock': (0.32, 0.20, 0.34)}[what]; h_ += float(opt('ease', 0)); e_ += 2.2 * float(opt('ease', 0)); pts = [(W, ah), (half(waist, w_) + s, wl)]; return pts + ([(half(hip, h_) + s, hy - hps)] if hemY < hy - 0.05 else []) + [(half(hip, e_) + s, hemY - hps)], None
-    return [(W, ah), (half(waist, 0.16) + s, wl), (half(hip, 0.075) + s, hy - hps), (half(hip, 0.16) + s, hemY - hps)], None
+    return [(W, ah), (half(waist, 0.11) + s, wl), (half(hip, 0.075) + s, hy - hps), (half(hip, 0.27) + s, hemY - hps)], None # (a belted day dress: held at the waist, close over the hips, a little flare)
 def spline(pts, n=80):
     from scipy.interpolate import PchipInterpolator; p = np.array(pts, float)[::-1]; y = np.linspace(p[0, 1], p[-1, 1], n); return np.c_[PchipInterpolator(p[:, 1], p[:, 0])(y), y][::-1]
 def outline(front):
@@ -132,7 +132,7 @@ if OUT: # (what she has on under it: its outer faces only)
         dth = (np.roll(R_, -1, 1) - np.roll(R_, 1, 1)) / (2 * 2 * np.pi / 90); dy_ = np.gradient(R_, 0.012, axis=0); s_, c_ = np.sin(th_), np.cos(th_); EP = np.stack([R_ * s_, np.repeat(hs_[:, None], 90, 1), pc[2] + R_ * c_], 2).reshape(-1, 3); EN = np.stack([s_ - dth / R_ * c_, -dy_, c_ + dth / R_ * s_], 2).reshape(-1, 3); EN /= np.linalg.norm(EN, axis=1, keepdims=True)
     ka = np.isin(o.ksj, [ji[n] for n in ji if any(s in n for s in ('arm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]); kaw = samples(np.repeat(((ka * o.ksw).sum(1))[:, None], 3, 1), KT, o.kpos * 0 + 1, k=2)[0][:, 0]; GOOD &= kaw < 0.4; CLB = np.concatenate([CLB + 0.004 * (armS * 1.), np.zeros(GOOD.sum() + len(EP))]); armS = np.concatenate([armS, kaw[GOOD] > 0.5, np.zeros(len(EP), bool)])
 c.shy = (below_(), armS) # (points of cloth, points of the body they never touch)
-us = bn(start); CL = 0.004; t0 = time.time(); belted = what in ('skirt', 'shirtwaist'); flatY = np.where(isS, WAIST + flat[:, 1], np.nan)
+us = bn(start); CL = 0.004; t0 = time.time(); belted = what in ('skirt', 'shirtwaist', 'shift'); flatY = np.where(isS, WAIST + flat[:, 1], np.nan)
 def cinch(at, tall, room, pts=None):
     """held in to `room` off the body over a band (a waistband, a belt)"""
     Q, N = pts or us; kd = cKDTree(Q)

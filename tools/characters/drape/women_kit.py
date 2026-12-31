@@ -28,6 +28,9 @@ class Hung:
             s.tri = s.tri[(s.x[s.tri][:, :, 1].max(1) > s.top - 0.03) | ~tor[s.tri[:, 0]]]
         hk = [k for k in ('e5_hemS', 'e5_hemS2', 'e6_hemS2', 'e6_hemS') if k in s.E] or [k for k in ('e0_hem', 'e0_hem2', 'e2_hem', 'e2_hem2', 'e1_hem') if k in s.E and s.what not in ('blouse',)]; lock = None
         if hk and s.what != 'shirtwaist' or 'e5_hemS' in s.E: s.x, lock = clean_edges(s.x, s.tri, s.ids, s.E, hk, wing=None if s.what in ('coat', 'shift', 'shirtwaist', 'skirt') else 0.006, sigma=0.05 if s.what in ('coat', 'shift', 'shirtwaist', 'skirt') else 0.035, level=s.what in ('coat', 'shift', 'shirtwaist', 'skirt')) # (a skirt's flare is no wing)
+        if s.what in ('shift', 'shirtwaist'): # (the side seams as clean lines: over the hip they stood out in points)
+            for k in ('e0_side', 'e0_side2', 'e5_side', 'e5_side2'):
+                if k in s.E: s.x = clean_line(s.x, s.tri, s.ids, s.E[k], 0.03, keep=2, spread=9)[0]
         if 'e1_mid' in s.E and 'e0_mid' in s.E: # (the front underneath lies 5 mm in where the two overlap: reduced, it came through beside the buttons)
             for e_ in (s.E['e0_mid'], s.E['e1_mid']): # (the seam ran in a zigzag of 4 mm: the line it follows, not its every point)
                 o_ = e_[np.argsort(s.flat[e_][:, 1])]; q_ = s.x[o_]; l_ = ndimage.gaussian_filter1d(q_, 3, axis=0, mode='nearest'); d_ = np.zeros_like(s.x); d_[o_, 0] = (l_ - q_)[:, 0]; n_ = np.bincount(s.ids, (np.abs(d_[:, 0]) > 0)); s.x = s.x + np.stack([np.bincount(s.ids, d_[:, c]) / np.maximum(n_, 1) for c in range(3)], 1)[s.ids]
@@ -141,6 +144,7 @@ def band(Q, sj_, sw_, y0, y1, slot, pt, fab, proud=0.0035, buckle=False, NB=40):
 if SL: band(SK['x'], SK['sj'], SK['sw'] / 255., tp.top - 0.030, tp.top, 4, 'belt', 5, 0.005, True)
 elif opt('skirt'): band(sk.x, sk.sj, sk.sw, sk.top - 0.030, sk.top + 0.001, 2, 'sbelt', 3, 0.0045)
 elif what == 'coat': wi = float(tp.z['WI']); nt_ = ~np.isin(tp.panel, (3, 4)); band(tp.x[nt_], tp.sj[nt_], tp.sw[nt_], wi - 0.020, wi + 0.020, 3, 'sbelt', 1, 0.004, True)
+elif what == 'shift': wi = float(tp.z['WI']); nt_ = ~np.isin(tp.panel, (3, 4)); band(tp.x[nt_], tp.sj[nt_], tp.sw[nt_], wi - 0.022, wi + 0.004, 1, 'sbelt', 3, 0.0035, True) # (a belt of the dress's own cloth)
 elif what == 'shirtwaist': wi = float(tp.z['WI']); band(tp.x, tp.sj, tp.sw, wi - 0.026, wi + 0.004, 4, 'belt', 5, 0.004, True)
 for p in parts:
     if p['sw'].dtype != np.uint8: p['sw'] = np.round(p['sw'] * (255 if p['sw'].max() <= 1 else 1)).astype(np.uint8)

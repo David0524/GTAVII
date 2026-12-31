@@ -26,7 +26,7 @@ export function jacketClose(g: GarmentAsset, Q: Float32Array, J: Float32Array) {
     const c = at(v, CELL), near: [number, number][] = []; for (let a = -2; a <= 2; a++) for (let b = -1; b <= 1; b++) for (let e = -2; e <= 2; e++) for (const u of G.get([c[0] + a, c[1] + b, c[2] + e].join()) ?? []) near.push([(Q[u * 3] - Q[v * 3]) ** 2 + (Q[u * 3 + 1] - Q[v * 3 + 1]) ** 2 + (Q[u * 3 + 2] - Q[v * 3 + 2]) ** 2, u]);
     if (!near.length) continue; near.sort((p, q) => p[0] - q[0]); let t = 0, s = 0; const m = [0, 0, 0];
     for (const [d2, u] of near.slice(0, 6)) { const w = 1 / (d2 + 1e-4); t += w; for (let k = 0; k < 3; k++) { s += w * (Q[v * 3 + k] - Q[u * 3 + k]) * N[u * 3 + k]; m[k] += w * N[u * 3 + k]; } }
-    s /= t; const l = Math.hypot(m[0], m[1], m[2]) || 1, by = s > HI ? ((HI - s) * 0.7) / l : 0; D.set(v, m.map((x) => x * by)); put(H, at(v, WIDE).join(), v);
+    s /= t; const l = Math.hypot(m[0], m[1], m[2]) || 1, by = s > HI ? (((HI - s) * 0.7) / l) * (1 - st(0.045, 0.08, s) * st(0.3, 0.6, m[2] / l)) : 0; /* (a front that far off the legs hangs from a belly: drawn in, it tucked in under it and folded) */ D.set(v, m.map((x) => x * by)); put(H, at(v, WIDE).join(), v);
   }
   const out: [number, number[]][] = [];
   for (const v of D.keys()) {
