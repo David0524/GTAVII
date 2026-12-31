@@ -9,6 +9,7 @@
  * `opts.context` (offline rendering), `setLoudnessProfile`, `footstep`, `dialogue.overhear`,
  * `dialogue.on('subtitleEnd')`, `on('lightning')`, `stats`, `dispose`.
  */
+import { MenuSound, type MenuSoundName } from './ui/menu';
 import { recordedAs } from './dialogue/voiceKey';
 import { AUDIO_PRESETS, type BusId, type LoudnessProfile, type QualityName, type Vec3, type Category } from './config';
 import { AudioRuntime } from './core/runtime';
@@ -349,8 +350,12 @@ export class AudioSystem {
     for (const g of want) if (!this.bank.groupsLoaded.has(g)) void this.bank.loadGroup(g);
   }
 
-  setBusVolume(bus: BusId, v: number) { this.mixer?.setBusVolume(bus, v); }
-  setLoudnessProfile(p: LoudnessProfile) { this.mixer?.setLoudness(p); }
+  setBusVolume(bus: BusId, v: number) { this.mixer?.setBusVolume(bus, v); this.menu.setVolume(bus, v); }
+  setLoudnessProfile(p: LoudnessProfile) { this.mixer?.setLoudness(p); this.menu.setLoudness(p); }
+  /** The sound of the menus, on its own clock (ui/menu.ts): `audio.menu.play('move')`. Works before the game's sound has loaded and while it is held. */
+  readonly menu = new MenuSound();
+  /** A menu holds the game: every sound of it stops where it stands and goes on from there; meanwhile the city goes on softly. */
+  holdForMenu(on: boolean) { if (on) { this.menu.hold(true, this.loaded ? this.ambience?.cityNow() : null); this.suspend(); } else { this.menu.hold(false); this.resume(); } }
   setIgnoreSilentSwitch(on: boolean) { this.runtime.setIgnoreSilentSwitch(on); }
 
   setClock(minutesSinceMidnight: number, date?: string) {
@@ -653,6 +658,7 @@ export class AudioSystem {
    * 'horn' {kind}, 'impact' {impulse}, 'skid' {intensity}, 'siren', 'thunder' {near}, 'footstep'.
    */
   play(event: string, at?: Vec3, params: Record<string, number> = {}): void {
+    if (event.startsWith('ui.menu.')) { this.menu.play(event.slice(8) as MenuSoundName); return; }
     if (!this.loaded) return;
     switch (event) {
       case 'horn': this.vehicles.horn(['sedan', 'taxi', 'bus', 'box_truck', 'compact'][params.kind ?? 0] ?? 'sedan', at ?? this.vm.listener.position, params.duration ?? 0.6, undefined, { force: true }); return; // scripted: always sounds
@@ -734,7 +740,7 @@ export class AudioSystem {
   dispose(closeContext = true) {
     this.loaded = false;
     this.ambience?.dispose(); this.roomTone?.dispose(); this.grandCentral?.dispose(); this.vendors?.dispose(); this.vehicles?.dispose(); this.radio?.system.dispose(); this.dialogue?.system.dispose();
-    this.vm?.disposeAll(); this.mixer?.dispose(); this.bank?.dispose();
+    this.vm?.disposeAll(); this.mixer?.dispose(); this.bank?.dispose(); this.menu.dispose();
     clearAudioTimers(this.runtime.ctx);
     if (closeContext) this.runtime.dispose();
   }

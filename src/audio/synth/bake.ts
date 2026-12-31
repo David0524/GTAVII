@@ -45,6 +45,18 @@ function scream(s: number, sr: number, f0: number, F: number[]) {
   }
   return fadeOut(normalize(o, 0.8), sr);
 }
+/** The first touch of two small things: a breath of noise round `f`, `d` seconds long. */
+function touch(o: Float32Array, sr: number, r: Rng, at: number, a: number, f: number, d: number) {
+  const b = new Biquad().set('bp', f, 0.8, sr), i0 = Math.round(at * sr), n = Math.min(o.length - i0, Math.round(d * 7 * sr)); for (let i = 0; i < n; i++) { const t = i / sr; o[i0 + i] += b.run(r.bi()) * a * Math.min(1, t / 0.0004) * Math.exp(-t / d); }
+}
+function lowpass(o: Float32Array, sr: number, f: number) { const a = new OnePole(f, sr), b = new OnePole(f, sr); for (let i = 0; i < o.length; i++) o[i] = b.lp(a.lp(o[i])); return o; }
+/** A radio's push button and the needle it drags: contact, a short soft run, the stop. In: up to F. Out: down to B flat. */
+function slide(s: number, sr: number, dur: number, into: boolean) {
+  const r = new Rng(s), o = len(dur, sr), run = into ? r.range(0.085, 0.1) : r.range(0.055, 0.065), bp = new Biquad(), n = Math.round(run * sr); touch(o, sr, r, 0, 0.3, 1500, 0.003); modal(o, sr, r, 0, [[into ? 233.1 : 349.2, 0.018, 0.4], [1250, 0.006, 0.15]], 0.001);
+  for (let i = 0; i < n; i++) { const u = i / n; if (i % 32 === 0) bp.set('bp', into ? 500 + 700 * u : 1000 - 550 * u, 1.4, sr); o[Math.round(0.008 * sr) + i] += bp.run(r.bi()) * 0.16 * Math.sin(Math.PI * u) ** 0.7; }
+  const e = run + 0.008; touch(o, sr, r, e, 0.4, into ? 1100 : 700, 0.004); modal(o, sr, r, e, into ? [[174.6, 0.045, 0.7], [349.2, 0.045, 0.7], [698.5, 0.02, 0.2], [116.5, 0.04, 0.5]] : [[116.5, 0.045, 0.9], [233.1, 0.035, 0.55], [466.2, 0.014, 0.15]], 0.0015);
+  return fadeOut(into ? normalize(o, 0.8) : lowpass(normalize(o, 0.8), sr, 2200), sr, 0.04);
+}
 /** Sum of decaying modes excited by a short noise/impulse burst. */
 function modal(out: Float32Array, sr: number, r: Rng, at: number, modes: [number, number, number][], strike = 0.002) {
   const ms = modes.map(([f, dec, a]) => { const m = new Mode(); m.start(f * (1 + r.bi() * 0.01), dec, a, sr); return m; });
@@ -729,6 +741,34 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   'ui.pickup': { dur: 0.5, gain: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.5, sr); modal(o, sr, r, 0, [[1320, 0.15, 0.5], [1320 * 2.4, 0.08, 0.2]], 0.0005); modal(o, sr, r, 0.07, [[1760, 0.2, 0.5], [1760 * 2.4, 0.1, 0.2]], 0.0005); return fadeOut(normalize(o, 0.6), sr); } },
   /** Money: a few coins and a bill. */
   'ui.coins': { dur: 0.8, gain: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.8, sr); for (let k = 0; k < 4; k++) modal(o, sr, r, k * r.range(0.05, 0.11), [[r.range(3800, 5200), 0.12, 0.4], [r.range(7000, 9000), 0.06, 0.2], [r.range(2100, 2600), 0.08, 0.2]], 0.0004); return fadeOut(normalize(o, 0.6), sr); } },
+  // The menus (ui/menu.ts): one family, small things of 1974 under the fingers, dry and close. Their bodies are tuned to B flat minor, the key of the
+  // saxophone (TUNE), so they agree with it: B flat 116.5/233.1/466.2, F 174.6/349.2/698.5. Struck, not chimed: nothing rings longer than a quarter second.
+  /** Menu, move: the pawl of a subway turnstile passing one tooth, felt more than heard. */
+  'ui.menu.move': { variants: 4, dur: 0.05, gain: 0.16, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.05, sr), k = r.range(0.94, 1.06); touch(o, sr, r, 0, 0.5, 2100 * k, 0.0022); modal(o, sr, r, 0.0008, [[698.5, 0.007, 0.5], [1480 * k, 0.005, 0.35], [349.2, 0.009, 0.4]], 0.0004); return fadeOut(normalize(o, 0.8), sr);
+  } },
+  /** Menu, choose: a token goes down the slot and the turnstile gives: a brass touch, then wood and iron with weight. */
+  'ui.menu.choose': { variants: 3, dur: 0.34, gain: 0.62, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.34, sr), g = r.range(0.026, 0.032); touch(o, sr, r, 0, 0.35, 2600, 0.002); modal(o, sr, r, 0, [[1864.7, 0.02, 0.16], [3140, 0.009, 0.08]], 0.0004);
+    touch(o, sr, r, g, 0.5, 900, 0.006); modal(o, sr, r, g, [[116.5, 0.055, 0.85], [233.1, 0.06, 0.8], [349.2, 0.035, 0.35], [466.2, 0.03, 0.2], [1120, 0.008, 0.18]], 0.0015); return fadeOut(normalize(o, 0.8), sr, 0.04);
+  } },
+  /** Menu, back: a wall switch pushed down: one dull knock, lower than choosing. */
+  'ui.menu.back': { variants: 3, dur: 0.2, gain: 0.42, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.2, sr); touch(o, sr, r, 0, 0.45, 620, 0.005); modal(o, sr, r, 0, [[174.6, 0.03, 0.9], [116.5, 0.035, 0.5], [415.3, 0.012, 0.25]], 0.002); return fadeOut(lowpass(normalize(o, 0.8), sr, 1500), sr, 0.03);
+  } },
+  /** Menu, refuse: the turnstile's arm without a token: it gives a finger's width, stops dead, falls back. No buzzer. */
+  'ui.menu.refuse': { variants: 3, dur: 0.26, gain: 0.5, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.26, sr), g = r.range(0.078, 0.09); for (const [at, a] of [[0, 1], [g, 0.6]]) { touch(o, sr, r, at, 0.55 * a, 1000, 0.004); modal(o, sr, r, at, [[123.5, 0.02, 0.9 * a], [261.6, 0.016, 0.6 * a], [740, 0.007, 0.3 * a]], 0.0015); }
+    return fadeOut(lowpass(normalize(o, 0.8), sr, 2400), sr, 0.03);
+  } },
+  /** Menu, open: a car radio's button pushed in: the needle runs a hand's breadth along the dial and stops. */
+  'ui.menu.open': { variants: 3, dur: 0.36, gain: 0.55, bake: (s, sr) => slide(s, sr, 0.36, true) },
+  /** Menu, close: the button comes out again: the same way back, shorter and lower. */
+  'ui.menu.close': { variants: 3, dur: 0.28, gain: 0.46, bake: (s, sr) => slide(s, sr, 0.28, false) },
+  /** Menu, the stop settles on the line: a token laid flat on painted wood, once, small. */
+  'ui.menu.settle': { variants: 4, dur: 0.16, gain: 0.2, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.16, sr); touch(o, sr, r, 0, 0.3, 1300, 0.003); modal(o, sr, r, 0, [[349.2, 0.03, 0.8], [698.5, 0.022, 0.35], [233.1, 0.03, 0.4], [1397, 0.008, 0.1]], 0.001); return fadeOut(normalize(o, 0.8), sr, 0.03);
+  } },
   /** Bell telephone ringer: hammer between two gongs at ~20 Hz for 2 s. */
   /** The receiver lifted off or dropped on its hook. */
   'phone.hook': { variants: 2, dur: 0.3, bake: (s, sr) => { const r = new Rng(s), o = len(0.3, sr); modal(o, sr, r, 0, [[r.range(500, 620), 0.02, 0.6], [r.range(1700, 2100), 0.012, 0.4]], 0.001); modal(o, sr, r, r.range(0.05, 0.09), [[r.range(900, 1100), 0.015, 0.5], [2700, 0.01, 0.2]], 0.0008); return fadeOut(normalize(o, 0.5), sr); } },

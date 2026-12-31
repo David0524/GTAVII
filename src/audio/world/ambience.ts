@@ -271,7 +271,7 @@ export class Ambience {
    */
   private recBeds(roarLvl: number, inside: number): number {
     const env = this.env, rain = env.weather.rain, umb = env.umbrella && !inside && rain > 0.02 && env.cover < 0.5, awn = !inside && rain > 0.01 && env.coverKind === 'canvas' ? env.cover : 0;
-    let washK = 1;
+    let washK = 1; this.cityLvl = roarLvl * WASH_K;
     const wash = env.recordings ? this.recBed('wash', 'rec.wash', 'bed', 3) : null;
     if (wash) { washK = Math.sqrt(1 - WASH_SHARE); wash.v.setGain(roarLvl * WASH_K * Math.sqrt(WASH_SHARE)); } else this.beds.wash?.v.setGain(0);
     const ub = umb && env.recordings ? this.recBed('umbrella', 'rec.rain.umbrella', 'weather', 5) : null;
@@ -295,6 +295,11 @@ export class Ambience {
       if (b) { b.v.setGain(k * recRainGain(s, w, rain, share)); on.add(s); } else this.beds[RAIN_BED_KEYS[i]]?.v.setGain(0);
     }
     return on;
+  }
+  private cityLvl = 0;
+  /** What goes on behind a menu (ui/menu.ts): the recorded city at the level the roar has here and now; null while the recording is not in. */
+  cityNow(): { buffer: AudioBuffer; gain: number; inside: boolean } | null {
+    const buffer = this.env.bank.get('rec.wash', 0); return buffer && this.cityLvl > 0 ? { buffer, gain: this.cityLvl, inside: !!this.env.interior } : null;
   }
   private recBed(key: string, fam: string, category: 'bed' | 'weather', priority: number) {
     let b = this.beds[key]; if (b) return b;
