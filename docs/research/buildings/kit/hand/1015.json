@@ -1,0 +1,50 @@
+{
+ "1": {
+  "bays": 7,
+  "grade.shape": "D",
+  "grade.window": "C",
+  "window": "single"
+ },
+ "10": {
+  "bays": 4,
+  "color": "white",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "stucco",
+  "window": "band"
+ },
+ "49": {
+  "bays": 7,
+  "color": "tan",
+  "crown": "plain parapet",
+  "fireEscape": true,
+  "grade.color": "D",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "single"
+ },
+ "61": {
+  "bays": 5,
+  "color": "brown",
+  "crown": "plain cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "heads": "lintel",
+  "note": "white shutters",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "single"
+ }
+}

@@ -225,7 +225,7 @@
   "painted": null,
   "color": null,
   "shade": "dark",
-  "crown": "plain parapet",
+  "crown": "shaped parapet",
   "crownColor": null,
   "heads": "hood",
   "fireEscape": null,
@@ -249,7 +249,7 @@
    "window": "A",
    "wall": "A",
    "color": null,
-   "crown": "A",
+   "crown": "C",
    "ground": "A"
   },
   "assumed": [],
@@ -678,7 +678,7 @@
   "record": "1034",
   "address": "341-355 West 43rd Street, McCaffrey Playground",
   "covers": null,
-  "kind": "house",
+  "kind": "open ground",
   "storeys": null,
   "height": 4.3,
   "bays": null,
@@ -715,7 +715,8 @@
    "ground": null
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "note": "playground with trees"
  },
  "103": {
   "ids": [

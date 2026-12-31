@@ -161,6 +161,10 @@
   "wall": "brick",
   "window": "single"
  },
+ "34": {
+  "crown": "shaped parapet",
+  "grade.crown": "C"
+ },
  "36": {
   "bays": 3,
   "color": "tan",
@@ -208,6 +212,10 @@
   "shade": "light",
   "wall": "metal",
   "window": "deck"
+ },
+ "5": {
+  "kind": "open ground",
+  "note": "playground with trees"
  },
  "55": {
   "bays": 2,

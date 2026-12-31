@@ -1,0 +1,21 @@
+{
+ "1": {
+  "bays": 7,
+  "crown": "plain parapet",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.window": "C",
+  "window": "arched"
+ },
+ "3": {
+  "bays": 7,
+  "color": "tan",
+  "grade.color": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "single"
+ }
+}

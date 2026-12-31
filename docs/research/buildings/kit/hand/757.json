@@ -1,0 +1,32 @@
+{
+ "1": {
+  "bays": 3,
+  "color": "brown",
+  "crown": "plain cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "triple"
+ },
+ "54": {
+  "bays": 9,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "paired"
+ },
+ "66": {
+  "crown": "plain parapet",
+  "grade.crown": "C"
+ }
+}

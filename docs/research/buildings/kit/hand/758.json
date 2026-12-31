@@ -1,0 +1,98 @@
+{
+ "1": {
+  "bays": 5,
+  "color": "brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "triple"
+ },
+ "14": {
+  "bays": 3,
+  "color": "cream",
+  "crown": "bracketed cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "brick",
+  "window": "arched"
+ },
+ "16": {
+  "bays": 1,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "brick",
+  "window": "band"
+ },
+ "25": {
+  "bays": 3,
+  "color": "white",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "concrete",
+  "window": "deck"
+ },
+ "28": {
+  "crown": "plain cornice",
+  "grade.crown": "C"
+ },
+ "37": {
+  "bays": 5,
+  "crown": "plain parapet",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.window": "C",
+  "window": "paired"
+ },
+ "5": {
+  "bays": 3,
+  "color": "brown",
+  "crown": "plain cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "heads": "lintel",
+  "second": "show window",
+  "shade": "dark",
+  "sideWall": "sign painted on it",
+  "wall": "brick",
+  "window": "single"
+ },
+ "7": {
+  "kind": "open ground"
+ },
+ "82": {
+  "bays": 9,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "triple"
+ }
+}

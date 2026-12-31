@@ -1,0 +1,27 @@
+{
+ "1": {
+  "bays": 6,
+  "grade.shape": "D",
+  "grade.window": "C",
+  "window": "paired"
+ },
+ "61": {
+  "bays": 3,
+  "grade.shape": "C",
+  "grade.window": "C",
+  "window": "single"
+ },
+ "64": {
+  "bays": 3,
+  "color": "light gray",
+  "crown": "plain cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "brick",
+  "window": "single"
+ }
+}

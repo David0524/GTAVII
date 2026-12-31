@@ -148,6 +148,9 @@
   "wall": "brick",
   "window": "single"
  },
+ "52": {
+  "kind": "open ground"
+ },
  "54": {
   "bays": 4,
   "color": "red-brown",
@@ -162,6 +165,9 @@
   "shade": "dark",
   "wall": "brick",
   "window": "single"
+ },
+ "55": {
+  "kind": "open ground"
  },
  "57": {
   "bays": 4,
