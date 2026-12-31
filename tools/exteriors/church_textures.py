@@ -3,7 +3,7 @@
      python3 -I tools/exteriors/church_textures.py marble <dir>     albedo.png, normal.png, orm.png: 6 x 6 m of coursed marble ashlar, 12 courses of 0.5 m
      python3 -I tools/exteriors/church_textures.py stained <file>   four leaded windows side by side, each 1 wide by 4 high, the picture as light coming through
    Marble: blocks of uneven length, each its own shade; gray veins that stop at the joints; joints black with coal smoke, with a soft dirty edge wide enough to
-   survive the smaller levels (4 to 6 cm: a pixel at 40 m); drips under some joints. Stained: 0 and 1 are leaded ornament (diamond panes round medallions,
+   survive the smaller levels (4 to 6 cm: a pixel at 40 m); drips under some joints. Stained: 0 and 1 are leaded ornament (diamond panes round one tall composition a light,
    a border of small pieces), 2 and 3 two pictures (a man with a sword before marching men; a man with a staff before a burning bush), our own drawings."""
 import sys, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -27,7 +27,7 @@ def marble(out, n=2048, M=6.0, rows=12):
         w = rng.uniform(.75, 1.45, 5); w *= M / w.sum(); e = np.cumsum(w) - w + rng.uniform(0, M); y0 = r * M / rows; hh = M / rows
         inrow = (Y >= y0) & (Y < y0 + hh); v = np.minimum(Y - y0, y0 + hh - Y)
         for a, l in zip(e, w):
-            u = (X - a) % M; m = inrow & (u < l); t = rng.normal(0, .07); t = min(.1, t) if rng.random() > .17 else -rng.uniform(.11, .22)
+            u = (X - a) % M; m = inrow & (u < l); t = rng.normal(0, .085); t = min(.13, t) if rng.random() > .22 else -rng.uniform(.15, .31)
             tone[m] = 1 + t; warm[m] = rng.normal(.004, .009) + (.022 if t < -.1 and rng.random() < .5 else 0); tilt[m] = ((u[m] / l - .5) * rng.normal(0, 1) + (v[m] / hh) * rng.normal(0, .6)) * .5
             jd[m] = np.minimum(np.minimum(u[m], l - u[m]), v[m]) + wob[m]
             # veins: a few warped bands across the block at its own slope, some blocks nearly plain, some clouded
@@ -74,10 +74,19 @@ def lights(): # which half a pixel is in, across it -1..1, and meters-like units
     Y, X = np.mgrid[0:H0, 0:W0].astype(np.float32); half = (X >= W0 / 2).astype(int); u = (X % (W0 / 2)) / (W0 / 4) - 1; return Y, X, half, u
 def ornament(seed, field, chain, border):
     Y, X, half, u = lights(); q = X % (W0 / 2) - W0 / 4; reg = np.zeros((H0, W0), np.int32); d = 30.; a, b = np.floor((q * 1.25 + Y) / (2 * d) + half * 40), np.floor((q * 1.25 - Y) / (2 * d)); sub = (a * 211 + b + 9000).astype(np.int64); cols = [field[0], field[1], *border, *chain, WHITE]; nb, nc = len(border), len(chain)
-    reg = ((a * 3 + b * 5) % 7 == 0).astype(np.int32); pitch = 292; yy = (Y + 40) % pitch - pitch / 2; row = np.floor((Y + 40) / pitch).astype(int)
-    r = np.hypot(q, yy); t = np.arctan2(yy, q); ring = lambda m, k, s: (reg.__setitem__(m, k), sub.__setitem__(m, s[m] if hasattr(s, 'shape') else s))
-    lobes = 78 + 22 * np.abs(np.cos(2 * t)); ring(r < lobes + 13, 2 + nb, (np.floor(t / 6.2832 * 16) + 50 + row * 100).astype(np.int64)); ring(r < lobes, 2 + nb + 1, (np.floor(t / 6.2832 * 8 + .5) % 8 + 200 + row * 100).astype(np.int64)); ring(r < 50, 2 + nb + (2 if nc > 2 else 0), (np.floor(t / 6.2832 * 8) + 400 + row * 100).astype(np.int64)); ring(r < 23, 2 + nb + nc, 7 + row)
-    link = (np.abs(q) < 15) & (r > lobes + 13); ring(link, 2 + nb + 1, (np.floor(Y / 38) + 900).astype(np.int64))
+    reg = ((a * 3 + b * 5) % 7 == 0).astype(np.int32); ring = lambda m, k, s: (reg.__setitem__(m, k), sub.__setitem__(m, s[m] if hasattr(s, 'shape') else s))
+    # one tall composition a light, never a row of the same thing: a quatrefoil over a long almond over a lozenge, on a stem with leaves; the two lights hang theirs at other heights
+    stem = np.abs(q + 7 * np.sin(Y / 61.)) < 7; ring(stem, 2 + nb + 1, (np.floor(Y / 66) + 900).astype(np.int64))
+    for i in range(24):
+        for h in (0, 1): e = 1 if i % 2 else -1; yy = Y - (150 + i * 74 + h * 31); u2, v2 = q * e - 30, yy + 14; ring((half == h) & ((u2 / 26) ** 2 + ((v2 + u2 * .6) / 13) ** 2 < 1), 2 + nb + (1 if i % 3 else 0), 60000 + i * 2 + h)
+    for n, (yc, rx, ry, kind) in enumerate([(395, 84, 84, 4), (930, 86, 300, 0), (1450, 72, 118, 1), (1790, 84, 84, 4)]):
+        for h in (0, 1):
+            yy = Y - yc - (h * 2 - 1) * (26 if n < 3 else 0); t = np.arctan2(yy / ry, q / rx); r = np.hypot(q / rx, yy / ry)
+            if kind == 4: r = r / (.78 + .24 * np.abs(np.cos(2 * t)))
+            elif kind == 1: r = np.abs(q / rx) + np.abs(yy / ry)
+            else: r = np.abs(q / rx) + (yy / ry) ** 2
+            here = half == h; seg = (12, 16, 8, 12)[n]; o = 1000 * (n * 2 + h + 1); turn = (n + h) % 2
+            ring(here & (r < 1), 2 + nb + (2 if nc > 2 and turn else 0), (np.floor(t / 6.2832 * seg * 1.5) + o + 40).astype(np.int64)); ring(here & (r < .86), 2 + nb + (1 if turn else 0), (np.floor(t / 6.2832 * seg + .5) % seg + o).astype(np.int64)); ring(here & (r < .55), 2 + nb + (0 if turn else 1) if kind else 1, (np.floor(t / 6.2832 * seg) + np.floor(yy / 74) * 20 + o + 400).astype(np.int64)); ring(here & (r < .55) & (np.abs(q) < 13), 2 + nb + nc, (np.floor(yy / 58) + o + 700).astype(np.int64)) if kind == 0 else ring(here & (r < .26), 2 + nb + nc, o + 7)
     B = np.minimum(np.minimum(W0 / 4 - np.abs(q), Y), H0 - Y); idx = np.floor(Y / 40).astype(np.int64); m = B < 40; ring(m & (B > 13), 0, idx * 3 + 5000); reg[m] = 2 + (idx[m] + half[m]) % nb; m2 = B <= 13; reg[m2] = 2 + nb + nc; sub[m2] = (np.floor(Y / 90).astype(np.int64) + 7000)[m2]
     # the head: a round eye over the two lights, petals round a boss, small dark pieces between
     cy = H0 * (1 - .945); rr = np.hypot(X - W0 / 2, Y - cy); tt = np.arctan2(Y - cy, X - W0 / 2); top = Y < H0 * (1 - SP) ; sh = shards(H0, W0, 46, seed + 3)

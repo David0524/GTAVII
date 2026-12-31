@@ -1,1 +1,1 @@
-{"kind":"color","tiers":[512,1024,2048],"bytes":{"512":68698,"1024":185567,"2048":496632},"gpuBytes":{"512":174763,"1024":699051,"2048":2796203},"src":"tools/textures/masters/exteriors/packed/marble_ashlar/albedo.png","size":[2048,2048]}
+{"kind":"color","tiers":[512,1024,2048],"bytes":{"512":68848,"1024":185970,"2048":496246},"gpuBytes":{"512":174763,"1024":699051,"2048":2796203},"src":"tools/textures/masters/exteriors/packed/marble_ashlar/albedo.png","size":[2048,2048]}
