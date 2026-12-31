@@ -56,6 +56,11 @@ any front, E 38th-40th St|Madison Avenue, a front without a sign|delicatessen|as
 4130|335-339 Fifth Avenue, E 33rd St|souvenirs|assumed|LOOK UP GIFTS|THE BUILDING, IN EIGHT SIZES|09:00-21:00|daily|
 190|1-3 East 35th Street|buttons and trimmings|assumed|POPPED OFF BUTTONS|ONE MISSING? WE HAVE IT|09:00-17:30|mon-sat|
 3137|373 Fifth Avenue, E 35th St|coffee shop|assumed|THE ELEVEN O'CLOCK|COFFEE 20¢ · SOMETHING WITH IT 35¢|06:30-19:00|mon-sat|Fifth 35
+1556|375 Fifth Avenue|shirts|assumed|OFF HIS BACK|SHIRTS / HE HAS OTHERS|09:30-18:00|mon-sat|
+1925|377 Fifth Avenue|handbags|assumed|NOTHING IN IT|HANDBAGS / LOOK INSIDE|09:30-18:00|mon-sat|
+662|379 Fifth Avenue|fabrics, by the yard and remnants|assumed|SHORT MEASURE|BY THE YARD / OR NEARLY|09:30-18:00|mon-sat|
+1441|384 Fifth Avenue, black band two stories up|records and tapes|assumed|SKIPS A LITTLE|RECORDS · TAPES / SO DOES LIFE|10:00-19:00|mon-sat|
+940064|406 Fifth Avenue, W 37th St, white corner store|curtains|assumed|NO PEEKING|CURTAINS / ALL LENGTHS|09:30-18:00|mon-sat|
 1364|385 Fifth Avenue, E 36th St, the corner|luggage|assumed|LOST IN TRENTON|BAGS THAT GET THERE / YOU MIGHT NOT|09:30-18:00|mon-sat|
 1623|381-385 Fifth Avenue, white modern front|umbrellas|assumed|LEFT IN CAB|BUY TWO / LEAVE ONE|09:30-18:00|mon-sat|
 1036|381-385 Fifth Avenue, dark iron front|lamps and shades|assumed|ONE BULB SHORT|LAMPS · SHADES / BULBS EXTRA|09:30-18:00|mon-sat|
