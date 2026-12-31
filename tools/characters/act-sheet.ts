@@ -1,6 +1,6 @@
 /**
  * People doing something as drawn meshes, for judging it without a browser.
- *   npx tsx tools/characters/act-sheet.ts out.json --who char.teddy_arce,24,... --act react_cower,react_point,... [--at 0,0.2,0.5,...] [--speed 0] [--prop frank,cup] [--front | --three]   then side-sheet.py out.json out.png
+ *   npx tsx tools/characters/act-sheet.ts out.json --who char.teddy_arce,24,... --act react_cower,react_point,... [--at 0,0.2,0.5,...] [--speed 0] [--prop frank,cup] [--front | --three] [--pole]   then side-sheet.py out.json out.png
  */
 import fs from 'node:fs';
 const args = process.argv.slice(2), opt = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
@@ -22,6 +22,7 @@ for (const [i, act] of opt('act', '').split(',').entries()) {
   if (opt('habit', '')) { const H = opt('habit', '').split(','); (ch.animator as unknown as { habit(n: string): boolean }).habit(H[i % H.length]); }
   for (const s of at) {
     while (t < s) { while (plan.length && t >= plan[0][0]) void ch.play(plan.shift()![1], { loop: true }).catch(() => undefined); go(); t += 1 / 60; } ch.object.updateMatrixWorld(true); const p: number[] = [], tr: number[] = [], k: number[] = [], q = new THREE.Vector3();
+    if (args.includes('--pole')) { const b = p.length / 3, V: number[][] = []; for (const y of [1.0, 2.2]) for (const [x, z] of [[-0.018, 0.3], [0.018, 0.3], [0.018, 0.34], [-0.018, 0.34]]) V.push([x, y, z]); for (const [x, y, z] of V) { const v = new THREE.Vector3(x, y, z); if (three) v.applyAxisAngle(new THREE.Vector3(0, 1, 0), +opt('turn', '-0.7')); p.push(+(front || three ? v.x : v.z).toFixed(3), +v.y.toFixed(3), +(front || three ? v.z : -v.x).toFixed(3)); } for (const [i, j, l, m2] of [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]) { tr.push(b + i, b + j, b + l, b + i, b + l, b + m2); k.push(0.45, 0.25, 0.1, 0.45, 0.25, 0.1); } }
     ch.object.traverse((o) => { const m = o as InstanceType<typeof THREE.SkinnedMesh>; if (!m.isMesh || (!m.isSkinnedMesh && !m.geometry.index)) return; if (m.isSkinnedMesh) m.skeleton.update(); const base = p.length / 3, P = m.geometry.attributes.position, I = m.geometry.index!; for (let j = 0; j < P.count; j++) { m.getVertexPosition(j, q); q.applyMatrix4(m.matrixWorld).sub(ch.object.position); if (three) q.applyAxisAngle(new THREE.Vector3(0, 1, 0), +opt('turn', '-0.7')); p.push(+(front || three ? q.x : q.z).toFixed(3), +q.y.toFixed(3), +(front || three ? q.z : -q.x).toFixed(3)); } const C = m.geometry.attributes.color; for (let j = 0; j < I.count; j += 3) { tr.push(base + I.getX(j), base + I.getX(j + 1), base + I.getX(j + 2)); const c = I.getX(j); k.push(C ? +C.getX(c).toFixed(2) : 0.6, C ? +C.getY(c).toFixed(2) : 0.6, C ? +C.getZ(c).toFixed(2) : 0.6); } });
     F.frames.push({ p, t: tr, k });
   }

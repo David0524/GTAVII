@@ -239,6 +239,8 @@ export class Animator {
   readonly placed = { l: 0, r: 0, medal: 0, mouth: 0, behind: 0 };
   /** tearing, giving, taking or biting a small piece now: which, how far into it, how much of it is on; and the pinch of each hand. `hold`: the hand keeps something between its fingers (set from outside) */
   readonly share = { name: '', t: 0, w: 0, l: 0, r: 0 }; readonly hold = { l: 0, r: 0 };
+  /** 0..1: how much of the picture this action has now */
+  playedW(name: string) { let w = 0; for (const a of this.actions) if (a.name === name) w = Math.max(w, Math.min(1, a.w)); return w; }
   private sharing() {
     const H = this.share; H.name = ''; H.w = H.t = 0; let l = this.hold.l, r = this.hold.r;
     for (const a of this.actions) { const S = SHARE[a.name]; if (!S) continue; const w = Math.min(1, a.w), on = (k?: [number, number]) => (k ? sm(k[0] - 0.12, k[0] + 0.02, a.t + (k[0] ? 0 : 1)) * (1 - sm(k[1], k[1] + 0.16, a.t)) : 0); if (w > H.w) { H.name = a.name; H.t = a.t; H.w = w; } r += (on(S.r) - r) * w; if (S.l) l += (on(S.l) - l) * w; }
@@ -332,6 +334,7 @@ export class Animator {
       if (name === 'get_up_prone') a.speed *= Math.max(1, Math.min(1.35, this.lib.clips[a.clip].info.duration / 2.45));
       (a as any).blendIn = opts.blendIn ?? 0.25; a.hold = opts.hold;
       if (PLACES[this.lib.clips[a.clip].info.name]?.mouth && this.lib.clips[a.clip].info.natural && (opts.blendIn ?? 1) > 0.02) { a.soft = 0; (a as { blendIn?: number }).blendIn = 0.62; } // (the hand comes up, it does not appear; the crowd's bake wants it at once)
+      if (/^(pole|rally)_/.test(name) && (opts.blendIn ?? 1) > 0.02) { a.soft = 0; (a as { blendIn?: number }).blendIn = Math.max(0.75, opts.blendIn ?? 0); }
       if (rc && !re.once) { a.soft = 0; (a as { blendIn?: number }).blendIn = Math.max(0.82, opts.blendIn ?? 0); }
       this.actions.push(a);
       if (a.loop) { /* looping actions resolve when replaced or stopped */ }

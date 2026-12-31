@@ -1566,6 +1566,21 @@ export class Character {
     for (let n = 0; n < 4; n++) { twoBoneIK(up, lo, hand, at, pole, 1); this.turnHand(s, F, K, 1); at.add(p).sub(new THREE.Vector3().setFromMatrixPosition(this.pinchAt(s, M))); } twoBoneIK(up, lo, hand, at, pole, 1); this.turnHand(s, F, K, 1);
     if (w < 1) { [up, lo, hand].forEach((b, i) => { b.quaternion.copy(was[i].slerp(b.quaternion, w)); }); up.updateMatrixWorld(true); }
   }
+  /** the fingers of a hand closed, this far */
+  private fist(s: 'l' | 'r', w: number) {
+    const F = this.animator.fistPose.q; for (const j of (GRIP_JOINTS[s] ??= Object.keys(JI).filter((n) => new RegExp(`^(index|middle|ring|pinky|thumb)_0[123]_${s}$`).test(n)).map((n) => (JI as Record<string, number>)[n]))) { const i = j * 4; this.bones[j].quaternion.slerp(new THREE.Quaternion(F[i], F[i + 1], F[i + 2], F[i + 3]), w); this.bones[j].updateMatrixWorld(true); }
+  }
+  /** a pole that stands 0.32 m ahead (engine/marchSigns.ts): the hands close round it, whatever the body under them does */
+  private poleHands() {
+    { const c = this.animator.playedW('rally_call'); if (c > 0.01) this.fist('r', c); }
+    const w2 = this.animator.playedW('pole_two'), w1 = this.animator.playedW('pole_one'); if (w1 + w2 < 0.01) return; const k = this.object.scale.y, q = this.object.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q), o = worldPos(this.object, new THREE.Vector3()), sh = worldPos(this.bones[JI.upperarm_r], new THREE.Vector3()).y - o.y;
+    for (const s of ['l', 'r'] as const) {
+      const w = s === 'l' ? w2 : Math.max(w1, w2); if (w < 0.01) continue; const x = s === 'l' ? 1 : -1, at = o.clone().add(rot(0, 0, 0.32)); at.y += Math.max(1.04, sh * (s === 'l' ? 0.95 : w1 > w2 ? 0.86 : 0.77)); // (the signs' poles end at a meter over the ground)
+      const F = rot(-x * 0.62, 0.1, 0.78).normalize(), K = rot(x * 0.05, 1, -0.1).normalize(), P = s === 'r' ? new THREE.Vector3().crossVectors(K, F) : new THREE.Vector3().crossVectors(F, K), up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], hand = this.bones[JI[`hand_${s}`]];
+      twoBoneIK(up, lo, hand, at.addScaledVector(F, -0.082 * k).addScaledVector(P, -0.034 * k), worldPos(up, new THREE.Vector3()).add(rot(x * 0.35, -0.6, -0.1)), w); this.turnHand(s, F, K, w);
+      this.fist(s, w);
+    }
+  }
   private shareHands() {
     const H = this.animator.share; if (H.w < 0.01) return; const k = this.object.scale.y, q = this.object.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q), sm = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); }, t = H.t;
     if (H.name === 'tear_ring') {
@@ -1722,7 +1737,7 @@ export class Character {
     this.touchHands();
     this.placeHands();
     this.backHands();
-    this.biteHand(); this.shareHands();
+    this.biteHand(); this.shareHands(); this.poleHands();
     for (const side of ['l', 'r'] as const) {
       const t = this.handTargets[side]; if (!t) continue;
       const up = this.bones[JI[`upperarm_${side}`]], lo = this.bones[JI[`lowerarm_${side}`]], hand = this.bones[JI[`hand_${side}`]];
