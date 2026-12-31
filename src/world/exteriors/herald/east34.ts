@@ -9,6 +9,7 @@ import { rowSpec, type RowPrev } from '../rowKit';
 import { EAST34_FRONTS } from './east34Fronts';
 import { letters, lettersWidth } from '../props';
 import { archRing, paint, storey, type Group } from './mercys';
+import { SOUTH35, SOUTH35_FRONTS } from './south35';
 import { at, bracketed, coping, fins112, lights, METAL, onBuff, onPaint, onStone, split, sq, streaks, type C, type Real } from './real34';
 
 type P2 = [number, number]; type V3 = [number, number, number];
@@ -139,8 +140,8 @@ const s44: Real = { out: 0.4, faces: [{ a: [-247.91, -893.11], b: [-255.6, -893.
   if (lod < 2) { paint(F, 1); const b = (L - 1.7) / 3; for (let q = 0; q <= 3; q++) k.lathe(LS, [0.85 + q * b, y2 + 0.6, 0.14], [0, 1, 0], [[0.15, 0], [0.11, 0.15], [0.1, top - y2 - 2.1], [0.16, top - y2 - 1.85]], lod ? 6 : 10, [false, false]); k.box(LS, 0, L, y2 + 0.25, y2 + 0.6, 0, 0.32, ['back'], 1, 0.4); } bracketed(c, 1.0, 0.4, [0.3, 0.265, 0.2], 0.6);
 } };
 
-const REAL: Record<number, Real> = { 2447: n43, 2716: n41, 2871: n31(8, 6), 1528: n31(3, 2), 626: n29, 940002: n25, 112: n21, 977: n17, 285: n15, 2241: n11, 1130: n7, 616: fins112(true), 1643: s22, 2062: s22, 2455: s36, 3191: s38, 818: s40, 1793: s44 };
-const ROW: Record<string, number[]> = { w34_e1: [2447, 2716, 2871, 1528], w34_e2: [626, 940002, 112], w34_e3: [977, 285, 2241], w34_e4: [1130, 616], w34_es1: [1643, 2062], w34_es2: [2455, 3191, 818, 1793] };
-const specs: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const r = rowSpec(EAST34_FRONTS.find((q) => q.id === id)!, prev); prev = r; specs.push(...split(r.spec, REAL[id])); } }
+const REAL: Record<number, Real> = { 2447: n43, 2716: n41, 2871: n31(8, 6), 1528: n31(3, 2), 626: n29, 940002: n25, 112: n21, 977: n17, 285: n15, 2241: n11, 1130: n7, 616: fins112(true), 1643: s22, 2062: s22, 2455: s36, 3191: s38, 818: s40, 1793: s44, ...SOUTH35 };
+const ROW: Record<string, number[]> = { w34_e1: [2447, 2716, 2871, 1528], w34_e2: [626, 940002, 112], w34_e3: [977, 285, 2241], w34_e4: [1130, 616], w34_es1: [1643, 2062], w34_es2: [2455, 3191, 818, 1793], w35_s: [1321, 1885, 624] };
+const specs: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const r = rowSpec([...EAST34_FRONTS, ...SOUTH35_FRONTS].find((q) => q.id === id)!, prev); prev = r; specs.push(...split(r.spec, REAL[id])); } }
 export const EAST34: Record<string, BuildingSpec> = Object.fromEntries(specs.map((s) => [s.id, s]));
 export const EAST34_GROUPS: Record<string, string[]> = Object.fromEntries(Object.entries(ROW).map(([k, ids]) => [k, ids.flatMap((id) => [`row${id}`, `row${id}_up`, `row${id}_low`]).filter((q) => EAST34[q])]));
