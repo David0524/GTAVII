@@ -33,7 +33,7 @@ export const wetU = {
   rain: frameUniform(0),
   /** what soaking leaves of the dry reflectance: asphalt 8% -> 4%, concrete 30% -> 16% (real wet streets: about 4-5%, 15-18% by
    *  baked lighting's figures, 23 Dec). A pale road under a lamp is the lamp. ?wetdark=asphalt,concrete to compare */
-  dark: frameUniform(new THREE.Vector2(0.58, 0.48)),
+  dark: frameUniform(new THREE.Vector2(0.61, 0.48)),
   /** seconds, wrapped (ripples, streaks) */
   time: frameUniform(0),
   /** 1 while the reflection pass runs (High, Ultra); 0: the ground adds a plain sky sheen instead (Low, Medium) */
@@ -66,7 +66,7 @@ export const wetMapAt = (xz: any): any => wetMap.sample(xz.sub(wetU.origin).div(
  */
 export function groundWater(o: { low: any; hold: any; stones: any; n2: any; n4: any; /** a noise of centimeters */ fray: any; fine: any; onRoad: any; /** 0..1 the wheel tracks as the dry asphalt draws them (streets): the same two lines dry first */ track: any; /** 0..1 joints and gutters, which dry last */ late: any; /** 0..1 this flag's own thirst: some lie damp long after their neighbours */ slab: any }): any {
   return Fn(() => {
-    const out: any = vec3(0, 0, 0).toVar();
+    const out: any = vec4(0, 0, 0, 0).toVar();
     If(wetU.wet.greaterThan(0.001), () => {
       const xz: any = positionWorld.xz, w: any = wetU.wet, raining: any = smoothstep(0, 0.4, wetU.rain).toVar();
       const stone: any = (o.stones as any).sub(0.5).mul(o.fine).toVar();
@@ -84,6 +84,8 @@ export function groundWater(o: { low: any; hold: any; stones: any; n2: any; n4: 
       out.x.assign(max(pool, open.mul(max(falling, clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.52), 0, 1).mul(float(1).sub(smoothstep(0.08, 0.3, stone).mul(clamp(float(1.05).sub(w).mul(2.4), 0, 0.8)))) /* (the stones' tops are dry, matt and lighter soon after the rain) */))));
       out.z.assign(clamp(max(mix(mix(float(0.14), float(0.46), smoothstep(0.45, 0.95, w)), float(0.72), raining), smoothstep(-0.012, 0.002, rim).mul(wetU.ssr) /* (without the mirror a rim that shines is a pale cut-out) */).sub(select(o.onRoad, o.track.mul(0.25), float(0))), 0.1, 1));
       // a puddle is its mirror image: without the pass (Low, Medium) it is a pale cut-out, so only a hint of it stays
+      // w: the margin round standing water, soaked through: darker than the damp beyond it
+      out.w.assign(smoothstep(-0.009, -0.001, rim).mul(open));
       // a skin of water over the stones mirrors in pieces, a few millimeters of it cleanly
       out.y.assign(pool.mul(mix(float(0.5), float(1), smoothstep(0, 0.0045, rim))).mul(mix(float(0.1), float(1), wetU.ssr)));
     });

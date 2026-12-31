@@ -205,7 +205,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   // the more porous, the darker when it drinks: old open asphalt to a third, worn wheel paths to half, flags to 55 %, granite and paint a little
   const drunk: any = select(isPark, float(0.62), float(1).sub((m.relief.porosity as any).mul(select(onRoad, float(1).sub((wetU.dark as any).x).mul(1.56), float(1).sub((wetU.dark as any).y).mul(1.4)))));
   const shine: any = select(isPark, float(0), select(isCurb, float(0.5), float(1)));
-  m.colorNode = inOrder(col.mul(mix(float(1), drunk, water.x)).mul(float(1).sub(water.y.mul(0.2)))
+  m.colorNode = inOrder(col.mul(mix(float(1), drunk, water.x)).mul(float(1).sub(max(water.y, water.w).mul(0.28)))
     .mul(mix(float(1), clamp(d.r.mul(3).sub(0.65), 0.25, 1.05), near.mul(water.x).mul(select(onRoad, float(0.22), float(0.35)))))); // wet stone: the gaps between the stones go near black, the stones keep their tone
   // direct light only (sun, lamp spots, headlights); the mirror image comes from the reflection pass
   // where the pass draws the mirror image there is no direct highlight as well: a water film has a sharp one (the lamp's own

@@ -56,7 +56,7 @@ export class WetReflectionNode extends Base {
     this.target.texture.name = 'WetReflections';
     this.proj = uniform(camera.projectionMatrix); this.projInv = uniform(camera.projectionMatrixInverse);
     this.view = uniform(camera.matrixWorldInverse); this.camWorld = uniform(camera.matrixWorld); this.near = uniform(camera.near);
-    this.out = passTexture(this as any, this.target.texture);
+    this.out = passTexture(this as any, this.soft.texture); // (the picture's only link to these passes: without a read of it nothing is drawn)
     this.mat.name = 'WetReflections.Trace'; this.soft.texture.name = 'WetReflections.Smear'; this.softMat.name = 'WetReflections.Smear';
   }
   setSize(w: number, h: number) { for (const t of [this.target, this.soft]) t.setSize(Math.max(1, Math.round(w * this.scale)), Math.max(1, Math.round(h * this.scale))); }
@@ -163,22 +163,25 @@ export class WetReflectionNode extends Base {
         const sharp: any = sharpOf(m).mul(mix(float(1), float(0.4), smoothstep(0, 0.4, wetU.rain))).toVar();
         // wide taps read a coarser mip instead of dithering: small bright signs smear smoothly, with no pattern
         const foot: any = clamp(texture(this.target.texture, p).level(float(2.2)).a.sub(1).div(7), 0, 1).toVar();
-        const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), reach: any = float(1).sub(foot.mul(0.8)).mul(mix(mix(float(0.1), float(0.16), lampUniforms.on), mix(float(0.0015), float(0.035), graze), sharp)), side: any = dir.y.mul(dir.y).mul(0.8), lod: any = mix(side.mul(8).min(1).add(mix(float(2.1), float(2.6), lampUniforms.on)), graze.mul(1.8), sharp.sqrt()).sub(foot.mul(1.5)); // (looking down the taps spread sideways: coarser there, or a lamp is a heap of blobs)
+        const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), reach: any = float(1).sub(foot.mul(0.8)).mul(mix(mix(float(0.1), float(0.16), lampUniforms.on), mix(float(0.0015), float(0.012), graze) /* (0.035 drew a wall's windows as upright stripes in a puddle) */, sharp)), side: any = dir.y.mul(dir.y).mul(0.8), lod: any = mix(side.mul(8).min(1).add(mix(float(2.1), float(2.6), lampUniforms.on)), graze.mul(1.8), sharp.sqrt()).sub(foot.mul(1.5)); // (looking down the taps spread sideways: coarser there, or a lamp is a heap of blobs)
         // looking down the smear is round, along the street it is a thin vertical streak
         // on wet asphalt the mirror has no straight edge: the grain throws it sideways, further the nearer it lies, and each patch of film a little to its own side (standing water keeps it)
         const P2: any = this.camWorld.mul(vec4(P, 1)).xz, rag: any = float(1).sub(sharp).mul(float(1).sub(graze.mul(0.75))).toVar();
         const fray: any = (mx_noise_float as any)(vec3(P2.x.mul(1.7), P2.y.mul(1.7), 5.1)).mul(0.6).add((mx_noise_float as any)(vec3(P2.x.mul(9), P2.y.mul(9), 8.3)).mul(0.4)).mul(mix(float(0.046), float(0.024), lampUniforms.on)).mul(mix(float(1), float(0.4), smoothstep(0, 0.4, wetU.rain))) /* (under rain the film is whole: headlights broke into lumps) */.mul(rag).mul(float(1).sub(foot.mul(0.55))).toVar();
         const wide: any = max(clamp(side, 0.07, 0.9), rag.mul(mix(float(0.62), float(0.3), lampUniforms.on)));
         // never finer than the way from one tap to the next, or a headlight is a row of beads (at 1080 lines it was: vehicles)
+        const throwOut: any = mix(mix(float(0.75), float(0.3), smoothstep(0, 0.3, wetU.rain)), float(0.3), lampUniforms.on); // (by dry day wider: the sky's band began at a ruled upright line)
         const coarse: any = max(lod, reach.mul(this.rows).div(TAPS).max(1).log2().add(0.7)).toVar(), sum: any = vec4(0).toVar();
+        let weights = 0; for (let i = -TAPS; i <= TAPS; i++) weights += Math.exp(-2.2 * (i / TAPS) ** 2);
         for (let i = -TAPS; i <= TAPS; i++) {
           // (the smear runs further towards the viewer than away: these taps look up the street more than down)
           // (tap spacing ~ one texel of that mip, or a lamp breaks into blobs)
-          const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(reach.mul(wide).mul(0.3 * Math.sin(i * 2.4)), reach.mul(f - 0.3));
+          const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(reach.mul(wide).mul(throwOut).mul( Math.sin(i * 2.4)), reach.mul(f - 0.3));
           const tap: any = texture(this.target.texture, p.add(o).add(vec2(fray, 0))).level(coarse);
           sum.addAssign(tap.mul(g));
         }
-        const there: any = smoothstep(0, 0.05, sum.a);
+        // alpha: 1/8 where there is a mirror image at all, up to 1 at the foot of a thing (its weight, blurred along: read by itself it came in blocks)
+        const there: any = smoothstep(0, 0.05, sum.a).mul(clamp(sum.a.div(weights), 1, 8)).div(8);
         out.assign(vec4(sum.rgb.div(max(sum.a, 1e-3)).mul(there), there));
       });
       return out;
@@ -197,11 +200,10 @@ export class WetReflectionNode extends Base {
           // (rain keeps standing water moving: its mirror smears almost as wet asphalt's does, or a wall's windows are rows of white dots)
           const sharp: any = sharpOf(m).mul(mix(float(1), float(0.4), smoothstep(0, 0.4, wetU.rain))).toVar(), rough: any = mix(float(0.42), float(0.03), sharp);
           // (far standing water is never flat: its mirror softens and weakens towards the grazing angle)
-          const here: any = this.out.sample(p), foot: any = clamp(here.a.sub(1).div(7), 0, 1).toVar(); here.levelNode = float(2.2); /* (coarse, or the strengthened mirror under a bumper ends in a torn edge) */
-          const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), soft: any = texture(this.soft.texture, p).toVar();
-          const raw: any = soft.rgb.div(max(soft.a, 1e-3)).toVar(), L: any = dot(raw, vec3(0.2126, 0.7152, 0.0722));
+          const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), soft: any = this.out.sample(p).toVar();
+          const foot: any = clamp(soft.a.mul(8).sub(1).div(7), 0, 1).toVar(), raw: any = soft.rgb.div(max(soft.a, 1e-3)).toVar(), L: any = dot(raw, vec3(0.2126, 0.7152, 0.0722));
           // next to the film's smear a mirror of the sky round the sun is a white cut-out: its brightest part is held down
-          const refl: any = raw.mul(mix(float(1), float(1).div(L.mul(0.3).add(1)), sharp)), F: any = waterFresnel(dir.y.negate(), rough).mul(mix(coverOf(m), coverOf(m).sqrt(), graze)) /* (at a slant one looks over the stones' dry tops into the wet between them: far off even a damp road shines) */.mul(smoothstep(0, 0.25, soft.a)).mul(mix(float(1), float(0.55), sharp.mul(graze)))
+          const refl: any = raw.mul(mix(float(1), float(1).div(L.mul(0.3).add(1)), sharp)), F: any = waterFresnel(dir.y.negate(), rough).mul(mix(coverOf(m), coverOf(m).sqrt(), graze)) /* (at a slant one looks over the stones' dry tops into the wet between them: far off even a damp road shines) */.mul(smoothstep(0, 0.1, soft.a)).mul(mix(float(1), float(0.55), sharp.mul(graze)))
             // looked at from above, the grit stands out of a thin film and only specks of it mirror: the sky's band ends a few metres before the feet. Standing water keeps it
             .mul(mix(float(1).sub(smoothstep(0.1, 0.45, dir.y.negate()).mul(mix(float(0.7), float(0.35), lampUniforms.on))), float(1), sharp));
           c.assign(mix(c, refl, min(F.mul(float(1).add(foot.mul(4))), 0.85))); // (close to a thing the grain has no room to scatter its image: the film mirrors it nearly as water does)
