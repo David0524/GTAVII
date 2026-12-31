@@ -108,6 +108,8 @@ So: game days up to July 2, 1974 dark tower with its own windows, deck and red a
 
 ## Photographs (look only, none copied)
 
+**P4, P5, P8 and P9: for a person's eyes in a browser only, no scripts.** The robots.txt of architechgallery.com closes `/image`, that of iiif.digitalcommonwealth.org everything. This chat fetched them by script on December 31 before reading those rules: a mistake; the files are deleted, what they showed stands above. P2 and P3: the picture server answers its robots.txt with 403, so leave those to a person too.
+
 | | Shows best | Where |
 |---|---|---|
 | P1 | tower wall in sun, "1978", steel lines, open sashes, block patchwork; also whole tower from the north-west, and by night | [Park Service, photographs of form 82001192](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/82001192_photos), pages 1 to 4 |
@@ -119,6 +121,9 @@ So: game days up to July 2, 1974 dark tower with its own windows, deck and red a
 | P7 | corridor with escalator, marble close, "1978"; page 7: elevator hall, ribbed ceiling, lamp, door | Park Service, as P1, pages 5 and 7 |
 | P8 | mast close, "circa 1970" | [picture](https://architechgallery.com/image/essay/esb_mooring_mast_antennas1-300x300.jpg), as P4 |
 | P9 | crown, mast and antenna as an outline, 1965 slide (gone blue: no colors from it), no known restrictions | [Digital Commonwealth, Boston Public Library](https://www.digitalcommonwealth.org/search/commonwealth:z029rs149) |
+| P11 | west wall of the Fifth Avenue hall, May 1981: aluminum building with rays, map of the state, compass clock, round plate, letters EMPIRE STATE, a tall metal lamp stand and a flag beside it. Black and white | [LP-2001](https://s-media.nyc.gov/agencies/lpc/lp/2001.pdf), page 25 |
+| P12 | floor plans, ground and second floor, with halls and elevators; pages 26 and 27 | the same report |
+| P13 | tower and mast in sun, about 1981, black and white | [LP-2000](https://s-media.nyc.gov/agencies/lpc/lp/2000.pdf), last page |
 | P10 | base and shops from Fifth and W 33rd, color, 1980s | [tax photograph](https://80snyc.bdon.org/photos/1/00835/0041.jpg) |
 
 Reports: [LP-2000](https://s-media.nyc.gov/agencies/lpc/lp/2000.pdf), [LP-2001](https://s-media.nyc.gov/agencies/lpc/lp/2001.pdf), [NHL form](https://npgallery.nps.gov/NRHP/GetAsset/NHLS/82001192_text), [fact sheet](https://archive.org/details/ldpd_11290475_000), [windows of 1993](https://designandbuildwithmetal.com/featured-projects/empire-state-building-window-replacement), [NYC Data on the lights](https://www.baruch.cuny.edu/nycdata/uniquely_nyc/esb-lighting.htm), [CityPASS history](https://www.citypass.com/articles/new-york/empire-state-building-worlds-famous-office-building).
@@ -127,6 +132,6 @@ Reports: [LP-2000](https://s-media.nyc.gov/agencies/lpc/lp/2000.pdf), [LP-2001](
 
 1. A sharp color picture of the 1970s of wall or entrance: red of the frames, gold or plain letters, soot close by. Flickr's lists and three 1971 to early 1970s picture pages gave none.
 2. July 3, 1974 rests on one general source; no newspaper seen.
-3. Fifth Avenue hall itself in the 1970s: only words, the pictures of that time show the side corridors.
+3. Fifth Avenue hall itself in the 1970s: one picture of the west wall (P11), otherwise words; the others show the side corridors.
 4. Shops on the street in 1974, front by front.
-5. The Library of Congress was not asked: this chat had stopped using it earlier.
+5. A sharp close picture of the entrance from an open source. The Library of Congress has one of 1939 ([item 2019632902](https://www.loc.gov/item/2019632902/)), but shows only a thumbnail outside its rooms, for rights.
