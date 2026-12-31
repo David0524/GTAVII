@@ -19,6 +19,14 @@
 | house by day | 31 Dec | 3 (was 6) | join10, madison cfe203936; pair test: OLD clearly better | exteriors 1 |
 | trees | 31 Dec | 3 (was 14; another tree) | join10; pair test: no difference | vegetation |
 | scale check: the wet road of join9 again | 31 Dec | 14 (was 18) | the very same crop | |
+| road, dry | 31 Dec | 42 (35 to 45) | streets' own picture, 62455bb7c, not a joined copy; pair against join9: new better, 3 of 3 | streets |
+| road, wet | 31 Dec | 40 (38 to 45) | streets' own picture, 62455bb7c; pair against join9: new better, 3 of 3 (one: tiny) | streets, weather |
+| car (cab, 13:00) | 31 Dec | 4 (4 to 5) | vehicles' own board, 0136baade; a placed cab without contact patch, so judged unfairly; pair: no difference, 3 of 3 | vehicles |
+| shop front (Fifth, door) | 31 Dec | 5 (5 to 6) | join10 | exteriors 1 |
+| people | 31 Dec | 4 (3 to 4) | join10, crowd of 03:44 UTC | crowd, characters |
+| street at sunset, W 34th | 31 Dec | 9 (8 to 12) | join10 | weather, streets, baked light |
+| canopy, Mercy's | 31 Dec | pair only | join10, exteriors-herald of 03:44 UTC, against join9: new better, 2 of 3 | exteriors 2 |
+| ANCHOR: wet road of join9 | 31 Dec | 25 (22 to 30) | the very same crop; before: 18, 14 | |
 
 How to read it: the same old crop got 18 from one helper and 14 from the next, so numbers this low say only "seen through"; a few points up or down mean nothing. Whether a piece got
 better is told by the PAIR test since test 5: old and new crop side by side, order drawn by lot, a new helper who isn't told which is new.
@@ -117,3 +125,45 @@ crops in pairs without knowing which was new (`pairs/t5_*.jpg`).
 | house by day | 3 | OLD, clear (I agree). New: panes in the arched row and the dormers milky gray, like flat panels; brick busier. Old had depth, but its dark panes were like holes | windows without depth or shadow around them, identical frames, invented shop names |
 | tree | 3 | no difference | leaves as flat cut-outs in clumps, no light through them, no stems |
 | street and sidewalk, lower half | not scored | no difference to tiny. In disfavor of the new: hard-edged dark slabs, plain nearest cab | cars: plastic paint, opaque glass |
+
+## Test 6: three helpers each, an anchor in every round (31 December, 08:45 UTC)
+
+New rules (oversight): three new helpers a round, each with the pictures in another order drawn by lot (`tools/look/panel.py`); the number is the middle one of three, the spread beside it; a pair is won with two of three;
+the same old crop (wet road, join9) goes along every time as an anchor; every helper names the FIRST thing that gave a picture away. One helper wrote the numbers down only after seeing the pairs, so its numbers for
+the cab and both roads weren't fully blind; they lie within the others'. The anchor got 25 this time (18 and 14 before): these three were milder, so take about ten points off before comparing with tests 3 and 5.
+Photographs: 96 to 99. New among them: Library of Congress 2018701073, -119, -076 and other cuts of -086 and 2018700030; used before: 11b, 06a. No night photographs.
+
+| single thing | helper 1, 2, 3 | first giveaway (how many of three) |
+| --- | --- | --- |
+| road, dry | 45, 42, 35 | the manhole cover lies on the road like a sticker: no rim, dirt, broken asphalt round it (3) |
+| road, wet | 40, 38, 45 | even speckle without a direction of light (2); flat smooth patches without stones (1). Very dark |
+| cab | 5, 4, 4 | floats: soft shadow apart from the tires (3) |
+| shop door | 6, 5, 5 | frame of plain boxes, posts stick up past the crossbar (3) |
+| person | 3, 4, 4 | molded clothes without folds, mitten hands (3) |
+| sunset street | 8, 9, 12 | the sun's glow lies on the road as a smooth orange cone, no sparkle on stones and cracks (3) |
+| anchor | 25, 22, 30 | smeared blotches, no stones (3) |
+
+| pair, old against new | votes for the new | why | worse in the new |
+| --- | --- | --- | --- |
+| road, dry | 3 of 3 (large, large, clear) | stones to be seen, believable soft shadow edge. The new cut has a shadow and the old hasn't, which helped | grain coarse and even like gravel; cracks and repairs lie on it flat, without stones; less history |
+| road, wet | 3 of 3 (clear, clear, tiny) | reads as asphalt, not as stains | much too dark, nearly colorless |
+| cab, 13:00 | 0 of 3, no difference | nobody saw the new paint | |
+| canopy | 2 of 3 (clear); one for the old (clear) | sheets, ribs, lamp rings give scale | jagged brown stains round the lamps, ghost lamps, ribs through lamps; the tower behind has lost its windows |
+| 20:45, whole picture, join9 against join10 | 0 of 3: two for the old (tiny), one no difference | mostly other traffic | two headlight pools as separate ovals before the cars |
+
+### What gives us away, counted over tests 1 to 6 (nine helpers)
+
+Counted by test, since the early ones have one helper and the last three. A test counts once for a reason, however often it was named.
+
+| | reason | tests | whose |
+| --- | --- | --- | --- |
+| 1 | People: molded clothes without folds, mitten or waxy hands, stiff, alike | 1, 2, 3, 4, 6 | crowd, characters |
+| 2 | Glass with nothing believable in or behind it; lit windows as flat cards; windows without depth | 1, 2, 3, 4, 5, 6 | exteriors, interiors |
+| 3 | Things don't sit on the ground: shadow missing or apart from cars, people, bags | 1, 2, 3, 4, 6 | baked light, vehicles, crowd |
+| 4 | Large walls and grounds in one even tone, no stains, repairs, history | 1, 2, 3, 4, 5, 6 | exteriors, streets |
+| 5 | Cars: paint and glass mirror nothing, flat panels, toy shapes | 1, 2, 3, 4, 5, 6 | vehicles |
+| 6 | Road marks drawn on: cracks, covers, patches, stains without depth, rim or stones | 1, 3, 5, 6 | streets |
+| 7 | Light sources don't light what is next to them: shop light on the sidewalk, neon on its wall, lamps | 2, 3, 4, 5, 6 | baked light, own engine, exteriors |
+| 8 | Leaves as flat cut-outs in clumps, no light through them | 2, 3, 5 | vegetation |
+| 9 | Plain building parts: door frames and lamps of simple boxes and few-sided shapes, no joints | 3, 4, 6 | exteriors |
+| 10 | Low sun: a smooth glow, no long shadows toward us, no rims of light | 2, 4, 6 | weather, streets, baked light |
