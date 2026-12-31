@@ -14,6 +14,8 @@
 | HDR look without baked light is free on Low | small but not free: about +3% standing, +4.6% walking on c96fa64fc |
 | High crashes while walking | the test machine's memory with two pages, not the game |
 | **Baked light on High 2.5 ms main thread, +10 to 11% frame** | **OPEN**: not checked whether it was still blending in, which costs extra; to be measured again on KIT |
+| Vehicles fc837f1c5 against KIT on High, six visits a side (12-31): -0.3% frame, -1.3% main | **void**, never sent as a result: the KIT session had no interiors at all, the other had them; to be run again |
+| KIT and c96fa64fc, every High and Low figure up to 12-30 | **UNCONFIRMED** on one point: nobody checked that the rooms had loaded in each session. From 12-31 the timer checks it and starts a session without rooms afresh |
 | Own engine's lamps, main thread about +5 ms | **OPEN**: repeats differ too much; needs both states in one page |
 
 ## Own engine, step 1: street lamps with shadows (12-30), 6e3f6b37c, ?lamps=old against ?lamps=new
