@@ -15,6 +15,7 @@
 | whole pictures | 31 Dec | 5 of 5 found at once | rain, McAlpin (nearest), W 34th, park, W 23rd | all |
 | whole pictures | 31 Dec | 3 of 3 found at once | 20:45 nearer (97 % sure), sunset under the canopy (99), church at W 29th by day (97, "the strongest of the three") | all |
 
+Photographs are only looked at. None is kept in this repository: links, authors and licenses stand in `refs.json` (oversight, 31 December).
 A new line for every new test, the old ones stay. Now and then one of our older pictures goes along, to see that the scale stays the same.
 Priorities (oversight, 31 December): 1 near road, 2 people, 3 mirrored surroundings with the house by day.
 
@@ -26,12 +27,12 @@ win; the grain of a material counts. Every test is written down here, lost ones 
 ## Test 1: after rain, 18:10
 
 After rain, 18:10 (`shots/look/candidates/after_rain_1810_join9.jpg`), the picture I held for the nearest to a first pass, was mixed among seven modern photographs
-of streets (`blind_test_1.jpg`, number 5 is ours; the photographs are in `refs.json`: 11b, 12a, 01a, 03a, 10a, 02a, 08a), all cut to 1280x720. A helper who knew nothing about it was asked
+of streets (the photographs are named in `refs.json` with link, author and license: 11b, 12a, 01a, 03a, 10a, 02a, 08a), all cut to 1280x720. A helper who knew nothing about it was asked
 which are computer-made. Answer: ours, at once, 99 % sure; the photographs 97 to 99 % right. So: NO pass, and not near one.
 
 What gave it away, in the helper's order, and whose it is:
 
-1. The near road, the lower 40 % of the picture: cloudy blotches, no asphalt grain, no stone chips, no manhole covers, no litter (streets, weather). `near_road.jpg`: ours above, a photograph below.
+1. The near road, the lower 40 % of the picture: cloudy blotches, no asphalt grain, no stone chips, no manhole covers, no litter (streets, weather). `near_road.jpg`: ours; compare photograph 05a.
 2. People: stiff, plain single-colored clothes, almost no folds, helmet hair, few bags (crowd).
 3. Water: patches don't follow the road's shape; no water in ruts and along the curb; no sharp mirror in puddles, no dull drier asphalt between (weather).
 4. The white van: plain panels, no seams, dirt, trim (vehicles).

@@ -169,6 +169,8 @@ and feet. **Cause:** one noise threshold for every object (`src/world/exteriors/
 
 ![five worst](worst_five.jpg)
 
+(The column of photographs was taken out on 31 December; they are named in `refs.json`: 08a, 01a, 06b, 01a, 13a.)
+
 Ranked by how often they are in view and how fast they are spotted. With the light right, these are what is left. On the right of each row: a real photograph of the same kind of thing, not the same corner.
 
 1. **People up close** (face_sun, ground_close, pair, face_shade). Blouse and trousers are one shell with a line for the belt; no fold at elbow, waist or knee, no seam, no hem. Hair lies on in torn patches, a beard is a slab. *Owner: characters and crowd (clothes), hair (their new hair for the leads, on passers-by). First step: three garments with real folds and thickness at collar, cuff and hem, worn by most people, before any new variety. Cost: fold detail in the normal map is free; more hair is not.*
