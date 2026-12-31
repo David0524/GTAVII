@@ -14,3 +14,18 @@ export function waitForFloor(w: FloorWait, dt: number, floorThere: boolean): 'th
 export const landWaitS = (landY: number, streetY: number) => Math.abs(landY - streetY) > 1.5 ? FLOOR_WAIT_S : 4;
 /** one picture's share of that wait */
 export const waitStep = (dt: number) => Math.min(dt, 0.1);
+/**
+ * The floor is solid before the room is drawn: its programs are linked a few a picture, and until then its meshes are left out (M32: Continue in Penn
+ * Station began the fight between signs that hung in gray air). He is let go when two pictures with the room in them had nothing left to link, after
+ * at most ROOM_SIGHT_S (the street outside may go on linking for ever).
+ */
+export const ROOM_SIGHT_S = 8;
+export class RoomSight {
+  private from = -1; private t = 0;
+  reset() { this.from = -1; this.t = 0; }
+  drawn(dt: number, pictures: number, pending: number): boolean {
+    if (this.from < 0) this.from = pictures;
+    this.t += waitStep(dt);
+    return (pictures > this.from + 1 && pending === 0) || this.t > ROOM_SIGHT_S;
+  }
+}
