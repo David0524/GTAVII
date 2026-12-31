@@ -91,6 +91,7 @@ import { createAudio } from './engine/AudioGlue';
 import { createInteriors, useLightBlocks, type Interiors } from './interiors';
 import { useCompressedRooms } from './interiors/runtime/roomTextures';
 import { Driving, parkedId } from './engine/Driving';
+import { lotCars } from './vehicles/lotCars';
 import { VendorCarts, CART_REACH, type VendorSim } from './engine/vendorCarts';
 import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
@@ -2573,6 +2574,7 @@ async function main() {
           const x = c.x + (c.kerbX ?? 0) * d, z = c.z + (c.kerbZ ?? 0) * d;
           return { id: parkedId(c.x, c.z), vclass: c.vclass as string, variant: c.variant, x, y: heightAt(x, z), z, yaw: c.yaw, lights: 0 };
         });
+        guard.run('lot cars', () => { for (const c of lotCars(f.x, f.z, R, worldClock.minutes)) parkedList.push({ ...c, id: parkedId(c.x, c.z), y: heightAt(c.x, c.z), lights: 0 }); });
       }
       guard.run('parked', () => parked!.setInstances((driving?.takenParked.size ? parkedList.filter((c) => !driving!.takenParked.has(c.id)) : parkedList) as never, camera.position));
     }
