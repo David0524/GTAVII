@@ -12,7 +12,7 @@ const server = spawn('npx', ['vite', '--port', String(port), '--strictPort', '--
 const kill = () => { try { process.kill(-server.pid!, 'SIGKILL'); } catch { /* gone */ } }; process.on('exit', kill);
 await new Promise<void>((res, rej) => { const t = setTimeout(() => rej(new Error('vite did not start')), 60000); server.stdout!.on('data', (d) => { if (/Local:|ready in/i.test(String(d))) { clearTimeout(t); res(); } }); });
 // --webgpu <tools/perf/wgpuProbe.js of claude/perf-74>: the game on WebGPU (SwiftShader); its canvas is a texture here, read back for the pictures
-const args_ = (k: string) => process.argv.includes(`--${k}`), GPU = arg('webgpu', '');
+const GPU = arg('webgpu', '');
 const browser = await chromium.launch({ args: GPU ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: +arg('w', '1000'), height: +arg('h', '1000') }, deviceScaleFactor: 1 }); page.setDefaultTimeout(900000); page.on('pageerror', (e) => console.log('[pageerror]', e.message));
 await page.addInitScript('globalThis.__name = (f) => f'); // (tsx names functions through it)

@@ -31,7 +31,8 @@ const BRICK_MEAN: V3 = [0.37, 0.2146, 0.1344];
 const REDS: V3[] = [[0.23, 0.115, 0.078], [0.19, 0.125, 0.1], [0.27, 0.19, 0.135], [0.2, 0.165, 0.14], [0.29, 0.175, 0.105]];
 export const brickTint = (i: number): V3 => on(BRICK_MEAN, REDS[i % REDS.length]);
 const BUFFS: V3[] = [[0.63, 0.61, 0.5], [0.52, 0.46, 0.36], [0.72, 0.69, 0.57], [0.56, 0.54, 0.5]];
-const ENAMEL: V3[] = [[1, 1, 1], [0.7, 0.6, 0.62], [1.25, 0.95, 0.55], [0.8, 0.95, 1.35], [1.5, 0.7, 0.55]];
+/** shop enamel ten and more years on the street, chalked toward gray: green, near-black, olive drab, slate blue, brown (as multiples of the set's green 0.075 0.118 0.088) */
+const ENAMEL: V3[] = [[1.1, 0.88, 0.98], [0.72, 0.52, 0.64], [1.3, 0.88, 0.82], [1.08, 0.82, 1.22], [1.5, 0.76, 0.76]];
 
 /** `prev`: the manner and brick of the house before it in the street, which this one never repeats */
 export function setbackSpecs(d: SetbackData, front: RowFront | undefined, style: SetbackStyle = {}, prev?: { manner: number; brick: number }): { specs: BuildingSpec[]; manner: number; brick: number } {
@@ -55,7 +56,7 @@ export function setbackSpecs(d: SetbackData, front: RowFront | undefined, style:
   const own = d.roofs.map((q) => q[0]), footOf = (y: number) => (own.some((h) => Math.abs(h - y) < 0.1) ? n(y) : Math.max(0, Math.floor((y - shopH) / sto)));
   const ring: P2[] = []; for (let i = 0; i < d.ring.length; i += 2) ring.push([d.ring[i], d.ring[i + 1]]);
   const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), bbox: BuildingSpec['bbox'] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-  const common = { name: `${front?.address || 'setback loft'} (setback)`, address: front?.address ?? '', gameId: d.id, bbox, collapse: 'faces' as const, seat: ring, tint, heads: 'lintel' as const, phase: d.id % 6 };
+  const common = { name: `${front?.address || 'setback loft'} (setback)`, address: front?.address ?? '', gameId: d.id, bbox, collapse: 'faces' as const, seat: ring, tint, heads: 'lintel' as const, phase: d.id % 6, sashTo: 8 };
 
   const floor = (k: number, last: number, w: number): FloorSpec => { // storey k (1 is the first over the shops) of a wall whose top storey is `last`
     const stone = k <= base, top = last > base + 5 && k > last - (manner === 0 ? 2 : 1), belt = k === base || (last > base + 5 && k === last - (manner === 0 ? 2 : 1));

@@ -9,7 +9,7 @@ import { gustAt } from '../../world/gusts';
 import { SHADOW_ONLY_LAYER } from '../../render/warmup';
 export { loadHairAtlas, setHairAtlasBase, setHairHashed } from './material';
 
-export interface HairSheet { style: StyleId; color: string; /** share of grey strands, 0..1 */ grey?: number; greyColor?: string; /** more grey at the temples, 0..1 */ temples?: number; front?: number; shine?: number }
+export interface HairSheet { style: StyleId; color: string; /** share of grey strands, 0..1 */ grey?: number; greyColor?: string; /** more grey at the temples, 0..1 */ temples?: number; front?: number; /** the whole line this much lower, mm: a borrowed head whose own short hair is modelled on */ low?: number; /** the scalp's tone stands this much higher, mm: over a borrowed head's own modelled hair */ up?: number; shine?: number }
 /** the written cast, from their sheets; ?oldhair draws the hair as it was. (Wurtz (crew), Teague, Poole and Vane (side) wait for heads of their own: the borrowed ones have dark hair painted on the skin) */
 const CAST: Record<string, HairSheet> = {
   'char.mi_sook_baek': { style: 'perm', color: '#211713', grey: 0.03 },
@@ -17,7 +17,7 @@ const CAST: Record<string, HairSheet> = {
   'char.delroy_tate': { style: 'cropman', color: '#1c1612', grey: 0.04, temples: 0.3, greyColor: '#8f8a84' },
   // ---- men
   'char.howard_lisle': { style: 'side', color: '#6e6c6a', grey: 0.8, greyColor: '#c9c7c4' },
-  'char.vic_prentiss': { style: 'pomp', color: '#2e2420', grey: 0.03 },
+  'char.vic_prentiss': { style: 'pomp', color: '#2e2420' },
   'char.jimmy_brannock': { style: 'collar', color: '#4a3323', grey: 0 },
   'char.jung_ho_baek': { style: 'side', color: '#141212', grey: 0.02 },
   'char.ray_bauer': { style: 'pomp', color: '#121111', grey: 0.02, temples: 0.25, shine: 0.55 },
@@ -25,9 +25,10 @@ const CAST: Record<string, HairSheet> = {
   'char.luis_navarro': { style: 'side', color: '#1c1614', grey: 0 },
   'char.yiannis_doukas': { style: 'curls', color: '#241d1a', grey: 0.22, greyColor: '#8f8a84' },
   'char.dwayne_little': { style: 'afro', color: '#1a120e' },
-  'char.rizo_147': { style: 'cropman', color: '#1b1411' },
+  'char.rizo_147': { style: 'cropman', color: '#1b1411', low: 13 },
   'char.gus_wilkie': { style: 'crew', color: '#4a4540', grey: 0.7, greyColor: '#a5a19b' },
   'char.otto_krause': { style: 'crew', color: '#8a8680', grey: 0.92, greyColor: '#e6e2da' },
+  'char.ignatz_hallisey': { style: 'crew', color: '#8a8680', grey: 0.94, greyColor: '#eeeae2' },
   'char.walter_hollis': { style: 'crew', color: '#8a8680', grey: 0.92, greyColor: '#ece8e0' },
   'char.janos_tibor': { style: 'crew', color: '#4a4643', grey: 0.7, greyColor: '#a19c96' },
   'char.ezekiel_barber': { style: 'cropman', color: '#8a8680', grey: 0.9, greyColor: '#e4e0d8' },
@@ -35,19 +36,19 @@ const CAST: Record<string, HairSheet> = {
   'char.manny_soto': { style: 'back', color: '#221b1a', grey: 0.08, temples: 0.4, greyColor: '#8f8a84', shine: 0.55 },
   'char.pat_kearney': { style: 'back', color: '#2c2926', grey: 0.62, greyColor: '#a09b95', front: 6 },
   'char.stavros_kallis': { style: 'back', color: '#77736d', grey: 0.85, greyColor: '#d0ccc4' },
-  'char.gordon_whitlock': { style: 'side', color: '#7a6748', grey: 0.5, greyColor: '#b5ad9c' },
+  'char.gordon_whitlock': { style: 'side', color: '#75624a', grey: 0.5, greyColor: '#a9a08e' },
   'char.harold_cho': { style: 'side', color: '#1a1614', grey: 0.02 },
   'char.walter_feeney': { style: 'side', color: '#4a4643', grey: 0.72, greyColor: '#a9a49e' },
   'char.pier17_detective': { style: 'side', color: '#2b231e', grey: 0 },
   'char.marty_fence': { style: 'side', color: '#30261f', grey: 0.25, greyColor: '#8f8a84', front: 7 },
-  'char.ricky_vail': { style: 'collar', color: '#8a7048', grey: 0, shine: 0.4 },
+  'char.ricky_vail': { style: 'collar', color: '#8f7850', grey: 0, shine: 0.4 },
   'char.sam_feld': { style: 'combover', color: '#5a5650', grey: 0.7, greyColor: '#aaa59e' },
   'char.lou_ferraro': { style: 'combover', color: '#55514b', grey: 0.72, greyColor: '#a5a099' },
   'char.augie_lomax': { style: 'fringe', color: '#5a5652', grey: 0.7, greyColor: '#a29e98' },
   'char.augustus_kitt': { style: 'fringe', color: '#4e4a46', grey: 0.68, greyColor: '#9d9892' },
   // ---- women
   'char.ruth_calloway': { style: 'chignon', color: '#1a1412', shine: 0.42 },
-  'char.tina_mercado': { style: 'tail', color: '#3a2418' },
+  'char.tina_mercado': { style: 'tail', color: '#3a2418', up: 1.8 },
   'char.claudette_bijou': { style: 'cornrows', color: '#1a120e' },
   'char.rita_haines': { style: 'wig', color: '#120e0c', grey: 0 },
   'char.eleni_varelas': { style: 'chignon', color: '#2b2421', grey: 0.1, greyColor: '#8f8a84' },
@@ -57,9 +58,9 @@ const CAST: Record<string, HairSheet> = {
   'char.carmen_arce': { style: 'set', color: '#55504b', grey: 0.78, greyColor: '#b3aea8' },
   'char.albertine_cho': { style: 'set', color: '#55524e', grey: 0.78, greyColor: '#b5b1ac' },
   'char.marjorie_kell': { style: 'set', color: '#543824', grey: 0.03 },
-  'char.nora_finch': { style: 'shag', color: '#8a4a28' },
+  'char.nora_finch': { style: 'shag', color: '#80573f' },
   'char.mei_lin_chow': { style: 'bob', color: '#141010', grey: 0.02 },
-  'char.myrna_pelletier': { style: 'bouffant', color: '#d8cba4' },
+  'char.myrna_pelletier': { style: 'bouffant', color: '#ddd0b8' },
   // (measured on a portrait: iron grey is a fifth as bright as the skin beside it, its dark hairs a twentieth, its light ones over half)
   'char.nick_varelas': { style: 'barber', color: '#26221f', grey: 0.44, temples: 0.42, greyColor: '#98938d' },
   // the lead's: an early-seventies cut, thick and dark with a wave, parted on his left, the tops of the ears covered
@@ -129,7 +130,9 @@ function mesh2(m: THREE.SkinnedMesh, o: HairOpts): THREE.SkinnedMesh {
 /** builds in slices (slice.ts): the caller drives it a few ms a frame. One of the meshes shows at a time (`view`, before each draw) */
 export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts): Generator<void, { meshes: THREE.SkinnedMesh[]; view: (renderer: unknown, camera: THREE.Camera) => void }> {
   wantHairAtlas(); const sc = new Scalp(); yield* sc.measure(head); yield;
-  const st = STYLES[sheet.style](); if (sheet.front) st.front = (st.front ?? 0) + sheet.front;
+  const st = STYLES[sheet.style](); if (sheet.front) st.front = (st.front ?? 0) + sheet.front; // white coils on brown skin: the scalp shows between them, a full pale tone was a painted cap
+  if (st.coil > 0.8 && (sheet.grey ?? 0) > 0.5) { const c = st.cap; st.cap = (q) => c(q) * 0.5; st.tone = [3, 30]; }
+  if (sheet.up) st.capH = (st.capH ?? 0.9) + sheet.up; if (sheet.low) st.line = st.line.map(([a, h]) => [a, h - sheet.low!]);
   const look: HairLook = { color: lin(sheet.color), greyColor: lin(sheet.greyColor ?? '#b4b0aa'), look: new THREE.Vector4(sheet.grey ?? 0, sheet.shine ?? st.shine, st.coil, sheet.temples ?? 0), sway: new THREE.Vector3(), turn: new THREE.Vector3(), pivot: new THREE.Vector3() };
   const only = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hairlod') : null, meshes: THREE.SkinnedMesh[] = [];
   for (const detail of o.lite ? DETAIL.slice(1) : low ? DETAIL_LOW : o.ped ? DETAIL_PED : DETAIL) { const g: Groom = yield* groomSteps(sc, st, { seed: o.seed, detail }); yield; const m = mesh(g, sc, look, o); m.visible = !meshes.length; m.name += meshes.length || ''; meshes.push(m); yield; }

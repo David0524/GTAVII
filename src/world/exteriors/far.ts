@@ -11,6 +11,7 @@ import { buildHeroBuilding, frameFor, lotWall, shopEdges, type BuildingSpec, typ
 import { Kit, type Arrays, type MatKey } from './kit';
 import { EXT_MATS } from './materials';
 import { MEAN } from './heroMerge';
+import { gothicCrown } from './newYorkLife';
 import { campanileTop, earclip, loggiaAndClock, massWalls } from './mass';
 
 type V3 = [number, number, number];
@@ -33,6 +34,7 @@ export function buildFar(spec: BuildingSpec, oy0: number): Partial<Record<MatKey
   if (spec.lot) return {}; // (the fire site is low walls and weeds: its own LOD2 is as light)
   if (spec.mass) {
     for (const m of spec.mass.masses) {
+      if (m.kind === 'gothicCrown') { k.f = { ox: 0, oy, oz: 0, tx: 1, tz: 0, nx: 0, nz: 1 }; gothicCrown(k, m.ring, Math.max(...spec.mass.masses.filter((q) => q !== m).map((q) => q.h)), m.h, 2); continue; }
       const st = m.storey ?? spec.mass.storey, bay = m.bay ?? spec.mass.bay, c: V3 = m.kind === 'curtain' ? [0.05, 0.042, 0.035] : tone(spec.mass.wall ?? 'limestone_smooth', spec.tint);
       for (const w of massWalls(spec.mass.masses, m)) { const { fr, L } = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy); k.f = fr; face++; const mg = Math.min(1.1, L * 0.08); quad(c, L, w.from < 1 ? -3 : w.from - 0.3, m.h + 0.5, 0, Math.round((L - 2 * mg) / bay), mg, (w.from < 1 ? -3 : w.from - 0.3) / st + 400, (m.h + 0.5) / st + 400);
         if (m.kind === 'campanile' && L > 15) { k.resetState(); loggiaAndClock(k, L, m.h, 2); } }
@@ -56,7 +58,7 @@ export function buildFar(spec: BuildingSpec, oy0: number): Partial<Record<MatKey
   if (spec.roof) flat([...spec.roof], oy + yc, [0.06, 0.06, 0.058]);
   // lot-line walls: bare brick, and the painted signs people steer by
   const signs = new Kit();
-  (spec.lots ?? []).forEach((w, n) => { const { fr, L } = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy); k.f = fr; const y0 = w.from > 0 ? w.from - 0.6 : -0.5; if (L < 0.05) return; blank(); k.col = w.fill ? c : lotTone(spec); k.wall(F, 0, L, y0, spec.roofH, 0.05); k.uvMap = null; if (!w.fill) { signs.f = fr; lotWall(signs, spec, w, n); } });
+  (spec.lots ?? []).forEach((w, n) => { const { fr, L } = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy); k.f = fr; const y0 = w.from > 0 ? w.from - 0.6 : -0.5; if (L < 0.05) return; blank(); k.col = w.fill ? c : lotTone(spec); k.wall(F, 0, L, y0, w.to ?? spec.roofH, 0.05); k.uvMap = null; if (!w.fill) { signs.f = fr; lotWall(signs, spec, w, n); } });
   const out = k.finish(), ads = signs.finish().ghostad; if (ads) out.ghostad = ads;
   return out;
 }
