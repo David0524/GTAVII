@@ -73,3 +73,20 @@ Loading's branch on engine 9.4.8, without KIT, so not to be compared with the ta
 | after, a42d8f340 | 26, 33 | 562, 657 ms | 274, 288 | 5, 5 |
 
 A quarter fewer first-time builds and 30% less time in them. No change in the frames over 100 ms: at most one first-time build a run fell in such a frame, before or after. The rest is again repeats, 7 to 11 times as many as first ones.
+
+## Characters' shared materials: fdd1d2473, measured (12-31)
+
+The same nine stretches, WebGL2, High, preparation on, interiors up, two runs each. Characters' branch is not built on KIT, so other things differ too; the repeats by material are the direct evidence.
+
+| rounds 2 and 3, streets already seen | KIT ec4861d42 | Characters fdd1d2473 |
+|---|---|---|
+| frames over 100 ms | 71, 44 | **20, 10** |
+| shader builds that repeat an earlier source | 288, 289 | 53, 68 |
+| of these, near pedestrians | 258, 258 | 46, 60 |
+| all builds, ms | 9015, 7329 | 710, 714 |
+
+Hair and head skin no longer repeat at all. The estimate was that about three quarters of these stalls would go; about three quarters went (115 to 30). In round 1 the stalls were 53 and 44, against 75 and 50.
+
+Still repeated: the **eyelashes** (`crowd/character:ped:#/lashes`, all 46 and 60 of the pedestrians' repeats, about 8 ms each) and the **bus cabin** (`bus-cabin`, 6 and 8, about 30 ms each).
+What the 30 stalls left are made of: garbage collection, shop window cards (`stepCards`) and cars taken up to full detail (`promote`, `createStaticCar`); at most one a run holds a large build.
+With this in, `keepShaders` has little left to save: leave it at 96.

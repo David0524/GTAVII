@@ -40,3 +40,20 @@ In the page after the fronts: vehicles' arrays about 185 MB, people's about 100 
 
 **Item 1 is done by engine** (12-31): `docs/patches/front_memory_nextkit.patch`, bcdedf20c on the engine branch, for the next KIT step. Engine's own measurement with `memwalk.ts` (High, one round), arrays in the page
 before and after: start 1501 / 1170, far end 1438 / 1084, home 1359 / 1037 MB, so 322 MB less at home. Not repeated by me. Each building's own arrays stay; the next merge is made from them.
+
+## Four rounds (12-31)
+
+The same walk four times over: 6.7 km, 50 minutes, KIT ec4861d42, interiors up, no page errors. MB at home, after garbage collection:
+
+| | start | home 1 | home 2 | home 3 | home 4 |
+|---|---|---|---|---|---|
+| page + drawing process | 6462 | 7565 | 7811 | 7901 | 8083 |
+| page | 2839 | 3156 | 3191 | 3225 | 3365 |
+| drawing process | 3623 | 4409 | 4620 | 4676 | 4718 |
+| JS heap | 164 | 207 | 230 | 240 | 260 |
+| arrays in the page | 1351 | 1462 | 1451 | 1444 | 1495 |
+| GL textures, count | 229 | 315 | 349 | 362 | 354 |
+
+- **Textures and the drawing process level off**: +211, +56, +42 MB a round; no more textures after round 3.
+- **The JS heap does not**: +23, +10, +20 MB a round of 1.7 km, about 1 MB for every 100 m walked. Small, but no end to it is in sight. What holds it is not known yet.
+- In all about 0.5 GB more after three further rounds. Not a danger in an hour of play here; a session of several hours would need a look.

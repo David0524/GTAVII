@@ -56,3 +56,14 @@ Then each half of the wet surfaces by itself (scratch switches in the shader, sa
 Software makes texture samples dearer than a graphics card does, so the share on real hardware is likely smaller. Not measured at night, where rain showed no cost.
 
 Request to weather: the smear at half size (or far fewer samples), full size only for the last blend. Target: at most 4% of the frame at this camera, pictures as good by day and night.
+
+## The smear at half size: weather's 7bf2b9e56 (12-31)
+
+Same camera, rain=0.7, wetness=1, High, 16 frames a side, three rounds, interiors up on all sides.
+
+| | frame | day | night |
+|---|---|---|---|
+| what the smear still costs (7bf2b9e56 with and without it) | 3.6% (1.1 to 8.3) | 2.4% (-0.4 to 12.9) | 3.9% (0.2 to 8.8) |
+| 7bf2b9e56 against c0366acf5, the commit before | -4.0% (-6.4 to -1.3) | -4.3% (-11.0 to -0.3) | -3.7% (-7.6 to -1.2) |
+
+**Target of 4% met** (it was 10.8% by day), though the range is wide.
