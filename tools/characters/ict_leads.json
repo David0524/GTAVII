@@ -84,8 +84,8 @@
   },
   "flush": 0.25,
   "moles": 9,
-  "lipFull": 1.15,
-  "lip": "#5e2826",
+  "lipFull": 0.92,
+  "lip": "#4c201e",
   "skin": [
    "Female_Adult_06",
    "Female_Party_02",
@@ -96,7 +96,8 @@
   "neckCut": 0.137,
   "browHair": 1,
   "pores": 3.4,
-  "relief": 1.25
+  "relief": 1.25,
+  "lipLine": 0.34
  },
  "teddy_ict_a": {
   "c": [

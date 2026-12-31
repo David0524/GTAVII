@@ -174,7 +174,7 @@ lipC *= (1 + 0.12 * (fbm(p + 1.7, 900, 2) - 0.5))[:, None]
 if SK_: # the upper lip darker (it faces down), the colour uneven along both, the lower one's middle paler
     lipC *= (1 - (.10 + .10 * (1 - fair)) * lipU + .06 * blob(u, v, .5, .43, .05, .02) + .22 * (fbm(p + 13, 190, 2) - .5))[:, None]
 # a drier, lighter rim and fine upright lines
-lipC *= (1 - 0.10 * np.clip(np.sin(2 * np.pi * (u - 0.5) / 0.0026 + 3 * vnoise(p * 600)), 0, 1) * (0.4 + 0.6 * vnoise(p * 300)))[:, None]
+lipC *= (1 - float(job.get('lipLine', .10)) * np.clip(np.sin(2 * np.pi * (u - 0.5) / 0.0026 + 3 * vnoise(p * 600)), 0, 1) * (0.4 + 0.6 * vnoise(p * 300)))[:, None]
 # blood under the skin: cheeks, nose, chin, ears, round the eyes; broken up, uneven from side to side; less seen on deep skin
 fl = float(job.get('flush', 0.35)); sideK = 1 + 0.25 * (fbm(p * np.array([1, 0, 0]) + rng_seed, 6, 1) - 0.5)
 bloodM = np.clip(0.9 * np.maximum(blob(u, v, 0.31, 0.6, 0.09, 0.075), blob(u, v, 0.69, 0.6, 0.09, 0.075)) + 0.62 * blob(u, v, 0.5, 0.6, 0.062, 0.062) + 0.45 * blob(u, v, 0.5, 0.3, 0.07, 0.04) + (1.0 if SK_ else 0.55) * ss(0.15, 0.06, np.minimum(u, 1 - u)) * ss(0.42, 0.5, v) * ss(0.73, 0.65, v) + (0.5 * noseM if SK_ else 0) + 0.3 * eyeM, 0, 1.4)
