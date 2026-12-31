@@ -22,6 +22,7 @@ import { setMhHairLoader, NPC_MH_HAIR } from './build/hairMap';
 import { setShadowWarmHook, shadowWarm } from './render/shadowWarm';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
+import { smoothPixel } from './render/perObject';
 import { hairSheet, loadHairAtlas, setHairAtlasBase, setHairHashed, setHairLow } from './hair';
 import { BodyModel } from './body/BodyModel';
 import { AnimLibrary } from './anim/AnimLibrary';
@@ -455,7 +456,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     async warmup(group) {
       // one triangle for every material and layout people are drawn with (render/warmMeshes.ts), for the engine to compile off-scene. Nine whole
       // people stood here: 6 to 9 s of building for these few programs. The maps are 1x1 (the real ones: 23.9 MB uploaded, 9.4 blocker, PERF bd78e2ce)
-      const PH = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); PH.needsUpdate = true; PH.name = 'characters:warmup 1x1';
+      const PH = smoothPixel([128, 128, 128, 255], 'characters:warmup 1x1');
       const mine: THREE.Object3D[] = [...warmMeshes(PH, opts.quality === 'low'), weaponMesh('revolver')];
       // the authored hair (hairMH): it loads on demand, so no warm ped has it, and its program and shadow linked in play
       if (NPC_MH_HAIR) mine.push(mhHairWarmMesh(PH, NUM_JOINTS));

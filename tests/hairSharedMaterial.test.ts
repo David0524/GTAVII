@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { looks, mhHairMesh } from '../src/characters/build/mhHair';
+import { mhHairMesh } from '../src/characters/build/mhHair';
 import { groomMaterial } from '../src/characters/hair/material';
 
 const map = () => { const t = new THREE.DataTexture(new Uint8Array([90, 70, 50, 255]), 1, 1); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -18,12 +18,14 @@ test('every authored haircut, colour and gray is drawn with the same material an
 });
 
 test('and each still has its own map, colour and gray', () => {
-  const a = map(), b = map(), one = looks.get(hair('short01', '#3a2a1c', 0, a))!, two = looks.get(hair('afro01', '#141010', 0.8, b))!;
-  assert.equal(one.map, a); assert.equal(two.map, b); assert.ok(one.c.x < two.c.x, 'gray hair is lighter'); assert.notEqual(one.mean, two.mean); assert.equal(two.coil, 1); assert.equal(one.coil, 0.1);
+  const a = map(), b = map(), one = hair('short01', '#3a2a1c', 0, a), two = hair('afro01', '#141010', 0.8, b), l1 = one.userData.look, l2 = two.userData.look;
+  assert.equal(one.userData.maps.c, a); assert.equal(two.userData.maps.c, b); assert.ok(l1.hair.x < l2.hair.x, 'gray hair is lighter'); assert.notEqual(l1.mean, l2.mean); assert.equal(l2.coil, 1); assert.equal(l1.coil, 0.1);
   // the numbers reach the shader from the mesh being drawn
-  const m = hair('short01', '#3a2a1c', 0, a), found = new Set<unknown>(), seen = new Set<unknown>();
-  const walk = (n: any) => { if (!n || seen.has(n)) return; seen.add(n); if (n.isTextureNode || n.isUniformNode) { n.update?.({ object: m }); found.add(n.value); } for (const c of n.getChildren?.() ?? []) walk(c); };
-  walk((m.material as any).colorNode); assert.ok(found.has(a), 'its map'); assert.ok(found.has(looks.get(m)!.c), 'its colour');
+  for (const m of [one, two]) {
+    const found = new Set<unknown>(), seen = new Set<unknown>();
+    const walk = (n: any) => { if (!n || seen.has(n)) return; seen.add(n); if (n.isTextureNode || n.isUniformNode) { n.update?.({ object: m }); found.add(n.value); } for (const c of n.getChildren?.() ?? []) walk(c); };
+    walk((m.material as any).colorNode); assert.ok(found.has(m.userData.maps.c), 'its map'); assert.ok(found.has(m.userData.look.hair), 'its colour');
+  }
 });
 
 test('grown hair has one material too', () => { assert.equal(groomMaterial(), groomMaterial()); });
