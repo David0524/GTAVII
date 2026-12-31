@@ -559,15 +559,6 @@ const BLADE_BY_KIND: Record<number, number> = { 1: 0, 14: 2, 16: 3, 23: 4, 6: 5,
 /** the boards and blades one building already shows: nobody hangs LUNCH three times on one front */
 let HUNG = new Set<string>();
 const once = (k: string): boolean => (HUNG.has(k) ? false : (HUNG.add(k), true));
-<<<<<<< HEAD
-=======
-/** when a live room of this trade puts its lights out (interiors' own hours, catalog.ts), minutes after midnight, past 1440 for the small hours; one that never closes: 3000 */
-const ROOM_KIND = ['', 'bar', 'barber', 'beauty', 'bodega', 'clothing', 'coffee_shop', 'deli', 'diner', 'florist', 'laundromat', 'liquor', 'newsstand', 'office_lobby', 'pawn', 'pool_hall', 'shoe_repair', 'tailor'] as const;
-export const roomCloses = (kind: number): number => { const q = (KINDS as Record<string, { hours?: [string, string] }>)[ROOM_KIND[kind] ?? '']?.hours; if (!q) return 3000; const [a, b] = q.map((v) => +v.slice(0, 2) * 60 + +v.slice(3)); return b <= a ? b + 1440 : b; };
-/** a made-up shop's closing time, minutes after midnight: nodes.ts shopHours has the same rule */
-export const shopCloses = (seed: number, late: boolean): number => { const h = fract(seed * 29.7); return late ? h * 200 + 1390 : h < 0.33 ? h * 300 + 1150 : h < 0.66 ? (h - 0.33) * 200 + 1290 : 3000; };
-const saltOf = (id: string, fI: number) => ((Array.from(`${id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
->>>>>>> 2e3d7735a (Low: a shut shop at night shows its display by street light; neon goes out with its shop; slate no longer sparkles; a mark for things in rooms behind glass; painted wall on W 23rd in the game)
 const bladeTile = (spec: BuildingSpec, fI: number, i: number): number | undefined => { const kd = SLICE_KIND.get(`${spec.id}:${fI}:${i}`); return kd ? BLADE_BY_KIND[kd] : [5, 1, 4, 0, 6, 7, 3][(i * 3 + fI) % 7]; };
 /** painted fascia boards (fascia atlas, tools/exteriors/storesigns.py: 0 Nadine's 1 Chock Full 2 Hoarder & Hart 3 Mr. Lucky's
  *  4 Krause Hardware 5 CUT RATE DRUGS 6 LIQUORS 7 CAMERAS) by kind. A known shop with no board of its trade gets none (the
@@ -849,13 +840,8 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       // a neon in the window (neon atlas: 2 × 4 tiles; the gas colour in the vertex colour), on the glass
       const opts = NEON_BY_KIND[E?.kindId ?? 0] ?? [2], e = opts[(i + Math.round(L * 3)) % opts.length], nw = Math.min(1.4, wb - wa - 0.3), nh = nw / 2, n0 = wm - nw / 2, ny0 = 1.35;
       const gas: [number, number, number][] = [[1.0, 0.16, 0.12], [0.25, 0.45, 1.0], [1.0, 0.3, 0.7], [0.3, 1.0, 0.45], [1.0, 0.62, 0.18]];
-<<<<<<< HEAD
       k.rgb = gas[(i * 3 + e) % gas.length]; k.uvMap = (s2, y) => [(e % 2) * 0.5 + ((s2 - n0) / nw) * 0.5, 1 - (Math.floor(e / 2) + 1) * 0.25 + ((y - ny0) / nh) * 0.25];
       k.wall('neon', n0, n0 + nw, ny0, ny0 + nh, glassD + 0.012); k.rgb = null; k.uvMap = null;
-=======
-      { const g = gas[(i * 3 + e) % gas.length], out = Math.round((unit ? roomCloses(E?.kindId ?? 0) : shopCloses(seed, LATE_KINDS.has(E?.kindId ?? 0))) / 10); k.rgb = [g[0] * 0.98 + 2 * out, g[1], g[2]]; } /* (red carries 2 x the tens of minutes at which the shop, and its neon, go dark) */ k.uvMap = (s2, y) => [(e % 2) * 0.5 + ((s2 - n0) / nw) * 0.5, 1 - (Math.floor(e / 2) + 1) * 0.25 + ((y - ny0) / nh) * 0.25];
-      k.wall('neon', n0, n0 + nw, ny0, ny0 + nh, glassD + 0.012); k.rgb = null; k.uvMap = null; }
->>>>>>> 2e3d7735a (Low: a shut shop at night shows its display by street light; neon goes out with its shop; slate no longer sparkles; a mark for things in rooms behind glass; painted wall on W 23rd in the game)
     } else if (!quiet && LOD < 2) {
       // hand-painted gold-leaf lettering on the plate glass (atlas row by bay), just proud of the glass
       // only the trade the bay really is (interiors' kind): the live-unit boards showed SHOE REPAIR on a beauty parlor
