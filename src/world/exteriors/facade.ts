@@ -60,7 +60,7 @@ export interface FaceSpec {
   /** something other than shops at the foot of this front: columns, an arcade, granite, a glass lobby (towerFoot.ts) */
   foot?: FootSpec;
   /** shop storey: its own bay width (a narrow walk-up has two or three windows over one shop window and a door) */
-  shopBay?: number;
+  shopBay?: number; /** its own end margins: redrawing the windows above must not move a shop from the room behind it */ shopMargin?: number;
   /** shop storey: pier centres (m from a) when its bays aren't even, e.g. a stair door beside one wide shop; wins over shopBay */
   shopEdges?: number[];
   /** shop storey: doors at these places along the face (m from a), e.g. the interiors index's street doors */
@@ -1390,7 +1390,7 @@ export function facesFromRing(ring: [number, number][], o: { minStreet?: number;
 /** Pier centres of a face's shop storey (m from its a end): the one place the build, the sign slots and interiors read them. */
 export function shopEdges(face: FaceSpec, L: number): number[] {
   if (face.shopEdges) return face.shopEdges;
-  const margin = face.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * margin) / (face.shopBay ?? face.bay ?? 3.7)));
+  const margin = face.shopMargin ?? face.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * margin) / (face.shopBay ?? face.bay ?? 3.7)));
   return Array.from({ length: n + 1 }, (_, i) => margin + (i * (L - 2 * margin)) / n);
 }
 
