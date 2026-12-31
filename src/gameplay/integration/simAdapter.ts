@@ -195,7 +195,7 @@ export class PoliceMirror {
       const goal: SimPoliceGoal = u.inside ? { kind: 'goto', x: u.kind === 'foot' ? u.inside.door[0] : v0?.x ?? u.x, z: u.kind === 'foot' ? u.inside.door[1] : v0?.z ?? u.z, maxSpeed: u.kind === 'foot' ? 2.4 : 0.5, urgent: u.kind === 'foot' /* (he does not wait for the light with the door across the street) */ } : this.goalFor(u); // (he is in a room: what the sim has of him waits by the door)
       const key = JSON.stringify(goal);
       if (this.lastGoal.get(u.id) !== key && sim.setPoliceGoal(id, goal) !== false) { this.lastGoal.set(u.id, key); sim.setSiren?.(id, ['enroute', 'pursuit', 'approach'].includes(u.state) && u.kind !== 'foot'); }
-      const v = views.get(id);
+      const v = views.get(id); if (v && u.inside) u.streetAt = [v.x, v.z];
       if (v && (!u.inside || (u.inside.leg === 0 && u.kind === 'foot' && !u.inside.hand))) { u.x = v.x; u.z = v.z; u.yaw = v.yaw; u.speed = v.speed; }
     }
     for (const [uid] of this.agentOf) if (!this.police.units.has(uid)) this.drop(uid);

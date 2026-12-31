@@ -45,6 +45,7 @@ import { Gun, NEUTRAL_MODS, type ShooterMods, type ShotRay } from './combat/weap
 import { humanoidHitbox, resolveShots, type ActorHitbox, type ShotResult, type TyreShape } from './combat/ballistics';
 import { Witnesses, type ReportPoint } from './police/witnesses';
 import { merge as mergeDesc, match, describeText, observe } from './police/description';
+import { RoomFloor } from './police/roomFloor';
 import { Police, SPEC, expectedBribe as expectedBribeOf, type PublicRoom, type SuspectCtx, type UnitKind } from './police/police';
 import { radiusOf as radiusOfCrime, type Crime, type CrimeKind } from './police/crime';
 import type { Appearance } from './police/description';
@@ -371,7 +372,7 @@ export class Gameplay {
     this.economy = new Economy({ seed: opts.seed == null ? undefined : (this.seed ^ 0x5eed) >>> 0 || 1, inv: this.inv, time: this.clock, crime: (kind, o) => { this.crime(kind, o); }, rng: this.rng, flags: (f) => this.flags.has(f) });
     this.clock.on('timeAdvanced', (e) => { this.ownership.advance(e.fromDay, e.fromMinutes, e.toDay, e.toMinutes); this.ownership.restockWeek(Math.floor(e.toDay / 7)); if (e.toDay > e.fromDay) this.chargeRent(); });
     this.port = this.nullPort();
-    this.policeSys = new Police(this.reg.precincts, this.world, this.rng);
+    this.policeSys = new Police(this.reg.precincts, this.world, this.rng); this.policeSys.floorOf = (R) => (this.roomFloor?.key === R.key && this.roomFloor.floor.done ? this.roomFloor.floor : null);
     this.policeSys.bribeSkill = (id) => (id === this.player?.id ? this.reg.leads.get(this.player.lead)?.bribeSkill ?? 0 : 0);
     this.witnesses = new Witnesses({ peds: () => this.port.peds(), ped: (id) => this.port.ped(id), command: (id, cmd) => this.port.command(id, cmd) }, this.world, this.rng,
       (x, z) => this.light(x, z),
@@ -2805,7 +2806,7 @@ export class Gameplay {
     if (s && p) perps.set(s.id, { pos: [s.pos[0], s.pos[1] + 1.2, s.pos[2]], appearance: s.appearance, evasion: this.reg.lead(p.lead).evasion });
     this.witnesses.update(dt, perps, (r) => this.policeSys.file(r));
     this.tickMissionWitnesses(dt);
-    this.policeSys.update(dt, s ? [s] : []);
+    this.growFloor(); this.policeSys.update(dt, s ? [s] : []);
     this.timings.policeMs = now() - pt0;
     // props, phones
     const wt0 = now();
@@ -3359,12 +3360,16 @@ export class Gameplay {
   searchView() { const p = this.player; return this.policeSys.searchView(p?.id ?? 'player', this.suspect() ?? undefined); }
   /** the public room he is in, with its door (engine) */
   publicRoom: PublicRoom | null = null;
+  /** its floor, for the officers who come in (built a few squares a frame while one is on his way to the door; kept until he is in another room) */
+  private roomFloor: { key: string; floor: RoomFloor } | null = null;
+  private growFloor() { const R = this.publicRoom, wanted = R && [...this.policeSys.units.values()].some((u) => u.inside?.key === R.key); if (!R || !wanted || !this.player) return;
+    if (this.roomFloor?.key !== R.key) { const id = this.player.id, L = Math.hypot(R.in[0] - R.door[0], R.in[1] - R.door[1]) || 1; this.roomFloor = { key: R.key, floor: new RoomFloor((o, d, max) => this.world.ray(o, d, max, id), [R.in[0], R.y, R.in[1]], [(R.in[0] - R.door[0]) / L, (R.in[1] - R.door[1]) / L]) }; } this.roomFloor.floor.grow(30); }
   suspect(): SuspectCtx | null {
     const p = this.player; if (!p) return null;
     const h = this.healthSys.state(p.id);
     return {
       id: p.id, pos: p.position(), appearance: this.appearance(), speed: this.pc.speed, weaponDrawn: this.reg.weapon(this.pc.weapon).class !== 'melee' && (this.pc.aiming || this.pc.weapon !== 'weapon.fists'), /* in his hand; a holstered gun that merely shows is a weapon_seen for witnesses, not a drawn gun for every cop in sight (first-hour bot: a new game started wanted) */ oddLook: this.concealment()?.heatLook ?? false, crowd: this.playerCrowd(), indoorsPublic: this.pc.indoorsPublic, room: this.pc.indoorsPublic ? this.publicRoom : null, hiding: this.pc.hiding,
-      bleeding: !!h && h.bleeds.length > 0, indoors: this.pc.indoors, subway: this.pc.subway, alley: this.pc.alley, inVehicle: !!this.pc.vehicle, surrendered: this.pc.surrendered,
+      bleeding: !!h && h.bleeds.length > 0, indoors: this.pc.indoors, subway: this.pc.subway, alley: this.pc.alley, inVehicle: !!this.pc.vehicle, low: this.pc.crouch, surrendered: this.pc.surrendered,
     };
   }
   /** Crowd cover at a point: pedestrians within 6 m (4+ = a crowd) × the lead's blend. */
