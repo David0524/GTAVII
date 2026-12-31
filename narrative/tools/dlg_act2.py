@@ -153,7 +153,7 @@ S("dlg.m12_monte", "M12 o5, early on. A three-card monte game on a cardboard box
   (D, "inner", "A whole monte game folded for her, and she never turned her head."),
   (D, "inner", "Those men make their living knowing who's who."))
 S("dlg.m12_follow", "M12 o5, half way. Delphine a little behind Calloway on the way to Fifth. It plays while she walks. Her inner voice.",
-  (D, "inner", "Five blocks, and she hasn't looked in one window. Nobody does that on a lunch hour."),
+  (D, "inner", "All this way, and she hasn't looked in one window. Nobody does that on a lunch hour."),
   (D, "inner", "That's a woman on somebody's clock. I'd like to know whose."))
 S("dlg.m12_delphine_calloway", "M12 o6. Fifth Ave & W 36th. Calloway stands by her parked sedan, straightening her jacket.",
   L("l0", CAL, "shaken", "Those two had badges. I know both their names. Thank you, whoever you are."),
