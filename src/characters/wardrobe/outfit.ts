@@ -179,7 +179,7 @@ function streetThings(o: Outfit, seed: number, male: boolean) {
 // --- generator -----------------------------------------------------------------------------------
 export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   // one written person: the clothes of their sheet, not a type's random ones
-  const who = writtenPerson(ctx.archetype); if (who?.wear) return shadedOff(outfitFromText(who.wear, seed, ctx.sex < 0.5, ctx.age, true), seed);
+  const who = writtenPerson(ctx.archetype); if (who?.wear) { const o = shadedOff(outfitFromText(who.wear, seed, ctx.sex < 0.5, ctx.age, true), seed); if (ctx.sex < 0.5 && o.bottom.kind === 'skirt' && o.bottom.length < 0.11) o.bottom = { ...o.bottom, length: 0.115 }; return o; }
   const rng = new Rng(seed);
   const male = ctx.sex >= 0.5, age = ctx.age;
   const season = ctx.season ?? 'summer';
@@ -575,7 +575,7 @@ const officeMan = (rng: Rng, age: number, jacket: string): Outfit => {
 const officeWoman = (rng: Rng, age: number, skirt: string): Outfit => {
   const o = womenOutfit(rng, age, true, true);
   o.top = { ...o.top, kind: 'blouse', sleeve: rng.chance(0.6) ? 1.97 : 0.95, collar: 'spread', open: 0, tucked: true, fabric: fabric(rng, rng.pick([CLOTH.white, CLOTH.cream, CLOTH.shirtPink, CLOTH.paleBlue])) };
-  o.bottom = { ...o.bottom, kind: 'skirt', length: 0.06, flare: 0.04, fabric: fabric(rng, skirt) }; o.dress = false;
+  o.bottom = { ...o.bottom, kind: 'skirt', length: 0.115, flare: 0.04, fabric: fabric(rng, skirt) }; o.dress = false;
   o.outer = rng.chance(0.5) ? { kind: 'cardigan', length: 0.25, lapel: 0, open: 1, sleeve: 1.97, belted: false, fabric: fabric(rng, rng.pick([CLOTH.camel, CLOTH.navy, CLOTH.oxblood, CLOTH.cream])) } : null;
   o.hosiery = 0.5; o.shoes = { kind: 'pump', color: LEATHER.black, color2: '#1a1614', sole: 0.01, heel: 0.05, wear: 0.15 }; o.hat = null; o.props = []; o.uniform = null;
   return o;
@@ -607,7 +607,7 @@ function occupantPreset(role: string): Preset | null {
     const o = male ? menOutfit(rng, age, true) : womenOutfit(rng, age, true, true);
     o.top = { ...o.top, kind: male ? 'workShirt' : 'blouse', sleeve: 0.45, collar: 'spread', collarPoint: 0.07, open: 0, tucked: !male, fabric: white(rng) };
     if (male) { o.bottom = plainTrousers(rng, CLOTH.white, 0.02); o.dress = false; o.hat = null; o.hosiery = 0; }
-    else { o.bottom = { ...o.bottom, kind: 'skirt', length: 0.08, flare: 0.03, fabric: o.top.fabric }; o.dress = true; o.hosiery = 0.35; o.hat = { kind: 'nurseCap', fabric: white(rng) }; }
+    else { o.bottom = { ...o.bottom, kind: 'skirt', length: 0.115, flare: 0.03, fabric: o.top.fabric }; o.dress = true; o.hosiery = 0.35; o.hat = { kind: 'nurseCap', fabric: white(rng) }; }
     o.outer = null; o.tie = null; o.shoes = whiteShoes(); o.socks = '#e8e4dc'; o.glasses = rng.chance(0.2) ? o.glasses : null; o.props = []; o.uniform = 'nurse';
     return o;
   };
@@ -650,7 +650,7 @@ function occupantPreset(role: string): Preset | null {
   // a luncheonette's waitress: a plain short-sleeved work dress to the knee in one pale colour, white shoes, nothing in her hands
   if (/^waitress/.test(role)) return (rng, _male, age) => {
     const o = womenOutfit(rng, age, true, true), cloth = fabric(rng, rng.pick(['#b9c7c0', '#c9a9a4', '#b7bfcc', '#c9bd98', '#dcd8cc']), { fade: 0.1 });
-    o.top = { ...o.top, kind: 'blouse', sleeve: 0.45, collar: 'spread', collarPoint: 0.06, open: 0, tucked: true, fabric: cloth }; o.bottom = { ...o.bottom, kind: 'skirt', length: 0.06, flare: 0.04, fabric: cloth }; o.dress = true;
+    o.top = { ...o.top, kind: 'blouse', sleeve: 0.45, collar: 'spread', collarPoint: 0.06, open: 0, tucked: true, fabric: cloth }; o.bottom = { ...o.bottom, kind: 'skirt', length: 0.115, flare: 0.04, fabric: cloth }; o.dress = true;
     o.outer = null; o.tie = null; o.hat = null; o.props = []; o.hosiery = 0.35; o.shoes = whiteShoes(0.02); if ((o.glasses?.tint ?? 0) > 0.5) o.glasses = null; o.uniform = 'waitress'; return o;
   };
   // behind a lunch counter, at the grill, at a barber's chair: a white short-sleeved work shirt, worn out, dark trousers, black shoes

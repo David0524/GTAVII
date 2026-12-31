@@ -85,7 +85,7 @@ import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
 import { isLeaning, leanOf, seatLift, tableWay } from '../anim/seated';
 import { adultTrade, atDeuce, castStreet, castRoom, facesSoon, fitsAdultPlace, isBar, streetMix, farthest, otherClothes, roomRole, twinsSoon } from './casting';
-import { adultSeed, SMOOTH_HEADS, YOUNG_HEADS } from '../body/adult';
+import { adultSeed, SMOOTH_HEADS, smoothFace, TALL, YOUNG_HEADS } from '../body/adult';
 import { knockedDown, onTheirFront, RUN_FALL } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
 
@@ -207,7 +207,7 @@ interface AgentState { /** waiting for the cut on their head since */ cutSince?:
   /** near build: request number, when it was asked for, and not before (after a failure) */ req?: number; pendingAt?: number; retryAt?: number;
   /** per-frame caches (sim's crowd profile: setAgents did all of this every frame): the wanted template, the clip for a
    *  (state, speed band, carry, hold, template) key, and the instance colours for the current template */
-  want?: number; /** the colour of their clothes (wardrobe/dye.ts): which, packed for the batch, and for whom it was picked */ dyeK?: number; dye?: Dye | null; dyeU?: number; dyeL?: number; dyeFor?: number; /** in a borrowed body: whose, and what makes its clothes theirs (dye.ts lendDye) */ lentBy?: number; lentU?: number; lentL?: number; kOk?: boolean; kState?: string; kBand?: number; kCarry?: string | null; kHold?: string | null; kTpl?: number; colTpl?: number; col?: Float32Array; frame?: number }
+  /** at an adult place (looked at every 16 frames) */ core?: boolean; want?: number; /** the colour of their clothes (wardrobe/dye.ts): which, packed for the batch, and for whom it was picked */ dyeK?: number; dye?: Dye | null; dyeU?: number; dyeL?: number; dyeFor?: number; /** in a borrowed body: whose, and what makes its clothes theirs (dye.ts lendDye) */ lentBy?: number; lentU?: number; lentL?: number; kOk?: boolean; kState?: string; kBand?: number; kCarry?: string | null; kHold?: string | null; kTpl?: number; colTpl?: number; col?: Float32Array; frame?: number }
 
 // templates: distinct baked people (body, face, outfit, animation set); per-instance tints (iC/iD) vary each further.
 // Oversight: 12 templates for 247 peds read as clones. 20 on phones (low), 40 / 60 / 72 on desktop tiers.
@@ -423,12 +423,14 @@ export class CrowdRenderer {
   private bars = new Set<string>();
   private noteBars(list: readonly AgentView[]) { for (const a of list) if (isBar(a.archetype)) (this.bars ??= new Set()).add(`${Math.floor(a.x / 25)},${Math.floor(a.z / 25)}`); }
   /** by the movie houses, on Eighth Avenue, round a bar, or in the trade (casting.ts): nobody short, nobody with a smooth face */
-  private adultPlace(a: AgentView): boolean {
-    if (adultTrade(a.archetype) || atDeuce(a.x, a.z)) return true; if (!this.bars?.size) return false;
+  private adultPlace(a: AgentView, /** cast this far out already: who walks in belongs there */ more = 60): boolean {
+    if (adultTrade(a.archetype) || atDeuce(a.x, a.z, more)) return true; if (!this.bars?.size) return false;
     const i = Math.floor(a.x / 25), k = Math.floor(a.z / 25); for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) if (this.bars.has(`${i + u},${k + v}`)) return true; return false;
   }
   private tallCache = new Map<number, boolean>();
-  private templateTall(i: number) { let t = this.tallCache.get(i); if (t === undefined) { const s = this.templateSpec(i).seed; this.tallCache.set(i, (t = adultSeed(s, this.heads ? 'scan' : 'own') === s)); } return t; }
+  private templateTall(i: number) { let t = this.tallCache.get(i); if (t === undefined) { const s = this.templateSpec(i).seed; const b = generateAppearance(s); this.tallCache.set(i, (t = b.stature >= TALL && !smoothFace({ sex: b.sex, age: b.age, headId: null }))); } return t; } // (a template has our own face)
+  /** may this body stand at an adult place? */
+  private fitsPlace(i: number): boolean { const p = this.personOf(i); return p ? fitsAdultPlace(p) : this.templateTall(i); }
   private wantedTemplate(a: AgentView): number {
     let ids = this.planCache.get(a.archetype);
     if (!ids && a.archetype.includes('occupant.')) {
@@ -453,7 +455,7 @@ export class CrowdRenderer {
     // people in a room fit what they do there (casting.ts); the classes in uniform have their own bodies above
     const role = this.pool && roomRole(a.archetype); if (role && !occupantClass(a.archetype) && !this.personOf(ids[0])?.job) { const l = castRoom(role, a.variant, this.looks ??= this.plan.map((_, i) => this.personOf(i))); if (l.length) ids = l; }
     let wide: number[] | undefined; if (!role && this.pool && /^(npc\.)?(commuter|gc_commuter|shopper|loiterer)$/.test(a.archetype)) { wide = ids; ids = castStreet(ids, a.variant, this.looks ??= this.plan.map((_, i) => this.personOf(i)), streetMix(a.x, a.z, this.hour)); }
-    if (this.adultPlace(a)) { const fit = (l: number[]) => l.filter((i) => { const p = this.personOf(i); return p ? fitsAdultPlace(p) : this.templateTall(i); }), l = fit(ids), w = wide && fit(wide); if (l.length) ids = l; else if (w?.length) ids = w; else { const any = fit(this.plan.map((_, i) => i).filter((i) => !this.personOf(i)?.job && this.plan[i].kind === 'general')); if (any.length) ids = any; } wide = w; }
+    if (this.adultPlace(a)) { const fit = (l: number[]) => l.filter((i) => { return this.fitsPlace(i); }), l = fit(ids), w = wide && fit(wide); if (l.length) ids = l; else if (w?.length) ids = w; else { const any = fit(this.plan.map((_, i) => i).filter((i) => !this.personOf(i)?.job && this.plan[i].kind === 'general')); if (any.length) ids = any; } wide = w; }
     const k0 = hash2(a.variant, 0x51) % ids.length;
     return this.pool && ids.some((i) => this.poolIdx.has(i)) ? this.farthestCopy(a, ids, k0, wide) : ids[k0];
   }
@@ -650,7 +652,7 @@ export class CrowdRenderer {
     const street = this.registry?.all.filter((d) => !d.scripted && (d.density?.day ?? 0) + (d.density?.night ?? 0) > 0) ?? [];
     if (fam.kind === 'general' && street.length && !fam.archetype) arch = street[i % street.length].id;
     const ctx = (this.registry?.outfitContext(arch) ?? { archetype: arch }) as Record<string, unknown>;
-    return { i, seed: grownSeed(seed, arch), kind: fam.kind, ctx, police: fam.kind === 'police', actions: this.q.actions, kits: this.kits, arch: arch ?? fam.kind };
+    return { i, seed: grownSeed(seed, arch, fam.archetype ? 'own' : 'scan'), kind: fam.kind, ctx, police: fam.kind === 'police', actions: this.q.actions, kits: this.kits, arch: arch ?? fam.kind };
   }
 
   /**
@@ -816,7 +818,7 @@ export class CrowdRenderer {
     }
     // a pool person is the same person in every ring: their seed, archetype and head, whatever the sim's variant
     // a written person (persons.ts) is always themselves, never a pool person or a re-roll
-    const own = hash2(a.variant, 0xc0ffee), fixed = !!writtenPerson(a.archetype), who = this.pool && !fixed ? this.fits(a.archetype, this.personOf(st.want ?? -1)) : null;
+    const own = hash2(a.variant, 0xc0ffee), fixed = !!writtenPerson(a.archetype), mine = this.pool && !fixed ? this.fits(a.archetype, this.personOf(st.want ?? -1)) : null, who = mine && this.adultPlace(a, 0) && !fitsAdultPlace(mine) ? null : mine;
     let seed = who ? who.seed : personSeed(a.archetype, own), sig = CrowdRenderer.outfitSig(seed, who?.archetype ?? a.archetype);
     if (!who && !fixed) for (let k = 1; k < 6 && sig && taken.has(sig); k++) { seed = hash2(a.variant, 0xc0ffee + k * 7919); sig = CrowdRenderer.outfitSig(seed, a.archetype); }
     // the kinds (muggers, movers...) keep a body each, of the right sex and age: after the re-roll, which could undo it
@@ -934,18 +936,20 @@ export class CrowdRenderer {
   private farSet = new Map<string, Template[]>();
   private midSet = new Map<string, Template[]>();
   /** the mid-ring stand-in: a larger set than the far ring's (?midall: every template keeps its own mid LOD) */
-  private midOf(T: Template, variant: number): Template {
+  private midOf(T: Template, variant: number, core = false): Template {
     if (MID_ALL) return T;
     const b = this.midSet.get(T.bucket);
-    return b?.length && !b.includes(T) ? b[(variant >>> 5) % b.length] : T;
+    return b?.length && !b.includes(T) ? this.standIn(b, variant >>> 5, core) : T;
   }
   private simplified = 0;
   /** the far-ring stand-in for a template: same family and sex (?farall: every template keeps its own far LOD) */
-  private farOf(T: Template, variant: number): Template {
+  private farOf(T: Template, variant: number, core = false): Template {
     if (FAR_ALL) return T;
     const b = this.farSet.get(T.bucket);
-    return b?.length ? b[(variant >>> 3) % b.length] : T;
+    return b?.length ? this.standIn(b, variant >>> 3, core) : T;
   }
+  /** at an adult place the stand-in fits it too */
+  private standIn(b: Template[], k: number, core: boolean): Template { const f = core ? b.filter((t) => this.fitsPlace(t.index)) : b; return f.length ? f[k % f.length] : b[k % b.length]; }
   private clock = 0;
   /** Is the person drawn for this ped a woman? For voices: they must match the body on screen, and who plays whom is decided here (casting.ts), not by
    *  the ped's numbers. null: not drawn (yet) */
@@ -1041,24 +1045,29 @@ export class CrowdRenderer {
     const sphere = this.sphere;
     const states = this.frameStates; states.length = 0;
     this.castNearest(list);
+    let coreNew = false;
     for (const a of list) {
       let st = this.agents.get(a.id);
       // the template this agent is meant to wear, chosen over the whole PLAN (stable while the pool fills from the worker);
       // until it is built the agent borrows a ready one of its archetype/family, then switches once (it stayed on the
       // borrowed one before: with worker builds the whole street wore the first few templates)
-      const want = st?.want ?? this.casting.get(a.id)?.want ?? this.wantedTemplate(a); this.casting.delete(a.id); if (st) st.want = want;
+      let want = st?.want ?? this.casting.get(a.id)?.want ?? this.wantedTemplate(a); this.casting.delete(a.id); if (st) st.want = want;
       // an interior occupant whose class template is still queued (built last: High queues ~70 before them) has it moved
       // to the head of the queue, once: a room's staff read in their work dress seconds after the pool starts, not minutes
       if (!this.templates[want] && !this.bumped.has(want) && a.archetype.includes('occupant.') && !OLD_OCC_ORDER) {
         this.bumped.add(want); const qi = this.toBuild.indexOf(want); if (qi > 0) { this.toBuild.splice(qi, 1); this.toBuild.unshift(want); }
       }
-      if (!st || st.tpl !== want || !this.templates[st.tpl]) {
+      // at an adult place itself nobody is drawn who doesn't fit it, not even in a body lent while theirs is loading (tests/crowd-place.test.ts)
+      if (!st || (frame + a.id) % 16 === 0 || st.core === undefined) { const core = this.adultPlace(a, 2) && !writtenPerson(a.archetype); if (st) st.core = core; else coreNew = core; } const core = st ? st.core! : coreNew;
+      if (st && core && !this.fitsPlace(want)) { const w = this.wantedTemplate(a); if (w !== want && this.fitsPlace(w)) { if (st.near) { st.near.dispose(); st.near = null; st.headId = null; st.head = null; st.upgrading = false; } st.want = want = w; st.kOk = false; st.seed = undefined; } }
+      const wrong = (i: number) => core && !this.fitsPlace(i);
+      if (!st || st.tpl !== want || !this.templates[st.tpl] || wrong(st.tpl)) {
         // until their own body is in they borrow one: of the same work, else a passer-by's. Never a uniform (policemen are built among the
         // first: they sat at the machines of a sewing loft). With nothing fit to lend they are not drawn yet
-        const own = byArch.get(a.archetype) ?? byArch.get(`npc.${a.archetype}`) ?? [], lend = own.length ? own : byFamily.get(familyOf(a.archetype)) ?? byFamily.get('general') ?? [], hide = !this.templates[want] && !lend.length;
-        const tpl = this.templates[want] ?? (lend.length ? lend[hash2(a.variant, 0x51) % lend.length] : ready[0]);
-        if (!st) { st = { phase: (hash2(a.id, 3) % 1000) / 1000, clip: 0, tpl: tpl.index, lastX: a.x, lastZ: a.z, vx: 0, vz: 0, near: null, pending: false, want, hide }; [st.vx, st.vz] = this.walkOf(a, undefined); this.agents.set(a.id, st); }
-        if (!this.templates[st.tpl] || (st.tpl !== want && this.templates[want]) || (st.hide && !hide)) st.tpl = tpl.index; st.hide = hide;
+        const own = byArch.get(a.archetype) ?? byArch.get(`npc.${a.archetype}`) ?? [], all = own.length ? own : byFamily.get(familyOf(a.archetype)) ?? byFamily.get('general') ?? [], fit = core ? all.filter((t) => this.fitsPlace(t.index)) : all, lend = fit.length || !core ? fit : (byFamily.get('general') ?? []).filter((t) => this.fitsPlace(t.index)), mine = wrong(want) ? null : this.templates[want], hide = !mine && !lend.length;
+        const tpl = mine ?? (lend.length ? lend[hash2(a.variant, 0x51) % lend.length] : ready[0]);
+        if (!st) { st = { phase: (hash2(a.id, 3) % 1000) / 1000, clip: 0, tpl: tpl.index, lastX: a.x, lastZ: a.z, vx: 0, vz: 0, near: null, pending: false, want, hide, core }; [st.vx, st.vz] = this.walkOf(a, undefined); this.agents.set(a.id, st); }
+        if (!this.templates[st.tpl] || (st.tpl !== want && mine) || (st.hide && !hide) || wrong(st.tpl)) st.tpl = tpl.index; st.hide = hide;
       }
       if (st.dyeFor !== st.want) this.dress(a, st);
       st.frame = frame;
@@ -1161,7 +1170,7 @@ export class CrowdRenderer {
       const isMid = d <= this.q.midR, ay = a.y + seatLift(a);
       // far: a silhouette stand-in plays the same clip (by name) at the same phase; the palette keeps the variety
       const inBatch = isMid && this.bakedOn && this.batchOn && T.shape !== undefined, own = inBatch || (isMid && this.bakedOn && !!T.baked); // baked: the person's own body, no stand-in
-      const TD = own ? T : isMid ? this.midOf(T, a.variant >>> 0) : this.farOf(T, a.variant >>> 0);
+      const TD = own ? T : isMid ? this.midOf(T, a.variant >>> 0, st.core) : this.farOf(T, a.variant >>> 0, st.core);
       const cD = TD === T ? ci : TD.clipIdx.get(c.name) ?? TD.clipIdx.get(c.speed > 0 ? 'walk' : 'idle') ?? 0;
       const cc = TD.clips[cD];
       const off = TD.clipOff[cD];
@@ -1184,7 +1193,7 @@ export class CrowdRenderer {
         const v = a.variant >>> 0, h = (k: number) => ((hash2(v, k) % 10000) / 10000);
         const uni = T.kind === 'police' || !!T.outfit.uniform;
         const sk = linOf(TD.appearance?.skin.tone ?? '#99715a'), top = uni ? -1 : offSkin(paletteIndex(h(1)), sk, 20), bot = uni ? -1 : offSkin(paletteIndex(h(3), top), sk, 17, top), coat = uni ? -1 : offSkin(paletteIndex(h(5), top), sk, 20, top);
-        st.col = Float32Array.of(top, 0.82 + h(2) * 0.32, bot, 0.82 + h(4) * 0.3, coat, 0.82 + h(6) * 0.3, (h(7) - 0.5) * 0.25, 0, 1 + (h(9) - 0.5) * 0.05);
+        st.col = Float32Array.of(top, 0.82 + h(2) * 0.32, bot, 0.82 + h(4) * 0.3, coat, 0.82 + h(6) * 0.3, (h(7) - 0.5) * 0.25, 0, 1 + h(9) * 0.03); // (never shorter than they were made)
         // a pool person keeps their own clothes, skin and height far away: with colours by chance a man in a navy suit came nearer and was in brown
         if (this.poolIdx.has(T.index) && !uni && !OLD_FAR) {
           const lent = T.index !== st.want ? this.clothesOf(st) : null, o = (lent && wearDye({ ...T.outfit }, lendDye(T.outfit, lent, T.appearance?.skin.tone))) || (st.dye && T.index === st.want ? wearDye({ ...T.outfit }, st.dye) : T.outfit), c = (f?: { color: string }) => (f ? farCloth(linOf(f.color)) : null), tp = c(o.top.fabric)!, bt = c(o.bottom.fabric)!, ot = c((o.outer ?? o.top).fabric)!;
