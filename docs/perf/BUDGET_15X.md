@@ -77,7 +77,8 @@ Main thread 45.0 / 43.3 ms, 1.9 times High, with twice the draws (991 / 1,054) a
 | not in these draws | 7.5 / 5.9 |
 
 - **Ultra draws the whole scene twice** (a first pass for depth and normals that carries the lighting code along). Making that pass light-free is the obvious first step, and it is the same work as "shape first" (own engine, 15X).
-- **Picture by part on Ultra: being measured, not in this page yet.**
+
+**Picture, Ultra (M; W 23rd and over Madison Square only, so trees weigh more than in High's table):** the frame is about 1.15 to 1.3 times High's there. Lit, then covered 28%, trees and parks 22 (13 on W 23rd, 31 to 38 at the square), cars 12, people 10, detailed fronts 10, ground 9, plain houses 5, the rest 3, lamps and furniture 3. (Adds up to 102: rounding and noise.) Drawn on WebGL2; whether Ultra's own extra passes all run there was not checked. Goal: the same as High's, a seventeenth or less.
 
 ## What should come first
 1. **Shape first, light after** (own engine on WebGPU, 15X's simple form on WebGL2). Largest known step without touching the picture. On Ultra it replaces a pass that exists already.
