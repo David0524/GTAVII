@@ -14,6 +14,8 @@ export function start(k: Kit, oy: number, lod: Lod, t: FacadeTools, far: boolean
   K = k; FAR = far; L = far ? 2 : lod; OY = oy; WALL = wall; begin(k, t, L, oy, seed); W = null; if (!far) return;
   const own = k.poly.bind(k); W = farOnly(k, wall); const flatOnes = k.poly.bind(k); k.poly = (m, pts, nl, g, c) => (keep.includes(m) ? own(m, pts, nl, g, c) : flatOnes(m, pts, nl, g, c));
 }
+/** a side whose street lies `dy` higher or lower than the main front's, where the building is seated: drawn on its own level */
+export function lift(dy: number, t: FacadeTools, f: () => void) { begin(K, t, L, OY + dy, 7); OY += dy; f(); OY -= dy; begin(K, t, L, OY, 11); }
 /** what the flat walls are drawn in: vertex color alone */
 export const M = (): MatKey => (FAR || L === 2 ? 'paint' : 'roofkit');
 
@@ -23,7 +25,10 @@ export function windows(a: number, b: number, y0: number, y1: number, rows: numb
   for (let r = 0; r < rows; r++) { const u = y0 + fh * (r + 0.28), v = u + fh * h; for (let i = 0; i < n; i++) { const c = a + (i + 0.5) * bw; pane(c - (bw * w) / 2, c + (bw * w) / 2, u, v, d, 0.17, L < 2); } }
 }
 /** a plain wall of the color `c`, the whole length */
-export const flat = (c: V3, a: number, b: number, y0: number, y1: number, d = 0, g = 1) => { paint(c, g); K.wall(M(), a, b, y0, y1, d); };
+export const flat = (c: V3, a: number, b: number, y0: number, y1: number, d = 0, g = 1) => { const skin = FAR || L === 2 ? undefined : SKIN.get(c); paint(skin ? skin[1] : c, g); K.wall(skin ? skin[0] : M(), a, b, y0, y1, d); };
+/** a wall color that near by is a real surface with its own texture, tinted so that its average stays that color */
+const SKIN = new Map<V3, [MatKey, V3]>(), DRAWN: Partial<Record<MatKey, V3>> = { brick: [0.37, 0.2146, 0.1344], limestone_smooth: [0.541, 0.503, 0.422] };
+export const surface = (c: V3, m: 'brick' | 'limestone_smooth') => { const d = DRAWN[m]!; SKIN.set(c, [m, [c[0] / d[0], c[1] / d[1], c[2] / d[2]]]); };
 /** level bands, `n` of them, over a..b */
 export const bands = (c: V3, a: number, b: number, y0: number, y1: number, n: number, share: number, d = 0.03) => { const h = (y1 - y0) / n; for (let i = 0; i < n; i++) flat(c, a, b, y0 + h * (i + 0.5 - share / 2), y0 + h * (i + 0.5 + share / 2), d); };
 

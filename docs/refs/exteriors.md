@@ -273,7 +273,7 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 | Library of Congress cph.3a52858 (https://www.loc.gov/pictures/item/2021630102/), cph.3c07691 (https://www.loc.gov/pictures/item/93505456/) | about 1929 | study only, not copied | The slab's broad side with fourteen windows, the comb on top |
 | Library of Congress gsc.5a29937 (https://www.loc.gov/pictures/item/2018729728/) | February 1957 | study only, not copied | Tower and lower steps from the southeast |
 
-**Confidence B** for masses and crown. **Assumed:** bay widths at the street, drawing of the plants and the frieze, the shops (SHOES, FLOWERS, OPTICIAN, TICKETS, PIPES, STATIONERY, LUNCH: placeholders). The map's piece of 205 m on the roof is left out: no photograph shows it. The crown's floodlights: no source for 1974, so dark.
+**Confidence B** for masses and crown. **Assumed:** bay widths at the street, drawing of the plants and the frieze, the shops (names by narrative). The map's piece of 205 m on the roof is left out: no photograph shows it. The crown's floodlights: no source for 1974, so dark.
 
 ### Socony-Mobil Building, 150 East 42nd Street (block 1296, lot 7502; map pieces 5824-5830)
 
@@ -291,7 +291,7 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 | Library of Congress cph.3b30580, https://www.loc.gov/pictures/item/2002712594/ | about 1930 | study only, not copied | Slab with light piers, three groups of tall pointed windows on the broad side and one on the narrow, bands, parapet, wings |
 | Building research, block 1276 | 2026 | project record | Shops at the street, two rows of small square windows over them |
 
-**Confidence B** for the masses and the head, **C** for the street floors. **Assumed:** color, the arch of the lobby, the shops (SHIRTMAKER, TOBACCO, LUNCH, TRAVEL, BARBER, STAMPS: placeholders).
+**Confidence B** for the masses and the head, **C** for the street floors. **Assumed:** color, the arch of the lobby, the shops (names by narrative).
 
 ### Grand Central Post Office, 450 Lexington Avenue (block 1280, lot 90; map piece 3950)
 
@@ -310,7 +310,7 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 | Building research, docs/research/buildings/1280.md | 2026 | project record | Pieces of the map, the wrong loft on E 43rd Street |
 | The map's survey pieces | recent | public data | Outline, every step's height |
 
-**Confidence B** for masses, materials and the three portals. **Assumed:** windows of the courts and the rear, the front of the low structure on E 43rd Street in 1974, the shops' trades (LUGGAGE, CIGARS, SHIRTS, DRUGS, HATS: placeholders until narrative names them), the flagpole's colors, lamps by night. The eagle over the passage is left out (put there later).
+**Confidence B** for masses, materials and the three portals. **Assumed:** windows of the courts and the rear, the front of the low structure on E 43rd Street in 1974, the shops (names by narrative, 281432bc4), the flagpole's colors, lamps by night. The eagle over the passage is left out (put there later).
 
 ### American Radiator Building, 40 West 40th Street (block 841, lot 71; map pieces 4571-4584 and 4375-4379)
 

@@ -44,6 +44,7 @@ const WHOLE = new Set(['metnorth', 'metsouth', 'mad41']);
 /** fronts on a slope, seated level with the street their doors are on instead of on the outline's mean: checked against that sidewalk, in the
  *  middle of the face named here (the street slopes along it) */
 const SEATED: Record<string, [[number, number], [number, number]]> = {
+  post450: [[431.1, -1717.75], [431.1, -1784.8]], // its doors stand on Lexington; E 45th climbs three meters behind them
   lordling: [[-36, -1240], [-36, -1285]], telephone: [[-352.4, -1480], [-352.4, -1525]], astor1515: [[-624.3, -1725], [-624.3, -1780]], telephone_wing: [[-439, -1533.7], [-423, -1533.7]], row947: [[-36.5, -1084.9], [-36.5, -1106.6]],
 };
 const boxOf = (r: [number, number][]) => [Math.min(...r.map((p) => p[0])), Math.max(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[1]))];
@@ -54,7 +55,7 @@ for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.
     assert.ok(!c.data.buildings.some((b) => b.id === spec.gameId || inRing(b.rings[0], x - c.ox, z - c.oz)), `${part}: its lot is empty in the map`); return;
   }
   if (!spec.faces.length && parts[0] !== part) return; // a sign hung on another building's front: nothing of its own to cut
-  const at = chunkOf(spec.gameId, spec.seat ? boxOf(spec.seat) : spec.bbox); // (one face of a block-wide store: its record lies with the whole outline)
+  const at = (spec.seat && chunkOf(spec.gameId, boxOf(spec.seat))) || chunkOf(spec.gameId, spec.bbox); // (one face of a block-wide store: its record lies with the whole outline)
   assert.ok(at, `game id ${spec.gameId} is in a chunk by its box`);
   const { data, ox, oz, mesh } = at;
   const rec = data.buildings.find((b) => b.id === spec.gameId);

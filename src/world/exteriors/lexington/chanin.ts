@@ -9,11 +9,12 @@ import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit } from '../kit';
 import { face, paint, pane, pool } from '../fifth/fifth277';
 import { noRelief } from '../fifth/windows';
-import { BRONZE, FAR, K, L, M, doors, facet, flat, shopWindow, start, terraces, windows } from './parts';
+import { BRONZE, FAR, K, L, M, doors, facet, flat, shopWindow, lift, start, surface, terraces, windows } from './parts';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2; type Box = [number, number, number, number, number];
 const X = 432.75, N = -1533.3, S = -1473.45, W = 379.75, SILL = 19.4, G = 3.6, CROWN = 173.5;
-const BRICK: V3 = [0.37, 0.285, 0.205], LIME: V3 = [0.4, 0.37, 0.32], TERRA: V3 = [0.38, 0.32, 0.25], MARBLE: V3 = [0.03, 0.03, 0.032], GAP: V3 = [0.055, 0.05, 0.048];
+const BRICK: V3 = [0.355, 0.285, 0.2], LIME: V3 = [0.4, 0.37, 0.32], TERRA: V3 = [0.38, 0.32, 0.25], MARBLE: V3 = [0.03, 0.03, 0.032], GAP: V3 = [0.055, 0.05, 0.048];
+surface(BRICK, 'brick'); surface(LIME, 'limestone_smooth');
 const MASS: Box[] = [[395.4, X, N, -1518, 54], [423, X, -1488, S, 54], [W, 423, -1481, S, 48], [W, 395.4, -1508.9, -1494, 25], [395, X, -1519, -1487, 18.2], [398, 430.4, -1530.4, -1518, 61], [386.7, 430.4, -1484.8, -1476.1, 61], [399.5, 428.3, -1528.6, -1518, 68], [386.7, 428.3, -1488, -1478.2, 68], [W, 387, -1484.8, -1481, 81], [403.9, 424, -1525.1, -1518, 85], [405, 422.8, -1528.6, -1524, 85], [420, 428.3, -1518.5, -1488, 85], [386.7, 424.1, -1488, -1481.1, 85], [W, 406, -1494.7, -1484.8, 92], [420, 425.3, -1518.5, -1488, 100], [386.7, 406, -1493.2, -1486, 107], [420, 425.3, -1512.5, -1493.8, 105], [405.1, 422.8, -1524.2, -1482.2, CROWN], [406.7, 421.2, -1522.6, -1483.8, 186], [408, 420, -1520.5, -1486, 189.5]];
 
 function mass() {
@@ -47,12 +48,12 @@ function front(a: P2, b: P2, n: number, door: number, shops: [number, string?, s
   if (L < 2) for (let i = 0; i <= n; i++) { const s = i * w, p = Math.max(0, s - w * 0.115), q = Math.min(l, s + w * 0.115); paint(LIME, 1.03); K.box(M(), p, q, 6.4, 12.4, 0, 0.22, ['back', 'bottom']); paint(TERRA, 1.05); K.box(M(), p, q, 12.4, 13.7, 0, 0.32, ['back']); paint(TERRA, 0.6); for (let j = 0; j < 3; j++) K.wall(M(), p + (q - p) * (0.14 + j * 0.28), p + (q - p) * (0.3 + j * 0.28), 12.6, 13.5, 0.325); }
   flat(LIME, 0, l, 13.6, 14.1, 0.05); plants(0, l, 14.1, 17.8); if (L < 2) { paint(LIME, 1.05); K.box(M(), 0, l, 17.8, 18.3, 0, 0.18, ['back']); }
 }
-const ids = [4484, 4485, 4486, 4487, 4488, 4489, 4490, 4491, 4492, 4493, 4494, 4495, 4497, 4498, 4499, 4500, 4501, 4502, 4503, 4504, 4505, 4506, 4507, 4508, 4509, 4510, 4511, 4512], seat: P2[] = [[X, S], [X, N], [395.4, N], [W, S]];
+const ids = [4484, 4485, 4486, 4487, 4488, 4489, 4490, 4491, 4492, 4493, 4494, 4495, 4497, 4498, 4499, 4500, 4496, 4502, 4503, 4504, 4505, 4506, 4507, 4508, 4509, 4510, 4511, 4512], seat: P2[] = [[X, S], [X, N], [395.4, N], [W, S]];
 export const CHANIN: BuildingSpec = {
-  id: 'chanin', name: 'Chanin Building', address: '122 East 42nd Street', gameId: 4496, covers: ids, bbox: [W - 0.1, X + 0.1, N - 0.1, S + 0.1], floors: [{ kind: 'single', h: 18.2 }], cornice: { h: 0, proj: 0 }, roofH: 18.2, reveal: 0.1, ownSigns: true, seat, roof: seat,
+  id: 'chanin', name: 'Chanin Building', address: '122 East 42nd Street', gameId: 4501, covers: ids, bbox: [W - 0.1, X + 0.1, N - 0.1, S + 0.1], floors: [{ kind: 'single', h: 18.2 }], cornice: { h: 0, proj: 0 }, roofH: 18.2, reveal: 0.1, ownSigns: true, seat: [seat[0], seat[1]], roof: seat,
   cut: { ring: [395.25, N - 0.1, X + 0.1, N - 0.1, X + 0.1, S + 0.1, W - 0.08, S + 0.1, W - 0.08, -1505.95, 384.25, -1505.95, 384.25, -1508.95, 395.25, -1508.95], h: 210 }, faces: [{ a: seat[0], b: seat[1], kind: 'street' }], distant: true,
   build: (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => { start(k, oy, lod, t, !!part, 122, BRICK); mass();
-    front([X, S], [X, N], 10, 5, [[2, 'SHOES', 'BOTH OF THEM'], [5], [3, 'FLOWERS', 'SORRY AGAIN'], [1], [4, 'OPTICIAN', 'YOU FOUND US']]); front([X, N], [395.4, N], 6, 3, [[1, 'TICKETS', 'NO REFUNDS'], [6], [5, 'PIPES', 'ALMOST QUIT']]); front([W, S], [X, S], 9, 99, [[3], [2, 'STATIONERY'], [5], [7, 'LUNCH']]);
+    front([X, S], [X, N], 10, 5, [[2, 'OTHER SHOE', 'SHOES / SOLD IN PAIRS'], [5], [3, 'FLOWERS', 'SAY IT YOURSELF'], [1], [4, 'OPTICIAN', 'YOU FOUND US']]); front([X, N], [395.4, N], 6, 3, [[1, 'TICKETS', 'NO REFUNDS'], [6], [5, 'ALMOST QUIT', 'PIPES / TOBACCO']]); lift(0.65, t, () => front([W, S], [X, S], 9, 99, [[3], [2, 'STATIONERY'], [5], [7, 'LUNCH']]));
     if (L < 2 || FAR) { face([416, -1503], [412, -1503]); paint([0.4, 0.4, 0.4], 1); K.cyl(M(), 2, 0, 189.5, 207, 0.16, 0.05, 5, [false, true]); } k.resetState(); },
   proxy: (k: Kit, oy: number, t: FacadeTools) => { k.resetState(); for (const [x0, x1, z0, z1, h] of MASS) { const { fr, L: l } = t.frameFor([x0 + 0.2, z1 - 0.2], [x1 - 0.2, z1 - 0.2], oy); k.f = fr; k.box('shadow', 0, l, -1, h - 0.3, z0 - z1 + 0.4, 0, ['bottom']); } },
 };

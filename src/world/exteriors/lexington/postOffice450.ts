@@ -10,11 +10,12 @@ import type { Kit } from '../kit';
 import { face, joints, paint, pane, pool, sign } from '../fifth/fifth277';
 import { JOSEFIN } from '../fifth/lettersJosefin';
 import { noRelief } from '../fifth/windows';
-import { BRONZE, FAR, K, L, M, doors, facet, flat, start, top, windows } from './parts';
+import { BRONZE, FAR, K, L, M, doors, facet, flat, start, surface, top, windows } from './parts';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const E = 431.1, W = 348.5, N = -1784.8, S = -1717.75, Y1 = 6.4, Y2 = 20.6, Y3 = 24.4, TOP = 27.4;
 const LIME: V3 = [0.36, 0.335, 0.295], IRON: V3 = [0.045, 0.06, 0.062], COPPER: V3 = [0.14, 0.27, 0.22], JOINT: V3 = [LIME[0] / 0.541, LIME[1] / 0.503, LIME[2] / 0.422];
+surface(LIME, 'limestone_smooth');
 const box = (a: number, b: number, y0: number, y1: number, d0: number, d1: number, g = 1, c = LIME) => { paint(c, g); K.box(M(), a, b, y0, y1, d0, d1, ['back'], 1.08 * g, 0.6 * g); };
 /** a window two meters behind the wall's face as high as the order, in three parts with iron between */
 function tall(a: number, b: number, d: number, y0 = Y1 + 0.9) {
@@ -44,13 +45,13 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 
       const m = s + cw / 2; if (i < 4) { paint(BRONZE, 0.8); K.box(M(), m - 0.24, m + 0.24, 2.6, 2.8, 0.12, 0.5, ['back']); K.box(M(), m - 0.24, m + 0.24, 4.4, 4.7, 0.12, 0.5, ['back']); paint([0.9, 0.85, 0.7], 1); K.cyl('globe', m, 0.32, 2.8, 4.4, 0.15, 0.15, 6, [true, true]); } }
     if (L < 2) { for (const s of [30.6, l - 3.6]) { box(s - 1.3, s + 1.3, Y3 + 0.2, Y3 + 2.3, -0.8, 0.5, 1.02); paint(LIME, 0.8); K.cyl(M(), s, -0.1, Y3 + 2.3, Y3 + 3, 0.7, 0.25, 8, [true, true]); paint(LIME, 0.6); facet(M(), [[s - 0.6, Y3 + 0.6, 0.51], [s + 0.6, Y3 + 0.6, 0.51], [s + 0.75, Y3 + 1.4, 0.51], [s, Y3 + 2.1, 0.51], [s - 0.75, Y3 + 1.4, 0.51]]); } box(27.2, 33.9, Y1 + 0.55, Y1 + 1.5, 0, 0.22, 0.95); } }
   // side street, back over Depew Place, the side toward the Graybar
-  const bays = (n: number, len: number): P2[] => Array.from({ length: n }, (_, i): P2 => { const w = (len - 4) / n; return [2 + i * w + 0.85, 2 + (i + 1) * w - 0.85]; }); side([E, N], [W, N], bays(17, E - W), 1.1); if (!FAR) for (let i = 0; i < 17; i++) { const w = (E - W - 4) / 17, s = 2 + (i + 0.5) * w; if (i % 4 === 2) { paint([0.06, 0.09, 0.08], 1); K.wall(M(), s - 1.6, s + 1.6, -0.3, 4.6, 0.135); if (L < 2) { paint([0.03, 0.05, 0.045], 1); for (let j = 1; j < 8; j++) K.wall(M(), s - 1.6, s + 1.6, -0.3 + j * 0.6, -0.26 + j * 0.6, 0.14); } } else pane(s - 0.75, s + 0.75, 1.7, 4.6, 0.135, 0.5, true); } side([W, N], [W, S], bays(13, S - N), 0.9); side([W, S], [E, S], bays(17, E - W), 0.9);
+  const bays = (n: number, len: number): P2[] => Array.from({ length: n }, (_, i): P2 => { const w = (len - 4) / n; return [2 + i * w + 0.85, 2 + (i + 1) * w - 0.85]; }); side([E, N], [W, N], bays(17, E - W), 1.1); if (!FAR) for (let i = 0; i < 17; i++) { const w = (E - W - 4) / 17, s = 2 + (i + 0.5) * w; if (i % 4 === 2) { paint([0.06, 0.09, 0.08], 1); K.wall(M(), s - 1.6, s + 1.6, -0.3, 4.6, 0.135); if (L < 2) { paint([0.03, 0.05, 0.045], 1); for (let j = 1; j < 8; j++) K.wall(M(), s - 1.6, s + 1.6, -0.3 + j * 0.6, -0.26 + j * 0.6, 0.14); } } else if (i < 9) pane(s - 0.75, s + 0.75, 1.7, 4.6, 0.135, 0.5, true); /* (the street climbs three meters to the west) */ } side([W, N], [W, S], bays(13, S - N), 0.9); side([W, S], [E, S], bays(17, E - W), 0.9);
   // attic behind the cornice, small windows, a green crest along its edge
   const a = 2.6, P: P2[] = [[W + a, N + a], [E - a, N + a], [E - a, S - a], [W + a, S - a]]; for (let i = 0; i < 4; i++) { const q = face(P[(i + 1) % 4], P[i]); flat(LIME, 0, q, Y3, TOP - 0.3, 0, 0.95); windows(1, q - 1, Y3 + 0.3, TOP - 0.3, 1, Math.round(q / 4.3), 0.42, 0.5, 0.02, LIME); flat(COPPER, 0, q, TOP - 0.4, TOP + 0.1, 0.1); if (!FAR && L < 2) noRelief(K, () => { for (let j = 0, n = Math.round(q / 0.9); j < n; j++) { const s = ((j + 0.5) * q) / n; paint(COPPER, 1.1); facet(M(), [[s - 0.3, TOP + 0.1, 0.1], [s + 0.3, TOP + 0.1, 0.1], [s, TOP + 0.55, 0.1]]); } }); } top([[W, N], [E, N], [E, S], [W, S]], Y3, [0.2, 0.19, 0.175]); top(P, TOP, [0.13, 0.13, 0.125]); k.resetState();
 }
 const seat: P2[] = [[E, S], [E, N], [W, N], [W, S]];
 export const POST_450: BuildingSpec = {
-  id: 'post450', name: 'Grand Central Post Office', address: '450 Lexington Avenue', gameId: 3950, bbox: [W - 0.2, E + 0.25, N - 0.1, S - 0.02], floors: [{ kind: 'single', h: Y3 - 0.2 }], cornice: { h: 0, proj: 0 }, roofH: Y3 - 0.2, reveal: 0.1, ownSigns: true, seat, roof: seat,
+  id: 'post450', name: 'Grand Central Post Office', address: '450 Lexington Avenue', gameId: 3950, bbox: [W - 0.2, E + 0.25, N - 0.1, S - 0.02], floors: [{ kind: 'single', h: Y3 - 0.2 }], cornice: { h: 0, proj: 0 }, roofH: Y3 - 0.2, reveal: 0.1, ownSigns: true, seat: [seat[0], [E, (S + N) / 2], [E, (S + N) / 2], seat[1]], roof: seat,
   cut: { ring: [W - 0.2, N - 0.1, E + 0.25, N - 0.1, E + 0.25, S - 0.05, W - 0.2, S + 0.1], h: 30 }, faces: [{ a: seat[0], b: seat[1], kind: 'street' }, { a: seat[1], b: seat[2], kind: 'street' }], ownFar: true, build,
   proxy: (k: Kit, oy: number, t: FacadeTools) => { k.resetState(); const { fr, L: l } = t.frameFor([W + 0.3, S - 0.3], [E - 0.3, S - 0.3], oy); k.f = fr; k.box('shadow', 0, l, -1, Y3 - 0.2, N - S + 0.6, 0, ['bottom']); },
 };
