@@ -73407,6 +73407,606 @@
    "voice": "kokoro am_puck s0.97 p-2 g-1 lexa508c8c0 v1",
    "bank": "barks-ecd66122",
    "off": 248.2183
+  },
+  "614f42a726b49e0c": {
+   "dur": 3.6186,
+   "speaker": "npc.park",
+   "emotion": "wry",
+   "voice": "kokoro af_bella s1 p1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 0.3
+  },
+  "8a3bf6438fc3a18a": {
+   "dur": 2.9965,
+   "speaker": "npc.park",
+   "emotion": "friendly",
+   "voice": "kokoro am_michael s1.02 p-1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 4.0686
+  },
+  "8e992ce6746fb19f": {
+   "dur": 2.6201,
+   "speaker": "npc.park",
+   "emotion": "dry",
+   "voice": "kokoro af_heart s1 p0 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 7.2152
+  },
+  "bf9df92c91f77073": {
+   "dur": 3.6957,
+   "speaker": "npc.park",
+   "emotion": "friendly",
+   "voice": "kokoro af_heart s1.02 p0 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 9.9853
+  },
+  "e850d7646e9448d1": {
+   "dur": 4.69,
+   "speaker": "npc.park",
+   "emotion": "low",
+   "voice": "kokoro am_michael s0.95 p-1.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 13.831
+  },
+  "1752803770bd649c": {
+   "dur": 3.2805,
+   "speaker": "npc.park",
+   "emotion": "grateful",
+   "voice": "kokoro af_bella s0.97 p1 g-1 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 18.671
+  },
+  "a68b20a2b0fdc769": {
+   "dur": 4.6692,
+   "speaker": "npc.park",
+   "emotion": "easy",
+   "voice": "kokoro am_michael s1 p-1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 22.1015
+  },
+  "ce7bf0c88bf18c4f": {
+   "dur": 3.5813,
+   "speaker": "npc.park",
+   "emotion": "cold",
+   "voice": "kokoro am_michael s1 p-1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 26.9208
+  },
+  "3d4b8132b3c8d0bd": {
+   "dur": 2.1832,
+   "speaker": "npc.park",
+   "emotion": "scared",
+   "voice": "kokoro am_fenrir s1.05 p1.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 30.6521
+  },
+  "66e8f01fbedf2daa": {
+   "dur": 4.3882,
+   "speaker": "npc.park",
+   "emotion": "scared",
+   "voice": "kokoro af_nicole s1.05 p0.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 32.9853
+  },
+  "6a69a5271ea78642": {
+   "dur": 4.0272,
+   "speaker": "npc.park",
+   "emotion": "scared",
+   "voice": "kokoro af_nicole s1.05 p0.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 37.5235
+  },
+  "764b501f2205fe42": {
+   "dur": 1.8399,
+   "speaker": "npc.park",
+   "emotion": "whispering",
+   "voice": "kokoro af_bella s1 p1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 41.7006
+  },
+  "da6a61257cb69c26": {
+   "dur": 3.7502,
+   "speaker": "npc.park",
+   "emotion": "scared",
+   "voice": "kokoro af_heart s1.05 p0.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 43.6905
+  },
+  "13448553c76e235a": {
+   "dur": 3.2268,
+   "speaker": "npc.park",
+   "emotion": "tired",
+   "voice": "kokoro af_heart s0.94 p-0.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 47.5908
+  },
+  "13e100c75a900e78": {
+   "dur": 4.0472,
+   "speaker": "npc.park",
+   "emotion": "wry",
+   "voice": "kokoro af_nicole s1 p0 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 50.9676
+  },
+  "a1e04a1eaf4a72db": {
+   "dur": 3.1698,
+   "speaker": "npc.park",
+   "emotion": "tired",
+   "voice": "kokoro am_michael s0.94 p1.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 55.1647
+  },
+  "d418814f02cd157e": {
+   "dur": 4.8014,
+   "speaker": "npc.park",
+   "emotion": "low",
+   "voice": "kokoro af_kore s0.95 p0.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 58.4845
+  },
+  "170947f04f53f273": {
+   "dur": 2.9365,
+   "speaker": "npc.park",
+   "emotion": "tired",
+   "voice": "kokoro am_puck s0.94 p-2.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 63.4359
+  },
+  "3391358e13a73e23": {
+   "dur": 2.6871,
+   "speaker": "npc.park",
+   "emotion": "friendly",
+   "voice": "kokoro af_heart s1.02 p0 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 66.5225
+  },
+  "6f1d9997927bb532": {
+   "dur": 3.7389,
+   "speaker": "npc.park",
+   "emotion": "low",
+   "voice": "kokoro af_bella s0.95 p0.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 69.3596
+  },
+  "b4a73241411995fe": {
+   "dur": 3.1534,
+   "speaker": "npc.park",
+   "emotion": "wry",
+   "voice": "kokoro af_kore s1 p1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 73.2485
+  },
+  "bfe1dd18f66d04f9": {
+   "dur": 3.3138,
+   "speaker": "npc.park",
+   "emotion": "weary",
+   "voice": "kokoro am_fenrir s0.94 p1.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 76.5519
+  },
+  "39df568916d87288": {
+   "dur": 2.6209,
+   "speaker": "npc.park",
+   "emotion": "furious",
+   "voice": "kokoro am_puck s1.03 p1 g1 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 80.0156
+  },
+  "0b27bbf39c8a9dc0": {
+   "dur": 3.3003,
+   "speaker": "npc.park",
+   "emotion": "low",
+   "voice": "kokoro af_nicole s0.95 p-0.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 82.7865
+  },
+  "8d3d1f19a611ba40": {
+   "dur": 3.4125,
+   "speaker": "npc.park",
+   "emotion": "wry",
+   "voice": "kokoro af_heart s1 p0 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 86.2369
+  },
+  "adc6678c5f35b199": {
+   "dur": 3.1838,
+   "speaker": "npc.park",
+   "emotion": "tired",
+   "voice": "kokoro am_fenrir s0.94 p0.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 89.7994
+  },
+  "b22bfae517669a2c": {
+   "dur": 3.3707,
+   "speaker": "npc.park",
+   "emotion": "low",
+   "voice": "kokoro af_kore s0.95 p0.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 93.1332
+  },
+  "0e00ee02fed76693": {
+   "dur": 3.6139,
+   "speaker": "npc.park",
+   "emotion": "wry",
+   "voice": "kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 96.6538
+  },
+  "5700751477765e57": {
+   "dur": 2.5566,
+   "speaker": "npc.park",
+   "emotion": "wry",
+   "voice": "kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 100.4177
+  },
+  "57a5837ddc056de6": {
+   "dur": 2.1453,
+   "speaker": "npc.park",
+   "emotion": "annoyed",
+   "voice": "kokoro af_heart s1 p0 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 103.1243
+  },
+  "5fd3be133ac07334": {
+   "dur": 2.5973,
+   "speaker": "npc.park",
+   "emotion": "dry",
+   "voice": "kokoro am_puck s1 p-1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 105.4196
+  },
+  "96c46b2b4edb3a48": {
+   "dur": 3.4539,
+   "speaker": "npc.park",
+   "emotion": "wry",
+   "voice": "kokoro af_aoede s1 p0 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 108.1669
+  },
+  "c5c8b38db0167748": {
+   "dur": 1.3334,
+   "speaker": "npc.park",
+   "emotion": "dry",
+   "voice": "kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 111.7708
+  },
+  "d6abce0ac251605b": {
+   "dur": 2.2862,
+   "speaker": "npc.park",
+   "emotion": "annoyed",
+   "voice": "kokoro am_puck s1 p-2 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 113.2542
+  },
+  "ea909836b1f9fb93": {
+   "dur": 4.9497,
+   "speaker": "npc.park",
+   "emotion": "dry",
+   "voice": "kokoro af_nicole s1 p0 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 115.6905
+  },
+  "f16cbffc94f89c27": {
+   "dur": 2.402,
+   "speaker": "npc.park",
+   "emotion": "startled",
+   "voice": "kokoro af_kore s1.05 p1.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 120.7902
+  },
+  "31118e0baf08006c": {
+   "dur": 2.415,
+   "speaker": "npc.park",
+   "emotion": "dry",
+   "voice": "kokoro am_puck s1 p-2 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 123.3422
+  },
+  "89580af660540ffd": {
+   "dur": 2.9855,
+   "speaker": "npc.park",
+   "emotion": "startled",
+   "voice": "kokoro af_kore s1.05 p1.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 125.9071
+  },
+  "8e3b0b9e2da0d919": {
+   "dur": 3.941,
+   "speaker": "npc.park",
+   "emotion": "startled",
+   "voice": "kokoro af_nicole s1.05 p0.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 129.0426
+  },
+  "35adaee450b96d15": {
+   "dur": 3.3437,
+   "speaker": "npc.park",
+   "emotion": "tired",
+   "voice": "kokoro am_michael s0.94 p0.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 133.1337
+  },
+  "47cc41dfefcc1176": {
+   "dur": 3.9638,
+   "speaker": "npc.park",
+   "emotion": "wry",
+   "voice": "kokoro af_bella s1 p1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 136.6274
+  },
+  "9c22a2c0f552a817": {
+   "dur": 2.391,
+   "speaker": "npc.park",
+   "emotion": "cheerful",
+   "voice": "kokoro am_michael s1.03 p-0.8 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 140.7412
+  },
+  "bec44544ad1aa8b1": {
+   "dur": 3.9202,
+   "speaker": "npc.park",
+   "emotion": "wry",
+   "voice": "kokoro am_puck s1 p1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 143.2822
+  },
+  "c8021c4b87ffd0a8": {
+   "dur": 3.1338,
+   "speaker": "npc.park",
+   "emotion": "wry",
+   "voice": "kokoro af_bella s1 p1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 147.3524
+  },
+  "c920c724855f1a4d": {
+   "dur": 5.2266,
+   "speaker": "npc.park",
+   "emotion": "tired",
+   "voice": "kokoro am_michael s0.94 p-1.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 150.6362
+  },
+  "ebe4e7377356fe24": {
+   "dur": 3.5548,
+   "speaker": "npc.park",
+   "emotion": "dry",
+   "voice": "kokoro am_puck s1 p-2 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 156.0128
+  },
+  "7b8b5ea98be1ee3e": {
+   "dur": 1.754,
+   "speaker": "npc.park",
+   "emotion": "contemptuous",
+   "voice": "kokoro af_heart s1 p0 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 159.7177
+  },
+  "6b0bf69d791725f0": {
+   "dur": 3.2288,
+   "speaker": "npc.park",
+   "emotion": "wry",
+   "voice": "kokoro af_bella s1 p1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 161.6217
+  },
+  "85878a201f8bbc0f": {
+   "dur": 3.2354,
+   "speaker": "npc.park",
+   "emotion": "wry",
+   "voice": "kokoro am_michael s1 p1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 165.0005
+  },
+  "d1e3e0dd598d93de": {
+   "dur": 2.6804,
+   "speaker": "npc.park",
+   "emotion": "impressed",
+   "voice": "kokoro af_aoede s1 p0 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 168.3859
+  },
+  "d3c6f21c29572fdb": {
+   "dur": 3.5213,
+   "speaker": "npc.park",
+   "emotion": "suspicious",
+   "voice": "kokoro af_nicole s1.02 p0.2 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 171.2163
+  },
+  "d708d510a2616f99": {
+   "dur": 2.3416,
+   "speaker": "npc.park",
+   "emotion": "dry",
+   "voice": "kokoro af_bella s1 p1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 174.8876
+  },
+  "3fdbe31763d49348": {
+   "dur": 3.3187,
+   "speaker": "npc.park",
+   "emotion": "scared",
+   "voice": "kokoro af_aoede s1.05 p0.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 177.3792
+  },
+  "5943b368f2ccb2db": {
+   "dur": 3.277,
+   "speaker": "npc.park",
+   "emotion": "scared",
+   "voice": "kokoro am_michael s1.05 p2.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 180.8479
+  },
+  "65e7d3afbaec0670": {
+   "dur": 3.3324,
+   "speaker": "npc.park",
+   "emotion": "scared",
+   "voice": "kokoro af_aoede s1.05 p0.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 184.2748
+  },
+  "153495f28117cb2d": {
+   "dur": 2.8534,
+   "speaker": "npc.park",
+   "emotion": "hushed",
+   "voice": "kokoro af_kore s1 p1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 187.7572
+  },
+  "5acf090885c4a98b": {
+   "dur": 2.9668,
+   "speaker": "npc.park",
+   "emotion": "weary",
+   "voice": "kokoro am_michael s0.94 p-2.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 190.7606
+  },
+  "6b06d12d692ee40a": {
+   "dur": 3.6848,
+   "speaker": "npc.park",
+   "emotion": "dry",
+   "voice": "kokoro am_puck s1 p-1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 193.8774
+  },
+  "972625dd92b394e8": {
+   "dur": 4.1359,
+   "speaker": "npc.park",
+   "emotion": "dry",
+   "voice": "kokoro am_michael s1 p2 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 197.7122
+  },
+  "a6ae1782c0223115": {
+   "dur": 2.5353,
+   "speaker": "npc.park",
+   "emotion": "dry",
+   "voice": "kokoro af_aoede s1 p0 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 201.9981
+  },
+  "caa0943fc582ddd2": {
+   "dur": 3.0504,
+   "speaker": "npc.park",
+   "emotion": "tense",
+   "voice": "kokoro am_michael s1.02 p1.2 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 204.6834
+  },
+  "e87ad843ba418c16": {
+   "dur": 4.136,
+   "speaker": "npc.park",
+   "emotion": "low",
+   "voice": "kokoro af_heart s0.95 p-0.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 207.8838
+  },
+  "e88a6bd40e696953": {
+   "dur": 3.458,
+   "speaker": "npc.passerby",
+   "emotion": "grudging",
+   "voice": "kokoro am_michael s1 p-1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 212.1698
+  },
+  "f7148eec2a64a9af": {
+   "dur": 2.6588,
+   "speaker": "npc.passerby",
+   "emotion": "grudging",
+   "voice": "kokoro am_michael s1 p-1 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 215.7778
+  },
+  "f67a9557377fd06e": {
+   "dur": 2.8526,
+   "speaker": "npc.passerby",
+   "emotion": "angry",
+   "voice": "kokoro af_nicole s1.03 p0 g1 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 218.5867
+  },
+  "2322ce16793c2645": {
+   "dur": 3.0446,
+   "speaker": "npc.passerby",
+   "emotion": "alarmed",
+   "voice": "kokoro af_kore s1.05 p1.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 221.5893
+  },
+  "8db76ca03d588ff5": {
+   "dur": 2.3933,
+   "speaker": "npc.passerby",
+   "emotion": "weary",
+   "voice": "kokoro af_heart s0.94 p-0.5 g-3 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 224.7839
+  },
+  "bec4611c34a7a34b": {
+   "dur": 2.5029,
+   "speaker": "npc.passerby",
+   "emotion": "furious",
+   "voice": "kokoro am_michael s1.03 p1 g1 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 227.3272
+  },
+  "c3e63f5d39ba736e": {
+   "dur": 3.5401,
+   "speaker": "npc.passerby",
+   "emotion": "alarmed",
+   "voice": "kokoro am_puck s1.05 p2.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 229.98
+  },
+  "d4217c275c158224": {
+   "dur": 3.0783,
+   "speaker": "npc.passerby",
+   "emotion": "dry",
+   "voice": "kokoro af_nicole s1 p0 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 233.6702
+  },
+  "f1d4bc32953f289d": {
+   "dur": 2.6643,
+   "speaker": "npc.passerby",
+   "emotion": "dry",
+   "voice": "kokoro am_michael s1 p2 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 236.8984
+  },
+  "f4a1195768c6a5e4": {
+   "dur": 2.2598,
+   "speaker": "npc.passerby",
+   "emotion": "scared",
+   "voice": "kokoro am_puck s1.05 p-0.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 239.7127
+  },
+  "f4d96bf23f5a4c65": {
+   "dur": 3.094,
+   "speaker": "npc.passerby",
+   "emotion": "yelling",
+   "voice": "kokoro af_aoede s1.08 p0 g0 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 242.1225
+  },
+  "f93ee4775b8972e6": {
+   "dur": 2.9233,
+   "speaker": "npc.passerby",
+   "emotion": "furious",
+   "voice": "kokoro af_heart s1.03 p0 g1 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 245.3665
+  },
+  "f9dde0ece08e54a3": {
+   "dur": 3.2938,
+   "speaker": "npc.passerby",
+   "emotion": "alarmed",
+   "voice": "kokoro af_nicole s1.05 p0.5 g2 lexa508c8c0 v1",
+   "bank": "barks-a506ad24",
+   "off": 248.4398
   }
  },
  "banks": {
@@ -74329,16 +74929,24 @@
    "onset": 0.05,
    "lines": 74,
    "bytesOpus": 2151744
+  },
+  "barks-a506ad24": {
+   "opus": "audio/voice_kokoro/barks-a506ad24.webm",
+   "sr": 24000,
+   "dur": 251.884,
+   "onset": 0.05,
+   "lines": 75,
+   "bytesOpus": 2052179
   }
  },
  "cast": {},
  "engine": "Kokoro-82M v1.0 (hexgrad/Kokoro-82M, Apache-2.0 weights; model card: trained on permissive/non-copyrighted audio incl. synthetic audio from closed commercial TTS), ONNX onnx-community/Kokoro-82M-v1.0-ONNX-timestamped fp32 model.onnx sha256 651ea8291843a92276a4a003581a215cb07d15e47dde6fcfb1b768f9a1682054, run by kokoro-js 1.2.1 (Apache-2.0); stock voice packs only (af_aoede, af_bella, af_heart, af_kore, af_nicole, af_sarah, am_fenrir, am_michael, am_onyx, am_puck), no cloning; lexicon tools/audio/kokoro/lexicon.json; rendered 2026-12-31",
  "targetLufs": -18,
  "totals": {
-  "dur": 19645.50859999998,
-  "opus": 176932892,
+  "dur": 19885.84199999998,
+  "opus": 178985071,
   "aac": 0,
-  "banks": 115,
-  "lines24k": 9176
+  "banks": 116,
+  "lines24k": 9251
  }
 }
