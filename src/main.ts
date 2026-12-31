@@ -126,7 +126,7 @@ import { RainShelter } from './render/RainShelter';
 import { StreetGlow } from './render/streetGlow';
 import { Steam } from './render/Steam';
 import { Spray } from './render/Spray';
-import { DayEye } from './render/dayEye';
+import { closeFace, DayEye } from './render/dayEye';
 import { attachCloudShade, blockShade, slide as cloudSlide, updateCloudShade } from './render/cloudShade';
 import { STAND_OUT_CIRCLES } from './world/exteriors/fifth/standOut';
 import { cloudCover, cloudsFor, dawnFogAt, hazeAt, heatAt, hotDay, mistAt, type Clouds } from './world/air';
@@ -320,7 +320,7 @@ async function main() {
   let parkSpots: { x: number; z: number; r: number }[] = []; // trees, benches and park lamps
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][]; trees?: number[][]; benches?: number[][] }) => { parkSpots = [...(d.trees ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.benches ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.lamps ?? []).map(([x, z]) => ({ x, z, r: 0.3 }))]; return d; }).then((d) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
   const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps];
-  const lampSpotCount = Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0); setLampGrid(buildLampGrid(outdoorLamps), lampSpotCount > 0); if (gi) { gi.lamps = outdoorLamps; poleMaterial().customProgramCacheKey = () => 'under-lamps'; } const sunReaches = (x: number, y: number, z: number, d: THREE.Vector3) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null && crownLight(x, y, z, d) > 0.4, dayEye = new DayEye(); if (gi) gi.sunAt = sunReaches; if (contact && (quality.name === 'high' || quality.name === 'ultra')) contact.sunAt = /* Low has no sun shadows, Medium's are too coarse for a person */ (x, y, z) => { const d = atmosphere.sunDir; return atmosphere.state.sunElevation > 1 && atmosphere.overcast < 0.5 && physics.ray(x, y, z, d.x, d.y, d.z, 250) === null; };
+  const lampSpotCount = Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0); setLampGrid(buildLampGrid(outdoorLamps), lampSpotCount > 0); if (gi) { gi.lamps = outdoorLamps; poleMaterial().customProgramCacheKey = () => 'under-lamps'; } const sunReaches = (x: number, y: number, z: number, d: THREE.Vector3) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null && crownLight(x, y, z, d) > 0.4, dayEye = new DayEye(), faceVP = new THREE.Matrix4(); if (gi) gi.sunAt = sunReaches; if (contact && (quality.name === 'high' || quality.name === 'ultra')) contact.sunAt = /* Low has no sun shadows, Medium's are too coarse for a person */ (x, y, z) => { const d = atmosphere.sunDir; return atmosphere.state.sunElevation > 1 && atmosphere.overcast < 0.5 && physics.ray(x, y, z, d.x, d.y, d.z, 250) === null; };
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
   const windblown = new Windblown(streets as unknown as { p: number[]; w: number }[], quality.name === 'low' ? 8 : quality.name === 'medium' ? 16 : 26, () => storefronts.list); if (params.get('wind') !== '0') scene.add(windblown.object);
@@ -432,6 +432,7 @@ async function main() {
     if (m === undefined) { m = BUSY[districtOf.district(x, z)] ?? 0.7; densityCache.set(key, m); }
     return kind === 'ped' ? m : Math.min(1, m + 0.15); // avenues carry through-traffic even past quiet blocks
   });
+  const standOnGround = () => params.get('contact') !== 'movers' && contact?.setThings([...furniture.obstacles(true, true), ...poleObstacles(placeStreetLights(streets), furniture.signPosts()).map((p) => ({ ...p, r: 0.2 }))], (x, z) => heightAt(x, z) + CURB_HEIGHT); standOnGround(); // the shade under bags, cans and posts; ?contact=movers without
   let tellWalkers = () => {}; // what stands on the sidewalk, once the sim is in
   sim?.load().then(() => afterTitle).then(() => {
     if (!sim) return;
@@ -2300,7 +2301,7 @@ async function main() {
     facadeUniforms.night.value = nightOverride ?? light.night;
     facadeUniforms.minutes.value = worldClock.minutes; updateTower(worldClock.minutes, dt);
     parks.update(dt, camera.position, camera);
-    if (furniture.setTime(worldClock.minutes)) tellWalkers(); // the flower market comes and goes
+    if (furniture.setTime(worldClock.minutes)) { tellWalkers(); standOnGround(); } // the flower market comes and goes
     furniture.update(dt, camera.position);
     storefronts.update(dt, camera.position, lightsOnLevel);
     setStreetLightsOn(light.lightsOn);
@@ -2308,6 +2309,11 @@ async function main() {
     updateStreetLightShadows(streetLights, camera.position, dt);
     // in a street without power the eyes open slowly, by a stop and a half at the most (PowerGrid.adapted)
     { const P = mode === 'onfoot' ? player.pos : camera.position; guard.run('power', () => power.update(playing && !frozen ? dt : 0, P.x, P.z)); }
+    if (gi?.faceStop && !gi.faceHeld) { // a talk in play: whose face is close? (a rig that sets gi.face itself says faceHeld)
+      const near: { x: number; y: number; z: number }[] = companions.map((c) => c.ch.object.position); if (body.object.visible) near.push(body.object.position);
+      // (not the passers-by: on a full sidewalk the picture would pump with each of them)
+      gi.face = closeFace(near, camera.position, faceVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements, Math.tan((camera.fov * Math.PI) / 360));
+    }
     const eye = gi && adaptOn() ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : (1 + (insideKind ? 0 : 0.4 * blockShade.value)) * (adaptOn() ? dayEye.update(camera.matrixWorld.elements, !insideKind && ui.state !== 'cutscene', atmosphere.state.sunElevation, atmosphere.overcast, light.lightsOn, dt, heightAt, (x, y, z) => sunReaches(x, y, z, atmosphere.sunDir)) : 1); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
     atmosphere.eye = adaptMode() === '2' ? eye : 1;
     renderer.toneMappingExposure = light.exposure * expMul * eye * 2 ** (1.5 * power.adapted * light.lightsOn) * (1 - 0.62 * storm.strength * (1 - light.night)); // a thunderhead takes most of the day's light; the eye makes up for half of it
@@ -2604,7 +2610,7 @@ async function main() {
       if (crowd) for (const p of crowdFeed as unknown as (Mover & { pose?: string; alive?: boolean; inVehicle?: unknown })[]) if (!p.pose && !p.inVehicle && p.alive !== false) contact!.person(p, (p as unknown as { id: number }).id);
       for (const c of companions) contact!.person(c.ch.object.position, -c.ch.object.id);
       if (body.object.visible && !driving?.car) contact!.person(body.object.position, -body.object.id);
-      contact!.end();
+      contact!.still(); contact!.end();
     });
     prof.mark('combat bodies+fx+crowd');
     checkSize(); // no layout read per frame: DPR only, plus a 2 s off-frame size probe

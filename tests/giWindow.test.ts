@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { groundAt, LAYER_BYTES, SKY_BYTES } from '../src/render/gi/format';
 import { atlasOf, relight, sampleAtlas } from '../src/render/gi/relight';
-import { DayEye, shadeStops, sunAhead } from '../src/render/dayEye';
+import { closeFace, DayEye, shadeStops, sunAhead } from '../src/render/dayEye';
 import { LightFile } from '../src/render/gi/unpack';
 import { blend, BOXES, eyeStops, fillBoxes, hasLight, latticeOf, Lead, nightStops, placeAt, RADIUS, refineWalls, sampleBox, sampleGround, TEX, type Block, type BoxName } from '../src/render/gi/window';
 
@@ -98,4 +98,8 @@ test('the eye by day: a stop more over shaded ground, as before over sunlit, lit
   const level = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 5, 0, 1]; assert.equal(sunAhead(level, 0, 0, () => 0, (_x, _y, z) => z > -20), 0.5); assert.equal(sunAhead([1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 5, 0, 1], 0, 0, () => 0, () => true), null);
   const e = new DayEye(); let was = 1, most = 0; for (let t = 0; t < 180; t++) { const v = e.update(level, true, 24, 0, 0, 1 / 60, () => 0, () => false); most = Math.max(most, Math.log2(v / was)); was = v; } near(Math.log2(was), 1 - Math.exp(-3), 0.05); assert.ok(most < 0.03, 'no jump in a frame');
   assert.equal(new DayEye().update(level, true, 24, 0, 1, 1, () => 0, () => false), 1);
+});
+test('the close face: the nearest one on screen; nobody behind the lens or at the picture edge', () => {
+  const vp = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, -1, 0, -1.6, 0, 0], eye = { x: 0, y: 1.6, z: 0 }, at = (x: number, z: number) => ({ x, y: 0, z }); // looks along -z, 90 degrees
+  const f = closeFace([at(0, -2), at(0.1, -1), at(0, 1), at(1.2, -1.2)], eye, vp, 1)!; assert.equal(f.p[2], -1); assert.ok(Math.abs(f.share - 0.119) < 0.002); assert.equal(closeFace([at(0, 1), at(1.2, -1.2)], eye, vp, 1), null);
 });

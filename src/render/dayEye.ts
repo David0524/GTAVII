@@ -20,6 +20,17 @@ export function sunAhead(e: ArrayLike<number>, x: number, z: number, ground: (x:
 export function shadeStops(ahead: number, elevation: number, overcast: number): number {
   return MOST * (1 - ahead) * ramp(1, 16, elevation) * (1 - 0.6 * Math.min(1, Math.max(0, (elevation - 40) / 25))) * (1 - ramp(0.15, 0.5, overcast));
 }
+/** The nearest face on screen among people who stand here (feet at x, y, z): where it is and what part of the picture's height the head fills. For the stop a face in shade gets up close.
+ *  `vp`: projection x view, column by column; `tan`: tangent of half the vertical field of view */
+export function closeFace(people: Iterable<{ x: number; y: number; z: number; tall?: number }>, eye: { x: number; y: number; z: number }, vp: ArrayLike<number>, tan: number): { p: [number, number, number]; share: number } | null {
+  let best: { p: [number, number, number]; share: number } | null = null;
+  for (const q of people) {
+    if (Math.abs(q.x - eye.x) > 3 || Math.abs(q.z - eye.z) > 3) continue; const y = q.y + (q.tall ?? 1.72) - 0.12, d = Math.hypot(q.x - eye.x, y - eye.y, q.z - eye.z), w = vp[3] * q.x + vp[7] * y + vp[11] * q.z + vp[15]; if (w < 0.2 || d < 0.35) continue; // (behind the lens, or the lens in his own head)
+    if (Math.abs((vp[0] * q.x + vp[4] * y + vp[8] * q.z + vp[12]) / w) > 0.8 || Math.abs((vp[1] * q.x + vp[5] * y + vp[9] * q.z + vp[13]) / w) > 0.8) continue;
+    const share = 0.24 / (2 * d * tan); if (!best || share > best.share) best = { p: [q.x, y, q.z], share };
+  }
+  return best;
+}
 /** the same for a build without baked light (Low): asks where the sun falls five times a second, follows over some 2 seconds; the exposure's factor */
 export class DayEye {
   private t = 0; private want = 0; private ev = 0;

@@ -1,0 +1,115 @@
+{
+ "sha": "a7b9da780",
+ "built": "2026-12-31 03:58",
+ "quality": "low",
+ "gpu": true,
+ "res": [
+  {
+   "tiles": [
+    {
+     "gi": "0",
+     "key": "e_jam 18:10 clear",
+     "stats": {
+      "draws": 172.75,
+      "passes": 4,
+      "prof": "cpu/frame: (measuring)",
+      "mem": {
+       "attributes": 1179,
+       "attributesSize": 76087128,
+       "geometries": 241,
+       "indexAttributes": 227,
+       "indexAttributesSize": 9537540,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 168,
+       "programsSize": 2864960,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 6,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 131,
+       "texturesSize": 44019414,
+       "uniformBuffers": 304,
+       "uniformBuffersSize": 79568,
+       "total": 132588610
+      },
+      "gi": null,
+      "exposure": 1.4420834619478944,
+      "sun": 4.65,
+      "hemi": 1.938
+     }
+    }
+   ],
+   "boot": {
+    "marks": [],
+    "gi": null,
+    "inputs": {
+     "MeshBasicNodeMaterial": {
+      "1": 1,
+      "2": 6,
+      "4": 8,
+      "5": 4,
+      "6": 1,
+      "8": 2,
+      "9": 1
+     },
+     "MeshStandardNodeMaterial": {
+      "5": 4,
+      "6": 7,
+      "7": 14,
+      "8": 10,
+      "9": 7,
+      "10": 3,
+      "7+1": 1,
+      "6+1": 2,
+      "5+1": 1
+     },
+     "Steam.March": {
+      "1": 1
+     },
+     "RTT": {
+      "1": 1
+     },
+     "RenderPipeline": {
+      "1": 1
+     },
+     "MeshLambertNodeMaterial": {
+      "4": 1,
+      "5": 3,
+      "8": 1,
+      "9": 1
+     },
+     "streetPaint": {
+      "11": 1,
+      "12": 1
+     },
+     "NodeMaterial": {
+      "5": 1
+     },
+     "MeshStandardMaterial": {
+      "4": 1
+     },
+     "ground:dry": {
+      "6": 1
+     },
+     "MeshSSSNodeMaterial": {
+      "14+1": 1
+     },
+     "MeshPhysicalNodeMaterial": {
+      "11": 1,
+      "10+1": 1
+     },
+     "streetPoles": {
+      "5": 1
+     },
+     "furnitureFar": {
+      "6": 1
+     }
+    },
+    "errors": 0
+   },
+   "errs": []
+  }
+ ]
+}
