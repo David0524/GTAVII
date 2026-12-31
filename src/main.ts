@@ -2371,15 +2371,14 @@ async function main() {
     roomFood.place(R, 'story', at ? [{ dish: 'pie', x: at.x, y: 0.75, z: at.z, yaw: at.yaw }, { dish: 'coffee', x: at.x + 0.23 * c, y: 0.75, z: at.z - 0.23 * n, yaw: at.yaw + 0.6 }] : null); };
   /** M7: Ma's roast on her table while he goes up and eats, the plates empty when he goes to look for Mayhew, and his under foil in both his hands: to the station house, where it
    *  stays on Kearney's desk. M12: the pie plate goes when she sits down beside him, a tuna for each comes (dlg.m12_calloway), and hers is untouched while Delphine looks on */
-  const TUNA = (his: string) => ({ ...FOOD_SCENES.m12.half, places: [...FOOD_SCENES.m12.half.places.map((q) => (/^pie/.test(q.dish) ? { ...q, dish: his } : q)), { dish: 'tuna', x: 2.17, y: 1.002, z: 8.85, yaw: Math.PI / 2 }] }), PLATE = 'plate_foil';
+  const PLATE = 'plate_foil';
   const onTables = new Map<string, FoodScene>(), table = (key: string, s: FoodScene | null) => { const was = onTables.get(key) ?? null; if (was === s || !roomFood) return; if (was && (!s || s.room !== was.room || s.name !== was.name)) clear(roomFood, was); if (s) { serve(roomFood, s); onTables.set(key, s); } else onTables.delete(key); };
-  const TUNA_WHOLE = TUNA('tuna'), TUNA_HALF = TUNA('tuna_half');
   let foil: ReturnType<RoomFood['hold']> | null = null, foilArms: unknown = null; const foilAt = new THREE.Matrix4(), foilTurn = new THREE.Quaternion(), foilPos = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
   const storyTables = () => {
     const a = missions?.active, id = a?.def.id, k = a?.idx ?? -1, o = a?.def.objectives[k]?.id ?? '', past = (step: string) => { const i = a!.def.objectives.findIndex((q) => q.id === step); return i >= 0 && k > i; }, yes = id === 'mission.yes', S = FOOD_SCENES;
     const down = yes && (past('o5') || (o === 'o5' && missions!.line === 'dlg.m07_kearney/l5')), has = yes && !down && (o === 'o4' || o === 'o5');
     table('ma', yes ? (o === 'o2' || o === 'o2b' || o === 'o3' ? S.m7.dinner : o === 'o4' ? S.m7.eaten : null) : null); table('desk', down ? S.m7.desk : null);
-    table('mercy', id === 'mission.lunch_counter' ? (o === 'o1b' ? lunchPlate : o === 'o2' ? TUNA_WHOLE : o === 'o3' || o === 'o3b' || o === 'o4' ? TUNA_HALF : null) : null);
+    table('mercy', id === 'mission.lunch_counter' ? (o === 'o1b' ? lunchPlate : o === 'o2' ? S.m12.tuna : o === 'o3' || o === 'o3b' || o === 'o4' ? S.m12.tunaHalf : null) : null);
     const free = has && mode === 'onfoot' && !driving?.driving && uiRef.ui?.state !== 'cutscene' && !gp?.g.inFight, hands = body as unknown as { act?(n: string): void; stopAct?(n: string): void; jointWorld?(n: string, out?: THREE.Vector3): THREE.Vector3 };
     if (free && !foil && roomFood) { foil = roomFood.hold(PLATE); foil.ready.catch(() => undefined); } if (!has && foil) { foil.dispose(); foil = null; }
     const arms = free ? body : null; if (arms !== foilArms) { (foilArms as typeof hands | null)?.stopAct?.('carry'); if (arms) hands.act?.('carry'); foilArms = arms; }
