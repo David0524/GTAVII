@@ -117,6 +117,7 @@ export interface Ped {
   latGoalT?: number;
   /** in the road with a stopped car across the way: its id, and until when to keep going round it */
   detourV?: number; detourT?: number;
+  /** walking to a place by way of others: the points after the next one (x, z, x, z ...) */ legs: number[] | null;
   /** walking together: the leader's id (followers), the side they walk on, and the group's choice at the next corner */
   mate?: number; mateSide?: number; mates?: number; grpNode?: number; grpEdge?: number;
   /** someone within 1.8 m on the last walk step (update LOD stays off) */
@@ -142,7 +143,7 @@ export interface Ped {
 }
 
 export interface Hail { ped: number; road: number; side: number; x: number; z: number; claimedBy: number; t: number; /** nudged off the kerb, stepping back to it */ back: boolean }
-export interface Actor { id: string; x: number; z: number; vx: number; vz: number; radius: number; kind: 'player' | 'vehicle'; /** emergency siren on: civilians pull over */ siren?: boolean }
+export interface Actor { id: string; x: number; z: number; vx: number; vz: number; radius: number; kind: 'player' | 'vehicle'; /** a vehicle's heading, where known */ yaw?: number; /** emergency siren on: civilians pull over */ siren?: boolean }
 /** Police locomotion state for a foot cop or a police car (decisions stay with Gameplay). */
 export interface CopState {
   /** arrival radius (m): widened when the scene is on a side street parked solid and the unit stops on a corridor */
@@ -256,7 +257,9 @@ export interface SimCore {
   /** static sidewalk obstacles peds step around (engine street furniture via setObstacles, plus hydrants) */
   obstacles: { x: number; z: number; r: number }[]; obsGrid: AgentGrid; obsBase: { x: number; z: number; r: number }[];
   /** any obstacle bigger than r 0.6 (wells, newsstands): free walkers steer round those */
+
   obsBig: boolean;
+  /** stretches of sidewalk a standing car closes from wall to curb, and the way round (standingCars.ts) */ shutWalks: import('./standingCars').WalkBlock[]; standCars: import('./standingCars').StandingCar[];
   /** peds currently on each crosswalk edge */
   onWalk: Map<number, Ped[]>;
   srcLane: Int32Array;

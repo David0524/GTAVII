@@ -4,6 +4,7 @@
  *
  * Integration contract (docs/briefs/SIM_BRIEF.md). Extensions are optional fields/methods only.
  */
+import { carCircles, StandingFromActors, walkBlocks, type StandingCar } from './standingCars';
 import { ArchetypeRegistry, AreaResolver, BUILTIN_ARCHETYPES, type ArchetypeDef } from './archetypes';
 import { Rng, sampleAt, projectOnPoly, hyp, empty } from './geom';
 import type { TrafficVehicleView } from '../shared/traffic';
@@ -15,7 +16,7 @@ import { WalkKind, JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph }
 import { AgentGrid, GQ, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
-import { resetStepTimes, walkDirections, evictFromSolids, cullPedsBehindView, recyclePedsAtEdge, separatePeds, despawnPed, inCut, dodgeActors, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
+import { outFromUnderCars, resetStepTimes, walkDirections, evictFromSolids, cullPedsBehindView, recyclePedsAtEdge, separatePeds, despawnPed, inCut, dodgeActors, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
 import { newStats, blankFront, SPOT_BLANK, SPOT_FURNITURE, type Actor, type Ped, type PedGoal, type SimCore, type Stats, type Vehicle } from './state';
 export type { PedGoal } from './state';
 import { Wildlife, type WildlifeView } from './wildlife';
@@ -134,6 +135,7 @@ function actState(name: string) { let s = ACT_STATE.get(name); if (s === undefin
 
 const STREET_COP: import('./state').CopState = { id: -1, kind: 'foot', precinct: '', mode: 'idle', x: 0, z: 0, cx: 0, cz: 0, radius: 0, yaw: 0, target: null, urgent: false, siren: false, maxSpeed: 4, route: [], arrived: false, stuckT: 0, blockIds: 0, car: -1, done: false };
 
+const NO_CARS: StandingCar[] = [];
 export class Simulation {
   readonly vehicles: readonly TrafficVehicleView[] = [];
   readonly peds: readonly PedView[] = [];
@@ -283,7 +285,7 @@ export class Simulation {
     const core: SimCore = {
       net, rng: new Rng(this.opts.seed), reg, t: 0, minute: this.minute, dow: 5, rain: 0, weather: this.weather,
       vehicles: [], peds: [], occ: g.links.map(() => []), occDirty: [],
-      pGrid: new AgentGrid(4), vGrid: new AgentGrid(8), obstacles: [], obsGrid: new AgentGrid(4), obsBase: [], obsBig: false, sirenWant: new Set(), onWalk: new Map(), srcLane,
+      pGrid: new AgentGrid(4), vGrid: new AgentGrid(8), obstacles: [], obsGrid: new AgentGrid(4), obsBase: [], obsBig: false, shutWalks: [], standCars: [], sirenWant: new Set(), onWalk: new Map(), srcLane,
       actors: [], blocks: [], threats: [], closedRoads: new Map(), hails: [], spotOwner: new Int32Array(g.spots.length).fill(-1),
       focus: { x: 0, z: 0 }, maxVehicles: this.opts.maxVehicles, maxPeds: this.opts.maxPeds, offCut: Math.max(0, Math.min(0.9, this.opts.offscreenCut ?? 0)), viewPred: null,
       ringV: [rOutV * 0.6, rOutV], view: null, ringP: [rOutP * 0.6, rOutP], thin: 1, densityHook: this.densityHook,
@@ -354,11 +356,13 @@ export class Simulation {
     S.focus.x = focus.x; S.focus.z = focus.z;
     const jump = !this.started || hyp(focus.x - this.lastFocus.x, focus.z - this.lastFocus.z) > 150;
     this.lastFocus = { x: focus.x, z: focus.z };
-    if (jump) { this.clockAndWeather(); /* (this hour's crowd, not the one from before the jump) */ resetStepTimes(); this.clearFar(); this.started = true; rebuildOcc(S); spawnVehicles(S, 1000, true); spawnPeds(S, 1000, true); evictFromSolids(S); }
+    if (jump) { this.clockAndWeather(); /* (this hour's crowd, not the one from before the jump) */ resetStepTimes(); this.clearFar(); this.started = true; rebuildOcc(S); spawnVehicles(S, 1000, true); spawnPeds(S, 1000, true); evictFromSolids(S); this.spread(8); }
     this.acc += Math.min(dt, 0.25);
     let steps = 0;
     const DT = this.dt;
+    this.standing(Math.min(dt, 0.25));
     while (this.acc >= DT && steps < 6) { this.step(DT); this.acc -= DT; steps++; }
+    if (jump) this.spread(6); // (and the ones the street's own scenes have set down since)
     if (steps === 6) this.acc = 0;
     this.writeViews(this.acc / DT);
     if (this.occ?.shown().length) { const v = S.view; this.occ.wet = S.weather === 'rain'; this.occ.update(Math.min(dt, 0.25), this.calDay * 1440 + this.minute, this.calWeekday, v ? { x: v.x, y: this.camY, z: v.z, dx: v.dx, dz: v.dz } : { x: focus.x, z: focus.z }); }
@@ -418,7 +422,7 @@ export class Simulation {
     for (let i_p = 0, a_p = S.peds, p = a_p[0]; i_p < a_p.length; p = a_p[++i_p]) if (p.cop2 && p.alive) policePedTick(S, p);
     lap('police');
     if (this.agents.list.length || this.core.thin !== 1) { this.agents.step(h); lap('agents'); }
-    stepPeds(S, h);
+    if (S.standCars.length) outFromUnderCars(S, h); stepPeds(S, h);
     stepDeliveries(S, h);
     lap('peds');
     bumpReactions(S, h);
@@ -1244,7 +1248,7 @@ export class Simulation {
   private benchObs: { x: number; z: number; r: number }[] = [];
   private applyObstacles() {
     const S = this.core;
-    S.obsBase = [...this.hydrantObs, ...this.benchObs, ...this.extObs, ...this.cutObs]; S.obstacles = [...S.obsBase];
+    S.obsBase = [...this.hydrantObs, ...this.benchObs, ...this.extObs, ...this.cutObs, ...S.standCars.flatMap(carCircles)]; S.obstacles = [...S.obsBase];
     S.obsGrid.clear(); S.obstacles.forEach((o, i) => S.obsGrid.add(o.x, o.z, i));
     S.obsBig = S.obsBase.some((o) => o.r > 0.6);
     (this.vendors as unknown as { obsDirty?: boolean } | undefined) && ((this.vendors as unknown as { obsDirty: boolean }).obsDirty = true); // (its carts join again)
@@ -1258,6 +1262,19 @@ export class Simulation {
       for (const o of S.obsBase) if (o.r >= 0.3 && hyp(sp[i].x - o.x, sp[i].z - o.z) < o.r + 0.5) { S.spotOwner[i] = SPOT_FURNITURE; break; }
     }
   }
+  /**
+   * The player's cars that stand still (driven or left, wherever they are): people walk round them, by the gutter where one closes the sidewalk, or turn
+   * back. Call it when the list changes or every frame (nothing happens while it's the same); null: the sim goes by the vehicle actor alone.
+   */
+  setStandingCars(list: StandingCar[] | null): void { this.extCars = list ? list.map((c) => ({ x: c.x, z: c.z, yaw: c.yaw, len: c.len, wid: c.wid })) : null; }
+  private extCars: StandingCar[] | null = null; private actorCar = new StandingFromActors();
+  private standing(dt: number): void {
+    const S = this.core, own = this.extCars ? null : this.actorCar.read(S, dt), now = this.extCars ?? (own ? [own] : NO_CARS), was = S.standCars;
+    if (now.length === was.length && now.every((c, i) => Math.abs(c.x - was[i].x) < 0.15 && Math.abs(c.z - was[i].z) < 0.15 && Math.abs(c.yaw - was[i].yaw) < 0.05)) return;
+    S.standCars = now.map((c) => ({ ...c })); this.applyObstacles(); S.shutWalks = walkBlocks(S, S.standCars);
+  }
+  /** a street just filled: people are set down by chance, some half inside each other, and drift apart over the next steps. With the clock stopped for a picture they never did: apart at once. */
+  private spread(passes: number): void { const S = this.core; for (let k = 0; k < passes; k++) { buildGrids(S); separatePeds(S); } for (const p of S.peds) { p.px = p.x; p.pz = p.z; } }
   private hydrantObs: { x: number; z: number; r: number }[] = [];
   private clockAndWeather(): void { const S = this.core; S.minute = this.minute; S.weather = this.weather; S.rain = this.rainLevel ?? (this.weather === 'rain' ? 0.7 : 0); S.reg.weather = S.rain > 0.15 ? 'rain' : this.weather === 'rain' ? 'overcast' : this.weather; }
   setClock(minutesSinceMidnight: number): void { this.minute = ((minutesSinceMidnight % 1440) + 1440) % 1440; }
