@@ -152,7 +152,7 @@ function defaultConn(S: SimCore, lane: number, turn: number): number {
   let best = L.next[0], bs = -1;
   for (const c of L.next) {
     const C = linkOf(S, c); let sc = C.turn === turn ? 3 : C.turn === Turn.Straight ? 2 : 1;
-    if (S.closedRoads.has(linkOf(S, C.next[0]).owner)) sc -= 2;
+    if (S.closedRoads.has(linkOf(S, C.next[0]).owner)) sc -= 2; if (S.net.deadTurns.has(c)) sc -= 2.5;
     if (sc > bs) { bs = sc; best = c; }
   }
   return best;
@@ -179,7 +179,7 @@ function chooseRoute(S: SimCore, v: Vehicle) {
     // spread straight choices over the lanes; small preference for keeping the current lane
     p /= C.turn === Turn.Straight ? grp.length : 1;
     if (lane === v.link) p *= 1.6;
-    if (S.closedRoads.has(linkOf(S, C.next[0]).owner)) p *= 0.001;
+    if (S.closedRoads.has(linkOf(S, C.next[0]).owner)) p *= 0.001; if (S.net.deadTurns.has(c)) p *= 1e-6;
     opts.push(c); w.push(p); total += p;
   }
   let r = S.rng.next() * total, pick = opts[0];

@@ -7,6 +7,8 @@ Source of truth for the sim workstream (brief: `docs/briefs/SIM_BRIEF.md`). Read
 
 - People stepped down to the roadway a fixed 0.9 m from a crosswalk's end, while the drawn curb stands about 2 m in, so for a step they stood sunk in the sidewalk. `lanes.bin` now holds the drawn curb for each end of all 611 crosswalks, every 10 cm across, and people step where it is. tests/curbStep.test.ts walks all 1,222 ends in 5 cm steps at nine places across: none off the ground (before: all 1,222 somewhere across their width). Within 7 cm of the curb line itself the test does not judge.
 - Rooms that are ready before the street sim is are kept and filled once it is (tests/interiorsEarly.test.ts, page and worker).
+- Evenings: people per 30 m at 21:30 on Broadway between W 28th and W 31st 4 to 8 (three seeds; was 1), Herald's W 34th 7 to 11 (was 7). Trucks on the move after 19:00: 3 of some 400 vehicles at 20:00, none at 21:30, so nothing to change.
+- The called cab that never came to Madison Square stood four minutes behind a driver turning left from Fifth onto W 23rd. That turn ends on a 3 m stub before Broadway's light, which is never green at the same time, so whoever wanted it blocked the lane for good. Turns like that are closed now (one on the map), and the two lights at Park Avenue and E 42nd, 8.2 m apart, are timed together (they let one car through a green). tests/stubs.test.ts, tests/cabLive.test.ts: the cab is there after 17 s.
 - vs GTA V / VI / RDR2: there feet are placed on the curb by leg IK, so the leg bends for the step. Ours now change height at the right place, but still in one go; the bend is movement's.
 
 ## The police come (25 Dec)

@@ -114,7 +114,7 @@ const intos = new WeakMap<object, Map<number, number[]>>();
 /** the turns that end in each lane */
 function into(S: SimCore): Map<number, number[]> {
   let m = intos.get(S.net); if (m) return m; m = new Map(); intos.set(S.net, m);
-  S.net.g.links.forEach((c, i) => { if (c.kind !== LinkKind.Lane && c.next.length) { const q = m!.get(c.next[0]); if (q) q.push(i); else m!.set(c.next[0], [i]); } });
+  S.net.g.links.forEach((c, i) => { if (c.kind !== LinkKind.Lane && c.next.length && !S.net.deadTurns.has(i)) { const q = m!.get(c.next[0]); if (q) q.push(i); else m!.set(c.next[0], [i]); } });
   return m;
 }
 /** every way there of up to three turns, lane by lane */
