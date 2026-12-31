@@ -87,6 +87,7 @@ export class Lawns {
   /** park trunks: tufts stay off the bare dirt ring (~0.9 m) and thin out to ~1.4 m */
   private trunks = new Map<string, number[]>();
   setTrees(pts: number[][]) {
+    this.patches.clear();
     for (const [x, z] of pts) { const k = `${Math.floor(x / 10)},${Math.floor(z / 10)}`; (this.trunks.get(k) ?? this.trunks.set(k, []).get(k)!).push(x, z); }
   }
   /** weeds in the sidewalk tree pits: most in the empty ones */
@@ -104,6 +105,7 @@ export class Lawns {
   /** park benches [x, z, yaw]: feet and mowers leave a fringe of grass round their legs */
   private benches = new Map<string, number[]>();
   setBenches(list: number[][]) {
+    this.patches.clear();
     for (const [x, z, yaw] of list) for (const s of [-0.85, 0, 0.85]) {
       const lx = x + Math.cos(yaw) * s, lz = z - Math.sin(yaw) * s, k = `${Math.floor(lx / 10)},${Math.floor(lz / 10)}`;
       (this.benches.get(k) ?? this.benches.set(k, []).get(k)!).push(lx, lz);
@@ -462,25 +464,34 @@ export class Lawns {
     }
   }
 
+  /** what grows on a patch, reckoned once: turning the head lays the grass out anew, and that took 5.6 ms */
+  private joints: number[] = [];
+  private patches = new Map<number, { y: number; press: number; kind: number; tall: number } | null>();
+  private patchAt(i: number, j: number, x: number, z: number) {
+    const key = i * 1048576 + j, had = this.patches.get(key); if (had !== undefined) return had; if (this.patches.size > 24000) this.patches.clear();
+    let c: { y: number; press: number; kind: number; tall: number } | null = null;
+    if (this.lawnAt(x, z)) { const td = this.trunks.size ? this.trunkDist(x, z) : 99, h = hash1(i, j); // bare round a trunk, where dogs and roots leave nothing
+      if (td >= 0.7 && !(td < 1.7 && h > (td - 0.7) * 0.9)) { const v = vnoise(x * 0.7 + 31, z * 0.7), leg = this.benchNear(x, z, 0.5); c = { y: heightAt(x, z) + CURB_HEIGHT, press: leg ? 0 : 1 - smooth01((this.edgeAt(x, z) - 0.55) / 0.45), kind: vnoise(x * 0.45 + 7, z * 0.45 + 63) > 0.66 && h < 0.55 ? 1 : 0, tall: (0.038 + 0.03 * v) * (leg ? 1.6 : 1) }; } }
+    this.patches.set(key, c); return c;
+  }
   /** lay the grass out again round the camera when it has moved a meter */
   update(cam: THREE.Vector3, view?: ViewSet, turned = false) {
     const t = this.tufts, ib = this.blades; if (!t || !ib) return;
-    if (!turned && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < 1) return;
-    this.last.copy(cam); const R = TUFT_RADIUS[this.quality], S = PATCH, A = ib.array as Float32Array, cap = A.length / 8; let n = 0;
-    const put = (x: number, z: number, press: number, kind: number, tall: number, size: number, dy: number) => { if (n < cap && (!view || view.sees(x, heightAt(x, z) + CURB_HEIGHT, z, -1.7))) A.set([x, z, press, kind, heightAt(x, z) + CURB_HEIGHT + dy, tall, hash1(x * 7, z) * 40, size], n++ * 8); };
+    const moved = Math.hypot(cam.x - this.last.x, cam.z - this.last.z) >= 1; if (!turned && !moved) return;
+    if (moved) this.last.copy(cam); const R = TUFT_RADIUS[this.quality], S = PATCH, A = ib.array as Float32Array, cap = A.length / 8; let n = 0;
+    const put = (x: number, z: number, press: number, kind: number, tall: number, size: number, dy: number, y = heightAt(x, z) + CURB_HEIGHT) => { if (n >= cap || (view && kind > 1 && !view.sees(x, y, z, -1.7))) return; const o = n++ * 8; A[o] = x; A[o + 1] = z; A[o + 2] = press; A[o + 3] = kind; A[o + 4] = y + dy; A[o + 5] = tall; A[o + 6] = hash1(x * 7, z) * 40; A[o + 7] = size; };
     const near = (x: number, z: number) => 1 - smooth01((this.edgeAt(x, z) - 0.55) / 0.45);
     for (let i = Math.floor((cam.x - R) / S); i <= (cam.x + R) / S; i++) for (let j = Math.floor((cam.z - R) / S); j <= (cam.z + R) / S; j++) {
-      const x = (i + 0.5) * S, z = (j + 0.5) * S; const far = Math.hypot(x - cam.x, z - cam.z); if (far > R + S || (far > 6.5 && (i + j) & 1) || !this.lawnAt(x, z)) continue; // past 6.5 m every other patch, its blades wider apart
-      const td = this.trunks.size ? this.trunkDist(x, z) : 99, h = hash1(i, j); if (td < 0.7 || (td < 1.7 && h > (td - 0.7) * 0.9)) continue; // bare round a trunk, where dogs and roots leave nothing
-      const v = vnoise(x * 0.7 + 31, z * 0.7), cl = vnoise(x * 0.45 + 7, z * 0.45 + 63) > 0.66 && h < 0.55 ? 1 : 0, leg = this.benchNear(x, z, 0.5);
-      const press = leg ? 0 : near(x, z), tall = (0.038 + 0.03 * v) * (leg ? 1.6 : 1); put(x, z, press, cl, tall, S * (far > 6.5 ? 1.9 : 1.25), 0.028); if (far < 4.5) put(x + S * 0.4, z + S * 0.3, press, 0, tall * 0.85, S * 1.25, 0.028); // twice as thick at one's feet
+      const x = (i + 0.5) * S, z = (j + 0.5) * S, far = Math.hypot(x - cam.x, z - cam.z); if (far > R + S || (far > 6.5 && (i + j) & 1)) continue; // past 6.5 m every other patch, its blades wider apart
+      const c = this.patchAt(i, j, x, z); if (!c || (view && !view.sees(x, c.y, z, -1.7))) continue; put(x, z, c.press, c.kind, c.tall, S * (far > 6.5 ? 1.9 : 1.25), 0.028, c.y); if (far < 4.5) put(x + S * 0.4, z + S * 0.3, c.press, 0, c.tall * 0.85, S * 1.25, 0.028, c.y); // twice as thick at one's feet
     }
     // weeds in the joints of the walks near their edges, in patches (feet grind out the middle)
-    for (let i = Math.floor((cam.x - JR) / JS); i <= (cam.x + JR) / JS; i++) for (let j = Math.floor((cam.z - JR) / JS); j <= (cam.z + JR) / JS; j++) {
+    if (moved) { this.joints.length = 0; for (let i = Math.floor((cam.x - JR) / JS); i <= (cam.x + JR) / JS; i++) for (let j = Math.floor((cam.z - JR) / JS); j <= (cam.z + JR) / JS; j++) {
       const x = (i + hash1(j + 5, i)) * JS, z = (j + hash1(i + 9, j * 3)) * JS; if (Math.hypot(x - cam.x, z - cam.z) > JR || !this.walkAt(x, z)) continue;
       const patch = hash1(Math.floor(x / 1.5), Math.floor(z / 1.5) + 77), edge = !this.walkAt(x + 0.8, z) || !this.walkAt(x - 0.8, z) || !this.walkAt(x, z + 0.8) || !this.walkAt(x, z - 0.8);
-      if (hash1(i * 5, j * 11) > (edge ? 0.3 : 0.035) * (patch > 0.45 ? 1 : 0.15)) continue; put(x, z, -9, 2, 0.03 + hash1(z, i) * 0.025, 0.05, 0.015);
-    }
+      if (hash1(i * 5, j * 11) > (edge ? 0.3 : 0.035) * (patch > 0.45 ? 1 : 0.15)) continue; this.joints.push(x, z, 0.03 + hash1(z, i) * 0.025);
+    } }
+    for (let k = 0; k < this.joints.length; k += 3) put(this.joints[k], this.joints[k + 1], -9, 2, this.joints[k + 2], 0.05, 0.015);
     // what the mower misses at the feet of the hoop fences
     for (let gx = Math.floor((cam.x - R) / 20); gx <= Math.floor((cam.x + R) / 20); gx++) for (let gz = Math.floor((cam.z - R) / 20); gz <= Math.floor((cam.z + R) / 20); gz++) {
       const pts = this.railWeeds.get(`${gx},${gz}`); if (pts) for (let i = 0; i < pts.length; i += 4) if (Math.hypot(pts[i] - cam.x, pts[i + 1] - cam.z) < R) put(pts[i], pts[i + 1], near(pts[i], pts[i + 1]), 3, 0.09 + pts[i + 2] * 0.12, 0.16, 0.01);

@@ -76,14 +76,19 @@ export class NearLeaves {
     for (const s of this.sets) { s.mesh.geometry.instanceCount = s.n; s.mesh.visible = s.n > 0; if (s.n) { s.ib.clearUpdateRanges(); s.ib.addUpdateRange(0, s.n * F); s.ib.needsUpdate = true; } }
   }
   private view: ViewSet | undefined;
+  private twigs = new Map<NearTree, Float32Array>();
+  /** a near tree's twigs in the world, exactly as the card's shader has them (no lean), so both agree on which are near */
+  private twigsOf(t: NearTree, S: Float32Array, c: number, sn: number) {
+    let W = this.twigs.get(t); if (W) return W; if (this.twigs.size > 20) this.twigs.clear(); W = new Float32Array((S.length / SPRAY) * 3); const e = t.m.elements;
+    for (let i = 0, q = 0; i < S.length; i += SPRAY, q += 3) { const x = S[i + 12] * t.sw, z = S[i + 14] * t.sw; W[q] = e[12] + x * c + z * sn; W[q + 1] = e[13] + S[i + 13] * t.s; W[q + 2] = e[14] - x * sn + z * c; } this.twigs.set(t, W); return W;
+  }
   private lay(cam: THREE.Vector3, R: number): boolean {
     const near = Math.min(this.reach[0], R * 0.5), v = new THREE.Vector3(), w = new THREE.Vector3(); for (const s of this.sets) s.n = 0;
     for (const t of this.trees) {
-      if (t.kind === 2 || t.dead) continue; const e = t.m.elements; if (Math.hypot(t.x - cam.x, t.z - cam.z) > R + t.W * t.sw * 1.6 + 1.5) continue;
-      const S = this.sprays.get(t.variant)!, c = Math.cos(t.yaw), sn = Math.sin(t.yaw);
+      if (t.kind === 2 || t.dead) continue; if (Math.hypot(t.x - cam.x, t.z - cam.z) > R + t.W * t.sw * 1.6 + 1.5) continue;
+      const S = this.sprays.get(t.variant)!, c = Math.cos(t.yaw), sn = Math.sin(t.yaw), W = this.twigsOf(t, S, c, sn), R2 = R * R;
       for (let i = 0; i < S.length; i += SPRAY) {
-        // the twig's place exactly as the card's shader has it (no lean), so both agree
-        const tx = S[i + 12] * t.sw, ty = S[i + 13] * t.s, tz = S[i + 14] * t.sw, d = Math.hypot(e[12] + tx * c + tz * sn - cam.x, e[13] + ty - cam.y, e[14] - tx * sn + tz * c - cam.z); if (d > R || (this.view && !this.view.sees(e[12] + tx * c + tz * sn, e[13] + ty, e[14] - tx * sn + tz * c, -1.4))) continue;
+        const q = (i / SPRAY) * 3, dx = W[q] - cam.x, dy = W[q + 1] - cam.y, dz = W[q + 2] - cam.z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > R2 || (this.view && !this.view.sees(W[q], W[q + 1], W[q + 2], -1.4))) continue; const d = Math.sqrt(d2);
         let set = this.sets.find((q) => q.kind === t.kind && q.lv === (d < near ? 0 : 1))!; if (set.lv === 0 && set.n >= CAP[0]) set = this.sets.find((q) => q.kind === t.kind && q.lv === 1)!; if (set.n >= CAP[set.lv]) return false;
         const a = set.ib.array as Float32Array, o = set.n++ * F, fx = S[i], fy = S[i + 1], fz = S[i + 2], size = S[i + 3], k = t.sw;
         v.set(fx, fy, fz).applyMatrix4(t.m); a[o] = v.x; a[o + 1] = v.y; a[o + 2] = v.z; a[o + 3] = size * k;

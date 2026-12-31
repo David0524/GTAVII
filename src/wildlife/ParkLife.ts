@@ -12,9 +12,9 @@ import type { BeastView } from './Beasts';
 import type { AnimalView } from './Pigeons';
 
 export interface Person { x: number; z: number; alive?: boolean }
-interface Squirrel extends BeastView { climb: number; spin: number; home: Trunk; /** on the trunk: angle round it, height */ a: number; h: number; tx: number; tz: number; toH: number; t: number; pause: number }
+interface Squirrel extends BeastView { /** who frightens it, looked for every eighth frame */ fear: Person | null; climb: number; spin: number; home: Trunk; /** on the trunk: angle round it, height */ a: number; h: number; tx: number; tz: number; toH: number; t: number; pause: number }
 interface Sparrow extends AnimalView { group: Group; tx: number; tz: number; t: number; hop: number; fx: number; fy: number; fz: number; gx: number; gy: number; gz: number; u: number; dur: number }
-interface Group { tree: Trunk; x: number; z: number; mode: 'ground' | 'up' | 'crown' | 'down'; t: number; birds: Sparrow[] }
+interface Group { scared: boolean; tree: Trunk; x: number; z: number; mode: 'ground' | 'up' | 'crown' | 'down'; t: number; birds: Sparrow[] }
 type Ground = (x: number, z: number) => boolean;
 const OFF = typeof location !== 'undefined' && location.search.includes('vegnew=0');
 const AWAKE = 95, TAU = Math.PI * 2;
@@ -23,7 +23,7 @@ export const awake = (hour: number) => hour > 5.2 && hour < 20.3;
 
 export class ParkLife {
   squirrels: Squirrel[] = []; sparrows: Sparrow[] = []; private all: Squirrel[] = []; private groups: Group[] = []; private trees: Trunk[] = [];
-  private lawn: Ground = () => true; private y: (x: number, z: number) => number = () => 0; private seed = 74; private near: Person[] = [];
+  private lawn: Ground = () => true; private y: (x: number, z: number) => number = () => 0; private seed = 74; private near: Person[] = []; private tick = 0;
   private rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; }
   private span(a: number, b: number) { return a + (b - a) * this.rnd(); }
 
@@ -33,10 +33,10 @@ export class ParkLife {
     // from the big plane in the middle of Madison Square's west lawn outward, so that it surely has its squirrel
     for (const t of [...trees].sort((a, b) => Math.hypot(a.x - 53, a.z + 152) - Math.hypot(b.x - 53, b.z + 152))) {
       if (t.top > 3 && this.grassy(t) && homes.every((h) => Math.hypot(h.x - t.x, h.z - t.z) > 17)) {
-        homes.push(t); const a = this.span(0, TAU), n = this.rnd() < 0.3 ? 2 : 1; for (let k = 0; k < n; k++) this.all.push({ id: id++, species: 'squirrel', x: t.x + Math.cos(a + k * 2) * 2, y: 0, z: t.z + Math.sin(a + k * 2) * 2, yaw: this.span(0, TAU), speed: 0, state: 'forage', variant: this.rnd() < 0.06 ? 2 : Math.floor(this.rnd() * 2), climb: 0, spin: 0, home: t, a, h: 0, tx: 0, tz: 0, toH: 0, t: this.span(0, 4), pause: 0 });
+        homes.push(t); const a = this.span(0, TAU), n = this.rnd() < 0.3 ? 2 : 1; for (let k = 0; k < n; k++) this.all.push({ id: id++, species: 'squirrel', x: t.x + Math.cos(a + k * 2) * 2, y: 0, z: t.z + Math.sin(a + k * 2) * 2, yaw: this.span(0, TAU), speed: 0, state: 'forage', variant: this.rnd() < 0.06 ? 2 : Math.floor(this.rnd() * 2), climb: 0, spin: 0, home: t, a, h: 0, tx: 0, tz: 0, toH: 0, t: this.span(0, 4), pause: 0, fear: null });
       }
       const p = this.paved(t); if (p && walks.every((h) => Math.hypot(h.x - t.x, h.z - t.z) > 34)) {
-        walks.push(t); const g: Group = { tree: t, x: p[0], z: p[1], mode: 'ground', t: this.span(20, 70), birds: [] }, n = 6 + Math.floor(this.rnd() * 5); this.groups.push(g);
+        walks.push(t); const g: Group = { scared: false, tree: t, x: p[0], z: p[1], mode: 'ground', t: this.span(20, 70), birds: [] }, n = 6 + Math.floor(this.rnd() * 5); this.groups.push(g);
         for (let k = 0; k < n; k++) { const x = g.x + this.span(-1.2, 1.2), z = g.z + this.span(-1.2, 1.2); g.birds.push({ id: 1e6 + id++, species: 'sparrow', x, y: y(x, z), z, yaw: this.span(0, TAU), speed: 0, state: 'peck', variant: Math.floor(this.rnd() * 2), group: g, tx: x, tz: z, t: this.span(0, 2), hop: 0, fx: x, fy: 0, fz: z, gx: x, gy: 0, gz: z, u: 0, dur: 1 }); }
       }
     }
@@ -54,15 +54,16 @@ export class ParkLife {
 
   update(dt: number, cam: { x: number; z: number }, people: readonly Person[], hour = 12, rain = 0) {
     const h = Math.min(dt, 0.1), out = awake(hour) && rain < 0.4; this.squirrels.length = 0; this.sparrows.length = 0; if (OFF || !out || !this.trees.length) return;
-    this.near.length = 0; for (const p of people) if (p.alive !== false && Math.abs(p.x - cam.x) < AWAKE + 8 && Math.abs(p.z - cam.z) < AWAKE + 8) this.near.push(p);
-    for (const s of this.all) if (Math.hypot(s.home.x - cam.x, s.home.z - cam.z) < AWAKE) { if (h > 0) this.squirrel(s, h); this.squirrels.push(s); }
-    for (const g of this.groups) if (Math.hypot(g.x - cam.x, g.z - cam.z) < AWAKE) { if (h > 0) this.flock(g, h); if (g.mode !== 'crown') for (const b of g.birds) if (b.state !== 'gone') this.sparrows.push(b); }
+    // five hundred people times fifty squirrels was a millisecond a frame: who is about is gathered every eighth frame, and each animal looks up on its own turn
+    if (this.tick++ % 8 === 0) { this.near.length = 0; for (const p of people) if (p.alive !== false && Math.abs(p.x - cam.x) < AWAKE + 8 && Math.abs(p.z - cam.z) < AWAKE + 8) this.near.push(p); }
+    for (const s of this.all) if (Math.hypot(s.home.x - cam.x, s.home.z - cam.z) < AWAKE) { if (h > 0) { if ((this.tick + s.id) % 8 === 0) s.fear = this.threat(s.x, s.z, 6); this.squirrel(s, h); } this.squirrels.push(s); }
+    for (const g of this.groups) if (Math.hypot(g.x - cam.x, g.z - cam.z) < AWAKE) { if (h > 0) { if ((this.tick + g.birds[0].id) % 8 === 0) g.scared = g.mode === 'ground' && !!this.threat(g.x, g.z, 6) && g.birds.some((b) => this.threat(b.x, b.z, 3)); this.flock(g, h); } if (g.mode !== 'crown') for (const b of g.birds) if (b.state !== 'gone') this.sparrows.push(b); }
   }
 
   private squirrel(s: Squirrel, h: number) {
     s.t -= h; const T = s.home;
     if (s.state === 'climb' || s.state === 'cling') { // on the bark: belly to the trunk
-      const p = this.threat(s.x, s.z, 6); if (p) { const away = Math.atan2(T.z - p.z, T.x - p.x), d = Math.atan2(Math.sin(away - s.a), Math.cos(away - s.a)); s.a += Math.sign(d) * Math.min(Math.abs(d), 1.6 * h); if (s.toH < 1) { s.toH = this.span(2.4, Math.min(4.4, T.top)); s.state = 'climb'; } }
+      const p = s.fear; if (p) { const away = Math.atan2(T.z - p.z, T.x - p.x), d = Math.atan2(Math.sin(away - s.a), Math.cos(away - s.a)); s.a += Math.sign(d) * Math.min(Math.abs(d), 1.6 * h); if (s.toH < 1) { s.toH = this.span(2.4, Math.min(4.4, T.top)); s.state = 'climb'; } }
       const up = s.toH - s.h; s.spin += ((up < -0.05 ? Math.PI : up > 0.05 ? 0 : s.spin > 1.6 ? Math.PI : 0) - s.spin) * Math.min(1, 7 * h);
       if (s.state === 'cling') { s.speed = 0; if (s.t <= 0 && !p) { s.toH = 0; s.state = 'climb'; } }
       else { const v = up > 0 ? 2.6 : 1.1, turned = up > 0 ? s.spin < 0.8 : s.spin > 2.3; s.speed = turned ? v : 0.3; if (turned) s.h += Math.sign(up) * Math.min(Math.abs(up), v * h); if (Math.abs(up) < 0.02) { if (s.toH > 0) { s.state = 'cling'; s.t = this.span(5, 16); } } }
@@ -71,7 +72,7 @@ export class ParkLife {
         s.state = 'forage'; s.climb = 0; s.spin = 0; s.h = 0; s.yaw = Math.atan2(-Math.cos(s.a), -Math.sin(s.a)); s.x += Math.cos(s.a) * 0.12; s.z += Math.sin(s.a) * 0.12; s.y = this.y(s.x, s.z); s.speed = 0; s.t = this.span(0.3, 1); }
       return;
     }
-    const p = this.threat(s.x, s.z, 4); if (p && s.state !== 'flee') { s.state = 'flee'; s.a = Math.atan2(s.z - T.z, s.x - T.x); }
+    const p = s.fear && Math.hypot(s.fear.x - s.x, s.fear.z - s.z) < 4; if (p && s.state !== 'flee') { s.state = 'flee'; s.a = Math.atan2(s.z - T.z, s.x - T.x); }
     if (s.state === 'flee' || s.state === 'home') { const [x, z, r] = T.at(0.1); s.tx = x + Math.cos(s.a) * r; s.tz = z + Math.sin(s.a) * r; if (this.go(s, s.state === 'flee' ? 5 : 1.6, h, 0.12)) { s.state = 'climb'; s.h = 0.1; s.spin = 0; s.toH = this.span(2.2, Math.min(4.6, T.top)); } return; }
     if (s.state === 'run') { if (s.pause > 0) { s.pause -= h; s.speed = 0; } else { if (this.go(s, 1.9, h, 0.05)) { s.state = this.rnd() < 0.4 ? 'sit' : 'forage'; s.speed = 0; s.t = s.state === 'sit' ? this.span(3, 9) : this.span(1.5, 5); } else if (this.rnd() < h * 0.7) s.pause = this.span(0.25, 1.1); } return; }
     s.speed = 0; if (s.t > 0) return; if (this.rnd() < 0.1) { s.a = Math.atan2(s.z - T.z, s.x - T.x); s.state = 'home'; return; }
@@ -85,7 +86,7 @@ export class ParkLife {
   private flock(g: Group, h: number) {
     g.t -= h;
     if (g.mode === 'crown') { if (g.t <= 0) { if (this.threat(g.x, g.z, 7)) g.t = 4; else { g.mode = 'down'; for (const b of g.birds) { const x = g.x + this.span(-1.2, 1.2), z = g.z + this.span(-1.2, 1.2); this.launch(b, x, this.y(x, z), z, this.span(0, 1.6)); } } } return; }
-    if (g.mode === 'ground' && (g.t <= 0 || g.birds.some((b) => this.threat(b.x, b.z, 3)))) { g.mode = 'up'; for (const b of g.birds) { const a = this.span(0, TAU), r = this.span(0.4, 2.2); this.launch(b, g.tree.x + Math.cos(a) * r, g.tree.y + this.span(6, 9), g.tree.z + Math.sin(a) * r, this.span(0, 0.45)); } }
+    if (g.mode === 'ground' && (g.t <= 0 || g.scared)) { g.mode = 'up'; for (const b of g.birds) { const a = this.span(0, TAU), r = this.span(0.4, 2.2); this.launch(b, g.tree.x + Math.cos(a) * r, g.tree.y + this.span(6, 9), g.tree.z + Math.sin(a) * r, this.span(0, 0.45)); } }
     let flying = 0;
     for (const b of g.birds) {
       if (b.state === 'gone' || b.state === 'wait') { if (b.state === 'wait') { flying++; if ((b.t -= h) <= 0) b.state = 'fly'; } continue; }

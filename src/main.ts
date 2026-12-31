@@ -395,6 +395,7 @@ async function main() {
   const horseViews = sim ? new HorseViews(scene, { quality: quality.name as never, tackOf: (v) => (/police/.test(v.state) ? 'police' : 'halter') as never }) : null;
   const pigeons = sim ? new Pigeons(quality.name as never) : null; if (pigeons) scene.add(pigeons.root); // vegetation: drawn from sim.wildlife's pigeons
   const beasts = sim ? new Beasts(quality.name as never) : null; if (beasts) scene.add(beasts.root); // vegetation: the sim's dogs, cats and rats, the squares' squirrels; their sparrows go with the pigeons
+  (window as unknown as { __vegMeters: unknown }).__vegMeters = { pigeons, beasts }; // tools/vegetation/selfcost.ts
   const horseAudio = new Map<number, () => void>();
   const syncHorses = (hdt: number) => {
     horseViews!.sync(sim!.wildlife as never, hdt, camera.position);
