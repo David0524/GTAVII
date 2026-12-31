@@ -306,7 +306,8 @@ d scared: It's coming back! Why is it coming back?
 d weary: One of these days they'll put brakes in those.
 """
 
-# The 19 who work there and the 9 who come in (sim 5222b0492), in the same order as sim's list.
+# The 19 who work there and the 9 who come in (sim 5222b0492), in the same order as sim's list; then the staff who had nothing
+# of their own and spoke like hotel people (audio heard it at the Shamrock Rail, 31 Dec).
 SHOPS = """
 [counterman]
 g gruff: What'll it be? And don't say "the usual." I never saw you before.
@@ -561,6 +562,102 @@ w nervous: I'm just waiting for somebody. I was never so glad to be boring.
 b tactful: Excuse me. You've got a little... everything.
 s envious: They'll see you right away. They've been "just finishing up" on me since ten.
 d dry: I was hoping something would come through that door. Not that.
+[bartender]
+g dry: What'll it be? The clean glasses are for beer.
+g easy: Any stool. That one's taken. He's in the men's room. Since six.
+g gruff: Beer's cold, the peanuts are old. What are you having?
+i dry: Everybody's leaving after this one. That's four hours ago.
+i weary: I hear eleven confessions a night. No collar, and no days off.
+i wry: The jukebox has one good song. Somebody just played the other one.
+i low: He's not asleep. He's resting his forehead.
+w low: Back door's past the men's room. I never told you, and I never do.
+b dry: Whiskey or a bag of ice? The ice is extra.
+s approving: Look at that. I'd better wipe the bar.
+d dry: That was my neon. It said BEER. Now it says BEE.
+[barber]
+g brisk: You're next. Sit. Don't tell me short, everybody tells me short.
+g easy: Shave, trim, or just the ballgame? The ballgame's free.
+i dry: He wants to look like the fella in the magazine. I told him, bring the fella's head.
+i weary: Long hair. Ten years of long hair. It's killing me by the inch.
+i proud: Same chair, same razor, thirty-one years. Never lost an ear.
+[shopkeeper]
+g easy: Look around. If you break it, I remember your face.
+g brisk: Prices are on the tag. If there's no tag, it's more.
+i weary: Rent's up. Everything's up. Me, I'm down since four o'clock.
+i dry: They come in for the fan. They stand in front of the fan. They go home.
+i wry: Final sale, I tell them. They bring it back and ask when the final sale ends.
+[soda_jerk]
+g bright: Egg cream? No egg, no cream. Don't ask me, ask Brooklyn.
+g friendly: What flavor? We've got nine. Well, six and three colors.
+i wry: Two straws, one malted. They've been here since lunch.
+i weary: My right arm's twice the left. That's the vanilla. It's frozen solid.
+[clerk]
+g flat: Help you find something? I'll say yes, and then we'll both look.
+g polite: Be right with you. I'm only counting.
+i weary: Inventory. We're short one, or we're long eleven.
+i dry: They ask if we have it in the back. The back's a wall.
+[waiter]
+g formal: One? Follow me. It's by the kitchen, but it's yours.
+g dry: The fish is good today. I didn't say that yesterday.
+i weary: Table nine wants the check. Table nine wanted a lot of things.
+i wry: He sent back the water. In my whole life. The water.
+[cook]
+g gruff: Kitchen's hot, I'm hotter. Talk to the front.
+g brisk: Out of the way or grab a plate.
+i weary: Forty eggs an hour. I see them when I close my eyes.
+i dry: They want it rare. They want it fast. They send it back rare.
+[guard]
+g flat: Sign in. Anywhere on the page. Nobody reads it.
+g wary: You got business here, or just feet?
+i dry: Eight hours watching a door. So far it's been honest.
+i wry: Building's quiet at night. Too quiet. I sing.
+i weary: They gave me a flashlight. The batteries are my responsibility.
+[ticket_clerk]
+g formal: Next window, please.
+g friendly: Lost? Everybody's lost here. Information's by the clock.
+i weary: They ask me what track. I say it's posted. They ask me where.
+i dry: One way or round trip. You'd be surprised who has to think.
+[bellhop]
+g friendly: Any bags? Any at all? I'm paid by the bag.
+g tired: Elevator's slow. Stairs are slower. Pick your poison.
+i wry: Biggest suitcase I ever carried, smallest tip. I still think about it.
+i proud: Thirty years. I know every guest by their shoes.
+i wry: Convention in the ballroom. Thousand guests, ten tips.
+[porter]
+g easy: Mind the wet spot. It's all wet spot.
+g gruff: Watch your back! Coming through with a trunk!
+i weary: They pack like the ocean's rising. One weekend, five trunks.
+i dry: Handle's always the first to go. Then my back.
+[teller]
+g formal: Good to see you. Deposit or withdrawal?
+g dry: The pen's on a chain. We trust you with everything else.
+i weary: Payday Friday. The line goes out the door, and so does the money.
+i dry: I count other people's money all day. It never adds up to mine.
+[manager]
+g formal: I'm the manager. If it's a complaint, I'm the cousin.
+g smooth: Is somebody taking care of you? Somebody will be. Shortly.
+i low: Two called in sick. I saw them both at the ballgame.
+i weary: Everybody wants the manager. Until they get him.
+[usher]
+g whispering: Aisle's on the left. So is the loose carpet.
+g flat: It's half over. You can stay for the other half twice.
+i weary: I've seen this one ninety times. He still opens the door.
+i dry: Gum, mostly. Nine years with a flashlight, and it's mostly gum.
+[nurse]
+g brisk: Take a number. Sit where I can see you.
+g kind: Are you hurt, or are you with somebody who is?
+i weary: Two more hours. Then six more hours.
+i dry: He says he fell. They all fell. It's a very slippery city.
+[triage_nurse]
+g brisk: Can you walk? Can you count to ten? Then you can wait.
+g calm: Point to where it hurts. One place at a time.
+i weary: Full moon, heat, and payday. All three. Of course.
+[orderly]
+g easy: Doors swing both ways. So keep to the right.
+i dry: One wheel squeaks on every gurney. I think they order them that way.
+[doctor]
+g tired: Are you the ankle? No? Then who's the ankle?
+i weary: Thirty hours. I just said good morning to a coat rack.
 """
 
 
