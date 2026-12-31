@@ -398,6 +398,8 @@ export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted',
 const ROOFS_S = 300;
 /** so long he may look for his stool before he is asked whether to wait (s) */
 const STOOL_S = 25;
+/** ... and so long he watches a door before the hours may be left out: nobody watched Lisle's for two seconds (M5; a pretzel cart stands in sight of it) */
+const WATCH_S = 20;
 /** so long is it quiet between a line and a thought (s) */
 const HUSH_S = 5;
 /** so far from a small job's talk he has left it */
@@ -1573,7 +1575,7 @@ export class MissionRuntime {
         if (table === 'eats') { a.t = Math.min(a.t, 2); break; }
         if (table === 'done' && !a.asked && this.host.waitTo) { a.asked = true; this.host.waitTo(o.until!); break; }
         // once per objective: ask (UI waitPrompt) or, headless, skip after 2 s
-        if (o.until && a.t > (table ? STOOL_S : 2) && !a.asked && this.host.waitTo && !inWindow(this.host.clock().minutes, [o.until, o.until])) {
+        if (o.until && a.t > (table ? STOOL_S : /^Watch\b/i.test(o.text ?? '') ? WATCH_S : 2) && !a.asked && this.host.waitTo && !inWindow(this.host.clock().minutes, [o.until, o.until])) {
           a.asked = true;
           if (this.host.askWait) void this.host.askWait(a.def.id, a.def.title, o.until, o.until).then((ok) => { if (this.active !== a) return; if (ok) this.host.waitTo!(o.until!); else a.asked = false; });
           else this.host.waitTo(o.until);

@@ -11,4 +11,4 @@ const rig = (text: string) => {
 };
 test('he eats: nobody asks, and with the plate empty it is half past twelve', () => { const r = rig("Take a stool, Mercy's. Wait for 12:30"); r.run(10); assert.equal(r.q.asked, 0, 'time to find his stool'); r.q.table = 'eats'; r.run(60); assert.deepEqual([r.q.asked, r.cur(), r.c.minutes], [0, 0, 600]); r.q.table = 'done'; r.run(1); assert.deepEqual([r.cur(), r.c.minutes, r.q.asked], [1, 750, 0]); });
 test('he stands about: the card asks after a while, once', () => { const r = rig("Take a stool, Mercy's. Wait for 12:30"); r.run(40); assert.equal(r.q.asked, 1); });
-test('any other wait asks at once', () => { const r = rig("Watch Lisle's door"); r.run(4); assert.equal(r.q.asked, 1); });
+test('any other wait asks at once; a door he watches is watched for a while first (M5)', () => { const r = rig('Use the desk to wait for 11 p.m.'); r.run(4); assert.equal(r.q.asked, 1); const w = rig("Watch Lisle's door, Fifth & 36th"); w.run(15); assert.equal(w.q.asked, 0); w.run(8); assert.equal(w.q.asked, 1); });
