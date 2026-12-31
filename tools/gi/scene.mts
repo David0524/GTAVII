@@ -149,7 +149,10 @@ export function shopWindows(a: Arrays | undefined, out: Map<string, ShopWindow>,
   }
   for (const q of bent) { // (each triangle says where u = 0 and the brightest v lie, the folded ones from either side)
     const n = q.tris.length, m = (e: number) => q.tris.reduce((t, r) => t + r[e], 0) / n, x = q.tris.reduce((t, r) => t + r[0] + r[2] * q.v0, 0) / n, z = q.tris.reduce((t, r) => t + r[1] + r[3] * q.v0, 0) / n, r0 = q.tris[0], hw = Math.max(0.5, r0[7]), ux = r0[4], uz = r0[5];
-    canopies.push({ x: Math.min(q.box[1], Math.max(q.box[0], x)), y: m(6) + 3.6, z: Math.min(q.box[3], Math.max(q.box[2], z)), u: [ux * hw, 0, uz * hw], v: [-uz, 0, ux], n: [0, -1, 0], rgb: [8, 9, 10].map((e) => r0[e] * 1.5) as [number, number, number] });
+    const cx = Math.min(q.box[1], Math.max(q.box[0], x)), cy = m(6) + 3.6, cz = Math.min(q.box[3], Math.max(q.box[2], z)), rgb = [8, 9, 10].map((e) => r0[e] * 1.5), at = (k: number) => rgb.map((c) => c * k) as [number, number, number];
+    canopies.push({ x: cx, y: cy, z: cz, u: [ux * hw, 0, uz * hw], v: [-uz, 0, ux], n: [0, -1, 0], rgb: at(0.65) });
+    // bare globes shine sideways as well, on the wall beside the door: a third of the light through a band 0.3 m high round the ceiling's edge
+    const k = (0.35 * 4 * hw) / (0.3 * 4 * (hw + 1)); for (const [nx, nz, half, off] of [[-uz, ux, hw, 1], [uz, -ux, hw, 1], [ux, uz, 1, hw], [-ux, -uz, 1, hw]]) canopies.push({ x: cx + nx * off, y: cy - 0.2, z: cz + nz * off, u: [-nz * half, 0, nx * half], v: [0, 0.15, 0], n: [nx, 0, nz], rgb: at(k) });
   }
 }
 

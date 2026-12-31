@@ -26,6 +26,8 @@ import { GROUND_MIN, GROUND_RANGE } from './format';
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 /** refills a newly loaded file takes to blend in */
 const STEPS = 6;
+/** Times Square: its giant signs are not in the light files there yet, so the eye took the brightest place in the city for a dark one (exteriors 8, 2026-12-31). To go with that block's new bake. x0, x1, z0, z1 */
+const BRIGHT = [-672, -540, -2030, -1555];
 /** the boxes move when the camera is this far off their middle (m); they move in steps of 32 */
 const MOVE = 24;
 const dist = (b: BlockInfo, x: number, z: number) => Math.hypot(Math.max(b.box[0] - x, 0, x - b.box[2]), Math.max(b.box[1] - z, 0, z - b.box[3]));
@@ -327,7 +329,7 @@ export class BakedLight {
       this.faceWant = on && this.faceStop && this.face ? this.faceStop * smooth01((this.face.share - 1 / 6) * 12) * this.shadeAt(this.face.p) : 0;
       // (while a new mix goes up, which is every few minutes of game time, it holds what it had: going to 0 dipped the exposure for a second each time)
       if (!on || !this.pending) this.evWant = on && L && this.openBits ? (ahead === null ? 0 : shadeStops(ahead, this.atmosphere.state.sunElevation, this.atmosphere.overcast) * (1 - this.atmosphere.state.lightsOn)) + eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, this.sunnyStops()) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * (ahead ?? 0))
-        + (this.lamps.length ? nightStops(this.tex.image.data as Uint8Array, this.place!, pts, this.lamps, lampUniforms.intensity.value as number) * this.atmosphere.state.lightsOn * smooth01((-3 - this.atmosphere.state.sunElevation) / 5) : 0) : 0;
+        + (this.lamps.length && !(p.x > BRIGHT[0] && p.x < BRIGHT[1] && p.z > BRIGHT[2] && p.z < BRIGHT[3]) ? nightStops(this.tex.image.data as Uint8Array, this.place!, pts, this.lamps, lampUniforms.intensity.value as number) * this.atmosphere.state.lightsOn * smooth01((-3 - this.atmosphere.state.sunElevation) / 5) : 0) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1)); this.faceEv += (this.faceWant - this.faceEv) * (1 - Math.exp(-dt / 0.4)); // (within a second)
     return 2 ** (this.faceEv + this.ev * (1 - (this.eyeOpen?.() ?? 0) * this.atmosphere.state.lightsOn));
