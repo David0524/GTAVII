@@ -272,7 +272,7 @@ export class AudioSystem {
     await Promise.all(RESIDENT_GROUPS.map((g) => this.bank.loadGroup(g)));
     this.ambience = new Ambience(this.env, REGION, this.radio.system);
     this.dogs = new Dogs(this.env, () => this.insideA >= 0.5);
-    this.footsteps = new Footsteps(this.env, this.ambience.subway.gratings); if (this.followedBy) this.footsteps.followed = this.followedBy;
+    if (this.holidayBy) this.ambience.holiday = this.holidayBy; this.footsteps = new Footsteps(this.env, this.ambience.subway.gratings); if (this.followedBy) this.footsteps.followed = this.followedBy;
     this.gunfire = new Gunfire(this.env, (db) => this.mixer.hdr(db));
     if (this.gpBound) this.gunfire.bindGameplay(this.gpBound); // bound before load: combat events start now
     this.vendors.groundFn = heightAt; this.crowd.ground = heightAt;
@@ -611,6 +611,9 @@ export class AudioSystem {
   }
 
   /** Footstep from the characters' animation events (player or NPC). */
+  /** What a mission wants of the Fourth's fireworks (ambience.ts `holiday`): M9 holds them until the ambush. */
+  setHoliday(f: () => 'hold' | 'go' | null) { this.holidayBy = f; if (this.ambience) this.ambience.holiday = f; }
+  private holidayBy: (() => 'hold' | 'go' | null) | null = null;
   /** The person the player is following on foot (null: nobody): his steps are heard from far off (footsteps.ts). */
   followSteps(who: Footsteps['followed']) { this.followedBy = who; if (this.footsteps) this.footsteps.followed = who; }
   private followedBy: Footsteps['followed'] | null = null;

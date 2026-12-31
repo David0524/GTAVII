@@ -29,7 +29,7 @@ export const GROUPS: Record<string, string[]> = {
   park: ['bird.sparrow', 'bird.starling', 'bird.pigeon', 'bird.robin', 'bird.dove', 'chess.clack', 'pigeon.flutter'],
   night: ['ship.horn', 'train.distant'],
   power: ['power.down', 'power.up'],
-  calendar: ['bell', 'firework', 'firecracker'],
+  calendar: ['bell', 'firework.far', 'firecracker'],
   rain: ['thunder.near', 'thunder.far', 'drain.gurgle', 'foley.umbrella.open', 'foley.umbrella.close'],
 };
 /** Families whose content needs the full band; the rest bake at the lower rate to save memory. Distant reports and

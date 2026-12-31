@@ -511,8 +511,10 @@ export class Ambience {
     if (wd === 0 && ((h > 8.75 && h < 9) || (h > 10.75 && h < 11))) {
       if (this.every('bell', 0.9, dt)) for (const [x, z] of [[env.map.x('8th Avenue') + 130, env.map.z(30) - 30], [env.map.x('6th Avenue') - 140, env.map.z(31) + 20]] as [number, number][]) env.oneShot('bell', { category: 'siren', gain: 0.5, at: [x, gh(x, z) + 30, z], wet: 1.5 });
     }
-    // Fourth of July fireworks over the East River.
-    if (env.clock.date.endsWith('-07-04') && h > 21.2 && h < 21.8 && this.every('firework', 1.5, dt)) env.oneShot('firework', { category: 'siren', gain: 0.8, at: [1600, 120, lz + this.rng.range(-800, 400)], wet: 2.2 });
+    // The Fourth's fireworks, off the West 80s on the Hudson (they moved to the East River in 1976; for 1974 itself: likely, not proven): 4 km up and across from
+    // here, never seen from the street, a dull thud late and long off the houses. A mission can hold them back for its moment and start them there (`holiday`).
+    { const now = env.ctx.currentTime, say = this.holiday(); if (say === 'go' && this.showUntil < 0) { this.showUntil = now + 150; this.boom(lx, lz, 1); } if (say !== 'go' && say !== 'hold' && now > this.showUntil) this.showUntil = -1;
+      const on = say === 'hold' ? false : say === 'go' ? now < this.showUntil : env.clock.date.endsWith('-07-04') && h > 21.2 && h < 21.8; if (on && this.every('firework', 0.8, dt)) this.boom(lx, lz, this.rng.range(0.4, 1)); }
     // And firecrackers in the side streets that evening, 8 to 1: a string of small cracks two or three blocks off, never one hard bang near by (that would be a shot).
     if (((env.clock.date.endsWith('-07-04') && h >= 20) || (env.clock.date.endsWith('-07-05') && h < 1)) && this.every('firecracker', 0.03, dt)) { const a = this.rng2.range(0, Math.PI * 2), d = this.rng2.range(130, 260), x = lx + Math.cos(a) * d, z = lz + Math.sin(a) * d; env.oneShot('firecracker', { category: 'siren', gain: 0.35, at: [x, gh(x, z) + 1, z], wet: 1.8, rate: this.rng2.range(0.9, 1.1), priority: 3 }); }
     // Signal controller relays: each nearby signal steps phase twice per 90 s cycle.
@@ -629,6 +631,9 @@ export class Ambience {
     this.umbV.setGain(UMB_CROWD * Math.min(1, rain * 1.2));
   }
   /** Tests turn the scheduled storm off so only their own strikes play. */
+  /** What the story wants of the Fourth's fireworks: 'hold' (not yet), 'go' (now, two and a half minutes), null (by the clock, 9:12 to 9:48). */
+  holiday: () => 'hold' | 'go' | null = () => null; private showUntil = -1;
+  private boom(lx: number, lz: number, k: number) { const dx = -1900 - lx, dz = -5100 - lz, d = hyp(dx, dz) || 1, spread = this.rng.range(-0.05, 0.05); this.env.oneShot('firework.far', { category: 'siren', gain: 0.9 * k, at: [lx + (dx / d + spread) * 200, 60, lz + (dz / d) * 200], wet: 2.6, rate: this.rng.range(0.85, 1.1), occlude: false, priority: 4 }); }
   autoThunder = true;
   /** Last strike (tests): when, the delay to the thunder, the canyon echo delays. */
   lastThunder: { at: number; delay: number; echoes: number[] } | null = null;

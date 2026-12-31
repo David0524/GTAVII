@@ -700,11 +700,10 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     for (let k = 0; k < n && t < 1.7; k++) { const a = r.range(0.35, 1) * (1 - 0.4 * k / n), i0 = Math.round(t * sr), hp = new OnePole(r.range(700, 1300), sr); for (let i = 0; i < 0.03 * sr && i0 + i < o.length; i++) { const v = r.bi() * Math.exp(-i / sr / r.range(0.0025, 0.004)); o[i0 + i] += (v - hp.lp(v)) * a; } t += r.next() < 0.15 ? r.range(0.18, 0.4) : r.range(0.03, 0.11); }
     return fadeOut(normalize(o, 0.8), sr);
   } },
-  /** Distant firework: thump of the launch is lost, just the burst and the city slapback. */
-  'firework': { dur: 2.5, bake: (s, sr) => {
-    const r = new Rng(s), o = len(2.5, sr), lp = new OnePole(500, sr), b = new Brown(r);
-    for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = lp.lp(b.next()) * env(t, 0.003, 0.25) * 3; }
-    for (let k = 0; k < 30; k++) modal(o, sr, r, r.range(0.25, 1.6), [[r.range(1500, 4000), 0.01, r.range(0.02, 0.08)]], 0.0005);
+  /** Fireworks 4 km off: only the low end arrives, soft at the front, and rolls back off the fronts for seconds. */
+  'firework.far': { variants: 4, dur: 4.5, bake: (s, sr) => {
+    const r = new Rng(s), o = len(4.5, sr), a = new OnePole(170, sr), c = new OnePole(260, sr), b = new Brown(r), hits: [number, number, number][] = [[0.02, 1, 0.16]]; for (let k = 0; k < 6; k++) hits.push([r.range(0.25, 2.4), r.range(0.12, 0.4), r.range(0.3, 0.7)]);
+    for (let i = 0; i < o.length; i++) { const t = i / sr; let e = 0; for (const [t0, g, d] of hits) if (t > t0) e += g * Math.min(1, (t - t0) / 0.018) * Math.exp(-(t - t0) / d); o[i] = a.lp(c.lp(b.next() * e)) * 4; }
     return fadeOut(normalize(o, 0.8), sr);
   } },
   // ------------------------------------------------------------------ UI
