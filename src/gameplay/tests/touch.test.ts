@@ -148,6 +148,13 @@ test('touch: context button opens doors (interiors list), knocks out of hours, a
   r.g.doContextAction(); assert.deepEqual(talked, ['char.mrs_k']);
 });
 
+test('nobody on the sidewalk is talked to from a roof (M8)', () => {
+  const r = touchRig(), ped = { id: 'ped:7', x: r.pos[0] + 1, y: r.pos[1], z: r.pos[2], yaw: 0, alive: true };
+  (r.g as any).port.peds = () => [ped];
+  assert.equal(r.g.nearestTalkable(r.pos[0], r.pos[2])?.id, 'ped:7', 'beside him');
+  r.pos[1] += 16; assert.equal(r.g.nearestTalkable(r.pos[0], r.pos[2]), null, '16 m below him');
+});
+
 test('touch: UiHost.touch helpers: mode, armed, draw/swap, cover-or-roll, short labels', () => {
   const r = touchRig();
   r.step(0.1);

@@ -469,8 +469,8 @@ export class Gameplay {
   /** Who the context button would talk to: engine talkables first; fallback, any sim ped within 2 m (a bark). */
   nearestTalkable(x: number, z: number, r = 2): { id: string; name: string; ped: boolean } | null {
     const t = this.talkers?.nearestTalkable(x, z, r); if (t) return { id: t.id, name: t.name, ped: false };
-    let best: PedSnapshot | null = null, bd = r;
-    for (const p of this.port.peds()) { if (!p.alive) continue; const k = Math.hypot(p.x - x, p.z - z); if (k <= bd) { bd = k; best = p; } }
+    let best: PedSnapshot | null = null, bd = r; const y = this.player?.position()[1];
+    for (const p of this.port.peds()) { if (!p.alive || (y !== undefined && Math.abs(p.y - y) > 2.2)) continue; /* nobody on the sidewalk is talked to from a roof (M8) */ const k = Math.hypot(p.x - x, p.z - z); if (k <= bd) { bd = k; best = p; } }
     return best ? { id: best.id, name: 'passer-by', ped: true } : null;
   }
   /**

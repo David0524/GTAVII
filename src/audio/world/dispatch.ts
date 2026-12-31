@@ -52,6 +52,8 @@ class Transmission implements SourceGraph {
 }
 
 export class Dispatch {
+  /** the radio keeps still as long as this says so */
+  waits: (() => boolean) | null = null;
   private queue: Line[] = []; private busyUntil = 0; private speaking = false;
   private pools: Record<string, Bark[]> = {};
   private noise: AudioBuffer; private kerchunk: AudioBuffer; private tail: AudioBuffer; private alertTone: AudioBuffer;
@@ -193,6 +195,7 @@ export class Dispatch {
   update() {
     const now = this.env.ctx.currentTime;
     if (!this.env.live) return;
+    if (this.waits?.()) { this.nextIdle = Math.max(this.nextIdle, now + 4); return; } // a scene is being spoken: the car's coffee stood over Mrs. Pruitt's words (M1), and over Augie's (M4). What is stale by then is dropped below
     // Idle chatter while a report is open (or the channel is hot).
     if ((this.openReports.size || now < this.hotUntil) && now >= this.nextIdle) { this.nextIdle = now + this.env.rng.range(25, 60); if (!this.queue.length) (now < this.hotUntil && this.sayPool('police_radio', 'hot', this.lastAt, { priority: 2 })) || this.sayPool('police_radio', now < this.hotUntil ? 'search' : 'idle', null, { voice: this.env.rng.next() < 0.5 ? 'car' : 'central', car: this.env.rng.range(3, 40) | 0 }); }
     if (this.speaking || now < this.busyUntil || !this.queue.length) return;
