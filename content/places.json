@@ -42,6 +42,10 @@
       "id": "loc.station_house",
       "name": "Midtown Central station house",
       "at": "W 31st St",
+      "world": [
+        -780.4,
+        -658.6
+      ],
       "between": [
         "7th Ave",
         "8th Ave"
@@ -63,6 +67,10 @@
       "id": "loc.cop_bar",
       "name": "The Shamrock Rail",
       "at": "W 31st St & 8th Ave",
+      "world": [
+        -855.4,
+        -658.9
+      ],
       "side": "se_corner",
       "invented": true,
       "kind": "bar",
@@ -213,7 +221,11 @@
       "id": "loc.steakhouse",
       "name": "The Iron Gate Chop House",
       "at": "W 36th St & 7th Ave",
-      "side": "ne_corner",
+      "world": [
+        -671.9,
+        -1078.8
+      ],
+      "side": "nw_corner",
       "invented": true,
       "kind": "restaurant",
       "discovery": {
@@ -312,6 +324,10 @@
       "id": "loc.arden_hotel",
       "name": "Hotel Arden",
       "at": "W 39th St & 8th Ave",
+      "world": [
+        -912.0,
+        -1299.7
+      ],
       "side": "sw_corner",
       "invented": true,
       "kind": "sro",
@@ -329,6 +345,10 @@
       "id": "loc.eighth_ave_cafeteria",
       "name": "Royal Cafeteria",
       "at": "8th Ave & W 41st St",
+      "world": [
+        -895.6,
+        -1502.0
+      ],
       "side": "west",
       "invented": true,
       "kind": "diner",
@@ -372,6 +392,10 @@
       "id": "loc.bauer_arcade",
       "name": "Lucky Quarter Amusements",
       "at": "W 42nd St & 8th Ave",
+      "world": [
+        -854.6,
+        -1535.0
+      ],
       "side": "se_corner",
       "invented": true,
       "kind": "shop",
@@ -476,7 +500,11 @@
       "id": "loc.kallis_furs",
       "name": "Kallis Fur Salon",
       "at": "W 29th St & 7th Ave",
-      "side": "ne_corner",
+      "world": [
+        -585.7,
+        -502.1
+      ],
+      "side": "se_corner",
       "invented": true,
       "kind": "shop",
       "discovery": {
@@ -494,9 +522,13 @@
       "id": "loc.baek_wholesale",
       "name": "Seoul Star Imports",
       "at": "W 29th St",
+      "world": [
+        -232.9,
+        -494.4
+      ],
       "between": [
-        "5th Ave",
-        "Broadway"
+        "Broadway",
+        "6th Ave"
       ],
       "side": "south",
       "invented": true,
@@ -516,11 +548,15 @@
       "id": "loc.korean_restaurant",
       "name": "Hanyang House",
       "at": "W 32nd St",
+      "world": [
+        -236.0,
+        -728.2
+      ],
       "between": [
         "5th Ave",
         "Broadway"
       ],
-      "side": "north",
+      "side": "south",
       "invented": true,
       "kind": "restaurant",
       "discovery": {
@@ -708,7 +744,11 @@
       "id": "loc.bail_bonds",
       "name": "Abend Bail Bonds",
       "at": "W 31st St & 8th Ave",
-      "side": "nw_corner",
+      "world": [
+        -840.4,
+        -658.9
+      ],
+      "side": "se_corner",
       "invented": true,
       "kind": "shop",
       "discovery": {

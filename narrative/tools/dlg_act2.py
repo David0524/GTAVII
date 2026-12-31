@@ -101,10 +101,10 @@ S("dlg.m11_tina", "M11 o3. Royal Cafeteria. Tina picks at pie and won't look up.
   (LON, "smooth", "Del, baby. A bank needs a guard. I'm offering to be the guard."),
   (D, "cold", "Rule seven: nobody guards my money but me. Excuse me."),
   (D, "inner", "Lose him in the crowd at Seventh, then double back. Ray Bauer has an arcade."))
-S("dlg.m11_bauer", "M11 o5. Bauer's office above the arcade. Fluorescent hum. Bauer sweats.",
-  (BAU, "nervous", "Del! Ha! Running from Lonnie? Everybody runs from Lonnie. Sit, sit."),
+S("dlg.m11_bauer", "M11 o5. The arcade's doorway on 42nd Street, pinball and cold air behind him. Bauer sweats.",
+  (BAU, "nervous", "Del! Ha! Running from Lonnie? Everybody runs from Lonnie. In the doorway, quick."),
   (BAU, "nervous", "I sell quarters. What people watch for a quarter is between them and God."),
-  (D, "cool", "You're sweating, Ray. Sixty degrees in here. I count two drops. Three."),
+  (D, "cool", "You're sweating, Ray. The cold air's right behind you. I count two drops. Three."),
   (BAU, "low", "Somebody downtown keeps asking about Wurtz. Asking me. Why me?"),
   (D, "cool", "Maybe because you answer, Ray. Every time. I've kept count."),
   (BAU, "nervous", "Legit. That's the word. I'm gonna be so legit you'll be bored."))

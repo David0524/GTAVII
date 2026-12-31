@@ -9,6 +9,7 @@ B = J("brands.json"); L = B["brands"]
 par = [b for b in L if b["similarity"] is not None]; orig = [b for b in L if b["similarity"] is None]
 notes = {n["id"]: n["note"] for n in B["trademarkCheck"]["registrationNotes"]}
 FIRST = {  # narrative's own worry list: closest in look or sound, or in a trade whose owner is known to watch it
+ "McGroan-Dull": "same rhythm and first three letters, same trade, on the real company's own former building; a live publisher",
  "Woolgather's": "same first four letters, same trade, on the real store's own corner",
  "Egress": "rhymes with the real name, same trade, on the real store's own corner",
  "Snorters": "starts and ends like the real name, same product", "Life Sentence": "same first word as the real name, same product",

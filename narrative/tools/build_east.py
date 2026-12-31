@@ -122,10 +122,17 @@ any front, E 38th-40th St|Madison Avenue, a front without a sign|delicatessen|as
 3325|255-257 Fifth Avenue, left shop|trophies and cups|assumed|SECOND PLACE|ENGRAVED: YOU NEARLY HAD IT|09:00-17:30|mon-fri|
 no id, see SECOND PLACE|255-257 Fifth Avenue, right shop|small gifts and novelties|assumed|SHOULDN'T HAVE|GIFTS · NOVELTIES · RECEIPTS|09:30-18:00|mon-sat|
 no id, see SECOND PLACE|255-257 Fifth Avenue, second floor, gold on the glass|bookkeepers|assumed|TALLY & TALLY|BOOKKEEPERS|09:00-17:00|mon-fri|
+free|389 Fifth Avenue|stationery|assumed|DEAR SIR OR|STATIONERY / MADAM, TOO|09:30-18:00|mon-sat|
+free|391 Fifth Avenue|gifts|assumed|SHE HAS ONE|GIFTS / GET TWO|09:30-18:00|mon-sat|
 947|392 Fifth Avenue, W 36th St|ladies' sportswear|assumed|NEVER SWEATS|SPORTSWEAR FOR SITTING|09:30-18:00|mon-sat|
 no id, one door up from W 36th St|394 Fifth Avenue, a very narrow house|hosiery|assumed|LEG ROOM|STOCKINGS · 3 PAIRS $2|09:30-18:00|mon-sat|
 no id, two doors up from W 36th St|396 Fifth Avenue|cameras|assumed|HEADS CUT OFF|CAMERAS · FILM · ADVICE|09:30-18:30|mon-sat|
 no id, three doors up from W 36th St|398 Fifth Avenue|ladies' shoes|assumed|BREAK THEM IN|LADIES' SHOES · BANDAGES|09:30-18:00|mon-sat|
+free|420 Lexington Avenue, E 43rd to E 44th St|hats|assumed|HAT IN HAND|HATS|09:30-18:00|mon-sat|
+free|122 East 42nd Street, Lexington side|shoes|assumed|OTHER SHOE|SHOES / SOLD IN PAIRS|09:30-18:00|mon-sat|
+free|122 East 42nd Street, 42nd St side|pipes and tobacco|assumed|ALMOST QUIT|PIPES / TOBACCO|09:30-18:00|mon-sat|
+free|60 East 42nd Street, 42nd St side|shirtmaker|assumed|NEARLY YOURS|SHIRTMAKER / TWO FITTINGS|09:30-18:00|mon-sat|
+free|60 East 42nd Street, 42nd St side|travel agency|assumed|GO ON THEN|TRAVEL / ONE WAY OR BOTH|09:30-18:00|mon-sat|
 '''}
 NONE = {"exteriors 6, fourteen more on Fifth": "the two five-and-tens at E 39th and W 39th Street are brands, WOOLGATHER'S (2433) and EGRESS (900111), in content/brands.json. The small shops beside LOOK UP GIFTS (4130) keep plain trade boards: LUGGAGE, NECKTIES, CHINA, STATIONERY",
         "exteriors 1, W 23rd Street from Fifth to Sixth": "39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research; 35-37 (3905), 48-54 (263), 49-51 (1408), 53-57 (2951) and 71 West 23rd Street (1722): office lobbies, a plain door; 18 and 67 West 23rd Street are named above",
