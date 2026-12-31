@@ -350,7 +350,7 @@ export function genHospitalER(c: GenCtx) {
     k.box(ncx - 0.6, 0, ncz + 0.05, ncx + 0.6, 1.6, ncz + 0.15, tint(M.wood, '#a8885a'), { occlude: false });   // chart rack behind the station
     for (let r2 = 0; r2 < 4; r2++) for (let c2 = 0; c2 < 6; c2++) k.box(ncx - 0.55 + c2 * 0.19, 0.6 + r2 * 0.24, ncz + 0.03, ncx - 0.4 + c2 * 0.19, 0.78 + r2 * 0.24, ncz + 0.05, tint(M.paper, (r2 + c2) % 3 ? '#d8d0b8' : '#c8d8e8'), { occlude: false });
     k.at(0, () => { for (const sx of [ncx - 0.4, ncx + 0.4]) { k.cyl(sx, 0, ncz - 0.3, 0.2, 0.03, M.chrome, 10); k.cyl(sx, 0.03, ncz - 0.3, 0.03, 0.6, M.chrome, 6); k.cyl(sx, 0.63, ncz - 0.3, 0.18, 0.06, tint(M.vinylBrown, '#3a4a4a'), 12); } });
-    k.at(0, () => gurney(k, x0 + 0.5, (zWait + zHall1) / 2, Math.PI / 2));
+    k.at(0, () => gurney(k, x0 + 1.0, (zWait + zHall1) / 2, Math.PI / 2));
     k.cyl(x1 - 0.12, 0.9, zWait + 0.4, 0.08, 0.5, tint(M.paintRed, '#b02018'), 10);   // extinguisher
     P.wallClock(k, ncx, 2.6, zHall1 - 0.05, 0, -1);
     for (let q = 0; q < 4; q++) k.box(x0 + 1.4 + q * 0.4, 1.4 + (q % 2) * 0.1, zWait + 0.02, x0 + 1.7 + q * 0.4, 1.8 + (q % 2) * 0.1, zWait + 0.025, tint(M.paper, q % 2 ? '#f0e8d0' : '#e0e8f0'), { occlude: false });

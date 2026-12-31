@@ -70,7 +70,7 @@ export function genStationHouse(c: GenCtx) {
   for (let q = 0; q < 6; q++) k.box(x1 - 0.045, 1.28 + (q % 2) * 0.34, WALL_T + 2.3 + Math.floor(q / 2) * 0.36, x1 - 0.042, 1.56 + (q % 2) * 0.34, WALL_T + 2.56 + Math.floor(q / 2) * 0.36, tint(M.paper, q % 3 ? '#efe8d4' : '#d8e0e8'), { occlude: false });
   // the radiator under a street window (it stood at mid-wall, in front of the street door)
   { const w0 = facadeOpenings(u, c.b.year, c.b.fh).find((q) => q.kind === 'window'), rx = w0 ? (w0.s0 + w0.s1) / 2 : x0 + 1.2;
-    k.at(0, () => { P.radiator(k, { x: rx, z: WALL_T + 0.17, yaw: 0 }, w0 ? Math.min(1.2, w0.s1 - w0.s0 - 0.1) : 1.0); P.coatRack(k, x0 + 0.5, zDesk - 0.6); }); }
+    k.at(0, () => { const rl = w0 ? Math.min(1.2, w0.s1 - w0.s0 - 0.1) : 1.0; P.radiator(k, { x: rx - rl / 2, z: WALL_T + 0.17, yaw: 0 }, rl); P.coatRack(k, x0 + 0.5, zDesk - 0.6); }); }
   // NPC occupancy (sim 9 Dec spec): Kearney at the desk serves the public queue that forms at the rail from the door side;
   // an officer on the desk phone beside him
   k.slot('staff_desk_sergeant', (dx0 + dx1) / 2, 0.45, zDesk + 0.95, Math.PI, { seat: 0.46, pose: 'sit', prio: 1, serves: 'desk_q', tag: 'writing' });   // Kearney: faces the door
@@ -78,14 +78,14 @@ export function genStationHouse(c: GenCtx) {
   k.queueSlots('public_queue', 'desk_q', (dx0 + dx1) / 2, zDesk - 0.75, 0, -1, Math.max(2, Math.min(5, Math.floor((zDesk - 0.75 - WALL_T - 0.9) / 0.7) + 1)));
   k.marker('service', (dx0 + dx1) / 2, 0, zDesk - 0.8, 'the desk (report a crime / ask for a prisoner)');
   // gates through the rail at both ends, benches along the side walls, the wanted board, a payphone
-  k.at(0, () => { P.bench(k, { x: x0 + 0.3, z: WALL_T + 1.2, yaw: Math.PI / 2 }, Math.min(3, zDesk - WALL_T - 1.6), M.woodDark); P.bench(k, { x: x1 - 0.3, z: WALL_T + 1.2 + Math.min(3, zDesk - WALL_T - 1.6), yaw: -Math.PI / 2 }, Math.min(3, zDesk - WALL_T - 1.6), M.woodDark); });
+  k.at(0, () => { P.bench(k, { x: x0 + 0.3, z: WALL_T + 1.2 + Math.min(3, zDesk - WALL_T - 1.6), yaw: Math.PI / 2 }, Math.min(3, zDesk - WALL_T - 1.6), M.woodDark); P.bench(k, { x: x1 - 0.3, z: WALL_T + 1.2, yaw: -Math.PI / 2 }, Math.min(3, zDesk - WALL_T - 1.6), M.woodDark); });
   S70.corkBoard(k, x0 + 0.004, 1.63, WALL_T + 1.25, 1.42, 0.78, 1, 0);
   for (let q = 0; q < 3; q++) k.artSlot('notice', x0 + 0.018, 1.62 + [0.03, -0.02, 0.01][q], WALL_T + 0.82 + q * 0.43, 0.36, 0.5, 1, 0, undefined, undefined, `int.precinct_wanted_${q + 1}`);   // v4: the WANTED board, legible sheets with photos
   k.at(0, () => G.wallPayphone(k, { x: x1 - 0.02, z: WALL_T + 0.9, yaw: Math.PI / 2 }, 'station house payphone'));
   k.marker('wait', x0 + 0.5, 0.45, WALL_T + 2.0, 'bench (complainants)');
   { const L = Math.min(3, zDesk - WALL_T - 1.6);   // complainants on the side-wall benches (they face into the room)
-    k.benchSlots('public_complainant', { x: x0 + 0.3, z: WALL_T + 1.2, yaw: Math.PI / 2 }, L);
-    k.benchSlots('public_complainant', { x: x1 - 0.3, z: WALL_T + 1.2 + L, yaw: -Math.PI / 2 }, L); }
+    k.benchSlots('public_complainant', { x: x0 + 0.3, z: WALL_T + 1.2 + L, yaw: Math.PI / 2 }, L);
+    k.benchSlots('public_complainant', { x: x1 - 0.3, z: WALL_T + 1.2, yaw: -Math.PI / 2 }, L); }
   for (const fx of [x0 + W * 0.3, x0 + W * 0.7]) P.globeLight(k, fx, WALL_T + 1.8, H, 2.2);
   P.fluorescent(k, (dx0 + dx1) / 2, zDesk + 0.9, H, 1.22, 2.0, 0);
 
@@ -229,7 +229,7 @@ export function genStationHouse(c: GenCtx) {
   k.use(book);
   k.at(0, () => {
     const bz0 = rear0 + 2.0, bz1 = Math.min(zc - 0.6, bz0 + 2.4);
-    if (bz1 - bz0 > 1.2) { P.bench(k, { x: x0 + 0.3, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0, OAK); k.tube([x0 + 0.06, 0.75, bz0], [x0 + 0.06, 0.75, bz1], 0.015, M.steel, 6); for (let z = bz0; z <= bz1 + 0.01; z += (bz1 - bz0) / 3) k.box(x0, 0.7, z - 0.02, x0 + 0.08, 0.8, z + 0.02, M.steel, { occlude: false }); }
+    if (bz1 - bz0 > 1.2) { P.bench(k, { x: x0 + 0.3, z: bz0, yaw: -Math.PI / 2 }, bz1 - bz0, OAK); k.tube([x0 + 0.06, 0.75, bz0], [x0 + 0.06, 0.75, bz1], 0.015, M.steel, 6); for (let z = bz0; z <= bz1 + 0.01; z += (bz1 - bz0) / 3) k.box(x0, 0.7, z - 0.02, x0 + 0.08, 0.8, z + 0.02, M.steel, { occlude: false }); }
     for (let q = 0; q < 3; q++) P.fileCabinet(k, { x: xBook1 - 0.3, z: rear0 + 2.0 + q * 0.5, yaw: Math.PI / 2 });
     D.typewriter(k, x0 + 1.75, 0.76, zc - 1.25, Math.PI);
     D.paperStacks(k, x0 + 2.4, 0.76, zc - 1.25, 2);

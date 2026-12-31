@@ -46,7 +46,7 @@ export function genOfficeLobby(c: GenCtx) {
   { const side = c.unit.door.t + 1.35 + 0.45 < s.x1 ? 1.35 : -1.35, pz = Math.max(s.z0 + 2.0, s.z1 - 2.6), px = Math.max(s.x0 + 0.5, Math.min((tower && pz > tower.zs - 0.6 ? tower.x0 : s.x1) - 0.5, c.unit.door.t + side));   // (and never on the fire stair)
     P.pbox(k, { x: px, z: pz, yaw: Math.PI }, -0.4, 0, -0.25, 0.4, 1.1, 0.25, M.woodDark, { collide: 'cover' }); }
   k.slot('starter', (s.x0 + s.x1) / 2, 0, s.z1 - 2.1, Math.PI);
-  if (W > 4.5) { P.displayCase(k, { x: s.x1 - 0.7, z: s.z0 + 0.8, yaw: Math.PI / 2 }, 2.0, { goods: 'cigars' }); k.slot('cigar_stand', s.x1 - 0.35, 0, s.z0 + 1.8, -Math.PI / 2); k.marker('shop', s.x1 - 1.5, 0, s.z0 + 1.8, 'cigar stand'); }
+  if (W > 4.5 && c.unit.door.t + c.unit.door.w / 2 + 0.75 < s.x1 - 1.35) { P.displayCase(k, { x: s.x1 - 0.7, z: s.z0 + 0.8, yaw: -Math.PI / 2 }, 2.0, { goods: 'cigars' });   /* the case faces the lobby, the clerk stands between it and the wall */ k.slot('cigar_stand', s.x1 - 0.35, 0, s.z0 + 1.8, -Math.PI / 2); k.marker('shop', s.x1 - 1.5, 0, s.z0 + 1.8, 'cigar stand'); }
   k.box(s.x0 + 0.02, 0.9, s.z1 - 0.35, s.x0 + 0.1, 3.2, s.z1 - 0.2, tint(M.chrome, '#b08a4a'), { occlude: false });
   for (let z = s.z0 + 2; z < s.z1 - 2; z += 4) k.cyl(s.x0 + 0.4, 0, z, 0.18, 0.65, M.steel, 10, { collide: true });
   for (let z = s.z0 + 1.5; z < s.z1 - 0.5; z += 3) for (let x = s.x0 + W / 4; x < s.x1; x += W / 2) {
@@ -262,8 +262,8 @@ export function genCinemaLobby(c: GenCtx) {
   boothWalls(k, s.x0 + 0.3, s.z0 + 0.6, s.x0 + 1.8, s.z0 + 1.8, tint(M.chrome, '#b08a4a'));
   k.box(s.x0 + 0.3, 1.0, s.z0 + 0.6, s.x0 + 1.8, 2.2, s.z0 + 0.63, M.glass, { glass: true, occlude: false });
   k.slot('cashier', s.x0 + 1.0, 0, s.z0 + 1.3, Math.PI); k.marker('register', s.x0 + 1.0, 1.0, s.z0 + 0.8, 'ticket booth');
-  P.displayCase(k, { x: s.x1 - 0.8, z: s.z0 + 1.0, yaw: Math.PI / 2 }, Math.min(3.5, lobbyD - 1.5), { goods: 'candy', d: 0.7 });
-  k.slot('concession', s.x1 - 0.35, 0, s.z0 + 2.2, -Math.PI / 2); k.marker('shop', s.x1 - 1.6, 0, s.z0 + 2.2, 'concession');
+  P.displayCase(k, { x: s.x1 - 0.65, z: s.z0 + 1.0, yaw: -Math.PI / 2 }, Math.min(3.5, lobbyD - 1.5), { goods: 'candy', d: 0.7 });
+  k.slot('concession', s.x1 - 0.35, 0, s.z0 + 2.2, -Math.PI / 2); k.marker('shop', s.x1 - 1.7, 0, s.z0 + 2.2, 'concession');
   for (let z = s.z0 + 1.5; z < s.z0 + lobbyD; z += 1.4) { k.box(s.x0 + 0.01, 1.0, z, s.x0 + 0.05, 2.4, z + 0.9, M.black, { occlude: false }); k.artSlot('poster', s.x0 + 0.06, 1.7, z + 0.45, 0.78, 1.24, 1, 0); k.box(s.x0 + 0.05, 1.08, z + 0.06, s.x0 + 0.055, 2.32, z + 0.84, tint(M.sign, r.pick(['#c0503a', '#d0a040', '#3a5a8a', '#efe3c4']), { e: 0.6 }), { occlude: false }); }
   for (let x = s.x0 + 1; x < s.x1; x += 2.5) P.globeLight(k, x, s.z0 + lobbyD / 2, H, 2.6);
   // auditorium cell
