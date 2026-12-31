@@ -16,7 +16,7 @@ import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, m
 import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
 import { beamIrradiance, hasCarBeams } from '../own/beams';
-import { paintMirror, streetMirror } from '../own/mirrors';
+import { PAINT_MIRROR, paintMirror, streetMirror } from '../own/mirrors';
 import { hasShopLight, shopIrradiance } from '../own/shopLight';
 import { hasLampField, lampIrradiance, lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
@@ -66,8 +66,8 @@ class GiLightNode extends THREE.AnalyticLightNode<GiLightSource> {
       c.irradiance.addAssign(E.xyz); scale(c.iblIrradiance, (float(1) as N).sub(gi.weight(viewWorld())));
       let painted: N = E.w;
       if (paintMirror()) { // the real street in paint, chrome and glass (own/mirrors.ts), by each surface's own roughness; the painted panorama steps back by as much
-        const P: N = viewWorld().toVar(), base: N = streetMirror(reflectVector, P, (roughness as N).mul(5).min(3)).toVar(); painted = E.w.mul(float(1).sub(base.a)); c.radiance.addAssign(base.rgb.mul(base.a));
-        const coat = c.lightingModel?.clearcoatRadiance; if (coat) { const m: N = streetMirror(reflectVector, P, float(0.3)); coat.addAssign(m.rgb.mul(m.a)); }
+        const P: N = viewWorld().toVar(), base: N = streetMirror(reflectVector, P, (roughness as N).mul(5).min(3)).toVar(); painted = E.w.mul(float(1).sub(base.a)); c.radiance.addAssign(base.rgb.mul(base.a).mul(PAINT_MIRROR));
+        const coat = c.lightingModel?.clearcoatRadiance; if (coat) { const m: N = streetMirror(reflectVector, P, float(0.3)); coat.addAssign(m.rgb.mul(m.a).mul(PAINT_MIRROR)); }
       }
       scale(c.radiance, painted); scale(c.lightingModel?.clearcoatRadiance, painted);
     } else c.irradiance.addAssign(gi.irradiance());

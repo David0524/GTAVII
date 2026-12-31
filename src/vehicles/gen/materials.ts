@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
 import { noise, fractal } from './noiseTex';
 import { SLOTS, type Slot } from './builder';
-import { paintMirror, streetMirror as streetMirrorAt } from '../../render/own/mirrors';
+import { PAINT_MIRROR, paintMirror, streetMirror as streetMirrorAt } from '../../render/own/mirrors';
 import { cameraWorldMatrix, texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
@@ -635,7 +635,7 @@ const SIDE_GAIN = 3.2;
 /** what the sheens mirror: the painted panorama at the hour's level (REFLECTED holds how much of it the light node lets through), and the real street where it is known */
 function panorama(rough: N): N {
   const painted: N = (pmremTexture(vehEnv!, reflectVector, rough) as N).rgb.mul(lacquerK).mul(REFLECTED); if (!paintMirror()) return painted;
-  const real: N = streetMirrorAt(reflectVector, (cameraWorldMatrix as N).mul(vec4(positionView, 1)).xyz, (rough as N).mul(5).min(3)).toVar(); return painted.add(real.rgb.mul(real.a));
+  const real: N = streetMirrorAt(reflectVector, (cameraWorldMatrix as N).mul(vec4(positionView, 1)).xyz, (rough as N).mul(5).min(3)).toVar(); return painted.add(real.rgb.mul(real.a).mul(PAINT_MIRROR));
 }
 function lacquerLobe(weight: N, rough: N, own?: N): N | null {
   if (!vehEnv) return null;

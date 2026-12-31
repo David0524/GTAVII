@@ -1,5 +1,7 @@
 /** The shader text of mirrors.ts; the arithmetic is mirrorMap.ts's */
 import { MIRROR_ATLAS, MIRROR_BLOCK, MIRROR_COLUMNS, MIRROR_EDGE, MIRROR_LEVELS, MIRROR_POINTS, MIRROR_SIZE } from './mirrorMap';
+/** how much of its color what is mirrored keeps */
+export const MIRROR_COLOR = 0.45;
 export const MIRROR_FOLD = `
 fn mirrorFold(d0: vec3f) -> vec2f { let d = d0 / (abs(d0.x) + abs(d0.y) + abs(d0.z)); let s = select(vec2f(1.0), vec2f(-1.0), d.xz < vec2f(0.0)); return select((1.0 - abs(d.zx)) * s, d.xz, d.y >= 0.0) * 0.5 + 0.5; }`;
 export const MIRROR_UNFOLD = `
@@ -39,6 +41,8 @@ fn mirrorLook(t: texture_2d<f32>, s: sampler, P: vec3f, r: vec3f, soft: f32, M: 
     let m = (*M)[k]; let x = (*M)[k + ${MIRROR_POINTS}]; let tx = select(select(1e4, (x.x - P.x) / r.x, r.x < -1e-4), (x.z - P.x) / r.x, r.x > 1e-4); let tz = select(select(1e4, (x.y - P.z) / r.z, r.z < -1e-4), (x.w - P.z) / r.z, r.z > 1e-4); let ty = select(1e4, (m.y - 5.0 - P.y) / r.y, r.y < -1e-4);
     let d = P + r * min(max(min(tx, tz), 0.5), max(ty, 0.05)) - m.xyz; let uv = mirrorFold(d); var c = mirrorRead(t, s, k, uv, low); if (rest > 0.0 && low < 3) { c = mix(c, mirrorRead(t, s, k, uv, low + 1), rest); } sum += c * w;
   }
+  // city glass and paint wear a gray film: the deep blue overhead comes back paler (three of three judges: "like blue panels")
+  sum = mix(vec3f(dot(sum, vec3f(0.2126, 0.7152, 0.0722))), sum, ${MIRROR_COLOR.toFixed(2)});
   return vec4f(sum, mix((*M)[one].w, (*M)[max(two, 0)].w, share));
 }`;
 export const MIRROR_FULL = MIRROR_SIZE;

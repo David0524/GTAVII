@@ -5,10 +5,10 @@
  */
 export interface Beam { x: number; y: number; z: number; /** level unit direction */ dx: number; dz: number; /** rise a meter, below 0: down */ lean: number; /** half the distance between the lamps */ half: number }
 export const BEAM_CELL = 4, BEAM_CELLS = 56, BEAM_SLOTS = 4, BEAM_MOST = 96, BEAM_REACH = 55, BEAM_SIZE = (BEAM_CELLS * BEAM_CELLS + BEAM_MOST * 3) * 4;
-/** One sealed beam lamp, dipped, new: candela at the brightest spot, about 2 degrees down. With two lamps 0.65 m high the road 10 m ahead gets about 19 lux, the upper end of the look critic's 5 to 20 */
-export const LOW_BEAM_CD = 18000;
-/** how much brighter asphalt looks toward the light than matt: it shines at a grazing angle (road lighting measures five times and more straight ahead; an estimate for a worn dry street) */
-export const ROAD_SHINE = 3;
+/** One sealed beam lamp, dipped, new: candela at the brightest spot, about 2 degrees down. With two lamps 0.65 m high the road 10 m ahead gets about 14 lux, in the look critic's 5 to 20 */
+export const LOW_BEAM_CD = 13000;
+/** how much brighter asphalt looks toward the light than matt: it shines at a grazing angle (an estimate for a worn dry street; 3 flooded the whole crossing) */
+export const ROAD_SHINE = 1.2;
 /** share of LOW_BEAM_CD toward (right, up) a meter ahead: wide and flat, a sharp upper edge, some stray light above it */
 export function lowBeam(right: number, up: number): number { const across = Math.exp(-((right / 0.17) ** 2)), down = up + 0.035, v = down > 0 ? Math.exp(-((down / 0.022) ** 2)) : Math.exp(-((down / 0.06) ** 2)); return across * v + 0.02 * Math.exp(-((right / 0.35) ** 2)) * Math.exp(-((up / 0.25) ** 2)); }
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
