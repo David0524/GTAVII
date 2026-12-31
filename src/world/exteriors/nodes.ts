@@ -547,7 +547,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // gives back more of it toward the eye the flatter one looks (the long streaks on a dry road), most when it is soaked
     // (asphalt is not one gray: oil and tar swallow the light, polished and damp stretches throw it back)
     const vn = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)), h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); }, gp: N = vec2(positionWorld.x, positionWorld.z);
-    const worn: N = step(0.7, normalWorld.y).mul(smoothstep(0.3, 0.78, vn(gp.mul(vec2(0.42, 0.16))).mul(0.6).add(vn(gp.mul(vec2(1.7, 0.9))).mul(0.4))).mul(1.25).add(0.3).sub(1)).add(1);
+    const worn: N = step(0.7, normalWorld.y).mul(smoothstep(0.15, 0.85, vn(gp.mul(vec2(0.5, 0.12))).mul(0.35).add(vn(gp.mul(vec2(1.9, 0.7))).mul(0.35)).add(vn(gp.mul(7.3)).mul(0.3))).mul(0.7).add(0.62).sub(1)).add(1);
     const sign: N = step(500, uv().y), flat: N = float(1).sub(abs(normalize(cameraPosition.sub(positionWorld)).y)), thrown: N = vc.mul(float(0.75).add(flat.pow(6).mul((wetU.wet as N).mul(0.9).add(0.7)))).mul(worn).mul(ctx.lightsOn).mul(power).mul(SIGNS_BAKED ? float(1).sub(bakedWeight()) : float(1));
     sp.colorNode = mix(col.mul(across.mul(along).mul(mull)).mul(vc.r).mul(ctx.lightsOn.mul(0.2)).mul(power).mul((wetU.wet as N).mul(-0.48).add(1)) /* soaked flags return half (weather) */.mul(scale).mul(mix(float(1), float(0.25), bakedWeight())), thrown, sign); // (the bake throws the windows' light itself; a quarter stays for the crisp foot of it)
     return sp;
