@@ -189,14 +189,14 @@ for (const night of opt.only ? [opt.only === 'night'] : [false, true]) {
 /** --profile=N: after the timing, N frames a visit (four visits a side, turn about) under the browser's own profiler with draws dropped, to see WHERE the main thread's time goes.
  *  Needs builds with names (vite build --minify false). The profiler itself costs time: read shares and differences, never these milliseconds as the frame's cost. Saved as <out>.profile.json. */
 if (opt.profile) {
-  const NF = +opt.profile, night = opt.only === 'night', prof = S.map(() => [] as { spot: number; frames: number; self: Record<string, number>; total: Record<string, number> }[]), cdp = await Promise.all(S.map((x) => x.page.context().newCDPSession(x.page)));
+  const NF = +opt.profile, night = opt.only === 'night', prof = S.map(() => [] as { spot: number; frames: number; self: Record<string, number>; total: Record<string, number>; at: Record<string, number>; by: Record<string, number> }[]), cdp = await Promise.all(S.map((x) => x.page.context().newCDPSession(x.page)));
   for (const c of cdp) { await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 250 }); }
   for (let n = 0; n < 4; n++) for (let sp = 0; sp < Math.ceil(HALF / SEG); sp++) for (const i of n % 2 ? S.map((_, j) => S.length - 1 - j) : S.map((_, j) => j)) {
     const k = sp * SEG; await block(S[i], [k], night, false, n ? 10 : 60); await cdp[i].send('Profiler.start'); await block(S[i], Array.from({ length: NF }, () => k), night, false, 1);
     const { profile } = await cdp[i].send('Profiler.stop'), by = new Map(profile.nodes.map((q) => [q.id, q])), up = new Map<number, number>(), own = new Map<number, number>(); for (const q of profile.nodes) for (const c of q.children ?? []) up.set(c, q.id);
-    profile.samples!.forEach((id, j) => own.set(id, (own.get(id) ?? 0) + profile.timeDeltas![j] / 1000)); const self: Record<string, number> = {}, total: Record<string, number> = {}, name = (id: number) => { const c = by.get(id)!.callFrame; return c.functionName || `(anonymous ${path.basename(c.url).replace(/-[\w-]{8}\.js/, '')}:${c.lineNumber})`; };
-    for (const [id, ms] of own) { self[name(id)] = (self[name(id)] ?? 0) + ms / NF; const seen = new Set<string>(); for (let q: number | undefined = id; q !== undefined; q = up.get(q)) { const w = name(q); if (!seen.has(w)) { seen.add(w); total[w] = (total[w] ?? 0) + ms / NF; } } }
-    prof[i].push({ spot: sp, frames: NF, self, total });
+    profile.samples!.forEach((id, j) => own.set(id, (own.get(id) ?? 0) + profile.timeDeltas![j] / 1000)); const self: Record<string, number> = {}, total: Record<string, number> = {}, /** self time by name and place in the file (many classes have an update), and by who called it */ place: Record<string, number> = {}, caller: Record<string, number> = {}, name = (id: number) => { const c = by.get(id)!.callFrame; return c.functionName || `(anonymous ${path.basename(c.url).replace(/-[\w-]{8}\.js/, '')}:${c.lineNumber})`; };
+    for (const [id, ms] of own) { self[name(id)] = (self[name(id)] ?? 0) + ms / NF; { const c = by.get(id)!.callFrame, w = `${name(id)} ${path.basename(c.url)}:${c.lineNumber + 1}`, u = up.get(id), v = `${name(id)} < ${u === undefined ? '' : name(u)}`; place[w] = (place[w] ?? 0) + ms / NF; caller[v] = (caller[v] ?? 0) + ms / NF; } const seen = new Set<string>(); for (let q: number | undefined = id; q !== undefined; q = up.get(q)) { const w = name(q); if (!seen.has(w)) { seen.add(w); total[w] = (total[w] ?? 0) + ms / NF; } } }
+    prof[i].push({ spot: sp, frames: NF, self, total, at: place, by: caller });
   }
   fs.writeFileSync(`${opt.out ?? 'timing'}.profile.json`, JSON.stringify({ sides: S.map((x) => x.name), prof }));
 }
