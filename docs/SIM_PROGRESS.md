@@ -2,6 +2,13 @@
 
 Source of truth for the sim workstream (brief: `docs/briefs/SIM_BRIEF.md`). Read it first; update it last.
 
+
+## Feet at the curb, and rooms before the street (31 Dec)
+
+- People stepped down to the roadway a fixed 0.9 m from a crosswalk's end, while the drawn curb stands about 2 m in, so for a step they stood sunk in the sidewalk. `lanes.bin` now holds the drawn curb for each end of all 611 crosswalks, every 10 cm across, and people step where it is. tests/curbStep.test.ts walks all 1,222 ends in 5 cm steps at nine places across: none off the ground (before: all 1,222 somewhere across their width). Within 7 cm of the curb line itself the test does not judge.
+- Rooms that are ready before the street sim is are kept and filled once it is (tests/interiorsEarly.test.ts, page and worker).
+- vs GTA V / VI / RDR2: there feet are placed on the curb by leg IK, so the leg bends for the step. Ours now change height at the right place, but still in one go; the bend is movement's.
+
 ## The police come (25 Dec)
 
 Playtest B26: reported and described on the radio, he stood still for an hour of the clock and nobody came. Reproduced without a browser with gameplay's own police on the real streets (`tools/gameplay/policeChain.ts`, in `docs/patches/police_chain.patch`): at 4 of 6 places he was never taken. What was wrong, and what is so now:

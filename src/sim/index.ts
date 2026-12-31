@@ -666,7 +666,7 @@ export class Simulation {
   sceneState(o: { date?: string; quiet?: boolean }): void { this.withScenes((s) => { if (o.date !== undefined) s.date = o.date; if (o.quiet !== undefined) s.quiet = o.quiet; }); }
   scenes!: Scenes; private scenesLater: ((s: Scenes) => void)[] = [];
   private withScenes(f: (s: Scenes) => void) { if (this.scenes) f(this.scenes); else this.scenesLater.push(f); }
-  get scenarioViews(): readonly ScenarioView[] { return this.scenarios.views; }
+  get scenarioViews(): readonly ScenarioView[] { return this.scenarios?.views ?? []; }
   /** Scenarios started so far, by kind. */
   get scenarioStats() { return { ...this.scenarios.started }; }
   /** Air temperature (F) from gameplay/weather: open hydrants on hot afternoons (>= 85 F), more stoop sitting when warm. */
@@ -798,9 +798,9 @@ export class Simulation {
   // ---------------------------------------------------------------- street vendors (vendors.ts)
   private vendors!: Vendors;
   /** Vendors near the focus: stall/cart props and their state (engine renders the props, characters the people). */
-  get vendorViews(): readonly VendorView[] { return this.vendors.views; }
+  get vendorViews(): readonly VendorView[] { return this.vendors?.views ?? []; }
   /** The slice's named regulars (newsstand, shoeshine, the 23rd St patrolman): who, where, and what they're doing. */
-  get regularViews(): readonly RegularView[] { return this.regulars.views; }
+  get regularViews(): readonly RegularView[] { return this.regulars?.views ?? []; }
   regulars!: Regulars;
   /** Gameplay: the vendor was robbed etc. (`flee` | `cower`, optionally away from x,z). */
   vendorCommand(vendorId: string, cmd: { type: 'flee' | 'cower'; x?: number; z?: number }): boolean { return this.vendors.command(vendorId, cmd); }

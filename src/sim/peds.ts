@@ -43,8 +43,7 @@ export function placeOnEdge(S: SimCore, p: Ped) {
     } }
   const e = S.net.g.walkEdges[p.edge];
   if (e.kind === WalkKind.Crosswalk) {
-    const L = S.net.walkLen[p.edge];
-    p.onRoad = p.s > 0.9 && p.s < L - 0.9; p.y = p.onRoad ? 0 : SIDEWALK_Y;
+    p.onRoad = S.net.offCurb(p.edge, p.s, p.lat); /* (the drawn curb: a fixed 0.9 m from the end sank them into the sidewalk for a step) */ p.y = p.onRoad ? 0 : SIDEWALK_Y;
   } else { p.onRoad = false; p.y = SIDEWALK_Y; }
 }
 
@@ -170,7 +169,7 @@ export function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
   if (p.state === 'act') {
     const E = net.g.walkEdges[p.edge]; if (!E) return; const x = p.x + mx, z = p.z + mz, pr = projectOnPoly(E.pts, x, z); sampleAt(E.pts, net.walkCum[p.edge], pr.s, tmp);
     const lat = (x - tmp[0]) * -tmp[3] + (z - tmp[1]) * tmp[2]; if (pr.s < 0.02 || pr.s > net.walkLen[p.edge] - 0.02 || lat < net.walkLo[p.edge] || lat > net.walkHi[p.edge]) return;
-    if (E.kind === WalkKind.Crosswalk && p.onRoad !== (pr.s > 0.9 && pr.s < net.walkLen[p.edge] - 0.9)) return; // (standing at a crosswalk's end: not brushed off it into the road)
+    if (E.kind === WalkKind.Crosswalk && p.onRoad !== net.offCurb(p.edge, pr.s, lat)) return; // (standing at a crosswalk's end: not brushed off it into the road)
     p.x = x; p.z = z; p.s = pr.s; p.lat = lat; return;
   }
     if (p.state === 'waitCross' && (p.slotS ?? -1) < 0) return; // no slot: hold the node

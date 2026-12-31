@@ -27,7 +27,7 @@ import { PLAYABLE_ANNEX } from '../../src/shared/bounds.ts';
 import { offLimits, simEdge as edgeDistance } from '../../src/sim/simBounds.ts';
 import { cumLengths, hash2, offsetPoly, polyIntersect, polyLength, pointInPolygon, projectOnPoly, reversePoly, sampleAt, subPoly } from '../../src/sim/geom.ts';
 import {
-  writeLaneGraph, JuncFlag, WildKind, type WildSpot, LinkKind, RoadFlag, Turn, LinkFlag, WalkKind, SpotKind,
+  writeLaneGraph, CURB_LAT, JuncFlag, WildKind, type WildSpot, LinkKind, RoadFlag, Turn, LinkFlag, WalkKind, SpotKind,
   type Junction, type Link, type Road, type WalkEdge, type WalkNode, type Spot, type BusStop, type LaneGraph,
 } from '../../src/sim/laneFormat.ts';
 
@@ -1064,6 +1064,26 @@ const wild: WildSpot[] = [];
 
 // ------------------------------------------------------------------ write
 const graph: LaneGraph = { names, roads, junctions, links, walkNodes, walkEdges, spots, busStops, wild };
+// where the drawn curb crosses each crosswalk, from either end, every 10 cm across it: people step down and up there
+{
+  const cm = (v: number) => Math.round(v * 100) / 100; let n = 0;
+  for (const e of graph.walkEdges) {
+    if (e.kind !== WalkKind.Crosswalk) continue; const cum = cumLengths(e.pts), L = cum[cum.length - 1], o = [0, 0, 0, 0], half = L / 2;
+    const starts: number[] = [];
+    const from = (end: number) => {
+      const d = CURB_LAT.map((l) => {
+        const wet = (s: number) => { sampleAt(e.pts, cum, end ? L - s : s, o); return onRoad.has(o[0] - o[3] * l, o[1] + o[2] * l); };
+        /** the first place past s where it turns to w (roadway or not), to 4 mm */
+        const next = (s: number, w: boolean, max: number) => { while (s < max && wet(s) !== w) s += 0.02; if (s >= max) return -1; let a = Math.max(0, s - 0.02), b = s; while (b - a > 0.004) { const m = (a + b) / 2; if (wet(m) === w) b = m; else a = m; } return cm(b); };
+        let on = 0; if (wet(0)) { on = Math.max(0, next(0, false, Math.min(half, 5))); if (!on) { starts.push(0); return 0; } }
+        starts.push(on); return next(on ? on + 0.02 : 0, true, half);
+      });
+      return d.map((v, i) => { if (v >= 0) return v; for (let q = 1; q < d.length; q++) for (const j of i > CURB_LAT.length / 2 ? [i - q, i + q] : [i + q, i - q]) if (d[j] >= 0) return d[j]; return 0.9; }); // (no roadway beside this one: as next to it)
+    };
+    e.curb = [...from(0), ...from(1)]; if (starts.some((v) => v > 0)) e.walkFrom = starts; n++;
+  }
+  log(`curbs measured on ${n} crosswalks`);
+}
 const bytes = writeLaneGraph(graph);
 fs.writeFileSync(path.join(DATA, 'lanes.bin'), bytes);
 log(`wrote public/data/lanes.bin: ${(bytes.length / 1024).toFixed(0)} KiB`);
