@@ -180,6 +180,7 @@ NOTE = "Who must be placed for each main-mission dialogue, and for side pieces i
 # lead_slot: the seat the player's own character takes for the talk (missions 3, 24 Dec); within 4 m of where they stand
 EXTRA = {(7, "o3"): {"lead_slot": "carmen_visitor"}, (31, "o5"): {"lead_slot": "kye_guest"}, (30, "o6"): {"lead_slot": "resident_lobby"}, (31, "o1"): {"lead_slot": "public_guest_lobby"},
          (9, "o7"): {"watch": 16},
+         (12, "o6"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#b59a72"}},   # Calloway's tan sedan, as in M29
          (18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
          (6, "o5"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#1c222c"}}}   # Brannock's unmarked car: dark blue, nearly black
 
