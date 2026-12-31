@@ -27,11 +27,25 @@ def wall_color(t):
         c = first(COLOR, w)
         if c: return c
     return None
+def norm(x):
+    """The west side's records in the east side's shape: lot {'1974': ...}, gameId number or text, front by parts, heights as text. Records already in shape pass unchanged."""
+    x = dict(x); l = x.get('lot'); x['lot'] = ((l.get('1974') or l.get('today')) if isinstance(l, dict) else l) or '?'
+    if not isinstance(x['gameId'], list): x['gameId'] = [int(i) for i in re.findall(r'\d+', str(x['gameId'] or ''))]  # '5326 to 5339' keeps its two ends
+    f = x.get('front')
+    if isinstance(f, dict): x['front'] = '. '.join((v if k in ('all', 'front', 'whole') else f'{k}: {v}').rstrip('. ') for k, v in f.items() if v and isinstance(v, str)) + '.' if any(f.values()) else None
+    if isinstance(x.get('sides'), dict): x['sides'] = '. '.join(str(v) for v in x['sides'].values() if v)
+    if isinstance(x.get('changes'), list): x['changes'] = '. '.join(map(str, x['changes']))
+    h = x.get('heightM')
+    if h is not None and not isinstance(h, (int, float)): m = re.search(r'\d+(?:\.\d+)?', str(h)); x['heightM'] = float(m[0]) if m else None
+    s = x.get('storeys')
+    if isinstance(s, str) and re.match(r'\s*(?:at least|more than|no\. ?\d|\w+ two-stor)', s.lower()): x['storeys'] = None  # a lower limit, a house number or double storeys are no count
+    elif isinstance(s, str) and not re.match(r'(?:about )?\d', s): m = re.search(r'\b(\d{1,2})\b(?! ?(?:m|to)\b)', s) if not re.match(r'(?:not|none|no )', s) else None; w = re.match(r'(?:about )?' + NUM + r'\b', s.lower()); x['storeys'] = str(num(w[1])) if w else m[1] if m else None
+    return x
 def read(x):
     raw = (x.get('front') or ''); t = re.sub(r'\s+', ' ', raw.split('DESCRIBED BY THE CITY')[0]).lower(); allt = raw.lower(); u = (x.get('use') or '').lower()
     st = x.get('storeys'); m = re.match(r'(?:about )?(\d+)', str(st or '')); r = collections.OrderedDict()
     r['ids'] = x['gameId']; r['record'] = None; r['address'] = x['address']; r['covers'] = None  # filled below when a number has several houses
-    r['kind'] = ('open ground' if x['verdict'] == 'should not exist' or re.search(r'^(open )?(paved )?parking lot|^open lot|^no building', t) else 'own model' if re.search(r'church|chapel|synagogue|theat(er|re)|school|library|station', t + ' ' + u) else 'house')
+    r['kind'] = ('open ground' if x['verdict'] == 'should not exist' or re.search(r'^(open )?(paved )?parking lot|^open lot|^no building|; no building\.?$', t) else 'own model' if re.search(r'church|chapel|synagogue|theat(er|re)|school|library|station', t + ' ' + u) else 'house')
     r['storeys'] = int(m[1]) if m else None; r['height'] = x.get('heightM')
     def bays():
         for p in (NUM + r'[- ](?:\w+ )?bays?\b', NUM + r' (?:\w+[- ]){0,3}windows? (?:a|per|on each|on every|each) (?:floor|storey)', NUM + r' (?:double-hung |single |arched |small |square |narrow )*windows? (?:wide|across)', NUM + r' (?:double-hung |single )windows'):
@@ -56,16 +70,21 @@ def read(x):
     m = re.search(r'(?:set(?:ting)?s?[- ]?backs?|steps? back|stepping back|stepped back)[^.;]*?(?:' + NUM + r')(?:st|nd|rd|th)', t); r['stepsBack'] = True if re.search(r'set-?backs?|steps? back|stepping back|stepped back|setback', t) else None
     r['ground'] = first([('garage door', r'garage door|roll-down door|vehicle|garage'), ('loading', r'loading|freight|truck door'), ('shops', r'shop|store ?front|restaurant|signs? over|sign ?board|bar\b|luncheon'), ('lobby', r'lobby|entrance|canopy'), ('house door', r'stoop|basement|front door')], t) or ('garage door' if 'garage' in u else 'shops' if re.search(r'shop|store', u) else None)
     sd = (x.get('sides') or '').lower() + ' ' + t; r['sideWall'] = 'sign painted on it' if re.search(r'painted sign|painted advert|old sign', sd) else 'bare brick' if re.search(r'(?:blank|bare|plain|windowless)[^.;]{0,40}(?:side|party) wall|(?:side|party) wall[^.;]{0,30}(?:blank|bare)', sd) else None
+    td = x.get('today')  # wall color read from a present-day photograph: a help where the old picture gives none, never better than C
+    if isinstance(td, dict) and td.get('wall') and not r['color']:
+        c = wall_color(str(td['wall']).lower() + ' wall building') or first(COLOR, str(td['wall']).lower())
+        if c and c not in ('light', 'dark'): r['color'] = c; r['colorFrom'] = 'photograph of today'
     r['front'] = raw or None
     ys = [int(y) for p in x.get('photos', []) for y in re.findall(r'(?:18|19)\d\d', str(p.get('date', '')))]; r['newestPicture'] = max([y for y in ys if y < 1990], default=None); r['pictures'] = sorted({y for y in ys if y < 1990}) or None
     g = x['confidence']; r['grade'] = g; r['grades'] = {k: (g if v else None) for k, v in {'shape': r['storeys'] and r['bays'], 'window': r['window'], 'wall': r['wall'], 'color': r['color'], 'crown': r['crown'], 'ground': r['ground']}.items()}
     if r['painted'] and r['color'] and g == 'B': r['grades']['color'] = 'C'  # paint of the 1980s is not proven for 1974
+    if r.get('colorFrom') and g in 'AB': r['grades']['color'] = 'C'
     r['gradeAllOther'] = x['verdict']; r['assumed'] = []
     return r
 if __name__ == '__main__':
     F = [f'{D}/{b}.json' for b in sys.argv[1:]] or sorted(glob.glob(D + '/[0-9]*.json')); tot = collections.Counter(); all_ = []; users = collections.defaultdict(list)
     for f in F:
-        b = os.path.basename(f)[:-5]; X = json.load(open(f)); H = json.load(open(f'{OUT}/hand/{b}.json')) if os.path.exists(f'{OUT}/hand/{b}.json') else {}; n = collections.Counter(); o = collections.OrderedDict(); cnt = collections.Counter(x['lot'] for x in X)
+        b = os.path.basename(f)[:-5]; X = [norm(x) for x in json.load(open(f))]; H = json.load(open(f'{OUT}/hand/{b}.json')) if os.path.exists(f'{OUT}/hand/{b}.json') else {}; n = collections.Counter(); o = collections.OrderedDict(); cnt = collections.Counter(x['lot'] for x in X)
         for x in X:
             l = x['lot'].split('-')[-1].lstrip('0'); n[l] += 1; k = l + (f'#{n[l]}' if cnt[x['lot']] > 1 else ''); r = read(x); r['record'] = b
             r['verdict'] = r.pop('gradeAllOther')
