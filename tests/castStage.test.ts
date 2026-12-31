@@ -14,7 +14,7 @@ const ground = (x: number) => (Math.abs(x) < 6 ? 0 : Math.abs(x) < 10 ? 0.15 : 2
 function rig(slots: StageSlot[] = []) {
   const player = { x: 0, y: 0, z: 100 }, w = { ready: true, inside: false, built: false }, log: string[] = [], bodies = new Map<string, { o: THREE.Object3D; seat: boolean; acts: string[] }>();
   const s = createCastStage({
-    ready: () => w.ready, player: () => player, road: () => 0, ground: (x) => ground(x), slots: () => (w.built ? slots : []), streetDoors: () => (w.built ? [{ x: 50, y: 1, z: 0 }] : []), inside: () => w.inside, clear: (_a, b) => Math.abs(b.x) < 1.2 || Math.abs(b.x) > 6,
+    ready: () => w.ready, player: () => player, road: () => 0, ground: (x) => ground(x), slots: (room, cell) => (w.built ? slots.filter((q) => !cell || (q as { cell?: string }).cell === cell || (!(q as { cell?: string }).cell && cell === room)) : []), streetDoors: () => (w.built ? [{ x: 50, y: 1, z: 0 }] : []), inside: () => w.inside, clear: (_a, b) => Math.abs(b.x) < 1.2 || Math.abs(b.x) > 6,
     spawn: async (who) => { log.push(`+${who}`); const b = { o: new THREE.Object3D(), seat: false, acts: [] as string[] }; bodies.set(who, b); return { object: b.o, setDowned: () => {}, ...turns(b.o), dispose: () => { log.push(`-${who}`); bodies.delete(who); }, act: (n: string) => b.acts.push(n), lookAt: () => {}, setSeat: () => { b.seat = true; } } as StageBody; },
     bind: () => ({ down: false, release: () => {} }),
   });
@@ -298,4 +298,12 @@ test('he who was talking fights now: his standing copy is gone as soon as the fi
   const tick = async () => { for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
   const go = s.stage([{ who: 'char.lonnie_gage' }, { who: 'char.jimmy_brannock' }], { x: 0, z: 0 }, null); await tick(); assert.equal(here.size, 2);
   fights = true; go(); await tick(); assert.deepEqual([...here], ['char.jimmy_brannock']); fights = false; await tick(); assert.equal(here.has('char.lonnie_gage'), false, 'nor does he come back beside the one on the ground');
+});
+
+test('switched to in a big room: not at the newsstand\'s booth, nor where there is no floor, but at the next place (M32, Delphine in Penn Station)', async () => {
+  const r = rig([{ role: 'counterman', x: 8, y: 0.15, z: 0, yaw: 0, booth: true }, { role: 'browser', x: 30, y: 0.15, z: 0, yaw: 0 }, { role: 'commuter', x: 8, y: 0.15, z: 20, yaw: 1 }]);
+  assert.equal(r.s.leadSpot('interior.penn', 'char.delphine_moore'), null, 'not built yet'); r.w.built = r.w.inside = true;
+  const q = r.s.leadSpot('interior.penn', 'char.delphine_moore')!; assert.ok(q, 'she has a place'); assert.ok(Math.hypot(q.x - 8, q.z - 20) < 3); assert.equal(q.yaw, 1);
+  const two = rig([{ role: 'commuter', x: 8, y: 0.15, z: 40, yaw: 1, cell: 'interior.penn_ind_platform' } as never, { role: 'commuter', x: 8, y: 0.15, z: 20, yaw: 1 }]); two.w.built = two.w.inside = true; assert.ok(Math.abs(two.s.leadSpot('interior.penn', 'char.delphine_moore')!.z - 20) < 3, 'in the concourse, not on the subway platform under it');
+  const own = rig([{ role: 'commuter', x: 8, y: 0.15, z: 20, yaw: 1 }, { role: 'nick_desk', x: 8, y: 0.15, z: 0, yaw: 2 }]); own.w.built = own.w.inside = true; assert.ok(Math.abs(own.s.leadSpot('interior.x', 'char.nick_varelas')!.z) < 3, 'his own first');
 });

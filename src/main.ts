@@ -56,7 +56,7 @@ import { ahead, before, createTalkCuts, inTheWay, type Talker } from './engine/t
 import { createTalkLight, liftSpeaker, roomSource } from './engine/talkLight';
 import { held, MarchSigns, type Bearer } from './engine/marchSigns';
 import { createMarchGlue, type MarchSim } from './engine/marchGlue';
-import { waitForFloor, type FloorWait } from './engine/floorWait';
+import { landWaitS, waitForFloor, waitStep, type FloorWait } from './engine/floorWait';
 import { skinOf } from './cinematics/faceLight';
 import { createSweep } from './engine/sweep';
 import { createInterval } from './engine/interval';
@@ -2071,12 +2071,12 @@ async function main() {
         const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
         try {
           if (cut !== 'hard') await wait(550);
-          const ok = changeLead(lead, to); if (ok) castStage.sweep();
+          const ok = changeLead(lead, to); if (ok) { castStage.sweep(); gp?.g.sweepBeaten(); }
           for (let t = 0; ok && !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
           // a place's mark is its door, in the line of the front: he was set down between the jambs, the camera in the wall behind him (M26 o6, the Corwin)
           if (ok && to && !room && player.active) { const p = player.pos, out = (q: { x: number; y: number; z: number }) => !castStage.somebodyAt(q) && !interiors?.inside(q.x, q.y + 0.1, q.z) && physics.ray(q.x, q.y + 1.8, q.z, 0, 1, 0, 60, player.collider) === null; const q = street.open({ x: p.x, y: p.y, z: p.z }, out); if (q) { player.teleport(q.x, q.y, q.z, party.active.at.heading); Object.assign(party.active.at, q); } }
           // the story has him in a room: at his own place there, once it is built (Nick was shown out on 30th Street a second after he had sat at his desk)
-          if (ok && room) { let q: { x: number; y: number; z: number; yaw: number } | null = null; for (let t = 0; !(q = castStage.leadSpot(room, lead)) && t < 30_000; t += 100) await wait(100); /* (a slow machine builds Penn Station for more than 8 s: Delphine was left at its street door, M32) */
+          if (ok && room) { let q: { x: number; y: number; z: number; yaw: number } | null = null; for (let t = 0; !(q = castStage.leadSpot(room, lead)) && t < 20_000; t += 100) await wait(100); /* (a slow machine takes its time to build a big room) */
             if (q) { player.teleport(q.x, q.y + 0.05, q.z, q.yaw); placeAt(); floorWait = { y: q.y, t: 0 }; for (let t = 0; !player.active && t < 10_000; t += 100) await wait(100); } else console.warn(`[mission] ${lead} has no place in ${room}: he stays at its door`); }
           return ok;
         } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
@@ -2712,7 +2712,7 @@ async function main() {
       const solid = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize), wait = ui.state === 'play' && !driving?.driving;
       // a save made indoors stands on the room's floor, which comes after the street's: released early he fell through to the ground below
       // (playtest: Continue in the Corwin). 4 s of game time at most (a save made in mid-air has no floor)
-      const landed = landY === null || physics.ray(player.pos.x, landY + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null || (solid && (landT += dt) > 4);
+      const landMost = landY === null ? 0 : landWaitS(landY, surfaceAt(player.pos.x, player.pos.z)), landed = landY === null || physics.ray(player.pos.x, landY + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null || (solid && (landT += waitStep(dt)) > landMost);
       // (the street is asked last: its yes counts once, asked again it starts over)
       const ready = solid && landed && (!wait || nearStreet.done()); if (ready && wait) nearMark(cover.on ? 'after a jump' : 'before control');
       // a chunk that never comes (a lost download) may not hold him for ever; only play counts, not a title on a slow line
@@ -2720,7 +2720,7 @@ async function main() {
       const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
       if (ready || lost) {
         // saved under the street, with no floor there (a save from when he could sink into it): on top of it, or he is stuck in the ground for good
-        const g = player.pos, sunk = landY !== null && landT > 4 && !interiors?.inside(g.x, g.y, g.z) && g.y < surfaceAt(g.x, g.z) - 0.4; if (sunk) { player.teleport(g.x, surfaceAt(g.x, g.z) + 0.02, g.z, player.heading); orbit.snap(player.pos, player.heading); }
+        const g = player.pos, sunk = landY !== null && landT > landMost && !interiors?.inside(g.x, g.y, g.z) && g.y < surfaceAt(g.x, g.z) - 0.4; if (sunk) { player.teleport(g.x, surfaceAt(g.x, g.z) + 0.02, g.z, player.heading); orbit.snap(player.pos, player.heading); }
         player.active = true; letGoAt = performance.now(); landY = null; nearStreet.end(); cover.lift();
         // feet up to knee-deep in the floor (an old save, a teleport to the terrain's height): the controller lifts him 2 mm a step, so put him on it
         const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);

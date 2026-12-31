@@ -3989,6 +3989,32 @@
      ],
      "expr": [
       {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 2,
+       "chain": "hand_l",
+       "at": [
+        -707.7,
+        0.76,
+        -1162.09
+       ],
+       "blend": 0.4
+      },
+      {
+       "t": 4,
+       "chain": "hand_l",
+       "at": null,
+       "blend": 0.5
+      }
+     ],
+     "expr": [
+      {
        "t": 0.5,
        "name": "smile",
        "w": 0.4,
