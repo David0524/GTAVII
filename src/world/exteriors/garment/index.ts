@@ -242,6 +242,8 @@ for (const [run, ids0] of Object.entries(GARMENT_ROWS)) {
   row.forEach((id, i) => { const [x, z] = mid(id), [x0, z0] = mid(row[from]); if (part.length > 1 && AREA_BUILDINGS[id].gameId !== AREA_BUILDINGS[row[i - 1]].gameId && Math.hypot(x - x0, z - z0) > 32) { AREA_GROUPS[k ? `${run}_${k}` : run] = part; k++; part = []; from = i; } part.push(id); });
   if (part.length === 1 && k) AREA_GROUPS[k > 1 ? `${run}_${k - 1}` : run].push(...part); else if (part.length) AREA_GROUPS[k ? `${run}_${k}` : run] = part;
 }
+// the map's invented house on the wing's lot (row522 and its parts) stood inside the wing on Medium, across M8's way over the roofs (mission play): the wing alone stands there
+for (const [id, b] of Object.entries(AREA_BUILDINGS)) if (b.gameId === 522) { delete AREA_BUILDINGS[id]; for (const g of Object.keys(AREA_GROUPS)) AREA_GROUPS[g] = AREA_GROUPS[g].filter((q) => q !== id); }
 for (const p of ARDEN) AREA_BUILDINGS[p.id] = p;
 AREA_GROUPS.g_arden_wing = ARDEN.map((p) => p.id);
 
