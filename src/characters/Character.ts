@@ -29,6 +29,7 @@ import { KIND } from './build/MeshBuilder';
 import { hairOverClothesSteps } from './build/hairOverClothes';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
 import { beardMeshSteps, hairMeshSteps, hairSheet, pedSheet } from './hair';
+import { releaseWhenUploaded } from './render/releaseCpu';
 import { BEARDS, earFront } from './hair/beard';
 import { NO_JAW, jawShade, beardShade, SHELL_STYLES, acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type HeadMeshOpts, type NeckData } from './heads/rocketbox';
 import { PLAIN_NECK, beardOf, carveNeck, type NeckForm } from './face/neck';
@@ -694,7 +695,7 @@ export class Character {
     if (!(typeof location !== 'undefined' && location.search.includes('keepcpu'))) {
       const a = this.asm as { main: unknown; hair: unknown; hairNear: unknown; fitBody: unknown; neckCut: unknown };
       a.main = null; a.hair = null; a.hairNear = null; a.fitBody = null; a.neckCut = null;
-      for (const m of this.meshes) if (/^hair/.test(m.name)) releaseAfterFirstDraw(m);
+      for (const m of this.meshes) if (/^hair/.test(m.name)) releaseWhenUploaded(m);
     }
   }
 
@@ -1765,23 +1766,4 @@ export function armGirth(a: Appearance): number {
   const m = a.body.macro;
   // (at most 0.08: past that the arms stand off a big man like a wrestler's; his belly is before him, not beside)
   return Math.min(0.08, Math.max(0, (m.weight - 0.45) * 0.35 + (1 - m.sex) * 0.05 + (m.muscle - 0.5) * 0.12));
-}
-
-/** Drops a mesh's vertex arrays once it has drawn (uploaded): counts stay (the attribute keeps its count), the index stays
- *  (draw ranges read it). For meshes nothing reads back: Character's hair draws. */
-function releaseAfterFirstDraw(m: THREE.Mesh) {
-  const prev = m.onAfterRender;
-  m.onAfterRender = function (this: THREE.Mesh, ...args: Parameters<THREE.Mesh['onAfterRender']>) {
-    prev.apply(this, args);
-    m.onAfterRender = prev;
-    // bounds first, and the counts zeroed with the arrays: a count left over the empty array read undefined, and a later
-    // computeBoundingBox/Sphere or raycast (gameplay's bot frame check) got NaN (engine report). Draws read the index.
-    if (!m.geometry.index) return;
-    m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere();
-    for (const k of Object.keys(m.geometry.attributes)) {
-      const at = m.geometry.attributes[k] as THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
-      if ((at as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) { const d = (at as THREE.InterleavedBufferAttribute).data; if (d.array.length) { (d as { array: ArrayLike<number> }).array = new Float32Array(0); (d as { count: number }).count = 0; } }
-      else if ((at as THREE.BufferAttribute).array.length) { (at as { array: ArrayLike<number> }).array = new ((at as THREE.BufferAttribute).array.constructor as Float32ArrayConstructor)(0); (at as { count: number }).count = 0; }
-    }
-  };
 }
