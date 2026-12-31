@@ -32,7 +32,7 @@ L['cast_carl_mayhew']['tone'] = '#cf9a7e'; L['cast_carl_mayhew']['flush'] = .75 
 L['cast_claudette_bijou']['sculpt'].update(old=1.0, naso=1.6, undereye=1.5, cheek=1.0, jaw=.7, neck=-1.2, woman=.5); L['cast_claudette_bijou']['lidDrop'] = .003; L['cast_claudette_bijou']['moles'] = 5   # (33, and must read well past it at first sight)
 L['cast_ricky_vail']['sculpt'].update(old=.62, naso=1.1, undereye=1.5, broken=.8); L['cast_ricky_vail'].update(stubble=.75, lidDrop=.0024)   # (25 on his sheet, worn: read as a boy)
 L['cast_carl_mayhew']['sculpt'].update(old=.62, naso=1.2, undereye=1.3, jaw=.8); L['cast_carl_mayhew'].update(iris='#5b432a', brow='#7d6248', stubble=.5)   # (heavy and ruddy; nobody's likeness)
-L['delphine']['sculpt'] = {**(L['delphine'].get('sculpt') or {}), 'old': .25, 'naso': .55, 'undereye': .65, 'cheek': .5, 'woman': 1.0}; L['delphine']['lip'] = '#5e2826'; L['delphine'].update(browHair=1, pores=2.4, relief=1.25, moles=9); L['delphine']['lipSat'] = .95     # (29, and reads it: first lines, cheekbones)
+L['delphine']['sculpt'] = {**(L['delphine'].get('sculpt') or {}), 'old': .25, 'naso': .55, 'undereye': .65, 'cheek': .5, 'woman': 1.0}; L['delphine']['lip'] = '#5e2826'; L['delphine'].update(browHair=1, pores=3.4, relief=1.25, moles=9); L['delphine']['lipSat'] = .95     # (29, and reads it: first lines, cheekbones)
 L['cast_odessa_pruitt']['sculpt'].update(old=1.45, naso=1.4, undereye=1.7); L['cast_odessa_pruitt']['brow'] = '#8f8a84'; L['cast_odessa_pruitt']['browK'] = .55
 for k in L: # nobody has two like halves
     if isinstance(L[k], dict) and 'skin' in L[k]: L[k]['sculpt'] = {**(L[k].get('sculpt') or {}), 'asym': .6 if k in WOMEN else .8, **({'woman': .7} if k in WOMEN else {})}

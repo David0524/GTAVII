@@ -229,13 +229,17 @@ sl = np.where(u < 0.5, tL, tR)
 strand = vnoise(np.stack([sl * 70 + v * 900, (v - np.where(u < 0.5, vbL, vbR)) * 260 + sl * 6, np.zeros_like(u)], 1))
 bd = browM * np.clip(0.45 + 0.75 * strand, 0, 1)
 if SK_: bd = np.clip(SK_['brow'], 0, 1) ** .8 * isF; browM = np.maximum(browM * 0, np.clip(bd * 2, 0, 1))
-if SK_ and job.get('browHair'): # a photographed brow that came out as one smear: parted into hairs lying outward and up, a few beside it, its hooked end gone
+lt_ = float(np.clip((lin(job['brow']) @ np.array([.3, .6, .1]) - .1) / .12, 0, 1))     # (white or gray brows)
+bh_ = float(job.get('browHair') or .85 * (lt_ > .3))
+if SK_ and bh_: # a photographed brow that came out as one smear: parted into hairs lying outward and up, a few beside it, its hooked end gone
     sd_ = np.where(u < .5, -1.0, 1.0); s1_ = (np.abs(u - .5) - .075) ; q1_ = s1_ * .62 - (v - .76) * 1.0; q2_ = s1_ + (v - .76) * .62   # (across the hairs, along them)
     hr_ = vnoise(np.stack([q1_ * 900 + sd_ * 7, q2_ * 70, np.zeros_like(u)], 1)); hr2_ = vnoise(np.stack([q1_ * 1500 + 31, q2_ * 90, sd_ * 3], 1))
     near_ = np.clip(SK_['brow'] * 1.0, 0, 1) ** .35 * isF
-    k_ = float(job['browHair']); bd = np.clip(bd * (1 - k_ * .75 * ss(.62, .3, hr_)) + k_ * .5 * near_ * ss(.62, .78, hr2_), 0, 1) * ss(.216, .204, np.abs(u - .5)); browM = np.clip(bd * 2, 0, 1)
-BK = float(job.get('browK', .9)) if SK_ else 0.4 if job.get('grown', True) else 0.92  # (the brows are grown, face/groom.ts: this is the shade under them)
-col = col * (1 - BK * bd[:, None]) + (lin(job['brow']) * (1.5 if SK_ else 1))[None] * BK * bd[:, None]
+    k_ = bh_; bd = np.clip(bd * (1 - k_ * .75 * ss(.62, .3, hr_)) + k_ * .5 * near_ * ss(.62, .78, hr2_), 0, 1) * ss(.216, .204, np.abs(u - .5)); browM = np.clip(bd * 2, 0, 1)
+if SK_ and lt_ > 0: # the photo's own dark hairs lay under them as a black core: lifted to the skin first
+    cl_ = np.clip(bd * 1.5, 0, 1) * lt_; ll_ = col @ np.array([.3, .6, .1]); lb_ = float(base @ np.array([.3, .6, .1])) if np.ndim(base) == 1 else base @ np.array([.3, .6, .1]); col = col * (1 + cl_ * np.clip(lb_ / np.maximum(ll_, 1e-3) - 1, 0, 6))[:, None]
+BK = float(job.get('browK', .9 - .3 * lt_)) if SK_ else 0.4 if job.get('grown', True) else 0.92  # (the brows are grown, face/groom.ts: this is the shade under them)
+col = col * (1 - BK * bd[:, None]) + (lin(job['brow']) * (1.5 - .4 * lt_ if SK_ else 1))[None] * BK * bd[:, None]
 # stubble (job 'stubble' 0..1): a shadow over the beard area of the face tile (upper lip, chin,
 # jaw, up to the sideburns at the sides; the lips left clear) with a fine stipple of hair tips
 if job.get('stubble'):
@@ -266,6 +270,9 @@ col *= (1 - 0.1 * np.maximum(0, pr_ - 0.62) / 0.38 * (skinMask & ~isF if SK_ els
 fh = blob(u, v, 0.5, 0.875, 0.24, 0.035) * isF + np.maximum(blob(u, v, 0.2, 0.75, 0.06, 0.08), blob(u, v, 0.8, 0.75, 0.06, 0.08)) * isF
 col *= (1 - 0.1 * fh)[:, None]
 col *= (1 + 0.05 * np.maximum(blob(u, v, 0.36, 0.6, 0.05, 0.04), blob(u, v, 0.64, 0.6, 0.05, 0.04)) * isF)[:, None]
+# deep skin is no more even than fair: it varies in depth over a few millimetres, darker in the pores (it came out smooth beside Nick's)
+if SK_ and fair < .45:
+    dp_ = (1 - fair / .45) * skinMask * (1 - lipM) * (1 - hairM); col *= np.exp(dp_ * (.34 * (fbm(p + 41, 330, 3) - .5) + .20 * (fbm(p + 53, 120, 2) - .5) - .22 * np.maximum(0, vnoise(p * 1050 + 17) - .66) / .34))[:, None]
 # a few small round moles, each a point on the skin (thresholded noise drew them as streaks)
 rm = np.random.default_rng(int(rng_seed) * 7919 + len(tris)); fi = np.nonzero(isF & (hairM < 0.1) & (lipM < 0.1) & (v > 0.2))[0]; mac = np.zeros(N)
 for c_ in p[rm.choice(fi, int(job.get('moles', 9)))]:

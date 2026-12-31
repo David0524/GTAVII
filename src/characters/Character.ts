@@ -43,6 +43,7 @@ import { Meal, type MealMoment, type MealPlace } from './Meal';
 import { LEAD_WALK, LEAD_RESTS, LEAD_HABITS, carries } from './anim/walks';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { snapRim } from './heads/rimSnap';
+import { lensMesh } from './build/lensMesh';
 import { denseNeck, easeNormals } from './build/neckDense';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
@@ -681,6 +682,7 @@ export class Character {
     tag('pack'); yield;
     for (const m of this.meshes) { yield* packVertexBuffersSteps(m.geometry); this.object.add(m); yield; }
     if (this.faceOn && this.lod === 0) { const l = lashMesh(this.faceOn.mesh, this.faceOn.head); if (l) { this.meshes.push(l); this.object.add(l); } }
+    if (this.lod === 0 && (this.outfit.glasses?.tint ?? 0) >= 0.25) { const l = lensMesh(main); if (l) { this.meshes.push(l); this.object.add(l); } }
     if (ROOM_PEOPLE) for (const m of this.meshes) for (const q of [m.material].flat()) roomLit(q as THREE.Material);   // before their first draw: no compile when one walks in
     const p = bones[JI.pelvis].position;
     this.restPelvis = [p.x, p.y, p.z];

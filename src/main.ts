@@ -2077,13 +2077,16 @@ async function main() {
     if (carTalked.who !== who) { carTalked.who = who; carTalked.from = carTalk((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len), v.object.position, at); }
     driving.talk = carTalked.from ? { from: carTalked.from, to: { x: at.x, y: at.y, z: at.z } } : null;
   };
+  const facing: { at: [number, number, number] | null } = { at: null };
   const frameSpeaker = (dt: number) => {
     onCall(dt); frameFromCar();
-    const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
+    const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk(); orbit.talking = false; const faceIn = facing.at; facing.at = null; if (gi) gi.face = null; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
     const at = seen ?? whereIs(who!); if (!at) return;
     const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < (at === call.at ? 0.2 : 0.5) || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
     const to = Math.atan2(-dx, -dz), turn = (from: number, want: number, rate: number) => { const d = Math.atan2(Math.sin(want - from), Math.cos(want - from)); return from + Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 4))); };
     orbit.talking = L < (insideWhere ? 12 : 7); // (a talk in the street begins from 6.5 m)
+    // the picture opens a little for the face one talks with, close up and in the shade (look critic, 31 Dec; it eases in and out by itself, gi/BakedLight.ts)
+    if (gi && who && !insideWhere) { const p = faceIn ?? [0, 0, 0] as [number, number, number]; p[0] = at.x; p[1] = at.y + 1.6; p[2] = at.z; facing.at = p; const c = camera as THREE.PerspectiveCamera; gi.face = { p, share: Math.min(1, 0.24 / (2 * Math.max(0.3, Math.hypot(at.x - c.position.x, p[1] - c.position.y, at.z - c.position.z)) * Math.tan((c.fov * Math.PI) / 360))) }; }
     // (in a room across it too: Dwayne spoke from six metres off, and Teddy was a head behind a bolt of cloth)
     player.heading = turn(player.heading, to, 3); // (it stood behind that comment, on its line, and nobody turned to whom he talked with)
     // whoever speaks is straight behind the lead's back: round to him at once, not when the player has let go of the camera for two seconds (M13: Ricky's
