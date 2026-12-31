@@ -8,7 +8,7 @@
  * One draw per head (face skin and hair/lash cards share one material), so a character is
  * 2 draws: main (body, clothes) + head.
  */
-import { own, ownTexture, type Look } from '../render/perObject';
+import { own, ownTexture, smoothPixel, type Look } from '../render/perObject';
 import { releaseAfterUpload } from '../render/releaseTexture';
 import { fastTangentsSteps } from '../render/tangents';
 import { SLICE_MS, runToEnd } from '../slice';
@@ -884,7 +884,8 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   const bare = !!((o.bareScalp || o.roots) && h.hair && (h.meta as { packed?: boolean }).packed);
   // the painted area is the baked hair weight; two rings wider, so its hard edge is covered too
   if (bare) { let w = Float32Array.from(h.hair!, (x) => (x > BARE_FROM ? 1 : 0)); for (let it = 0; it < (o.roots ? 0 : 1); it++) { const q = Float32Array.from(w); for (let i = 0; i < h.meta.skinIdx; i += 3) { const k = Math.max(w[h.idx[i]], w[h.idx[i + 1]], w[h.idx[i + 2]]); for (let e = 0; e < 3; e++) q[h.idx[i + e]] = Math.max(q[h.idx[i + e]], k); } w = q; if (it === 0) yield; } geo.setAttribute('hbare', new THREE.BufferAttribute(w, 1)); }
-  const lk = headLook(h, o.tint ?? [1, 1, 1], bt as [number, number, number] | null, o.roots, o.jaw), m = new THREE.SkinnedMesh(geo, headMaterial(h, !!bt, (lk.far as number) > 0.01, bare)); m.userData.look = lk; m.userData.maps = { get c() { return h.color; }, n: h.normal, get o() { return h.opacity ?? h.color; } }; // (read as they are now: a film puts a larger colour map under a face on screen, setHeadColour)
+  else if ((h.meta as { packed?: boolean }).packed) geo.setAttribute('hbare', new THREE.BufferAttribute(new Float32Array(geo.getAttribute('position').count), 1)); // (none bare: one shader for both)
+  const lk = headLook(h, o.tint ?? [1, 1, 1], bt as [number, number, number] | null, o.roots, o.jaw), m = new THREE.SkinnedMesh(geo, headMaterial(h, !!bt, (lk.far as number) > 0.01)); m.userData.look = lk; m.userData.maps = { get c() { return h.color; }, n: h.normal, get o() { return h.opacity ?? opaque(); } }; // (read as they are now: a film puts a larger colour map under a face on screen, setHeadColour)
   m.bind(skeleton, bindMatrix);
   if (typeof location !== 'undefined' && location.search.includes('nohead')) m.visible = false; // debug: our neck alone
   m.frustumCulled = false; m.castShadow = !(typeof location !== 'undefined' && location.search.includes('hshadow0'));
@@ -961,13 +962,16 @@ export function setHeadColour(h: HeadAsset, t: THREE.Texture) {
   requestAnimationFrame(() => requestAnimationFrame(() => old.dispose())); // (a frame may be on its way with the old one)
 }
 const HEAD_MATS = new Map<string, SkinNodeMaterial>();
+let WHITE: THREE.DataTexture | null = null;
+/** what a head without cards has in their place; sampled like the real ones (warmPicture below) */
+const opaque = () => (WHITE ??= smoothPixel([255, 255, 255, 255]));
 /** one for all heads of a kind (common, or photographed; with cards or without): each mesh brings its pictures and its person (userData). onBody: its bottom edge takes our neck's tone; spread: a pale photo on deep skin */
-export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'opacity'>, onBody: boolean, spread: boolean, bare = false) {
-  const key = `${(h.meta as { packed?: boolean }).packed ? 'p' : 'r'}${h.opacity ? 1 : 0}${onBody ? 1 : 0}${spread ? 1 : 0}${bare ? 1 : 0}`, had = HEAD_MATS.get(key); if (had) return had;
+export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'opacity'>, onBody: boolean, spread: boolean) {
+  const key = `${(h.meta as { packed?: boolean }).packed ? 'p' : 'r'}${onBody ? 1 : 0}${spread ? 1 : 0}`, had = HEAD_MATS.get(key); if (had) return had;
   const m = new SkinNodeMaterial({ side: typeof location !== 'undefined' && location.search.includes('rbfront') ? THREE.FrontSide : THREE.DoubleSide, roughness: 0.5 });
   // ICT heads pack roughness (r), cavity (g) and skin weight (b) into the card texture's RGB on
   // the non-card texels (stored sRGB-encoded so the sampled linear value is the datum)
-  const packed = !!(h.meta as { packed?: boolean }).packed;
+  const packed = !!(h.meta as { packed?: boolean }).packed, bare = packed; // (a head without a bare scalp has hbare 0, one without cards an opaque picture: their own shaders cost 160,000 characters each to compile)
   // kind, neck fade, bottom edge, age folds: one value passed to the pixels, not four (WebGPU gives 16 in all; with the bare scalp's there were 17)
   const HV: any = varying(vec4(attribute('hkind', 'float'), attribute('hfade', 'float'), attribute('hedge', 'float'), attribute('hage', 'float')));
   const kind = HV.x;
@@ -976,14 +980,14 @@ export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'o
   // dome as the view turns (eye texels: packed roughness < 0.1; the eye atlas cell is centred at
   // (0.125, 0.375) with the iris inside a radius of ~0.031)
   const packedH = !!(h.meta as { packed?: boolean }).packed;
-  const irisW = packedH ? ownTexture('o', h.opacity ?? h.color).r.lessThan(0.1).select(smoothstep(0.042, 0.035, uv().distance(vec2(0.125, 0.375))), float(0)) : float(0);
+  const irisW = packedH ? ownTexture('o', h.opacity ?? opaque()).r.lessThan(0.1).select(smoothstep(0.042, 0.035, uv().distance(vec2(0.125, 0.375))), float(0)) : float(0);
   const uvC: any = packedH ? (mix as any)(uv(), parallaxUV(uv(), float(0.011)), irisW) : uv();
   const farU = own('far', 0), skinU = own('skin', new THREE.Vector3(0.45, 0.3, 0.22));
   const tc0 = ownTexture('c', h.color, uvC), tn = ownTexture('n', h.normal);
   // bare scalp: the head's own mean skin tone, mottled like the rest of it, where the crop was painted
   const bareW: any = bare ? smoothstep(0.15, 0.85, attribute('hbare', 'float')).mul(float(1).sub(step(0.5, HV.x))) : float(0);
   const tc: any = bare ? vec4(mix(tc0.rgb, own('scalp', new THREE.Vector3(0.45, 0.3, 0.22)).mul(mx_noise_float(positionGeometry.mul(60)).mul(0.07).add(mx_noise_float(positionGeometry.mul(420)).mul(0.05)).add(1)), bareW), tc0.a) : tc0;
-  const to = ownTexture('o', h.opacity ?? h.color);
+  const to = ownTexture('o', h.opacity ?? opaque());
   const tintU = own('tint', new THREE.Color(1, 1, 1)), neckU = own('neck', new THREE.Vector3());
   const fadeW = HV.y.mul(onBody ? 1 : 0);
   // keep the texture's fine detail (luminance ratio) while the colour moves to the body tone
@@ -1048,7 +1052,7 @@ export function headMaterial(h: Pick<HeadAsset, 'meta' | 'color' | 'normal' | 'o
   // packed heads' bottom edge: a screen-space dithered dissolve (hash threshold), so it works without MSAA (alpha-to-
   // coverage alone cut hard at the alpha test in software and non-MSAA paths). Only headMesh builds packed heads (hedge).
   const dith = fract(sin(dot(screenCoordinate.xy, vec2(12.9898, 78.233))).mul(43758.5453));
-  m.opacityNode = isCard.select(h.opacity ? to.a : float(1), packed ? (EDGE_DITHER ? step(dith, smoothstep(0, 1, HV.z)) : smoothstep(0, 1, HV.z)) : float(1));
+  m.opacityNode = isCard.select(to.a, packed ? (EDGE_DITHER ? step(dith, smoothstep(0, 1, HV.z)) : smoothstep(0, 1, HV.z)) : float(1));
   // the smooth fade blends (the dither read as stubble over the darker neck under it): packed heads draw in the
   // transparent pass, still writing depth (one mesh: no sorting between its parts that matters at this fade)
   if (packed && !EDGE_DITHER) { m.transparent = true; m.depthWrite = true; }

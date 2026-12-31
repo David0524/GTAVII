@@ -11,6 +11,7 @@
  * hashed alpha under Ultra's temporal AA (setHairHashed).
  */
 import * as THREE from 'three/webgpu';
+import { smoothPixel } from '../render/perObject';
 import {
   attribute, texture, uv, uniform, float, vec2, vec3, vec4, mix, smoothstep, exp, sqrt, asin, cos, abs, max, pow, fwidth, log2, exp2, floor, fract, sin, dot, normalize, select,
   normalView, normalViewGeometry, normalWorldGeometry, positionWorld, positionViewDirection, positionGeometry, positionLocal, normalLocal, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float,
@@ -64,7 +65,7 @@ export class GroomMaterial extends THREE.MeshPhysicalNodeMaterial {
 }
 
 let mat: GroomMaterial | null = null, atlas: THREE.Texture | null = null, atlasP: Promise<THREE.Texture> | null = null;
-const holder = () => { if (!atlas) { atlas = new THREE.DataTexture(new Uint8Array([128, 200, 128, 0]), 1, 1); atlas.needsUpdate = true; } return atlas; };
+const holder = () => { return (atlas ??= smoothPixel([128, 200, 128, 0])); };
 /** the atlas, once; heads of hair built before it lands show it as soon as it does */
 export function loadHairAtlas(base: string): Promise<THREE.Texture> {
   return (atlasP ??= new THREE.TextureLoader().loadAsync(`${base}hair_atlas.webp`).then((t) => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.name = 'hair:atlas'; atlas = t; if (mapNode) mapNode.value = t; return t; }));

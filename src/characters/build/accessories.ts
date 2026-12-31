@@ -99,9 +99,10 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
     case 'fedora': case 'straw': {
       const brim = h.kind === 'straw' ? 0.045 : 0.055;
       // brim (snap-brim: down at the front, up at the back)
-      lathe(mb, c, rx, rz, [[1 + (brim / rx), -0.004], [1.0, 0.0], [1.0, 0.004], [1 + (brim / rx), 0.002]], seg, m, J, (a, r) => [0, (r > 1.05 ? 1 : 0) * (Math.cos(a) > 0 ? -0.012 : 0.01) * Math.abs(Math.cos(a)), 0]);
-      lathe(mb, c, rx, rz, [[1.0, 0.0], [1.0, 0.03]], seg, band, J, tilt);
-      lathe(mb, c, rx, rz, fit([[1.0, 0.03], [0.97, 0.08], [0.85, 0.11], [0.45, 0.105], [0.0, 0.09]]), seg, m, J, (a, r, y) => [0, y > 0.09 ? -Math.max(0, Math.cos(a)) * 0.012 - (r < 0.6 ? 0.012 : 0) : 0, 0]);
+      lathe(mb, c, rx, rz, [[1 + (brim / rx), -0.004], [1.0, 0.0], [1.0, 0.004], [1 + (brim / rx), 0.002]], seg, m, J, (a, r) => [0, tilt(a, r, 0)[1] + (r > 1.05 ? 1 : 0) * (Math.cos(a) > 0 ? -0.004 : 0.004) * Math.abs(Math.cos(a)), 0]); // (it tilts with the band: level, the band's back stood 12 mm off it)
+      lathe(mb, c, rx, rz, [[1.006, -0.002], [1.006, 0.0], [1.006, 0.03], [0.99, 0.0305]], seg, band, J, (a, r, y) => tilt(a, r, Math.min(y, 0.019)));
+      // (the crown starts under the band's upper edge and tilts with it: stretched for a tall head it left a ring of skin between them: hair on Stavros)
+      lathe(mb, c, rx, rz, [[0.995, 0.024], ...fit([[1.0, 0.03], [0.97, 0.08], [0.85, 0.11], [0.45, 0.105], [0.0, 0.09]])], seg, m, J, (a, r, y) => [0, (y > 0.09 ? -Math.max(0, Math.cos(a)) * 0.012 - (r < 0.6 ? 0.012 : 0) : 0) + (y < 0.045 ? tilt(a, r, 0)[1] : y < 0.09 ? tilt(a, r, 0)[1] * 0.5 : 0), 0]);
       break;
     }
     case 'flatCap': case 'newsboy': {
