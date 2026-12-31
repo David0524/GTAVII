@@ -101,3 +101,19 @@ test('M1: the player leaves the walk. Mayhew stops, says his four lines one by o
   };
   await play(true); await play(false);
 });
+
+test('M1: a coffee before the walk and a wide way past 24th Street (B44): Mayhew waits before the shop, comes along when the player is out, and is still there at 26th', async () => {
+  const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} }, p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null as string | null }, him = { x: -9, z: -3 }; let stays = false, lines = 0; const left: string[] = [];
+  const rt = new MissionRuntime({ player: () => p, clock: () => ({ minutes: 1215, date: '1974-06-21' }), state: () => st, waitTo: () => {}, loadDialogue: async (s) => (s === 'dlg.m01_stray' ? JSON.parse(fs.readFileSync('content/dialogue/m01_stray.json', 'utf8')) : null), say: async () => { lines++; }, choose: async () => '0',
+    objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {}, companion: () => () => {}, companionStay: (_c, s) => { stays = s; return him; }, companionLeaves: (_c, to) => { left.push(`${Math.round(to.x)},${Math.round(to.z)}`); } }, places, new Map([[m1.id, m1]]), interiors, placeRecs);
+  const go = async (s: number) => { for (let t = 0; t < s; t++) { rt.update(1); await new Promise((r) => setTimeout(r, 0)); } }, at = (q: string) => places.resolve(q)!;
+  const prow = at('loc.flatiron_prow'); p.x = prow.x; p.z = prow.z; rt.begin(m1, m1.objectives.findIndex((o) => o.id === 'o2')); await go(4);
+  p.x = -4; p.z = 3; p.interior = 'coffee_shop'; await go(90); assert.ok(stays, 'he waits outside'); assert.equal(lines, 0, 'and does not nag over a coffee');
+  p.x = -9; p.z = 2; p.interior = null; await go(2); assert.ok(!stays, 'out again: he comes along');
+  // up the far sidewalk, 21 m from the middle of the crossing
+  const way = [prow, at('Broadway & W 24th St'), at('Broadway & W 25th St'), at('Broadway & W 26th St')];
+  for (let i = 0; i < 3; i++) for (let k = 0; k <= 60; k++) { p.x = way[i].x + (way[i + 1].x - way[i].x) * k / 60 + 21; p.z = way[i].z + (way[i + 1].z - way[i].z) * k / 60; await go(1); assert.ok(!stays, `along at ${i} ${k}`); }
+  assert.ok((rt.active!.leg ?? 0) >= 4, `the way counts as walked: ${rt.active!.leg}`);
+  // away for good: the first word within about ten seconds, and at the end he goes the right way
+  p.x += 300; await go(14); assert.equal(lines, 1); await go(200); const end = at('Broadway & W 31st St'); assert.deepEqual(left, [`${Math.round(end.x)},${Math.round(end.z)}`]);
+});

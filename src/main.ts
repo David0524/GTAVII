@@ -507,7 +507,8 @@ async function main() {
   /** companions and givers, known to gameplay so they can be hurt (essential_died) */
   const castBodies = createCastBodies(() => (gp?.g ?? null) as never, (id) => missions?.castDied(id, speakerName(id)));
   /** released companions walking away; disposed once > 25 m off and out of frame (or after 30 s) */
-  const leaving: { ch: ReturnType<CharacterFactory['spawn']>; t: number; dx?: number; dz?: number; down?: boolean }[] = [];
+  const leaving: { ch: ReturnType<CharacterFactory['spawn']>; t: number; dx?: number; dz?: number; down?: boolean; to?: { x: number; z: number } }[] = [];
+  const leavesTo = new Map<string, { x: number; z: number }>(); // where the next one let go of is going
   /** somebody comes into the world anew: whoever of that name is still walking away is taken out first */
   const noTwin = (castId: string) => { for (let i = leaving.length - 1; i >= 0; i--) if (leaving[i].ch.object.name.startsWith(`character:${castId}:`)) { const w = leaving.splice(i, 1)[0]; w.ch.object.removeFromParent(); w.ch.dispose(); } };
   const leaveV = new THREE.Vector3();
@@ -2154,7 +2155,9 @@ async function main() {
       // escort/follow: the real cast character (characters factory) walks at the player's shoulder; the sim's
       // registry has no cast archetypes, so handOff would have sent a random walker
       companionStay: (castId, stay) => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${castId}:`)); if (stay) staying.add(castId); else staying.delete(castId); return c ? { x: c.ch.object.position.x, z: c.ch.object.position.z } : null; },
+      companionLeaves: (castId, to) => { leavesTo.set(castId, to); },
       companion: (castId) => {
+        leavesTo.delete(castId);
         staying.delete(castId);
         companionCast.unshift(castId);
         if (!chars) return null;
@@ -2174,7 +2177,7 @@ async function main() {
           c = { ch, vx: 0, vz: 0, cast: castBodies.add(castId, ch) }; companions.push(c);
         }).catch((e) => { clearTimeout(late); if ((e as Error)?.name !== 'AbortError') { rec.error = String((e as Error)?.message ?? e); console.error(`[characters] companion ${castId} failed to build`, e); } });
         // released (fail, abandon, finish): he walks off rather than popping out beside the lead (oversight: below the bar)
-        return () => { companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0, down: c.cast.down }); c.cast.release(); } };
+        return () => { companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0, down: c.cast.down, to: leavesTo.get(castId) }); leavesTo.delete(castId); c.cast.release(); } };
       },
       spawnCast: (castId, x, y, z) => {
         if (!chars) return null;
@@ -3057,7 +3060,7 @@ async function main() {
     });
     for (let i = leaving.length - 1; i >= 0; i--) guard.run('companions', () => {
       const c = leaving[i], o = c.ch.object.position; c.t += dt;
-      if (c.dx === undefined) { const ax = o.x - player.pos.x, az = o.z - player.pos.z, base = Math.atan2(ax, az);
+      if (c.dx === undefined) { const ax = o.x - player.pos.x, az = o.z - player.pos.z, base = c.to ? Math.atan2(c.to.x - o.x, c.to.z - o.z) : Math.atan2(ax, az);
         // away from the lead, but along the front of the house and not into it (a giver stands with his back to his door)
         const way = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.6, -2.6].map((k) => base + k).find((a) => physics.ray(o.x, o.y + 0.9, o.z, Math.sin(a), 0, Math.cos(a), 12, player.collider) === null) ?? base; c.dx = Math.sin(way); c.dz = Math.cos(way); }
       const sp = c.down ? 0 : 1.4; o.x += c.dx! * sp * dt; o.z += c.dz! * sp * dt; o.y = heightAt(o.x, o.z) + SIDEWALK_H;

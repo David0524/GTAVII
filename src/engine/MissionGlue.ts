@@ -72,6 +72,7 @@ export interface MissionGlueDeps {
   /** sim handOff: a cast character as the player's companion; returns a release */
   companion?: (castId: string) => (() => void) | null;
   companionStay?: MissionHost['companionStay'];
+  companionLeaves?: MissionHost['companionLeaves'];
   /** request 29: a live sim ped near (x, z) to play a mission witness (the sim has no scripted spawn yet), by id */
   witnessPed?: (x: number, z: number, /** a witness with a name runs in his own body */ who?: string) => string | null;
   /** spawn a cast character standing at x,z facing the street; returns a remover */
@@ -161,6 +162,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
     witnessInfo: (key) => d.gameplay()?.missionWitnessInfo?.(key) ?? null,
     companionStay: d.companionStay,
+    companionLeaves: d.companionLeaves,
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
     placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle, missionVehicle: d.missionVehicle, sceneCar: d.sceneCar, watchSpot: d.watchSpot, sceneCarGone: d.sceneCarGone, sceneCarAt: d.sceneCarAt, seatInCar: d.seatInCar, ride: d.ride,
     // a named giver on the street is the engine's cast; one in a room, or somebody without a name, is staged like a scene's people

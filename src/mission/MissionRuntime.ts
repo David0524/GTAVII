@@ -236,6 +236,8 @@ export interface MissionHost {
   companion?(castId: string): () => void;
   /** he stops where he is and waits for the player (true), or comes along again; returns where he stands */
   companionStay?(castId: string, stay: boolean): { x: number; z: number } | null;
+  /** let go of now, he walks off toward there, and not merely away from the lead */
+  companionLeaves?(castId: string, to: { x: number; z: number }): void;
   /** giver standing at a place, talkable; returns a remover */
   /** `room`: he waits inside it. The return lets him go; its `at` says where he stands (null: not there yet) */
   placeGiver?(castId: string, x: number, z: number, room?: string, /** his place in the scene he begins with */ as?: StagePerson): (() => void) & { at?: () => { x: number; y: number; z: number } | null };
@@ -370,7 +372,12 @@ const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b =
 export interface SavedMission { id: string; objective: string; elapsed: number; /** corner of a walked route reached so far */ leg?: number }
 
 /** m off the way before the other stops; m away from him before he loses patience; s between his lines */
-export const STRAY = { off: 30, far: 40, wait: 45 } as const;
+/** How far p is from the piece of the way A to B, the nearest point of it, and how far along that is (m). */
+function offWay(p: { x: number; z: number }, A: { x: number; z: number }, B: { x: number; z: number }) {
+  const dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz), k = L ? Math.max(0, Math.min(1, ((p.x - A.x) * dx + (p.z - A.z) * dz) / (L * L))) : 0, x = A.x + dx * k, z = A.z + dz * k;
+  return { x, z, along: k * L, off: Math.hypot(p.x - x, p.z - z) };
+}
+export const STRAY = { off: 30, far: 40, wait: 45, first: 10, start: 60, past: 25 } as const;
 /** objectives a host system runs (gameplay's horse) when it can: herd, a calm-wait, an escort of an npc */
 const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && !!o.calm) || (o.type === 'escort' && !!o.target?.startsWith('npc.'));
 /** the `fail` types content declares that something acts on. player_down and busted: main.ts (wasted, arrested);
@@ -421,7 +428,7 @@ export function thingLabel(text: string | undefined): string {
 export interface StepMark { kind: 'person' | 'thing'; label: string; x: number; y: number; z: number; d: number; key: boolean }
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; /** where the way of this step began, and how long nobody has said anything (s): Objective.thoughts */ way?: { x: number; z: number }; /** what will happen on it has been set up (host.onTheWay) */ laid?: boolean; /** the rest of the way to a house has been left out */ wasCut?: boolean; hush?: number; /** the player has left the walk (Objective.stray): where the other waits, for how long he has seen nothing of him, what he has said; gone ahead */ stray?: { at: { x: number; z: number }; t: number; n: number; /** the player has been away from him: only then can he be back */ left?: boolean; gone?: boolean }; /** he has used what the step wants him to (Objective.use) */ used?: boolean; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ /** talks of a walk still being said, and the last of them */ walkTalk?: number; walkChain?: Promise<unknown>; gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; /** where he stood when the talk began */ talkAt?: { x: number; z: number }; /** s he has not been at the wheel yet, the car he is to drive after waiting */ wheelT?: number; heldT?: number; /** s he has stood by them, unseen by the camera */ closeT?: number; /** how long he has been on his way up or down to them */ climbT?: number; /** over the roofs (M8): points passed; built, as last seen */ /** since when he is down at street level again (s) */ lowT?: number; hops?: number; roofs?: Hop[]; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: number; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; /** the thought on the way is being spoken; s he has been there meanwhile */ saying?: number; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
+  active: { def: MissionDef; idx: number; /** where the way of this step began, and how long nobody has said anything (s): Objective.thoughts */ way?: { x: number; z: number }; /** what will happen on it has been set up (host.onTheWay) */ laid?: boolean; /** the rest of the way to a house has been left out */ wasCut?: boolean; hush?: number; /** the player has left the walk (Objective.stray): where the other waits, for how long he has seen nothing of him, what he has said; gone ahead */ stray?: { at: { x: number; z: number }; t: number; n: number; shop?: boolean; /** the player has been away from him: only then can he be back */ left?: boolean; gone?: boolean }; /** he has used what the step wants him to (Objective.use) */ used?: boolean; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ /** talks of a walk still being said, and the last of them */ walkTalk?: number; walkChain?: Promise<unknown>; gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; /** where he stood when the talk began */ talkAt?: { x: number; z: number }; /** s he has not been at the wheel yet, the car he is to drive after waiting */ wheelT?: number; heldT?: number; /** s he has stood by them, unseen by the camera */ closeT?: number; /** how long he has been on his way up or down to them */ climbT?: number; /** over the roofs (M8): points passed; built, as last seen */ /** since when he is down at street level again (s) */ lowT?: number; hops?: number; roofs?: Hop[]; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: number; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; /** the thought on the way is being spoken; s he has been there meanwhile */ saying?: number; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean; at?: () => { x: number; y: number; z: number } | null }>();
   private interiorsById: Map<string, { address: string; kind?: string; name?: string }>;
   checkT = 0;
@@ -940,18 +947,26 @@ export class MissionRuntime {
    * where he is. Every STRAY.wait seconds that the player is STRAY.far away he says one line more; with the last he goes on alone to the end of the route,
    * and the step is done when the player comes there. Back beside him, or on the way again, they walk on and it is forgotten.
    */
-  private astray(a: NonNullable<MissionRuntime['active']>, o: Objective, p: { x: number; z: number }, dt: number) {
+  private astray(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number) {
     if (!o.stray || !o.route || !this.companionWho && !a.stray?.gone) return; const leg = a.leg ?? 0, to = this.where(o.route[leg]), from = leg > 0 ? this.where(o.route[leg - 1]) : null, S = a.stray; if (!to || !from || S?.gone) return;
-    const dx = to.x - from.x, dz = to.z - from.z, k = Math.max(0, Math.min(1, ((p.x - from.x) * dx + (p.z - from.z) * dz) / (dx * dx + dz * dz || 1))), off = Math.hypot(p.x - from.x - dx * k, p.z - from.z - dz * k), who = this.companionWho!;
-    if (!S) { if (off > STRAY.off) a.stray = { at: this.host.companionStay?.(who, true) ?? { x: from.x + dx * k, z: from.z + dz * k }, t: 0, n: 0 }; return; }
+    // round the place where the walk begins he is not off it: the coffee shop is 32 m behind the prow (B44)
+    const w = offWay(p, from, to), start = this.where(o.route[0]), off = leg <= 2 && start && Math.hypot(p.x - start.x, p.z - start.z) < STRAY.start ? 0 : w.off, who = this.companionWho!;
+    if (!S) { if (off > STRAY.off || p.interior) a.stray = { at: this.host.companionStay?.(who, true) ?? { x: w.x, z: w.z }, t: STRAY.wait - STRAY.first, n: 0, shop: !!p.interior }; return; }
     const away = Math.hypot(p.x - S.at.x, p.z - S.at.z);
+    if (S.shop && p.interior) return; if (S.shop) { S.shop = false; S.left = true; } // he waits before the shop, and out on the street again they walk on
     const beside = Number((o as { waitRadius?: number }).waitRadius ?? 12); if (away > beside + 6) S.left = true;
-    if (off < STRAY.off / 2 || (S.left && away < beside)) { a.stray = undefined; this.host.companionStay?.(who, false); return; }
+    if (off < STRAY.off * 0.8 || (S.left && away < beside)) { a.stray = undefined; this.host.companionStay?.(who, false); return; }
     if (away < STRAY.far || this.saying || (S.t += dt) < STRAY.wait) return; S.t = 0; const n = S.n++, script = o.stray.dialogue;
     void this.host.loadDialogue(script).then((d) => {
       const l = d?.lines[n], end = !d || n >= d.lines.length - 1; if (this.active !== a || a.stray !== S) return; if (l?.text) void this.host.say(l, script).catch(() => {});
-      if (end) { S.gone = true; this.setCompanion(null); a.leg = o.route!.length - 1; const at = this.where(o.route![a.leg]); this.host.objective({ text: o.text ?? '', target: at ? { x: at.x, z: at.z, label: at.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach }); }
+      if (end) { S.gone = true; a.leg = o.route!.length - 1; const at = this.where(o.route![a.leg]); if (at) this.host.companionLeaves?.(who, at); this.setCompanion(null); this.host.objective({ text: o.text ?? '', target: at ? { x: at.x, z: at.z, label: at.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach }); }
     });
+  }
+
+  /** He went by a point of the way too wide to touch it (Broadway and Fifth cross at 24th Street, 40 m from curb to curb) and is on a later piece of it. */
+  private beyond(route: string[], leg: number, p: { x: number; z: number }): boolean {
+    for (let i = leg; i < route.length - 1; i++) { const A = this.where(route[i]), B = this.where(route[i + 1]); if (!A || !B) continue; const w = offWay(p, A, B); if (w.off < STRAY.past && w.along > 5) return true; }
+    return false;
   }
 
   /** What a dialogue waits for before it begins: the police off his back, and the player in the room it is set in. */
@@ -1531,7 +1546,7 @@ export class MissionRuntime {
       // at the end of the way they finish what they are saying, for as long as that is about it (M28: Odessa's last question came over Delphine, two streets and a fight later)
       if (leg >= o.route.length) { if (!a.walkTalk || (a.heldT = (a.heldT ?? 0) + dt) > 45) this.next(); return; }
       const pt = this.where(o.route[leg]);
-      if (!pt || Math.hypot(pt.x - p.x, pt.z - p.z) < (o.radius ?? 18)) {
+      if (!pt || Math.hypot(pt.x - p.x, pt.z - p.z) < (o.radius ?? 18) || (o.stray && !p.interior && this.beyond(o.route, leg, p))) {
         const dlg = a.stray ? undefined : o.dialogue?.[leg - 1]; if (leg > 0 && dlg) { a.walkTalk = (a.walkTalk ?? 0) + 1; const after = a.walkChain ?? Promise.resolve(); a.walkChain = after.then(() => this.runDialogue(dlg, a, false, true)).catch(() => undefined).then(() => { a.walkTalk!--; }); } // talk while walking, one after the other
         a.leg = leg + 1;
         if (a.leg >= o.route.length) { a.heldT = 0; a.closeT = 0; if (!a.walkTalk) this.next(); return; }
