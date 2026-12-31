@@ -1076,7 +1076,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white front and wide windows"
+  }
  },
  "51": {
   "ids": [],

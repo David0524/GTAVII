@@ -45,7 +45,14 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 0,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "blank",
+   "words": "pale plain wall, almost without openings as far as the photograph shows"
+  }
  },
  "4": {
   "ids": [

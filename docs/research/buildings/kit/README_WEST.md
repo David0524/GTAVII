@@ -25,7 +25,7 @@ The map cuts some houses in two or more. `pieces.json` lists the pieces; `kit_ro
 
 ## Second street of a corner house (December 31, 2026)
 
-`secondStreet` says what the other side of a corner house looks like, read from the wide 1980s tax photographs that show both sides (55 corner houses; the other 172 corners have only a narrow picture and no such field yet).
+`secondStreet` says what the other side of a corner house looks like, read from the wide 1980s tax photographs that show both sides (55 corner houses), and since the evening of December 31 also from narrow photographs that show enough of the other side; there `blank` and `same` hold only as far as the photograph reaches.
 - `windows`: `same` as the front; `few` (scattered, fewer than the front); `one` column; `blank`.
 - `columns`: how many columns of windows were counted on that side, bricked-up ones not included. Left out where they were not counted.
 - `shop`: `along` the whole side; `corner` only, with a plain wall behind it; `none`. `fire`: a fire escape on that side.

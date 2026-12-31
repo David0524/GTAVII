@@ -3,6 +3,13 @@
   "bays": 7,
   "grade.shape": "D",
   "grade.window": "C",
+  "secondStreet": {
+   "columns": 0,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "blank",
+   "words": "pale plain wall, almost without openings as far as the photograph shows"
+  },
   "window": "single"
  },
  "10": {

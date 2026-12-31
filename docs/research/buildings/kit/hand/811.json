@@ -8,6 +8,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same front"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "single"
@@ -53,6 +59,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick, stepped back top"
+  },
   "wall": "limestone",
   "window": "single"
  },
@@ -158,6 +170,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick, pale base"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "triple"

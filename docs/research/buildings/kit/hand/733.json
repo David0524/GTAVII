@@ -9,6 +9,12 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "none",
+   "windows": "few",
+   "words": "dark brick, windows toward the back"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"

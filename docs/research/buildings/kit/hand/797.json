@@ -10,6 +10,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "strong blue paint in the 1980s",
+  "secondStreet": {
+   "columns": 3,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "bare red brick against the blue painted front, a few small windows"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "single"

@@ -103,7 +103,13 @@
   },
   "assumed": [],
   "verdict": "wrong front",
-  "note": "white level bands"
+  "note": "white level bands",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same red and white bands; low red brick bank building at the corner"
+  }
  },
  "25": {
   "ids": [

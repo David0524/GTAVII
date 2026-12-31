@@ -10,6 +10,13 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "columns": 0,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "blank",
+   "words": "red-brown brick without windows as far as the photograph shows; the shop window turns the corner"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"
@@ -460,6 +467,12 @@
   "grade.wall": "C",
   "grade.window": "C",
   "ground": "shops",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same dark brick and pale top floor"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"

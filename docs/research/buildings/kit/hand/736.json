@@ -21,6 +21,12 @@
   "grade.wall": "C",
   "grade.window": "C",
   "heads": "lintel",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same brown brick; white painted ground floor"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"

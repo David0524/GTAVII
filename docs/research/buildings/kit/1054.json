@@ -995,7 +995,15 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 3,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "deep red painted brick, few windows far apart, fire escape in the middle"
+  }
  },
  "30": {
   "ids": [
@@ -2031,7 +2039,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same dark brick"
+  }
  },
  "62": {
   "ids": [

@@ -262,6 +262,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "ground": "shops",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same front, green shop band"
+  },
   "shade": "light",
   "wall": "brick",
   "window": "triple"

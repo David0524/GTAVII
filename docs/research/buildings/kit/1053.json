@@ -1036,7 +1036,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same bright red brick with pale bands"
+  }
  },
  "31": {
   "ids": [
@@ -1313,7 +1319,14 @@
    "crownColor": "D"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same dark brick, fire escapes along the side"
+  }
  },
  "37": {
   "ids": [
@@ -2307,7 +2320,14 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same dark brick, fire escape"
+  }
  },
  "2": {
   "ids": [

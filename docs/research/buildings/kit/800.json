@@ -44,7 +44,13 @@
    "crownColor": "D"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick"
+  }
  },
  "5": {
   "ids": [

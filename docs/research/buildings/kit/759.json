@@ -1069,7 +1069,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick grid"
+  }
  },
  "41": {
   "ids": [],
@@ -1162,7 +1168,13 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same upright piers"
+  }
  },
  "49": {
   "ids": [

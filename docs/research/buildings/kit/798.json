@@ -102,7 +102,14 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same iron front near the corner, then plain wall with fire escapes"
+  }
  },
  "54": {
   "ids": [
@@ -475,7 +482,14 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "W 22nd side longer, single and paired windows"
+  "note": "W 22nd side longer, single and paired windows",
+  "secondStreet": {
+   "columns": 4,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "yellow-tan brick, one column of windows with round awnings near the corner, plain windows farther back"
+  }
  },
  "2": {
   "ids": [

@@ -47,7 +47,14 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same dark brick, fire escapes"
+  }
  },
  "3": {
   "ids": [
@@ -662,7 +669,13 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same iron front with wide windows and pale top floor"
+  }
  },
  "36": {
   "ids": [
@@ -863,7 +876,14 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "columns": 0,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "blank",
+   "words": "dark wall without windows as far as the photograph shows, big round sign at the corner shop"
+  }
  },
  "49": {
   "ids": [

@@ -113,6 +113,12 @@
   "grade.shape": "D",
   "grade.window": "C",
   "heads": "none",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick grid"
+  },
   "trait": "tan brick grid, blank side wall",
   "window": "triple"
  },

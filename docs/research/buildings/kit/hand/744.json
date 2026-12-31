@@ -296,6 +296,13 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same tan-gray front"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"
@@ -356,6 +363,12 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "pointed gables at the corners",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same dark brick, small pointed gables along the roof edge"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "triple"

@@ -10,5 +10,13 @@
  "5": {
   "crown": "plain parapet",
   "grade.crown": "C"
+ },
+ "7501": {
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick, stone base with arches"
+  }
  }
 }

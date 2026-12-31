@@ -9,6 +9,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "W 22nd side longer, single and paired windows",
+  "secondStreet": {
+   "columns": 4,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "yellow-tan brick, one column of windows with round awnings near the corner, plain windows farther back"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "single"
@@ -212,6 +219,13 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same iron front near the corner, then plain wall with fire escapes"
+  },
   "shade": "light",
   "wall": "brick",
   "window": "triple"

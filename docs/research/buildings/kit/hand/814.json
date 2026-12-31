@@ -8,6 +8,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick grid"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "triple"

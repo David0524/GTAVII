@@ -220,6 +220,12 @@
   "grade.window": "C",
   "heads": "none",
   "note": "open balconies on every floor",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white balconies"
+  },
   "shade": "light",
   "trait": "white balconies on both sides of a blank white corner tower",
   "wall": "brick",

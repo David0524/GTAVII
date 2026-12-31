@@ -243,6 +243,13 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "red painted brick against the stone-colored front, a three-sided window bay at the corner, fire escape farther back"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "single"
@@ -465,6 +472,12 @@
   "grade.wall": "C",
   "grade.window": "C",
   "second": "show window",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "very dark brick, few windows"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"

@@ -8,6 +8,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "triple"
@@ -71,6 +77,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same front, arches near the top"
+  },
   "wall": "limestone",
   "window": "paired"
  },
@@ -125,6 +137,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white posts and dark window strips"
+  },
   "shade": "light",
   "wall": "metal",
   "window": "band"
@@ -265,6 +283,14 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "columns": 5,
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same orange brick with stone lines, fire escape at the west"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"

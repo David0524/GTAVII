@@ -44,7 +44,14 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same orange brick with stone corner blocks, fire escapes"
+  }
  },
  "39": {
   "ids": [
@@ -283,7 +290,13 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "W 24th side about ten windows"
+  "note": "W 24th side about ten windows",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same pale front, rows of single windows, plain ground floor behind the corner shop"
+  }
  },
  "45": {
   "ids": [
@@ -1849,7 +1862,14 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "W 24th side in tan brick"
+  "note": "W 24th side in tan brick",
+  "secondStreet": {
+   "columns": 3,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "gray painted brick, a few windows toward the back"
+  }
  },
  "2": {
   "ids": [

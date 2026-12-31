@@ -45,7 +45,13 @@
    "ground": "A"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white base and brick"
+  }
  },
  "41": {
   "ids": [
@@ -722,7 +728,13 @@
    "ground": "D"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same upright piers"
+  }
  },
  "80": {
   "ids": [

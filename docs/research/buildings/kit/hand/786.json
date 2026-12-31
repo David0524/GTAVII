@@ -8,6 +8,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same dark brick"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "band"
@@ -91,6 +97,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white front"
+  },
   "shade": "light",
   "wall": "limestone",
   "window": "paired"
@@ -101,6 +113,12 @@
   "grade.crownColor": "D",
   "grade.shape": "D",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same front"
+  },
   "window": "triple"
  },
  "60": {

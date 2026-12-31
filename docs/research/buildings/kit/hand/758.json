@@ -69,6 +69,12 @@
   "grade.crown": "C",
   "grade.shape": "D",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick and stone base"
+  },
   "window": "paired"
  },
  "5": {
@@ -105,6 +111,12 @@
   "grade.wall": "C",
   "grade.window": "C",
   "ground": "shops",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same pale grid"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "triple"

@@ -505,7 +505,13 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "closed tan panels, dark glass slot in the middle, year not known"
+  "note": "closed tan panels, dark glass slot in the middle, year not known",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same pale panels and dark strips"
+  }
  },
  "32": {
   "ids": [
@@ -602,7 +608,13 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same even brick grid and stone base"
+  }
  },
  "37": {
   "ids": [

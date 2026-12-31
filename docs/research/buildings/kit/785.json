@@ -46,7 +46,13 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same grid and white base"
+  }
  },
  "41": {
   "ids": [
@@ -289,7 +295,13 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick and white base"
+  }
  },
  "82": {
   "ids": [

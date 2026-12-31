@@ -12,6 +12,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "heads": "arch",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same dark brick, fire escapes"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "paired"
@@ -128,6 +135,12 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same iron front with wide windows and pale top floor"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "triple"
@@ -157,6 +170,15 @@
   "shade": "middle",
   "wall": "brick",
   "window": "triple"
+ },
+ "45": {
+  "secondStreet": {
+   "columns": 0,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "blank",
+   "words": "dark wall without windows as far as the photograph shows, big round sign at the corner shop"
+  }
  },
  "49": {
   "bays": 4,

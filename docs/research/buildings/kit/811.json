@@ -47,7 +47,13 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same front"
+  }
  },
  "9": {
   "ids": [
@@ -562,7 +568,13 @@
    "crownColor": "D"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick, pale base"
+  }
  },
  "21": {
   "ids": [
@@ -659,6 +671,12 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick, stepped back top"
+  }
  }
 }

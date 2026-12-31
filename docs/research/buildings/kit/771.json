@@ -43,7 +43,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same dark front"
+  }
  },
  "4": {
   "ids": [
@@ -931,7 +937,13 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "white tower with level window bands"
+  "note": "white tower with level window bands",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white and dark bands"
+  }
  },
  "46": {
   "ids": [
@@ -2064,7 +2076,13 @@
    "ground": null
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "none",
+   "windows": "same",
+   "words": "the same plain brown brick, plain ground floor"
+  }
  },
  "75": {
   "ids": [

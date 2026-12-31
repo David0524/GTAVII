@@ -143,6 +143,12 @@
   "grade.crown": "C",
   "grade.shape": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white front and wide windows"
+  },
   "window": "paired"
  },
  "51": {

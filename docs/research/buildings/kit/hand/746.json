@@ -9,6 +9,13 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "columns": 2,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "bare red-brown brick, a few windows, a house door with a white frame at the back"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"
@@ -311,6 +318,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same dark brick with pale lines"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "paired"

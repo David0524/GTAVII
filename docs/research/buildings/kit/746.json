@@ -43,7 +43,14 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 2,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "bare red-brown brick, a few windows, a house door with a white frame at the back"
+  }
  },
  "2": {
   "ids": [
@@ -1166,7 +1173,13 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same dark brick with pale lines"
+  }
  },
  "57": {
   "ids": [

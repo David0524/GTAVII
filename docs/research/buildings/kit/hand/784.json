@@ -134,6 +134,12 @@
   "grade.crown": "C",
   "grade.shape": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white base and brick"
+  },
   "window": "triple"
  },
  "41": {
@@ -317,6 +323,12 @@
   "grade.shape": "D",
   "grade.window": "C",
   "ground": "shops",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same upright piers"
+  },
   "window": "paired"
  },
  "8": {

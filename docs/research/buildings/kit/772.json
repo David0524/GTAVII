@@ -1018,7 +1018,13 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "very dark brick, few windows"
+  }
  },
  "6": {
   "ids": [
@@ -2013,7 +2019,14 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "red painted brick against the stone-colored front, a three-sided window bay at the corner, fire escape farther back"
+  }
  },
  "45": {
   "ids": [

@@ -701,7 +701,13 @@
    "crownColor": "D"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same pale front"
+  }
  },
  "49": {
   "ids": [
@@ -748,7 +754,13 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick and stone base"
+  }
  },
  "56": {
   "ids": [

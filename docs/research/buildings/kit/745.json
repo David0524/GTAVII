@@ -44,7 +44,14 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 0,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "blank",
+   "words": "red-brown brick without windows as far as the photograph shows; the shop window turns the corner"
+  }
  },
  "3": {
   "ids": [
@@ -1397,7 +1404,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same dark brick and pale top floor"
+  }
  },
  "42": {
   "ids": [

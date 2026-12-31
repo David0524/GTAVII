@@ -711,6 +711,13 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "columns": 0,
+   "grade": "C",
+   "shop": "none",
+   "windows": "blank",
+   "words": "pale plastered wall without windows as far as the photograph shows"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"

@@ -200,6 +200,12 @@
   "grade.window": "C",
   "ground": "shops",
   "note": "white level bands",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same red and white bands; low red brick bank building at the corner"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "band"

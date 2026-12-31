@@ -43,7 +43,13 @@
    "ground": "D"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick, white band over the shops"
+  }
  },
  "4": {
   "ids": [

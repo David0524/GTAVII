@@ -10,6 +10,12 @@
   "grade.wall": "C",
   "grade.window": "C",
   "ground": "shops",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick, white base with great arches"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "triple"
@@ -93,6 +99,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same grid"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "triple"
@@ -145,6 +157,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same upright piers"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "paired"

@@ -235,7 +235,13 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "pointed gables at the corners"
+  "note": "pointed gables at the corners",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same dark brick, small pointed gables along the roof edge"
+  }
  },
  "44": {
   "ids": [
@@ -1928,7 +1934,14 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same tan-gray front"
+  }
  },
  "38": {
   "ids": [

@@ -890,6 +890,12 @@
   "assumed": [],
   "verdict": "ok",
   "bands": "dark ledge over the third floor",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick grid"
+  },
   "trait": "tan brick grid, blank side wall"
  },
  "38": {

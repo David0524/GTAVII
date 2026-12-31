@@ -1136,7 +1136,14 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 0,
+   "grade": "C",
+   "shop": "none",
+   "windows": "blank",
+   "words": "pale plastered wall without windows as far as the photograph shows"
+  }
  },
  "76": {
   "ids": [

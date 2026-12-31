@@ -43,7 +43,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick"
+  }
  },
  "4": {
   "ids": [
@@ -464,7 +470,13 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same front, arches near the top"
+  }
  },
  "40": {
   "ids": [
@@ -605,7 +617,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white posts and dark window strips"
+  }
  },
  "44": {
   "ids": [
@@ -1036,7 +1054,15 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "columns": 5,
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same orange brick with stone lines, fire escape at the west"
+  }
  },
  "79": {
   "ids": [

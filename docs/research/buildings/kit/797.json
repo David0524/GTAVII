@@ -46,7 +46,14 @@
   "assumed": [],
   "verdict": "not compared",
   "bare red brick side wall": true,
-  "note": "strong blue paint in the 1980s"
+  "note": "strong blue paint in the 1980s",
+  "secondStreet": {
+   "columns": 3,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "bare red brick against the blue painted front, a few small windows"
+  }
  },
  "2": {
   "ids": [

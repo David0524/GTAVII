@@ -8,6 +8,13 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same dark brick, fire escape"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"
@@ -276,6 +283,12 @@
   "grade.wall": "C",
   "grade.window": "C",
   "heads": "lintel",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same bright red brick with pale bands"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"
@@ -298,7 +311,14 @@
  },
  "36": {
   "crownColor": "brown",
-  "grade.crownColor": "D"
+  "grade.crownColor": "D",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same dark brick, fire escapes along the side"
+  }
  },
  "37": {
   "bays": 7,

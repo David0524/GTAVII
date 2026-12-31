@@ -1165,7 +1165,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "none",
+   "windows": "few",
+   "words": "dark brick, windows toward the back"
+  }
  },
  "67": {
   "ids": [],

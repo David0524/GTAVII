@@ -318,6 +318,16 @@
   "wall": "brick",
   "window": "arched"
  },
+ "29": {
+  "secondStreet": {
+   "columns": 3,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "deep red painted brick, few windows far apart, fire escape in the middle"
+  }
+ },
  "30": {
   "bays": 3,
   "color": "red-brown",
@@ -567,6 +577,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same dark brick"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"

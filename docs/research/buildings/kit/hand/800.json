@@ -12,6 +12,12 @@
   "grade.wall": "C",
   "grade.window": "C",
   "ground": "shops",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "paired"

@@ -584,6 +584,12 @@
   "assumed": [],
   "verdict": "not compared",
   "note": "open balconies on every floor",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white balconies"
+  },
   "trait": "white balconies on both sides of a blank white corner tower"
  },
  "33": {

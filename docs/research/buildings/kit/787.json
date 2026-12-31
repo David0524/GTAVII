@@ -44,7 +44,13 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick, white base"
+  }
  },
  "11": {
   "ids": [
@@ -333,7 +339,13 @@
    "crownColor": "D"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick, in deep shade"
+  }
  },
  "44": {
   "ids": [
@@ -808,6 +820,12 @@
    "crownColor": "D"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick, stone base"
+  }
  }
 }

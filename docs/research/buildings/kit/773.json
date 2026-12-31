@@ -424,7 +424,14 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 0,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "blank",
+   "words": "gray painted wall without windows as far as the photograph shows"
+  }
  },
  "41": {
   "ids": [

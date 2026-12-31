@@ -47,7 +47,13 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick; a tall blank pale strip near the corner"
+  }
  },
  "16": {
   "ids": [
@@ -293,7 +299,13 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same pale front"
+  }
  },
  "36": {
   "ids": [
