@@ -9,13 +9,16 @@ const E = Math.PI / 2, MERCY = 'interior.herald_lunch_counter', MA = 'interior.c
 /** Teddy on the stool at z 8.25, Ruth Calloway at 8.85, both facing -x; Delphine at 4.05 */
 const mercy = (pie: string, his: string, hers: string): FoodScene => ({ room: MERCY, name: '#end', places: [
   { dish: pie, x: 2.17, y: 1.002, z: 8.25, yaw: E + (pie === 'pie' ? 0.35 : 0.1) }, { dish: 'setting', x: 2.2, y: 1.002, z: 8.25, yaw: E }, { dish: his, x: 2.03, y: 1.0, z: 8.02, yaw: E + 0.5 }, { dish: hers, x: 2.04, y: 1.0, z: 8.64, yaw: E + 0.2 }] });
+/** the talk with Calloway: a tuna sandwich before each, the coffees half drunk. She never touches hers */
+const tunas = (his: string): FoodScene => ({ room: MERCY, name: '#end', places: [
+  { dish: his, x: 2.17, y: 1.002, z: 8.25, yaw: E + 0.15 }, { dish: 'tuna', x: 2.17, y: 1.002, z: 8.85, yaw: E - 0.2 }, { dish: 'coffee_half', x: 2.03, y: 1.0, z: 8.02, yaw: E + 0.5 }, { dish: 'coffee_half', x: 2.04, y: 1.0, z: 8.61, yaw: E + 0.2 }] });
 const delphine = (cup: string): FoodScene => ({ room: MERCY, name: 'm12_delphine', places: [{ dish: cup, x: 2.05, y: 1.0, z: 3.84, yaw: E + 0.3 }] });
 const ma = (l: string, m: string, r: string): FoodScene => ({ room: MA, name: '#table', places: [
   { dish: 'pernil', x: -0.27, y: 11.586, z: 6.43, yaw: 1.75 }, { dish: 'ma_sides', x: -0.55, y: 11.586, z: 6.43, yaw: 0 },
   { dish: l, x: -0.88, y: 11.586, z: 6.43, yaw: -E }, { dish: m, x: -0.6, y: 11.586, z: 6.68, yaw: 0 }, { dish: r, x: -0.6, y: 11.586, z: 6.18, yaw: Math.PI }] });
 export const FOOD_SCENES = {
   /** M12, Mercy's at 12:30. In the hand: 'fork_held' with 'pie_bite' in the same frame, 'cup_held', 'cup_held_half' */
-  m12: { served: mercy('pie', 'coffee', 'coffee'), half: mercy('pie_half', 'coffee_half', 'coffee_half'), done: mercy('pie_end', 'coffee_end', 'coffee_half'), delphine: delphine('coffee'), delphineHalf: delphine('coffee_half') },
+  m12: { served: mercy('pie', 'coffee', 'coffee'), half: mercy('pie_half', 'coffee_half', 'coffee_half'), done: mercy('pie_end', 'coffee_end', 'coffee_half'), tuna: tunas('tuna'), tunaHalf: tunas('tuna_half'), delphine: delphine('coffee'), delphineHalf: delphine('coffee_half') },
   /** M7, dinner at Ma's; then the plate she gives him, 'plate_foil', in both hands on the way (hold), and on the sergeant's desk */
   m7: { dinner: ma('pernil_plate', 'pernil_plate', 'pernil_plate'), eaten: ma('pernil_plate_end', 'pernil_plate_end', 'pernil_plate_end'),
     /** she has wrapped his: it stands at his place, ready to be taken */
