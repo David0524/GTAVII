@@ -59,15 +59,17 @@
   "kind": "house",
   "storeys": 17,
   "height": 61.6,
-  "bays": null,
+  "bays": 5,
   "window": "single",
-  "windowSome": null,
+  "windowSome": [
+   "wide"
+  ],
   "second": null,
-  "wall": "masonry",
+  "wall": "brick",
   "painted": null,
-  "color": "light gray",
-  "shade": "light",
-  "crown": "plain cornice",
+  "color": "tan",
+  "shade": "middle",
+  "crown": "shaped parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -78,15 +80,16 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "Tall light gray-tan tower behind and above the low houses to the north, its north side a plain wall with rows of windows. Fifth Avenue front narrow, with wide groups of windows on each floor and a cornice band above a tall base.",
+  "front": "Tall narrow Art Deco front, about five windows wide in two groups. Four-storey base of pinkish-tan ribbed terra cotta with zigzag, scroll and leaf panels between the floors; above it plain gray-brown brick, wide window rows from edge to edge, brick laid in slanted stripes between the floors; terra cotta again with a jagged edge at the top two floors. Flat top. North side: a bare brick wall with rows of windows above the low houses.",
   "newestPicture": 1987,
   "pictures": [
+   1929,
    1982,
    1987
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
+   "shape": "C",
    "window": "C",
    "wall": "C",
    "color": "C",
@@ -95,7 +98,7 @@
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "4": {
   "ids": [

@@ -21,5 +21,12 @@
   "grade.wall": "C",
   "grade.crown": "C",
   "readFrom": "tax photograph, about 1982-87"
+ },
+ "42": {
+  "painted": true,
+  "color": "cream",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  }
 }

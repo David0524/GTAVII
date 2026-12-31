@@ -9,15 +9,15 @@
    645
   ],
   "address": "265-269 Fifth Avenue, NE corner of E 29th St",
-  "name": null,
-  "built": 1915,
-  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "name": "Burton Building",
+  "built": "1915",
+  "builtSource": "Daytonian in Manhattan (Starrett & Van Vleck)",
   "demolished": null,
   "heightM": 49.8,
-  "storeys": 11,
+  "storeys": "11 (a roof floor was added by 1983)",
   "footprint": "as in the game",
   "use": "offices, shop below",
-  "front": "Gray masonry shaft of single windows, 3 bays on Fifth, thin band courses; light two-storey base with large openings under a cornice band.",
+  "front": "Corner loft block, three bays on Fifth Avenue and seven on E 29th St: white stone base of two floors, tan-gray brick shaft of close window pairs with thin ledges, the top floor but one with round-arched windows, a ledge with a low balustrade on brackets above.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -29,10 +29,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2026/07/the-1915-burton-building-267-fifth.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "1915 and about 2025",
+    "shows": "both fronts, color",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "The glass roof floor of today was made by 1983: leave it out. The round arches of the street floor of 1915 are gone today; 1974 not known."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

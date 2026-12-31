@@ -175,7 +175,9 @@
    "bins": [
     "1016047"
    ],
-   "open": [],
+   "open": [
+    "Bank from 1964 (Republic National Bank): plain large plate glass on the street floor, mezzanine taken out: right for 1974. Roof: dark slate with four copper cartouches."
+   ],
    "changes": "1964-1965 made a bank (Republic National Bank): mezzanine out, large glass panes in, three ornamented piers on W 40th replaced by plain rusticated ones.",
    "extraPhotos": [
     {
@@ -209,6 +211,13 @@
      "date": "August 1979",
      "shows": "W 40th Street side, lower half",
      "rights": "NYPL; reference only"
+    },
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2010/10/1902-knox-hat-buildling-452-fifth.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "about 2010",
+     "shows": "dates of alterations; roof",
+     "rights": "reference only"
     }
    ]
   },

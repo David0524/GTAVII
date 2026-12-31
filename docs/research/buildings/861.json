@@ -63,7 +63,7 @@
   "storeys": "17 (records); not all countable",
   "footprint": "as in the game",
   "use": "offices, shop below",
-  "front": "Tall light gray-tan tower behind and above the low houses to the north, its north side a plain wall with rows of windows. Fifth Avenue front narrow, with wide groups of windows on each floor and a cornice band above a tall base.",
+  "front": "Tall narrow Art Deco front, about five windows wide in two groups. Four-storey base of pinkish-tan ribbed terra cotta with zigzag, scroll and leaf panels between the floors; above it plain gray-brown brick, wide window rows from edge to edge, brick laid in slanted stripes between the floors; terra cotta again with a jagged edge at the top two floors. Flat top. North side: a bare brick wall with rows of windows above the low houses.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -75,11 +75,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2015/09/overlooked-art-deco-no-307-fifth-avenue.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "1929 and about 2015",
+    "shows": "Fifth Avenue front",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "The base and the number of bays on Fifth are not clear: oblique, small picture."
+   "The base and the number of bays on Fifth are not clear: oblique, small picture.",
+   "The shop front of today dates from 1991; the wall was cleaned and repaired from 2007."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

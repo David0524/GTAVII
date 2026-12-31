@@ -19,9 +19,23 @@
   "readFrom": "tax photograph, about 1982-87"
  },
  "3": {
-  "wall": "masonry",
+  "wall": "brick",
   "grade.wall": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead",
+  "bays": 5,
+  "window": "single",
+  "windowSome": [
+   "wide"
+  ],
+  "color": "tan",
+  "shade": "middle",
+  "crown": "shaped parapet",
+  "ground": "shops",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.ground": "C"
  },
  "31": {
   "color": "brown",

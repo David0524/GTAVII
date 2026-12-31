@@ -9,8 +9,8 @@ The number in an address can be a house elsewhere on the same street (Third Aven
 | 130 Fifth Avenue | [robert maynickes 1903 130 132 fifth](https://daytoninmanhattan.blogspot.com/2025/07/robert-maynickes-1903-130-132-fifth.html) |  |
 | 141 Fifth Avenue | [beaux arts beauty at no 141 147 fifth](https://daytoninmanhattan.blogspot.com/2011/03/beaux-arts-beauty-at-no-141-147-fifth.html) |  |
 | 156 Fifth Avenue | [presbyterian building 156 fifth avenue](https://daytoninmanhattan.blogspot.com/2011/02/presbyterian-building-156-fifth-avenue.html) |  |
-| 166 Fifth Avenue | [parfitt brothers no 166 fifth avenue](https://daytoninmanhattan.blogspot.com/2011/07/parfitt-brothers-no-166-fifth-avenue.html) |  |
-| 170 Fifth Avenue | [1898 sohmer piano co building 170 fifth](https://daytoninmanhattan.blogspot.com/2011/06/1898-sohmer-piano-co-building-170-fifth.html) |  |
+| 166 Fifth Avenue | [parfitt brothers no 166 fifth avenue](https://daytoninmanhattan.blogspot.com/2011/07/parfitt-brothers-no-166-fifth-avenue.html) | read |
+| 170 Fifth Avenue | [1898 sohmer piano co building 170 fifth](https://daytoninmanhattan.blogspot.com/2011/06/1898-sohmer-piano-co-building-170-fifth.html) | read |
 | 175 Fifth Avenue | [the lost st germain hotel 175 fifth](https://daytoninmanhattan.blogspot.com/2023/05/the-lost-st-germain-hotel-175-fifth.html) |  |
 | 178 Fifth Avenue | [refined remnants at nos 178 180 fifth](https://daytoninmanhattan.blogspot.com/2013/07/refined-remnants-at-nos-178-180-fifth.html) |  |
 | 182 Fifth Avenue | [thomas r jacksons no 182 fifth avenue](https://daytoninmanhattan.blogspot.com/2015/11/thomas-r-jacksons-no-182-fifth-avenue.html) |  |
@@ -19,13 +19,13 @@ The number in an address can be a house elsewhere on the same street (Third Aven
 | 222 Fifth Avenue | [the 1912 remodeling of no 222 fifth](https://daytoninmanhattan.blogspot.com/2014/02/the-1912-remodeling-of-no-222-fifth.html) |  |
 | 233 Fifth Avenue | [from mansion to sex museum 233 fifth](https://daytoninmanhattan.blogspot.com/2018/03/from-mansion-to-sex-museum-233-fifth.html) |  |
 | 242 Fifth Avenue | [the 1885 renovation of no 242 fifth](https://daytoninmanhattan.blogspot.com/2014/06/the-1885-renovation-of-no-242-fifth.html) |  |
-| 246 Fifth Avenue | [john e terhunes no 246 fifth avenue](https://daytoninmanhattan.blogspot.com/2015/10/john-e-terhunes-no-246-fifth-avenue.html) |  |
+| 246 Fifth Avenue | [john e terhunes no 246 fifth avenue](https://daytoninmanhattan.blogspot.com/2015/10/john-e-terhunes-no-246-fifth-avenue.html) | read |
 | 256 Fifth Avenue | [1893 moorish fantasy no 256 fifth](https://daytoninmanhattan.blogspot.com/2011/07/1893-moorish-fantasy-no-256-fifth.html) |  |
 | 261 Fifth Avenue | [buchman kahns 1929 art deco 261 fifth](https://daytoninmanhattan.blogspot.com/2020/06/buchman-kahns-1929-art-deco-261-fifth.html) |  |
-| 264 Fifth Avenue | [remnants of elegance no 264 fifth avenue](https://daytoninmanhattan.blogspot.com/2014/07/remnants-of-elegance-no-264-fifth-avenue.html) |  |
+| 264 Fifth Avenue | [remnants of elegance no 264 fifth avenue](https://daytoninmanhattan.blogspot.com/2014/07/remnants-of-elegance-no-264-fifth-avenue.html) | read |
 | 267 Fifth Avenue | [the lost calumet club no 267 fifth](https://daytoninmanhattan.blogspot.com/2014/06/the-lost-calumet-club-no-267-fifth.html) |  |
-| 267 Fifth Avenue | [the 1915 burton building 267 fifth](https://daytoninmanhattan.blogspot.com/2026/07/the-1915-burton-building-267-fifth.html) |  |
-| 307 Fifth Avenue | [overlooked art deco no 307 fifth avenue](https://daytoninmanhattan.blogspot.com/2015/09/overlooked-art-deco-no-307-fifth-avenue.html) |  |
+| 267 Fifth Avenue | [the 1915 burton building 267 fifth](https://daytoninmanhattan.blogspot.com/2026/07/the-1915-burton-building-267-fifth.html) | read |
+| 307 Fifth Avenue | [overlooked art deco no 307 fifth avenue](https://daytoninmanhattan.blogspot.com/2015/09/overlooked-art-deco-no-307-fifth-avenue.html) | read |
 | 315 Fifth Avenue | [the rock building no 315 fifth avenue](https://daytoninmanhattan.blogspot.com/2014/12/the-rock-building-no-315-fifth-avenue.html) |  |
 | 320 Fifth Avenue | [the 1905 reed barton bldg no 320 fifth](https://daytoninmanhattan.blogspot.com/2014/12/the-1905-reed-barton-bldg-no-320-fifth.html) |  |
 | 361 Fifth Avenue | [the b atlman co bldg no 361 fifth avenue](https://daytoninmanhattan.blogspot.com/2015/11/the-b-atlman-co-bldg-no-361-fifth-avenue.html) |  |
@@ -33,7 +33,7 @@ The number in an address can be a house elsewhere on the same street (Third Aven
 | 383 Fifth Avenue | [samuel sasss nos 381 and 383 fifth](https://daytoninmanhattan.blogspot.com/2015/12/samuel-sasss-nos-381-and-383-fifth.html) |  |
 | 401 Fifth Avenue | [1905 tiffany co building 401 fifth](https://daytoninmanhattan.blogspot.com/2010/09/1905-tiffany-co-building-401-fifth.html) |  |
 | 411 Fifth Avenue | [the unique 1915 no 411 fifth avenue](https://daytoninmanhattan.blogspot.com/2012/09/the-unique-1915-no-411-fifth-avenue.html) |  |
-| 452 Fifth Avenue | [1902 knox hat buildling 452 fifth](https://daytoninmanhattan.blogspot.com/2010/10/1902-knox-hat-buildling-452-fifth.html) |  |
+| 452 Fifth Avenue | [1902 knox hat buildling 452 fifth](https://daytoninmanhattan.blogspot.com/2010/10/1902-knox-hat-buildling-452-fifth.html) | read |
 | 501 Fifth Avenue | [the 1917 astor trust building 501 fifth](https://daytoninmanhattan.blogspot.com/2023/12/the-1917-astor-trust-building-501-fifth.html) | read |
 | 62 Madison Avenue | [the 1902 hotel brayton 62 madison avenue](https://daytoninmanhattan.blogspot.com/2018/03/the-1902-hotel-brayton-62-madison-avenue.html) |  |
 | 84 Madison Avenue | [the 1890 lincoln 84 madison street](https://daytoninmanhattan.blogspot.com/2025/06/the-1890-lincoln-84-madison-street.html) |  |
@@ -53,7 +53,7 @@ The number in an address can be a house elsewhere on the same street (Third Aven
 | 222 Park Avenue | [the 1910 belvidere building 222 park](https://daytoninmanhattan.blogspot.com/2020/03/the-1910-belvidere-building-222-park.html) |  |
 | 225 Park Avenue | [the 1900 parker building 225 park](https://daytoninmanhattan.blogspot.com/2022/08/the-1900-parker-building-225-park.html) |  |
 | 251 Park Avenue | [the 1910 brogan building 251 park](https://daytoninmanhattan.blogspot.com/2026/05/the-1910-brogan-building-251-park.html) |  |
-| 14 E 23 | [squeezing in no 14 east 23rd street](https://daytoninmanhattan.blogspot.com/2015/04/squeezing-in-no-14-east-23rd-street.html) |  |
+| 14 E 23 | [squeezing in no 14 east 23rd street](https://daytoninmanhattan.blogspot.com/2015/04/squeezing-in-no-14-east-23rd-street.html) | read |
 | 34 E 23 | [trusses and sailors no 34 east 23rd](https://daytoninmanhattan.blogspot.com/2013/11/trusses-and-sailors-no-34-east-23rd.html) |  |
 | 52 E 23 | [the lost ymca bldg no 52 e 23rd street](https://daytoninmanhattan.blogspot.com/2015/08/the-lost-ymca-bldg-no-52-e-23rd-street.html) |  |
 | 112 E 23 | [frank ayres wrights 1911 112 east 23rd](https://daytoninmanhattan.blogspot.com/2022/09/frank-ayres-wrights-1911-112-east-23rd.html) |  |
@@ -81,7 +81,7 @@ The number in an address can be a house elsewhere on the same street (Third Aven
 | 29 E 32 | [1890 grolier club 29 east 32nd street](https://daytoninmanhattan.blogspot.com/2010/09/1890-grolier-club-29-east-32nd-street.html) |  |
 | 145 E 32 | [louis abramsons 1927 145 east 32nd](https://daytoninmanhattan.blogspot.com/2026/10/louis-abramsons-1927-145-east-32nd.html) |  |
 | 62 E 34 | [mckim mead bigelows nos 62 64 e 34th](https://daytoninmanhattan.blogspot.com/2012/12/mckim-mead-bigelows-nos-62-64-e-34th.html) |  |
-| 24 E 35 | [the clarence c pell house 24 east 35th](https://daytoninmanhattan.blogspot.com/2024/08/the-clarence-c-pell-house-24-east-35th.html) |  |
+| 24 E 35 | [the clarence c pell house 24 east 35th](https://daytoninmanhattan.blogspot.com/2024/08/the-clarence-c-pell-house-24-east-35th.html) | read |
 | 114 E 35 | [the new york new church 114 east 35th](https://daytoninmanhattan.blogspot.com/2013/10/the-new-york-new-church-114-east-35th.html) |  |
 | 127 E 35 | [the eustace conway house 127 east 35th](https://daytoninmanhattan.blogspot.com/2019/03/the-eustace-conway-house-127-east-35th.html) |  |
 | 159 E 35 | [sweeneys courts no 159 east 35th street](https://daytoninmanhattan.blogspot.com/2013/11/sweeneys-courts-no-159-east-35th-street.html) |  |

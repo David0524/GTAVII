@@ -260,7 +260,8 @@
    "verdict": "mass ok, front not compared",
    "open": [
     "4 storeys in the photograph and in the tax record; the game has 5 in the same 17.6 m.",
-    "Grade B: same front in the picture (Feb. 4, 1938) and in the 1980s photograph. No picture of 1974 itself."
+    "Grade B: same front in the picture (Feb. 4, 1938) and in the 1980s photograph. No picture of 1974 itself.",
+    "Painted white in 1941 when it became apartments."
    ],
    "extraPhotos": [
     {
@@ -268,6 +269,13 @@
      "archive": "OldNYC, New York Public Library",
      "date": "Feb. 4, 1938",
      "shows": "front, seen with the 1980s photograph",
+     "rights": "reference only"
+    },
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2024/08/the-clarence-c-pell-house-24-east-35th.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "about 2024",
+     "shows": "front in color",
      "rights": "reference only"
     }
    ]

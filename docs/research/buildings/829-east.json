@@ -469,7 +469,7 @@
   "storeys": 6,
   "footprint": "as in the game",
   "use": "offices and lofts, shops below",
-  "front": "Buff brick and terra cotta corner building: narrow Fifth Avenue front with a tall arch holding three floors of windows and small arched windows at the top; long W 28th St front of many regular windows with a row of arches high up; dark shop fronts at the base and a decorated brick parapet.",
+  "front": "Brick and terra cotta corner building, PAINTED cream (peeling in the 1980s; the brick under it is dark red): narrow Fifth Avenue front with a giant round arch holding three floors of dark bay windows, small round-arched windows above in pairs; long W 28th St front of many regular windows with a row of arches on the top floor; decorated brick parapet, dark shop fronts at the base.",
   "report": {
    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
    "title": "Madison Square North Historic District, LP-2097 (2001)",
@@ -488,11 +488,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2015/10/john-e-terhunes-no-246-fifth-avenue.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "about 2010 and 2015",
+    "shows": "both fronts in color after the paint was taken off; words on the paint",
+    "rights": "reference only"
    }
   ],
   "confidence": "B",
   "openQuestions": [
-   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+   "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven.",
+   "The red brick to be seen today came out in a restoration after December 2013. Do not draw it red for 1974; that the cream paint was there in 1974 already is likely, not proven."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

@@ -441,14 +441,15 @@
   "storeys": 6,
   "height": 23.9,
   "bays": null,
-  "window": "arched",
+  "window": "paired",
   "windowSome": [
-   "arched"
+   "arched",
+   "bay window"
   ],
   "second": null,
   "wall": "brick",
-  "painted": null,
-  "color": "buff",
+  "painted": true,
+  "color": "cream",
   "shade": "light",
   "crown": "plain parapet",
   "crownColor": null,
@@ -461,7 +462,7 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "Buff brick and terra cotta corner building: narrow Fifth Avenue front with a tall arch holding three floors of windows and small arched windows at the top; long W 28th St front of many regular windows with a row of arches high up; dark shop fronts at the base and a decorated brick parapet.",
+  "front": "Brick and terra cotta corner building, PAINTED cream (peeling in the 1980s; the brick under it is dark red): narrow Fifth Avenue front with a giant round arch holding three floors of dark bay windows, small round-arched windows above in pairs; long W 28th St front of many regular windows with a row of arches on the top floor; decorated brick parapet, dark shop fronts at the base.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -472,12 +473,13 @@
    "shape": null,
    "window": "B",
    "wall": "B",
-   "color": "B",
+   "color": "C",
    "crown": "B",
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "44": {
   "ids": [
