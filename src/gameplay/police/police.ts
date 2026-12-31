@@ -36,7 +36,7 @@ const STUCK_S = 12;
 /** s both cars stand, and how close (m), before they come to his door; m from the middle of his car at which they are at it */
 const DOOR_S = 3, DOOR_M = 16, AT_DOOR = 2.6;
 /** m: an officer's reach; the half length of the car a man sits in; how near its door those who chase him must be to go in after him, and s since they last saw him */
-const ARM = 1.7, HIS_CAR = 3.2, FOLLOW_M = 30, FOLLOW_S = 2.5;
+const ARM = 1.7, SIDE_M = 1.5, HIS_CAR = 3.2, FOLLOW_M = 30, FOLLOW_S = 2.5;
 /** m and m/s: a face behind a windshield is known this near and this slow, in a car nobody connects with him */
 const FACE_M = 9, FACE_V = 4;
 export interface Unit {
@@ -88,7 +88,7 @@ export interface Report {
   /** he was in a car when he was last seen: nobody gets out to look for a car on foot */
   byCar?: boolean;
 }
-export interface SuspectCtx { id: string; pos: [number, number, number]; appearance: Appearance; speed: number; weaponDrawn: boolean; bleeding: boolean; indoors: boolean; subway: boolean; inVehicle: boolean; surrendered: boolean; oddLook?: boolean; /** 0..1 how well a crowd hides them right now (blend × crowd density) */ crowd?: number; /** crouched */ low?: boolean; /** the car he sits in (id) */ car?: string; /** indoors somewhere the public can walk in (diner, shop, lobby) */ indoorsPublic?: boolean; /** which one, if an officer can really come in */ room?: PublicRoom | null; /** in an Interiors hiding spot */ hiding?: boolean; /** ducked into an alley: in shadow, off the avenue */ alley?: boolean }
+export interface SuspectCtx { id: string; pos: [number, number, number]; appearance: Appearance; speed: number; weaponDrawn: boolean; bleeding: boolean; indoors: boolean; subway: boolean; inVehicle: boolean; surrendered: boolean; oddLook?: boolean; /** 0..1 how well a crowd hides them right now (blend × crowd density) */ crowd?: number; /** crouched */ low?: boolean; /** the car he sits in (id), and which way it points */ car?: string; carYaw?: number; /** indoors somewhere the public can walk in (diner, shop, lobby) */ indoorsPublic?: boolean; /** which one, if an officer can really come in */ room?: PublicRoom | null; /** in an Interiors hiding spot */ hiding?: boolean; /** ducked into an alley: in shadow, off the avenue */ alley?: boolean }
 
 export interface PoliceEvents extends Record<string, unknown> {
   reportFiled: { report: Report; via: string; merged: boolean };
@@ -450,12 +450,19 @@ export class Police extends Emitter<PoliceEvents> {
     }
     return false;
   }
+  /** where he is from the middle of the car: meters toward its front, meters to its left */
+  private byCarAxes(u: Unit, s: SuspectCtx): [number, number] { const y = s.carYaw ?? 0, fx = -Math.sin(y), fz = -Math.cos(y), dx = u.x - s.pos[0], dz = u.z - s.pos[2]; return [dx * fx + dz * fz, dx * fz - dz * fx]; }
+  /** On foot to the door on his side of the car, round its corner if he comes from ahead or behind (he stood waist-deep in the roof of the wagon). */
+  private toDoor(u: Unit, s: SuspectCtx): [number, number] {
+    const y = s.carYaw ?? 0, fx = -Math.sin(y), fz = -Math.cos(y), [a, b] = this.byCarAxes(u, s), side = b < 0 ? -1 : 1, to = Math.abs(b) < 1.2 ? [Math.sign(a || 1) * Math.max(3, Math.abs(a) - 1), side * SIDE_M] : [0.2, side * SIDE_M];
+    return [s.pos[0] + fx * to[0] + fz * to[1], s.pos[2] + fz * to[0] - fx * to[1]];
+  }
   /** Near enough to lay a hand on him, in the same room or both in the street, and nothing between them, not even glass: only so is anybody arrested (playtest B42: booked through a wall). */
   inReach(u: Unit, s: SuspectCtx): boolean {
     if (u.kind !== 'foot' && u.kind !== 'plainclothes') return false; // (two men in a car: they get out first)
     if (s.subway || Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) > (s.inVehicle ? AT_DOOR : ARM)) return false;
     const room = inRoom(u) ? u.inside! : null; if (s.indoors ? !room || s.room?.key !== room.key || s.hiding : !!room) return false;
-    if (s.inVehicle) return true;
+    if (s.inVehicle) { const [a, b] = this.byCarAxes(u, s); return Math.abs(b) > 1 && Math.abs(a) < 1.2; } // (at a door, not at the hood)
     const o: [number, number, number] = [u.x, (room ? room.y : this.world.ground(u.x, u.z)) + 1.45, u.z], d = [s.pos[0] - o[0], s.pos[1] + (s.low ? 0.7 : 1.25) - o[1], s.pos[2] - o[2]], L = Math.hypot(d[0], d[1], d[2]) || 1;
     return L <= 0.4 || !this.world.ray(o, [d[0] / L, d[1] / L, d[2] / L], L - 0.35);
   }
@@ -742,7 +749,7 @@ export class Police extends Emitter<PoliceEvents> {
       }
       case 'suspicious': if (s) { target = null; u.yaw = Math.atan2(-(s.pos[0] - u.x), -(s.pos[2] - u.z)); } break;
       case 'approach': if (s) { target = [s.pos[0], s.pos[2]]; pace = u.kind === 'foot' ? 2.2 : spec.speed * 0.6; } break;
-      case 'encounter': if (s) { u.yaw = Math.atan2(-(s.pos[0] - u.x), -(s.pos[2] - u.z)); if (u.cuffs && !this.inReach(u, s)) { target = [s.pos[0], s.pos[2]]; pace = 2.2; } } break;
+      case 'encounter': if (s) { u.yaw = Math.atan2(-(s.pos[0] - u.x), -(s.pos[2] - u.z)); if (s.inVehicle ? u.kind === 'foot' && !this.inReach(u, s) : u.cuffs && !this.inReach(u, s)) { target = s.inVehicle ? this.toDoor(u, s) : [s.pos[0], s.pos[2]]; pace = 2.2; } } break;
       case 'pursuit': {
         target = u.lastSeen; pace = spec.fast;
         if (u.kind === 'foot' || u.kind === 'plainclothes') {
@@ -761,7 +768,8 @@ export class Police extends Emitter<PoliceEvents> {
     if (u.state !== 'pursuit' && (u.kind === 'foot' || u.kind === 'plainclothes')) stepStamina(u.stamina, dt, u.speed > 2 ? 'walk' : 'idle');
     u.target = target; u.pace = pace;
     if (u.inside) { this.moveInside(u, dt, s, target, pace); return; }
-    if (u.byHand && s && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 1.4) target = null;
+    if (s?.inVehicle && target && u.kind === 'foot' && s.speed < 1.5 && u.lostFor < 1 && (u.state === 'pursuit' || u.state === 'approach') && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 12) target = this.toDoor(u, s);
+    if (u.byHand && s && !s.inVehicle && Math.hypot(s.pos[0] - u.x, s.pos[2] - u.z) < 1.4) target = null;
     if (this.externalMovement && !u.byHand) return; // the sim drives and walks them (integration/simAdapter.ts reads target/pace, writes x/z/yaw/speed)
     if (!target) { u.speed = 0; return; }
     const dx = target[0] - u.x, dz = target[1] - u.z, d = Math.hypot(dx, dz);
