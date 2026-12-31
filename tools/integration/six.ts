@@ -12,6 +12,7 @@
  * graphics card. A picture is taken only after streaming is idle and no pipeline is pending; a spot that never gets there
  * is reported as `settled: false`, not passed over.
  */
+import { holdStill } from '../look/holdStill';
 import { lowerThird, noStreet } from './street';
 import { chromium } from 'playwright';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
@@ -237,6 +238,7 @@ try {
         const r = T.renderer.info;
         return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, rain: T.weather?.rain ?? null, wet: T.weather?.wet ?? null, gi: T.gi ? { mix: T.gi.mix, settled: T.gi.settled ?? null } : null, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by, texList: Object.values(tex).sort() };
       });
+      const held = await holdStill(page, 80, GPU ? 600_000 : 240_000).catch((e) => ({ frames: 0, ms: 0, ready: false, error: String(e) })); (info as any).held = held; if (!held.ready) say(`${name}: near cars and people may still be simple (${JSON.stringify(held)})`); // (the look critic's: detailed forms are built over some 60 frames)
       await page.setViewportSize({ width: W, height: H });
       await page.waitForFunction('__T74.renderer.domElement.width > 192');
       await frames(4); const b = await settle(GPU ? 900_000 : 90_000); await frames(2);
