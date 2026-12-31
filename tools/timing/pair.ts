@@ -49,7 +49,7 @@ const ROUTE: [number, number, number][] = [[-140, -42, 1.7], [-60, -42, 1.7], [-
 const at = (t: number) => { const u = Math.min(t, 0.99999) * (ROUTE.length - 1), i = Math.floor(u), f = u - i, a = ROUTE[i], b = ROUTE[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2]]; };
 
 const [VW, VH] = (opt.size ?? '960x540').split('x').map(Number), GPU = !!opt.gpu;
-type Side = { name: string; page: Page; gpu: number; close: () => Promise<void>; errors: string[] };
+type Side = { still?: boolean; name: string; page: Page; gpu: number; close: () => Promise<void>; errors: string[] };
 type Frame = { cars?: number; people?: number; maps?: number[]; k: number; night: boolean; ms: number; cpu: number; draws: number; tris: number };
 const ticks = (pid: number) => { const s = fs.readFileSync(`/proc/${pid}/stat`, 'utf8'), f = s.slice(s.lastIndexOf(')') + 2).split(' '); return (+f[11] + +f[12]) * 10; }; // user + system, ms at 100 Hz
 const gpuOf = (root: number) => {
@@ -118,21 +118,21 @@ const block = async (s: Side, ks: number[], night: boolean, real: boolean, settl
 const voids: { side: string; k: number; night: boolean; ms: number[] }[] = [], tooShort = (l: number[]) => { const a = [...l].sort((x, y) => x - y), h = a.length >> 1, m = a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; return l.filter((x) => x < m / 3); };
 const block1 = async (s: Side, ks: number[], night: boolean, real: boolean, settleN: number) => {
   const settle = await s.page.evaluate(async ({ pose, night, real, settleN, wait, gpu, quietMs }) => {
-    const g = globalThis as any, T = g.__T74; g.__freeze(false); T.worldClock.minutes = night ? 22 * 60 + 30 : (g.__dayMin ?? 13 * 60); T.setCamera(...pose);
+    const g = globalThis as any, T = g.__T74; if (T.gi) delete T.gi.update; /* #gistill=1 held it */ g.__freeze(false); T.worldClock.minutes = night ? 22 * 60 + 30 : (g.__dayMin ?? 13 * 60); T.setCamera(...pose);
     g.__drop(!real);
     g.__wait = async (n: number) => { for (let k = 0; k < n; k++) { const d = T.drawnFrames; await new Promise<void>((res) => { const t = () => (T.drawnFrames > d ? res() : requestAnimationFrame(t)); requestAnimationFrame(t); }); } };
     g.__finish = async () => { const b = T.renderer.backend; if (gpu) { if (T.backend !== 'webgpu' || !b?.device || g.__wgpu?.lost?.length) throw new Error(`not on WebGPU: ${T.backend}, lost ${g.__wgpu?.lost?.length}`); await b.device.queue.onSubmittedWorkDone(); return true; } const gl = b?.gl ?? T.renderer.getContext?.(); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return !!gl; };
     if (settleN > 20) await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(settleN); let fronts = null; if (real && g.__blank) { g.__blank = false; for (const q of T.lampShadows?.slots ?? []) if (q.drawn) q.stale = true; /* own engine's maps are drawn once and kept: what was drawn while draws were dropped is blank */ } if (real) { if (wait) await g.__quiet(quietMs); fronts = g.__fronts(); if (fronts?.light) fronts.lightWhy = JSON.stringify(g.__light()); } return { ok: await g.__finish(), fronts };
   }, { pose: poses(ks[0]), night, real, settleN, wait: !opt.nowait, gpu: GPU, quietMs: +(opt.quiet ?? 120) * 1000 });
   const p0 = ticks(s.gpu);
-  const { F, after } = await s.page.evaluate(async ({ ks, P, night, real }) => {
-    const g = globalThis as any, T = g.__T74, E = g.__ev, out: Frame[] = [];
+  const { F, after } = await s.page.evaluate(async ({ ks, P, night, real, still }) => {
+    const g = globalThis as any, T = g.__T74, E = g.__ev, out: Frame[] = []; if (still) { if (!T.gi?.update) throw new Error('#gistill: this page has no baked light'); T.gi.update = () => {}; } /* shaders stay, but no upload and no relighting while timed (baked light, 12-31) */
     if (real) { T.setCamera(...P[0]); await g.__wait(1); } /* 12-31: one frame unrecorded. A frame's time holds the drawing of the frame BEFORE it, and the renderer was just made to finish: without this the first reading of every block was the main thread alone, about 30 ms on High */
     let last = performance.now(), cpu = E.cpu;
     for (let i = 0; i < ks.length; i++) { T.setCamera(...P[i]); g.__proof(); await g.__wait(1); const now = performance.now(); const c = P[i]; const LS = T.lampShadows?.stats; out.push({ people: [...(T.sim?.peds ?? []), ...(T.sim?.occupants ?? [])].filter((v: { x: number; z: number }) => Math.hypot(v.x - c[0], v.z - c[2]) < 60).length, ...(LS ? { maps: [LS.drawn, LS.live, LS.waiting] } : {}), cars: (T.sim?.vehicles ?? []).filter((v: { x: number; z: number }) => Math.hypot(v.x - c[0], v.z - c[2]) < 60).length, k: ks[i], night, ms: now - last, cpu: E.cpu - cpu, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles }); last = now; cpu = E.cpu; }
     await g.__finish(); const after = g.__fronts(); g.__drop(false);
     g.__freeze(true); return { F: out, after };
-  }, { ks, P: ks.map(poses), night, real });
+  }, { ks, P: ks.map(poses), night, real, still: !!s.still });
   if (real) states.push({ side: s.name, x: poses(ks[0])[0], z: poses(ks[0])[2], night, before: settle.fronts, after });
   return { F, pix: (ticks(s.gpu) - p0) / ks.length, settle: settle.ok };
 };
@@ -155,10 +155,10 @@ let seedR = 7; const rnd = () => ((seedR = (seedR * 1103515245 + 12345) & 0x7fff
 const cmp = (a: number[], b: number[]) => { const r = a.map((x, i) => b[i] / x), bs = Array.from({ length: 1000 }, () => med(r.map(() => r[Math.floor(rnd() * r.length)]))).sort((x, y) => x - y), pc = (x: number) => +((x - 1) * 100).toFixed(1); return { a: +med(a).toFixed(1), b: +med(b).toFixed(1), diff: +med(a.map((x, i) => b[i] - x)).toFixed(1), pct: pc(med(r)), lo: pc(bs[25]), hi: pc(bs[975]) }; };
 
 const t0 = Date.now();
-const specs = opt.sides ? opt.sides.split(';').map((x) => { const [u, load = ''] = x.split('#'), i = u.indexOf('?'), n = (k: string) => +(new RegExp(`${k}=(\\d+)`).exec(load)?.[1] ?? 0); return { dir: i < 0 ? u : u.slice(0, i), q: i < 0 ? '' : u.slice(i + 1), spin: n('spin'), gpu: n('gpu') }; })
+const specs = opt.sides ? opt.sides.split(';').map((x) => { const [u, load = ''] = x.split('#'), i = u.indexOf('?'), n = (k: string) => +(new RegExp(`${k}=(\\d+)`).exec(load)?.[1] ?? 0); return { dir: i < 0 ? u : u.slice(0, i), q: i < 0 ? '' : u.slice(i + 1), spin: n('spin'), gpu: n('gpu'), still: n('gistill') }; })
   : [{ dir: opt.a, q: opt.qa ?? '', spin: +(opt.spinA ?? 0), gpu: +(opt.gpuA ?? 0) }, { dir: opt.b ?? opt.a, q: opt.qb ?? '', spin: +(opt.spinB ?? 0), gpu: +(opt.gpuB ?? 0) }];
-const label = (x: (typeof specs)[0]) => `${path.basename(x.dir)}${x.q ? '?' + x.q : ''}${x.spin ? ` +${x.spin} ms spin` : ''}${x.gpu ? ` +gpu ${x.gpu}` : ''}`;
-const S = await Promise.all(specs.map((x) => open(label(x), x.dir, x.q, x.spin, x.gpu)));
+const label = (x: (typeof specs)[0]) => `${path.basename(x.dir)}${x.q ? '?' + x.q : ''}${x.spin ? ` +${x.spin} ms spin` : ''}${x.gpu ? ` +gpu ${x.gpu}` : ''}${(x as { still?: number }).still ? ' +light held still' : ''}`;
+const S = await Promise.all(specs.map((x) => open(label(x), x.dir, x.q, x.spin, x.gpu))); S.forEach((x, i) => { x.still = !!(specs[i] as { still?: number }).still; });
 const loaded = (Date.now() - t0) / 1000, freeGB = +(+/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))![1] / 1048576).toFixed(1);
 // what the frozen pages still burn (workers, timers): it must be near nothing
 const cpus = () => fs.readFileSync('/proc/stat', 'utf8').split('\n')[0].split(/\s+/).slice(1).map(Number); const c0 = cpus(); await new Promise((r) => setTimeout(r, 2000)); const c1 = cpus();
