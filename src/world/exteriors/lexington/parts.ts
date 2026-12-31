@@ -8,10 +8,13 @@ import { JOSEFIN } from '../fifth/lettersJosefin';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 export let K: Kit, L: Lod = 1, FAR = false;
+/** the lowest step draws windows over 24 m as the far version does, a wall and all its windows in one: a tower's upper floors were most of its triangles there */
+let HIGH: ((f: (w: ReturnType<typeof farOnly>) => void) => void) | null = null; const OVER = 24;
 let W: ReturnType<typeof farOnly> | null = null, OY = 0, WALL: V3 = [0.5, 0.5, 0.5];
 /** `wall`: the building's own color; `keep`: materials that stay themselves at any distance (a steel crown) */
 export function start(k: Kit, oy: number, lod: Lod, t: FacadeTools, far: boolean, seed: number, wall: V3, keep: MatKey[] = []) {
-  K = k; FAR = far; L = far ? 2 : lod; OY = oy; WALL = wall; begin(k, t, L, oy, seed); W = null; if (!far) return;
+  K = k; FAR = far; L = far ? 2 : lod; OY = oy; WALL = wall; begin(k, t, L, oy, seed); W = null; HIGH = null;
+  if (!far) { if (L === 2) { const own = k.poly, w = farOnly(k, wall), flatOnes = k.poly; k.poly = own; HIGH = (f) => { k.poly = flatOnes; f(w); k.poly = own; }; } return; }
   const own = k.poly.bind(k); W = farOnly(k, wall); const flatOnes = k.poly.bind(k); k.poly = (m, pts, nl, g, c) => (keep.includes(m) ? own(m, pts, nl, g, c) : flatOnes(m, pts, nl, g, c));
 }
 /** a side whose street lies `dy` higher or lower than the main front's, where the building is seated: drawn on its own level */
@@ -22,6 +25,7 @@ export const M = (): MatKey => (FAR || L === 2 ? 'paint' : 'roofkit');
 /** `n` windows side by side on each of `rows` floors, flush with the wall; `w`: the share of a bay that is glass; `h`: of a floor */
 export function windows(a: number, b: number, y0: number, y1: number, rows: number, n: number, w = 0.52, h = 0.55, d = 0.02, /** the wall's color in the far version, which draws wall and windows in one */ far: V3 = WALL) {
   if (W) { paint(far, 1); W.windows(a, b, y0, y1, rows, n, false, d); return; } const bw = (b - a) / n, fh = (y1 - y0) / rows;
+  if (HIGH && y1 > OVER) { const low = Math.max(0, Math.min(rows, Math.ceil((OVER - y0) / fh))); if (rows > low) HIGH((q) => { paint(far, 1); q.windows(a, b, y0 + low * fh, y1, rows - low, n, false, d); }); rows = low; }
   for (let r = 0; r < rows; r++) { const u = y0 + fh * (r + 0.28), v = u + fh * h; for (let i = 0; i < n; i++) { const c = a + (i + 0.5) * bw; pane(c - (bw * w) / 2, c + (bw * w) / 2, u, v, d, 0.17, L < 2); } }
 }
 /** a plain wall of the color `c`, the whole length */

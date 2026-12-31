@@ -121,7 +121,7 @@ function roof(oy: number, part: boolean) {
     if (!i) for (const q of [0.33, 0.67]) { const y = y0 + 2.3, d = -(2.3 / (y1 - y0)) * (e + o); box('roofkit', ZINC, 1.1, l * q - 0.42, l * q + 0.42, y, y + 0.35, d - 0.5, d + 0.22, ['back'], 1.1, 0.9); const a = arcAt(l * q, y + 0.35, 6); paint(ZINC, 1.2); K.strip('roofkit', a(0.42, d + 0.22), a(0.42, d - 0.5), false); paint(DARK, 0.6); K.wall('roofkit', l * q - 0.3, l * q + 0.3, y + 0.05, y + 0.36, d + 0.225); K.strip('roofkit', a(0.34, d + 0.225).map((p): V3 => [p[0], y + 0.35, p[2]]), a(0.34, d + 0.225)); } }
 }
 export const FIFTH385: BuildingSpec = {
-  id: 'fifth385', name: '381 to 387 Fifth Avenue', address: '381 to 387 Fifth Avenue', gameId: 1364, covers: [1036, 1623], bbox: [X0, X1, ZN, ZM], collapse: 'faces', floors: [{ kind: 'single', h: LOW }], cornice: { h: 0, proj: 0 }, roofH: LOW, reveal: 0.2, ownSigns: true,
+  id: 'fifth385', name: '381 to 387 Fifth Avenue', address: '381 to 387 Fifth Avenue', gameId: 1364, covers: [1036, 1623], bbox: [X0, X1, ZN, ZM], collapse: 'faces', floors: [{ kind: 'single', h: LOW }], cornice: { h: 0, proj: 0 }, roofH: 64.7, reveal: 0.2, ownSigns: true,
   cut: { ring: [X0 - 0.4, ZN - 0.3, 31.6, ZN - 0.3, 31.6, -1032.35, X0 - 0.4, -1032.35], h: 76 }, seat: [[X1, ZN], [X0, ZN], [X0, ZM], [X1, ZM]], faces: STREET.map(([a, b]) => ({ a, b, kind: 'street' as const })), ownFar: true,
   build: (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => {
     K = k; T = t; L = part ? 2 : lod; begin(k, t, L, oy, 385); lend(k, t, L); masonry(k, t, L);

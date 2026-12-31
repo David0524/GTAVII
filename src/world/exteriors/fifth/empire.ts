@@ -395,7 +395,7 @@ function proxy(k: Kit, oy: number) {
 const corners = (r: { x0: number; x1: number; z0: number; z1: number }): P2[] => [[r.x0, r.z0], [r.x1, r.z0], [r.x1, r.z1], [r.x0, r.z1]];
 export const EMPIRE: BuildingSpec = {
   id: 'empire', name: 'Empire State Building', address: '350 Fifth Avenue', gameId: 4155, bbox: [ANNEX.x0 - 0.15, BASE.x1 + 0.15, BASE.z0 - 0.15, BASE.z1 + 0.15],
-  floors: [{ kind: 'single', h: BASE.h }], cornice: { h: 0, proj: 0 }, roofH: BASE.h, reveal: 0.3, ownSigns: true, seat: corners(BASE), roof: corners(BASE),
+  floors: [{ kind: 'single', h: BASE.h }], cornice: { h: 0, proj: 0 }, roofH: 381, reveal: 0.3, ownSigns: true, seat: corners(BASE), roof: corners(BASE),
   faces: (['E', 'N', 'S'] as const).map((s) => { const [a, b] = ends(BASE, s); return { a, b, kind: 'street' as const }; }),
   build, proxy, distant: true, flood: true,
 };

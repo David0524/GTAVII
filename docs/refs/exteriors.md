@@ -265,6 +265,17 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
 **Confidence B** for shape and heights. **Night in 1974:** the crown's lamps are said to have been lit first in 1981 (common accounts; no source found yet that proves it was dark in 1974), so the triangles are dark. **Assumed:** floor heights inside the steps, soot, the courts' walls, ground-floor shops.
 
+### Fifth to Park Avenue, E 39th to E 46th Street (blocks 869, 1275-1279)
+
+26 houses drawn from their descriptions (src/world/exteriors/lexington/madison.ts and midtown.ts), about 30 more in the shared row grammar with the wall color of their photograph (avenues.ts).
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| Building research, docs/research/buildings/EAST_MIDTOWN.md and 1275.md to 1279.md (read from the city's tax photographs of the 1980s; those of these blocks are pink all over) | 2026 | project record | Each front from the street up: bands, ledges, window kinds, wall colors |
+| The map's survey pieces | recent | public data | Outlines and heights (tools/exteriors/boxes.py) |
+
+**Confidence C**; B for the lower part of 292-298 Madison, 521 Fifth, 50 Vanderbilt, 284 Madison and 18 E 41st. **Assumed:** window counts to one or two, every shop, lobby doors in the middle of a front, 90 Park and the tower at 10 E 40th. Still missing: the blue panels and pinnacles of 295 Madison, the rounded corner of 545 Fifth.
+
 ### Chanin Building, 122 East 42nd Street (block 1296, lot 14; map pieces 4484-4512)
 
 | Source | Date | License | What it shows |

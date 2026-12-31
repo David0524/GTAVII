@@ -44,6 +44,7 @@ const WHOLE = new Set(['metnorth', 'metsouth', 'mad41']);
 /** fronts on a slope, seated level with the street their doors are on instead of on the outline's mean: checked against that sidewalk, in the
  *  middle of the face named here (the street slopes along it) */
 const SEATED: Record<string, [[number, number], [number, number]]> = {
+  madison285: [[143.6,-1395.9], [143.6,-1441.3]], madison340: [[119.8,-1704.7], [119.8,-1644]], madison299: [[144.4,-1474.2], [144.4,-1481.8]], fifth529: [[-7.83,-1704.8], [-7.83,-1677.34]], madison295: [[144.08,-1454.86], [144.08,-1441.19]], park100: [[267.09,-1395.11], [267.09,-1454.74]], e41_18: [[83.11,-1454.33], [67.81,-1454.33]], e40_15: [[76.26,-1394.85], [92.62,-1394.85]], park90: [[267.18,-1358.94], [267.18,-1376.28]], // midtown between Fifth and Park: level with the avenue or street their doors are on
   post450: [[431.1, -1717.75], [431.1, -1784.8]], // its doors stand on Lexington; E 45th climbs three meters behind them
   lordling: [[-36, -1240], [-36, -1285]], telephone: [[-352.4, -1480], [-352.4, -1525]], astor1515: [[-624.3, -1725], [-624.3, -1780]], telephone_wing: [[-439, -1533.7], [-423, -1533.7]], row947: [[-36.5, -1084.9], [-36.5, -1106.6]],
 };
@@ -65,7 +66,7 @@ for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.
   assert.deepEqual(r.heroes, [id]);
   // (a side of a building whose main group cuts the whole shell by its outline finds little left to cut)
   const outlined = Object.entries(HERO_GROUPS).some(([o, ps]) => o !== id && ps.some((q) => HERO_BUILDINGS[q].cut && HERO_BUILDINGS[q].gameId === spec.gameId));
-  assert.ok(outlined || r.shell && tris(r.shell) >= (spec.mass && !WHOLE.has(part) ? 2 /* (its steps and set-back towers are not walls of the shell; heroShellLeft.test.ts looks for what is left) */ : spec.collapse === 'faces' ? 2 * spec.faces.length : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only, one quad each at least
+  assert.ok(outlined || r.shell && tris(r.shell) >= (spec.mass && !WHOLE.has(part) ? 2 /* (its steps and set-back towers are not walls of the shell; heroShellLeft.test.ts looks for what is left) */ : spec.collapse === 'faces' ? 2 * spec.faces.length : spec.build && spec.cut ? 8 /* (a plain box has fewer than 20; garmentCut.test.ts holds these to their whole shell) */ : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only, one quad each at least
   assert.equal(tris(plain.buildings) - tris(m.buildings), tris(r.shell!), 'every cut building triangle goes to physics');
   if (!cut.distant) assert.equal(tris(m.buildingsLod1), tris(plain.buildingsLod1), 'the lod1 shell (the far LOD) is untouched'); // (a landmark brings its own: tests/landmarkFar.test.ts)
   // nothing of the cut shell is left inside the rects (all three corners inside)

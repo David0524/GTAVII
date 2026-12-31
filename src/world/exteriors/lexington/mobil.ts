@@ -36,7 +36,7 @@ function glass(a: P2, b: P2, gate: boolean, sells: number) {
 }
 const seat: P2[] = [[X0, S], [X1, S], [X1, N], [X0, N]];
 export const MOBIL: BuildingSpec = {
-  id: 'mobil', name: 'Socony-Mobil Building', address: '150 East 42nd Street', gameId: 5824, covers: [5825, 5826, 5827, 5828, 5829, 5830], bbox: [X0 - 0.2, X1 + 0.2, N - 0.1, S + 0.1], floors: [{ kind: 'single', h: TOP }], cornice: { h: 0, proj: 0 }, roofH: TOP, reveal: 0.1, ownSigns: true, seat: [seat[3], seat[2]], roof: seat,
+  id: 'mobil', name: 'Socony-Mobil Building', address: '150 East 42nd Street', gameId: 5824, covers: [5825, 5826, 5827, 5828, 5829, 5830], bbox: [X0 - 0.2, X1 + 0.2, N - 0.1, S + 0.1], floors: [{ kind: 'single', h: TOP }], cornice: { h: 0, proj: 0 }, roofH: H, reveal: 0.1, ownSigns: true, seat: [seat[3], seat[2]], roof: seat,
   cut: { ring: [X0 - 0.2, N - 0.1, X1 + 0.15, N - 0.1, X1 + 0.15, S + 0.1, X0 - 0.2, S + 0.1], h: 180 }, faces: [{ a: seat[3], b: seat[0], kind: 'street' }], distant: true,
   build: (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => { start(k, oy, lod, t, !!part, 150, STEEL); steel(); glass([X1, N], [X0, N], true, 1); glass([X0, N], [X0, S], true, 3); glass([X0, S], [X1, S], false, 2); glass([X1, S], [X1, N], false, 5); k.resetState(); },
   proxy: (k: Kit, oy: number, t: FacadeTools) => { k.resetState(); for (const [x0, x1, z0, z1, h] of MASS) { const { fr, L: l } = t.frameFor([x0 + 0.2, z1 - 0.2], [x1 - 0.2, z1 - 0.2], oy); k.f = fr; k.box('shadow', 0, l, -1, h - 0.3, z0 - z1 + 0.4, 0, ['bottom']); } },

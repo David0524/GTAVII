@@ -97,7 +97,7 @@ function street() {
 }
 const ids = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i), seat: P2[] = [[F, S1], [F, NN], [W, NN], [W, S1]];
 export const GRAYBAR: BuildingSpec = {
-  id: 'graybar', name: 'Graybar Building', address: '420 Lexington Avenue', gameId: 5572, covers: [...ids(5549, 5585).filter((i) => i !== 5572 && i !== 5574), 5574, 396], bbox: [349.3, 432.2, -1717.2, -1627.8], floors: [{ kind: 'single', h: LOW }], cornice: { h: 0, proj: 0 }, roofH: LOW, reveal: 0.1, ownSigns: true, seat: [seat[0], [F, N0]], roof: seat,
+  id: 'graybar', name: 'Graybar Building', address: '420 Lexington Avenue', gameId: 5572, covers: [...ids(5549, 5585).filter((i) => i !== 5572 && i !== 5574), 5574, 396], bbox: [349.3, 432.2, -1717.2, -1627.8], floors: [{ kind: 'single', h: LOW }], cornice: { h: 0, proj: 0 }, roofH: 121, reveal: 0.1, ownSigns: true, seat: [seat[0], [F, N0]], roof: seat,
   cut: { ring: [349.3, -1717.2, 432.15, -1717.2, 432.2, -1627.85, 371.55, -1627.85, 371.5, -1640.7, 349.3, -1640.7], h: 130 }, faces: [{ a: seat[0], b: seat[1], kind: 'street' }], distant: true,
   build: (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => { start(k, oy, lod, t, !!part, 420, BRICK); mass(); street(); k.resetState(); },
   proxy: (k: Kit, oy: number, t: FacadeTools) => { k.resetState(); for (const [x0, x1, z0, z1, h] of [...MASS, [371.8, F - 0.4, S1, -1628.2, 10.7] as Box]) { const { fr, L: l } = t.frameFor([x0 + 0.2, z1 - 0.2], [x1 - 0.2, z1 - 0.2], oy); k.f = fr; k.box('shadow', 0, l, -1, h - 0.3, z0 - z1 + 0.4, 0, ['bottom']); } },

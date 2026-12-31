@@ -143,7 +143,7 @@ function crown() {
 const RING = [-70.75, -521.1, -38.5, -521.1, -38.5, -528.1, -34.9, -528.1, -34.9, -536.1, -38.5, -536.1, -38.5, -543.05, -48.5, -543.05, -48.5, -547.6, -70.75, -547.6];
 const S0: P2 = [XW, ZS], S1: P2 = [XE, ZS], N1: P2 = [XE, ZN], N0: P2 = [XW, ZN], TA: P2 = [XT, ZC + HT], TB: P2 = [XT, ZC - HT], TC: P2 = [XT - 2 * HT, ZC - HT], TD: P2 = [XT - 2 * HT, ZC + HT];
 export const MARBLE: BuildingSpec = {
-  id: 'marble', name: 'Marble Collegiate Church', address: '272 Fifth Avenue', gameId: 4910, covers: [4908, 4909, 4911, 4912, 4913], bbox: [-70.45, -35.7, -547.6, -521.1], collapse: 'faces', floors: [{ kind: 'single', h: EAVE }], cornice: { h: 0, proj: 0 }, roofH: EAVE, reveal: 0.2, ownSigns: true,
+  id: 'marble', name: 'Marble Collegiate Church', address: '272 Fifth Avenue', gameId: 4910, covers: [4908, 4909, 4911, 4912, 4913], bbox: [-70.45, -35.7, -547.6, -521.1], collapse: 'faces', floors: [{ kind: 'single', h: EAVE }], cornice: { h: 0, proj: 0 }, roofH: 60, reveal: 0.2, ownSigns: true,
   cut: { ring: RING, h: 66 }, seat: [S0, S1, N1, N0, TA, TB], faces: [{ a: S0, b: S1, kind: 'street' }, { a: S1, b: N1, kind: 'street' }, { a: N1, b: N0, kind: 'street' }], ownFar: true,
   build: (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => {
     K = k; T = t; L = part ? 2 : lod; begin(k, t, L, oy, 4910); lend(k, t, L); masonry(k, t, L); void T;

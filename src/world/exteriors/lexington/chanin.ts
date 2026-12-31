@@ -50,7 +50,7 @@ function front(a: P2, b: P2, n: number, door: number, shops: [number, string?, s
 }
 const ids = [4484, 4485, 4486, 4487, 4488, 4489, 4490, 4491, 4492, 4493, 4494, 4495, 4497, 4498, 4499, 4500, 4496, 4502, 4503, 4504, 4505, 4506, 4507, 4508, 4509, 4510, 4511, 4512], seat: P2[] = [[X, S], [X, N], [395.4, N], [W, S]];
 export const CHANIN: BuildingSpec = {
-  id: 'chanin', name: 'Chanin Building', address: '122 East 42nd Street', gameId: 4501, covers: ids, bbox: [W - 0.1, X + 0.1, N - 0.1, S + 0.1], floors: [{ kind: 'single', h: 18.2 }], cornice: { h: 0, proj: 0 }, roofH: 18.2, reveal: 0.1, ownSigns: true, seat: [seat[0], seat[1]], roof: seat,
+  id: 'chanin', name: 'Chanin Building', address: '122 East 42nd Street', gameId: 4501, covers: ids, bbox: [W - 0.1, X + 0.1, N - 0.1, S + 0.1], floors: [{ kind: 'single', h: 18.2 }], cornice: { h: 0, proj: 0 }, roofH: 190, reveal: 0.1, ownSigns: true, seat: [seat[0], seat[1]], roof: seat,
   cut: { ring: [395.25, N - 0.1, X + 0.1, N - 0.1, X + 0.1, S + 0.1, W - 0.08, S + 0.1, W - 0.08, -1505.95, 384.25, -1505.95, 384.25, -1508.95, 395.25, -1508.95], h: 210 }, faces: [{ a: seat[0], b: seat[1], kind: 'street' }], distant: true,
   build: (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => { start(k, oy, lod, t, !!part, 122, BRICK); mass();
     front([X, S], [X, N], 10, 5, [[2, 'OTHER SHOE', 'SHOES / SOLD IN PAIRS'], [5], [3, 'FLOWERS', 'SAY IT YOURSELF'], [1], [4, 'OPTICIAN', 'YOU FOUND US']]); front([X, N], [395.4, N], 6, 3, [[1, 'TICKETS', 'NO REFUNDS'], [6], [5, 'ALMOST QUIT', 'PIPES / TOBACCO']]); lift(0.65, t, () => front([W, S], [X, S], 9, 99, [[3], [2, 'STATIONERY'], [5], [7, 'LUNCH']]));
