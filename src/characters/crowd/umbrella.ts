@@ -7,8 +7,8 @@ import type { BakedMesh } from './bakedPool';
 /** batch tints (crowdMaterial.ts reads cl.w): cloths, their inside, handle, steel, more cloths, the edge of clear plastic. sRGB */
 export const TINTS = ['#1d1d21', '#1f2a45', '#46321f', '#5a1c27', '#0e0e10', '#5a3a20', '#8a8c90', '#8c7a58', '#27473a', '#c3ced4'];
 const INSIDE = 5, WOOD = 6, STEEL = 7; export const CLEAR = 10;
-/** black is what most people carried; two in five another colour, one in fifteen a clear plastic dome */
-export const CLOTHS = [1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 8, 9, CLEAR];
+/** black is what most people carried; two in five another colour. (Clear plastic domes were in fashion; CLEAR draws only ribs and rim, a floating bar from 5 m: it waits for real glass) */
+export const CLOTHS = [1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 8, 9];
 /** each shape there is, once */
 export const SHAPES = [...new Set(CLOTHS)];
 /** a man's umbrella: 1.02 m across, the canopy's top 0.62 m above the hand */
