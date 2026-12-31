@@ -43,12 +43,17 @@ Base: d4fec54a6, the integration commit both branches grew from; rooms fix on bo
 
 | step | place | frame | main thread | draws | triangles | joins |
 |---|---|---|---|---|---|---|
-| vegetation 99fe83c69, 18:00 | both, 8 visits | **+3.8%** | **+4.9%** | +1.3% | +6.2% | **yes, just** |
-| | park (88, -160) | +3.2%, 2841 -> 2931 ms | +6.6%, 27.2 -> 29.0 ms | 374 -> 379 | 2.76 -> 3.03 M | |
-| | Fifth, W 23rd | +4.5%, 2608 -> 2726 ms | +3.2%, 31.3 -> 32.3 ms | 432 -> 438 | 2.63 -> 2.66 M | |
+| vegetation 99fe83c69, 18:00 | both, 8 visits | **+1.4 to +3.8%** | **+4.9%** | +1.3% | +6.2% | **yes, just** |
+| | park (88, -160) | visits 1.02 0.97 1.05 1.05 | +6.6%, 27.2 -> 29.0 ms | 374 -> 379 | 2.76 -> 3.03 M | |
+| | Fifth, W 23rd | visits 1.06 0.92 1.17 0.97 | +3.2%, 31.3 -> 32.3 ms | 432 -> 438 | 2.63 -> 2.66 M | |
+| streets' new road 62455bb7c, day and night | both, 12 visits | **+2.8 to +3.5%** | **+0.1 to +0.4%**, 34.0 -> 34.0 ms | +1.3% | +0.9% | **yes** |
+| | (17, -52), W 23rd | -0.1 to +1.5%, visits 1.04 1.00 1.03, night 1.03 0.89 0.95 | | 449 -> 459 | about equal | |
+| | (-14.6, -24.6), Fifth | **+4 to +6%**, visits 1.10 1.02 1.06, night 1.06 1.06 1.06 | | 520 -> 527 | about equal | |
 
-Cars and people about equal (8 and 9 cars, 46 and 42 people in the park; 29 and 28, 113 and 119 at W 23rd). No room is near either place. Scene complete in all blocks.
-Not measured: night, rain, Low, a walk, against KIT.
+A frame figure with two numbers was worked out in two or three ways from the same readings (frame by frame, visit by visit, places pooled); the width between them is part of what is not known.
+Streets: rooms the same on both sides; cars 33 -> 40 at Fifth by day, 26 -> 35 at W 23rd by day, so part of the cost there may be cars; at night cars were equal and Fifth still +6%.
+Vegetation: cars and people about equal (8 and 9 cars, 46 and 42 people in the park; 29 and 28, 113 and 119 at W 23rd). No room is near either place. Scene complete in all blocks.
+Not measured: rain, Low, a walk, against KIT; vegetation also not at night.
 
 ## High with the same rooms on both sides (12-31)
 Every side carries sim's fix for lost rooms (fd8cf0e7c), added on the test machine. `look=hdr&gi=1`, clear, day and night, standing, one start a side.
