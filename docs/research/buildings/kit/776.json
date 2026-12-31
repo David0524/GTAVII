@@ -19,7 +19,7 @@
   "shade": "dark",
   "crown": "plain parapet",
   "crownColor": null,
-  "heads": null,
+  "heads": "none",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -40,16 +40,19 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "D"
+   "ground": "D",
+   "heads": "C"
   },
   "assumed": [],
   "verdict": "not compared",
+  "bands": "white band over the second floor",
   "secondStreet": {
    "grade": "C",
    "shop": "along",
    "windows": "same",
    "words": "the same brick, white band over the shops"
-  }
+  },
+  "trait": "brown brick tower stepping back in many small steps"
  },
  "4": {
   "ids": [
@@ -72,7 +75,7 @@
   "shade": "light",
   "crown": "bracketed cornice",
   "crownColor": "light",
-  "heads": null,
+  "heads": "none",
   "fireEscape": true,
   "stoop": null,
   "airConditioners": null,
@@ -95,10 +98,13 @@
    "color": "C",
    "crown": "B",
    "ground": "B",
-   "crownColor": "D"
+   "crownColor": "D",
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "fireAt": "3-5",
+  "trait": "cream painted, plain windows, two fire escapes side by side, side wall free over the corner house"
  },
  "9": {
   "ids": [
@@ -142,10 +148,13 @@
    "color": "D",
    "crown": "C",
    "ground": "C",
-   "crownColor": "C"
+   "crownColor": "C",
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "fireAt": "2-3",
+  "trait": "dark brown brick with pale window frames"
  },
  "10": {
   "ids": [
@@ -189,10 +198,13 @@
    "color": "D",
    "crown": "C",
    "ground": "C",
-   "crownColor": "C"
+   "crownColor": "C",
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "fireAt": "2-4",
+  "trait": "dark brown brick, heavy pale heads and sills, five windows; twin of 247"
  },
  "11": {
   "ids": [
@@ -236,10 +248,14 @@
    "color": "D",
    "crown": "C",
    "ground": "C",
-   "crownColor": "C"
+   "crownColor": "C",
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "fireAt": "3-4",
+  "fireFlights": "parallel",
+  "trait": "dark brown brick, heavy pale heads and sills, five windows; twin of 249"
  },
  "12": {
   "ids": [
@@ -261,7 +277,7 @@
   "shade": "middle",
   "crown": "shaped parapet",
   "crownColor": null,
-  "heads": null,
+  "heads": "none",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -282,10 +298,12 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "trait": "tan brick, upright ribs rising to a stepped top, white ground floor"
  },
  "15": {
   "ids": [
@@ -328,10 +346,15 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "doorAt": "middle, up a stoop",
+  "fireAt": "2-3",
+  "fireFlights": "parallel",
+  "trait": "dark red brick with dark heads, green-black cornice"
  },
  "16": {
   "ids": [
@@ -355,7 +378,7 @@
   "shade": "middle",
   "crown": "bracketed cornice",
   "crownColor": "dark",
-  "heads": null,
+  "heads": "none",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -376,10 +399,13 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": null,
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "doorAt": "left",
+  "trait": "red brick, one wide window in small panes on each floor, dark cornice"
  },
  "17": {
   "ids": [
@@ -403,7 +429,7 @@
   "shade": "dark",
   "crown": "shaped parapet",
   "crownColor": null,
-  "heads": null,
+  "heads": "none",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -424,10 +450,12 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": null,
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "trait": "gray concrete frame, wide steel windows, small gable top"
  },
  "20": {
   "ids": [
@@ -472,10 +500,13 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "D"
+   "ground": "D",
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "fireAt": "2",
+  "trait": "gray front in rough stone, pale stripes, arched heads; slimmer and taller than its neighbors"
  },
  "21": {
   "ids": [
@@ -639,7 +670,7 @@
   "shade": "middle",
   "crown": "plain parapet",
   "crownColor": null,
-  "heads": null,
+  "heads": "none",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -660,10 +691,13 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "D"
+   "ground": "D",
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "bands": "line at every floor",
+  "trait": "blank tan end wall, front of narrow upright ribs"
  },
  "55": {
   "ids": [
@@ -685,7 +719,7 @@
   "shade": "middle",
   "crown": "plain parapet",
   "crownColor": null,
-  "heads": null,
+  "heads": "none",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -706,10 +740,13 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": null,
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "bands": "pale top floors with small towers",
+  "trait": "gray-brown brick, window pairs"
  },
  "58": {
   "ids": [
@@ -754,10 +791,14 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "D"
+   "ground": "D",
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "fireAt": "2-3",
+  "fireFlights": "parallel",
+  "trait": "yellow-tan paint, dark cornice, side wall free"
  },
  "59": {
   "ids": [
@@ -779,7 +820,7 @@
   "shade": "middle",
   "crown": "plain parapet",
   "crownColor": null,
-  "heads": null,
+  "heads": "none",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -800,10 +841,13 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": null,
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "bands": "pale base of three floors with wide windows",
+  "trait": "tan brick, stepped back top with pointed parts"
  },
  "62": {
   "ids": [
@@ -828,7 +872,7 @@
   "shade": "middle",
   "crown": "plain parapet",
   "crownColor": null,
-  "heads": null,
+  "heads": "none",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -849,10 +893,14 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "bands": "pale stone base of three floors",
+  "doorAt": "arched, at the right",
+  "trait": "slim gray brick loft, wide windows"
  },
  "65": {
   "ids": [
@@ -898,10 +946,13 @@
    "color": "C",
    "crown": "C",
    "ground": "D",
-   "crownColor": "D"
+   "crownColor": "D",
+   "heads": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "fireAt": "8-9",
+  "trait": "tan-gray stone front, large round arches over the fourth floor, small arches under the cornice"
  },
  "68": {
   "ids": [
@@ -923,7 +974,7 @@
   "shade": "middle",
   "crown": "bracketed cornice",
   "crownColor": "red",
-  "heads": null,
+  "heads": "none",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -945,11 +996,14 @@
    "color": "C",
    "crown": "C",
    "ground": "C",
-   "crownColor": "D"
+   "crownColor": "D",
+   "heads": "C"
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "dark blue-green, red shop floor"
+  "doorAt": "middle, under a small roof",
+  "note": "dark blue-green, red shop floor",
+  "trait": "two-story green front with orange-red shop floor and cornice"
  },
  "69": {
   "ids": [
@@ -971,7 +1025,7 @@
   "shade": "light",
   "crown": "plain parapet",
   "crownColor": null,
-  "heads": null,
+  "heads": "none",
   "fireEscape": true,
   "stoop": null,
   "airConditioners": null,
@@ -992,17 +1046,20 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "heads": "C"
   },
   "assumed": [],
   "verdict": "not compared",
+  "fireAt": "1",
   "note": "green and pale level bands",
   "secondStreet": {
    "grade": "C",
    "shop": "along",
    "windows": "same",
    "words": "the same pale and blue-green bands"
-  }
+  },
+  "trait": "pale and blue-green metal bands, blue balconies"
  },
  "7501": {
   "ids": [
