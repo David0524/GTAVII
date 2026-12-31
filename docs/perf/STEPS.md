@@ -14,9 +14,37 @@
 | HDR look without baked light is free on Low | small but not free: about +3% standing, +4.6% walking on c96fa64fc |
 | High crashes while walking | the test machine's memory with two pages, not the game |
 | **Baked light on High 2.5 ms main thread, +10 to 11% frame** | **OPEN**: not checked whether it was still blending in, which costs extra; to be measured again on KIT |
-| Vehicles fc837f1c5 against KIT on High, six visits a side (12-31): -0.3% frame, -1.3% main | **void**, never sent as a result: the KIT session had no interiors at all, the other had them; to be run again |
+| Vehicles fc837f1c5 against KIT on High, first run (12-31): -0.3% frame, -1.3% main | **void**: the KIT session had no interiors at all. Run again with rooms on both sides, see below |
+| KIT on High, main thread +1.0% (12-30) | replaced by **+4.4%** (1.8 to 6.7), with the same rooms on both sides |
 | **Every comparison of game builds up to 12-30**, High and Low, on this page and in the raw readings | **UNCONFIRMED** on one point: nobody checked that the rooms had loaded in each session. Rooms ready before the street sim were lost for the whole session, in about 2 starts of 7 by sim's count with the title skipped, as this timer does. If that rate held here, about half the comparisons had a side without rooms. Worked out, not counted. Sim's fix is fd8cf0e7c; from 12-31 the timer checks it and both sides carry the fix |
 | Own engine's lamps, main thread about +5 ms | **OPEN**: repeats differ too much; needs both states in one page |
+
+## High with the same rooms on both sides (12-31)
+Every side carries sim's fix for lost rooms (fd8cf0e7c), added on the test machine. `look=hdr&gi=1`, clear, day and night, standing, one start a side.
+Software rendering: compare, never read as a frame rate. Ranges are 95%.
+
+| pair | place | visits a side | frame | main thread | cars | people | rooms |
+|---|---|---|---|---|---|---|---|
+| vehicles fc837f1c5 / KIT ec4861d42 | both | 6 | **-3.5%** (-6.8 to -1.0) | **-0.6%** (-2.2 to 1.3) | 34, 36 | 231, 236 | same |
+| | W 23rd | 3 day + 3 night | -1.5% (-5.8 to 2.6) | +1.7% (-1.0 to 4.3) | 34, 33 | 250, 244 | same |
+| | Fifth | 3 + 3 | -6.0% (-9.3 to -2.2) | -2.1% (-4.4 to 0.4) | 35, 36 | 225, 230 | same |
+| KIT / c96fa64fc | both | 6 | **-3.5%** (-5.0 to -1.9) | **+4.4%** (1.8 to 6.7) | 21, 20 | 126, 123 | same |
+| | W 23rd | 3 + 3 | -4.5% (-6.4 to -0.7) | +2.7% (0.5 to 4.9) | 19, 21 | 171, 170 | same |
+| | Times Square | 3 + 3 | -2.5% (-4.9 to -0.4) | **+6.7%** (3.5 to 11.6) | 22, 20 | 76, 82 | same |
+| KIT / c96fa64fc | Sixth, W 30th | 8 | -11.7% (-16.4 to -8.5) | +9.0% (7.0 to 11.8) | 23, 24 | 184, 180 | **4 against 0** |
+
+| frame, ms | typical | 99th percentile | longest | main typical | main p99 | main longest |
+|---|---|---|---|---|---|---|
+| KIT, beside vehicles | 2156 | 3548 | 3548 | 27.8 | 77 | 96 |
+| vehicles | 2040 | 3291 | 3291 | 28.2 | 81 | 114 |
+| c96fa64fc | 1710 | 3148 | 3148 | 26.7 | 92 | 118 |
+| KIT, beside c96fa64fc | 1949 | 3171 | 3171 | 27.1 | 91 | 269 |
+
+The frame rows have 48 frames a side, so the 99th percentile there is the longest one.
+Vehicles pass. KIT is over the 2% for the main thread; the cause is open. A few blocks had shaders still linking; without them the frame figures are -4.0% and -3.5%.
+**Sixth is not a like-for-like pair.** KIT closed the doors of b3499's four shops there in 6bd05904b ("120 closed where a house of 1974 stands in front or no room is behind"), so no rooms load.
+Its frame figure includes four rooms fewer to draw; its main thread is dearer although there is less to do.
+Not measured: against 9.4, equal streets (`sim=0`), Low, rain.
 
 ## Own engine, step 1: street lamps with shadows (12-30), 6e3f6b37c, ?lamps=old against ?lamps=new
 WebGPU on own engine's faster software card, High, look we ship, 22:30, clear, **480x270**, standing at Fifth and W 23rd (-14.6, -24.6, yaw 82). One page at a time (8 GB each), each from a fresh start, 8 pictures and 80 main-thread frames a run, scene complete in every run (rooms behind windows not checked).
