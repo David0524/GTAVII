@@ -938,7 +938,7 @@
         {
           "who": "char.ray_bauer",
           "spot": "in the arcade doorway",
-          "pose": "lean",
+          "pose": "stand",
           "faces": "player"
         }
       ],
