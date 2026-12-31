@@ -103,7 +103,10 @@ export interface SlotOut { id: string; role: string; x: number; y: number; z: nu
   booth?: boolean;
   /** sit: the seat top above the root (the root, x/y/z, is the FLOOR at the seat: the characters' seated clips put the hips
    *  0.4-0.7 m above it, 6-14 cm back toward a seat back 0.25 m behind; lie: the root is the mattress top) */
-  seat?: number }
+  seat?: number;
+  /** sit, measured on the finished room (kit/seats.ts), all in the interior's own frame: the seat's real top, the floor under it, and the
+   *  top of the counter, bar or table before the sitter (none within reach: absent). The hips go on `top`, whatever y and seat say */
+  sitting?: { top: number; floor: number; table?: number } }
 export type SlotOpts = Omit<SlotOut, 'id' | 'role' | 'x' | 'y' | 'z' | 'yaw'>;
 /** Gameplay/economy/time hooks. register/safe = robbery; burglary = apartment/office loot; stash = hidden storage;
  *  bed/wait = sleep or pass time; tv = playback surface; service = barber/tailor service point; deposit_box = bank. */

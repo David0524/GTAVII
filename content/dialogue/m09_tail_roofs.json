@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m09_tail_roofs",
+  "context": "M9 o6, about half way. People sit up on the roofs of Eighth Avenue, waiting for fireworks. It plays while she follows. Delphine's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Everybody's up on the tar tonight. Folding chairs, cold beer, waiting on the sky."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Best seats in New York, and nobody's selling them."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+Story run: missions 8 to 8, seed 1974. Jumps, clock changes and rigged fights are the bot's; see the script's header.
+
+| t (s) | step | result | notes | errors | MB |
+|---|---|---|---|---|---|
+| 342 | New Game to play | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} | Failed to load resource: the server responded with a status of 404 (Not Found); warn [characters] character:char.teddy_arce:74: staged build still running after 6000 ms (sliced, 25 stages so far); warn [characters] character:npc.beat_cop:2654447236: staged build still running after 6000 ms (sliced, 33 stages so far) | 7026 |
+| 366 | M8 play as delphine_moore | PASS | as the lead picker does |  | 7151 |
+| 425 | M8 back_stairs begins | PASS | CLOCK set by the bot, 1974-06-21 20:16 to 1974-07-02 21:05; JUMPED to -881/-1227 (BOT_NEAR); waypoint on the map; to its start: WALKED 79 m in 22 game s; available, act 1, 1974-07-02; NOT played before it, closed with their pay, things and flags: 5,1,3,2,4,6,7 |  | 7829 |
+| 635 | M8.o0 dialogue: Talk to Tina outside the Arden | PASS | the scene waited; walked up from 37 m; char.tina_mercado 2 m;  [21 game s] |  | 7791 |
+| 687 | M8.o1 goto: Find Brannock's car, Eighth & 38th | PASS | to 8th Ave & W 38th St: WALKED 83 m in 20 game s; HUD "Photograph the handoff" [21 game s] |  | 7739 |
+| 745 | M8.o2 photo: Photograph the handoff | PASS | WALKED 22 m in 6 game s; walked round to it, 3 m; in the picture: [["char.jimmy_brannock","x 751 y 370, 13 m"],["char.lonnie_gage","x 682 y 369, 13 m"]]; char.jimmy_brannock with char.lonnie_gage: photographed with E [12 game s]; HIT by taxi at 2.4 m/s, its own 0, at -878.6,-1227.1, he -877.3,-1228.5, stops held 0; HIT by taxi at 0 m/s, its own 0, at -878.3,-1227.1, he -875.3,-1226.5, stops held 0; HIT by taxi at 0 m/s, its own 0, at -878.3,-1227.1, he -875.3,-1226.5, stops held 0 |  | 7720 |
+| 945 | M8.o3 dialogue: Talk your way past Brannock | PASS | the scene waited; walked up from 17 m; char.jimmy_brannock 2.5 m, char.lonnie_gage 3 m;  [14 game s]; HIT by taxi at 0 m/s, its own 0, at -878.3,-1227.1, he -875.3,-1226.5, stops held 0; HIT by wagon at 3.4 m/s, its own 0, at -861.4,-1224.2, he -864.6,-1224, stops held 0 |  | 7953 |
+| 988 | M8.o3a dialogue: Face Lonnie, Eighth & 38th | PASS | char.lonnie_gage 2.5 m;  [2 game s] |  | 7755 |
+| 1018 | M8.o3b combat: Fight past Lonnie, Eighth & 38th | PASS | 1 of them, melee; FOUGHT with fists: 4 blows in 3 game s, health 71;  [4 game s] |  | 7841 |
+| 1033 | M8 back_stairs ends | FAIL | FAILED; the clock was set by the bot at its start; 0 of 13 lines with somebody in the wrong place; before anyone has looked at the pictures; {"status":"stopped after o3b (BOT_TO)"} |  | 7851 |

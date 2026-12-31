@@ -28,6 +28,8 @@ export interface PieceSpec {
   hem: number;
   /** Covering opaque garment that hides the body skin underneath. */
   hides: boolean;
+  /** a long sleeve: where it ends along the arm (1 elbow, 2 wrist) */
+  cuff?: number;
   /** Per-vertex extra dirt (hem dust) 0..1. */
   dust?: (k: number) => number;
   sweat?: (k: number) => number;
@@ -102,6 +104,9 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   const legHem = (s: number): Field => (k) => (isLeg(k) ? (s - F.legS[k]) * LEG_M : isArm(k) || isHead(k) ? -1 : 1);
   const above = (yy: number): Field => (k) => Y(k) - yy;
   const below = (yy: number): Field => (k) => yy - Y(k);
+  /** A top that ends at `hem` above the legs' fork is cut level there: where the body's parts change from trunk to thigh runs up over the hips, a
+   *  staircase of large triangles on the simplified bodies, and every shirt worn out had a torn hem on Low. ?oldhem */
+  const overLegs = (f: Field, hem: number): Field => (!OLD_HEM && hem > y.crotch + 0.02 ? (k) => (isLeg(k) ? 1 : f(k)) : f);
   const noLegs: Field = (k) => (isLeg(k) ? Math.min(-0.001, (y.crotch + 0.02 - Y(k))) : 1);
   /** Neckline: depth at the front (m), back height above the neck joint. */
   const neckline = (front: number, back = 0.0, width = 1.6): Field => (k) => {
@@ -230,21 +235,24 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   // where the bottoms start (low-rise 1970s jeans sit well under the waist): an untucked top must reach past it, or a
   // band of bare belly showed between the hem and the waistband
   const bottomTop = y.waist + outfit.bottom.rise + (outfit.dress ? 0.01 : 0);
-  const topHem = outfit.dress ? y.waist - 0.02 : t.tucked ? y.waist - 0.07 : Math.min(Math.max(y.crotch + 0.05, y.hip - 0.07), bottomTop - 0.05);
+  // (a tucked shirt on the simplified bodies ends just inside the waistband: its tail, 6 cm down, stood out through belt and trousers between their few corners: Teddy's back on Low)
+  const topHem = outfit.dress ? y.waist - 0.02 : t.tucked ? (ctx.lod >= 2 ? Math.max(y.waist - 0.07, bottomTop - 0.002) : y.waist - 0.07) : Math.min(Math.max(y.crotch + 0.05, y.hip - 0.07), bottomTop - 0.05);
   const neckFront = t.collar === 'v' ? 0.16 : t.collar === 'scoop' ? 0.09 : t.collar === 'crew' || t.collar === 'mock' ? 0.035 : t.collar === 'polo' ? 0.05 + t.open * 0.03 : 0.04 + t.open * 0.035;
   const neckBack = t.collar === 'mock' ? 0.05 : t.collar === 'spread' || t.collar === 'polo' ? 0.025 : 0.0;
   const topOff = 0.005 + t.fit * 0.7;
+  // a long sleeve on the simplified bodies stands off the wrist: the arm's few long triangles run on up under the cuff, and came through it in spikes
+  const cuffRoom = (k: number) => (ctx.lod >= 2 && !OLD_HEM && isArm(k) ? 0.011 * smooth(1.25, 1.9, F.armS[k]) : 0);
   pieces.push({
-    surface: 'helper-tights', fabric: t.fabric, hem: 0.004, hides: true, slot: 1, basePos: drape, baseNormal: drapeN,
+    surface: 'helper-tights', fabric: t.fabric, hem: 0.004, hides: true, slot: 1, cuff: t.sleeve > 1.6 ? Math.min(2, t.sleeve) : 0, basePos: drape, baseNormal: drapeN,
     // under a long-sleeved jacket or coat only the shirt's cuff is kept (none if the shirt sleeve is
     // shorter): the sleeve poked through the coat sleeve's inner elbow as light patches by the hips
-    fields: [neckline(neckFront, neckBack), sleeve(t.sleeve), above(topHem), noLegs,
+    fields: [neckline(neckFront, neckBack), overLegs(sleeve(t.sleeve), topHem), above(topHem), overLegs(noLegs, topHem),
       ...(outfit.outer && outfit.outer.sleeve > 1.5 ? [(k: number) => (isArm(k) ? F.armS[k] - (Math.min(outfit.outer!.sleeve, 1.94) - 0.04) : 1)] : []),
       // and none of its back (the jacket covers it all; only the front opening, the collar trim and the cuffs show): its cut
       // armholes, relaxed into chords over the concave back of the armpit, flew out through the jacket as pale shards
       ...(outfit.outer && outfit.outer.sleeve > 1.5 && outfit.outer.kind !== 'vest' && !SHIRT_BACK ? [(k: number) => (isArm(k) ? 1 : 1.3 - Math.abs(F.az[k]))] : [])],
     offset: (k) => {
-      const o = topOff + (isArm(k) ? t.fit * 0.6 + smooth(0, 1.0, F.armS[k]) * 0.004 : t.fit * (0.5 + 0.5 * smooth(y.waist, y.chest, Y(k))));
+      const o = topOff + (isArm(k) ? t.fit * 0.6 + smooth(0, 1.0, F.armS[k]) * 0.004 + (t.sleeve > 1.6 ? cuffRoom(k) : 0) : t.fit * (0.5 + 0.5 * smooth(y.waist, y.chest, Y(k))));
       if (outfit.dress || isArm(k)) return o;
       const bOff = 0.006 + outfit.bottom.fit + (Y(k) < y.hip ? 0.004 : 0); // the bottoms' offset at this height
       // untucked over the bottoms: clear of the waistband
@@ -332,12 +340,12 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   // an untucked top hides the belt (drawn, it poked through the shirt's front as dark or beige wedges on the crowd)
   if (b.belt && !outfit.dress && (t.tucked || topHem > waistTop - 0.036)) {
     const bt = waistTop - 0.004, bb = waistTop - 0.036;
-    pieces.push({ surface: 'helper-tights', fabric: b.belt, kind: KIND.leather, slot: 5, hem: 0.003, hides: false, fields: [below(bt), above(bb), noArms, noLegs], offset: () => 0.006 + b.fit + 0.004 });
+    pieces.push({ surface: 'helper-tights', fabric: b.belt, kind: KIND.leather, slot: 5, hem: 0.003, hides: false, fields: [below(bt), above(bb), noArms, noLegs], offset: () => 0.006 + b.fit + (ctx.lod >= 2 ? 0.011 : 0.004) });
   }
 
   // ---- outer layer -------------------------------------------------------------------------------
   const o = outfit.outer;
-  if (o) addOuter(ctx, o, pieces, trims, { sleeve, noLegs, above, below, neckline, sweatMask, isArm, topOff: topOff + t.fit * 0.75 + 0.003, drape, drapeN });
+  if (o) addOuter(ctx, o, pieces, trims, { sleeve, noLegs, overLegs, cuffRoom, above, below, neckline, sweatMask, isArm, topOff: topOff + t.fit * 0.75 + 0.003, drape, drapeN });
 
   // ---- tie ---------------------------------------------------------------------------------------
   if (outfit.tie && !(o && o.open < 0.5 && o.lapel === 0)) trims.push((mb) => (mb.slot = 5, tie(ctx, mb, outfit.tie!, topOff + t.fit + 0.004)));
@@ -347,7 +355,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
 }
 
 function addOuter(ctx: GarmentCtx, o: OuterDesc, pieces: PieceSpec[], trims: ((mb: MeshBuilder) => void)[], h: {
-  sleeve: (s: number) => Field; noLegs: Field; above: (y: number) => Field; below: (y: number) => Field; neckline: (f: number, b?: number, w?: number) => Field; sweatMask: (k: number) => number; isArm: (k: number) => boolean; topOff: number; drape?: Map<number, [number, number, number]>; drapeN?: Map<number, [number, number, number]>;
+  sleeve: (s: number) => Field; noLegs: Field; overLegs: (f: Field, hem: number) => Field; cuffRoom: Field; above: (y: number) => Field; below: (y: number) => Field; neckline: (f: number, b?: number, w?: number) => Field; sweatMask: (k: number) => number; isArm: (k: number) => boolean; topOff: number; drape?: Map<number, [number, number, number]>; drapeN?: Map<number, [number, number, number]>;
 }) {
   const { F, shape } = ctx;
   const P = shape.pos, y = F.y;
@@ -374,9 +382,9 @@ function addOuter(ctx: GarmentCtx, o: OuterDesc, pieces: PieceSpec[], trims: ((m
   const sleeveS = Math.min(o.sleeve, 1.94);
   const jacketBottom = Math.max(y.crotch + 0.04, Math.min(hemY, y.waist - 0.04));
   pieces.push({
-    surface: 'helper-tights', fabric: o.fabric, hem: thick, hides: true, slot: 3, basePos: h.drape, baseNormal: h.drapeN, kind: o.kind === 'leather' ? KIND.leather : KIND.cloth,
-    fields: [h.neckline(0.02, 0.035), h.sleeve(sleeveS), h.above(jacketBottom), h.noLegs, front],
-    offset: (k) => off + (h.isArm(k) ? -0.001 + 0.003 * Math.min(1, F.armS[k]) : 0.004 * smooth(y.waist, y.chest, Y(k)) + 0.006 * (1 - smooth(y.waist - 0.1, y.waist + 0.05, Y(k)))),
+    surface: 'helper-tights', fabric: o.fabric, hem: thick, hides: true, slot: 3, cuff: sleeveS > 1.6 ? sleeveS : 0, basePos: h.drape, baseNormal: h.drapeN, kind: o.kind === 'leather' ? KIND.leather : KIND.cloth,
+    fields: [h.neckline(0.02, 0.035), h.overLegs(h.sleeve(sleeveS), jacketBottom), h.above(jacketBottom), h.overLegs(h.noLegs, jacketBottom), front],
+    offset: (k) => off + (h.isArm(k) ? -0.001 + 0.003 * Math.min(1, F.armS[k]) + (sleeveS > 1.6 ? h.cuffRoom(k) + (h.cuffRoom(k) > 0 ? 0.002 : 0) : 0) : 0.004 * smooth(y.waist, y.chest, Y(k)) + 0.006 * (1 - smooth(y.waist - 0.1, y.waist + 0.05, Y(k)))),
     sweat: (k) => h.sweatMask(k) * 0.5,
   });
   // tails / coat skirt from the skirt helper, overlapping the torso piece at the waist: only for real
@@ -413,6 +421,7 @@ function addOuter(ctx: GarmentCtx, o: OuterDesc, pieces: PieceSpec[], trims: ((m
 }
 
 /** Lower trouser legs as straight tubes continuing the shin (positions for leg vertices below mid-calf). */
+const OLD_HEM = typeof location !== 'undefined' && location.search.includes('oldhem');
 const OLD_CUT = typeof location !== 'undefined' && location.search.includes('oldcut');
 const Y0 = (ctx: GarmentCtx, j: string) => ctx.shape.joints[JI[j] * 3 + 1];
 /** hemR: the tube's radius at the hem (m; 0: as wide as at the knee), never tighter than the ankle */
@@ -524,7 +533,7 @@ export function torsoRadius(ctx: GarmentCtx, neckOnly = false, src?: Map<number,
   };
   return { at, center: [cx, cz] as [number, number] };
 }
-const torsoSkin = (ctx: GarmentCtx, yy: number, outJ: number[], outW: number[]) => {
+export const torsoSkin = (ctx: GarmentCtx, yy: number, outJ: number[], outW: number[]) => {
   const J = ctx.shape.joints;
   const levels: [number, number][] = [[JI.pelvis, J[JI.pelvis * 3 + 1]], [JI.spine_01, J[JI.spine_01 * 3 + 1]], [JI.spine_02, J[JI.spine_02 * 3 + 1]], [JI.spine_03, J[JI.spine_03 * 3 + 1]], [JI.neck_01, J[JI.neck_01 * 3 + 1]]];
   let i = 0; while (i < levels.length - 2 && yy > levels[i + 1][1]) i++;
@@ -929,7 +938,8 @@ export function emitPiece(ctx: GarmentCtx, mb: MeshBuilder, p: PieceSpec) {
     for (const v of nb.keys()) { const iv = inner.get(v); orig.set(v, [mb.posAt(map[v]), iv === undefined ? null : mb.posAt(iv)]); }
     // Taubin (shrink/inflate alternating): 6 plain passes left visible zigzag on sleeve hems, and more
     // plain passes would shrink the openings
-    for (let it = 0; it < 16; it++) {
+    // (not on the simplified bodies: a cuff there is six or eight points, and smoothing pulled it into a torn edge, up to 3 cm; the cut itself is level)
+    for (let it = 0; it < (ctx.lod >= 2 && !OLD_HEM ? 0 : 16); it++) {
       const moves: [number, number[]][] = [];
       const f = it % 2 === 0 ? 0.5 : -0.53;
       for (const [v, ns] of nb) {
@@ -941,9 +951,19 @@ export function emitPiece(ctx: GarmentCtx, mb: MeshBuilder, p: PieceSpec) {
         for (const vi of [map[v], inner.get(v)]) { if (vi === undefined) continue; const q = mb.posAt(vi); mb.setPos(vi, [q[0] + d[0], q[1] + d[1], q[2] + d[2]]); }
       }
     }
+    // a long sleeve's cuff there goes onto a ring round the wrist: the body's few triangles run from the elbow straight to the thumb, and the opening cut
+    // from them folded into a slit
+    if (ctx.lod >= 2 && !OLD_HEM && p.cuff) for (const s of ['l', 'r']) {
+      const e = jp(`lowerarm_${s}`), h = jp(`hand_${s}`), D = [0, 1, 2].map((c) => h[c] - e[c]), l2 = D[0] ** 2 + D[1] ** 2 + D[2] ** 2, to = p.cuff - 1.03;
+      for (const v of nb.keys()) {
+        const q = mb.posAt(map[v]), d = [0, 1, 2].map((c) => q[c] - e[c]), at = (d[0] * D[0] + d[1] * D[1] + d[2] * D[2]) / l2; if (at < 0.6 || at > 1.4) continue;
+        const r = [0, 1, 2].map((c) => d[c] - D[c] * at), l = Math.hypot(r[0], r[1], r[2]); if (l > 0.09 || l < 1e-4) continue;
+        for (const [vi, R] of [[map[v], 0.033 + (p.slot === 3 ? 0.004 : 0)], [inner.get(v), 0.029]] as [number | undefined, number][]) if (vi !== undefined) mb.setPos(vi, [0, 1, 2].map((c) => e[c] + D[c] * to + (r[c] / l) * R) as [number, number, number]);
+      }
+    }
     // a loop over a concave patch relaxes into chords that leave the surface: the shirt's armhole under a jacket
     // (sleeves cut away) flew out through the jacket's back as pale shards. Cap each loop vertex's total move.
-    if (!LOOP_CAP_OFF) for (const v of nb.keys()) {
+    if (!LOOP_CAP_OFF && !(ctx.lod >= 2 && !OLD_HEM)) for (const v of nb.keys()) {
       const o0 = orig.get(v)!;
       for (const vi of [map[v], inner.get(v)]) {
         if (vi === undefined) continue;

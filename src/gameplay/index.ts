@@ -1236,7 +1236,7 @@ export class Gameplay {
     return !a.alive || a.knockedOut || a.state === 'down' || a.state === 'dead' || a.state === 'surrender' || a.state === 'flee' || !!a.wounded;
   }
   /** The objective's progress: done, failed (reason), and who's still up. Advances waves and the survive clock. */
-  combatObjectiveState(): { squad: string; mode: string; alive: number; out: number; wave: number; waves: number; elapsed: number; remaining: number | null; done: boolean; failed: string | null } | null {
+  combatObjectiveState(): { squad: string; mode: string; gone?: number; alive: number; out: number; wave: number; waves: number; elapsed: number; remaining: number | null; done: boolean; failed: string | null } | null {
     const C = this.combatObj; if (!C) return null;
     const out = C.ids.filter((id) => this.fighterOut(id)).length, alive = C.ids.length - out;
     const elapsed = this.time - C.start;
@@ -1261,7 +1261,8 @@ export class Gameplay {
       }
     }
     const left = C.ids.length - C.ids.filter((id) => this.fighterOut(id)).length;
-    return { squad: C.squad, mode: C.o.mode, alive: left, out: C.ids.length - left, wave: C.wave + 1, waves: C.waves.length, elapsed: +elapsed.toFixed(1),
+    let hp = 0, max = 0; for (const id of C.ids) { const h = this.healthSys.state(id); max += h?.maxHp ?? 1; hp += h && !this.fighterOut(id) ? Math.max(0, h.hp) : 0; }
+    return { squad: C.squad, mode: C.o.mode, /** how much of their strength is gone, 0 to 1 (a line in the middle of a fight) */ gone: max ? +(1 - hp / max).toFixed(3) : 0, alive: left, out: C.ids.length - left, wave: C.wave + 1, waves: C.waves.length, elapsed: +elapsed.toFixed(1),
       remaining: C.o.mode === 'survive' && C.o.durationSec ? Math.max(0, +(C.o.durationSec - elapsed).toFixed(1)) : null, done: C.done, failed: C.failed };
   }
   /** Clear the objective. Fighters still standing (not down, not surrendered) leave the scene. */

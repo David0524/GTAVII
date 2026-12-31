@@ -1,0 +1,24 @@
+{
+  "id": "dlg.m12_monte",
+  "context": "M12 o5, early on. A three-card monte game on a cardboard box folds up as Calloway comes along the sidewalk. The lookout shouts; then Delphine's inner voice. It plays while she walks.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "shouting",
+      "text": "Law! Box up, box up!"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "A whole monte game folded for her, and she never turned her head."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Those men make their living knowing who's who."
+    }
+  ]
+}

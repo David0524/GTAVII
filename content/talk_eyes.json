@@ -2847,6 +2847,18 @@
     "l_end2": "char.delphine_moore"
    }
   },
+  "dlg.m06_walk_back": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
+  "dlg.m06_walk_down": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
   "dlg.m07_carmen": {
    "to": {
     "l1": "char.teddy_arce",
@@ -2878,6 +2890,8 @@
     "l2": "char.pat_kearney",
     "l3": "char.teddy_arce",
     "l4": "char.teddy_arce",
+    "l4a": "char.pat_kearney",
+    "l4b": "char.teddy_arce",
     "l5": "char.teddy_arce"
    }
   },
@@ -2899,6 +2913,18 @@
     "l5": "char.teddy_arce"
    }
   },
+  "dlg.m07_walk_to_ma": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
+  "dlg.m07_walk_to_station": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
   "dlg.m07_yes": {
    "to": {
     "l1": "char.teddy_arce",
@@ -2912,6 +2938,11 @@
     "l_yes": "char.carl_mayhew",
     "l_money": "char.carl_mayhew",
     "l_end": "char.teddy_arce"
+   }
+  },
+  "dlg.m08_lonnie_shirt": {
+   "to": {
+    "l1": "player"
    }
   },
   "dlg.m08_rita": {
@@ -3009,6 +3040,24 @@
     "l_end2": "char.teddy_arce"
    }
   },
+  "dlg.m09_tail_bangs": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
+  "dlg.m09_tail_roofs": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
+  "dlg.m09_tail_shoes": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
   "dlg.m10_baek": {
    "to": {
     "l1": "char.teddy_arce",
@@ -3052,6 +3101,18 @@
     "l_end2": "char.teddy_arce"
    }
   },
+  "dlg.m10_walk_flowers": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
+  "dlg.m10_walk_rail": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
   "dlg.m11_bauer": {
    "to": {
     "l1": "char.delphine_moore",
@@ -3093,6 +3154,11 @@
     "l7": "self"
    }
   },
+  "dlg.m11_walk_home": {
+   "to": {
+    "l1": "self"
+   }
+  },
   "dlg.m12_calloway": {
    "to": {
     "l1": "char.teddy_arce",
@@ -3128,6 +3194,13 @@
    "to": {
     "l1": "self",
     "l2": "self"
+   }
+  },
+  "dlg.m12_monte": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "npc.deuce_crowd",
+    "l3": "npc.deuce_crowd"
    }
   },
   "dlg.m12_note": {
