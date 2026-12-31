@@ -7,6 +7,8 @@ export const LOOK = {
   lead: { teddy: '#ffbe14', delphine: '#ff8d86', nick: '#6fb7e8' } as Record<string, string>,
   /** money is taxi yellow for everybody: the other two get lost against a noon sky */
   money: '#ffbe14',
+  /** the police, with stripes and square stops: never by color alone */
+  police: '#e8331c',
   cream: '#fff1d8', ink: '#14100a',
   /** width of the line in menus */
   width: 44,

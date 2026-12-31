@@ -50,6 +50,10 @@ export class ShopCounter extends Modal {
     };
     const close = document.createElement('button'); close.className = 'u-btn'; close.textContent = 'Leave'; this.root.querySelector('.close')!.appendChild(close);
     const counter = this.root.querySelector('.sh-counter')!;
+    // each thing for sale shows itself on the counter (The Line: its loop lies round the one in focus); left and right walk along them
+    const lay = (b: HTMLElement, id: string, name: string) => { const a = document.createElement('span'); a.className = 'art'; b.prepend(a); hydrateItemArt(this.host, a, id, name); };
+    const step = (it: NavItem): NavItem => { const go = (d: number) => { const i = this.nav.items.indexOf(it) + d; if (this.nav.items[i]?.el.classList.contains('sh-card')) this.nav.focus(i); }; it.dec = () => go(-1); it.inc = () => go(1); return it; };
+    this.root.classList.toggle('few', (this.mode === 'buy' ? s.items.length : inv.items.length) <= 6);
     if (s.buys) {
       const m = this.root.querySelector('.sh-modes')!;
       for (const k of ['buy', 'sell'] as const) { const b = document.createElement('button'); b.className = `sh-mode${this.mode === k ? ' on' : ''}`; b.textContent = k === 'buy' ? `He's selling · ${s.items.length}` : 'Sell to him'; m.appendChild(b); items.push({ el: b, activate: () => { this.mode = k; this.render(); } }); }
@@ -77,10 +81,10 @@ export class ShopCounter extends Modal {
         b.innerHTML = `<span class="nm"><b>${esc(nm)}</b>${it.note ? `<small>${esc(it.note)}</small>` : ''}</span>
           <span class="tags">${carry ? `<i>Carry · ${carry}</i>` : ''}${it.stock ? `<i>${it.stock} left</i>` : ''}${it.illegal ? '<i class="il">Illegal</i>' : ''}</span>
           <span class="price a-num">${money(it.price)}${short ? `<em>Short ${money(it.price - inv.cash)}</em>` : ''}</span>`;
-        counter.appendChild(b);
+        lay(b, it.id, nm); counter.appendChild(b);
         const show = () => preview(nm, it.note, [carry ? `Carried in: ${carry.toLowerCase()}` : '', it.stock ? `${it.stock} left` : '', it.illegal ? '<span class="il">Illegal to carry</span>' : ''].filter(Boolean), money(it.price), it.kind, short ? `You're ${money(it.price - inv.cash)} short` : '', it.id);
         if (!items.some((x) => x.focus)) show();
-        items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'buy', shop: s.id, item: it.id }); this.msg = r.ok ? (fence ? 'Pleasure. You never saw me.' : 'There you go. Anything else?') : (said(r.text) ?? ''); this.render(); } });
+        items.push(step({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'buy', shop: s.id, item: it.id }); this.msg = r.ok ? (fence ? 'Pleasure. You never saw me.' : 'There you go. Anything else?') : (said(r.text) ?? ''); this.render(); } }));
       }
     } else {
       const sellable = inv.items.filter((i) => s.buys?.includes(i.kind));
@@ -89,10 +93,10 @@ export class ShopCounter extends Modal {
         const v = Math.round((it.value ?? 10) * (it.hot ? 0.4 : 0.6));
         const b = document.createElement('button'); b.className = `sh-card${it.hot ? ' illegal' : ''}`;
         b.innerHTML = `<span class="nm"><b>${esc(itemName(it.name, s.name))}</b><small>${it.hot ? 'Hot: he pays less for it.' : 'He looks it over.'}</small></span><span class="tags">${it.hot ? '<i class="il">Hot</i>' : ''}</span><span class="price a-num">${money(v, false)}</span>`;
-        counter.appendChild(b);
+        lay(b, it.id, itemName(it.name, s.name)); counter.appendChild(b);
         const show = () => preview(itemName(it.name, s.name), it.hot ? 'Hot: he pays less for it.' : 'He looks it over.', [], money(v, false), it.kind, '', it.id);
         if (!items.some((x) => x.focus)) show();
-        items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'sell', shop: s.id, item: it.id }); this.msg = said(r.text) ?? ''; this.render(); } });
+        items.push(step({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'sell', shop: s.id, item: it.id }); this.msg = said(r.text) ?? ''; this.render(); } }));
       }
     }
     items.push({ el: close, activate: () => this.hide() });

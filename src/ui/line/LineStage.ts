@@ -23,7 +23,7 @@ export class LineStage {
   readonly canvas = document.createElement('canvas');
   private g = this.canvas.getContext('2d')!;
   private front: string | null = null; private from: Pt[] | null = null; private now: Pt[] | null = null;
-  private go = 1; private shown = 0; private t = 0; private wear = 0; private drawn = '';
+  private since = 0; private go = 1; private shown = 0; private t = 0; private wear = 0; private drawn = '';
   private disc = { x: 0, y: 0, vx: 0, vy: 0, on: false };
   private worn: CanvasPattern | null = null;
   /** design unit in CSS pixels, and the sheet in units */
@@ -47,9 +47,10 @@ export class LineStage {
   private at(e: Element) { const b = e.getBoundingClientRect(); return { x: (b.left + b.width / 2) / this.u, y: (b.top + b.height / 2) / this.u, l: b.left / this.u, seen: b.height > 0 && b.width > 0 }; }
 
   /** the player's arrow over the line on the map */
+  private lastCard = 0; private bars: CanvasPattern | null = null;
   private me: { x: number; y: number; yaw: number } | null = null;
 
-  private pose(front: string): { p: Pt[]; marks: Mark[]; chosen: Mark | null } {
+  private pose(front: string): { p: Pt[]; marks: Mark[]; chosen: Mark | null; bare?: boolean } {
     const { W, H } = this, w = LOOK.width, marks: Mark[] = []; let chosen: Mark | null = null;
     const add = (m: Mark) => { marks.push(m); if (m.big) chosen = m; };
     this.me = null;
@@ -57,6 +58,17 @@ export class LineStage {
       const s = Math.max(W / 1920, H / 1080), cx = 470 * s, cy = 560 * s + (H - 1080 * s) / 2, r = 364 * s, w2 = 40 * s;
       return { p: even([[-w2, cy + r, w2], [cx, cy + r, w2], ...arc(cx, cy, r, 90, -246, w2, 120)]), marks, chosen };
     }
+    if (front === 'shop') { // a stripe in the counter: along the foot of the row, and round the plate he is looking at
+      const cards = [...document.querySelectorAll('.u-shop .sh-card')], c = (cards.find((e) => e.classList.contains('is-focus')) ?? cards[this.lastCard] ?? cards[0]) as HTMLElement | undefined, art = c?.querySelector('.art'); this.lastCard = Math.max(0, cards.indexOf(c!));
+      const w2 = 34; if (!art) return { p: level(H - 330, W, w2), marks, chosen, bare: true };
+      const b = art.getBoundingClientRect(), r = b.width / 2 / this.u + 26, D = this.disc, m = { x: (b.left + b.width / 2) / this.u, y: (b.top + b.height / 2) / this.u, big: true }, x = D.on ? D.x : m.x, y = D.on ? D.y : m.y, foot = y + r, turn = W - 60;
+      return { p: even([[-w2, foot, w2], [x, foot, w2], ...arc(x, y, r, 90, -270, w2, 90), ...(x + r < turn - 130 ? [[turn - 120, foot, w2] as Pt, ...arc(turn - 120, foot - 120, 120, 90, 0, w2, 30), [turn, -w2, w2] as Pt] : [[W + w2, foot, w2] as Pt])]), marks, chosen: m, bare: true };
+    }
+    if (front === 'pass') { const y = H - 150, r = 118, x = W - 470; return { p: even([[-w, y, w], [x, y, w], ...arc(x, y - r, r, 90, -270, w, 120)]), marks: [{ x, y: y - r, big: true }], chosen: { x, y: y - r, big: true } }; }
+    if (front === 'reel') return { p: level(H - 190, W, w), marks, chosen };
+    if (front === 'hospital') { const y = H - 330, x = W * .62; return { p: even([[-26, y, 26], [x, y, 26], [x + 42, y - 100, 26], [x + 96, y + 122, 26], [x + 142, y - 40, 26], [x + 166, y, 26], [W + 26, y, 26]]), marks, chosen }; }
+    if (front === 'custody') { const y = 334; return { p: even([[-w, y, w], [W * .37, y, w]]), marks, chosen }; }
+    if (front === 'fail') { const y = H - 150, g = W * .42; return { p: even([[-w, y, w], [g, y, w], [g + 60, y + 34, w], [W + w, y + 34 + (W - g) * .045, w]]), marks, chosen }; }
     if (front === 'title') {
       const s = Math.max(W / 1920, H / 1080), q = ([x, y]: number[]) => [(x - 960) * s + W / 2, (y - 540) * s + H / 2], x = W - 770, r = ROAD.map(q), a = r[3];
       const p = even([...bezier(r[0], r[1], r[2], r[3], w * s, w * s, 8), ...bezier(a, [a[0] + (x - a[0]) * .62, a[1]], [x, a[1] - 38], [x, a[1] - 210], w * s, w), [x, -w, w]]);
@@ -83,18 +95,18 @@ export class LineStage {
   update(dt: number) {
     this.t += dt; const f = document.documentElement.classList.contains('line') ? this.host.front() : null, calm = this.host.calm();
     if (f !== this.front) {
-      const first = this.front === null || !this.now; this.front = f;
+      const first = this.front === null || !this.now; this.front = f; this.since = this.t;
       if (f) { this.from = first ? null : this.now; this.go = first || calm ? 1 : 0; this.shown = first && !calm ? 0 : 1; this.wear = 0; this.disc.on = false; }
     }
     if (!f) { if (this.drawn !== 'none') { this.g.clearRect(0, 0, this.canvas.width, this.canvas.height); this.drawn = 'none'; this.now = null; } return; }
-    const { p, marks, chosen } = this.pose(f);
+    const { p, marks, chosen, bare } = this.pose(f);
     this.go = calm ? 1 : Math.min(1, this.go + dt / LOOK.travel); this.shown = calm ? 1 : Math.min(1, this.shown + dt / .75);
     this.now = this.from && this.go < 1 ? between(this.from, p, this.go, LOOK.wave, ease) : p;
     const still = this.go >= 1 && this.shown >= 1; this.wear = WORN.has(f) && still ? (calm ? 1 : Math.min(1, this.wear + dt / .35)) : 0;
     // the disc runs along to the chosen stop on a spring
     const D = this.disc; if (chosen) { const c = chosen as Mark; if (!D.on || calm) { D.x = c.x; D.y = c.y; D.vx = D.vy = 0; D.on = true; } else { const [k, r] = LOOK.spring; for (let i = 0; i < 4; i++) { const h = Math.min(dt, .05) / 4; D.vx += ((c.x - D.x) * k - D.vx * r) * h; D.vy += ((c.y - D.y) * k - D.vy * r) * h; D.x += D.vx * h; D.y += D.vy * h; } } }
-    const e = p[N - 1], sig = `${f}|${this.me ? `${this.me.x.toFixed(1)},${this.me.y.toFixed(1)},${this.me.yaw.toFixed(2)},${e[0].toFixed(1)},${e[1].toFixed(1)}` : ''}|${this.go}|${this.shown}|${this.wear}|${this.host.lead()}|${D.x.toFixed(1)},${D.y.toFixed(1)}|${marks.map((m) => `${m.x.toFixed(0)},${m.y.toFixed(0)}${m.big ? '*' : ''}`).join()}`;
-    if (sig === this.drawn) return; this.drawn = sig; this.draw(marks, !!chosen, still);
+    const e = p[N - 1], sig = `${f}|${f === 'fail' ? Math.min(1.2, this.t - this.since).toFixed(2) : ''}|${this.me ? `${this.me.x.toFixed(1)},${this.me.y.toFixed(1)},${this.me.yaw.toFixed(2)},${e[0].toFixed(1)},${e[1].toFixed(1)}` : ''}|${this.go}|${this.shown}|${this.wear}|${this.host.lead()}|${D.x.toFixed(1)},${D.y.toFixed(1)}|${marks.map((m) => `${m.x.toFixed(0)},${m.y.toFixed(0)}${m.big ? '*' : ''}`).join()}`;
+    if (sig === this.drawn) return; this.drawn = sig; this.draw(marks, !!chosen && !bare, still);
   }
 
   private draw(marks: Mark[], chosen: boolean, still: boolean) {
@@ -104,6 +116,13 @@ export class LineStage {
     for (let i = 0; i < n; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / d, y = (b[0] - a[0]) / d, h = P[i][2] / 2; L.push([P[i][0] + x * h, P[i][1] + y * h]); R.push([P[i][0] - x * h, P[i][1] - y * h]); }
     g.fillStyle = leadColor(this.host.lead()); g.beginPath(); L.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); for (let i = n - 1; i >= 0; i--) g.lineTo(R[i][0], R[i][1]); g.closePath(); g.fill();
     if (this.wear > 0 && this.worn) { g.globalCompositeOperation = 'destination-out'; g.globalAlpha = this.wear; g.fillStyle = this.worn; g.fillRect(0, 0, this.W, this.H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    if (this.front === 'custody' && this.shown >= 1) { // his line runs into theirs: the sawhorse, stripes and square stops
+      const x = this.W * .37 + 12, y = 334; if (!this.bars) { const c = document.createElement('canvas'); c.width = c.height = 56; const q = c.getContext('2d')!; q.fillStyle = LOOK.cream; q.fillRect(0, 0, 56, 56); q.fillStyle = LOOK.police; for (const o of [-56, 0, 56]) { q.beginPath(); q.moveTo(o + 56, 0); q.lineTo(o + 86, 0); q.lineTo(o + 30, 56); q.lineTo(o, 56); q.fill(); } this.bars = g.createPattern(c, 'repeat'); }
+      g.fillStyle = LOOK.ink; g.fillRect(x + 40, y - 26, this.W, 52); g.fillStyle = this.bars!; g.fillRect(x + 40, y - 21, this.W, 42); g.fillStyle = LOOK.ink; g.fillRect(x - 5, y - 53, 106, 106); g.fillStyle = LOOK.cream; g.fillRect(x, y - 48, 96, 96); g.fillStyle = LOOK.ink; g.fillRect(x + 26, y - 22, 44, 44);
+    }
+    if (this.front === 'fail') { // cut: a clean slanted gap, opened once the line is there
+      const x = this.W * .42, o = 78 * ease(clamp(this.t - this.since - .7, 0, .25) * 4); if (o > 0) { g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(x + 30 - o + 60, 0); g.lineTo(x + 30 + o + 60, 0); g.lineTo(x + 30 + o - 60, this.H * 2); g.lineTo(x + 30 - o - 60, this.H * 2); g.fill(); g.globalCompositeOperation = 'source-over'; }
+    }
     if (!still && this.go < .55) return;
     const o = this.go < 1 ? clamp((this.go - .55) / .45) : 1, dot = (x: number, y: number, r: number, c: string) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, Math.max(0, r), 0, 7); g.fill(); };
     if (this.shown < 1) return;

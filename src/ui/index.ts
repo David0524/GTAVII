@@ -352,7 +352,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   })();
   // The Line: one line over whatever screen is in front, in every state (update leaves early in some of them)
   const line = new LineStage({
-    front: () => (hub.open ? `hub:${hub.active}` : root.state === 'title' && title?.open && title.up ? 'title' : Modal.current === dial ? 'phone' : null),
+    front: () => (hub.open ? `hub:${hub.active}` : root.state === 'title' && title?.open && title.up ? 'title' : Modal.current === dial ? 'phone' : Modal.current === shop ? 'shop' : Modal.current === custody ? 'custody' : Modal.current === reel ? (reel.root.classList.contains('hospital') ? 'hospital' : 'reel') : hud.cardUp && !Modal.current ? document.querySelector('.u-mcard.on')?.classList.contains('fail') ? 'fail' : document.querySelector('.u-mcard.on') ? 'pass' : null : null),
     way: () => (mapScreen.map as { way?: () => ReturnType<NonNullable<ConstructorParameters<typeof LineStage>[0]['way']>> }).way?.() ?? null,
     takesWay: (yes, along) => {
       const m = mapScreen.map as { lineHasRoute?: boolean; lineBoxes?: number[][] }, boxes = along.map(([x, y, w]) => [x - w, y - w, x + w, y + w]), key = (b?: number[][]) => (b ?? []).map((q) => q.map(Math.round)).join();

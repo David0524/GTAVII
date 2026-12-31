@@ -260,11 +260,11 @@ export class AerialMap extends FoldingMap {
     };
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     for (const [n, sx, sy] of lmDrawn) point(n, sx, sy, `700 ${12 * k}px ${F_COND}`, CREAM, lmSize);
-    for (const mi of this.missions) { const [sx, sy] = this.toScreen(mi.x, mi.z); if (sx > -20 && sy > -20 && sx < W + 20 && sy < H + 20) point(mi.title, sx, sy, `400 ${19 * k}px ${F_LINE}`, TAXI, 24 * k); } // where the story goes on, by the job's name
+    for (const mi of this.missions) { const [sx, sy] = this.toScreen(mi.x, mi.z); if (sx > -20 && sy > -20 && sx < W + 20 && sy < H + 20) point(mi.title, sx, sy, `900 ${19 * k}px ${F_LINE}`, TAXI, 24 * k); } // where the story goes on, by the job's name
     if (this.region && this.zoom < 0.3) this.regionLabels(Lp, W, H);
     g.save(); (g as unknown as { letterSpacing: string }).letterSpacing = '0.28em';
     for (const [t, x, z] of regional ? [] : DISTRICTS) {
-      const [sx, sy] = this.toScreen(x, z); g.font = `400 ${(this.zoom > 0.5 ? 18 : 15) * k}px ${F_VOICE}`;
+      const [sx, sy] = this.toScreen(x, z); g.font = `900 ${(this.zoom > 0.5 ? 18 : 15) * k}px ${F_VOICE}`;
       const w = g.measureText(t).width + t.length * .28 * (this.zoom > 0.5 ? 18 : 15) * k, b: Box = [sx - w / 2, sy - 14 * k, sx + w / 2, sy + 4 * k]; // + letter-spacing
       if (Lp.free(b)) { Lp.reserve(b); g.textAlign = 'center'; g.fillStyle = 'rgba(242,237,227,.42)'; g.fillText(t, sx, sy); }
     }
