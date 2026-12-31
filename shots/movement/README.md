@@ -46,6 +46,12 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 - Faults seen in it that belong to the clothes: small white slits in the purple jacket's sleeve, bits of the blue shirt through the mustard jacket's shoulder, ragged cuff edges.
 - `Character.eat(place, told)`; drawn without the game by `tools/characters/meal-sheet.ts` and `.py`.
 
+## Weight in the walk, living fingers (31 December)
+
+- `walk_weight.mp4` (8 s, 30 frames a second, High, WebGL2, clear) and `walk_weight_sheet.jpg`: Teddy and two passers-by walk up Fifth Avenue at 1.35 m/s, then his hand from the side. Staged: they were placed and sent along. Movement 154a22b04. All frames were looked at, small; four large.
+- The numbers against measured people: `docs/refs/movement-keyed.md`, section 11.
+- Seen in it, not the movement's: dark stains on Teddy's trousers.
+
 ## A shot in the street (31 December)
 
 - `shot_in_the_street.mp4` (9 s, 30 frames a second, High, WebGL2, clear) and `shot_in_the_street_sheet.jpg`: the game's own passers-by, not staged; one second in, the film script tells the sim that a gun was fired there (`sim.emit gunfire`; nobody is seen shooting). They duck, put up their hands, crouch under a briefcase; some walk off. Movement 4f87d613b with the car doors.

@@ -19,6 +19,9 @@ const people = async () => {
   return (seed: number) => { const c = new Character(body, lib, { seed } as never, { lod: 3 } as never); c.setGround(() => null as never); return c; };
 };
 
+// the same start every time (an animator begins at a random moment): RS=n tries another
+{ let r = (+(process.env.RS ?? 0)) * 7919 + 74; Math.random = () => { r = (r + 0x6d2b79f5) | 0; let t = Math.imul(r ^ (r >>> 15), 1 | r); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
 test('up and down each ladder: limbs on the rungs, no part jumps, and it ends where it should', async () => {
   const make = await people(); const DT = 1 / 60, bad: string[] = [];
   for (const [name, L] of Object.entries(LADDERS)) for (const way of [1, -1]) for (const seed of [1, 3, 5, 18, 24, 52]) {
