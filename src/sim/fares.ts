@@ -7,7 +7,7 @@
  * is the door's cue for vehicles and audio. Someone who runs off isn't picked up.
  */
 import { hyp, projectOnPoly, sampleAt } from './geom';
-import { despawnPed, goFree, reproject, roadway, spawnPedNear } from './peds';
+import { kerbside, despawnPed, goFree, reproject, roadway, spawnPedNear } from './peds';
 const SIDEWALK_Y = 0.15;
 import { goingHome } from './traffic';
 import type { Ped, SimCore, Vehicle } from './state';
@@ -53,7 +53,7 @@ export class Fares {
   }
   private add(f: Fare) { this.list.push(f); this.busy.add(f.v.id); }
   /** off the kerb or not: at the road's own height there, and traffic sees them */
-  private level(v: Vehicle, p: Ped) { const g = this.S.net.g, R = g.roads[g.links[v.link].owner], on = projectOnPoly(R.pts, p.x, p.z).d < R.width / 2 + 0.5 || roadway(this.S, p.x, p.z); /* (the next street too, where two run side by side) */ p.roadLeg = on; p.onRoad = on; p.y = on ? 0 : SIDEWALK_Y; }
+  private level(v: Vehicle, p: Ped) { const g = this.S.net.g, R = g.roads[g.links[v.link].owner], on = projectOnPoly(R.pts, p.x, p.z).d < R.width / 2 + 0.5 || roadway(this.S, p.x, p.z) || (p.then === 'marquee' && hyp(p.tx - v.x, p.tz - v.z) < 3 && hyp(p.x - p.tx, p.z - p.tz) < 1.05 && !kerbside(this.S, p.x, p.z)); /* (the last meter to a cab's door, where the curb stands back from the street's usual width) */ /* (the next street too, where two run side by side) */ p.roadLeg = on; p.onRoad = on; p.y = on ? 0 : SIDEWALK_Y; }
   private act(p: Ped, name: string, yaw: number) { p.state = 'act'; p.actName = name; p.actPrev = 'walk'; p.timer = Infinity; p.v = 0; p.faceYaw = yaw; }
   /** false: done with it */
   private run(f: Fare): boolean {

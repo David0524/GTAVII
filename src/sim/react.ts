@@ -116,6 +116,8 @@ export class Reactions {
   /** Whichever way along their sidewalk leads away from what they run from. */
   away(p: Ped) { p.dir = this.wayOut(p, 1) >= this.wayOut(p, -1) ? 1 : -1; }
   /** At a corner with every way on leading back toward the shot: down where they are, or a look round the corner. */
+  /** how many crouch right here */
+  crouching(x: number, z: number): number { const S = this.S; let n = 0; S.pGrid.query(x, z, 2.5, (i) => { const q = S.peds[i]; if (q && q.alive && q.state === 'act' && q.actName === 'cower' && hyp(q.x - x, q.z - z) < 2.5) n++; }); return n; }
   boxedIn(p: Ped) {
     const S = this.S, d = hyp(p.x - p.fleeX, p.z - p.fleeZ); this.stats.boxedIn++;
     p.srcX = p.fleeX; p.srcZ = p.fleeZ; p.rk = 'shot'; p.rp = 7; this.beat(p, d < 28 ? 'cower' : 'gawk', S.rng.range(6, 20), p.srcX, p.srcZ);

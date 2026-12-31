@@ -77,6 +77,7 @@ export class Marquees {
         const b = wall > 0 ? BAND[1] : BAND[0], k = wall > 0 ? BAND[0] : BAND[1], lat = (atWall ? b : k) + (atWall ? -wall : wall) * step;
         sampleAt(E.pts, net.walkCum[edge], s, tmp);
         const px = tmp[0] - tmp[3] * lat, pz = tmp[1] + tmp[2] * lat; if (inSolid(S, px, pz)) return -1;
+        for (const q of H.spots) if (hyp(q.x - px, q.z - pz) < 0.6) return -1; // (someone smoking in the middle of his own house's line)
         for (const h of out) if (h !== H) for (const q of h.spots) if (hyp(q.x - px, q.z - pz) < (line >= 0 ? 1.6 : 1)) return -1; // (the house next door's)
         H.spots.push({ x: px, z: pz, yaw: atWall === (o > 0) ? Math.PI : 0, act, line, pair, ped: -1, until: 0, free: 0 }); // (yaw pi faces +z: from the north wall to the street)
         return H.spots.length - 1;

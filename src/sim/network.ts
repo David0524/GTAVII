@@ -16,6 +16,8 @@ export class DarkSet extends Set<number> {
 
 const CN = CURB_LAT.length;
 /** (a curb running along the crosswalk: one side of it or the other) */
+/** to the curb between two samples; where it jumps (a corner cut square) one of the two, the nearer curb a little sooner: down in time, never in the road at the sidewalk's height */
+const down = (C: ArrayLike<number>, i: number, t: number) => { const a = C[i], b = C[i + 1]; return Math.abs(b - a) > 0.12 ? (b < a ? (t > 0.25 ? b : a) : t < 0.75 ? a : b) : a + (b - a) * t; };
 const between = (C: ArrayLike<number>, i: number, t: number) => { const a = C[i], b = C[i + 1]; return Math.abs(b - a) > 0.6 ? (t < 0.5 ? a : b) : a + (b - a) * t; };
 
 export class Network {
@@ -102,8 +104,8 @@ export class Network {
   }
   /** Off the curb: on crosswalk e at (s, lat), between where the pavement ends at one side and begins at the other. */
   offCurb(e: number, s: number, lat: number): boolean {
-    const L = this.walkLen[e], far = s > L / 2, d = far ? L - s : s, q = Math.max(0, Math.min(CN - 1.001, (lat - CURB_LAT[0]) / CURB_STEP)), k = Math.floor(q), i = (far ? CN : 0) + k, F = this.walkFrom.get(e);
-    return d > between(this.curbs, e * CN * 2 + i, q - k) - 0.03 || F !== undefined && d < between(F, i, q - k) + 0.02; // (3 cm onto the curbstone's face: never on the road at the sidewalk's height)
+    const L = this.walkLen[e], far = s > L / 2, d = far ? L - s : s, q = Math.max(-1, Math.min(CN, (lat - CURB_LAT[0]) / CURB_STEP)), k = Math.max(0, Math.min(CN - 2, Math.floor(q))), /* (a little past the outermost sample: on along the curb's curve) */ i = (far ? CN : 0) + k, F = this.walkFrom.get(e);
+    return d > down(this.curbs, e * CN * 2 + i, q - k) - 0.03 || F !== undefined && d < between(F, i, q - k) + 0.02; // (3 cm onto the curbstone's face: never on the road at the sidewalk's height)
   }
   /**
    * Closely spaced signals (a lane under 10 m between two signalled junctions: Flatiron, where Broadway and Fifth

@@ -1182,7 +1182,8 @@ function arriveNode(S: SimCore, p: Ped) {
     else { next = chooseNext(S, p, node, p.edge); if (L && L.alive && p.state === 'walk') { L.grpNode = node; L.grpEdge = next; } }
   }
   let N = net.g.walkEdges[next];
-  if (N.kind === WalkKind.Crosswalk && p.state === 'flee' && !(PW[0] = 0, trafficClearForCrosswalk(S, next))) {
+  if (N.kind === WalkKind.Crosswalk && p.state === 'flee' && !(PW[0] = 0, trafficClearForCrosswalk(S, next))
+    && !(p.rk === 'shot' && S.react && S.react.crouching(p.x, p.z) >= 3 && (PW[0] = 3, trafficClearForCrosswalk(S, next, true)))) { // (a few people down behind the corner already: the next ones run over between the cars, before whatever can still stop; a dozen crouched there in one heap)
     // even panicking, people don't run into moving traffic: keep to the sidewalk
     let alt = -1, bd = -Infinity;
     for (const [e] of net.walkAdj[node]) if (net.g.walkEdges[e].kind === WalkKind.Sidewalk) {
