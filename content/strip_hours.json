@@ -224,8 +224,8 @@
       ],
       "from": "23:45",
       "to": "00:30",
-      "where": "a wagon at 8th Ave & W 40th St",
-      "does": "Two nights a week from July 3. The warning runs down the block ahead of it (barks), the women go in by the Arden and Rita's bar, those too slow walk to the wagon, coats on. Empty for half an hour, then it fills again.",
+      "where": "three patrol cars at 8th Ave & W 40th St",
+      "does": "Two nights a week from July 3. The warning runs down the block ahead of it (barks), the women go in by the Arden and Rita's bar, those too slow walk to the cars, coats on. Empty for half an hour, then it fills again.",
       "step": 2
     },
     {
@@ -238,7 +238,7 @@
       ],
       "from": "23:45",
       "to": "00:30",
-      "where": "a wagon at 8th Ave & W 40th St",
+      "where": "three patrol cars at 8th Ave & W 40th St",
       "does": "Only if Delphine gave Wurtz nothing in M27: every night Aug 23 to 30, and a third fewer women.",
       "step": 2
     }

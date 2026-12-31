@@ -244,11 +244,11 @@ S("dlg.m08_spotted", "M8 o3. 8th & W 38th. The flash goes off. Brannock turns.",
   (LON, "alarmed", "That's Del! She's got a camera, Jimmy!"),
   (D, "inner", "Rule three."),
   (BRA, "angry", "Stop right there! Police!"),
-  {"id": "l4b", "speaker": BRA, "emotion": "angry", "text": "Get the wagon! Everybody on this block goes in! Everybody!"})
+  {"id": "l4b", "speaker": BRA, "emotion": "angry", "text": "Get the cars! Everybody on this block goes in! Everybody!"})
 S("dlg.m08_lonnie_shirt", "M8 o3b, between two exchanges of the fight. Lonnie steps back and looks at his shirt.",
   (LON, "alarmed", "That's silk, Del! Silk! Forty dollars! Can't we do this like business people?"))
-S("dlg.m08_roofs", "M8 o4, on the roofs of W 39th. Below, on Eighth, a police wagon and six women walking to it. It plays while she climbs. Delphine's inner voice.",
-  (D, "inner", "The wagon. They're walking them out. Coats on, heads up."),
+S("dlg.m08_roofs", "M8 o4, on the roofs of W 39th. Below, on Eighth, three patrol cars at the curb and six women walking to them. It plays while she climbs. Delphine's inner voice.",
+  (D, "inner", "Three cars. They're walking them out. Coats on, heads up."),
   (D, "inner", "Four, five, six. For one picture. Six."),
   (D, "inner", "Look at her. Still arguing. Good."))
 S("dlg.m08_rita", "M8 o6. Rita's bar. Delphine slides onto a stool, breathing hard. Brannock bursts in a beat later.",
