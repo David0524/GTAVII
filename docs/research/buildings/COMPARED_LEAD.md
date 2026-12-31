@@ -64,6 +64,8 @@ Fits: Altman's, 355-371 Fifth, very well (an earlier note of stripes was a fault
 - December 31, exteriors-fifth-74 e713e53e3: 349, 375, 377, 379 and 384 Fifth, Altman's, the Gorham: right.
 - 1140 to 1146 Broadway (exteriors-madison-sq 5ba1d1efe): fits: pale terracotta, three-storey base, close piers.
 
+- December 31, exteriors-madison-sq 5ba1d1efe: 174 to 184 Fifth and 1145, 1147 Broadway: right. 18, 28-30 and 32-46 W 23rd: right but for 18's second floor and the seven-storey middle of 32-46. Left: 1149 Broadway (broad flat arch over the middle upper floor, square windows on top), 1151 (smooth white tile, no brick joints).
+
 ## Not decided
 
 - **Soot on red brick.** The photograph dated 1974 shows the brick round the corner nearly black, but black and white film darkens red. No color picture of a red brick corner nearby of 1970 to 1976 was found that may be fetched. 186 Fifth was cleaned and repointed only in 2007. Do not darken a whole wall because of this.
