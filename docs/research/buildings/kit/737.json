@@ -454,7 +454,7 @@
   "record": "737",
   "address": "405 West 39th Street",
   "covers": null,
-  "kind": "house",
+  "kind": "open ground",
   "storeys": null,
   "height": null,
   "bays": null,
@@ -493,7 +493,8 @@
    "ground": null
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "gap between houses behind a fence"
  },
  "28": {
   "ids": [
@@ -552,18 +553,18 @@
   "storeys": 5,
   "height": null,
   "bays": 3,
-  "window": "single",
+  "window": "arched",
   "windowSome": [
    "arched"
   ],
   "second": null,
-  "wall": "brick",
+  "wall": "limestone",
   "painted": null,
-  "color": null,
+  "color": "light gray",
   "shade": "light",
   "crown": "bracketed cornice",
   "crownColor": null,
-  "heads": null,
+  "heads": "arch",
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -581,9 +582,9 @@
   "grade": "B",
   "grades": {
    "shape": "B",
-   "window": "B",
-   "wall": "B",
-   "color": null,
+   "window": "C",
+   "wall": "C",
+   "color": "C",
    "crown": "B",
    "ground": null
   },
@@ -600,8 +601,8 @@
   "kind": "own model",
   "storeys": 2,
   "height": 7.4,
-  "bays": null,
-  "window": "paired",
+  "bays": 3,
+  "window": "single",
   "windowSome": [
    "arched"
   ],
@@ -610,7 +611,7 @@
   "painted": null,
   "color": "tan",
   "shade": "middle",
-  "crown": "plain cornice",
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -628,7 +629,7 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
+   "shape": "C",
    "window": "C",
    "wall": "C",
    "color": "C",
@@ -647,16 +648,16 @@
   "storeys": 4,
   "height": 12.8,
   "bays": 3,
-  "window": null,
+  "window": "single",
   "windowSome": [
    "arched"
   ],
   "second": null,
   "wall": "brick",
   "painted": null,
-  "color": "red",
+  "color": "mid gray",
   "shade": "middle",
-  "crown": "plain cornice",
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": "lintel",
   "fireEscape": null,
@@ -675,7 +676,7 @@
   "grade": "C",
   "grades": {
    "shape": "C",
-   "window": null,
+   "window": "C",
    "wall": "C",
    "color": "C",
    "crown": "C",
@@ -778,7 +779,8 @@
    "ground": null
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "school or church house in brick with battlements, corner turrets and wide arched windows"
  },
  "1 and 17": {
   "ids": [],
@@ -829,7 +831,7 @@
   "record": "737",
   "address": "413-421 West 39th Street",
   "covers": null,
-  "kind": "house",
+  "kind": "open ground",
   "storeys": null,
   "height": null,
   "bays": null,
@@ -866,6 +868,7 @@
    "ground": null
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "note": "roadway behind a long pale concrete wall"
  }
 }

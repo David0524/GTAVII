@@ -1,0 +1,87 @@
+{
+ "1": {
+  "kind": "open ground",
+  "note": "gas station with a flat roof on posts"
+ },
+ "25": {
+  "bays": 10,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "single"
+ },
+ "36": {
+  "color": "cream",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.wall": "C",
+  "note": "unbroken window strips between smooth pale bands",
+  "shade": "light",
+  "wall": "limestone",
+  "window": "band"
+ },
+ "68": {
+  "bays": 4,
+  "color": "dark gray",
+  "crown": "bracketed cornice",
+  "fireEscape": true,
+  "grade.color": "D",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "sideWall": "bare brick",
+  "wall": "brick",
+  "window": "single"
+ },
+ "7": {
+  "bays": 7,
+  "color": "brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "paired"
+ },
+ "72": {
+  "bays": 4,
+  "color": "dark gray",
+  "crown": "plain cornice",
+  "fireEscape": true,
+  "grade.color": "D",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "single"
+ },
+ "73": {
+  "bays": 4,
+  "color": "brown",
+  "crown": "bracketed cornice",
+  "fireEscape": true,
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "sideWall": "bare brick",
+  "wall": "brick",
+  "window": "single"
+ }
+}

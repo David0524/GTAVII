@@ -1,0 +1,53 @@
+{
+ "22": {
+  "kind": "open ground",
+  "note": "roadway behind a long pale concrete wall"
+ },
+ "27": {
+  "bays": 3,
+  "color": "light gray",
+  "crown": "bracketed cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "heads": "arch",
+  "shade": "light",
+  "wall": "limestone",
+  "window": "arched"
+ },
+ "30": {
+  "kind": "open ground",
+  "note": "gap between houses behind a fence"
+ },
+ "40": {
+  "bays": 3,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "single"
+ },
+ "41": {
+  "bays": 3,
+  "color": "mid gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "single"
+ },
+ "43": {
+  "note": "school or church house in brick with battlements, corner turrets and wide arched windows"
+ }
+}

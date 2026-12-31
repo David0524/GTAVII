@@ -1,0 +1,73 @@
+{
+ "1": {
+  "bays": 1,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "dark glass front in level bands, white blank end wall",
+  "shade": "light",
+  "wall": "limestone",
+  "window": "band"
+ },
+ "25": {
+  "airConditioners": true,
+  "bays": 12,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "shallow bowed window groups",
+  "shade": "light",
+  "wall": "brick",
+  "window": "triple"
+ },
+ "26": {
+  "bays": 3,
+  "color": "red-brown",
+  "crown": "plain cornice",
+  "fireEscape": true,
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "heads": "arch",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "arched"
+ },
+ "29#1": {
+  "bays": 6,
+  "crown": "plain cornice",
+  "fireEscape": true,
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "window": "single"
+ },
+ "32": {
+  "kind": "open ground",
+  "note": "yard under the bus ramps"
+ },
+ "6": {
+  "bays": 2,
+  "color": "blue-gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "white level belts between the floors",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "band"
+ }
+}

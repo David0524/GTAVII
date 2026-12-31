@@ -1,0 +1,97 @@
+{
+ "1": {
+  "kind": "open ground",
+  "note": "sunken tunnel roads behind a stone wall"
+ },
+ "22": {
+  "kind": "open ground",
+  "note": "long pale wall"
+ },
+ "30": {
+  "kind": "open ground"
+ },
+ "31": {
+  "bays": 4,
+  "color": "red-brown",
+  "crown": "bracketed cornice",
+  "fireEscape": true,
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "heads": "lintel",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "single"
+ },
+ "32": {
+  "bays": 4,
+  "color": "red-brown",
+  "crown": "bracketed cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "heads": "lintel",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "single"
+ },
+ "33": {
+  "bays": 3,
+  "color": "tan",
+  "crown": "plain cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "single"
+ },
+ "35": {
+  "bays": 3,
+  "color": "red-brown",
+  "crown": "plain cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "heads": "lintel",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "single"
+ },
+ "36": {
+  "bays": 3,
+  "color": "tan",
+  "crown": "plain cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "single"
+ },
+ "39": {
+  "bays": 3,
+  "color": "dark gray",
+  "crown": "plain parapet",
+  "grade.color": "D",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "heads": "lintel",
+  "shade": "dark",
+  "sideWall": "bare brick",
+  "wall": "brick",
+  "window": "single"
+ }
+}
