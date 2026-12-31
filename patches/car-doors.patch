@@ -381,10 +381,10 @@ index 3981b0398..619d5cc09 100644
    }
  }
 diff --git a/src/main.ts b/src/main.ts
-index c6f2cb4ae..b3f70055e 100644
+index c4ea3c9c5..594cfc835 100644
 --- a/src/main.ts
 +++ b/src/main.ts
-@@ -472,7 +472,14 @@ async function main() {
+@@ -482,7 +482,14 @@ async function main() {
        parked: () => parkedList,
        attachAudio: (v, vclass) => audioGlue?.audio.attachVehicle({ id: v.id, rpm: () => v.rpm, load: () => v.load, speed: () => v.speed, position: () => { const p = v.object.position; return [p.x, p.y, p.z]; }, on: (t, cb) => v.on(t as never, cb) }, vclass),
        // seated (characters 396a88c): setSeat with the hip seat point starts the drive loop and places the root
@@ -399,8 +399,8 @@ index c6f2cb4ae..b3f70055e 100644
 +      hurry: () => !!gp && (gp.g as unknown as { policeSys: { phase(id: string): string }; player?: { id: string } }).policeSys.phase((gp.g as unknown as { player?: { id: string } }).player?.id ?? '') !== 'none',
        wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
      });
-     traffic = vf.createTrafficRenderer(quality.name === 'low' ? 100 : 160);
-@@ -904,6 +911,7 @@ async function main() {
+     if (params.get('carts') !== '0') carts = new VendorCarts(vf.createVendorProps(physics.world, scene), sim as unknown as VendorSim, {
+@@ -917,6 +924,7 @@ async function main() {
        const actorPos = (id: string) => { const a = (x.g as unknown as { actors: Map<string, { pos(): [number, number, number] }> }).actors.get(id)?.pos(); return a ? { x: a[0], z: a[2] } : undefined; };
        x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null; dir?: [number, number, number]; heavy?: boolean }) => {
          const onPlayer = e.target === 'player';
@@ -408,7 +408,7 @@ index c6f2cb4ae..b3f70055e 100644
          if (onPlayer && (e.heavy || e.downed || e.killed || e.damage >= 12)) ladders.knockOff(); // hit on a ladder: the hands come off
          // the lead flinches (characters 7ffa7f5): direction of travel picks front/back and the head snap
          if (onPlayer && (body as unknown as { blockImpact?: unknown }).blockImpact) applyHit(body as never, e as never);
-@@ -1034,6 +1042,7 @@ async function main() {
+@@ -1048,6 +1056,7 @@ async function main() {
        // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
        type Spot = { x: number; z: number; heading?: number; name?: string };
        const respawnAt = (p: Spot, hours: number) => {
@@ -416,7 +416,7 @@ index c6f2cb4ae..b3f70055e 100644
          if (driving?.driving) { if (driving.car) driving.tryExit(true); else driving.getOut(); } // whatever the car is still doing: a polite exit is refused above a walking pace, and he came round in the street still at the wheel
          // a place's point may lie in the roadway (both hospitals: a car hit him as he woke) or past the city's edge (the
          // Gramercy infirmary and station house): stand him on the nearest sidewalk (playtest)
-@@ -1724,10 +1733,10 @@ async function main() {
+@@ -1744,10 +1753,10 @@ async function main() {
            photoReady: () => !!gp?.g.photoReady(), takePhoto: () => { gp?.g.takePhoto(); },
            // the one touch context button: get out / get in the car (the engine's driving path), else gameplay's verb
            doContext: ((d: unknown) => {
@@ -429,7 +429,7 @@ index c6f2cb4ae..b3f70055e 100644
              if (elevPrompt) { useElevOrRest(); return; }
              gameplayDoContext(d);
            }) as typeof base.doContext,
-@@ -2010,6 +2019,8 @@ async function main() {
+@@ -2030,6 +2039,8 @@ async function main() {
      const key = `${a!.def.id}#${a!.idx}`; if (desk.key !== key) { desk.key = key; desk.at = castStage.deskAt(room); }
      return desk.at && Math.hypot(desk.at.x - player.pos.x, desk.at.z - player.pos.z) < 4 ? desk.at : null;
    };
@@ -438,7 +438,7 @@ index c6f2cb4ae..b3f70055e 100644
    const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider);
    /** A scene on a fixed telephone ("Answer the desk phone"): he steps up to it, takes the receiver, and has it at his ear until the scene is over. */
    type Caller = { act?(n: string): void; stopAct?(n: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown };
-@@ -2218,7 +2229,7 @@ async function main() {
+@@ -2239,7 +2250,7 @@ async function main() {
      // 0 warm-late links in play); a provider registered in play waits for the next card
      else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
      else if (warmedArrival && resumeWarm.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') { const ids = new Set(resumeWarm); resumeWarm.clear(); startWarm('resume', ids); }
@@ -447,23 +447,24 @@ index c6f2cb4ae..b3f70055e 100644
      const playing = ui.state === 'play' && !ui.paused;
      if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
      if (ui.state !== lastUiState) loadReport.mark(`ui:${ui.state}`); // phase timeline (oversight: title → card → opening → control)
-@@ -2358,13 +2369,13 @@ async function main() {
-       const inCar = !!driving?.driving;
+@@ -2380,14 +2391,14 @@ async function main() {
        if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
        player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
+       guard.run('vendor carts', () => carts?.sync(player.pos));
 -      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar && !ladders.climbing) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
 +      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar && !driving?.leaving && !ladders.climbing) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
        const wasUp = ladders.climbing;
        if (wasUp && inCar) ladders.off();
        if (ladders.climbing) { const P = ladders.update(frozen ? 0 : wdt, frozen ? 0 : input.move.y, input.isHeld('sprint'), !frozen && input.pressed('jump')); (body as Partial<ArmedBody>).setClimb?.(P); }
        else if (wasUp) (body as Partial<ArmedBody>).setClimb?.(null);
+       guard.run('vendor carts', () => carts?.update(wdt));
        const rp = player.renderPos(physics.alpha);
 -      if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
 +      if (!inCar && !driving?.leaving) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
        guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
        guard.run('player body', () => body.update(wdt));
        // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
-@@ -2434,9 +2445,9 @@ async function main() {
+@@ -2457,9 +2468,9 @@ async function main() {
          if (elevPrompt) carPrompt = null;
        }
        if (playing && !frozen && !elevFrozen && !ladders.climbing) {
