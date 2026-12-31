@@ -157,7 +157,7 @@ for (const g of GRIDS) {
 
 // ---- raw result (not in git), then the shipped file
 const layers = layerNames.map((name, l) => { const v = new Float32Array(np); for (let p = 0; p < np; p++) v[p] = Math.max(pA[p * Z + l * 3], pA[p * Z + l * 3 + 1], pA[p * Z + l * 3 + 2]); v.sort(); return { name, peak: +Math.max(1e-6, v[Math.floor(np * 0.9999)]).toPrecision(5) }; });
-{ const bad = layers.filter((l) => !Number.isFinite(l.peak)); if (bad.length || missOut.length !== Z) throw new Error(`layers without a number: ${bad.map((l) => l.name)}`); }
+{ const wild = layers.find((l) => !l.name.startsWith('shops') && l.name !== 'lamps' && l.peak > 1.2); if (wild) throw new Error(`${wild.name} gives back ${wild.peak} of 1: more than there is`); const bad = layers.filter((l) => !Number.isFinite(l.peak)); if (bad.length || missOut.length !== Z) throw new Error(`layers without a number: ${bad.map((l) => l.name)}`); }
 const header: GiHeader = { magic: GI_MAGIC, block, seed, grids: GRIDS, date: GI_DATE, sunKeys: GI_SUN_KEYS, layers };
 const raw = path.resolve(ROOT, arg('raw', `tools/gi/out/${block}`)); fs.mkdirSync(path.dirname(raw), { recursive: true });
 fs.writeFileSync(`${raw}.json`, JSON.stringify(header)); for (const [n, d] of [['sky', pSky], ['a', pA], ['b', pB], ['c', pC], ['valid', seen], ['ground', ground]] as [string, Float32Array | Uint8Array][]) fs.writeFileSync(`${raw}.${n}`, new Uint8Array(d.buffer, d.byteOffset, d.byteLength));

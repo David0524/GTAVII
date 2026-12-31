@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readChunk } from '../../src/shared/chunkFormat';
 import { buildChunk, type MeshArrays } from '../../src/world/meshBuilder';
+import { Wall } from '../../src/shared/wallKinds';
 import { loadTerrain, heightAt, CURB_HEIGHT } from '../../src/shared/terrain';
 import { loadOpenings, edgeOpenings, unitDoorNear, unitFloorsIn } from '../../src/world/openings';
 import { applyHeroCuts, type HeroCut, type Rect } from '../../src/world/heroCut';
@@ -40,6 +41,9 @@ class Acc {
     this.p.push(q); this.i.push(j); this.nv += pos.length / 3;
   }
   finish(): Soup {
+    // nothing in a street gives back more than fresh white paint; anything over that is a fault in what was read, and it would feed on itself bounce after bounce
+    let most = 0, over = 0; for (let k = 0; k < this.a.length; k += 3) { const m = Math.max(this.a[k], this.a[k + 1], this.a[k + 2]), low = Math.min(this.a[k], this.a[k + 1], this.a[k + 2]); if (!(m <= 0.9001) || low < 0) { over++; most = Math.max(most, m); } }
+    if (over) throw new Error(`${over} triangles reflect more than they get or less than nothing (up to ${most.toFixed(2)}): a color or a packed number is read wrongly`);
     const position = new Float32Array(this.nv * 3), ni = this.i.reduce((s, x) => s + x.length, 0), index = new Uint32Array(ni);
     let o = 0; for (const x of this.p) { position.set(x, o); o += x.length; } o = 0; for (const x of this.i) { index.set(x, o); o += x.length; }
     return { position, index, albedo: new Float32Array(this.a), flags: new Uint8Array(this.f) };
@@ -52,9 +56,10 @@ export const GROUND: Record<number, [number, number, number]> = { 0: [0.1065, 0.
 const COVER: Record<number, number> = { 1: 0.23, 2: 0.44, 3: 0.44, 6: 0.38, 9: 0.19, 10: 0.27 };
 function facadeAlbedo(m: MeshArrays, v: number): [number, number, number] {
   if (m.normal[v * 3 + 1] > 0.6) return [0.112, 0.103, 0.099]; // tar
-  const c = COVER[Math.round(m.facade![v * 4])] ?? 0.23, dirt = (4 - m.facade![v * 4 + 1]) / 4, k = 0.9 * (1 - 0.35 * dirt) * (1 - c);
-  // three tenements in ten are drawn as brownstone, whatever their brick colour (FacadeMaterial `brown`)
-  const seed = Math.floor(m.facade![v * 4 + 3] * 65521 + 0.5), brown = Math.round(m.facade![v * 4]) === 1 && pcg(seed + 911) < 0.3, t = pcg(seed + 77) * 0.35 + 0.8, w = brown ? [0.15 * t, 0.085 * t, 0.06 * t] : [m.color[v * 3], m.color[v * 3 + 1], m.color[v * 3 + 2]];
+  // facade.y: condition 0 to 4 + 8 x wall kind + 128 x floors of a stone base (shared/wallKinds.ts packCondition). Read as the condition alone it made walls reflect up to thirteen times what they got (2026-12-31)
+  const packed = Math.round(m.facade![v * 4 + 1]), kind = (packed >> 3) & 15, c = kind === Wall.Glass ? 0.6 : kind === Wall.Ribbon ? 0.45 : COVER[Math.round(m.facade![v * 4])] ?? 0.23, dirt = (4 - (packed & 7)) / 4, k = 0.9 * (1 - 0.35 * dirt) * (1 - c);
+  // three tenements in ten are drawn as brownstone, whatever their brick colour (FacadeMaterial `brown`), unless research has recorded the wall
+  const seed = Math.floor(m.facade![v * 4 + 3] * 65521 + 0.5), brown = kind === Wall.Brownstone || (kind === 0 && Math.round(m.facade![v * 4]) === 1 && pcg(seed + 911) < 0.3), t = pcg(seed + 77) * 0.35 + 0.8, w = brown ? [0.15 * t, 0.085 * t, 0.06 * t] : [m.color[v * 3], m.color[v * 3 + 1], m.color[v * 3 + 2]];
   return [w[0] * k + 0.12 * c, w[1] * k + 0.12 * c, w[2] * k + 0.12 * c];
 }
 /** three's TSL hash() */
