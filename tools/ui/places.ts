@@ -13,6 +13,7 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { StreetIndex, shortStreet, normaliseStreet, type StreetRec } from '../../src/ui/map/grid';
 import type { Place, PlacesFile, Category } from '../../src/ui/map/places';
+import { decodeIndex } from '../../src/interiors/indexFormat';
 import { readChunk } from '../../src/shared/chunkFormat';
 import { PLAYABLE, edgeDistance } from '../../src/shared/bounds';
 
@@ -79,6 +80,15 @@ if (np) {
     });
   }
 } else warn.push('narrative places.json not found');
+// a place whose room is built is marked before that room's own street door, not where its address falls in the block (Lisle's office: 17 m from it, and once across Fifth)
+{
+  const rooms = decodeIndex(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/interiors/index.json'), 'utf8')), () => undefined).buildings.flatMap((b) => b.units), OUT = 1.9;
+  for (const p of places) {
+    const u = rooms.find((q) => q.id === `interior.${p.id.replace(/^(loc|interior)\./, '')}`); if (!u?.door) continue;
+    const x = u.ox + u.ux * u.door.t - u.nx * OUT, z = u.oz + u.uz * u.door.t - u.nz * OUT, d = Math.hypot(x - p.x, z - p.z); if (d < 4 || d > 60) { if (d > 60) warn.push(`${p.id}: its room's door is ${d.toFixed(0)} m off, at (${x.toFixed(1)}, ${z.toFixed(1)}); left at its address`); continue; }
+    console.log(`door: ${p.id} moved ${d.toFixed(0)} m to (${x.toFixed(1)}, ${z.toFixed(1)})`); p.x = +x.toFixed(1); p.z = +z.toFixed(1);
+  }
+}
 
 // ------------------------------------------------------------ 2. subway entrances from chunks
 const world = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/world.json'), 'utf8'));

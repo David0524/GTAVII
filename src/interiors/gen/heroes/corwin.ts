@@ -264,14 +264,13 @@ export function genCorwin(c: GenCtx) {
   k.marker('wait', x0 + 1.3, 0.42, WALL_T + 0.75, 'armchair by the street window');
   // cutscene set dressing (UI shots/cine): shown only while the scene's flag is set (Interiors.setWorldState flag())
   // M2 (UI re-film: "the card on the desk ledge beside the crullers"): a bakery box open on the lobby side of the desk ledge,
-  // three crullers in waxed paper, the string cut; shown only while the scene's flag is set
-  k.variant('cine_m02_crullers', { all: ['cine.m02_crullers'] }, () => {
+  // three crullers in waxed paper, the string cut; there from the moment he sets it down (the scene raises cine.m02_box in s4)
+  k.variant('cine_m02_crullers', { all: ['cine.m02_box'] }, () => {
     const bx = cx - 0.29, bz = Math.min(cz1 - 0.6, Math.max(cz0 + 0.6, 3.36));
     k.box(bx - 0.1, 1.05, bz - 0.14, bx + 0.1, 1.13, bz + 0.14, tint(M.paper, '#f2ece0'), { occlude: false });   // the box
     k.box(bx - 0.095, 1.125, bz - 0.135, bx + 0.095, 1.128, bz + 0.135, tint(M.paper, '#e8e0cc'), { occlude: false });   // waxed paper
     k.box(bx + 0.1, 1.13, bz - 0.14, bx + 0.104, 1.4, bz + 0.14, tint(M.paper, '#f2ece0'), { occlude: false });   // the lid, up against the grille
     for (let q = 0; q < 3; q++) { const z = bz - 0.08 + q * 0.08; k.cyl(bx - 0.02 + (q % 2) * 0.03, 1.128, z, 0.04, 0.025, tint(M.wood, '#b8803a'), 10); k.cyl(bx - 0.02 + (q % 2) * 0.03, 1.152, z, 0.034, 0.004, tint(M.paper, '#f4ecdc'), 10); }   // crullers, a glaze on each
-    k.box(bx - 0.1, 1.05, bz + 0.16, bx + 0.02, 1.052, bz + 0.24, tint(M.paper, '#f4f0e4'), { occlude: false });   // the card beside them
   });
   k.variant('cine_m22_broadcast', { all: ['cine.m22_lobby'] }, () => {         // M22 The Address: residents in rows facing the desk, Hollis's radio on the counter
     for (let row = 0; row < (k.low ? 2 : 3); row++) for (let q = 0; q < 3; q++) P.foldingChair(k, { x: cx - 2.0 - row * 0.9, z: (cz0 + cz1) / 2 - 0.9 + q * 0.9 + (row % 2) * 0.12, yaw: -Math.PI / 2 + (q - 1) * 0.12 });

@@ -630,8 +630,11 @@ export class Character {
     const p = this.outfit.props;
     const l = p.some((x) => x === 'handbag' || x === 'tote' || x === 'newspaper') ? 'grip' : 'relaxed';
     const r = p.includes('cigarette') ? 'pinch' : p.some((x) => ['briefcase', 'shoppingBag', 'paperBag', 'umbrella'].includes(x)) ? 'grip' : 'relaxed';
-    this.animator?.setHands(l, r);
+    this.animator?.setHands(this.shaped.l ?? l, this.shaped.r ?? r);
   }
+  private shaped: { l: 'grip' | 'pinch' | 'hold' | null; r: 'grip' | 'pinch' | 'hold' | null } = { l: null, r: null };
+  /** A scene shapes his hands itself (null: as what he carries asks for). */
+  shapeHands(l: 'grip' | 'pinch' | 'hold' | null, r: 'grip' | 'pinch' | 'hold' | null) { this.shaped = { l, r }; this.applyHands(); }
 
   /** Engine controller input. heading: yaw about +Y (radians); the rest pose faces +Z. */
   setLocomotion(s: LocoInput) { this.loco = s; }

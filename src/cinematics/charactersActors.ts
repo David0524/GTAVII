@@ -35,7 +35,7 @@ export interface CharacterFactoryLike {
   releaseCine?(): void;
 }
 
-interface Live extends Placed { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; food?: { hand: THREE.Object3D; piece: FoodPiece }[]; seated?: boolean; at?: string; last?: { x: number; z: number; d: number } }
+interface Live extends Placed { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; shaped?: boolean; food?: { hand: THREE.Object3D; piece: FoodPiece }[]; seated?: boolean; at?: string; last?: { x: number; z: number; d: number } }
 type Pose = { x: number; y?: number; z: number; heading: number };
 
 /** a piece of food in a hand (food/RoomFood `hold`): prop 'food:pretzel_held' */
@@ -91,7 +91,10 @@ const part = cast.startsWith('npc.') ? partOf(cast, [...live.values()].map((q) =
         a.props = pk;
         const ap = (a.ch as unknown as { attachProp?: (id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]) => unknown }).attachProp;
         for (const q of a.food ?? []) q.piece.dispose(); a.food = [];
-        if (ap) { ap.call(a.ch, null); for (const q of f.props) { try {
+        // `hand:hold` (attach hand_l / hand_r): a shape for the hand itself, nothing in it (the medal between Teddy's fingers)
+        const shape = (h: 'l' | 'r') => { const q = f.props.find((x) => x.prop.startsWith('hand:') && (x.attach || 'hand_r') === `hand_${h}`)?.prop.slice(5); return q === 'hold' || q === 'pinch' || q === 'grip' ? q : null; }, l = shape('l'), r = shape('r');
+        if (l || r || a.shaped) { a.shaped = !!(l || r); (a.ch as unknown as { shapeHands?(l: string | null, r: string | null): void }).shapeHands?.(l, r); }
+        if (ap) { ap.call(a.ch, null); for (const q of f.props) { if (q.prop.startsWith('hand:')) continue; try {
           const dish = /^food:(.+)$/.exec(q.prop)?.[1], hand = ap.call(a.ch, dish ? 'grip' : q.prop, q.attach || undefined, q.offset, q.rot) as THREE.Object3D | null, piece = dish && hand ? opts.holdFood?.(dish) : null; if (piece) a.food.push({ hand: hand!, piece });
         } catch { /* unknown prop id */ } } }
       }

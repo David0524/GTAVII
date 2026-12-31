@@ -149,7 +149,7 @@ export class CinematicPlayer {
     const { scene, dialogue, choices, speaker, docs } = await loadCutscene(id); mine();
     this.choicesOf = choices; this.held.clear(); this.waiting = false; this.skipping = false;
     this.scene = scene; this.opts = opts;
-    // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_crullers: the bakery box)
+    // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_box: the bakery box)
     this.flags = [`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]; this.host.cutsceneFlags?.(this.flags);
     // the cast's own heads, hair and clothes (characters preloadCine), alongside the room below, behind black
     const castIds = [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast).filter((c) => c.startsWith('char.')))];
