@@ -75,14 +75,14 @@ def veins(p, n, side, roads, base, width):
 def on_back(x, y):
     q = jp('pinky_01') + ac * kn * x; q = q - along * ((q - wr) @ along) + along * (y * ((jp('middle_01') - wr) @ along)); c = np.where((np.abs(X - x) < 0.05) & (np.abs(Y - y) < 0.05) & (up > 0.2))[0]; return p[c[np.argmin((X[c] - x) ** 2 + (Y[c] - y) ** 2)]] if len(c) else q
 v = veins(p, n, ac, [[(0.17, 0.92), (0.12, 0.72), (0.28, 0.55), (0.24, 0.32), (0.10, 0.05)], [(0.5, 0.9), (0.46, 0.74), (0.28, 0.55)], [(0.83, 0.92), (0.78, 0.72), (0.62, 0.60), (0.46, 0.74)], [(0.62, 0.60), (0.72, 0.38), (0.80, 0.18), (0.86, 0.02)], [(0.24, 0.32), (0.45, 0.20), (0.5, 0.02)], [(1.15, 0.55), (0.95, 0.38), (0.80, 0.18)]], on_back, 0.0016) * dors
-h += 0.34 * v; re -= 0.26 * v; li *= 1 - 0.05 * v
+u_ = np.clip(0.55 + 0.75 * noise(p, 38, 93), 0.12, 1); h += 0.21 * v * u_; re -= 0.30 * v * (0.4 + 0.6 * u_); li *= 1 - 0.06 * v # (a vein comes and goes; most of it is colour)
 c_ = cells(p, n, 0.0013, 5); h -= (0.075 * dors + 0.03 * vol) * np.exp(-(c_ / 0.00022) ** 2); mott = noise(p, 45, 7) * 0.5 + noise(p, 130, 8) * 0.5; li *= 1 + 0.055 * mott; re += 0.10 * noise(p, 60, 9) + vol * 0.12 * (noise(p, 170, 10) + 0.4)
 ENDS = [on_back(x_, 0.02) for x_ in (0.10, 0.86, 0.50)] # (where the veins leave the hand: the arm's go on from there)
 seam, rel = to_cut(p); li = 1 + (li - 1) * seam; re *= seam; h *= rel # (at the wrist, where the two paintings meet, both are plain)
 palm = sm((-(up) + 0.12) / 0.42); palm = np.maximum(palm, sum(FW[f] for f in FW) * sm((-up + 0.25) / 0.5)); palm *= seam; hand = store(m, h, li, re, palm)
 # ---- the arm ----
 m, p, n, w = paint((0.500, 0.760, 0.700, 0.960), lkeep & (uv[I][:, :, 1].min(1) > 0.70) & (uv[I][:, :, 0].min(1) > 0.499)); h = np.zeros(len(p)); li = np.ones(len(p)); re = np.zeros(len(p)); s = (p - el) @ arm_ax; La = np.linalg.norm(wr - el); f_ = s / La; out_, in_ = sm((n @ elb - 0.1) / 0.6), sm((-(n @ elb) - 0.1) / 0.6); up = n @ back; warp = noise(p, 120, 1) * 0.0012 + noise(p, 420, 2) * 0.0003
-for a, dp in ((-0.002, 0.75), (0.007, 0.45), (-0.010, 0.25)): h -= in_ * dp * groove(s - a - warp, 0.0009); re += in_ * 0.2 * groove(s - a, 0.0022); li *= 1 - in_ * 0.10 * groove(s - a - warp, 0.0012)
+for i, (a, dp) in enumerate(((-0.002, 0.30), (0.008, 0.13))): b_ = np.clip(0.55 + 0.8 * noise(p, 55, 50 + i), 0, 1) * sm((-(n @ elb) - 0.45) / 0.45); h -= b_ * dp * groove(s - a - warp * 2.5, 0.0009); re += b_ * dp * 0.25 * groove(s - a, 0.0025); li *= 1 - b_ * dp * 0.10 * groove(s - a - warp * 2.5, 0.0014) # (the fold inside a straight arm: one faint line that breaks off, a fainter one beside it. Drawn round the arm in three lines they looked like bangles)
 for i, a in enumerate(np.linspace(-0.020, 0.014, 8)): h -= out_ * 0.42 * groove(s - a - warp * 2.2, 0.0011) * (0.6 + 0.5 * noise(p, 90, 30 + i))
 k_ = out_ * groove(np.linalg.norm(p - (el + elb * 0.03), axis=1), 0.030); li *= 1 - 0.13 * k_; re += 0.28 * k_; h += 0.3 * k_
 ring = np.arctan2(n @ unit(np.cross(arm_ax, back)), up)
@@ -90,7 +90,7 @@ def on_arm(f, a=None):
     if a is None: return ENDS[f]
     c = np.where((abs(f_ - f) < 0.05) & (abs(np.angle(np.exp(1j * (ring - a)))) < 0.35))[0]; c = c if len(c) else np.where(abs(f_ - f) < 0.08)[0]; return p[c[np.argmin((f_[c] - f) ** 2 * 9 + np.angle(np.exp(1j * (ring[c] - a))) ** 2)]]
 v = veins(p, n, unit(np.cross(arm_ax, back)), [[(0,), (0.8, -0.9), (0.55, -1.5), (0.3, -2.2), (0.05, -2.7)], [(1,), (0.75, 1.1), (0.5, 1.7), (0.25, 2.3), (0.02, 2.8)], [(0.8, -0.9), (0.62, -0.3), (0.5, 0.4)], [(2,), (0.8, 0.2), (0.62, -0.3)], [(0.9, 3.0), (0.7, 2.8), (0.45, 3.1), (0.12, 2.9)], [(0.3, -2.2), (0.18, -2.7), (0.05, 3.1)]], on_arm, 0.0019) * sm(f_ / 0.08)
-h += 0.26 * v; re -= 0.24 * v; li *= 1 - 0.04 * v
+u_ = np.clip(0.45 + 0.85 * noise(p, 26, 93), 0.05, 1); h += 0.13 * v * u_; re -= 0.27 * v * (0.35 + 0.65 * u_); li *= 1 - 0.05 * v
 for a in (-0.004, 0.004): x_ = (p - wr) @ ac - a; h += sm((-up - 0.2) / 0.5) * 0.45 * groove(x_, 0.0022) * sm((f_ - 0.55) / 0.3) # (the two tendons inside the wrist)
 c_ = cells(p, n, 0.0017, 6); h -= 0.05 * np.exp(-(c_ / 0.0003) ** 2); li *= 1 + 0.05 * (noise(p, 30, 7) * 0.6 + noise(p, 110, 8) * 0.4); re += 0.10 * noise(p, 40, 9); seam, rel = to_cut(p); li = 1 + (li - 1) * seam; re *= seam; h *= rel; inner = sm((-up + 0.0) / 0.7) * sm(f_ / 0.1) * seam; li *= 1 + 0.05 * inner
 edge = sm((s + 0.075) / 0.03); arm = store(m, h * edge, 1 + (li - 1) * edge, re * edge, 0.16 * inner * edge)

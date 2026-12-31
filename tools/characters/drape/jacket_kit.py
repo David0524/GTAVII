@@ -19,6 +19,17 @@ def worn():
     keep = o.ktri[(o.kslot[o.ktri[:, 0]] != 3) & (abs(o.kpos[o.ktri[:, 0], 0]) < np.where(o.kslot[o.ktri[:, 0]] == 2, 0.4, 9))]
     return dict(x=skin(idle, o.kpos, o.ksj, o.ksw), tri=keep, w=full(o.ksj, o.ksw), slot=o.kslot, role=o.krole, uv=uv_, fab=fab_, vcol=vc_)
 KU = worn(); kidle = KU['x']
+SHIRTFOLD = 0. # (the height of the shirt collar's fold behind: the coat's collar ends a finger's width under it)
+# ---- the shirt's collar on this neck: it was hung on another man's, and stood three centimetres clear of this one, up to the jaw ----
+if SUIT and UNDER == 'mh_h_longshirt_tie' and not os.environ.get('OLDCOLLAR'):
+    c_ = (KUV[o.kold] if TR else KUV) * 2048; ci = np.where((KU['slot'][:len(c_)] == 1) & (c_[:, 0] >= 8) & (c_[:, 0] <= 708) & (c_[:, 1] >= 1031) & (c_[:, 1] <= 1163))[0]; cv0 = (c_[ci][:, 1] - 1035) / 124; p = kidle[ci]; mid = p[cv0 < 0.1].mean(0)
+    az = np.arctan2(p[:, 0] - mid[0], p[:, 2] - mid[2]); bnn = vnormals(body, o.tri); near_ = o.used[(abs(body[o.used][:, 1] - mid[1]) < 0.12) & (abs(body[o.used][:, 0] - mid[0]) < 0.12)]; _, i = cKDTree(body[near_]).query(p); off = ((p - body[near_][i]) * bnn[near_][i]).sum(1)
+    def ring(m, val): # (a row's value round the neck, smooth)
+        A, V = az[m], val[m]; T = np.linspace(-np.pi, np.pi, 73); w = np.exp(-(((T[:, None] - A + np.pi) % (2 * np.pi) - np.pi) / 0.16) ** 2) + 1e-9; return lambda t: np.interp(t, T, (w * V).sum(1) / w.sum(1))
+    foot, fold, clear = ring(cv0 < 0.1, p[:, 1]), ring((cv0 > 0.22) & (cv0 < 0.3), p[:, 1]), ring((cv0 > 0.22) & (cv0 < 0.3), off); b_ = sm((abs(az) - 0.5) / 1.6)
+    t = sm((p[:, 1] - foot(az)) / (fold(az) - foot(az))); drop = 0.004 + 0.007 * b_; pull = np.maximum(clear(az) - (0.008 + 0.006 * b_), 0); rad = (p - mid) * [1, 0, 1]; rad /= np.linalg.norm(rad, axis=1, keepdims=True)
+    kidle[ci] = p - rad * (pull * t)[:, None] - np.array([0, 1., 0]) * (drop * t)[:, None]; SHIRTFOLD = float(fold(np.pi)) - 0.011; q_ = np.where(KU['slot'] == 5)[0]; y1 = float(fold(0.)) - 0.004 - 0.005; q_ = q_[kidle[q_][:, 1] > y1 - 0.02]; kidle[q_, 1] = y1 - 0.02 + (kidle[q_][:, 1] - y1 + 0.02) * 0.02 / max(kidle[q_][:, 1].max() - y1 + 0.02, 0.02) # (the knot's top ends under the fold)
+    print('shirt collar drawn to the neck by up to', round((pull * t).max() * 1000), 'mm, lowered by up to', round((drop * t).max() * 1000), 'mm; its fold behind at', round(float(fold(np.pi)) - 0.011, 3))
 if os.environ.get('NOCOLLAR'): # (a blouse of women_kit.py worn as a collarless shell: its collar's strip of the picture)
     c_ = KUV * 2048; isC = (KU['slot'] == 1) & (c_[:, 0] >= 8) & (c_[:, 0] <= 628) & (c_[:, 1] >= 1032) & (c_[:, 1] <= 1162); q_ = KU['tri']; KU['tri'] = q_[~isC[q_].all(1)]; print('collar left out', len(q_) - len(KU['tri']))
 if SUIT: q_ = KU['tri']; KU['tri'] = q_[~(np.isin(KU['slot'][q_[:, 0]], (1, 5)) & (kidle[q_][:, :, 1].max(1) < hps + BP[1] - 0.012))] # (the shirt and the tie end behind the top button)
@@ -28,8 +39,15 @@ ktri_, kslot_ = KU['tri'], KU['slot']
 kt0 = ktri_[np.isin(kslot_[ktri_[:, 0]], (2, 4))]; k0 = kidle; Pu, Nu = samples(np.concatenate([body, k0]), np.concatenate([o.tri[(o.sw * np.isin(o.sj, [o.ji[n] for n in o.ji if 'arm' in n or 'hand' in n or n[-4:-2] in ('01', '02', '03') and 'spine' not in n])).sum(1)[o.tri].max(1) < 0.2], kt0 + len(body)]), vnormals(np.concatenate([body, k0]), np.concatenate([o.tri, kt0 + len(body)])), 0.006)
 if cut['zip'] is None:
     lowp = np.where((panel < 3) & (flat[:, 1] < hem + 0.22))[0]; cv = x[lowp]; out = cv - [body[:, 0][abs(body[:, 1] - (hps + hem)) < 0.05].mean(), 0, body[:, 2][abs(body[:, 1] - (hps + hem)) < 0.05].mean()]; out[:, 1] = 0; out = unit(out) if False else out / (np.linalg.norm(out, axis=1, keepdims=True) + 1e-9)
-    i_ = cKDTree(Pu).query(cv)[1]; gap_ = ((cv - Pu[i_]) * out).sum(1); ramp = np.clip((hem + 0.22 - flat[lowp][:, 1]) / 0.15, 0, 1); mx = HEMGAP + 0.010 * ramp; pull = np.maximum(gap_ - mx, 0) * 0.85 * ramp * (not cut['long']); d_ = np.zeros((len(x), 1)); d_[lowp, 0] = pull; d_ = smooth(d_, tri, ids, 25)[lowp, 0]; x[lowp] -= out * d_[:, None]; print('hem drawn in by up to', round(d_.max() * 1000), 'mm')
+    i_ = cKDTree(Pu).query(cv)[1]; gap_ = ((cv - Pu[i_]) * out).sum(1); ramp = np.clip((hem + 0.22 - flat[lowp][:, 1]) / 0.15, 0, 1); mx = HEMGAP + 0.010 * ramp; pull = np.maximum(gap_ - mx, 0) * 0.85 * ramp * (not cut['long']) * ((1 - sm((out[:, 2] - 0.1) / 0.5)) if str(z['cut']) == 'belly' else 1); d_ = np.zeros((len(x), 1)); d_[lowp, 0] = pull; d_ = smooth(d_, tri, ids, 25)[lowp, 0]; x[lowp] -= out * d_[:, None]; print('hem drawn in by up to', round(d_.max() * 1000), 'mm')
     hv = np.concatenate([E['e2_hem'], E['e0_hem'], E['e1_hem']]); hv = hv[abs(flat[hv][:, 0]) > np.where(panel[hv] < 2, 0.11, 0)]; an = np.arctan2(x[hv][:, 0], x[hv][:, 2] - x[hv][:, 2].mean()); o_ = np.argsort(an); yy_ = ndimage.gaussian_filter1d(np.r_[x[hv][o_, 1]], 14, mode='nearest'); dy = np.zeros(len(hv)); dy[o_] = yy_ - x[hv][o_, 1]; dd_, j_ = cKDTree(x[hv][:, [0, 2]]).query(x[lowp][:, [0, 2]]); x[lowp, 1] += dy[j_] * np.clip(1 - (flat[lowp][:, 1] - hem) / 0.10, 0, 1); x = together(x, ids); print('hem levelled by up to', round(abs(dy).max() * 1000), 'mm')
+if str(z['cut']) == 'belly': # (the lined fronts of a heavy man's coat fall plumb from the belly's fullest height; hung as cloth they tucked in under it and curled)
+    f3_ = np.c_[flat, np.zeros(len(flat))]; mx_ = body[o.used][:, 0].mean()
+    for k in (0, 1):
+        tk = tri[panel[tri[:, 0]] == k]; at_ = lambda q: (lambda T_, W_: (x[tk[T_]] * W_[:, :, None]).sum(1))(*closest(f3_, tk, np.c_[q, np.zeros(len(q))])[:2]); ys = np.linspace(hem + 0.16, wl + 0.06, 40); sg = 1 if k == 0 else -1
+        yb = ys[at_(np.c_[np.full(40, 0.05 * sg), ys])[:, 2].argmax()]; v_ = np.where((panel == k) & (flat[:, 1] < yb))[0]; dn = yb - flat[v_][:, 1]; ap = at_(np.c_[flat[v_][:, 0], np.full(len(v_), yb)]); ou = (ap - [mx_, 0, body[o.used][:, 2].mean()]) * [1, 0, 1]; ou /= np.linalg.norm(ou, axis=1, keepdims=True)
+        w_ = sm((ou[:, 2] - 0.25) / 0.45) * sm(dn / 0.05); tg_ = ap - np.array([0, 1., 0]) * dn[:, None] - ou * (0.10 * np.maximum(dn - 0.02, 0))[:, None]; x[v_] = x[v_] * (1 - w_[:, None]) + tg_ * w_[:, None]; print('front', k, 'falls plumb from', round(hps + yb, 3), 'moved by up to', round(np.linalg.norm((tg_ - x[v_]) * w_[:, None], axis=1).max() * 1000), 'mm')
+    x = together(x, ids)
 x, LOCK = clean_edges(x, tri, ids, E, ('e0_hem', 'e2_hem', 'e1_hem'))
 if SUIT: # (no point of the coat's lower part inside the trousers: one at the hem came through them at every step)
     Pt0, Nt0 = samples(kidle, kt0, vnormals(kidle, kt0), 0.004); Tt0 = cKDTree(Pt0); lo_ = np.where((panel < 3) & (flat[:, 1] < hem + 0.12))[0]; fade = 1 - sm((flat[lo_][:, 1] - hem - 0.05) / 0.07); x0_ = x.copy()
@@ -83,7 +101,7 @@ for k, s in ((3, 'l'), (4, 'r')): turned_in(E[f'e{k}_cuff'], lambda p: jp(f'lowe
 turned_in(E['e2_hem'], lambda p: np.array([0, 1., 0]) + 0 * p, 0.03)
 for k, s in ((0, 1), (1, -1)): turned_in(E[f'e{k}_hem'], lambda p: np.array([0, 1., 0]) + 0 * p, 0.03); None if closed and k == 1 else turned_in(E[f'e{k}_edge'], lambda p: np.array([s, 0.2, 0]) + 0 * p, 0.03)
 # ---- lapels: the facing folded back over the chest along the roll line ----
-LP = np.array(cut['LP'] or (0.1, -0.1)); roll = z['roll'][::-1]; (a_, b_) = cut['outer']; outer = bez(LP, a_, (b_[0], BP[1] + b_[1]), BP); NT = 22; us = np.array([0, 0.05, 0.3, 0.6, 0.85, 1.0, 0.9]); hs = np.array([0.0005, 0.0065, 0.0062, 0.0056, 0.0048, 0.0042, 0.0016])
+LP = np.array(cut['LP'] or (0.1, -0.1)); roll = z['roll'][::-1]; (a_, b_) = cut['outer']; outer = bez(LP, a_, (b_[0], BP[1] + b_[1]), BP); LAPEL_EDGE = outer; NT = 22; us = np.array([0, 0.05, 0.3, 0.6, 0.85, 1.0, 0.9]); hs = np.array([0.0005, 0.0065, 0.0062, 0.0056, 0.0048, 0.0042, 0.0016])
 Rr, Oo = resample(roll, NT - 1), resample(outer, NT - 1)
 for k, s in ((0, 1), (1, -1)) if cut['LP'] else ():
     q = (Rr[:, None] * (1 - us[None, :, None]) + Oo[:, None] * us[None, :, None]); q = q * [s, 1]; tt = np.repeat(np.linspace(0, 1, NT), len(us)); hh = np.tile(hs, NT) * np.clip((1 - tt) * 8, 0.35, 1); P, n, src = surf(k, q.reshape(-1, 2), hh); G = facing(P, grid(NT, len(us)), n); part(P, G, patch('lapel', tt, np.tile([0, 0.05, 0.3, 0.6, 0.85, 0.98, 1], NT)), src, role=0, vc=np.tile([0.7, 1, 1, 1, 1, 0.95, 0.4], NT))
@@ -95,9 +113,10 @@ for i in range(NS):
     if m[i] < lf: a = m[i] / lf; q = C0 * (1 - a) + C1 * a; k = 0 if sd[i] > 0 else 1
     else: a = (m[i] - lf) / (half - lf); q = np.array([C1[0] * np.cos(a * np.pi / 2), C1[1] + (C2[1] - C1[1]) * np.sin(a * np.pi / 2)]); k = 2
     O[i] = surf(k, [q * [sd[i], 1]], 0.0055)[0][0]
-O[1:-1] = (O[:-2] + 2 * O[1:-1] + O[2:]) / 4; O = above(O, 0.0048); stand = 0.002 + cut['stand'] * sm(m / (lf * 1.25)); up = np.array([0, 1., 0]); Tp = N0 + up * stand[:, None]; mm_ = m > lf * 0.6; Tp[mm_] = offskin(Tp, 0.014, 0.019)[mm_]; Tp[1:-1] = (Tp[:-2] + 2 * Tp[1:-1] + Tp[2:]) / 4; outw = unit((O - Tp) * [1, 0, 1]); F0 = Tp + up * 0.003 + outw * 0.004
+COLL = (C0, C1, C2); O[1:-1] = (O[:-2] + 2 * O[1:-1] + O[2:]) / 4; O = above(O, 0.0048); stand = 0.002 + cut['stand'] * sm(m / (lf * 1.25)) + (np.clip(SHIRTFOLD - 0.017 - N0[NS // 2, 1] - 0.002 - cut['stand'], -0.012, 0.016) * sm((m - lf * 0.7) / (half - lf) / 0.7) if SHIRTFOLD else 0); up = np.array([0, 1., 0]); Tp = N0 + up * stand[:, None]; print('coat collar behind at', round(Tp[NS // 2][1], 3)); mm_ = m > lf * 0.6; Tp[mm_] = offskin(Tp, *((0.011, 0.015) if SUIT and UNDER == 'mh_h_longshirt_tie' else (0.014, 0.019)))[mm_]; Tp[1:-1] = (Tp[:-2] + 2 * Tp[1:-1] + Tp[2:]) / 4; outw = unit((O - Tp) * [1, 0, 1]); F0 = Tp + up * 0.003 + outw * 0.004
 rows = [N0 - Nn * 0.001, Tp, F0] + [above(F0 * (1 - t) + O * t + outw * 0.004 * np.sin(np.pi * t), 0.0052) for t in (0.25, 0.55, 0.8)] + [O, under(O - unit(O - F0) * 0.01, -0.0012)]; R = len(rows); P = np.stack(rows, 1).reshape(-1, 3); G = facing(P.reshape(NS, R, 3)[:, :].reshape(-1, 3), grid(NS, R), np.where(np.arange(NS * R)[:, None] % R == 4, Ns[kd.query(P)[1]], 0)); li = loop[np.clip(np.searchsorted(ls, s), 0, len(loop) - 1)]
-if cut['collar']: part(P, G, patch('collar', np.repeat(s / s[-1], R), np.tile([0, 0.33, 0.38, 0.5, 0.68, 0.85, 0.98, 1], NS)), np.repeat(li, R), vc=np.tile([0.4, 0.65, 1, 1, 1, 1, 0.95, 0.4], NS))
+lw_ = np.repeat(li, R).reshape(NS, R); trk_ = np.where(panel < 3)[0]; lw_[:, 4:] = trk_[cKDTree(x[trk_]).query(P.reshape(NS, R, 3)[:, 4:])[1]]; lw_ = lw_.ravel() # (its outer half moves with the cloth it lies on: with the neckline it stood off the shoulder as a point)
+if cut['collar']: part(P, G, patch('collar', np.repeat(s / s[-1], R), np.tile([0, 0.33, 0.38, 0.5, 0.68, 0.85, 0.98, 1], NS)), lw_, vc=np.tile([0.4, 0.65, 1, 1, 1, 1, 0.95, 0.4], NS))
 # ---- pockets ----
 def slab(k, corner, name, nu, vs, h_): # corner: four flat corners (top-in, top-out, bottom-in, bottom-out)
     a, b, c, e = map(np.array, corner); u = np.linspace(0, 1, nu); q = np.array([[(a * (1 - i) + b * i) * (1 - v) + (c * (1 - i) + e * i) * v for v in vs] for i in u]); P, n, src = surf(k, q.reshape(-1, 2), np.tile(h_, nu)); part(P, facing(P, grid(nu, len(vs)), n), patch(name, np.repeat(u, len(vs)), 1 - np.tile(vs, nu)), src, vc=np.tile(np.where(np.array(h_) < 0.002, 0.5, 1), nu))
@@ -139,12 +158,17 @@ for k in range(5):
         if k == 2 and cut['collar'] is None: de_ = np.minimum(C('neck'), C('neck2')); fb = sm((0.03 - de_) / 0.002 + 0.5); hh += rb(fb, q[:, 0]); dk *= 1 - 0.25 * np.exp(-((de_ - 0.031) / 0.0018) ** 2)
     if k < 2 and cut['zip'] is not None: dd = C('edge'); hh += groove(dd - 0.012, 0.0005, 0.0012) + 0.0005 * np.exp(-(dd / 0.003) ** 2) * (np.sin(q[:, 1] * 2 * np.pi / 0.0035) > 0); dk *= 1 - 0.3 * np.exp(-(dd / 0.003) ** 2)
     if k < 2 and closed and cut['collar']: hh += groove(C('edge') - 0.007, 0.0003, 0.001)
+    if k < 3 and cut['LP'] and cut['collar']: C0, C1, C2 = COLL
+    if k < 2 and cut['LP'] and cut['collar']: # (the shade right under the lapel's and the collar's edge: without it a dark coat had no lapels)
+        ln = lambda *p: np.concatenate([np.linspace(a_1, b_1, 60) for a_1, b_1 in zip(p[:-1], p[1:])]); eg = np.concatenate([LAPEL_EDGE, ln(GP, LP), ln(GP * 0.4 + C0 * 0.6 - [0, 0.012], C0, C1)]); dd = cKDTree(eg).query(q * [1 if k == 0 else -1, 1])[0]; dk *= 1 - 0.5 * np.exp(-dd / 0.0035)
+    if k == 2 and cut['collar'] and SUIT: dd = abs(np.linalg.norm((q - [0, C1[1]]) / [C1[0], C2[1] - C1[1]], axis=1) - 1) * abs(C2[1] - C1[1]); dk *= 1 - 0.4 * np.exp(-dd / 0.004) * (q[:, 1] < 0.01)
     hgt[mk] = hh; dark[mk] = dk
 def rect(n): a = PATCH[n]; return slice(a[1] - 3, a[1] + a[3] + 3), slice(a[0] - 3, a[0] + a[2] + 3)
 def uvof(n): ry, rx = rect(n); a = PATCH[n]; return ry, rx, (xx[ry, rx] - a[0] - 3) / (a[2] - 6), (yy[ry, rx] - a[1] - 3) / (a[3] - 6)
 ry, rx, u, v = uvof('lapel'); hgt[ry, rx] = groove(abs(0.98 - v) * 0.1 - 0.006, 0.0003, 0.001) + groove(u * 0.36 - 0.002, 0.0008); 
+dark[ry, rx] = np.minimum(dark[ry, rx], (1 - 0.55 * np.exp(-u * 0.36 / 0.0022)) * (1 - 0.35 * np.exp(-np.abs(1 - v) * 0.1 / 0.0012))) if SUIT else dark[ry, rx]
 yb = 0.75; hgt[ry, rx] += groove(np.hypot((u - 0.09) * 0.36, np.maximum(abs(v - yb) * 0.1 - 0.009, 0)), 0.0006, 0.0012) * 1. # (the buttonhole)
-ry, rx, u, v = uvof('collar'); hgt[ry, rx] = groove(abs(0.98 - v) * 0.08 - 0.006, 0.0003, 0.001)
+ry, rx, u, v = uvof('collar'); hgt[ry, rx] = groove(abs(0.98 - v) * 0.08 - 0.006, 0.0003, 0.001); dark[ry, rx] = np.minimum(dark[ry, rx], 1 - 0.35 * np.exp(-np.abs(1 - v) * 0.08 / 0.0012)) if SUIT else dark[ry, rx]
 ry, rx, u, v = uvof('flap'); hgt[ry, rx] = groove(np.minimum(np.minimum(u, 1 - u) * 0.138, v * 0.052) - 0.005, 0.0003, 0.001)
 if not SUIT:
     ry, rx, u, v = uvof('pocket'); dd = np.minimum(np.minimum(u, 1 - u) * 0.133, v * 0.15); hgt[ry, rx] = groove(dd - 0.004, 0.0003, 0.001) + groove((1 - v) * 0.15 - 0.02, 0.0003, 0.001)

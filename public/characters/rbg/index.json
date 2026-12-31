@@ -396,19 +396,6 @@
    ]
   },
   {
-   "id": "mh_h_shift",
-   "source": "own cut and drape (tools/characters/drape)",
-   "kind": "mh",
-   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
-   "bytes": 155424,
-   "tris": 3411,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
    "id": "mh_h_blouse_skirt",
    "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
@@ -608,8 +595,8 @@
    "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
    "licence": "own work of this project; no outside asset",
-   "bytes": 544516,
-   "tris": 14238,
+   "bytes": 541832,
+   "tris": 14155,
    "ktx2": [
     "c",
     "n",
@@ -621,8 +608,21 @@
    "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
    "licence": "own work of this project; no outside asset",
-   "bytes": 551880,
-   "tris": 14501,
+   "bytes": 553856,
+   "tris": 14503,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_shift",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 155424,
+   "tris": 3411,
    "ktx2": [
     "c",
     "n",
