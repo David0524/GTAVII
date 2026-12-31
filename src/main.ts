@@ -2621,6 +2621,7 @@ async function main() {
       const D = VEHICLE_DIMS, car = (c: Mover, k: string) => { const [l, w] = D[k] ?? D.sedan; if (w > 1) contact!.car(c, l, w); };
       contact!.blocks = shopLight?.blocks ?? null; contact!.begin(camera);
       for (const x of contact!.staged) if (x.vclass) car(x, x.vclass); else contact!.person(x);
+      if (quality.name !== 'low') for (const t of furniture.standing(camera.position.x, camera.position.z)) contact!.thing(t, t.wide, t.long);
       if (driving) for (const o of driving.cars) { const q = o.v.object; car({ x: q.position.x, y: q.position.y, z: q.position.z, yaw: Math.atan2(2 * (q.quaternion.w * q.quaternion.y + q.quaternion.x * q.quaternion.z), 1 - 2 * (q.quaternion.x ** 2 + q.quaternion.y ** 2)) }, o.vclass); }
       if (traffic && sim && simReady) for (const v of sim.vehicles) car(v, v.vclass);
       if (parked && !driving?.takenParked.size) for (const c of parkedList) car(c, c.vclass); else if (parked) for (const c of parkedList) if (!driving!.takenParked.has(c.id)) car(c, c.vclass);

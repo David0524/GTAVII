@@ -9,7 +9,9 @@ import { float, smoothstep, uv, varying, attribute } from 'three/tsl';
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 export interface Mover { x: number; y: number; z: number; yaw?: number }
-const CAP = 160, FAR = 48;
+const CAP = 640, FAR = 48;
+/** wheels: how far they are told apart, half their footprint and how dark it is right under them */
+const WHEEL = { far: 26, wide: 0.17, long: 0.3, k: 0.75 };
 /** how much of the ground's light is gone under the middle, and the soft edge outside the outline (m) */
 // A person: deep under and just around the shoes (they stand some 0.4 m apart), gone at 0.75 m. The wide even patch before was too weak to see:
 // people floated under cloud. In the sun the sky is a small part of the light and the hard shadow does the work: a quarter
@@ -39,7 +41,11 @@ export class ContactShade {
   begin(camera: THREE.Camera) { this.n = this.rays = 0; this.now = performance.now(); if (this.suns.size > 400) for (const [k, v] of this.suns) if (this.now - v.seen > 5000) this.suns.delete(k); this.cam.setFromMatrixPosition(camera.matrixWorld); this.blocks?.begin(this.cam.x, this.cam.z); }
   /** `len` runs along the car's own z */
   /** the own renderer's shop light takes the same people and cars (render/own/blocks.ts) */ blocks: { begin(x: number, z: number): void; add(c: Mover, long: number, wide: number, high: number, low?: number): void; end(): void } | null = null;
-  car(c: Mover, len: number, wid: number) { this.blocks?.add(c, len, wid, len > 6.5 ? 2.6 : 1.35, 0.2); this.add(c, wid / 2 + CAR.edge, len / 2 + CAR.edge, (wid / 2 - CAR.edge) / (wid / 2 + CAR.edge), (len / 2 - CAR.edge) / (len / 2 + CAR.edge), CAR.k); }
+  car(c: Mover, len: number, wid: number) { this.blocks?.add(c, len, wid, len > 6.5 ? 2.6 : 1.35, 0.2); this.add(c, wid / 2 + CAR.edge, len / 2 + CAR.edge, (wid / 2 - CAR.edge) / (wid / 2 + CAR.edge), (len / 2 - CAR.edge) / (len / 2 + CAR.edge), CAR.k);
+    if (Math.hypot(c.x - this.cam.x, c.z - this.cam.z) > WHEEL.far) return; const s = Math.sin(c.yaw ?? 0), q = Math.cos(c.yaw ?? 0), x = wid / 2 - 0.16, z = len * 0.31; // where the tire stands on the road
+    for (const a of [-x, x]) for (const b of [-z, z]) this.add({ x: c.x + q * a + s * b, y: c.y + 0.003, z: c.z - s * a + q * b, yaw: c.yaw }, WHEEL.wide, WHEEL.long, 0.25, 0.35, WHEEL.k); }
+  /** a thing on the sidewalk: half its width and length on the ground */
+  thing(c: Mover, wide: number, long: number) { const e = 0.12 + 0.35 * Math.min(wide, long); this.add(c, wide + e, long + e, (wide - e * 0.5) / (wide + e), (long - e * 0.5) / (long + e), 0.62); }
   person(c: Mover, id = 0) { this.blocks?.add(c, 0.42, 0.42, 1.72); const h = PERSON.half; this.add(c, h, h, -1, 0, 1 - (1 - PERSON.inSun) * this.sun(c, id)); }
   /** 0 in the shade … 1 in the sun, eased as they walk over the edge */
   private sun(c: Mover, id: number): number {

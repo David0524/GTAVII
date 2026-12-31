@@ -88,6 +88,8 @@ interface KitDraw { type: string; /** -1: one model at every distance */ lod: nu
 const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], trashcan: [0, 1, 2, 3, 4, 5], bags: [0, 1], cartons: [0, 1, 2, 3], stack: [0, 1, 2, 3], handtruck: [0, 1], cardboard: [0, 1], flowerpails: [0, 1, 2], flowercurb: [0, 1, 2], flowerbench: [0, 1], flowerplants: [0, 1], flowerboxes: [0, 1] };
 /** what is put out at the curb (tools/streets/curbTrash.ts): foot radius for the walkers, and it draws within TRASH_R */
 const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2, ...Object.fromEntries([...Object.entries(WORK), ...Object.entries(FLOWERS)].map(([t, w]) => [t, w.r])) }, TRASH_R = 130;
+/** half width and half length on the ground, m */
+const FOOT: Record<string, [number, number]> = { hydrant: [0.17, 0.17], mailbox: [0.27, 0.25], meter: [0.06, 0.06], callbox: [0.12, 0.12], payphone: [0.48, 0.48], newsstand: [1.3, 0.75], trash: [0.28, 0.28], bench: [0.8, 0.28] };
 const PROP_BUILDERS = { ...PROPS, ...WORK_BUILDERS, ...FLOWER_BUILDERS };
 /** Where each kit LOD ends (m): the tier's own up close, the next to KIT_MID, the coarsest beyond (Low draws 2 only). A meter or hydrant
  *  past KIT_MID is a few pixels wide and hundreds stand in range. */
@@ -145,6 +147,14 @@ export class StreetFurniture {
   /** callbox item index → seconds left in the call (the globe flashes) */
   private calls = new Map<number, number>();
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private p = new THREE.Vector3(); private one = new THREE.Vector3(1, 1, 1); private up = new THREE.Vector3(0, 1, 0);
+
+  private feet: { x: number; z: number; at: number; list: { x: number; y: number; z: number; yaw: number; wide: number; long: number }[] } = { x: 1e9, z: 1e9, at: -1, list: [] };
+  /** what stands on the sidewalk within `r` m, with half its size on the ground, for the shade right under it. The same list until one has walked 6 m */
+  standing(x: number, z: number, r = 36) {
+    const S = this.feet; if (Math.hypot(S.x - x, S.z - z) < 6 && S.at === this.broken.size) return S.list; S.x = x; S.z = z; S.at = this.broken.size; S.list = [];
+    for (const [type, px, pz, yaw] of this.data?.items.map((q, i) => (this.broken.has(i) ? null : q)).filter((q): q is [string, number, number, number] => !!q && Math.abs(q[1] - x) < r && Math.abs(q[2] - z) < r) ?? []) { const f = FOOT[type] ?? (TRASH[type] ? [TRASH[type] * 0.9, TRASH[type] * 0.9] : null); if (f) S.list.push({ x: px, y: heightAt(px, pz) + CURB_HEIGHT, z: pz, yaw, wide: f[0], long: f[1] }); }
+    return S.list;
+  }
 
   constructor(private quality: QualitySettings) { this.root.name = 'streetFurniture'; }
 
