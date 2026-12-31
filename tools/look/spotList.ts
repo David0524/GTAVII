@@ -88,6 +88,7 @@ Object.assign(SPOTS, {
   dawn_23rd: { label: 'Fifth and W 23rd before sunrise, 04:50', at: [-16.2, 1.5, -24.8], to: [-60, 6.6, -30.2], time: '04:50', weather: 'clear', clear: 20, alone: 20 },
   dawn_hotel: { label: 'Hotel McAlpin before sunrise, 04:50', at: [-356, 1.7, -936], to: [-286, 37, -872], time: '04:50', weather: 'clear', clear: 20, alone: 20 },
   hotel_up: { label: 'Hotel McAlpin, looking up, 21:30', at: [-340, 1.7, -921], to: [-286, 62, -872], time: '21:30', weather: 'clear' },
+  crowns_up: { label: 'Madison Square, up into the crowns, 18:00', at: [88, 1.6, -160], to: [84, 36, -100], time: '18:00', weather: 'clear' }, // the park view, looking up
   park_across: { label: 'Madison Square across the light, 18:00', at: [88, 1.6, -160], to: [84, 3.0, -100], time: '18:00', weather: 'clear' },
   park_lit: { label: 'Madison Square with the sun behind, 18:00', at: [40, 1.7, -150], to: [139.6, 8.7, -141.3], time: '18:00', weather: 'clear' },
   // views for the best frames of a build: nothing placed by this script, only what the game itself shows
