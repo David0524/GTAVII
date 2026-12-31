@@ -212,7 +212,7 @@
     },
     {
       "id": "interior.kallis_salon",
-      "address": "W 29th St & 7th Ave, NE corner",
+      "address": "W 29th St & 7th Ave, SE corner",
       "facade": "avenue",
       "name": "Kallis Fur Salon",
       "kind": "shop",
@@ -258,7 +258,7 @@
     },
     {
       "id": "interior.hanyang_house",
-      "address": "W 32nd St, 5th Ave–Broadway, north side",
+      "address": "W 32nd St, 5th Ave–Broadway, south side",
       "facade": "street",
       "name": "Hanyang House",
       "kind": "diner",
@@ -642,7 +642,7 @@
     },
     {
       "id": "interior.abend_bail",
-      "address": "W 31st St & 8th Ave, NW corner",
+      "address": "W 31st St & 8th Ave, SE corner",
       "facade": "street",
       "name": "Abend Bail Bonds",
       "kind": "shop",
@@ -884,7 +884,7 @@
     },
     {
       "id": "interior.seoul_star",
-      "address": "W 29th St, 5th Ave–Broadway, south side",
+      "address": "W 29th St, Broadway–6th Ave, south side",
       "facade": "street",
       "name": "Seoul Star Imports",
       "kind": "shop",
