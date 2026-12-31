@@ -17,4 +17,8 @@ export const HERO_CHILDREN: Record<string, string> = {
   'interior.gc_whispering_gallery': 'interior.grand_central_concourse',
   'interior.grand_central_lower': 'interior.grand_central_concourse',
   'interior.velvet_moon_auditorium': 'interior.velvet_moon_lobby',
+  // a shop of the city that a job plays in: the whole unit is the room
+  'interior.penny_lantern': 'b1294u1',
 };
+/** the name content gives a shop's unit (b1294u1: the Penny Lantern) */
+export const shopRoomName = (unit: string): string | undefined => (unit.startsWith('interior.') ? undefined : Object.keys(HERO_CHILDREN).find((k) => HERO_CHILDREN[k] === unit));

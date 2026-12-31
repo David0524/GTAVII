@@ -499,11 +499,11 @@
        -677.33
       ],
       "look": [
-       -280.94,
-       1.42,
-       -676.43
+       -281.01,
+       1.22,
+       -676.53
       ],
-      "lensMm": 45,
+      "lensMm": 50,
       "focusM": 1,
       "fStop": 2.8
      }
@@ -900,7 +900,263 @@
     }
    }
   },
-  "s7": {
+  "s7a": {
+   "camera": {
+    "toGameplay": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -280.3,
+       2.5,
+       -680.0
+      ],
+      "look": [
+       -280.16,
+       1.45,
+       -676.2
+      ],
+      "lensMm": 28,
+      "focusM": 8,
+      "fStop": 4
+     },
+     {
+      "t": 3,
+      "pos": [
+       -280.3,
+       2.75,
+       -680.2
+      ],
+      "look": [
+       -280.16,
+       1.45,
+       -676.2
+      ],
+      "lensMm": 28,
+      "focusM": 8,
+      "fStop": 4,
+      "ease": "linear"
+     },
+     {
+      "t": 4,
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "look": [
+       0,
+       0,
+       0
+      ]
+     }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
+     }
+    ]
+   },
+   "actors": {
+    "odessa": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -279.56,
+       "y": 0.82,
+       "z": -676.14,
+       "heading": -0.628
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": [
+        -275.44,
+        2.22,
+        -681.8
+       ],
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_l",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "nick": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -281.03,
+       "y": 0.82,
+       "z": -676.57,
+       "heading": 0.628
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": [
+        -284.88,
+        2.22,
+        -681.85
+       ],
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s7b": {
+   "camera": {
+    "toGameplay": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -280.3,
+       2.5,
+       -680.0
+      ],
+      "look": [
+       -280.16,
+       1.45,
+       -676.2
+      ],
+      "lensMm": 28,
+      "focusM": 8,
+      "fStop": 4
+     },
+     {
+      "t": 3,
+      "pos": [
+       -280.3,
+       2.75,
+       -680.2
+      ],
+      "look": [
+       -280.16,
+       1.45,
+       -676.2
+      ],
+      "lensMm": 28,
+      "focusM": 8,
+      "fStop": 4,
+      "ease": "linear"
+     },
+     {
+      "t": 4,
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "look": [
+       0,
+       0,
+       0
+      ]
+     }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
+     }
+    ]
+   },
+   "actors": {
+    "odessa": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -279.56,
+       "y": 0.82,
+       "z": -676.14,
+       "heading": -0.628
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": [
+        -275.44,
+        2.22,
+        -681.8
+       ],
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_l",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "nick": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -280.76,
+       "y": 0.82,
+       "z": -676.19,
+       "heading": 0.628
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": [
+        -284.88,
+        2.22,
+        -681.85
+       ],
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s7c": {
    "camera": {
     "toGameplay": true,
     "keys": [

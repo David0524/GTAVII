@@ -106,7 +106,7 @@ import { paperFor, type NewsPage } from './engine/DailyPaper';
 import { drawNumber } from './gameplay/economy/gambling';
 import { NUMBER_MAX_STAKE } from './gameplay/economy';
 import NEWS_JSON from '../content/newspapers.json';
-import { HERO_CHILDREN } from './interiors/heroChildren';
+import { HERO_CHILDREN, shopRoomName } from './interiors/heroChildren';
 import { createMissionAgents } from './engine/MissionAgents';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
@@ -1528,7 +1528,7 @@ async function main() {
     return true;
   };
   /** the people of the missions' scenes (engine/CastStage.ts) */
-  const inRoom = (room: string, s: { x: number; y: number; z: number }) => !HERO_CHILDREN[room] || HERO_CHILDREN[room] === room || interiors?.inside(s.x, s.y + 0.1, s.z)?.unit === room;
+  const inRoom = (room: string, s: { x: number; y: number; z: number }) => !HERO_CHILDREN[room] || HERO_CHILDREN[room] === room || shopRoomName(HERO_CHILDREN[room]) === room || interiors?.inside(s.x, s.y + 0.1, s.z)?.unit === room;
   /** what a scene's people may not stand in: gathered when the signal heads are up, else with the map's own poles */
   let sidewalkThings: { x: number; z: number; r: number }[] | null = null;
   const thingsOnSidewalk = () => { if (sidewalkThings) return sidewalkThings; const heads = signals as SignalHeads | null, list = [...furniture.obstacles(!heads, true), ...(heads?.obstacles() ?? [])]; if (heads) sidewalkThings = list; return list; };
@@ -3014,7 +3014,7 @@ async function main() {
       if ((insideT -= dt) <= 0) {
         insideT = 0.2;
         const ins = interiors.inside(f.x, f.y, f.z), k = ins?.kind ?? null, key = ins ? `${k}|${ins.interiorId}|${/^interior\./.test(ins.cell) ? ins.cell : ''}` : null;
-        insideWhere = ins ? { ids: [ins.interiorId, ins.unit, ins.cell], units: unitsByBuild.get(ins.interiorId) ?? [] } : undefined;
+        insideWhere = ins ? { ids: [ins.interiorId, ins.unit, ins.cell, ...(shopRoomName(ins.interiorId) ? [shopRoomName(ins.interiorId)!] : [])], units: unitsByBuild.get(ins.interiorId) ?? [] } : undefined;
         if (gp) { const P = /subway_platform$/.test(ins?.cell ?? '') ? '' : ins?.cell === 'interior.penn_ind_platform' ? 'eighth' : null; gp.g.onPlatform = P === null ? null : { line: P }; if (gp.g.pc.indoors !== (mode === 'onfoot' && k !== null)) gp.g.setContext({ indoors: mode === 'onfoot' && k !== null }); } // nobody hails a cab from a platform
         // a room anybody may walk into, on the street's level: the police look into it (gameplay police.ts `inside`)
         if (gp) {

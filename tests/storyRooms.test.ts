@@ -8,13 +8,13 @@ import fs from 'node:fs';
 import { Places, type PlaceRec } from '../src/mission/places';
 import { MissionRuntime, type MissionHost } from '../src/mission/MissionRuntime';
 import { decodeIndex, unitDoor } from '../src/interiors/indexFormat';
-import { HERO_CHILDREN } from '../src/interiors/heroChildren';
+import { HERO_CHILDREN, shopRoomName } from '../src/interiors/heroChildren';
 
 const C = process.env.STORY_CONTENT ?? 'content', read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const recs = new Map((read(`${C}/places.json`).places as PlaceRec[]).map((p) => [p.id, p])), interiors = read(`${C}/interiors.json`).interiors as { id: string; address: string }[];
 const places = new Places(read('public/data/streets.json'), recs, new Map(read('public/data/world.json').heroes.map((h: { id: string }) => [h.id, h])));
 const doors = new Map<string, { x: number; z: number }>();
-for (const b of decodeIndex(read('public/data/interiors/index.json'), () => undefined).buildings) for (const u of b.units) if (u.id.startsWith('interior.')) { const d = unitDoor(u, b); doors.set(u.id, { x: d.x - u.nx * 1.5, z: d.z - u.nz * 1.5 }); }
+for (const b of decodeIndex(read('public/data/interiors/index.json'), () => undefined).buildings) for (const u of b.units) if (u.id.startsWith('interior.') || shopRoomName(u.id)) { const d = unitDoor(u, b); doors.set(u.id, { x: d.x - u.nx * 1.5, z: d.z - u.nz * 1.5 }); }
 const room = (id: string) => { const d = doors.get(HERO_CHILDREN[id] ?? id); return d ? { ...d, exact: true } : null; };
 const rt = new MissionRuntime({ room } as unknown as MissionHost, places, new Map(), interiors, recs);
 const used = new Set<string>(); for (const d of ['missions', 'side']) for (const f of fs.readdirSync(`${C}/${d}`)) for (const m of fs.readFileSync(`${C}/${d}/${f}`, 'utf8').replace(/"room": "[^"]*"/g, '').matchAll(/"(interior\.[a-z0-9_]+)"/g)) used.add(m[1]);
