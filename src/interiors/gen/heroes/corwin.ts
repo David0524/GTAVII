@@ -257,7 +257,7 @@ export function genCorwin(c: GenCtx) {
   }
   // NPC occupancy: residents killing time on the two lobby sofas (they face the room, +x) and in the window armchairs
   for (let q = 0; q < 2; q++) { const z = WALL_T + 2.4 + q * 2.6; if (z > zl - 1.4) break; for (const dz of [-0.45, 0.45]) k.slot('resident_lobby', x0 + 0.55, 0, z + dz, Math.PI / 2, { seat: 0.45, pose: 'sit', tag: q ? 'reading' : 'smoking' }); }
-  k.slot('resident_lobby', x0 + 1.3, 0, WALL_T + 0.75, Math.PI * 0.8, { pose: 'sit', seat: 0.45 }); k.slot('resident_lobby', x0 + 2.5, 0, WALL_T + 0.8, -Math.PI * 0.8, { pose: 'sit', seat: 0.45 });
+  k.slot('resident_lobby', x0 + 1.3, 0, WALL_T + 0.75, -Math.PI * 0.2, { pose: 'sit', seat: 0.45 }); k.slot('resident_lobby', x0 + 2.5, 0, WALL_T + 0.8, Math.PI * 0.2, { pose: 'sit', seat: 0.45 });
   // two worn armchairs by the street window, angled at each other (UI m30 'lobby chair': permanent lobby furniture)
   P.armchair(k, { x: x0 + 1.3, z: WALL_T + 0.75, yaw: Math.PI * 0.8 }, tint(M.fabricRust, '#6a3a2a'));
   P.armchair(k, { x: x0 + 2.5, z: WALL_T + 0.8, yaw: -Math.PI * 0.8 }, tint(M.fabricOlive, '#4a5238'));
