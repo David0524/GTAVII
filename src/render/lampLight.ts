@@ -13,7 +13,7 @@
  * with the same per-fixture jitter as its lens. Cost: 9 texel fetches per fragment, whatever the lamp count.
  */
 import * as THREE from 'three/webgpu';
-import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, vec2, vec3, ivec2, normalize } from 'three/tsl';
+import { Continue, Fn, If, Loop, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, vec2, vec3, ivec2, normalize } from 'three/tsl';
 import { SPOT_ANGLE, SPOT_DROP, SPOT_TILT } from '../world/lampField';
 import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE, LAMP_ROW, LAMP_SLOTS, type LampGrid } from '../world/lampField';
 import { frameUniform } from './frameUniform';
@@ -75,10 +75,10 @@ export function lampIrradiance(normal: N = normalWorld, at: N = positionWorld): 
     const E: N = vec3(0).toVar();
     // by day every lamp's own switch is exactly 0 (jitter >= 0): nine reads and four lamps' sums for nothing, in nearly every material
     If(lampUniforms.enabled.greaterThan(0.5).and(lampUniforms.on.greaterThan(0)), () => {
-    const ids: N = textureLoad(cells, ivec2(c));
-    const comps = ['x', 'y', 'z', 'w'].slice(0, LAMP_SLOTS);
-    for (const k of comps) {
-      const id: N = ids[k];
+    const ids: N = textureLoad(cells, ivec2(c)).toVar();
+    // a loop, not four copies: a third less for the compiler, and a lamp that is not there or shines the other way costs nothing
+    (Loop as N)(LAMP_SLOTS, ({ i: slot }: N) => {
+      const id: N = ids.element(slot).toVar(); If(id.lessThan(0), () => { Continue(); });
       const valid: N = step(0, id), i: N = max(id, 0);
       const row: N = floor(i.div(LAMP_ROW)), col: N = i.sub(row.mul(LAMP_ROW));
       const a: N = textureLoad(lamps, ivec2(col.mul(2), row)), b: N = textureLoad(lamps, ivec2(col.mul(2).add(1), row));
@@ -97,8 +97,9 @@ export function lampIrradiance(normal: N = normalWorld, at: N = positionWorld): 
       // ... but a spot is a cone that ends 69 degrees out: what the lamp throws farther stays in the field (without it the road between lamps was black round the camera, 2026-12-30)
       const real: N = dot(lampUniforms.exclFade[0], eq(lampUniforms.exclId[0])).add(dot(lampUniforms.exclFade[1], eq(lampUniforms.exclId[1])));
       const cone: N = smoothstep(Math.cos(SPOT_ANGLE), 1, dot(l, normalize(vec3(b.x.mul(-SPOT_TILT), SPOT_DROP, b.y.mul(-SPOT_TILT)))));
-      E.addAssign(tint.mul(max(D.mul(A).sub(real.mul(cone)), 0).mul(ndl).mul(W.mul(W)).mul(on).mul(valid).div(d2)).mul(hasLampShadows() ? lampSeen(b.w.mul(valid), L.negate(), normal) : float(1)));
-    }
+      const much: N = max(D.mul(A).sub(real.mul(cone)), 0).mul(ndl).mul(W.mul(W)).mul(on).mul(valid).div(d2).toVar();
+      If(much.greaterThan(1e-6), () => { E.addAssign(tint.mul(much).mul(hasLampShadows() ? lampSeen(b.w.mul(valid), L.negate(), normal) : float(1))); });
+    });
     });
     return E.mul(lampUniforms.intensity);
   })();
@@ -111,8 +112,8 @@ export function lampGlint(n: N, V: N, rough: N): N {
   const { grid, cells, lamps } = field, P: N = positionWorld;
   const c: N = clamp(floor(P.xz.sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1));
   const sum: N = vec3(0).toVar(), ids: N = textureLoad(cells, ivec2(c)).toVar(), a2: N = rough.mul(rough).mul(rough).mul(rough), nv: N = max(dot(n, V), 0.08);
-  for (const k of ['x', 'y', 'z', 'w'].slice(0, LAMP_SLOTS)) {
-    const id: N = ids[k], i: N = max(id, 0), row: N = floor(i.div(LAMP_ROW)), col: N = i.sub(row.mul(LAMP_ROW));
+  (Loop as N)(LAMP_SLOTS, ({ i: slot }: N) => {
+    const id: N = ids.element(slot).toVar(); If(id.lessThan(0), () => { Continue(); }); const i: N = max(id, 0), row: N = floor(i.div(LAMP_ROW)), col: N = i.sub(row.mul(LAMP_ROW));
     const a: N = textureLoad(lamps, ivec2(col.mul(2), row)), b: N = textureLoad(lamps, ivec2(col.mul(2).add(1), row));
     const L: N = a.xyz.sub(P), d2: N = max(dot(L, L), 1), d: N = sqrt(d2), l: N = L.div(d), inc: N = step(1.5, a.w);
     const H: N = normalize(l.add(V)), nh: N = max(dot(n, H), 0), q: N = nh.mul(nh).mul(a2.sub(1)).add(1), D: N = a2.div(q.mul(q).mul(Math.PI));
@@ -122,7 +123,7 @@ export function lampGlint(n: N, V: N, rough: N): N {
     const jit: N = b.z.mul(0.35), on: N = smoothstep(jit, jit.add(0.08), lampUniforms.on);
     const tint: N = mix(mix(vec3(mercuryU as N), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), clamp(a.w, 0, 1)), vec3(INCANDESCENT_RGB.r, INCANDESCENT_RGB.g, INCANDESCENT_RGB.b), inc);
     sum.addAssign(tint.mul(I.mul(D).mul(F).mul(down).mul(W.mul(W)).mul(on).mul(step(0, id)).div(d2.mul(4).mul(nv))).mul(hasLampShadows() ? lampSeen(b.w.mul(step(0, id)), L.negate(), vec3(0, 1, 0)) : float(1)));
-  }
+  });
   return sum.mul(lampUniforms.intensity);
 }
 

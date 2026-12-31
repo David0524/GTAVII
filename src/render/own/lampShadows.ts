@@ -54,8 +54,8 @@ fn lampSeen(t: texture_depth_2d_array, s: sampler_comparison, code: f32, at0: ve
   if (code < 1.0) { return 1.0; }
   let whole = u32(floor(code)); let live = (whole >> 6u) & 7u; let much = f32(whole >> 9u) / 63.0;
   var lit = 0.0;
-  if (much < 1.0) { lit += (1.0 - much) * lampOneMap(t, s, i32(whole & 63u) - 1, at0, n, size); }
-  if (much > 0.0) { lit += much * lampOneMap(t, s, i32(maps) + i32(live) - 1, at0, n, size); }
+  // one call in a loop, not two calls: the compiler works through every copy (loading, December 31)
+  for (var k = 0; k < 2; k++) { let w = select(much, 1.0 - much, k == 0); if (w > 0.0) { lit += w * lampOneMap(t, s, select(i32(maps) + i32(live) - 1, i32(whole & 63u) - 1, k == 0), at0, n, size); } }
   return mix(1.0, lit, min(1.0, fract(code) / 0.98));
 }`, [oneMap as unknown as Parameters<typeof wgslFn>[1] extends (infer U)[] | undefined ? U : never]);
 
