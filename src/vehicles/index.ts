@@ -77,7 +77,10 @@ export type { DriverSeat } from './traffic';
 import { setVehicleEnvironment } from './gen/materials';
 import { vehicleEnvironmentTexture } from './gen/reflectEnv';
 import { cityWorld } from './streetReflect';
+import { shootStreet } from './gen/streetShot';
+import { holdPanorama } from './gen/reflectEnv';
 export { cityWorld };
+if (/[?&]vehtool=1/.test(globalThis.location?.search ?? '')) (globalThis as { __VEHTOOL?: unknown }).__VEHTOOL = { shootStreet, holdPanorama };
 export { setVehicleEnvironment, setVehicleEnvironmentIntensity } from './gen/materials';
 export { vehicleEnvironmentTexture, streetReady, setVehicleEnvironmentLamps, updateVehicleEnvironmentCenter, type VehLamp } from './gen/reflectEnv';
 

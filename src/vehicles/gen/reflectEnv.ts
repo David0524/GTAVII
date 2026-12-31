@@ -256,7 +256,7 @@ export function setVehicleEnvironmentNight(on: boolean) {
 const STREET = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehstreet') !== '0'; } catch { return true; } })();
 /** Redone after the camera has moved this far, or the sun has turned this much; a slice per frame of at most this long. */
 const STREET_M = 35, SUN_COS = Math.cos(0.2), SLICE_MS = 1;
-const street = { scan: null as StreetScan | null, job: null as Generator<void, void> | null, dirty: false, sun: new THREE.Vector3(), sunK: 0, haze: null as [number, number, number] | null, tried: null as THREE.Vector3 | null };
+const street = { held: false, scan: null as StreetScan | null, job: null as Generator<void, void> | null, dirty: false, sun: new THREE.Vector3(), sunK: 0, haze: null as [number, number, number] | null, tried: null as THREE.Vector3 | null };
 const _to = new THREE.Vector3(), _sun = new THREE.Vector3();
 
 function* streetJob(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLight | null, rescan: boolean): Generator<void, void> {
@@ -281,7 +281,7 @@ function* streetJob(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLight | null
  * `sun` is the scene's sun light, `haze` its fog color (the sky at the horizon). Costs at most SLICE_MS on the frames that rebuild it, then one PMREM filter.
  */
 export function followStreet(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLight | null, haze: THREE.Color | null = null) {
-  if (!STREET || !envState) return;
+  if (!STREET || !envState || street.held) return;
   if (!street.job) {
     if (sun) { sun.getWorldPosition(_sun); sun.target.getWorldPosition(_to); _sun.sub(_to).normalize(); }
     const moved = !street.tried || (cam.x - street.tried.x) ** 2 + (cam.z - street.tried.z) ** 2 > STREET_M ** 2;
@@ -298,3 +298,7 @@ export function followStreet(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLig
 }
 /** Tests and the lot: whether the street's own panorama is in use and settled. */
 export const streetReady = () => !!street.scan && !street.job && !street.dirty;
+/** Tools: mirror this panorama (W x H floats) from now on; `null` goes back to following the street. */
+export function holdPanorama(f: Float32Array | null, W = 1024, H = 512) {
+  street.held = !!f; street.dirty = true; if (f && envState) { street.job = null; toPmrem(envState.renderer, envState.night ? 1 : 0, envState.rt, { f, W, H }); }
+}

@@ -21,8 +21,10 @@ for (const f of (opt.flags ?? 'now:').split(',')) {
   const i = f.indexOf(':'), name = f.slice(0, i), page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 }); page.setDefaultTimeout(120_000);
   page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) console.log(`${name} ERROR ${m.text().slice(0, 1800)}`); }); page.on('pageerror', (e) => console.log(`${name} PAGEERROR ${e.message.slice(0, 600)}`));
   await page.addInitScript('globalThis.__name = (f) => f;');
-  await page.goto(`http://localhost:${(srv.address() as { port: number }).port}/?vehicles=1&webgl=1&quality=${opt.tier ?? 'high'}${f.slice(i + 1)}`);
+  await page.goto(`http://localhost:${(srv.address() as { port: number }).port}/?vehicles=1&webgl=1&quality=${opt.tier ?? 'high'}${f.slice(i + 1)}${opt.pano ? '&vehtool=1' : ''}`);
   await page.waitForFunction('window.__VEH');
+  // --pano=file: mirror a street photographed in the city (1024 x 512 x 3 bytes, value v = (2^(b/28) - 1) / 256; streetShot.ts)
+  if (opt.pano) await page.evaluate((b64) => { const s = atob(b64), f = new Float32Array(1024 * 512 * 4).fill(1); for (let i = 0; i < 1024 * 512; i++) for (let j = 0; j < 3; j++) f[i * 4 + j] = (2 ** (s.charCodeAt(i * 3 + j) / 28) - 1) / 256; (window as any).__VEHTOOL.holdPanorama(f); }, fs.readFileSync(opt.pano).toString('base64'));
   const r = await page.evaluate(async ([lights, detail, cam, cars]: any) => {
     const V = (window as any).__VEH; V.pause();
     const R = V.factory.createTrafficRenderer(40); V.scene.add(R.object); if (!detail) R.lod0Near = 0; // simple cars only
