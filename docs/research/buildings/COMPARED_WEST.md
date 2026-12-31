@@ -42,3 +42,54 @@ exteriors-chelsea-74, 9411476a4 (December 30, 16:34). Some of these points were 
 
 **The hotel** with its balconies, gables, chimneys, dark shop floor and pale west wall; 206 with its bands of windows; 208-214; the little church at 236-238; 240-242 and 248; the bank front at 250-252; the library at 209 with its three arches; 226, 228 and 230 Seventh; 243, 255-263 with its court and fire escapes; 258 to 278 Eighth; the tower at Eighth and W 23rd; 315 with its arches over the shops; the loft 148-156 itself.
 
+
+## 2. Herald Square, W 34th Street to Seventh, Seventh to W 35th, Eighth at W 31st
+
+exteriors-herald-74, de0dfe7d3 (December 30). Nine views at 13:00. Two more (W 30th by the station house, the McAlpin from the south) follow.
+
+### Must change, most visible first
+
+| House | Game | What is wrong | Evidence |
+|---|---|---|---|
+| **One Penn Plaza**, tower and wings | 4199 to 4202, 6129 | dark brown bands between the panes, and single panes in many colors break them up. In the photographs level **light** bands, one to a floor, run unbroken from the bottom to the top: silver-gray to white in daylight (lots 809-75 and 783-48), gray against the light (783-70). The wings on W 34th have close thin upright bars over the bands, and at the foot tall dark slots between close pale fins. Seen from half of midtown | 783, C, two daylight pictures; exact tone open |
+| **124 W 34th** | 3065 | tan brick house with single windows and a fire escape. In the 1980s a blank wall of pale square tiles over the two top floors and more, under it one row of three small windows, a long rounded sign panel, open shop | 809, C. When the covering came is not known; its neighbor 126 is already drawn with its screen on the same kind of evidence |
+| **the low piece between 124 and the slab, 112-122** | 5341 | pale stone wall with small single windows. It belongs to the slab of 1954: one smooth pale frame round the whole front, inside it large panes of dark green glass with pale blinds | 809, C |
+| **429 and 431 Seventh** | 2401, 1521 | pale stone with small windows and an air conditioner. 429 had a dark modern front (city data: built 1972), 431 one of glass and white panels | 809, C |
+
+### Small
+
+| House | Game | What | Evidence |
+|---|---|---|---|
+| Korvette | 4380 to 4386 | the strips are **white marble, smooth**; close up they look like rough gray rock | 809, A |
+| 414 Eighth, by the cop bar | 2380 | one floor: right. The wall was buff **brick**, with one long green streamlined sign the full width over a wide window | 780, C |
+| low corner Seventh and W 34th, southwest | 155, 479 | smooth gray panels with white edges, not rough stone; the red lines are not in the photograph | 783, C |
+| tree on W 34th in front of 130 | - | no tree on this side in the photographs of any of its fifteen houses | 809, C |
+
+### Fits
+
+The McAlpin; Korvette's shape, slots, letters and canopies; the store's Broadway and W 34th sides and its pale Seventh Avenue building with the giant piers; the slab 112-122 with its fins; 126, 128 with the letters at the top, 130-132, 134, 136, 138, 140, 144; the brown loft 156-160 with its painted wall; the white corner house 439 and the brown loft 433-435; 442-444 Seventh and the tan tower behind it; on Eighth 410 and 412 with the round arches.
+
+## 3. Times Square, W 42nd to W 48th, west side and the island
+
+exteriors-timessq-74, 5de1fc10a (December 30). Ten views at 13:00. The boxes for parked cars and the empty sidewalks in some views come from the short loading time and say nothing. The east side W 42nd to W 46th is research 1's.
+
+### Must change
+
+| House | Game | What is wrong | Evidence |
+|---|---|---|---|
+| **gap at 1485 Broadway**, between the curved corner and 1489 | none | a hole down to the ground with a bare brick side wall behind it, on the square itself. Three floors stood there: over the shop one very wide opening of two floors between dark metal pilasters, plain dark cornice, a narrow bay with a round window at the south edge, a square yellow sign. Needs an outline from the engine | 1014, A (1970, 1978) |
+| **1481 Broadway, the curved corner of W 42nd** | 1971 | still three equal rows of band windows. Was a low second floor, then **one tall floor** of upright windows about two stories high between smooth pillars (item 6 of BUILT_VS_EVIDENCE.md) | 1014, A |
+| **the island house with the arches, Seventh Avenue side** | 920219 | (a) the **big box on the wall** is missing: gold frame, cream top with a movie house's name in script, white letter board below, about as high as the arches and two arches wide, a little north of the middle. (b) The shop signs run the wrong way round: from the **south** it was dance hall (green and red neon), arcade (red with bulbs), cameras (yellow, black, red), shoes (pink with dark script), pale green. (c) Between the arches stood tall narrow windows with frames, and the wall panels were patterned brick; now bare smooth wall | 1019, A (October 1973) |
+| **the same house, north end on W 48th** | 920219 | bare gray wall with one window. The white wall, the cornice and the shop signs ran on round the corner | 1019, C (1980s); A for the wall beside it |
+| **the island house at the south, 1572-1576** | 920207 | right in form, but gray. Was **very dark brown, nearly black**. The shop under the great white board was the furniture maker's own showroom, dark with red neon letters round the corner; the game has a drug store there | 1019, A (October 1973, 1972) |
+
+### Small
+
+| House | Game | What | Evidence |
+|---|---|---|---|
+| the roof boards of the same house | 920207 | on Seventh two boards stood edge to edge, resting on the cornice, red to the north and blue to the south, together nearly as long as the front and higher than two of its floors; three smaller ones with gaps between them now | 1019, A |
+| 1515 Broadway, low front on the square | 4256 | drawn as office floors. In the photograph a glass hall: high panes between slender uprights, few level lines; the side on W 45th a blank concrete wall | 1016, C |
+
+### Fits
+
+The whole west side W 46th to W 47th, house by house; the block W 45th to W 46th with its one long board, the flea market's marquee and the second marquee; 1579-1589 with pillars, cornice, white corner board, marquee and red roof board; 1600 Broadway with its three signs; the white board of the island and its upright sign; the white tower at W 42nd; 1489 to 1491 with board and upright signs; 1501 Broadway.
