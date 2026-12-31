@@ -64,6 +64,16 @@ export function wearDye(o: Outfit, d: Dye | null | undefined): Outfit {
   return o;
 }
 
+/** the factors that put one person's colours on another's body: until their own body is in, people of the crowd borrow one, and a dye mixed for their own
+ *  shirt made the borrowed one another colour (in the opening film, with 24 bodies in, half the street wore red). A cloth too dark for the colour asked
+ *  goes as far as it can without changing the hue */
+export function lendDye(body: Outfit, theirs: Outfit): Dye {
+  if (body.uniform || theirs.uniform) return { upper: null, lower: null };
+  const up = (o: Outfit) => linOf((o.outer ?? o.top).fabric.color), low = (o: Outfit) => (o.dress && !o.outer ? up(o) : linOf(o.bottom.fabric.color));
+  const f = (a: RGB, b: RGB): RGB => { const g = factor(a, b), k = Math.min(1, GAIN_MAX / Math.max(...g)); return g.map((v) => v * k) as RGB; };
+  return { upper: f(up(body), up(theirs)), lower: f(low(body), low(theirs)) };
+}
+
 /** a factor as one float of 24 bits (0..4, finer near 0), 0: none. The crowd's people texture carries it (crowdMaterial.ts reads it) */
 export const packGain = (g: RGB | null | undefined): number => { if (!g) return 0; let n = 0; for (let k = 0; k < 3; k++) n = n * 256 + Math.min(255, Math.max(1, Math.round(255 * Math.sqrt(g[k] / 4)))); return n; };
 export const unpackGain = (n: number): RGB => (n ? [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((q) => 4 * (q / 255) ** 2) as RGB : [1, 1, 1]);
