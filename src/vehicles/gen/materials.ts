@@ -637,6 +637,10 @@ export function crownNormal(p: N, base: N = normalView, up: N = normalWorld.y, r
   const w: N = vec3(c.x.mul(t.x).sub(c.y.mul(t.y)), lift, c.x.mul(t.y).add(c.y.mul(t.x)));
   return base.add((cameraViewMatrix as N).mul(vec4(w, 0)).xyz).normalize();
 }
+/** `?vehtrim=0`: window strips mirror as sharply far off as from near. */
+const FINE_TRIM = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehtrim') !== '0'; } catch { return true; } })();
+/** `?vehkeep=0..1`: how much of its own color paint keeps under the mirror at a flat angle. */
+const KEEP = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehkeep') ?? 1) : 1;
 /** `?vehsharp=0`: the lacquer's mirror as soft and doubled as before. */
 const SHARP = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehsharp') !== '0'; } catch { return true; } })();
 const SELF_MIRROR = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehself') !== '0'; } catch { return true; } })();
@@ -661,7 +665,7 @@ export function paneNormal(p: N, nx: N = normalLocal.x): N {
   return normalView.add((cameraViewMatrix as N).mul(vec4(w, 0)).xyz).normalize();
 }
 /** Chrome mirrors the open sky at its real range too: the panorama holds it near a wall's level, and bumpers came out brushed steel. */
-const chromeSky = (f0: N): N | undefined => { if (!vehEnv) return undefined; const c: N = (pmremTexture(vehEnv, reflectVector, float(0.05)) as N).rgb; return c.mul(smoothstep(float(0.3), float(0.95), c.dot(vec3(0.2126, 0.7152, 0.0722)))).mul(float(2)).mul(f0).mul(lacquerK).mul(REFLECTED); };
+const chromeSky = (f0: N, rough: N = float(0.05)): N | undefined => { if (!vehEnv) return undefined; const c: N = (pmremTexture(vehEnv, reflectVector, rough) as N).rgb; return c.mul(smoothstep(float(0.3), float(0.95), c.dot(vec3(0.2126, 0.7152, 0.0722)))).mul(float(2)).mul(f0).mul(lacquerK).mul(REFLECTED); };
 /** Where a view-space normal `n` mirrors the eye to, in the world. */
 const mirrored = (n: N): N => (n === normalView ? reflectVector : ((positionViewDirection as N).negate().reflect(n) as N).transformDirection(cameraViewMatrix));
 /** The panorama holds the sky near a lit wall's level (it also fills the shade): a mirror sees it at its real range. */
@@ -1261,6 +1265,15 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       const upright: N = smoothstep(float(0.75), float(0.35), abs(normalWorld.y));
       const lobe = lacquerLobe(CROWN ? float(COAT_GAIN) : upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), max(pm.clearcoatRoughnessNode as N, float(1).sub(upright).mul(float(SHARP ? 0.02 : 0.045))), pm.clearcoatNode as N, crownNormal(pl, normalView, normalWorld.y, (cabR as N).w));
       if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
+      if (KEEP > 0 && CROWN) {
+        // Seen flat, lacquer trades over half of the paint's color for what it mirrors, mostly gray fronts in the shade: a yellow
+        // cab had a brown hood and a yellow nose, "two different paints" (blind test, 3 of 3). So toward a flat angle the plain
+        // mirror steps back (the sky's bright streaks are the layer above, which stays) and the paint gets back what is still taken.
+        const c0: N = pm.clearcoatNode, nv: N = (crownNormal(pl, normalView, normalWorld.y, (cabR as N).w) as N).dot(positionViewDirection).clamp(0, 1), F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5)));
+        const c1: N = c0.mul(float(1).sub(smoothstep(float(0.04), float(0.3), F).mul(0.8 * KEEP)));
+        pm.clearcoatNode = c1;
+        p.colorNode = (p.colorNode as N).div(float(1).sub(F.mul(c1).mul(0.85 * KEEP)));
+      }
     }
     withLodMask(p); reflective(p);
     Object.assign(p.userData, { base, metK, metal: metalU, rough0, coat });
@@ -1600,13 +1613,16 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       // soft streak along the bumper) in the roughness
       const chromeBase: N = ultra ? vec3(CHROME_F0.r, CHROME_F0.g, CHROME_F0.b) : color(0xd6d4cf);
       const buff: N = ultra ? (smoothstep(float(0.6), float(0.95), (noise(vec3(pc.x.mul(3), pc.y.mul(120), pc.z.mul(3))) as N).mul(0.5).add(0.5)) as N).mul(near(0.5, 4)) : float(0);
+      // The strips round windows and along the drip rail are a pixel wide from some 4 m on, with a bright and a dark face each:
+      // mirrored sharply they came out as rows of white dots. There the strip shows the whole street at once, an even silver.
+      const strip: N = !FINE_TRIM ? float(0) : smoothstep(float(0.74), float(0.8), pc.y).mul(float(1).sub(near(2.5, 7)));
       return {
         // what faces down mirrors the road close under it, in the car's own shade: the dark lower half of a bumper
-        col: mix(mix(chromeBase, color(0x8c877e), dirtC.mul(0.55)), color(0x6a4a2e), freck.mul(0.7)).mul(mix(float(0.45), float(1), smoothstep(float(-0.3), float(0.04), (reflectVector as N).y))),
+        col: mix(mix(chromeBase, color(0x8c877e), dirtC.mul(0.55)), color(0x6a4a2e), freck.mul(0.7)).mul(mix(mix(float(0.45), float(1), smoothstep(float(-0.3), float(0.04), (reflectVector as N).y)), float(0.75), strip)),
         rough: float(0.03).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(float(0.05))).add((u.dirt as N).mul(spots.mul(0.3).add(smudge.mul(0.1))).mul(float(0.4))).add(dirtC.mul(float(0.2))).max(0.02).add(freck.mul(0.5)).add(buff.mul(0.06))
-          .add(float(1).sub(near(7, 22)).mul(0.14)), // farther off a moulding is a pixel wide: a sharp mirror there flickers
+          .add(float(1).sub(near(7, 22)).mul(0.14)).add(strip.mul(0.75)), // farther off a moulding is a pixel wide: a sharp mirror there flickers
         metal: float(1), h: chromeH(pc, freck),
-        emis: chromeSky(chromeBase),
+        emis: FINE_TRIM ? chromeSky(chromeBase.mul(float(1).sub(strip.mul(0.8))), float(0.05).add(strip.mul(0.6))) : chromeSky(chromeBase),
       };
     };
     // wheels: brake dust and road grime on the covers and steel wheels (wheel space: radius from

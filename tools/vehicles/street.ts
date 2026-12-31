@@ -55,7 +55,7 @@ try {
     await page.waitForFunction(`!(__T74.builds?.skipped) && !(__T74.interiors?.stats?.pending) && (!__T74.atmosphere?.hdri || __T74.atmosphere.hdri.amount.value >= __T74.atmosphere.hdri.maxAmount - 0.01) && (!__T74.gi || ((__T74.gi.slices = 9999), (__T74.gi.settled ?? (__T74.gi.mix === 1 && !__T74.gi.busy)) === true))`, undefined, { polling: 200, timeout: 240_000 }).catch(() => { say('NOT SETTLED'); failed = 1; });
   };
   await settle(); say('city in');
-  if (opt.cars) await page.evaluate((cars) => { const T = (window as any).__T74; for (const c of cars) T.createStaticCar(T.scene, c.model, { x: c.x, y: T.surfaceAt(c.x, c.z) ?? 0, z: c.z, yaw: c.yaw }, { onGround: true, quality: T.quality, merged: true, share: true, variant: c.variant, closeUp: true }); }, JSON.parse(opt.cars));
+  if (opt.cars) await page.evaluate((cars) => { const T = (window as any).__T74; for (const c of cars) T.createStaticCar(T.scene, c.model, { x: c.x, y: T.surfaceAt(c.x, c.z) ?? 0, z: c.z, yaw: c.yaw }, { onGround: true, quality: T.quality, merged: true, share: true, variant: c.variant, closeUp: true }); if (T.contact) T.contact.staged = cars.map((c: any) => ({ x: c.x, y: T.surfaceAt(c.x, c.z) ?? 0, z: c.z, yaw: c.yaw, vclass: 'taxi' })); }, JSON.parse(opt.cars));
   for (const s of shots) {
     await page.evaluate((t) => { const T = (window as any).__T74, [h, m] = t.split(':').map(Number); if (T.setTime) T.setTime(t); else T.worldClock.minutes = h * 60 + m; }, s.time);
     await page.evaluate((p) => (window as any).__T74.setCamera(...p), pose(s.view)); await frames(wait); await settle();
