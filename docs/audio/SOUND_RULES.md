@@ -204,5 +204,23 @@ They pass in the browser version unless marked. The number is the test to write.
 10. A frame of 0.7 s: no engine restarts.
 11. An empty bar makes no glasses clink; with a barman and guests it does.
 12. The page or level blocked for 5 s under the card: no gap, no step over 9 dB between half seconds.
-13. Any two districts at the same hour differ by at least 2 dB in some octave. *(Last run failed for 7th Avenue against W 30th St at 14:00: 1.1 dB, cars with their own engines not counted; not run again.)*
-14. One minute of street: the loud tenth at least 8 dB over the quiet tenth. *(Never reached: 3 to 4 dB.)*
+13. Any two districts at the same hour differ by at least 2 dB in some octave. *(Passed December 31.)*
+14. One minute of street: the loud tenth at least 8 dB over the quiet tenth. *(Was 3 to 4 dB; since December 31: 23rd & Fifth 13.6, W 39th 14.3, 7th Avenue 7.9, W 30th 6.6.)*
+
+## Menus
+
+Seven sounds, all made in code (`ui.menu.*` in `src/audio/synth/bake.ts`), played with `audio.menu.play(name)`. Dry, close, in B flat minor like the saxophone. Levels: loudest 30 ms, A-weighted, over the soft city behind the pause, measured in the running game (`tools/audio/menu-check.ts`).
+
+| Name | What it is | When | Over the city |
+|---|---|---|---|
+| `move` | the pawl of a turnstile, 4 takes | the choice goes to another stop or a value changes | 6 dB |
+| `settle` | a token laid on painted wood, 4 takes | the disc comes to rest on its stop; the line has arrived after a change of page | 6 to 7 dB |
+| `choose` | a token drops, the turnstile gives | confirm | 16 dB |
+| `back` | a wall switch pushed down | one step back | 11 dB |
+| `refuse` | the turnstile's arm without a token | not possible: no money, locked, sold | 12 dB |
+| `open` | a car radio's button pushed in, the needle runs | the pause or a page over the game opens | 16 dB |
+| `close` | the button comes out | back to the game | 13 dB |
+
+- The same take never plays twice running. Held down, `move` gets softer (to half). When two arrive within 0.12 s only the stronger is heard: refuse, choose, back, open, close, move, settle.
+- A menu that holds the game stops the game's sound where it stands and lets it go on from there. Meanwhile the recorded city runs on under the menu, about 13 dB(A) softer than the street, duller, and duller still indoors.
+- No sound carries anything the picture does not show.

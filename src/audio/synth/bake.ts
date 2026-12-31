@@ -766,7 +766,7 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   /** Menu, close: the button comes out again: the same way back, shorter and lower. */
   'ui.menu.close': { variants: 3, dur: 0.28, gain: 0.46, bake: (s, sr) => slide(s, sr, 0.28, false) },
   /** Menu, the stop settles on the line: a token laid flat on painted wood, once, small. */
-  'ui.menu.settle': { variants: 4, dur: 0.16, gain: 0.2, bake: (s, sr) => {
+  'ui.menu.settle': { variants: 4, dur: 0.16, gain: 0.13, bake: (s, sr) => {
     const r = new Rng(s), o = len(0.16, sr); touch(o, sr, r, 0, 0.3, 1300, 0.003); modal(o, sr, r, 0, [[349.2, 0.03, 0.8], [698.5, 0.022, 0.35], [233.1, 0.03, 0.4], [1397, 0.008, 0.1]], 0.001); return fadeOut(normalize(o, 0.8), sr, 0.03);
   } },
   /** Bell telephone ringer: hammer between two gongs at ~20 Hz for 2 s. */
