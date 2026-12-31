@@ -31,7 +31,7 @@ export class Mirrors {
   private atlas = this.target(...MIRROR_ATLAS); private steps = MIRROR_LEVELS.map((l) => this.target(l[2], l[2])); private face: THREE.RenderTarget | null = null;
   private data = new Float32Array(MIRROR_POINTS * 8); private buffer: N = (attributeArray as N)(this.data, 'vec4').toReadOnly();
   private slots: Slot[] = Array.from({ length: MIRROR_POINTS }, () => ({ id: -1, fade: 0, ready: false, light: NaN, x: 0, y: 0, z: 0, box: [0, 0, 0, 0] }));
-  private cam = new THREE.PerspectiveCamera(92, 1, 0.3, 1500); private job: { slot: number; face: number } | null = null; private wait = 0; private clock = 0; private want: number[] = [];
+  private cam = new THREE.PerspectiveCamera(92, 1, 0.3, 1500); private job: { slot: number; face: number } | null = null; private wait = 0; private quiet = 0; private clock = 0; private want: number[] = [];
   private quad = new THREE.QuadMesh(new THREE.NodeMaterial()); private look = uniform(new THREE.Matrix4()); private takeMat: THREE.NodeMaterial | null = null; private softMats: THREE.NodeMaterial[] = []; private copyMats: THREE.NodeMaterial[] = []; private corner = uniform(new THREE.Vector2());
   /** frames between two small pictures */ every = 4; /** live switch: false draws no more and gives 0 */ enabled = true;
   readonly stats = { pictures: 0, points: 0, ms: 0, worst: 0, mb: (MIRROR_ATLAS[0] * MIRROR_ATLAS[1] * 8 + MIRROR_SIZE * MIRROR_SIZE * 8 * 1.33) / 1048576 };
@@ -45,7 +45,7 @@ export class Mirrors {
     const L = this.host.light(); if ((this.clock -= dt) <= 0 || !this.want.length) { this.clock = 0.5; this.want = wanted(this.points, x, z); }
     for (const s of this.slots) { const keep = s.id >= 0 && this.want.includes(s.id); s.fade = keep && s.ready ? Math.min(1, s.fade + dt * 1.2) : Math.max(0, s.fade - dt * 1.2); if (!keep && s.fade <= 0) { s.id = -1; s.ready = false; } }
     this.slots.forEach((s, k) => { this.data.set([s.x, s.y, s.z, this.enabled && s.ready ? s.fade * s.fade * (3 - 2 * s.fade) : 0], k * 4); this.data.set(s.box, (MIRROR_POINTS + k) * 4); }); this.buffer.value.needsUpdate = true;
-    if (!this.enabled || !this.host.calm() || --this.wait > 0) return;
+    this.quiet = this.host.calm() ? this.quiet + 1 : 0; if (!this.enabled || this.quiet < 12 /* the first frames look calm too: nothing asked for yet */ || --this.wait > 0) return;
     if (this.job && !this.want.includes(this.slots[this.job.slot].id)) this.job = null;
     if (!this.job) {
       const id = this.want.find((q) => !this.slots.some((s) => s.id === q)); let k = -1;
