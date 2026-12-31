@@ -605,7 +605,7 @@ export const CROWN = (() => { try { return new URLSearchParams(globalThis.locati
  * `up`: how far the panel faces up (a material whose own normal this is must not ask for the world's: that asks for itself);
  * its directions are found from how it runs along the ground beside the world position, so nothing more is handed down.
  */
-export function crownNormal(p: N, base: N = normalView, up: N = normalWorld.y): N {
+export function crownNormal(p: N, base: N = normalView, up: N = normalWorld.y, roll: N = float(1)): N {
   if (!CROWN) return base;
   const flat: N = smoothstep(float(0.7), float(0.92), up), side: N = smoothstep(float(0.6), float(0.3), abs(up));
   const lx: N = (dFdx(p) as N).xz, ly: N = (dFdy(p) as N).xz, wx: N = (dFdx(positionWorld) as N).xz, wy: N = (dFdy(positionWorld) as N).xz;
@@ -613,7 +613,7 @@ export function crownNormal(p: N, base: N = normalView, up: N = normalWorld.y): 
   // the raised middle of a hood or deck: a fold either side of it, where the mirrored sky breaks off
   const fold: N = smoothstep(float(0.075), float(0), abs(abs(p.x).sub(0.44))).mul(p.x.sign()).mul(smoothstep(float(1.2), float(1.08), p.y)).mul(0.13);
   const c: N = vec2(p.x.div(3).add(fold), p.z.div(12)).mul(flat), dy: N = p.y.sub(0.66);
-  const lift: N = dy.mul(float(1.6)).mul(smoothstep(float(0.75), float(0.5), abs(dy))).mul(side);
+  const lift: N = dy.mul(float(1.6)).mul(smoothstep(float(0.75), float(0.5), abs(dy))).mul(side).mul(roll); // (`roll`: a van's or a truck's flat sheet hardly rolls)
   const w: N = vec3(c.x.mul(t.x).sub(c.y.mul(t.y)), lift, c.x.mul(t.y).add(c.y.mul(t.x)));
   return base.add((cameraViewMatrix as N).mul(vec4(w, 0)).xyz).normalize();
 }
@@ -922,7 +922,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
   const seamU = [cu(new THREE.Vector4(sz(0), sz(1), sz(2), sz(3))), cu(new THREE.Vector4(sz(4), sz(5), sz(6), sz(7)))];
   const beltU = cu(sh?.belt ?? 0.9);
   const screenU = cu(new THREE.Vector4(sh?.screen?.y ?? 0, sh?.screen?.z ?? 0, sh?.screen?.hw ?? 0.6, sh?.screen ? 1 : 0));
-  const cb = sh?.cabin, cabF = cu(new THREE.Vector4(cb?.f0 ?? 0, cb?.f1 ?? 0, cb?.belt ?? 0, cb?.roof ?? 0)), cabR = cu(new THREE.Vector4(cb?.r0 ?? 0, cb?.r1 ?? 0, cb ? 1 : 0, 0));
+  const cb = sh?.cabin, cabF = cu(new THREE.Vector4(cb?.f0 ?? 0, cb?.f1 ?? 0, cb?.belt ?? 0, cb?.roof ?? 0)), cabR = cu(new THREE.Vector4(cb?.r0 ?? 0, cb?.r1 ?? 0, cb ? 1 : 0, cb && cb.roof > 1.75 ? 0.2 : 1));
   const fleetU: N = cu(sh?.fleet ?? 0);
   const partZ: N = cu(o.cabin?.partZ ?? -99); // the partition's plane (car local z)
   const wheelU = cu(new THREE.Vector2(sh?.wheel?.r ?? 0.36, sh?.wheel?.rim ?? 0.22));
@@ -1190,7 +1190,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
         // sit on top of it; the base coat underneath gets the metallic flakes as tilted facets that
         // glint individually under a streetlight. Solid colours keep a flat base.
         const peelU: N = (fractal(pl.mul(90), 2) as N).mul(0.00001).add((noise(pl.mul(260)) as N).mul(0.000003)).mul(near(0.8, 4));
-        pm.clearcoatNormalNode = crownNormal(pl, relief(peelU.add(bead.mul(0.0008).mul(near(1, 5))).add(dentH)));
+        pm.clearcoatNormalNode = crownNormal(pl, relief(peelU.add(bead.mul(0.0008).mul(near(1, 5))).add(dentH)), normalWorld.y, (cabR as N).w);
         const facet: N = metK.mul((noise(pl.mul(1300)) as N).mul(0.00001).mul(near(0.4, 1.5)));
         pm.normalNode = relief(facet.add(bubbles).add(dentH));
       }
@@ -1223,7 +1223,7 @@ function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: '
       // the upright panels show the street more than a 4% mirror would: the panorama's walls are far below a lit wall's
       // real range, so doors came out one smooth color
       const upright: N = smoothstep(float(0.75), float(0.35), abs(normalWorld.y));
-      const lobe = lacquerLobe(CROWN ? float(COAT_GAIN) : upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), max(pm.clearcoatRoughnessNode as N, float(1).sub(upright).mul(float(0.045))), pm.clearcoatNode as N, crownNormal(pl));
+      const lobe = lacquerLobe(CROWN ? float(COAT_GAIN) : upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), max(pm.clearcoatRoughnessNode as N, float(1).sub(upright).mul(float(0.045))), pm.clearcoatNode as N, crownNormal(pl, normalView, normalWorld.y, (cabR as N).w));
       if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
     }
     withLodMask(p); reflective(p);

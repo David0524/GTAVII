@@ -20,7 +20,7 @@ import { steerCode, steerOf, type Roll } from './steer';
 import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
-import { Fn, If, property, uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionView, positionViewDirection, pow, reflectVector, select } from 'three/tsl';
+import { Fn, If, fwidth, property, uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionView, positionViewDirection, pow, reflectVector, select } from 'three/tsl';
 import { onGround } from './groundQuad';
 import { shadowBakeSteps, floorLift, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, rearPoolQuad, type Footprint, type LightCandidate } from './lighting';
 import { CarInstances, VEH_INST, shareCornersSteps, carP, carN, carDuck, headingWith, carPosition } from './carInstances';
@@ -983,7 +983,10 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false, lean = f
     const dull: any = clamp((w.x as any).mul(0.35).add(w.z.mul(0.35)), 0, 0.7), truck: any = step(float(-0.5), (at('vbox', 'vec2') as any).x);
     const flatN: any = normalView; let dome: any = flatN;
     if (CROWN) { // the lamps' light runs along a curved side too, not only the mirror
-      const bent: any = (mix(flatN, crownNormal(posC(), normalView, nrmC().y), pt.mul(float(1).sub(truck))) as any).normalize();
+      const slab: any = slabK(), q: any = posC();
+      // thin flat sheet is never quite flat: what it mirrors swims a little between its ribs
+      const wave: any = vec3(sin(q.z.mul(5.3).add(q.y.mul(2.1)).add(q.x.mul(4.1))), sin(q.y.mul(6.7).add(q.x.mul(5.9)).add(q.z.mul(1.7))), 0).mul(0.022).mul(slab.max(truck));
+      const bent: any = (mix(flatN, crownNormal(q, normalView, nrmC().y, float(1).sub(slab.mul(0.85))), pt.mul(float(1).sub(truck))) as any).add(wave.mul(pt)).normalize();
       if (NIGHTLY) m.normalNode = bent; else dome = bent;
     }
     const roof: any = NIGHTLY ? mix(float(1), float(0.45), smoothstep(float(1.15), float(1.3), posC().y as any).mul(float(1).sub(truck)).mul(float(1).sub(gl))) : float(1); // dust lies on a roof
@@ -1250,6 +1253,9 @@ function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   geo.setAttribute('livUV', new THREE.Float32BufferAttribute(uv, 2));
 }
 
+/** 'vbox' x on the plain sheets of vans and delivery trucks. */
+const SLAB_U = -6, SLABS = new Set(['icecream', 'van', 'stepvan']);
+const slabK = (): any => { const x: any = (at('vbox', 'vec2') as any).x; return (step(float(SLAB_U - 0.5), x) as any).mul(step(x, float(SLAB_U + 0.5))); }; // eslint-disable-line @typescript-eslint/no-explicit-any
 /** 'vbox' offset of a vendor van's sides: their pictures share the fleet atlas (gen/decals VENDOR_SLOT). */
 const VEND_U = -20;
 /** A vendor van's box sides (or its hatch, `out` meters outside them) laid on their picture. Triangle soup. */
@@ -1272,6 +1278,8 @@ function boxAttr(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   const kind = geo.getAttribute('kind'), part = geo.getAttribute('part'), box = spec?.cls === 'boxtruck';
   const uv = skinUV(geo, spec, (i) => (box ? !!kind && Math.abs(kind.getX(i) - 4) < 0.5 : !!part && part.getX(i) < 0.5));
   if (part) vendorUV(geo, spec, uv, VEND_U, 0);
+  // the rest of a van's sheet metal: SLAB_U, and how far out its sides stand
+  if (part && spec && SLABS.has(spec.cls)) { const pos = geo.getAttribute('position'); let hw = 0; for (let i = 0; i < pos.count; i++) if (part.getX(i) < 0.5) hw = Math.max(hw, Math.abs(pos.getX(i))); for (let i = 0; i < pos.count; i++) if (uv[i * 2] > -1.5 && uv[i * 2] < -0.5) { uv[i * 2] = SLAB_U; uv[i * 2 + 1] = hw; } }
   geo.setAttribute('vbox', new THREE.Float32BufferAttribute(uv, 2));
 }
 /** A truck's 'instLivery' is its livery slot plus LAY_STEP times its skin lay; these read them back (negatives pass through). */
@@ -1423,6 +1431,28 @@ function believable(c: any): any {
   return c.mul(top.div(k.max(top)));
 }
 
+/** A van's own sheet: hinges on its rear doors, the road's film on its back with hand marks by the handle, spray behind the wheels, rust from the lower edge up. */
+function vanSheet(col: any, w: any): any { // eslint-disable-line @typescript-eslint/no-explicit-any
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const p: any = posC(), n: any = nrmC(), hw: any = (at('vbox', 'vec2') as any).y, ax: any = p.x.abs();
+  const back: any = smoothstep(float(0.5), float(0.8), n.z), side: any = smoothstep(float(0.5), float(0.8), n.x.abs());
+  const N1: any = (dust(vec3(p.x.mul(3.1).add(p.z.mul(2.3)), p.y.mul(2.2), 1.7)) as any).mul(0.5).add(0.5), N2: any = (grit(vec3(p.x.mul(13).add(p.z.mul(11)), p.y.mul(9), 4.1)) as any).mul(0.5).add(0.5);
+  const px: any = fwidth(p.y).max(0.002), box = (dx: any, dy: any, a: number, b: number): any => (smoothstep(px, float(0), dx.abs().sub(a)) as any).mul(smoothstep(px, float(0), dy.abs().sub(b)));
+  // film: thickest low down on the back (the air pulls the road's dirt up there), rubbed off where hands go
+  const hands: any = smoothstep(float(0.09), float(0.24), vec2(p.x.sub(0.08), p.y.sub(1.0).mul(0.8)).length());
+  const film: any = back.mul(smoothstep(float(2.1), float(0.55), p.y)).mul(N1.mul(0.7).add(0.35)).mul(hands.mul(0.75).add(0.25)).mul(w.x.mul(0.6).add(0.34))
+    .add(side.mul(smoothstep(float(0.95), float(0.42), p.y)).mul(N1.mul(0.5).add(0.3)).mul(w.x.mul(0.5).add(0.3)));
+  let c: any = mix(col, vec3(0.165, 0.145, 0.12), film.min(0.72));
+  // rust: a ragged edge along the bottom, a run under each hinge
+  const patch: any = smoothstep(float(0.5), float(0.78), N1.add(w.y.mul(0.25))), low: any = smoothstep(float(0.66), float(0.44), p.y.add(N2.mul(0.16)));
+  const rag: any = low.mul(patch).mul(back.max(side)).mul(smoothstep(float(0.25), float(0.6), N2).mul(0.6).add(0.4));
+  c = mix(c, mix(vec3(0.19, 0.075, 0.03), vec3(0.07, 0.04, 0.025), N1), rag.mul(0.7));
+  const hy: any = p.y.sub(0.8).abs().min(p.y.sub(1.28).abs()).min(p.y.sub(1.76).abs()), hx: any = ax.sub(hw.sub(0.12));
+  c = mix(c, vec3(0.03, 0.028, 0.025), back.mul(box(hx, hy.sub(0.018), 0.05, 0.05)).mul(0.75)); // its shadow and the grime round it
+  c = mix(c, col.mul(0.9).add(0.03), back.mul(box(hx, hy, 0.04, 0.032)));
+  return c;
+}
+
 function wearTint(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const w: any = at('instWear', 'vec3');
@@ -1443,6 +1473,7 @@ function wearTint(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   // paint and vinyl merged in one mesh (vertex 'part' 1 = vinyl): the vinyl keeps its own colour, no wear tint, and is matte
   const vin: any = at('part', 'float');
   m.colorNode = mix(roadGrime(paint.mul(tint).mul(lod1Weather(w.x.mul(0.7).add(0.3))), float(0.3).add(w.x.mul(0.4))), at('instVinyl', 'vec3'), vin); // (a van's sides: skinned below)
+  m.colorNode = over(m.colorNode, slabK().mul(float(1).sub(vin)), (c) => vanSheet(c, w));
   m.colorNode = believable(skinned(vanLetters(m.colorNode, luma, halfAtlas), halfAtlas));
   m.roughnessNode = mix(mix(float(0.3), float(0.55), w.z.add(w.x.mul(0.5)).min(1)), float(0.78), vin); // glossy, duller with age and dirt
   m.metalnessNode = mix(float(0.1), float(0), vin);
