@@ -105,11 +105,13 @@ export const STYLES: Record<StyleId, () => Style> = {
   combover: () => {
     const p: Part = { x: 0.62, back: -0.35 }, thin = (s: Spot) => smooth(22, 52, s.up) * smooth(138, 104, s.az) * smooth(-9, 4, toPart(s.d, p).mm), keep = (k: number) => (s: Spot) => (1 - thin(s) * (1 - k)) * (1 - burn(s));
     return {
-      part: p, sway: 12, line: HAIRLINES.receding, shine: 0.35, coil: 0, cap: (s) => (0.95 - 0.87 * thin(s)) * (0.35 + 0.65 * smooth(0, 16, -toPart(s.d, p).mm + 30 * thin(s) + 30 * smooth(20, 40, Math.abs(toPart(s.d, p).mm)))), flow: fromPart(p, 0.12),
+      part: p, sway: 12, line: HAIRLINES.receding, shine: 0.35, coil: 0, cap: (s) => (0.95 - 0.87 * thin(s)) * Math.max(0.9 * smooth(-0.12, -0.3, s.d[2]), 0.35 + 0.65 * smooth(0, 16, -toPart(s.d, p).mm + 30 * thin(s) + 30 * smooth(20, 40, Math.abs(toPart(s.d, p).mm)))), flow: fromPart(p, 0.12),
       vol: (s) => (0.35 + 0.65 * smooth(0, 16, s.inside)) * (0.55 + 0.45 * smooth(-60, 40, s.up)) * (1 - 0.45 * thin(s)), len: (s) => 0.35 + 0.65 * smooth(-60, 40, s.up),
       layers: [
         { n: 620, tiles: [0, 1, 2], len: [45, 70], w: [9, 14], h: [1.5, 4], segs: 5, jit: 0.12, depth: [0.1, 0.45], where: (s) => keep(0.1)(s) * smooth(2, 10, s.inside), core: true },
         { n: 620, tiles: [2, 3], len: [80, 125], w: [8, 13], h: [3, 7], segs: 8, jit: 0.12, depth: [0.5, 0.9], past: 4, where: (s) => keep(0.2)(s) * smooth(4, 14, s.inside), wave: { a: 1.5, l: 70 }, core: true },
+        // the whorl where the parting ends (with nothing starting there, a star of bare skin)
+        { n: 2400, tiles: [1, 2, 3], len: [36, 58], w: [7, 11], h: [2, 6], segs: 5, jit: 0.4, tuck: 0.5, depth: [0.4, 0.95], where: (s) => { const q = norm([p.x, 0.7, p.back - 0.06]); return smooth(0.9, 0.975, s.d[0] * q[0] + s.d[1] * q[1] + s.d[2] * q[2]) * smooth(-0.05, -0.22, s.d[2]); }, core: true },
         { n: 760, soft: true, tiles: [4], len: [90, 135], w: [10, 17], h: [1.5, 6], segs: 8, jit: 0.13, depth: [0.7, 1], past: 5, where: (s) => 0.25 + 0.75 * thin(s) },
         partRoots(p, 3200), sideburns(4600), edge(5200), haze(180, [5, 8]), flyaways(16, [6, 10], [50, 80]),
       ],
