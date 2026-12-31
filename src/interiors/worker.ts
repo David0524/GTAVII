@@ -42,7 +42,7 @@ self.onmessage = async (ev: MessageEvent<WorkerReq>) => {
     let ring: number[] | null = null;
     if (chunkUrl) { const m = /(-?\d+)_(-?\d+)\.bin/.exec(chunkUrl)!; ring = (await footprints(chunkUrl, +m[1], +m[2])).get(req.building.id) ?? null; }
     if (chunkUrl && hasRoomLight(req.unit.id, req.quality)) {
-      const file = await roomLight(chunkUrl, req.unit.id), built = file ? buildInterior({ ...req, ring, noBake: true, charts: true }) : null;
+      const file = await roomLight(chunkUrl, req.unit.id), built = file ? buildInterior({ ...req, quality: 'high', ring, noBake: true, charts: true }) : null;   // High's geometry on Ultra too: the file was traced for it, and Ultra's finer rounds and bevels would not fit
       if (built && applyRoomLight(built, file!)) { for (const c of built.cells) delete c.opaque.charts; if (req.lightBlocks) toBlocks(built.lightmap!, LM_RANGE); (self as unknown as Worker).postMessage({ seq, ok: true, built, ms: performance.now() - t0 } satisfies WorkerRes, transferables(built) as Transferable[]); return; }
       console.warn('interior light failed: stale or missing file for', req.unit.id);
     }

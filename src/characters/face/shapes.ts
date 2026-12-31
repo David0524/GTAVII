@@ -37,6 +37,7 @@ export const EXPR_MIX: Record<string, Mix> = {
   disgust: { noseSneer_: 0.6, mouthUpperUp_: 0.35, mouthFrown_: 0.3, browDown_: 0.4, eyeSquint_: 0.3 },
   fear: { eyeWide_: 0.7, browInnerUp_: 0.7, browDown_: 0.2, mouthStretch_: 0.4, jawOpen: 0.08 },
   sad: { browInnerUp_: 0.65, mouthFrown_: 0.45, eyeLookDown_: 0.12, mouthShrugLower: 0.2 },
+  breath: { jawOpen: 0.07, noseSneer_: 0.1, mouthShrugUpper: 0.05, browInnerUp_: 0.12 },
   blink_l: { eyeBlink_L: 1 }, blink_r: { eyeBlink_R: 1 },
 };
 export const EXPRESSIONS = Object.keys(EXPR_MIX);

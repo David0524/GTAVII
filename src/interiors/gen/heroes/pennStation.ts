@@ -325,7 +325,7 @@ function genPennStationBody(c: GenCtx) {
     waterStreaks(k, wx, nx, pz0 + 2, pzS - 2, yC + 2.75, k.low ? 1 : 10);
     if (!k.low) for (const [a, b] of [[pzS - 10, pzS - 3], [pz0 + 30, pz0 + 38], [pz0 + 80, pz0 + 88]] as [number, number][]) graffiti(k, 'x', wx, nx, a, b, yC + 0.3, yC + 2.0, 2);
   }
-  k.stair((pass.x0 + pass.x1) / 2, pzS, 0, 1, pass.x1 - pass.x0 - 0.2, yC, yU, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
+  k.stair(pass.x1 - 0.1 /* the flight's right-hand edge */, pzS, 0, 1, pass.x1 - pass.x0 - 0.2, yC, yU, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
   for (const [wx, side] of [[pass.x0, -1], [pass.x1, 1]] as [number, 1 | -1][]) k.wall(wx, pzS, wx, pzS1, yC, yU + 2.8, WALLTILE, side === -1 ? 1 : -1, [], { collide: true });
   k.ceiling(pass.x0, pzS, pass.x1, pzS1, yU + 2.8, EGGCRATE);
   k.room(pass.x0, pzS1, pass.x1, pz1, yU, yU + 2.8, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, {}, { collide: true, skip: ['z0', 'z1'] });
@@ -348,10 +348,10 @@ function genPennStationBody(c: GenCtx) {
   k.room(hx0, pz1, hx1, E.d0 - 0.1, yU, yU + 2.8, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, { z0: [{ s0: pass.x0 - hx0, s1: pass.x1 - hx0, y0: yU, y1: yU + 2.8 }], z1: [{ s0: hx1 - E.s1, s1: hx1 - E.s0, y0: yU, y1: yU + 2.8 }] }, { collide: true });
   // bottom of flight 1 at x = E.s1, climbing toward -x; landing; flight 2 continues -x to the street at E.s0
   k.floor(E.s0 - 1.2, E.d0, E.s1 + 1.0, E.d1, yU, TERRAZZO);
-  k.stair(E.s1, sc, -1, 0, E.d1 - E.d0, yU, ym, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
+  k.stair(E.s1, E.d1, -1, 0, E.d1 - E.d0, yU, ym, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
   const lx1 = E.s1 - fl, lx0 = lx1 - 1.2;
   k.box(lx0, ym - 0.3, E.d0, lx1, ym, E.d1, TERRAZZO, { collide: true });
-  k.stair(lx0, sc, -1, 0, E.d1 - E.d0, ym, E.y, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
+  k.stair(lx0, E.d1, -1, 0, E.d1 - E.d0, ym, E.y, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
   for (const [wz, side] of [[E.d0, 1], [E.d1, -1]] as [number, 1 | -1][]) k.wall(E.s1 + 1.0, wz, E.s0 - 1.2, wz, yU, E.y, WALLTILE, side === 1 ? -1 : 1, [], { collide: true });
   k.wall(E.s1 + 1.0, E.d1, E.s1 + 1.0, E.d0, yU, E.y, WALLTILE, 1, [], { collide: true });
   k.wall(E.s0 - 1.2, E.d0, E.s0 - 1.2, E.d1, yU, E.y, WALLTILE, 1, [], { collide: true });
@@ -393,9 +393,9 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   k.slot('token_clerk', tbx, yC, tz + 1.4, 0, { booth: true }); k.marker('shop', tbx, yC, tz + 2.9, 'IND token booth', { yaw: Math.PI, shop: 'shop.token_booth_penn' });   // facing the booth (-z)
   let lastQ = ix0 + 0.8;
   for (let q = 0; q < 8; q++) {
-    const qx = ix0 + 0.8 + q * 1.0; if (qx > tbx - 1.6) break;
-    G.bb(k, { x: qx, z: tz, yaw: 0 }, -0.14, yC, -0.4, 0.14, yC + 0.95, 0.4, tint(M.steel, '#8a8a82'), 0.02, { collide: 'cover' });
-    k.traversal.push({ kind: 'vault', a: [qx + 0.5, yC, tz + 0.6], b: [qx + 0.5, yC, tz - 0.6], h: 0.95, flags: 2 });
+    const qx = ix0 + 0.8 + q * 1.08; if (qx > tbx - 1.6) break;
+    G.bb(k, { x: qx, z: tz, yaw: 0 }, -0.12, yC, -0.4, 0.12, yC + 0.95, 0.4, tint(M.steel, '#8a8a82'), 0.02, { collide: 'cover' });
+    k.traversal.push({ kind: 'vault', a: [qx + 0.54, yC, tz + 0.6], b: [qx + 0.54, yC, tz - 0.6], h: 0.95, flags: 2 });
     lastQ = qx;
   }
   // railings close the line: wall to the first turnstile, last turnstile to the booth, booth to the far wall (vaultable)

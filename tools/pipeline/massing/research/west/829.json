@@ -1,25 +1,120 @@
 {
  "note": "Block 829: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/829.json",
- "buildings": [],
+ "buildings": [
+  {
+   "building": 920171,
+   "new": true,
+   "replaces": [
+    3879
+   ],
+   "lot": "829/5",
+   "name": null,
+   "address": "804-808 Sixth Avenue",
+   "built": null,
+   "storeys": 2,
+   "confidence": "B",
+   "outlineFrom": "ground of the invented building, squared off: assumed",
+   "heightFrom": "two tall stories: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 9,
+     "ring": [
+      [
+       -290.7,
+       -406.7
+      ],
+      [
+       -283.8,
+       -406.7
+      ],
+      [
+       -283.8,
+       -406.0
+      ],
+      [
+       -283.8,
+       -398.3
+      ],
+      [
+       -314.3,
+       -398.3
+      ],
+      [
+       -314.3,
+       -406.5
+      ],
+      [
+       -314.4,
+       -413.5
+      ],
+      [
+       -290.7,
+       -413.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920172,
+   "new": true,
+   "replaces": [
+    3878
+   ],
+   "lot": "829/74",
+   "name": null,
+   "address": "810-812 Sixth Avenue, corner of W 28th",
+   "built": null,
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "ground of the invented building, squared off: assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -290.7,
+       -413.5
+      ],
+      [
+       -314.4,
+       -413.5
+      ],
+      [
+       -314.4,
+       -414.4
+      ],
+      [
+       -314.4,
+       -421.1
+      ],
+      [
+       -296.1,
+       -421.1
+      ],
+      [
+       -290.8,
+       -421.1
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
  "open": [
   {
    "address": "800-802 Sixth Avenue",
    "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "804-808 Sixth Avenue",
-   "building": [
-    3879
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
-  {
-   "address": "810-812 Sixth Avenue, corner of W 28th",
-   "building": [
-    3878
-   ],
    "why": "no single outline in the city records for this house; place it by its house number"
   }
  ]

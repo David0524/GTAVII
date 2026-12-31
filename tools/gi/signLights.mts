@@ -19,8 +19,13 @@ export const lin = (hex: number) => [16, 8, 0].map((s) => { const v = ((hex >> s
 /** a name board's flux in lumens; 0 for a painted one */
 export function boardFlux(s: PlannedSign): { lm: number; rgb: number[]; tube: number } {
   if (!s.mode) return { lm: 0, rgb: [0, 0, 0], tube: 0 }; const neon = s.mode === 1, rgb = lin(neon ? s.letters : s.board), tube = neon ? 2.6 * 0.55 * s.h * s.text.replace(/\s/g, '').length : 0;
-  return { lm: neon ? tubeLumens(rgb) * tube : Math.PI * PANEL_NIT * s.w * s.h * 0.8, rgb, tube };
+  return { lm: Math.min(BOARD_MOST, neon ? tubeLumens(rgb) * tube : Math.PI * PANEL_NIT * (Y(rgb) / Math.max(0.82, ...rgb)) * s.w * s.h * 0.8), rgb, tube };
 }
+/** a lit pane as drawn: the brightest white of a sign (0.82 in the exteriors' colors, FRANKLY ORANGE's) stands for PANEL_NIT, a dimmer or colored one gives in proportion, as colored plastic over white tubes does.
+ *  At equal brightness for all colors Mercy's red roof letters threw more light than a street lamp each (2026-12-31) */
+const drawn = (c: number[]): [number, number, number] => { const k = (PANEL_NIT / WINDOW_NIT) * Math.min(1 / 0.82, 1 / Math.max(1e-3, ...c)); return c.map((v) => v * k) as [number, number, number]; };
+/** the most a name board gives, lumens: a green tube of the table's strength in twenty letters would outshine three street lamps */
+const BOARD_MOST = 5000;
 /** a color of this hue whose strength gives `nit` cd/m² on the shop windows' scale */
 const strength = (rgb: number[], nit: number): [number, number, number] => { const k = nit / WINDOW_NIT / Math.max(1e-3, Y(rgb)); return rgb.map((c) => c * k) as [number, number, number]; };
 /** a shop's lit name board as the bake takes it, or null */
@@ -42,7 +47,7 @@ export function litPanels(a: Arrays | undefined): GlowRect[] {
   for (const p of pieces(a)) {
     const n = p.n, down = Math.abs(n[1]) > 0.9, w = down ? p.size[0] : Math.hypot(p.size[0], p.size[2]), h = down ? p.size[2] : p.size[1]; if (w * h < 0.4 || Math.min(w, h) < 0.3 || !(Y(p.rgb) > 0) || (!down && Math.abs(n[1]) > 0.1)) continue;
     const deep = down ? p.size[1] : Math.abs(n[0]) * p.size[0] + Math.abs(n[2]) * p.size[2] - 2 * Math.abs(n[0] * n[2]) * w; if (deep > 0.15) continue; // (a box or a globe, no pane)
-    out.push({ x: p.at[0] + n[0] * 0.03, y: p.at[1] + n[1] * 0.03, z: p.at[2] + n[2] * 0.03, u: down ? [w / 2, 0, 0] : [(n[2] * w) / 2, 0, (-n[0] * w) / 2], v: down ? [0, 0, h / 2] : [0, h / 2, 0], n: down ? [0, Math.sign(n[1]), 0] : [n[0] / Math.hypot(n[0], n[2]), 0, n[2] / Math.hypot(n[0], n[2])], rgb: strength(p.rgb, PANEL_NIT) });
+    out.push({ x: p.at[0] + n[0] * 0.03, y: p.at[1] + n[1] * 0.03, z: p.at[2] + n[2] * 0.03, u: down ? [w / 2, 0, 0] : [(n[2] * w) / 2, 0, (-n[0] * w) / 2], v: down ? [0, 0, h / 2] : [0, h / 2, 0], n: down ? [0, Math.sign(n[1]), 0] : [n[0] / Math.hypot(n[0], n[2]), 0, n[2] / Math.hypot(n[0], n[2])], rgb: drawn(p.rgb) });
   }
   return out;
 }

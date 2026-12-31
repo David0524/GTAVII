@@ -12,6 +12,7 @@
  * inward normal on the left), so a unit's origin is the face point at its far edge (the larger s).
  */
 import liveBays from './liveBays.json';
+import gone from './goneBays.json';
 export interface SliceFace { a: [number, number]; b: [number, number]; margin: number; bay: number; street: string; /** pier centres measured by exteriors (docs/exteriors/row_bays.json), for fronts not on an even bay */ edges?: number[]; /** top of the glass and of the door leaf over the pavement (m) */ head?: number; doorH?: number }
 export interface SliceUnit {
   id: string;
@@ -36,8 +37,8 @@ export interface SliceUnit {
 export interface SliceHero { building: number; faces: Record<number, SliceFace>; units: SliceUnit[] }
 
 export const SLICE: Record<string, SliceHero> = {
-  /** 186 Fifth Ave (Western Union Building, 1884): the telegraph office takes the Fifth Ave front and the corner, its side
-   *  windows the first three 23rd St bays; then a bar, the pool hall's stair and a liquor store along 23rd. */
+  /** 186 Fifth Ave (Western Union Building, 1884): Frankly Orange takes the Fifth Ave front and the corner, its side
+   *  windows the first three 23rd St bays; then the telegraph office, the pool hall's stair and a liquor store along 23rd. */
   wu186: {
     building: 3742,
     faces: {
@@ -46,7 +47,7 @@ export const SLICE: Record<string, SliceHero> = {
     },
     units: [
       { id: 'interior.mad_telegraph', face: 1, from: -1, to: 2, kind: 'hero', hero: 'interior.mad_telegraph', door: 1, doorW: 1.6, depth: 11.66, sees: [{ face: 0, from: 0, to: 2 }] },
-      { id: 'b3742s1', face: 0, from: 3, to: 4, kind: 'bar', door: 3 },
+      { id: 'interior.western_reunion', face: 0, from: 3, to: 4, kind: 'hero', hero: 'interior.western_reunion', door: 3 },
       { id: 'b3742s2', face: 0, from: 5, to: 5, kind: 'pool_hall', door: 5 },
       { id: 'b3742s3', face: 0, from: 6, to: 8, kind: 'liquor', door: 7 },
     ],
@@ -136,6 +137,8 @@ export function unitSpan(f: SliceFace, u: { from: number; to: number; span?: [nu
   const e = bayEdges(f), n = e.length - 1;
   return [u.from < 0 ? 0 : e[u.from], u.to >= n ? len(f) : e[u.to + 1]];
 }
+/** bays whose room is not in the index (tools/interiors/goneBays.ts): the front shows its own mapped window there, its door shut */
+const GONE = new Set(gone as string[]);
 export interface SliceBay { unit: string | null; door: { s: number; w: number; h: number } | null }
 /** For the exteriors facade kit: per bay of a hero face, the unit behind its glass and the door in it (s from the face's a end). */
 /**
@@ -147,6 +150,7 @@ const STORY_BAYS: Record<string, Record<number, [number, string, number, number]
   mcalpin_base: { 0: [[6, 'b5652u0', 27.56, 1.6]] },   // the coffee shop the lunch counter was built as (tools/interiors/heraldFronts.ts)
   mercys_bway: { 0: [[4, 'interior.herald_lunch_counter', 27.12, 1.6]] },
   tl_corwin: { 0: [[2, 'interior.corwin_lobby', 15.12, 1.6]] },   // docs/exteriors/tenderloin_bays.json
+  tl2291_0: { 0: [[6, 'interior.kallis_salon', 26.01, 1.6]] }, tl2821_3: { 0: [[3, 'interior.varelas_office', 14.9, 1.6]] }, sb5155_g_15_0: { 0: [[3, 'interior.krause_hardware', 15.11, 1.6]] },
   marbridge: { 4: [[5, 'interior.herald_sq_station', 22.93, 1.6]] },
   penn_base: { 2: [[7, 'interior.pennsylvania_ballroom', 30.85, 1.6]] },
 };
@@ -161,7 +165,7 @@ export function sliceBays(hero: string, face: number): SliceBay[] {
     const mark = (fi: number, a: number, b: number, door: boolean) => {
       if (fi !== face) return;
       for (let i = Math.max(0, a); i <= Math.min(out.length - 1, b); i++) {
-        out[i].unit = u.id;
+        out[i].unit = GONE.has(`${hero}/${u.id}`) ? null : u.id;
         if (door && i === u.door) { const w = u.doorW ?? 1.0; out[i].door = { s: u.doorS ?? (e[i] + e[i + 1]) / 2, w, h: f.doorH ?? (w > 1.2 ? 2.6 : 2.3) }; }
       }
     };
@@ -184,6 +188,17 @@ for (const [hero, h] of Object.entries(SLICE)) for (const def of h.units) {
 /** The index stores no ids for generated units (decode numbers them by position), so a slice unit is found by its id
  *  (heroes) or else by its origin and width. */
 export function sliceUnit(u: { id: string; ox: number; oz: number; w: number }): SliceLocal | undefined { return byId.get(u.id) ?? byKey.get(key(u.ox, u.oz, u.w)); }
+/** '<front id>/<room id>' of the rooms the fronts expect and `units` (the whole index) does not have */
+export function goneBays(units: Iterable<{ ox: number; oz: number; ux: number; uz: number; nx: number; nz: number; w: number }>): string[] {
+  // by place, not by name: two fronts may name the same room, and a room may have been fitted a hand's breadth beside its bay
+  const all = [...units];
+  return Object.entries(SLICE).flatMap(([hero, h]) => h.units.filter((d) => {
+    const f = h.faces[d.face], [s0, s1] = unitSpan(f, d), L = len(f), tx = (f.b[0] - f.a[0]) / L, tz = (f.b[1] - f.a[1]) / L, x = f.a[0] + tx * s1, z = f.a[1] + tz * s1;
+    return !all.some((u) => { if (Math.abs(u.ox - x) > 60 || Math.abs(u.oz - z) > 60 || u.nx * -tz + u.nz * tx > -0.9) return false; // (it looks out of the same wall)
+      const off = Math.abs((u.ox - f.a[0]) * -tz + (u.oz - f.a[1]) * tx), a = (u.ox - f.a[0]) * tx + (u.oz - f.a[1]) * tz, b = a + (u.ux * tx + u.uz * tz) * u.w;
+      return off < 0.8 && Math.min(s1, Math.max(a, b)) - Math.max(s0, Math.min(a, b)) > (s1 - s0) * 0.5; });
+  }).map((d) => `${hero}/${d.id}`));
+}
 /** Building ids the slice lays out (buildIndex replaces their units on the listed faces). */
 export const SLICE_BUILDINGS = new Map(Object.entries(SLICE).filter(([hero]) => SLICE_OWN.has(hero)).map(([hero, h]) => [h.building, hero]));
 

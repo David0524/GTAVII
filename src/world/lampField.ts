@@ -25,9 +25,9 @@ export const LAMP_RANGE = Number(new URLSearchParams(globalThis.location?.search
 /** the real spot of a near lamp (render/lampSpots.ts): half its cone, and where it points: this far down, this far out along the arm (m) */
 export const SPOT_ANGLE = 1.2, SPOT_DROP = 8.5, SPOT_TILT = 1.2;
 /** a park globe against a cobra head (a ~150 W lamp in an acorn refractor vs 400 W mercury) */
-export const INCANDESCENT_GAIN = 0.1;
+export const INCANDESCENT_GAIN = 0.18;
 /** a park globe's reach (m): a pool round the post, not a street's worth */
-export const INCANDESCENT_RANGE = 10;
+export const INCANDESCENT_RANGE = 17;
 export const LAMP_CELL = 8;
 export const LAMP_SLOTS = 4;
 /** lamp texture width (lamps per row); each lamp takes two texels */

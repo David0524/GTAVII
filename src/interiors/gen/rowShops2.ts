@@ -35,7 +35,7 @@ function rail(k: Kit, B: Board, a0: number, a1: number, y: number, o: number, le
   k.variant(`${seed}tags`, NEAR, () => { for (let a = a0 + 0.3, q = 0; a < a1 - 0.1; a += 0.62, q++) { const g0 = B(a - 0.004, y, o), g1 = B(a + 0.004, y, o), t = B(a + 0.05, y - 0.5, o + 0.245); k.tube(g0, g1, 0.034, tint(M.enamelWhite, '#e4dcc4'), 10); card(k, t[0], y - 0.5, t[2], 0.06, 0.085, nx, nz, 'shop_board', tags[q % tags.length]); } });
 }
 /** a tailor's bust on a turned stand in a shirt, tie and open jacket; faces local -z */
-function bust(k: Kit, x: number, y: number, z: number, yaw: number, m: Mat, shirt: Mat, tie: Mat) {
+export function bust(k: Kit, x: number, y: number, z: number, yaw: number, m: Mat, shirt: Mat, tie: Mat) {
   const f = { x, z, yaw }, L = (cx: number, cz: number, hw: number, hd: number, yy: number, r = 0.09) => loop(k, f, cx, cz, hw, hd, r, yy);
   turned(k, x, z, [[0.13, y], [0.135, y + 0.015], [0.05, y + 0.04], [0.02, y + 0.07], [0.02, y + 0.24]], OAK_DK, 12, false);
   k.loft([L(0, 0, 0.17, 0.105, y + 0.2), L(0, 0, 0.165, 0.1, y + 0.36), L(0, 0, 0.19, 0.115, y + 0.58), L(0, 0, 0.215, 0.105, y + 0.7), L(0, 0.01, 0.17, 0.08, y + 0.755), L(0, 0.012, 0.06, 0.055, y + 0.79, 0.05), L(0, 0.012, 0.055, 0.05, y + 0.84, 0.05), L(0, 0.012, 0.004, 0.004, y + 0.845, 0.003)], m);
@@ -46,7 +46,7 @@ function bust(k: Kit, x: number, y: number, z: number, yaw: number, m: Mat, shir
   for (const q of [0, 1]) k.obox(...F(0.012, y + 0.42 - q * 0.09, 0.108), 0.008, 0.008, 0.004, yaw, BLK, { occlude: false });
 }
 /** a felt hat: a dished brim, a creased crown, its band */
-function hat(k: Kit, x: number, y: number, z: number, m: Mat, seed: number) { turned(k, x, z, [[0.142, y + 0.012], [0.15, y + 0.02], [0.092, y + 0.01], [0.086, y + 0.055], [0.074, y + 0.105], [0.05, y + 0.115], [0.02, y + 0.098]], m, 14); k.cyl(x, y + 0.012, z, 0.0925, 0.024, seed % 2 ? BLK : tint(m, m.c.map((v) => v * 0.5) as V3), k.low ? 7 : 14, { top: false }); }
+export function hat(k: Kit, x: number, y: number, z: number, m: Mat, seed: number) { turned(k, x, z, [[0.142, y + 0.012], [0.15, y + 0.02], [0.092, y + 0.01], [0.086, y + 0.055], [0.074, y + 0.105], [0.05, y + 0.115], [0.02, y + 0.098]], m, 14); k.cyl(x, y + 0.012, z, 0.0925, 0.024, seed % 2 ? BLK : tint(m, m.c.map((v) => v * 0.5) as V3), k.low ? 7 : 14, { top: false }); }
 
 /** No. 20 W 23rd St: men's clothing, two floors of sign for one floor of shop. */
 export function menswearHero(c: GenCtx) {
@@ -117,7 +117,7 @@ function barberSeat(k: Kit, x: number, z: number, yaw: number, m: Mat) {
   k.tube(w3(0.34, 0.5, 0.1), w3(0.4, 0.74, 0.2), 0.01, CH, 5); k.tube(w3(0.4, 0.74, 0.2), w3(0.41, 0.8, 0.22), 0.016, BLK, 6);   // the lift lever
 }
 /** a barber's tonic bottle: a waisted glass body with a long neck and a metal spout */
-function tonic(k: Kit, x: number, y: number, z: number, m: Mat, h = 0.2) { turned(k, x, z, [[0.028, y], [0.03, y + h * 0.1], [0.024, y + h * 0.4], [0.03, y + h * 0.5], [0.012, y + h * 0.68], [0.01, y + h * 0.88]], m, 9); k.cyl(x, y + h * 0.88, z, 0.007, h * 0.12, CH, 5, { r1: 0.003 }); }
+export function tonic(k: Kit, x: number, y: number, z: number, m: Mat, h = 0.2) { turned(k, x, z, [[0.028, y], [0.03, y + h * 0.1], [0.024, y + h * 0.4], [0.03, y + h * 0.5], [0.012, y + h * 0.68], [0.01, y + h * 0.88]], m, 9); k.cyl(x, y + h * 0.88, z, 0.007, h * 0.12, CH, 5, { r1: 0.003 }); }
 
 /** No. 22 W 23rd St: a four-chair barber shop that has not changed since the war. */
 export function barberHero(c: GenCtx) {
@@ -161,7 +161,7 @@ export function barberHero(c: GenCtx) {
   { const a = o1 + 0.75; if (a + 0.4 < s.z1 - 1.2) { slab(k, O, a - 0.3, a + 0.3, 1.5, 1.525, 0, 0.26, OAK); const p = O(a, 1.525, 0.14); P.tableRadio(k, p[0], 1.525, p[2], -out); k.marker('prop', p[0], 1.55, p[2], 'radio (the ballgame)'); card(k, ox - n * 0.03, 2.05, a, 0.34, 0.5, -n, 0, 'shop_board', 'NEXT!|PLEASE HAVE|YOUR SEAT'); } }
   // the back wall: the hot towel urn on its stand, shelves of folded towels, a shampoo basin, the clock
   { const B = back(s.z1), far = s.backDoorX !== null && s.backDoorX > (s.x0 + s.x1) / 2, bx = far ? s.x0 + 0.9 : s.x1 - 0.9, d = far ? 1 : -1; const u = B(bx, 0, 0.35); turned(k, u[0], u[2], [[0.2, 0], [0.19, 0.03], [0.06, 0.08], [0.05, 0.7], [0.12, 0.78], [0.2, 0.86], [0.235, 1.0], [0.235, 1.18], [0.2, 1.32], [0.11, 1.41], [0.03, 1.44]], CH, 20); turned(k, u[0], u[2], [[0.24, 1.07], [0.246, 1.085], [0.24, 1.1]], BRASS, 20, false); k.cyl(u[0], 1.44, u[2], 0.02, 0.05, BLK, 8); k.tube([u[0], 0.95, u[2] - 0.23], [u[0], 0.92, u[2] - 0.29], 0.012, BRASS, 6); k.cyl(u[0] - 0.09, 1.24, u[2] - 0.2, 0.035, 0.012, M.enamelWhite, 10); k.collider({ c: [u[0], 0.7, u[2]], h: [0.22, 0.7, 0.22], yaw: 0 });
-    const a0 = bx + d * 0.45, a1 = bx + d * 1.75, lo = Math.min(a0, a1), hi = Math.max(a0, a1); for (let l = 0; l < 4; l++) slab(k, B, lo, hi, 0.95 + l * 0.32, 0.975 + l * 0.32, 0, 0.3, OAK, { occlude: false }); for (const e of [lo, hi]) slab(k, B, e - 0.012, e + 0.012, 0.8, 2.1, 0, 0.3, OAK_DK); for (let l = 0; l < 4; l++) for (let a = lo + 0.16; a < hi - 0.1; a += 0.27) { if (R() < 0.12) continue; const h = 3 + Math.floor(R() * 3), p = B(a, 0, 0.16); for (let u2 = 0; u2 < (k.low ? 1 : h); u2++) k.obox(p[0], 0.975 + l * 0.32 + (k.low ? h * 0.021 : 0.022 + u2 * 0.043), p[2], 0.11, k.low ? h * 0.021 : 0.02, 0.12, (R() - 0.5) * 0.05, tint(M.fabricCamel, u2 % 4 === 3 ? '#b8c4c4' : '#e6dfcd'), { occlude: false }); }
+    const a0 = bx + d * 0.45, bd = s.backDoorX, e1 = bx + d * 1.75, a1 = bd === null ? e1 : d > 0 ? Math.max(a0 + 0.4, Math.min(e1, bd - 0.95)) : Math.min(a0 - 0.4, Math.max(e1, bd + 0.95)) /* clear of the back room's door */, lo = Math.min(a0, a1), hi = Math.max(a0, a1); for (let l = 0; l < 4; l++) slab(k, B, lo, hi, 0.95 + l * 0.32, 0.975 + l * 0.32, 0, 0.3, OAK, { occlude: false }); for (const e of [lo, hi]) slab(k, B, e - 0.012, e + 0.012, 0.8, 2.1, 0, 0.3, OAK_DK); for (let l = 0; l < 4; l++) for (let a = lo + 0.16; a < hi - 0.1; a += 0.27) { if (R() < 0.12) continue; const h = 3 + Math.floor(R() * 3), p = B(a, 0, 0.16); for (let u2 = 0; u2 < (k.low ? 1 : h); u2++) k.obox(p[0], 0.975 + l * 0.32 + (k.low ? h * 0.021 : 0.022 + u2 * 0.043), p[2], 0.11, k.low ? h * 0.021 : 0.02, 0.12, (R() - 0.5) * 0.05, tint(M.fabricCamel, u2 % 4 === 3 ? '#b8c4c4' : '#e6dfcd'), { occlude: false }); }
     slab(k, B, lo, hi, 0, 0.8, 0, 0.34, tint(M.wood, '#6b4526', { wear: 0.5 }), { collide: true }); P.wallClock(k, bx + d * 1.1, 2.62, s.z1 - 0.02, 0, -1); void salonBasin; }
   // hair on the tile round the chairs, the broom that never quite gets it
   { for (let q = 0; q < (k.low ? 26 : 130); q++) { const a = z0 + R() * (z1 - z0), o = 0.75 + R() * 1.25, p = A(a, 0.003, o); k.obox(p[0], 0.0035, p[2], 0.005 + R() * 0.012, 0.0012, 0.0015 + R() * 0.003, R() * 6, tint(M.fur, ['#2a1c12', '#1a1512', '#6a4a2c', '#8a8478', '#3a2a1c'][q % 5]), { occlude: false }); } const p = A(z1 + 0.35, 0, 0.12); k.tube([p[0], 0.2, p[2]], [p[0] - n * 0.06, 1.45, p[2] + 0.04], 0.012, tint(M.wood, '#b08850'), 6); turned(k, p[0], p[2], [[0.1, 0], [0.085, 0.12], [0.03, 0.24]], tint(M.fabricCamel, '#b89a58'), 9); }

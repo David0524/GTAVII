@@ -1,0 +1,17 @@
+{
+ "note": "Block 1053: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/1053.json",
+ "buildings": [],
+ "open": [
+  {
+   "building": 2199,
+   "address": "598 Tenth Avenue",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 356,
+   "address": "604-612 Tenth Avenue / 464 West 44th Street (old lot 61)",
+   "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

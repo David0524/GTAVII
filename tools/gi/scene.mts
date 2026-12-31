@@ -131,19 +131,31 @@ export function shopHours(r: number, kind: number): { tint: [number, number, num
   return { tint: white.map((v) => v * k) as [number, number, number], closes: kind === 1 ? Math.round(h * 200 + 1390) : h < 0.33 ? Math.round(h * 300 + 1150) : h < 0.66 ? Math.round((h - 0.33) * 200 + 1290) : null, night: fr(seed * 61.3) >= 0.45 ? 0.22 : 0.03 };
 }
 const HOURS = fs.readFileSync(path.join(ROOT, 'src/world/exteriors/nodes.ts'), 'utf8').includes('shopHours'); // (older kits: all shops the same all night)
-function shopWindows(a: Arrays | undefined, out: Map<string, ShopWindow>) {
-  if (!a) return; const P = a.position, U = a.uv, C = a.color;
+/** Pools whose uv is no length in metres are the exteriors' stand-ins for lamps under a canopy or marquee, bent to look right; read as windows they stood eight metres wide in the middle of the
+ *  sidewalk (the McAlpin, 2026-12-31). Each becomes a lit ceiling over its brightest place: 3.6 m up, as wide as it says, 2 m deep, shining down. Pools painted on walls are no light at all. */
+export function shopWindows(a: Arrays | undefined, out: Map<string, ShopWindow>, canopies: GlowRect[] = []) {
+  if (!a) return; const P = a.position, U = a.uv, C = a.color, bent: { key: string; v0: number; box: number[]; tris: number[][] }[] = [];
   for (let t = 0; t < a.index.length; t += 3) {
     const [i, j, k] = [a.index[t], a.index[t + 1], a.index[t + 2]], u1 = U[j * 2] - U[i * 2], v1 = U[j * 2 + 1] - U[i * 2 + 1], u2 = U[k * 2] - U[i * 2], v2 = U[k * 2 + 1] - U[i * 2 + 1], det = u1 * v2 - u2 * v1; if (Math.abs(det) < 1e-6) continue;
     const g = (e: number): [number, number] => { const d1 = P[j * 3 + e] - P[i * 3 + e], d2 = P[k * 3 + e] - P[i * 3 + e]; return [(d1 * v2 - d2 * v1) / det, (d2 * u1 - d1 * u2) / det]; }; // metres per u, per v
-    const [xu, xv] = g(0), [zu, zv] = g(2), x = P[i * 3] - xu * U[i * 2] - xv * U[i * 2 + 1], z = P[i * 3 + 2] - zu * U[i * 2] - zv * U[i * 2 + 1], l = Math.hypot(xv, zv) || 1, b = C[i * 3 + 2], kind = Math.floor(C[i * 3 + 1] / 10), own = HOURS ? shopNight(C[i * 3], kind) : [1, 1, 1], hrs = HOURS ? shopHours(C[i * 3], kind) : null, base = WARM.map((w, e) => (w + (COOL[e] - w) * b) * C[i * 3]);
+    const [xu, xv] = g(0), [zu, zv] = g(2), x = P[i * 3] - xu * U[i * 2] - xv * U[i * 2 + 1], z = P[i * 3 + 2] - zu * U[i * 2] - zv * U[i * 2 + 1], l = Math.hypot(xv, zv) || 1, b = C[i * 3 + 2], kind = Math.floor(C[i * 3 + 1] / 10), own = HOURS ? shopNight(C[i * 3], kind) : [1, 1, 1], lu = Math.hypot(xu, zu), e1 = [0, 1, 2].map((e) => P[j * 3 + e] - P[i * 3 + e]), e2 = [0, 1, 2].map((e) => P[k * 3 + e] - P[i * 3 + e]), up = Math.abs(e1[2] * e2[0] - e1[0] * e2[2]) / (Math.hypot(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]) || 1), hrs = HOURS ? shopHours(C[i * 3], kind) : null, base = WARM.map((w, e) => (w + (COOL[e] - w) * b) * C[i * 3]);
+    if (up < 0.7) continue;
+    if (Math.abs(l - 1) > 0.12 || Math.abs(lu - 1) > 0.12) {
+      const id = `${C[i * 3 + 1].toFixed(2)},${b.toFixed(2)}`, v = Math.min(U[i * 2 + 1], U[j * 2 + 1], U[k * 2 + 1]), px = P[i * 3], pz = P[i * 3 + 2]; let q = bent.find((c) => c.key === id && px > c.box[0] - 4 && px < c.box[1] + 4 && pz > c.box[2] - 4 && pz < c.box[3] + 4);
+      if (!q) bent.push((q = { key: id, v0: 1e9, box: [px, px, pz, pz], tris: [] })); q.v0 = Math.min(q.v0, v); q.box = [Math.min(q.box[0], px), Math.max(q.box[1], px), Math.min(q.box[2], pz), Math.max(q.box[3], pz)];
+      q.tris.push([x, z, xv, zv, xu / (lu || 1), zu / (lu || 1), P[i * 3 + 1], (C[i * 3 + 1] % 10), ...base /* (lit all night) */]); continue;
+    }
     const key = `${x.toFixed(1)},${z.toFixed(1)}`; if (!out.has(key)) out.set(key, { x, y: P[i * 3 + 1], z, hw: (C[i * 3 + 1] % 10) + 0.1, nx: xv / l, nz: zv / l, rgb: base.map((v, e) => v * own[e]) as [number, number, number], ...(hrs ? { hours: { rgb: base.map((v, e) => v * hrs.tint[e]) as [number, number, number], closes: hrs.closes, night: hrs.night } } : {}) });
+  }
+  for (const q of bent) { // (each triangle says where u = 0 and the brightest v lie, the folded ones from either side)
+    const n = q.tris.length, m = (e: number) => q.tris.reduce((t, r) => t + r[e], 0) / n, x = q.tris.reduce((t, r) => t + r[0] + r[2] * q.v0, 0) / n, z = q.tris.reduce((t, r) => t + r[1] + r[3] * q.v0, 0) / n, r0 = q.tris[0], hw = Math.max(0.5, r0[7]), ux = r0[4], uz = r0[5];
+    canopies.push({ x: Math.min(q.box[1], Math.max(q.box[0], x)), y: m(6) + 3.6, z: Math.min(q.box[3], Math.max(q.box[2], z)), u: [ux * hw, 0, uz * hw], v: [-uz, 0, ux], n: [0, -1, 0], rgb: [8, 9, 10].map((e) => r0[e] * 1.5) as [number, number, number] });
   }
 }
 
 /** region: the baked footprint [x0, x1, z0, z1]; context: metres of city round it that can block or bounce light */
 export async function buildScene(region: [number, number, number, number], context: number, seed: number, /** sees every detailed front's arrays (lights.mts) */ onKit?: (id: string, kit: Record<string, Arrays>) => void): Promise<{ soup: Soup; log: string[]; glows: GlowRect[]; /** the first so many of `glows` are shop windows */ windows: number; /** the shop windows' opening hours, in the same order */ hours: ShopWindow['hours'][]; /** the last so many are shops' name boards */ boards: number }> {
-  const log: string[] = [], shops = new Map<string, ShopWindow>(), panes: GlowRect[] = [], own = areaGlows(), net = globalThis.fetch;
+  const log: string[] = [], shops = new Map<string, ShopWindow>(), panes: GlowRect[] = [], canopies: GlowRect[] = [], own = areaGlows(), net = globalThis.fetch;
   globalThis.fetch = (async (u: string | URL) => { const p = String(u); if (!p.startsWith('/')) return net(u); return new Response(fs.readFileSync(p)); }) as typeof fetch;
   await loadTerrain(path.join(DATA, 'terrain.bin')); await loadOpenings(path.join(DATA, 'interiors/index.json'));
   globalThis.fetch = net;
@@ -173,7 +185,7 @@ export async function buildScene(region: [number, number, number, number], conte
     for (const pid of parts) {
       // (until 2026-12-25 every block carried the detailed buildings of the whole city: 6.7 M triangles)
       const [bx0, bx1, bz0, bz1] = HERO_BUILDINGS[pid].bbox; if (Math.hypot(Math.max(x0 - bx1, bx0 - x1, 0), Math.max(z0 - bz1, bz0 - z1, 0)) > context + 100) continue;
-      const kit = buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy : heroBaseY(HERO_BUILDINGS[pid]), { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish(); addKit(acc, kit); shopWindows(kit.pavespill, shops); if (!own.some((g) => g.x > bx0 - 3 && g.x < bx1 + 3 && g.z > bz0 - 3 && g.z < bz1 + 3)) panes.push(...litPanels(kit.globe)); onKit?.(pid, kit as unknown as Record<string, Arrays>); }
+      const kit = buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy : heroBaseY(HERO_BUILDINGS[pid]), { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish(); addKit(acc, kit); shopWindows(kit.pavespill, shops, canopies); if (!own.some((g) => g.x > bx0 - 3 && g.x < bx1 + 3 && g.z > bz0 - 3 && g.z < bz1 + 3)) panes.push(...litPanels(kit.globe)); onKit?.(pid, kit as unknown as Record<string, Arrays>); }
   }
   log.push(`heroes: ${acc.f.length - n0} triangles, ${shops.size} lit shop windows`); n0 = acc.f.length;
   // street furniture big enough to shade its surroundings on the grid's scale
@@ -225,7 +237,8 @@ export async function buildScene(region: [number, number, number, number], conte
   const extra = own.filter((g) => g.x > x0 - 90 && g.x < x1 + 90 && g.z > z0 - 90 && g.z < z1 + 90); if (extra.length) log.push(`${extra.length} glowing rectangles from tools/gi/glows`);
   const lit = [...shops.values()].filter((w) => w.x > x0 - 100 && w.x < x1 + 100 && w.z > z0 - 100 && w.z < z1 + 100); log.push(`${lit.length} of them close enough`);
   // lit panes of the detailed fronts' signs (only for a house that has no light in the exteriors' lists: those are complete) and every shop's lit name board that isn't listed
-  const near = (g: GlowRect) => g.x > x0 - 60 && g.x < x1 + 60 && g.z > z0 - 60 && g.z < z1 + 60, band = panes.filter((g) => near(g) && !listed(g, extra)), have = [...extra, ...band];
-  const boards = seatHeroSigns(planStorefrontSigns(JSON.parse(fs.readFileSync(path.join(DATA, 'interiors/index.json'), 'utf8')) as WireIndexLike), heroSlots()).signs.map(boardGlow).filter((g): g is GlowRect => !!g && near(g) && !listed(g, have)); log.push(`${band.length} lit panes, ${boards.length} lit name boards`);
+  const near = (g: GlowRect) => g.x > x0 - 60 && g.x < x1 + 60 && g.z > z0 - 60 && g.z < z1 + 60, under = (c: GlowRect) => panes.reduce((t, g) => t + (Math.abs(g.n[1]) < 0.5 && g.y - c.y > -1.5 && g.y - c.y < 3 && Math.hypot(g.x - c.x, g.z - c.z) < Math.hypot(...c.u) + 1.5 ? 4 * Math.hypot(...g.u) * Math.hypot(...g.v) : 0), 0) > 4, // (a pool painted under a lit sign band stands for the band's own light: that is in already)
+    band = [...panes, ...canopies.filter((c) => !under(c))].filter((g) => near(g) && !listed(g, extra)), have = [...extra, ...band];
+  const boards = seatHeroSigns(planStorefrontSigns(JSON.parse(fs.readFileSync(path.join(DATA, 'interiors/index.json'), 'utf8')) as WireIndexLike), heroSlots()).signs.map(boardGlow).filter((g): g is GlowRect => !!g && near(g) && !listed(g, have)); log.push(`${band.length} lit panes and canopies, ${boards.length} lit name boards`);
   return { soup: acc.finish(), log, glows: [...lit.map(glow), ...have, ...boards], windows: lit.length, hours: lit.map((w) => w.hours), boards: boards.length };
 }

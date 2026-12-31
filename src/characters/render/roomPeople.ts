@@ -7,7 +7,7 @@ import { float } from 'three/tsl';
 import { easeRoom, newRoomLight, outdoors, roomIndirect, roomKey, type PersonLight, type RoomLight } from './roomLight';
 import { roomHere, updateRoomVolume, type RoomRound } from './roomVolume';
 type N = any;
-export const ROOM_PEOPLE = typeof location !== 'undefined' && location.search.includes('roomlight');
+export const ROOM_PEOPLE = typeof location !== 'undefined' && !/[?&]roomlight=0/.test(location.search);   // on for everybody; ?roomlight=0 is the switch back
 
 /** Make a lit node material take the room's light. Call before its first draw (later costs a compile). */
 export function roomLit(m: THREE.Material): boolean {

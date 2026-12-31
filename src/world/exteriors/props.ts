@@ -17,6 +17,7 @@ import { IN_LIGHT, TUBES } from '../streets/standLamp';
 import { AREA_CLUTTER } from './areaClutter';
 import { SLICE_CLUTTER } from './curbClutter';
 import { GLYPHS } from './glyphs';
+import { stairRoof } from './subwayCovered';
 import { pavePool } from './facade';
 
 /** papers atlas tile (4×4): u0, v0 of tile k (row-major from the top), flipY-aware (v up) */
@@ -335,7 +336,7 @@ export function busstop(k: Kit, lod: 0 | 1 | 2) {
  *  with globes at the open end, enamel plates (SUBWAY / BMT 23 STREET). Local: the stair descends along −z from the
  *  open end at z = +L/2; the well is W across. The well itself is a dark plate on the sidewalk until engine cuts the
  *  ground (ENGINE_REQUESTS #7). */
-export function subway(k: Kit, lod: 0 | 1 | 2) {
+export function subway(k: Kit, lod: 0 | 1 | 2, covered = false) {
   const W = 1.7, L = 4.6, x0 = -W / 2 - 0.05, x1 = W / 2 + 0.05, z0 = -L / 2, z1 = L / 2, H = 1.0;
   // the well (contract with engine 7b: engine cuts the 1.7 × 4.6 m rect from the sidewalk and adds the colliders):
   // 14 risers of 0.19 m with 0.28 m treads, the top nosing at the open end z = +2.3, the last riser at z = −1.34;
@@ -509,6 +510,7 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
     for (let i = 0; i < posts; i++) { const t = i / (posts - 1), x = ax + (bx - ax) * t, z = az + (bz - az) * t; k.bar('paint', [x, 0, z], [x, H + 0.02, z], 0.06); if (lod === 0) k.lathe('paint', [x, H + 0.02, z], UP, ball(0.04, 6), 8, [false, false]); }
     if (lod === 0) { const pk = Math.floor(len / 0.13); for (let i = 1; i < pk; i++) { const t = i / pk; k.bar('paint', [ax + (bx - ax) * t, 0.12, az + (bz - az) * t], [ax + (bx - ax) * t, H, az + (bz - az) * t], 0.016); } }
   }
+  if (covered) { stairRoof(k, lod, W, L, letters); k.col = null; k.grime = 1; return; } // (its own bulbs and board: no globes, no 23rd St plates)
   // lamp posts at the open end, globes, plates on the closed end facing out and over the open end
   for (const sx of [-1, 1] as const) {
     const x = sx > 0 ? x1 : x0;
@@ -531,12 +533,14 @@ let subwayCut = false;
 export function setSubwayCut(on: boolean) { subwayCut = on; }
 export const STAIR = { risers: 14, rise: 0.19, tread: 0.28, width: 1.7, length: 4.6 };
 export const SLICE_SUBWAYS: [number, number, number][] = [[40.4, -43.6, 1.578 + Math.PI], [47.4, -17.4, 1.578 + Math.PI]];
+/** open stairs under a thin roof ('subwaycovered'): the same well, railing, cut and colliders as SLICE_SUBWAYS. Greeley Square's south end, where the city map has a brick house (3821) */
+export const COVERED_SUBWAYS: [number, number, number][] = [[-311.3, -757.6, 0]];
 // dropped: [27.0, -53.5, 0.284], the OSM node lands inside Broadway's carriageway (engine 7b: its hole cut the roadway)
 /** Distance (m) from a world point to the nearest subway stair footprint (the 1.7 × 4.6 m well plus its 5 cm railing);
  *  0 inside. Placement rule (oversight): benches and other furniture ≥ 1.2 m from it, nothing inside. */
 export function stairClearance(x: number, z: number): number {
   let best = Infinity;
-  for (const [sx, sz, yaw] of SLICE_SUBWAYS) {
+  for (const [sx, sz, yaw] of [...SLICE_SUBWAYS, ...COVERED_SUBWAYS]) {
     const c = Math.cos(yaw), s = Math.sin(yaw), dx = x - sx, dz = z - sz, lx = dx * c - dz * s, lz = dx * s + dz * c;
     best = Math.min(best, Math.hypot(Math.max(0, Math.abs(lx) - 0.9), Math.max(0, Math.abs(lz) - 2.35)));
   }
@@ -548,21 +552,23 @@ export { trashcan };
 
 /** Black plastic garbage bags heaped at the curb (2 to 4): slack, folded, sagging on their own weight, the neck twisted and tied. */
 export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 5 : lod === 1 ? 16 : 22, rows = lod === 2 ? 0 : lod === 1 ? 7 : 10;
+  const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 6 : lod === 1 ? 18 : 34, rows = lod === 2 ? 0 : lod === 1 ? 8 : 13, np = lod ? 6 : 8;
   k.grime = 1;
   const BAGC: [number, number, number][] = [[0.045, 0.048, 0.046], [0.04, 0.056, 0.044], [0.07, 0.07, 0.071], [0.052, 0.05, 0.047]]; // black-green, green, grey, dull black
   for (let i = 0; i < n; i++) {
     k.col = BAGC[(seed + i * 3) % 4];
     const a = i * 2.1 + seed, r = 0.24 + ((seed + i * 3) % 4) * 0.03, x = Math.cos(a) * 0.3 * (i ? 1 : 0), z = Math.sin(a) * 0.25 * (i ? 1 : 0);
-    const h = r * (1.3 + ((i + seed) % 3) * 0.18), y0 = i === n - 1 && n > 2 ? 0.17 : 0;
+    const h = r * (1.75 + ((i + seed) % 3) * 0.28), y0 = i === n - 1 && n > 2 ? 0.17 : 0;
     const tl = 0.18 + ((seed + i) % 3) * 0.12, ax0: [number, number, number] = [Math.sin(a * 1.7) * tl, 1, Math.cos(a * 1.3) * tl], al = Math.hypot(...ax0); // slumped, each its own way
-    if (lod === 2) { k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], [[r * 0.94, 0], [r * 1.04, h * 0.2], [r * 0.82, h * 0.6], [r * 0.3, h * 0.92], [0.0, h + 0.05]], seg, [false, false]); continue; }
-    // a slack skin: broad bulges from what is inside, folds that gather toward the tie
+    if (lod === 2) { k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], [[r * 0.88, 0], [r * 1.04, h * 0.2], [r * 0.7, h * 0.55], [r * 0.16, h * 0.86], [r * 0.12, h * 0.9], [r * 0.42, h * 1.08]], seg, [false, false]); continue; }
+    // a slack skin: heavy at the foot, a long shoulder that falls in toward the knot, pleats that all run up to it, over it the loose end flared like a ruffle with two ears
     const q = seed * 7.3 + i * 4.1, P = (u: number, v: number): [number, number, number] => {
-      const tv = Math.min(1, v / 0.86), tail = Math.max(0, (v - 0.86) / 0.14), t = tv * tv * (3 - 2 * tv), w = u * Math.PI * 2, neck = Math.max(0, (v - 0.55) / 0.31), body = v < 0.3 ? 0.93 + 0.13 * Math.sin((v / 0.3) * Math.PI / 2) : tail ? 0.1 + 0.2 * tail : 1.06 * Math.cos(((v - 0.3) / 0.56) * 1.5) ** 0.8; // tied, with a ruffled tail; it sits on its own weight: widest just over the ground
-      const bulge = 1 + 0.12 * Math.sin(w * 2 + q) + 0.09 * Math.sin(w * 3 - q * 1.7 + v * 4) + 0.07 * Math.sin(w * 5 + q * 2.3 + v * 9), fold = 1 + (tail ? 0.26 * tail : neck * 0.16) * Math.sin(w * 4 + q), R = r * body * bulge * fold;
-      const y = h * t + tail * (0.1 + 0.03 * Math.sin(w * 3 + q)); return [x + Math.cos(w) * R + (ax0[0] / al) * y, Math.max(0.002, y0 + y * (ax0[1] / al)), z + Math.sin(w) * R + (ax0[2] / al) * y]; };
-    k.skin('bag', (u, v) => P(u, Math.min(0.86, v * 0.86)), seg, rows - 1); k.skin('bag', (u, v) => P(u, 0.861 + v * 0.139), seg, 1); // the tail apart: its shading breaks at the tie
+      const w = u * Math.PI * 2, t = Math.min(1, v / 0.84), tail = Math.max(0, (v - 0.84) / 0.16), up = 1 - (1 - t) ** 1.25;
+      const foot = 0.86 + 0.2 * Math.sin(Math.min(1, t / 0.3) * Math.PI / 2), body = t < 0.3 ? foot : 0.13 + 0.93 * Math.cos(((t - 0.3) / 0.7) * Math.PI / 2) ** 1.25, gather = Math.max(0, (t - 0.32) / 0.68);
+      const sag = 1 + (1 - gather) * (0.13 * Math.sin(w * 2 + q) + 0.1 * Math.sin(w * 3 - q * 1.7 + t * 3) + 0.05 * Math.sin(w * 5 + q * 2.3 + t * 7)), pleat = 1 + 0.2 * gather ** 1.4 * Math.sin(w * np + q + 0.8 * Math.sin(w * 3 + q)) + 0.035 * Math.sin(w * np + q);
+      const flare = tail ? 0.13 + tail * (0.42 + 0.2 * Math.sin(w * 2 + q)) * (1 + 0.28 * Math.sin(w * 7 + q)) : 0, R = r * (tail ? flare : body * sag * pleat);
+      const y = h * up + tail * r * (0.5 + 0.28 * Math.sin(w * 2 + q)), lean = 1 + gather * 0.3; return [x + Math.cos(w) * R + (ax0[0] / al) * y * lean, Math.max(0.002, y0 + y * (ax0[1] / al)), z + Math.sin(w) * R + (ax0[2] / al) * y * lean]; };
+    k.skin('bag', (u, v) => P(u, v * 0.84), seg, rows - 1); k.skin('bag', (u, v) => P(u, 0.841 + v * 0.159), seg, lod ? 1 : 2); // the ruffle apart: its shading breaks at the tie
   }
   k.col = null;
 }
@@ -800,6 +806,8 @@ export function roofset(k: Kit, lod: 0 | 1 | 2, seed: number, w: number, d: numb
   k.f = f0; k.col = null; k.grime = 1;
 }
 
+/** the width letters() sets a line to */
+export const lettersWidth = (text: string, h: number, track = 0.06, G: typeof GLYPHS = GLYPHS) => [...text].reduce((n, ch) => n + ((ch === ' ' ? 330 : G[ch]?.[0] ?? 0) * h) / 1000 + track * h, 0) - track * h;
 /** Standing sign letters: solid capitals `h` tall, centred on s, their feet at y, the back at depth d (LOD 2: faces only). */
 export function letters(k: Kit, mat: MatKey, text: string, s: number, y: number, d: number, h: number, thick: number, lod: 0 | 1 | 2, track = 0.06, G: typeof GLYPHS = GLYPHS) {
   const q = h / 1000, adv = (ch: string) => (ch === ' ' ? 330 : G[ch]?.[0] ?? 0) * q + track * h;
@@ -858,7 +866,7 @@ export function pennentrance(k: Kit, lod: 0 | 1 | 2) {
   k.col = null; k.grime = 1;
 }
 
-export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, trashcan, bags, cartons, bundles, crates, bench, watertank, roofbulkhead, chimney, roofvent, parklamp, pennentrance, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
+export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway: (k, lod) => subway(k, lod), subwaycovered: (k, lod) => subway(k, lod, true), trashcan, bags, cartons, bundles, crates, bench, watertank, roofbulkhead, chimney, roofvent, parklamp, pennentrance, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
 
 /** One-off fronts outside the slice, for engine to place once near them (y = interiors' door sill): Penn Station's 8th Ave
  *  doors in building 4188 (facing 8th Ave: local +z → (sin yaw, cos yaw)) */

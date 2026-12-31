@@ -30,6 +30,32 @@ One list for all exteriors chats, by street. Rules: `docs/briefs/PHOTOREAL_STAND
 
 Wikimedia's search service refuses this machine (too many requests), so photographs there have to be found one page at a time.
 
+## Garment District, W 35th to W 40th St, Sixth to Ninth (exteriors 5)
+
+### The setback loft
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| Landmarks Preservation Commission, report LP-2688, Fashion Tower, 135 W 36th, https://s-media.nyc.gov/agencies/lpc/lp/2688.pdf | Aug 12, 2025 | city document; study only | Description: brick piers from the 7th floor up, dark terracotta spandrels, setbacks, separate lobby and freight entrances beside one wide shop front, roof houses in tan brick |
+| The same report, pages 21 to 25: photographs by Sarah Eccles | Aug 2025 | rights not stated; study only | **How it looks:** three sashes between two piers, near-black metal frames, dark spandrels with relief; brick a muted gray-tan; stone streaked under every ledge; glass that bends the reflected sky from pane to pane. The freight door: two plain gray steel leaves, FREIGHT cut in the stone above, a tube light over a bare white hall |
+| The same, report LP-2689, 29th Street Towers, 214 to 226 W 29th, https://s-media.nyc.gov/agencies/lpc/lp/2689.pdf | Aug 12, 2025 | city document; study only | Page 24: the 1925 front elevation, piers unbroken to each setback. Page 25: the street about 1940 (Municipal Archives), blade sign, vans nose to tail |
+| Skyscraper Museum, Urban Fabric, Garment Center Capitol, https://old.skyscraper.org/EXHIBITIONS/URBAN_FABRIC/case02.php | web | study only | 498 and 500 Seventh: shops on the ground floor, showrooms on the next three, loading platforms inside the building |
+| USGS laser survey NY_NewYorkCity (tools/exteriors/garment_setbacks.py) | recent | public domain | Height and outline of every step of 68 lofts |
+
+### The street
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| National Archives, DOCUMERICA 412-DA-7382, https://www.docsteach.org/documents/document/a-frequent-sight-in-midtown-manhattans-famous-garment-district-between-broadway-and-eighth-avenue | Apr 1973 | public domain, as listed there | **What was there:** a man pulling a steel hand truck of cloth bolts, laid flat with their ends out, down the middle of the roadway between trucks. Only a 298 pixel copy opened from here |
+
+### Walls and brick, measured
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| EngineeringToolbox, absorbed solar radiation, https://www.engineeringtoolbox.com/solar-radiation-absorbed-materials-d_1568.html (search result; page not opened) | web | study only | One minus absorption: common red brick about 0.32, light limestone 0.65, dark limestone 0.50. Sunlight as a whole, not visible light, and approximate; soot takes it lower |
+
+**Found, not looked at:** Museum of the City of New York, racks pushed through the streets (https://collections.mcny.org/asset-management/2F3XC59UB_X); a street view about 1970 (https://viewing.nyc/vintage-photograph-shows-a-busy-garment-district-manhattan-circa-1970/).
+
+**Missing:** a picture of 1970 to 1976 showing the upper windows (bolts, tubes, steam, names on the glass); a modern photograph of a long blank brick side wall in daylight; anything of Eighth Avenue in 1974.
+
+**What it changes here:** fewer orange walls, three-sash windows with dark spandrels on some lofts, FREIGHT over the freight doors, plainer gray door leaves.
 ## Herald Square, West 34th Street, Penn Station area (exteriors 2)
 
 **Pictures looked at by exteriors 2, and what was taken from them (2026-12-24):**
@@ -172,6 +198,16 @@ Other leads and notes (not counted):
 - Nothing on Farley bronze lamps in the 1970s, or on column diameter and spacing. No HABS survey of the post office turned up.
 - Blocked (403): MCNY, Urban Archive, Getty, National Gallery of Art, Eastman Museum, CSMonitor, Washington Post. rp-digitalcollections.nypl.org did not resolve (it may need to be allowed in the session's network settings). Wikimedia search and API were rate limited, so Commons was browsed by category.
 
+**Garment District towers (exteriors 5, December 24, 2026)**
+
+| Subject | Link | Kind | What it gives |
+|---|---|---|---|
+| 1407 Broadway, 1950, Kahn & Jacobs | [Historic Districts Council, June 18, 2007](https://hdc.org/ely-jacques-kahn-skyscraper-throwing-out-its-windows) | A (text, written just before the first windows were replaced) | Horizontal bands of three-over-three steel sash painted dark green, in vermilion frames, alternating with bands of serpentine green brick; streamlined storefronts; Lewis Mumford on its color. Its photographs no longer load, so no picture was seen |
+| 1411 Broadway, 1967 to 1969, Irwin S. Chanin | [photograph, summer 1970](https://www.tumblr.com/vintagemanhattanskyline/182461305608/) (Progressive Architecture, Dec 1970); [plan of plaza and arcade, a later street photograph](https://apops.mas.org/pops/m050063/); [description](http://wikimapia.org/21907347/World-Apparel-Center) | B | Tower with two 13-floor wings, concrete fins about 1.55 m apart, corner piers a meter wide, black metal between the windows, black machine floors on top, black two-story base, arcade on Broadway, plaza on both avenues. The Broadway plaza in 1970: bare pale paving in large fields, a row of small trees along its outer edge, two flagpoles; the planters came in 1998. Not known: the shops of 1974, the lobby inside |
+| Church of the Holy Innocents, 126 W 37th, 1869 to 1870, Patrick C. Keely | [photograph of the whole front, 2018](https://daytoninmanhattan.blogspot.com/2018/03/the-1870-church-of-holy-innocents-128.html); [city tax photograph, 1983 to 1988](https://80snyc.bdon.org/photos/1/00812/0062.jpg); sizes from building research 2 | B | Four stepped piers in tan and dark blocks, three doors up steps, four small windows, the great window with its rose, three niches; good to about half a meter. The cleaned stone of today toned down after the 1980s picture. Not certain: whether the piers still had taller pinnacles in 1974 |
+| Parking lot, W 37th beside 484 Ninth | [city tax photograph, 1983 to 1988](https://80snyc.bdon.org/photos/1/00761/0005.jpg) | C | Open lot with a booth. Whether it was cleared by 1974 is not known; the booth's look, the sign and the price are invented |
+| Step heights of all nine towers | the game's own map data | B | Each slice of the city's model with its height, joined by tools/exteriors/garment_towers.py |
+
 ## W 27th to W 33rd, Fifth to Seventh Avenue (exteriors 3)
 
 | Subject | Source | License | Kind | Taken from it |
@@ -188,6 +224,13 @@ Other leads and notes (not counted):
 Still wanted: a period view of W 28th St and of the fur blocks; modern close photographs of old painted cast iron, galvanized roll-down gates and
 sooted glazed brick. The gates' gray and the iron's brown are design values so far, not matched to a photograph. The three setback towers are the
 kit's generic 1920s loft over measured steps; no photograph of the real ones has been looked at.
+
+## Seventh Avenue's east side north of W 35th, and Zelnick's (study only, nothing copied into the repository)
+- 463 Seventh (Arsenal Building, Buchman & Kahn, 1925): New York Public Library 709768f-a (1926, from the corner of W 35th, https://www.oldnyc.org/#709768f-a) and 709765f-a (1929, from above); city tax photograph https://80snyc.bdon.org/photos/1/00811/0001.jpg; color photographs of today https://www.newyorkitecture.com/arsenal-building/ and https://6tocelebrate.org/site/arsenal-building/. Record B. Guesses: the shops, exact storey heights; the two small steps at the north and east ends of the top storeys are left out.
+- 469 Seventh: the same photograph of 1926, https://80snyc.bdon.org/photos/1/00811/0068.jpg. Record B. The green of the cornice is from photographs of today.
+- 481 Seventh: the same photograph of 1926 and building research 2's record (B). Storeys counted to within one.
+- Zelnick's stands at 209 W 38th, where a kosher restaurant and delicatessen was from 1917 to 1996: https://nyneon.blogspot.com/2015/01/seagulls-on-38th-street.html (its signs of about 1925, 1936 and 1962). Name, words, lettering and mark are the game's own. Guess: how windows and door were divided.
+
 ## Fifth Avenue, 33rd to 35th St (exteriors 6)
 
 ### Empire State Building, 350 Fifth

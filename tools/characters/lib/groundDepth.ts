@@ -12,7 +12,7 @@ let body: BodyModel | null = null, lib: AnimLibrary | null = null;
 export async function groundDepth(seed: number, fs: { readFileSync(f: string): Buffer }, names = ['fall_run', 'down_prone', 'get_up_prone', 'fall_down', 'down', 'get_up']) {
   THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never; await formatReady();
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-  if (!body) { body = new BodyModel(rd('public/characters/body.bin')); lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib); }
+  if (!body) { body = new BodyModel(rd('public/characters/body.bin')); lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib); }
   const out: { name: string; min: number; at: number; joint: string; along: number[] }[] = []; let who = '';
   for (const name of names) {
     const c = new Character(body, lib!, { seed } as never, { lod: 1 } as never), world = new THREE.Scene(); world.add(c.object); c.setGround((() => ({ y: 0 })) as never);

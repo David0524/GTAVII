@@ -46,6 +46,8 @@ export interface BuildingRec {
   height: number; minHeight: number; rings: Float32Array[]; // metres, chunk-local, interleaved x,z
   /** Optional wall occlusion per ring: 2 bytes per edge (see TAG_WAO). */
   ao?: Uint8Array[];
+  /** What the walls are made of, for houses the building research has seen (see TAG_WALL, wallKinds.ts). */
+  wall?: { kind: number; /** floors of a pale stone base below the wall proper */ base: number; color: [number, number, number] };
 }
 export interface GroundRec { kind: number; rings: Float32Array[] }
 export interface PoiRec { kind: number; x: number; z: number; heading: number }
@@ -60,6 +62,9 @@ export const TAG_PNT = tag('PNT ') >>> 0;
 /** Wall occlusion (optional): per building, per ring, per edge (starting at vertex k): openDist u8 (0.5 m,
  *  255 = open sky to 127 m) | oppHeight u8 (2 m units; height of what the wall faces). Baked by the pipeline. */
 export const TAG_WAO = tag('WAO ') >>> 0;
+/** Walls (optional): per recorded house id u32 | kind u8 (low 4 bits: Wall in wallKinds.ts; next 3: floors of a pale stone base) | clean color r, g, b u8 (linear, 1/255). By id, not by
+ *  place in the list: `npm run data:walls` writes it into finished tiles, and it stays right when houses come and go. */
+export const TAG_WALL = tag('WALL') >>> 0;
 /** Doors (optional): per door buildingId u32 | x,z i16 (cm, chunk-local) | yaw i16 (centi-rad, outward) |
  *  style u8 | width u8 (dm) | height u8 (dm) | rise u8 (cm) | flags u8 (1 nightGate, 2 enterable, 4 marquee).
  *  Same fields as interiors' DoorRec; interiors' doorsForChunk replaces these at its merge. */
@@ -107,6 +112,9 @@ export function readChunk(buf: ArrayBuffer): ChunkData {
       for (let k = 0; k < count && k < out.buildings.length; k++) {
         const b = out.buildings[k]; b.ao = b.rings.map((r) => { const n = r.length; const a = new Uint8Array(buf, o, n).slice(); o += n; return a; });
       }
+    } else if (t === TAG_WALL) {
+      const by = new Map(out.buildings.map((b) => [b.id, b]));
+      for (let k = 0; k < count; k++, o += 8) { const b = by.get(dv.getUint32(o, true)); if (b) b.wall = { kind: dv.getUint8(o + 4) & 15, base: (dv.getUint8(o + 4) >> 4) & 7, color: [dv.getUint8(o + 5) / 255, dv.getUint8(o + 6) / 255, dv.getUint8(o + 7) / 255] }; }
     } else if (t === TAG_DOOR) {
       for (let k = 0; k < count; k++) {
         const fl = dv.getUint8(o + 14); // byte 15 is padding

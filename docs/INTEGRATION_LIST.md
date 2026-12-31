@@ -105,7 +105,19 @@ Pictures: shots/integration/kit/high.jpg, low.jpg, new_game.jpg, ultra.jpg.
 WebGPU Ultra at noon in four places from W 23rd to Times Square: 0 graphics errors, 0 refused, 0 wrong shaders. Broadway north of Greeley Square, where fronts stayed away on Low after a visit to the
 square: complete in all four visits. The empty picture at the start: loading's test says cured; not called so before playtest's eight High starts.
 The parking lot at Broadway and W 31st is not in yet: its houses go with engine's third batch.
-Low against c96fa64fc in six pictures here (software renderer, not a timing): draws 215 to 254 against 221 to 259, triangles -4% to +6%, main-thread drawing no slower. Timing of Low and High: to come.
+Low against c96fa64fc in six pictures here (software renderer, not a timing): draws 215 to 254 against 221 to 259, triangles -4% to +6%, main-thread drawing no slower. Timing (timing chat, against c96fa64fc): Low standing -2.2% a frame, -3.0% main thread, on a walk -1.6% and -1.6%: passes. High -0.4% and +1.0%: passes; Sixth Avenue at W 30th on High main thread +5.0%, two visits only, to be measured again.
+
+## Small step 1 on the KIT (12-31; PASSED: WebGPU High, WebGL2 High and Low, empty frames 0 on both)
+
+In: a drawing the graphics device refuses is built anew (engine eceaaff90), the street lamps' glow sits on the lamp (streets), rooms built before the street sim are kept (sim fd8cf0e7c: no session without rooms any more).
+Measured: 2,401 unit and 405 gameplay tests, 0 fail; 8,846 rooms known in every start; 0 refused pipelines on WebGPU. The New Game check now also gets into a parked car, drives, gets out with F and walks.
+Seen, still wrong: trash bags read as glass on WebGPU High (streets). Frame times: timing measures it. Pictures: shots/integration/step1.
+
+## The crowd step (12-31; PASSED: WebGPU High and Ultra, WebGL2 High and Low; released by oversight)
+
+In: crowd d662845d1 (194 people, all of them read as adults; long coats only from 1.70 m up; real shoes), hair 5dac7624d, movement e7a51d3fe, night light for four blocks (fe11c97b7), the Arden's and the Corwin's traced light, smooth street steam (weather), round curb corners at Fifth and W 23rd, grown mannequins, no flash between a front and its house (small step 2, engine's shell swap).
+Measured: 2,528 unit, 405 gameplay, 10 neck tests, 0 fail; 0 WebGPU errors, 0 refused pipelines. Frame times: timing measures it. Pictures: shots/integration/crowd.
+Known faults: loose tufts off short dark curls at 1 m; a bald man (seed 2400497856) with a gray sideburn alone on the cheek (both hair). The cream dress on the Corwin's sofa ends at the knee with a ragged edge (crowd). Greeley Square: a walker comes within 1 m of the camera (sim). Low in rain: one dress like a cone, torn white cuffs on a checked coat (crowd). Pink neon light on the walls at Broadway and W 29th at night (baked light).
 
 ## Low against 9.4, step by step (timing chat, software renderer, walk route; goal: within 5%)
 
@@ -130,15 +142,17 @@ loading's patch is in.
 | seated guests in the diner look too small | the diner | crowd | in the making 12-25; no pictures with seated people until then |
 | too much shop light at night on High: the bake reads the kit's shop hours as window width | Madison, W 23rd, Corwin, W 28th; W 23rd's sidewalk about 174 where 100 to 130 is wanted | baked light | bakes the four blocks again on this commit |
 | the Corwin's lobby is lit by its simple light: its traced light no longer fits the room ("stale or missing file for interior.corwin_lobby") | near the Hotel Corwin, High | interiors | told 12-30; to be baked again with the map step |
+| some mannequins in short flared dresses can be taken for girls (hard rule: no children) | show windows on Fifth | exteriors 2 | fixed (f8813dd96), in the next push |
+| a plume of steam from the street breaks into a coarse checker pattern at the right edge of the first view | New Game, High; also in c96fa64fc | weather | their newest Steam.ts alone doesn't cure it (shots/integration/people/plume_checker_4x.png) |
 | the low hoop fence is gray at noon on Low; a plane tree stands on the fence line | Greeley Square, camera greeley | vegetation | told 12-30 |
-| the hot dog cart's steam is a large round gray ball | New Game, Madison Square; shots/integration/kit/new_game.jpg | weather | told 12-30 |
+| the hot dog cart's steam is a large round gray ball | New Game, Madison Square; shots/integration/kit/new_game.jpg | vehicles | cured in the crowd step, seen in a New Game on High |
 | New Game on a machine without a graphics card: the wait for the near street gave up after 60 s; the pictures were complete all the same | WebGPU High | engine | to be seen on a real card |
 
-## Next steps, in order (oversight, 12-30)
+## Next steps, in order (oversight, 12-31)
 
-1. (in) KIT. 2. The crowd (6b19e6c30, then the owner's rule for short adults; no build is called done before that rule is in) with the small step: camera, loading, hair, movement, level hems on Low.
-3. Engine's third batch of houses with Herald 1e044b9c3 and Garment cf808c931, kit 2ac365a16 and interiors' fitted rooms. Then Fifth ea20ba662 (Low to be measured first). 4. Shops: gameplay and UI joined in fae2b2be7. 5. 42nd St. 6. Chelsea 3ba57f88f. 7. Times Square.
-8. Sim. 9. Weather 52bb85ad8 with streets to 3bbce1a6e (moves up if a step before it is blocked). Then the four cutscenes.
+(in) KIT, small step 1, the crowd with small step 2. Then: vehicles fc837f1c5 (timing: frame -3.5%, main thread -0.6%) - shared materials for people (characters; hair's two repairs with it) - weather's half-size rain smear 7bf2b9e56 - map (engine's third batch, Herald, Garment, kit e8ff41dcc, interiors 960318eca; tests and WebGPU High pass) - sim 4964e35dc with its lanes.bin - audio 556e77850 with narrative's hours for spoken lines, together - shops 61b92a6b6 or newer - 42nd St - Fifth 6ba45d279 - engine's next map with Greeley Square and Chelsea 7656a861e - Times Square e3df2e73a with streets' ground north of W 46th.
+Small step 3 (322 to 354 MB less) in between. Kit 5ba1d1efe after the map. Then vegetation, weather, the four cutscenes.
+Not to be taken: exteriors 1's new window panes (cfe203936, lost a side-by-side); gameplay 82a797134 and 3c1d288b2, any gameplay or UI state without 7e42f57c6 (F gets nobody out of a car).
 
 ## Waiting, not tied to an area
 

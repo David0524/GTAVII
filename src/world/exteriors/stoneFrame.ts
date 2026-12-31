@@ -9,6 +9,7 @@ export interface FrameSpec {
   /** a flat (segmental) arch that rises this much, m: the opening stays a rectangle, brick fills its two upper corners */ seg?: number;
   /** a stone post in the gap of a pair */ post?: boolean;
   /** half-round raised brick over the head */ roll?: boolean;
+  /** only the windows of every so many-th bay (0 counted) */ every?: number;
   /** upright bars and one transom of painted wood in a wide window */ bars?: number;
 }
 export function stoneFrame(k: Kit, holes: Hole[], F: FrameSpec, wall: MatKey, depth: number, lod: 0 | 1 | 2, paired: boolean) {

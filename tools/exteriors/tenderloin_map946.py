@@ -1,4 +1,4 @@
-"""The Tenderloin's fronts on engine 9.4.6's map, as the difference to the files in use (src/world/exteriors/tenderloin/map946.ts). Run in a tree that has the new map, after rowdata.ts,
+"""The Tenderloin's fronts on engine 9.4.6's map, as the difference to the files in use (src/world/exteriors/tenderloin/map946.ts, map950.ts). Run in a tree that has the new map, after rowdata.ts,
   tenderloin_rows.ts and tenderloin_returns.py wrote fronts.ts, rows.ts and returns.ts there:   python3 tools/exteriors/tenderloin_map946.py <old tenderloin folder> <new tenderloin folder>"""
 import re, sys
 O, N = sys.argv[1] + '/', sys.argv[2] + '/'

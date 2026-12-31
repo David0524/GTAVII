@@ -411,7 +411,7 @@ for (const r of RESTORED_BUILDINGS) {
 {
   const DIR = path.join(ROOT, 'tools/pipeline/massing'), LEDGER = path.join(ROOT, 'data/building_ids.json');
   const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8')) as { next: number; ids: Record<string, number> };
-  type Part = { id?: string; keepsId?: boolean; top: number; bottom?: number; year?: number; floors?: number; ring: P[] };
+  type Part = { id?: string; keepsId?: boolean; /** a number exteriors already use for this part */ gid?: number; top: number; bottom?: number; year?: number; floors?: number; ring: P[] };
   type Entry = { building: number; /** why it isn't taken yet */ waits?: string; with?: number; top?: number; floors?: number; remove?: boolean; /** a house the map doesn't have, of the kind of `like` */ add?: boolean; like?: number; parts?: Part[]; ground?: { kind: string; ring?: P[] }[] };
   const ids: Record<string, Record<string, number>> = {}; let changed = 0, made = 0, gone = 0;
   const was = new Map(buildings.map((b) => [b.id, b])), low: { poly: Poly; top: number }[] = []; let added = 0;
@@ -428,11 +428,11 @@ for (const r of RESTORED_BUILDINGS) {
     if (e.remove || (e.top !== undefined && e.top - buildings[k].minHeight < 1)) { low.push({ poly: buildings[k].poly, top: 0 }); buildings.splice(k, 1); gone++; continue; }
     const b = buildings[k], fh = (b.height - b.minHeight) / Math.max(1, b.floors), storeys = (h: number) => Math.max(1, Math.round(h / Math.min(4.6, Math.max(3, fh))));
     if (!e.parts) { if (e.top! < b.height) low.push({ poly: b.poly, top: e.top! }); b.height = e.top!; b.floors = e.floors ?? storeys(e.top! - b.minHeight); changed++; continue; }
-    e.parts.forEach((p, i) => { p.id ??= `part${i}`; }); if (!e.parts.some((p) => p.keepsId)) e.parts[0].keepsId = true;
-    low.push({ poly: b.poly, top: Math.max(...e.parts.map((p) => p.top)) }); const keep = e.parts.filter((p) => p.keepsId); if (keep.length !== 1) throw new Error(`massing ${f}: ${e.building} needs one part that keeps the id`);
+    e.parts.forEach((p, i) => { p.id ??= `part${i}`; }); if (!e.parts.some((p) => p.keepsId || p.gid)) e.parts[0].keepsId = true;
+    low.push({ poly: b.poly, top: Math.max(...e.parts.map((p) => p.top)) }); const keep = e.parts.filter((p) => p.keepsId); if (keep.length > 1 || (!keep.length && !e.parts.every((p) => p.gid))) throw new Error(`massing ${f}: ${e.building} needs one part that keeps the id`);
     const out = e.parts.map((p): Bldg => {
       const poly = cleanPoly([p.ring]); if (!poly) throw new Error(`massing ${f}: ${e.building} ${p.id} has no area`);
-      const key = `massing:${e.building}:${p.id}`, id = p.keepsId ? b.id : (ledger.ids[key] ??= ledger.next++), min = p.bottom ?? 0, year = p.year ?? b.year, floors = p.floors ?? storeys(p.top - min);
+      const key = `massing:${e.building}:${p.id}`, id = p.keepsId ? b.id : p.gid ?? (ledger.ids[key] ??= ledger.next++), min = p.bottom ?? 0, year = p.year ?? b.year, floors = p.floors ?? storeys(p.top - min);
       (ids[e.building] ??= {})[p.id!] = id; made++;
       return { ...b, id, poly, height: p.top, minHeight: min, year, floors, name: p.keepsId ? b.name : undefined, flags: p.keepsId ? b.flags : b.flags & ~BuildingFlag.Hero, style: p.year ? classify(year, b.use, floors, p.top, '') : b.style };
     });

@@ -34,13 +34,17 @@ export function serveSimulation(port: Port, make: (opts: SimOptions) => Promise<
   const strings = new Map<string, number>(); let sent = 0; const table: string[] = [];
   const id = (s: string) => { let i = strings.get(s); if (i === undefined) { i = table.length; strings.set(s, i); table.push(s); } return i; };
   let events: unknown[] = [];
-  port.onmessage = async (ev) => {
+  /** orders that came while the lanes were loading: carried out once they are, in turn (rooms built before the sim was ready were lost, or threw) */
+  let early: { data: any }[] | null = [];
+  const handle = async (ev: { data: any }) => {
     const m = ev.data;
+    if (early && (m.t === 'cmd' || m.t === 'call')) { early.push(ev); return; }
     try {
       if (m.t === 'init') {
         sim = await make(m.opts);
         if (sim.load && !sim.ready) await sim.load();
         sim.on('*', (e: unknown) => events.push(e));
+        const waiting = early ?? []; early = null; for (const q of waiting) void handle(q);
         port.postMessage({ t: 'ready', signalHeads: sim.signalHeads(), stations: sim.subwayStations?.() ?? [] });
       } else if (m.t === 'frame' && sim) {
         if (m.view) sim.setView(m.view.x, m.view.z, m.view.fx, m.view.fz, m.view.fov, m.view.fade);
@@ -86,6 +90,7 @@ export function serveSimulation(port: Port, make: (opts: SimOptions) => Promise<
       else port.postMessage({ t: 'error', err: String((err as Error)?.stack ?? err) });
     }
   };
+  port.onmessage = handle;
 }
 
 // ------------------------------------------------------------------ client

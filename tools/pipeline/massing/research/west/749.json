@@ -1,0 +1,126 @@
+{
+ "note": "Block 749: masses set by hand. Meters above the sidewalk, rings in world x, z. \"new\": false keeps the id and only changes outline or height.",
+ "source": "docs/research/buildings/749.json",
+ "buildings": [
+  {
+   "building": 920174,
+   "new": true,
+   "replaces": [
+    4121
+   ],
+   "lot": "749/17",
+   "name": "St. Columba's Church",
+   "address": "West 25th Street, western half of lot 17",
+   "built": "1845",
+   "storeys": "one tall room",
+   "confidence": "B",
+   "outlineFrom": "western half of the lot: assumed; porch depth assumed",
+   "heightFrom": "by eye against the doors in the photo; gable ridge about 16 m, eaves about 12 m",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 12.0,
+     "ridge": 16.0,
+     "ring": [
+      [
+       -1038.8,
+       -231.3
+      ],
+      [
+       -1019.0,
+       -231.3
+      ],
+      [
+       -1019.0,
+       -204.2
+      ],
+      [
+       -1038.8,
+       -204.2
+      ],
+      [
+       -1038.8,
+       -231.3
+      ]
+     ]
+    },
+    {
+     "id": "porch",
+     "top": 7.0,
+     "ring": [
+      [
+       -1038.8,
+       -204.2
+      ],
+      [
+       -1019.0,
+       -204.2
+      ],
+      [
+       -1019.0,
+       -201.2
+      ],
+      [
+       -1038.8,
+       -201.2
+      ],
+      [
+       -1038.8,
+       -204.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920175,
+   "new": true,
+   "replaces": [
+    4121
+   ],
+   "lot": "749/17",
+   "name": "School of St. Columba",
+   "address": "341 West 25th Street, eastern half of lot 17",
+   "built": "1909",
+   "storeys": 4,
+   "confidence": "B",
+   "outlineFrom": "eastern half of the lot: assumed",
+   "heightFrom": "by eye against the church: about",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 20.0,
+     "ring": [
+      [
+       -1019.0,
+       -231.3
+      ],
+      [
+       -999.2,
+       -231.3
+      ],
+      [
+       -999.2,
+       -201.2
+      ],
+      [
+       -1019.0,
+       -201.2
+      ],
+      [
+       -1019.0,
+       -231.3
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": []
+}

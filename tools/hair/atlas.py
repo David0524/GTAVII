@@ -1,7 +1,7 @@
 """The hair atlas every groom shares (our own procedural work, no source images).
     python3 -I tools/hair/atlas.py public/characters/hair_atlas.webp [preview.png]
 1024 x 1024, 8 columns x 2 rows of 128 x 512 tiles, root at the top, tip at the bottom:
-  row 0  0-1 dense straight, 2-3 medium, 4 sparse, 5 separate tapering hairs (the hairline), 6-7 locks that gather to a point
+  row 0  0-1 dense straight, 2-3 medium, 4 sparse, 5 separate tapering hairs (the hairline), 6 locks that gather to a point, 7 small curls in tufts (tightly coiled hair)
   row 1  0-1 dense tight coils, 2-3 open coil tufts, 4-5 loose curl, 6 cropped hair (short strands all over), 7 separate small curls
 R per-strand tone, G depth inside the card (0 underneath .. 1 on top), B a second per-strand random (grey strands, highlight
 shift), A coverage. RGB is spread under the empty texels so the mips stay clean. Drawn at 4x and box-filtered.
@@ -98,6 +98,16 @@ def curls(count=34):
         stroke(t, x0 + rr * np.cos(a) + rng.normal(0, 6) * v, np.clip(y0 + rr * np.sin(a) + rng.normal(0, 6) * v, 0, H - 4), rng.uniform(2.2, 3.4) * (1 - .8 * v) * .5, k / count, rng.beta(2.2, 2.2), rng.uniform())
     return t
 
+def frizz(count=460):
+    """the mass of tightly coiled hair a centimetre at a time: small curls and broken turns in loose tufts, holes between them, thinning out
+    toward the card's sides; the same all the way down, so any piece of it will do"""
+    t = tile(); tufts = [(rng.uniform(.26, .74) * W, (q + rng.uniform(.1, .9)) / 44 * H, rng.uniform(13, 24), float(np.clip(rng.normal(.5, .16), .15, .9)), rng.uniform()) for q in range(44)]
+    for k in range(count):
+        cx, cy, R, tone, z = tufts[rng.integers(44)]; x0, y0 = np.clip(cx + rng.normal(0, .62) * R, 12, W - 12), cy + rng.normal(0, .62) * R; r0 = rng.uniform(4, 11); turns = rng.uniform(.45, 1.9); d = rng.choice([-1, 1]); n = int(turns * 6.283 * r0 * 2.5) + 8
+        v = np.linspace(0, 1, n); a = rng.uniform(0, 6.28) + d * turns * 6.283 * v; rr = r0 * (1 - .5 * v) * (1 + .25 * smooth(n, 5)); sq = rng.uniform(.55, 1); lx, ly = rng.normal(0, 9), rng.normal(0, 9)
+        stroke(t, x0 + rr * np.cos(a) * sq + lx * v, np.clip(y0 + rr * np.sin(a) + ly * v, 0, H - 4), rng.uniform(1.5, 2.6) * (1 - .6 * v) * .5, .6 * z + .4 * k / count, np.clip(tone + rng.normal(0, .15), 0, 1), rng.uniform())
+    return t
+
 def crop():
     t = tile()
     for k in range(1500):
@@ -106,7 +116,7 @@ def crop():
     return t
 
 JOBS = [[(straight, (300,), dict(w=(.9, 1.8), base=.35)), (straight, (300,), dict(w=(.9, 1.8), amp=(.5, 3.2), base=.35, clumps=7)), (straight, (150,), dict(lo=.4, clumps=6, w=(.9, 1.6))), (straight, (130,), dict(lo=.4, amp=(.6, 3.6), clumps=5, w=(.9, 1.6))),
-         (straight, (16,), dict(w=(1, 1.7), lo=.45, amp=(1, 6), clumps=8)), (singles, (), {}), (straight, (210,), dict(gather=.86, lo=.7, base=.2)), (straight, (150,), dict(gather=.95, lo=.6, amp=(.5, 4), clumps=6))],
+         (straight, (16,), dict(w=(1, 1.7), lo=.45, amp=(1, 6), clumps=8)), (singles, (), {}), (straight, (210,), dict(gather=.86, lo=.7, base=.2)), (frizz, (), {})],
         [(coil, (60, (7, 14), (15, 26)), dict(w=(1.6, 2.8))), (coil, (60, (6, 12), (13, 22)), dict(w=(1.5, 2.6))), (coil, (20, (8, 16), (16, 30)), dict(w=(1.5, 2.6))), (coil, (12, (9, 18), (18, 34)), dict(w=(1.4, 2.4))),
          (coil, (80, (7, 14), (60, 110)), dict(edge=.6, frizz=.35, w=(1.2, 2.2))), (coil, (34, (8, 16), (60, 120)), dict(edge=.7, frizz=.4, w=(1.2, 2.2))), (crop, (), {}), (curls, (), {})]]
 

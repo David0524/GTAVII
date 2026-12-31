@@ -1,3 +1,4 @@
+import { openShell } from './frontSolids';
 import * as THREE from 'three/webgpu';
 import type { ChunkRequest, ChunkResponse } from './chunkWorker';
 import type { ChunkMeshes, MeshArrays } from './meshBuilder';
@@ -121,6 +122,8 @@ export class World {
   })();
   /** Exteriors hero-block hook (ExteriorHeroes, set before the first update): chunks cut the heroes' shells out. */
   heroes: ExteriorHeroes | null = null;
+  /** x0, x1, z0, z1: where a front opens the house at the ground; the shell's walls inside stop nobody (frontSolids) */
+  frontOpen: [number, number, number, number][] = [];
   /** Interiors hookup: cut facades at doors and storefronts (set before the first update). */
   interiorCuts = false;
   readonly plugMat = createPlugMaterial();
@@ -250,7 +253,9 @@ export class World {
         if (c.lod === 0) lod0++; else if (c.lod === 1) lod1++;
       }
     }
-    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos, eye);
+    const near = (key: string) => this.chunks.get(key)?.lod === 0; this.heroes?.update(near, camPos, eye);
+    // the last hero a block waited for is in: its shell goes in this same picture, not in the next with both of them drawn
+    if (this.heroes) { let swapped = false; for (const c of this.chunks.values()) if (c.heroWait && c.full && c.heroCut!.every((id) => this.heroes!.heroIds.has(id))) { c.heroWait = false; this.setLod(c, 0); swapped = true; } if (swapped) this.heroes.update(near, camPos, eye); }
     want.sort((a, b) => a.d - b.d);
     for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
     upgrade.sort((a, b) => a.d - b.d);
@@ -397,6 +402,7 @@ export class World {
     if (!upgrading) this.stats.ready++;
     // exteriors heroes: their shells were cut from the drawn meshes; physics keeps colliding with them (never drawn)
     const parts = [b.geometry, g.geometry, pr.geometry];
+    if (heroShell && this.frontOpen.length) heroShell.index = openShell(heroShell.position, heroShell.index, this.frontOpen, (m.i + 0.5) * this.manifest.chunkSize, (m.j + 0.5) * this.manifest.chunkSize);
     if (heroShell?.index.length) { const hs = new THREE.BufferGeometry(); hs.setAttribute('position', new THREE.BufferAttribute(heroShell.position, 3)); hs.setIndex(new THREE.BufferAttribute(heroShell.index, 1)); parts.push(hs); }
     c.heroCut = heroes?.length && this.heroes ? heroes.slice() : undefined;
     if (heroes?.length) this.heroes?.chunkFull(m.key, heroes);
