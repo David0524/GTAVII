@@ -54,11 +54,22 @@ KIT ec4861d42, WebGL2, High, `?keepshaders=N` in a scratch build, nine stretches
 | 400 | 59 / 66 / 124 | 51 / 18 / 223 | 0 | 1683 MB | 186 MB |
 | 400, again | 71 / 56 / 139 | 29 / 14 / 191 | 0 | 1677 MB | 184 MB |
 
-(A second run at 256 came up without interiors and is left out: 182 repeats. It is being repeated.)
+(Two more runs at 256 came up without interiors and are not in the table: 182 and 155 repeats, 1607 and 1587 MB. They agree with the valid one: 155 to 182 repeats, about 130 to 150 MB more than at 96.)
 
 - **The finding holds with the preparation on**: in streets already seen 94 to 96% of the builds are repeats, and 86 of 115 stalls at 96 would fall under 100 ms without the pedestrians' repeats (estimate).
-- **A larger store takes away about a third of the repeats** (289 to 157-223): exactly those whose key had been seen, and some more. 400 does no better than 256.
+- **A larger store takes away a quarter to almost half of the repeats** (289 to 155-223): exactly those whose key had been seen, and some more. 400 does no better than 256.
 - **It costs far more memory than the shader text**: about 130 MB of arrays at 256, 230 MB at 400, against 10 to 19 MB of source text. A kept graph holds on to the pedestrian it was built for
   (`ReferenceNode.reference` in the 12-30 heap snapshot leads from the shader cache to a `hairMH` mesh and its skeleton; that this is all of the 130 MB is my inference).
 - The count of stalls swings too much between equal runs (71 and 44) to rank the sizes by it; the count of builds does not.
 - Round 1's 50 to 75 stalls and 51 to 69 first builds replace the 89 and 83 of the run without the preparation.
+
+## Loading's preparation on WebGPU: a42d8f340 against 7b09634e0 (12-31)
+
+Loading's branch on engine 9.4.8, without KIT, so not to be compared with the tables above. WebGPU with a stand-in canvas, High, straight in without the menu, stretches 1 and 3 once, order old new new old, interiors up in all.
+
+| | first-time builds in the walk | their time | repeats | frames over 100 ms |
+|---|---|---|---|---|
+| before, 7b09634e0 | 38, 40 | 801, 943 ms | 307, 241 | 4, 5 |
+| after, a42d8f340 | 26, 33 | 562, 657 ms | 274, 288 | 5, 5 |
+
+A quarter fewer first-time builds and 30% less time in them. No change in the frames over 100 ms: at most one first-time build a run fell in such a frame, before or after. The rest is again repeats, 7 to 11 times as many as first ones.
