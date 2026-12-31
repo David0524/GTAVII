@@ -1,0 +1,121 @@
+From 495a3989bfb7f38e5a8c79a23d408bf589b5aa60 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:33:30 +0000
+Subject: [PATCH] Indoors the room is drawn first and the street last
+
+What stands behind a room's walls was lit in full and then covered. Same picture, High's frame 13 to 26% shorter in three rooms (WebGL2, software). Only opaque things, only while the camera is in a room. ?roomfirst=0: the old way.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ52TcBDp8z541BmvaN
+---
+ src/interiors/runtime/Interiors.ts |  3 +++
+ src/main.ts                        |  2 ++
+ src/render/roomFirst.ts            | 25 +++++++++++++++++++++++++
+ tests/roomFirst.test.ts            | 22 ++++++++++++++++++++++
+ 4 files changed, 52 insertions(+)
+ create mode 100644 src/render/roomFirst.ts
+ create mode 100644 tests/roomFirst.test.ts
+
+diff --git a/src/interiors/runtime/Interiors.ts b/src/interiors/runtime/Interiors.ts
+index 21c23616d..a1fc56ce3 100644
+--- a/src/interiors/runtime/Interiors.ts
++++ b/src/interiors/runtime/Interiors.ts
+@@ -184,6 +184,7 @@ export class Interiors {
+     // loan shop at a third of the sidewalk its own window lights). Eased over ~1 s so walking through a door doesn't pop
+     { const m = clock.minutes, day = Math.max(0, Math.min(1, (Math.min(m - 5 * 60, 20 * 60 - m)) / 90));
+       const cam = this.camera ? this.camera.getWorldPosition(this.tmpPl) : null, inCam = cam ? this.inside(cam.x, cam.y - 0.9, cam.z) : inside;
++      this.cameraIn = !!inCam;
+       const target = inCam ? 1 : 1 - 0.55 * day + 1.6 * (1 - day), cut = !cam || this.lastCam.distanceToSquared(cam) > 9, ease = cut ? 1 : Math.min(1, dt * 2.5); if (cam) this.lastCam.copy(cam);   // a cut to another place: no easing, or every cut pumps
+       viewAdapt.value += (target - viewAdapt.value) * ease;
+       const traced = inCam && this.live.get(inCam.interiorId)?.look.traced ? 1 : 0; viewInside.value += (traced - viewInside.value) * ease; }
+@@ -272,6 +273,8 @@ export class Interiors {
+     { const k = roomLevel.value * viewAdapt.value; for (const c of [out.fillUp, out.fillDown, out.key]) for (let i = 0; i < 3; i++) c[i] *= k; }   // as bright on screen as the wall beside
+     p.set(out.dir[0], out.dir[1], out.dir[2]).transformDirection(bL.matrix); out.dir[0] = p.x; out.dir[1] = p.y; out.dir[2] = p.z; return true;
+   }
++  /** is the camera in a room? (as of the last update; render/roomFirst.ts) */
++  cameraIn = false;
+   inside(x: number, y: number, z: number): { interiorId: string; unit: string; kind: string; roomVolume: number; reverb: string; cell: string } | null {
+     // every live interior's best containing cell (never a variant; the highest floor at or below, then the smallest box),
+     // and the best across interiors: overlapping volumes (a hero over the shops of its own building) resolve to the unit
+diff --git a/src/main.ts b/src/main.ts
+index 71ee1951b..314e8e315 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -24,6 +24,7 @@ import { frameBudget, installAsyncLinks } from './render/asyncLinks';
+ import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
+ import { installNodeBuildStats } from './render/nodeBuildStats';
+ import { installStillTables } from './render/stillTables';
++import { orderFor } from './render/roomFirst';
+ import { PRESETS } from './engine/quality';
+ import { adapterFacts, benchVerdict, cacheKey, loadVerdict, median, pickTier, saveVerdict, SCALED_RES, to1080, ultraGates } from './engine/tier';
+ import { World } from './world/World';
+@@ -2670,6 +2671,7 @@ async function main() {
+         const hide = lensClose && mode === 'onfoot' && uiRef.ui?.state === 'play' && body.object.visible; if (hide) body.object.visible = false;
+         // nor anybody of the street who stands in the lens (a passer-by's hair filled M1's walk up Broadway)
+         const inLens: THREE.Object3D[] = []; if (mode === 'onfoot' && uiRef.ui?.state === 'play' && crowd) for (const c of crowd.object.children) if (c.visible && c.name.startsWith('character:') && Math.abs(c.position.y + 1 - camera.position.y) < 1.3 && Math.hypot(c.position.x - camera.position.x, c.position.z - camera.position.z) < 0.8) { c.visible = false; inLens.push(c); }
++        orderFor(renderer, !!interiors?.cameraIn); // indoors: the room before the street behind its walls
+         if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); if (hide) body.object.visible = true; for (const c of inLens) c.visible = true;
+       };
+       leadRoot = body.object;
+diff --git a/src/render/roomFirst.ts b/src/render/roomFirst.ts
+new file mode 100644
+index 000000000..65ca6af3f
+--- /dev/null
++++ b/src/render/roomFirst.ts
+@@ -0,0 +1,25 @@
++/**
++ * Indoors the room is drawn first and the street last (15X, 2026-12-31). three sorts opaque things by the distance of their origin; the city's shared meshes
++ * have theirs anywhere, so the street was lit in full and then covered by the walls of the room one stands in. With people, then the room, then everything
++ * else, what is behind a wall fails the depth test before it is lit. Same picture; High's frame 13 to 27% shorter in three rooms (software, docs/perf/ROOMS.md).
++ *
++ * Only opaque things and only while the camera is in a room: seen from the street the usual order is the right one. ?roomfirst=0: the old way (A/B)
++ */
++import type * as THREE from 'three/webgpu';
++
++export interface SortItem { groupOrder: number; renderOrder: number; z: number; id: number; object: THREE.Object3D }
++const PEOPLE = /^(crowd|character|combatants|food)/i, ROOM = /^interior_/;
++const ranks = new WeakMap<THREE.Object3D, { parent: THREE.Object3D | null; rank: number }>();
++/** 0 people and what they carry, 1 the room and what stands in it, 2 everything outdoors */
++export function rankOf(o: THREE.Object3D): number {
++  const k = ranks.get(o); if (k && k.parent === o.parent) return k.rank; // (a thing handed over to another parent is looked at again)
++  let rank = 2; for (let x: THREE.Object3D | null = o; x; x = x.parent) { if (ROOM.test(x.name)) { rank = 1; break; } if (PEOPLE.test(x.name)) { rank = 0; break; } }
++  ranks.set(o, { parent: o.parent, rank }); return rank;
++}
++/** three's own order (groups, renderOrder, distance, id) inside each rank. Things with a renderOrder above 0 lie on others and keep coming last */
++export function roomFirst(a: SortItem, b: SortItem): number {
++  return a.groupOrder - b.groupOrder || Math.max(0, a.renderOrder) - Math.max(0, b.renderOrder) || rankOf(a.object) - rankOf(b.object) || a.renderOrder - b.renderOrder || a.z - b.z || a.id - b.id;
++}
++const ON = typeof location === 'undefined' || new URLSearchParams(location.search).get('roomfirst') !== '0';
++/** call before each picture */
++export function orderFor(renderer: THREE.WebGPURenderer, indoors: boolean) { (renderer as unknown as { setOpaqueSort(f: unknown): void }).setOpaqueSort(ON && indoors ? roomFirst : null); }
+diff --git a/tests/roomFirst.test.ts b/tests/roomFirst.test.ts
+new file mode 100644
+index 000000000..865629617
+--- /dev/null
++++ b/tests/roomFirst.test.ts
+@@ -0,0 +1,22 @@
++// Indoors: people, then the room, then the street; what lies on other things (renderOrder above 0) still comes last.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { rankOf, roomFirst, type SortItem } from '../src/render/roomFirst';
++
++const scene = new THREE.Scene(), put = (top: string, name = 'x') => { const g = new THREE.Group(), m = new THREE.Mesh(); g.name = top; m.name = name; g.add(m); scene.add(g); return m; };
++let id = 0; const item = (object: THREE.Object3D, z: number, renderOrder = 0, groupOrder = 0): SortItem => ({ object, z, renderOrder, groupOrder, id: id++ });
++const order = (l: SortItem[]) => [...l].sort(roomFirst).map((i) => i.object.name);
++
++test('people, room, street, whatever the distance', () => {
++  const wall = put('interior_interior.corwin_lobby', 'wall'), man = put('crowd', 'man'), house = put('world', 'house'), chair = new THREE.Mesh(); chair.name = 'chair'; wall.add(chair);
++  assert.deepEqual(order([item(house, 1), item(wall, 30), item(man, 20), item(chair, 10)]), ['man', 'chair', 'wall', 'house']);
++});
++test('sky and lawn (below 0) no longer come before the room; decals (above 0) stay after everything', () => {
++  const sky = put('Background sky', 'sky'), wall = put('interior_a', 'wall'), decal = put('interior_a', 'decal'), house = put('world', 'house');
++  assert.deepEqual(order([item(decal, 1, 2), item(house, 5), item(sky, 0, -2), item(wall, 9)]), ['wall', 'sky', 'house', 'decal']);
++});
++test('groups with an order of their own keep it', () => { const a = put('world', 'a'), b = put('interior_a', 'b'); assert.deepEqual(order([item(b, 1, 0, 1), item(a, 9, 0, 0)]), ['a', 'b']); });
++test('something carried into a room is ranked anew', () => {
++  const cup = put('world', 'cup'), room = put('interior_a', 'floor'); assert.equal(rankOf(cup), 2); room.add(cup); assert.equal(rankOf(cup), 1);
++});
+-- 
+2.43.0
+
