@@ -92,3 +92,41 @@ export function roofLife(k: Kit, y: number, things: RoofThing[], lod: 0 | 1 | 2,
     else if (lod < 2 && t === 'p') { k.col = i % 2 ? [0.035, 0.033, 0.032] : [0.1, 0.096, 0.09]; k.poly(M, [[-a / 2, 0.03, b / 2], [a / 2, 0.03, b / 2], [a / 2, 0.03, -b / 2], [-a / 2, 0.03, -b / 2]], [0, 1, 0]); }
   }); k.col = null; k.grime = 1;
 }
+/** The Fifth Avenue middle of 200 Fifth: three bays that stand forward two storeys high between granite half-columns, an arch over the entrance in the middle one. `s` are the columns' places
+ *  along the wall (on the shop storey's own piers), `H` the height of the two storeys */
+export function forwardBays(k: Kit, s: [number, number, number, number], H: number, M: MatKey, lod: 0 | 1 | 2) {
+  const D = 0.55, r = 0.42, G: [number, number, number] = [0.33, 0.32, 0.31], seg = lod === 2 ? 6 : lod ? 10 : 16; k.resetState();
+  for (const c of s) { k.grime = 0.95; k.box(M, c - 0.62, c + 0.62, -0.5, 1.0, 0, D + 0.32, ['back', 'bottom'], 1, 0.75); k.col = G; k.lathe('paint', [c, 1.0, D - 0.12], [0, 1, 0], [[r * 1.18, 0], [r * 1.18, 0.12], [r, 0.3], [r * 0.98, H * 0.35], [r * 0.85, H - 2.75]], seg, [false, false]); k.col = null; k.grime = 0.95; k.box(M, c - 0.56, c + 0.56, H - 1.75, H - 1.25, 0, D + 0.36, ['back'], 1, 0.6); if (lod < 2) k.box(M, c - 0.48, c + 0.48, H - 2.0, H - 1.75, 0, D + 0.24, ['back', 'top'], 0.95, 0.6); }
+  const a = s[0] - 0.7, b = s[3] + 0.7; k.grime = 0.95; k.box(M, a, b, H - 1.25, H - 0.35, 0, D + 0.28, ['back'], 1, 0.55); k.box(M, a - 0.15, b + 0.15, H - 0.35, H, 0, D + 0.6, ['back'], 1, 0.45); if (lod < 2) for (let q = a + 0.1; q < b - 0.2; q += 0.55) k.box(M, q, q + 0.28, H - 0.55, H - 0.35, 0, D + 0.46, ['back', 'top'], 0.95, 0.6);
+  if (lod === 2) return; const c = (s[1] + s[2]) / 2, R = (s[2] - s[1]) / 2 - 0.55, y = H - 2.0 - R - 0.35, N = 12, arc = (q: number, d: number): [number, number, number][] => [[c - q, y - 1.5, d], ...Array.from({ length: N + 1 }, (_, v): [number, number, number] => [c - q * Math.cos((v / N) * Math.PI), y + q * Math.sin((v / N) * Math.PI), d]), [c + q, y - 1.5, d]];
+  k.grime = 0.98; k.strip(M, arc(R, 0.3), arc(R + 0.38, 0.3)); k.grime = 0.8; k.strip(M, arc(R + 0.38, 0.3), arc(R + 0.38, 0)); k.grime = 0.5; k.strip(M, arc(R, 0), arc(R, 0.3)); k.grime = 1; k.box(M, c - 0.24, c + 0.24, y + R - 0.1, y + R + 0.75, 0, 0.46, ['back'], 1, 0.65);
+}
+/** The domed corner tower of the Sohmer building, 170 Fifth (photograph of 1979): a square stage with paired windows, an open eight-sided lantern of arches between columns, a ribbed gold dome.
+ *  `x`, `z` its middle in map coordinates, `y` the roof it stands on; about 21 m high */
+export function domeTower(k: Kit, x: number, y: number, z: number, lod: 0 | 1 | 2, shadow: boolean) {
+  const M: MatKey = 'limestone_smooth', seg = lod === 2 ? 8 : 16, N = lod === 2 ? 6 : 10, A = 3.7, R = 3.1; k.resetState();
+  for (const [tx, tz, nx, nz] of [[1, 0, 0, 1], [0, -1, 1, 0], [-1, 0, 0, -1], [0, 1, -1, 0]] as const) { // the square stage, side by side
+    k.f = frame(x - tx * A + nx * A, y, z - tz * A + nz * A, tx, tz, nx, nz); k.grime = 0.95; k.wall(M, 0, 2 * A, 0, 6.6); k.col = [0.05, 0.05, 0.052]; k.grime = 1; for (const s of [A - 1.35, A + 1.35]) k.wall('paint', s - 0.8, s + 0.8, 1.2, 4.9, 0.02); k.col = null;
+    if (lod < 2) for (const s of [0.45, A, 2 * A - 0.45]) { k.grime = 0.95; k.box(M, s - 0.32, s + 0.32, 0.4, 5.8, 0, 0.28, ['back'], 1, 0.75); } k.grime = 0.9; k.box(M, -0.55, 2 * A + 0.55, 5.8, 6.6, 0, 0.6, ['back'], 1, 0.5); k.grime = 0.8; k.poly(M, [[-0.55, 6.6, 0.6], [2 * A + 0.55, 6.6, 0.6], [A, 6.6, -A]], [0, 1, 0]); }
+  k.f = frame(x, y, z, 1, 0, 0, 1); k.grime = 0.95; k.cyl(M, 0, 0, 6.6, 7.5, R + 0.35, R + 0.25, 8, [false, true]); k.grime = 0.35; k.cyl(M, 0, 0, 7.5, 12, R * 0.6, R * 0.6, 8, [false, false]); // (dark behind the arches)
+  const at = (q: number, i: number): [number, number] => [Math.cos((i / 8) * Math.PI * 2 + Math.PI / 8) * q, Math.sin((i / 8) * Math.PI * 2 + Math.PI / 8) * q];
+  for (let i = 0; i < 8; i++) { const [a, b] = at(R, i), [c, d] = at(R, i + 1); k.f = frame(x, y, z, 1, 0, 0, 1); k.grime = 0.95; k.cyl(M, a, b, 7.5, 11.9, 0.36, 0.3, lod === 2 ? 4 : 8, [false, false]); if (lod < 2) { k.box(M, a * 1.13 - 0.35, a * 1.13 + 0.35, 11.6, 12.7, b * 1.13 - 0.35, b * 1.13 + 0.35, [], 1, 0.6); }
+    // the arch between two columns: a wall over a half round
+    const w = Math.hypot(c - a, d - b), tx = (a - c) / w, tz = (b - d) / w, mx = (a + c) / 2, mz = (b + d) / 2, l = Math.hypot(mx, mz), r = w / 2 - 0.3; k.f = frame(x + c, y, z + d, tx, tz, mx / l, mz / l); k.grime = 0.93;
+    const arc = Array.from({ length: N + 1 }, (_, v): [number, number, number] => [w / 2 - r * Math.cos((v / N) * Math.PI), 10.2 + r * Math.sin((v / N) * Math.PI), 0.1]); k.strip(M, arc, arc.map(([s]): [number, number, number] => [s, 12.4, 0.1])); k.wall(M, 0, w / 2 - r, 7.5, 12.4, 0.1); k.wall(M, w / 2 + r, w, 7.5, 12.4, 0.1); }
+  k.f = frame(x, y, z, 1, 0, 0, 1); k.grime = 0.92; k.cyl(M, 0, 0, 12.4, 13.2, R + 0.45, R + 0.6, 8, [true, true]);
+  k.col = [0.62, 0.45, 0.17]; k.grime = 1; const prof: [number, number][] = [[R * 0.98, 0], [R * 1.0, 1.0], [R * 0.95, 2.2], [R * 0.82, 3.6], [R * 0.6, 4.9], [R * 0.32, 5.7], [0.16, 6.1], [0.2, 6.6], [0.05, 7.6]]; k.lathe('paint', [0, 13.2, 0], [0, 1, 0], prof, seg, [false, true]);
+  if (lod < 2) for (let i = 0; i < 8; i++) for (let p = 0; p < 5; p++) { const [q0, y0] = prof[p], [q1, y1] = prof[p + 1], [a, b] = at(q0 * 1.005, i), [c, d] = at(q1 * 1.005, i); k.col = [0.42, 0.3, 0.11]; k.bar('paint', [a, 13.2 + y0, b], [c, 13.2 + y1, d], 0.13); }
+  k.col = null; if (shadow) { k.box('shadow', -A + 0.2, A - 0.2, 0, 6.6, -A + 0.2, A - 0.2, ['bottom']); k.cyl('shadow', 0, 0, 6.6, 17, R * 0.9, R * 0.9, 8, [false, false]); k.cyl('shadow', 0, 0, 17, 19.5, R * 0.8, 0.2, 8, [false, false]); } k.resetState();
+}
+
+/** sloping hoods of red barrel tile across a front (18 W 23rd St), one at each height of `at`, and the low peak of the parapet over the last. `L` is the front's width */
+export function tileHoods(k: Kit, f: Kit['f'], L: number, at: number[], top: number, wall: [number, number, number]) {
+  k.f = f; k.resetState(); const red: [number, number, number] = [0.36, 0.12, 0.065], N = Math.round(L / 0.24);
+  for (const y of at) { const y1 = y + 0.42, out = 0.55;
+    // each tile a ridge: two slopes, light and dark by turns
+    k.col = red; for (let i = 0; i < N; i++) { const a = 0.05 + ((L - 0.1) * i) / N, b = 0.05 + ((L - 0.1) * (i + 1)) / N, c = (a + b) / 2, g = 0.8 + ((i * 7) % 5) * 0.06; for (const [p, q, hp, hq] of [[a, c, 0, 0.07], [c, b, 0.07, 0]]) k.poly('paint', [[p, y + hp, out], [q, y + hq, out], [q, y1 + hq, 0.02], [p, y1 + hp, 0.02]], [p === a ? -0.4 : 0.4, 0.7, 0.55], g); }
+    k.col = [0.1, 0.07, 0.05]; k.poly('paint', [[0.05, y, 0.02], [L - 0.05, y, 0.02], [L - 0.05, y, out], [0.05, y, out]], [0, -1, 0], 0.5); for (let s = 0.3; s < L - 0.2; s += (L - 0.6) / 5) k.box('paint', s - 0.05, s + 0.05, y - 0.22, y, 0, 0.38, ['back', 'top'], 0.8, 0.6); }
+  k.col = null; k.resetState(); k.tint = { ...k.tint, brick_paint: wall }; const m = L / 2; k.poly('brick_paint', [[m - 1.7, top - 0.02, 0.05], [m + 1.7, top - 0.02, 0.05], [m, top + 0.75, 0.05]], [0, 0, 1], 0.9); k.poly('brick_paint', [[m + 1.7, top - 0.02, -0.25], [m - 1.7, top - 0.02, -0.25], [m, top + 0.75, -0.25]], [0, 0, -1], 0.8);
+  k.poly('brick_paint', [[m - 1.7, top - 0.02, 0.05], [m, top + 0.75, 0.05], [m, top + 0.75, -0.25], [m - 1.7, top - 0.02, -0.25]], [-0.4, 0.9, 0], 0.9); k.poly('brick_paint', [[m, top + 0.75, 0.05], [m + 1.7, top - 0.02, 0.05], [m + 1.7, top - 0.02, -0.25], [m, top + 0.75, -0.25]], [0.4, 0.9, 0], 0.9);
+}

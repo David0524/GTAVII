@@ -26,6 +26,7 @@ export interface Real {
   roofs?: { r: P2[]; h: number }[];
   tint?: BuildingSpec['tint'];
   /** a second house on the same lot of the map, with its own height over the shops */
+  /** its other walls: this reflectance, no windows and no old ads (a modern house, not common brick) */ skin?: [number, number, number];
   also?: Real; h?: number; /** the shop floor's height, where one front stands over several of the map's buildings */ shopH?: number; lots?: BuildingSpec['lots'];
   /** the building is lower than the map has it: its own sides and back, from the ground, and the map's shell cut away */
   box?: { x0: number; x1: number; z0: number; z1: number; street: 'n' | 's' | 'w' }; cut?: BuildingSpec['cut'];
@@ -33,6 +34,12 @@ export interface Real {
   noShop?: boolean;
   /** the wall over the shops belongs to the house beside it, whose front runs across both */
   shopOnly?: boolean;
+  /** no hanging sign of the kit's in front of it */
+  noBlade?: boolean;
+  /** street walls (by their number) that have no shops: the front is drawn down to the sidewalk there */
+  shut?: number[];
+  /** stretches of a street wall whose shop bays carry no board and no awning (an entrance stands there), by the wall's number */
+  calm?: Record<number, [number, number]>;
 }
 const PLAIN = { h: 0.3, proj: 0.1, frieze: 'brick_paint', corbel: 'brick_paint', cap: 'paint' } as BuildingSpec['cornice'];
 /** true reflectances on the shared sets */
@@ -48,8 +55,9 @@ export function sides({ x0, x1, z0, z1, street }: NonNullable<Real['box']>): Non
 const SHOPS = ([[0.04, 0.04, 0.042], [0.3, 0.3, 0.285], [0.16, 0.045, 0.035], [0.4, 0.38, 0.33], [0.12, 0.08, 0.055], [0.05, 0.065, 0.11], [0.2, 0.15, 0.09], [0.055, 0.09, 0.066]] as V3[]).map((c) => over([0.075, 0.118, 0.088])(...c)); let walk = 0;
 /** a row front as two parts: its shop floor as it was (interiors' rooms stand behind it), and everything over it from the photograph */
 export function split(s0: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[] {
+  if (d.skin) s0 = { ...s0, lots: s0.lots?.map((w) => ({ ...w, tone: d.skin, plain: true })) };
   const s = d.shopH && s0.floors[0].kind === 'shop' ? { ...s0, floors: [{ ...s0.floors[0], h: d.shopH }, ...s0.floors.slice(1)] } : s0;
-  const ground = s.floors[0].kind === 'shop' && !d.noShop, lift0 = s.lift ?? 0, sh = ground ? s.floors[0].h + 0.3 : 0, H = d.h ?? s.roofH - sh, lots = d.box ? sides(d.box) : s.lots ?? [];
+  const ground = s.floors[0].kind === 'shop' && !d.noShop, lift0 = s.lift ?? 0, sh = ground ? s.floors[0].h + 0.3 : 0, H = d.h ?? s.roofH - sh, lots = d.box ? (d.skin ? sides(d.box).map((w) => ({ ...w, tone: d.skin, plain: true })) : sides(d.box)) : s.lots ?? [];
   const upFaces = d.faces ?? s.faces.filter((f) => f.kind === 'street').map((f) => ({ a: f.a, b: f.b }));
   const up: BuildingSpec = { ...s, id: ground ? s.id + suffix : s.id, lift: lift0 + sh, floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, piers: undefined, roof: undefined, blades: [], tint: { ...s.tint, paint: [0.17, 0.155, 0.13] /* window posts: old dark paint, not the row kit's cornice colors */, stone: [1, 1.04, 1.1] /* sills and copings: gray stone, not each house's own tone */, ...d.tint },
     lots: d.lots ?? lots.filter((w) => !w.fill).map((w) => ({ ...w, from: Math.max(0, w.from - sh) })), faces: upFaces.map((f) => ({ a: f.a, b: f.b, kind: 'street' as const })), ownFar: true,
@@ -65,7 +73,7 @@ export function split(s0: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[]
     proxy: (k, oy, t) => { upFaces.forEach((f) => { const { fr, L } = t.frameFor(f.a, f.b, oy), h = H; k.f = fr; k.wall('shadow', 0, L, -0.4, h, -0.3); if (d.out) k.box('shadow', 0, L, h - 0.7, h - 0.1, -0.35, d.out - 0.06, ['back']); }); for (const r of d.roofs ?? []) k.worldPoly('shadow', r.r.map(([x, z]) => [x, oy + r.h - 0.4, z] as V3), [0, 1, 0]); } };
   if (!ground) return [d.cut ? { ...up, cut: d.cut } : up]; if (suffix !== '_up') return [up];
   const at0 = (walk++ * 3) % SHOPS.length;
-  const base: BuildingSpec = { ...s, floors: [s.floors[0]], tint: { ...s.tint, shopfront: SHOPS[at0] }, ...(s.enamels ? { enamels: [...SHOPS.slice(at0), ...SHOPS.slice(0, at0)] } : {}), cornice: PLAIN, crown: 'corbel', roofH: sh, piers: undefined, roof: undefined, lots: lots.filter((w) => w.fill || w.from < sh - 0.7), faces: [...s.faces.map((f) => ({ ...f, fireEscape: undefined })), ...(d.shops ?? [])] };
+  const base: BuildingSpec = { ...s, floors: [s.floors[0]], tint: { ...s.tint, shopfront: SHOPS[at0] }, ...(s.enamels ? { enamels: [...SHOPS.slice(at0), ...SHOPS.slice(0, at0)] } : {}), cornice: PLAIN, crown: 'corbel', ...(d.noBlade ? { blades: [] } : {}), roofH: sh, piers: undefined, roof: undefined, lots: lots.filter((w) => w.fill || w.from < sh - 0.7), faces: [...s.faces.map((f, q) => (d.calm?.[q] ? { ...f, quiet: d.calm[q] } : f)).filter((_, q) => !d.shut?.includes(q)).map((f) => ({ ...f, fireEscape: undefined })), ...(d.shops ?? [])] };
   if (d.cut) base.cut = d.cut; if (d.shopOnly) return [base];
   return [base, up, ...(d.also ? split(s, d.also, '_low') : [])];
 }
@@ -196,23 +204,13 @@ export const fins112 = (ground: boolean): Real => ({ far: () => ({ c: [0.2, 0.2,
 } });
 
 /** The Seventh Avenue corner: 439 Seventh (lot 79), a low white-painted house with a dark sign band; 433-435 (lot 80), six storeys of 1888, wide groups of windows
- *  between dark brick piers under a big cornice. How far the low house ran along W 34th: GUESS, the whole front. */
-const LOW = 9.6, CUT = 7.2, X = (s: number): P2 => [-590.59 + (0.1 * s) / 22.19, -892.66 + s];
-const low439: Real = { h: LOW, lots: [], faces: [{ a: [-567.79, -892.69], b: [-590.59, -892.66] }, { a: [-590.59, -892.66], b: X(CUT) }],
-  roofs: [{ r: [[-590.59, -892.66], [-567.79, -892.69], [-567.79, -885.46], [-590.56, -885.46]], h: LOW }], far: (i) => ({ c: [0.5, 0.49, 0.45], rows: 1, cols: i ? 3 : 8, y0: 3.4, y1: 7 }), draw: (c) => {
-    const { k, L, H, lod, i } = c, W = onPaint(0.52, 0.505, 0.46), M: MatKey = 'brick_paint', cs = at(L, i ? 2 : 6, 0.6);
-    paint([0.05, 0.045, 0.042], 1); const e0 = i ? -0.12 : 0, e1 = i ? L : L + 0.12; k.box('roofkit', e0, e1, 0, 3.05, 0, 0.12, ['back'], 1, 0.7); { const t = i ? 'DRUGS' : 'CUT RATE DRUGS', h = Math.min(1.25, (1.25 * (L - 1.4)) / lettersWidth(t, 1.25, 0.14)); paint([0.62, 0.59, 0.5], 1); letters(k, 'roofkit', t, L / 2, 0.95, 0.125, h, 0.07, lod ? 2 : 0, 0.14); } paint(W, 0.95); k.wall(M, 0, L, 0, 3.4); storey(M, L, 3.4, H, cs.map((s) => ({ c: s, w: 2.5, n: 3, y0: 4.1, y1: 5.95 })), 0.18, { lit: 0.3, mull: 'paint', sill: 'stone' });
-    if (lod < 2) { paint([0.36, 0.26, 0.1], 1); k.box('paint', i ? -0.17 : 0, i ? L : L + 0.17, 2.98, 3.08, 0, 0.17, ['back'], 1, 0.5); paint(W, 1); k.box(M, 0, L, H - 0.75, H - 0.55, 0, 0.12, ['back'], 1, 0.5); } streaks(c, H - 0.1, 2.6, 0.012); coping(c, W);
+ *  between dark brick piers under a big cornice. The low house ran about 12 m along W 34th and 8 m along Seventh, two thirds as high as the
+ *  loft, which comes out on W 34th beside it with one bay (June 1951, building research 2: 809.json). Its walls were blank in 1951 and had a few windows in the 1980s: few here */
+const low439: Real = { far: (i) => ({ c: [0.5, 0.49, 0.45], rows: 1, cols: i ? 3 : 8, y0: 3.4, y1: 7 }), draw: (c) => {
+    const { k, L, H, lod, i } = c, W = onPaint(0.52, 0.505, 0.46), M: MatKey = 'brick_paint', cs = i ? [L * 0.68] : [L * 0.22, L * 0.62];
+    paint([0.05, 0.045, 0.042], 1); const e0 = i ? -0.12 : 0, e1 = i ? L : L + 0.12; k.box('roofkit', e0, e1, 0, 3.05, 0, 0.12, ['back'], 1, 0.7); { const t = i ? 'DRUGS' : 'CUT RATE DRUGS', h = Math.min(1.25, (1.25 * (L - (i ? 1.4 : 3.6))) / lettersWidth(t, 1.25, 0.14)); paint([0.62, 0.59, 0.5], 1); letters(k, 'roofkit', t, L / 2, 0.95, 0.125, h, 0.07, lod ? 2 : 0, 0.14); } paint(W, 0.95); k.wall(M, 0, L, 0, 3.4); storey(M, L, 3.4, H, cs.map((s) => ({ c: s, w: 1.9, n: 2, y0: 4.5, y1: 6.4 })), 0.18, { lit: 0.3, mull: 'paint', sill: M });
+    if (lod < 2) { paint([0.36, 0.26, 0.1], 1); k.box('paint', i ? -0.17 : 0, i ? L : L + 0.17, 2.98, 3.08, 0, 0.17, ['back'], 1, 0.5); paint(W, 1); k.box(M, 0, L, H - 0.75, H - 0.55, 0, 0.12, ['back'], 1, 0.5); } streaks(c, H - 0.1, 2.6, 0.012); coping(c, onStone(0.44, 0.425, 0.39));
   } };
-const corner: Real = { out: 0.85, also: low439, faces: [{ a: X(CUT), b: [-590.49, -870.47] }], lots: [{ a: [-567.79, X(CUT)[1]], b: X(CUT), from: LOW }, { a: [-590.49, -870.47], b: [-567.79, -870.49], from: 6 }],
-  roofs: [{ r: [[-590.56, -885.46], [-567.79, -885.46], [-567.79, -870.47], [-590.49, -870.47]], h: 17.5 }], far: () => ({ c: [0.14, 0.1, 0.085], rows: 5, cols: 8, y1: 16 }), draw: (c) => {
-    const { k, L, H, lod } = c, W: V3 = [0.42, 0.44, 0.52], M: MatKey = 'brick', T: V3 = [0.075, 0.055, 0.047], n = 4, e = 0.35, b = (L - 2 * e) / n, top = H - 1.5, h = top / 5;
-    for (let f = 0; f < 5; f++) { const y = f * h, a = y + (f ? 0.6 : 1.1); paint(W, 0.95); storey(M, L, y, y + h, Array.from({ length: n }, (_, q) => ({ c: e + (q + 0.5) * b, w: b - 0.62, n: 3, y0: a, y1: y + h - 0.42 })), 0.32, { lit: 0.28, blinds: 0.4, mull: 'paint' });
-      if (lod < 2) { paint(T, 1); for (let q = 0; q < n; q++) k.box('paint', e + q * b + 0.31, e + (q + 1) * b - 0.31, y + h - 1.05, y + h - 0.95, -0.3, -0.22, ['back', 'left', 'right']); k.box('paint', 0, L, y + h - 0.36, y + h - 0.08, 0, 0.13, ['back'], 1, 0.45); } }
-    if (lod < 2) for (let q = 0; q <= n; q++) { const s = Math.min(L - 0.26, Math.max(0.26, e + q * b)); paint(W, 1); k.box(M, s - 0.26, s + 0.26, 0, top, 0, 0.2, ['back', 'top', 'bottom'], 1, 0.8); }
-    bracketed(c, 1.5, 0.85, T, 0.9);
-  } };
-
 /** Nos. 425 and 427 Seventh (lot 3): 427 dark and old, wide three-part windows on two floors under a small cornice; 425 a blank white front with one strip of
  *  windows low down (whether the white front was up by 1974: GUESS) */
 const dark427: Real = { out: 0.35, far: () => ({ c: [0.075, 0.068, 0.06], rows: 2, cols: 3, y1: 6.9 }), draw: (c) => {
@@ -233,6 +231,15 @@ const tan421: Real = { out: 0.3, far: (i) => ({ c: [0.33, 0.27, 0.2], rows: 13, 
   paint(S, 0.95); k.wall('limestone_smooth', 0, L, top, H); if (lod < 2) { k.box('limestone_smooth', 0, L, top, top + 0.25, 0, 0.2, ['back'], 1, 0.4); k.box('limestone_smooth', 0, L, H - 0.3, H, 0, 0.3, ['back'], 1, 0.4); streaks(c, top, 6, 0.012); } coping(c, S);
 } };
 
-export const REAL34: Record<number, Real> = { 2148: loft108, 603: shoe, 547: glass130, 1323: pink136, 610: dark138, 2529: arches140, 1958: loft144, 1607: bands152, 2598: corner, 2000: dark427, 3066: white425, 3505: tan421 };
-/** 2598's shell in the map is one box of 22 m over both houses at the Seventh Avenue corner: all of it goes */
-export const CORNER_CUT = { h: 24, ring: [-567.79, -870.49, -584.7, -870.48, -590.49, -870.47, -590.52, -876.1, -590.57, -886.5, -590.59, -892.66, -582.1, -892.67, -576.9, -892.68, -573.4, -892.68, -567.79, -892.69] };
+/** 433-435 Seventh (920169), the loft beside it. A library
+ *  photograph of June 1951 (oldnyc.org 1558473, read by building research 2): the corner box as low, sign walls with hardly a window; the loft three bays of
+ *  grouped dark windows, the middle one widest, between four piers from the shops to the roof edge, five rows. Pale piers in 1951, brown in the 1980s: brown */
+const loft433: Real = { out: 0.85, far: () => ({ c: [0.14, 0.1, 0.085], rows: 5, cols: 7, y1: 15 }), draw: (c) => {
+  const { k, L, H, lod } = c, W: V3 = [0.42, 0.44, 0.52], M: MatKey = 'brick', T: V3 = [0.075, 0.055, 0.047], e = 0.3, S = L - 2 * e, arm = c.i === 0 /* the arm on W 34th: one bay, a pier at each end */, E = (arm ? [0, 1] : [0, 0.3, 0.7, 1]).map((q) => e + q * S), B = E.slice(1).map((_, q) => q), top = H - 1.5, h = top / 5;
+  for (let f = 0; f < 5; f++) { const y = f * h; paint(W, 0.95); storey(M, L, y, y + h, B.map((q): Group => ({ c: (E[q] + E[q + 1]) / 2, w: E[q + 1] - E[q] - 0.62, n: arm ? 7 : q === 1 ? 4 : 3, y0: y + (f ? 0.6 : 1.1), y1: y + h - 0.42 })), 0.32, { lit: 0.28, blinds: 0.4, mull: 'paint' });
+    if (lod < 2) { paint(T, 1); for (const q of B) k.box('paint', E[q] + 0.31, E[q + 1] - 0.31, y + h - 1.05, y + h - 0.95, -0.3, -0.22, ['back', 'left', 'right']); k.box('paint', 0, L, y + h - 0.36, y + h - 0.08, 0, 0.13, ['back'], 1, 0.45); } }
+  if (lod < 2) for (const q of E) { const s = Math.min(L - 0.28, Math.max(0.28, q)); paint(W, 1); k.box(M, s - 0.28, s + 0.28, 0, top, 0, 0.24, ['back', 'top', 'bottom'], 1, 0.8); }
+  streaks(c, top, 4, 0.012); bracketed(c, 1.5, 0.85, T, 0.9);
+} };
+
+export const REAL34: Record<number, Real> = { 2148: loft108, 603: shoe, 547: glass130, 1323: pink136, 610: dark138, 2529: arches140, 1958: loft144, 1607: bands152, 920170: low439, 920169: loft433, 2000: dark427, 3066: white425, 3505: tan421 };

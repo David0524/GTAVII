@@ -1,6 +1,6 @@
 /**
  * Past the player's line, north of W 45th Street, as seen from Times Square (docs/research/buildings/1017.json, west branch; outlines of 1974 in
- * src/shared/chunkFormat.ts, RESHAPED; what stands here now came after 1982). Broadway from W 45th to W 46th: the shut Astor and the Victoria behind one
+ * tools/pipeline/massing (engine's third batch of houses); what stands here now came after 1982). Broadway from W 45th to W 46th: the shut Astor and the Victoria behind one
  * billboard as long as the block, small shop signs under it, a marquee at the W 46th end (signs: square.ts, sq_long). On the side streets the Bijou and the
  * Morosco, brick with three very tall windows each, the Folies Bergere building with its wall of glazed diamonds, a pale apartment house, and the
  * Piccadilly's tower of about 26 storeys, of which no picture was found: its brick and windows are a guess.

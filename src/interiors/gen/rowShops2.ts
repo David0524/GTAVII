@@ -35,7 +35,7 @@ function rail(k: Kit, B: Board, a0: number, a1: number, y: number, o: number, le
   k.variant(`${seed}tags`, NEAR, () => { for (let a = a0 + 0.3, q = 0; a < a1 - 0.1; a += 0.62, q++) { const g0 = B(a - 0.004, y, o), g1 = B(a + 0.004, y, o), t = B(a + 0.05, y - 0.5, o + 0.245); k.tube(g0, g1, 0.034, tint(M.enamelWhite, '#e4dcc4'), 10); card(k, t[0], y - 0.5, t[2], 0.06, 0.085, nx, nz, 'shop_board', tags[q % tags.length]); } });
 }
 /** a tailor's bust on a turned stand in a shirt, tie and open jacket; faces local -z */
-function bust(k: Kit, x: number, y: number, z: number, yaw: number, m: Mat, shirt: Mat, tie: Mat) {
+export function bust(k: Kit, x: number, y: number, z: number, yaw: number, m: Mat, shirt: Mat, tie: Mat) {
   const f = { x, z, yaw }, L = (cx: number, cz: number, hw: number, hd: number, yy: number, r = 0.09) => loop(k, f, cx, cz, hw, hd, r, yy);
   turned(k, x, z, [[0.13, y], [0.135, y + 0.015], [0.05, y + 0.04], [0.02, y + 0.07], [0.02, y + 0.24]], OAK_DK, 12, false);
   k.loft([L(0, 0, 0.17, 0.105, y + 0.2), L(0, 0, 0.165, 0.1, y + 0.36), L(0, 0, 0.19, 0.115, y + 0.58), L(0, 0, 0.215, 0.105, y + 0.7), L(0, 0.01, 0.17, 0.08, y + 0.755), L(0, 0.012, 0.06, 0.055, y + 0.79, 0.05), L(0, 0.012, 0.055, 0.05, y + 0.84, 0.05), L(0, 0.012, 0.004, 0.004, y + 0.845, 0.003)], m);
@@ -46,7 +46,7 @@ function bust(k: Kit, x: number, y: number, z: number, yaw: number, m: Mat, shir
   for (const q of [0, 1]) k.obox(...F(0.012, y + 0.42 - q * 0.09, 0.108), 0.008, 0.008, 0.004, yaw, BLK, { occlude: false });
 }
 /** a felt hat: a dished brim, a creased crown, its band */
-function hat(k: Kit, x: number, y: number, z: number, m: Mat, seed: number) { turned(k, x, z, [[0.142, y + 0.012], [0.15, y + 0.02], [0.092, y + 0.01], [0.086, y + 0.055], [0.074, y + 0.105], [0.05, y + 0.115], [0.02, y + 0.098]], m, 14); k.cyl(x, y + 0.012, z, 0.0925, 0.024, seed % 2 ? BLK : tint(m, m.c.map((v) => v * 0.5) as V3), k.low ? 7 : 14, { top: false }); }
+export function hat(k: Kit, x: number, y: number, z: number, m: Mat, seed: number) { turned(k, x, z, [[0.142, y + 0.012], [0.15, y + 0.02], [0.092, y + 0.01], [0.086, y + 0.055], [0.074, y + 0.105], [0.05, y + 0.115], [0.02, y + 0.098]], m, 14); k.cyl(x, y + 0.012, z, 0.0925, 0.024, seed % 2 ? BLK : tint(m, m.c.map((v) => v * 0.5) as V3), k.low ? 7 : 14, { top: false }); }
 
 /** No. 20 W 23rd St: men's clothing, two floors of sign for one floor of shop. */
 export function menswearHero(c: GenCtx) {
@@ -117,7 +117,7 @@ function barberSeat(k: Kit, x: number, z: number, yaw: number, m: Mat) {
   k.tube(w3(0.34, 0.5, 0.1), w3(0.4, 0.74, 0.2), 0.01, CH, 5); k.tube(w3(0.4, 0.74, 0.2), w3(0.41, 0.8, 0.22), 0.016, BLK, 6);   // the lift lever
 }
 /** a barber's tonic bottle: a waisted glass body with a long neck and a metal spout */
-function tonic(k: Kit, x: number, y: number, z: number, m: Mat, h = 0.2) { turned(k, x, z, [[0.028, y], [0.03, y + h * 0.1], [0.024, y + h * 0.4], [0.03, y + h * 0.5], [0.012, y + h * 0.68], [0.01, y + h * 0.88]], m, 9); k.cyl(x, y + h * 0.88, z, 0.007, h * 0.12, CH, 5, { r1: 0.003 }); }
+export function tonic(k: Kit, x: number, y: number, z: number, m: Mat, h = 0.2) { turned(k, x, z, [[0.028, y], [0.03, y + h * 0.1], [0.024, y + h * 0.4], [0.03, y + h * 0.5], [0.012, y + h * 0.68], [0.01, y + h * 0.88]], m, 9); k.cyl(x, y + h * 0.88, z, 0.007, h * 0.12, CH, 5, { r1: 0.003 }); }
 
 /** No. 22 W 23rd St: a four-chair barber shop that has not changed since the war. */
 export function barberHero(c: GenCtx) {

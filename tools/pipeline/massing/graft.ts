@@ -14,12 +14,33 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-export type Parts = Map<string, Buffer>;
-/** the head (12 bytes) under '' and each section's payload under its tag, in the file's order */
-export function parts(b: Buffer): Parts { const m: Parts = new Map([['', b.subarray(0, 12)]]); for (let o = 12; o < b.length;) { const n = b.readUInt32LE(o + 4); m.set(b.toString('latin1', o, o + 4), b.subarray(o + 8, o + 8 + n)); o += 8 + n; } return m; }
-export function join(m: Parts): Buffer { const out: Buffer[] = [m.get('')!]; for (const [t, p] of m) if (t) { const h = Buffer.alloc(8); h.write(t, 0, 'latin1'); h.writeUInt32LE(p.length, 4); out.push(h, p); } return Buffer.concat(out); }
+import { join, parts, type Parts } from './tileParts';
+export { join, parts, type Parts };
+
 /** wall shadows are listed by building: the two go together */
 const GROUP: Record<string, string> = { 'WAO ': 'BLDG' };
+/** the houses of a tile one by one: 16 bytes, then rings (shared/chunkFormat.ts) */
+export function houses(b: Buffer): Map<number, Buffer> {
+  const m = new Map<number, Buffer>(); let o = 4;
+  for (let k = b.readUInt32LE(0); k > 0; k--) { const at = o, n = b.readUInt16LE(o + 14); o += 16; for (let r = 0; r < n; r++) o += 2 + 4 * b.readUInt16LE(o); m.set(b.readUInt32LE(at), b.subarray(at, o)); }
+  if (o !== b.length || m.size !== b.readUInt32LE(0)) throw new Error('houses not understood'); return m;
+}
+/** both sides touched houses of one tile: the engine's list, with the houses only this tree changed (year, height, use: not the outline, the wall shadows hang on it) as they are here. A house here that the engine
+ *  changed otherwise, took away, or never had, is for a person to decide */
+function mergeHouses(b: Buffer, e: Buffer, o: Buffer): Buffer | null {
+  const [B, E, O] = [b, e, o].map(houses); for (const id of B.keys()) if (!O.has(id)) return null;
+  for (const [id, h] of O) { const was = B.get(id); if (was && h.equals(was)) continue; const eng = E.get(id); if (!was || !eng || !was.subarray(16).equals(h.subarray(16)) || !(eng.equals(was) || eng.equals(h))) return null; E.set(id, h); }
+  return Buffer.concat([e.subarray(0, 4), ...E.values()]);
+}
+/** wall shadows house by house (2 bytes a corner, in the list's order), for a tile whose houses nobody changed: a tower next door did */
+function mergeShadows(list: Buffer, b: Buffer, e: Buffer, o: Buffer): Buffer | null {
+  if (b.length !== e.length || b.length !== o.length) return null; const out = Buffer.from(o); let at = 4;
+  for (const h of houses(list).values()) {
+    let n = 0; for (let k = h.readUInt16LE(14), q = 16; k > 0; k--) { const c = h.readUInt16LE(q); n += 2 * c; q += 2 + 4 * c; }
+    const [B, E, O] = [b, e, o].map((x) => x.subarray(at, at + n)); if (!B.equals(E)) { if (!B.equals(O) && !E.equals(O)) return null; E.copy(out, at); } at += n;
+  }
+  return at === b.length ? out : null;
+}
 const same = (a?: Buffer, b?: Buffer) => (a && b ? a.equals(b) : a === b);
 /** one tile; throws with the names of the parts both sides changed differently */
 export function mergeTile(base: Buffer, engine: Buffer, ours: Buffer): Buffer {
@@ -27,6 +48,10 @@ export function mergeTile(base: Buffer, engine: Buffer, ours: Buffer): Buffer {
   for (const t of tags) groups.set(GROUP[t] ?? t, [...(groups.get(GROUP[t] ?? t) ?? []), t]);
   for (const [g, ts] of groups) {
     if (ts.every((t) => same(b.get(t), e.get(t))) || ts.every((t) => same(e.get(t), o.get(t)))) continue; // the engine left it alone, or both did the same
+    if (g === 'BLDG' && same(b.get('WAO '), o.get('WAO '))) { const h = mergeHouses(b.get(g)!, e.get(g)!, o.get(g)!); if (h) { out.set(g, h); const w = e.get('WAO '); if (w) out.set('WAO ', w); continue; } }
+    // the other way round: the engine changed only years, heights or uses, this tree the outlines (keepMine.ts: what drifted in the public sources)
+    if (g === 'BLDG' && same(b.get('WAO '), e.get('WAO '))) { const h = mergeHouses(b.get(g)!, o.get(g)!, e.get(g)!); if (h) { out.set(g, h); continue; } }
+    if (g === 'BLDG' && same(b.get(g), e.get(g)) && same(b.get(g), o.get(g)) && [b, e, o].every((x) => x.has('WAO '))) { const w = mergeShadows(b.get(g)!, b.get('WAO ')!, e.get('WAO ')!, o.get('WAO ')!); if (w) { out.set('WAO ', w); continue; } }
     if (!ts.every((t) => same(b.get(t), o.get(t)))) { bad.push(g || 'head'); continue; }
     for (const t of ts) { const p = e.get(t); if (p) out.set(t, p); else out.delete(t); }
   }
@@ -73,7 +98,7 @@ function main() {
   for (const f of git('ls-tree', '-r', '--name-only', ours, '--', 'public/data/interiors/index.json', 'public/data/interiors/cuts.json', 'public/data/interiors/traversal').toString().trim().split('\n')) write.set(f, at(ours, f));
   for (const [f, b] of write) { const p = path.join(root, f); if (b) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, b); } else fs.rmSync(p, { force: true }); }
   console.log(`base ${base.slice(0, 9)}, engine ${engine.slice(0, 9)}, ours ${ours.slice(0, 9)}: ${write.size} files written, ${both} changed on both sides and merged (${tiles} tiles)`); for (const n of notes) console.log('  ' + n);
-  for (const t of ['tools/pipeline/massing/houseIds.ts', 'tools/pipeline/massing/rooms.ts', 'tools/interiors/clearHeroes.ts', 'tools/interiors/bakeCuts.ts']) execFileSync(process.execPath, ['--import', 'tsx', t], { cwd: root, stdio: 'inherit' });
+  for (const t of ['tools/pipeline/massing/walls.ts', 'tools/pipeline/massing/houseIds.ts', 'tools/pipeline/massing/rooms.ts', 'tools/interiors/clearHeroes.ts', 'tools/interiors/bakeCuts.ts']) execFileSync(process.execPath, ['--import', 'tsx', t], { cwd: root, stdio: 'inherit' });
   console.log('Now: git add public/data src/world/houseIds.json, then npx tsx --test tests/cityShapes.test.ts tests/openings.test.ts');
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main();

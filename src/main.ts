@@ -1,4 +1,5 @@
 import { RoomPeople, ROOM_PEOPLE } from './characters/render/roomPeople';
+import { lotCars } from './world/exteriors/garment/lotCars';
 import { personLight } from './interiors/runtime/peopleLight';
 let roomPeople: RoomPeople | null = null;
 import { HERO_BUILDINGS, HERO_GROUPS } from './world/exteriors/buildings';
@@ -36,6 +37,8 @@ import { DebugHud, FrameStats } from './engine/debug/DebugHud';
 import { unproject } from './shared/geo';
 import { SIDEWALK_H } from './world/meshBuilder';
 import { loadTerrain, heightAt, CURB_HEIGHT } from './shared/terrain';
+import { GarmentRacks } from './world/exteriors/garment/rackView';
+import loadingBays from '../content/exteriors/loading_bays.json';
 import { Input, type ButtonAction } from './input/Input';
 import { loadReport } from './engine/debug/LoadReport';
 import { AdaptiveResolution } from './engine/AdaptiveResolution';
@@ -60,6 +63,7 @@ import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, typ
 import { castEntries, speakerName } from './cinematics/content';
 import { startFineTextures, fineStats, onNearFine, setFineBusy, loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes, floodlitOn, updateTower } from './world/ExteriorHeroes';
+import { frontBoxes, frontOpen, frontPosts, raisedAt } from './world/frontSolids';
 import { lightShaft } from './render/lightShaft';
 import { crownLight } from './vegetation/crowns';
 import { materialLibrary } from './render/MaterialLibrary';
@@ -128,6 +132,7 @@ import { Steam } from './render/Steam';
 import { Spray } from './render/Spray';
 import { attachCloudShade, blockShade, slide as cloudSlide, updateCloudShade } from './render/cloudShade';
 import { STAND_OUT_CIRCLES } from './world/exteriors/fifth/standOut';
+import { GARMENT_CIRCLES } from './world/exteriors/garment';
 import { cloudCover, cloudsFor, dawnFogAt, hazeAt, heatAt, hotDay, mistAt, type Clouds } from './world/air';
 import { attachHaze, updateGroundFog, updateHaze } from './render/haze';
 import { heat } from './render/Shimmer';
@@ -358,6 +363,9 @@ async function main() {
   /** the kit's fire escapes as something to stand on within 60 m; escapes.ladders is what movement climbs (?escapes=0) */
   const escapes = world.heroes && params.get('escapes') !== '0' ? new NearEscapes(HERO_BUILDINGS, HERO_GROUPS, (b) => physics.addBoxes(b), (x, z) => heightAt(x, z) + CURB_HEIGHT) : null;
   registerWarmup('rain on the ground', (g) => world.ground.warm(g, world.root, scene));
+  if (world.heroes) { // steps, arcades and booths that belong to a front: only for fronts in this build
+    const has = (id: string) => id in HERO_BUILDINGS; world.frontOpen = frontOpen(has); physics.addStatic(frontBoxes(has, heightAt)); physics.addPosts(frontPosts(has, heightAt));
+  }
   if (world.heroes) { const xh = world.heroes; registerWarmup('exteriors', (g, ctx) => xh.warm(g, ctx.signal)); }
   const parks = new Parks(quality);
   await parks.load(base + 'parks.json', renderer).catch((e) => console.warn('parks', e));
@@ -410,6 +418,10 @@ async function main() {
     for (const [id, e] of horseViews!.horses) if (!horseAudio.has(id) && A?.bindHorse) horseAudio.set(id, A.bindHorse(e.h));
     for (const [id, off] of horseAudio) if (!horseViews!.horses.has(id)) { off(); horseAudio.delete(id); }
   };
+  // The Garment District's racks, hand trucks and cloth carts (sim.racks(), drawn by exteriors' rackView): between the freight doors of exteriors'
+  // loading_bays.json. In the fronts' own plain material, so nothing new compiles.
+  let garmentRacks: GarmentRacks | null = null;
+  if (sim && world.heroes && params.get('racks') !== '0') { const xh = world.heroes; sim.setLoadingBays(loadingBays.bays as never); void Promise.resolve().then(() => afterTitle).then(() => { garmentRacks = new GarmentRacks(scene, (k) => xh.material(k), (x, z) => surfaceAt(x, z), quality.name === 'low'); }); }
   // Everything that brings new materials (signals, traffic, bodies, crowd) waits for the title: their shader
   // compiles otherwise land on the title's critical path (load test 2026-11-27: title-ready 25 s, a 12 s
   // first-frame hitch). They load and compile while the player reads the menu; with no title, at once.
@@ -437,7 +449,7 @@ async function main() {
     if (!sim) return;
     // the sim's signal heads replace the OSM poles: every lit head is one the cars obey
     signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); furniture.signalGroup.visible = false;
-    tellWalkers = () => sim.setObstacles([...furniture.obstacles(false), ...signals!.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps), ...STAND_OUT_CIRCLES]); tellWalkers();
+    tellWalkers = () => sim.setObstacles([...furniture.obstacles(false), ...signals!.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps), ...STAND_OUT_CIRCLES, ...GARMENT_CIRCLES]); tellWalkers();
     (sim as unknown as { setKerbBlocks?(p: readonly { x: number; z: number }[]): void }).setKerbBlocks?.(STEAM_VENTS.filter((v) => v.kind === 'stack')); // nobody parks on a steam stack (sim 4de0c3f8)
     simReady = true; loadReport.mark('sim');
   }).catch((e) => console.warn('sim', e));
@@ -527,7 +539,7 @@ async function main() {
   let combatants: ReturnType<typeof createCombatantBodies> | null = null;
   /** The walkable surface at (x, z): kerb top on a sidewalk, asphalt in the road. `heightAt + SIDEWALK_H` put things
    *  15 cm in the air over every road. A short ray from just above the kerb, under awnings and car roofs. */
-  const surfaceAt = (x: number, z: number) => { const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
+  const surfaceAt = (x: number, z: number) => { const up = raisedAt(x, z, heightAt); if (up !== null) return up; const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
   // the street under a cutscene's cast: the fixed city only (ground, kerbs, stoops), from knee height. surfaceAt also hits the
   // player's capsule and traffic, both hidden in a scene but still solid: Teddy stood 0.4 m up on the player, and Mayhew's feet
   // climbed an unseen car while he walked in the road
@@ -2487,6 +2499,7 @@ async function main() {
     }
     prof.mark('sim');
     if (horseViews && sim && simReady) syncHorses(wdt);
+    if (sim && simReady) garmentRacks?.update(sim.racks(), camera.position, wdt);
     if (pigeons && sim && simReady) guard.run('pigeons', () => pigeons.sync(sim!.wildlife, wdt, camera.position));
     if (traffic && sim && simReady) {
       setGroundLightLevel(light.lightsOn);
@@ -2575,6 +2588,7 @@ async function main() {
           const x = c.x + (c.kerbX ?? 0) * d, z = c.z + (c.kerbZ ?? 0) * d;
           return { id: parkedId(c.x, c.z), vclass: c.vclass as string, variant: c.variant, x, y: heightAt(x, z), z, yaw: c.yaw, lights: 0 };
         });
+        for (const c of lotCars(f.x, f.z, R)) parkedList.push({ ...c, id: parkedId(c.x, c.z), y: heightAt(c.x, c.z), lights: 0 }); // the open lot on W 37th (exteriors 5)
       }
       guard.run('parked', () => parked!.setInstances((driving?.takenParked.size ? parkedList.filter((c) => !driving!.takenParked.has(c.id)) : parkedList) as never, camera.position));
     }

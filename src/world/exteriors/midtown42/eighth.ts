@@ -1,6 +1,6 @@
 /**
  * The west side of Eighth Avenue, W 40th to W 42nd Street, as in 1974 (docs/research/buildings/1032.json, west branch; the map's outlines are changed in
- * src/shared/chunkFormat.ts, RESHAPED). South of W 41st the bus terminal of 1950: buff brick in steps, two low wings with a band of windows each, a tall curved
+ * tools/pipeline/massing (engine's third batch of houses)). South of W 41st the bus terminal of 1950: buff brick in steps, two low wings with a band of windows each, a tall curved
  * wall between them with the name in raised letters and a white panel with a clock; over it the open parking decks of 1960-63 on concrete columns outside the
  * old walls. North of W 41st the old houses of the lot the wing of 1979 took: seen early in the 1950s and in an undated view from above, gone by 1975, so
  * their standing in 1974 is a guess. The Royal Cafeteria between them keeps the map's own front with its real room; only the board on its roof is here.

@@ -115,8 +115,12 @@ export class Kit {
   readonly portals: PortalOut[] = [];
   readonly lights: LightOut[] = [];
   readonly slots: SlotOut[] = [];
+  /** the raised beds behind a shop's show windows (gen/tradeWindows.ts dresses them) */
+  readonly beds: { x0: number; x1: number; y: number; z0: number; z1: number; top: number }[] = [];
   /** counter stools as placed, first to last: x, z, yaw toward the counter, seat height (scenes that need a certain stool) */
   readonly stools: [number, number, number, number][] = [];
+  /** where a cash register stands on the counter: nobody is served at the stool before it */
+  readonly tills: [number, number][] = [];
   readonly markers: MarkerOut[] = [];
   readonly doors: DoorOut[] = [];
   readonly movers: MoverOut[] = [];
@@ -501,6 +505,12 @@ export class Kit {
     if (o.occlude) { const rr = Math.abs(hx * c) + Math.abs(hz * s), q = Math.abs(hx * s) + Math.abs(hz * c); this.occluders.push([cx - rr, cy - hy, cz - q, cx + rr, cy + hy, cz + q]); }
     { const rr = Math.abs(hx * c) + Math.abs(hz * s), q = Math.abs(hx * s) + Math.abs(hz * c); this.contact(cx - rr, cy - hy, cz - q, cx + rr, cy + hy, cz + q, o.glass); }
   }
+  /** A paper label hugging a round of `seg` sides (radius r, axis at x,z): sides i0 to i0 + n, uv 0..1 across and up. */
+  wrapLabel(x: number, y0: number, y1: number, z: number, r: number, seg: number, i0: number, n: number, mat: Mat) {
+    const mb = this.m, v0 = mb.vcount; y0 += this.oy; y1 += this.oy;
+    for (let i = 0; i <= n; i++) { const a = ((i0 + i) / seg) * Math.PI * 2, c = Math.cos(a), s = -Math.sin(a); for (const [y, v] of [[y0, 0], [y1, 1]]) mb.v(x + c * r, y, z + s * r, c, 0, s, i / n, v, mat); }
+    for (let i = 0; i < n; i++) { const a = v0 + i * 2; mb.tri(a, a + 2, a + 1); mb.tri(a + 1, a + 2, a + 3); }
+  }
   /**
    * Smooth loft through closed rings of equal length (each ring a loop of points, rings stacked in order). Normals are
    * averaged per vertex from the neighbouring faces, so turned and moulded shapes (tub, bowl, globe) shade smoothly.
@@ -693,6 +703,8 @@ export class Kit {
     }
   }
   /** Trim one room edge (see room()). Returns true if it placed the switch plate. */
+  /** height of a wall's tile or wainscot; shopShell raises it for a tiled diner and puts it back */
+  dadoTop = 1.05;
   trimEdge(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, op: Opening[], wm: Mat, dado: Mat | undefined, wantSwitch: boolean): boolean { this.arch++; try { return this._trimEdge(ax, az, bx, bz, y0, y1, op, wm, dado, wantSwitch); } finally { this.arch--; } }
   private _trimEdge(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, op: Opening[], wm: Mat, dado: Mat | undefined, wantSwitch: boolean): boolean {
     const L = Math.hypot(bx - ax, bz - az); if (L < 0.4) return false;
@@ -705,7 +717,7 @@ export class Kit {
     const runs: [number, number][] = []; let s = 0;
     for (const [d0, d1] of doors) { if (d0 - 0.08 > s) runs.push([s, d0 - 0.08]); s = Math.max(s, d1 + 0.08); }
     if (L > s) runs.push([s, L]);
-    const dTop = dado ? 1.05 : 0;
+    const dTop = dado ? this.dadoTop : 0;
     const grime: Mat = { ...wm, c: [wm.c[0] * 0.8, wm.c[1] * 0.78, wm.c[2] * 0.74], wear: Math.min(1, (wm.wear ?? 0.3) + 0.4) } as Mat;   // scuffed lower band, darker (reads as the period two-tone)
     for (const [r0, r1] of runs) {
       const len = r1 - r0; if (len < 0.05) continue;
@@ -828,7 +840,10 @@ export class Kit {
           const s = (k + 0.5) * run, yy = y0 + (k + 1) * rh;
           this.box(rx + dirX * s - 0.015, yy, rz + dirZ * s - 0.015, rx + dirX * s + 0.015, yy + 0.86 - 0.5 * rh, rz + dirZ * s + 0.015, M.paintDarkGreen, { occlude: false, ...(this.low ? { faces: F.ALL & ~(F.PY | F.NY) } : {}) });   // Low: ends hidden by tread and rail
         }
-        this.addCol({ c: [x + dirX * L / 2 + px * (side ? w : 0), y0 + rise / 2 + 0.5, z + dirZ * L / 2 + pz * (side ? w : 0)], h: [0.03, 0.5, len / 2], yaw, pitch });
+        // the rail ends upright where the flight does. (One tilted box stood 0.3 m out over the landing at both ends: with landings of 0.7 to 1 m
+        // nobody could turn there. M7, Ma's fire stairs; M8, the stair down from the roof.) So it is tilted between, and an upright post at each end
+        const e = Math.min(0.5 * rise / len, L * 0.3), rail = (t: number, half: number, tilt: number) => this.addCol({ c: [x + dirX * L * t + px * (side ? w : 0), y0 + rise * t + 0.5, z + dirZ * L * t + pz * (side ? w : 0)], h: [0.03, 0.5, half], yaw, pitch: tilt });
+        rail(0.5, len * (0.5 - e / L), pitch); rail(e / L / 2, e / 2, 0); rail(1 - e / L / 2, e / 2, 0);
       }
     }
     return { L, n, rh };

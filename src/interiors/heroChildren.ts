@@ -10,6 +10,7 @@ export const HERO_CHILDREN: Record<string, string> = {
   'interior.corwin_floor11': 'interior.corwin_lobby',
   'interior.varelas_vault': 'interior.varelas_office',
   'interior.lisle_conference': 'interior.lisle_office',
+  'interior.lisle_records': 'interior.lisle_office',
   'interior.corwin_basement': 'interior.corwin_lobby',
   'interior.corwin_elevator_shaft': 'interior.corwin_lobby',
   'interior.passage_33rd': 'interior.herald_sq_station',

@@ -16,14 +16,14 @@ Made by `tools/research/grew.ts` from the city's alteration filings (since about
 | 840/42 | 424 FIFTH AVENUE | 1850 | 61.4 | 12 st, 50.6 | 13 st, 60.0 | 61.4 | 01/16/2019 | 1920 |
 | 860/1 | 295 FIFTH AVENUE | 152 | 70.7 | 17 st, 60.4 | 18 st, 78.6 | 70.7 | 02/18/2020 | 1920 |
 | 1035/9 | 345 WEST 44 STREET | 404 | 21.5 | 3 st, 11.6 | 7 st, 20.1 | 21.5 | 09/12/2006 | 1926 |
-| 823/43 | 168 5 AVENUE | 3109 | 21.4 | 5 st, 12.2 | 6 st, 21.0 | 21.4 | 05/29/2003 | 1940 |
+| 823/43 | 168 5 AVENUE | 3109 | 21.4 | 5 st, **about 17.5** (corrected; filing: 12.2) | 6 st, 21.0 | 21.4 | 05/29/2003 | 1940 |
 | 851/22 | 25 EAST 22 STREET | 2837 | 26.1 | 4 st, 17.1 | 5 st, 22.3 | 26.1 | 05/11/2005 | 1904 |
 | 856/7504 | 21 EAST 26TH STREET | 245 | 25.3 | 5 st, 16.8 | 6 st, 22.9 | 25.3 | 03/03/2011 | 1924 |
 | 812/7501 | 485 SEVENTH AVENUE | 309 | 54.0 | 15 st, 45.7 | 17 st, 59.7 | 54.0 | 07/30/2014 | 2016 |
 | 850/28 | 41 EAST 21 ST | 3029 | 26.4 | 5 st, 18.3 | 6 st, 21.3 | 26.4 | 12/27/2019 | 1955 |
 | 772/15 | 259 WEST 22 STREET | 2783 | 21.3 | 4 st, 14.3 | 6 st, 19.8 | 21.3 | 12/28/2018 | 1901 |
 | 773/7503 | 236 WEST 24 STREET | 3484 | 19.0 | 4 st, 12.2 | 6 st, 18.3 | 19.0 | 09/21/2011 | 2015 |
-| 826/46 | 1115 BROADWAY | 2560 | 50.3 | 14 st, 43.9 | 15 st, 47.9 | 50.3 | 04/11/2013 | 1914 |
+| 826/46 | 1115 BROADWAY | 2560 | 50.3 | **12 st** in the photograph (filing: 14), 43.9 | 15 st, 47.9 | 50.3 | 04/11/2013 | 1914 |
 | 796/7504 | 655 6 AVENUE | 196 | 31.1 | 5 st, 25.3 | 7 st, 30.8 | 31.1 | 03/17/2004 | 1887 |
 | 803/38 | 801 6 AVENUE | 2976 | 19.5 | 4 st, 13.7 | 5 st, 20.1 | 19.5 | 12/03/1999 | 1910 |
 | 803/37 | 799 6 AVENUE | 2977 | 19.5 | 4 st, 13.7 | 5 st, 20.1 | 19.5 | 12/03/1999 | 1915 |
@@ -32,3 +32,5 @@ Made by `tools/research/grew.ts` from the city's alteration filings (since about
 | 804/69 | 156 WEST 29TH STREET | 567 | 15.5 | 3 st, 11.0 | 4 st, 17.4 | 15.5 | 06/29/2009 | 1915 |
 | 828/25 | 1141 BROADWAY | 2852 | 41.1 | 9 st, 37.5 | 11 st, 41.1 | 41.1 | 02/06/2009 | 1927 |
 | 865/1 | 373 FIFTH AVENUE | 3137 | 32.1 | 8 st, 29.0 | 9 st, 31.7 | 32.1 | 06/23/2005 | 1906 |
+
+Corrected by hand, December 25, 2026 (keep when this is made again): 168 Fifth Avenue has five full floors in the 1980s photograph, which cannot fit into 12.2 m; 21.0 m for six floors gives about 17.5 m for five, an estimate. 1115 Broadway shows twelve floors, not fourteen.

@@ -2,7 +2,7 @@
  * The Hotel Biltmore as it stood until 1981 (docs/research/buildings/1278.json: 1913, Warren & Wetmore; after its description of two hand-colored
  * cards from before 1930, which I could not see myself; nothing of the 1970s is known): over the whole block a stone base of six storeys, arched windows between
  * tall flat pilasters; on it a U of pale brick, its court open to Vanderbilt Avenue, each tower three pairs of windows wide. The map's shells of today's
- * block are changed to this outline in src/shared/chunkFormat.ts, RESHAPED.
+ * block are changed to this outline in tools/pipeline/massing (engine's third batch of houses).
  */
 import { facesFromRing, type BuildingSpec, type FloorSpec } from '../facade';
 import { begin, canopy, paint } from '../herald/mercys';

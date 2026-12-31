@@ -10,7 +10,7 @@ import { fireEscape } from '../fireEscape';
 import { letters, lettersWidth } from '../props';
 import { farOnly } from '../farKit';
 import { archRing, begin, paint, rnd, storey, type Group } from './mercys';
-import { at, bracketed, coping, lights, METAL, onPaint, onStone, segment, sq, streaks, type Real } from './real34';
+import { at, bracketed, coping, lights, METAL, onPaint, onStone, sq, streaks, type C, type Real } from './real34';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 const BP: MatKey = 'brick_paint', LS: MatKey = 'limestone_smooth';
@@ -121,22 +121,62 @@ const dark494: Real = { out: 0.2, far: (i) => ({ c: [0.15, 0.115, 0.095], rows: 
 } };
 
 /** 490-492 Eighth Avenue (lot 80): one storey, a bar and restaurant behind black glass, under a tall blank stucco wall (picture of 1946; its shop was one storey again in the 1980s) */
-const bar490: Real = { h: 3.4, box: { x0: -864.95, x1: -834.75, z0: -968.95, z1: -954.47, street: 'w' }, faces: [{ a: [-864.95, -968.95], b: [-864.89, -954.46] }], cut: { h: 52, ring: ring(-864.95, -834.75, -968.95, -954.47) }, roofs: [{ r: rect(-864.95, -834.75, -968.95, -954.47), h: 3.4 }], far: () => ({ c: [0.36, 0.34, 0.3] }), draw: (c) => {
+const bar490: Real = { far: () => ({ c: [0.36, 0.34, 0.3] }), draw: (c) => {
   const { k, L, H, lod } = c, W = onPaint(0.37, 0.35, 0.305), B: V3 = [0.02, 0.02, 0.022]; paint(B, 1); k.box('sash', 0, L, 0, 1.15, 0, 0.1, ['back'], 1, 0.7); paint(METAL, 1); if (lod < 2) for (const y of [0.05, 1.1]) k.box('paint', 0, L, y, y + 0.06, 0, 0.14, ['back'], 1, 0.6); paint(W, 0.95); k.wall(BP, 0, L, 0, H); streaks(c, H, 2, 0.012); coping(c, W);
 } };
-/** 480-484 Eighth Avenue, its north part (lot 1): about three storeys of older stores. No picture of the house itself: GUESS */
-const store484: Real = { h: 6.6, box: { x0: -864.96, x1: -846.67, z0: -946.2, z1: -940.21, street: 'w' }, faces: [{ a: [-864.96, -946.2], b: [-864.96, -940.21] }], cut: { h: 48, ring: ring(-864.96, -846.67, -946.2, -940.21) }, roofs: [{ r: rect(-864.96, -846.67, -946.2, -940.21), h: 6.6 }], out: 0.4, far: () => ({ c: [0.2, 0.12, 0.09], rows: 2, cols: 3, y1: 5.8 }), draw: (c) => {
-  const { k, L, H, lod } = c, W: V3 = [0.62, 0.62, 0.7], h = (H - 0.8) / 2; void k; for (let f = 0; f < 2; f++) { const y = f * h, gs = sq(at(L, 3, 0.4), 1.0, y + (f ? 0.6 : 0.95), y + h - 0.45); paint(W, 0.95); storey('brick', L, y, y + h, gs, 0.18, { lit: 0.3, blinds: 0.6, sill: 'stone' }); if (lod < 2) for (const g of gs) { paint(W, 1); segment(c, 'brick', g, 0.18, 0.05); } } bracketed(c, 0.8, 0.4, [0.16, 0.15, 0.13], 0.7);
+/** 480-484 Eighth Avenue (lot 1), the corner across from the New Yorker, after a color photograph of May 1979 (flickr.com/photos/m-joedicke/5790956518, read by building
+ *  research 2): four low storeys of red-painted brick, small single windows in even rows, about five a floor on Eighth, a wide shop-like window on the second
+ *  floor, a dark flat cornice, a yellow painted strip two floors high at the corner, big advertising boards on steel legs on the roof. Words and boards in 1974: GUESS */
+const YEL: V3 = [0.62, 0.42, 0.06];
+const red480: Real = { out: 0.35, noBlade: true, far: () => ({ c: [0.24, 0.065, 0.045], rows: 3, cols: 5, y1: 9 }), draw: (c) => {
+  const { k, L, H, lod, i } = c, W = onPaint(0.235, 0.075, 0.055), top = H - 0.7, h = top / 3, n = i ? 5 : 6, near = i ? L - 1.6 : 1.6 /* the corner's end of this front */, cs = at(L, n, 0.9), wide = i ? 1 : 4;
+  for (let f = 0; f < 3; f++) { const y = f * h, gs: Group[] = cs.map((s, q): Group => (f === 0 && q === wide ? { c: s, w: 2.5, n: 2, y0: y + 0.75, y1: y + h - 0.5 } : { c: s, w: 0.95, n: 1, y0: y + 0.9, y1: y + h - 0.55 })).filter((g) => f === 2 || Math.abs(g.c - near) > 1.9); paint(W, 0.95); storey(BP, L, y, f === 2 ? H : y + h, gs, 0.18, { lit: 0.35, blinds: 0.5, sill: 'stone', mull: 'paint' }); }
+  // the yellow strip round the corner, its word standing upright
+  paint(YEL, 0.97); k.wall('roofkit', near - 1.6, near + 1.6, 0.15, 2 * h, 0.02); if (lod < 2) { const word = 'LUNCH', st = (2 * h - 0.7) / word.length; paint([0.28, 0.03, 0.02], 1); [...word].forEach((ch, q) => letters(k, 'roofkit', ch, near, 2 * h - 0.2 - (q + 1) * st + 0.12, 0.03, st * 0.78, 0.02, 2)); }
+  streaks(c, top, 3, 0.012); bracketed(c, 0.7, 0.32, [0.03, 0.028, 0.027], 0.9);
+  // the boards on the roof: a lattice of steel legs behind each
+  for (const [a, b, t1, t2, bg, ink] of (i ? [[1.2, 11.2, 'SHUFFLER BEER', 'WALK IT OFF', [0.42, 0.05, 0.035], [0.72, 0.68, 0.56]]] : [[0.8, 8.4, 'KEEP COOL', 'AIR CONDITIONERS', [0.1, 0.24, 0.42], [0.72, 0.71, 0.66]], [9.4, 17, 'FLEETSHOE', 'SHOES THAT FIT THE RUSH', [0.68, 0.64, 0.52], [0.05, 0.06, 0.16]]]) as [number, number, string, string, V3, V3][]) {
+    const y0 = H + 1.5, y1 = H + 5.3, D = -0.9, m = (a + b) / 2; paint(bg, 1); k.box('roofkit', a, b, y0, y1, D - 0.12, D, [], 1, 0.9); paint([0.1, 0.1, 0.1], 1); for (const [p, q, r, s] of [[a, b, y0 - 0.12, y0], [a, b, y1, y1 + 0.12]]) k.box('roofkit', p, q, r, s, D - 0.14, D + 0.05, []);
+    if (lod < 2) { for (let q = 0; q <= 4; q++) { const s = a + 0.3 + (q * (b - a - 0.6)) / 4; k.bar('iron', [s, H - 0.1, D - 0.1], [s, y1, D - 0.16], 0.09); k.bar('iron', [s, H - 0.1, D - 2.2], [s, y0 + 2.4, D - 0.16], 0.06); if (q < 4) k.bar('iron', [s, H, D - 0.12], [s + (b - a - 0.6) / 4, y0, D - 0.12], 0.04); } k.box('iron', a, b, y0 - 0.55, y0 - 0.49, D, D + 0.6, []); }
+    const fit = (t: string, hh: number) => Math.min(hh, (hh * (b - a - 0.9)) / lettersWidth(t, hh, 0.08)), h1 = fit(t1, 1.5), h2 = fit(t2, 0.85); paint(ink, 1); if (lod < 2) { letters(k, 'roofkit', t1, m, y1 - 0.65 - h1, D + 0.012, h1, 0.01, 2, 0.08); letters(k, 'roofkit', t2, m, y0 + 0.55, D + 0.012, h2, 0.01, 2, 0.08); } }
+} };
+/** 486-488 Eighth Avenue (lots 4 and 5: the city's photographs of 1983 to 1988; New York Neon, 2013, for the front of 1959). 488, north: a pale plastered house, two small windows a floor.
+ *  486: a pawnshop behind large dark gray enamel panels, no windows, a tall recess with an upright LOANS in neon under three golden balls, white letters over the shop */
+const pawn486: Real = { noBlade: true, h: 6.8, roofs: [{ r: rect(-864.8, -847, -947.3, -940.9), h: 6.8 }], far: () => ({ c: [0.2, 0.2, 0.2] }), draw: (c) => {
+  const { k, L, H, lod } = c, M = L * 0.48, W = onPaint(0.5, 0.485, 0.44), G: V3 = [0.075, 0.078, 0.083], m = (M + L) / 2, h = (H - 0.5) / 2;
+  for (const f of [0, 1]) { paint(W, 0.94); storey(BP, M, f * h, f ? H : h, sq([M * 0.29, M * 0.71], 0.8, f * h + 0.95, f * h + 2.35), 0.18, { lit: 0.35, blinds: 0.6, sill: 'stone' }); } streaks({ ...c, L: M }, H, 2, 0.01); paint(W, 1); k.box(BP, 0, M, H - 0.02, H + 0.25, -0.3, 0.08, ['bottom'], 1, 0.6);
+  const r0 = m - 0.42, r1 = m + 0.42, y0 = 1.35, y1 = H - 0.35, D = -0.3; paint(G, 0.95); k.wall('paint', M, r0, 0, H); k.wall('paint', r1, L, 0, H); k.wall('paint', r0, r1, 0, y0); k.wall('paint', r0, r1, y1, H); paint([0.035, 0.036, 0.04], 0.8); k.wall('paint', r0, r1, y0, y1, D); if (lod < 2) { k.poly('paint', [[r0, y0, 0], [r0, y0, D], [r0, y1, D], [r0, y1, 0]], [1, 0, 0]); k.poly('paint', [[r1, y0, D], [r1, y0, 0], [r1, y1, 0], [r1, y1, D]], [-1, 0, 0]); k.poly('paint', [[r0, y0, D], [r0, y0, 0], [r1, y0, 0], [r1, y0, D]], [0, 1, 0]); k.poly('paint', [[r0, y1, 0], [r0, y1, D], [r1, y1, D], [r1, y1, 0]], [0, -1, 0]); } else k.wall('paint', r0, r1, y0, y1, 0.004);
+  if (lod < 2) { paint([0.02, 0.02, 0.022], 1); for (let y = y0; y < H; y += 1.05) for (const [a, b] of [[M, r0], [r1, L]]) k.wall('paint', a, b, y - 0.01, y + 0.01, 0.004); }
+  // the sign stands out of the recess: a steel blade, red neon, the balls over it
+  const out = 0.95, a = y0 + 0.25, z = y1 - 1.0; paint([0.4, 0.4, 0.4], 1); k.box('roofkit', m - 0.11, m + 0.11, a, z, D, out, [], 1, 0.75);
+  for (const sd of [1, -1]) { const p = k.w(m + sd * 0.115, 0, sd > 0 ? out : 0.05), keep = k.f; k.f = { ox: p[0], oy: keep.oy, oz: p[2], tx: -sd * keep.nx, tz: -sd * keep.nz, nx: sd * keep.tx, nz: sd * keep.tz }; paint([1, 0.12, 0.05], 1); const st = (z - a - 0.1) / 5; [...'LOANS'].forEach((ch, q) => letters(k, 'globe', ch, 0.45, z - 0.05 - (q + 1) * st + 0.08, 0.012, st * 0.8, 0.03, 2)); k.f = keep; }
+  paint([0.6, 0.4, 0.07], 1); for (const [q, y] of [[-0.2, 0.42], [0.2, 0.42], [0, 0.12]]) k.lathe('bronze', [m + q * 0.01, z + y + 0.15, 0.45 + q * 1.4], [0, 1, 0], [[0, -0.17], [0.12, -0.12], [0.17, 0], [0.12, 0.12], [0, 0.17]], lod ? 8 : 16, [false, false]);
+  const t = 'JEWELRY · CAMERAS', lh = Math.min(0.5, (0.5 * (L - M - 0.3)) / lettersWidth(t, 0.5, 0.1)); paint([0.62, 0.61, 0.57], 1); letters(k, 'roofkit', t, m, 0.45, 0.02, lh, 0.05, lod ? 2 : 0, 0.1); paint([0.3, 0.3, 0.3], 1); k.box('paint', M, L, H - 0.05, H + 0.14, -0.3, 0.05, ['bottom'], 1, 0.6);
 } };
 
 /** The south-west corner of Seventh and W 34th (420 Seventh, 204 W 34th; block 783 lot 48, 1969): one modern low block, a gray fascia as tall as a floor over the
  *  shops, a strip of glass under it on the street side */
 const GRAY: V3 = onStone(0.27, 0.27, 0.265);
-const fascia: Real = { out: 0.3, far: () => ({ c: [0.27, 0.27, 0.265] }), draw: (c) => { const { k, L, H, lod } = c; paint(GRAY, 1); k.box(LS, 0, L, 0, H, 0, 0.3, ['back'], 1, 0.5); if (lod < 2) { paint([0.1, 0.1, 0.1], 1); for (let s = 3; s < L - 0.5; s += 3) k.wall('paint', s - 0.012, s + 0.012, 0.02, H, 0.304); streaks(c, H, 1.6, 0.31); } } };
-const block204: Real = { ...fascia, h: 4.4, box: { x0: -650.37, x1: -639.52, z0: -892.89, z1: -877.95, street: 'n' }, faces: [{ a: [-639.52, -892.89], b: [-650.37, -892.87] }], cut: { h: 20, ring: [-639.52, -892.89, -639.45, -877.95, -651.2, -877.93, -651.25, -889.75, -650.35, -889.75, -650.37, -892.87] }, roofs: [{ r: [[-639.52, -892.89], [-650.37, -892.87], [-651.22, -877.93], [-639.45, -877.95]], h: 4.4 }], draw: (c) => {
-  const { k, L, H, lod } = c; paint(GRAY, 0.9); k.wall(LS, 0, L, 0, 0.35); lights(c, 0.3, L - 0.3, 0.35, 1.7, 8, 0, [0.09, 0.09, 0.09], 0.4); paint(GRAY, 1); for (const s of [0, L - 0.3]) k.box(LS, s, s + 0.3, 0.35, 1.7, 0, 0.3, ['back', 'top'], 1, 0.7); k.box(LS, 0, L, 1.7, H, 0, 0.3, ['back'], 1, 0.45); if (lod < 2) { paint([0.2, 0.045, 0.035], 1); k.box('roofkit', L * 0.22, L * 0.78, 2.1, 3.6, 0.3, 0.38, ['back'], 1, 0.7); streaks(c, H, 1.5, 0.31); }
-} };
+/** its W 34th side (building research 2 after the city's photograph of the 1980s, block 783 lot 48): from the top a blank gray band with white edges, a recessed dark panel with one
+ *  wide red sign (a pale square, two lines of letters; the words here are a GUESS), a pale strip, a row of tall narrow windows between slim white uprights, a thin flat pale canopy */
+function side34(c: C, sign: boolean) {
+  const { k, L, H, lod } = c, WHITE: V3 = [0.56, 0.55, 0.51], P: V3 = [0.42, 0.41, 0.38], q = (f: number) => 0.22 + (H - 0.22) * f, y1 = q(0.36), y2 = q(0.44), y3 = q(0.76);
+  paint(WHITE, 0.95); k.box('roofkit', 0, L, 0, 0.2, 0, lod === 2 ? 0.3 : 1.35, ['back'], 1, 0.55);
+  lights(c, 0, L, 0.2, y1, Math.max(4, Math.round(L / 0.72)), 0, WHITE, 0.35); if (lod < 2) { paint(WHITE, 0.9); const y = 0.2 + (y1 - 0.2) * 0.34; k.box('roofkit', 0, L, y - 0.03, y + 0.03, 0, 0.05, ['back', 'left', 'right']); }
+  paint(P, 1); k.box('roofkit', 0, L, y1, y2, 0, 0.3, ['back'], 1, 0.7);
+  paint([0.045, 0.045, 0.047], 1); k.wall('paint', 0, L, y2, y3, 0.06); paint(GRAY, 0.8); for (const [a, b] of [[0, 0.14], [L - 0.14, L]]) k.box(LS, a, b, y2, y3, 0, 0.3, ['back', 'top', 'bottom']);
+  paint(GRAY, 1); k.box(LS, 0, L, y3, H, 0, 0.3, ['back'], 1, 0.5); paint(WHITE, 1); for (const y of [y3, H - 0.1]) k.box('roofkit', 0, L, y, y + 0.1, 0.3, 0.33, ['back'], 1, 0.7); streaks(c, H - 0.1, 0.9, 0.336);
+  if (sign) { const a = L * 0.1, b = L * 0.9, m = (y2 + y3) / 2, h = (y3 - y2) * 0.36; paint([0.34, 0.03, 0.024], 1); k.box('roofkit', a, b, m - h, m + h, 0.08, 0.26, ['back'], 1, 0.75); paint([0.56, 0.53, 0.45], 1); k.wall('roofkit', a + 0.14, a + 0.14 + h * 1.5, m - h * 0.75, m + h * 0.75, 0.264); if (lod < 2) { const s = (a + h * 1.6 + b) / 2 + 0.05, w = b - a - h * 1.6 - 0.5; for (const [t, y, hh] of [['SHOES', m + h * 0.08, h * 0.62], ['FOR THE FAMILY', m - h * 0.72, h * 0.5]] as const) letters(k, 'roofkit', t, s, y, 0.262, Math.min(hh, (hh * w) / lettersWidth(t, hh)), 0.012, 2); } }
+}
+const fascia: Real = { skin: [0.25, 0.25, 0.245], out: 0.3, far: () => ({ c: [0.27, 0.27, 0.265] }), draw: (c) => { if (c.L < 12) return side34(c, false); const { k, L, H, lod } = c; paint(GRAY, 1); k.box(LS, 0, L, 0, H, 0, 0.3, ['back'], 1, 0.5); if (lod < 2) { paint([0.1, 0.1, 0.1], 1); for (let s = 3; s < L - 0.5; s += 3) k.wall('paint', s - 0.012, s + 0.012, 0.02, H, 0.304); streaks(c, H, 1.6, 0.31); } } };
+const block204: Real = { ...fascia, h: 4.4, box: { x0: -650.37, x1: -639.52, z0: -892.89, z1: -877.95, street: 'n' }, faces: [{ a: [-639.52, -892.89], b: [-650.37, -892.87] }], cut: { h: 20, ring: [-639.52, -892.89, -639.45, -877.95, -651.2, -877.93, -651.25, -889.75, -650.35, -889.75, -650.37, -892.87] }, roofs: [{ r: [[-639.52, -892.89], [-650.37, -892.87], [-651.22, -877.93], [-639.45, -877.95]], h: 4.4 }], draw: (c) => side34(c, true) };
 
+/** No. 267 (lot 6, a photograph): a store behind a tall blank front of white enamel panels, a red board over the shop. When the panels went up is not known: GUESS for 1974 */
+const white267: Real = { h: 5.4, lots: [{ a: [-840.1, -923.5], b: [-840.7, -947.4], from: 0 }, { a: [-840.7, -947.4], b: [-847, -947.4], from: 0 }, { a: [-847, -947.4], b: [-846.9, -923.5], from: 0 }], roofs: [{ r: rect(-846.95, -840.2, -947.4, -923.5), h: 5.4 }], far: () => ({ c: [0.52, 0.51, 0.47] }), draw: (c) => {
+  const { k, L, H, lod } = c; paint([0.55, 0.54, 0.5], 0.95); k.wall('paint', 0, L, 0, H); if (lod < 2) { paint([0.2, 0.19, 0.17], 1); for (let q = 1; q < 6; q++) k.wall('paint', (q * L) / 6 - 0.01, (q * L) / 6 + 0.01, 0.9, H, 0.004); for (let y = 2.2; y < H; y += 1.3) k.wall('paint', 0, L, y - 0.01, y + 0.01, 0.004); }
+  paint([0.33, 0.045, 0.03], 1); k.box('roofkit', 0, L, 0.05, 0.9, 0, 0.14, ['back'], 1, 0.7); const t = 'CHOP SUEY', h = Math.min(0.55, (0.55 * (L - 1)) / lettersWidth(t, 0.55, 0.2)); paint([0.62, 0.55, 0.36], 1); letters(k, 'roofkit', t, L / 2, 0.2, 0.145, h, 0.04, lod ? 2 : 0, 0.2);
+  streaks(c, H, 2.4, 0.012); paint([0.3, 0.29, 0.27], 1); k.box('paint', 0, L, H - 0.08, H + 0.08, -0.3, 0.07, ['bottom'], 1, 0.6);
+} };
 /** No. 259 (lot 10, a photograph): brown brick, three windows a floor with pale heads and sills, a pale metal cornice. The top floor: GUESS (four storeys by the city's height) */
 const brown259: Real = { shopH: 4.2, out: 0.35, far: () => ({ c: [0.17, 0.125, 0.095], rows: 3, cols: 3, y1: 8.4 }), draw: (c) => {
   const { k, L, H, lod } = c, B: V3 = [0.5, 0.6, 0.72], S = onStone(0.46, 0.44, 0.38), cs = at(L, 3, 0.7), h = (H - 0.8) / 3;
@@ -152,7 +192,7 @@ const pale210: Real = { out: 0.45, far: () => ({ c: [0.43, 0.41, 0.36], rows: 4,
 } };
 
 export const NORTH34: Record<number, Real> = {
-  2134: stone442, 920070: white223, 920069: pennTerminal, 920068: { ...pennTerminal, shopOnly: true, cut: { h: 30, ring: [-689.8, -923.6, -674.6, -923.7, -674.7, -950.2, -689.9, -950.1] } }, 920071: bar213, 920066: brown259, 920022: pale210, 1689: penn225, 4129: low245, 2350: loft249, 4126: white255, 2237: dark494, 61: bar490, 4128: store484, 155: fascia, 479: block204,
+  2134: stone442, 920070: white223, 920069: pennTerminal, 920068: { ...pennTerminal, shopOnly: true, cut: { h: 30, ring: [-689.8, -923.6, -674.6, -923.7, -674.7, -950.2, -689.9, -950.1] } }, 920071: bar213, 920066: brown259, 920022: pale210, 1689: penn225, 4129: low245, 2350: loft249, 4126: white255, 2237: dark494, 920167: bar490, 920176: red480, 920131: pawn486, 920132: white267, 155: fascia, 479: block204,
   920019: panel([0.47, 0.42, 0.31], 'BARGAINS', [0.4, 0.05, 0.035]),
   920018: panel([0.17, 0.3, 0.33], 'DRESSES', [0.55, 0.53, 0.48]),
 };

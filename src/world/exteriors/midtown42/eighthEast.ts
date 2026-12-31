@@ -1,6 +1,6 @@
 /**
  * The east side of Eighth Avenue from the corner row of W 42nd up to W 43rd Street (docs/research/buildings/1014.json, west branch, lots 4 and 61 to 64;
- * photographs of the 1980s: 80snyc.bdon.org/photos/1/01014/0061.jpg to 0064.jpg and 0004.jpg; outlines in src/shared/chunkFormat.ts, RESHAPED): a dark brick
+ * photographs of the 1980s: 80snyc.bdon.org/photos/1/01014/0061.jpg to 0064.jpg and 0004.jpg; outlines in tools/pipeline/massing (engine's third batch of houses)): a dark brick
  * slab of eleven storeys, a red-brown brick house of four, a wall of metal ribbing, a plain tan box, a low house under signs. The marquee of the 1980s under
  * the ribbed wall is left out: no movie house is recorded here for 1974.
  */

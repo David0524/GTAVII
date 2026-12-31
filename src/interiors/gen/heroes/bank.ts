@@ -17,7 +17,7 @@ import * as C from '../../kit/civic';
 import * as D from '../../kit/dress';
 import { wallBreakup, ceilingCoffers } from '../../kit/arch';
 import { wallGrime, wornLane, paperLitter } from './pennDress';
-import { smokeStain, smokeAbove } from '../../kit/wear';
+import { rubbed, smokeStain, smokeAbove } from '../../kit/wear';
 
 const MARBLE = tint(M.marble, '#d4ccbc');
 const MARBLE_DK = tint(M.marble, '#7a6a58');   // the dado and plinths: a warm dark marble, light enough to read under baked light
@@ -237,10 +237,9 @@ export function genBank(c: GenCtx) {
     k.artSlot('poster', ex, 1.05, ez - 0.014, 0.6, 0.86, 0, -1, undefined, 'brand.pan_amity'); }
   { const cz = oz1 + 2.5; k.box(x0 + 0.04, 1.45, cz - 0.21, x0 + 0.045, 2.05, cz + 0.21, tint(M.paper, '#f0ead8'), { occlude: false }); k.artSlot('calendar', x0 + 0.047, 1.75, cz, 0.38, 0.58, 1, 0, undefined, 'brand.mercys'); }
   // ------------------------------------------------ art pass v4 (oversight 9 Dec, precinct standard): legible paper, wear
-  const SCUFF = tint(M.plasterCream, '#8a8068');
   const wearW = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number) => {
     const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
-    for (let q = 0; q < (k.low ? Math.ceil(n / 3) : n); q++) { const s0 = r.range(0.1, L - 0.5), s1 = s0 + r.range(0.12, 0.5), y = r.range(0.85, 1.15), p0x = ax + ux * s0 + nx * 0.006, p0z = az + uz * s0 + nz * 0.006, p1x = ax + ux * s1 + nx * 0.008, p1z = az + uz * s1 + nz * 0.008; k.box(Math.min(p0x, p1x), y, Math.min(p0z, p1z), Math.max(p0x, p1x), y + r.range(0.02, 0.08), Math.max(p0z, p1z), SCUFF, { occlude: false }); }
+    for (let q = 0; q < (k.low ? Math.ceil(n / 3) : n); q++) { const s0 = r.range(0.1, L - 0.5), s1 = s0 + r.range(0.12, 0.5), y = r.range(0.85, 1.15); rubbed(k, ax, az, ux, uz, nx, nz, s0, s1, y + r.range(0.02, 0.08) / 2); }
     smokeStain(k, ax, az, bx, bz, nx, nz, H - 2.4, H - 0.02);   // smoke-yellowed toward the cornice (gradient decal)
   };
   for (let z = oz1 + 1.3; z < z1 - 0.8; z += 2.4) smokeAbove(k, x0, z, 1, 0, 2.95, H - 0.02, 0.8);   // soot over each sconce
@@ -251,8 +250,10 @@ export function genBank(c: GenCtx) {
   k.artSlot('notice', tx - 1.9, 1.26, tz1 + 0.35 - 0.014, 0.44, 0.28, 0, -1, undefined, undefined, 'int.bank_wait_here');
   for (const q of [1, nWin - 1]) { const wz = tz0 + q * bay + bay / 2; k.artSlot('notice', tx - 0.03, 1.5, wz, 0.24, 0.14, -1, 0, undefined, undefined, 'int.bank_next_window'); }
   k.artSlot('notice', tx - 0.03, 1.95, tz0 + bay * 0.5, 0.3, 0.2, -1, 0, undefined, undefined, 'int.bank_notice_id');
-  k.artSlot('notice', d.s0 - 0.5, 1.55, WALL_T + 0.02, 0.32, 0.22, 0, 1, undefined, undefined, 'int.bank_fdic');
-  k.artSlot('notice', d.s1 + 0.55, 1.55, WALL_T + 0.02, 0.34, 0.26, 0, 1, undefined, undefined, 'int.bank_hours');
+  { // gold leaf on the street windows beside the door, read from the sidewalk
+    const win = fo.filter((q) => q.kind === 'window'), mid = (q: { s0: number; s1: number }) => (q.s0 + q.s1) / 2, dm = mid(d), L = win.filter((q) => mid(q) < dm).sort((a, b) => mid(b) - mid(a))[0], R = win.filter((q) => mid(q) > dm).sort((a, b) => mid(a) - mid(b))[0];
+    if (L) k.artSlot('sign', mid(L), 1.62, 0.05, 0.62, 0.4, 0, -1, undefined, undefined, 'int.bank_fdic');
+    if (R) k.artSlot('sign', mid(R), 1.62, 0.05, 0.62, 0.48, 0, -1, undefined, undefined, 'int.bank_hours'); }
   k.artSlot('poster', x0 + 0.05, 1.75, oz1 + 5.0, 0.5, 0.7, 1, 0, undefined, undefined, 'int.bank_xmas_club');
   // wastebaskets by the check desks with spoiled slips round them
   k.at(0, () => { for (let z = WALL_T + 5.5; z < z1 - 5; z += 3.0) { const bx = x0 + W * 0.55 + 0.55, bz = z + 0.5; k.cyl(bx, 0, bz, 0.16, 0.38, tint(M.steel, '#4a4a42'), 10, { top: false }); for (let q = 0; q < 3; q++) k.box(bx - 0.05 + q * 0.02, 0.35, bz - 0.05, bx + 0.04 + q * 0.02, 0.42, bz + 0.04, tint(M.paper, '#d8e8d0'), { occlude: false }); for (let q = 0; q < 4; q++) { const px = bx + r.range(-0.6, 0.4), pz = bz + r.range(-0.4, 0.6); k.box(px, 0.001, pz, px + 0.07, 0.03, pz + 0.06, tint(M.paper, q % 2 ? '#d8e8d0' : '#f0e8d0'), { occlude: false }); } } });

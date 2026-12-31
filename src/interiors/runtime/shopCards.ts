@@ -7,13 +7,14 @@
  *   salon      a shelf of salon products, packed (cut out)
  * Drawn at the caller's size (long edge, 512 px at most); generic trade words only, no brands. Deterministic from the text.
  */
+import { newCanvas } from './cardHost';
 type G = CanvasRenderingContext2D;
 const FONT = '"Arial Narrow", "Helvetica Neue Condensed", Helvetica, Arial, sans-serif';
 export const isShopArt = (art: string) => /\.shop_[a-z]+/.test(art);
 
 export function drawShopArt(art: string, text: string, aspect: number, M = 512): HTMLCanvasElement {
   const kind = /\.shop_([a-z]+)/.exec(art)![1], W = Math.round(aspect >= 1 ? M : M * aspect), H = Math.round(aspect >= 1 ? M / aspect : M);
-  const cv = document.createElement('canvas'); cv.width = Math.max(16, W); cv.height = Math.max(16, H); const g = cv.getContext('2d')!;
+  const cv = newCanvas(); cv.width = Math.max(16, W); cv.height = Math.max(16, H); const g = cv.getContext('2d')!;
   let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   const R = () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 8) / 16777216; };
   (PAINT[kind] ?? PAINT.board)(g, cv.width, cv.height, R, text); return cv;
@@ -22,7 +23,7 @@ export function drawShopArt(art: string, text: string, aspect: number, M = 512):
  *  gen builds the body in `c`; 'shop_pack' with text = the index paints the front. Generic goods, three registered brands. */
 export interface Pack { k: 'box' | 'can' | 'jar' | 'bottle'; t: string; b?: string; c: string; ink: string; w: number; h: number; pic: string }
 export const PACKS: Pack[] = [
-  { k: 'box', t: 'CORN CRUNCHIES', c: '#c4291b', ink: '#f7e2a0', w: 0.19, h: 0.28, pic: '#e8b84a' }, { k: 'box', t: 'CRACKERS', c: '#d8a432', ink: '#7a1c14', w: 0.15, h: 0.22, pic: '#c98a3c' }, { k: 'box', t: 'SOAP POWDER', c: '#2a5c98', ink: '#f6efdc', w: 0.17, h: 0.24, pic: '#e4eef4' }, { k: 'box', t: 'LONG GRAIN RICE', c: '#e2d6b4', ink: '#a02a1c', w: 0.12, h: 0.18, pic: '#f4eedc' }, { k: 'box', t: 'PANCAKE MIX', c: '#ece2c6', ink: '#24507e', w: 0.14, h: 0.2, pic: '#c8873a' }, { k: 'box', t: 'TEA BAGS', c: '#2f6a48', ink: '#f2e4b4', w: 0.15, h: 0.1, pic: '#b06a2a' }, { k: 'box', t: 'SPAGHETTI', c: '#254a86', ink: '#f6e7b0', w: 0.09, h: 0.26, pic: '#e6bf5a' }, { k: 'box', t: 'BAKING SODA', c: '#d8742a', ink: '#fbf0d6', w: 0.08, h: 0.12, pic: '#f3ead2' },
+  { k: 'box', t: 'CORN RUBBLE', c: '#c4291b', ink: '#f7e2a0', w: 0.19, h: 0.28, pic: '#e8b84a' }, { k: 'box', t: 'CRACKERS', c: '#d8a432', ink: '#7a1c14', w: 0.15, h: 0.22, pic: '#c98a3c' }, { k: 'box', t: 'SOAP POWDER', c: '#2a5c98', ink: '#f6efdc', w: 0.17, h: 0.24, pic: '#e4eef4' }, { k: 'box', t: 'LONG GRAIN RICE', c: '#e2d6b4', ink: '#a02a1c', w: 0.12, h: 0.18, pic: '#f4eedc' }, { k: 'box', t: 'PANCAKE MIX', c: '#ece2c6', ink: '#24507e', w: 0.14, h: 0.2, pic: '#c8873a' }, { k: 'box', t: 'TEA BAGS', c: '#2f6a48', ink: '#f2e4b4', w: 0.15, h: 0.1, pic: '#b06a2a' }, { k: 'box', t: 'SPAGHETTI', c: '#254a86', ink: '#f6e7b0', w: 0.09, h: 0.26, pic: '#e6bf5a' }, { k: 'box', t: 'BAKING SODA', c: '#d8742a', ink: '#fbf0d6', w: 0.08, h: 0.12, pic: '#f3ead2' },
   { k: 'can', t: 'TOMATOES', b: 'DEL VISTA', c: '#a8a69e', ink: '#1f5a34', w: 0.1, h: 0.115, pic: '#c8301e' }, { k: 'can', t: 'BLACK BEANS', b: 'DEL VISTA', c: '#a8a69e', ink: '#7a1c14', w: 0.075, h: 0.11, pic: '#2a1c1a' }, { k: 'can', t: 'CLING PEACHES', b: 'DEL VISTA', c: '#a8a69e', ink: '#1f5a34', w: 0.1, h: 0.115, pic: '#f5a13c' }, { k: 'can', t: 'GARDEN PEAS', c: '#a8a69e', ink: '#f2ead0', w: 0.075, h: 0.11, pic: '#5c9a3a' }, { k: 'can', t: 'CHICKEN SOUP', c: '#a8a69e', ink: '#a8241a', w: 0.067, h: 0.1, pic: '#e0b050' }, { k: 'can', t: 'EVAP. MILK', c: '#a8a69e', ink: '#24507e', w: 0.075, h: 0.1, pic: '#f2ecdc' }, { k: 'can', t: 'COFFEE', c: '#8a2018', ink: '#f4e4b8', w: 0.13, h: 0.15, pic: '#5a2f16' }, { k: 'can', t: 'TUNA', c: '#a8a69e', ink: '#1c4a78', w: 0.085, h: 0.045, pic: '#7aa8bc' },
   { k: 'jar', t: 'MAYONNAISE', c: '#ece6d0', ink: '#24507e', w: 0.09, h: 0.15, pic: '#f3e9b0' }, { k: 'jar', t: 'GRAPE JELLY', c: '#4a1c40', ink: '#5a2450', w: 0.08, h: 0.12, pic: '#6a2c62' }, { k: 'jar', t: 'DILL PICKLES', c: '#4f5534', ink: '#2f5a2c', w: 0.1, h: 0.17, pic: '#7d9440' }, { k: 'jar', t: 'MUSTARD', c: '#b98d22', ink: '#8a1c14', w: 0.07, h: 0.11, pic: '#e6b830' },
   { k: 'bottle', t: 'KETCHUP', b: 'KETCHWELL', c: '#96180f', ink: '#96180f', w: 0.06, h: 0.24, pic: '#c8301e' }, { k: 'bottle', t: 'CIDER VINEGAR', c: '#a8702a', ink: '#5a2c14', w: 0.075, h: 0.26, pic: '#c88a3a' }, { k: 'bottle', t: 'CORN OIL', c: '#b8923a', ink: '#8a1c14', w: 0.08, h: 0.27, pic: '#e8c04a' }, { k: 'bottle', t: 'BLEACH', c: '#e4e2da', ink: '#24507e', w: 0.11, h: 0.27, pic: '#7aa8d0' },

@@ -51,6 +51,32 @@ Wikimedia's search service refuses this machine (too many requests), so photogra
 
 # References for the exteriors
 
+## Garment District, W 35th to W 40th St, Sixth to Ninth (exteriors 5)
+
+### The setback loft
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| Landmarks Preservation Commission, report LP-2688, Fashion Tower, 135 W 36th, https://s-media.nyc.gov/agencies/lpc/lp/2688.pdf | Aug 12, 2025 | city document; study only | Description: brick piers from the 7th floor up, dark terracotta spandrels, setbacks, separate lobby and freight entrances beside one wide shop front, roof houses in tan brick |
+| The same report, pages 21 to 25: photographs by Sarah Eccles | Aug 2025 | rights not stated; study only | **How it looks:** three sashes between two piers, near-black metal frames, dark spandrels with relief; brick a muted gray-tan; stone streaked under every ledge; glass that bends the reflected sky from pane to pane. The freight door: two plain gray steel leaves, FREIGHT cut in the stone above, a tube light over a bare white hall |
+| The same, report LP-2689, 29th Street Towers, 214 to 226 W 29th, https://s-media.nyc.gov/agencies/lpc/lp/2689.pdf | Aug 12, 2025 | city document; study only | Page 24: the 1925 front elevation, piers unbroken to each setback. Page 25: the street about 1940 (Municipal Archives), blade sign, vans nose to tail |
+| Skyscraper Museum, Urban Fabric, Garment Center Capitol, https://old.skyscraper.org/EXHIBITIONS/URBAN_FABRIC/case02.php | web | study only | 498 and 500 Seventh: shops on the ground floor, showrooms on the next three, loading platforms inside the building |
+| USGS laser survey NY_NewYorkCity (tools/exteriors/garment_setbacks.py) | recent | public domain | Height and outline of every step of 68 lofts |
+
+### The street
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| National Archives, DOCUMERICA 412-DA-7382, https://www.docsteach.org/documents/document/a-frequent-sight-in-midtown-manhattans-famous-garment-district-between-broadway-and-eighth-avenue | Apr 1973 | public domain, as listed there | **What was there:** a man pulling a steel hand truck of cloth bolts, laid flat with their ends out, down the middle of the roadway between trucks. Only a 298 pixel copy opened from here |
+
+### Walls and brick, measured
+| Source | Date | License | What was taken |
+|---|---|---|---|
+| EngineeringToolbox, absorbed solar radiation, https://www.engineeringtoolbox.com/solar-radiation-absorbed-materials-d_1568.html (search result; page not opened) | web | study only | One minus absorption: common red brick about 0.32, light limestone 0.65, dark limestone 0.50. Sunlight as a whole, not visible light, and approximate; soot takes it lower |
+
+**Found, not looked at:** Museum of the City of New York, racks pushed through the streets (https://collections.mcny.org/asset-management/2F3XC59UB_X); a street view about 1970 (https://viewing.nyc/vintage-photograph-shows-a-busy-garment-district-manhattan-circa-1970/).
+
+**Missing:** a picture of 1970 to 1976 showing the upper windows (bolts, tubes, steam, names on the glass); a modern photograph of a long blank brick side wall in daylight; anything of Eighth Avenue in 1974.
+
+**What it changes here:** fewer orange walls, three-sash windows with dark spandrels on some lofts, FREIGHT over the freight doors, plainer gray door leaves.
 ## Herald Square, West 34th Street, Penn Station area (exteriors 2)
 
 **Pictures looked at by exteriors 2, and what was taken from them (2026-12-24):**
@@ -61,8 +87,7 @@ Wikimedia's search service refuses this machine (too many requests), so photogra
 | [Colonnade detail](https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/NYC-broadway-post-office-detail.jpg/250px-NYC-broadway-post-office-detail.jpg) | B | Flutes, deep dark capitals |
 | [LP-0232, 1966](https://s-media.nyc.gov/agencies/lpc/lp/0232.pdf) | A | 20 columns, 31 steps, square pavilions in the attic |
 | [Hotel Pennsylvania, Seventh Avenue entrance, July 2002](https://commons.wikimedia.org/wiki/File:Hotel_Pennsylvania,_7th_Avenue_entrance_%28edited%29.jpg), CC0 | B, and the building's own parts | Smooth Ionic shafts in the wall's warm limestone on low round bases, the middle ones ending on the marquee; balustrade over the cornice; gilt name on the frieze; flags on slanted poles. The marquee's own look is of 2002, not taken |
-| [Madison Square Garden from Eighth Avenue, full view](https://commons.wikimedia.org/wiki/File:Madison_Square_Garden_%28MSG%29_-_Full_%2848124330357%29.jpg) (license: see section 3) | B, and the building's own parts | Brown exposed-aggregate bays, three units wide, in rows of about 4 m, fine pale ribs with a wider one between units; paler recessed strips between bays, about every 12 degrees; a dark gap under a pale ring; pale gray blocks in flat frames. Not taken: the screens, colored light and glass towers (their date not checked) |
-| [Looking west over Macy's, April 1968](https://commons.wikimedia.org/wiki/File:New_York,_New_York,_April_1968.jpg), CC BY 2.0 | A | A tall white sign with the store's name running down the roof block; the New Yorker's stepped tower with its sign; the parking lot where One Penn Plaza rose by 1972. The tall roof sign was built already, on the store's lift shafts |
+| [Looking west over Macy's, April 1968](https://commons.wikimedia.org/wiki/File:New_York,_New_York,_April_1968.jpg), CC BY 2.0 | A | A tall white sign with the store's name running down the roof block; the New Yorker's stepped tower with its sign; the parking lot where One Penn Plaza rose by 1972. Not built: the tall roof sign |
 | [Herald Square from above, April 1973](https://commons.wikimedia.org/wiki/File:MASSED_TRAFFIC_IN_HERALD_SQUARE_-_NARA_-_549874.jpg), public domain | A | Traffic density; projecting signs along the building line |
 | [Phone stalls, Broadway and 34th, May 1973](https://commons.wikimedia.org/wiki/File:PHONE_STALLS_AT_BROADWAY_AND_34TH_STREET_-_NARA_-_548269.jpg), public domain | A | Three stalls side by side under lit "phone" boxes (streets chat) |
 | [Queue at a new store, May 1973](https://commons.wikimedia.org/wiki/File:NEW_YORKERS_LINE_UP_TO_RECEIVE_%22FREE_GIFTS%22_AT_A_HERALD_SQUARE_STORE_OPENING_-_NARA_-_548268.jpg), public domain | A | A packed line at a door; hand-lettered window sign |
@@ -180,13 +205,7 @@ Other leads and notes (not counted):
 
 Other leads and notes (not counted):
 
-- [LOC, Detroit Publishing Co., Hotel McAlpin, New York City](https://www.loc.gov/item/2016812354/), det 4a24486, about 1912, just before the opening; seen at 4035 x 5042. The whole north and west fronts from walk to roof: every storey counted (23 to the cornice, the attic with round windows and the pavilions over it make 25), heights read off the north-west corner, window columns with the perspective taken out, the crown, the podium with its columned recesses at the light courts. Form only; the brick's and terracotta's colors are not in it. Shows neither the south front nor the back
-- **Dated color, Christmas 1974:** [Herald Square, Korvettes and Gimbels](https://pleasantfamilyshopping.blogspot.com/2012/12/christmas-in-herald-square-1974.html) (photo by the father of Vincent Stoessel, used there by permission; seen at 1176 x 768; form only). Korvettes: no windows over the street floor, tall pale panels with dark slots, a plain stone base with separate framed show windows, a blue script sign low on the wall, a small upright blue sign at the W 33rd corner, a rodded canopy. Text: refaced for the opening on 31 October 1967; the bridge to Gimbels came down in April 1966
-- City tax photographs of the 1980s, [block 835 lot 1](https://80snyc.bdon.org/photos/1/00835/0001.jpg) (McAlpin) and [block 836 lot 1](https://80snyc.bdon.org/photos/1/00836/0001.jpg) (Marbridge); small, but in color. McAlpin: very dark brown brick over a cream podium, the crown and its cornice still whole. Marbridge: gray-tan stone, a single window on every storey of the cut corner. Brick color by measurement on four Commons photographs of 2020 to 2026 (oversight, 24 December): 0.41 / 0.31 / 0.26 of the podium's stone; not opened by us (429)
-- City tax photographs of the 1980s, block 809, `https://80snyc.bdon.org/photos/1/00809/LOT.jpg`, all opened: lots 1, 3, 49, 53, 61, 62, 65, 66, 67, 69, 72, 73, 79 and 80 are the pictures behind `herald/real34.ts` (storeys, bays, walls; not shop signs). Found while looking: lot 70 (146-150 W 34th) is photographed from W 33rd, nine open bays and three floors over the shops, beside the bars at 139 and 137; the Seventh Avenue corner is lot 79 (439 Seventh, low, white paint), and 433-435 (lot 80) is the six-storey house south of it. Lots 59, 60, 64, 68 (Nos. 124, 126, 134, 142) wait for a date for their covers
-- The same for block 784, `https://80snyc.bdon.org/photos/1/00784/LOT.jpg`, opened: lots 1, 7, 8, 12, 15, 17, 19, 28, 34, 39, 77, 80, behind `herald/north34.ts`; block 783 lot 48 for the corner of Seventh. The brown brick bar house at No. 259 (right in the lot 8 picture) stands on ground the map leaves empty
-- Blocks 836 (lots 7, 9, 10, 15, 16, 18, 20, 25, 26, 33, 83) and 835 (lots 56, 61, 63, 64, 65, 67), same address pattern, opened: behind `herald/east34.ts`. Lot 83 is the low white corner house at W 35th St that the map has inside the Marbridge's outline: not built yet
-- [LOC, Rizzuto, Herald Square with McAlpin and a Macy's billboard, between 1949 and 1967](https://www.loc.gov/pictures/item/2020636923/), record opened; just before the period. Seen at 830 x 1024, no known restrictions on publication. What it settles for the McAlpin: dark flush brick with single and paired windows by turns, thin sills and a raised brick frame, no pale surrounds; tied-back curtains or half-drawn shades in nearly every window; a smooth stone storey over the base; balustraded balconies under the third-storey windows; tall arches over the shops with a letter band between; a pale vertical sign with dark letters at the Broadway corner. The top of the hotel is out of the picture: the crown's arches rest on the written description above, their exact size is a guess
+- [LOC, Rizzuto, Herald Square with McAlpin and a Macy's billboard, between 1949 and 1967](https://www.loc.gov/pictures/item/2020636923/), record opened; just before the period
 - Ephemeral New York on [Korvettes](https://ephemeralnewyork.wordpress.com/tag/34th-street-korvettes/) and the [Gimbels sign](https://ephemeralnewyork.wordpress.com/2016/06/30/the-lost-gimbels-sign-in-a-midtown-train-station/), opened; mostly later material. FEIS notes a faint painted "Gimbels" sign on the W. 32nd St. annex
 - [Broadway near 34th about 1970, Gimbels and McAlpin](https://www.pinterest.com/pin/315111305152191248/). **not opened**
 - [Super 8 Herald Square 1973 stock footage search](https://www.pond5.com/search?kw=herald&media=footage). **not opened**
@@ -199,6 +218,16 @@ Other leads and notes (not counted):
 - No 1970s photo identified of the Marbridge Building, or a close view of the McAlpin.
 - Nothing on Farley bronze lamps in the 1970s, or on column diameter and spacing. No HABS survey of the post office turned up.
 - Blocked (403): MCNY, Urban Archive, Getty, National Gallery of Art, Eastman Museum, CSMonitor, Washington Post. rp-digitalcollections.nypl.org did not resolve (it may need to be allowed in the session's network settings). Wikimedia search and API were rate limited, so Commons was browsed by category.
+
+**Garment District towers (exteriors 5, December 24, 2026)**
+
+| Subject | Link | Kind | What it gives |
+|---|---|---|---|
+| 1407 Broadway, 1950, Kahn & Jacobs | [Historic Districts Council, June 18, 2007](https://hdc.org/ely-jacques-kahn-skyscraper-throwing-out-its-windows) | A (text, written just before the first windows were replaced) | Horizontal bands of three-over-three steel sash painted dark green, in vermilion frames, alternating with bands of serpentine green brick; streamlined storefronts; Lewis Mumford on its color. Its photographs no longer load, so no picture was seen |
+| 1411 Broadway, 1967 to 1969, Irwin S. Chanin | [photograph, summer 1970](https://www.tumblr.com/vintagemanhattanskyline/182461305608/) (Progressive Architecture, Dec 1970); [plan of plaza and arcade, a later street photograph](https://apops.mas.org/pops/m050063/); [description](http://wikimapia.org/21907347/World-Apparel-Center) | B | Tower with two 13-floor wings, concrete fins about 1.55 m apart, corner piers a meter wide, black metal between the windows, black machine floors on top, black two-story base, arcade on Broadway, plaza on both avenues. The Broadway plaza in 1970: bare pale paving in large fields, a row of small trees along its outer edge, two flagpoles; the planters came in 1998. Not known: the shops of 1974, the lobby inside |
+| Church of the Holy Innocents, 126 W 37th, 1869 to 1870, Patrick C. Keely | [photograph of the whole front, 2018](https://daytoninmanhattan.blogspot.com/2018/03/the-1870-church-of-holy-innocents-128.html); [city tax photograph, 1983 to 1988](https://80snyc.bdon.org/photos/1/00812/0062.jpg); sizes from building research 2 | B | Four stepped piers in tan and dark blocks, three doors up steps, four small windows, the great window with its rose, three niches; good to about half a meter. The cleaned stone of today toned down after the 1980s picture. Not certain: whether the piers still had taller pinnacles in 1974 |
+| Parking lot, W 37th beside 484 Ninth | [city tax photograph, 1983 to 1988](https://80snyc.bdon.org/photos/1/00761/0005.jpg) | C | Open lot with a booth. Whether it was cleared by 1974 is not known; the booth's look, the sign and the price are invented |
+| Step heights of all nine towers | the game's own map data | B | Each slice of the city's model with its height, joined by tools/exteriors/garment_towers.py |
 
 ## W 27th to W 33rd, Fifth to Seventh Avenue (exteriors 3)
 
@@ -216,6 +245,13 @@ Other leads and notes (not counted):
 Still wanted: a period view of W 28th St and of the fur blocks; modern close photographs of old painted cast iron, galvanized roll-down gates and
 sooted glazed brick. The gates' gray and the iron's brown are design values so far, not matched to a photograph. The three setback towers are the
 kit's generic 1920s loft over measured steps; no photograph of the real ones has been looked at.
+
+## Seventh Avenue's east side north of W 35th, and Zelnick's (study only, nothing copied into the repository)
+- 463 Seventh (Arsenal Building, Buchman & Kahn, 1925): New York Public Library 709768f-a (1926, from the corner of W 35th, https://www.oldnyc.org/#709768f-a) and 709765f-a (1929, from above); city tax photograph https://80snyc.bdon.org/photos/1/00811/0001.jpg; color photographs of today https://www.newyorkitecture.com/arsenal-building/ and https://6tocelebrate.org/site/arsenal-building/. Record B. Guesses: the shops, exact storey heights; the two small steps at the north and east ends of the top storeys are left out.
+- 469 Seventh: the same photograph of 1926, https://80snyc.bdon.org/photos/1/00811/0068.jpg. Record B. The green of the cornice is from photographs of today.
+- 481 Seventh: the same photograph of 1926 and building research 2's record (B). Storeys counted to within one.
+- Zelnick's stands at 209 W 38th, where a kosher restaurant and delicatessen was from 1917 to 1996: https://nyneon.blogspot.com/2015/01/seagulls-on-38th-street.html (its signs of about 1925, 1936 and 1962). Name, words, lettering and mark are the game's own. Guess: how windows and door were divided.
+
 ## Fifth Avenue, 33rd to 35th St (exteriors 6)
 
 ### Empire State Building, 350 Fifth

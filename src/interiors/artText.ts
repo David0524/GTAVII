@@ -16,6 +16,13 @@ export interface ArtText {
 }
 
 export const ART_TEXT: Record<string, ArtText> = {
+  // ------------------------------------------------ Hanyang House (interior.hanyang_house): one board, two languages, 1974 prices
+  'int.hanyang.menu': { kind: 'letterboard', title: 'HANYANG HOUSE', lines: ['BUL KO KI  (BEEF, YOUR TABLE)  3.75', 'KAL BI  (SHORT RIBS)  4.25', 'BI BIM BAP  2.25', 'MANDU KUK  1.95', 'NAENG MYUN  (COLD NOODLES)  2.50', 'KIM CHEE  .50', 'SPAGHETTI  1.75', 'BARLEY TEA  NO CHARGE'] },
+  'int.hanyang.hours': { kind: 'typed', title: 'OPEN ALL NIGHT', lines: ['PLEASE PAY MRS. BAEK'] },
+  'int.hanyang.calendar': { kind: 'flyer', title: 'JUNE 1974', lines: ['HAN RIVER BANK — SEOUL', '6월'], paper: '#e6ecea' },
+  'int.hanyang.kye': { kind: 'typed', title: '계 — 일요일', lines: ['KYE MEETING', 'SUNDAY 2 P.M.', 'BACK ROOM. BE ON TIME.'] },
+  'int.hanyang.spaghetti': { kind: 'typed', title: 'SPAGHETTI NO. 8', lines: ['20 LBS NET'], paper: '#c8a268' },
+  'int.hanyang.soy': { kind: 'typed', title: 'SOY SAUCE', lines: ['4 / 1 GALLON'], paper: '#c8a268' },
   // ------------------------------------------------ Midtown Central station house (interior.station_house_desk)
   'int.precinct_duty_roster': { kind: 'typed', title: 'MIDTOWN CENTRAL — DUTY ROSTER', lines: ['WEEK OF JUNE 17, 1974', 'DAY TOUR 0800-1600 . . SGT. KEARNEY (DESK)', 'SECTOR A . . PTL. OSTROWSKI / PTL. NAVARRO', 'SECTOR B . . PTL. HALLORAN / PTL. WEBB', '4 TO 12 . . . . . LT. MARCHETTI', 'MIDNIGHTS . . . . SGT. RUIZ', 'NO SWAPS WITHOUT C.O. APPROVAL'] },
   'int.precinct_bail_schedule': { kind: 'typed', title: 'STATION HOUSE BAIL', lines: ['SET BY THE DESK OFFICER', 'DISORDERLY CONDUCT . . . . . $25', 'LOITERING . . . . . . . . . $25', 'CRIM. TRESPASS 3RD DEG. . . . $50', 'PETIT LARCENY . . . . . . . $100', 'ASSAULT 3RD DEG. . . . . . . $250', 'FELONIES: NO BAIL AT THE DESK'], paper: '#e8e2cc' },
@@ -73,5 +80,8 @@ export const ART_TEXT: Record<string, ArtText> = {
   // diner menu letter boards (oversight 10 Dec): white plastic push-in letters on black grooved felt, slightly crooked, a
   // letter or two missing; Manhattan coffee-shop prices, June 1974
   'int.diner_menu_breakfast': { kind: 'letterboard', title: 'BREAKFAST', paper: '#141412', lines: ['2 EGGS ANY STYLE ........ .85', 'W/ HAM BACON OR SAUSAGE . 1.35', 'PANCAKES (3) ............ .75', 'FRENCH TOAST ............ .80', 'HOME FRIES .............. .35', 'TOAST & JELLY ........... .25', 'COFFEE .................. .25', 'TEA ..................... .20', 'ORANGE JUICE ....... .35  .50'] },
+  // Zelnick's (Seventh Ave): what the board says is what there is
+  'int.zelnicks_menu_sandwiches': { kind: 'letterboard', title: 'SANDWICHES ON RYE', paper: '#141412', lines: ['PASTRAMI ............... 1.65', 'CORNED BEEF ............ 1.65', 'BRISKET ................ 1.75', 'TONGUE ................. 1.85', 'SALAMI ................. 1.25', 'ROLLED BEEF ............ 1.75', 'CHOPPED LIVER .......... 1.10', 'ON CLUB BREAD ....... .10 MORE', 'EXTRA PLATE ............. .35', 'NO MAYONNAISE. DO NOT ASK'] },
+  'int.zelnicks_menu_plates': { kind: 'letterboard', title: 'PLATES AND SIDES', paper: '#141412', lines: ['CHICKEN IN THE POT ..... 2.95', 'STUFFED CABBAGE ........ 2.45', 'FRANKS AND BEANS ....... 1.60', 'MATZO BALL SOUP ......... .75', 'KNISH ................... .45', 'KASHA ................... .50', 'COLE SLAW ............... .30', 'CREAM SODA .............. .30', 'CELERY SODA ............. .30', 'TEA IN A GLASS .......... .20'] },
   'int.diner_menu_lunch': { kind: 'letterboard', title: 'LUNCH', paper: '#141412', lines: ['HAMBURGER ............... .95', 'CHEESEBURGER ........... 1.10', 'B.L.T. .................. .95', 'TUNA SALAD SANDWICH ..... .90', 'GRILLED CHEESE .......... .70', 'HOT TURKEY PLATTER ..... 2.25', 'SOUP OF THE DAY ......... .45', 'FRENCH FRIES ............ .40', 'EGG CREAM ............... .35', 'HOMEMADE PIE .45  A LA MODE .65'] },
 };

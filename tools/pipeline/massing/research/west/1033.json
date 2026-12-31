@@ -1,7 +1,147 @@
 {
  "note": "Block 1033: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/1033.json",
- "buildings": [],
+ "buildings": [
+  {
+   "building": 920149,
+   "new": true,
+   "replaces": [
+    2961,
+    2962
+   ],
+   "lot": "1033/101",
+   "name": null,
+   "address": "361-365 West 42nd Street",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -1120,
+       -1594.8
+      ],
+      [
+       -1105.2,
+       -1594.8
+      ],
+      [
+       -1105.2,
+       -1564.1
+      ],
+      [
+       -1120,
+       -1564.1
+      ],
+      [
+       -1120,
+       -1594.8
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920150,
+   "new": true,
+   "replaces": [
+    2961
+   ],
+   "lot": "1033/1",
+   "name": null,
+   "address": "582 Ninth Avenue, northeast corner of W 42nd",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -1141.8,
+       -1574
+      ],
+      [
+       -1120,
+       -1574
+      ],
+      [
+       -1120,
+       -1564.1
+      ],
+      [
+       -1141.8,
+       -1564.1
+      ],
+      [
+       -1141.8,
+       -1574
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920151,
+   "new": true,
+   "replaces": [
+    2961
+   ],
+   "lot": "1033/2",
+   "name": null,
+   "address": "584-586 Ninth Avenue",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15,
+     "ring": [
+      [
+       -1141.8,
+       -1594.8
+      ],
+      [
+       -1120,
+       -1594.8
+      ],
+      [
+       -1120,
+       -1574
+      ],
+      [
+       -1141.8,
+       -1574
+      ],
+      [
+       -1141.8,
+       -1594.8
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
  "open": [
   {
    "building": 4053,
@@ -22,14 +162,6 @@
    "building": 1204,
    "address": "349 West 42nd Street",
    "why": "open ground or car park in a 1980s photo; not proven for summer 1974: do last, or leave"
-  },
-  {
-   "address": "361-365 West 42nd Street",
-   "building": [
-    2961,
-    2962
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
   },
   {
    "address": "306-310 West 43rd Street, Martin Luther King Jr. Labor Center (union 1199)",

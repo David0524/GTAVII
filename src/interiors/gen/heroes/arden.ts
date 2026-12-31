@@ -10,6 +10,7 @@
  * cellar with a stash); ours is seamless from the street with markers for the club-cash beat.
  */
 import { lampShade } from '../../kit/seventies';
+import { bulbString } from '../lunchLife';
 import { shadeArtCards } from '../../kit/artShade';
 import { M, Pat, tint, type Mat } from '../../kit/materials';
 import { wornLane } from './pennDress';
@@ -49,10 +50,14 @@ export function genArden(c: GenCtx) {
     P.cigaretteMachine(k, { x: barX + 0.6, z: bz1 + 0.5, yaw: 0 }); // face to the door
     D.phoneBooth(k, { x: x0 + 0.55, z: bz1 + 1.1, yaw: -Math.PI / 2 }, 'Arden phone booth');
   });
-  P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.8, 0.7, 1.95, tint(M.mirror, '#3a2e26'));   // smoked, desilvered bar mirror (~0.2 of a clean one; the shader now honours the tint)
+  // the bar mirror, smoked and foxed, the whole run behind the shelves: the bottles' backs show in it
+  P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.5, 1.3, 1.08, k.low ? tint(M.mirror, '#3a2e26') : { ...tint(M.mirror, '#4a3e34'), p: 3 });
+  // lamps one can see: two small shaded ones on the back counter's ends, a string of colored bulbs along the top of the mirror
+  if (!k.low) { const SH = tint(M.chrome, '#8a6f42'); for (const z of [bz0 + 0.12, bz1 - 0.12]) { k.cyl(x0 + 0.2, 1.1, z, 0.05, 0.015, SH, 16); k.cyl(x0 + 0.2, 1.115, z, 0.011, 0.2, SH, 10); lampShade(k, x0 + 0.2, 1.3, z, 0.105, 0.13, 0.95, 1.2); }
+    bulbString(k, x0 + 0.09, bz0 + 0.3, bz1 - 0.3, 2.5, 1); }
   k.at(2.0, () => P.consoleTV(k, { x: x0 + 0.3, z: bz1 - 0.3, yaw: -Math.PI / 2 }, true));
   P.register(k, { x: barX - 0.35, z: bz1 - 0.6, yaw: -Math.PI / 2 }, 1.05);
-  k.slot('bartender_rita', x0 + 0.9, 0, (bz0 + bz1) / 2, Math.PI / 2);
+  k.slot('bartender_rita', x0 + 0.9, 0, (bz0 + bz1) / 2, Math.PI / 2); k.slot('bartender', x0 + 0.9, 0, (bz0 + bz1) / 2 + 1.7, Math.PI / 2, ['11:00', '04:00']);   // Rita's scenes; whoever has the shift
   D.wallFrames(k, { x: u.w - PARTY - 0.02, z: zl - 1.6, yaw: Math.PI / 2 }, 2.6, 1.7, 4);                       // fighters and old Broadway, faded
   D.letterBoard(k, { x: barX + 1.4, z: zl - 0.02, yaw: 0 }, 0.9, 0.6, 1.9);
   // the floor: three small tables with odd chairs (1974: a hotel bar with tables, not a lounge), a jukebox, a coat rack
@@ -80,7 +85,7 @@ export function genArden(c: GenCtx) {
   k.marker('shop', barX + 1.0, 0, (bz0 + bz1) / 2, "Rita's lobby bar", { yaw: -Math.PI / 2, shop: 'shop.arden_lobby_bar' });   // facing the bar (-x)
   k.marker('wait', barX + 0.55, 0.76, bz0 + 1.15, 'bar stool');
   for (let z = bz0 + 0.4; z < bz1 - 0.2; z += 0.75) k.slot('public_bar', barX + 0.55, 0.76 - 0.47, z, -Math.PI / 2, { pose: 'sit', seat: 0.47, tag: 'drinking' });   // on a stool: the root raised so the seated hips land on the 0.76 m seat (feet on the rail)
-  P.neonSign(k, x0 + 0.04, 2.6, (bz0 + bz1) / 2, 1.4, M.neonRed, 1);
+  P.neonSign(k, x0 + 0.04, 2.6, (bz0 + bz1) / 2, 1.4, M.neonRed, 1, 'BAR', 1, true);
   k.artSlot('sign', x0 + 0.05, 3.1, (bz0 + bz1) / 2, 1.6, 0.35, 1, 0);
   // ------------------------------------------------ the desk behind a wire window, cubbies, the porter's stool
   const dx = u.w - PARTY - 0.05, dz0 = WALL_T + 1.5;
@@ -116,7 +121,7 @@ export function genArden(c: GenCtx) {
     k.artSlot('sign', wx + 0.065, 2.72, (bz0 + bz1) / 2 - 1.4, 0.3, 0.3, 1, 0, undefined, undefined, 'int.arden.clock'); { const a = k.art[k.art.length - 1]; if (a) a.text = '11:20'; }
     const cards: [number, number, string][] = [[bz0 + 1.25, 1.95, 'NO CREDIT|NO CHECKS'], [bz0 + 1.6, 2.05, 'HAPPY HOUR|4 - 6|DRAFT 25c'], [(bz0 + bz1) / 2 + 0.5, 1.98, 'NO MINORS|PROOF OF AGE'], [bz1 - 0.6, 1.92, 'IF YOU DRINK|DON\'T DRIVE|- RITA']];
     void cards;   // v3: the house cards moved to the shelf edge below
-    k.artSlot('poster', wx + 0.065, 2.0, (bz0 + bz1) / 2 - 0.6, 0.28, 0.4, 1, 0, undefined, undefined, 'int.arden.poster_faded'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'CORN CRUNCHIES|Fresh at the bar|sun'; }
+    k.artSlot('poster', wx + 0.065, 2.0, (bz0 + bz1) / 2 - 0.6, 0.28, 0.4, 1, 0, undefined, undefined, 'int.arden.poster_faded'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'CORN RUBBLE|Fresh at the bar|sun'; }
   }
   { // the desk (ref LoC Margolies 1972): a gooseneck lamp throwing a hot pool on the counter, mail and keys in the cubbies,
     // a bell, the register open, a house-rule card taped to the wire
@@ -210,6 +215,8 @@ export function genArden(c: GenCtx) {
   for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, P.TUNGSTEN, 4.4, 'shade'); }
   k.light(x0 + 0.5, 1.5, (bz0 + bz1) / 2, P.TUNGSTEN, 1.5, 'neon');   // the bar back's warm spill (bottles, the mirror)
   for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, P.TUNGSTEN, 2.9, 'shade'); }
+  // what spills from under those shades onto whoever tends the bar: from the front, a little to one side (Rita's face was black against the lit bottles, M13)
+  for (const z of [(bz0 + bz1) / 2 + 0.55, (bz0 + bz1) / 2 + 2.2]) k.light(barX + 0.45, 2.0, z, P.TUNGSTEN, 1.5, 'bulb', undefined, undefined, true);
   // photoreal pass (ref NARA 547376): two bare fluorescent tubes on the ceiling over the back bar, greenish, the bottles and
   // the bartender's side lit flat and hard; stable lights (no shared-stream rolls, so the M6/M8 dressing stays put)
   for (const z of [bz0 + 1.3, bz1 - 1.3]) {
@@ -249,7 +256,7 @@ export function genArden(c: GenCtx) {
   k.use(svc);
   // its foot stood 10 cm of play from the door's wall and its rail 8 cm from the trunk room's opening, for a player 0.64 m wide (M23 o2)
   const stW = 0.85, foot = 1.5, flightL = Math.min(sz1 - sz0 - foot - 0.2, 3.4), rise = Math.min(H - 0.3, flightL * 0.68);
-  k.stair(sx1 - stW / 2 - 0.05, sz0 + foot, 0, 1, stW, 0, rise, M.concrete, { run: 0.26, rail: 'left', railMat: M.steel });
+  k.stair(sx1 - 0.05 /* the flight's right-hand edge: it stood half beside its landing */, sz0 + foot, 0, 1, stW, 0, rise, M.concrete, { run: 0.26, rail: 'left', railMat: M.steel });
   k.box(sx1 - stW - 0.05, rise - 0.15, sz0 + foot + flightL, sx1 - 0.05, rise, sz1, M.concrete, { collide: true });
   k.door(`${u.id}:back_stairs_up`, sx1 - stW - 0.05, rise, sz1 - 0.05, stW, 2.05, 0, 1, { locked: true, cellA: svc, cellB: -1, mat: tint(M.steel, '#5a5a52'), key: 'key.arden.back' });
   k.marker('hide', sx0 + 0.4, 0, sz1 - 0.5, 'under the back stairs');
@@ -265,19 +272,20 @@ export function genArden(c: GenCtx) {
   const bcx = (bx0 + bx1) / 2 + 0.25, bL = Math.min(2.4, rz1 - rz0 - 1.6), bcz = (rz0 + rz1) / 2 + 0.2;
   D.boiler(k, { x: bcx, z: bcz, yaw: -Math.PI / 2 }, bL, 0.62, 0);
   D.coalBunker(k, { x: bx1 - 0.15, z: rz1 - 1.25, yaw: Math.PI }, 1.0, 1.1);
+  // (the bench stands past the door: until 30 Dec it stood across the doorway)
   k.at(0, () => {
-    G.bb(k, { x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, -0.7, 0.85, -0.3, 0.7, 0.9, 0.3, M.woodDark, 0.01, { collide: 'cover' });
-    G.bb(k, { x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, -0.65, 0.3, -0.28, 0.65, 0.33, 0.28, M.woodDark, 0.006);      // the shelf below
-    for (const [lx, lz] of [[-0.66, -0.26], [0.66, -0.26], [-0.66, 0.26], [0.66, 0.26]]) { const [wx, wz] = P.toWorld({ x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, lx, lz); k.box(wx - 0.03, 0, wz - 0.03, wx + 0.03, 0.85, wz + 0.03, M.woodDark, { occlude: false }); }   // the bench's legs (it stood on nothing)
-    P.chair(k, { x: bx0 + 1.1, z: rz0 + 1.2, yaw: Math.PI / 2 });   // at the bench (it had its back to it)
-    D.paperStacks(k, bx0 + 0.45, 0.9, rz0 + 0.8, 2);
+    G.bb(k, { x: bx0 + 0.45, z: rz0 + 2.55, yaw: Math.PI / 2 }, -0.7, 0.85, -0.3, 0.7, 0.9, 0.3, M.woodDark, 0.01, { collide: 'cover' });
+    G.bb(k, { x: bx0 + 0.45, z: rz0 + 2.55, yaw: Math.PI / 2 }, -0.65, 0.3, -0.28, 0.65, 0.33, 0.28, M.woodDark, 0.006);      // the shelf below
+    for (const [lx, lz] of [[-0.66, -0.26], [0.66, -0.26], [-0.66, 0.26], [0.66, 0.26]]) { const [wx, wz] = P.toWorld({ x: bx0 + 0.45, z: rz0 + 2.55, yaw: Math.PI / 2 }, lx, lz); k.box(wx - 0.03, 0, wz - 0.03, wx + 0.03, 0.85, wz + 0.03, M.woodDark, { occlude: false }); }   // the bench's legs (it stood on nothing)
+    P.chair(k, { x: bx0 + 0.45, z: rz0 + 1.5, yaw: Math.PI });   // at the bench's end
+    D.paperStacks(k, bx0 + 0.45, 0.9, rz0 + 2.9, 2);
   });
-  k.box(bx0 + 0.3, 0.33, rz0 + 1.3, bx0 + 0.6, 0.48, rz0 + 1.65, tint(M.steel, '#3a4a3a'), { occlude: false });               // the cash box
-  FS.fsIOUs(k, bx0 + 0.45, 0.48, rz0 + 1.45);   // foreshadow: the rubber-banded IOUs in the cash box
-  k.marker('stash', bx0 + 0.45, 0.4, rz0 + 1.45, 'club cash box under the bench (Marcus keeps it here)');
-  k.slot('marcus', bx0 + 1.1, 0, rz0 + 1.2, -Math.PI / 2, { pose: 'sit', seat: 0.46 });
+  k.box(bx0 + 0.3, 0.33, rz0 + 1.95, bx0 + 0.6, 0.48, rz0 + 2.3, tint(M.steel, '#3a4a3a'), { occlude: false });               // the cash box
+  FS.fsIOUs(k, bx0 + 0.45, 0.48, rz0 + 2.1);   // foreshadow: the rubber-banded IOUs in the cash box
+  k.marker('stash', bx0 + 0.45, 0.4, rz0 + 2.1, 'club cash box under the bench (Marcus keeps it here)');
+  k.slot('marcus', bx0 + 0.45, 0, rz0 + 1.5, 0, { pose: 'sit', seat: 0.46 });
   k.marker('hide', bx1 - 0.6, 0, rz1 - 1.9, 'behind the coal bunker');
-  D.workLight(k, bx0 + 0.6, rz0 + 1.0, H, 1.6, 2.0);
+  D.workLight(k, bx0 + 0.6, rz0 + 2.2, H, 1.6, 2.0);
   P.bareBulb(k, bcx + 0.4, bcz - bL / 2 - 0.3, H, 0.7); // a dim caged bulb over the gauge end: the boiler reads, the bench corner stays in shadow
   D.litter(k, bx0 + 0.2, rz0 + 0.2, bx1 - 0.2, rz1 - 0.2, 0, 14);
   k.use(lobby);

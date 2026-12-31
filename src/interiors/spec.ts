@@ -55,14 +55,15 @@ export interface CellOut {
    *  data is RGBA float, x fastest then y then z: lamp RGB (bounce fill included) + window light in A, linear, the
    *  same channels as MeshArrays.light. Spacing 0.25 m, doubled until a cell has at most 65,536 probes; 1.5 m on Low (people only). */
   irradiance?: { origin: [number, number, number]; cell: number; dims: [number, number, number]; data: Float32Array;
-    /** traced rooms: where the light comes from at each probe, eight values a probe, -127..127: toward the lamps (3) and toward the windows (3), length = the share that has a direction; then for lamps and windows how much more of the soft light falls from above than rises from below (runtime/peopleLight.ts) */ dirs?: Int8Array };
+    /** from a light file (roomLight.ts), not the quick bake */ traced?: boolean;
+    /** where the light comes from at each probe, eight values a probe, -127..127: toward the lamps (3) and toward the windows (3), length = the share that has a direction; then for lamps and windows how much more of the soft light falls from above than rises from below (runtime/peopleLight.ts) */ dirs?: Int8Array };
   /** window sun patches (kit/sun.ts): floor decals drawn with the multiplicative sun material */
   sun?: MeshArrays;
   /** story-state decor (content/foreshadow.json): drawn only while the parent cell `of` is visible and `when` holds */
   variant?: { id: string; of: number; when: VariantWhen };
 }
 /** quest: show 'before' (quest unmet) or 'after' (quest done); all/none: flags (content/flags.json). All given parts must hold. */
-export interface VariantWhen { /** distance level: 'near' while the player is inside the unit or about to enter it, 'far' otherwise (Interiors.tickInterior) */ lod?: 'near' | 'far'; quest?: string; show?: 'before' | 'after'; all?: string[]; none?: string[]; /** game dates, inclusive ('1974-08-01'): content dateVariants */ from?: string; until?: string }
+export interface VariantWhen { /** by the shop's own hours: true only while it is shut, false only while it is open */ shut?: boolean; /** distance level: 'near' while the player is inside the unit or about to enter it, 'far' otherwise (Interiors.tickInterior) */ lod?: 'near' | 'far'; quest?: string; show?: 'before' | 'after'; all?: string[]; none?: string[]; /** game dates, inclusive ('1974-08-01'): content dateVariants */ from?: string; until?: string }
 /** A rectangular opening between two cells (or a cell and the street, b = -1). Local coords. */
 export interface PortalOut {
   a: number; b: number;
@@ -102,11 +103,14 @@ export interface SlotOut { id: string; role: string; x: number; y: number; z: nu
   booth?: boolean;
   /** sit: the seat top above the root (the root, x/y/z, is the FLOOR at the seat: the characters' seated clips put the hips
    *  0.4-0.7 m above it, 6-14 cm back toward a seat back 0.25 m behind; lie: the root is the mattress top) */
-  seat?: number }
+  seat?: number;
+  /** sit, measured on the finished room (kit/seats.ts), all in the interior's own frame: the seat's real top, the floor under it, and the
+   *  top of the counter, bar or table before the sitter (none within reach: absent). The hips go on `top`, whatever y and seat say */
+  sitting?: { top: number; floor: number; table?: number } }
 export type SlotOpts = Omit<SlotOut, 'id' | 'role' | 'x' | 'y' | 'z' | 'yaw'>;
 /** Gameplay/economy/time hooks. register/safe = robbery; burglary = apartment/office loot; stash = hidden storage;
  *  bed/wait = sleep or pass time; tv = playback surface; service = barber/tailor service point; deposit_box = bank. */
-export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop' | 'collectible' | 'camera';
+export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop' | 'collectible' | 'camera' | /** a place food is served at (foodSpots.ts) */ 'food';
 /** A ground cut-out over a below-grade opening: the street/sidewalk mesh and collider are removed inside poly. kind
  *  subway_stair: the engine adds the kiosk railings and globe lamps around it, leaving `open` (the walk-in end) clear. */
 export interface ShaftOut { cell: number; from: [number, number, number]; normal: [number, number, number]; dir: [number, number, number]; length: number; box: [number, number]; color: [number, number, number]; density: number; sunGated: boolean }
@@ -160,6 +164,10 @@ export interface TraversalMark {
   kind: TraversalKind;
   a: [number, number, number]; b: [number, number, number];
   n?: [number, number]; w?: number; h?: number;
+  /** ladder, drop_ladder (movement's LadderSpec, characters/anim/Ladder.ts): a is the middle of the ladder at its foot, b where one stands after getting
+   *  off, n points from the ladder to the climber. Metres: the first rung over a (0.3), between rungs (0.3), rungs or rails above the place one gets
+   *  off (0), the floor behind a parapet when b.y is its top, the pavement under a hanging ladder. Keep 0.6 m clear on the climber's side */
+  first?: number; rung?: number; over?: number; land?: number; ground?: number;
   /** 1 locked, 2 noisy (police notice), 4 one-way down */
   flags?: number;
   /** narrative marker id for scripted beats (e.g. 'tv.corwin_shaft_ladder'); generic marks leave it out */
@@ -186,6 +194,8 @@ export interface BuiltInterior {
   colliders: ColliderOut[];
   doors: DoorOut[];
   slots: SlotOut[];
+  /** a lunch counter's stools, taken or not: x, z, yaw toward the counter, seat height (gameplay: sitting down to eat) */
+  stools?: [number, number, number, number][];
   markers: MarkerOut[];
   lights: LightOut[];
   movers: MoverOut[];

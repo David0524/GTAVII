@@ -1,6 +1,6 @@
 /**
  * The southwest corner of 42nd Street and Seventh Avenue (docs/research/buildings/1013.json, west branch, lots 34, 35 and 37; outlines of 1974 in
- * src/shared/chunkFormat.ts, RESHAPED). In the color photograph of 1973 nothing of the corner's own wall shows: signs stacked from the shops to 15 m, one
+ * tools/pipeline/massing (engine's third batch of houses)). In the color photograph of 1973 nothing of the corner's own wall shows: signs stacked from the shops to 15 m, one
  * red neon band over the sidewalk. West of it a nearly black house of three storeys with two long white sign bands. South of the corner a slim hotel of
  * eleven storeys, dark brown brick on a pale base, three round pediments on its roof edge, its name painted on the bare wall toward 42nd Street.
  */

@@ -15,7 +15,8 @@ function runClear(s: ShopShell, side: 'x0' | 'x1', depth: number, along0: number
   return side === 'x0' ? [front - s.z0, Math.max(0.4, len - cut)] : [along0, Math.max(0.4, len - cut)];
 }
 import { wallFrame } from './food';
-import { beautyHero, pawnHero, salonBasin, pledges, nearZ } from './sliceHero';
+import { beautyHero, pawnHero, salonBasin, pledges, nearZ, rng } from './sliceHero';
+import { bunch, plant } from './tradeWindows';
 import { hardwareHero, shoeHero } from './rowShops';
 import { barberHero, menswearHero } from './rowShops2';
 import { bottleRun, liquorDress, newsDress } from './shops3';
@@ -74,7 +75,7 @@ export function genPawn(c: GenCtx) {
     k.obox(wx, cy + 0.62, wz, 0.025, 0.24, 0.02, of.yaw, tint(M.woodDark, '#2a1a10')); k.obox(wx, cy + 0.9, wz, 0.04, 0.06, 0.018, of.yaw, tint(M.woodDark, '#2a1a10'));
   }
   // window display: watches, a guitar, a typewriter
-  for (const [w0, w1] of s.windows) for (let x = w0 + 0.3; x < w1 - 0.3; x += 0.6) { const hh = r.range(0.1, 0.45), m = r.pick([M.chrome, M.wood, M.black, M.paintGrey]); if (!fullShop(c.unit)) k.box(x - 0.18, 0.55, 0.5, x + 0.18, 0.55 + hh, 0.8, m); }   // slice shopfronts carry the painted window display instead (gen/windowDisplay.ts)
+  for (const [w0, w1] of s.windows) for (let x = w0 + 0.3; x < w1 - 0.3; x += 0.6) { const hh = r.range(0.1, 0.45), m = r.pick([M.chrome, M.wood, M.black, M.paintGrey]); void hh; void m; }   // (the rolls stay; gen/tradeWindows.ts dresses the bed)
   k.box(s.x0, 2.3, s.z0 + 0.05, s.x1, 2.35, s.z0 + 0.1, M.steel, { occlude: false }); // security gate rail
   backRoom(c, s, 'office');
   if (fullShop(c.unit)) pawnHero(c, s, side);   // the slice's hero pawnshop: a dense second pass (sliceHero.ts)
@@ -120,15 +121,15 @@ export function genLaundromat(c: GenCtx) {
   for (let z = s.z0 + 1.6; z < s.z1 - 0.8; z += 0.72) P.washer(k, { x: s.x0 + 0.45, z, yaw: -Math.PI / 2 });
   for (let z = s.z0 + 1.6; z < s.z1 - 0.8; z += 0.72) P.washer(k, { x: s.x1 - 0.45, z, yaw: Math.PI / 2 }, true);
   if (W > 4) { const tx = (s.x0 + s.x1) / 2; let tl = Math.min(3, D - 4), tz = s.z0 + D / 2; if (!clearOfDoor(s, tx - 0.4, tx + 0.4, tz - tl / 2)) { const f = doorPath(s).z, back = s.z1 - 1.0; tl = Math.min(tl, back - f); tz = f + tl / 2; }   // the folding table starts behind the door's path
-    if (tl >= 0.8) P.table(k, { x: tx, z: tz, yaw: 0 }, 0.8, tl, M.formicaCream); for (let z = s.z0 + 2; z < s.z1 - 2; z += 1.1) if (r.chance(0.6)) P.chromeChair(k, { x: (s.x0 + s.x1) / 2 + 0.7, z, yaw: Math.PI / 2 }, M.vinylOrange); }
+    if (tl >= 0.8) P.table(k, { x: tx, z: tz, yaw: 0 }, 0.8, tl, M.formicaCream); for (let z = s.z0 + 2; z < s.z1 - 2; z += 1.1) if (r.chance(0.6) && W > 4.9 /* or it stands in the only way through */) P.chromeChair(k, { x: (s.x0 + s.x1) / 2 + 0.7, z, yaw: Math.PI / 2 }, M.vinylOrange); }
   // change machine, soap vending, bulletin board, laundry carts
-  k.box(s.x0 + 0.2, 0, s.z1 - 0.5, s.x0 + 0.8, 1.6, s.z1 - 0.1, M.steel, { collide: true });
+  const cm = s.backDoorX !== null && s.backDoorX < (s.x0 + s.x1) / 2 ? s.x1 - 0.8 : s.x0 + 0.2; k.box(cm, 0, s.z1 - 0.5, cm + 0.6, 1.6, s.z1 - 0.1, M.steel, { collide: true });   // the change machine, not before the back room's door
   k.box(s.x1 - 2.2, 1.2, s.z1 - 0.04, s.x1 - 1.0, 1.9, s.z1 - 0.01, tint(M.paper, '#a8834a'), { occlude: false });
   for (let q = 0; q < 6; q++) k.box(s.x1 - 2.15 + r.range(0, 1.0), 1.25 + r.range(0, 0.5), s.z1 - 0.045, s.x1 - 2.0 + r.range(0, 1.0), 1.4 + r.range(0, 0.5), s.z1 - 0.04, M.paper, { occlude: false });
   for (let q = 0; q < r.int(1, 3); q++) { const x = (s.x0 + s.x1) / 2 + r.range(-0.8, 0.8), z = s.z0 + 2 + r.range(0, D - 4); if (clearOfDoor(s, x - 0.3, x + 0.3, z - 0.25)) k.box(x - 0.3, 0.2, z - 0.25, x + 0.3, 0.75, z + 0.25, M.chrome, { collide: 'cover', occlude: false }); }
-  k.slot('attendant', s.x0 + 1.2, 0, s.z1 - 1.0, Math.PI);
+  k.slot('attendant', cm > s.x0 + 1 ? cm - 0.4 : s.x0 + 1.2, 0, s.z1 - 1.0, Math.PI);
   for (let q = 0; q < 3; q++) if (2 + q * 1.5 < s.z1 - s.z0 - 0.6) k.slot('customer', (s.x0 + s.x1) / 2, 0, s.z0 + 2 + q * 1.5, Math.PI / 2);
-  k.marker('shop', s.x0 + 0.6, 0, s.z1 - 0.9, 'change machine');
+  k.marker('shop', cm + 0.4, 0, s.z1 - 0.9, 'change machine');
   backRoom(c, s, 'storage');
 }
 
@@ -204,7 +205,6 @@ export function genClothing(c: GenCtx, kind: ShopKind) {
     P.dressForm(k, s.x0 + 0.8, s.z0 + 1.6);
     k.slot('salesman', (s.x0 + s.x1) / 2, 0, s.z1 - 1.0, Math.PI);
   }
-  for (const [w0, w1] of s.windows) for (let x = w0 + 0.4; x < w1 - 0.3; x += 0.9) P.dressForm(k, x, 0.75);
   backRoom(c, s, 'storage');
 }
 
@@ -225,11 +225,10 @@ export function genHardware(c: GenCtx) {
 export function genFlorist(c: GenCtx) {
   const { k, r } = c; const s = shopShell(c, 'florist', { floor: M.concrete }); shopLights(c, s, { kind: 'bulb' });
   frontCounter(c, s, 1.6, { top: M.woodLight });
-  const D = s.z1 - s.z0;
+  const D = s.z1 - s.z0, R = rng(c.unit.id + 'fl');
   { const q = backRun(s, 0.3, Math.min(3, s.x1 - s.x0 - 0.6)); if (q) P.cooler(k, wallFrame(s, 'z1', q[0], 0.72), q[1], { goods: 'milk' }); }
   for (let z = s.z0 + 1.2; z < s.z1 - 1.2; z += 0.45) for (const x of [s.x0 + 0.35, s.x1 - 0.35]) {
-    if (r.chance(0.25)) continue; k.cyl(x, 0, z, 0.16, 0.42, M.steel, 8, { top: false });
-    for (let q = 0; q < 5; q++) k.cyl(x + r.range(-0.1, 0.1), 0.4, z + r.range(-0.1, 0.1), 0.06, 0.25 + r.range(0, 0.3), r.pick([tint(M.paper, '#b2302a'), tint(M.paper, '#e3a92a'), tint(M.paper, '#d9d4c8'), tint(M.paper, '#ff6fa8'), tint(M.paper, '#5a7a3a')]), 6);
+    if (r.chance(0.25) || (k.low && z > s.z0 + 5)) continue; const q = r.range(0, 1); if (q < 0.78) bunch(k, x, 0, z, R, 0.4, true); else plant(k, x, 0, z, R, 2.4);
   }
   void D; backRoom(c, s, 'storage');
 }

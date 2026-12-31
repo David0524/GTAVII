@@ -48,7 +48,7 @@ export function hotelPortico(a: [number, number], b: [number, number], c: number
   };
 }
 /** a flag hanging off a pole that leans out over the walk: thirteen stripes falling in folds, the blue field at the pole's head */
-function flag(k: Kit, s: number, y: number, d: number, lod: 0 | 1 | 2) {
+export function flag(k: Kit, s: number, y: number, d: number, lod: 0 | 1 | 2) {
   const len = 4.4, up = 0.62, out = 0.785, P = (t: number): [number, number, number] => [s, y + t * len * up, d + t * len * out]; paint([0.5, 0.48, 0.42], 1); k.bar('paint', P(0), P(1), 0.055);
   const drop = 2.9, V = lod ? 3 : 6, at = (i: number, v: number): [number, number, number] => { const p = P(0.34 + (i / 13) * 0.62); return [p[0] + Math.sin(i * 0.95 + v * 2.2) * 0.13 * v + 0.12 * v, p[1] - v * drop * (1 - 0.1 * Math.sin(i * 0.5)), p[2] - v * 0.35]; };
   for (let i = 0; i < 13; i++) for (let j = 0; j < V; j++) { const v0 = j / V, v1 = (j + 1) / V, blue = i > 5 && v1 < 0.45, q = [at(i, v0), at(i + 1, v0), at(i + 1, v1), at(i, v1)], fold = 0.72 + 0.28 * Math.cos(i * 0.95 + v0 * 2.2);

@@ -1,0 +1,269 @@
+{
+ "note": "Block 773: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/773.json",
+ "buildings": [
+  {
+   "building": 920105,
+   "new": true,
+   "replaces": [
+    76
+   ],
+   "lot": "773/9",
+   "name": null,
+   "address": "267-269 West 23rd Street",
+   "built": 1910,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -814.4,
+       -76.4
+      ],
+      [
+       -814.4,
+       -74.3
+      ],
+      [
+       -814.3,
+       -46.8
+      ],
+      [
+       -825.5,
+       -46.8
+      ],
+      [
+       -825.6,
+       -76.3
+      ],
+      [
+       -815,
+       -76.4
+      ],
+      [
+       -814.4,
+       -76.4
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920106,
+   "new": true,
+   "replaces": [
+    2756
+   ],
+   "lot": "773/11",
+   "name": null,
+   "address": "265 West 23rd Street",
+   "built": 1901,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -808.1,
+       -57
+      ],
+      [
+       -808.1,
+       -53.2
+      ],
+      [
+       -808.1,
+       -46.8
+      ],
+      [
+       -814.3,
+       -46.8
+      ],
+      [
+       -814.4,
+       -74.3
+      ],
+      [
+       -814.4,
+       -76.4
+      ],
+      [
+       -808.6,
+       -76.4
+      ],
+      [
+       -808.5,
+       -57
+      ],
+      [
+       -808.1,
+       -57
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920163,
+   "new": true,
+   "replaces": [
+    1780
+   ],
+   "lot": "773/44",
+   "name": null,
+   "address": "232 Seventh Avenue (now part of 232 Seventh Avenue)",
+   "built": "before 1980s photo (year unknown)",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -638.1,
+       -79.7
+      ],
+      [
+       -618.1,
+       -79.7
+      ],
+      [
+       -618.1,
+       -73.6
+      ],
+      [
+       -638.1,
+       -73.6
+      ],
+      [
+       -638.1,
+       -79.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920164,
+   "new": true,
+   "replaces": [
+    1780
+   ],
+   "lot": "773/45",
+   "name": null,
+   "address": "234 Seventh Avenue (now part of 232 Seventh Avenue)",
+   "built": "before 1980s photo (year unknown)",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -638.1,
+       -85.9
+      ],
+      [
+       -618.1,
+       -85.9
+      ],
+      [
+       -618.1,
+       -79.7
+      ],
+      [
+       -638.1,
+       -79.7
+      ],
+      [
+       -638.1,
+       -85.9
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920165,
+   "new": true,
+   "replaces": [
+    1780
+   ],
+   "lot": "773/46",
+   "name": null,
+   "address": "236 Seventh Avenue (now part of 232 Seventh Avenue)",
+   "built": "before 1980s photo (year unknown)",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "the invented building's ground divided between the old houses in the order of their numbers; widths assumed",
+   "heightFrom": "stories in the 1980s photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -638.1,
+       -92.0
+      ],
+      [
+       -618.1,
+       -92.0
+      ],
+      [
+       -618.1,
+       -85.9
+      ],
+      [
+       -638.1,
+       -85.9
+      ],
+      [
+       -638.1,
+       -92.0
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "address": "271 West 23rd Street",
+   "building": [
+    3865
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}
