@@ -58,7 +58,7 @@
    "windows": "same",
    "words": "the same brick with white bands"
   },
-  "trait": "red brick, trees on the roof edge, bay windows on the corner floors replaced by one wide window"
+  "trait": "red brick with pale stone bands, plants on the roof edge (1980s), one wide window near the corner on the lowest floor over the shops"
  },
  "2": {
   "ids": [
@@ -1133,7 +1133,7 @@
   },
   "assumed": [],
   "verdict": "wrong building",
-  "trait": "low dark brick garage of ten windows' length with an old round gas sign (1980s)"
+  "trait": "long low dark brick garage with a round gas station sign (1980s)"
  },
  "53": {
   "ids": [
