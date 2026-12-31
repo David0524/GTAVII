@@ -24,8 +24,9 @@ Shared by PERF (measures, claude/perf-74) and 15X (builds, claude/fifteen-x-74).
 | processor time of the drawing process | +0.6% (-2.5 to +11.3) | +7.2% (-1.1 to +40.6) |
 | draws | 356 -> 245 | 733 -> 492 |
 | triangles | 1.79M -> 0.88M | 5.32M -> 3.06M |
-| **"15 times lighter", so far** | **about 1.0x** | **about 0.9x the frame, 0.74x the main thread** |
+| **"15 times lighter", so far** | **about 1.0x** | **about 0.9x the frame, 0.6 to 0.75x the main thread** |
 
+- **High once more on 12-31, now with a check that the interiors are there** (a start without them is lighter): frame +12.6% (+9.1 to +24.8), day +8%, night +24%; main thread 21.1 -> 31.7 ms, **+58%** (+53 to +66). The frame is confirmed; the main thread lies between 1.35 and 1.6 times the start. A compile check ran for some seconds beside the second run.
 - **One place makes High's picture heavier:** near (17, -52), W 23rd looking over Madison Square. There the frame grew by 58% by day (1,853 -> 2,936 ms) and 71% at night (1,903 -> 3,248 ms); the other three places by day are level or lighter. Low shows it too: +30% at night there.
 - **The main thread on High is heavier at all four places,** with a third fewer draws: the cost per draw and the work beside the draws grew.
 - **Limits:** milliseconds are this machine's, use ratios. Fewer cars stood near today (23 against 40 on High), which flatters today. 16% of the machine was still busy while both High pages were frozen (background workers), 4% on Low. No statement about a real graphics card.

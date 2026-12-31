@@ -5,7 +5,7 @@ Integration c96fa64fc, 12-31. Four standing places (W 23rd, over Madison Square,
 **How to read it.** No graphics card in this container. Picture: WebGL2 drawn in software, 960x540. Main thread: WebGPU, graphics work dropped, 480x270. Use the shares, not the milliseconds. **Every share under "picture" depends on a real card** and may look different there; the main thread's do much less.
 
 ## The answer first
-- **The goal is start / 15.** High is heavier than at the start (frame 1.13x, main thread 1.35x, `FIFTEEN_X.md`), so from today it takes about **17 times** on the picture and **20 times** on the main thread.
+- **The goal is start / 15.** High is heavier than at the start (frame 1.13x, main thread 1.35 to 1.6x in two runs, `FIFTEEN_X.md`), so from today it takes about **17 times** on the picture and **20 to 24 times** on the main thread.
 - **Everything we know how to do, all of it working, gives about 4 to 5 times on each of the two (E).** The rest of the way to 15 has no known method that keeps the quality.
 - **The two largest steps are not "make cars cheaper" or "make houses cheaper".** They are: light only what is seen, and light fewer pixels per frame.
 
@@ -92,7 +92,7 @@ Main thread 45.0 / 43.3 ms, 1.9 times High, with twice the draws (991 / 1,054) a
 
 ## Limits of the numbers
 - Standing still, dry, no driving, no interiors, one build.
-- Main thread on WebGPU at 480x270; the 1.35x against the start is from WebGL2.
+- Main thread on WebGPU at 480x270; the 1.35 to 1.6x against the start is from WebGL2; the goals in the table use 1.35.
 - The parts' shares come from leaving one part out at a time. For the picture they were taken with the finished depth kept, so that nothing behind a missing part gets lit instead.
 - "Known" means that a way is known, not that it is built.
 
