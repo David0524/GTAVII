@@ -151,18 +151,18 @@ export const SHOP_KIND_ID: Record<string, number> = {
   bar: 1, barber: 2, beauty: 3, bodega: 4, clothing: 5, coffee_shop: 6, deli: 7, diner: 8, florist: 9, laundromat: 10, liquor: 11,
   newsstand: 12, office_lobby: 13, pawn: 14, pool_hall: 15, shoe_repair: 16, tailor: 17, 'interior.mad_telegraph': 18,
   'interior.mad_toy_center': 19, 'interior.mad_prow_cigar': 20, hardware: 21, jewelry: 22, drugstore: 23,
-  wholesale: 24, services: 25, 'interior.western_reunion': 25, empty: 26, closing: 27, books: 28, records: 29,   // 30 and 31 are free; above that the vertex color has no room
+  wholesale: 24, services: 25, 'interior.western_reunion': 25, empty: 26, closing: 27, books: 28, records: 29, menswear: 30,   // 31 is free; above that the vertex color has no room
 };
 // per kind: fluorescent (1) or incandescent (0); stock hue (rgb); counter depth (m); 0 = no counter (lobbies)
-const KIND_FLUO = [0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1];
+const KIND_FLUO = [0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1];
 const KIND_HUE: [number, number, number][] = [[0.6, 0.5, 0.4], [0.5, 0.3, 0.15], [0.7, 0.7, 0.72], [0.8, 0.6, 0.7], [0.85, 0.55, 0.25], [0.35, 0.4, 0.55], [0.55, 0.4, 0.3], [0.8, 0.7, 0.5], [0.7, 0.3, 0.25],
   [0.3, 0.6, 0.3], [0.85, 0.85, 0.85], [0.6, 0.45, 0.2], [0.85, 0.8, 0.65], [0.7, 0.65, 0.55], [0.75, 0.65, 0.3], [0.25, 0.4, 0.3], [0.45, 0.3, 0.2], [0.45, 0.4, 0.45], [0.55, 0.45, 0.3], [0.8, 0.3, 0.25], [0.55, 0.35, 0.2],
-  [0.5, 0.5, 0.45], [0.8, 0.7, 0.4], [0.7, 0.75, 0.8], [0.45, 0.35, 0.25], [0.45, 0.45, 0.42], [0.35, 0.33, 0.3], [0.55, 0.45, 0.35], [0.35, 0.22, 0.14], [0.5, 0.3, 0.3]];
+  [0.5, 0.5, 0.45], [0.8, 0.7, 0.4], [0.7, 0.75, 0.8], [0.45, 0.35, 0.25], [0.45, 0.45, 0.42], [0.35, 0.33, 0.3], [0.55, 0.45, 0.35], [0.35, 0.22, 0.14], [0.5, 0.3, 0.3], [0.38, 0.34, 0.3]];
 // what the walls carry (oversight: "bars on Broadway show grocery shelves"): 0 packaged goods, 1 bar (back bar and bottles on one side, paneling),
 // 2 food counter (tile, a menu board), 3 barber and beauty (mirrors), 4 clothes on rails, 5 bottles, 6 magazines, 7 washers, 8 a hall for pool, 9 shoes,
 // 10 bare plaster (an office, an emptied shop)
-const KIND_WALL = [0, 1, 3, 3, 0, 4, 2, 0, 2, 2, 7, 5, 6, 2, 0, 8, 9, 4, 2, 0, 6, 0, 0, 0, 0, 10, 10, 0, 0, 6];
-const KIND_COUNTER = [2.4, 2.8, 0, 0, 2.2, 3.2, 2.0, 2.4, 2.6, 2.2, 0, 2.4, 1.4, 0, 2.6, 0, 2.0, 2.8, 6.2, 0, 2.4, 2.6, 2.4, 3.0, 3.0, 2.2, 0, 2.6, 2.8, 3.0];
+const KIND_WALL = [0, 1, 3, 3, 0, 4, 2, 0, 2, 2, 7, 5, 6, 2, 0, 8, 9, 4, 2, 0, 6, 0, 0, 0, 0, 10, 10, 0, 0, 6, 4];
+const KIND_COUNTER = [2.4, 2.8, 0, 0, 2.2, 3.2, 2.0, 2.4, 2.6, 2.2, 0, 2.4, 1.4, 0, 2.6, 0, 2.0, 2.8, 6.2, 0, 2.4, 2.6, 2.4, 3.0, 3.0, 2.2, 0, 2.6, 2.8, 3.0, 2.8];
 
 /**
  * A street-level shop seen through its glass (exteriors' shop bays with no live interior; oversight 17 Dec: "flat

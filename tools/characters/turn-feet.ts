@@ -21,7 +21,7 @@ import { JOINT_INDEX as JI } from '../../src/characters/rig.ts';
 THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
 await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 const args = process.argv.slice(2), hero = args.includes('--hero') ? args[args.indexOf('--hero') + 1] : 'char.teddy_arce';
 const DT = 1 / 60;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));

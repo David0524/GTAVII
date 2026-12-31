@@ -72,4 +72,5 @@ export const SIGN_KINDS: Record<string, number> = {
  'sb4610_g_3_0_n:1:10': 6,
  'row225_n:0:3': 1,
  'sb5177_g_11_0_n:0:4': 6,
+ 'fa2154_0:0:1': 7,
 };

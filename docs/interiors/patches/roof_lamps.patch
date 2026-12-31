@@ -1,5 +1,5 @@
 diff --git a/src/main.ts b/src/main.ts
-index 866c582628..79d0f45fe6 100644
+index 610d8376a3..11e644c0e0 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -1,4 +1,5 @@
@@ -8,13 +8,13 @@ index 866c582628..79d0f45fe6 100644
  import { lotCars } from './world/exteriors/garment/lotCars';
  import { personLight } from './interiors/runtime/peopleLight';
  let roomPeople: RoomPeople | null = null;
-@@ -322,7 +323,7 @@ async function main() {
+@@ -327,7 +328,7 @@ async function main() {
    // (lampSpots' exclusion) are unchanged; Parks or vegetation's ParkDressing draws the fixtures themselves
    let parkSpots: { x: number; z: number; r: number }[] = []; // trees, benches and park lamps
    const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][]; trees?: number[][]; benches?: number[][] }) => { parkSpots = [...(d.trees ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.benches ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.lamps ?? []).map(([x, z]) => ({ x, z, r: 0.3 }))]; return d; }).then((d) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
 -  const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps];
 +  const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps, ...ROOF_LAMPS.map((l) => ({ ...l, ax: 0, az: 0, kind: 2 as const, jitter: 0.2 }))];
-   setLampGrid(buildLampGrid(outdoorLamps)); if (gi) gi.lamps = outdoorLamps; if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null && crownLight(x, y, z, d) > 0.4; if (contact && (quality.name === 'high' || quality.name === 'ultra')) contact.sunAt = /* Low has no sun shadows, Medium's are too coarse for a person */ (x, y, z) => { const d = atmosphere.sunDir; return atmosphere.state.sunElevation > 1 && atmosphere.overcast < 0.5 && physics.ray(x, y, z, d.x, d.y, d.z, 250) === null; };
+   setLampGrid(buildLampGrid(outdoorLamps)); if (gi) { gi.lamps = outdoorLamps; poleMaterial().customProgramCacheKey = () => 'under-lamps'; } if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null && crownLight(x, y, z, d) > 0.4; if (contact && (quality.name === 'high' || quality.name === 'ultra')) contact.sunAt = /* Low has no sun shadows, Medium's are too coarse for a person */ (x, y, z) => { const d = atmosphere.sunDir; return atmosphere.state.sunElevation > 1 && atmosphere.overcast < 0.5 && physics.ray(x, y, z, d.x, d.y, d.z, 250) === null; };
    // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
    const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
 diff --git a/src/world/lampField.ts b/src/world/lampField.ts

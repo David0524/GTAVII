@@ -29,6 +29,8 @@ interface Rect { o: V; u: V; w: number; d: number }
 const at = (q: Rect, s: number, t: number): V => [q.o[0] + q.u[0] * s - q.u[1] * t, q.o[1] + q.u[1] * s + q.u[0] * t], holds = (q: Rect, p: V) => { const dx = p[0] - q.o[0], dz = p[1] - q.o[1], s = dx * q.u[0] + dz * q.u[1], t = -dx * q.u[1] + dz * q.u[0]; return s > 0.05 && s < q.w - 0.05 && t > 0.05 && t < q.d - 0.05; };
 /** how deep a room `w` wide can go behind o before it leaves its building or meets another room */
 function deep(q: Rect, r: V[], others: Rect[], cap: number) { let d = 0; for (let t = 0.4; t <= cap + 0.01; t += 0.4) { for (let s = 0.15; ; s += 0.5) { const e = Math.min(s, q.w - 0.15), p = at(q, e, t); if (!within(r, p[0], p[1]) || others.some((o) => holds(o, p))) return d; if (e === q.w - 0.15) break; } d = t; } return Math.min(cap, d); }
+/** corner houses where the first front's rooms would fill the lot: so deep and no deeper, the shops round the corner have theirs (reopened on oversight's word, 31 Dec) */
+const CAP: Record<string, number> = { fa2154_2: 9.5, tl4044_1: 7 };
 const DEEP: Record<string, number> = { diner: 18, bar: 18, laundromat: 18, office_lobby: 18, tenement: 16, loft: 14 }, ANY = ['newsstand', 'deli', 'tailor', 'barber', 'bodega', 'liquor', 'coffee_shop', 'shoe_repair', 'hardware', 'laundromat'];
 /** doors where the shop on the sign does not fit behind them (building:meters along the face) */
 const ODD = new Set(['2006:9', '2005:4', '1438:15']);
@@ -39,7 +41,7 @@ const STREETS = JSON.parse(fs.readFileSync(path.join(DATA, 'streets.json'), 'utf
 /** how far the middle of a named street is (running along `t`, if given) */
 const toStreet = (n: string, x: number, z: number, t?: V) => { let d = Infinity; for (const p of named.get(n) ?? []) for (let k = 2; k < p.length; k += 2) { const ex = p[k] - p[k - 2], ez = p[k + 1] - p[k - 1], l = Math.hypot(ex, ez) || 1; if (t && Math.abs((ex * t[1] - ez * t[0]) / l) > 0.2) continue; const q = Math.max(0, Math.min(1, ((x - p[k - 2]) * ex + (z - p[k - 1]) * ez) / (l * l))); d = Math.min(d, Math.hypot(p[k - 2] + ex * q - x, p[k - 1] + ez * q - z)); } return d; };
 /** trades of the painted windows that have no room of their own: the nearest one */
-const ROOM_FOR: Record<string, string> = { wholesale: 'garment_showroom', drugstore: 'newsstand', jewelry: 'pawn', services: 'tailor', empty: '', closing: 'clothing', books: 'newsstand', records: 'newsstand' };
+const ROOM_FOR: Record<string, string> = { menswear: 'clothing', wholesale: 'garment_showroom', drugstore: 'newsstand', jewelry: 'pawn', services: 'tailor', empty: '', closing: 'clothing', books: 'newsstand', records: 'newsstand' };
 /** a house with several fronts (a corner, a tower's records): its old units, the rooms its earlier fronts have, their number */
 let stay = 0;
 const done = new Map<number, { old: U[]; n: number; hall: boolean; taken: Rect[]; faces: [V, V][] }>();
@@ -83,7 +85,7 @@ for (const list of process.argv.slice(2)) for (const f of ((q: { fronts: Front[]
       if (d.kind === 'office_lobby' && a.s1 - a.s0 < 3.95) d.kind = a.s1 - a.s0 < 2.9 ? 'tenement' : 'loft'; }
     for (const { k, from, to, s0, s1, moved } of spans) { const d = door[k]; d.w = Math.min(d.w, 1.8); if (d.s - s0 < d.w / 2 + 0.2 || s1 - d.s < d.w / 2 + 0.2) { tight++; continue; } const q: Rect = { o: [face.a[0] + tx * s1, face.a[1] + tz * s1], u: [-tx, -tz], w: s1 - s0, d: 0 };
       const dx = face.a[0] + tx * d.s, dz = face.a[1] + tz * d.s, y = r2(heightAt(dx - tz * 1.0, dz + tx * 1.0) + 0.15), id = `b${f.building}s${++n}`, avenue = /avenue|broadway/i.test(I.streets[st]) ? 1 : 0, core2 = isCoreKind(d.kind);
-      add.push({ q, cap: DEEP[d.kind] ?? 15, core: core2, u: [kindIx(d.kind), r2(q.o[0]), r2(q.o[1]), r2(Math.atan2(-tz, -tx), 10000), r2(q.w), 0, r2(s1 - d.s), d.w, 0, y, st, 4 | avenue | (core2 && core ? (core[11] as number) & 8 : 0), (f.building * 7919 + n * 104729 + Math.round(d.s * 100) * 31) >>> 0, '', 0, 1, id] });
+      add.push({ q, cap: Math.min(DEEP[d.kind] ?? 15, CAP[f.id] ?? 99), core: core2, u: [kindIx(d.kind), r2(q.o[0]), r2(q.o[1]), r2(Math.atan2(-tz, -tx), 10000), r2(q.w), 0, r2(s1 - d.s), d.w, 0, y, st, 4 | avenue | (core2 && core ? (core[11] as number) & 8 : 0), (f.building * 7919 + n * 104729 + Math.round(d.s * 100) * 31) >>> 0, '', 0, 1, id] });
       h.units.push({ id, face: fi, from, to, kind: d.kind, door: d.i, doorW: d.w, doorS: d.s, ...(moved ? { span: [r2(s0), r2(s1)] as [number, number] } : {}) }); }
   }
   if (!add.length) { none++; void plain; continue; }

@@ -18,7 +18,7 @@ export interface GameplayHit { target: string; region: Region; dir?: readonly nu
 export function applyHit(c: Character, e: GameplayHit) {
   const from = e.dir && e.dir.length >= 3 ? new THREE.Vector3(e.dir[0], e.dir[1], e.dir[2]) : e.dir && e.dir.length === 2 ? new THREE.Vector3(e.dir[0], 0, e.dir[1]) : undefined;
   if (e.blocked) { c.blockImpact(); return; }
-  c.hit(e.region, { from, heavy: !!e.heavy });
+  c.hit(e.region, { from, heavy: !!e.heavy, ...(e.melee ? { blow: e.melee } : {}) });
 }
 
 /** gameplay `coverState()`: height, the edge the player is at (its open side), peeking, blind-firing */
