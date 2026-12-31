@@ -157,8 +157,10 @@ export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[],
     const myWindows = windows.filter((w) => w.a === lc);
     if (c.outdoor && o.meshes === false) continue;
     if (c.outdoor) {
-      // roof dressing: lit by the sky, not by lamps (window-light channel = 1, scaled at runtime by daylight/street light)
-      for (const mesh of [c.opaque, c.glass]) if (mesh) for (let v = 0; v < mesh.light.length / 4; v++) { const ny = mesh.normal[3 * v + 1]; mesh.light[4 * v + 3] = 0.55 + 0.45 * Math.max(0, ny); }
+      // roof dressing: lit by the sky (window-light channel = 1, scaled at runtime by daylight/street light) and by the bulbs that stand out there with it
+      const own = sources.filter((q) => !q.via), near = own.length ? sampler(c, own, [], null, 0, hemi, null) : null, at = new Float64Array(5);
+      for (const mesh of [c.opaque, c.glass]) if (mesh) for (let v = 0; v < mesh.light.length / 4; v++) { const N = mesh.normal, P = mesh.position, ny = N[3 * v + 1]; mesh.light[4 * v + 3] = 0.55 + 0.45 * Math.max(0, ny);
+        if (near) { near(P[3 * v], P[3 * v + 1], P[3 * v + 2], N[3 * v], ny, N[3 * v + 2], at, 1); for (let q = 0; q < 3; q++) mesh.light[4 * v + q] = at[q]; } }
       continue;
     }
     const smp = sampler(c, sources, myWindows, occ, aoRays, hemi, con);
