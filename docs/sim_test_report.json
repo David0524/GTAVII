@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-30T21:19:33.025Z",
+  "generated": "2026-12-30T22:14:14.046Z",
   "note": "Headless Node timings, CPU only (container, no GPU); single thread.",
   "seed": 7,
   "high": {
@@ -12,9 +12,9 @@
       "peds": 400
     },
     "stepMs": {
-      "avg": 2.417,
-      "p95": 8.125,
-      "max": 221.132
+      "avg": 1.836,
+      "p95": 5.409,
+      "max": 193.294
     },
     "failures": {
       "vehOffRoad": 0,
@@ -300,9 +300,9 @@
       "peds": 80
     },
     "stepMs": {
-      "avg": 0.7,
-      "p95": 2.075,
-      "max": 78.787
+      "avg": 0.647,
+      "p95": 1.43,
+      "max": 90.452
     },
     "failures": {
       "vehOffRoad": 0,
@@ -765,7 +765,7 @@
     "followGap": 2.5
   },
   "wrongWay": {
-    "wallSec": 52.6,
+    "wallSec": 38.8,
     "runs": [
       {
         "run": 0,
@@ -1913,15 +1913,15 @@
       },
       "cpu": {
         "quarryFoot": {
-          "msPerStep": 0.0411,
-          "worst": 5.04
+          "msPerStep": 0.0354,
+          "worst": 4.08
         },
         "quarryCar": {
-          "msPerStep": 0.0266,
-          "worst": 0.27
+          "msPerStep": 0.016,
+          "worst": 0.25
         },
         "pursuerFoot": {
-          "msPerStep": 0.0182,
+          "msPerStep": 0.0178,
           "worst": 0.12
         }
       }
@@ -2175,16 +2175,16 @@
       },
       "cpu": {
         "quarryFoot": {
-          "msPerStep": 0.0157,
-          "worst": 0.49
+          "msPerStep": 0.015,
+          "worst": 0.43
         },
         "quarryCar": {
-          "msPerStep": 0.0149,
-          "worst": 0.14
+          "msPerStep": 0.0123,
+          "worst": 0.23
         },
         "pursuerFoot": {
-          "msPerStep": 0.0071,
-          "worst": 0.1
+          "msPerStep": 0.0041,
+          "worst": 0.09
         }
       }
     }
