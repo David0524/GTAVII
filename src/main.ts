@@ -1647,6 +1647,7 @@ async function main() {
     drawnFrames: () => drawnFrames,
     /* what the build budget has put off counts too: its people were not in the picture yet, and M17's film opened on an empty office */
     pendingLinks: () => links.pending() + builds.skipped + 11 * world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length, pendingCast: () => links.castPending(),
+    cutsceneGround: (g) => { (sim as unknown as { setFilm?(g: unknown): void } | null)?.setFilm?.(g); carts?.film(g); steam.film(g); },
     cutsceneSet: (st) => {
       // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
       // end jumping > 2 m in a frame, or a new anchor), so its clearing of marks and the lens happens on the cut, out of sight

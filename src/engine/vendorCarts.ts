@@ -1,4 +1,5 @@
 import type { VendorProps, VendorView } from '../vehicles';
+import { onFilmGround, type FilmGround } from '../shared/filmGround';
 import { VENDOR_SPECS, type VendorPropId } from '../vehicles/props/vendorModels';
 
 /**
@@ -10,7 +11,7 @@ import { VENDOR_SPECS, type VendorPropId } from '../vehicles/props/vendorModels'
  */
 export interface VendorSim { readonly vendorViews: readonly VendorView[]; vendorCartMoved(id: string, x: number, z: number, yaw: number): boolean; on(type: 'cartRighted', cb: (e: { id: string }) => void): unknown }
 export interface CartGame { cartHit(id: string, o: { by: 'player' | 'car' | 'npc'; speed: number; driving?: boolean }): boolean }
-type Props = Pick<VendorProps, 'sync' | 'update' | 'on' | 'shove' | 'right' | 'dispose'>;
+type Props = Pick<VendorProps, 'sync' | 'update' | 'on' | 'shove' | 'right' | 'dispose'> & Partial<Pick<VendorProps, 'sweep'>>;
 
 /** how far carts are drawn: one is 4 to 21 draws (vehicles is asked to join them), so nearer than their own farthest shape (4 x 18, 30, 40, 55 m) */
 export const CART_REACH: Record<string, number> = { low: 50, medium: 80, high: 110, ultra: 160 };
@@ -37,6 +38,10 @@ export class VendorCarts {
     sim.on('cartRighted', (e) => props.right(e.id));
   }
 
+  private ground: FilmGround | null = null;
+  /** A film is made on this ground: no cart stands on it and nothing off one lies there, at once (the sim's own answer may be a few frames away). */
+  film(g: FilmGround | null) { this.ground = g; if (g) this.props.sweep?.((x, z) => onFilmGround(g, x, z, 0.3)); }
+
   get count() { return this.near.length; }
 
   /** Gameplay: a cart went over. By a car the bodies have done it; someone on foot needs the push. */
@@ -53,7 +58,7 @@ export class VendorCarts {
     const { near, held, gone } = this, r = this.o.reach; let made = false;
     near.length = 0; gone.clear(); for (const id of held) gone.add(id);
     for (const v of this.sim.vendorViews) {
-      if (!v.prop) continue;
+      if (!v.prop || (v.prop !== 'stand_news' && onFilmGround(this.ground, v.cartX, v.cartZ, 0.6))) continue;
       const d = Math.hypot(v.cartX - p.x, v.cartZ - p.z), has = held.has(v.id);
       if (d > (has ? r + KEEP : r)) continue;
       if (!has) { if (made || !this.o.ground(v.cartX, v.cartZ)) continue; made = true; held.add(v.id); }

@@ -317,6 +317,9 @@ export interface UiHost {
   witnesses?(): { id: string; x: number; y: number; z: number; state: 'heading' | 'calling'; to?: { kind: 'callbox' | 'payphone' | 'unit'; x: number; y?: number; z: number } }[];
   /** The set of the cutscene playing now, each frame (engine 506672a1 accepted): ambient pedestrians inside the set's
    *  radius or the camera-to-subject corridor are hidden (not despawned) so strangers don't stand in a scene; null clears. */
+  /** The street a whole film needs, from behind black before its first picture until it is over (null): carts, their sellers and lines, and street steam are
+   *  away from it, and come back when the player does not look. */
+  cutsceneGround?(g: import('./filmGround').FilmGround | null): void;
   cutsceneSet?(set: { center: { x: number; z: number }; radius: number; /** the player's first look after the film, lens to lead: kept clear from the last shot on */ landing?: [[number, number, number], [number, number, number]]; corridor: [[number, number, number], [number, number, number]];
     /** crowd 'marks' (a populated interior, oversight P1): people are hidden only within markRadius of the cast's marks
      *  (where each actor stands this frame) or in the corridor; seated, lying, booth and queue occupants only in the

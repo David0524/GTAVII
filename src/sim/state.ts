@@ -236,6 +236,8 @@ export interface SimCore {
   /** a cutscene running (Simulation.setCutscene): ambient walkers keep off its marks (also obstacles) and turn back
    *  before its lens corridor (capsules a..b, half-width half), so nobody walks through the shot */
   cut?: { marks: { x: number; z: number; r: number }[]; lens: { ax: number; az: number; bx: number; bz: number; half: number }[] } | null;
+  /** the street a whole film needs, all its shots (Simulation.setFilm): carts, sellers and their lines are away from it */
+  film?: import('../shared/filmGround').FilmGround | null;
   /** places gameplay keeps traffic business away from (active mission markers, role cars): Simulation.setKeepClear */
   keepClear?: { x: number; z: number }[];
   /** share of the usual traffic on the streets: 1, less while a car chase is on (agents.ts) */

@@ -27,6 +27,7 @@ import { kindOf } from './grammar';
 import { faceEV, faceLights, keyAngle, REACH, skinOf, strongestSource, type Face, type FaceFilm, type Source } from './faceLight';
 import { subtitleCard } from './subtitles';
 import { settings } from '../settings/Settings';
+import { filmGround } from '../shared/filmGround';
 import { esc } from '../ui/util';
 
 type CardExtra = { label?: string; sub?: string } | undefined;
@@ -123,7 +124,7 @@ export class CinematicPlayer {
     const run = ++this.run; if (this.playing) this.stop(true); // one scene at a time: the newer one takes the screen
     try { await this.start(id, opts, () => { if (run !== this.run) throw Object.assign(new Error(`cutscene ${id}: another scene took its place`), { superseded: true }); }); } catch (e) {
       if (run !== this.run) throw e; // the world belongs to the scene that took over
-      this.playing = false; this.host.cutsceneCast?.(null); this.host.cutsceneFlags?.(null); this.host.clearCutsceneProps?.();
+      this.playing = false; this.host.cutsceneGround?.(null); this.host.cutsceneCast?.(null); this.host.cutsceneFlags?.(null); this.host.clearCutsceneProps?.();
       if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
       if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; }
       if (this.cam) { this.cam.fov = this.restoreFov; this.cam.updateProjectionMatrix(); this.host.camera!.release(0); this.cam = null; }
@@ -151,6 +152,7 @@ export class CinematicPlayer {
     this.scene = scene; this.opts = opts;
     // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_box: the bakery box)
     this.flags = [`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]; this.host.cutsceneFlags?.(this.flags);
+    this.host.cutsceneGround?.(filmGround(scene, groundY));
     // the cast's own heads, hair and clothes (characters preloadCine), alongside the room below, behind black
     const castIds = [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast).filter((c) => c.startsWith('char.')))];
     this.late = new Set(castIds);
@@ -683,7 +685,7 @@ export class CinematicPlayer {
     if (this.house && this.scene?.interior) this.host.interiorScreen?.(this.scene.interior)?.setHouseLights?.(false);
     this.house = undefined;
     if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
-    this.host.cutsceneSet?.(null);
+    this.host.cutsceneSet?.(null); this.host.cutsceneGround?.(null);
     this.host.cutsceneFlags?.(null);
     this.host.cutsceneCast?.(null);
     this.host.post?.reset?.();
