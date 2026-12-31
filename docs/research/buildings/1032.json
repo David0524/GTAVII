@@ -147,14 +147,20 @@
   "gameId": 4472,
   "address": "330 West 42nd Street",
   "name": "McGraw-Hill Building",
-  "built": "1931",
+  "built": "1930-31, Raymond Hood, Godley & Fouilhoux",
   "demolished": null,
   "heightM": null,
-  "storeys": 33,
+  "storeys": "35 with the two of the crown (landmark report; company count 33)",
   "footprint": null,
-  "use": "Offices (sold in late 1974)",
+  "use": "Offices. The publisher sold it in 1970 and moved out; bought by a health insurer in September 1974",
   "front": {
-   "all": "Blue-green glazed tile in unbroken bands between bands of windows, stepping back several times on the east and west; metal strips at the foot."
+   "floors": "Every floor the same: an unbroken band of windows round the building, and between two window bands an unbroken band of glazed terra-cotta blocks, blue-green, sizes and tones slightly mixed. On W 42nd each band is seven sets of four sash windows, the sets parted by narrow painted metal strips that lie flush, so the bands read as ribbons. Sashes have level bars only, no upright ones.",
+   "color, 1931 text": "Tiles sea green, bluer at the foot and lighter toward the top. Metal strips between the windows dark green-blue, almost black. Window frames apple green. A thin vermilion line on the head of the windows and across the strips. Window shades golden with a broad blue-green stripe down the middle.",
+   "color, 1975 picture": "From Seventh on a gray day: dull dark blue-green to blue-gray, much grayer than in the old text (the 1979 report also says the color had dimmed); the windows read as pale cream patches, because nearly all shades are down.",
+   "steps": "To north and south it steps back at floors 11, 16, 32 and 34, on W 41st also at floor 7. The steps are only one bay deep, so from W 42nd straight on it looks like one flat slab; from Times Square and from Ninth it is a stepped tower with a slim middle.",
+   "east side": "Stepped outline; in the middle two wide upright strips of brick from the lower floors to the crown, with narrow single windows between them; window bands left and right of it. The black and white picture in the report shows the lowest five steps and the low houses in front.",
+   "crown": "Floors 34 and 35 end at the east and west in a stack of thick level ribs, rounded at the corners, like a small pylon. Between them, over the windows of floor 34, the publisher's name in terra-cotta letters 11 feet (3.35 m) high, white with an inset orange stripe, toward W 42nd and W 41st.",
+   "foot, W 42nd": "Seven bays: entrance in the middle one, a store of three bays at each side. Over the shops a blue metal belt with silver bands, on it the publisher's name in letters (replaced by the insurer's three letters after the sale). The entrance walls curve inward, in bands of dark blue and green enameled steel with silver and gold tubes between them."
   },
   "sides": null,
   "shops1974": [],
@@ -175,12 +181,27 @@
     "date": "1983-88",
     "shows": "Lower floors, steep",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "http://s-media.nyc.gov/agencies/lpc/lp/1050.pdf",
+    "archive": "Landmarks Preservation Commission, report LP-1050, September 11, 1979",
+    "callNumber": "LP-1050, page 20",
+    "date": "not dated, 1979 or before",
+    "shows": "Whole tower from the east, black and white, all steps, the ribbed crown and the houses in front",
+    "rights": "City of New York; photographer John Barrington Bayley; study only"
    }
   ],
-  "records": [],
+  "records": [
+   {
+    "what": "Landmark report: steps, windows, tiles, colors quoted from 1931, letters, foot",
+    "link": "http://s-media.nyc.gov/agencies/lpc/lp/1050.pdf"
+   }
+  ],
   "confidence": "A",
   "openQuestions": [
-   "Letters on the roof in 1974"
+   "The letters over the entrance in summer 1974: still the publisher's by all likelihood, the insurer bought only in September.",
+   "Floors were largely empty from about 1970 to 1974, so few lit windows at night: a guess from the sale dates.",
+   "Exact height is not in the report."
   ],
   "verdict": "not compared",
   "verdictWhy": null,
