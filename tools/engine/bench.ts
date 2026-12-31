@@ -26,6 +26,8 @@ const b = await chromium.connectOverCDP(`http://127.0.0.1:${port}`), page = b.co
 // a lost device makes the game reload itself on WebGL2, where nothing of ours runs: such a page proves nothing
 const real = async () => { const s = await page.evaluate('[window.__T74?.backend, window.__wgpu?.lost?.length ?? 0]') as [string, number]; if (s[0] !== 'webgpu' || s[1]) { console.log(`NOT on WebGPU any more: ${s}`); await b.close(); process.exit(3); } };
 if (!opt.anyway) await real();
+// the opening scene starts by itself in a long run and flies the camera away (look critic's spots.ts)
+await page.evaluate(`(() => { const T = __T74; if (T.ui && !window.__noScenes) { window.__noScenes = true; T.ui.playCutscene = async (_i, o = {}) => { o.onEnd?.(true); return true; }; } if (T.screen === 'cutscene') T.ui.cinema.stop(true); })()`);
 const frames = async (n: number) => { const k = await page.evaluate('__T74.drawnFrames') as number; await page.waitForFunction(`__T74.drawnFrames >= ${k + n}`, undefined, { polling: 50 }); };
 /** what is still missing in the picture: TIMING's rule (tools/timing/pair.ts on claude/timing-74, from PERF's frontsready.ts); all zero = complete.
  *  `light`: the baked light is in whole; without it the game's eye opens to its limit and the picture is up to three times too bright (look critic, December 30) */

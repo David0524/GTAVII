@@ -36,7 +36,7 @@ export class ShopLight {
   private data = new Uint32Array(W * H * 4); private next = new Uint32Array(W * H * 4); private t = new THREE.DataTexture(this.data, W, H, THREE.RGBAIntegerFormat, THREE.UnsignedIntType);
   private grid: N = frameUniform(new THREE.Vector4(0, 0, 0, 0)); private more: N = frameUniform(new THREE.Vector4(0, 0, 0, 0));
   private asked = ''; private showing = ''; private file: ShopFile | null = null; private fill: ShopFiller | null = null; private shown: { file: ShopFile; level: Float32Array } | null = null; private clock = 0;
-  /** 1: as bright as the list says beside the street lamps */ gain = 1;
+  /** beside the street lamps' 30 lux. 1 is what the light list says; the look critic measured it a stop too bright (December 30), and its 65 cd/m2 for a window is an estimate */ gain = 0.5;
   /** what filling the lists may take of a frame, ms; the first time, before anything is seen, eight times that */ budget = 1;
   /** false: the painted pools and the bake's direct light are back, for a comparison in one page */ enabled = true;
   readonly stats = { area: '', lights: 0, burning: 0, fills: 0, frames: 0, fillMs: 0 };

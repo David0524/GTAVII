@@ -22,9 +22,9 @@ export interface Lamp {
 /** reach of one fixture (m): the shader's window falls to zero here */
 export const LAMP_RANGE = 20;
 /** a park globe against a cobra head (a ~150 W lamp in an acorn refractor vs 400 W mercury) */
-export const INCANDESCENT_GAIN = 0.1;
+export const INCANDESCENT_GAIN = 0.18;
 /** a park globe's reach (m): a pool round the post, not a street's worth */
-export const INCANDESCENT_RANGE = 10;
+export const INCANDESCENT_RANGE = 17;
 export const LAMP_CELL = 8;
 export const LAMP_SLOTS = 4;
 /** lamp texture width (lamps per row); each lamp takes two texels */

@@ -5,10 +5,12 @@
  * A rectangle shines on its normal's side only, which also keeps it out of the house behind it.
  */
 export type V3 = readonly [number, number, number];
-export interface Rect { /** middle, half sides, unit normal (the side it shines to) */ p: V3; u: V3; v: V3; n: V3; /** cd/m2, linear color */ rgb: V3; /** when it is on */ on?: string; id?: string; /** minutes after noon when the shop turns its lights down (none: it does not), and the share that burns on */ closes?: number; after?: number }
+export interface Rect { /** middle, half sides, unit normal (the side it shines to) */ p: V3; u: V3; v: V3; n: V3; /** cd/m2, linear color */ rgb: V3; /** 0..1: how much less it gives steeply upward. A shop window is an opening: from above one sees the floor and the awning, not the lit wall */ hood?: number; /** when it is on */ on?: string; id?: string; /** minutes after noon when the shop turns its lights down (none: it does not), and the share that burns on */ closes?: number; after?: number }
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = (a: V3) => Math.sqrt(dot(a, a));
 export const luminance = (c: V3) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
+/** what is left of a hooded light toward a point `up` over its middle, `far` away: all at eye level and below, 1 - hood from 30 degrees up on */
+export const hooded = (hood: number, up: number, far: number) => { const t = Math.min(1, Math.max(0, up / Math.max(far, 1e-3) / 0.5)); return 1 - hood * t * t * (3 - 2 * t); };
 /** lux at `p` on a surface with unit normal `n` for a rectangle of 1 cd/m2 */
 export function rectLux(r: Rect, p: V3, n: V3): number {
   if (dot(sub(p, r.p), r.n) <= 1e-4) return 0; // beside or behind it
@@ -18,14 +20,14 @@ export function rectLux(r: Rect, p: V3, n: V3): number {
   for (let k = 0; k < 4; k++) { const a = all[k], b = all[(k + 1) % 4], da = dot(a, n), db = dot(b, n); if (da > 0) q.push(a); if (da > 0 !== db > 0) { const t = da / (da - db); q.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); } }
   if (q.length < 3) return 0; let sum = 0;
   for (let k = 0; k < q.length; k++) { const a = q[k], b = q[(k + 1) % q.length], c = cross(a, b), s = len(c); if (s > 1e-12) sum += (Math.atan2(s, dot(a, b)) * dot(c, n)) / s; }
-  return Math.abs(sum) / 2;
+  return (Math.abs(sum) / 2) * (r.hood ? hooded(r.hood, p[1] - r.p[1], len(sub(p, r.p))) : 1);
 }
 
 /** the same from afar, where the rectangle is as good as a point (under 1% off from eight times its half size on): only to fill the lists quickly */
 function quickLux(r: Rect, area: number, size2: number, p: V3, n: V3): number {
   const x = r.p[0] - p[0], y = r.p[1] - p[1], z = r.p[2] - p[2], d2 = x * x + y * y + z * z, a = x * n[0] + y * n[1] + z * n[2];
   if (d2 < 64 * size2 || a * a < 4 * size2) return rectLux(r, p, n); // near, or cut by the horizon
-  const b = -(x * r.n[0] + y * r.n[1] + z * r.n[2]); return a > 0 && b > 0 ? (a * b * area) / (d2 * d2) : 0;
+  const b = -(x * r.n[0] + y * r.n[1] + z * r.n[2]); return a > 0 && b > 0 ? ((a * b * area) / (d2 * d2)) * (r.hood ? hooded(r.hood, -y, Math.sqrt(d2)) : 1) : 0;
 }
 
 export const RECT_CELL = 4, RECT_SLOTS = 6;

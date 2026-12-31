@@ -10,3 +10,8 @@ test('the cells: whoever is lit finds his beam, the strongest first', () => {
   for (let i = 0; i < 4000; i++) { const x = ((i * 37) % 300) / 10 - 15, z = ((i * 91) % 1600) / 10 - 80, c = (Math.floor((z - g.oz) / 4) * BEAM_CELLS + Math.floor((x - g.ox) / 4)) * 4, listed = [0, 1, 2, 3].map((k) => d[c + k]).filter((q) => q >= 0); const e = beams.map((b) => beamLux(b, 0, 0, [x, 0, z], UP)), sum = e.reduce((a, b) => a + b, 0); all += sum; lost += sum - listed.reduce((a, q) => a + e[q], 0); }
   assert.ok(lost < 0.05 * all, `${lost} of ${all}`);
 });
+test('in a jam the front car keeps its slot: those behind shine at the next trunk', () => {
+  const beams = Array.from({ length: 24 }, (_, k) => car((k % 3) * 3.3, -Math.floor(k / 3) * 7)), cars = beams.map((b) => ({ x: b.x, z: b.z - 2.5, long: 4.9, wide: 1.9 })), a = beams.map((b) => carAhead(b, cars)), d = new Float32Array(BEAM_SIZE), g = fillBeams(beams, a, 0, 0, d); assert.equal(a.filter((q) => q.d > 0).length, 21); let all = 0, lost = 0;
+  for (let z = 1; z < 40; z += 1.3) for (let x = -4; x < 11; x += 1.1) { const c = (Math.floor((z - g.oz) / 4) * BEAM_CELLS + Math.floor((x - g.ox) / 4)) * 4, e = beams.map((b, q) => beamLux(b, a[q].d, a[q].wide, [x, 0, z], UP)); all += e.reduce((p, q) => p + q, 0); lost += e.reduce((p, q, k) => p + ([0, 1, 2, 3].some((s) => d[c + s] === k) ? 0 : q), 0); }
+  assert.ok(lost < 0.07 * all, `${lost} of ${all}`);
+});

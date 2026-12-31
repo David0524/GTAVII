@@ -38,3 +38,4 @@ test('upper floors get less: a wall across the street, against adding up every w
   const g = buildRectGrid(row), n: V3 = [0, 0, -1]; for (const h of [1.6, 6, 12, 20, 30, 45]) { const a = luminance(gridLux(g, row, [40, h, 18], n)), b = all([40, h, 18], n); if (h < 25) near(a, b, 0.15, `${h} m`); else assert.ok(Math.abs(a - b) < 0.35, `${h} m: ${a} ${b}`); /* above the upper height it falls too slowly: twice too much at 45 m, a quarter of a lux */ }
   assert.ok(luminance(gridLux(g, row, [40, 40, 18], n)) < 0.15 * luminance(gridLux(g, row, [40, 1.6, 18], n)));
 });
+test('a shop window gives the floors above far less than a sign does, and the sidewalk the same', () => { const w = { ...shop, hood: 0.75 }, at = (r: Rect, h: number) => rectLux(r, [0, h, 28], [0, 0, -1]); near(at(w, 1), at(shop, 1), 1e-6); near(at(w, 22), 0.25 * at(shop, 22), 0.02); near(rectLux(w, [0, 0, 1], UP), rectLux(shop, [0, 0, 1], UP), 1e-6); });

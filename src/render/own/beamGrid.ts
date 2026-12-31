@@ -24,6 +24,9 @@ export function beamLux(b: Beam, ahead: number, wide: number, p: readonly number
 /** the nearest car straight ahead that takes the beam: meters from the lamps to its rear, 0 none */
 export function carAhead(b: Beam, cars: readonly { x: number; z: number; long: number; wide: number }[]): { d: number; wide: number } { let d = 0, wide = 0; for (const c of cars) { const x = c.x - b.x, z = c.z - b.z, f = x * b.dx + z * b.dz - c.long / 2, r = Math.abs(-x * b.dz + z * b.dx); if (f > 0.3 && f < BEAM_REACH && r < c.wide / 2 + 0.3 && (!d || f < d)) { d = f; wide = c.wide / 2; } } return { d, wide }; }
 
+/** how much of a beam passes the car ahead toward a point f ahead, r to the right: only to rank the beams of a cell */
+const open = (a: { d: number; wide: number }, half: number, f: number, r: number) => { if (!a.d || f < a.d + 1.5) return 1; let s = 0; for (const side of [-1, 1]) s += 0.5 * smooth((a.wide / a.d) * 0.85, (a.wide / a.d) * 1.15, Math.abs((r - side * half) / f + (side * half) / a.d)); return Math.max(s, 0.01); };
+
 /** fills `out` for a camera at (x, z); gives the grid's corner. Nearest beams first in `beams`: with more than BEAM_MOST the far ones are left out */
 export function fillBeams(beams: readonly Beam[], ahead: readonly { d: number; wide: number }[], x: number, z: number, out: Float32Array): { ox: number; oz: number; used: number; crowded: number } {
   const C = BEAM_CELL, N = BEAM_CELLS, ox = (Math.floor(x / C) - N / 2) * C, oz = (Math.floor(z / C) - N / 2) * C, used = Math.min(beams.length, BEAM_MOST), power = new Float32Array(N * N * 4); let crowded = 0; out.fill(-1, 0, N * N * 4);
@@ -33,7 +36,7 @@ export function fillBeams(beams: readonly Beam[], ahead: readonly { d: number; w
     const i0 = Math.max(0, Math.floor((Math.min(...xs) - ox) / C) - 1), i1 = Math.min(N - 1, Math.floor((Math.max(...xs) - ox) / C) + 1), j0 = Math.max(0, Math.floor((Math.min(...zs) - oz) / C) - 1), j1 = Math.min(N - 1, Math.floor((Math.max(...zs) - oz) / C) + 1);
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const cx = ox + (i + 0.5) * C - b.x, cz = oz + (j + 0.5) * C - b.z, f = cx * b.dx + cz * b.dz + 2.9, r = Math.max(0, Math.abs(-cx * b.dz + cz * b.dx) - 2.9 - b.half); if (f <= 0) continue; // the cell's corner nearest to the beam's middle
-      const s = (Math.exp(-((r / f / 0.17) ** 2)) + 0.02 * Math.exp(-((r / f / 0.35) ** 2))) / Math.max(f * f, 9); if (s * LOW_BEAM_CD < 0.05 || f > BEAM_REACH + 6) continue;
+      const s = (Math.exp(-((r / f / 0.17) ** 2)) + 0.02 * Math.exp(-((r / f / 0.35) ** 2))) / Math.max(f * f, 9) * open(ahead[q], b.half, cx * b.dx + cz * b.dz, -cx * b.dz + cz * b.dx); if (s * LOW_BEAM_CD < 0.05 || f > BEAM_REACH + 6) continue;
       const c = (j * N + i) * 4; let k = 3; if (out[c + 3] >= 0) { crowded++; if (power[c + 3] >= s) continue; } while (k > 0 && (out[c + k - 1] < 0 || power[c + k - 1] < s)) { out[c + k] = out[c + k - 1]; power[c + k] = power[c + k - 1]; k--; } out[c + k] = q; power[c + k] = s;
     }
   }

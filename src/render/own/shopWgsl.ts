@@ -8,7 +8,7 @@ fn shopLit(t: texture_2d<u32>, P: vec3f, n: vec3f, grid: vec4f, more: vec4f) -> 
   let a = shopAt(t, i32(more.y) + i32(c.y * grid.z + c.x)); var E = vec3f(0.0);
   for (var k = 0; k < 6; k++) {
     let id = (a[k >> 1] >> (16u * u32(k & 1))) & 0xffffu; if (id == 0xffffu) { break; }
-    let q = i32(id) * 4; let p = bitcast<vec3f>(shopAt(t, q).xyz) - P; let u = bitcast<vec3f>(shopAt(t, q + 1).xyz); let v = bitcast<vec4f>(shopAt(t, q + 2)); let rgb = bitcast<vec3f>(shopAt(t, q + 3).xyz);
+    let q = i32(id) * 4; let p = bitcast<vec3f>(shopAt(t, q).xyz) - P; let u4 = bitcast<vec4f>(shopAt(t, q + 1)); let u = u4.xyz; let v = bitcast<vec4f>(shopAt(t, q + 2)); let rgb = bitcast<vec3f>(shopAt(t, q + 3).xyz);
     let face = cross(u, v.xyz) * v.w;
     if (dot(p, face) >= 0.0 || dot(p, n) + abs(dot(u, n)) + abs(dot(v.xyz, n)) <= 0.0) { continue; } // behind it, or it is under the surface's horizon
     var q4 = array<vec3f, 4>(p - u - v.xyz, p + u - v.xyz, p + u + v.xyz, p - u + v.xyz);
@@ -20,7 +20,8 @@ fn shopLit(t: texture_2d<u32>, P: vec3f, n: vec3f, grid: vec4f, more: vec4f) -> 
       sum += shopEdge(g, h, n);
     }
     if (cut) { sum += shopEdge(gone, back, n); }
-    E += rgb * abs(sum) * 0.5;
+    let e = clamp(-p.y / max(length(p), 1e-3) / 0.5, 0.0, 1.0);
+    E += rgb * abs(sum) * 0.5 * (1.0 - u4.w * e * e * (3.0 - 2.0 * e));
   }
   let block = a.w & 0xffffu;
   if (block != 0xffffu) { // the others: three of six directions, blended between the cell's corners, kept at two heights
