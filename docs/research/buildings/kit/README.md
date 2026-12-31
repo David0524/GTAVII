@@ -31,5 +31,5 @@ Not read by the script, for hand files: `truckDoors` (number), `platform`, `hois
 
 ## rows.json
 
-The houses nobody draws yet, in the row form of exteriors 7's `side.py` (claude/exteriors-chelsea-74), made by `tools/research/kit_rows.py` from the fields above and not from free words. `guess` names every field filled by a rule. `left` lists the houses that are not in it, with the reason:
+The houses nobody draws yet, in the row form of exteriors 7's `side.py` (claude/exteriors-chelsea-74), made by `tools/research/kit_rows.py` from the fields above and not from free words. Nothing is filled in: what is not known is left out and named in `blank`; the front tool fills it and marks it as a guess. `note` names what a row cannot draw. `left` lists the houses that are not in it, with the reason:
 garages, own shapes, houses without a described front, one number for several houses, houses that need the outline from `masses/` first.

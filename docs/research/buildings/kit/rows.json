@@ -11,9 +11,6 @@
 "wall": "dark",
 "conf": "C",
 "fire": "one",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 41.4,
 "shade": "dark",
@@ -28,7 +25,7 @@
 },
 "record": "1259/11",
 "words": "Tall narrow dark masonry front with fire escapes down its face; the neighboring wall part on the upper left is painted light; a blue sidewalk shed hides the two lowest floors. Bays cannot be counted.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -48,8 +45,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "window": "paired",
 "second": "blank",
 "height": 30.3,
@@ -67,7 +62,7 @@
 },
 "record": "1259/14",
 "words": "Gray-beige limestone club front: a banded ground floor, a plain second floor of paired windows under a carved band, above it one very tall storey with flat and round Corinthian columns, three tall windows in the middle and blank walls beside, a heavy cornice, and a set-back attic with a carved middle part.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -101,9 +96,6 @@
 5373,
 5380
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 78.6,
@@ -121,7 +113,7 @@
 },
 "record": "1259/19",
 "words": "Tan brick shaft with a regular grid of small windows over a white stone base of about four floors with small windows; plain light side wall toward the east; the top is stepped.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -146,8 +138,6 @@
 5388
 ],
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "ground": "lobby",
@@ -166,7 +156,7 @@
 },
 "record": "1259/25",
 "words": "Light masonry front with small square windows in a plain grid and a stepped zigzag roof line; base of larger windows under a thin string course, with flags and two projecting poles over the entrance.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -189,8 +179,6 @@
 5382
 ],
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -210,7 +198,7 @@
 },
 "record": "1259/29",
 "words": "Italian Renaissance palazzo: rusticated light stone ground floor with an arched central door and square windows; a very tall upper floor of tan brick with pilasters, a balcony, framed windows and round windows above them; heavy cornice and roof balustrade. Flags over the door.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -228,8 +216,6 @@
 "conf": "C",
 "fire": "one",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "arched",
 "windowSome": [
@@ -247,7 +233,7 @@
 },
 "record": "1259/48",
 "words": "Beaux-Arts stone front with tall columns running through the middle floors, a large arched window, projecting cornices and a deep top cornice; dark ground floor. A fire escape shows at the right edge.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -267,7 +253,6 @@
 "bays": 3,
 "attic": true,
 "crown": "plain",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "window": "arched",
@@ -301,8 +286,6 @@
 "wall": "white",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "ground": "shops",
 "height": 13.9,
@@ -319,7 +302,7 @@
 },
 "record": "1259/117",
 "words": "Narrow white front with rows of small windows and a flat top, next to the firehouse on its west; a yellow sign at street level. Seen only at the left edge of the neighbor's photograph.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window"
@@ -339,9 +322,6 @@
 1694,
 1764
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 46.9,
 "shade": "light",
@@ -356,7 +336,7 @@
 },
 "record": "1260/7#1",
 "words": "Tall light-colored hotel front with many small windows in regular vertical rows, seen at a slant in sun; the lower floors are in black shadow.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -375,7 +355,6 @@
 "wall": "cream",
 "conf": "C",
 "crown": "bracket",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "window": "arched",
@@ -396,7 +375,7 @@
 },
 "record": "1260/10",
 "words": "Light masonry (pale in the sun) with single windows in at least 3 vertical rows, one floor of round-arched windows with hoods over a band course, heavy bracketed cornice; lower storeys in shadow.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "ground"
@@ -414,7 +393,6 @@
 "conf": "C",
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 42,
@@ -431,7 +409,7 @@
 },
 "record": "1260/12",
 "words": "Light tan masonry front with small single windows in close rows and a dark projecting cornice; more than half is in black shadow.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -449,8 +427,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "height": 30.4,
 "color": "light gray",
 "shade": "light",
@@ -465,7 +441,7 @@
 },
 "record": "1260/16",
 "words": "Beaux-Arts front of light gray stone: three very tall window bays between big columns, carved cartouches, flags, a deep cornice, a smaller storey above and dormers in the roof; rusticated base.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "window",
@@ -482,9 +458,6 @@
 "storeys": 12,
 "wall": "pale",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -502,7 +475,7 @@
 },
 "record": "1260/28#1",
 "words": "Light masonry piers with paired windows and flat spandrels above a darker base of two to three storeys with wide glazing between thin piers.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -518,9 +491,6 @@
 "storeys": 13,
 "wall": "redbrown",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "paired",
 "windowSome": [
@@ -541,7 +511,7 @@
 },
 "record": "1260/56",
 "words": "Red-brown brick with three vertical stacks of projecting windows, over a three-storey base of light stone in horizontal stripes with paired windows and an arched entrance.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -557,9 +527,6 @@
 "storeys": 2,
 "wall": "buff",
 "conf": "C",
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -581,7 +548,7 @@
 },
 "record": "1260/65",
 "words": "The photograph shows a loft of tan and yellow brick: three or four floors of wide double-hung windows, grouped two and three, above a sidewalk shed that hides the base.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -598,9 +565,6 @@
 "wall": "pale",
 "conf": "C",
 "bays": 3,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -620,7 +584,7 @@
 },
 "record": "1260/66",
 "words": "Narrow light masonry tower with small single windows in 3 rows, somewhat larger grouped windows on the lower floors, and a tall blank gray side wall above the low houses to the west.",
-"guess": [
+"blank": [
 "crown",
 "heads"
 ]
@@ -641,9 +605,6 @@
 4557,
 4554
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -661,7 +622,7 @@
 },
 "record": "1260/7503",
 "words": "White or pale slab tower set back in the middle of the block over a long lower block along Fifth, both with an even grid of single windows and flat walls; the Fifth Avenue side in deep shade.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -678,9 +639,6 @@
 "storeys": 18,
 "wall": "pale",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -698,7 +656,7 @@
 },
 "record": "1275/8#1",
 "words": "Light stone or terracotta tower front with narrow bays of single and paired windows and ornament near the top, above a two-storey dark shop base with a large upper window.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -716,8 +674,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -735,7 +691,7 @@
 },
 "record": "1275/11",
 "words": "Narrow light stone house, 3 bays: shop floor, a tall wide dark second-floor window, two floors of double-hung windows with a small iron balcony, a low attic floor under a deep projecting tiled roof edge.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -751,7 +707,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
 "heads": "arched",
 "wide": true,
 "window": "paired",
@@ -772,7 +727,7 @@
 },
 "record": "1275/12",
 "words": "Light stone front with single and paired windows in regular rows, a band of round-arched windows under the cornice; two-storey dark base with long office windows.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "ground"
@@ -788,7 +743,6 @@
 "wall": "dark",
 "conf": "B",
 "crown": "bracket",
-"trim": "dark",
 "heads": "arched",
 "wide": true,
 "shop": true,
@@ -811,7 +765,7 @@
 },
 "record": "1275/14",
 "words": "Slim tower with a dark brick shaft of closely set windows on a light stone base of about five storeys with tall piers and arched openings at the street. The crown had tall arched windows grouped through the top storeys under a bracketed cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim"
 ]
@@ -827,8 +781,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -847,7 +799,7 @@
 },
 "record": "1275/16",
 "words": "Postwar front of light stone or brick in five continuous ribbon-window bands, shop floor with wide glass and awnings; no cornice.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -860,9 +812,6 @@
 "storeys": 25,
 "wall": "pale",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -880,7 +829,7 @@
 },
 "record": "1275/23",
 "words": "Light stone base of about four storeys with shops, above it a tall dark brick shaft filled with a tight grid of windows, stepping in near the top.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -908,9 +857,6 @@
 4526,
 4524
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "ground": "shops",
@@ -928,7 +874,7 @@
 },
 "record": "1275/27",
 "words": "Only the base is seen: ground floor of tall dark glass between square light stone piers under a broad light band; above it upright strips of metal windows between light piers.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -946,8 +892,6 @@
 "wall": "gray",
 "conf": "C",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 63.4,
 "color": "mid gray",
@@ -963,7 +907,7 @@
 },
 "record": "1275/44",
 "words": "Gray stone Beaux-Arts front: rusticated lower floors with red awnings and flags, richly framed tall windows, a heavy cornice part way up and more floors above to a second cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -995,8 +939,6 @@
 5713
 ],
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "windowSome": [
@@ -1016,7 +958,7 @@
 },
 "record": "1275/50",
 "words": "Skyscraper with a stone base of tall round-arched openings and columns under two cornice bands, above it a dark brick shaft with light corner piers, stepping back higher up.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -1034,8 +976,6 @@
 "wall": "brown",
 "conf": "B",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -1058,7 +998,7 @@
 },
 "record": "1275/59",
 "words": "Corner tower: stone base of tall arches under a cornice, brown brick shaft with light piers and regular windows, a second cornice, then ornate light terracotta top storeys with a parapet; dark shop fronts. Whole height in 1925: rows of round arches at the base and again below the first setback, then a tower stepping back several times.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -1075,8 +1015,6 @@
 "wall": "white",
 "conf": "B",
 "bays": 6,
-"crown": "parapet",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "shop": true,
@@ -1100,7 +1038,8 @@
 },
 "record": "1275/61",
 "words": "Neo-Gothic office tower 50 feet wide without setbacks: thick and thin piers of white glazed terra cotta running up the front, beige spandrels with blue details; the top three floors, with three windows per bay, carry sculpted frames with grid patterns, pointed arches and angled projections, originally under a large pediment. Double-hung windows. In 1974 the ground floor had plain glass-and-aluminum shop panels of 1958. A roof pediment with ornament stood on the front; the report thinks it was taken off in the 1980s, so in 1974 it was probably still there. Ground floor in 1974: plain modern panels of glass and aluminum of 1958.",
-"guess": [
+"note": "not drawable from a row: sculpture",
+"blank": [
 "crown"
 ]
 },
@@ -1116,8 +1055,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -1137,7 +1074,7 @@
 },
 "record": "1275/63",
 "words": "Light stone front, 3 bays: a dark stone lower part with three tall round arches and a striped canopy at the door, a cornice, upper floors of single double-hung windows, a second cornice and a small top floor.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -1154,7 +1091,6 @@
 "conf": "C",
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -1173,7 +1109,7 @@
 },
 "record": "1275/64",
 "words": "Stone base with tall upright piers and dark bays under a cornice, above it a plain light brick slab with regular rows of single windows, set back towards the top.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -1189,9 +1125,6 @@
 "wall": "pale",
 "conf": "C",
 "bays": 1,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "band",
 "windowSome": [
@@ -1212,7 +1145,7 @@
 },
 "record": "1275/66",
 "words": "Narrow light stone front with a wide metal window of four lights on each upper floor, over a tall dark stone door surround two storeys high.",
-"guess": [
+"blank": [
 "crown",
 "heads"
 ]
@@ -1236,8 +1169,6 @@
 5142,
 5144
 ],
-"crown": "parapet",
-"trim": "dark",
 "heads": "arched",
 "wide": true,
 "shop": true,
@@ -1261,7 +1192,7 @@
 },
 "record": "1275/69",
 "words": "Dark brown brick tower with a grid of paired single windows and setbacks, on a light stone base of four storeys with a row of round-arched windows at the fourth floor; shops and awnings below.",
-"guess": [
+"blank": [
 "bays",
 "crown"
 ]
@@ -1279,8 +1210,6 @@
 "bays": 3,
 "fire": "one",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -1298,7 +1227,7 @@
 },
 "record": "1275/143",
 "words": "Very narrow dark painted brick house, 3 bays of double-hung windows with a black fire escape, no cornice; shop with a dark signboard.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -1314,7 +1243,6 @@
 "bays": 1,
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -1333,7 +1261,7 @@
 },
 "record": "1276/22",
 "words": "Very narrow front of one bay in a light stone frame: awning and shop at the street, a black band with diagonal bracing above it, then a tall framed opening with three floors of dark glazing and dark spandrels, a small cornice and one more window floor on top.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -1346,9 +1274,6 @@
 "storeys": 14,
 "wall": "brown",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "ground": "shops",
@@ -1366,7 +1291,7 @@
 },
 "record": "1276/23",
 "words": "Narrow, deep tower: the Madison Avenue end is a light grid of thin piers and wide glass, the long side on E 41st St is dark brown brick with regular small windows; ornamented top, and a carved light stone band low on the side street.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -1385,8 +1310,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "second": "blank",
@@ -1405,7 +1328,7 @@
 },
 "record": "1276/24",
 "words": "White painted front of 3 bays: two floors of double-hung windows, a cornice, and above it an attic floor with 3 small windows; below, a dark glazed second floor over a shop front with a red and yellow sign.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -1421,9 +1344,6 @@
 "wall": "white",
 "conf": "C",
 "bays": 1,
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -1446,7 +1366,7 @@
 },
 "record": "1276/66",
 "words": "Light front of one wide bay: a multi-pane window group across the whole width on each upper floor with plain light spandrels; the second floor sits in a smooth white panel front above the shop door.",
-"guess": [
+"blank": [
 "crown",
 "heads"
 ]
@@ -1461,8 +1381,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -1480,7 +1398,7 @@
 },
 "record": "1277/7501",
 "words": "Partly seen beside No. 505: light banded stone, paired windows, two heavy cornices near the top.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -1521,9 +1439,6 @@
 4981,
 4991
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -1546,7 +1461,7 @@
 },
 "record": "1278/1",
 "words": "Light brick setback skyscraper: base of about four storeys with wide windows between stone piers, shaft of small paired windows, many setbacks near the top and a slender upper tower.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -1563,9 +1478,6 @@
 "wall": "pale",
 "conf": "C",
 "bays": 5,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "band",
 "windowSome": [
@@ -1586,7 +1498,7 @@
 },
 "record": "1278/8",
 "words": "Light stone front: two round-arched doorways with blue canopies in a rusticated base, above it three very tall dark window strips between piers with a narrow column of small windows each side, a top floor with oval windows.",
-"guess": [
+"blank": [
 "crown",
 "heads"
 ]
@@ -1608,8 +1520,6 @@
 4999
 ],
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -1629,7 +1539,7 @@
 },
 "record": "1278/14",
 "words": "Big light masonry block: base of about five storeys with large windows between piers under a cornice, shaft of regular small paired windows, setbacks at the top; shop fronts all along.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -1647,7 +1557,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "shop": true,
@@ -1672,7 +1581,7 @@
 },
 "record": "1278/62",
 "words": "Narrow ornate light stone front, 3 bays: shop with a sign band, wide second-floor windows, a floor of three round arches with a clock in the middle one, a balustraded cornice, then two floors of hooded windows.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -1687,9 +1596,6 @@
 "wall": "pale",
 "conf": "C",
 "bays": 1,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "windowSome": [
@@ -1709,7 +1615,7 @@
 },
 "record": "1278/63",
 "words": "Narrow light stone front: a big arched opening at the ground, above it a regular stack of three-part windows, one group to each floor.",
-"guess": [
+"blank": [
 "crown",
 "heads",
 "ground"
@@ -1726,9 +1632,6 @@
 "wall": "pale",
 "conf": "C",
 "bays": 1,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "arched",
@@ -1750,7 +1653,7 @@
 },
 "record": "1278/64",
 "words": "Narrow light stone front framing one very tall arched window filled with dark metal glazing over several floors, small windows in the top storey; dark stone shop front.",
-"guess": [
+"blank": [
 "crown",
 "heads"
 ]
@@ -1762,7 +1665,6 @@
 "ave": 5,
 "no": 529,
 "storeys": 19,
-"wall": "brick",
 "conf": "C",
 "ids": [
 4968,
@@ -1776,8 +1678,6 @@
 4964
 ],
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -1794,7 +1694,7 @@
 },
 "record": "1278/69",
 "words": "Postwar office block: a close grid of light metal and dark glass over a two-storey base, stepping back in several tiers at the top.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "heads",
@@ -1831,8 +1731,6 @@
 4447
 ],
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -1852,7 +1750,7 @@
 },
 "record": "1279/1",
 "words": "Setback tower: light stone base of about four storeys with small square windows and a band of narrow openings under a cornice, above it a tan brick shaft with regular windows, stepping back to a slender light upper tower.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -1868,9 +1766,6 @@
 "storeys": 18,
 "wall": "dark",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "paired",
 "windowSome": [
@@ -1890,7 +1785,7 @@
 },
 "record": "1279/9",
 "words": "Dark brick slab with vertical bays of paired windows between piers, on a light stone base of about three storeys with a tall round-arched doorway at the east side.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -1910,9 +1805,6 @@
 4454,
 4455
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -1930,7 +1822,7 @@
 },
 "record": "1279/17",
 "words": "Light stone base of about four storeys with single windows and columns at the entrance, a brown brick shaft with regular paired windows, and ornate light top storeys.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -1963,9 +1855,6 @@
 5465,
 5469
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -1985,7 +1874,7 @@
 },
 "record": "1279/57",
 "words": "Dark brick setback tower on a light stone base of tall piers and large dark windows, with two storeys of small windows in a light band above the base.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -2003,7 +1892,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
 "heads": "hood",
 "shop": true,
 "window": "single",
@@ -2036,9 +1924,6 @@
 "storeys": 19,
 "wall": "pale",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 75.6,
@@ -2055,7 +1940,7 @@
 },
 "record": "1279/65",
 "words": "Light gray masonry slab with vertical rows of single windows between flat piers; dark lower floors.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -2072,8 +1957,6 @@
 "wall": "cream",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -2092,7 +1975,7 @@
 },
 "record": "1279/69",
 "words": "Light stone or terracotta block with a rounded corner, many small single and paired windows and a projecting cornice; two-storey base of shops with dark fronts.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -2143,8 +2026,6 @@
 ],
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -2164,7 +2045,7 @@
 },
 "record": "1295/17",
 "words": "White office block in setbacks: continuous white spandrel bands alternating with continuous dark ribbon windows, chamfer-free square corners; dark glazed shop floor.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -2186,9 +2067,6 @@
 6009,
 6007
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -2210,7 +2088,7 @@
 },
 "record": "1295/20",
 "words": "Tall setback tower of light tan brick with single and paired windows on Lexington and a darker side face with wider windows; a three-storey light wing with wide windows in front at the base.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -2239,8 +2117,6 @@
 ],
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -2260,7 +2136,7 @@
 },
 "record": "1295/23",
 "words": "White office slab with setbacks near the top: flat white spandrel bands and continuous ribbon windows on every floor, a plain canopy edge above the ground floor.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -2278,9 +2154,6 @@
 5819,
 5821
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -2298,7 +2171,8 @@
 },
 "record": "1295/33",
 "words": "Dark glass tower with thin light horizontal lines at each floor, and a low flat-roofed pavilion with a white fascia and dark glazing on the avenue in front.",
-"guess": [
+"note": "not drawable from a row: a middle part that rises higher",
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -2321,8 +2195,6 @@
 5958
 ],
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -2344,7 +2216,7 @@
 },
 "record": "1295/40",
 "words": "Light gray office slab with even horizontal bands: strips of dark windows divided into small panes between flat pale spandrels, setbacks at the top.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -2391,9 +2263,6 @@
 5057,
 5058
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -2412,7 +2281,7 @@
 },
 "record": "1295/58",
 "words": "Light tan brick office building with paired windows, over a three-storey limestone base with larger windows and a band course; shop fronts with dark openings at the street.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -2430,8 +2299,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -2451,7 +2318,7 @@
 },
 "record": "1297/27",
 "words": "Low modern shop front: a black frame round one wide upper show window, black band with the shop name, shop below.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -2471,8 +2338,6 @@
 5910
 ],
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -2490,7 +2355,7 @@
 },
 "record": "1297/33",
 "words": "Light brick block of about 14 storeys along the streets with a regular grid of single windows, and a tall slab set back on top of it with the same grid.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -2509,7 +2374,6 @@
 "fire": "one",
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -2528,7 +2392,7 @@
 },
 "record": "1298/33",
 "words": "Painted brick corner tenement, light on the Third Ave end with 4 windows and a black fire escape, dark along the long E 43rd St side; large painted advertisement on the south wall near the corner; dark cornice; shop with a red awning-like sign band wrapping the corner.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -2576,8 +2440,6 @@
 "bays": 4,
 "fire": "one",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -2595,7 +2457,7 @@
 },
 "record": "1298/36",
 "words": "Cream painted tenement, 4 windows across, a black fire escape with slanting stairs over the middle two; flat top without a visible cornice; shop front with small awnings.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -2611,8 +2473,6 @@
 "bays": 3,
 "fire": "one",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -2630,7 +2490,7 @@
 },
 "record": "1298/37",
 "words": "Plain light painted brick, 3 bays of small windows, no cornice or fire escape visible; shop floor with a white sign band.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -2677,9 +2537,6 @@
 "wall": "pale",
 "conf": "C",
 "bays": 1,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -2698,7 +2555,7 @@
 },
 "record": "1298/45",
 "words": "1960s office block: continuous ribbon windows alternating with flat white or light bands on all upper floors, a solid white end wall, shop floor at street level.",
-"guess": [
+"blank": [
 "crown",
 "heads"
 ]
@@ -2715,8 +2572,6 @@
 "conf": "C",
 "bays": 2,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "window": "paired",
 "windowSome": [
 "arched"
@@ -2737,7 +2592,8 @@
 },
 "record": "1298/127",
 "words": "Narrow Gothic front of light gray stone: two arched openings at the ground with a small white statue, two floors of paired rectangular windows, a steep gable with three small windows and a cross; a flag on a pole.",
-"guess": [
+"note": "not drawable from a row: sculpture",
+"blank": [
 "heads"
 ]
 },
@@ -2752,8 +2608,6 @@
 "conf": "C",
 "bays": 4,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -2771,7 +2625,7 @@
 },
 "record": "1298/136",
 "words": "Light painted tenement, pale pink in the photograph, 4 windows across, small iron balconies on one column of windows, plain parapet; shop floor with a white sign.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -2785,8 +2639,6 @@
 "wall": "dark",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -2804,7 +2656,7 @@
 },
 "record": "1299/22",
 "words": "Tall dark brick office block with many small windows and set-back top floors, over a two to three storey base of light stone piers like a colonnade.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -2821,8 +2673,6 @@
 "wall": "red",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "paired",
 "ground": "lobby",
@@ -2840,7 +2690,7 @@
 },
 "record": "1299/23",
 "words": "Red brick with single and paired windows, stone band courses above the second floor and near the top, stone parapet; low stone base with a canopy.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -2871,9 +2721,6 @@
 6085,
 6086
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -2893,7 +2740,7 @@
 },
 "record": "1299/33",
 "words": "Setback tower of reddish brick with close rows of small windows, stepping in many times toward the top; the lower eight or so floors are a light gray grid of wide windows.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "crown",
@@ -2916,8 +2763,6 @@
 ],
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -2936,7 +2781,7 @@
 },
 "record": "1299/38",
 "words": "Low white front: a long dark window band on the upper floor under a plain white parapet with signs; small shop fronts below.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -2958,8 +2803,6 @@
 ],
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "band",
 "height": 27.3,
@@ -2976,7 +2819,7 @@
 },
 "record": "1299/41",
 "words": "Gray office block with continuous ribbon windows and plain flat spandrel bands on every floor.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -2992,8 +2835,6 @@
 "wall": "dark",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 45,
@@ -3010,7 +2851,7 @@
 },
 "record": "1299/48",
 "words": "Dark brick block with small windows in regular rows; blank dark side wall toward the east carrying a large painted advertisement; a low dark wing beside it.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -3027,7 +2868,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
 "heads": "arched",
 "wide": true,
 "shop": true,
@@ -3047,7 +2887,8 @@
 "ground": "C"
 },
 "record": "1300/20",
-"words": "Tan-gray masonry with three bays, the middle one of triple windows rising to a round-headed panel under a small gable, paired windows at the sides, a small iron balcony; wide bar signboard over the ground floor."
+"words": "Tan-gray masonry with three bays, the middle one of triple windows rising to a round-headed panel under a small gable, paired windows at the sides, a small iron balcony; wide bar signboard over the ground floor.",
+"note": "not drawable from a row: a middle part that rises higher"
 },
 {
 "id": 5781,
@@ -3060,7 +2901,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -3091,8 +2931,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -3111,7 +2949,7 @@
 },
 "record": "1300/23",
 "words": "Corner building in light terracotta: thin piers ending in pointed finials above the parapet, tall two-storey-high window strips with dark frames between them, a chamfered corner bay carrying signs, shop fronts below.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -3128,7 +2966,6 @@
 "bays": 3,
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "arched",
 "windowSome": [
@@ -3149,7 +2986,7 @@
 },
 "record": "1300/25",
 "words": "Dark gray painted brick, 3 bays of arched-head windows with dark shutters, bracketed dark cornice; black shop front with a large sign and a striped awning.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -3165,7 +3002,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
 "heads": "arched",
 "shop": true,
 "window": "arched",
@@ -3193,16 +3029,12 @@
 "ave": 3,
 "no": 730,
 "storeys": 28,
-"wall": "brick",
 "conf": "C",
 "ids": [
 5939,
 5941,
 5940
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "height": 102.5,
@@ -3217,7 +3049,7 @@
 },
 "record": "1300/33#1",
 "words": "Flat slab with a light gray metal and glass curtain wall: a regular grid of small windows with gray spandrels and thin vertical mullions, recessed glazed ground floor behind columns.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "crown",
@@ -3238,8 +3070,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "band",
 "windowSome": [
@@ -3260,7 +3090,7 @@
 },
 "record": "1300/42",
 "words": "Low pale brick front: one wide steel-framed window band across the upper floor with planter boxes under it, small square windows and a canopy at the entrance.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -3280,7 +3110,6 @@
 ],
 "bays": 5,
 "crown": "parapet",
-"trim": "dark",
 "heads": "arched",
 "window": "arched",
 "windowSome": [
@@ -3301,7 +3130,7 @@
 },
 "record": "1300/44",
 "words": "Red-brown brick, 5 bays: round-arched windows on the second floor under a light band course, three floors of square double-hung windows above, plain parapet.",
-"guess": [
+"blank": [
 "ground"
 ]
 },
@@ -3317,7 +3146,6 @@
 "conf": "C",
 "bays": 4,
 "crown": "bracket",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "shop": true,
@@ -3340,7 +3168,7 @@
 },
 "record": "1300/46",
 "words": "Gray-brown tenement, 4 bays with heavy dark window hoods and sills, bracketed cornice; a white two-storey front with a wide window projects over the ground and second floors.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -3356,7 +3184,6 @@
 "conf": "C",
 "bays": 2,
 "crown": "plain",
-"trim": "dark",
 "heads": "arched",
 "shop": true,
 "window": "arched",
@@ -3378,7 +3205,7 @@
 },
 "record": "1300/47",
 "words": "Tan brick, 2 bays, double-hung windows with lintels, cornice; white rendered second floor with two round-arched windows and an awning below.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -3402,8 +3229,6 @@
 6076
 ],
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 51.7,
@@ -3421,7 +3246,7 @@
 },
 "record": "1300/50",
 "words": "Dark reddish-brown brick corner block with many small windows, stone band courses low and near the top, stepped parapet and a square roof tower.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -3438,7 +3263,6 @@
 "wall": "red",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
 "heads": "arched",
 "shop": true,
 "windowSome": [
@@ -3459,7 +3283,7 @@
 },
 "record": "1300/122#1",
 "words": "Red brick tenement row (with No. 131): windows with arched heads and light stone blocks, stone sill bands at each floor, plain light parapet; pub and shop signs at street level.",
-"guess": [
+"blank": [
 "bays",
 "window"
 ]
@@ -3474,9 +3298,6 @@
 "storeys": 4,
 "wall": "red",
 "conf": "C",
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "height": 15.5,
 "color": "red",
 "shade": "middle",
@@ -3491,7 +3312,7 @@
 },
 "record": "1300/122#2",
 "words": "The western half of the same red brick front with light stone trim.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -3529,7 +3350,8 @@
 "ground": "C"
 },
 "record": "1300/124",
-"words": "Gray painted brick, 3 bays on two upper floors, each window with a small dome awning, dark cornice; a shingled hood over the second floor and a light stone restaurant front with one small window."
+"words": "Gray painted brick, 3 bays on two upper floors, each window with a small dome awning, dark cornice; a shingled hood over the second floor and a light stone restaurant front with one small window.",
+"note": "not drawable from a row: turret or dome"
 },
 {
 "id": 5795,
@@ -3544,7 +3366,6 @@
 "bays": 4,
 "fire": "one",
 "crown": "plain",
-"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -3563,7 +3384,7 @@
 },
 "record": "1300/145",
 "words": "Dark gray-brown tenement, 4 bays with projecting lintels, cornice, fire escape at the right; light shop fronts and awnings at street level.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -3611,8 +3432,6 @@
 "conf": "B",
 "bays": 5,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -3631,7 +3450,7 @@
 },
 "record": "822/9",
 "words": "Wide dark red brick loft, 5 bays, with light stone trim: tall base with light stone piers and shop fronts, grid of grouped double-hung windows above, two-storey top under a heavy projecting cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -3648,8 +3467,6 @@
 "conf": "B",
 "bays": 5,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "height": 45.8,
@@ -3666,7 +3483,7 @@
 },
 "record": "822/15",
 "words": "Buff brick loft, 5 bays of triple windows: two-storey base of heavily banded stone piers under a stone cornice; brick piers banded like stone above; another cornice near the top and a projecting metal cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -3683,8 +3500,6 @@
 "wall": "brick",
 "conf": "B",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -3700,7 +3515,7 @@
 },
 "record": "822/23",
 "words": "Brick front in a plain early 20th-century style, wider than a row house: two wide tripartite metal windows on each of the second and third floors, rows of one-over-one windows on the fourth to sixth, no cornice; two shop fronts with signs at the street.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "heads"
@@ -3718,8 +3533,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -3741,7 +3554,7 @@
 },
 "record": "822/29",
 "words": "Narrow stuccoed gray row house: 3 bays of double-hung windows on the third to fifth floors, smallest at the top, bracketed cornice; a two-storey shop front projecting to the sidewalk, with a parapet with openings above a wide second-floor window.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -3792,8 +3605,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -3816,7 +3627,7 @@
 },
 "record": "822/31",
 "words": "Light gray limestone office block: three-storey base with a very large round-arched entrance on Fifth Avenue; above it piers rising into tall round arches over grouped windows (3 bays on Fifth, 6 on W 20th St); a short top floor, then a steep roof with tall gabled dormers.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -3832,8 +3643,6 @@
 "conf": "B",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 45.9,
@@ -3851,7 +3660,7 @@
 },
 "record": "822/49",
 "words": "Buff brick loft, two-storey painted stone base; above it one wide central bay of four windows between narrow end bays, decorative iron grilles across the middle windows, a cartouche high up, three top floors and a plain parapet with no cornice. Bare side wall to the east.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -3868,8 +3677,6 @@
 "conf": "B",
 "bays": 5,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -3891,7 +3698,7 @@
 },
 "record": "822/54",
 "words": "Wide buff brick loft with terracotta trim, 5 bays: three-storey base of tall banded piers around large iron-framed show windows; full-height piers with triple windows above, arches at the ninth floor, cornices near and at the top.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -3908,8 +3715,6 @@
 "conf": "B",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -3931,7 +3736,7 @@
 },
 "record": "822/61",
 "words": "Very narrow brick front: on each of three upper floors one wide tripartite window with transoms; bands of patterned light and dark brick between the floors; stepped, patterned brick parapet; glass shop front.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -3947,8 +3752,6 @@
 "conf": "B",
 "bays": 4,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -3967,7 +3770,7 @@
 },
 "record": "822/62",
 "words": "Buff brick and limestone grid: two-storey stone base with a wide central storefront; above, four wide bays of dark iron-framed windows grouped in two-storey tiers; two top floors and a cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -3984,8 +3787,6 @@
 "conf": "B",
 "fire": "one",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "height": 18.5,
 "color": "light gray",
 "shade": "light",
@@ -4000,7 +3801,7 @@
 },
 "record": "822/66",
 "words": "Narrow light-painted front with large metal-framed windows and spandrel panels between end piers; black fire escape down the left (east) side; bracketed metal cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -4020,8 +3821,6 @@
 "conf": "B",
 "bays": 6,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "arched",
 "windowSome": [
@@ -4039,7 +3838,7 @@
 },
 "record": "822/67",
 "words": "Brick loft with stone trim: three-storey banded stone base, large arched window at the second floor; brick piers with a wide central bay of four windows and end bays ending in arches at the ninth floor; cornices above the tenth and twelfth.",
-"guess": [
+"blank": [
 "wall",
 "trim",
 "heads",
@@ -4058,8 +3857,6 @@
 "conf": "B",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -4078,7 +3875,7 @@
 },
 "record": "822/69",
 "words": "Very narrow front: red-brown brick veneer over the two lower storeys with small awning windows; three upper floors each with one wide metal pivoting window between slim piers; plain low parapet.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -4094,8 +3891,6 @@
 "conf": "B",
 "bays": 5,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "windowSome": [
@@ -4114,7 +3909,7 @@
 },
 "record": "822/70",
 "words": "Very wide dark brick loft, 5 bays: three-storey stone base (painted white by the report) with broad piers and wide show windows; brick piers with triple windows above; two top floors and a cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -4132,8 +3927,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "height": 15.8,
 "color": "brown",
@@ -4149,7 +3942,7 @@
 },
 "record": "822/75",
 "words": "Brown brick row house top: two upper floors of 3 small windows under a shallow cornice; below them a three-storey front projecting to the sidewalk, with a wide third-floor show window, panelled second floor and wooden doors.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -4166,8 +3959,6 @@
 "conf": "B",
 "bays": 2,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -4186,7 +3977,7 @@
 },
 "record": "822/76",
 "words": "Flat modern two-storey box clad in white glass panels with black glass strips at both ends; a band of windows on the upper floor, a raised white parapet, and a ground floor of black glass with a double door in the middle.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -4202,8 +3993,6 @@
 "bays": 1,
 "fire": "one",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -4227,7 +4016,7 @@
 },
 "record": "822/78",
 "words": "White painted brick: wide three-part windows on the third and fourth floors, a multi-pane show window across the second, shallow cornice; black fire escape zigzagging down the front; shop front below.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -4243,7 +4032,6 @@
 "conf": "B",
 "bays": 2,
 "crown": "parapet",
-"trim": "dark",
 "heads": "hood",
 "shop": true,
 "window": "single",
@@ -4280,7 +4068,6 @@
 "bays": 2,
 "fire": "one",
 "crown": "plain",
-"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -4303,7 +4090,7 @@
 },
 "record": "822/80",
 "words": "Row house painted blue-gray: 2 windows with white lintels on the third and fourth floors, shallow cornice; white-framed multi-pane bay across the second floor; black fire escape; dark shop front.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -4317,9 +4104,6 @@
 "storeys": 9,
 "wall": "pale",
 "conf": "B",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "windowSome": [
@@ -4339,7 +4123,7 @@
 },
 "record": "822/7501",
 "words": "Narrow tall stone front, 9 storeys: rusticated base of three storeys with an arched doorway, single windows left and right of a wide middle window, ledges between the groups of floors, arched top; bare light side wall above the low house to the east.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -4357,8 +4141,6 @@
 "wall": "dark",
 "conf": "B",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "ground": "shops",
 "height": 18.3,
@@ -4374,7 +4156,7 @@
 },
 "record": "822/7502",
 "words": "Converted house with a dark brick front: large four-part pivoting metal windows filling the upper floors between brick piers, metal cornice, shop fronts below.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -4392,8 +4174,6 @@
 "wall": "redbrown",
 "conf": "B",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "windowSome": [
 "bay window"
@@ -4413,7 +4193,8 @@
 },
 "record": "822/7503",
 "words": "Narrow tall red-brown brick loft with stone trim: a slightly bowed central bay of metal windows between single side windows, stone top floors and cornice. Bare brick side wall with faded painted signs to the east.",
-"guess": [
+"note": "not drawable from a row: mural or big painted sign",
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -4432,9 +4213,6 @@
 "wall": "pale",
 "conf": "B",
 "bays": 3,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 40.9,
@@ -4450,7 +4228,7 @@
 },
 "record": "822/7504",
 "words": "Light brick loft banded to look like stone, three bays of three windows; single windows between wide piers; stone base.",
-"guess": [
+"blank": [
 "crown",
 "heads",
 "ground"
@@ -4467,8 +4245,6 @@
 "conf": "B",
 "fire": "one",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -4487,7 +4263,7 @@
 },
 "record": "823/1",
 "words": "Low white-painted brick building, 2 storeys: at the corner a large ground-floor window in a square grid of yellow frames wrapping both streets, above it big corner windows between thin iron pilasters; along W 21st St a row of small double-hung windows, a small fire escape at the east end and a lamp-studded arrow sign. A setback roof structure with a railing shows on top.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -4540,7 +4316,6 @@
 "bays": 4,
 "crown": "bracket",
 "trim": "green",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -4562,7 +4337,7 @@
 },
 "record": "823/4",
 "words": "Very narrow front of stone and buff brick, gray-looking: two-storey base with a wide shop front and a broad arched-head second-floor window under a name frieze, four floors of 4 windows between brick piers, then a lighter two-storey top of 4 narrow bays between columns under a green bracketed cornice.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -4578,8 +4353,6 @@
 "conf": "B",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -4598,7 +4371,7 @@
 },
 "record": "823/6",
 "words": "Plain tan-brown brick, 2 storeys: ground floor with a dark doorway on the left, a shop window and a side door; a wide sign band; above, one long band of metal windows; flat top with a line of brick.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -4647,8 +4420,6 @@
 "wall": "dark",
 "conf": "B",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -4665,7 +4436,7 @@
 },
 "record": "823/10",
 "words": "Wide dark brick front with light stone trim, many windows in regular bays, iron-framed shop floor, projecting cornice. The photograph is very dark and steep and shows little detail.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -4682,8 +4453,6 @@
 "wall": "buff",
 "conf": "B",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "windowSome": [
@@ -4705,7 +4474,7 @@
 },
 "record": "823/24",
 "words": "Wide Art Nouveau loft of limestone and buff brick, looking dark here: tall piers running up to a fringed skyline, a base with arched openings and projecting display windows, steel windows in three broad centre bays with narrow end bays.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window"
@@ -4723,8 +4492,6 @@
 "conf": "B",
 "bays": 4,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "windowSome": [
@@ -4745,7 +4512,7 @@
 },
 "record": "823/29",
 "words": "White or very light terracotta and stone grid: two-storey base with a cornice, then plain piers and wide dark windows in 4 bays up to the top, flat skyline; the long east side wall is white with many small windows, exposed beside the parking lot.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "window"
@@ -4763,8 +4530,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -4787,7 +4552,7 @@
 },
 "record": "823/47",
 "words": "Very narrow Beaux-Arts loft of light terracotta and brick: two-storey base with one big arch, a third floor of 3 windows under a cornice, floors of 3 windows with ornamented spandrels, a top of tall piers with the cornice gone. Huge blank side wall on the west, exposed beside the parking lot.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -4803,7 +4568,6 @@
 "conf": "C",
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "ground": "shops",
@@ -4821,7 +4585,7 @@
 },
 "record": "823/55",
 "words": "Tall wide white brick loft with stone and terracotta trim: rusticated two-storey stone base, stone third floor, long shaft of regular windows with rusticated end piers, ornamented top floors under a dark projecting cornice.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window"
@@ -4839,8 +4603,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -4863,7 +4625,7 @@
 },
 "record": "823/59",
 "words": "White stone front with wide three-part windows: two-storey base with a central arched doorway and display windows, three floors alike under a cornice, a sixth floor under a bracketed metal cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -4880,8 +4642,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "ground": "shops",
 "height": 23.3,
@@ -4898,7 +4658,7 @@
 },
 "record": "823/61",
 "words": "White stone grid, 3 bays of large dark windows: two-storey base with big scrolled brackets under a cornice, four floors alike with sills on small brackets; the cornice is hardly visible at this angle.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "window"
@@ -4916,8 +4676,6 @@
 "conf": "B",
 "bays": 1,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -4934,7 +4692,7 @@
 },
 "record": "823/62",
 "words": "Narrow front with a wide greenish metal and glass window on each of five upper floors, the second floor's with canted sides, thin stone or brick edges, a stone doorway and boarded shop front below.",
-"guess": [
+"blank": [
 "wall",
 "trim",
 "heads"
@@ -4953,8 +4711,6 @@
 "bays": 2,
 "fire": "one",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -4974,7 +4730,7 @@
 },
 "record": "823/63",
 "words": "Narrow light stone front, 2 bays of paired windows, iron fire escape from the seventh floor to the second across the front, bracketed cornice; bare dark side wall on the west.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -4990,8 +4746,6 @@
 "wall": "cream",
 "conf": "B",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -5010,7 +4764,7 @@
 },
 "record": "823/65",
 "words": "Light stone and buff brick loft: three-storey base framed in heavy stone with tall metal-framed windows, a cornice, then many floors of single and grouped double-hung windows, green copper cornice; dark side walls exposed on both sides.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -5029,8 +4783,6 @@
 "bays": 3,
 "attic": true,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -5049,7 +4801,7 @@
 },
 "record": "823/68",
 "words": "Brownstone house looking gray: a two-storey front extension with a shop, big yellow sign and a band of six windows; third and fourth floors of 3 windows each; cornice; dark mansard with two dormers on top.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -5066,7 +4818,6 @@
 "bays": 1,
 "crown": "bracket",
 "trim": "green",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -5089,7 +4840,7 @@
 },
 "record": "823/69",
 "words": "Narrow light front, one bay: a big carved segmental arch framing the second floor, four floors of three windows between light piers with dark gray spandrels, large scroll brackets and a green bracketed cornice.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -5108,7 +4859,6 @@
 "fire": "one",
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -5126,7 +4876,7 @@
 },
 "record": "823/70",
 "words": "White-painted brownstone rowhouse, 3 windows on each upper floor, dark bracketed cornice; stoop up to a doorway on the left, a two-part projecting display window on the right over a shuttered basement shop; black fire escape across the upper floors.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -5143,7 +4893,6 @@
 "bays": 2,
 "fire": "one",
 "crown": "bracket",
-"trim": "dark",
 "heads": "arched",
 "shop": true,
 "window": "paired",
@@ -5163,7 +4912,7 @@
 },
 "record": "823/72",
 "words": "Narrow Beaux-Arts front of stone and painted brick: ground floor with three arched openings in ornamented iron, two bays of paired windows on floors 2 to 5, four small arched windows on the sixth, bracketed cornice; a heavy iron fire escape covers much of the front.",
-"guess": [
+"blank": [
 "wall",
 "trim"
 ]
@@ -5180,8 +4929,6 @@
 "conf": "B",
 "bays": 5,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -5200,7 +4947,7 @@
 },
 "record": "823/73",
 "words": "Stone and buff brick loft, 5 windows across: dark three-storey base with stone piers, a plain shaft of single windows, a cornice on big brackets above the tenth floor, two top floors under a heavy metal cornice. Mostly in shadow.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -5218,7 +4965,6 @@
 "bays": 1,
 "crown": "bracket",
 "trim": "cream",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -5240,7 +4986,7 @@
 },
 "record": "823/75",
 "words": "Narrow white-painted front: three upper floors each with a wide three-part window, cream metal cornice with end brackets, shop front with a dark canopy.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -5256,8 +5002,6 @@
 "conf": "B",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "second": "blank",
@@ -5276,7 +5020,7 @@
 },
 "record": "823/76",
 "words": "Small 2-storey front: white flat panel around one large metal-framed glass window with transoms on the second floor, a sign band and a shop below.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -5290,8 +5034,6 @@
 "wall": "buff",
 "conf": "B",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "ground": "shops",
 "height": 10.1,
@@ -5309,7 +5051,7 @@
 },
 "record": "823/79",
 "words": "Buff-tan brick on both streets, two upper floors of metal windows set singly and in groups with brick headers, stepped crenellated parapet with a raised centre; dark shop-front band wrapping the corner.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window"
@@ -5326,8 +5068,7 @@
 "conf": "B",
 "bays": 1,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
+"trim": "gray",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -5346,7 +5087,7 @@
 },
 "record": "823/82",
 "words": "Painted brick and metal front, one wide bay: two upper floors of large three-part windows with transoms in gray metal, bracketed cornice with swags; shop front below a wide white sign.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -5361,8 +5102,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "windowSome": [
 "many panes"
@@ -5382,7 +5121,7 @@
 },
 "record": "823/83",
 "words": "Dark brown brick and metal front: two upper floors of large multi-part windows divided by slim metal pilasters, a metal entablature and parapet on top; shop front with a wide sign.",
-"guess": [
+"blank": [
 "heads",
 "window"
 ]
@@ -5400,7 +5139,6 @@
 "fire": "one",
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "windowSome": [
@@ -5420,7 +5158,7 @@
 },
 "record": "823/7501",
 "words": "Narrow dark old loft, 4 storeys: wide window groups on each floor between brick piers, a fire escape on the west side, dark cornice; a large red-painted wall and door closing the ground floor.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window"
@@ -5436,9 +5174,6 @@
 "storeys": 11,
 "wall": "dark",
 "conf": "B",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "windowSome": [
@@ -5459,7 +5194,7 @@
 },
 "record": "823/7503",
 "words": "Dark loft of stone and brick with angled bay windows running up its front, over a light three-storey base with large square windows; bare light side wall to the east.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -5474,12 +5209,9 @@
 "ave": 0,
 "no": 44,
 "storeys": 5,
-"wall": "brick",
 "conf": "B",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "windowSome": [
@@ -5498,7 +5230,7 @@
 },
 "record": "823/7504",
 "words": "Dark metal front, 5 storeys: three windows a floor divided by slim columns, a small balcony at the fourth, a rich crested cornice; a light four-part window on the second floor, shop below.",
-"guess": [
+"blank": [
 "wall",
 "trim",
 "heads"
@@ -5512,12 +5244,10 @@
 "ave": 0,
 "no": 52,
 "storeys": 3,
-"wall": "brick",
 "conf": "B",
 "fire": "one",
 "crown": "bracket",
 "trim": "green",
-"heads": "lintel",
 "height": 13.8,
 "material": null,
 "grades": {
@@ -5530,7 +5260,7 @@
 },
 "record": "823/7505",
 "words": "Low old house painted orange, 2 windows seen on each of the upper floors, dark green cornice with brackets, fire escape on the east side.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "heads",
@@ -5551,7 +5281,6 @@
 "bays": 1,
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "shop": true,
 "ground": "shops",
 "height": 19.8,
@@ -5568,7 +5297,7 @@
 },
 "record": "823/7508",
 "words": "Narrow loft, 6 storeys: a frame of buff brick around one bay, each floor a wide band of three metal windows, dark spandrels, a dark cornice; blue-painted ground floor.",
-"guess": [
+"blank": [
 "heads",
 "window"
 ]
@@ -5583,9 +5312,6 @@
 "storeys": 13,
 "wall": "tan",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "ground": "lobby",
 "height": 48.8,
@@ -5603,7 +5329,7 @@
 },
 "record": "824/15#1",
 "words": "Art Deco loft faced in tan painted cast concrete: close-set light vertical piers running the full height between dark steel-framed windows, stepped setbacks and pointed pier tops at the skyline; a lower base of two storeys under a projecting ledge, with tall entrances.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -5622,8 +5348,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -5645,7 +5369,7 @@
 },
 "record": "825/56",
 "words": "Stone and dark metal loft front, 3 equal bays between light pilasters with wide triple windows, a cornice above the base and another below the single top storey.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -5662,8 +5386,6 @@
 "conf": "C",
 "bays": 4,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -5680,7 +5402,7 @@
 },
 "record": "825/71",
 "words": "Limestone and brick loft, 4 bays of triple windows: heavy three-storey base under a cornice, a plain shaft and a single top storey; dark shop fronts.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -5695,9 +5417,6 @@
 "storeys": 11,
 "wall": "white",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -5717,7 +5436,7 @@
 },
 "record": "826/11",
 "words": "Tall white masonry front with regular rows of small paired windows, several with awnings; grouped windows on the top floors; two-storey base with wide dark openings under a band course; blank dark side wall.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -5735,8 +5454,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "windowSome": [
@@ -5756,7 +5473,7 @@
 },
 "record": "826/13",
 "words": "Light masonry front: a base of about three storeys with very wide windows between slim piers under a projecting cornice; above it continuous piers with wide dark windows and spandrels, and a cornice at the top.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -5774,8 +5491,6 @@
 "conf": "C",
 "fire": "one",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 26.4,
 "color": "white",
@@ -5791,7 +5506,7 @@
 },
 "record": "826/16",
 "words": "Narrow light front almost wholly covered by a large fire escape with balconies on every floor; small windows in a row on the top floor; awning at street level.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window",
@@ -5809,8 +5524,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -5829,7 +5542,7 @@
 },
 "record": "826/19",
 "words": "Wide light stone base of about three storeys with large windows and a cornice; above it a shaft of closely spaced piers and paired windows; dark projecting cornice at the top; dark side wall.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -5847,7 +5560,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
 "heads": "arched",
 "window": "single",
 "windowSome": [
@@ -5881,8 +5593,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 45.7,
@@ -5900,7 +5610,7 @@
 },
 "record": "826/26",
 "words": "Tall narrow light masonry front: piers at the edges, a broad middle bay with a row of several windows on each floor, a narrow window each side; a three-storey base with large glass openings under a deep cornice; top cornice; plain side wall.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -5918,7 +5628,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "shop": true,
@@ -5942,7 +5651,7 @@
 },
 "record": "826/28",
 "words": "Old light painted front, 3 bays: 3 upper floors of windows with projecting dark hoods, a wide boarded window band on the second floor, white sign board over the shop.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -5958,8 +5667,6 @@
 "conf": "C",
 "bays": 4,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "ground": "lobby",
@@ -5976,7 +5683,7 @@
 },
 "record": "826/55",
 "words": "Ornate hotel front: rusticated light stone base, red-brown brick shaft with light stone window frames and corner quoins, small iron balconies on several floors, canopy at the entrance.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -5993,8 +5700,6 @@
 "conf": "C",
 "bays": 2,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "windowSome": [
@@ -6015,7 +5720,7 @@
 },
 "record": "826/56",
 "words": "Plain cream painted front with 2 wide windows on each of 4 upper floors, air conditioners under them, flat parapet; dark canopy front with a striped round awning.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -6030,8 +5735,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 46.7,
 "shade": "light",
@@ -6046,7 +5749,7 @@
 },
 "record": "826/57#1",
 "words": "Tall loft front of light stone and dark window bays between white piers, a two to three storey base with large windows and a cornice band, dark top cornice. The two buildings of this lot are seen together at a steep angle.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -6065,8 +5768,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 46.3,
 "shade": "light",
@@ -6081,7 +5782,7 @@
 },
 "record": "826/57#2",
 "words": "Tall loft front of light stone and dark window bays between white piers, a two to three storey base with large windows and a cornice band, dark top cornice. The two buildings of this lot are seen together at a steep angle.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -6100,8 +5801,6 @@
 "wall": "white",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 63.4,
 "color": "white",
@@ -6118,7 +5817,7 @@
 },
 "record": "826/63",
 "words": "Very tall narrow front: white banded stone base under a cornice, a shaft of light piers around dark windows and spandrels, ornamented top floors; large blank white side wall.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -6137,8 +5836,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "windowSome": [
 "arched"
@@ -6157,7 +5854,7 @@
 },
 "record": "826/65",
 "words": "Wide light grey masonry front with many equal bays of dark windows between slim piers, a two-storey base with very large windows under a cornice band, a top floor of small arches and a projecting cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -6175,9 +5872,6 @@
 "storeys": 12,
 "wall": "gray",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "windowSome": [
@@ -6198,7 +5892,7 @@
 },
 "record": "826/69",
 "words": "Grey stone front with carved piers and very wide metal-framed windows in each bay; large doorways and loading bays at street level.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -6215,8 +5909,6 @@
 "wall": "brick",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 43.1,
 "sideWall": "bare brick",
@@ -6231,7 +5923,7 @@
 },
 "record": "827/8",
 "words": "Seen mainly from the side: tall blank brick side wall with a few narrow windows, its lower half rough and patched where a neighbour once stood; the street front is in shadow at a steep angle, with a projecting cornice.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "trim",
@@ -6251,8 +5943,6 @@
 "wall": "dark",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 43.5,
 "shade": "dark",
@@ -6268,7 +5958,7 @@
 },
 "record": "827/12",
 "words": "Dark masonry front with continuous piers, groups of windows and a projecting cornice; blank light brick east side wall with a few small windows, stepped where a lower neighbour stood.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -6287,9 +5977,6 @@
 "wall": "white",
 "conf": "B",
 "bays": 1,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "windowSome": [
@@ -6309,7 +5996,7 @@
 },
 "record": "827/27",
 "words": "Very narrow tall front of white terracotta with one wide bay of grouped windows per floor, Gothic-style detail and a large arched opening at the base.",
-"guess": [
+"blank": [
 "crown",
 "heads",
 "ground"
@@ -6327,8 +6014,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "windowSome": [
@@ -6348,7 +6033,7 @@
 },
 "record": "827/60",
 "words": "Light gray rusticated stone front: single windows at each side and a central dark metal bay of 4 windows with small iron railings over seven floors, arched top floors and a projecting cornice; two-storey dark base framed in stone, then a floor of 5 windows over a cornice; brown brick side wall.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -6362,11 +6047,8 @@
 "ave": 0,
 "no": 28,
 "storeys": 7,
-"wall": "brick",
 "conf": "C",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 23.9,
 "material": null,
@@ -6380,7 +6062,7 @@
 },
 "record": "827/63",
 "words": "Lower building in deep shadow with a flat roof line and cornice; no detail of the front can be made out.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "trim",
@@ -6400,8 +6082,6 @@
 "wall": "tan",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 47.1,
@@ -6418,7 +6098,7 @@
 },
 "record": "827/64",
 "words": "Tall tan brick front with many regular windows, a banded stone base of about three storeys, lighter top floors and a cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -6436,9 +6116,6 @@
 "wall": "dark",
 "conf": "C",
 "bays": 1,
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -6460,7 +6137,7 @@
 },
 "record": "827/67",
 "words": "Narrow dark front with one wide window on each of four upper floors, dark spandrels between; lit sign and red awning over the ground floor.",
-"guess": [
+"blank": [
 "crown",
 "heads"
 ]
@@ -6476,8 +6153,6 @@
 "wall": "dark",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 47,
 "shade": "dark",
@@ -6492,7 +6167,7 @@
 },
 "record": "827/68",
 "words": "Dark masonry front with strong piers and grouped windows, a stone base with a cornice and a cornice at the top; dark brick side wall with a column of small windows.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -6512,7 +6187,6 @@
 "conf": "B",
 "crown": "plain",
 "trim": "pale",
-"heads": "lintel",
 "wide": true,
 "height": 56,
 "shade": "dark",
@@ -6527,7 +6201,7 @@
 },
 "record": "828/9",
 "words": "Tall Beaux-Arts loft: banded stone base of about three floors, brick shaft with stacked windows between piers, light top floors and cornice; dark brick side wall.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window",
@@ -6546,8 +6220,6 @@
 "conf": "B",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -6566,7 +6238,7 @@
 },
 "record": "828/13",
 "words": "Cream banded masonry front with one wide bay: three upper floors of dark steel ribbon windows, a tall framed second-floor opening, shop front below.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -6582,8 +6254,6 @@
 "conf": "B",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -6605,7 +6275,7 @@
 },
 "record": "828/14",
 "words": "Cream banded masonry front, twin of No. 35: one wide ribbon window on each of four upper floors, flat parapet, shop front with signs.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -6621,8 +6291,6 @@
 "conf": "B",
 "bays": 2,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "paired",
 "second": "blank",
@@ -6641,7 +6309,7 @@
 },
 "record": "828/15",
 "words": "Light brick front with 3 full-height piers framing 2 bays of double-hung windows, small paired top windows under a bracketed cornice; dark second floor and shop with a long sign.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -6657,8 +6325,6 @@
 "wall": "dark",
 "conf": "B",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "ground": "shops",
@@ -6675,7 +6341,7 @@
 },
 "record": "828/16",
 "words": "Dark brick and stone Renaissance Revival front with a tall central group of windows between slim columns, small top-floor windows, heavy cornice; banded base.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -6694,7 +6360,6 @@
 "conf": "B",
 "bays": 7,
 "crown": "bracket",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "shop": true,
@@ -6717,7 +6382,7 @@
 },
 "record": "828/17",
 "words": "Red brick front with light stone trim, about 7 bays: a row of small windows under a deep cornice, a floor of round-arched windows with stone hoods, further floors between sill courses; dark base.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -6735,7 +6400,6 @@
 "stoop": true,
 "crown": "plain",
 "trim": "pale",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "windowSome": [
@@ -6758,7 +6422,7 @@
 },
 "record": "828/19",
 "words": "Red brick house, 3 bays of double-hung windows on two upper floors, a plain light-edged cornice; ground floor with a wide multi-pane window and an arched doorway with fanlight, up a short stoop.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -6774,8 +6438,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -6798,7 +6460,7 @@
 },
 "record": "828/21",
 "words": "Dark brick and stone front, 3 bays: arched top windows under a light striped parapet with a small round ornament, two floors of double-hung windows, a wide second-floor window; shutters and signs at street level.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -6810,11 +6472,8 @@
 "ave": 0,
 "no": 12,
 "storeys": 18,
-"wall": "brick",
 "conf": "B",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 80.1,
 "sideWall": "bare brick",
@@ -6829,7 +6488,7 @@
 },
 "record": "828/56",
 "words": "Tall neo-Gothic block: large two-storey base opening, a shaft of closely set windows between slim piers, decorated top floors and cornice; plain light side wall.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "trim",
@@ -6850,8 +6509,6 @@
 "conf": "B",
 "bays": 1,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 46.6,
@@ -6868,7 +6525,7 @@
 },
 "record": "828/59",
 "words": "Narrow dark Beaux-Arts loft with one bay of grouped windows per floor, a cornice below the top floor and another at the roof.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -6887,7 +6544,6 @@
 "bays": 1,
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "height": 25,
@@ -6903,7 +6559,7 @@
 },
 "record": "828/60",
 "words": "Narrow front with a dark metal bay of 3-light windows over the upper floors between light stone piers, a small iron railing on the top floor and a deep dark cornice.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -6919,8 +6575,6 @@
 "wall": "dark",
 "conf": "B",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 46.8,
 "shade": "dark",
@@ -6935,7 +6589,7 @@
 },
 "record": "828/61",
 "words": "Tall dark Beaux-Arts loft seen at a steep angle: banded stone base, rows of windows between piers, bracketed cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -6957,7 +6611,6 @@
 "fire": "one",
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 24.7,
@@ -6974,7 +6627,7 @@
 },
 "record": "828/63",
 "words": "Light stone and brick front, 2 bays of double-hung windows, a black fire escape with a balcony on every upper floor, dark cornice.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -6991,8 +6644,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "windowSome": [
@@ -7013,7 +6664,7 @@
 },
 "record": "828/64",
 "words": "Tall loft with a base of large arched openings, red-brown brick piers and wide window groups above, top cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -7031,8 +6682,6 @@
 "conf": "B",
 "bays": 6,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 46.7,
@@ -7049,7 +6698,7 @@
 },
 "record": "828/70",
 "words": "Light gray stone loft: two-storey base under a strong cornice, rows of small regular windows with thin courses every few floors, an ornamented top and cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -7067,8 +6716,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -7091,7 +6738,7 @@
 },
 "record": "828/75",
 "words": "Light painted front with one very wide dark window on each of three upper floors, plain stepped parapet; dark shop front.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -7107,8 +6754,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -7131,7 +6776,7 @@
 },
 "record": "828/76",
 "words": "Tan brick front with one very wide window on each of three upper floors, stepped parapet; shop front with a sign and red band; brick side wall.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -7146,8 +6791,6 @@
 "conf": "B",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -7166,7 +6809,7 @@
 },
 "record": "829-east/35",
 "words": "Low flat-topped buff brick front: upper floors each with one wide band of many narrow windows between plain end piers, a plain parapet with no cornice. The side runs back along W 27th St.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -7181,8 +6824,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "arched",
 "ground": "shops",
@@ -7200,7 +6841,7 @@
 },
 "record": "829-east/38",
 "words": "Small light painted brick house: three upper storeys of three segment-headed windows each, a flat roofline with no visible cornice; a dark two-storey shop front with a large sign.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -7215,7 +6856,6 @@
 "conf": "B",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "shop": true,
@@ -7253,7 +6893,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
 "heads": "arched",
 "shop": true,
 "window": "arched",
@@ -7275,7 +6914,7 @@
 },
 "record": "830/41",
 "words": "Narrow, richly worked dark red-brown brick and terra cotta front: a row of small arches under the top cornice, a floor of small windows, a floor of three round-arched windows on colonnettes, further dark floors below; dark shop front.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -7290,8 +6929,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -7311,7 +6948,7 @@
 },
 "record": "833/42",
 "words": "Narrow gray front: display window on the second floor, a blank light panel, then 3 floors of light metal windows in gray frames, plain gray top.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -7326,8 +6963,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -7349,7 +6984,7 @@
 },
 "record": "833/43",
 "words": "Flat modern front: alternating light panels and ribbon windows of small panes on 6 upper floors; dark shop floor.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -7362,9 +6997,6 @@
 "storeys": 8,
 "wall": "dark",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -7382,7 +7014,7 @@
 },
 "record": "833/7501",
 "words": "Dark curtain-wall front: bands of dark windows with thin light lines, flat; seen beside No. 304.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -7400,8 +7032,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "height": 23.3,
@@ -7419,7 +7049,7 @@
 },
 "record": "835/11",
 "words": "White terra cotta or light stone loft front, 3 wide bays between tall piers, five upper floors of large metal-framed windows with ornamented spandrels, a decorated top floor and a heavy projecting cornice. The ground floor is hidden by a truck; plain dark side wall above the western neighbor.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -7436,8 +7066,6 @@
 "wall": "brown",
 "conf": "A",
 "bays": 5,
-"crown": "parapet",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "shop": true,
@@ -7461,7 +7089,7 @@
 },
 "record": "841/54",
 "words": "Tall narrow tower of brown brick over a white stone base: a white slab wall at the street with low wide openings (new by 1979), above it two floors joined by two large iron-framed windows with a small pedimented one between them, a tooth ledge, a floor of five windows between carved panels, then the brick shaft with five wide windows a floor and light panels between; steps back at the top.",
-"guess": [
+"blank": [
 "crown"
 ]
 },
@@ -7477,8 +7105,6 @@
 "conf": "A",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "ground": "lobby",
 "height": 15.4,
@@ -7495,7 +7121,7 @@
 },
 "record": "841/57",
 "words": "Plain light limestone front, 3 storeys: two upper floors of four small windows cut straight into the stone, a row of tiny holes under the flat top; the ground floor blank and stained, with one wide opening and a small door.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -7510,8 +7136,6 @@
 "wall": "redbrown",
 "conf": "B",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "windowSome": [
 "bay window"
@@ -7531,7 +7155,7 @@
 },
 "record": "841/66",
 "words": "Narrow red-brown brick and brownstone house front with a projecting bay over the lower floors, rows of windows above and a cornice with a small top floor; a sidewalk shed with signs covers the ground floor. In 1936 the front ended in a stone balustrade, and the entrance at the left of the bay had a latticed balcony above it.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -7549,8 +7173,6 @@
 "conf": "C",
 "fire": "one",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "windowSome": [
@@ -7572,7 +7194,7 @@
 },
 "record": "841/70",
 "words": "Dark brown brick front with regular square windows and a black fire escape; flat top; a sidewalk shed hides the ground floor. In 1936: three upper floors of three windows each, a polygonal oriel at the middle of the second floor and a wide glazed shop front.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -7588,8 +7210,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -7608,7 +7228,7 @@
 },
 "record": "849/1",
 "words": "Brick and limestone corner building, 3 bays on Fifth and 8 on E 20th St: heavily banded stone piers on a tall base, a bank front at the street; six middle floors with stone quoins; two light top floors, stone balustrade at the roof.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -7623,8 +7243,6 @@
 "conf": "B",
 "bays": 1,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -7643,7 +7261,7 @@
 },
 "record": "849/2",
 "words": "Narrow limestone tower of one wide bay with paired windows on each floor between piers; two-storey shop base with slim columns; three-storey top under a projecting metal cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -7694,8 +7312,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -7717,7 +7333,7 @@
 },
 "record": "849/6",
 "words": "Small painted brick front, dark: three windows on the third floor, the middle one with a little balcony, columns and a canopy-like head; a wide second-floor window between two narrow ones; metal cornice; glass shop front.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -7735,7 +7351,6 @@
 "bays": 3,
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -7753,7 +7368,7 @@
 },
 "record": "849/9",
 "words": "Narrow white painted brick front: 3 windows with bracketed heads on the third floor under a dark cornice, a row of four tall windows on the second, shop front below; a flag or banner hanging out.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -7771,7 +7386,6 @@
 4253
 ],
 "crown": "bracket",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "shop": true,
@@ -7792,7 +7406,7 @@
 },
 "record": "849/10#1",
 "words": "Seven-storey Renaissance block of light brick, marble and terracotta with a narrow cut corner: two-storey marble base with large arches and pedimented windows, four floors of windows with stone surrounds, a top floor of small square windows under a deep cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "window"
@@ -7807,9 +7421,6 @@
 "storeys": 3,
 "wall": "dark",
 "conf": "B",
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "windowSome": [
@@ -7829,7 +7440,7 @@
 },
 "record": "849/10#3",
 "words": "Small dark painted brick house next to No. 913: wide second-floor window, small third-floor windows, a shop sign below. Only its edge is visible.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -7846,9 +7457,6 @@
 "wall": "tan",
 "conf": "B",
 "bays": 5,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -7869,7 +7477,7 @@
 },
 "record": "849/16",
 "words": "Very big tan brick block with a regular grid of windows, 5 bays each on Broadway and E 20th St: three-storey limestone base with tall arched openings, long plain shaft, five-storey top with brick pilasters.",
-"guess": [
+"blank": [
 "crown",
 "heads",
 "ground"
@@ -7886,8 +7494,6 @@
 "wall": "pale",
 "conf": "B",
 "fire": "one",
-"crown": "parapet",
-"trim": "dark",
 "heads": "arched",
 "wide": true,
 "window": "band",
@@ -7910,7 +7516,7 @@
 },
 "record": "849/20",
 "words": "Very narrow limestone and light brick front: a projecting bay at the second floor, bands of four windows between slim pilasters on the middle floors, round-arched windows at the top; a black fire escape covers the whole front.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "ground"
@@ -7928,8 +7534,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "windowSome": [
@@ -7950,7 +7554,7 @@
 },
 "record": "849/21",
 "words": "Red-brown painted brick house: two upper floors of 3 windows under a brick cornice, over a two-storey dark wooden shop front with a three-sided second-floor bay window.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -7969,7 +7573,6 @@
 "stoop": true,
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "window": "single",
 "ground": "lobby",
 "height": 14,
@@ -7986,7 +7589,7 @@
 },
 "record": "849/22",
 "words": "Painted brick Greek Revival house: third floor of 3 windows under a dark wooden cornice; a three-sided bay rising through the lower storeys on the left; on the right a high stoop with a rounded canopy over the door.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -8001,8 +7604,6 @@
 "wall": "tan",
 "conf": "B",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -8020,7 +7621,7 @@
 },
 "record": "849/23",
 "words": "Plain tan brick veneer front, 3 small windows on each of three upper floors, flat top without cornice; shop front below. Matches No. 31 as one wide front.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -8037,8 +7638,6 @@
 "wall": "tan",
 "conf": "B",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -8056,7 +7655,7 @@
 },
 "record": "849/24",
 "words": "Twin of No. 29: plain tan brick veneer, 3 small windows on each of three upper floors, flat top; shop front below.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -8074,7 +7673,6 @@
 "bays": 3,
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -8096,7 +7694,7 @@
 },
 "record": "849/25",
 "words": "Light gray-blue painted brick: two upper floors with 3 windows across under a plain dark cornice, over a two-storey dark shop front with a wide second-floor window.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -8112,8 +7710,6 @@
 "conf": "B",
 "bays": 4,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "paired",
 "windowSome": [
@@ -8134,7 +7730,7 @@
 },
 "record": "849/26",
 "words": "Light limestone front, 4 bays: two-storey base with a tall central window group and entrances at both sides; four floors of banded stone with single end and paired middle windows; two top floors with round arches and pilasters; bare parapet, cornice gone.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -8151,7 +7747,6 @@
 "bays": 1,
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -8168,7 +7763,7 @@
 },
 "record": "849/29",
 "words": "Low converted stable: two brick piers framing two upper floors of dark wood-and-metal window walls, flat dark cornice, shop front with sign bands.",
-"guess": [
+"blank": [
 "wall",
 "heads"
 ]
@@ -8184,8 +7779,6 @@
 "wall": "cream",
 "conf": "B",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "windowSome": [
@@ -8207,7 +7800,7 @@
 },
 "record": "849/30",
 "words": "Narrow limestone and brick front: two-storey base, four floors of four windows divided by metal pilasters under a segmental arch, two top floors with round arches, no cornice.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window"
@@ -8224,9 +7817,6 @@
 "wall": "white",
 "conf": "B",
 "bays": 3,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -8245,7 +7835,7 @@
 },
 "record": "849/31",
 "words": "Light limestone neo-Gothic loft, 3 bays of triple windows between carved piers, railings at the window bays; two-storey metal-and-wood storefront; top floor with carved tympana and pinnacled balustrade.",
-"guess": [
+"blank": [
 "crown",
 "heads"
 ]
@@ -8263,7 +7853,6 @@
 "bays": 3,
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -8281,7 +7870,7 @@
 },
 "record": "849/48",
 "words": "Light stuccoed house: 3 bays on three upper floors, small square windows at the top, six-over-six style sash below, plain dark cornice; two-storey shop front with a hanging sign.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -8298,8 +7887,6 @@
 "bays": 3,
 "stoop": true,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -8317,7 +7904,7 @@
 },
 "record": "849/49",
 "words": "Light stuccoed Greek Revival house, 3 bays, the same height and cornice as No. 46: stoop with iron railings up to a framed doorway, a square show window beside it, shop in the basement.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -8335,8 +7922,6 @@
 "bays": 3,
 "stoop": true,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -8354,7 +7939,7 @@
 },
 "record": "849/50",
 "words": "Brownstone house: two upper floors of 3 windows with framed surrounds under a wooden cornice, over a tall dark cast-iron storefront; stoop.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -8372,7 +7957,6 @@
 "fire": "one",
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -8394,7 +7978,7 @@
 },
 "record": "849/52",
 "words": "Narrow light brick and limestone front: two-storey base with a wide segmental arch at the second floor, five-floor shaft and two-storey top, three-part windows, dark metal cornice; a fire escape runs down the front.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -8412,7 +7996,6 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
-"trim": "dark",
 "heads": "arched",
 "wide": true,
 "shop": true,
@@ -8434,7 +8017,7 @@
 },
 "record": "849/55",
 "words": "Brick and limestone loft, 4 bays: banded three-storey stone base with a two-storey cast-iron storefront, arched windows grouped above, pilasters in the top two floors, deep metal cornice; fire escape at the east edge; bare east side wall.",
-"guess": [
+"blank": [
 "wall",
 "trim"
 ]
@@ -8452,7 +8035,6 @@
 "bays": 3,
 "stoop": true,
 "crown": "bracket",
-"trim": "dark",
 "heads": "hood",
 "window": "single",
 "windowSome": [
@@ -8473,7 +8055,7 @@
 },
 "record": "849/57",
 "words": "Italianate house of light stuccoed stone, 3 bays: banded ground floor with three round-arched openings and a stoop; tall second-floor windows with triangular and curved pediments; two plainer floors above; bracketed cornice.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -8489,7 +8071,6 @@
 "conf": "B",
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -8508,7 +8089,7 @@
 },
 "record": "849/60",
 "words": "Narrow brick and limestone front: framed second-floor window group, four floors of four-window bands between light brick end piers, a top floor under a dark projecting cornice.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -8524,8 +8105,6 @@
 "conf": "B",
 "bays": 5,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -8543,7 +8122,7 @@
 },
 "record": "849/63",
 "words": "Tall dark brick loft, 5 bays on Broadway and 4 on E 21st St, on a three-storey light stone colonnade base; a cornice line near the top.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -8560,8 +8139,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "windowSome": [
@@ -8582,7 +8159,7 @@
 },
 "record": "849/68",
 "words": "Two-storey remnant: second floor of old cast iron with slim columns, flat arches and wide dark windows under a light parapet; plain stuccoed ground floor with a pointed doorway and a small sign.",
-"guess": [
+"blank": [
 "heads",
 "window"
 ]
@@ -8598,9 +8175,6 @@
 "wall": "pale",
 "conf": "B",
 "bays": 5,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "band",
 "height": 43.3,
@@ -8615,7 +8189,7 @@
 },
 "record": "849/7501",
 "words": "Narrow limestone and brick front: two-storey stone base, then brick piers framing bands of five windows on each floor. Only its edge is visible.",
-"guess": [
+"blank": [
 "crown",
 "heads",
 "ground"
@@ -8632,8 +8206,6 @@
 "wall": "tan",
 "conf": "B",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -8655,7 +8227,7 @@
 },
 "record": "849/7502",
 "words": "Limestone, beige brick and terracotta loft: stone base with a two-storey glazed storefront; five central window bands grouped under a very tall arch, end bays with single windows, deep metal cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -8672,8 +8244,6 @@
 "wall": "brick",
 "conf": "B",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 39.6,
 "material": "brick",
@@ -8687,7 +8257,7 @@
 },
 "record": "849/7503",
 "words": "Narrow brick and limestone loft: brick piers framing spans of four windows with metal spandrels, bracketed metal cornice.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "trim",
@@ -8708,7 +8278,6 @@
 "conf": "B",
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "paired",
 "windowSome": [
@@ -8729,7 +8298,7 @@
 },
 "record": "849/7504",
 "words": "Light tan loft on E 21st St: a limestone base of three storeys with wide windows between flat piers, a tan brick shaft of paired windows, a stone top floor and a dark deep cornice; bare side wall to the west.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -8746,7 +8315,6 @@
 "wall": "tan",
 "conf": "B",
 "crown": "plain",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "shop": true,
@@ -8768,7 +8336,7 @@
 },
 "record": "849/7506",
 "words": "Tan brick and limestone: two-storey banded stone base with a broken-pediment central doorway, three segmental arches at the third floor, four brick floors, two-storey top with pilasters and a metal cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "window"
@@ -8787,8 +8355,6 @@
 "bays": 4,
 "fire": "one",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "arched",
 "ground": "shops",
@@ -8806,7 +8372,7 @@
 },
 "record": "850/18",
 "words": "Light brick front of 4 windows across between brick piers, five upper storeys of square-headed windows, a black fire escape down the two middle windows, a flat parapet; shop front with a doorway framed in stone at one side.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -8823,8 +8389,6 @@
 "bays": 2,
 "stoop": true,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "window": "paired",
 "windowSome": [
 "bay window"
@@ -8845,7 +8409,7 @@
 },
 "record": "850/19",
 "words": "Queen Anne house of red brick with light stone bands, two bays: a three-storey curved-looking oriel with three windows per floor in the western bay, paired windows in the eastern bay, a steep gable and a sloped roof with a dormer on top; high stoop and basement.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -8860,8 +8424,6 @@
 "wall": "brick",
 "conf": "B",
 "bays": 3,
-"crown": "parapet",
-"trim": "dark",
 "heads": "arched",
 "wide": true,
 "window": "paired",
@@ -8880,7 +8442,7 @@
 },
 "record": "850/22",
 "words": "Very narrow Beaux-Arts loft of brick and limestone: two-storey rusticated stone base with columns and an arched middle window, a five-storey shaft of three bays of paired windows between thin piers (reads dark), a top of rows of small arched windows with dormers.",
-"guess": [
+"blank": [
 "wall",
 "crown",
 "ground"
@@ -8898,8 +8460,6 @@
 "conf": "B",
 "bays": 4,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -8917,7 +8477,7 @@
 },
 "record": "850/23",
 "words": "Small brick loft with stone trim, 4 windows across on four upper floors, brick piers and pilasters, stone bands, a plain parapet without cornice; dark ground floor under a wide cornice band.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -8934,8 +8494,6 @@
 "conf": "B",
 "bays": 2,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "window": "paired",
 "height": 17.2,
 "color": "buff",
@@ -8951,7 +8509,7 @@
 },
 "record": "850/24",
 "words": "Plain flat front of buff brick: two bays of paired square-headed metal windows on four upper floors, an air conditioner or vent under each, a thin stone coping; low door and barred windows at the street.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -8969,7 +8527,6 @@
 "bays": 5,
 "crown": "bracket",
 "trim": "pale",
-"heads": "lintel",
 "wide": true,
 "height": 38.3,
 "shade": "light",
@@ -8984,7 +8541,7 @@
 },
 "record": "850/25#1",
 "words": "Loft of light terracotta and brick, five bays: two-storey base, a six-storey shaft with the middle three bays slightly set back, a cornice and a two-storey top with a deep projecting cornice.",
-"guess": [
+"blank": [
 "heads",
 "window",
 "ground"
@@ -9002,8 +8559,6 @@
 "conf": "B",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "height": 38.8,
@@ -9019,7 +8574,7 @@
 },
 "record": "850/25#2",
 "words": "Light stone loft of three wide bays: two-storey base, a shaft with groups of three windows between rusticated piers, cornices dividing it, and a two-storey arcaded top under a projecting cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -9035,9 +8590,6 @@
 "storeys": 5,
 "wall": "dark",
 "conf": "C",
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "height": 26.4,
 "shade": "dark",
 "material": null,
@@ -9051,7 +8603,7 @@
 },
 "record": "850/28",
 "words": "Dark front in deep shadow: a flat wall with rows of small square windows; material and color not readable.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -9069,8 +8621,6 @@
 "wall": "tan",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -9089,7 +8639,7 @@
 },
 "record": "850/39",
 "words": "Corner loft block: a light stone base of about three storeys with large openings, above it a shaft of olive-tan brick with a tight regular grid of small windows on both faces and a band near the top; flat top.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -9107,7 +8657,6 @@
 "bays": 3,
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "window": "single",
 "ground": "lobby",
 "height": 19,
@@ -9124,7 +8673,7 @@
 },
 "record": "850/56",
 "words": "Painted gray-tan house, 3 bays of double-hung windows on the top three floors, dark cornice; the two lower floors have a dark front with a red rounded canopy over the entrance.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -9140,8 +8689,6 @@
 "conf": "C",
 "bays": 4,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -9161,7 +8708,7 @@
 },
 "record": "850/57",
 "words": "Plain buff brick front, 4 windows across on five upper floors, no cornice, flat parapet; arched doorway with a dark awning at the left, a small tree in front.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -9176,9 +8723,6 @@
 "wall": "pale",
 "conf": "C",
 "bays": 1,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "height": 36.2,
@@ -9195,7 +8739,7 @@
 },
 "record": "850/58",
 "words": "Narrow loft of light gray banded stone or terracotta at the sides with one wide bay of dark grouped windows and dark spandrels in the middle; dark two-storey base.",
-"guess": [
+"blank": [
 "crown",
 "heads",
 "ground"
@@ -9212,7 +8756,6 @@
 "wall": "gray",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
 "heads": "arched",
 "wide": true,
 "window": "arched",
@@ -9234,7 +8777,7 @@
 },
 "record": "850/59",
 "words": "Gray-brown loft with dark rows of grouped windows under dark spandrel bands, a row of arched windows on the top floor under a cornice; dark base of two storeys with wide windows.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "ground"
@@ -9251,8 +8794,6 @@
 "wall": "brown",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "height": 17.8,
@@ -9269,7 +8810,7 @@
 },
 "record": "850/61",
 "words": "Dark brown brick front with double-hung windows, the middle ones in a group of three, and a parapet with small raised blocks instead of a cornice.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -9286,8 +8827,6 @@
 "wall": "brown",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "ground": "lobby",
 "height": 21.3,
 "color": "brown",
@@ -9303,7 +8842,7 @@
 },
 "record": "850/62",
 "words": "Brown brick front with rows of windows under a flat light coping; low entrance with an orange-brown awning.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window"
@@ -9321,7 +8860,6 @@
 "conf": "C",
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "height": 17.5,
 "color": "mid gray",
 "shade": "middle",
@@ -9336,7 +8874,7 @@
 },
 "record": "850/63",
 "words": "Gray front with wide rows of windows and dark projecting cornices, one of them at the roof; lower floors behind a tree.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window",
@@ -9354,8 +8892,6 @@
 "wall": "gray",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "ground": "lobby",
@@ -9373,7 +8909,7 @@
 },
 "record": "850/64",
 "words": "Large dark brown-gray brick loft with a regular grid of windows on eleven upper floors and a small cornice at the top; canopy at the entrance.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -9391,8 +8927,6 @@
 "conf": "B",
 "bays": 4,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "arched",
 "windowSome": [
@@ -9411,7 +8945,7 @@
 },
 "record": "850/7501",
 "words": "Light limestone and brick loft of four bays: rusticated stone piers with horizontal joints in the end bays, square-headed windows, a brick ninth floor and an arched top floor under a cornice (the top is from the report).",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -9429,7 +8963,6 @@
 "conf": "C",
 "crown": "bracket",
 "trim": "green",
-"heads": "lintel",
 "wide": true,
 "height": 34.1,
 "color": "red-brown",
@@ -9445,7 +8978,7 @@
 },
 "record": "850/7504",
 "words": "Red-brown brick loft with rows of windows, light stone trim over them, and a heavy greenish cornice.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window",
@@ -9462,9 +8995,6 @@
 "storeys": 5,
 "wall": "pale",
 "conf": "C",
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "height": 18.6,
 "shade": "light",
 "material": null,
@@ -9478,7 +9008,7 @@
 },
 "record": "850/7505",
 "words": "Low light-colored front next to the taller loft at No. 12, with a blue banner on it.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -9496,9 +9026,6 @@
 "storeys": 12,
 "wall": "dark",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 46,
 "shade": "dark",
@@ -9513,7 +9040,7 @@
 },
 "record": "850/7506",
 "words": "Dark tall loft in shade, continuous stone piers with grouped windows between them and a heavy ledge over the lower floors; low light through the street.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -9533,8 +9060,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -9555,7 +9080,7 @@
 },
 "record": "851/22",
 "words": "Narrow white front with thin horizontal grooves, 3 bays of dark windows in vertical strips with grey panels between, each strip ending in a round arch; flat canopy over a dark door up a flight of steps; plain stepped parapet.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -9570,7 +9095,6 @@
 "conf": "C",
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -9589,7 +9113,7 @@
 },
 "record": "851/41",
 "words": "Tall dark base of about three storeys with large windows between piers; above it a light masonry block with a regular grid of small paired windows and a thin dark flat cornice.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -9606,8 +9130,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -9629,7 +9151,7 @@
 },
 "record": "851/48",
 "words": "Very narrow dark metal-and-stone front filled with glass: one broad bay of windows on each floor, several floors with angled bays, a large round arch at the top floor under a projecting cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -9647,8 +9169,6 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -9666,7 +9186,7 @@
 },
 "record": "851/50",
 "words": "3 upper floors of pale painted masonry, 3 bays with moulded window heads, bracketed cornice; black fire escape across the middle; glass shop front with a white sign.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -9683,8 +9203,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -9703,7 +9221,7 @@
 },
 "record": "851/51",
 "words": "A very narrow tower, one bay wide: light stone piers framing a wide group of dark windows on each floor, a small cornice above the second floor, a colonnette group on the top floors and a flat cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -9720,8 +9238,6 @@
 "conf": "C",
 "bays": 2,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -9740,7 +9256,7 @@
 },
 "record": "851/56",
 "words": "Small grey-tan loft front: 3 upper floors, each a wide band of windows with a narrow darker bay at the right, simple flat parapet; dark awning and shop front below.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -9756,7 +9272,6 @@
 "conf": "C",
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 45.7,
@@ -9774,7 +9289,7 @@
 },
 "record": "851/7504",
 "words": "White or pale stone loft tower, 12 storeys: stepped projecting windows on the front, a deep dark cornice; plain light side wall with small windows.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -9788,11 +9303,7 @@
 "ave": 0,
 "no": 53,
 "storeys": 16,
-"wall": "brick",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 65.4,
 "material": null,
@@ -9806,7 +9317,7 @@
 },
 "record": "855/16",
 "words": "Dark, in shade; a tall narrow loft. No detail readable.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "crown",
@@ -9826,7 +9337,6 @@
 "conf": "B",
 "bays": 5,
 "crown": "plain",
-"trim": "dark",
 "heads": "hood",
 "shop": true,
 "window": "single",
@@ -9845,7 +9355,7 @@
 },
 "record": "855/17",
 "words": "Low light stone palazzo: three storeys, five bays on the avenue and about eight on E 25th, tall ground-floor windows and two doors with pediments, windows with flat heads, cornice and parapet with open panels. In 1931 it was the Provident Loan Society; a tall flagpole stood on the roof, and the second-floor windows had small balustraded panels below the sills.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -9859,9 +9369,6 @@
 "wall": "gray",
 "conf": "C",
 "bays": 1,
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "windowSome": [
@@ -9882,7 +9389,7 @@
 },
 "record": "855/20",
 "words": "Narrow dark stone front in ornate style, one wide window a storey, red awning.",
-"guess": [
+"blank": [
 "crown",
 "heads",
 "window"
@@ -9897,8 +9404,6 @@
 "storeys": 21,
 "wall": "tan",
 "conf": "B",
-"crown": "parapet",
-"trim": "dark",
 "heads": "arched",
 "wide": true,
 "shop": true,
@@ -9917,7 +9422,7 @@
 },
 "record": "855/24",
 "words": "Light tan block with a close regular grid of windows, banded stone base of about four storeys with tall openings. The south flank has a broad plain brick strip between the window groups, and a round-headed window tops the corner bay of the avenue front.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "ground"
@@ -9969,8 +9474,6 @@
 "wall": "pale",
 "conf": "B",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "windowSome": [
 "arched"
@@ -9989,7 +9492,7 @@
 },
 "record": "857/7",
 "words": "Beaux-Arts: three-storey light rusticated limestone base with arched openings and a cornice band; dark brick shaft with rows of windows and small projecting balconies; light ornamented top floors. Plain tan brick west side wall shows above No. 1.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -10007,8 +9510,6 @@
 "wall": "tan",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -10028,7 +9529,7 @@
 },
 "record": "857/38",
 "words": "Light tan brick tower of single and paired windows in an even grid, stepping back near the top; two-storey white stone base with tall openings between slim piers under a cornice. Red awning at the corner.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -10045,8 +9546,6 @@
 "wall": "white",
 "conf": "B",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "windowSome": [
@@ -10068,7 +9567,7 @@
 },
 "record": "857/75",
 "words": "Beaux-Arts: white rusticated limestone base of about three storeys, arched openings and doorway on the ground floor, rectangular windows above, two cornice bands; dark brick shaft with many windows and columns of projecting bays up to a heavy cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -10085,8 +9584,6 @@
 "wall": "redbrown",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -10110,7 +9607,7 @@
 },
 "record": "858/26",
 "words": "Narrow dark red brick house with light stone trim: steep slate roof with two gabled dormers, two windows below it, a large three-part window under a segmental arch, a wide window and a dark shop front with awning.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -10127,7 +9624,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "shop": true,
@@ -10163,7 +9659,6 @@
 "wall": "gray",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "shop": true,
@@ -10183,7 +9678,7 @@
 },
 "record": "858/30",
 "words": "Narrow gray-tan loft: rows of grouped windows between piers, a heavy curved pediment at the top, two-storey base with shops. A street tree stands in front.",
-"guess": [
+"blank": [
 "bays",
 "window"
 ]
@@ -10200,8 +9695,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -10223,7 +9716,7 @@
 },
 "record": "858/32",
 "words": "Light gray front in three bays: a wide dark window band in the middle and a single window each side on every floor, plain flat parapet; shop fronts with red signs, partly behind trees.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -10273,9 +9766,6 @@
 "storeys": 10,
 "wall": "tan",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -10298,7 +9788,7 @@
 },
 "record": "858/49",
 "words": "Light tan masonry loft with wide dark multi-pane windows in a regular grid over a light two-storey base; plain light side wall shows at the side.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -10315,8 +9805,6 @@
 "wall": "nearblack",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "windowSome": [
 "many panes"
 ],
@@ -10335,7 +9823,7 @@
 },
 "record": "858/56",
 "words": "Low modern front: white ground floor with a door, above it two floors of black wall with white-framed many-paned windows; flat top.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window"
@@ -10354,7 +9842,6 @@
 "bays": 3,
 "crown": "bracket",
 "trim": "pale",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -10372,7 +9859,7 @@
 },
 "record": "859/30",
 "words": "Red painted or red brick, 3 bays of tall double-hung windows with light sills, dark bracketed cornice; iron railing over a shop with a long sign.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -10420,8 +9907,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -10443,7 +9928,7 @@
 },
 "record": "859/36",
 "words": "Two storeys, dark front, one wide window upstairs, worn cornice, white sign board over an open shop.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -10458,8 +9943,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "height": 68.8,
@@ -10476,7 +9959,7 @@
 },
 "record": "859/39",
 "words": "Light stone frame, wide bays of dark windows, banded two-storey stone base, cornice band above the third storey.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -10494,8 +9977,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -10513,7 +9994,7 @@
 },
 "record": "859/48",
 "words": "Light grid of single windows; tall three-storey base of piers; tall narrow openings in the attic under a projecting cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -10532,8 +10013,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "windowSome": [
@@ -10553,7 +10032,7 @@
 },
 "record": "859/58",
 "words": "Red-brown brick, a wide three-part window between two single ones on every storey, light course above the second storey.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -10570,7 +10049,6 @@
 "conf": "C",
 "bays": 6,
 "crown": "plain",
-"trim": "dark",
 "heads": "arched",
 "shop": true,
 "window": "arched",
@@ -10591,7 +10069,7 @@
 },
 "record": "859/81",
 "words": "Dark brick, about 5 to 6 bays of windows with arched heads, cornice; shop with a projecting sign.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -10607,8 +10085,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -10626,7 +10102,7 @@
 },
 "record": "859/83",
 "words": "Gray-brown plain front, 3 bays, double-hung windows, no cornice; yellow sign over the shop.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -10679,8 +10155,6 @@
 "conf": "C",
 "bays": 2,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "height": 25,
@@ -10697,7 +10171,7 @@
 },
 "record": "860/24",
 "words": "Dark gray-brown masonry in two wide bays of grouped windows, heavy bracketed cornice with a dormered top storey above it.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -10715,8 +10189,6 @@
 "conf": "C",
 "bays": 4,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "paired",
 "windowSome": [
@@ -10737,7 +10209,7 @@
 },
 "record": "860/27",
 "words": "White rusticated stone base of two storeys with an entrance canopy; dark brown brick above with wide windows in even columns; light top storey.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -10754,7 +10226,6 @@
 "bays": 1,
 "crown": "plain",
 "trim": "pale",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -10776,7 +10247,7 @@
 },
 "record": "860/30",
 "words": "Dark brick, one very wide window on each of the three upper floors with light sills, dark cornice; shop with a long light awning.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -10812,7 +10283,8 @@
 "ground": "C"
 },
 "record": "860/34",
-"words": "Light gray painted house, 2 bays of tall windows with dark lintels, deep dark cornice; a dark domed entrance canopy and a round-arched window at the ground floor."
+"words": "Light gray painted house, 2 bays of tall windows with dark lintels, deep dark cornice; a dark domed entrance canopy and a round-arched window at the ground floor.",
+"note": "not drawable from a row: turret or dome"
 },
 {
 "id": 1534,
@@ -10825,7 +10297,6 @@
 "conf": "C",
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "height": 49.7,
@@ -10842,7 +10313,7 @@
 },
 "record": "860/37",
 "words": "Light cream masonry front on the avenue with a close grid of windows between slim piers; darker base with a cornice band; plain flat top.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window",
@@ -10859,8 +10330,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "height": 46.4,
@@ -10876,7 +10345,7 @@
 },
 "record": "860/45#1",
 "words": "Light stone or terracotta front with piers and groups of windows, ornamented top storeys with a cornice over a two-storey base.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -10895,8 +10364,6 @@
 "wall": "dark",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 46.9,
 "shade": "dark",
@@ -10911,7 +10378,7 @@
 },
 "record": "860/49",
 "words": "Long dark brick front with many closely set windows in even bays over a base of tall openings between piers with a cornice band.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -10929,9 +10396,6 @@
 "storeys": 12,
 "wall": "dark",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "windowSome": [
 "wide"
@@ -10949,7 +10413,7 @@
 },
 "record": "860/55",
 "words": "Dark brick shaft with a grid of windows; the lower storeys have a large light-colored rectangular frame around two floors of wide windows.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -10968,8 +10432,6 @@
 "conf": "C",
 "bays": 2,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -10987,7 +10449,7 @@
 },
 "record": "860/64",
 "words": "Brown brick, two windows per floor on the top three floors, a wide white four-part window on the second floor, plain parapet; shop with a large white and red sign.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -11002,8 +10464,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -11021,7 +10481,7 @@
 },
 "record": "860/65",
 "words": "Dark front with a row of ribbon windows in the top storey and dark window bands below; shop fronts at street level.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -11037,8 +10497,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "band",
 "windowSome": [
@@ -11057,7 +10515,7 @@
 },
 "record": "860/71",
 "words": "Low dark front with wide window bands and a small raised center on the parapet.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -11070,11 +10528,7 @@
 "ave": 0,
 "no": 43,
 "storeys": 17,
-"wall": "brick",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 45.7,
 "material": null,
@@ -11088,7 +10542,7 @@
 },
 "record": "860/7501",
 "words": "Tall loft tower with a close grid of grouped windows between piers over a light base of about three storeys with large openings.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "crown",
@@ -11107,9 +10561,6 @@
 "storeys": 7,
 "wall": "pale",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "windowSome": [
@@ -11129,7 +10580,7 @@
 },
 "record": "860/7502",
 "words": "Light gray front with wide windows on each floor; only seen beside No. 11.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -11146,8 +10597,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -11166,7 +10615,7 @@
 },
 "record": "861/3",
 "words": "Tall light gray-tan tower behind and above the low houses to the north, its north side a plain wall with rows of windows. Fifth Avenue front narrow, with wide groups of windows on each floor and a cornice band above a tall base.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -11184,8 +10633,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -11208,7 +10655,7 @@
 },
 "record": "861/13",
 "words": "Narrow light gray front with wide multi-paned window bands across almost the whole width on each floor, a dark band between the second and third floors, a sign board over the shop.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -11228,8 +10675,6 @@
 ],
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -11247,7 +10692,7 @@
 },
 "record": "861/26",
 "words": "Narrow dark front, 3 windows on each of 5 upper floors, light sills, white shades; light flat coping at the top; wide sign board over the shop front.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -11267,9 +10712,6 @@
 5625,
 5626
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 49.7,
 "shade": "dark",
@@ -11284,7 +10726,7 @@
 },
 "record": "861/27",
 "words": "Tall dark building seen very obliquely: a narrow dark street front and a long side wall with rows of windows.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -11308,8 +10750,6 @@
 ],
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -11331,7 +10771,7 @@
 },
 "record": "861/31",
 "words": "Narrow dark brick front with stepped brick edges; each of the 3 top floors has one wide window of 4 white-framed double-hung sashes; decorated parapet; the two lower storeys dark, with a shop front.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -11347,8 +10787,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "windowSome": [
@@ -11368,7 +10806,7 @@
 },
 "record": "861/32",
 "words": "Low plain dark brown brick building: on each upper floor a narrow window at each side and a wide window group in the middle; flat roof line; dark ground floor.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -11383,9 +10821,6 @@
 "storeys": 12,
 "wall": "dark",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 47.3,
 "shade": "dark",
@@ -11400,7 +10835,7 @@
 },
 "record": "861/47",
 "words": "Dark brick front with a close grid of small windows over a rusticated masonry base of about three storeys.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -11425,9 +10860,6 @@
 5643,
 5642
 ],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "windowSome": [
@@ -11447,7 +10879,7 @@
 },
 "record": "861/49",
 "words": "Dark masonry front with vertical stacks of projecting bay windows, heavy ornament and bracketed bands near the top, over a rusticated base of about three storeys.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -11467,8 +10899,6 @@
 "bays": 3,
 "attic": true,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "windowSome": [
@@ -11489,7 +10919,7 @@
 },
 "record": "861/52",
 "words": "3 bays: a two-storey rusticated limestone base with three large round-arched openings, a fixed marquee on chains over the middle entrance and a modillion cornice. Six storeys of red brick, the two outer bays with projecting three-part windows framed in stone and copper spandrels, paired windows in the middle bay; a banded brick 8th storey under a simple copper cornice; a two-storey slate mansard with copper dormers.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -11505,8 +10935,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "triple",
 "windowSome": [
@@ -11526,7 +10954,7 @@
 },
 "record": "861/66",
 "words": "Dark front with continuous light piers dividing wide window bays (at least 3), dark spandrels between floors, a projecting cornice; dark base.",
-"guess": [
+"blank": [
 "trim",
 "heads",
 "ground"
@@ -11544,8 +10972,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -11568,7 +10994,7 @@
 },
 "record": "861/69",
 "words": "Narrow light stone front, one wide window group on each floor; a second-floor window in a molded stone frame with a balcony-like ledge above it; ornamented gable-like crest on top.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -11583,8 +11009,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -11603,7 +11027,7 @@
 },
 "record": "861/72",
 "words": "Long light gray front with many narrow windows between slim piers, over a high dark base of banded stone piers and large windows under a strong cornice; ornamented top storeys and cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -11620,8 +11044,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -11639,7 +11061,7 @@
 },
 "record": "861/76",
 "words": "Light gray painted front: 3 upper floors of 3 double-hung windows, plain parapet, painted wording on the wall between the first and second rows of upper windows; tall dark ground-floor front.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -11654,9 +11076,6 @@
 "wall": "brown",
 "conf": "C",
 "bays": 1,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "windowSome": [
 "wide",
@@ -11676,7 +11095,7 @@
 },
 "record": "861/7501",
 "words": "Dark brown brick front with one wide multi-paned window group on each floor and light sills; seen only at the edge of the neighbors.",
-"guess": [
+"blank": [
 "crown",
 "heads",
 "window",
@@ -11694,8 +11113,6 @@
 "wall": "dark",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 35.3,
@@ -11713,7 +11130,7 @@
 },
 "record": "862/9",
 "words": "Narrow dark masonry front with a regular row of windows on each floor between piers; plain light tan side wall above the neighbor.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -11730,8 +11147,6 @@
 "wall": "dark",
 "conf": "C",
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "paired",
 "height": 45.5,
@@ -11747,7 +11162,7 @@
 },
 "record": "862/11",
 "words": "Dark brick front with vertical rows of single and paired windows, a light stone base of about two storeys and a heavy bracketed cornice over the top floors.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -11765,8 +11180,6 @@
 "wall": "tan",
 "conf": "B",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "band",
 "windowSome": [
@@ -11788,7 +11201,7 @@
 },
 "record": "862/25",
 "words": "Romanesque Revival front of tan-brown Roman brick and stone: two big round arches at street level (one the door), a second floor with a central round-arched window between small square ones, a top band of small windows under a projecting eave. Described by the city in August 1970: three storeys of Roman brick and stone; two linked arches at the street, a wide arched middle window with five rings of brick between two high narrow windows on the second floor, a row of windows with small columns between them on top.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -11804,9 +11217,6 @@
 "storeys": 12,
 "wall": "dark",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 45.8,
 "shade": "dark",
@@ -11821,7 +11231,7 @@
 },
 "record": "862/26",
 "words": "Dark masonry front with stacked windows between piers and a light stone lower part; seen at a sharp angle.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -11841,8 +11251,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "windowSome": [
 "wide"
@@ -11862,7 +11270,7 @@
 },
 "record": "862/28",
 "words": "Low modern-looking front of flat light stone panels: recessed glazed entrance under a flat overhang, one floor of wide windows, a tall blank panel field above with a small emblem.",
-"guess": [
+"blank": [
 "heads",
 "window"
 ]
@@ -11886,9 +11294,6 @@
 4748
 ],
 "bays": 9,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "second": "show window",
@@ -11908,7 +11313,7 @@
 },
 "record": "862/29",
 "words": "Art Deco, 9 bays on Park Avenue: a granite water table and light tan stone base with tall double-height shop openings and a deep central entrance with bronze doors; a second storey of large display windows in cast-iron frames. Above, tan brick: narrow windows in groups of four between sharp triangular piers that run unbroken to the 17th floor, woven-pattern brick spandrels, and terra-cotta panels in green, blue, yellow, red and ochre at the 16th-17th floors and on the set-back upper part (floors 18-25), with a recessed penthouse.",
-"guess": [
+"blank": [
 "crown",
 "heads",
 "window"
@@ -11958,9 +11363,6 @@
 "wall": "redbrown",
 "conf": "C",
 "fire": "one",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -11978,7 +11380,7 @@
 },
 "record": "862/7501",
 "words": "Brown-red brick front with light stone trim, regular single windows and a fire escape; only its lower floors seen at the edge of the neighbor's photograph.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -11995,9 +11397,6 @@
 "storeys": 13,
 "wall": "pale",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 47.2,
 "shade": "light",
@@ -12012,7 +11411,7 @@
 },
 "record": "862/7502",
 "words": "Tall light stone front with trim; only a narrow strip seen beside No. 18.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -12074,8 +11473,6 @@
 ],
 "bays": 5,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -12098,7 +11495,7 @@
 },
 "record": "863/48",
 "words": "Ornate light stone front: two lower floors rebuilt as a flat dark front with wide shop windows, 3 floors of windows in two groups, and a top with a balustrade and dormer gables.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -12114,8 +11511,6 @@
 "conf": "C",
 "bays": 2,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -12138,7 +11533,7 @@
 },
 "record": "863/50",
 "words": "Narrow gray-painted brick house: 2 upper floors of 2 double-hung windows under a bracketed cornice, a second floor with a dark-framed wide window, shop front below.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -12156,7 +11551,6 @@
 "bays": 1,
 "attic": true,
 "crown": "plain",
-"trim": "dark",
 "heads": "arched",
 "wide": true,
 "shop": true,
@@ -12194,7 +11588,6 @@
 "bays": 2,
 "attic": true,
 "crown": "plain",
-"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -12227,7 +11620,6 @@
 "bays": 3,
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "windowSome": [
@@ -12248,7 +11640,7 @@
 },
 "record": "863/62",
 "words": "Gray-blue painted brick house: 3 upper floors of 3 windows, the top ones small and round-arched, dark bracketed cornice; dark sign band and two levels of shop front below.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -12264,7 +11656,6 @@
 "conf": "B",
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -12283,7 +11674,7 @@
 },
 "record": "863/75",
 "words": "Narrow loft front: each floor a band of closely set windows with a projecting light sill line, a tall dark base and a cornice at the top. Heavy projecting balcony-like cornices on the lower floors in 1929.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -12300,8 +11691,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -12323,7 +11712,7 @@
 },
 "record": "864/27",
 "words": "Narrow dark front, mostly glass: floors divided by thin light horizontal lines, the top floor under a curved (segmental) parapet; shop sign band below. The ground floor is hidden by a truck.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -12340,7 +11729,6 @@
 "bays": 3,
 "stoop": true,
 "crown": "parapet",
-"trim": "dark",
 "heads": "hood",
 "shop": true,
 "window": "arched",
@@ -12361,7 +11749,8 @@
 "ground": "C"
 },
 "record": "864/30",
-"words": "Gray-tan masonry, 3 bays of single double-hung windows on three upper floors between flat vertical piers, two small vents in the plain parapet; a band above the second floor; shop front below, partly behind a tree, with a white dome-shaped awning at the right. Before alteration it was a row house with hooded arched windows and a stoop."
+"words": "Gray-tan masonry, 3 bays of single double-hung windows on three upper floors between flat vertical piers, two small vents in the plain parapet; a band above the second floor; shop front below, partly behind a tree, with a white dome-shaped awning at the right. Before alteration it was a row house with hooded arched windows and a stoop.",
+"note": "not drawable from a row: turret or dome"
 },
 {
 "id": 1705,
@@ -12375,8 +11764,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "second": "show window",
@@ -12395,7 +11782,7 @@
 },
 "record": "864/31",
 "words": "Gray masonry or render: three upper floors each with a group of 3 windows separated by broad short piers, a sill course under each row, flat parapet without cornice; second floor a dark band of glass, shop front and doorway below.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -12412,8 +11799,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -12432,7 +11817,7 @@
 },
 "record": "864/32",
 "words": "Mid-century office block: five upper floors of continuous ribbon windows with thin light mullions, alternating with plain light spandrel bands, under a dark flat fascia; dark ground floor with a canopy band over the shops.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -12446,8 +11831,6 @@
 "wall": "tan",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -12471,7 +11854,7 @@
 },
 "record": "864/35",
 "words": "Tan brick Art Deco tower with piers running up the whole shaft, wide multi-pane casement windows alternating with narrow single ones, a light stone base of about 3 storeys with stepped pier tops, and many small setbacks at the top with planting on the roofs; white canopies at the Park Avenue entrance.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -12487,8 +11870,6 @@
 "conf": "B",
 "bays": 5,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -12510,7 +11891,7 @@
 },
 "record": "864/41",
 "words": "Brown brick shaft with single and paired windows in about 5 columns on Park Avenue, a white stone base of two storeys under a floor of framed windows, and a shaped gable parapet over a top group of 3 windows with a small ledge below. South side wall has four window columns (single, two wide, single), a thin light band two floors below the top and an arched window at the upper corner; a water tank stood on the roof.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -12560,8 +11941,6 @@
 "wall": "gray",
 "conf": "A",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "windowSome": [
 "many panes"
 ],
@@ -12581,7 +11960,7 @@
 },
 "record": "864/53",
 "words": "Red and gray brick neo-Georgian house: two stacked white wooden bow windows with small panes on the second and third floors, a floor of windows above them behind a small balustrade, cornice; white columns at the entrance.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -12599,8 +11978,6 @@
 "wall": "dark",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 42.1,
 "shade": "dark",
@@ -12616,7 +11993,7 @@
 },
 "record": "865/24",
 "words": "Dark brick postwar apartment block with regular rows of windows, rows of small projecting balconies and several setbacks toward the top; base behind a street tree.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window",
@@ -12633,8 +12010,6 @@
 "wall": "cream",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -12653,7 +12028,7 @@
 },
 "record": "865/32",
 "words": "Cream-tan brick tower with many small windows in regular rows, horizontal band courses above the lower floors, a ledge near the top and a narrow setback crown; side face in shadow.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -12669,8 +12044,6 @@
 "wall": "tan",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "ground": "lobby",
@@ -12689,7 +12062,7 @@
 },
 "record": "865/40",
 "words": "Light tan brick postwar apartment block: continuous rows of windows, some grouped wide at the corner, with stepped setbacks at the top; low base with a canopy at the entrance.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window"
@@ -12706,8 +12079,6 @@
 "wall": "dark",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 43.2,
 "shade": "dark",
@@ -12723,7 +12094,7 @@
 },
 "record": "865/42",
 "words": "Dark brick postwar apartment block with rows of windows, corner windows and setbacks at the top; a low light wall and planting at the sidewalk.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window",
@@ -12742,8 +12113,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -12761,7 +12130,7 @@
 },
 "record": "865/67",
 "words": "White masonry, 3 bays (narrow, wide, narrow) on three upper floors, a plain parapet with a small carved ornament; below a two-storey dark glazed front in a metal frame with the shop.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -12814,7 +12183,6 @@
 "bays": 3,
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "window": "single",
 "ground": "lobby",
 "height": 18.8,
@@ -12831,7 +12199,7 @@
 },
 "record": "865/69",
 "words": "Tan-painted brick row house, 3 bays on three upper floors with plain window frames, under a deep dark cornice; a light two-storey base with a blue canopy over the entrance.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -12845,8 +12213,6 @@
 "wall": "cream",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -12866,7 +12232,7 @@
 },
 "record": "866/35",
 "words": "Cream brick postwar apartment tower with long projecting balconies in stacked rows and small windows between them, stepped setbacks to a narrow top; low base with an entrance on Park Avenue.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -12882,8 +12248,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "second": "show window",
@@ -12902,7 +12266,7 @@
 },
 "record": "866/39",
 "words": "Narrow white stone front, 3 bays: a ground floor with door and two windows, a tall second floor with three framed windows, two floors of small windows above with carved bands between, and a flat cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -12918,7 +12282,6 @@
 "wall": "red",
 "conf": "B",
 "crown": "plain",
-"trim": "dark",
 "heads": "hood",
 "wide": true,
 "window": "single",
@@ -12941,7 +12304,8 @@
 },
 "record": "866/42",
 "words": "Neo-classical clubhouse: granite base, red brick with carved limestone quoins, cornices and pilasters. On 37th Street a rounded, double-height entrance pavilion, very tall Palladian windows in inset arches on the second floor, a pediment with a cartouche at the 5th floor and a setback with an iron balustrade at the 6th. A continuous cornice divides the massive lower floors from the U-shaped upper floors with simple one-over-one windows. Park Avenue has a second entrance with a carved lintel; original wood window frames.",
-"guess": [
+"note": "not drawable from a row: a middle part that rises higher",
+"blank": [
 "bays",
 "trim"
 ]
@@ -12959,8 +12323,6 @@
 "bays": 6,
 "fire": "one",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "height": 19.3,
 "color": "mid gray",
@@ -12976,7 +12338,7 @@
 },
 "record": "866/67",
 "words": "Gray brick building with a black fire escape: three upper floors of windows, 5 or 6 bays, plain parapet stepped once; below, a white painted storey with a row of 4 square windows; the ground floor is hidden by a truck.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -12991,9 +12353,6 @@
 "storeys": 12,
 "wall": "pale",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "windowSome": [
 "arched"
@@ -13012,7 +12371,7 @@
 },
 "record": "866/7501",
 "words": "Loft of about eight visible floors: a dark grid of large windows across the whole front, over a light stone ground floor with arched openings; bare light side wall.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -13028,11 +12387,7 @@
 "ave": 0,
 "no": 9,
 "storeys": 12,
-"wall": "brick",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "ground": "shops",
@@ -13048,7 +12403,7 @@
 },
 "record": "867/9",
 "words": "Loft of dark windows and spandrels between continuous thin light piers, five strips up the front; wide shop or entrance floor under a dark band.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "crown",
@@ -13067,9 +12422,6 @@
 "wall": "brown",
 "conf": "C",
 "bays": 3,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 28.5,
@@ -13086,7 +12438,7 @@
 },
 "record": "867/12",
 "words": "Narrow brown brick loft with light stone sill bands, three windows across on each floor, a top floor of small windows in a light frame; window air conditioners.",
-"guess": [
+"blank": [
 "crown",
 "heads",
 "ground"
@@ -13102,8 +12454,6 @@
 "wall": "tan",
 "conf": "B",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -13126,7 +12476,7 @@
 },
 "record": "867/15",
 "words": "Tan-brown brick tower with close vertical piers running up to stepped pointed tops, on a light stone base of two storeys with a row of round arches and an arched corner entrance.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -13143,7 +12493,6 @@
 "bays": 3,
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "windowSome": [
@@ -13164,7 +12513,7 @@
 },
 "record": "867/16",
 "words": "Narrow house front in light pinkish paint, three bays of tall windows, the top ones round-arched with small iron balconies below; dark cornice line; shop with a red awning.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -13178,8 +12527,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "height": 59.8,
@@ -13196,7 +12543,7 @@
 },
 "record": "867/18#1",
 "words": "Narrow light-colored front with a regular grid of small windows, a cornice near the top and a small set-back floor above.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads",
@@ -13216,8 +12563,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "ground": "house door",
 "height": 22.1,
@@ -13234,7 +12579,7 @@
 },
 "record": "867/24",
 "words": "Red-brown brick town house with light stone trim: a rounded bay of two floors with a balustrade under it, a carved crest above, a top floor of small windows and a cornice; light rusticated ground floor.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -13253,7 +12598,6 @@
 "stoop": true,
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -13273,7 +12617,7 @@
 },
 "record": "867/25",
 "words": "Brown brick or brownstone row house of one matching row: three bays, framed double-hung windows on three upper floors, tall parlor windows and a round-arched door up a stoop, raised basement, dark bracketed cornice.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -13290,7 +12634,6 @@
 "bays": 3,
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -13310,7 +12653,7 @@
 },
 "record": "867/26",
 "words": "Brown brick or brownstone row house of one matching row: three bays, framed double-hung windows on three upper floors, tall parlor windows with an arched door, basement with arched openings, dark bracketed cornice.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -13327,7 +12670,6 @@
 "bays": 4,
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -13347,7 +12689,7 @@
 },
 "record": "867/27",
 "words": "Brown brick or brownstone row house of one matching row: four narrow windows across on the upper floors, flatter frames, parlor floor with arched openings, low entrance at the street, dark cornice; a small tree in front.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -13365,7 +12707,6 @@
 "stoop": true,
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -13385,7 +12726,7 @@
 },
 "record": "867/28",
 "words": "Light brownstone row house, three bays, double-hung windows on three upper floors, round-arched door up a high stoop, basement, dark bracketed cornice; a tree in front.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -13402,7 +12743,6 @@
 "bays": 2,
 "stoop": true,
 "crown": "bracket",
-"trim": "dark",
 "heads": "hood",
 "window": "single",
 "windowSome": [
@@ -13423,7 +12763,7 @@
 },
 "record": "867/29",
 "words": "Light painted town house, two bays: arched door up a short stoop, tall second-floor windows with stone hoods and an iron balcony, two smaller floors above and a toothed cornice.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -13437,9 +12777,6 @@
 "storeys": 17,
 "wall": "redbrown",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "height": 46.4,
@@ -13456,7 +12793,7 @@
 },
 "record": "867/33",
 "words": "Red-brown brick apartment tower with a regular grid of windows, on a base of about three storeys banded in white, the ground floor white.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -13474,8 +12811,6 @@
 "conf": "C",
 "bays": 6,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -13494,7 +12829,7 @@
 },
 "record": "867/42",
 "words": "Slim dark red-brown brick tower with a regular grid of small windows, a light stone band above a two-storey base, flat top; dark red entrance canopy.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -13510,7 +12845,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
-"trim": "dark",
 "heads": "hood",
 "window": "single",
 "ground": "lobby",
@@ -13528,7 +12862,7 @@
 },
 "record": "867/44",
 "words": "Dark, ornate stone town house, three windows across with carved hoods and balconies, a heavy top cornice; entrance with columns at the right, raised over a basement.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -13546,7 +12880,6 @@
 "attic": true,
 "stoop": true,
 "crown": "plain",
-"trim": "dark",
 "heads": "hood",
 "window": "single",
 "windowSome": [
@@ -13579,7 +12912,6 @@
 "wall": "brownstone",
 "conf": "C",
 "crown": "bracket",
-"trim": "dark",
 "heads": "hood",
 "window": "single",
 "windowSome": [
@@ -13599,7 +12931,7 @@
 },
 "record": "867/46",
 "words": "Brownstone row house with framed windows under hoods, arched parlor windows, iron railing and a bracketed cornice; mostly behind trees.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "ground"
@@ -13615,9 +12947,6 @@
 "storeys": 4,
 "wall": "pale",
 "conf": "C",
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "height": 18.5,
 "shade": "light",
 "material": null,
@@ -13631,7 +12960,7 @@
 },
 "record": "867/47",
 "words": "Light-colored house front almost wholly behind a tree; low service doors at street level and a dark railing above.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -13650,8 +12979,6 @@
 "wall": "redbrown",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "ground": "lobby",
 "height": 18.2,
@@ -13668,7 +12995,7 @@
 },
 "record": "867/48",
 "words": "Plain red-brown brick building with small separate windows and no cornice, set behind a tree, with an entrance porch.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -13685,8 +13012,6 @@
 "conf": "C",
 "bays": 2,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "band",
 "height": 21.8,
@@ -13703,7 +13028,7 @@
 },
 "record": "867/50",
 "words": "Narrow house: dark brick two-storey base with a very wide small-paned studio window, two floors of white stucco with two tall windows each, and a set-back top floor with a band of windows.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -13720,8 +13045,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "window": "arched",
 "windowSome": [
 "arched"
@@ -13741,7 +13064,7 @@
 },
 "record": "867/51",
 "words": "Light tan brick front with red-brown stripes and arched window heads, three bays on five upper floors, flat parapet; entrance with a dark awning.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -13755,9 +13078,6 @@
 "storeys": 14,
 "wall": "pale",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "windowSome": [
 "many panes"
@@ -13775,7 +13095,7 @@
 },
 "record": "867/62",
 "words": "Tall light loft front that is nearly all window: wide many-paned strips floor over floor between thin frames, above a tall white-framed showroom storey.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -13795,7 +13115,6 @@
 "conf": "C",
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "ground": "shops",
@@ -13813,7 +13132,7 @@
 },
 "record": "867/64",
 "words": "Brown brick loft with rows of windows and a dark projecting cornice, light stone at the street floors.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "window"
@@ -13831,7 +13150,6 @@
 "bays": 1,
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -13853,7 +13171,7 @@
 },
 "record": "868/5",
 "words": "Narrow front in a light stone frame: one wide bay of dark metal-framed bowed windows with dark spandrels on five floors, under a dark bracketed cornice; shop at the street.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -13868,8 +13186,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -13888,7 +13204,7 @@
 },
 "record": "868/8",
 "words": "Light masonry loft building: a base of large windows, a shaft of closely spaced paired windows with thin piers, horizontal cornice bands; shop signs at the street.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -13905,8 +13221,6 @@
 "wall": "pale",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -13925,7 +13239,7 @@
 },
 "record": "868/10",
 "words": "Light masonry loft building: a tall base of large windows between piers over the shop front, a band floor above it, then a shaft of small windows in vertical rows running to a flat top.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -13940,9 +13254,6 @@
 "storeys": 12,
 "wall": "white",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "windowSome": [
 "wide"
@@ -13961,7 +13272,7 @@
 },
 "record": "868/12",
 "words": "Light masonry loft building: a two-storey base of wide windows, a ledge, then vertical rows of small windows between continuous piers to the top.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads",
@@ -13981,8 +13292,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "height": 17.5,
 "color": "white",
@@ -13998,7 +13307,7 @@
 },
 "record": "868/27",
 "words": "White painted house front, 3 bays: a ground floor of three tall windows and two or three upper floors of double-hung windows (4 levels in all), plain flat parapet; shrubs and a low fence in front.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -14015,8 +13324,6 @@
 "conf": "C",
 "bays": 4,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -14034,7 +13341,7 @@
 },
 "record": "868/28",
 "words": "Tan-gray brick, 4 bays of double-hung windows on four upper floors with a band course above the second floor, flat parapet; white awnings over the ground floor.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -14052,7 +13359,6 @@
 "attic": true,
 "stoop": true,
 "crown": "plain",
-"trim": "dark",
 "heads": "hood",
 "window": "single",
 "windowSome": [
@@ -14086,8 +13392,6 @@
 "conf": "C",
 "bays": 2,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "ground": "house door",
 "height": 18.9,
@@ -14104,7 +13408,7 @@
 },
 "record": "868/31",
 "words": "Narrow brown brick front with light horizontal stripes, 2 bays of casement windows, a small balcony railing on one floor, flat top; door and windows at the ground floor.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -14118,8 +13422,6 @@
 "wall": "gray",
 "conf": "B",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -14138,7 +13440,7 @@
 },
 "record": "868/36",
 "words": "White-gray corner building: a rusticated stone base of about three storeys under a ledge, a plain brick shaft of regular single windows, a decorated top floor and cornice. In 1931 a canopy projected over an entrance on 38th Street.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -14157,7 +13459,6 @@
 "bays": 2,
 "crown": "plain",
 "trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "windowSome": [
@@ -14177,7 +13478,7 @@
 },
 "record": "868/47",
 "words": "Plain tan-gray brick house, 2 bays of double-hung windows on three upper floors under a small dark cornice, a tall wide second-floor window; dark ground floor.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -14194,7 +13495,6 @@
 "conf": "C",
 "bays": 2,
 "crown": "parapet",
-"trim": "dark",
 "heads": "hood",
 "window": "arched",
 "ground": "house door",
@@ -14225,8 +13525,6 @@
 "conf": "C",
 "bays": 2,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "paired",
 "windowSome": [
@@ -14247,7 +13545,7 @@
 },
 "record": "868/49",
 "words": "Plain brown brick, 2 bays of wide multi-pane windows with air conditioners under them, six levels, flat parapet.",
-"guess": [
+"blank": [
 "heads",
 "ground"
 ]
@@ -14265,8 +13563,6 @@
 "bays": 3,
 "stoop": true,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -14286,7 +13582,7 @@
 },
 "record": "868/50",
 "words": "Gray painted brick row house, 3 bays of double-hung windows on three upper floors, two tall windows and an arched doorway at the parlor floor, reached by a high stoop; plain flat top.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -14302,8 +13598,6 @@
 "conf": "C",
 "bays": 5,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -14323,7 +13617,7 @@
 },
 "record": "868/51",
 "words": "Two joined row houses: the left of red brick, the right darker, each with rows of 3 windows, a bracketed cornice along the top, an iron balcony over the tall second-floor windows, an arched doorway.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -14340,8 +13634,6 @@
 "conf": "B",
 "bays": 4,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -14361,7 +13653,7 @@
 },
 "record": "868/70",
 "words": "White front: three floors of 4 closely set windows each under an ornate top frieze, over a tall base with a wide pointed-arch opening, a canopy and a dark entrance.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -14378,8 +13670,6 @@
 "bays": 1,
 "attic": true,
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -14402,7 +13692,7 @@
 },
 "record": "868/74",
 "words": "Narrow white stone front: one wide bay of four stacked bowed windows in dark metal, a dark mansard with an arched dormer on top, a dark red awning over the shop.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -14417,7 +13707,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
-"trim": "dark",
 "heads": "arched",
 "shop": true,
 "window": "arched",
@@ -14440,7 +13729,7 @@
 },
 "record": "868/75",
 "words": "Cream stone front, 3 bays: three tall round-arched windows over the shop base, two floors of square windows with a small middle balcony, a carved band, a top floor of 3 small windows under a cornice and a low set-back attic.",
-"guess": [
+"blank": [
 "trim"
 ]
 },
@@ -14456,8 +13745,6 @@
 "bays": 1,
 "fire": "one",
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -14476,7 +13763,7 @@
 },
 "record": "869/24",
 "words": "Tan brick corner block: on Madison continuous ribbon windows with plain brick bands between them; on 39th Street single windows with a black fire escape; flat roof without cornice, shops at the sidewalk.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -14493,8 +13780,6 @@
 "conf": "C",
 "bays": 1,
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "band",
 "ground": "lobby",
@@ -14512,7 +13797,7 @@
 },
 "record": "869/26",
 "words": "Modern light front of metal or stone spandrels and wide glass in three panes per floor, no cornice; dark glazed ground floor with a flagpole and small tree before it.",
-"guess": [
+"blank": [
 "heads"
 ]
 },
@@ -14528,7 +13813,6 @@
 "conf": "C",
 "bays": 9,
 "crown": "parapet",
-"trim": "dark",
 "heads": "hood",
 "window": "arched",
 "windowSome": [
@@ -14576,8 +13860,6 @@
 4534
 ],
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -14595,7 +13877,7 @@
 },
 "record": "869/34",
 "words": "Dark glass and metal tower: a lower block of continuous horizontal window bands at the street, with the tall shaft of fine dark grid rising set back above it.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -14613,7 +13895,6 @@
 "conf": "C",
 "crown": "plain",
 "trim": "pale",
-"heads": "lintel",
 "wide": true,
 "window": "paired",
 "height": 40.3,
@@ -14630,7 +13911,7 @@
 },
 "record": "869/49",
 "words": "Dark brown brick slab with close rows of paired and single double-hung windows, many with air conditioners, a lighter pier strip at the west edge; two-storey base of light stone with a cornice band.",
-"guess": [
+"blank": [
 "bays",
 "heads",
 "ground"
@@ -14643,11 +13924,7 @@
 "ave": "Madison",
 "no": 278,
 "storeys": 14,
-"wall": "brick",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -14663,7 +13940,7 @@
 },
 "record": "869/61",
 "words": "Partly seen at the right edge of No. 274's photograph: dark horizontal window bands between lighter brown bands.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "crown",
@@ -14681,9 +13958,6 @@
 "storeys": 12,
 "wall": "stone",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "height": 46.7,
 "material": "masonry",
@@ -14697,7 +13971,7 @@
 },
 "record": "869/64",
 "words": "Masonry front with plain piers at the sides framing a wide dark glazed middle section, small windows in the outer bays, a decorated top storey; base lost in shadow.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "crown",
@@ -14732,8 +14006,6 @@
 4664
 ],
 "crown": "plain",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -14752,7 +14024,7 @@
 },
 "record": "869/66",
 "words": "Lower floors only: tan brick with grouped double-hung windows above a three-storey stone base of tall piers, dark metal and glass between them and a moulded cornice.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "heads"
@@ -14769,8 +14041,6 @@
 "wall": "cream",
 "conf": "C",
 "bays": 2,
-"crown": "plain",
-"trim": "dark",
 "heads": "arched",
 "shop": true,
 "window": "paired",
@@ -14792,7 +14062,7 @@
 },
 "record": "994/16",
 "words": "Narrow light stone front: two pairs of tall round-arched windows over the middle storeys, small windows with ledges above them, a carved band and a stepped crest; shop front with signs. About 1925 the front was offered for a 63-year lease, so it was probably rebuilt after that (inference).",
-"guess": [
+"blank": [
 "crown"
 ]
 },
@@ -14803,11 +14073,7 @@
 "ave": "Broadway",
 "no": 1460,
 "storeys": 16,
-"wall": "brick",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -14823,7 +14089,7 @@
 },
 "record": "994/7504",
 "words": "Office block of the 1950s: a flat front of thirteen or more floors, each a continuous window band between smooth light panels, over a dark glass base of two storeys; corner on Broadway and W 41st.",
-"guess": [
+"blank": [
 "wall",
 "bays",
 "crown",
@@ -14866,7 +14132,8 @@
 "ground": "C"
 },
 "record": "996/20",
-"words": "Narrow house of light gray masonry: three upper floors of 3 double-hung windows with lintels, a dark cornice under a light parapet, a second floor with one wide dark-framed window, dark shop front with a red dome awning."
+"words": "Narrow house of light gray masonry: three upper floors of 3 double-hung windows with lintels, a dark cornice under a light parapet, a second floor with one wide dark-framed window, dark shop front with a red dome awning.",
+"note": "not drawable from a row: turret or dome"
 },
 {
 "id": 3240,
@@ -14879,7 +14146,6 @@
 "wall": "redbrown",
 "conf": "B",
 "crown": "plain",
-"trim": "dark",
 "heads": "arched",
 "window": "arched",
 "windowSome": [
@@ -14899,7 +14165,7 @@
 },
 "record": "996/21",
 "words": "Neo-Federal front of dark red brick with light stone trim: a row of round-arched doors at the street, tall arched windows above, a light panel on the wall, small windows and a cornice at the top. Seen at a sharp slant in a narrow picture.",
-"guess": [
+"blank": [
 "bays",
 "trim",
 "ground"
@@ -14915,9 +14181,6 @@
 "storeys": 16,
 "wall": "brown",
 "conf": "C",
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "window": "single",
 "ground": "lobby",
@@ -14935,7 +14198,7 @@
 },
 "record": "996/43",
 "words": "Tall dark brick hotel with rows of small single windows over a light stone base of about three storeys; flag over the entrance.",
-"guess": [
+"blank": [
 "bays",
 "crown",
 "heads"
@@ -14972,7 +14235,7 @@
 },
 "record": "996/46",
 "words": "Colonial Revival front of dark red brick with light marble trim: columns across the second floor, a floor of round-arched windows, three floors of smaller windows and a light cornice; yellow banner. DESCRIBED BY THE CITY IN SEPTEMBER 1974: ground floor of smooth marble with a Greek key band and two equal doorways with Doric columns; red Flemish-bond brick above with stone corner blocks; loggias with pairs of Ionic columns and iron railings on the second floor; round-arched windows with terracotta keystones on the third, lambs heads between the arches; flat arches on the fourth; a wall plaque with lambs in the middle; bold cornice over the fifth floor, attic, balustrade on the roof.",
-"guess": [
+"blank": [
 "bays",
 "ground"
 ]
@@ -14989,8 +14252,6 @@
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -15008,7 +14269,7 @@
 },
 "record": "996/51",
 "words": "Narrow brick tower, 2 to 3 windows wide, single windows with light sills, light stone base floors and a heavy top cornice.",
-"guess": [
+"blank": [
 "trim",
 "heads"
 ]
@@ -15024,8 +14285,6 @@
 "wall": "tan",
 "conf": "C",
 "crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -15048,7 +14307,7 @@
 },
 "record": "997/19",
 "words": "Ornate hotel of light tan brick and stone: stacks of curved projecting bays and many small windows, bands and carved trim, a steep roof line with gables, rusticated stone base with shops.",
-"guess": [
+"blank": [
 "bays",
 "heads"
 ]
@@ -15066,7 +14325,6 @@
 "bays": 4,
 "fire": "one",
 "crown": "plain",
-"trim": "dark",
 "heads": "arched",
 "wide": true,
 "window": "arched",
@@ -15087,7 +14345,7 @@
 },
 "record": "997/47",
 "words": "Light gray-tan brick, single windows with lintels, black fire escape down the front, a cornice at the top, over a light stone base with round-arched windows.",
-"guess": [
+"blank": [
 "trim",
 "ground"
 ]
