@@ -326,51 +326,6 @@
 ]
 },
 {
-"id": 4545,
-"address": "522 Fifth Avenue",
-"street": 0,
-"ave": 5,
-"no": 522,
-"storeys": 23,
-"wall": "pale",
-"conf": "B",
-"ids": [
-4545,
-4546,
-4547,
-4551,
-4552,
-4550,
-4549,
-4548
-],
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
-"wide": true,
-"shop": true,
-"window": "single",
-"ground": "shops",
-"height": 98,
-"shade": "light",
-"stepsBack": true,
-"material": "limestone",
-"grades": {
-"shape": null,
-"window": "B",
-"wall": "B",
-"color": null,
-"crown": "B",
-"ground": "B"
-},
-"record": "1259/7502",
-"words": "Smooth pale stone block: ten plain floors of square-cut single windows along Fifth Avenue and W 44th under a dark projecting cornice, tall bronze-framed doors and show windows at the street; above it two set-back steps and a slab tower with four windows on the narrow and about seven on the wide side, a plain windowless top with a dark slit under it.",
-"guess": [
-"bays",
-"heads"
-]
-},
-{
 "id": 1694,
 "address": "59 West 44th Street",
 "street": 44,
@@ -2144,82 +2099,6 @@
 ]
 },
 {
-"id": 5550,
-"address": "420 Lexington Avenue",
-"street": 0,
-"ave": "Lexington",
-"no": 420,
-"storeys": 30,
-"wall": "buff",
-"conf": "C",
-"ids": [
-5550,
-5580,
-5549,
-5553,
-5581,
-5582,
-5554,
-5575,
-5576,
-5578,
-5577,
-5558,
-5562,
-5567,
-5574,
-5585,
-5559,
-5563,
-5584,
-5568,
-5571,
-5579,
-5560,
-5564,
-5556,
-5557,
-5555,
-5583,
-5561,
-5566,
-5565,
-5569,
-5572,
-5573,
-5570,
-5552,
-5551
-],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
-"wide": true,
-"shop": true,
-"window": "band",
-"ground": "lobby",
-"height": 118.6,
-"color": "buff",
-"shade": "light",
-"stepsBack": true,
-"material": "brick",
-"grades": {
-"shape": null,
-"window": "C",
-"wall": "C",
-"color": "C",
-"crown": null,
-"ground": "C"
-},
-"record": "1280/7501",
-"words": "Huge plain block of buff brick and Indiana limestone with almost no ornament above the base; black brick in some window strips makes faint vertical bands; limestone bands at the lower windows and setbacks; four stone water spouts near the top; deep light court over the middle entrance. Limestone base with a granite foot and three portals, each with two standing figures in relief, a flagpole with a colored middle part over the center; at the south portal a canopy held by struts like ship's ropes, with metal rats and cone-shaped guards.",
-"guess": [
-"bays",
-"crown",
-"heads"
-]
-},
-{
 "id": 5962,
 "address": "354-360 Lexington Avenue",
 "street": 0,
@@ -2533,130 +2412,6 @@
 },
 "record": "1295/58",
 "words": "Light tan brick office building with paired windows, over a three-storey limestone base with larger windows and a band course; shop fronts with dark openings at the street.",
-"guess": [
-"bays",
-"crown",
-"heads"
-]
-},
-{
-"id": 5824,
-"address": "150 East 42nd Street",
-"street": 42,
-"side": "E",
-"ave": 0,
-"no": 150,
-"storeys": 42,
-"wall": "brick",
-"conf": "C",
-"ids": [
-5824,
-5825,
-5826,
-5830,
-5829,
-5827,
-5828
-],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
-"wide": true,
-"shop": true,
-"windowSome": [
-"arched"
-],
-"ground": "shops",
-"height": 173.2,
-"material": null,
-"grades": {
-"shape": null,
-"window": null,
-"wall": null,
-"color": null,
-"crown": null,
-"ground": "C"
-},
-"record": "1296/7502",
-"words": "Four-storey base of dark blue opaque glass framed in stainless steel over the whole block, shop windows in brushed steel; low curved steel arch over each main entrance in the middle of the 42nd Street and Lexington fronts, on granite piers. Above it a tower with wings entirely of stainless steel panels stamped with a raised pyramid pattern, regular windows, no ornament: silver, changing with the light.",
-"guess": [
-"wall",
-"bays",
-"crown",
-"heads",
-"window"
-]
-},
-{
-"id": 5865,
-"address": "405 Lexington Avenue",
-"street": 0,
-"ave": "Lexington",
-"no": 405,
-"storeys": 77,
-"wall": "white",
-"conf": "B",
-"ids": [
-5865,
-5866,
-5861,
-5858,
-5860,
-5867,
-5864,
-5884,
-5879,
-5863,
-5862,
-5872,
-5881,
-5880,
-5878,
-5882,
-5876,
-5877,
-5875,
-5874,
-5886,
-6102,
-5887,
-5873,
-6099,
-6100,
-6101,
-6098,
-6097,
-5868,
-5870,
-5871,
-5869,
-5892,
-5894
-],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
-"wide": true,
-"shop": true,
-"window": "band",
-"windowSome": [
-"arched"
-],
-"ground": "lobby",
-"height": 288.6,
-"color": "white",
-"shade": "light",
-"material": "limestone",
-"grades": {
-"shape": null,
-"window": "B",
-"wall": "B",
-"color": "B",
-"crown": null,
-"ground": "B"
-},
-"record": "1297/23",
-"words": "Black polished granite ground floor, white marble to the 4th storey, all windows flush with the wall in steel frames. Entrances three storeys high on Lexington and 42nd Street framed in black granite with patterned steel and glass. White brick above with marble strips woven through it up to the 16th; then white brick piers with aluminum between the windows to the 24th, steel pineapples at its corners; gray and black zigzag bands to the 27th; at the 31st a frieze of gray brick cars with steel hub caps and big winged radiator caps at the corners. Shaft: three window strips in the middle of every side, corners striped with black brick. Steel eagle heads above the 59th, then the arched steel crown with triangular windows and the spire.",
 "guess": [
 "bays",
 "crown",
@@ -4139,42 +3894,6 @@
 "guess": [
 "trim",
 "heads"
-]
-},
-{
-"id": 740,
-"address": "30-32 West 21st Street",
-"street": 21,
-"side": "W",
-"ave": 0,
-"no": 30,
-"storeys": 12,
-"wall": "buff",
-"conf": "B",
-"bays": 6,
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
-"wide": true,
-"window": "single",
-"height": 46.8,
-"color": "buff",
-"shade": "light",
-"material": "brick",
-"grades": {
-"shape": "D",
-"window": "B",
-"wall": "B",
-"color": "C",
-"crown": "B",
-"ground": null
-},
-"record": "822/58",
-"words": "Light buff brick loft, twin of No. 12-14: painted two-storey stone base, wide central bay of four windows with dark iron grilles from the fourth to the ninth floor, single windows at the ends, plain parapet without cornice.",
-"guess": [
-"trim",
-"heads",
-"ground"
 ]
 },
 {
@@ -7524,42 +7243,6 @@
 "words": "Narrow, richly ornamented light painted front: a tall second storey of large glazing with a metal grille and a round ornament, above it one wide arched window, then a row of five small round-arched windows, crowned by a triangular pediment. Shop with a sign panel and rolled shutter at street level."
 },
 {
-"id": 752,
-"address": "254 Fifth Avenue",
-"street": 0,
-"ave": 5,
-"no": 254,
-"storeys": 5,
-"wall": "tan",
-"conf": "B",
-"bays": 1,
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
-"wide": true,
-"shop": true,
-"window": "band",
-"ground": "shops",
-"height": 26,
-"color": "tan",
-"shade": "middle",
-"material": "brick",
-"grades": {
-"shape": "B",
-"window": "B",
-"wall": "B",
-"color": "B",
-"crown": "B",
-"ground": "B"
-},
-"record": "830/40",
-"words": "Plain modern-looking tan brick refacing, narrow: 4 upper floors each with one wide ribbon of 4 to 5 windows, flat parapet without cornice. Tall black shop front with a sign band.",
-"guess": [
-"trim",
-"heads"
-]
-},
-{
 "id": 1123,
 "address": "256 Fifth Avenue",
 "street": 0,
@@ -7743,122 +7426,6 @@
 ]
 },
 {
-"id": 1321,
-"address": "34 West 35th Street",
-"street": 35,
-"side": "W",
-"ave": 0,
-"no": 34,
-"storeys": 4,
-"wall": "dark",
-"conf": "C",
-"bays": 3,
-"fire": "one",
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
-"shop": true,
-"window": "single",
-"second": "blank",
-"ground": "shops",
-"height": 13.1,
-"color": "dark gray",
-"shade": "dark",
-"material": "masonry",
-"grades": {
-"shape": "C",
-"window": "C",
-"wall": "C",
-"color": "D",
-"crown": "C",
-"ground": "C"
-},
-"record": "836/62",
-"words": "Narrow dark-painted front, 3 bays: two upper floors with a black fire escape, a dark cornice with round ornaments; second floor covered by a large sign, shop below.",
-"guess": [
-"heads"
-]
-},
-{
-"id": 1885,
-"address": "36-38 West 35th Street",
-"street": 35,
-"side": "W",
-"ave": 0,
-"no": 36,
-"storeys": 7,
-"wall": "gray",
-"conf": "C",
-"bays": 5,
-"crown": "plain",
-"trim": "dark",
-"heads": "arched",
-"wide": true,
-"shop": true,
-"window": "arched",
-"windowSome": [
-"arched"
-],
-"ground": "shops",
-"height": 25.7,
-"color": "mid gray",
-"shade": "middle",
-"material": "limestone",
-"grades": {
-"shape": "C",
-"window": "C",
-"wall": "C",
-"color": "C",
-"crown": "C",
-"ground": "C"
-},
-"record": "836/64",
-"words": "5 bays: two lowest floors of tan banded (rusticated) stone under a cornice; two floors of tall arches between slim pilasters in white-gray stone, a cornice, a floor of square windows, a floor of small arched windows, a top floor under a projecting cornice.",
-"guess": [
-"trim"
-]
-},
-{
-"id": 624,
-"address": "40-44 West 35th Street",
-"street": 35,
-"side": "W",
-"ave": 0,
-"no": 40,
-"storeys": 13,
-"wall": "white",
-"conf": "C",
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
-"wide": true,
-"shop": true,
-"windowSome": [
-"bay window"
-],
-"ground": "shops",
-"height": 50,
-"color": "white",
-"shade": "light",
-"material": "limestone",
-"grades": {
-"shape": null,
-"window": null,
-"wall": "C",
-"color": "C",
-"crown": "C",
-"ground": "C"
-},
-"record": "836/65",
-"words": "Tall white-cream front with vertical stacks of shallow curved projecting bay windows, about four stacks, running up the shaft; banded stone base; small cornice at the top; long pale side wall.",
-"guess": [
-"bays",
-"trim",
-"heads",
-"window"
-]
-},
-{
 "id": 2313,
 "address": "8 West 40th Street",
 "street": 40,
@@ -8008,52 +7575,6 @@
 "guess": [
 "bays",
 "heads"
-]
-},
-{
-"id": 4571,
-"address": "38-40 West 40th Street (American Radiator Building)",
-"street": 40,
-"side": "W",
-"ave": 0,
-"no": 38,
-"storeys": 23,
-"wall": "nearblack",
-"conf": "B",
-"ids": [
-4571,
-4581,
-4584,
-4576,
-4583,
-4574,
-4577
-],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
-"wide": true,
-"window": "single",
-"height": 97.6,
-"color": "black",
-"shade": "dark",
-"stepsBack": true,
-"material": "brick",
-"grades": {
-"shape": null,
-"window": "C",
-"wall": "B",
-"color": "B",
-"crown": null,
-"ground": null
-},
-"record": "841/71",
-"words": "Black brick neo-Gothic tower with rows of small windows, rising from a wider lower block with a dark base of tall openings; setbacks toward the top. DESCRIBED BY THE CITY IN NOVEMBER 1974: 23 storeys of black brick, corners of the front cut off, rising unbroken for 15 storeys, then steps back; the tops of the steps and pinnacles in gold. Floodlit at night in its early years; whether in 1974 is not said.",
-"guess": [
-"bays",
-"crown",
-"heads",
-"ground"
 ]
 },
 {
@@ -10039,44 +9560,6 @@
 ]
 },
 {
-"id": 639,
-"address": "286 Park Avenue South",
-"street": 0,
-"ave": "Park",
-"no": 286,
-"storeys": 14,
-"wall": "white",
-"conf": "B",
-"crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
-"wide": true,
-"shop": true,
-"window": "paired",
-"windowSome": [
-"arched"
-],
-"ground": "shops",
-"height": 63.2,
-"color": "white",
-"shade": "light",
-"material": "brick",
-"grades": {
-"shape": null,
-"window": "B",
-"wall": "B",
-"color": "B",
-"crown": "B",
-"ground": "B"
-},
-"record": "851/35",
-"words": "Three-storey white stone base with tall round-arched openings at street level; tan brick shaft with regular rows of paired windows; white-framed top floors with round arches under a deep dark projecting cornice. Below the arched top storeys runs an ornamented band with medallions.",
-"guess": [
-"bays",
-"heads"
-]
-},
-{
 "id": 698,
 "address": "304 Park Avenue South",
 "street": 0,
@@ -10293,48 +9776,6 @@
 "words": "White or pale stone loft tower, 12 storeys: stepped projecting windows on the front, a deep dark cornice; plain light side wall with small windows.",
 "guess": [
 "bays",
-"heads",
-"ground"
-]
-},
-{
-"id": 4651,
-"address": "1 Madison Avenue",
-"street": 0,
-"ave": "Madison",
-"no": 1,
-"storeys": 14,
-"wall": "pale",
-"conf": "A",
-"ids": [
-4651,
-4652,
-4657
-],
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
-"wide": true,
-"shop": true,
-"window": "single",
-"height": 45.7,
-"color": "light gray",
-"shade": "light",
-"stepsBack": true,
-"material": "limestone",
-"grades": {
-"shape": null,
-"window": "A",
-"wall": "A",
-"color": "A",
-"crown": null,
-"ground": null
-},
-"record": "853/2",
-"words": "Smooth light gray stone in large slabs, some slabs a shade darker. Windows in upright strips: two or three narrow panes wide, with ribbed metal panels between the floors, running unbroken to about the 9th storey; wide plain wall between them. Three steps back near the top, each plain, with single windows of two or three panes, rounded or cut inner corners. On the roof a large plain windowless box that juts out over a dark recessed strip.",
-"guess": [
-"bays",
-"crown",
 "heads",
 "ground"
 ]
@@ -11336,41 +10777,6 @@
 "record": "860/30",
 "words": "Dark brick, one very wide window on each of the three upper floors with light sills, dark cornice; shop with a long light awning.",
 "guess": [
-"heads"
-]
-},
-{
-"id": 1224,
-"address": "41 East 30th Street",
-"street": 30,
-"side": "E",
-"ave": 0,
-"no": 41,
-"storeys": 4,
-"wall": "brown",
-"conf": "C",
-"bays": 2,
-"crown": "plain",
-"trim": "dark",
-"heads": "lintel",
-"window": "single",
-"ground": "lobby",
-"height": 12.7,
-"color": "brown",
-"shade": "dark",
-"material": "brick",
-"grades": {
-"shape": "C",
-"window": "C",
-"wall": "C",
-"color": "C",
-"crown": null,
-"ground": "C"
-},
-"record": "860/31",
-"words": "Brown brick, two windows per floor on three upper floors with light stone sill courses; white awning and a canopy at the entrance.",
-"guess": [
-"crown",
 "heads"
 ]
 },
@@ -12650,51 +12056,6 @@
 },
 "record": "863/24",
 "words": "Gray-green painted front: shop with canopy, a second floor with a wide window band, 3 floors of 3 round-arched windows, dark deep cornice."
-},
-{
-"id": 4366,
-"address": "66 East 34th Street",
-"street": 34,
-"side": "E",
-"ave": 0,
-"no": 66,
-"storeys": 21,
-"wall": "dark",
-"conf": "B",
-"ids": [
-4366,
-4367,
-4368
-],
-"crown": "bracket",
-"trim": "dark",
-"heads": "arched",
-"wide": true,
-"shop": true,
-"window": "arched",
-"windowSome": [
-"arched",
-"many panes"
-],
-"ground": "shops",
-"height": 86,
-"shade": "dark",
-"stepsBack": true,
-"material": "masonry",
-"grades": {
-"shape": null,
-"window": "B",
-"wall": "B",
-"color": null,
-"crown": "B",
-"ground": "B"
-},
-"record": "863/44",
-"words": "Very tall dark masonry tower over a base with a strong cornice; upper part steps back in places and ends in a two-storey lighter ornamented crown. Crown had tall arched windows between piers; the Park Avenue side is divided into three narrow wings with deep courts; large arched openings in the base.",
-"guess": [
-"bays",
-"trim"
-]
 },
 {
 "id": 1199,
@@ -15084,44 +14445,6 @@
 ]
 },
 {
-"id": 1223,
-"address": "267 Madison Avenue",
-"street": 0,
-"ave": "Madison",
-"no": 267,
-"storeys": 2,
-"wall": "cream",
-"conf": "C",
-"bays": 1,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
-"wide": true,
-"shop": true,
-"window": "band",
-"windowSome": [
-"arched"
-],
-"ground": "shops",
-"height": 10.4,
-"color": "cream",
-"shade": "light",
-"material": "limestone",
-"grades": {
-"shape": "C",
-"window": "C",
-"wall": "C",
-"color": "C",
-"crown": "C",
-"ground": "C"
-},
-"record": "869/22",
-"words": "Narrow two-storey front in light stone, one wide opening with a rounded-corner arch framed in dark red-brown, a window band upstairs behind it, plain flat parapet; dark shop front with a signboard.",
-"guess": [
-"heads"
-]
-},
-{
 "id": 1677,
 "address": "265 Madison Avenue",
 "street": 0,
@@ -15311,42 +14634,6 @@
 "bays",
 "heads",
 "ground"
-]
-},
-{
-"id": 1519,
-"address": "274-276 Madison Avenue",
-"street": 0,
-"ave": "Madison",
-"no": 274,
-"storeys": 19,
-"wall": "pale",
-"conf": "C",
-"bays": 5,
-"crown": "parapet",
-"trim": "dark",
-"heads": "lintel",
-"wide": true,
-"shop": true,
-"window": "single",
-"ground": "shops",
-"height": 78.7,
-"color": "light gray",
-"shade": "light",
-"material": "limestone",
-"grades": {
-"shape": "D",
-"window": "C",
-"wall": "C",
-"color": "C",
-"crown": null,
-"ground": "C"
-},
-"record": "869/58",
-"words": "Light stone or terracotta front with strong continuous vertical piers and narrow bays of windows running to the top; the lowest three or four storeys are dark with large windows, shop at the sidewalk.",
-"guess": [
-"crown",
-"heads"
 ]
 },
 {
@@ -15964,13 +15251,6 @@
 ],
 [
 [
-844
-],
-"2 West 45th Street",
-"no description"
-],
-[
-[
 312
 ],
 "66 West 45th Street",
@@ -16317,13 +15597,6 @@
 ],
 [
 [
-3594
-],
-"15-17 West 26th Street",
-"no description"
-],
-[
-[
 2946
 ],
 "West 33rd Street wing of 22-26 West 34th Street (lot 56)",
@@ -16335,20 +15608,6 @@
 ],
 "32 West 34th Street",
 "no description"
-],
-[
-[
-1929
-],
-"West 33rd Street front of lot 63, east of 43-47 West 33rd",
-"no street number"
-],
-[
-[
-2742
-],
-"57-63 West 35th Street",
-"garage"
 ],
 [
 [
@@ -16370,15 +15629,6 @@
 ],
 "4-6 West 40th Street, between the Knox Building and No. 8",
 "one number for several houses: 841/49#2, 841/49#3, 841/49#4"
-],
-[
-[
-4376,
-4377,
-4378
-],
-"39th Street front of 50 West 40th Street (lot 75, running through the block)",
-"no street number"
 ],
 [
 [
@@ -16418,13 +15668,6 @@
 ],
 "41-45 East 22nd Street",
 "one number for several houses: 851/28"
-],
-[
-[
-2274
-],
-"32 East 23rd Street",
-"storeys 1"
 ],
 [
 [
@@ -16517,13 +15760,6 @@
 ],
 [
 [
-189
-],
-"31 East 28th Street",
-"no description"
-],
-[
-[
 304
 ],
 "11-13 East 29th Street",
@@ -16563,13 +15799,6 @@
 ],
 "36 East 30th Street",
 "garage"
-],
-[
-[
-1071
-],
-"32 East 30th Street",
-"no description"
 ],
 [
 [

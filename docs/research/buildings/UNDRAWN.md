@@ -1,13 +1,13 @@
 # Researched houses nobody draws yet (Broadway and east, 21st to 46th Street)
 
-Made by `tools/research/undrawn.py` from the builders' branches: exteriors-42nd-74 e77ba8ea4, exteriors-chelsea-74 512062821, exteriors-fifth-74 e713e53e3, exteriors-garment-74 f2ffe8f1a, exteriors-herald-74 f5d9c448c, exteriors-madison-sq e6f855a11, exteriors-tenderloin-74 9b5582f9e, exteriors-timessq-74 779360d3c.
+Made by `tools/research/undrawn.py` from the builders' branches: exteriors-42nd-74 6b8d01e86, exteriors-chelsea-74 1860b562b, exteriors-fifth-74 0fb85ef6b, exteriors-garment-74 eff1b372f, exteriors-herald-74 cfed01c11, exteriors-madison-sq cfe203936, exteriors-tenderloin-74 0759fa905, exteriors-timessq-74 7ce7cd1f5.
 
 A house is listed when its game number, its corners and its place appear in no builder's code, so the game shows the plain city model there. "Seen" = share of all visible wall in the whole game (= 100), measured December 25 on the old map. Graded A, B or C only: for these the front is described in the record. For how to fill gaps in a C record see [TYPICAL_FRONTS.md](TYPICAL_FRONTS.md). Two rows can share a number where the game has one house for two real ones.
 The test can miss a house drawn in an unusual way; if you have it, say so and it goes.
 
-Not listed: 51 houses graded D or E, where the front itself is not known.
+Not listed: 47 houses graded D or E, where the front itself is not known.
 
-## On a mission's way: 20
+## On a mission's way: 15
 
 | Seen | Record | Game | House | Storeys | Height | Sure | Front |
 |---|---|---|---|---|---|---|---|
@@ -15,28 +15,22 @@ Not listed: 51 houses graded D or E, where the front itself is not known.
 | 0.07 | [994](994.md) | 2363 | 1451-1455 Broadway, NW corner of W 41st St | 7 | 24.4 | C, wrong building | Seven storeys, painted blue-gray in the 1980s: corner cut off, with the entrance in it; |
 | 0.029 | [829-east](829-east.md) | 3354 | 234 Fifth Avenue (1-11 West 27th Street), NW corner of W 27th St | 5 | 18.6 | B | Low flat-topped buff brick front: upper floors each with one wide band of many narrow windows between plain end piers, a plain parapet with no cornice. |
 | 0.017 | [861](861.md) | 618 | 307 Fifth Avenue | 17 | 61.6 | C | Tall light gray-tan tower behind and above the low houses to the north, its north side a plain wall with rows of windows. |
-| 0.015 | [836](836.md) | 1885 | 36-38 West 35th Street | 7 | 25.7 | C | 5 bays: two lowest floors of tan banded (rusticated) stone under a cornice; |
 | 0.01 | [829-east](829-east.md) | 3295 | 240 Fifth Avenue | 5 | 21.4 | C | Small light painted brick house: three upper storeys of three segment-headed windows each, a flat roofline with no visible cornice; |
-| 0.009 | [836](836.md) | 624 | 40-44 West 35th Street | 13 | 50 | C | Tall white-cream front with vertical stacks of shallow curved projecting bay windows, about four stacks, running up the shaft; |
 | 0.008 | [830](830.md) | 1123 | 256 Fifth Avenue | 6 | 25.1 | B | Narrow, richly worked dark red-brown brick and terra cotta front: a row of small arches under the top cornice, a floor of small windows, a floor of three round-arched windows on colonnettes, further dark floors below; |
-| 0.008 | [837](837.md) | 2742 | 57-63 West 35th Street | 7 | 24.4 | C, wrong building | Dark multi-storey parking garage: long open decks between solid concrete bands, a corner pier, a vertical sign. |
 | 0.007 | [829-east](829-east.md) | 1030 | 242 Fifth Avenue | 4 | 19 | B | Narrow, richly ornamented light painted front: a tall second storey of large glazing with a metal grille and a round ornament, above it one wide arched window, then a row of five small round-arched windows, crowned by a  |
-| 0.007 | [830](830.md) | 752 | 254 Fifth Avenue | 5 | 26 | B | Plain modern-looking tan brick refacing, narrow: 4 upper floors each with one wide ribbon of 4 to 5 windows, flat parapet without cornice. |
 | 0.007 | [833](833.md) | 1762 | 306 Fifth Avenue | 8 or more | 29.6 | C | Dark curtain-wall front: bands of dark windows with thin light lines, flat; |
 | 0.006 | [833](833.md) | 2147 | 308 Fifth Avenue | 5 | 18.3 | C | Narrow gray front: display window on the second floor, a blank light panel, then 3 floors of light metal windows in gray frames, plain gray top. |
 | 0.005 | [849](849.md) | 878 | 902-910 Broadway, NE corner of E 20th St | 20 | 83.6 | B | Very big tan brick block with a regular grid of windows, 5 bays each on Broadway and E 20th St: three-storey limestone base with tall arched openings, long plain shaft, five-storey top with brick pilasters. |
 | 0.005 | [849](849.md) | 3691 | 912-920 Broadway, SE corner of E 21st St | 16 | 65.6 | B | Tall dark brick loft, 5 bays on Broadway and 4 on E 21st St, on a three-storey light stone colonnade base; |
 | 0.004 | [835](835.md) | 2946 | West 33rd Street wing of 22-26 West 34th Street (lot 56) | 4 | 16.9 | C | Only a tall, rough, gray blank side wall is seen, beside the parking lot to the west; |
-| 0.004 | [836](836.md) | 1321 | 34 West 35th Street | 4 | 13.1 | C | Narrow dark-painted front, 3 bays: two upper floors with a black fire escape, a dark cornice with round ornaments; |
 | 0.0 | [849](849.md) | 4252, 4253 | 903-907 Broadway, NW corner of E 20th St | 7 | 31.8 | B | Seven-storey Renaissance block of light brick, marble and terracotta with a narrow cut corner: two-storey marble base with large arches and pedimented windows, four floors of windows with stone surrounds, a top floor of  |
 | 0.0 | [849](849.md) | 2305 | 911 Broadway | 3 | 10.4 | B | Small dark painted brick house next to No. |
 | 0.0 | [849](849.md) | 3351 | 913 Broadway | 2 | 10.3 | B | Two-storey remnant: second floor of old cast iron with slim columns, flat arches and wide dark windows under a light parapet; |
 
-## Avenues, 42nd Street and big houses: 118
+## Avenues, 42nd Street and big houses: 110
 
 | Seen | Record | Game | House | Storeys | Height | Sure | Front |
 |---|---|---|---|---|---|---|---|
-| 0.222 | [1280](1280.md) | 5550, 5580, 5549 and more | 420 Lexington Avenue, west side, E 43rd to E 44th St | 30 | 118.6 | C | Huge plain block of buff brick and Indiana limestone with almost no ornament above the base; |
 | 0.164 | [1275](1275.md) | 1805 | 285-293 Madison Avenue, NE corner of E 40th St | 25 | 102.6 | C | Light stone base of about four storeys with shops, above it a tall dark brick shaft filled with a tight grid of windows, stepping in near the top. |
 | 0.138 | [1275](1275.md) | 5143, 5141, 5140 and more | 473-477 Fifth Avenue, SE corner of E 41st St | 23 | 92.7 | C | Dark brown brick tower with a grid of paired single windows and setbacks, on a light stone base of four storeys with a row of round-arched windows at the fourth floor; |
 | 0.137 | [1259](1259.md) | 4462, 4467, 4466 and more | 1120 Avenue of the Americas, W 43rd to W 44th St | 21 | 83.5 | C | Modern slab in two parts: a lower block of about 9 floors with close dark vertical window strips between light piers, over a two-storey base with a light band; |
@@ -44,12 +38,9 @@ Not listed: 51 houses graded D or E, where the front itself is not known.
 | 0.125 | [1278](1278.md) | 5002, 5003, 5001 and more | 340 Madison Avenue, west side between E 43rd and E 44th Sts | 22 | 81.7 | C | Big light masonry block: base of about five storeys with large windows between piers under a cornice, shaft of regular small paired windows, setbacks at the top; |
 | 0.096 | [1275](1275.md) | 4421, 5712, 4424 and more | 295-297 Madison Avenue, SE corner of E 41st St | 45 | 164.1 | C | Skyscraper with a stone base of tall round-arched openings and columns under two cornice bands, above it a dark brick shaft with light corner piers, stepping back higher up. |
 | 0.092 | [867](867.md) | 2591 | 232 Madison Avenue, NW corner of E 37th St | 16 | 56.5 | B | Tan-brown brick tower with close vertical piers running up to stepped pointed tops, on a light stone base of two storeys with a row of round arches and an arched corner entrance. |
-| 0.083 | [1259](1259.md) | 4545, 4546, 4547 and more | 522 Fifth Avenue, SW corner of W 44th St | 23 | 98 | B | Smooth pale stone block: ten plain floors of square-cut single windows along Fifth Avenue and W 44th under a dark projecting cornice, tall bronze-framed doors and show windows at the street; |
 | 0.083 | [869](869.md) | 4665, 4666, 4662 and more | 10-14 East 40th Street | 48 by the records; tower not in the photograph | 188.6 | C | Lower floors only: tan brick with grouped double-hung windows above a three-storey stone base of tall piers, dark metal and glass between them and a moulded cornice. |
 | 0.081 | [1278](1278.md) | 4972, 4973, 4975 and more | 521 Fifth Avenue, NE corner of E 43rd St | 38 | 141.2 | B | Light brick setback skyscraper: base of about four storeys with wide windows between stone piers, shaft of small paired windows, many setbacks near the top and a slender upper tower. |
-| 0.081 | [1297](1297.md) | 5865, 5866, 5861 and more | 405 Lexington Avenue, E 42nd to E 43rd St | 77 | 288.6 | B | Black polished granite ground floor, white marble to the 4th storey, all windows flush with the wall in steel frames. |
 | 0.08 | [827](827.md) | 3043 | 13-23 West 25th Street | 3 | 26.9 | C | Gothic Revival church of dark brownstone, gable end to the street with a large round rose window above a deep pointed doorway; |
-| 0.072 | [1296](1296.md) | 5824, 5825, 5826 and more | 150 East 42nd Street, whole block Lexington to Third Avenue, E 41st to E 42nd St | 42 | 173.2 | C | Four-storey base of dark blue opaque glass framed in stainless steel over the whole block, shop windows in brushed steel; |
 | 0.07 | [1279](1279.md) | 3421 | 50 Vanderbilt Avenue, NW corner of E 44th St | 22 | 95.2 | B | A base of Indiana limestone over granite with arched and rectangular multi-pane wood windows, bronze grilles, a copper awning on poles at the Vanderbilt Avenue door and a stone balustrade; |
 | 0.07 | [828](828.md) | 556, 555 | 776-782 Sixth Avenue, NE corner of W 26th St | 5 | ? | C, wrong building | Large dark red-brown brick corner block with stone trim: on Sixth Ave 5 bays divided by piers, segmental-headed windows and big round-arched windows on the top floor under a deep bracketed cornice; |
 | 0.066 | [869](869.md) | 587 | 278 Madison Avenue, SW corner of E 40th St | 14 by the records; not counted | 47.8 | C | Partly seen at the right edge of No. |
@@ -67,7 +58,6 @@ Not listed: 51 houses graded D or E, where the front itself is not known.
 | 0.032 | [868](868.md) | 1455 | 431 Fifth Avenue | 6 | 21.2 | C | Narrow front in a light stone frame: one wide bay of dark metal-framed bowed windows with dark spandrels on five floors, under a dark bracketed cornice; |
 | 0.03 | [824](824.md) | 3862 | Sixth Avenue, SE corner of W 23rd St (north half of 696-712 Sixth Avenue) | 5 | 20 | C, wrong building | Large dark old store building, about five floors, with a projecting cornice and rows of windows close together on the avenue; |
 | 0.03 | [824](824.md) | 3862 | Sixth Avenue, NE corner of W 22nd St (south half of 696-712 Sixth Avenue) | 2 | 9 | C, wrong building | Low building of light brown brick, two floors: a row of large single windows on the upper floor, a plain sloping roof edge, shops below; |
-| 0.03 | [869](869.md) | 1519 | 274-276 Madison Avenue | 19 | 78.7 | C | Light stone or terracotta front with strong continuous vertical piers and narrow bays of windows running to the top; |
 | 0.028 | [862](862.md) | 1826 | 161 Madison Avenue | 12 | 44.2 | C | Brown-red brick front with light stone trim, regular single windows and a fire escape; |
 | 0.028 | [869](869.md) | 4532, 4543, 4544 and more | 90 Park Avenue, west side between E 39th and E 40th Sts | 41 by the tax record; not counted | 156.1 | C | Dark glass and metal tower: a lower block of continuous horizontal window bands at the street, with the tall shaft of fine dark grid rising set back above it. |
 | 0.027 | [1275](1275.md) | 4529, 4531, 4530 and more | 100 Park Avenue, west side between E 40th and E 41st Sts | 36 | 145.2 | C | Only the base is seen: ground floor of tall dark glass between square light stone piers under a broad light band; |
@@ -86,14 +76,12 @@ Not listed: 51 houses graded D or E, where the front itself is not known.
 | 0.011 | [823](823.md) | 3337 | 682 Sixth Avenue | 8 | 31.9 | B | Very narrow front of stone and buff brick, gray-looking: two-storey base with a wide shop front and a broad arched-head second-floor window under a name frieze, four floors of 4 windows between brick piers, then a lighte |
 | 0.01 | [1276](1276.md) | 207 | Park Avenue Viaduct, Park Avenue from E 40th St over E 41st and E 42nd St to Grand Central | 1 | 3.7 | B, wrong front | Three low steel arches between granite piers, with a granite ramp and stone balustrade up from E 40th. |
 | 0.01 | [851](851.md) | 698 | 304 Park Avenue South, SW corner of E 23rd Street | about 12 | 58.8 | C | Tall dark base of about three storeys with large windows between piers; |
-| 0.01 | [863](863.md) | 4366, 4367, 4368 | 66 East 34th Street, on Park Avenue | 21 | 86 | B | Very tall dark masonry tower over a base with a strong cornice; |
 | 0.01 | [864](864.md) | 2072 | 10 Park Avenue, NW corner of E 34th St | 26 | 92.6 | C | Tan brick Art Deco tower with piers running up the whole shaft, wide multi-pane casement windows alternating with narrow single ones, a light stone base of about 3 storeys with stepped pier tops, and many small setbacks  |
 | 0.01 | [995](995.md) | 1167 | 113 West 42nd Street | about 20 | 65 | B, wrong building | Needle-thin tower, hardly more than 8 m wide: dark brick, flat blank side walls standing free above its low neighbors, small stepped top; |
 | 0.008 | [833](833.md) | 677 | 310 Fifth Avenue | 7 | 25.9 | C | Flat modern front: alternating light panels and ribbon windows of small panes on 6 upper floors; |
 | 0.008 | [863](863.md) | 3141 | 175 Madison Avenue | 5 | 17.4 | C | Gray-green painted front: shop with canopy, a second floor with a wide window band, 3 floors of 3 round-arched windows, dark deep cornice. |
 | 0.008 | [863](863.md) | 1503 | 179 Madison Avenue | 5 | 17 | C | Gray-blue painted brick house: 3 upper floors of 3 windows, the top ones small and round-arched, dark bracketed cornice; |
 | 0.007 | [1279](1279.md) | 4436, 4437, 4452 and more | 531 Fifth Avenue, NE corner of E 44th St | 36 | 119.7 | C | Setback tower: light stone base of about four storeys with small square windows and a band of narrow openings under a cornice, above it a tan brick shaft with regular windows, stepping back to a slender light upper tower |
-| 0.007 | [869](869.md) | 1223 | 267 Madison Avenue | 2 | 10.4 | C | Narrow two-storey front in light stone, one wide opening with a rounded-corner arch framed in dark red-brown, a window band upstairs behind it, plain flat parapet; |
 | 0.006 | [1257](1257.md) | 3564 | Bryant Park, W 42nd St side, west of the library | 1 | 4 | A | One of two small stone kiosks set into the outer wall at the west end of the library terrace, by Carrere & Hastings: the street side has round garlanded windows under flat arches; |
 | 0.006 | [861](861.md) | 2316 | 313 Fifth Avenue | 4 in the photograph; records 4 | 19.4 | C | Light gray painted front: 3 upper floors of 3 double-hung windows, plain parapet, painted wording on the wall between the first and second rows of upper windows; |
 | 0.005 | [1260](1260.md) | 5151, 5148, 5150 and more | 1140-1144 Avenue of the Americas, NE corner of W 44th St | about 20 | 79.2 | C | Dark setback tower: narrow vertical window strips between piers, stepped-back top storeys, seen against the sky. |
@@ -111,7 +99,6 @@ Not listed: 51 houses graded D or E, where the front itself is not known.
 | 0.003 | [866](866.md) | 2719 | 38 East 37th Street (48 Park Avenue), SW corner of E 37th St | 9 | 52.3 | B | Neo-classical clubhouse: granite base, red brick with carved limestone quoins, cornices and pilasters. |
 | 0.002 | [1295](1295.md) | 5037, 5048, 5036 and more | 364-372 Lexington Avenue, SW corner of E 41st St | 26 | 97.8 | C | Light tan brick office building with paired windows, over a three-storey limestone base with larger windows and a band course; |
 | 0.002 | [823](823.md) | 3703 | 686 Sixth Avenue | 3 | 9.8 | B | Painted brick and metal front, one wide bay: two upper floors of large three-part windows with transoms in gray metal, bracketed cornice with swags; |
-| 0.002 | [851](851.md) | 639 | 286 Park Avenue South, NW corner of E 22nd Street | 14 | 63.2 | B | Three-storey white stone base with tall round-arched openings at street level; |
 | 0.002 | [859](859.md) | 2765 | 430-434 Park Avenue South, SW corner of E 30th St | 16 | 66.4 | C | Light grid of single windows; |
 | 0.002 | [861](861.md) | 3192, 5649, 5645 and more | Park Avenue South, NW corner of E 31st St (lot 462) | 17 | 74.8 | C | Cream-colored masonry block with a dense regular grid of windows, grouped in threes on the narrow face; |
 | 0.002 | [865](865.md) | 1173 | 20 Park Avenue, NW corner of E 35th St | 20 | 72.3 | C | Cream-tan brick tower with many small windows in regular rows, horizontal band courses above the lower floors, a ledge near the top and a narrow setback crown; |
@@ -155,12 +142,11 @@ Not listed: 51 houses graded D or E, where the front itself is not known.
 | 0 | [866](866.md) | 1985 | 46 Park Avenue | 4 seen above the sidewalk | 16.1 | C | Narrow white stone front, 3 bays: a ground floor with door and two windows, a tall second floor with three framed windows, two floors of small windows above with carved bands between, and a flat cornice. |
 | 0.0 | [867](867.md) | 3835 | 56 Park Avenue | 6 | 21.3 | C, wrong building | Narrow house front of light brown-gray stone, two windows across on the upper floors, a stone balcony band under the third floor, plain parapet with a rail; |
 
-## Side streets: 373
+## Side streets: 367
 
 | Seen | Record | Game | House | Storeys | Height | Sure | Front |
 |---|---|---|---|---|---|---|---|
 | 0.048 | [1275](1275.md) | 2886 | 8-14 East 41st Street | 17 | 68.9 | C | Stone base with tall upright piers and dark bays under a cornice, above it a plain light brick slab with regular rows of single windows, set back towards the top. |
-| 0.045 | [841](841.md) | 4571, 4581, 4584 and more | 38-40 West 40th Street (American Radiator Building) | 23 | 97.6 | B | Black brick neo-Gothic tower with rows of small windows, rising from a wider lower block with a dark base of tall openings; |
 | 0.043 | [861](861.md) | 3098 | 6 East 32nd Street | 11 | 46.1 | C | Long light gray front with many narrow windows between slim piers, over a high dark base of banded stone piers and large windows under a strong cornice; |
 | 0.042 | [863](863.md) | 1782 | 8 East 34th Street | 10 | 45.8 | B | Narrow loft front: each floor a band of closely set windows with a projecting light sill line, a tall dark base and a cornice at the top. |
 | 0.041 | [1275](1275.md) | 3711 | 18 East 41st Street | 21 | 81.1 | B | Neo-Gothic office tower 50 feet wide without setbacks: thick and thin piers of white glazed terra cotta running up the front, beige spandrels with blue details; |
@@ -172,7 +158,6 @@ Not listed: 51 houses graded D or E, where the front itself is not known.
 | 0.035 | [996](996.md) | 2813 | 127-139 West 43rd Street | 13 | 46.1 | B | Tall tan brick hotel with light stone trim, many small single windows, a rusticated light stone base and cornice; |
 | 0.032 | [823](823.md) | 3365 | 56-58 West 22nd Street | 12 | 45.7 | B | Stone and buff brick loft, 5 windows across: dark three-storey base with stone piers, a plain shaft of single windows, a cornice on big brackets above the tenth floor, two top floors under a heavy metal cornice. |
 | 0.03 | [866](866.md) | 2692 | 13-17 East 36th Street | 1 | 24.1 | C, wrong front | One-storey front: a restaurant with a red and white fascia, a dark name band, a small striped canopy over the door and a window each side; |
-| 0.029 | [841](841.md) | 4376, 4377, 4378 | 39th Street front of 50 West 40th Street (lot 75, running through the block) | 5 | 26.6 | C | The front taken to be this one, at the edge of the neighbor's photograph, is dark with wide ribbon windows on tall floors. |
 | 0.028 | [1259](1259.md) | 5384, 5381, 5383 and more | 7 West 43rd Street | 3 visible levels | 25.5 | C | Italian Renaissance palazzo: rusticated light stone ground floor with an arched central door and square windows; |
 | 0.028 | [867](867.md) | 1305 | 10 East 38th Street | 11 | 46.3 | C | Brown brick loft with rows of windows and a dark projecting cornice, light stone at the street floors. |
 | 0.027 | [1275](1275.md) | 1470 | 7 East 40th Street | 18 | 69.2 | C | Light stone or terracotta tower front with narrow bays of single and paired windows and ornament near the top, above a two-storey dark shop base with a large upper window. |
@@ -299,7 +284,6 @@ Not listed: 51 houses graded D or E, where the front itself is not known.
 | 0.006 | [850](850.md) | 1300 | 34 East 22nd Street | 5 | 17.8 | C | Light stucco house with dark window frames and a dark cornice, 3 bays of double-hung windows on four upper floors, the top ones small; |
 | 0.006 | [850](850.md) | 3053 | 18 East 22nd Street | 5 | 17.5 | C | Gray front with wide rows of windows and dark projecting cornices, one of them at the roof; |
 | 0.006 | [850](850.md) | 3492 | 24 East 22nd Street | 8 | 34.1 | C | Red-brown brick loft with rows of windows, light stone trim over them, and a heavy greenish cornice. |
-| 0.006 | [851](851.md) | 2274 | 32 East 23rd Street | 1 | 6.4 | C | One-storey taxpayer: two small shop fronts, the left under a large white upright sign board about a storey high, the right under a red sign; |
 | 0.006 | [859](859.md) | 722 | 34 East 30th Street | 9 | 33.3 | C | Red-brown brick, a wide three-part window between two single ones on every storey, light course above the second storey. |
 | 0.006 | [860](860.md) | 759 | 18 East 31st Street | 5 | 18 | C | Low dark front with wide window bands and a small raised center on the parapet. |
 | 0.006 | [861](861.md) | 1517 | 17 East 31st Street | 6 | 21.1 | C | Narrow light gray front with wide multi-paned window bands across almost the whole width on each floor, a dark band between the second and third floors, a sign board over the shop. |
@@ -358,7 +342,6 @@ Not listed: 51 houses graded D or E, where the front itself is not known.
 | 0.002 | [1299](1299.md) | 6082, 6081, 6090 and more | 708 Third Avenue, NW corner of E 44th St | about 35 | 130.8 | C | Setback tower of reddish brick with close rows of small windows, stepping in many times toward the top; |
 | 0.002 | [823](823.md) | 3635 | 50 West 22nd Street | 3 and a raised basement | 13.6 | B | White-painted brownstone rowhouse, 3 windows on each upper floor, dark bracketed cornice; |
 | 0.002 | [826](826.md) | 2215 | 32-34 West 25th Street | 1 | 6.4 | C | One-storey taxpayer: wide dark green shop front with folding metal gates and a white script sign, under a plain brick parapet with a light coping. |
-| 0.002 | [835](835.md) | 1929 | West 33rd Street front of lot 63, east of 43-47 West 33rd | 5 | 16.3 | C | Seen only in part: a narrow dark front with some ornament at the edge of the neighbor's photograph, and a light gray painted blank side wall facing the parking lot, with a small dark ground-floor front. |
 | 0.002 | [851](851.md) | 3972 | 41-45 East 22nd Street | 5 | 17.7 | C, wrong building | Row of low light-painted houses: 4 upper floors of dark single windows with plain sills, a ground floor with a dark sign board over a wide glazed entrance and side doors. |
 | 0.002 | [858](858.md) | 2488 | 35 East 28th Street | 3 | 11.7 | C | Small light stone or terracotta front: two floors each with one wide dark window, a shaped parapet with a small pediment; |
 | 0.002 | [859](859.md) | 2267 | 4 East 30th Street | 5 | 16 | C | Gray-brown plain front, 3 bays, double-hung windows, no cornice; |
@@ -453,7 +436,6 @@ Not listed: 51 houses graded D or E, where the front itself is not known.
 | 0 | [822](822.md) | 2074 | 12-14 West 21st Street | 12 | 45.9 | B | Buff brick loft, two-storey painted stone base; |
 | 0 | [822](822.md) | 2371 | 16 West 21st Street | 1 | 6 | B, wrong building | One-story garage of yellow-brown brick: a very wide roll-down door, light blue in the 1980s, a small side door and a small window at the left, a plain parapet with a thin light line over the door. |
 | 0 | [822](822.md) | 3474 | 22-28 West 21st Street | 12 | 46.1 | B | Wide buff brick loft with terracotta trim, 5 bays: three-storey base of tall banded piers around large iron-framed show windows; |
-| 0.0 | [822](822.md) | 740 | 30-32 West 21st Street | 12 | 46.8 | B | Light buff brick loft, twin of No. |
 | 0 | [822](822.md) | 4068 | 34 West 21st Street | 4 | ? | C, wrong building | Narrow low building beside No. |
 | 0 | [822](822.md) | 3396 | 36 West 21st Street | 4 | 16.3 | B | Very narrow brick front: on each of three upper floors one wide tripartite window with transoms; |
 | 0.0 | [822](822.md) | 1672 | 38-44 West 21st Street | 12 | 45.5 | B | Buff brick and limestone grid: two-storey stone base with a wide central storefront; |
@@ -516,7 +498,6 @@ Not listed: 51 houses graded D or E, where the front itself is not known.
 | 0.0 | [859](859.md) | 259 | 45 East 29th Street | 5 | ? | C, wrong building | Tan brownstone front, 3 bays, projecting flat window heads, heavy dark cornice; |
 | 0.0 | [859](859.md) | 897 | 47 East 29th Street | 2 | 9 | C | Two storeys, dark front, one wide window upstairs, worn cornice, white sign board over an open shop. |
 | 0.0 | [859](859.md) | 2035 | 36 East 30th Street | 4 | 13.6 | C | Dark brown brick, one wide three-part window per storey, stepped parapet; |
-| 0.0 | [860](860.md) | 1224 | 41 East 30th Street | 4 | 12.7 | C | Brown brick, two windows per floor on three upper floors with light stone sill courses; |
 | 0.0 | [860](860.md) | 1586 | 47 East 30th Street | 4 | 15 | C | Light gray painted house, 2 bays of tall windows with dark lintels, deep dark cornice; |
 | 0.0 | [861](861.md) | 5623, 5624 | 39 East 31st Street | 5 | 17.4 | C | Narrow dark brick front with stepped brick edges; |
 | 0.0 | [861](861.md) | 858 | 41 East 31st Street | 3 in the photograph; tax record 3 | 14.2 | C | Low plain dark brown brick building: on each upper floor a narrow window at each side and a wide window group in the middle; |

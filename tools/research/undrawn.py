@@ -47,6 +47,7 @@ if __name__ == '__main__':
             c = corners(x['gameId'])
             if c: LAND.append((x['address'][:40], c.split('/')[-1])); continue
             rows.append((f.split('/')[-1][:-5], x))
+    json.dump([(b, x['lot'], x['gameId'], x['address'], x['confidence'], x['heightM'], x['verdict'], x['front']) for b, x in rows], open('/tmp/undrawn.json', 'w'))  # read by kit_rows.py
     V = json.load(open('data/raw/research/seen_share.json')) if os.path.exists('data/raw/research/seen_share.json') else {}
     WAY = [r'^\d+-?\d* (Broadway)', r'(West 23rd|West 34th|West 35th|West 31st)', r'^(3[3-9]\d|40\d)-?\d* Fifth', r'^(1[6-9]\d|2\d\d|30\d)-?\d* Fifth']
     def rank(x): return round(sum(V.get(str(i), 0) for i in x['gameId']), 3)

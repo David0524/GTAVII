@@ -23,3 +23,25 @@ For exteriors 6. Read by the research lead from the 1980s tax photographs, Decem
 | 545 Fifth, SE corner of E 45th | 2744 | Pale stone or terracotta, corner ROUNDED with one window a floor in the curve; ledges after every two or three floors; singles and close pairs; a deep dark cornice following the curve; two dark shop floors. |
 | 437 Lexington, NE corner of E 44th | 5800 | Pale square piers three floors high like a colonnade, dark behind; above dark brown brick, paired windows, close rows, two steps back at the top. |
 | 425 Lexington, E 43rd to E 44th | 5801 | The tower in the photograph is of the 1980s. What stood there in 1974 is not known. Do not build the glass tower; something plain and marked assumed. |
+
+## Smaller houses there that a player can see
+
+| House | Game | From the street up |
+|---|---|---|
+| 18 E 41st | 3711 | Three-bay show front of dark glass between white piers, two floors high; then white glazed terracotta piers running unbroken to the top, thick and thin in turn, single windows between them, pale beige panels under each; no step back; ornate top (B, report). |
+| 290 Madison | 1708 | Postwar, 6 storeys: glass shop floor under a broad smooth pale band; five continuous rows of sash windows from side to side, about nine to a row, plain pale bands between; flat top. |
+| 100 Park, W side E 40th to E 41st | 4529 | Smooth pale stone. Street floor of tall black glass in big frames between square piers, over it a plain band about as high as a door; above, groups of five metal windows between slim pale piers, gray panels between the floors. The tower itself is not in the picture. (The bank's name on it is of the 1980s.) |
+| 7 E 40th | 1470 | Dark two-storey shop front; pale stone tower: windows singly, in pairs and in fours, flat wall, a balcony-like ledge with ornament near the top. |
+| 15-17 E 40th | 1141 | Dark two-storey base with one long office window; ledge; two floors; ledge; about seven even floors of close pairs in smooth pale stone; round-arched windows under the roof. |
+| 3 E 43rd | 1588 | Rough-cut pale stone base with three round-arched doorways; three very tall upright strips of dark metal windows, four or five floors high, with slightly curved heads; one column of small windows at each side; top floor with oval windows. |
+| 50-54 E 41st | 1819 | Dark gray sooty stone: rough-cut lower floors; two floors of tall framed windows; a deep heavy cornice part way up; about five more floors; a second deep cornice. |
+| 52 Vanderbilt, SW corner of E 45th | 2573 | Pale stone, seven floors of narrow paired windows, a band of small attic windows between two ledges; then a tall pale shaft set back, windows in close upright rows. |
+| 8 E 41st | 1421 | One bay: a dark stone door frame two storeys high; above it on six floors a metal window of four lights from side to side; pale narrow piers; a toothed ledge under the top floor. |
+| 16 E 41st | 601 | Dark gray stone base with three tall round arches and a bracketed ledge; three windows a floor, two floors of pale stone; a cornice; a low top floor with three small windows. |
+| 13 E 40th | 3158 | Pale stone, three windows a floor; one very wide dark window on the second floor; a small iron balcony on the third; low attic windows under a deep projecting TILED roof edge. |
+| 18 E 42nd | 300 | One wide bay: many-paned windows from side to side, pale panels between; the two lower floors a smooth white panel front with one big window (front and sign of the 1980s, 1974 open). |
+| 301 Madison | 2272 | One bay in a flat pale stone frame: three floors of dark glass and dark panels; a cornice; one low window floor over it. The black braced band over the shop is probably of the 1980s. |
+| 3 E 40th | 2475 | Low, black, closed front about two storeys high; above and behind it a white wall with three small windows a floor. |
+| 509 Fifth | 168 | No picture of its own: pale banded stone, paired windows, two heavy cornices near the top. |
+
+**Not worth hand work:** by the count of what a player can see from any street in the area, the houses on Third Avenue, those on E 44th to E 46th east of Lexington and most of E 44th and E 45th between Fifth and Madison are never in view, or hardly. The table (`kit/rows.json`) is enough for them.
