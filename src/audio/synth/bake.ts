@@ -697,13 +697,13 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   /** A string of ladyfingers in a side street: 8 to 20 thin cracks, uneven, dying out; no body to any of them. */
   'firecracker': { variants: 4, dur: 2.2, bake: (s, sr) => {
     const r = new Rng(s), o = len(2.2, sr), n = 8 + (r.next() * 13 | 0); let t = 0.02;
-    for (let k = 0; k < n && t < 1.7; k++) { const a = r.range(0.35, 1) * (1 - 0.4 * k / n), i0 = Math.round(t * sr), hp = new OnePole(r.range(700, 1300), sr); for (let i = 0; i < 0.03 * sr && i0 + i < o.length; i++) { const v = r.bi() * Math.exp(-i / sr / r.range(0.0025, 0.004)); o[i0 + i] += (v - hp.lp(v)) * a; } t += r.next() < 0.15 ? r.range(0.18, 0.4) : r.range(0.03, 0.11); }
+    for (let k = 0; k < n && t < 1.7; k++) { const a = r.range(0.35, 1) * (1 - 0.4 * k / n), i0 = Math.round(t * sr), hp = new OnePole(r.range(700, 1300), sr), top = new OnePole(r.range(2600, 4200), sr), top2 = new OnePole(5000, sr); for (let i = 0; i < 0.03 * sr && i0 + i < o.length; i++) { const v = r.bi() * Math.exp(-i / sr / r.range(0.0025, 0.004)); o[i0 + i] += top2.lp(top.lp(v - hp.lp(v))) * a; } t += r.next() < 0.15 ? r.range(0.18, 0.4) : r.range(0.03, 0.11); }
     return fadeOut(normalize(o, 0.8), sr);
   } },
   /** Fireworks 4 km off: only the low end arrives, soft at the front, and rolls back off the fronts for seconds. */
   'firework.far': { variants: 4, dur: 4.5, bake: (s, sr) => {
-    const r = new Rng(s), o = len(4.5, sr), a = new OnePole(170, sr), c = new OnePole(260, sr), b = new Brown(r), hits: [number, number, number][] = [[0.02, 1, 0.16]]; for (let k = 0; k < 6; k++) hits.push([r.range(0.25, 2.4), r.range(0.12, 0.4), r.range(0.3, 0.7)]);
-    for (let i = 0; i < o.length; i++) { const t = i / sr; let e = 0; for (const [t0, g, d] of hits) if (t > t0) e += g * Math.min(1, (t - t0) / 0.018) * Math.exp(-(t - t0) / d); o[i] = a.lp(c.lp(b.next() * e)) * 4; }
+    const r = new Rng(s), o = len(4.5, sr), a = new OnePole(300, sr), c = new OnePole(420, sr), rumble = new OnePole(75, sr), pk = new Pink(r), hits: [number, number, number][] = [[0.02, 1, 0.16]]; for (let k = 0; k < 6; k++) hits.push([r.range(0.25, 2.4), r.range(0.12, 0.4), r.range(0.3, 0.7)]);
+    for (let i = 0; i < o.length; i++) { const t = i / sr; let e = 0; for (const [t0, g, d] of hits) if (t > t0) e += g * Math.min(1, (t - t0) / 0.018) * Math.exp(-(t - t0) / d); const v = a.lp(c.lp(pk.next() * e)); o[i] = (v - 0.85 * rumble.lp(v)) * 4; } // (a small speaker has nothing under 80 Hz)
     return fadeOut(normalize(o, 0.8), sr);
   } },
   // ------------------------------------------------------------------ UI
