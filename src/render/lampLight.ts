@@ -42,7 +42,10 @@ type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 let field: { grid: LampGrid; cells: THREE.DataTexture; lamps: THREE.DataTexture } | null = null;
 
-export function setLampGrid(grid: LampGrid) {
+let realSpots = true;
+/** `spots`: does this tier light the nearest lamps as real spots? Low has none, and its shaders leave the exchange with them out */
+export function setLampGrid(grid: LampGrid, spots = true) {
+  realSpots = spots;
   const cells = new THREE.DataTexture(grid.cells, grid.nx, grid.nz, THREE.RGBAFormat, THREE.FloatType);
   const lamps = new THREE.DataTexture(grid.lamps, LAMP_ROW * 2, grid.lampRows, THREE.RGBAFormat, THREE.FloatType);
   for (const t of [cells, lamps]) { t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; }
@@ -90,7 +93,7 @@ export function lampIrradiance(normal: N = normalWorld, at: N = positionWorld): 
       // ... but a spot is a cone that ends 69 degrees out: what the lamp throws farther stays in the field (without it the road between lamps was black round the camera, 2026-12-30)
       const real: N = dot(lampUniforms.exclFade[0], eq(lampUniforms.exclId[0])).add(dot(lampUniforms.exclFade[1], eq(lampUniforms.exclId[1])));
       const cone: N = smoothstep(Math.cos(SPOT_ANGLE), 1, dot(l, normalize(vec3(b.x.mul(-SPOT_TILT), SPOT_DROP, b.y.mul(-SPOT_TILT)))));
-      E.addAssign(tint.mul(max(D.mul(A).sub(real.mul(cone)), 0).mul(ndl).mul(W.mul(W)).mul(on).mul(valid).div(d2)));
+      E.addAssign(tint.mul((realSpots ? max(D.mul(A).sub(real.mul(cone)), 0) : D.mul(A)).mul(ndl).mul(W.mul(W)).mul(on).mul(valid).div(d2)));
     }
     });
     return E.mul(lampUniforms.intensity);
