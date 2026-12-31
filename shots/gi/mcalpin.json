@@ -1,0 +1,214 @@
+{
+ "sha": "9dbc63323",
+ "built": "2026-12-31 09:37",
+ "quality": "high",
+ "gpu": false,
+ "res": [
+  {
+   "tiles": [
+    {
+     "gi": "1",
+     "key": "m_door 09:00 clear",
+     "stats": {
+      "draws": 295.5,
+      "passes": 17.166666666666668,
+      "prof": "cpu/frame: render submit 197.0 · interiors 39.0 · atmosphere+env 27.6 · player+physics+gameplay 16.5 · world streaming 8.8 · input+ui 3.4 ms",
+      "mem": {
+       "attributes": 2252,
+       "attributesSize": 866815040,
+       "geometries": 534,
+       "indexAttributes": 577,
+       "indexAttributesSize": 118917936,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 269,
+       "programsSize": 13481259,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 22,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 179,
+       "texturesSize": 299852411,
+       "uniformBuffers": 1257,
+       "uniformBuffersSize": 539088,
+       "total": 1299605734
+      },
+      "gi": {
+       "downloadMB": 20.7956600189209,
+       "gpuMB": 19.89675521850586,
+       "unpackMs": 1295.5,
+       "relights": 15,
+       "relightMs": 803.7000000001863,
+       "slices": 6314,
+       "uploadMs": 15,
+       "workerMB": 70.38063144683838,
+       "ready": true,
+       "ev": 1.0333333333333334
+      },
+      "exposure": 2.652585128055641,
+      "sun": 4.65,
+      "hemi": 1.938
+     }
+    },
+    {
+     "gi": "1",
+     "key": "m_door 21:30 clear",
+     "stats": {
+      "draws": 280.6666666666667,
+      "passes": 17,
+      "prof": "cpu/frame: render submit 40.0 · interiors 9.3 · player+physics+gameplay 8.3 · world streaming 3.0 · atmosphere+env 2.0 · input+ui 0.9 ms",
+      "mem": {
+       "attributes": 2428,
+       "attributesSize": 1124340700,
+       "geometries": 594,
+       "indexAttributes": 673,
+       "indexAttributesSize": 153694056,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 273,
+       "programsSize": 13549169,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 22,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 182,
+       "texturesSize": 322216442,
+       "uniformBuffers": 1419,
+       "uniformBuffersSize": 549984,
+       "total": 1614350351
+      },
+      "gi": {
+       "downloadMB": 20.7956600189209,
+       "gpuMB": 19.89675521850586,
+       "unpackMs": 1295.5,
+       "relights": 16,
+       "relightMs": 1481.7000000001863,
+       "slices": 6765,
+       "uploadMs": 7.7000000001862645,
+       "workerMB": 70.38063144683838,
+       "ready": true,
+       "ev": 0
+      },
+      "exposure": 1.7000000000000002,
+      "sun": 0.12,
+      "hemi": 1.011175396106927
+     }
+    },
+    {
+     "gi": "1",
+     "key": "m_island 09:00 clear",
+     "stats": {
+      "draws": 366.8333333333333,
+      "passes": 16.166666666666668,
+      "prof": "cpu/frame: render submit 179.1 · player+physics+gameplay 9.1 · atmosphere+env 7.8 · interiors 7.7 · world streaming 5.5 · input+ui 0.8 ms",
+      "mem": {
+       "attributes": 2800,
+       "attributesSize": 1616908456,
+       "geometries": 707,
+       "indexAttributes": 808,
+       "indexAttributesSize": 219586512,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 270,
+       "programsSize": 13384799,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 22,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 182,
+       "texturesSize": 322216442,
+       "uniformBuffers": 1593,
+       "uniformBuffersSize": 573472,
+       "total": 2172669681
+      },
+      "gi": {
+       "downloadMB": 25.103090286254883,
+       "gpuMB": 19.89675521850586,
+       "unpackMs": 2168.5,
+       "relights": 25,
+       "relightMs": 333.1999999997206,
+       "slices": 10824,
+       "uploadMs": 10.200000000186265,
+       "workerMB": 111.76272964477539,
+       "ready": true,
+       "ev": 0.7011704396035071
+      },
+      "exposure": 2.1070669539621276,
+      "sun": 4.65,
+      "hemi": 1.938
+     }
+    },
+    {
+     "gi": "1",
+     "key": "m_island 21:30 clear",
+     "stats": {
+      "draws": 329,
+      "passes": 16,
+      "prof": "cpu/frame: render submit 37.7 · atmosphere+env 5.3 · world streaming 4.0 · player+physics+gameplay 1.8 · interiors 1.6 · input+ui 0.6 ms",
+      "mem": {
+       "attributes": 2895,
+       "attributesSize": 945262516,
+       "geometries": 779,
+       "indexAttributes": 892,
+       "indexAttributesSize": 125423952,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 270,
+       "programsSize": 13384799,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 22,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 182,
+       "texturesSize": 322216442,
+       "uniformBuffers": 1843,
+       "uniformBuffersSize": 587280,
+       "total": 1406874989
+      },
+      "gi": {
+       "downloadMB": 25.103090286254883,
+       "gpuMB": 19.89675521850586,
+       "unpackMs": 2168.5,
+       "relights": 26,
+       "relightMs": 2185.2000000001863,
+       "slices": 11275,
+       "uploadMs": 6.5,
+       "workerMB": 111.76272964477539,
+       "ready": true,
+       "ev": 0
+      },
+      "exposure": 1.7000000000000002,
+      "sun": 0.12,
+      "hemi": 1.011175396106927
+     }
+    }
+   ],
+   "boot": {
+    "marks": [
+     [
+      "baked light: 1.5 MB, 20 MB on the GPU, unpacked in 637 ms",
+      1559.1000000000931
+     ]
+    ],
+    "gi": {
+     "downloadMB": 25.103090286254883,
+     "gpuMB": 19.89675521850586,
+     "unpackMs": 2168.5,
+     "relights": 26,
+     "relightMs": 2185.2000000001863,
+     "slices": 11275,
+     "uploadMs": 6.5,
+     "workerMB": 111.76272964477539,
+     "ready": true
+    },
+    "inputs": null,
+    "errors": 0
+   },
+   "errs": []
+  }
+ ]
+}
