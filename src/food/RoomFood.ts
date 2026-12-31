@@ -1,9 +1,9 @@
 /** Food in the game's rooms: when a room is built its dishes load and stand in it, when it goes they go. Engine: three lines in main.ts. */
 import * as THREE from 'three/webgpu';
-import { FoodSet } from './FoodSet';
+import { FoodSet, updateTogether } from './FoodSet';
 import type { DishLight } from './light';
 import type { Placed } from './dish';
-import { FOOD_BUDGET, FOOD_PLACES } from './places';
+import { FOOD_BUDGET, FOOD_PLACES, ROOM_BUDGET } from './places';
 import { Tops } from './tops';
 import type { CellOut } from '../interiors/spec';
 import type { LightLook, PersonLight } from '../interiors/runtime/peopleLight';
@@ -36,15 +36,15 @@ export class RoomFood {
   }
   private fading: { set: FoodSet; room: string; name: string; left: number }[] = [];
   update(dt: number, eye: THREE.Vector3) {
-    for (const [id, r] of this.rooms) for (const [name, b] of r.batches) {
+    for (const [id, r] of this.rooms) { const all = ROOM_BUDGET[id], sets: { set: FoodSet; d: number }[] = []; for (const [name, b] of r.batches) {
       const e = this.v.copy(eye).applyMatrix4(r.inv); let d = Infinity; for (const p of b.places) d = Math.min(d, Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z));
       if (!b.set) {
         if (d > LOAD || (b.pause -= dt) > 0) continue; const w = new THREE.Vector3();
         const set = b.set = new FoodSet(b.places, (x, y, z) => { w.set(x, y, z).applyMatrix4(r.at); if (!this.lightAt(w.x, w.y, w.z, this.l as never)) return null; w.set(this.l.dir[0], this.l.dir[1], this.l.dir[2]).transformDirection(r.inv); const l = { fillUp: this.l.fillUp, fillDown: this.l.fillDown, key: this.l.key, dir: [w.x, w.y, w.z] } as PersonLight, look = this.o.look?.(id); return r.tops && look ? r.tops.lift(x, y, z, look, l) : l; }, { ...this.o, budget: FOOD_BUDGET[id + name] });
         set.object.matrixAutoUpdate = false; set.object.matrix.copy(r.at); set.object.updateMatrixWorld(true); this.scene.add(set.object);
         set.ready.catch((err) => { console.warn('[food]', name, err); if (b.set === set) { set.dispose(); b.set = null; b.pause = 20; } });   // a lost download: try again later, the table stays empty
-      } else if (d > DROP) { b.set.dispose(); b.set = null; } else b.set.update(dt, eye);
-    }
+      } else if (d > DROP) { b.set.dispose(); b.set = null; } else if (all) sets.push({ set: b.set, d }); else b.set.update(dt, eye);
+    } if (sets.length) updateTogether(sets, all, dt, eye); }
     for (const h of this.held) if (h.object.visible) h.update(dt, eye);
     this.fading = this.fading.filter((q) => { const b = this.rooms.get(q.room)?.batches.get(q.name); if (b && !b.set?.drawn && (q.left -= dt) > 0) return true; q.set.dispose(); return false; });
   }
