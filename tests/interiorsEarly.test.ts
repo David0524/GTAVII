@@ -12,6 +12,7 @@ const run = (s: Simulation) => { s.setClock(20 * 60); for (let i = 0; i < 60; i+
 
 test('rooms told of before the lanes are loaded hold as many people as rooms told of after', async () => {
   const early = new Simulation(opts), late = new Simulation(opts);
+  assert.deepEqual([early.vendorViews, early.regularViews, early.scenarioViews, early.occupants].map((v) => v.length), [0, 0, 0, 0], 'drawn before it is ready: nobody, not an error');
   tell(early); await early.load(); await late.load(); tell(late);
   const E = early as any, L = late as any; assert.equal(E.occ.tier, 'high'); assert.equal(E.occ.others, E.core.react.others, 'people in the rooms know of guns in the street'); assert.ok(E.occ.onReact && E.occ.onSay && E.occ.onFled);
   assert.equal(E.memory.look, L.memory.look); assert.equal(E.memory.quiet, L.memory.quiet);

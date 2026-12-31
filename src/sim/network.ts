@@ -2,7 +2,7 @@
  * Runtime view of the lane graph: cached arc lengths, signal timing, adjacency, spatial lookups.
  */
 import { cumLengths, projectOnPoly, sampleAt } from './geom';
-import { JuncFlag, LinkKind, RoadFlag, WalkKind, type LaneGraph } from './laneFormat';
+import { JuncFlag, LinkKind, RoadFlag, WalkKind, type LaneGraph, CURB_LAT, CURB_STEP } from './laneFormat';
 
 export const enum Sig { Green = 0, Yellow = 1, Red = 2, None = 3 }
 
@@ -13,6 +13,10 @@ export class DarkSet extends Set<number> {
   override delete(j: number) { const had = super.delete(j); if (had) this.version++; return had; }
   override clear() { if (this.size) this.version++; super.clear(); }
 }
+
+const CN = CURB_LAT.length;
+/** (a curb running along the crosswalk: one side of it or the other) */
+const between = (C: ArrayLike<number>, i: number, t: number) => { const a = C[i], b = C[i + 1]; return Math.abs(b - a) > 0.6 ? (t < 0.5 ? a : b) : a + (b - a) * t; };
 
 export class Network {
   readonly cum: Float32Array[];
@@ -28,6 +32,7 @@ export class Network {
   readonly walkLen: Float32Array;
   /** each walk edge's walking band in lat (edge frame): sidewalks reach from near the kerb to near the buildings */
   readonly walkLo: Float32Array; readonly walkHi: Float32Array;
+  /** crosswalks: m from each end to the curb, 37 places across (laneFormat.ts, CURB_LAT) by 2 ends */ private readonly curbs: Float32Array; private readonly walkFrom = new Map<number, number[]>();
   /** per sidewalk end (edge * 2 + 0 at its start, 1 at its end): how far back from the corner people stand waiting for the light, and until when that holds (peds.ts) */
   readonly waitBack: Float32Array; readonly waitTill: Float64Array;
   readonly walkCum: Float32Array[];
@@ -64,6 +69,7 @@ export class Network {
     this.walkLen = new Float32Array(this.walkCum.map((c) => c[c.length - 1] || 0.01));
     this.waitBack = new Float32Array(g.walkEdges.length * 2); this.waitTill = new Float64Array(g.walkEdges.length * 2).fill(-1);
     this.walkLo = new Float32Array(g.walkEdges.length); this.walkHi = new Float32Array(g.walkEdges.length);
+    this.curbs = new Float32Array(g.walkEdges.length * CN * 2).fill(0.9); g.walkEdges.forEach((e, i) => { if (e.curb) this.curbs.set(e.curb, i * CN * 2); if (e.walkFrom) this.walkFrom.set(i, e.walkFrom); });
     g.walkEdges.forEach((e, i) => {
       // the kerb is on lat sign -side; old files (no kerbW/bldgW) keep the symmetric band
       const kw = e.kind === WalkKind.Sidewalk && e.side ? e.kerbW ?? e.half : e.half, bw = e.kind === WalkKind.Sidewalk && e.side ? e.bldgW ?? e.half : e.half;
@@ -81,6 +87,11 @@ export class Network {
     this.coordinateShortLinks();
   }
 
+  /** Off the curb: on crosswalk e at (s, lat), between where the pavement ends at one side and begins at the other. */
+  offCurb(e: number, s: number, lat: number): boolean {
+    const L = this.walkLen[e], far = s > L / 2, d = far ? L - s : s, q = Math.max(0, Math.min(CN - 1.001, (lat - CURB_LAT[0]) / CURB_STEP)), k = Math.floor(q), i = (far ? CN : 0) + k, F = this.walkFrom.get(e);
+    return d > between(this.curbs, e * CN * 2 + i, q - k) || F !== undefined && d < between(F, i, q - k);
+  }
   /**
    * Closely spaced signals (a lane under 8 m between two signalled junctions: Flatiron, where Broadway and Fifth
    * merge between 23rd and 24th, and three others): the downstream arm's green follows the upstream phases that feed
