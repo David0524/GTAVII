@@ -630,8 +630,11 @@ export class Character {
     const p = this.outfit.props;
     const l = p.some((x) => x === 'handbag' || x === 'tote' || x === 'newspaper') ? 'grip' : 'relaxed';
     const r = p.includes('cigarette') ? 'pinch' : p.some((x) => ['briefcase', 'shoppingBag', 'paperBag', 'umbrella'].includes(x)) ? 'grip' : 'relaxed';
-    this.animator?.setHands(l, r);
+    this.animator?.setHands(this.shaped.l ?? l, this.shaped.r ?? r);
   }
+  private shaped: { l: 'grip' | 'pinch' | 'hold' | null; r: 'grip' | 'pinch' | 'hold' | null } = { l: null, r: null };
+  /** A scene shapes his hands itself (null: as what he carries asks for). */
+  shapeHands(l: 'grip' | 'pinch' | 'hold' | null, r: 'grip' | 'pinch' | 'hold' | null) { this.shaped = { l, r }; this.applyHands(); }
 
   /** Engine controller input. heading: yaw about +Y (radians); the rest pose faces +Z. */
   setLocomotion(s: LocoInput) { this.loco = s; }
@@ -1140,6 +1143,8 @@ export class Character {
     this.lastRootY = rootY;
     // exact critically damped step (stable at any dt): the explicit form diverged once w*dt > 1, i.e.
     // on any 70+ ms frame (load hitches, software rendering), flinging the skinned body ~1e11 m up
+    // seated, the clip places him and the foot IK is off: what it had lowered his hips by a moment before must not stay (M7: Teddy sat 35 cm under his chair)
+    if (this.seat || this.sitBlend >= 0.5) this.pelvisDrop *= Math.max(0, 1 - dt * 10);
     [this.stepOff, this.stepVel] = criticalSpring(this.stepOff, this.stepVel, 14, dt);
     this.stairT = Math.max(0, this.stairT - dt / 0.9);
     this.animator.stair = this.stairT * this.stairSign;

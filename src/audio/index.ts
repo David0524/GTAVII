@@ -499,6 +499,8 @@ export class AudioSystem {
     });
   }
   private gpBound: { on(type: string, cb: (e: any) => void): void } | null = null;
+  /** the police radio waits while the story speaks */
+  radioWaits(f: () => boolean) { this.dispatch.waits = f; }
   dispatchSay(text: string, o: { voice?: 'central' | 'car'; urgent?: boolean; car?: number } = {}) { this.dispatch.say(text, o); }
   officerDown(at: [number, number]) { this.dispatch.officerDown(at); }
   /** Side-quest state for environmental foreshadowing (content/foreshadow.json): 'before' (default), 'discovered', 'after'. */

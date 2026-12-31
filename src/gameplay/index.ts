@@ -469,8 +469,8 @@ export class Gameplay {
   /** Who the context button would talk to: engine talkables first; fallback, any sim ped within 2 m (a bark). */
   nearestTalkable(x: number, z: number, r = 2): { id: string; name: string; ped: boolean } | null {
     const t = this.talkers?.nearestTalkable(x, z, r); if (t) return { id: t.id, name: t.name, ped: false };
-    let best: PedSnapshot | null = null, bd = r;
-    for (const p of this.port.peds()) { if (!p.alive) continue; const k = Math.hypot(p.x - x, p.z - z); if (k <= bd) { bd = k; best = p; } }
+    let best: PedSnapshot | null = null, bd = r; const y = this.player?.position()[1];
+    for (const p of this.port.peds()) { if (!p.alive || (y !== undefined && Math.abs(p.y - y) > 2.2)) continue; /* nobody on the sidewalk is talked to from a roof (M8) */ const k = Math.hypot(p.x - x, p.z - z); if (k <= bd) { bd = k; best = p; } }
     return best ? { id: best.id, name: 'passer-by', ped: true } : null;
   }
   /**
@@ -1066,6 +1066,8 @@ export class Gameplay {
    * (the movers beat Teddy from 60 to 17 behind the elevator's black). The engine sets it every frame.
    */
   setUnseen(on: boolean) { if (on === this.unseen) return; this.unseen = on; if (!on) { this.fairUntil = Math.max(this.fairUntil, this.time + Gameplay.BACK_S); if (this.combatObj) this.ai.freshFight(Gameplay.BACK_S); } }
+  /** whom the step's fight is against and who is still on his feet, for the camera (engine/fightCam) */
+  fightFoes(): { x: number; y: number; z: number }[] { const C = this.combatObj; if (!C || C.done) return []; return C.ids.flatMap((id) => { const a = this.ai.agents.get(id), q = a?.alive && !a.knockedOut && !a.wounded ? this.actors.get(id)?.pos() : null; return q ? [{ x: q[0], y: q[1], z: q[2] }] : []; }); }
   /** whom the step protects, down and hurt */
   private wardDown: string | null = null;
   private combatObj: { /** the next wave comes at this time */ breathT?: number; o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean; /** fighters of this wave that found room, when it spawned, and the retries of one that found none */ waveIds?: number; waveAt?: number; retryAt?: number; firstTry?: number } | null = null;

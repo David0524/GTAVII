@@ -196,3 +196,8 @@ test('a layout decor flag reaches the scene (m22 raises cine.m22_lobby for inter
   const script = JSON.parse(fs.readFileSync('content/cutscenes/m22_the_address.json', 'utf8')) as Cutscene;
   assert.deepEqual(applyLayout(script, lay).scene.flags, ['cine.m22_lobby']);
 });
+
+test('a cut that moves somebody less than a meter sets his feet down with him; a walk and a run do not', async () => {
+  const { cutsTo } = await import('../src/cinematics/placeActor');
+  assert.ok(cutsTo(0.78, 0), 'Yiannis, M15 s7'); assert.ok(cutsTo(0.78, 0.14), 'out of a walk'); assert.ok(!cutsTo(0.14, 0), 'the first step at ten pictures a second'); assert.ok(!cutsTo(0.5, 0.5), 'a run'); assert.ok(!cutsTo(0, 0));
+});

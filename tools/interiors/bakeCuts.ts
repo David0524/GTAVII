@@ -44,6 +44,8 @@ for (const b of idx.buildings) for (const u of b.units) {
   }
   for (const [k, v] of found) { const id = k.split(':')[0]; (out.b[id] ??= []).push(v); say.push(`${u.id} (b${b.id}): wall of b${id}, ${Math.hypot(v[2] - v[0], v[3] - v[1]).toFixed(1)} m from ${v[0]}, ${v[1]} to ${v[2]}, ${v[3]}, y ${v[4]} to ${v[5]}${v[6] ? ', seen from outdoors' : ''}`); }
 }
+// and the low roof is open where the stairhead's stair comes up (interior of the old house: its flat top lay across the first flight down)
+if (idx.buildings.some((b) => b.units.some((u) => u.id === 'interior.arden_roofs'))) { const { x: [x0, x1], z: [z0, z1] } = M8.bulkhead; out.r = { 1296: [[x0, z0, x1, z0, x1, z1, x0, z1]] }; say.push('m8 (b1296): the roof at the stairhead'); }
 // M8, the roofs behind the Hotel Arden: the map's shells of the two buildings stand higher than the roofs one runs over, and one closes the shaft
 if (idx.buildings.some((b) => b.units.some((u) => u.id === 'interior.arden_roofs'))) for (const [id, roof] of [[522, M8.wingRoof], [1296, M8.lowRoof]] as const) { const b = idx.buildings.find((q) => q.id === id)!, own = chunk(b.i, b.j).find((q) => q.id === id)!, r = own.rings[0], n = r.length / 2, south = M8.back + 0.1, E = M8.wing[0];
   const add = (x0: number, z0: number, x1: number, z1: number, y0: number) => { if (Math.hypot(x1 - x0, z1 - z0) > 0.1) { (out.b[id] ??= []).push([r2(x0), r2(z0), r2(x1), r2(z1), r2(y0), 120, ''] as CutsFile['b'][string][number]); say.push(`m8 (b${id})`); } };

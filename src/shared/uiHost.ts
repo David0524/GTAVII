@@ -322,7 +322,7 @@ export interface UiHost {
      *  (where each actor stands this frame) or in the corridor; seated, lying, booth and queue occupants only in the
      *  corridor or right on a mark. center/radius still hold traffic. Unset: everyone inside radius, as before. */
     crowd?: 'marks'; marks?: { x: number; z: number }[]; markRadius?: number } | null): void;
-  /** Story-state decor flags raised while a cutscene plays (interiors' variants, e.g. cine.m02_crullers: the bakery box on
+  /** Story-state decor flags raised while a cutscene plays (interiors' variants, e.g. cine.m02_box: the bakery box on
    *  the Corwin desk ledge); null clears them at the end. Transient: never written to the save. */
   cutsceneFlags?(flags: string[] | null): void;
   /** a talk on foot is running in cut shots (engine/talkShot.ts): the HUD keeps out of the faces */

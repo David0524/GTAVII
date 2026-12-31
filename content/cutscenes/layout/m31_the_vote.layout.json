@@ -43,6 +43,24 @@
     "z": -1164.94
    },
    "heading": -3.14
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -709.95,
+    "y": -0.44,
+    "z": -1163.8
+   },
+   "heading": -3.14
+  },
+  {
+   "kind": "furniture:folding_chair",
+   "at": {
+    "x": -710.56,
+    "y": -0.44,
+    "z": -1163.85
+   },
+   "heading": -3.14
   }
  ],
  "interior": "interior.beauty_shop",
@@ -82,6 +100,31 @@
   "w3": {
    "cast": "npc.club_member",
    "height": 1.63,
+   "after": "despawn"
+  },
+  "w4": {
+   "cast": "npc.club_member",
+   "height": 1.68,
+   "after": "despawn"
+  },
+  "w5": {
+   "cast": "npc.club_member",
+   "height": 1.6,
+   "after": "despawn"
+  },
+  "w6": {
+   "cast": "npc.club_member",
+   "height": 1.72,
+   "after": "despawn"
+  },
+  "w7": {
+   "cast": "npc.club_member",
+   "height": 1.64,
+   "after": "despawn"
+  },
+  "w8": {
+   "cast": "npc.club_member",
+   "height": 1.69,
    "after": "despawn"
   }
  },
@@ -323,6 +366,146 @@
       }
      ],
      "lips": "auto"
+    },
+    "w4": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1163.14,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w5": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.98,
+       "z": -1163.94,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w6": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1164.79,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w7": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -709.95,
+       "z": -1163.8,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w8": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.56,
+       "z": -1163.85,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
     }
    }
   },
@@ -333,12 +516,12 @@
       "t": 0,
       "pos": [
        -708.98,
-       0.68,
+       0.62,
        -1161.98
       ],
       "look": [
        -708.67,
-       0.555,
+       0.455,
        -1161.46
       ],
       "lensMm": 85,
@@ -349,12 +532,12 @@
       "t": 2.5,
       "pos": [
        -708.98,
-       0.67,
+       0.61,
        -1161.95
       ],
       "look": [
        -708.67,
-       0.555,
+       0.455,
        -1161.46
       ],
       "lensMm": 85,
@@ -559,6 +742,146 @@
       {
        "t": 0,
        "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w4": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1163.14,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w5": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.98,
+       "z": -1163.94,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w6": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1164.79,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w7": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -709.95,
+       "z": -1163.8,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w8": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.56,
+       "z": -1163.85,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
@@ -815,6 +1138,146 @@
       }
      ],
      "lips": "auto"
+    },
+    "w4": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1163.14,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w5": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.98,
+       "z": -1163.94,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w6": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1164.79,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w7": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -709.95,
+       "z": -1163.8,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w8": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.56,
+       "z": -1163.85,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
     }
    }
   },
@@ -1036,6 +1499,146 @@
       {
        "t": 0,
        "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w4": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1163.14,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w5": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.98,
+       "z": -1163.94,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w6": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1164.79,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w7": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -709.95,
+       "z": -1163.8,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w8": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.56,
+       "z": -1163.85,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
@@ -1348,6 +1951,216 @@
        "blend": 0.55
       }
      ]
+    },
+    "w4": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1163.14,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      },
+      {
+       "t": 2.1,
+       "chain": "hand_r",
+       "at": [
+        -711.2,
+        1.46,
+        -1163.0
+       ],
+       "blend": 0.55
+      }
+     ]
+    },
+    "w5": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.98,
+       "z": -1163.94,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "w6": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1164.79,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      },
+      {
+       "t": 2.1,
+       "chain": "hand_r",
+       "at": [
+        -711.2,
+        1.46,
+        -1164.65
+       ],
+       "blend": 0.55
+      }
+     ]
+    },
+    "w7": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -709.95,
+       "z": -1163.8,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      },
+      {
+       "t": 1,
+       "chain": "hand_r",
+       "at": [
+        -710.15,
+        1.08,
+        -1163.66
+       ],
+       "blend": 0.55
+      }
+     ]
+    },
+    "w8": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.56,
+       "z": -1163.85,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
     }
    }
   },
@@ -1358,33 +2171,33 @@
      {
       "t": 0,
       "pos": [
-       -708.34,
-       0.78,
-       -1163.61
+       -709.2,
+       0.84,
+       -1163.62
       ],
       "look": [
        -708.8,
-       0.73,
+       0.75,
        -1164.8
       ],
       "lensMm": 65,
-      "focusM": 1.28,
+      "focusM": 1.25,
       "fStop": 2.8
      },
      {
       "t": 4.2,
       "pos": [
-       -708.34,
-       0.78,
-       -1163.61
+       -709.2,
+       0.84,
+       -1163.62
       ],
       "look": [
        -708.8,
-       0.73,
+       0.75,
        -1164.8
       ],
       "lensMm": 65,
-      "focusM": 1.28,
+      "focusM": 1.25,
       "fStop": 2.8,
       "ease": "linear"
      }
@@ -1717,6 +2530,216 @@
         -1166.75
        ],
        "blend": 0.55
+      }
+     ]
+    },
+    "w4": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1163.14,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      },
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -711.2,
+        1.46,
+        -1163.0
+       ],
+       "blend": 0.55
+      }
+     ]
+    },
+    "w5": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.98,
+       "z": -1163.94,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "w6": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1164.79,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      },
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -711.2,
+        1.46,
+        -1164.65
+       ],
+       "blend": 0.55
+      }
+     ]
+    },
+    "w7": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -709.95,
+       "z": -1163.8,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      },
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -710.15,
+        1.08,
+        -1163.66
+       ],
+       "blend": 0.55
+      }
+     ]
+    },
+    "w8": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.56,
+       "z": -1163.85,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
       }
      ]
     }
@@ -1729,33 +2752,33 @@
      {
       "t": 0,
       "pos": [
-       -708.34,
-       0.78,
-       -1163.61
+       -709.2,
+       0.84,
+       -1163.62
       ],
       "look": [
        -708.8,
-       0.73,
+       0.75,
        -1164.8
       ],
       "lensMm": 65,
-      "focusM": 1.28,
+      "focusM": 1.25,
       "fStop": 2.8
      },
      {
       "t": 4.2,
       "pos": [
-       -708.34,
-       0.78,
-       -1163.61
+       -709.2,
+       0.84,
+       -1163.62
       ],
       "look": [
        -708.8,
-       0.73,
+       0.75,
        -1164.8
       ],
       "lensMm": 65,
-      "focusM": 1.28,
+      "focusM": 1.25,
       "fStop": 2.8,
       "ease": "linear"
      }
@@ -2088,6 +3111,216 @@
         -1166.75
        ],
        "blend": 0.55
+      }
+     ]
+    },
+    "w4": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1163.14,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      },
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -711.2,
+        1.46,
+        -1163.0
+       ],
+       "blend": 0.55
+      }
+     ]
+    },
+    "w5": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.98,
+       "z": -1163.94,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "w6": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1164.79,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      },
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -711.2,
+        1.46,
+        -1164.65
+       ],
+       "blend": 0.55
+      }
+     ]
+    },
+    "w7": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -709.95,
+       "z": -1163.8,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      },
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -710.15,
+        1.08,
+        -1163.66
+       ],
+       "blend": 0.55
+      }
+     ]
+    },
+    "w8": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.56,
+       "z": -1163.85,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
       }
      ]
     }
@@ -2100,33 +3333,33 @@
      {
       "t": 0,
       "pos": [
-       -708.34,
-       0.78,
-       -1163.61
+       -709.2,
+       0.84,
+       -1163.62
       ],
       "look": [
        -708.8,
-       0.73,
+       0.75,
        -1164.8
       ],
       "lensMm": 65,
-      "focusM": 1.28,
+      "focusM": 1.25,
       "fStop": 2.8
      },
      {
       "t": 4.2,
       "pos": [
-       -708.34,
-       0.78,
-       -1163.61
+       -709.2,
+       0.84,
+       -1163.62
       ],
       "look": [
        -708.8,
-       0.73,
+       0.75,
        -1164.8
       ],
       "lensMm": 65,
-      "focusM": 1.28,
+      "focusM": 1.25,
       "fStop": 2.8,
       "ease": "linear"
      }
@@ -2459,6 +3692,216 @@
         -1166.75
        ],
        "blend": 0.55
+      }
+     ]
+    },
+    "w4": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1163.14,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      },
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -711.2,
+        1.46,
+        -1163.0
+       ],
+       "blend": 0.55
+      }
+     ]
+    },
+    "w5": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.98,
+       "z": -1163.94,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "w6": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1164.79,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      },
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -711.2,
+        1.46,
+        -1164.65
+       ],
+       "blend": 0.55
+      }
+     ]
+    },
+    "w7": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -709.95,
+       "z": -1163.8,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      },
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": [
+        -710.15,
+        1.08,
+        -1163.66
+       ],
+       "blend": 0.55
+      }
+     ]
+    },
+    "w8": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.56,
+       "z": -1163.85,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
       }
      ]
     }
@@ -2743,8 +4186,189 @@
        "blend": 0
       }
      ]
+    },
+    "w4": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1163.14,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "w5": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.98,
+       "z": -1163.94,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "w6": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1164.79,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "w7": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -709.95,
+       "z": -1163.8,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "w8": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.56,
+       "z": -1163.85,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
     }
-   }
+   },
+   "cross": true
   },
   "s5b": {
    "camera": {
@@ -2970,6 +4594,146 @@
       {
        "t": 0,
        "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w4": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1163.14,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w5": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.98,
+       "z": -1163.94,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w6": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1164.79,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w7": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -709.95,
+       "z": -1163.8,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w8": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.56,
+       "z": -1163.85,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],
@@ -3253,6 +5017,146 @@
       }
      ],
      "lips": "auto"
+    },
+    "w4": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1163.14,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w5": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.98,
+       "z": -1163.94,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w6": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1164.79,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w7": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -709.95,
+       "z": -1163.8,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w8": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.56,
+       "z": -1163.85,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
     }
    }
   },
@@ -3487,6 +5391,146 @@
       {
        "t": 0,
        "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w4": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1163.14,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w5": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.98,
+       "z": -1163.94,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w6": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -711,
+       "z": -1164.79,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w7": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -709.95,
+       "z": -1163.8,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "w8": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -710.56,
+       "z": -1163.85,
+       "heading": -3.14,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
        "loop": true
       }
      ],

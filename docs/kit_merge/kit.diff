@@ -1,0 +1,144 @@
+3943a154b KIT TEST COPY, not a base: the new city ec4861d42
+
+
+diff --git a/src/main.ts b/src/main.ts
+remerge CONFLICT (content): Merge conflict in src/main.ts
+index 92ca157de..9f638fdf2 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -114,12 +114,8 @@ import { applyHit, applyCover, type GameplayCover } from './characters/gameplayH
+ import { createAudio } from './engine/AudioGlue';
+ import { createInteriors, useLightBlocks, type Interiors } from './interiors';
+ import { useCompressedRooms } from './interiors/runtime/roomTextures';
+-<<<<<<< ae18f8813 (KIT TEST COPY, not a base: mission play on integration c96fa64fc)
+ import { Driving, type SavedCar, parkedId } from './engine/Driving';
+-=======
+-import { Driving, parkedId } from './engine/Driving';
+ import { VendorCarts, CART_REACH, type VendorSim } from './engine/vendorCarts';
+->>>>>>> ec4861d42 (The KIT step: building kit 1.4 and 1.5, Tenderloin, plants, neutral HDR on Low, doors and light)
+ import { createMissions } from './engine/MissionGlue';
+ import { gameplayTouch } from './ui/touch/adapters';
+ import type { MissionRuntime, SavedMission } from './mission/MissionRuntime';
+@@ -351,16 +347,11 @@ async function main() {
+   // (lampSpots' exclusion) are unchanged; Parks or vegetation's ParkDressing draws the fixtures themselves
+   let parkSpots: { x: number; z: number; r: number }[] = []; // trees, benches and park lamps
+   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][]; trees?: number[][]; benches?: number[][] }) => { parkSpots = [...(d.trees ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.benches ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.lamps ?? []).map(([x, z]) => ({ x, z, r: 0.3 }))]; return d; }).then((d) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
+-<<<<<<< ae18f8813 (KIT TEST COPY, not a base: mission play on integration c96fa64fc)
+   // lamps over a door that light who stands under them, where a scene of the story needs it: the painted glow on wall and walk (exteriors 2) lights nobody.
+   // Hotel Pennsylvania, staff entrance on W 33rd: Claudette gets her turn there (M6)
+   const doorLamps: Lamp[] = [[-576.3, -815.3, 3.2]].map(([x, z, up]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + up, z, ax: 0, az: 0, kind: 2 as const, jitter: 0.5 }));
+   const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps, ...doorLamps];
+-  setLampGrid(buildLampGrid(outdoorLamps)); if (gi) gi.lamps = outdoorLamps; if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null; if (contact && (quality.name === 'high' || quality.name === 'ultra')) contact.sunAt = /* Low has no sun shadows, Medium's are too coarse for a person */ (x, y, z) => { const d = atmosphere.sunDir; return atmosphere.state.sunElevation > 1 && atmosphere.overcast < 0.5 && physics.ray(x, y, z, d.x, d.y, d.z, 250) === null; };
+-=======
+-  const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps];
+   setLampGrid(buildLampGrid(outdoorLamps)); if (gi) gi.lamps = outdoorLamps; if (gi) gi.sunAt = (x, y, z, d) => physics.ray(x, y, z, d.x, d.y, d.z, 250) === null && crownLight(x, y, z, d) > 0.4; if (contact && (quality.name === 'high' || quality.name === 'ultra')) contact.sunAt = /* Low has no sun shadows, Medium's are too coarse for a person */ (x, y, z) => { const d = atmosphere.sunDir; return atmosphere.state.sunElevation > 1 && atmosphere.overcast < 0.5 && physics.ray(x, y, z, d.x, d.y, d.z, 250) === null; };
+->>>>>>> ec4861d42 (The KIT step: building kit 1.4 and 1.5, Tenderloin, plants, neutral HDR on Low, doors and light)
+   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
+   const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
+   const windblown = new Windblown(streets as unknown as { p: number[]; w: number }[], quality.name === 'low' ? 8 : quality.name === 'medium' ? 16 : 26, () => storefronts.list); if (params.get('wind') !== '0') scene.add(windblown.object);
+@@ -529,13 +520,10 @@ async function main() {
+       seat: (m, passenger) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }) => void }).setSeat?.(m, { hip: true, ...(passenger ? { clip: 'sit' } : {}) }); },
+       wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
+     });
+-<<<<<<< ae18f8813 (KIT TEST COPY, not a base: mission play on integration c96fa64fc)
+     driving.onLeft = () => { outAt = performance.now(); carPrompt = null; orbit.snap(player.pos, player.heading); };
+-=======
+     if (params.get('carts') !== '0') carts = new VendorCarts(vf.createVendorProps(physics.world, scene), sim as unknown as VendorSim, {
+       reach: CART_REACH[quality.name] ?? 125, ground: (x, z) => physics.ray(x, heightAt(x, z) + 0.75, z, 0, -1, 0, 1.5) !== null,
+       game: () => gp?.g ?? null });
+->>>>>>> ec4861d42 (The KIT step: building kit 1.4 and 1.5, Tenderloin, plants, neutral HDR on Low, doors and light)
+     traffic = vf.createTrafficRenderer(quality.name === 'low' ? 100 : 160);
+     scene.add(traffic.object);
+     // vehicles 15070a6b8: nearest parked cars as LOD0 (oversight P1). Not on WebGL without KHR_parallel_shader_compile
+@@ -2683,14 +2671,10 @@ async function main() {
+       const inCar = !!driving?.driving;
+       if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
+       player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
+-<<<<<<< ae18f8813 (KIT TEST COPY, not a base: mission play on integration c96fa64fc)
+       { const by: { x: number; z: number }[] = castStage.standing(player.pos, 4); for (const q of waiting) if (Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 4) by.push(q); /* who waits for him on the street as well: Teddy talked with Mayhew from inside him (M14) */ if (by.length) player.people = [...player.people, ...by]; } // nor are the people of a scene: Delphine stood in Tina for a whole talk (M17)
+-      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar && !chair.at) player.fixedUpdate(h, ui.state === 'play' ? input : HANDS_OFF, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); }); // (keys held on the title or under the loading card walked him 10 m off his mark, unseen)
+-=======
+       guard.run('vendor carts', () => carts?.sync(player.pos));
+-      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
++      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar && !chair.at) player.fixedUpdate(h, ui.state === 'play' ? input : HANDS_OFF, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); }); // (keys held on the title or under the loading card walked him 10 m off his mark, unseen)
+       guard.run('vendor carts', () => carts?.update(wdt));
+->>>>>>> ec4861d42 (The KIT step: building kit 1.4 and 1.5, Tenderloin, plants, neutral HDR on Low, doors and light)
+       const rp = player.renderPos(physics.alpha);
+       if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
+       guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
+@@ -3012,11 +2996,7 @@ async function main() {
+       // in play the builds get 4 ms, or 15 % of a frame that is long anyway: a slow machine must not wait in frames
+       const unseenFrame = !!uiRef.ui?.cinema.holding; links.hurry = unseenFrame; // a scene still behind black: nobody sees a long frame, everybody waits for the end of it
+       links.syncMs = frameBudget(rawDt * 1000, warmHidden());
+-<<<<<<< ae18f8813 (KIT TEST COPY, not a base: mission play on integration c96fa64fc)
+-      try { shadowWarm.begin(); builds.frame(unseenFrame ? 500 : warmHidden() ? Math.max(12, renderBaseMs) : Math.min(300, Math.max(4, rawDt * 150)), () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
+-=======
+-      try { shadowWarm.begin(); builds.frame(warmHidden() ? Math.max(12, renderBaseMs) : nearStreet.catchingUp ? Math.min(1500, Math.max(8, rawDt * 500)) : Math.min(300, Math.max(4, rawDt * 150)), () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
+->>>>>>> ec4861d42 (The KIT step: building kit 1.4 and 1.5, Tenderloin, plants, neutral HDR on Low, doors and light)
++      try { shadowWarm.begin(); builds.frame(unseenFrame ? 500 : warmHidden() ? Math.max(12, renderBaseMs) : nearStreet.catchingUp ? Math.min(1500, Math.max(8, rawDt * 500)) : Math.min(300, Math.max(4, rawDt * 150)), () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
+       finally {
+         shadowWarm.end();
+         if (w) {
+diff --git a/src/render/asyncLinks.ts b/src/render/asyncLinks.ts
+remerge CONFLICT (content): Merge conflict in src/render/asyncLinks.ts
+index 6b3e8b5af..40efb2c74 100644
+--- a/src/render/asyncLinks.ts
++++ b/src/render/asyncLinks.ts
+@@ -49,27 +49,17 @@ type Backend = {
+ };
+ 
+ const PARALLEL_PER_FRAME = 12;
+-<<<<<<< ae18f8813 (KIT TEST COPY, not a base: mission play on integration c96fa64fc)
+ const SYNC_BUDGET_MS = 6, HURRY_MS = 500;
+-const STALE_MS = 15_000;
+-=======
+-const SYNC_BUDGET_MS = 6;
+ const STALE_MS = 15_000, STALE_RUNS = 40; // both: at 3 s a frame 15 s are 5 frames, 80 links on their way counted as done and the street's gates opened (oversight, 25 Dec)
+->>>>>>> ec4861d42 (The KIT step: building kit 1.4 and 1.5, Tenderloin, plants, neutral HDR on Low, doors and light)
+ 
+ /** the share of a frame that links may take: a quarter where nobody sees it, a tenth in play, never under 6 ms nor over 250 (50 in play) */
+ export const frameBudget = (frameMs: number, hidden: boolean) => Math.max(SYNC_BUDGET_MS, Math.min(hidden ? 250 : 50, frameMs * (hidden ? 0.25 : 0.1)));
+ 
+ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
+   const backend = (renderer as unknown as { backend: Backend }).backend;
+-<<<<<<< ae18f8813 (KIT TEST COPY, not a base: mission play on integration c96fa64fc)
+-  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
+-  const inFlight = new Map<Promise<unknown>, number>(), whose = new Map<Promise<unknown>, unknown>();
+-  const ofCast = (ro: unknown) => { for (let o = (ro as { object?: THREE.Object3D | null }).object ?? null, n = 0; o && n < 32; o = o.parent, n++) if (o.userData?.cineCast) return true; return false; };
+-=======
+   const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, screen: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
+-  const inFlight = new Map<Promise<unknown>, { t: number; run: number }>(); let runs = 0;
+->>>>>>> ec4861d42 (The KIT step: building kit 1.4 and 1.5, Tenderloin, plants, neutral HDR on Low, doors and light)
++  const inFlight = new Map<Promise<unknown>, { t: number; run: number }>(); let runs = 0; const whose = new Map<Promise<unknown>, unknown>();
++  const ofCast = (ro: unknown) => { for (let o = (ro as { object?: THREE.Object3D | null }).object ?? null, n = 0; o && n < 32; o = o.parent, n++) if (o.userData?.cineCast) return true; return false; };
+   type Entry = { ro: unknown; pl: Pl | undefined; layouts: [object, unknown][] };
+   const queue: Entry[] = [];
+   let depth = mode === 'all' ? 1 : 0, draining = false;
+@@ -79,11 +69,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' |
+     run<T>(f: () => T): T { depth++; runs++; try { if (depth === 1 || mode === 'all') drain(); return f(); } finally { depth--; } },
+     pending: () => {
+       const now = performance.now();
+-<<<<<<< ae18f8813 (KIT TEST COPY, not a base: mission play on integration c96fa64fc)
+-      for (const [p, t0] of inFlight) if (now - t0 > STALE_MS) { inFlight.delete(p); whose.delete(p); stats.stale++; }
+-=======
+-      for (const [p, f] of inFlight) if (now - f.t > STALE_MS && runs - f.run > STALE_RUNS) { inFlight.delete(p); stats.stale++; }
+->>>>>>> ec4861d42 (The KIT step: building kit 1.4 and 1.5, Tenderloin, plants, neutral HDR on Low, doors and light)
++      for (const [p, f] of inFlight) if (now - f.t > STALE_MS && runs - f.run > STALE_RUNS) { inFlight.delete(p); whose.delete(p); stats.stale++; }
+       return count();
+     },
+     castPending: () => queue.filter((e) => ofCast(e.ro)).length + [...whose.values()].filter(ofCast).length,
+@@ -153,13 +139,8 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' |
+       const ps: Promise<unknown>[] = [], pl = (ro as { pipeline?: Pl }).pipeline;
+       try { orig.call(backend, ro, ps); } catch (e) { stats.stale++; fail(ro, e); return; }
+       for (const p of ps) {
+-<<<<<<< ae18f8813 (KIT TEST COPY, not a base: mission play on integration c96fa64fc)
+-        stats.started++; inFlight.set(p, performance.now()); whose.set(p, ro);
++        stats.started++; inFlight.set(p, { t: performance.now(), run: runs }); whose.set(p, ro);
+         p.then(() => undefined, () => undefined).then(() => { refused(ro, pl); stats.done++; inFlight.delete(p); whose.delete(p); count(); });
+-=======
+-        stats.started++; inFlight.set(p, { t: performance.now(), run: runs });
+-        p.then(() => undefined, () => undefined).then(() => { refused(ro, pl); stats.done++; inFlight.delete(p); count(); });
+->>>>>>> ec4861d42 (The KIT step: building kit 1.4 and 1.5, Tenderloin, plants, neutral HDR on Low, doors and light)
+       }
+     } else {
+       const t0 = performance.now();

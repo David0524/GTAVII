@@ -188,9 +188,23 @@
        "clip": "Idle_Talking_Loop",
        "blend": 0.4,
        "loop": true
+      },
+      {
+       "t": 0,
+       "clip": "Walk_Carry_Loop",
+       "layer": "upper",
+       "loop": true,
+       "blend": 0
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "bakery_box",
+       "attach": "spine_03"
+      }
+     ]
     }
    },
    "cards": [
@@ -308,6 +322,13 @@
        "t": 0,
        "clip": "Idle_Talking_Loop",
        "loop": true
+      },
+      {
+       "t": 0,
+       "clip": "Walk_Carry_Loop",
+       "layer": "upper",
+       "loop": true,
+       "blend": 0
       }
      ],
      "look": [
@@ -332,6 +353,13 @@
        "name": "brow_raise",
        "w": 0.6,
        "blend": 0
+      }
+     ],
+     "props": [
+      {
+       "t": 0,
+       "prop": "bakery_box",
+       "attach": "spine_03"
       }
      ]
     }
@@ -452,6 +480,13 @@
        "t": 0,
        "clip": "Idle_Talking_Loop",
        "loop": true
+      },
+      {
+       "t": 0,
+       "clip": "Walk_Carry_Loop",
+       "layer": "upper",
+       "loop": true,
+       "blend": 0
       }
      ],
      "look": [
@@ -463,7 +498,14 @@
        "blend": 0
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "bakery_box",
+       "attach": "spine_03"
+      }
+     ]
     }
    }
   },
@@ -573,6 +615,19 @@
        "t": 0,
        "clip": "Idle_Talking_Loop",
        "loop": true
+      },
+      {
+       "t": 0,
+       "clip": "Walk_Carry_Loop",
+       "layer": "upper",
+       "loop": true,
+       "blend": 0
+      },
+      {
+       "t": 1.5,
+       "clip": null,
+       "layer": "upper",
+       "blend": 0.5
       }
      ],
      "look": [
@@ -592,9 +647,61 @@
        "w": 0.6,
        "blend": 0
       }
+     ],
+     "props": [
+      {
+       "t": 0,
+       "prop": "bakery_box",
+       "attach": "spine_03"
+      },
+      {
+       "t": 1.3,
+       "prop": "bakery_box",
+       "attach": null
+      }
+     ],
+     "ik": [
+      {
+       "t": 0.4,
+       "chain": "hand_r",
+       "at": [
+        -282.76,
+        1.95,
+        -678.26
+       ],
+       "blend": 0.8
+      },
+      {
+       "t": 0.4,
+       "chain": "hand_l",
+       "at": [
+        -282.76,
+        1.95,
+        -677.98
+       ],
+       "blend": 0.8
+      },
+      {
+       "t": 1.6,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0.5
+      },
+      {
+       "t": 1.6,
+       "chain": "hand_l",
+       "at": null,
+       "blend": 0.5
+      }
      ]
     }
-   }
+   },
+   "cues": [
+    {
+     "t": 1.3,
+     "cue": "cine.m02_box"
+    }
+   ]
   },
   "s5": {
    "camera": {

@@ -32,7 +32,7 @@ await withServer(async (base) => {
       for (const run of runs) {
         const [fl, fv] = (run.flag ?? '').split('=');
         await page.evaluate(`(() => { const h = window.__T74.ui.cinema.host; h.__flag ??= h.flag?.bind(h); h.flag = (n) => n === ${JSON.stringify(fl)} ? ${fv ?? 'false'} : ${JSON.stringify(flags)}.includes(n) && ${!!fl} ? false : h.__flag?.(n); })()`);
-        await page.evaluate((sid) => { void (window as any).__T74.ui.playCutscene(sid, { paused: true }); }, id);
+        await page.evaluate((sid) => { const T = (window as any).__T74, h = T.missions?.host; if (h) h.askWait = async () => false; /* "Wait until 8:15 PM?" lay over every picture (M15) */ T.ui.Modal?.current?.hide?.(); void T.ui.playCutscene(sid, { paused: true }); }, id);
         await page.waitForFunction((sid) => { const c = (window as any).__T74.ui.cinema; return c?.playing && c.tl && c.cam && c.scene?.id === `cut.${sid}`; }, id, { timeout: 240_000, polling: 200 });
         if (hold && run.pick !== null) await page.evaluate((k) => { const c = (window as any).__T74.ui.cinema; for (const s of c.tl.shots.filter((q: any) => q.waitFor === 'choice')) c.pick(s.choices, k); }, run.pick);
         await page.evaluate(`import('/tools/ui/cineCheckPage.ts')`); await page.waitForFunction(() => !!(window as any).__cineCheck);

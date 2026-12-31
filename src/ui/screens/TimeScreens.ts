@@ -51,7 +51,7 @@ export class WaitPrompt extends Modal {
     const at = clock12(e.windowStart, true).split(' ');
     // DESIGN_A: a band across the held frame; the hero is the hour you'd wait for
     this.root.innerHTML = `<div class="ts-center ts-a"><div class="ts-card">
-        <div class="ts-job"><div class="ts-eyebrow">Not yet</div><div class="ts-mission"><span>Job</span><b>${esc(e.title)}</b></div><div class="ts-window">${esc(windowLabel(e.windowStart, e.windowEnd))}</div></div>
+        <div class="ts-job"><div class="ts-eyebrow">Not yet</div><div class="ts-mission"><span>Job</span><b>${esc(e.title)}</b></div>${windowLabel(e.windowStart, e.windowEnd) === 'Any hour' ? '' : `<div class="ts-window">${esc(windowLabel(e.windowStart, e.windowEnd))}</div>`}</div>
         <div class="ts-hero"><span class="a-label">Wait until</span><h2 class="a-num">${esc(at[0])}<small>${esc(at[1] ?? '')}</small></h2>
           <p class="ts-line">${esc(hoursYours(wait))} It's ${esc(clock12(toHHMM(now), true))} now.</p><div class="ts-free"></div></div>
         <div class="ts-btns"></div>

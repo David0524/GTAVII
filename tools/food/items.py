@@ -7,7 +7,7 @@ src, out = sys.argv[1:3]; size = int(sys.argv[3]) if len(sys.argv) > 3 else 512;
 SETS = {'hot_dog': [('frank_onions', 0, 0)], 'frank_kraut': [('frank', 0, 0)], 'pretzel': [('pretzel', 0, 0)], 'knish': [('knish', 0, 0)], 'pizza_slice': [('pizza_slice', 0, 0)], 'coffee_paper': [('coffee_paper', 0, 0)], 'buttered_roll': [('buttered_roll', 0, 0)], 'ice_pop': [('ice_pop', 0, 0)],
         'diner_meal': [('eggs', 0, 0)], 'coffee': [('coffee', 0, 0)], 'tuna': [('tuna', 0, 0)], 'reuben': [('reuben', 0, 0)], 'pastrami': [('pastrami', 0, 0)], 'pie': [('pie', 0, 0)], 'porterhouse': [('porterhouse', 0, 0)], 'hanyang': [('hanyang', 0, 0)],
         'bialy': [('bialy', 0, 0)], 'egg_cream': [('egg_cream', 0, 0)], 'souvlaki': [('souvlaki', 0, 0)], 'hero_meatball': [('hero_meatball', 0, 0)], 'hero_salami': [('hero_salami', 0, 0)], 'pastelillos': [('pastelillos', 0, 0)], 'cheesecake': [('cheesecake', 0, 0)], 'pickles': [('pickle_bowl', 0, 0)],
-        **{d: [(d, 0, 0)] for d in ('grilled_cheese', 'ham_rye', 'ham_roll', 'cruller', 'doughnut', 'potato_salad', 'pickled_egg', 'cold_noodles', 'beef_soup', 'mung_pancake', 'barley_tea')}}
+        **{d: [(d, 0, 0)] for d in ('grilled_cheese', 'ham_rye', 'ham_roll', 'cruller', 'doughnut', 'potato_salad', 'pickled_egg', 'cold_noodles', 'beef_soup', 'mung_pancake', 'barley_tea', 'bagel', 'cake_slice')}}
 want = sys.argv[4:] or list(SETS); SHARED = 'counter'
 def load(name):
     b = open(f'{src}/{name}.bin', 'rb').read(); n = struct.unpack('<I', b[:4])[0]; h = json.loads(b[4:4 + n]); s = h['steps'][0]; at = 4 + n + s['at']

@@ -1,4 +1,4 @@
-"""The rest of what the counters sell: grilled cheese, ham on rye, ham on a roll, cruller, doughnut, potato salad, pickled eggs, Hanyang's cold noodles, beef soup
+"""The rest of what the counters sell: grilled cheese, ham on rye, ham on a roll, cruller, potato salad, pickled eggs, Hanyang's cold noodles, beef soup
 with rice, mung bean pancake and barley tea; and two bar glasses left standing, a highball and a short beer. One picture sheet. All our own.   more.py - out"""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from foodlib import *
@@ -17,7 +17,9 @@ d_ = L(flat_(204, 132, 62), C(158, 88, 34), smooth(.3, .72, ns(7, 920))); d_ = L
 po_ = L(flat_(238, 222, 170), C(214, 190, 124), smooth(.35, .7, ns(9, 855))); po_ = dots(po_, 34, C(248, 236, 196), 22, 48, 856, a=.85); po_ = dots(po_, 90, C(92, 122, 52), 2, 5, 857); po_ = dots(po_, 46, C(172, 62, 40), 3, 6, 858, a=.8); po_ = dots(po_, 120, C(60, 48, 36), .8, 1.6, 859); put('potato', 1, 1, po_)
 eg = L(flat_(240, 226, 204), C(226, 200, 170), smooth(.4, .7, ns(5, 925))); yo = L(flat_(236, 176, 62), C(214, 146, 44), smooth(.3, .7, ns(14, 926))); gr = L(flat_(92, 122, 52), C(62, 92, 36), smooth(.3, .7, ns(9, 927))); gr = lines(gr, 60, C(150, 170, 90), 20, 60, 2, 928); pe = L(flat_(244, 240, 218), C(226, 218, 184), smooth(.3, .8, ns(6, 929))); put('egg', 2, 1, four(eg, yo, gr, pe))
 no = lines(flat_(122, 100, 78), 300, C(168, 144, 116), 200, 500, 5, 930, ang=(-.12, .12)); no = lines(no, 160, C(88, 70, 54), 200, 500, 3, 931, ang=(-.12, .12)); put('noodle', 3, 1, no)
-br = L(flat_(206, 186, 150), C(184, 158, 116), smooth(.3, .7, ns(7, 935))); br = dots(br, 60, C(228, 204, 150), 3, 12, 936, a=.6); br = dots(br, 160, C(76, 120, 44), 3, 7, 937, a=.9); br = dots(br, 90, C(150, 180, 104), 2, 4, 938, a=.9); put('broth', 0, 2, br)
+br = L(flat_(238, 232, 214), C(226, 216, 190), smooth(.35, .75, ns(5, 935))); br = L(br, C(246, 242, 230), smooth(.55, .8, ns(13, 936)) * .6)          # ox bones boiled a day: white, not clear
+bk = L(flat_(148, 128, 108), C(112, 94, 78), smooth(.3, .7, ns(6, 937))); bk = lines(bk, 260, C(174, 154, 132), 60, 200, 2, 938, ang=(-.10, .10), a=.7); bk = lines(bk, 160, C(98, 74, 62), 50, 170, 2, 939, ang=(-.10, .10), a=.65); bk = L(bk, C(232, 220, 196), smooth(.56, .66, -Y + .10 * np.sin(X * 4 + 1) + .14 * (ns(8, 931) - .5))); bk = L(bk, C(206, 186, 160), smooth(.72, .78, abs(ns(3, 932) - .5) * 2) * .6)
+sm = lines(flat_(240, 234, 216), 140, C(250, 246, 234), 200, 500, 5, 933, ang=(-.12, .12)); put('broth', 0, 2, four(br, bk, sm, L(flat_(226, 196, 122), C(240, 220, 160), smooth(0, .9, RR))))
 ri = dots(flat_(214, 210, 196), 2600, C(248, 246, 238), 4, 7, 940, a=.9); ri = dots(ri, 700, C(255, 254, 250), 3, 5, 941); put('rice', 1, 2, ri)
 pa = L(flat_(214, 158, 66), C(160, 92, 30), smooth(.36, .7, ns(9, 945) * .7 + .3 * ns(28, 946))); pa = L(pa, C(84, 44, 18), smooth(.68, .84, ns(13, 947)) * .7); pa = dots(pa, 40, C(178, 56, 30), 5, 13, 948, a=.7); pa = lines(pa, 34, C(94, 126, 48), 30, 80, 8, 949, a=.85); pa = L(pa, C(112, 60, 22), smooth(.86, .98, RR) * .6); put('pancake', 2, 2, pa)
 be = L(flat_(158, 116, 94), C(124, 84, 66), smooth(.3, .7, ns(9, 951))); be = lines(be, 60, C(176, 134, 110), 30, 90, 2, 952, ang=(-.2, .2)); put('sauces', 3, 2, four(flat_(142, 88, 34), flat_(226, 160, 52), be, flat_(196, 142, 74)))
@@ -28,7 +30,7 @@ put('plate', 3, 3, plate_picture(512, None, [(.0690, .0708, (.10, .27, .19))], 9
 sheet = np.zeros((2048, 2048, 3)); 
 for (i, j), p in pics.items(): sheet[j * 512:j * 512 + 512, i * 512:i * 512 + 512] = p
 save_png(f'{out}/more.png', sheet); ALL = (0, 0, 1)
-EGG, YOLK, PICK, PEAR = (quarter('egg', *q) for q in ((0, 0), (1, 0), (0, 1), (1, 1))); TEA, BEER, BEEF, RYEW = (quarter('sauces', *q) for q in ((0, 0), (1, 0), (0, 1), (1, 1))); WHITE, STEEL, WAX, CRST = (quarter('ware', *q) for q in ((0, 0), (1, 0), (0, 1), (1, 1))); CHEESE, LEAF, MUST, FOAM = (quarter('bits', *q) for q in ((0, 0), (1, 0), (0, 1), (1, 1))); DARK, CRUMB, ICE, RED = (quarter('ware2', *q) for q in ((0, 0), (1, 0), (0, 1), (1, 1)))
+EGG, YOLK, PICK, PEAR = (quarter('egg', *q) for q in ((0, 0), (1, 0), (0, 1), (1, 1))); TEA, BEER, BEEF, RYEW = (quarter('sauces', *q) for q in ((0, 0), (1, 0), (0, 1), (1, 1))); WHITE, STEEL, WAX, CRST = (quarter('ware', *q) for q in ((0, 0), (1, 0), (0, 1), (1, 1))); CHEESE, LEAF, MUST, FOAM = (quarter('bits', *q) for q in ((0, 0), (1, 0), (0, 1), (1, 1))); DARK, CRUMB, ICE, RED = (quarter('ware2', *q) for q in ((0, 0), (1, 0), (0, 1), (1, 1))); MILK, BRISKET, SOMYEON, FAT = (quarter('broth', *q) for q in ((0, 0), (1, 0), (0, 1), (1, 1)))
 c = cell
 # ---- pieces
 def slab(poly, z0, z1, k, top, side, puff=0., seed=0, cut=None, rim=None, name='slab'):
@@ -66,10 +68,6 @@ def vessel(O, I, sg, uvo, uvi, wet, wi=None):
     an = np.linspace(0, 2 * math.pi, sg + 1); f = lambda pr, uv: grid([np.stack([r * np.cos(an), r * np.sin(an), np.full(sg + 1, z)], -1) for r, z in pr], [uv(np.linspace(0, 1, sg + 1), np.full(sg + 1, (i + .5) / len(pr))) for i in range(len(pr))], 'ware'); o = f(O, uvo); weld(o, 1e-5); outward(o, (0, 0, O[0][1] * .5 + O[-1][1] * .5)); i = f(I, uvi); weld(i, 1e-5); m = np.array([(p.center[0], p.center[1]) for p in i.data.polygons]); n = np.array([p.normal[:2] for p in i.data.polygons]); i.data.flip_normals() if (m * n).sum() > 0 else 0; return [(o, ALL, wet, 0), (i, ALL, wi if wi is not None else wet, 0)]
 def pond(R, z, sg, uv, wet, sss=.1, name='water'):
     an = np.linspace(0, 2 * math.pi, sg + 1)[:-1]; V = [(0, 0, z)] + [(R * q * math.cos(a), R * q * math.sin(a), z) for q in (.55, 1.) for a in an]; F = [(0, 1 + j, 1 + (j + 1) % sg) for j in range(sg)] + [(1 + j, 1 + sg + j, 1 + sg + (j + 1) % sg, 1 + (j + 1) % sg) for j in range(sg)]; w = np.array(V); return (upward(new_mesh(name, V, F, uv(.5 + .5 * w[:, 0] / R, .5 + .5 * w[:, 1] / R))), ALL, wet, sss)
-def tube(P, r, b, uv, name='tube'):
-    P = np.asarray(P, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; R, T = [], []; s = np.linspace(0, 2 * math.pi, b + 1)
-    for i, p in enumerate(P): sd = np.cross([0, 0, 1], d[i]); sd /= np.linalg.norm(sd) + 1e-9; up = np.cross(d[i], sd); rr = r * (.3 if i in (0, len(P) - 1) else 1); R.append(p + rr * (np.cos(s)[:, None] * sd + np.sin(s)[:, None] * up)); T.append(uv(np.full(b + 1, i / (len(P) - 1)), s / 6.2832))
-    o = grid(R, T, name); f = np.array([q.center[:] for q in o.data.polygons]); n = np.array([q.normal[:] for q in o.data.polygons]); j = ((f[:, None] - P[None]) ** 2).sum(2).argmin(1); o.data.flip_normals() if (n * (f - P[j])).sum() < 0 else 0; return o
 def egg_half(k):
     """half an egg, cut side up: white, and the yolk a little proud of it"""
     a, b = pk(k, 8, 4, 2), pk(k, 22, 10, 6); an = np.linspace(0, 2 * math.pi, b + 1); ry = lambda t: 1 + .10 * np.cos(an); P = [np.stack([.027 * math.sin(t) * np.cos(an) * ry(0), .0205 * math.sin(t) * np.sin(an), np.full(b + 1, .0190 - .0190 * math.cos(t))], -1) for t in np.linspace(math.pi / 2, .15, a + 1)]; o = outward(grid(P, [EGG(an / 6.2832, np.full(b + 1, i / a)) for i in range(a + 1)], 'egg'), (0, 0, .0185)); r = [(o, ALL, .72, .5)]
@@ -97,13 +95,6 @@ def ham_roll(k):
     r.append(leafy(P, z + .0006, k, LEAF, 79, .0080, .0030, .0010, .45, .6)) if k < 2 else 0; swirl = lambda q, an: .0060 + .0330 * np.clip(1 - q ** 2.6, 0, 1) ** .62 + .0016 * np.cos(an * 5 + q * 7.2) * q * (1 - q) * 4; r.append((spun(dome(.055, .053, pk(k, 12, 5, 3), b, swirl, c['roll'], 'top', .012, 732), (0, 0, z + .0006)), ALL, .42, .15)); return r, 'paper'
 def cruller(k):
     a, b = pk(k, 150, 44, 16), pk(k, 26, 10, 5); f = lambda q, s: .0165 * (1 + (.17 * np.sign(np.cos(6 * s + 9 * q)) * abs(np.cos(6 * s + 9 * q)) ** .7 if k < 2 else 0) + .03 * math.sin(q * 3 + 1)); return [(paper(.150, .145, k, 741, WAX, .006), ALL, .60, .4), (spun(ringy(.0300, f, k, c['dough'], a, b, .86), (.002, 0, .0030), .3), ALL, .78, .25)], 'paper'
-def doughnut(k):
-    a, b = pk(k, 64, 24, 10), pk(k, 24, 10, 5); f = lambda q, s: .0178 * (1 + .025 * np.sin(q * 5 + 1) + .02 * np.sin(q * 11) + .05 * np.sin(s) ** 2); r = [(paper(.150, .145, k, 742, WAX, .006), ALL, .60, .4), (spun(ringy(.0265, f, k, c['dough'], a, b, .80), (0, 0, .0030), .9), ALL, .30, .2)]
-    if k < 2:
-        q = np.random.default_rng(745); V, F, T = [], [], []
-        for _ in range(pk(k, 420, 60)): t, s = q.uniform(0, 6.283), q.uniform(.25, 2.9); d = .0178 * 1.03; x, y, z = (.0265 + d * math.cos(s)) * math.cos(t), (.0265 + d * math.cos(s)) * math.sin(t), .0030 + (.0178 * .80 * 1.03) + d * math.sin(s) * .80; e = q.uniform(.0005, .0009) * (1 if k == 0 else 1.8); n0 = len(V); V += [(x + e * math.cos(w), y + e * math.sin(w), z - e * .3) for w in (0, 2.1, 4.2)] + [(x, y, z + e * .8)]; T += np.tile(WHITE(.5, .5), (4, 1)).tolist(); F += [(n0, n0 + 1, n0 + 3), (n0 + 1, n0 + 2, n0 + 3), (n0 + 2, n0, n0 + 3)]
-        r.append((upward(new_mesh('salt', V, F, T)), ALL, .5, .4))
-    return r, 'paper'
 def potato_salad(k):
     a = np.linspace(0, 2 * math.pi, pk(k, 40, 16, 8), endpoint=False); P = np.c_[.050 * np.cos(a), .047 * np.sin(a)]; hz = lambda q, an: .003 + .033 * np.clip(1 - q ** 2.4, 0, 1) ** .7 + (.0042 * np.sin(q * np.cos(an) * 13 + 1) * np.sin(q * np.sin(an) * 12 + 2) + .0020 * np.sin(q * np.cos(an) * 29 + 3) * np.sin(q * np.sin(an) * 27)) * (1 - q ** 4) * (k < 2)
     return [small_plate(k), leafy(P, PF + .0050, k, LEAF, 95, .012, .0050, .0010, .45, .6), (spun(dome(.043, .040, pk(k, 26, 9, 3), pk(k, 52, 20, 8), hz, c['potato'], 'heap', .05, 96), (0, 0, PF + .0020)), ALL, .72, .45)], None
@@ -122,13 +113,31 @@ def noodles(k):
         for m in range(3): r.append((spun(dome(.017, .010, pk(k, 3, 1), pk(k, 16, 8), lambda s, an: .0022 + 0 * an, PEAR, 'pear', .02, 985 + m), (.034 - m * .006, -.022 + m * .008, .0720 + .003 * m), .6, .35), ALL, .80, .7))
         for m in range(5): a = q.uniform(0, 6.28); r.append((spun(outward(ball(.0085, 3, 6, ICE, 990 + m, (1.1, .9, .7), .10, 'ice')), (.078 * math.cos(a), .078 * math.sin(a), .0545), a), ALL, .95, .8))
     r.append((spun(dome(.026, .016, pk(k, 4, 2, 1), pk(k, 22, 10, 6), lambda s, an: .0034 + .001 * np.sin(an * 3) * s, BEEF, 'beef', .05, 995), (.014, .024, .0750), -.3, .12), ALL, .60, .3)); return r + move(egg_half(k), (.002, -.004, .0790), .8, .10), None
+def boiled(k, rx, ry, seed, sink):
+    """a thin slice of boiled brisket, wavy from the pot, one end under the broth"""
+    a, b = pk(k, 6, 2, 1), pk(k, 26, 12, 8); q = np.random.default_rng(seed); ph = q.uniform(0, 6.28, 3); an = np.linspace(0, 2 * math.pi, b + 1); P, T = [], []
+    for f in np.linspace(0, 1, a + 1):
+        ex, ey = np.sign(np.cos(an)) * abs(np.cos(an)) ** .72 * f, np.sign(np.sin(an)) * abs(np.sin(an)) ** .72 * f; e = 1 + .05 * np.sin(an * 3 + ph[0]) + .03 * np.sin(an * 7 + ph[1]); x, y = rx * ex * e, ry * ey * e
+        P.append(np.stack([x, y, .0016 * np.sin(x * 130 + ph[2]) + .0011 * np.sin(y * 210 + x * 60 + ph[0]) - sink * np.clip(ex + .25, 0, 2) ** 1.4], -1)); T.append(BRISKET(.5 + .5 * ex, .5 + .5 * ey))
+    o = grid(P, T, 'beef'); weld(o, 1e-5); upward(o); return thick(o, .0017) if k == 0 else o
 def beef_soup(k):
-    """beef soup in a dark stone bowl, scallions on it; a steel bowl of rice beside it, a spoon"""
-    sg = pk(k, 52, 22, 10); O = [(.0420, 0), (.0440, .003), (.0660, .022), (.0740, .048), (.0760, .066), (.0750, .0700), (.0715, .0705)]; I = [(.0715, .0705), (.0690, .066), (.0670, .046)]; r = vessel(O if k < 2 else [O[i] for i in (0, 3, 5)], I if k < 2 else [I[0], I[2]], sg, DARK, DARK, .62); r.append(pond(.0690, .0590, pk(k, 40, 20, 10), c['broth'], .955)); q = np.random.default_rng(1000)
-    for m in range(pk(k, 7, 4, 2)): a = m * .9 + .3; r.append((spun(dome(q.uniform(.022, .029), q.uniform(.013, .018), pk(k, 5, 2, 1), pk(k, 22, 10, 6), lambda s, an: .0030 + .0016 * np.sin(an * 2 + 1) * s ** 2 - .0012 * s ** 6, BEEF, 'beef', .16, 1001 + m), (.028 * math.cos(a) * q.uniform(.5, 1.1), .028 * math.sin(a), .0580 + .0013 * m), q.uniform(0, 6), q.uniform(-.12, .12)), ALL, .70, .35))
+    """seolleongtang: ox-bone broth boiled white, thin slices of brisket half under it, thin wheat noodles, scallion in a loose heap; rice in a steel bowl, its lid beside it"""
+    sg = pk(k, 52, 22, 10); O = [(.0420, 0), (.0440, .003), (.0660, .022), (.0740, .048), (.0760, .066), (.0750, .0700), (.0715, .0705)]; I = [(.0715, .0705), (.0690, .066), (.0670, .046)]; r = vessel(O if k < 2 else [O[i] for i in (0, 3, 5)], I if k < 2 else [I[0], I[2]], sg, DARK, DARK, .56); Z = .0590; r.append(pond(.0690, Z, pk(k, 40, 20, 10), MILK, .955, .5)); q = np.random.default_rng(1000)
+    for m, (x, y, t) in enumerate(((-.030, .016, 2.9), (-.018, .026, 2.45), (-.004, .031, 2.0), (.012, .029, 1.55), (.027, .020, 1.1))[:pk(k, 5, 5, 3)]): r.append((spun(boiled(k, .0255, .0150, 1001 + m, .0030), (x, y, Z + .0028 + .0009 * m), t + math.pi, .02, q.uniform(-.10, .10)), ALL, .58, .3))
     if k < 2:
-        for m in range(pk(k, 46, 10)): a, d = q.uniform(0, 6.28), .062 * math.sqrt(q.random()); o = ringy(.0026, lambda t, s: np.full(len(s), .0009), k, LEAF, pk(k, 9, 5), pk(k, 4, 3), 1.2, 'scallion'); r.append((spun(o, (d * math.cos(a), d * math.sin(a), .0592 + (.0044 if d < .036 else 0)), a, q.uniform(-.2, .2)), ALL, .70, .6))
-    R2 = [(.0300, 0), (.0310, .002), (.0440, .014), (.0480, .036), (.0495, .0395)]; I2 = [(.0495, .0395), (.0465, .036), (.0440, .026)]; s2 = vessel(R2 if k < 2 else [R2[i] for i in (0, 2, 4)], I2 if k < 2 else [I2[0], I2[2]], pk(k, 40, 18, 9), STEEL, STEEL, 1.); s2.append((spun(dome(.0462, .0462, pk(k, 14, 5, 2), pk(k, 36, 16, 8), lambda s, an: .002 + .017 * np.clip(1 - s ** 2.3, 0, 1) + (.0009 * np.sin(s * 40 + an * 4) * np.sin(an * 17) if k == 0 else 0), c['rice'], 'rice', .01, 1020), (0, 0, .0325)), ALL, .50, .6)); off = lambda ps, x, y: [(spun(o, (x, y, 0)), *z) for o, *z in ps]; return off(r, .048, .006) + off(s2, -.080, .010), None
+        for m in range(pk(k, 30, 6)):          # the noodles: a tangle to one side, most of it under
+            cx, cy, R, ph, ln = .010 + q.normal(0, .007), -.030 + q.normal(0, .005), q.uniform(.008, .024), q.uniform(0, 6.28), q.uniform(1.4, 3.4); pts = []
+            for t in np.linspace(0, 1, pk(k, 11, 7)): an = ph + ln * t; pts.append((cx + R * 1.25 * math.cos(an), cy + R * .62 * math.sin(an), Z - .0011 + .0032 * math.sin(math.pi * t) * (.4 + .6 * math.sin(m * 1.7) ** 2)))
+            pts = [(x, y, z) for x, y, z in pts if math.hypot(x, y) < .0665]
+            if len(pts) > 3: r.append((tube(pts, .00085 * pk(k, 1, 1.9), pk(k, 4, 3), SOMYEON, 'noodle'), ALL, .86, .5))
+        for m in range(pk(k, 58, 11)):          # scallion: dropped in one pinch, a few drifted off
+            far = m % 6 == 0; a = q.uniform(0, 6.28); x, y = (.060 * math.sqrt(q.uniform(.1, 1)) * np.array([math.cos(a), math.sin(a)])) if far else q.normal(0, .0088, 2) + [-.012, -.010]; d = math.hypot(x + .012, y + .010); rr = q.uniform(.0017, .0032)
+            o = ringy(rr, lambda t, s, rr=rr: np.full(len(s), rr * .32), k, PEAR if m % 5 in (1, 3) else LEAF, pk(k, 9, 5), pk(k, 4, 3), 1.5, 'scallion'); r.append((spun(o, (x, y, Z - .0005 + (0 if far else .0052 * max(0, 1 - d / .017) * q.uniform(.2, 1))), a, q.uniform(-.1, .1) if far else q.uniform(-.7, .7)), ALL, .70, .6))
+        for m in range(pk(k, 46, 8)):          # eyes of fat
+            a, d, e = q.uniform(0, 6.28), .066 * math.sqrt(q.uniform(.15, 1)), q.uniform(.0006, .0024); b = pk(k, 10, 6); an = np.linspace(0, 6.2832, b, endpoint=False); x, y = d * math.cos(a), d * math.sin(a); r.append((upward(new_mesh('shine', [(x, y, Z + .00045)] + [(x + e * math.cos(t), y + e * math.sin(t), Z + .00012) for t in an], [(0, 1 + j, 1 + (j + 1) % b) for j in range(b)], np.r_[FAT(.5, .5)[None], FAT(.5 + .45 * np.cos(an), .5 + .45 * np.sin(an))])), ALL, .97, .5))
+    R2 = [(.0300, 0), (.0310, .002), (.0440, .014), (.0480, .036), (.0495, .0395)]; I2 = [(.0495, .0395), (.0465, .036), (.0440, .026)]; s2 = vessel(R2 if k < 2 else [R2[i] for i in (0, 2, 4)], I2 if k < 2 else [I2[0], I2[2]], pk(k, 40, 18, 9), STEEL, STEEL, 1.); s2.append((spun(dome(.0462, .0462, pk(k, 14, 5, 2), pk(k, 36, 16, 8), lambda s, an: .002 + .013 * np.clip(1 - s ** 3, 0, 1) + (.0009 * np.sin(s * 40 + an * 4) * np.sin(an * 17) if k == 0 else 0), c['rice'], 'rice', .01, 1020), (0, 0, .0325)), ALL, .50, .6))
+    lp = [(.0508, 0), (.0512, .0050), (.0490, .0072), (.0330, .0100), (.0318, .0112), (.0004, .0122)]; lp = lp if k < 2 else [lp[i] for i in (0, 1, 5)]; sl = pk(k, 44, 20, 10); an = np.linspace(0, 2 * math.pi, sl + 1); o = grid([np.stack([rr * np.cos(an), rr * np.sin(an), np.full(sl + 1, z)], -1) for rr, z in lp], [STEEL(an / 6.2832, np.full(sl + 1, i / len(lp))) for i in range(len(lp))], 'lid'); weld(o, 1e-5); lid = [(upward(o), ALL, 1., 0)]
+    off = lambda ps, x, y: [(spun(o, (x, y, 0)), *z) for o, *z in ps]; return off(r, .048, .006) + off(s2, -.080, -.004) + off(lid, -.072, .104), None
 def mung_pancake(k):
     r = [small_plate(k, 1.28)]; b = pk(k, 26, 10, 4)
     for m in range(4):
@@ -142,13 +151,13 @@ def glass(k, r0, r1, h, fill, drink, foam=0, ice=0):
     sg = pk(k, 44, 18, 8); rr = lambda z: r0 + (r1 - r0) * z / h; an = np.linspace(0, 2 * math.pi, sg + 1); W = lambda zs, uv, n, m=.0012: outward(grid([np.stack([(rr(z) - m) * np.cos(an), (rr(z) - m) * np.sin(an), np.full(sg + 1, z)], -1) for z in zs], [uv(an / 6.2832, np.full(sg + 1, (z - zs[0]) / (zs[-1] - zs[0] + 1e-9))) for z in zs], n), (0, 0, (zs[0] + zs[-1]) / 2)); top = fill + foam
     r = [(W([0, .0015, .0100], ICE, 'foot', 0), ALL, .97, .5), (W([.0100, fill], drink, 'drink'), ALL, .96, .75)]; r += [(W([fill, top], FOAM, 'foam'), ALL, .45, .8)] if foam else []; r.append(pond(rr(top) - .0014, top, sg, FOAM if foam else drink, .45 if foam else .962, .8, 'water'))
     rim = lambda z, t: ringy(rr(z) - .0006, lambda q, s: np.full(len(s), t), k, ICE, sg, pk(k, 6, 4, 3), 1., 'rim'); o = rim(h, .0010); r.append((spun(o, (0, 0, h - .0010)), ALL, .97, .5))
-    for a0, wd in ((.5, .05), (1.5, .03), (2.6, .07), (3.9, .03), (4.7, .05), (5.7, .03))[:pk(k, 6, 4, 2)]: q = np.linspace(a0, a0 + wd, pk(k, 4, 2, 2)); P = [np.stack([rr(z) * np.cos(q), rr(z) * np.sin(q), np.full(len(q), z)], -1) for z in np.linspace(top + .002, h - .001, pk(k, 4, 2, 2))]; r.append((outward(grid(P, [ICE(np.linspace(.3, .7, len(q)), np.full(len(q), .5)) for _ in P], 'shine'), (0, 0, h / 2)), ALL, .97, .5))
     qn = np.random.default_rng(int(h * 1e4)); r += [(spun(outward(ball(.0125, pk(k, 4, 3, 2), pk(k, 8, 6, 4), ICE, 1100 + m, (1, .95, .85), .06, 'ice')), (.010 * math.cos(m * 2.2), .010 * math.sin(m * 2.2), top - .003 + .002 * m), m), ALL, .95, .8) for m in range(pk(k, ice, ice, 1 if ice else 0))]; return r
 highball = lambda k: (glass(k, .0275, .0315, .138, .066, RYEW, 0, 3), None); beer_short = lambda k: (glass(k, .0265, .0335, .098, .046, BEER, .0060), None)
-D_ = dict(grilled_cheese=grilled_cheese, ham_rye=ham_rye, ham_roll=ham_roll, cruller=cruller, doughnut=doughnut, potato_salad=potato_salad, pickled_egg=pickled_egg, cold_noodles=noodles, beef_soup=beef_soup, mung_pancake=mung_pancake, barley_tea=barley_tea, highball=highball, beer_short=beer_short)
+D_ = dict(grilled_cheese=grilled_cheese, ham_rye=ham_rye, ham_roll=ham_roll, cruller=cruller, potato_salad=potato_salad, pickled_egg=pickled_egg, cold_noodles=noodles, beef_soup=beef_soup, mung_pancake=mung_pancake, barley_tea=barley_tea, highball=highball, beer_short=beer_short)
 for name in sys.argv[3:] or D_:
     res = []; skip = ('salt', 'scallion', 'noodle', 'shine', 'plate')
     for k in range(3): it, on = D_[name](k); own = [q[0] for q in it if not q[0].name.startswith(skip)]; t = bvh(own); res.append(join([arrays(o, tl, t, w, s, (lambda P, N_, q=o.name.split('.')[0]: np.maximum(openness(t, P, N_), .45 if q in ('water', 'yolk') else .06))) for o, tl, w, s in it]))
     ft = None
     if on == 'paper': pv = co(D_[name](2)[0][0][0]); hx, hz = abs(pv[:, 0]).max(), abs(pv[:, 1]).max(); e_ = .27 * (min(hx, hz) + .003) / 1.27; ft = [[0, 0, hx + .003 - e_, hz + .003 - e_]]
+    if name == 'beef_soup': ft = [[.048, -.006, .0600, .0600], [-.080, .004, .0400, .0400, .045], [-.072, -.104, .0480, .0480, .012]]          # two bowls and a lid, a shade each, each as wide as it looks from a chair
     write_dish(f'{out}/{name}.bin', name, res, 'more', dict(feet=ft) if ft else {})

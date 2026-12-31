@@ -48,7 +48,9 @@ import { ladderAt, ladderRuns, type LadderRun } from './engine/ladders';
 import { Elevators, elevatorBanks, wayByElevator, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
+import { createEdgeLook } from './engine/edgeLook';
 import { SharedButton, carFirst } from './input/sharedButton';
+import { createFightCam } from './engine/fightCam';
 import { hurtBy } from './ui/hurtWords';
 import { ahead, before, createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
 import { createTalkLight, liftSpeaker, roomSource } from './engine/talkLight';
@@ -62,7 +64,7 @@ import { arrivalYaw, carTalk, driverTalk, eyeToEye, firstPole, frameSide, hides,
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
-const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string; paint?: string }> } | undefined)?.roles ?? {});
+const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string; paint?: string; variant?: number }> } | undefined)?.roles ?? {});
 const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationship_seeds.json', { eager: true, import: 'default' }))[0] ?? {}) as { seeds?: Record<string, number> };
 /** what the city says the day after (gameplay/meta/cityAnswers.ts) */
 const AFTER_TALK = Object.values(import.meta.glob('/content/after_talk.json', { eager: true, import: 'default' }))[0];
@@ -77,7 +79,7 @@ const DAYS_THAT_WAIT = (Object.values(import.meta.glob('/content/calendar.json',
 const NEXT_DAY = Object.values(import.meta.glob('/content/next_day.json', { eager: true, import: 'default' }))[0];
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, isBlack, type RestSpot } from './engine/Rest';
-import { castEntries, speakerName } from './cinematics/content';
+import { castEntries, speakerName } from './cinematics/content'; import { EXTRAS, partAt } from './cinematics/extras';
 import { startFineTextures, fineStats, onNearFine, setFineBusy, loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes, floodlitOn } from './world/ExteriorHeroes';
 import { lightShaft } from './render/lightShaft';
@@ -556,6 +558,9 @@ async function main() {
   let crowd: ReturnType<CharacterFactory['createCrowdRenderer']> | null = null;
   let combatants: ReturnType<typeof createCombatantBodies> | null = null;
   let castPeds: ReturnType<typeof createCastPeds> | null = null;
+  /** witnesses with a name out on the street (sim id): back in the scene, he is off the street */
+  const ranOut = new Map<number, string>();
+  let clockWas: number | null = null;
   /** The walkable surface at (x, z): kerb top on a sidewalk, asphalt in the road. `heightAt + SIDEWALK_H` put things
    *  15 cm in the air over every road. A short ray from just above the kerb, under awnings and car roofs. */
   const surfaceAt = (x: number, z: number) => { const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
@@ -584,7 +589,7 @@ async function main() {
     // shared warm-up (render/warmup.ts): characters spawn one of each material variant into the warm group
     const fw = f as unknown as { warmup?(g: THREE.Group): (() => void) | Promise<() => void> };
     if (fw.warmup) registerWarmup('characters', (g) => fw.warmup!(g));
-    void Promise.resolve(f.registerCast(castEntries() as never)).catch(() => undefined).then(() => { castHeads = true; }); // narrative's cast sheets: supporting cast (Mayhew, Odessa...) built from their sheets, not random peds
+    void Promise.resolve(f.registerCast([...castEntries(), ...EXTRAS] as never)).catch(() => undefined).then(() => { castHeads = true; }); // narrative's cast sheets: supporting cast (Mayhew, Odessa...) built from their sheets, not random peds
     // narrative archetypes (palette, wardrobe, props): mission squads dress as what they are (CombatantBodies)
     void Promise.all(Object.values(import.meta.glob('/content/npc_archetypes/*.json', { import: 'default' })).map((l) => l()))
       .then((defs) => f.registerArchetypes(defs as never)).catch((e) => console.warn('[characters] archetypes', e));
@@ -912,7 +917,7 @@ async function main() {
     sim?.setInteriorTier(quality.name === 'low' ? 'low' : quality.name === 'medium' ? 'medium' : 'high');
     it.onBuilt.add((id) => { try { sim?.interiorShown(id, it.slots(id) as never, it.streetDoors(id)); } catch (e) { guard.report('occupancy', e); } });
     it.onUnloaded.add((id) => sim?.interiorHidden(id));
-    if (params.get('food') !== '0') { const rf = roomFood = new RoomFood(scene, (x, y, z, q) => it.lightAt(x, y, z, q), personLight, { low: quality.name === 'low' }); it.onBuilt.add((id, b) => { rf.shown(id, b.frame); roomFrames.set(id, b.frame); }); it.onUnloaded.add((id) => rf.hidden(id)); }   // food on the tables (src/food)
+    if (params.get('food') !== '0') { const rf = roomFood = new RoomFood(scene, (x, y, z, q) => it.lightAt(x, y, z, q), personLight, { low: quality.name === 'low', sky: atmosphere, shut: sunBlocked }); it.onBuilt.add((id, b) => { rf.shown(id, b.frame); roomFrames.set(id, b.frame); }); it.onUnloaded.add((id) => rf.hidden(id)); }   // food on the tables (src/food)
     it.onBuilt.add((id, b) => { world.setInteriorLive(id, true); unitsByBuild.set(id, [...new Set(b.cells.flatMap((c) => (c.unit ? [c.unit] : [])))]); });
     it.onUnloaded.add((id) => { world.setInteriorLive(id, false); unitsByBuild.delete(id); });
     // scenery cars on interiors' `vehicle_*` slots (Dukes' garage lift); interiors provides the body collider.
@@ -1130,9 +1135,10 @@ async function main() {
       // place names (the rendered vocabulary); dispatch lines show as subtitles
       const bindDispatch = () => {
         if (!audioGlue) return;
-        const A = audioGlue.audio as unknown as { bindGameplay?: (g: unknown) => void; placeName?: (x: number, z: number) => string; on: (t: 'dispatch', cb: (e: { text: string; speaker: string; duration: number }) => void) => void };
+        const A = audioGlue.audio as unknown as { bindGameplay?: (g: unknown) => void; placeName?: (x: number, z: number) => string; radioWaits?: (f: () => boolean) => void; on: (t: 'dispatch', cb: (e: { text: string; speaker: string; duration: number }) => void) => void };
         if (!A.bindGameplay || !A.placeName) return;
         A.bindGameplay(x.g); x.g.policeSys.placeName = (px, pz) => A.placeName!(px, pz);
+        A.radioWaits?.(() => !!missions?.speaking);
         A.on('dispatch', (e) => uiEvents.emit('subtitle', { speaker: e.speaker, text: e.text, channel: 'ambient', seconds: e.duration }));
       };
       bindDispatch();
@@ -1506,7 +1512,7 @@ async function main() {
   const castStage = createCastStage({
     sits: () => !!chair.at, fights: (who) => combatants?.fights(who) ?? false,
     ready: () => !!chars,
-    spawn: (who, signal) => (noTwin(who), who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
+    spawn: (who, signal) => (noTwin(who), who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged(partAt(who, 0) ? { seed: 7, hero: partAt(who, 0)! } : { seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
     bind: (who, ch) => castBodies.add(who, ch),
     // a room of a bigger building has only its own slots and doors: the street door of the Corwin is not on its 11th floor
     slots: (room, cell) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).filter((s) => (cell ? interiors?.inside(s.x, s.y + 0.1, s.z)?.cell === cell : inRoom(room, s))) as never,
@@ -1818,7 +1824,7 @@ async function main() {
     indoors: (x, y, z) => { const q = interiors?.inside(x, y, z); return q ? `${q.interiorId}|${q.cell}` : null; },
     cameraRay: (o, d, max) => physics.world.castRay(new RAPIER.Ray({ x: o[0], y: o[1], z: o[2] }, { x: d[0], y: d[1], z: d[2] }), max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(G.PLAYER, G.WORLD))?.timeOfImpact ?? null,
     // cutscenes play the real cast through UI's adapter once the characters factory is up (capsule stand-ins before)
-    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: cineGround })) : undefined; },
+    get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: cineGround, holdFood: (dish) => { const h = roomFood?.hold(dish) ?? null; h?.ready.catch(() => undefined); return h; } })) : undefined; },
     project: (x, y, z) => {
       const v = new THREE.Vector3(x, y, z).project(camera); if (v.z > 1) return null;
       const r = viewBox.get(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
@@ -2000,7 +2006,7 @@ async function main() {
         // narrative's role table (class + exact model id, read by id so a models.ts reorder cannot swap cars); a role
         // missing from it, or a model id vehicles no longer has, falls back to a class car
         const r = VEHICLE_ROLES[role], model = r?.model && MODEL_BY_ID.has(r.model) ? r.model : undefined;
-        return driving?.placeRole(role, r?.class ?? (/\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan'), x, z, model) ?? null;
+        return driving?.placeRole(role, r?.class ?? (/\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan'), x, z, model, undefined, { variant: r?.variant, paint: r?.paint ? parseInt(r.paint.slice(1), 16) : undefined }) ?? null;
       },
       releaseMissionVehicle: (role) => driving?.releaseRole(role),
       missionVehicle: (role) => driving?.roleState(role) ?? null,
@@ -2092,8 +2098,10 @@ async function main() {
       // M1.7 witness: a walker 10-30 m from the lead (content: "about 15 m start"), nearest the place he flees from
       // (the lobby door); never one inside the catch distance (gameplay fh2: an elbow ped was caught at t=0).
       // Widens to 6-45 m, then to anyone beyond 3.5 m. Sim request stands: a scripted spawnPedAt for cast witnesses.
-      witnessPed: (x, z) => {
+      witnessPed: (x, z, who) => {
         if (!sim) return null;
+        // one with a name comes out of the door himself (Mr. Lefkowitz was whoever stood nearest, M1), and is drawn as himself (engine/CastPeds)
+        if (who?.startsWith('char.') && sim.spawnPedAt) { const q = sim.sidewalkSpot(x, z, 12) ?? { x, z }, id = sim.spawnPedAt(q.x, q.z, { id: `witness:${who}`, castId: who }); if (id >= 0) { ranOut.set(id, who); return `${id}`; } }
         const lx = player.pos.x, lz = player.pos.z;
         const peds = (sim.peds as readonly { id: number; x: number; z: number; alive?: boolean; inVehicle?: unknown }[]).filter((p) => p.alive !== false && !p.inVehicle);
         for (const [lo, hi] of [[10, 30], [6, 45], [3.5, 60]] as const) {
@@ -2184,7 +2192,8 @@ async function main() {
   /** poles count too, though the lens may pass them: Tina stood behind the signal post for her whole scene (M17) */
   const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => {
     if (Math.hypot(player.pos.x - nearPoles.x, player.pos.z - nearPoles.z) > 2) Object.assign(nearPoles, { x: player.pos.x, z: player.pos.z, list: thingsOnSidewalk().filter((q) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 14) });
-    return firstPole(nearPoles.list, x, z, ax, az, physics.look(x, y, z, ax, ay, az, len, player.collider), len);
+    const solid = physics.look(x, y, z, ax, ay, az, len, player.collider); // and a door leaf that stands open, which has no collider (Ma's dinner behind the kitchen door, M7)
+    return firstPole(nearPoles.list, x, z, ax, az, interiors?.leafAt(x, y, z, ax, ay, az, solid ?? len) ?? solid, len);
   };
   /** A scene on a fixed telephone ("Answer the desk phone"): he steps up to it, takes the receiver, and has it at his ear until the scene is over. */
   type Caller = { act?(n: string): void; stopAct?(n: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown };
@@ -2250,6 +2259,8 @@ async function main() {
   /** a talk on foot is cut like a film's: over the shoulder of who listens to the face of who speaks (engine/talkShot) */
   /** (ms) voices run by the real clock, and so do the cuts to them: on a slow machine the short last line was over before the picture had changed */
   let cutAt = performance.now();
+  const edgeLook = createEdgeLook();
+  const fightCam = createFightCam();
   const cuts = createTalkCuts(), unseen = new Set<unknown>(); let unseenT = 0, /** s with his face to a wall; below 0: he has just turned */ walled = 0, /** s without a picture of him with the one he talks to */ lone = 0;
   const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body, chair.at?.yaw) : who === '@ahead' ? { x: player.pos.x - Math.sin(player.heading) * 1.4, y: player.pos.y, z: player.pos.z - Math.cos(player.heading) * 1.4, head: 1.5 } : who === '@phone' ? (() => { const q = call.at ?? atDesk(); return q && { x: q.x, y: player.pos.y, z: q.z, head: 1.5, phone: true }; })() : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
   const talkLight = createTalkLight(), speakerBody = (who: string) => (who === '@lead' ? body : castStage.bodies().find((b) => b.who === who)?.ch ?? companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`))?.ch ?? null) as Parameters<typeof talkLight.update>[2];
@@ -2770,6 +2781,7 @@ async function main() {
       if (!inCar) {
         orbit.lookBehind = input.isHeld('lookBehind') && !(input.isHeld('aim') && input.sharesButton('lookBehind', 'lock'));
         if (input.pressed('shoulderSwap')) orbit.swapShoulder();
+        if (!aimingNow && !orbit.talking) orbit.pitch += edgeLook.update(dt, orbit.sinceLooked, player.pos, orbit.yaw, missions?.active?.roofs, orbit.pitch); // down into the shaft before he leaps
         orbit.update(dt, rp, { ...player.loco(), aiming: aimingNow });
       }
       // the one context button: in a car → get out; next to a car → get in; else gameplay's context
@@ -2909,6 +2921,8 @@ async function main() {
     if (missions && playing && !frozen) guard.run('missions', () => {
       missions!.update(dt); const w = missions!.roomWanted, unit = w ? HERO_CHILDREN[w] ?? w : null; if (interiors) { interiors.openFor = unit; interiors.openRoom = missions!.cellWanted ?? w; } if (gp?.g) gp.g.doorHeldOpen = unit;
       frameSpeaker(dt);
+      { const g = gp?.g, yaw = g && !orbit.shot && !missions?.scenePartner && uiRef.ui?.state === 'play' ? fightCam.update(dt, { yaw: orbit.yaw, looked: orbit.sinceLooked, me: player.pos, foes: g.fightFoes(), busy: !!driving?.driving || input.isHeld('aim'), side: (f, bad) => frameSide(aroundHim, player.pos, f, orbit.yaw, bad, orbit.shoulder).k,
+        shown: (f) => { const c = camera.position, dx = f.x - c.x, dy = f.y + 1.3 - c.y, dz = f.z - c.z, D = Math.hypot(dx, dy, dz) || 1; return !hides(c, player.pos, f) && aroundHim(c.x, c.y, c.z, dx / D, dy / D, dz / D, Math.max(0.1, D - 0.5)) === null; } }) : null; if (yaw !== null && yaw !== undefined) orbit.yaw = yaw; }
     });
     if (playing && !frozen && (shopT += dt) >= 0.25) { const t = shopT; shopT = 0; guard.run('shop talk', () => talkShop(t)); }
     // sim b4ed07d3 (gameplay ask): no delivery truck stops within 40 m of a live mission marker; sent on change, twice a second
@@ -2983,6 +2997,9 @@ async function main() {
     guard.run('combatants', () => combatants?.update(dt));
     // the mission's named man out on the street is drawn as himself (engine/CastPeds.ts), not as a passer-by
     if (!castPeds && chars && sim && simReady) castPeds = createCastPeds({ build: (who, signal) => castBody(who, 11, signal), player: () => player.pos, elsewhere: (who) => castStage.where(who) !== null });
+    // hours have gone by behind the dark (the next job, a night's sleep, a wait at the desk): nobody of a scene that is over still stands there (M1's tenant stood in Mr. Ostrow the evening after, M2)
+    { const t = Date.parse(`${worldClock.date}T00:00:00Z`) / 6e4 + worldClock.minutes; if (clockWas !== null && Math.abs(t - clockWas) >= 45) { castStage.sweep(); for (const c of leaving.splice(0)) { c.ch.object.removeFromParent(); c.ch.dispose(); } } clockWas = t; }
+    if (ranOut.size && sim) for (const [id, who] of ranOut) if (castStage.where(who) !== null) { ranOut.delete(id); sim.despawnPedById?.(id); }
     if (castPeds && sim) guard.run('cast peds', () => castPeds!.update(dt, sim!.peds, cutSet ? (p) => inCutSet(p.x, p.z) : undefined));
     if (!gunFx && gp) { gunFx = createGunplayFx({ lights: fxLights, scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: surfaceAt, daylight: () => 1 - lightsOnLevel }); const fx = gunFx; registerWarmup('gunplay-fx', (g) => fx.warmup(g)); }
     guard.run('march', () => marchTick(dt));

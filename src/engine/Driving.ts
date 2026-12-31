@@ -210,7 +210,7 @@ export class Driving {
    */
   private roleCars = new Map<string, Owned>();
   /** model: an exact model id (narrative's content/vehicle_roles.json), else the class's model for the slot's variant. */
-  placeRole(role: string, vclass: string, x: number, z: number, model?: string, yaw?: number): string | null {
+  placeRole(role: string, vclass: string, x: number, z: number, model?: string, yaw?: number, /** the car of somebody: the same one every time (Nick's black sedan came back white after a Retry, M15) */ look?: { variant?: number; paint?: number }): string | null {
     const have = this.roleCars.get(role); if (have && this.cars.includes(have)) return have.v.id;
     const spot = yaw === undefined ? this.roleSpot(vclass, x, z, model) : { x, z, yaw, variant: 0, taken: (this.d.sim?.parkedCars(x, z, 5) ?? []).map((c) => parkedId(c.x, c.z)) };
     const modelId = model ?? this.d.factory.resolve(vclass as VehicleClass, spot.variant).modelId;
@@ -218,7 +218,7 @@ export class Driving {
     const pose = { x: spot.x, y: heightAt(spot.x, spot.z) + 0.25, z: spot.z, yaw: spot.yaw };
     this.clearKerb(pose, Math.max(1.35, W / 2 + 0.25));
     for (const id of spot.taken) this.takenParked.add(id);
-    const v = this.d.factory.spawn(this.d.physics.world, this.d.scene, modelId, pose, spot.variant);
+    const v = this.d.factory.spawn(this.d.physics.world, this.d.scene, modelId, pose, look?.variant ?? spot.variant); if (look?.paint !== undefined) v.respray(look.paint);
     v.setParked(true);
     const owned: Owned = { v, vclass }; this.cars.push(owned); this.wire(v); owned.detachAudio = this.d.attachAudio?.(v, vclass);
     this.roleCars.set(role, owned); this.roleOf.set(owned, role); this.roleSlot.set(owned, spot.taken);

@@ -472,6 +472,13 @@
        "w": 0.4,
        "blend": 0.4
       }
+     ],
+     "props": [
+      {
+       "t": 0,
+       "prop": "wristwatch",
+       "attach": "hand_l"
+      }
      ]
     }
    },
@@ -604,6 +611,18 @@
        "name": "lip_press",
        "w": 0.25,
        "blend": 0.5
+      }
+     ],
+     "props": [
+      {
+       "t": 0,
+       "prop": "hand:hold",
+       "attach": "hand_r"
+      },
+      {
+       "t": 0,
+       "prop": "wristwatch",
+       "attach": "hand_l"
       }
      ]
     }

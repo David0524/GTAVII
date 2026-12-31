@@ -13,7 +13,8 @@ import * as THREE from 'three';
 import type { ActorHost } from '../shared/uiHost';
 import type { ActorFrame, HandOff } from './performance';
 import { castEntries } from './content';
-import { placeActor, type Placed } from './placeActor';
+import { EXTRAS, partOf } from './extras';
+import { cutsTo, placeActor, type Placed } from './placeActor';
 
 export interface CharacterLike {
   readonly object: THREE.Object3D;
@@ -34,34 +35,24 @@ export interface CharacterFactoryLike {
   releaseCine?(): void;
 }
 
-/** The bit parts: men narrative describes only as an archetype, whose random build came out as a shopper with a handbag. Small cast sheets of our own. */
-const man = (id: string, age: number, skinHex: string, hair: string, hairHex: string, wardrobe: string) => ({ id, name: id, gender: 'male', age, appearance: { skinHex, skinTone: '', hair, hairHex, wardrobeByAct: { act1: wardrobe } } });
-const woman = (id: string, age: number, skinHex: string, hair: string, hairHex: string, wardrobe: string) => ({ ...man(id, age, skinHex, hair, hairHex, wardrobe), gender: 'female' });
-export const EXTRAS = [
-  woman('npc.club_member:0', 34, '#8A5A3C', 'Black afro', '#1C1814', 'Rust turtleneck, tan trousers'),
-  woman('npc.club_member:1', 29, '#D2A183', 'Long brown hair', '#4A3626', 'Green blouse, denim skirt'),
-  woman('npc.club_member:2', 41, '#C99A78', 'Short black hair', '#1C1814', 'Cream blouse, brown trousers, cardigan'),
-  man('npc.ice_house_worker:0', 44, '#8A5A3C', 'Short black hair', '#1C1814', 'White undershirt, brown trousers, black rubber apron, flat cap'),
-  man('npc.ice_house_worker:1', 31, '#C99A78', 'Short brown hair', '#4A3626', 'Blue work shirt with rolled sleeves, tan trousers'),
-  man('npc.prentiss_mover:0', 36, '#D2A183', 'Short brown hair', '#5A4430', 'Tan work shirt with rolled sleeves, brown trousers'),
-  man('npc.park_sleeper:0', 58, '#B98A67', 'Gray hair', '#8A857C', 'Brown suit jacket, white undershirt, charcoal trousers'),
-  man('npc.park_sleeper:1', 47, '#8A5A3C', 'Short black hair', '#1C1814', 'Olive work jacket, tan trousers, flat cap'),
-  man('npc.ball_fan:0', 52, '#D2A183', 'Gray hair', '#8A857C', 'White short-sleeved shirt, charcoal trousers'),
-  man('npc.ball_fan:1', 38, '#8A5A3C', 'Short black hair', '#1C1814', 'Yellow knit shirt, brown trousers'),
-  man('npc.prentiss_mover:1', 29, '#B98A67', 'Black curly hair', '#1C1814', 'Green work shirt with rolled sleeves, charcoal trousers'),
-];
-/** the nth part of that kind in a scene */
-const partOf = (cast: string, taken: Iterable<string>) => { const kind = EXTRAS.filter((e) => e.id.startsWith(`${cast}:`)), t = new Set(taken); return kind.find((e) => !t.has(e.id))?.id ?? kind[0]?.id; };
-interface Live extends Placed { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; seated?: boolean; at?: string }
+interface Live extends Placed { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; shaped?: boolean; food?: { hand: THREE.Object3D; piece: FoodPiece }[]; seated?: boolean; at?: string; last?: { x: number; z: number; d: number } }
 type Pose = { x: number; y?: number; z: number; heading: number };
 
-export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[]; body(id: string): CharacterLike | null } {
+/** a piece of food in a hand (food/RoomFood `hold`): prop 'food:pretzel_held' */
+export interface FoodPiece { at(m: THREE.Matrix4 | null): void; dispose(): void }
+
+export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { holdFood?: (dish: string) => FoodPiece | null; onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[]; body(id: string): CharacterLike | null } {
   const live = new Map<string, Live>();
   const v = new THREE.Vector3();
   // supporting cast (Mayhew, Odessa, Prentiss, Delroy, Hollis...) build from narrative's cast sheets; unregistered they
   // fall back to a random generic ped (Mayhew came out a grey-haired woman). Idempotent: the factory keeps a map by id.
   (chars as { registerCast?: (e: unknown[]) => void }).registerCast?.([...castEntries(), ...EXTRAS]);
-  const place = (a: Live, p: Pose) => placeActor(a, p, opts.ground);
+  const place = (a: Live, p: Pose) => {
+    // a cut that sets somebody down less than a meter from where he stood: the body went, the planted feet stayed, and he leaned on nothing
+    // (M15's last shot, Yiannis; a longer jump the character sees for itself). A walk's step is no longer than the one before it.
+    const q = a.last, d = q ? Math.hypot(p.x - q.x, p.z - q.z) : 0; if (cutsTo(d, q?.d ?? 0)) (a.ch as unknown as { resetFootLocks?(): void }).resetFootLocks?.();
+    a.last = { x: p.x, z: p.z, d }; placeActor(a, p, opts.ground);
+  };
   const seedOf = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) >>> 0;
   return {
     spawn(id, cast, pose) {
@@ -99,17 +90,24 @@ const part = cast.startsWith('npc.') ? partOf(cast, [...live.values()].map((q) =
       if (pk !== a.props) {
         a.props = pk;
         const ap = (a.ch as unknown as { attachProp?: (id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]) => unknown }).attachProp;
-        if (ap) { ap.call(a.ch, null); for (const q of f.props) { try { ap.call(a.ch, q.prop, q.attach || undefined, q.offset, q.rot); } catch { /* unknown prop id */ } } }
+        for (const q of a.food ?? []) q.piece.dispose(); a.food = [];
+        // `hand:hold` (attach hand_l / hand_r): a shape for the hand itself, nothing in it (the medal between Teddy's fingers)
+        const shape = (h: 'l' | 'r') => { const q = f.props.find((x) => x.prop.startsWith('hand:') && (x.attach || 'hand_r') === `hand_${h}`)?.prop.slice(5); return q === 'hold' || q === 'pinch' || q === 'grip' ? q : null; }, l = shape('l'), r = shape('r');
+        if (l || r || a.shaped) { a.shaped = !!(l || r); (a.ch as unknown as { shapeHands?(l: string | null, r: string | null): void }).shapeHands?.(l, r); }
+        if (ap) { ap.call(a.ch, null); for (const q of f.props) { if (q.prop.startsWith('hand:')) continue; try {
+          const dish = /^food:(.+)$/.exec(q.prop)?.[1], hand = ap.call(a.ch, dish ? 'grip' : q.prop, q.attach || undefined, q.offset, q.rot) as THREE.Object3D | null, piece = dish && hand ? opts.holdFood?.(dish) : null; if (piece) a.food.push({ hand: hand!, piece });
+        } catch { /* unknown prop id */ } } }
       }
+      for (const q of a.food ?? []) { q.hand.updateWorldMatrix(true, false); q.piece.at(a.ch.object.visible ? q.hand.matrixWorld : null); }
     },
     handOff(id, after, pose) {
       const a = live.get(id); if (!a) return;
       place(a, pose);
       // the engine can adopt the body as the live entity (companion/ambient); otherwise it goes
-      if (after !== 'despawn' && opts.onHandOff?.(id, a.cast, after, pose, a.ch)) { live.delete(id); return; }
-      a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id);
+      if (after !== 'despawn' && opts.onHandOff?.(id, a.cast, after, pose, a.ch)) { for (const q of a.food ?? []) q.piece.dispose(); live.delete(id); return; }
+      for (const q of a.food ?? []) q.piece.dispose(); a.food = []; a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id);
     },
-    despawn(id) { const a = live.get(id); if (!a) return; a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id); },
+    despawn(id) { const a = live.get(id); if (!a) return; for (const q of a.food ?? []) q.piece.dispose(); a.food = []; a.ch.object.removeFromParent(); a.ch.dispose(); live.delete(id); },
     // the real bone when the body has it (cast-sheet builds aren't all 1.8 m, and seated heads sit lower), else a standing eye
     joint(id, name = 'Head') {
       const a = live.get(id); if (!a) return null;
