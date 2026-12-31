@@ -2,6 +2,7 @@
 """Two texture masters drawn from nothing but numbers (our own work, CC0), for the Marble Collegiate Church and any other pale ashlar:
      python3 -I tools/exteriors/church_textures.py marble <dir>     albedo.png, normal.png, orm.png: 6 x 6 m of coursed marble ashlar, 12 courses of 0.5 m
      python3 -I tools/exteriors/church_textures.py stained <file>   four leaded windows side by side, each 1 wide by 4 high, the picture as light coming through
+     python3 -I tools/exteriors/church_textures.py limestone <dir>  the same three for 12 x 12 m of smooth Indiana limestone, 16 courses of 0.75 m (the Empire State Building)
    Marble: blocks of uneven length, each its own shade; gray veins that stop at the joints; joints black with coal smoke, with a soft dirty edge wide enough to
    survive the smaller levels (4 to 6 cm: a pixel at 40 m); drips under some joints. Stained: 0 and 1 are leaded ornament (diamond panes round one tall composition a light,
    a border of small pieces), 2 and 3 two pictures (a man with a sword before marching men; a man with a staff before a burning bush), our own drawings."""
@@ -50,6 +51,27 @@ def marble(out, n=2048, M=6.0, rows=12):
     Image.fromarray(((N * .5 + .5) * 255 + .5).astype(np.uint8)).save(f'{out}/normal.png')
     ao = 1 - .55 * joint - .18 * edge; ro = np.clip(.8 + grit * .25 - .1 * vein + .1 * dirt, .5, 1); z = np.zeros_like(h)
     Image.fromarray((np.clip(np.stack([ao, ro, z, .5 + h * 40], -1), 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(f'{out}/orm.png')
+
+def limestone(out, n=2048, M=12.0, rows=16):
+    """sawn slabs, buff to gray, no veins: each its own shade and a little its own hue, faint bedding, thin joints gray with soot, rain that carried it down over a course or two"""
+    r = np.random.default_rng(1931); px = M / n; Y, X = np.mgrid[0:n, 0:n].astype(np.float32); X = (X + .5) * px; Y = M - (Y + .5) * px; hh = M / rows
+    tone = np.ones((n, n), np.float32); warm = np.zeros_like(tone); jd = np.full((n, n), 9., np.float32); run = np.zeros_like(tone); tilt = np.zeros_like(tone); bed = np.zeros_like(tone); f3 = fbm(n, 60, 251, 4); long = fbm(n, 90, 261, 3, 9)
+    for k in range(rows):
+        w = r.uniform(1.05, 1.9, 8); w *= M / w.sum(); e = np.cumsum(w) - w + r.uniform(0, M); y0 = k * hh; inrow = (Y >= y0) & (Y < y0 + hh); v = np.minimum(Y - y0, y0 + hh - Y)
+        for a, l in zip(e, w):
+            u = (X - a) % M; m = inrow & (u < l); q = r.random(); t = r.normal(0, .05) if q > .2 else -r.uniform(.07, .16) if q > .06 else r.uniform(.08, .13)  # (a slab replaced or cleaner than the rest)
+            tone[m] = 1 + t; warm[m] = r.normal(0, .006) + (.016 if q > .9 else 0); tilt[m] = (u[m] / l - .5) * r.normal(0, 1) + (v[m] / hh) * r.normal(0, .5); jd[m] = np.minimum(np.minimum(u[m], l - u[m]), v[m]); bed[m] = r.uniform(.3, 1.5)
+        for a in e:
+            if r.random() < .5:
+                L, W = r.uniform(.5, 1.9), r.uniform(.03, .12); du = np.abs((X - a + M / 2) % M - M / 2); dy = (y0 + hh - Y) % M; run = np.maximum(run, np.exp(-(du / W) ** 2) * np.clip(1 - dy / L, 0, 1) * (dy < L) * r.uniform(.3, .8))
+    cloud = fbm(n, 4, 291) - .5; grit = fbm(n, 300, 271, 3, 300) - .5; wash = ss(.5, .76, fbm(n, 2, 205, 3, 54)) * ss(.3, .7, fbm(n, 3, 207, 2, 8)); pale = ss(.55, .8, fbm(n, 2, 215, 3, 70))
+    joint = ss(.0075, .003, jd) * (.6 + .5 * fbm(n, 20, 241, 3)); edge = np.exp(-np.clip(jd, 0, None) / .03); foot = np.exp(-((Y % hh)) / .1)
+    g = .6 * tone * (1 + cloud * .2 + grit * .1 + (long - .5) * .13 * bed + (f3 - .5) * .1) * (1 - .1 * edge) * (1 - .06 * foot) * (1 - .3 * run) * (1 - .26 * wash) * (1 + .08 * pale)
+    dirt = np.clip(.4 * edge + .7 * run + .7 * wash, 0, 1); c = np.stack([g * (1 + warm - .004 * dirt), g, g * (1 - warm * 1.6 - .012 * dirt)], -1) * (1 - joint[..., None] * .5); c /= c.reshape(-1, 3).mean(0) / .55; print('limestone mean', c.reshape(-1, 3).mean(0).round(4), 'spread', (c[..., 1].std() / c[..., 1].mean()).round(3))
+    Image.fromarray((np.clip(srgb(c), 0, 1) * 255 + .5).astype(np.uint8)).save(f'{out}/albedo.png')
+    h = -.004 * joint - .0022 * np.exp(-np.clip(jd, 0, None) / .01) + grit * .0009 + (f3 - .5) * .0018 + tilt * .003; dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * px); dy = (np.roll(h, 1, 0) - np.roll(h, -1, 0)) / (2 * px); N = np.stack([-dx, -dy, np.ones_like(h)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True)
+    Image.fromarray(((N * .5 + .5) * 255 + .5).astype(np.uint8)).save(f'{out}/normal.png'); ao = 1 - .5 * joint - .1 * edge; ro = np.clip(.84 + grit * .2 + .08 * dirt, .5, 1)
+    Image.fromarray((np.clip(np.stack([ao, ro, np.zeros_like(h), .5 + h * 40], -1), 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(f'{out}/orm.png')
 
 # ---- stained glass: every pixel belongs to a piece; the lead runs where two pieces meet -------------------------------------------------------------------
 RUBY, BLUE, AMBER, GREEN, PALE, VIOLET, SKY, FLESH, OLIVE, ROSE = (.46, .03, .028), (.035, .085, .34), (.66, .37, .09), (.07, .24, .1), (.6, .56, .38), (.19, .09, .27), (.3, .46, .62), (.72, .42, .24), (.3, .32, .1), (.7, .28, .22)
@@ -147,4 +169,4 @@ def bush(D, add):
 def stained(out):
     A = [ornament(3, [PALE, (.5, .55, .34)], [RUBY, BLUE, AMBER], [RUBY, AMBER, BLUE]), ornament(8, [(.6, .5, .26), (.46, .4, .2)], [GREEN, RUBY, PALE], [GREEN, AMBER, VIOLET]), scene(21, sword), scene(22, bush)]
     c = np.concatenate(A, 1); print('stained mean', c.reshape(-1, 3).mean(0).round(3)); Image.fromarray((np.clip(srgb(np.clip(c, 0, 1)), 0, 1) * 255 + .5).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(out)  # (a centimeter a pixel)
-if __name__ == '__main__': (marble if sys.argv[1] == 'marble' else stained)(sys.argv[2])
+if __name__ == '__main__': {'marble': marble, 'limestone': limestone, 'stained': stained}[sys.argv[1]](sys.argv[2])
