@@ -4,16 +4,16 @@ December 31, 2026. There were 84. Sixteen could be read at the edge of a neighbo
 
 | Mission street | Block/lot | Address | Map number | Floors | Height | What is known |
 |---|---|---|---|---|---|---|
-| yes | 723/7502 | 401 West 25th Street, corner of Ninth Avenue | 261 | ? | ? | In 1941 the corner was a painted four-story house with about eight windows on W 25th (OldNYC 711810f-b). Whether it stood in 1974 is not known. |
+| yes | 723/7502 | 401 West 25th Street, corner of Ninth Avenue | 261 | ? | ? | In 1941 the corner was a painted four-story house with about eight windows on W 25th (OldNYC 711810f-b). Whether it stood in 1974 is not known. The tower there today is of 2011. |
 | yes | 762/67 | 346-356 West 39th Street | 139, 140 | ? | ? | The side wall of 352 stood free in the 1980s, so 346 to 350 was open or low; 354 to 356 was about three floors, dark. |
-| yes | 774/7501 | 252 Seventh Avenue, W 24th to W 25th | 5662, 5664, 5665, 5668, 5669, 5675, 5679 | 19 | ? | University photographs of this building exist, but the viewer is down; one try a day. |
+| yes | 774/7501 | 252 Seventh Avenue, W 24th to W 25th | 5662, 5664, 5665, 5668, 5669, 5675, 5679 | 19 | ? | Built about 1908 for a mail order clothing house; government offices after the war (sales pages, agree with each other). University photographs exist, but the viewer is down; one try a day. |
 | yes | 776/33#1 | 282 Seventh Avenue | 896 | ? | 23.5 m | Summer 1974: very likely in work. How far is not known. Its sister on the north side was clad on the lower floors before fall 1975. The finished building: light stone, upper floors jutting out, few windows. |
 | yes | 780/7501 | 406 Eighth Avenue | 3523 | ? | ? | Lower than 404 in the 1980s. In 1927 an old narrow house of about three floors. |
 | yes | 781/10 | 380 Seventh Avenue | 474 | ? | ? | Not known. |
-| yes | 788/86 | 594 Eighth Avenue, corner of W 39th | 2749 | 20 | ? | Not seen. |
-| yes | 798/7501 | 119 West 22nd Street | 324 | 6 | ? | Nothing. |
-| yes | 798/7502 | 215 Seventh Avenue | 5247 | 6 | ? | Nothing. |
-| yes | 807/7503 | 115 West 31st Street | 1789 | 8 | 26.8 m | west31st: Not photographed. |
+| yes | 788/86 | 594 Eighth Avenue, corner of W 39th | 2749 | 20 | ? | Searched again December 31: a building listing says 20 floors, 1925. A library photograph of September 1929 (OldNYC 1558203) shows the steel frame of a tower at this crossing; which corner is not stated. |
+| yes | 798/7501 | 119 West 22nd Street | 324 | 6 | ? | Built about 1925 as a power substation of the subway, by a sales page of today's apartments (not checked elsewhere): so in 1974 likely a closed brick hall with few windows, no shops. No picture. |
+| yes | 798/7502 | 215 Seventh Avenue | 5247 | 6 | ? | Searched again December 31: nothing. |
+| yes | 807/7503 | 115 West 31st Street | 1789 | 8 | 26.8 m | Searched again December 31: only office listings of today. |
 |  | 718/1 | 421 West 20th Street | 3974 | 4 | ? | west20th: One of the seminary's three professors' houses (landmark report). No photo seen, so wall, bays, stoop and roof are not described. |
 |  | 718/1 | 419 West 20th Street | 4026 | 4 | ? | west20th: One of the seminary's three professors' houses (landmark report). No photo seen, so wall, bays, stoop and roof are not described. |
 |  | 718/1 | 417 West 20th Street | 197 | 4 | ? | west20th: One of the seminary's three professors' houses (landmark report). No photo seen, so wall, bays, stoop and roof are not described. |
