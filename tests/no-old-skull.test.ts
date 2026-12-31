@@ -34,5 +34,5 @@ test('the ways in: each asks for that head, none goes on without', () => {
   assert.match(ix, /if \(!desc\.hero && heads && !GENHEAD && desc\.overrides\?\.rbHead === undefined\) \{ const o = r\.ch\.object; o\.visible = false; void strangerHead/, 'builds at once: films');
   assert.match(ix, /o\.visible = true; \} else console\.error/, 'no head: left out, and said');
   assert.match(act, /chars\.spawn\(scene, part \?/, 'films go through the factory');
-  const near = cr.slice(cr.indexOf('private requestNear'), cr.indexOf('private reqNo')); assert.equal(near.match(/post\(null\)/g)?.length, 1, 'the street: only Low, which has no library, builds without a head'); assert.match(near, /if \(!this\.heads\) \{ post\(null\); return; \}/);
+  const near = cr.slice(cr.indexOf('private requestNear'), cr.indexOf('private reqNo')); assert.equal(near.match(/post\(null\)/g)?.length, 1, 'the street: only Low, which has no library, builds without a head'); assert.match(near, /if \(!this\.heads\) \{ if \(this\.lateHeads\) \{ this\.lateHeads\(\); st\.pending = false;[^}]*\} else post\(null\); return; \}/);
 });

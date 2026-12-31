@@ -3,6 +3,7 @@
  * its own offset from a scalp point, so the cut takes the head's shape and the hairline stays where it was drawn. One draw; the
  * locks come shuffled, so the first n of them are a thinner version of the same cut (`share`: 1 close up, less farther off).
  */
+import { halfTexture } from '../heads/rocketbox';
 import { own, type Look } from '../render/perObject';
 import * as THREE from 'three/webgpu';
 import { attribute, float, mix, smoothstep, texture, uniform, uv, vec3, vec4, floor, cameraViewMatrix, modelWorldMatrix, fract, sin } from 'three/tsl';
@@ -16,10 +17,11 @@ export interface Groom { name: string; cards: number; scale: number; cap: number
 const cuts = new Map<string, Promise<Groom>>(), ready = new Map<string, Groom>();
 let sheet: THREE.Texture | null = null;
 export const readyGroom = (id: string) => ready.get(id) ?? null;
+let half = false; /** Low: the sheet at half size */ export const setGroomHalf = (on: boolean) => { half = on; };
 export function loadGroom(base: string, id: string): Promise<Groom> {
   let p = cuts.get(id); if (p) return p;
   p = (async () => {
-    if (!sheet) { sheet = await new THREE.TextureLoader().loadAsync(`${base}hair_groom.png`); sheet.colorSpace = THREE.NoColorSpace; sheet.anisotropy = 8; sheet.generateMipmaps = true; sheet.wrapS = sheet.wrapT = THREE.ClampToEdgeWrapping; sheet.name = 'hair:groom'; }
+    if (!sheet) { sheet = half ? await halfTexture(`${base}hair_groom.png`) : await new THREE.TextureLoader().loadAsync(`${base}hair_groom.png`); sheet.colorSpace = THREE.NoColorSpace; sheet.anisotropy = 8; sheet.generateMipmaps = true; sheet.wrapS = sheet.wrapT = THREE.ClampToEdgeWrapping; sheet.name = 'hair:groom'; }
     const c = readContainer(await (await fetch(`${base}hair/${id}.bin`)).arrayBuffer()), B = (k: string) => c.blobs.get(k) as any;
     const g: Groom = { ...c.meta, seg: B('seg'), col: B('col'), wt: B('wt'), on: B('on'), o: B('o'), n: B('n'), w: B('w') }; ready.set(id, g); return g;
   })().catch((e) => { cuts.delete(id); throw e; });

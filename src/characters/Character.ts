@@ -424,7 +424,7 @@ export class Character {
     const ped = !this.desc.hero && this.lod <= 1, grown = !rb || this.rbFit ? hairSheet(this.desc.hero) ?? (ped ? pedSheet(this.appearance.hair, this.appearance.sex < 0.5) : null) : null;
     const passer = !this.desc.hero && !!rb && /^ict_/.test(rb.id);
     // a 1974 cut grown on the head's own scalp (face/groom.ts); ?oldcuts: the hair before it
-    const pick = !grown && packedRB && this.rbFit && this.lod <= 1 ? cutFor(this.desc.hero ?? (passer && !SHELL_STYLES.has(this.appearance.hair.style) ? '' : undefined), this.appearance) : null, groom = pick ? readyGroom(pick.cut) : null, shapes = groom ? readyShapes() : null, cutOn = !!(pick && groom && shapes);
+    const pick = !grown && packedRB && this.rbFit && (this.lod <= 1 || passer) ? /* (Low's near people, LOD 2, with a head of their own) */ cutFor(this.desc.hero ?? (passer && !SHELL_STYLES.has(this.appearance.hair.style) ? '' : undefined), this.appearance) : null, groom = pick ? readyGroom(pick.cut) : null, shapes = groom ? readyShapes() : null, cutOn = !!(pick && groom && shapes);
     const sepHair = !grown && !cutOn && !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     const merge = !grown && !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     // a finer neck where a written head sits on it: twice halved for the cast, once for a passer-by near you. ?coarseneck

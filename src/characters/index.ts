@@ -34,7 +34,7 @@ import { charUniforms, setFabricMaps, setSkinMaps, setHandMap, hairStrandsReady 
 import { ArchetypeRegistry, personSeed, type ArchetypeDef } from './archetypes';
 import { castBuild, type CastEntry } from './cast';
 import { cutFor, faceHairFor } from './face/cuts';
-import { loadGroom, readyGroom } from './face/groom';
+import { loadGroom, readyGroom, setGroomHalf } from './face/groom';
 import { loadFaceShapes, readyShapes } from './face/FaceRig';
 import { streetCut, type Appearance } from './body/appearance';
 import { lowCut, SMOOTH_HEADS, YOUNG_HEADS } from './body/adult';
@@ -105,6 +105,7 @@ export interface CharacterFactory {
 const KIT_POOL: Partial<Record<Quality, number>> = { medium: 3, high: 4, ultra: 6 };
 
 const GENHEAD = typeof location !== 'undefined' && location.search.includes('genhead');
+/** ?lowheads: being measured (31 Dec) */ const LOW_HEADS = typeof location !== 'undefined' && location.search.includes('lowheads');
 const LIVE_STRANGERS = !(typeof location !== 'undefined' && location.search.includes('nofaces'));
 export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string): Promise<void> {
   const base = (baseUrl ?? import.meta.env.BASE_URL) + 'characters/', tag = quality === 'low' ? 'lo' : 'hi';
@@ -222,6 +223,12 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     return ambientP;
   };
   anims.wantAmbient = () => { loadAmbientClips().catch((e) => console.warn(e)); };
+  /** Low: heads for the three nearest people, maps at half size, a third of the hair (setHairLow), nothing fetched before somebody is near */
+  const lowLibrary = async () => {
+    setGroomHalf(true); const lib = await new HeadLibrary(base + 'rb/', null, null, { half: true, cap: 5 }).init(), asked = new Set<string>();
+    lib.cutReady = (app) => { const c = cutFor('', app); if (!c) return false; if (readyGroom(c.cut) && readyShapes()) return true; if (!asked.has(c.cut)) { asked.add(c.cut); Promise.all([loadGroom(base, c.cut), loadFaceShapes(base + 'rb/')]).catch(() => { asked.delete(c.cut); }); } return false; };
+    return lib;
+  };
   const cast = new Map<string, CastEntry>();
   const castHeads = new Map<string, { asset: HeadAsset; tint: [number, number, number] } | null>(), castHeadIds = new Set<string>();
   const heroLod = opts.quality === 'low' ? 2 : 0, pedLod = opts.quality === 'low' ? 2 : 1;
@@ -445,7 +452,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (!(await r.ch.buildAsync(o?.signal, r.cine ? undefined : remoteAssemble))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
       r.finish(); if (!desc.hero && desc.overrides?.rbHead && LIVE_STRANGERS) { r.ch.setFace({}); await loadFaceShapes(base + 'rb/').catch(() => undefined); } return r.ch;
     },
-    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, pictures: ktx2P, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
+    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, lateHeads: LOW_HEADS && opts.quality === 'low' ? lowLibrary : undefined, pictures: ktx2P, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
     registerArchetypes(defs) { archetypes.register(defs); },
     registerCast(entries) {
       for (const e of entries) cast.set(e.id, e);

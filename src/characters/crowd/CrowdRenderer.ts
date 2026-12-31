@@ -331,10 +331,10 @@ export class CrowdRenderer {
   profMark: ((name: string) => void) | null = null;
   readonly stats = { /** answers of the build worker to an earlier question */ nearStale: 0, /** twins parted (partTwins) */ parted: 0, finishMaxMs: 0, poolJoinMaxMs: 0, shadowShapes: 0, shadowTris: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
 
-  constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** three's KTX2 loader, for the baked pool's pictures */ pictures?: Promise<PictureLoader | null>; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
+  constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** Low: brings the library when somebody first stands near */ lateHeads?: () => Promise<HeadLibrary>; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** three's KTX2 loader, for the baked pool's pictures */ pictures?: Promise<PictureLoader | null>; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
     this.kitBase = (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/rbg/'; this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
     this.object.name = 'crowd'; this.object.userData.crowdStats = this.stats; this.object.userData.crowd = this; /* tools/crowd/probe.ts */ this.object.userData.crowdReady = () => this.readiness(); this.object.userData.crowdWhenReady = (l?: 'street' | 'pool') => this.whenReady(l); // read by tools/characters/game_shot.ts
-    this.heads = opts.heads ?? null;
+    this.heads = opts.heads ?? null; this.lateHeads = opts.lateHeads ? () => { const f = opts.lateHeads!; this.lateHeads = () => undefined; f().then((h) => { this.heads = h; }, (e) => { console.warn('[characters] heads for Low', e); this.lateHeads = null; }); } : null;
     this.nearLod = opts.nearLod ?? 1;
     this.registry = opts.archetypes ?? null;
     this.body = body; this.lib = lib; this.max = opts.max; this.getGround = opts.ground;
@@ -411,6 +411,8 @@ export class CrowdRenderer {
   private poolWant = 0;
   private registry: ArchetypeRegistry | null;
   private nearLod: number;
+  /** Low: the head library comes when the first person stands near, long after the player can move (?lowheads) */
+  private lateHeads: (() => void) | null = null;
   private kits = false;
   /** without a worker: where the kits lie, those on their way, and those that would not load */
   private kitBase = ''; private kitWait = new Set<string>(); private kitGone = new Set<string>();
@@ -846,7 +848,7 @@ export class CrowdRenderer {
       st.head = head; st.pendingAt = performance.now();
       this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: OLD_NEAR_ID ? a.id : id0, req, seed, dye: who ? st.dye : null, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
     };
-    if (!this.heads) { post(null); return; }
+    if (!this.heads) { if (this.lateHeads) { this.lateHeads(); st.pending = false; st.retryAt = performance.now() + 500; } else post(null); return; }
     const used = new Set<string>(roomRole(a.archetype) || this.adultPlace(a) ? [...YOUNG_HEADS, ...SMOOTH_HEADS] : YOUNG_HEADS);
     for (const s of this.agents.values()) if (s.headId && (s.near || s.pending)) used.add(s.headId);
     const id = who?.headId ?? this.heads.always(generateAppearance(seed), roomRole(a.archetype) || this.adultPlace(a) ? [...YOUNG_HEADS, ...SMOOTH_HEADS] : YOUNG_HEADS, used);
