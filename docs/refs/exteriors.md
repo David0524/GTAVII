@@ -274,7 +274,7 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 | Building research, docs/research/buildings/EAST_MIDTOWN.md and 1275.md to 1279.md (read from the city's tax photographs of the 1980s; those of these blocks are pink all over) | 2026 | project record | Each front from the street up: bands, ledges, window kinds, wall colors |
 | The map's survey pieces | recent | public data | Outlines and heights (tools/exteriors/boxes.py) |
 
-**Confidence C**; B for the lower part of 292-298 Madison, 521 Fifth, 50 Vanderbilt, 284 Madison and 18 E 41st. **Assumed:** window counts to one or two, every shop, lobby doors in the middle of a front, 90 Park and the tower at 10 E 40th. Still missing: the blue panels and pinnacles of 295 Madison, the rounded corner of 545 Fifth.
+**Confidence C**; B for the lower part of 292-298 Madison, 521 Fifth, 50 Vanderbilt, 284 Madison and 18 E 41st. **Assumed:** window counts to one or two, every shop, lobby doors in the middle of a front, 90 Park and the tower at 10 E 40th. Still missing: the tall round-headed openings at the top of 295 Madison (its blue panels are drawn, their number is guessed), the rounded corner of 545 Fifth.
 
 ### 234, 240, 242, 254, 256, 306, 308 and 307 Fifth Avenue (blocks 829, 830, 833, 861)
 

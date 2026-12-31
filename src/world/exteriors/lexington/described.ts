@@ -14,7 +14,7 @@ export interface House {
   boxes: [number, number, number, number, number][]; street: { n?: number; e?: number; s?: number; w?: number };
   wall: V3; stone: V3; pier?: V3; base: Band[]; /** another base on one side */ baseOn?: { n?: Band[]; e?: Band[]; s?: Band[]; w?: Band[] };
   body: { kind: 'pair' | 'single' | 'close'; bay: number; piers?: boolean; floor?: number }; /** the top floors of the walls that rise from the street, from below */ head?: Band[];
-  bay?: number; /** signs over the shops, in order from the left of each front: [what lies in the window, sign, line on the glass] */ shops?: [number, string?, string?][]; roof?: (oy: number) => void;
+  bay?: number; /** glazed square panels under the edge of every step above 60 m, their color */ tiles?: V3; /** signs over the shops, in order from the left of each front: [what lies in the window, sign, line on the glass] */ shops?: [number, string?, string?][]; roof?: (oy: number) => void;
 }
 const DARK: V3 = [0.035, 0.034, 0.036], GLASSY: V3 = [0.05, 0.05, 0.055];
 const box = (c: V3, a: number, b: number, y0: number, y1: number, d0: number, d1: number, g = 1) => { paint(c, g); K.box(M(), a, b, y0, y1, d0, d1, ['back'], 1.08 * g, 0.62 * g); };
@@ -52,6 +52,7 @@ export function described(H: House): BuildingSpec {
   const build = (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => { start(k, oy, lod, t, !!part, H.gameId, H.wall);
     terraces(H.boxes, -1.5, (l, lo, hi, side, at) => { if (l < 0.3) return; const street = lo < 0 && line[side] === at, base = street ? H.baseOn?.[KEY[side]] ?? H.base : [], y = street ? tall(base) : lo, head = street && H.head && hi > B0 + 25 ? H.head : [], top = hi - tall(head) - (head.length ? 0.6 : 1.6);
       if (street) { flat(H.stone, 0, l, -1.5, 0); bands(base, l, 0, H.stone, H.bay ?? 5.6, H, l > 12 ? Math.floor(Math.round(l / (H.bay ?? 5.6)) / 2) : -1); joints(0, l, 0.2, Math.min(7, y), J, 0, () => false); } flat(H.wall, 0, l, y, hi, 0, street ? 1 : 0.93); body(H, l, street ? y : Math.max(lo, 5), top, B0); if (head.length) { flat(H.stone, 0, l, top, hi, 0.004); bands(head, l, top + 0.3, H.stone, H.bay ?? 5.6, H); }
+      if (H.tiles && hi > 60 && hi < 160 && l > 3) { const m = Math.max(2, Math.round(l / 2.1)), q = l / m; for (let i = 0; i < m; i++) { const c = (i + 0.5) * q; if (!FAR && L < 2) box(H.stone, c - 0.75, c + 0.75, hi - 2.15, hi - 0.6, 0, 0.09); flat(H.tiles, c - 0.58, c + 0.58, hi - 2, hi - 0.75, FAR || L === 2 ? 0.06 : 0.095); } }
       if (hi > 12) box(H.stone, 0, l, hi - 0.35, hi + 0.85, -0.2, FAR ? 0.03 : 0.12, 1); });
     H.roof?.(oy); k.resetState(); };
   const mid: P2 = [(H.seat[0][0] + H.seat[1][0]) / 2, (H.seat[0][1] + H.seat[1][1]) / 2]; // (level with the sidewalk in the middle of the front, where the door is)
