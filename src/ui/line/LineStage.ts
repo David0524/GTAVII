@@ -97,6 +97,8 @@ export class LineStage {
       const c = this.at(e), r = e.getBoundingClientRect().width / 2 / this.u + 20; s.forEach((q, i) => { const a = i / n * Math.PI * 2; add({ x: c.x + Math.sin(a) * r, y: c.y - Math.cos(a) * r, big: q.classList.contains('is-focus') }); });
       return { p: even([[-34, c.y + r, 34], [c.x, c.y + r, 34], ...arc(c.x, c.y, r, 90, -270, 34, 150)]), marks, chosen };
     }
+    if (front === 'slips') return { p: level(H - 170, W, w), marks, chosen };
+    if (front === 'end') return { p: even([[150, -w, w], [150, H + w, w]]), marks, chosen };   // down the side of the page while the names go by
     if (front === 'reel') return { p: level(H - 190, W, w), marks, chosen };
     if (front === 'hospital') { const y = H - 330, x = W * .62; return { p: even([[-26, y, 26], [x, y, 26], [x + 42, y - 100, 26], [x + 96, y + 122, 26], [x + 142, y - 40, 26], [x + 166, y, 26], [W + 26, y, 26]]), marks, chosen }; }
     if (front === 'custody') { const y = 334; return { p: even([[-w, y, w], [W * .37, y, w]]), marks, chosen }; }

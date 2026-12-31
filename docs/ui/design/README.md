@@ -144,9 +144,10 @@ shape; `line.css` the pages). It is loaded last and only where the page has the 
 | Business, paper, home, choice of lead, subway, cab | `shots/ui/line/step9_last_pages.jpg` |
 | First second, loading card, high contrast | `shots/ui/line/step10_loading_contrast.jpg` |
 
+- **Touch** keeps its own layout.
 - **Smallest text of ours:** 27 px at 1080p, 18 on a Steam Deck's screen. Smaller: key names (22), and in the newspaper and the pocketbook the date line, the boxes
   beside the name, the column heads and tabs.
-- **Still in the old layout:** notes and slips that drop in (tickets, the pay slip), the end roll. Touch keeps its own layout.
+- **Papers** (message slips, receipts, tickets, the newspaper, the pocketbook) stay paper, larger; `step11_papers_end.jpg`.
 - **Other than in the film:** the map is the game's own, seen from above in night colors, not the tilted city.
 - **Reduced motion:** the line stands in its new place at once (one picture after a change of page, 17 without the setting).
 - **Not tried:** a real Steam Deck, a controller in the hand, Low on real hardware. In the software-drawn game on Low the whole interface
