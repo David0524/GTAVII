@@ -36,7 +36,11 @@
         "hiddenUntilIntroduced": true,
         "mission": "mission.dusk_on_broadway",
         "notify": "silent"
-      }
+      },
+      "world": [
+        -282.1,
+        -673.2
+      ]
     },
     {
       "id": "loc.station_house",
