@@ -742,8 +742,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const uvT: N = uv().div(K(def.tile)), grain = ctx.simpleGlass ? null : def.grain ?? null; // (Low keeps its plain walls)
     let alb: N = texture(maps.albedo, uvT).rgb.mul(K3(def.tint ?? [1, 1, 1]));
     // from across a square the set's own light and dark places show as a grid at every repeat: there the wall is laid brick by brick instead (below)
-    // over the set's measured average: same contrast as a real wall at that distance, and nothing repeats
-    const plainFar = /brick_(red|sooty)|limestone|terracotta_glazed/.test(def.set ?? '') ? smoothstep(22, 60, positionWorld.sub(cameraPosition).length()).toVar() : null;
+    // over the set's measured average: same contrast as a real wall at that distance, and nothing repeats (the Empire State's slabs are drawn large enough to be seen from across the avenue and keep their picture)
+    const plainFar = /brick_(red|sooty)|(?<!esb_)limestone|terracotta_glazed/.test(def.set ?? '') ? smoothstep(22, 60, positionWorld.sub(cameraPosition).length()).toVar() : null;
     if (plainFar) alb = mix(alb, K3(def.mean ?? [0.2, 0.2, 0.2]).mul(K3(def.tint ?? [1, 1, 1])), plainFar);
     // overburnt bricks are as warm as the rest, only darker: on a wall toned toward gray their near-black came out blue
     if (/brick_(red|sooty)/.test(def.set ?? '')) alb = mix(alb, vec3(alb.r, min(alb.g, alb.r.mul(0.62)), min(alb.b, alb.r.mul(0.42))), smoothstep(0.2, 0.09, dot(alb, vec3(0.3, 0.59, 0.11))));
