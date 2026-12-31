@@ -35,6 +35,16 @@ export const begin = (k: Kit, lod: Lod, t: FacadeTools, seed: number) => { K = k
 export const paint = (c: V3 | null, g = 1) => { K.col = c; K.grime = g; };
 
 /** a window group: `n` sashes side by side in one opening, wood or stone mullions between them */
+/** a porch's floor: terrazzo squares between brass strips, a dark border, a ribbed rubber mat before the doors, paler where the feet go (the coarse stone it was read as bark) */
+function terrazzo(s: number, w: number, y: number, d: number) {
+  const a = s - w / 2, b = s + w / 2, f = 0.02, um = K.uvMap; K.uvMap = null; const q = (x0: number, x1: number, d0: number, d1: number, h: number, c: V3) => { if (x1 - x0 < 0.02 || d1 - d0 < 0.004) return; paint(c, 1); K.poly('roofkit', [[x0, y + h, d0], [x0, y + h, d1], [x1, y + h, d1], [x1, y + h, d0]], [0, 1, 0]); };
+  if (L === 2) { q(a, b, d, f, 0, [0.27, 0.255, 0.23]); K.uvMap = um; return; }
+  q(a, b, d, f, 0, [0.1, 0.095, 0.09]); const e = 0.16, n = Math.max(1, Math.round((w - 2 * e) / 0.92)), st = (w - 2 * e) / n, m = Math.max(1, Math.round((f - d - 0.06) / 0.92)), sd = (f - d - 0.06) / m;
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = a + e + i * st, z = d + 0.02 + j * sd, worn = 1 + 0.16 * Math.exp(-(((x + st / 2 - s) / (w * 0.3)) ** 2)), v = (0.94 + (((i * 7 + j * 3) * 0.618) % 1) * 0.1) * worn; q(x + 0.006, x + st - 0.006, z + 0.006, z + sd - 0.006, 0.002, [0.29 * v, 0.275 * v, 0.245 * v]); }
+  if (L === 0) for (let i = 0; i <= n; i++) q(a + e + i * st - 0.004, a + e + i * st + 0.004, d + 0.02, f - 0.04, 0.0025, [0.34, 0.26, 0.12]);
+  const mw = Math.min(w * 0.34, 1.9), md = Math.min(1.0, (f - d) * 0.55), z0 = d + 0.12; q(s - mw / 2, s + mw / 2, z0, z0 + md, 0.012, [0.035, 0.035, 0.037]); if (L === 0) for (let i = 1; i < 14; i++) q(s - mw / 2 + 0.04, s + mw / 2 - 0.04, z0 + (md * i) / 14 - 0.012, z0 + (md * i) / 14 + 0.012, 0.017, [0.06, 0.06, 0.062]);
+  K.uvMap = um;
+}
 export interface Group { c: number; w: number; n: number; y0: number; y1: number; arch?: boolean; /** this window's room is lit whatever the draw says, with this seed (windows of one hall share it) */ on?: number }
 const hole = (g: Group): Hole => ({ s0: g.c - g.w / 2, s1: g.c + g.w / 2, y0: g.y0, y1: g.arch ? g.y1 - g.w / 2 : g.y1, arch: !!g.arch });
 /** the reveal, the panes and the mullions of a group. One pane is one quad (the glass shader draws its sash); 11 to 14 triangles a window */
@@ -134,7 +144,7 @@ export function doors(s: number, w: number, g: number, top: number, clad: V3, m:
   const n = 4, pw = w / n; paint(clad, 0.8);
   K.poly(m, [[s - w / 2, g - 0.6, 0], [s - w / 2, g - 0.6, d], [s - w / 2, top, d], [s - w / 2, top, 0]], [1, 0, 0], 0.6); K.poly(m, [[s + w / 2, g - 0.6, d], [s + w / 2, g - 0.6, 0], [s + w / 2, top, 0], [s + w / 2, top, d]], [-1, 0, 0], 0.6);
   paint([0.4, 0.38, 0.34], 0.7); K.poly('roofkit', [[s - w / 2, top, 0], [s - w / 2, top, d], [s + w / 2, top, d], [s + w / 2, top, 0]], [0, -1, 0]);
-  paint(null, 0.55); K.poly('stone', [[s - w / 2, g + 0.015, d], [s - w / 2, g + 0.015, 0.02], [s + w / 2, g + 0.015, 0.02], [s + w / 2, g + 0.015, d]], [0, 1, 0]); K.wall('stone', s - w / 2, s + w / 2, FOOT, g + 0.015, 0.02);
+  terrazzo(s, w, g + 0.015, d); paint(null, 0.55); K.wall('stone', s - w / 2, s + w / 2, FOOT, g + 0.015, 0.02);
   K.rgb = T.shopRGB(true, 0.37, w / 2, 13, top - g); K.uvMap = (q, y) => [q - s, y - g]; K.wall('shopglass', s - w / 2 - 0.02, s + w / 2 + 0.02, g - 0.02, top + 0.02, d); K.rgb = null; K.uvMap = null;
   if (L === 2) return; paint(WORN, 0.8);
   for (let i = 0; i <= n; i++) { const a = s - w / 2 + i * pw; K.box('roofkit', a - 0.05, a + 0.05, g, top, d, d + 0.09, ['back', 'top', 'bottom']); }
@@ -146,7 +156,7 @@ function openDoors(s: number, w: number, g: number, top: number, clad: V3, m: Ma
   const O = 0.8, H = g + 2.25; paint(clad, 0.8);
   K.poly(m, [[s - w / 2, g - 0.6, 0], [s - w / 2, g - 0.6, d], [s - w / 2, top, d], [s - w / 2, top, 0]], [1, 0, 0], 0.6); K.poly(m, [[s + w / 2, g - 0.6, d], [s + w / 2, g - 0.6, 0], [s + w / 2, top, 0], [s + w / 2, top, d]], [-1, 0, 0], 0.6);
   paint([0.4, 0.38, 0.34], 0.7); K.poly('roofkit', [[s - w / 2, top, 0], [s - w / 2, top, d], [s + w / 2, top, d], [s + w / 2, top, 0]], [0, -1, 0]);
-  paint(null, 0.55); K.poly('stone', [[s - w / 2, g + 0.015, d], [s - w / 2, g + 0.015, 0.02], [s + w / 2, g + 0.015, 0.02], [s + w / 2, g + 0.015, d]], [0, 1, 0]); K.wall('stone', s - w / 2, s + w / 2, FOOT, g + 0.015, 0.02);
+  terrazzo(s, w, g + 0.015, d); paint(null, 0.55); K.wall('stone', s - w / 2, s + w / 2, FOOT, g + 0.015, 0.02);
   for (const [a, b, y0, y1] of [[s - w / 2 - 0.02, s - O, g - 0.02, top + 0.02], [s + O, s + w / 2 + 0.02, g - 0.02, top + 0.02], [s - O, s + O, H, top + 0.02]]) { const c = (a + b) / 2; K.rgb = T.shopRGB(true, 0.37, (b - a) / 2, 8, y1 - y0); K.uvMap = (q, y) => [q - c, y - y0]; K.wall(L === 2 ? 'shopglass' : 'clearglass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null; }
   paint(WORN, 0.8);
   for (const a of [s - w / 2, s - O - 0.05, s + O + 0.05, s + w / 2]) K.box('roofkit', a - 0.05, a + 0.05, g, top, d - 0.05, d + 0.09, ['top', 'bottom']);

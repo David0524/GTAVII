@@ -34,8 +34,8 @@ const SEEDS = (() => { const dark: number[] = [], bulb: number[] = [], dim: numb
   for (let i = 1; i < 4000; i++) { const s = i / 4000, ck = fr1(s * 7.3) * 0.75 + 0.25, fab = fr1(s * 13.7), kind = fr1(s * 37.13), b = fr1(s * 91.7), drapes = ck > 0.47 && ck < 0.63 && fab > 0.62 && fab < 0.83, net = ck > 0.8 && ck < 0.88;
     if (drapes || net) dark.push(s); if (kind < 0.62) { if (b > 0.5) bulb.push(s); else if (b > 0.12) dim.push(s); } else if (kind > 0.66 && kind < 0.85) { if (b > 0.3 && b < 0.85) tube.push(s); } else if (kind > 0.88) tv.push(s); }
   return { dark, bulb, dim, tube, tv }; })();
-/** of the lit rooms nearly half have every lamp on, a third one weak bulb somewhere, one in eight a cool tube, one in twelve only the television */
-const seed = (on: boolean) => { const q = on ? rnd() : 0, p = !on ? SEEDS.dark : q < 0.46 ? SEEDS.bulb : q < 0.79 ? SEEDS.dim : q < 0.915 ? SEEDS.tube : SEEDS.tv; return p[Math.floor(rnd() * p.length)]; };
+/** of the lit rooms half have every lamp on, more than a third one weak bulb somewhere, one in fifteen a cool tube, one in thirty only the television */
+const seed = (on: boolean) => { const q = on ? rnd() : 0, p = !on ? SEEDS.dark : q < 0.5 ? SEEDS.bulb : q < 0.9 ? SEEDS.dim : q < 0.967 ? SEEDS.tube : SEEDS.tv; return p[Math.floor(rnd() * p.length)]; };
 /** the big rooms behind the arches (lobby, lounge, dining room): bulbs, never tubes, a shaded lamp somewhere; two in three with only a few lamps on */
 const HALL = (() => { const fr = (v: number) => v - Math.floor(v), all = Array.from({ length: 3999 }, (_, i) => (i + 1) / 4000).filter((s) => fr(s * 37.13) < 0.6 && fr(s * 5.9) > 0.45 && s < 0.8), of = (a: number, b: number) => all.filter((s) => fr(s * 91.7) > a && fr(s * 91.7) < b); return { low: of(0.3, 0.52), high: of(0.64, 0.9) }; })();
 const hall = () => { const p = rnd() < 0.68 ? HALL.low : HALL.high; return p[Math.floor(rnd() * p.length)]; };
@@ -51,13 +51,24 @@ function drapes(k: Kit, c: number, y0: number, y1: number, d: number) {
       const z: V3[] = [at(q, t0, w0), at(q + 1, t0, w0), at(q + 1, t1, w1), at(q, t1, w1)]; paint(deep, v); k.poly('roofkit', e < 0 ? z : [...z].reverse(), [0, 0, 1]); } }
 }
 /** (the sashes stand 11 cm in: at 22 cm the flat view along W 34th lost every window behind its own jamb) */
-/** cloth with a lamp behind it: parchment, cream, a red-shaded lamp's orange, tobacco, pale green, rose */
-const BACKLIT: V3[] = [[1.0, 0.66, 0.31], [1.05, 0.84, 0.55], [1.0, 0.47, 0.15], [0.62, 0.36, 0.13], [0.66, 0.74, 0.42], [0.9, 0.42, 0.28]];
+/** cloth with a lamp behind it: parchment, cream, a red-shaded lamp's orange, tobacco, pale straw, faded peach */
+const BACKLIT: V3[] = [[1.0, 0.66, 0.31], [1.05, 0.84, 0.55], [1.0, 0.47, 0.15], [0.62, 0.36, 0.13], [0.8, 0.76, 0.5], [0.95, 0.6, 0.38]];
 /** what hangs behind a lit pane, a hand behind the glass and between the sash's own bars: a shade pulled down to any height, brightest where the lamp stands behind it, or drapes in folds
  *  with a bright gap; half the panes keep the shader's bare room (critics' first giveaway: every window one cream card) */
 let K0: Kit | null = null;
+/** a lit room with nothing drawn: a lamp as the brightest spot with its shine on the wall behind it, and something dark before it: a wardrobe's side, a bed's headboard, a chair's back,
+ *  a picture, a bottle on the sill */
+function furnish(k: Kit, s0: number, s1: number, y0: number, y1: number, d: number, r: number, q: number) {
+  const a = s0 + 0.08, b = s1 - 0.08, W = b - a, H = y1 - y0, rail = y0 + 0.52 * H, x = a + W * (0.22 + 0.56 * fr1(r * 7.7)), y = y0 + H * (0.16 + 0.16 * q), um = k.uvMap;
+  const dark = (P: [number, number][], c: V3, z = 0.003) => { k.uvMap = um; paint(c, 1); k.poly('roofkit', P.map(([s, v]): V3 => [Math.min(b, Math.max(a, s)), v, d + z]), [0, 0, 1]); }, box = (p: number, e: number, v0: number, v1: number, c: V3, z = 0.003) => { if (Math.min(b, e) - Math.max(a, p) > 0.03) dark([[p, v0], [e, v0], [e, v1], [p, v1]], c, z); };
+  const WOOD: V3 = [0.075, 0.042, 0.024], foot = y0 + 0.06; if (r < 0.34) { const w = W * (0.2 + 0.2 * q); if (fr1(r * 31) < 0.5) box(a, a + w, foot, rail - 0.04, WOOD); else box(b - w, b, foot, rail - 0.04, WOOD); } else if (r < 0.6) box(x - 0.42, x + 0.42, foot, foot + H * 0.13, WOOD); else if (r < 0.78) { const c = a + W * (1 - fr1(r * 7.7)); box(c - 0.2, c + 0.2, foot, foot + H * 0.2, [0.1, 0.05, 0.035]); }
+  if (fr1(r * 17) < 0.4) { const c = a + W * (0.25 + 0.5 * q), v = rail + H * 0.1; box(c - 0.15, c + 0.15, v, v + 0.2, [0.06, 0.05, 0.04]); box(c - 0.12, c + 0.12, v + 0.03, v + 0.17, [0.3, 0.27, 0.2], 0.008); }
+  if (fr1(r * 23) < 0.2) { const c = a + W * q; box(c - 0.03, c + 0.03, foot, foot + 0.2, [0.03, 0.06, 0.03]); box(c - 0.012, c + 0.012, foot + 0.2, foot + 0.28, [0.03, 0.06, 0.03]); }
+  if (q < 0.72) { const cl = (s: number) => Math.min(b, Math.max(a, s)); k.uvMap = () => [0, 2500]; const g = 0.75 + 0.5 * fr1(r * 41), P: V3[] = [[cl(x - 0.15), y, d + 0.004], [cl(x + 0.15), y, d + 0.004], [cl(x + 0.09), y + 0.2, d + 0.004], [cl(x - 0.09), y + 0.2, d + 0.004]]; k.lit('globe', P, P.map((): V3 => [0, 0, 1]), [[1.5 * g, 1.1 * g, 0.6 * g], [1.5 * g, 1.1 * g, 0.6 * g], [1.15 * g, 0.74 * g, 0.34 * g], [1.15 * g, 0.74 * g, 0.34 * g]]); box(x - 0.014, x + 0.014, foot, y, WOOD); }
+  k.uvMap = um;
+}
 const hang = (s0: number, s1: number, y0: number, y1: number, d: number, lit: boolean, sd: number, l: Lod) => {
-  const kind = fr1(sd * 37.13), q = rnd(); if (!lit || kind > 0.62 || q > 0.6 || fr1(sd * 61.7) >= 0.75 /* (its sash is pushed up) */ || s1 - s0 < 0.6 || y1 - y0 > 2.7 || !K0) return;
+  const kind = fr1(sd * 37.13), q = rnd(), r2 = rnd(), r3 = rnd(); if (lit && K0 && l === 0 && kind <= 0.62 && q > 0.6 && s1 - s0 > 0.6 && y1 - y0 < 2.7) furnish(K0, s0, s1, y0, y1, d, r2, r3); if (!lit || kind > 0.62 || q > 0.6 || fr1(sd * 61.7) >= 0.75 /* (its sash is pushed up) */ || s1 - s0 < 0.6 || y1 - y0 > 2.7 || !K0) return;
   const k = K0, H = y1 - y0, e = 0.075, a = s0 + e, b = s1 - e, rail = y0 + 0.52 * H, halves: [number, number][] = l === 2 ? [[y0 + 0.05, y1 - 0.05]] : [[y0 + 0.055, rail - 0.04], [rail + 0.04, y1 - 0.075]];
   const c = BACKLIT[Math.floor(rnd() ** 1.35 * BACKLIT.length)], f = 0.3 + rnd() ** 1.5 * 0.85, lx = a + (b - a) * (0.1 + rnd() * 0.8), ly = y0 + H * (0.12 + rnd() * 0.3), hot = rnd() < 0.7 ? 0.5 + rnd() * 0.9 : 0.12, wide = 0.26 + rnd() * 0.22;
   const at = (s: number, y: number, v = 1): V3 => { const g = v * f * (0.5 + 0.18 * ((y0 + H - y) / H) + hot * Math.exp(-((s - lx) ** 2 + (y - ly) ** 2) / (wide * wide))); return [Math.min(1.5, c[0] * g), Math.min(1.35, c[1] * g * (1 + 0.12 * g)), Math.min(1.2, c[2] * g * (1 + 0.3 * g))]; };
