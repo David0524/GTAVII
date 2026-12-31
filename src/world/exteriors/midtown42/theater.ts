@@ -47,9 +47,9 @@ export function say(k: Kit, m: MatKey, text: string, s: number, y: number, d: nu
 const hex = (c: number, y: number, r: number): P2[] => [0, 1, 2, 3, 4, 5].map((j) => [c + r * Math.cos((j * Math.PI) / 3), y + r * Math.sin((j * Math.PI) / 3)]);
 /** marquee letters: cast shapes hung one by one on a rail, thick, a little crooked; now and then one is missing, borrowed from another set or
  *  the wrong size. `red`: the set this line is made up from */
-export function hang(k: Kit, text: string, s: number, y: number, d: number, h: number, room: number, red: boolean) {
+export function hang(k: Kit, text: string, s: number, y: number, d: number, h: number, room: number, red: boolean, /** no letter is missing */ whole = false) {
   const pen = h * 0.27, adv = (c: string) => strokeWidth(c + 'I', h) - strokeWidth('I', h) + h * 0.05, w = [...text].reduce((n, c) => n + adv(c), 0), z = Math.min(1, room / w), a: V3 = red ? RED_LETTER : INK, b: V3 = red ? INK : RED_LETTER; let x = s - (w * z) / 2;
-  for (const c of text) { const step = adv(c) * z; if (c !== ' ' && !(rnd() < 0.006)) { const big = rnd() < 0.05 ? 0.86 : 1, tilt = rnd() < 0.12 ? (rnd() - 0.5) * 0.16 : 0, dy = (rnd() - 0.5) * h * 0.07; paint(rnd() < 0.06 ? b : a, 1);
+  for (const c of text) { const step = adv(c) * z; if (c !== ' ' && (rnd() >= 0.006 || whole)) { const big = rnd() < 0.05 ? 0.86 : 1, tilt = rnd() < 0.12 ? (rnd() - 0.5) * 0.16 : 0, dy = (rnd() - 0.5) * h * 0.07; paint(rnd() < 0.06 ? b : a, 1);
       strokes(c, h * big, pen, (q) => k.poly('roofkit', q.map(([u, v]) => [x + u * z + pen * 0.5 * z - v * tilt, y + v + dy, d] as V3), [0, 0, 1])); } x += step; }
 }
 /** a row of bulbs from s0 to s1; one in fifteen is dead */
@@ -71,7 +71,7 @@ export function wash(k: Kit, gaps: P2[], from: number, to: number, d: number, po
 
 export interface Marquee {
   s0: number; s1: number; /** how far it reaches over the sidewalk */ out: number; /** width of its front edge: as wide as the marquee makes a box, narrower a wedge */ nose: number;
-  y: number; /** letter board height */ board: number; lines: string[]; /** the house's name on the crest; '' leaves the crest dark */ name: string; tube: V3; enamel: V3; trim: V3; /** a second board on the front of a wedge */ front?: string[]; /** strength of the underside in the light bake: 1.5 a busy house, 0.5 a tired one */ bright?: number; /** from the wall to the curb */ curb?: number; /** on Low: the end (0 or 2) that looks away from where anyone walks keeps a blank board */ blind?: 0 | 2; /** how much brighter than 1 the metal between the bulbs shines */ under?: number; /** the same for the glass of the letter boards */ face?: number;
+  y: number; /** letter board height */ board: number; lines: string[]; /** the house's name on the crest; '' leaves the crest dark */ name: string; tube: V3; enamel: V3; trim: V3; /** a second board on the front of a wedge */ front?: string[]; /** strength of the underside in the light bake: 1.5 a busy house, 0.5 a tired one */ bright?: number; /** from the wall to the curb */ curb?: number; /** on Low: the end (0 or 2) that looks away from where anyone walks keeps a blank board */ blind?: 0 | 2; /** letters may be missing on this side only (0, 1 the front, 2) */ lost?: 0 | 1 | 2; /** how much brighter than 1 the metal between the bulbs shines */ under?: number; /** the same for the glass of the letter boards */ face?: number;
 }
 /** the marquee; returns its underside for baked lighting */
 export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
@@ -101,7 +101,7 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
         const hr = (yt - yb) / 3, p = yb + r * hr, on = rnd() < 0.07 ? 0.42 : 1, e = (q: number) => (q < e0 + 0.02 || q > e1 - 0.02 ? 0.74 : 1), lo = (r ? 0.7 : 0.56) * on, hi = (r < 2 ? 0.7 : 0.56) * on; k.wall('globe', a, b, p, p + hr / 2, 0, [lo * e(a), lo * e(b), on * e(b), on * e(a)]); k.wall('globe', a, b, p + hr / 2, p + hr, 0, [on * e(a), on * e(b), hi * e(b), hi * e(a)]); } }
     if (lod === 2) { if (M.blind !== i) text.forEach((l, j) => { const row = M.board / text.length, h = row * 0.68, y = yt - (j + 1) * row + row * 0.16; paint(j === 1 ? RED_LETTER : INK, 1); say(k, 'roofkit', l, len / 2, y, 0.01, h, h * 0.24, Math.min(1, (e1 - e0 - 0.2) / strokeWidth(l, h))); }); return; } // (Low has no nearer step than this one: plain letters, not bars)
     const row = M.board / Math.max(1, text.length); text.forEach((l, j) => {
-      const h = row * 0.68, y = yt - (j + 1) * row + row * 0.16, room = e1 - e0 - 0.2; hang(k, l, len / 2, y, 0.02, h, room, j === 1);
+      const h = row * 0.68, y = yt - (j + 1) * row + row * 0.16, room = e1 - e0 - 0.2; hang(k, l, len / 2, y, 0.02, h, room, j === 1, M.lost !== undefined && M.lost !== i);
       paint([0.12, 0.115, 0.1], 1); k.wall('roofkit', e0, e1, y - 0.035, y - 0.02, 0.01); });
   }));
   // the crest: the house's name in tubes on a stepped panel over the front edge, a panel on each long side of a wedge

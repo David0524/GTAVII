@@ -496,8 +496,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     let laid: N = vc; if (!ctx.simpleGlass) {
       const vn = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)), h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
       const Nw: N = T.normalWorldGeometry, al: N = positionWorld.x.mul(Nw.z).sub(positionWorld.z.mul(Nw.x)), y: N = positionWorld.y, near: N = smoothstep(110, 25, positionWorld.sub(cameraPosition).length());
-      const brush: N = vn(vec2(al.mul(1.15).add(y.mul(0.7)), y.mul(8.5))).mul(0.6).add(vn(vec2(al.mul(3.1), y.mul(2.6))).mul(0.4)).sub(0.5).mul(near), run: N = vn(vec2(al.mul(4.3), y.mul(0.3))).sub(0.5), pale: N = smoothstep(0.35, 0.95, vn(vec2(al.mul(0.27), y.mul(0.31)))).mul(0.24);
-      laid = mix(vc, vec3(dot(vc, vec3(0.3, 0.55, 0.15))).mul(0.9).add(0.008), pale).mul(brush.mul(0.36).add(run.mul(0.22)).add(1));
+      const brush: N = vn(vec2(al.mul(1.15).add(y.mul(0.7)), y.mul(8.5))).mul(0.6).add(vn(vec2(al.mul(3.1), y.mul(2.6))).mul(0.4)).sub(0.5).mul(near), run: N = vn(vec2(al.mul(4.3), y.mul(0.3))).sub(0.5), sheet: N = vec2(floor(al.div(2.3)), floor(y.div(3.1))), own: N = hash(sheet.x.add(sheet.y.mul(37)).add(floor(positionWorld.y.div(200)))), pale: N = smoothstep(0.35, 0.95, vn(vec2(al.mul(0.27), y.mul(0.31)))).mul(0.26).add(own.mul(own).mul(0.2)); // (each pasted sheet has faded by itself: one paler, one darker than its neighbor)
+      laid = mix(vc, vec3(dot(vc, vec3(0.3, 0.55, 0.15))).mul(0.9).add(0.008), pale).mul(brush.mul(0.36).add(run.mul(0.22)).add(own.sub(0.5).mul(0.16)).add(1));
     }
     g.colorNode = mix(g.colorNode as N, laid.mul(0.8), board); g.roughnessNode = mix(g.roughnessNode as N, float(0.8), board); const back: N = mix(float(1), uv().x.max(0).mul(ctx.lightsOn), board);
     g.emissiveNode = mix(mix(vc, laid, board), pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), max(ctx.lightsOn, byDay))).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(writes).mul(back).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
@@ -545,10 +545,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const scale: N = uniform(1); sp.userData.poolScale = scale; // (baked lighting turns this down when its shop light lands; per bay it is vertex red)
     // uv.y of 1000: not a window's pool but the light of the great signs, already worked out per vertex (timessq/streetLight.ts): its color is the vertex's. Asphalt
     // gives back more of it toward the eye the flatter one looks (the long streaks on a dry road), most when it is soaked
-    // (asphalt is not one gray: oil and tar swallow the light, polished and damp stretches throw it back)
-    const vn = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)), h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); }, gp: N = vec2(positionWorld.x, positionWorld.z);
-    const worn: N = step(0.7, normalWorld.y).mul(smoothstep(0.15, 0.85, vn(gp.mul(vec2(0.5, 0.12))).mul(0.35).add(vn(gp.mul(vec2(1.9, 0.7))).mul(0.35)).add(vn(gp.mul(7.3)).mul(0.3))).mul(0.7).add(0.62).sub(1)).add(1);
-    const sign: N = step(500, uv().y), flat: N = float(1).sub(abs(normalize(cameraPosition.sub(positionWorld)).y)), thrown: N = vc.mul(float(0.75).add(flat.pow(6).mul((wetU.wet as N).mul(0.9).add(0.7)))).mul(worn).mul(ctx.lightsOn).mul(power).mul(SIGNS_BAKED ? float(1).sub(bakedWeight()) : float(1));
+    const sign: N = step(500, uv().y), flat: N = float(1).sub(abs(normalize(cameraPosition.sub(positionWorld)).y)), thrown: N = vc.mul(float(0.75).add(flat.pow(6).mul((wetU.wet as N).mul(0.9).add(0.7)))).mul(ctx.lightsOn).mul(power).mul(SIGNS_BAKED ? float(1).sub(bakedWeight()) : float(1));
     sp.colorNode = mix(col.mul(across.mul(along).mul(mull)).mul(vc.r).mul(ctx.lightsOn.mul(0.2)).mul(power).mul((wetU.wet as N).mul(-0.48).add(1)) /* soaked flags return half (weather) */.mul(scale).mul(mix(float(1), float(0.25), bakedWeight())), thrown, sign); // (the bake throws the windows' light itself; a quarter stays for the crisp foot of it)
     return sp;
   }
