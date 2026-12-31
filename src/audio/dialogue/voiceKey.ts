@@ -37,6 +37,8 @@ export function castVoice(speaker: string, info?: { age?: number; pron: 'he' | '
 const VENDOR_KINDS = new Set(['hot_dog', 'pretzel_knish', 'italian_ice', 'nut_roaster', 'coffee_cart', 'fruit_stand', 'flower_stand', 'newsstand', 'shoeshine', 'peddler', 'monte']);
 /** barks.shot_street: a man's or a woman's voice, as the crowd drew them; a call from a booth is one person's from start to end. */
 export const shotSpeaker = (context: string, woman: boolean): string => `npc.${context.startsWith('phone.') ? 'phone' : 'street'}_${woman ? 'woman' : 'man'}`;
+/** A pool that says which lead speaks (barks.lead_traffic: `lead`). */
+export const leadSpeaker = (lead?: string): string | undefined => (lead ? ({ teddy: 'char.teddy_arce', delphine: 'char.delphine_moore', nick: 'char.nick_varelas' } as Record<string, string>)[lead.toLowerCase()] : undefined);
 /** barks.door_calls: three doormen; the same one at the same door every night. */
 export const DOOR_MEN = ['npc.door_calls', 'npc.door_calls.b', 'npc.door_calls.c'] as const;
 export const doorSpeaker = (x: number, z: number): string => DOOR_MEN[Math.abs(Math.round(x / 6) * 7 + Math.round(z / 6) * 13) % 3];
