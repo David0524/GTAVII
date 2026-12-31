@@ -29,6 +29,10 @@ Goal at Fifth and W 23rd, 22:30: every lit window and sign lights its own piece 
 
 So the baked light needs a night layer **without** the direct light of windows and signs, and the painted pools on the sidewalk (`pavespill`) and road go off with the same switch.
 
+**First judgment (look critic, December 30): the old picture is better in both views.** The upper floors were as bright as the second, all of it a stop too strong, the windows yellowish. Changed: a shop window is an opening, so it gives a quarter of its light from 30 degrees upward; half the strength; white balance (5000 K) for the windows. Measured since: sidewalk under the band 122 of 255 (aim 118 to 123), wall at the sixth floor 52 against 30 before the step.
+
+**New since:** people and cars shade the light of windows and signs, worked out as overlapping rectangles (`blockGrid.ts`), no map; every car's headlights (`beamGrid.ts`); six lamp spotlights and four headlight spotlights leave three's light list. Second sets for the critic: `shots/engine/step2/second/`.
+
 **Order**: the formula with tests; the cell list with tests; windows on ground and walls; people and cars; signs; colors and white balance; headlights. After each a picture at the critic's camera. Way back: `?shoplights=old`. Low and WebGL2 stay as they are.
 
 **Proof**: blind pair at 22:30 and 20:45; no light behind houses at ten crossings; memory; TIMING.
@@ -43,4 +47,4 @@ So the baked light needs a night layer **without** the direct light of windows a
 | 150 m | 0.98 | 0.95 |
 | 216 m and more (the limit) | 1.41 | 1.37 |
 
-A leg beside a roof's edge stays sharp; bare ground stays clean down to a sun 3 degrees high. Cost a pixel and cascade: 14 reads more everywhere, 29 more in the edges. Frame time not measured. The pair to judge: `shots/engine/sun/lead_1940_{A,B}.png`, 1920x1080, order by lot; 0.6% of the pixels change by more than 4 of 255.
+A leg beside a roof's edge stays sharp; bare ground stays clean down to a sun 3 degrees high. Cost a pixel and cascade: one read tells most pixels that there is nothing to search (nearest and farthest caster per 16 x 16 texels); at 19:40 30% of the picture still searches (14 reads), 29 more in the edges. With and without that shortcut 24 of 2 million pixels differ by more than 4 of 255. The critic prefers the soft edge, at a glance. Frame time not measured. The pair to judge: `shots/engine/sun/lead_1940_{A,B}.png`, 1920x1080, order by lot; 0.6% of the pixels change by more than 4 of 255.
