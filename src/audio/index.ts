@@ -9,6 +9,7 @@
  * `opts.context` (offline rendering), `setLoudnessProfile`, `footstep`, `dialogue.overhear`,
  * `dialogue.on('subtitleEnd')`, `on('lightning')`, `stats`, `dispose`.
  */
+import { recordedAs } from './dialogue/voiceKey';
 import { AUDIO_PRESETS, type BusId, type LoudnessProfile, type QualityName, type Vec3, type Category } from './config';
 import { AudioRuntime } from './core/runtime';
 import { Mixer } from './core/mixer';
@@ -338,7 +339,7 @@ export class AudioSystem {
     if (this.weatherTarget !== 'clear' || this.env.weather.wet > 0.3) want.push('rain');
     if (m.night > 0.2) want.push('night');
     if (this.env.interior || this.wonders?.phoneOn) want.push('interior');
-    if (this.env.clock.weekday === 0 || this.env.clock.date.endsWith('-07-04')) want.push('calendar');
+    if (this.env.clock.weekday === 0 || /-07-0[45]$/.test(this.env.clock.date)) want.push('calendar');
     if (this.recordings && this.bank.recFamilies.length) want.push('rec'); // loops from CC0 field recordings (traffic wash, room air)
     // Recorded rain (surfaces, car roof, coat, umbrella): ~5 MB decoded, only while it rains or the streets are wet.
     if (this.recordings && this.bank.recFamilies.length && (this.weatherTarget !== 'clear' || this.env.weather.rain > 0 || this.env.weather.wet > 0.05)) want.push('recrain');
@@ -516,7 +517,8 @@ export class AudioSystem {
   }
 
   async say(speaker: string, text: string, at: Vec3 | (() => Vec3), o: { emotion?: string; subtitle?: boolean } = {}) {
-    if (!this.dialogue) return; const buf = this.voiceLib ? await this.voiceLib.get(speaker, o.emotion, text, 0.8) : null;
+    if (!this.dialogue) return; const lib = this.voiceLib; if (lib) speaker = recordedAs(speaker).find((s) => lib.duration(s, o.emotion, text) !== undefined) ?? speaker;
+    const buf = lib ? await lib.get(speaker, o.emotion, text, 0.8) : null;
     this.dialogue.system.bark(text, at, speaker, o.subtitle ?? true, o.emotion ?? 'neutral', buf);
   }
   attachVehicle(v: AttachedVehicle, profile: string): () => void { return this.vehicles.attach(v, profile); }

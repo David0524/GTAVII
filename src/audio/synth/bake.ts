@@ -694,6 +694,12 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     modal(o, sr, r, 0, [[f * 0.5, 3.5, 0.6], [f, 2.6, 0.8], [f * 1.19, 2.0, 0.5], [f * 1.5, 1.6, 0.35], [f * 2, 1.3, 0.5], [f * 2.52, 0.9, 0.25], [f * 3.01, 0.7, 0.15]], 0.003);
     return fadeOut(normalize(o, 0.8), sr);
   } },
+  /** A string of ladyfingers in a side street: 8 to 20 thin cracks, uneven, dying out; no body to any of them. */
+  'firecracker': { variants: 4, dur: 2.2, bake: (s, sr) => {
+    const r = new Rng(s), o = len(2.2, sr), n = 8 + (r.next() * 13 | 0); let t = 0.02;
+    for (let k = 0; k < n && t < 1.7; k++) { const a = r.range(0.35, 1) * (1 - 0.4 * k / n), i0 = Math.round(t * sr), hp = new OnePole(r.range(700, 1300), sr); for (let i = 0; i < 0.03 * sr && i0 + i < o.length; i++) { const v = r.bi() * Math.exp(-i / sr / r.range(0.0025, 0.004)); o[i0 + i] += (v - hp.lp(v)) * a; } t += r.next() < 0.15 ? r.range(0.18, 0.4) : r.range(0.03, 0.11); }
+    return fadeOut(normalize(o, 0.8), sr);
+  } },
   /** Distant firework: thump of the launch is lost, just the burst and the city slapback. */
   'firework': { dur: 2.5, bake: (s, sr) => {
     const r = new Rng(s), o = len(2.5, sr), lp = new OnePole(500, sr), b = new Brown(r);

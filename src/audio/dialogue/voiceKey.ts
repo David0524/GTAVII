@@ -44,3 +44,11 @@ export const doorSpeaker = (x: number, z: number): string => DOOR_MEN[Math.abs(M
 export const fearSpeaker = (context: string, who?: string): string => `npc.indoors.${context.split('.')[0]}_${who === 'staff' ? 'staff' : 'guest'}`;
 /** Who says a line of barks.shops or barks.daily_change: the role its context starts with. Same answer at build time (tools/audio/voices.ts) and in play. */
 export const roleSpeaker = (context: string): string => { const role = context.split('.')[0]; return VENDOR_KINDS.has(role) ? 'npc.vendor_calls' : `npc.occupant.${role}`; };
+
+/**
+ * Under which names a line somebody in a room says may be recorded: the sim's `npc.occupant.staff_teller` is the script's `npc.occupant.teller`; what a role has
+ * no words of its own for comes from the general service pool, a customer's from the passers-by. (Until 31 December nobody indoors was heard: only the first was tried.)
+ */
+export function recordedAs(speaker: string): string[] {
+  const m = /^npc\.occupant\.(.+)$/.exec(speaker); if (!m) return [speaker]; return [speaker, `npc.occupant.${m[1].replace(/^(staff|public)_/, '')}`, 'npc.service', 'npc.passerby'];
+}
