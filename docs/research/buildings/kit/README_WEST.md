@@ -8,3 +8,12 @@ Same form and same script as the east side: see `kit/README.md` on claude/buildi
 - Colors and signs are of about 1983 to 1988. Shape, floors, bays and brick are safe for 1974, paint and shop floors are not.
 - Window `blank panels`: a front without windows upstairs. `storeysNote` where the count is only a lower limit.
 - A hand entry that only repeats what better evidence says keeps the better grade.
+
+## rows.json, west side
+
+Made by `python3 tools/research/kit_rows.py all` from the table, in the row form of exteriors 7's `side.py`: 1,608 houses, drawn or not (filter by `id`). Nothing is filled in; what is not known is named in `blank`. The script started as the east side's and has these additions, which only add rows there too:
+
+- Addresses on Seventh to Tenth Avenue, "W 23rd Street", "Avenue of the Americas" and "about 123" are read.
+- `id` is the new outline number from `masses/` where the house has one; `was` is the old number and `outline` says `ready` or `not ready`. Do not draw a `not ready` one before the outline stands.
+- `part`: one old number stands for several houses and there is no outline of its own. from/to is the share of the front, 0 to 1, from the west end (streets) or south end (avenues). **It is worked out from the count of house numbers, not measured.**
+- `left`, 544 houses, says why each is missing: 156 are shapes of their own (theaters, churches, towers) or open ground, 113 have no game number and no outline, 84 no description, 47 are garages, 60 have an unknown count of floors or one floor, 29 stand where the map has another building and have no new outline yet, 29 have no street number, 26 share a number and cannot be divided.
