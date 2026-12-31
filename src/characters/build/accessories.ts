@@ -472,10 +472,17 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
       // 26 x 34 x 14 cm box centred on the hand, half its depth inside the thigh (or the skirt: cast close-ups)
       const f = handFrame('r');
       const store = id === 'shoppingBag', col = lin(store ? '#d9d2c4' : '#a8845a'), lip = lin(store ? '#8a2a24' : '#8f6e48');
-      const out = at(f.c, f.palm, 0.06);
-      box(mb, at(out, f.along, 0.2), f.across, f.along, f.palm, 0.11, 0.15, 0.055, { cA: col, cB: col, m0: [0, 0, 0.95, 0], m1: [KIND.paper, 0.1, 0.3, 0] }, f.joint);
-      // the rolled top (a store bag: its coloured band) where the fingers grip
-      box(mb, at(out, f.along, 0.045), f.across, f.along, f.palm, 0.113, 0.014, 0.058, { cA: lip, cB: lip, m0: [0, 0, 0.9, 0], m1: [KIND.paper, 0.1, 0.3, 0] }, f.joint);
+      // a store's bag hangs by two loops of twine from the curled fingers, a paper bag by its rolled top in the fist; beside the leg, not in it. (It hung a hand's breadth beside the wrist
+      // and the fingers held nothing: look critic, 31 Dec)
+      const g = at(at(f.c, f.along, -0.012), f.palm, 0.016), away: V3 = [-f.palm[0], -f.palm[1], -f.palm[2]], drop = store ? 0.075 : -0.012, mid = at(g, away, store ? 0.03 : 0.022);
+      const paper = (k: typeof col): MatData => ({ cA: k, cB: k, m0: [0, 0, 0.93, 0], m1: [KIND.paper, 0.1, 0.3, 0] });
+      box(mb, at(mid, f.along, drop + 0.15), f.across, f.along, f.palm, 0.11, 0.15, 0.052, paper(col), f.joint);
+      box(mb, at(mid, f.along, drop + (store ? 0.022 : 0.012)), f.across, f.along, f.palm, 0.113, store ? 0.016 : 0.013, store ? 0.055 : 0.02, paper(lip), f.joint);
+      if (store) for (const face of [-1, 1]) for (const side of [-1, 1]) {
+        const top = g, foot = at(at(at(mid, f.along, drop + 0.012), f.across, side * 0.045), f.palm, face * 0.05), d: V3 = [foot[0] - top[0], foot[1] - top[1], foot[2] - top[2]], L = Math.hypot(...d), y: V3 = [d[0] / L, d[1] / L, d[2] / L];
+        const k = y[0] * f.palm[0] + y[1] * f.palm[1] + y[2] * f.palm[2], z0: V3 = [f.palm[0] - y[0] * k, f.palm[1] - y[1] * k, f.palm[2] - y[2] * k], zl = Math.hypot(...z0), z: V3 = [z0[0] / zl, z0[1] / zl, z0[2] / zl], x: V3 = [y[1] * z[2] - y[2] * z[1], y[2] * z[0] - y[0] * z[2], y[0] * z[1] - y[1] * z[0]];
+        box(mb, [(top[0] + foot[0]) / 2, (top[1] + foot[1]) / 2, (top[2] + foot[2]) / 2], x, y, z, 0.0022, L / 2, 0.0022, paper(lin('#b59a6a')), f.joint);
+      }
       break;
     }
     // --- what else people carry on a weekday (streetThings, wardrobe/outfit.ts); all in the right hand, hanging with the arm

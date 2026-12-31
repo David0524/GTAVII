@@ -114,7 +114,7 @@ async function atlas(views: View[], root: THREE.Object3D, show: (carry: number) 
     // thin curly hair covers half a texel here and half there: the mask is the local maximum, so it reads as one mass
     for (let y = 0; y < R; y++) for (let x = 0; x < W; x++) { let m = 0, t = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const c = cov[Math.min(R - 1, Math.max(0, y + j)) * W + Math.min(W - 1, Math.max(0, x + i))]; m = Math.max(m, c); t += c; } im.data[((v.rect[1] + y) * AW + v.rect[0] + x) * 4 + 3] = Math.min(255, 255 * 1.6 * (m + t / 9) / 2); } }
   undo.forEach((f) => f());
-  if (Q.get('folds') !== '0') await folds(im, views, root, +(Q.get('folds') ?? 0.5));
+  if (Q.get('folds') !== '0') await folds(im, views, root, +(Q.get('folds') ?? 0.95));
   // two opaque files: a PNG with alpha drops the colour where the alpha is 0
   const rgb = new ImageData(new Uint8ClampedArray(im.data), AW, AH), c2 = new OffscreenCanvas(AW, AH), mk = new ImageData(AW, AH); for (let k = 0; k < im.data.length; k += 4) { rgb.data[k + 3] = mk.data[k + 3] = 255; mk.data[k] = mk.data[k + 1] = mk.data[k + 2] = im.data[k + 3]; }
   x.putImageData(rgb, 0, 0); c2.getContext('2d')!.putImageData(mk, 0, 0); return { c, c2, im };
@@ -155,6 +155,55 @@ async function folds(im: ImageData, views: View[], root: THREE.Object3D, amount:
     for (let k = 0; k < W * H; k++) if (ok[k]) { const f = Math.exp((g[k] - t / n) * amount * facing[k]), o = ((Y + Math.floor(k / W)) * AW + X + (k % W)) * 4; for (let q = 0; q < 3; q++) im.data[o + q] = Math.round(255 * Math.min(1, srgb(lin(im.data[o + q] / 255) * f))); }
   }
   undo.forEach((f) => f());
+}
+
+/** The creases a body puts into cloth, drawn as shade into the pictures: what the simplified mesh has no shape for and a slope would only flicker with, seen from 9 to 25 m as dark
+ *  lines a pixel or two wide beside a lighter edge (oversight and look critic, 31 Dec: people out there were smooth as mannequins). Across the crook of the arm, from the armpit, over
+ *  the belt, from the crotch to the hips, behind and over the knee, where trousers break on the shoe, down a skirt; pressed trousers have their front line. Each person's own (seed) */
+function creases(im: ImageData, views: View[], ch: any, cloth: ImageData, seed: number, o: any, amount: number) {
+  const J = (n: string) => ch.jointWorld(n) as THREE.Vector3, rnd = (() => { let s = (seed ^ 0x3c6ef372) >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); })(), up = new THREE.Vector3(0, 1, 0);
+  const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), srgb = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055), skirt = o.bottom.kind === 'skirt', coat = !!o.outer, long = (coat ? o.outer.sleeve : o.top.sleeve) > 1.3;
+  interface Line { a: THREE.Vector3; b: THREE.Vector3; /** how far its middle hangs below or beside the straight line (m) */ sag: number; /** width of the dark (m) */ w: number; k: number; /** upper or lower garment */ on: 1 | -1; /** seen from (outward direction); null: from all sides */ from: THREE.Vector3 | null }
+  const L: Line[] = [], V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), add = (a: THREE.Vector3, b: THREE.Vector3, sag: number, w: number, k: number, on: 1 | -1, from: THREE.Vector3 | null = null) => L.push({ a, b, sag, w, k, on, from }), j = (n: number) => (rnd() - 0.5) * 2 * n;
+  const front = V(0, 0, 1), back = V(0, 0, -1), pel = J('pelvis'), waist = J('spine_01').y + 0.03;
+  for (const s of ['l', 'r'] as const) {
+    const o1 = s === 'l' ? 1 : -1, sh = J(`upperarm_${s}`), el = J(`lowerarm_${s}`), wr = J(`hand_${s}`), arm = wr.clone().sub(sh).normalize(), across = arm.clone().cross(front).normalize();
+    // the crook of the arm and the sleeve above it: short lines across, closer together at the bend
+    if (long) for (const t of [-0.1, -0.055, -0.02, 0.012, 0.045, 0.09, 0.14]) { const c = el.clone().addScaledVector(arm, t + j(0.012)), h = 0.036 + rnd() * 0.02, tilt = arm.clone().multiplyScalar(j(0.022) + (t < 0 ? 0.012 : -0.012)); add(c.clone().addScaledVector(across, -h).add(tilt), c.clone().addScaledVector(across, h * (0.5 + rnd() * 0.5)).sub(tilt), 0.006 + rnd() * 0.008, 0.0065, 0.5 - Math.abs(t) * 1.6 + rnd() * 0.12, 1); }
+    // from the armpit over the chest and over the shoulder blade
+    const pit = sh.clone().add(V(-o1 * 0.03, -0.075, 0)); for (let n = 0; n < 4; n++) { const a = (-0.2 + n * 0.42) + j(0.14), l = 0.085 + rnd() * 0.07; for (const f of [front, back]) add(pit.clone(), pit.clone().add(V(-o1 * Math.cos(a) * l, Math.sin(a) * l * (n < 2 ? -1 : 0.6), 0)), 0.01, 0.0075, 0.4 - n * 0.05, 1, f); }
+    if (!skirt) {
+      const th = J(`thigh_${s}`), kn = J(`calf_${s}`), an = J(`foot_${s}`), leg = an.clone().sub(kn).normalize(), side = V(1, 0, 0);
+      // from the crotch up and out to the hip, and under the seat
+      const cr = V(o1 * 0.012, th.y - 0.065, 0); for (let n = 0; n < 3; n++) { const l = 0.09 + rnd() * 0.05, a = 0.15 + n * 0.32 + j(0.1); add(cr.clone(), cr.clone().add(V(o1 * Math.cos(a) * l, Math.sin(a) * l * 0.9, 0)), 0.008, 0.007, 0.42 - n * 0.08, -1, front); } for (let n = 0; n < 2; n++) add(V(o1 * 0.02, th.y - 0.085 - n * 0.03, 0), V(o1 * (0.12 + rnd() * 0.02), th.y - 0.06 - n * 0.035 + j(0.01), 0), 0.012, 0.0075, 0.4 - n * 0.12, -1, back);
+      // behind the knee short and deep, before it two soft ones that fall from the outside to the inside
+      for (const t of [-0.075, -0.035, 0, 0.035, 0.08]) { const c = kn.clone().add(V(0, -t + j(0.008), 0)), h = 0.045 + rnd() * 0.02; add(c.clone().addScaledVector(side, -h).add(V(0, j(0.02), 0)), c.clone().addScaledVector(side, h).add(V(0, j(0.02), 0)), 0.008, 0.007, 0.52 - Math.abs(t) * 2.5, -1, back); }
+      for (const t of [-0.1, 0.07, 0.15]) add(kn.clone().add(V(o1 * 0.055, t + 0.03 + j(0.015), 0)), kn.clone().add(V(-o1 * 0.045, t - 0.02 + j(0.015), 0)), 0.012, 0.008, 0.26, -1, front);
+      // the break over the shoe, all round
+      if (o.bottom.length > 1.8) for (let n = 0; n < 4; n++) { const c = an.clone().addScaledVector(leg, -0.015 - n * 0.034), h = 0.05 + rnd() * 0.02, d = n & 1 ? 1 : -1; add(c.clone().add(V(-h, d * 0.014 + j(0.006), 0)), c.clone().add(V(h * (0.4 + rnd() * 0.6), -d * 0.012 + j(0.006), 0)), 0.012, 0.0075, 0.5 - n * 0.09, -1); }
+      // pressed trousers: one straight line down the front and the back
+      if (o.bottom.kind === 'trousers') for (const f of [front, back]) add(th.clone().add(V(0, -0.12, 0)), an.clone().add(V(0, 0.06, 0)), 0, 0.005, 0.2, -1, f);
+    }
+  }
+  // cloth pushed together over the belt (or a jacket's waist), front, back and sides, and across the small of the back
+  const tucked = !o.dress; for (let n = 0; n < (tucked ? 15 : 7); n++) { const a = (n / (tucked ? 15 : 7)) * Math.PI * 2 + j(0.2), f = V(Math.sin(a), 0, Math.cos(a)), r = V(f.x * 0.155, 0, f.z * 0.105), l = 0.045 + rnd() * 0.06; add(V(pel.x + r.x, waist + (coat ? -0.02 : 0.012), pel.z + r.z), V(pel.x + r.x * 1.03 + j(0.03), waist + l, pel.z + r.z), j(0.012), 0.0075, 0.34 + rnd() * 0.14, 1, f); }
+  for (let n = 0; n < 3; n++) { const y = waist + 0.05 + n * 0.055; add(V(-0.085 + j(0.02), y + 0.012, 0), V(0.085 + j(0.02), y + 0.012 + j(0.015), 0), 0.022, 0.008, 0.34 - n * 0.06, 1, back); }
+  // a skirt falls in long soft folds from the hip to the hem
+  if (skirt) for (let n = 0; n < 13; n++) { const a = (n / 13) * Math.PI * 2 + j(0.16), f = V(Math.sin(a), 0, Math.cos(a)), hem = J('calf_l').y - o.bottom.length, y0 = pel.y - 0.04 - rnd() * 0.1; add(V(pel.x + f.x * 0.15, y0, pel.z + f.z * 0.11), V(pel.x + f.x * (0.2 + o.bottom.flare), hem + 0.004, pel.z + f.z * (0.16 + o.bottom.flare)), j(0.012), 0.011, 0.38 + rnd() * 0.14, o.dress ? 1 : -1, f); }
+  void up;
+  for (const v of views) {
+    if (v.head || v.carry) continue; const [X, Y, W, H] = v.rect, ex = V(Math.cos(v.yaw), 0, -Math.sin(v.yaw)), ez = V(Math.sin(v.yaw), 0, Math.cos(v.yaw)), mw = (2 * v.half[0]) / W, g = new Float32Array(W * H);
+    const P = (p: THREE.Vector3): [number, number] => { const d = p.clone().sub(V(...v.cx)); return [(d.dot(ex) / v.half[0] + 1) * W / 2, (1 - d.y / v.half[1]) * H / 2]; };
+    for (const q of L) {
+      const see = q.from ? q.from.dot(ez) : 1; if (see < 0.25) continue; const [ax, ay] = P(q.a), [bx, by] = P(q.b), n = Math.max(3, Math.ceil(Math.hypot(bx - ax, by - ay) * 2)), w = Math.max(0.75, (q.w * 1.5) / mw / 2), k = q.k * Math.min(1, (see - 0.25) * 2.2) * amount;
+      // the shade: a dark line, a lighter edge on the side the light comes from (above; for an upright fold: one side)
+      const nx = -(by - ay), ny = bx - ax, nl = Math.hypot(nx, ny) || 1, flip = ny / nl > 0 ? -1 : 1, ux = (nx / nl) * flip, uy = (ny / nl) * flip, R = Math.ceil(w * 4 + 1), hit = new Map<number, number>();
+      for (let i = 0; i <= n; i++) { const t = i / n, bow = Math.sin(t * Math.PI) * (q.sag / mw), x = ax + (bx - ax) * t - ux * bow, y = ay + (by - ay) * t - uy * bow, taper = Math.min(1, Math.sin(Math.min(1, t * 1.15 + 0.12) * Math.PI) * 1.5);
+        for (let yy = Math.floor(y - R); yy <= y + R; yy++) for (let xx = Math.floor(x - R); xx <= x + R; xx++) { if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const dx = xx + 0.5 - x, dy = yy + 0.5 - y, along = Math.abs(dx * uy - dy * ux); if (along > 0.75) continue; const d = dx * ux + dy * uy, f = (-Math.exp(-((d / w) ** 2)) + 0.5 * Math.exp(-(((d - w * 2.1) / (w * 1.3)) ** 2))) * k * taper, c = yy * W + xx, h = hit.get(c); if (h === undefined || Math.abs(f) > Math.abs(h)) hit.set(c, f); } }
+      for (const [c, f] of hit) { const m = cloth.data[((Y + Math.floor(c / W)) * AW + X + (c % W)) * 4]; if (q.on > 0 ? m > 200 : m < 56) g[c] += f; }
+    }
+    for (let c = 0; c < W * H; c++) { if (!g[c]) continue; const a = ((Y + Math.floor(c / W)) * AW + X + (c % W)) * 4, dark = 0.2126 * lin(im.data[a] / 255) + 0.7152 * lin(im.data[a + 1] / 255) + 0.0722 * lin(im.data[a + 2] / 255), /* on dark cloth a fold is seen by its light edge */ f = Math.exp(Math.max(-1.1, g[c] < 0 ? g[c] : Math.min(1.05, g[c] * Math.min(2.8, Math.max(1, 0.07 / Math.max(0.004, dark)))))); for (let q = 0; q < 3; q++) im.data[a + q] = Math.round(255 * Math.min(1, srgb(lin(im.data[a + q] / 255) * f))); }
+  }
 }
 
 /** Which cloth is where: the same person built twice more, once with the upper garment green and the lower magenta, once the other way round.
@@ -210,6 +259,7 @@ async function lum(hp: THREE.Vector3, H: number) {
     for (const [o, v] of seenM) o.visible = v && (!c || o === body);
   };
   const t0 = performance.now(), views = [...viewsFor(H, hp), ...heldViews(soup)], lit = Q.has('softbake') || Q.has('evenbake') ? () => {} : unlit(ch.object), { c, c2, im } = await atlas(views, ch.object, show), cloth = o.uniform || Q.has('nocloth') ? null : await clothMask(seed, archetype, views, ch.object), t1 = performance.now(), low = await lowMesh(soup, views, AW, AH, { head: 900, body: 1500, held: 160, hull: [20, 14] }), t2 = performance.now();
+  if (cloth && Q.get('creases') !== '0') creases(im, views, ch, cloth, seed, o, +(Q.get('creases') ?? 2));
   // the body pictures' alpha: the cloth (nothing there is ever cut out; the head pictures' is the hair)
   for (const v of views) if (!v.head) for (let y = 0; y < v.rect[3]; y++) for (let x = 0; x < v.rect[2]; x++) { const q = ((v.rect[1] + y) * AW + v.rect[0] + x) * 4; im.data[q + 3] = cloth && !v.carry ? cloth.data[q] : 128; }
   { const mk = new ImageData(AW, AH); for (let k = 0; k < im.data.length; k += 4) { mk.data[k] = mk.data[k + 1] = mk.data[k + 2] = im.data[k + 3]; mk.data[k + 3] = 255; } c2.getContext('2d')!.putImageData(mk, 0, 0); }
