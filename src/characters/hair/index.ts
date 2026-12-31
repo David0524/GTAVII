@@ -73,8 +73,8 @@ const OLD_PED = typeof location !== 'undefined' && /[?&]oldped/.test(location.se
 export function pedSheet(h: { style: string; color: string; grey: number; texture: number; thinning: number; recession: number }, female: boolean): HairSheet | null {
   if (OLD || OLD_PED || low) return null;
   const coily = h.texture > 0.6, M: Record<string, StyleId> = female
-    ? { short: 'side', pixie: 'side', sidePart: 'bob', shag: 'shag', earLength: 'bob', feathered: 'shag', curlyMid: 'perm', afro: 'afro', afroShort: 'crop', longStraight: 'long', centerPart: 'long', bob: 'bob', pageboy: 'bob', flip: 'bob', ponytail: 'tail', updo: 'bun', setCurls: 'set', pressedCurl: 'set', buzz: 'crop' }
-    : { buzz: 'crew', short: 'side', sidePart: 'side', slick: 'back', combOver: 'combover', pompadour: 'pomp', shag: 'collar', earLength: 'parted', feathered: 'collar', curlyMid: 'curls', afro: 'afro', afroShort: 'cropman', longStraight: 'collar', centerPart: 'collar' };
+    ? { short: 'side', pixie: 'side', sidePart: 'bob', shag: 'shag', earLength: 'bob', feathered: 'shag', curlyMid: 'perm', afro: 'afro', afroShort: 'crop', longStraight: 'long', centerPart: 'long', bob: 'bob', pageboy: 'bob', flip: 'bob', ponytail: 'tail', updo: 'bun', setCurls: 'set', pressedCurl: 'set', buzz: 'crop', cornrows: 'cornrows', braid: 'tail' }
+    : { buzz: 'crew', short: 'side', sidePart: 'side', slick: 'back', combOver: 'combover', pompadour: 'pomp', shag: 'collar', earLength: 'parted', feathered: 'collar', curlyMid: 'curls', afro: 'afro', afroShort: 'cropman', longStraight: 'collar', centerPart: 'collar', cornrows: 'cornrows' };
   let style = M[h.style]; if (!style) return null;
   if (coily && !female && /side|crew|back|parted/.test(style)) style = 'cropman'; if (coily && female && style === 'side') style = 'crop';
   if (!female && h.thinning > 0.55 && !coily) style = h.thinning > 0.8 ? 'fringe' : 'combover';
@@ -95,7 +95,7 @@ export interface HairOpts { seed: number; skeleton: THREE.Skeleton; bindMatrix: 
 let low = false;
 export function setHairLow(on: boolean) { low = on; }
 /** the haircut at four distances: full, from about 2 m, 7 m and 25 m (metres a pixel covers, so any lens or window works) */
-const DETAIL = [0.89, 0.17, 0.02, 0.005], DETAIL_LOW = [0.3, 0.17, 0.02, 0.005], DETAIL_PED = [0.45, 0.12, 0.02, 0.005], SWITCH = [0.0011, 0.0045, 0.016];
+const DETAIL = [0.8, 0.17, 0.02, 0.005], DETAIL_LOW = [0.3, 0.17, 0.02, 0.005], DETAIL_PED = [0.45, 0.12, 0.02, 0.005], SWITCH = [0.0011, 0.0045, 0.016];
 
 function mesh(g: Groom, sc: Pick<Scalp, 'c' | 'eyeY'>, look: HairLook, o: HairOpts, bones?: { on: Uint32Array; j: ArrayLike<number>; w: ArrayLike<number> }, /** positions kept as they are, in the head's own space: FaceRig moves them with the skin */ rides = false): THREE.SkinnedMesh {
   // under a hat only the strands are pressed: the scalp's tone lies on the skin and can't come through, and pressed into it, it left
