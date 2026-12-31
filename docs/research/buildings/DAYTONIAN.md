@@ -35,7 +35,7 @@ The number in an address can be a house elsewhere on the same street (Third Aven
 | 411 Fifth Avenue | [the unique 1915 no 411 fifth avenue](https://daytoninmanhattan.blogspot.com/2012/09/the-unique-1915-no-411-fifth-avenue.html) |  |
 | 452 Fifth Avenue | [1902 knox hat buildling 452 fifth](https://daytoninmanhattan.blogspot.com/2010/10/1902-knox-hat-buildling-452-fifth.html) | read |
 | 501 Fifth Avenue | [the 1917 astor trust building 501 fifth](https://daytoninmanhattan.blogspot.com/2023/12/the-1917-astor-trust-building-501-fifth.html) | read |
-| 62 Madison Avenue | [the 1902 hotel brayton 62 madison avenue](https://daytoninmanhattan.blogspot.com/2018/03/the-1902-hotel-brayton-62-madison-avenue.html) |  |
+| 62 Madison Avenue | [the 1902 hotel brayton 62 madison avenue](https://daytoninmanhattan.blogspot.com/2018/03/the-1902-hotel-brayton-62-madison-avenue.html) | read |
 | 84 Madison Avenue | [the 1890 lincoln 84 madison street](https://daytoninmanhattan.blogspot.com/2025/06/the-1890-lincoln-84-madison-street.html) |  |
 | 96 Madison Avenue | [the nicholas keane house 96 madison](https://daytoninmanhattan.blogspot.com/2025/06/the-nicholas-keane-house-96-madison.html) |  |
 | 148 Madison Avenue | [the 1916 remsen building 148 madison](https://daytoninmanhattan.blogspot.com/2026/07/the-1916-remsen-building-148-madison.html) | read |
@@ -54,7 +54,7 @@ The number in an address can be a house elsewhere on the same street (Third Aven
 | 225 Park Avenue | [the 1900 parker building 225 park](https://daytoninmanhattan.blogspot.com/2022/08/the-1900-parker-building-225-park.html) |  |
 | 251 Park Avenue | [the 1910 brogan building 251 park](https://daytoninmanhattan.blogspot.com/2026/05/the-1910-brogan-building-251-park.html) |  |
 | 14 E 23 | [squeezing in no 14 east 23rd street](https://daytoninmanhattan.blogspot.com/2015/04/squeezing-in-no-14-east-23rd-street.html) | read |
-| 34 E 23 | [trusses and sailors no 34 east 23rd](https://daytoninmanhattan.blogspot.com/2013/11/trusses-and-sailors-no-34-east-23rd.html) |  |
+| 34 E 23 | [trusses and sailors no 34 east 23rd](https://daytoninmanhattan.blogspot.com/2013/11/trusses-and-sailors-no-34-east-23rd.html) | read |
 | 52 E 23 | [the lost ymca bldg no 52 e 23rd street](https://daytoninmanhattan.blogspot.com/2015/08/the-lost-ymca-bldg-no-52-e-23rd-street.html) |  |
 | 112 E 23 | [frank ayres wrights 1911 112 east 23rd](https://daytoninmanhattan.blogspot.com/2022/09/frank-ayres-wrights-1911-112-east-23rd.html) |  |
 | 124 E 24 | [horace ginsberns 1939 124 east 24th](https://daytoninmanhattan.blogspot.com/2023/05/horace-ginsberns-1939-124-east-24th.html) |  |
@@ -62,15 +62,15 @@ The number in an address can be a house elsewhere on the same street (Third Aven
 | 117 E 26 | [the hiram dixon house 117 east 26th](https://daytoninmanhattan.blogspot.com/2025/11/the-hiram-dixon-house-117-east-26th.html) |  |
 | 125 E 26 | [the joseph peabody house 125 east 26th](https://daytoninmanhattan.blogspot.com/2025/06/the-joseph-peabody-house-125-east-26th.html) |  |
 | 127 E 26 | [the hannah barker hous 127 east 26th](https://daytoninmanhattan.blogspot.com/2023/09/the-hannah-barker-hous-127-east-26th.html) |  |
-| 3 E 27 | [the 1905 hotel broztell 3 7 east 27th](https://daytoninmanhattan.blogspot.com/2018/03/the-1905-hotel-broztell-3-7-east-27th.html) |  |
+| 3 E 27 | [the 1905 hotel broztell 3 7 east 27th](https://daytoninmanhattan.blogspot.com/2018/03/the-1905-hotel-broztell-3-7-east-27th.html) | read |
 | 137 E 27 | [the eleazar parmly house 137 east 27th](https://daytoninmanhattan.blogspot.com/2020/10/the-eleazar-parmly-house-137-east-27th.html) |  |
 | 138 E 27 | [the bromhall playhouse no 138 east 27th](https://daytoninmanhattan.blogspot.com/2015/07/the-bromhall-playhouse-no-138-east-27th.html) |  |
-| 4 E 28 | [the 1904 hotel latham no 4 east 28th](https://daytoninmanhattan.blogspot.com/2014/08/the-1904-hotel-latham-no-4-east-28th.html) |  |
+| 4 E 28 | [the 1904 hotel latham no 4 east 28th](https://daytoninmanhattan.blogspot.com/2014/08/the-1904-hotel-latham-no-4-east-28th.html) | read |
 | 12 E 28 | [the lost st leos church no 12 east 28th](https://daytoninmanhattan.blogspot.com/2014/07/the-lost-st-leos-church-no-12-east-28th.html) |  |
 | 14 E 28 | [1904 prince george hotel 14 east 28th](https://daytoninmanhattan.blogspot.com/2010/11/1904-prince-george-hotel-14-east-28th.html) |  |
 | 16 E 29 | [the lost gothic cottage at no 16 e 29th](https://daytoninmanhattan.blogspot.com/2015/04/the-lost-gothic-cottage-at-no-16-e-29th.html) |  |
 | 101 E 29 | [hatfield house no 101 103 east 29th](https://daytoninmanhattan.blogspot.com/2014/11/hatfield-house-no-101-103-east-29th.html) |  |
-| 11 E 30 | [william j fryers 11 east 30th street](https://daytoninmanhattan.blogspot.com/2018/07/william-j-fryers-11-east-30th-street.html) |  |
+| 11 E 30 | [william j fryers 11 east 30th street](https://daytoninmanhattan.blogspot.com/2018/07/william-j-fryers-11-east-30th-street.html) | read |
 | 31 E 30 | [the j w oliver house 31 east 30th street](https://daytoninmanhattan.blogspot.com/2021/06/the-j-w-oliver-house-31-east-30th-street.html) |  |
 | 116 E 30 | [the hiram studley house 116 east 30th](https://daytoninmanhattan.blogspot.com/2020/06/the-hiram-studley-house-116-east-30th.html) |  |
 | 130 E 30 | [the william t white house 130 east 30th](https://daytoninmanhattan.blogspot.com/2020/04/the-william-t-white-house-130-east-30th.html) |  |
@@ -78,7 +78,7 @@ The number in an address can be a house elsewhere on the same street (Third Aven
 | 120 E 31 | [the dunsbro 120 122 east 31st street](https://daytoninmanhattan.blogspot.com/2018/06/the-dunsbro-120-122-east-31st-street.html) |  |
 | 121 E 31 | [george f pelhams 1931 121 east 31st](https://daytoninmanhattan.blogspot.com/2025/04/george-f-pelhams-1931-121-east-31st.html) |  |
 | 128 E 31 | [the henry h keeler house 128 east 31st](https://daytoninmanhattan.blogspot.com/2026/04/the-henry-h-keeler-house-128-east-31st.html) |  |
-| 29 E 32 | [1890 grolier club 29 east 32nd street](https://daytoninmanhattan.blogspot.com/2010/09/1890-grolier-club-29-east-32nd-street.html) |  |
+| 29 E 32 | [1890 grolier club 29 east 32nd street](https://daytoninmanhattan.blogspot.com/2010/09/1890-grolier-club-29-east-32nd-street.html) | read |
 | 145 E 32 | [louis abramsons 1927 145 east 32nd](https://daytoninmanhattan.blogspot.com/2026/10/louis-abramsons-1927-145-east-32nd.html) |  |
 | 62 E 34 | [mckim mead bigelows nos 62 64 e 34th](https://daytoninmanhattan.blogspot.com/2012/12/mckim-mead-bigelows-nos-62-64-e-34th.html) |  |
 | 24 E 35 | [the clarence c pell house 24 east 35th](https://daytoninmanhattan.blogspot.com/2024/08/the-clarence-c-pell-house-24-east-35th.html) | read |

@@ -611,7 +611,7 @@
   "kind": "house",
   "storeys": 48,
   "height": 188.6,
-  "bays": null,
+  "bays": 2,
   "window": "single",
   "windowSome": [
    "arched",
@@ -633,7 +633,7 @@
   "stepsBack": true,
   "ground": "shops",
   "sideWall": null,
-  "front": "Slender Renaissance tower of tan to sandy brick with stone trim, 48 floors. Three-storey stone base of tall piers with dark metal and glass; a wide lower block of grouped sash windows with two or three shallow steps back and thin stone ledges; then a square shaft: plain edges of single windows and in the middle of each side three dark upright strips of windows and panels running about twenty floors. Near the top a floor of carved shields with animal figures at the corners, three giant round-arched windows four floors high on the street side (one on the narrow sides), a heavy cornice, corner finials, a smaller set-back storey with a row of small arched windows, and a steep hipped metal roof with small round dormers, flat ridge and two spikes.",
+  "front": "Slender Renaissance tower of tan to sandy brick with stone trim, 48 floors, narrow to E 40th and E 39th, long to east and west. Three-storey stone base of tall piers with dark metal and glass. NARROW SIDE to E 40th: three steps back between the base and the shaft, thin stone ledges, windows in pairs at both sides and a close group in the middle; in the shaft two columns of paired windows and between them one group of three dark upright strips; above a band of square plaques and animal figures ONE giant round-arched window with two single windows a floor beside it; a heavy cornice with corner finials; a smaller set-back storey with four small round-arched windows. The narrow south side seen at a slant in 1929 agrees as far as it can be seen. LONG WEST SIDE: paired windows at both edges, three wide dark strips up the middle, THREE giant arches side by side near the top. Steep hipped metal roof with small round dormers and a short flat ridge.",
   "newestPicture": 1987,
   "pictures": [
    1929,
@@ -642,7 +642,7 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": null,
+   "shape": "B",
    "window": "B",
    "wall": "B",
    "color": "B",

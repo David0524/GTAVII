@@ -203,18 +203,19 @@
   "kind": "house",
   "storeys": 12,
   "height": 45.4,
-  "bays": null,
-  "window": null,
+  "bays": 4,
+  "window": "single",
   "windowSome": [
+   "bay window",
    "arched"
   ],
   "second": null,
   "wall": "brick",
   "painted": null,
-  "color": null,
-  "shade": "light",
-  "crown": "plain cornice",
-  "crownColor": null,
+  "color": "red",
+  "shade": "dark",
+  "crown": "shaped parapet",
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -222,9 +223,9 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
-  "sideWall": "bare brick",
-  "front": "Beaux-Arts: three-storey light rusticated limestone base with arched openings and a cornice band; dark brick shaft with rows of windows and small projecting balconies; light ornamented top floors. Plain tan brick west side wall shows above No. 1.",
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "Hotel front five windows wide: three-storey base of banded pale stone with round-arched openings, metal and glass canopy over the middle door, a balcony over it; shaft of dark RED brick with toothed white stone at both edges and round the single side windows, and two stacks of three-sided metal bay windows up the middle, joined under a dark metal cornice; above it a white floor of terra cotta with a round gable at each end.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -232,15 +233,16 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": null,
-   "window": null,
+   "shape": "C",
+   "window": "C",
    "wall": "B",
-   "color": null,
-   "crown": "B",
-   "ground": null
+   "color": "C",
+   "crown": "C",
+   "ground": "B"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "17": {
   "ids": [
@@ -274,6 +276,7 @@
   "front": "Narrow light front on Madison with two columns of windows with projecting hoods and balconies; long E 27th St side with many windows between vertical piers; light base with band cornices; top floors broken into gables or dormers. Red awnings and shop signs at street level.",
   "newestPicture": 1987,
   "pictures": [
+   1903,
    1982,
    1987
   ],
@@ -637,16 +640,15 @@
   "bays": null,
   "window": "single",
   "windowSome": [
-   "arched",
    "bay window"
   ],
   "second": null,
   "wall": "brick",
   "painted": null,
-  "color": "white",
-  "shade": "light",
+  "color": "tan",
+  "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "green",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -656,7 +658,7 @@
   "stepsBack": null,
   "ground": "lobby",
   "sideWall": null,
-  "front": "Beaux-Arts: white rusticated limestone base of about three storeys, arched openings and doorway on the ground floor, rectangular windows above, two cornice bands; dark brick shaft with many windows and columns of projecting bays up to a heavy cornice.",
+  "front": "Wide twelve-storey hotel front of TAN to orange-buff brick, not dark: two-storey limestone base with flat grooved pilasters round the door and square windows, a ledge, a stone floor; shaft with single windows and three stacks of round-cornered GREEN COPPER bay windows about six floors high, tiny windows between them; stone ledge, two plain top floors under a deep green metal cornice.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -665,15 +667,15 @@
   "grade": "B",
   "grades": {
    "shape": null,
-   "window": "C",
+   "window": "B",
    "wall": "B",
-   "color": "B",
+   "color": "C",
    "crown": "B",
-   "ground": "C"
+   "ground": "B"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "76": {
   "ids": [

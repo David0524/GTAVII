@@ -58,5 +58,22 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "readFrom": "tax photograph, about 1982-87"
+ },
+ "52": {
+  "bays": 1,
+  "window": "triple",
+  "windowSome": [
+   "bay window"
+  ],
+  "wall": "limestone",
+  "color": "cream",
+  "shade": "light",
+  "ground": "shops",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "grade.color": "C",
+  "grade.ground": "C",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  }
 }

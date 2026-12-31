@@ -394,12 +394,22 @@
    "verdict": "mass ok, front not compared",
    "name": "The Old Grolier Club",
    "open": [
-    "Grade B: a protected landmark since 1970, so the front of the 1980s is that of 1974."
+    "Grade B: a protected landmark since 1970, so the front of the 1980s is that of 1974.",
+    "Color in words: tan Roman brick with red sandstone. Low stoop and iron rail in 1890."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/0597.pdf",
     "title": "Old Grolier Club (1970), LP-0597"
-   }
+   },
+   "extraPhotos": [
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2010/09/1890-grolier-club-29-east-32nd-street.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "1890",
+     "shows": "whole front, old photograph and drawing",
+     "rights": "reference only"
+    }
+   ]
   },
   "26": {
    "address": "31 East 32nd Street",

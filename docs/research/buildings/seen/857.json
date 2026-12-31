@@ -129,15 +129,16 @@
    "address": "3-7 East 27th Street",
    "storeys": 12,
    "use": "hotel",
-   "front": "Beaux-Arts: three-storey light rusticated limestone base with arched openings and a cornice band; dark brick shaft with rows of windows and small projecting balconies; light ornamented top floors. Plain tan brick west side wall shows above No. 1.",
+   "front": "Hotel front of four bays: three-storey base of banded pale stone with round-arched openings, metal and glass canopy over the middle door, a balcony over it; shaft of dark RED brick with toothed white stone at both edges and round the single side windows, and two stacks of three-sided metal bay windows up the middle, joined under a dark metal cornice; above it a white floor of terra cotta with a round gable at each end.",
    "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1903-1905, altered 1914",
    "builtSource": "landmark record (LPC)",
-   "name": "The Broztell",
+   "name": "Hotel Broztell in 1905",
    "open": [
     "Number of bays cannot be counted for certain at this angle.",
-    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven.",
+    "Bays painted blue-green in the recent picture; 1974 not known."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -145,7 +146,16 @@
     "date": "1903-05",
     "storeys": "12 and penthouse",
     "materials": "Steel and cast-iron frame with limestone, brick and terra-cotta facing"
-   }
+   },
+   "extraPhotos": [
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2018/03/the-1905-hotel-broztell-3-7-east-27th.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "about 2017",
+     "shows": "whole front in color",
+     "rights": "reference only"
+    }
+   ]
   },
   "17": {
    "address": "62 Madison Avenue, NW corner of E 27th St",
@@ -154,10 +164,20 @@
    "front": "Narrow light front on Madison with two columns of windows with projecting hoods and balconies; long E 27th St side with many windows between vertical piers; light base with band cornices; top floors broken into gables or dormers. Red awnings and shop signs at street level.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
-   "name": "The Madison Hotel",
+   "name": "Hotel Brayton in 1902, Madison Hotel in 1974 (assumed from words on later decades)",
    "sides": "E 27th St side is the long one, same design, in shade.",
    "open": [
-    "1980s signs and red awnings at the base, lettering not readable."
+    "1980s signs and red awnings at the base, lettering not readable.",
+    "Pale gray-cream painted walls with dark window hoods and a dark metal mansard of two floors in the recent picture. The smooth metal panels of today's street floors are of 2009; in 1974 the banded limestone base."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2018/03/the-1902-hotel-brayton-62-madison-avenue.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "1903 and about 2017",
+     "shows": "both fronts in color",
+     "rights": "reference only"
+    }
    ]
   },
   "18": {
@@ -257,15 +277,16 @@
    "address": "4-8 East 28th Street",
    "storeys": 12,
    "use": "hotel",
-   "front": "Beaux-Arts: white rusticated limestone base of about three storeys, arched openings and doorway on the ground floor, rectangular windows above, two cornice bands; dark brick shaft with many windows and columns of projecting bays up to a heavy cornice.",
+   "front": "Wide twelve-storey hotel front of TAN to orange-buff brick, not dark: two-storey limestone base with flat grooved pilasters round the door and square windows, a ledge, a stone floor; shaft with single windows and three stacks of round-cornered GREEN COPPER bay windows about six floors high, tiny windows between them; stone ledge, two plain top floors under a deep green metal cornice.",
    "confidence": "B",
    "verdict": "mass ok, front not compared",
    "built": "1904",
    "builtSource": "landmark record (LPC)",
-   "name": "The Latham",
+   "name": "Hotel Latham",
    "open": [
     "A bus hides part of the ground floor.",
-    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven."
+    "Grade B: LP-2097 (2001) compared photographs of about 1938 and about 1981 with the house and lists no change of the front above the shop that touches 1974. No picture of 1974 itself; paint, window frames and shop front not proven.",
+    "The 1980s photograph shows the brick dark: shade and soot. Tan under soot is right for 1974; the copper was green long before (assumed)."
    ],
    "report": {
     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2097.pdf",
@@ -273,7 +294,16 @@
     "date": "1904",
     "storeys": "12",
     "materials": "Steel frame with limestone, brick, galvanized iron, and terra-cotta facing"
-   }
+   },
+   "extraPhotos": [
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2014/08/the-1904-hotel-latham-no-4-east-28th.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "about 2014",
+     "shows": "whole front in color",
+     "rights": "reference only"
+    }
+   ]
   },
   "76": {
    "address": "243-249 Fifth Avenue, SE corner of E 28th St",

@@ -204,14 +204,24 @@
   },
   "52": {
    "address": "34 East 23rd Street",
-   "storeys": "4 or 5 seen; records 6",
+   "storeys": "5 (records 6)",
    "use": "shop, floors above",
-   "front": "Ornate narrow front of tan stone or terra cotta: banded side piers, two floors of projecting three-sided bay windows under one tall arch, a heavy carved frieze and cornice.",
+   "front": "Narrow cream limestone front: edges of banded blocks, between them one great opening three floors high under a wide arch, filled with a shallow stone bay of three windows a floor, a small gable over the middle one; carved frieze, a balcony with an iron rail on big brackets, a low band of windows over it. Shop below.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "open": [
     "The records give 6 storeys (24.9 m); only 4 or 5 levels can be counted: sign boards and the arch may hide floors.",
-    "1980s sign: a script-lettered shop sign ending in \"alia\"."
+    "1980s sign: a script-lettered shop sign ending in \"alia\".",
+    "The top cornice is gone in the recent picture; the 1980s photograph still seems to show one."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2013/11/trusses-and-sailors-no-34-east-23rd.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "about 2013",
+     "shows": "whole front in color",
+     "rights": "reference only"
+    }
    ]
   },
   "53": {

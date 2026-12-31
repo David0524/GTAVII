@@ -67,11 +67,21 @@
    "address": "11 East 30th Street",
    "storeys": 6,
    "use": "shop or restaurant, floors above",
-   "front": "Narrow dark front, 3 bays of double-hung windows with heavy lintels on four upper floors, dark flat cornice; a light cream second storey with a wide show window above the ground floor.",
+   "front": "Narrow old town house with a front of 1897: four upper floors of gray to gray-brown brick, three windows a floor, with rich terra cotta: bows and fruit over the windows of the third to fifth floors, flat pilasters between those of the sixth, a strong ledge below it, black metal cornice. Pale two-storey shop base with one wide window on the second floor.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "open": [
-    "1980s sign: restaurant."
+    "1980s sign: restaurant.",
+    "The two-storey base of today was remade in 2015. Eight flats above since 1928."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2018/07/william-j-fryers-11-east-30th-street.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "about 2017",
+     "shows": "whole front in color",
+     "rights": "reference only"
+    }
    ]
   },
   "12#1": {

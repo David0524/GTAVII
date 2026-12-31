@@ -1,11 +1,18 @@
 {
  "10": {
-  "wall": "masonry",
-  "color": "dark gray",
-  "shade": "dark",
-  "grade.color": "D",
-  "grade.wall": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "wall": "brick",
+  "color": "mid gray",
+  "shade": "middle",
+  "grade.color": "C",
+  "grade.wall": "B",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead",
+  "bays": 3,
+  "window": "single",
+  "second": "show window",
+  "crown": "bracketed cornice",
+  "grade.shape": "B",
+  "grade.window": "C",
+  "grade.crown": "C"
  },
  "24": {
   "window": "triple",

@@ -8040,33 +8040,35 @@
 "ave": 0,
 "no": 3,
 "storeys": 12,
-"wall": "pale",
+"wall": "red",
 "conf": "B",
-"crown": "plain",
+"bays": 4,
+"crown": "parapet",
+"trim": "dark",
 "wide": true,
+"window": "single",
 "windowSome": [
+"bay window",
 "arched"
 ],
+"ground": "lobby",
 "height": 45.4,
-"shade": "light",
-"sideWall": "bare brick",
+"color": "red",
+"shade": "dark",
+"shaped": true,
 "material": "brick",
 "grades": {
-"shape": null,
-"window": null,
+"shape": "C",
+"window": "C",
 "wall": "B",
-"color": null,
-"crown": "B",
-"ground": null
+"color": "C",
+"crown": "C",
+"ground": "B"
 },
 "record": "857/7",
-"words": "Beaux-Arts: three-storey light rusticated limestone base with arched openings and a cornice band; dark brick shaft with rows of windows and small projecting balconies; light ornamented top floors. Plain tan brick west side wall shows above No. 1.",
+"words": "Hotel front five windows wide: three-storey base of banded pale stone with round-arched openings, metal and glass canopy over the middle door, a balcony over it; shaft of dark RED brick with toothed white stone at both edges and round the single side windows, and two stacks of three-sided metal bay windows up the middle, joined under a dark metal cornice; above it a white floor of terra cotta with a round gable at each end.",
 "blank": [
-"bays",
-"trim",
-"heads",
-"window",
-"ground"
+"heads"
 ]
 },
 {
@@ -8112,33 +8114,32 @@
 "ave": 0,
 "no": 4,
 "storeys": 12,
-"wall": "white",
+"wall": "tan",
 "conf": "B",
 "crown": "bracket",
+"trim": "green",
 "wide": true,
 "window": "single",
 "windowSome": [
-"arched",
 "bay window"
 ],
 "ground": "lobby",
 "height": 46.5,
-"color": "white",
-"shade": "light",
+"color": "tan",
+"shade": "middle",
 "material": "brick",
 "grades": {
 "shape": null,
-"window": "C",
+"window": "B",
 "wall": "B",
-"color": "B",
+"color": "C",
 "crown": "B",
-"ground": "C"
+"ground": "B"
 },
 "record": "857/75",
-"words": "Beaux-Arts: white rusticated limestone base of about three storeys, arched openings and doorway on the ground floor, rectangular windows above, two cornice bands; dark brick shaft with many windows and columns of projecting bays up to a heavy cornice.",
+"words": "Wide twelve-storey hotel front of TAN to orange-buff brick, not dark: two-storey limestone base with flat grooved pilasters round the door and square windows, a ledge, a stone floor; shaft with single windows and three stacks of round-cornered GREEN COPPER bay windows about six floors high, tiny windows between them; stone ledge, two plain top floors under a deep green metal cornice.",
 "blank": [
 "bays",
-"trim",
 "heads"
 ]
 },
@@ -9258,12 +9259,11 @@
 "ave": 0,
 "no": 11,
 "storeys": 6,
-"wall": "dark",
+"wall": "gray",
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
-"trim": "dark",
-"heads": "lintel",
+"trim": "black",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -9273,19 +9273,22 @@
 "second": "show window",
 "ground": "shops",
 "height": 20.4,
-"color": "dark gray",
-"shade": "dark",
-"material": "masonry",
+"color": "mid gray",
+"shade": "middle",
+"material": "brick",
 "grades": {
-"shape": "C",
+"shape": "B",
 "window": "C",
-"wall": "C",
-"color": "D",
+"wall": "B",
+"color": "C",
 "crown": "C",
 "ground": "C"
 },
 "record": "860/10",
-"words": "Narrow dark front, 3 bays of double-hung windows with heavy lintels on four upper floors, dark flat cornice; a light cream second storey with a wide show window above the ground floor."
+"words": "Narrow old town house with a front of 1897: four upper floors of gray to gray-brown brick, three windows a floor, with rich terra cotta: bows and fruit over the windows of the third to fifth floors, flat pilasters between those of the sixth, a strong ledge below it, black metal cornice. Pale two-storey shop base with one wide window on the second floor.",
+"blank": [
+"heads"
+]
 },
 {
 "id": 2203,

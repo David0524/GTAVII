@@ -629,11 +629,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2010/09/1890-grolier-club-29-east-32nd-street.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "1890",
+    "shows": "whole front, old photograph and drawing",
+    "rights": "reference only"
    }
   ],
   "confidence": "B",
   "openQuestions": [
-   "Grade B: a protected landmark since 1970, so the front of the 1980s is that of 1974."
+   "Grade B: a protected landmark since 1970, so the front of the 1980s is that of 1974.",
+   "Color in words: tan Roman brick with red sandstone. Low stoop and iron rail in 1890."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

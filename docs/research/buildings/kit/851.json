@@ -609,20 +609,19 @@
   "address": "34 East 23rd Street",
   "covers": null,
   "kind": "house",
-  "storeys": 4,
+  "storeys": 5,
   "height": 24.9,
-  "bays": 3,
-  "window": null,
+  "bays": 1,
+  "window": "triple",
   "windowSome": [
-   "arched",
    "bay window"
   ],
   "second": null,
   "wall": "limestone",
   "painted": null,
-  "color": "tan",
-  "shade": "middle",
-  "crown": "bracketed cornice",
+  "color": "cream",
+  "shade": "light",
+  "crown": "shaped parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -633,7 +632,7 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "Ornate narrow front of tan stone or terra cotta: banded side piers, two floors of projecting three-sided bay windows under one tall arch, a heavy carved frieze and cornice.",
+  "front": "Narrow cream limestone front: edges of banded blocks, between them one great opening three floors high under a wide arch, filled with a shallow stone bay of three windows a floor, a small gable over the middle one; carved frieze, a balcony with an iron rail on big brackets, a low band of windows over it. Shop below.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -642,14 +641,15 @@
   "grade": "C",
   "grades": {
    "shape": "C",
-   "window": null,
+   "window": "C",
    "wall": "C",
    "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "53": {
   "ids": [

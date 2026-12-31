@@ -163,13 +163,13 @@
    "wide"
   ],
   "second": "show window",
-  "wall": "masonry",
+  "wall": "brick",
   "painted": null,
-  "color": "dark gray",
-  "shade": "dark",
+  "color": "mid gray",
+  "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": "dark",
-  "heads": "lintel",
+  "crownColor": "black",
+  "heads": null,
   "fireEscape": null,
   "stoop": null,
   "airConditioners": null,
@@ -178,7 +178,7 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "Narrow dark front, 3 bays of double-hung windows with heavy lintels on four upper floors, dark flat cornice; a light cream second storey with a wide show window above the ground floor.",
+  "front": "Narrow old town house with a front of 1897: four upper floors of gray to gray-brown brick, three windows a floor, with rich terra cotta: bows and fruit over the windows of the third to fifth floors, flat pilasters between those of the sixth, a strong ledge below it, black metal cornice. Pale two-storey shop base with one wide window on the second floor.",
   "newestPicture": 1987,
   "pictures": [
    1982,
@@ -186,16 +186,16 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": "C",
+   "shape": "B",
    "window": "C",
-   "wall": "C",
-   "color": "D",
+   "wall": "B",
+   "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
   "verdict": "mass ok, front not compared",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "12#1": {
   "ids": [

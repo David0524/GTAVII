@@ -9,7 +9,36 @@
   "window": "single",
   "ground": "lobby",
   "grade.window": "C",
-  "grade.ground": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "grade.ground": "B",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead",
+  "windowSome": [
+   "bay window"
+  ],
+  "wall": "brick",
+  "color": "tan",
+  "shade": "middle",
+  "crown": "bracketed cornice",
+  "grade.wall": "B",
+  "grade.color": "C",
+  "grade.crown": "C"
+ },
+ "7": {
+  "window": "single",
+  "windowSome": [
+   "bay window",
+   "arched"
+  ],
+  "wall": "brick",
+  "color": "red",
+  "shade": "dark",
+  "ground": "lobby",
+  "crown": "shaped parapet",
+  "bays": 4,
+  "grade.shape": "C",
+  "grade.window": "C",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.ground": "B",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  }
 }
