@@ -21,5 +21,20 @@
   "grade.window": "C",
   "grade.wall": "C",
   "readFrom": "tax photograph, about 1982-87"
+ },
+ "23": {
+  "window": "single",
+  "windowSome": [
+   "bay window"
+  ],
+  "wall": "brick",
+  "color": "brown",
+  "shade": "dark",
+  "crown": "shaped parapet",
+  "grade.window": "B",
+  "grade.wall": "B",
+  "grade.color": "C",
+  "grade.crown": "B",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  }
 }

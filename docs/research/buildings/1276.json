@@ -142,15 +142,15 @@
   ],
   "address": "299 Madison Avenue, NE corner of E 41st St",
   "name": null,
-  "built": 1913,
-  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "built": "1912-1913",
+  "builtSource": "Daytonian in Manhattan",
   "demolished": null,
   "heightM": 56.7,
-  "storeys": "14 (records); about that in the photograph, floors blur",
+  "storeys": "12 and a brick roof house (14 in the records)",
   "footprint": "as in the game",
   "use": "offices, shop below",
-  "front": "Narrow, deep tower: the Madison Avenue end is a light grid of thin piers and wide glass, the long side on E 41st St is dark brown brick with regular small windows; ornamented top, and a carved light stone band low on the side street.",
-  "sides": "Long E 41st St side: dark brown brick, punched windows.",
+  "front": "Dark brown brick corner house. The narrow Madison Avenue end is filled from the second to the tenth floor by one three-sided bay of GREEN copper with four lights a floor and Gothic panels; beside it the brick corner pier carries a stripe of pale diamond pattern from bottom to top. The long E 41st Street side: plain windows, single and in pairs, between flat piers with the same diamond stripes; above the shop floor a band of cream-yellow terra cotta with carved heads at the corner; the two top floors with yellow terra cotta frames, arched tops and a ledge below; a red-brown brick roof house with blind arches.",
+  "sides": "E 41st St as described; a pointed-arch terra cotta entrance there.",
   "shops1974": [],
   "changes": null,
   "photos": [
@@ -161,10 +161,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2012/12/the-1913-no-299-madison-avenue-library.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "1913 and 2012",
+    "shows": "both fronts in color, top close, entrance",
+    "rights": "reference only"
    }
   ],
-  "confidence": "C",
-  "openQuestions": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Street floor rebuilt as a hotel and restaurant since 2000. Grade B: same front in 1913 and 2012; the bay was the same in the 1980s photograph, where it read as a pale grid."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

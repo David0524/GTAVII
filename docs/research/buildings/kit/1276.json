@@ -158,17 +158,19 @@
   "address": "299 Madison Avenue, NE corner of E 41st St",
   "covers": null,
   "kind": "house",
-  "storeys": 14,
+  "storeys": 12,
   "height": 56.7,
-  "bays": null,
-  "window": null,
-  "windowSome": null,
+  "bays": 3,
+  "window": "single",
+  "windowSome": [
+   "bay window"
+  ],
   "second": null,
   "wall": "brick",
   "painted": null,
   "color": "brown",
   "shade": "dark",
-  "crown": null,
+  "crown": "shaped parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -179,23 +181,25 @@
   "stepsBack": null,
   "ground": "shops",
   "sideWall": null,
-  "front": "Narrow, deep tower: the Madison Avenue end is a light grid of thin piers and wide glass, the long side on E 41st St is dark brown brick with regular small windows; ornamented top, and a carved light stone band low on the side street.",
+  "front": "Dark brown brick corner house. The narrow Madison Avenue end is filled from the second to the tenth floor by one three-sided bay of GREEN copper with four lights a floor and Gothic panels; beside it the brick corner pier carries a stripe of pale diamond pattern from bottom to top. The long E 41st Street side: plain windows, single and in pairs, between flat piers with the same diamond stripes; above the shop floor a band of cream-yellow terra cotta with carved heads at the corner; the two top floors with yellow terra cotta frames, arched tops and a ledge below; a red-brown brick roof house with blind arches.",
   "newestPicture": 1987,
   "pictures": [
+   1913,
    1982,
    1987
   ],
-  "grade": "C",
+  "grade": "B",
   "grades": {
-   "shape": null,
-   "window": null,
-   "wall": "C",
-   "color": "C",
-   "crown": null,
-   "ground": "C"
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": "B"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  },
  "24": {
   "ids": [

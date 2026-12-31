@@ -222,13 +222,26 @@
    "address": "10-14 East 40th Street",
    "storeys": "48 by the records; tower not in the photograph",
    "use": "offices, shops",
-   "front": "Lower floors only: tan brick with grouped double-hung windows above a three-storey stone base of tall piers, dark metal and glass between them and a moulded cornice.",
-   "confidence": "C",
+   "front": "Slender Renaissance tower of tan to sandy brick with stone trim, 48 floors. Three-storey stone base of tall piers with dark metal and glass; a wide lower block of grouped sash windows with two or three shallow steps back and thin stone ledges; then a square shaft: plain edges of single windows and in the middle of each side three dark upright strips of windows and panels running about twenty floors. Near the top a floor of carved shields with animal figures at the corners, three giant round-arched windows four floors high on the street side (one on the narrow sides), a heavy cornice, corner finials, a smaller set-back storey with a row of small arched windows, and a steep hipped metal roof with small round dormers, flat ridge and two spikes.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
-    "The upper tower of this record is not visible.",
-    "Tax record says altered 2008."
-   ]
+    "Tax record says altered 2008.",
+    "Roof pale green-blue copper in the picture from above (about 2024); it was dark when new. 1974 between the two: green is likely, an ASSUMPTION.",
+    "Grade B: same tower in 1929 and today; no picture of 1974."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2025/07/ludlow-peabodys-1929-10-east-40th-street.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "1929 and about 2024",
+     "shows": "whole tower, top close; color from the street side and from above",
+     "rights": "reference only"
+    }
+   ],
+   "name": "10 East 40th Street",
+   "built": "1928-1929",
+   "builtSource": "Daytonian in Manhattan (Ludlow & Peabody)"
   },
   "74": {
    "address": "453-457 Fifth Avenue, SE corner of E 40th St",
