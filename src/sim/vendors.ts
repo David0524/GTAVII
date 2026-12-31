@@ -41,6 +41,10 @@ const PINS: { x: number; z: number; r: number; spot: SpotKind; kind: VendorKind;
   { x: -36, z: -1433.9, r: 5, spot: SpotKind.Storefront, kind: 'hot_dog', hours: ['10:30', '21:00'] }, // the Library, beside its steps (the way up stays free)
   { x: -35.7, z: -1507.1, r: 5, spot: SpotKind.Storefront, kind: 'pretzel_knish', hours: ['10:30', '20:00'] },
   { x: -9.9, z: -1426.9, r: 5, spot: SpotKind.Storefront, kind: 'coffee_cart', hours: ['06:00', '11:00'] },
+  // the missions' carts (food, mission play): Fifth Avenue and W 36th at noon (M5: Teddy waits, Lisle's door in view), W 28th before dawn (M10)
+  { x: -7.6, z: -1034.8, r: 3, spot: SpotKind.Storefront, kind: 'pretzel_knish', hours: ['10:30', '20:00'] },
+  { x: -33.7, z: -1055.8, r: 3, spot: SpotKind.Storefront, kind: 'coffee_cart', hours: ['06:00', '14:30'] },
+  { x: -456.7, z: -438.2, r: 3, spot: SpotKind.Stoop, kind: 'coffee_cart', hours: ['04:00', '10:00'] },
 ];
 export type VendorKind = 'coffee_van' | 'hot_dog' | 'pretzel_knish' | 'italian_ice' | 'nut_roaster' | 'coffee_cart' | 'fruit_stand' | 'flower_stand' | 'newsstand' | 'shoeshine' | 'peddler' | 'monte';
 
