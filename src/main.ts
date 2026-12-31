@@ -51,7 +51,7 @@ import { ladderAt, ladderRuns, type LadderRun } from './engine/ladders';
 import { Elevators, elevatorBanks, wayByElevator, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
-import { createEdgeLook } from './engine/edgeLook';
+import { createEdgeLook, createTopView } from './engine/edgeLook';
 import { SharedButton, carFirst } from './input/sharedButton';
 import { createFightCam } from './engine/fightCam';
 import { hurtBy } from './ui/hurtWords';
@@ -2284,7 +2284,9 @@ async function main() {
   /** a talk on foot is cut like a film's: over the shoulder of who listens to the face of who speaks (engine/talkShot) */
   /** (ms) voices run by the real clock, and so do the cuts to them: on a slow machine the short last line was over before the picture had changed */
   let cutAt = performance.now();
-  const edgeLook = createEdgeLook();
+  const edgeLook = createEdgeLook(), topView = createTopView();
+  /** the people of the sweep (M8), from above; null: nobody */
+  const sweptAt = () => { let n = 0, x = 0, z = 0; for (const q of (sim as unknown as { agentStates?: readonly { id: string; x: number; z: number }[] } | null)?.agentStates ?? []) if (/^sweep/.test(q.id)) { n++; x += q.x; z += q.z; } return n ? { x: x / n, y: heightAt(x / n, z / n) + 1, z: z / n } : null; };
   const fightCam = createFightCam();
   const cuts = createTalkCuts(), unseen = new Set<unknown>(); let unseenT = 0, /** s with his face to a wall; below 0: he has just turned */ walled = 0, /** s without a picture of him with the one he talks to */ lone = 0;
   const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body, chair.at?.yaw) : who === '@ahead' ? { x: player.pos.x - Math.sin(player.heading) * 1.4, y: player.pos.y, z: player.pos.z - Math.cos(player.heading) * 1.4, head: 1.5 } : who === '@phone' ? (() => { const q = call.at ?? atDesk(); return q && { x: q.x, y: player.pos.y, z: q.z, head: 1.5, phone: true }; })() : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
@@ -2436,6 +2438,7 @@ async function main() {
   const frameSpeaker = (dt: number) => {
     regard();
     onCall(dt); sitLead(); frameFromCar(); cutTalk(dt); eatTick(dt); if (player.onLadder) { orbit.shot = climbShot(); return; }
+    { const A = missions?.active, top = A?.roofs && (A.hops ?? 0) === 2 ? `${A.def.id}#${A.idx}` : null, v = mode === 'onfoot' && uiRef.ui?.state === 'play' ? topView.update(dt, orbit.sinceLooked, top, top ? sweptAt() : null, player.renderPos(physics.alpha)) : null; if (v) { const h = { x: player.pos.x, y: player.pos.y + 1.6, z: player.pos.z }, dx = v.eye.x - h.x, dy = v.eye.y - h.y, dz = v.eye.z - h.z, L = Math.hypot(dx, dy, dz); if (physics.ray(h.x, h.y, h.z, dx / L, dy / L, dz / L, L + 0.2, player.collider) === null) { orbit.shot = v; return; } } }
     const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk() ?? toPhotograph(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
     const at = seen ?? whereIs(who!); if (!at) return;
     const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < (at === call.at ? 0.2 : 0.5) || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
