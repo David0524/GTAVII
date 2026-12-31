@@ -1,0 +1,360 @@
+{
+  "_note": "Scenes as the mission chats settled them in play (gameplay 6a6e47bef and mission play 7b11f7e71, 31 Dec): scene_staging.py puts these rows in place of what its own table gives, so a rebuild can't turn them back. To change one, change it here.",
+  "scenes": [
+    {
+      "mission": "mission.brownout",
+      "number": 15,
+      "objective": "o6",
+      "script": "dlg.m15_ice_house",
+      "lead": "char.nick_varelas",
+      "place": "W 37th St & 9th Ave",
+      "mode": "live",
+      "people": [
+        {
+          "who": "npc.ice_house_worker",
+          "spot": "beside his ice truck at the curb",
+          "pose": "stand",
+          "faces": "player",
+          "carries": [
+            "ledger_closed"
+          ]
+        }
+      ],
+      "car": {
+        "role": "vehicle_role.ice_truck"
+      },
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.margin_call",
+      "number": 16,
+      "objective": "o6",
+      "script": "dlg.m16_baeks",
+      "lead": "char.nick_varelas",
+      "place": "loc.baek_wholesale",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.jung_ho_baek",
+          "spot": "in his shop doorway",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.mi_sook_baek",
+          "carries": [
+            "bank_envelope"
+          ],
+          "spot": "beside him with an envelope",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.cold_storage",
+      "number": 18,
+      "objective": "o1",
+      "script": "dlg.m18_plan",
+      "lead": "char.nick_varelas",
+      "place": "interior.varelas_office",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.eleni_varelas",
+          "slot": "eleni_desk",
+          "pose": "sit",
+          "faces": "player"
+        },
+        {
+          "who": "char.yiannis_doukas",
+          "slot": "beside_eleni",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.cold_storage",
+      "number": 18,
+      "objective": "o7b",
+      "script": "dlg.m18_delphine",
+      "lead": "char.delphine_moore",
+      "place": "loc.varelas_loft",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.nick_varelas",
+          "spot": "by the green sedan with an envelope",
+          "pose": "stand",
+          "faces": "char.dennis_wurtz",
+          "carries": [
+            "bank_envelope"
+          ]
+        },
+        {
+          "who": "char.dennis_wurtz",
+          "spot": "at the curb by his green sedan",
+          "pose": "stand",
+          "faces": "char.nick_varelas"
+        }
+      ],
+      "placeNotEntered": true,
+      "watch": 10,
+      "car": {
+        "vclass": "sedan",
+        "model": "bancroft",
+        "paint": "#2f4a35"
+      }
+    },
+    {
+      "mission": "mission.cold_storage",
+      "number": 18,
+      "objective": "o10b",
+      "script": "dlg.m18_negatives",
+      "lead": "char.nick_varelas",
+      "place": "loc.varelas_loft",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.delphine_moore",
+          "spot": "on the sidewalk outside the dock door with her bag",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.rewiring",
+      "number": 19,
+      "objective": "o3",
+      "script": "dlg.m19_gus",
+      "lead": "char.teddy_arce",
+      "place": "interior.corwin_basement",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.gus_wilkie",
+          "slot": "gus",
+          "pose": "sit",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.partners_meeting",
+      "number": 20,
+      "objective": "o5a",
+      "script": "dlg.m20_waiter",
+      "lead": "char.nick_varelas",
+      "place": "interior.iron_gate",
+      "mode": "live",
+      "people": [
+        {
+          "who": "npc.chop_house_waiter",
+          "spot": "standing beside the booth",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.the_address",
+      "number": 22,
+      "objective": "o6",
+      "script": "dlg.m22_crowd",
+      "lead": "char.delphine_moore",
+      "place": "W 42nd St & 7th Ave",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.rita_haines",
+          "spot": "beside the player",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.tina_mercado",
+          "spot": "at a payphone 10 m off",
+          "aside": true,
+          "pose": "stand",
+          "faces": "the phone"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.shoebox",
+      "number": 23,
+      "objective": "o4",
+      "script": "dlg.m23_token_booth",
+      "lead": "char.delphine_moore",
+      "place": "interior.herald_sq_station",
+      "mode": "live",
+      "people": [
+        {
+          "who": "npc.token_clerk",
+          "slot": "token_clerk",
+          "pose": "sit",
+          "faces": "player"
+        },
+        {
+          "who": "char.jimmy_brannock",
+          "slot": "street_stair_landing",
+          "pose": "stand",
+          "faces": "player",
+          "aside": true
+        }
+      ]
+    },
+    {
+      "mission": "mission.fire_watch",
+      "number": 26,
+      "objective": "o7",
+      "script": "dlg.m26_false_alarm",
+      "lead": "char.teddy_arce",
+      "place": "loc.corwin_hotel",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.odessa_pruitt",
+          "spot": "under the street lamp by the hotel, in a robe",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.gus_wilkie",
+          "spot": "on the sidewalk",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "npc.firefighter",
+          "spot": "at the hotel door",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.bernard_ostrow",
+          "spot": "on the sidewalk barefoot with a typewriter",
+          "pose": "fold_arms",
+          "faces": "player",
+          "carries": [
+            "typewriter"
+          ]
+        },
+        {
+          "who": "char.walter_hollis",
+          "spot": "on the sidewalk in his undershirt",
+          "pose": "stand",
+          "faces": "player",
+          "carries": [
+            "table_radio",
+            "hot_plate"
+          ]
+        },
+        {
+          "who": "npc.sro_resident",
+          "spot": "on the sidewalk",
+          "pose": "stand",
+          "faces": "player",
+          "carries": [
+            "birdcage",
+            "suit_hanger"
+          ]
+        }
+      ],
+      "placeNotEntered": true,
+      "offstage": [
+        "char.delphine_moore"
+      ],
+      "car": {
+        "vclass": "fire_engine",
+        "model": "pumper",
+        "lights": [
+          "beacon",
+          "head"
+        ]
+      }
+    },
+    {
+      "mission": "mission.exposure",
+      "number": 27,
+      "objective": "o7",
+      "script": "dlg.m27_locker",
+      "lead": "char.delphine_moore",
+      "place": "interior.penn_station_concourse",
+      "mode": "voice",
+      "people": [],
+      "offstage": [
+        "char.claudette_bijou"
+      ]
+    },
+    {
+      "mission": "mission.the_march",
+      "number": 28,
+      "objective": "o5b",
+      "script": "dlg.m28_sign",
+      "lead": "char.nick_varelas",
+      "place": "Broadway & W 32nd St",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.the_ledger",
+      "number": 29,
+      "objective": "o4",
+      "script": "dlg.m29_handover",
+      "lead": "char.teddy_arce",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.ruth_calloway",
+          "spot": "beside her parked sedan",
+          "pose": "stand",
+          "faces": "player",
+          "if": "flag.ledger_to_prosecutor"
+        },
+        {
+          "who": "char.nora_finch",
+          "spot": "at a Shamrock Rail table",
+          "pose": "sit",
+          "faces": "player",
+          "if": "flag.ledger_to_press"
+        },
+        {
+          "who": "char.odessa_pruitt",
+          "spot": "beside nora_finch",
+          "pose": "sit",
+          "faces": "player",
+          "if": "flag.ledger_to_press"
+        },
+        {
+          "who": "char.howard_lisle",
+          "slot": "nick_varelas",
+          "pose": "sit",
+          "faces": "player",
+          "if": "flag.ledger_kept"
+        },
+        {
+          "who": "char.gus_wilkie",
+          "spot": "beside the Corwin boiler",
+          "pose": "stand",
+          "faces": "player",
+          "if": "flag.ledger_burned"
+        }
+      ],
+      "placeNotEntered": true,
+      "car": {
+        "if": "flag.ledger_to_prosecutor",
+        "vclass": "sedan",
+        "model": "bancroft",
+        "paint": "#b59a72"
+      }
+    }
+  ]
+}

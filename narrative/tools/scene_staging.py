@@ -179,7 +179,12 @@ NOTE = "Who must be placed for each main-mission dialogue, and for side pieces i
 # watched, not spoken to (missions 2, 24 Dec): the lead stops this many meters off; a car stands at the curb until the job ends
 # lead_slot: the seat the player's own character takes for the talk (missions 3, 24 Dec); within 4 m of where they stand
 EXTRA = {(7, "o3"): {"lead_slot": "carmen_visitor"}, (31, "o5"): {"lead_slot": "kye_guest"}, (30, "o6"): {"lead_slot": "resident_lobby"}, (31, "o1"): {"lead_slot": "public_guest_lobby"},
+<<<<<<< HEAD
          (9, "o7"): {"watch": 16}, (26, "o7"): {"car": {"vclass": "fire_engine", "model": "pumper", "lights": ["beacon", "head"]}},
+=======
+         (9, "o7"): {"watch": 16},
+         (12, "o6"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#b59a72"}},   # Calloway's tan sedan, as in M29
+>>>>>>> origin/claude/sharp-maxwell-jnb6hr
          (18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
          (6, "o5"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#1c222c"}}}   # Brannock's unmarked car: dark blue, nearly black
 
@@ -277,6 +282,13 @@ def build():
         if off:
             row["offstage"] = sorted(off)
         out.append(row)
+    at = {(r["mission"], r["objective"]): i for i, r in enumerate(out)}
+    for r in json.loads((ROOT / "narrative" / "staging_settled.json").read_text())["scenes"]:   # settled in play: these win
+        i = at.get((r["mission"], r["objective"]))
+        if i is None or out[i]["script"] != r["script"]:
+            errs.append(f"staging_settled.json: {r['mission']} {r['objective']} is no longer that scene")
+        else:
+            out[i] = r
     for f in sorted((C / "missions").glob("*.json")):
         errs += shut(json.loads(f.read_text()), out)
     return errs, out
@@ -305,7 +317,7 @@ def shut(m, rows):
     mins = lambda t: int(t[:2]) * 60 + int(t[3:])
     hours = {i["id"]: i.get("hours") for i in json.loads((C / "interiors.json").read_text())["interiors"]}
     w = (m.get("requires") or {}).get("timeWindow")
-    used = {o.get("marker") or o.get("to") or o.get("at") for o in m["objectives"]} | {r["place"] for r in rows if r["mission"] == m["id"]}
+    used = {o.get("marker") or o.get("to") or o.get("at") for o in m["objectives"]} | {r.get("place") for r in rows if r["mission"] == m["id"]}
     out = []
     for r in sorted(x for x in used if x and hours.get(x) and w):
         a, b = map(mins, hours[r])
@@ -327,7 +339,7 @@ def md(rows):
         ppl = "; ".join(f"{e['who'].split('.', 1)[1]}: {'slot `' + e['slot'] + '`' if 'slot' in e else e['spot']}, {e['pose']}"
                         + (f", faces {e['faces']}" if e["faces"] != "player" else "") + (f" (only if {e['if']})" if "if" in e else "") for e in r["people"]) or "nobody"
         notes = "; ".join(x for x in (r.get("cutscene"), "voice only: " + ", ".join(c.split(".", 1)[1] for c in r["offstage"]) if r.get("offstage") else None) if x)
-        t.append(f"| {'M' + str(r['number']) if 'number' in r else r['mission'][8:]} {r['objective']} | {r['place']}{' †' if r.get('placeNotEntered') and r['place'].startswith('interior.') else ''} | {ppl} | {notes} |")
+        t.append(f"| {'M' + str(r['number']) if 'number' in r else r['mission'][8:]} {r['objective']} | {r.get('place', 'by branch')}{' †' if r.get('placeNotEntered') and r.get('place', '').startswith('interior.') else ''} | {ppl} | {notes} |")
     return "\n".join(t) + "\n"
 
 
