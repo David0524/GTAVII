@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { webgl2AfterLoss } from './graphicsLoss';
+import { loopLights } from '../render/lightLoop';
 
 export interface RendererInfo { renderer: THREE.WebGPURenderer; backend: 'webgpu' | 'webgl2' }
 
@@ -33,6 +34,7 @@ export async function createRenderer(container: HTMLElement, pixelRatio: number,
   const requiredLimits = forceWebGL ? {} : await adapterLimits();
   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL, powerPreference: 'high-performance', trackTimestamp, requiredLimits });
   await renderer.init();
+  if (params.get('lights') === 'loop') loopLights(renderer);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2) * pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
