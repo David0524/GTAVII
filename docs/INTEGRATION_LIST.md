@@ -150,7 +150,7 @@ loading's patch is in.
 
 ## Next steps, in order (oversight, 12-31)
 
-(in) KIT, small step 1, the crowd with small step 2. Then: vehicles fc837f1c5 (timing: frame -3.5%, main thread -0.6%) - shared materials for people (characters; hair's two repairs with it) - weather's half-size rain smear 7bf2b9e56 - map (engine's third batch, Herald, Garment, kit e8ff41dcc, interiors 960318eca; tests and WebGPU High pass) - sim 4964e35dc with its lanes.bin - audio 556e77850 with narrative's hours for spoken lines, together - shops 61b92a6b6 or newer - 42nd St - Fifth 6ba45d279 - engine's next map with Greeley Square and Chelsea 7656a861e - Times Square e3df2e73a with streets' ground north of W 46th.
+(in) KIT, small step 1, the crowd with small step 2. Then: vehicles fc837f1c5 (timing, corrected: frame -5.1%, main thread -0.6%) - shared materials for people (characters; hair's two repairs with it) - weather's half-size rain smear 7bf2b9e56 - map (engine's third batch, Herald, Garment, kit e8ff41dcc, interiors 960318eca; tests and WebGPU High pass) - sim 4964e35dc with its lanes.bin - audio 556e77850 with narrative's hours for spoken lines, together - shops 61b92a6b6 or newer - 42nd St - Fifth 6ba45d279 - engine's next map with Greeley Square and Chelsea 7656a861e - Times Square e3df2e73a with streets' ground north of W 46th.
 Small step 3 (322 to 354 MB less) in between. Kit 5ba1d1efe after the map. Then vegetation, weather, the four cutscenes.
 Not to be taken: exteriors 1's new window panes (cfe203936, lost a side-by-side); gameplay 82a797134 and 3c1d288b2, any gameplay or UI state without 7e42f57c6 (F gets nobody out of a car).
 
