@@ -120,6 +120,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     const dark = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1)))).mul(sw);
     const spec = spec0.mul(dark.mul(DARK_SPEC).add(1));
     reflectedLight.directSpecular.addAssign(dotNL.mul(lightColor).mul(spec).mul((this as any).multiScatteringCompensation));
+    // (never through a neck or a chest: it drew red squiggles down every throat with the sun behind)
     // transmission through thin parts (ears, nostrils): light from behind, scaled by thickness colour
     if (m.thicknessColorNode) {
       const sh: N = L.add(normalView.mul(m.thicknessDistortionNode)).normalize();
@@ -127,7 +128,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
       // no thickness map: thin parts are where the surface curves tightly (ear rims, nostrils, lid edges). Uniform over the
       // face, a back light glowed red through the chin and under the lower lip
       const thin: N = mix(float(1), c01.mul(0.85).add(0.15), sw);
-      reflectedLight.directDiffuse.addAssign(vec3(sd.add(m.thicknessAmbientNode).mul(m.thicknessColorNode)).mul(m.thicknessAttenuationNode.mul(lightColor)).mul(thin));
+      reflectedLight.directDiffuse.addAssign(vec3(sd.add(m.thicknessAmbientNode).mul(m.thicknessColorNode)).mul(m.thicknessAttenuationNode.mul(lightColor)).mul(thin).mul(m.facetGuard ? float(1).sub(m.facetGuard) : float(1)));
     }
   }
 }
