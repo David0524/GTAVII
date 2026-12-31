@@ -3136,13 +3136,15 @@ round one and takes to the gutter. Not looked at in a browser yet.
 
 *Beside GTA V / VI / RDR2 (from memory, not measured):* GTA V parks cars all over the map, but fewer than a real New York curb of 1974 would hold; our two in three is nearer the photos. Its parked cars can all be driven; so should these, through the same call (not tried in the browser yet).
 
-**Times Square moves (31 Dec).** Broadway, Seventh and the cross streets from W 42nd to W 47th averaged 3.6 mph at 19:30 (seed 7, six minutes, 180 cars, cars at a red counted); now 5.5 to 5.9 on two seeds, and 5.5 to 6.0 at 14:00. The causes, in the order found:
+**Times Square moves (31 Dec).** Broadway, Seventh and the cross streets from W 42nd to W 47th, six minutes, 180 cars, cars at a red counted, seeds 7 and 1974 at 14:00 and 19:30: 3.0 to 3.6 mph before, 4.2 to 4.9 now, with 103 to 110 cars there (114 to 125 before) and about 30% more getting through the lights. The goal of 5 to 7 is not reached. The causes, in the order found:
 - W 45th has three phases, so each avenue gets a third of the time there; the lights around gave them half, and Broadway's green came 30 s off. The nine lights from W 47th to W 43rd are one set now (`TIMES_SQ_LIGHTS` in tools/pipeline/lanes.ts, flag `Timed`).
 - People had WALK over Seventh's south side at W 45th while Broadway's cars had green through it (`Network.walkToo`).
 - Cars and an ambulance drove onto the 3 m pieces of W 44th and W 46th between the two avenues and stood there, across Broadway, for up to two minutes (`stubShut`).
-- Cars that come into the picture now do so in step with their first light (`onTheWave`), everywhere on the map.
-A siren car set down 85 to 190 m away reached a call in the square in 13 to 30 s (12 of 12 runs, 19:30 and 21:30).
+- Tried and dropped: letting cars into the picture only when they'd meet a green. It looked like 5.5 to 6.3 mph, but had emptied the streets by half.
+A siren car set down 150 to 245 m away reached a call in the square in 21 to 62 s (12 runs, 19:30 and 21:30; 9 within the 40 s asked for). The slow ones come down Seventh or Broadway and stand behind the queue before W 45th and W 44th.
 
 **Nobody is swept from the side (31 Dec).** A car pulling over to the curb or changing lanes slid over a player standing beside it (missions 2, Penn Station's cab line). It holds its line until it is past (`someoneBeside`); `tests/besideCar.test.ts`: a car over the player in 690 samples before, 0 after.
 
-*Beside GTA V / VI / RDR2 (from memory, not measured):* GTA V's traffic also stops at lights, but its lights aren't timed as a set, and its cars turn up in mid-block. Here a group of cars comes down the avenue together and the street is empty behind it, as on a real one-way avenue.
+*Beside GTA V / VI / RDR2 (from memory, not measured):* GTA V's traffic also stops at lights, but its lights aren't timed as a set, and its cars turn up in mid-block. Here the lights from W 47th to W 43rd let a group of cars run down together, as on a real one-way avenue; the cars that appear at the edge still come in at any moment.
+
+**Two carts for the missions (31 Dec).** Pretzels and knishes on Fifth's east side at (-10.7, -1034.8), 20 m from Lisle's door, and coffee across the avenue at (-30.5, -1055.8), both trading 12:00 to 13:00 (M5); coffee on W 28th at (-456.7, -436.2), 23 m from Moretti's, trading from 04:36 at the latest (M10).
