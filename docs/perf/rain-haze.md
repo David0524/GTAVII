@@ -1,5 +1,24 @@
 # Rain and haze: what they cost (12-30)
 
+> **Corrected 12-31.** The timer read the first frame of every block as the main thread alone (about 30 ms instead of 2400 on High; found by timing, fixed in `tools/timing/pair.ts` from 12-31 on).
+> All runs below were worked out again from the raw readings without those frames. The tables further down still show the first figures; these are the right ones. No conclusion changes.
+>
+> | | first | corrected |
+> |---|---|---|
+> | Low: dry against rain | -4.4%, day -7.3, night -2.3 | -3.9% (-5.8 to -2.1), day -7.3, night -2.1 |
+> | Low: without haze, in rain | -0.8%, day -2.0 | -0.6% (-1.8 to +0.7), day -2.0 |
+> | Low: c96fa64fc against 04f0c8734 in rain | +4.5% | +5.2% (+3.7 to +7.8) |
+> | High: the same two builds | +0.4% | +0.4% (-0.6 to +1.8) |
+> | High, dry against rain, (-29,-42) | -6.6%, day -9.1 | -6.6% (-9.9 to -2.9), day -8.0 |
+> | High, dry against rain, (-29,-100) | -5.8%, day -16.4 | -8.1% (-14.5 to -1.6), day -16.8 |
+> | High: plain fog against haze, two cameras | +0.1%, +1.3% | +0.5% (-5.1 to +1.7), +1.2% (-0.2 to +2.4) |
+> | High by day: without wet surfaces | -12.2% | -12.5% (-13.0 to -11.0) |
+> | High by day: without the smear | -10.8% | **-11.1%** (-12.8 to -9.1) |
+> | High by day: without water on walls | +0.8% | +1.0% (+0.1 to +2.2) |
+> | High by day: without falling drops, wet street | -2.5% | -2.5% (-4.0 to -1.0) |
+> | the half-size smear 7bf2b9e56: without it | -3.6% | **-2.7%** (-6.8 to 0.0), day -1.3, night -3.3 |
+> | 7bf2b9e56 against c0366acf5 | -4.0% | -5.1% (-10.2 to -2.3) |
+
 Weather's tip 04f0c8734 (the cheaper haze of e1079456d, plus the fix for fronts drawn over plain houses, which e1079456d lacks), against itself with one
 thing switched off, and against integration c96fa64fc. Cameras (-29,-42, yaw -98) and (-29,-100, yaw 0), Madison Square; 13:00 and 22:30; `tools/timing/pair.ts`,
 interleaved, three rounds; every front complete in every block. Rain pinned: `weather=rain&rain=0.7&wetness=1`. Software rendering: compares builds, says nothing about frame rates.

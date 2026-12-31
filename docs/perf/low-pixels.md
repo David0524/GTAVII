@@ -156,3 +156,6 @@ High, the Corwin's side-street wall filling the picture (limestone and brick, fr
 patch: frame -0.1% (-0.7 to +0.5), main thread -0.7% (-3.6 to +0.8). Where its effect should be largest there is none. On Low it gave 1.8%. Not worth a new texture
 and a changed place for every soot patch on every wall. The close-ups on Low show no loss of sharpness; they were not put before the look critic, as nothing ships.
 The patch stays in `patches/` for the new renderer: the four masks are portable, the noise in the shader is not. 21 hashes a pixel are cheap; don't chase them again.
+
+**12-31:** the frame figures in the last two sections come from `pair.ts` while it still read the first frame of every block as the main thread alone (see rain-haze.md). Their raw readings
+are not kept, so they were not worked out again. The rain runs moved by at most about 2 points for the same reason.
