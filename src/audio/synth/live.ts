@@ -174,7 +174,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
     rpm.value = r; load.value = l; rlp.frequency.setTargetAtTime(250 + speed * 35, ctx.currentTime, 0.1);
     if (grains && (Math.abs(r - lastR) > 2 || Math.abs(l - lastL) > 0.01)) {
       lastR = r; lastL = l; const t = ctx.currentTime, rate = r / 60 * grains.order, ratio = rate / grains.f0;
-      grains.node.parameters.get('rate')!.setTargetAtTime(rate, t, 0.01);
+      grains.node.parameters.get('rate')!.setTargetAtTime(Math.max(1, rate), t, 0.01);
       const w = ratio <= 2.4 ? 1 : Math.max(0.35, 1 - (ratio - 2.4) / 1.6 * 0.65);
       const solo = ENGINE_DEBUG.layer;
       grains.dip.frequency.setTargetAtTime(rate, t, 0.01); grains.dip.gain.setTargetAtTime(-16 * w * w, t, 0.03);
