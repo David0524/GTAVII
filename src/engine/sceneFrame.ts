@@ -95,6 +95,18 @@ export function frameSide(ray: Ray, p: P, at: P, yaw: number, bad: readonly numb
   return best ?? look(ray, p, at, to, s * want(s));
 }
 
+/** A fight: the camera's yaw past the line to `at` from which he is in the picture beside the lead, free of walls, posts and the lead's back. Never farther round
+ *  than keeps him well inside the frame. Null: there is none, and the camera had better stay where it is than go looking for one. */
+export function fightSide(ray: Ray, p: P, at: P, yaw: number, bad: readonly number[] = [], sh = 0): number | null {
+  const dx = at.x - p.x, dz = at.z - p.z, to = Math.atan2(-dx, -dz), L = Math.hypot(dx, dz) || 1, now = Math.atan2(Math.sin(yaw - to), Math.cos(yaw - to)); let best: number | null = null, top = -1;
+  for (const a of [0.3, 0.42, 0.54, 0.66, 0.8]) for (const k of [a, -a]) {
+    if (bad.some((b) => Math.abs(b - k) < 0.2)) continue; const q = look(ray, p, at, to, k), r = Math.max(0.4, Math.min(q.arm, 2.8) - 0.2); if (!q.clear || q.arm < 0.9) continue;
+    const y = to + k, cam = { x: p.x + Math.sin(y) * r + Math.cos(y) * sh, z: p.z + Math.cos(y) * r - Math.sin(y) * sh }; if (hides(cam, p, at) || Math.abs(apartBy(L, k, sh, r)) < 0.12) continue;
+    const score = Math.min(2.4, q.arm) + (q.whole ? 0.6 : 0) - Math.abs(k - now) * 0.5; if (score > top) { top = score; best = k; }
+  }
+  return best;
+}
+
 /** a ray (flat, from x, z along ax, az; `hit`: what the walls gave) against thin upright things: metres to the first, else `hit` */
 export function firstPole(poles: readonly { x: number; z: number; r: number }[], x: number, z: number, ax: number, az: number, hit: number | null, len: number): number | null {
   const L = Math.hypot(ax, az); if (L < 1e-6) return hit; let best = hit;

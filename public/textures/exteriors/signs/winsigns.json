@@ -1,1 +1,1 @@
-{"kind":"color","codec":"uastc","tiers":[512,1024],"bytes":{"512":278015,"1024":980296},"gpuBytes":{"512":349525,"1024":1398101},"src":"public/textures/exteriors/signs/winsigns.png","size":[1024,1024]}
+{"kind":"color","codec":"uastc","tiers":[512,1024,2048],"bytes":{"512":307044,"1024":1121034,"2048":4061767},"gpuBytes":{"512":349525,"1024":1398101,"2048":5592405},"src":"public/textures/exteriors/signs/winsigns.png","size":[2048,2048]}

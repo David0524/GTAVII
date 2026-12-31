@@ -1235,6 +1235,8 @@ export class Simulation {
     if (S.cut) for (const p of S.peds) if (p.alive && !p.castId && !p.goal && !p.cop2 && !p.regular && (!p.vendor || p.state === 'queue' || p.state === 'free') && p.state !== 'dead' && p.state !== 'external' && inCut(S, p.x, p.z, 0.3)) despawnPed(S, p);
     if (S.cut) this.vendors?.clearLine((x, z) => inCut(S, x, z, 0.3));
   }
+  /** The street a whole film needs (shared/filmGround.ts), from before its first picture until it is over (null): no carts, sellers or lines on it. */
+  setFilm(g: import('../shared/filmGround').FilmGround | null) { const S = this.core; if (!S) return; S.film = g; this.vendors?.clearFilm(true); }
   /** Within a shot (dolly, crane): move the cutscene's lens corridor without removing anyone; walkers already inside
    *  walk on out, the others keep turning short of it. No-op when no cutscene is set. */
   setCutsceneLens(lens: { ax: number; az: number; bx: number; bz: number; half: number }[]) {

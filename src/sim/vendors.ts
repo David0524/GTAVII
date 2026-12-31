@@ -21,6 +21,7 @@ import { SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
 import { hiddenSpawn, SPOT_FURNITURE } from './state';
 import { despawnPed, inCut, spawnPedNear } from './peds';
+import { onFilmGround } from '../shared/filmGround';
 
 /** and where none ever sets up: the first ground the player stands on (a cart stood between Teddy and Mayhew in the first picture of the game) */
 export const CLEAR: readonly { x: number; z: number; r: number }[] = [{ x: -2, z: -20, r: 9 }];
@@ -236,8 +237,13 @@ export class Vendors {
     });
   }
 
+  /** spots a film has cleared (S.film: its whole ground, shared/filmGround.ts): back when it is over and nobody looks */
+  private filmed = new Set<number>();
+  /** the film's ground is free of carts, sellers and lines, the story's own too; also of one that is just being pushed across it */
+  clearFilm(now = false) { const S = this.S; if (S.film) this.clearLine((x, z) => onFilmGround(S.film, x, z, 0.6), true); if (now) this.writeViews(); }
+
   private scan() {
-    const S = this.S, f = S.focus, g = S.net.g, R = S.ringP[1]; if (this.stands.length) this.standsStep();
+    const S = this.S, f = S.focus, g = S.net.g, R = S.ringP[1]; this.clearFilm(); if (this.stands.length) this.standsStep();
     // drop vendors far away (they carry on off-screen; we just stop simulating them)
     for (const v of [...this.list.values()]) if (hyp(v.x - f.x, v.z - f.z) > R + 25 && v.state !== 'released') this.remove(v, '');
     if (!g.spots.length) return;
@@ -251,6 +257,10 @@ export class Vendors {
       if ((this.closedDays.get(i) ?? -1) >= this.dayCount) continue; // (closed for days: burnt out, the permit pulled)
       const v = this.list.get(id);
       const trading = this.trading(k, i);
+      if (!v && k !== 'newsstand') {
+        if (S.film && onFilmGround(S.film, sp.x, sp.z, 1.6)) { this.filmed.add(i); continue; } // (the cart stands up to 1.6 m beside its spot)
+        if (this.filmed.has(i)) { if (S.film || !(hyp(sp.x - f.x, sp.z - f.z) > 60 || hiddenSpawn(S, sp.x, sp.z, 20))) continue; this.filmed.delete(i); }
+      }
       if (!v && trading) {
         // a loiterer standing on the spot steps aside for the stall
         const own = S.spotOwner[i];
@@ -259,7 +269,7 @@ export class Vendors {
         // arriving only in the first minutes of the shift (otherwise the stall is simply there)
         const j = (hash(i, this.dayOf() + 7) % 41) - 20, from = parseTime(VENDOR_KINDS[k].hours[0]) + j;
         const justOpened = ((S.minute - from + 1440) % 1440) < 12 && VENDOR_KINDS[k].pushed;
-        this.create(i, k, justOpened);
+        this.create(i, k, justOpened); if (S.film) this.clearFilm(); // (its cart may stand farther from the spot than one thinks)
       } else if (v && !trading && (v.state === 'open' || v.state === 'serving')) { v.state = 'closing'; v.timer = 15; }
     }
   }
@@ -462,12 +472,12 @@ export class Vendors {
   }
 
   /** A film needs this ground: whoever waits in line on it is gone, and a vendor whose own pitch it is has moved on, cart and all (a newsstand stays: it is a building). */
-  clearLine(on: (x: number, z: number) => boolean) {
+  clearLine(on: (x: number, z: number) => boolean, film = false) {
     for (const v of [...this.list.values()]) {
       for (const q of v.queue) if (q.alive && on(q.x, q.z)) { q.vendor = undefined; despawnPed(this.S, q); }
       if (v.serving && !v.serving.alive) { v.serving = null; if (v.state === 'serving') v.state = 'open'; }
       const n = v.queue.length; v.queue = v.queue.filter((q) => q.alive); if (v.queue.length !== n) this.placeQueue(v);
-      if (v.kind !== 'newsstand' && !this.pinned(v.spot) && (on(v.x, v.z) || on(v.cx, v.cz))) { this.closed.set(v.spot, this.S.t + 600); this.remove(v, 'movedOn'); }
+      if (v.kind !== 'newsstand' && (film || !this.pinned(v.spot)) && (on(v.x, v.z) || on(v.cx, v.cz))) { if (film) this.filmed.add(v.spot); else this.closed.set(v.spot, this.S.t + 600); this.remove(v, 'movedOn'); }
     }
   }
 

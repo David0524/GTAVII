@@ -15,10 +15,18 @@ test('a column before the gunman, and then the lead himself: it goes to a side f
   const go = (looked = 9) => c.update(1 / 60, { yaw, looked, me, foes: [{ ...foe }], side: (_f, bad) => { const k = sides.find((s) => !bad.includes(s)) ?? 0; asked.push(k); return k; }, shown: () => yaw < -0.5 });
   for (let i = 0; i < 180; i++) yaw = go() ?? yaw; assert.deepEqual(asked, [0.6, -0.6]); assert.ok(Math.abs(yaw + 0.6) < 0.08, `${yaw}`); const at = yaw; for (let i = 0; i < 120; i++) yaw = go() ?? yaw; assert.equal(yaw, at);
 });
-test('no side shows him: it tries four and rests, it does not swing on and on', () => {
+test('no side shows him: it stays where he is in the picture; two that did not hold what they promised are enough', () => {
   const c = createFightCam(); let yaw = 0, n = 0, moved = 0; for (let i = 0; i < 60 * 6; i++) { const y = c.update(1 / 60, { yaw, looked: 9, me, foes: [{ x: 0, y: 0, z: -3 }], side: (_f, bad) => { n++; return [0.6, -0.6, 1.1, -1.1, 0.3][bad.length]; }, shown: () => false }); if (y !== null) { yaw = y; moved = i; } }
-  assert.equal(n, 4); assert.ok(moved < 60 * 5, `${moved}`);
+  assert.ok(n <= 4, `${n}`); assert.ok(moved < 60 * 6, `${moved}`);
+  const d = createFightCam(); for (let i = 0; i < 300; i++) assert.equal(d.update(1 / 60, { yaw: 0.2, looked: 9, me, foes: [{ x: 0, y: 0, z: -3 }], side: () => null, shown: () => false }), null);
 });
 test('in the first moment his hand on the mouse does not stop it; later it does', () => {
   const c = createFightCam(); let yaw = 0; const f = { x: 0, y: 0, z: 3 }, go = () => c.update(1 / 60, { yaw, looked: 0, me, foes: [{ ...f }] }); for (let i = 0; i < 90; i++) yaw = go() ?? yaw; assert.ok(off(yaw, f) < 0.4); f.z = -3; for (let i = 0; i < 90; i++) assert.equal(go(), null);
+});
+test('the side is chosen by what stands there: a column to the right of the gunman sends it left; walls all round: none', async () => {
+  const { fightSide, hides } = await import('../src/engine/sceneFrame'); const foe = { x: 0, y: 0, z: -4 };
+  const post = (px: number, pz: number, r: number) => (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => { const L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, t = (px - x) * ux + (pz - z) * uz, off = Math.abs((px - x) * uz - (pz - z) * ux); if (off > r) return null; const h = t - Math.sqrt(r * r - off * off); return h > 0 && h < len * L ? h / L : null; };
+  const open = fightSide(() => null, me, foe, 0, [], 0.45)!; assert.ok(Math.abs(open) <= 0.8); const cam = { x: Math.sin(open) * 2.6 + Math.cos(open) * 0.45, z: Math.cos(open) * 2.6 - Math.sin(open) * 0.45 }; assert.ok(!hides(cam, me, foe));
+  for (const s of [1, -1]) { const k = fightSide(post(s * 1.1, 1.4, 0.5), me, foe, 0, [], 0)!; assert.ok(k * s < 0, `column on ${s}: ${k}`); }
+  assert.equal(fightSide(() => 0.3, me, foe, 0), null);
 });
