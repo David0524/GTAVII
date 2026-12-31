@@ -151,7 +151,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
       // how a card meets the skin. Single hairs: 0.2 (strong) .. 0.4 (faint), weaker the nearer the edge. Locks: 0 .. 0.1, how far their roots
       // break up into single hairs (near the edge or a parting no lock starts whole)
       const ed = edge0, pt = st.part && d0[1] > 0 ? toPart(d0, st.part) : null, pm = pt ? lerp(99, Math.abs(pt.mm), pt.along) : 99;
-      const mark = L.soft ? 0.4 - 0.2 * (L.faint ? 0.45 : L.rim ? 0.35 + 0.65 * smooth(-3, 15, Math.min(ed, pm + 9)) : 1) : 0.1 * Math.max(smooth(30, 12, ed), smooth(14, 3, pm));
+      const mark = L.soft ? 0.4 - 0.2 * (L.faint ? 0.45 : L.rim ? 0.14 + 0.86 * smooth(-3, 17, Math.min(ed, pm + 9)) : 1) : 0.1 * Math.max(smooth(30, 12, ed), smooth(14, 3, pm));
       emit(L, pts, nor, d0, len, w, tile, dep, cr, mark);
       card++;
     }

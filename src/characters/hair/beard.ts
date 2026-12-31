@@ -26,17 +26,23 @@ export function* beardSteps(o: BeardOn, kind: string, coily: boolean, seed: numb
   const yLow = ff.chin[1] - 0.07 * s, yHigh = ff.eyeL[1] + 0.035 * s, one = new Float32Array(3), F = { part: [PART.head] } as unknown as Fields, m = new Array(7).fill(0);
   // how much hair grows at a vertex, 0..1, and how long, mm
   const W = new Float32Array(n), Lm = new Float32Array(n), /** a moustache is the thickest of it */ D = new Float32Array(n); let t0 = performance.now(), any = false;
+  // a moustache on a measured mouth: it starts under the nose, follows the lip's edge outward and down, and narrows to nothing past its corner
+  const W4 = /moust|beard|goatee|horseshoe/i.test(kind), lipHair = (x: number, y: number, z: number) => {
+    const t = Math.abs(x - ff.mouth[0]) / (o.lips! * (o.thick ? 1.2 : 1.08)); if (t > 1.05 || z < ff.headCenter[2] + 0.035 * s) return 0;
+    const hi = lerp((ff.noseBase ?? ff.mouth[1] + 0.017 * s) - 0.0015 * s, ff.mouth[1] + 0.0005 * s, t ** 1.9), lo = lerp(ff.mouth[1] + 0.0052 * s, ff.mouth[1] - 0.0035 * s, t ** 1.6), e = 0.0022 * s;
+    return smooth(lo - e, lo + e, y) * smooth(hi + e, hi - e, y) * smooth(1.04, 0.72, t) * (1 - 0.35 * smooth(0.12, 0, t));
+  };
   for (let v = 0; v < n; v++) {
     if ((v & 255) === 0 && performance.now() - t0 > 2) { yield; t0 = performance.now(); }
     const y = P[v * 3 + 1] - o.lift; if (y < yLow || y > yHigh || !o.skin(v)) continue;
     one[0] = P[v * 3]; one[1] = y; one[2] = P[v * 3 + 2]; faceMasks(0, one, F, ff, m); const ax = Math.abs(one[0]) / s, chin = smooth(0.03, 0.008, ax) * smooth(ff.mouth[1] - 0.012 * s, ff.chin[1] + 0.004 * s, y);
-    const stub = kind === 'stubble', mous = kind === 'sideburns' ? 0 : m[4], hs = ff.headRadius / 0.117, front = o.ear === undefined ? (one[2] - ff.headCenter[2]) / hs : (one[2] - o.ear) / hs - 0.027,
+    const stub = kind === 'stubble', mous = kind === 'sideburns' ? 0 : o.lips && !stub && W4 ? lipHair(one[0], y, one[2]) : m[4], hs = ff.headRadius / 0.117, front = o.ear === undefined ? (one[2] - ff.headCenter[2]) / hs : (one[2] - o.ear) / hs - 0.027,
       // the strip before the ear, from the hair down to the jaw (the face's own mask for it misses these narrower heads)
       side = /sideburns/i.test(kind) || kind === 'beard' || stub ? smooth(0.55, 0.8, Math.abs(N[v * 3])) * smooth(-0.03, -0.022, front) * smooth(0.006, -0.006, front) * smooth(ff.mouth[1] - (kind === 'beard' ? 0.03 : -0.004) * hs, ff.mouth[1] + (kind === 'beard' ? -0.01 : 0.016) * hs, y) * smooth(ff.eyeL[1] + 0.034 * hs, ff.eyeL[1] + 0.016 * hs, y) : 0;
     const beard = kind === 'beard' || stub ? m[2] : kind === 'goatee' ? m[2] * smooth(0.034, 0.02, ax) : kind === 'horseshoe' ? m[2] * smooth(0.012, 0.018, ax) * smooth(0.036, 0.028, ax) * smooth(ff.chin[1] - 0.004 * s, ff.chin[1] + 0.008 * s, y) : 0;
     // (shaved skin: nothing above the line from the mouth's corner up to the front of the ear)
     const line = stub ? smooth(0.010, -0.020, (y - lerp(ff.mouth[1] + 0.012 * s, ff.eyeL[1] - 0.012 * s, smooth(0.02, -0.022, front))) / s) * Math.max(smooth(-0.022, -0.014, front), smooth(ff.mouth[1] - 0.002 * s, ff.mouth[1] - 0.014 * s, y)) : 1, w = Math.min(1, Math.max(mous, side * 0.9 * line, beard * line)); if (w < 0.02) continue; W[v] = w; any = true;
-    if (o.lips && ((one[0] - ff.mouth[0]) / (o.lips + 0.002 * s)) ** 2 + ((y - ff.mouth[1]) / (0.0095 * s)) ** 2 < 1) { W[v] = 0; continue; }
+    if (o.lips && ((one[0] - ff.mouth[0]) / (o.lips + 0.002 * s)) ** 2 + ((y - ff.mouth[1]) / ((stub ? 0.0095 : 0.0048) * s)) ** 2 < 1) { W[v] = 0; continue; }
     D[v] = w === mous && !stub ? (o.thick ? 5.5 : o.ear !== undefined ? 3.2 : 2.1) : 1; Lm[v] = stub ? 2 : w === mous ? (o.thick ? 11.5 : 8.5) : w === beard ? lerp(8, 17, chin) : 9;
   }
   if (!any) return null;
