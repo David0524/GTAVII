@@ -11,7 +11,7 @@
 import { FIELDS, ISLANDS } from '../world/streets/roadFields';
 import { islandDistance } from '../world/streets/islands';
 import * as THREE from 'three/webgpu';
-import { Fn, If, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max, mix, normalize, positionWorld, pow, select, smoothstep, step, texture, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, If, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max, min, mix, normalize, positionWorld, pow, select, smoothstep, step, texture, vec2, vec3, vec4 } from 'three/tsl';
 import { frameUniform } from './frameUniform';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { StreetRec } from '../ui/Minimap';
@@ -80,9 +80,9 @@ export function groundWater(o: { low: any; hold: any; stones: any; n2: any; n4: 
       // while it rains the whole street is damp within seconds, high spots too; the relief decides only what stays wet after
       const falling: any = clamp(w.mul(4), 0, 1).mul(smoothstep(0, 0.25, wetU.rain)).mul(0.65);
       out.x.assign(max(pool, open.mul(max(falling, clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.52), 0, 1)))));
-      out.z.assign(clamp(max(mix(mix(float(0.16), float(0.5), smoothstep(0.5, 1, w)), float(0.72), raining), smoothstep(-0.006, 0, deep)).sub(select(o.onRoad, o.track.mul(0.25), float(0))), 0.1, 1));
+      out.z.assign(clamp(max(mix(mix(float(0.16), float(0.5), smoothstep(0.5, 1, w)), float(0.72), raining), smoothstep(-0.006, 0, deep).mul(wetU.ssr) /* (without the mirror a rim that shines is a pale cut-out) */).sub(select(o.onRoad, o.track.mul(0.25), float(0))), 0.1, 1));
       // a puddle is its mirror image: without the pass (Low, Medium) it is a pale cut-out, so only a hint of it stays
-      out.y.assign(pool.mul(mix(float(0.18), float(1), wetU.ssr)));
+      out.y.assign(pool.mul(mix(float(0.1), float(1), wetU.ssr)));
     });
     return out;
   })();
@@ -98,7 +98,9 @@ export function skySheen(water: any, own: any, kerb: any, /** 0..1 the asphalt's
     const c: any = vec3(0).toVar();
     If(wetU.wet.greaterThan(0.001).and(wetU.ssr.lessThan(0.5)), () => {
       const v: any = normalize(cameraPosition.sub(positionWorld)).toVar(), flat: any = max(v.xz.length(), 1e-3).toVar(), a: any = streetTurn(own.b), ca: any = a.cos(), sa: any = a.sin();
-      const side: any = abs(dot(v.xz.div(flat), select(runsEast(own.b), vec2(sa.negate(), ca), vec2(ca, sa)))); // how squarely the mirrored ray runs at the fronts
+      const acrossNS: any = abs(dot(v.xz.div(flat), vec2(ca, sa))), acrossEW: any = abs(dot(v.xz.div(flat), vec2(sa.negate(), ca)));
+      // how squarely the mirrored ray runs at the fronts; in a crossing it finds the gap of either street (its nearest street changes there from one half meter to the next)
+      const side: any = select(own.a.lessThan(0), min(acrossNS, acrossEW), select(runsEast(own.b), acrossEW, acrossNS));
       const height: any = v.y.div(flat).mul(15).div(max(side, 0.02)), open: any = max(smoothstep(7, 42, height), smoothstep(-5, -5.8, kerb)); // where it meets them, metres up
       const seen: any = vec3(wetU.sky as any).mul(open.mul(0.86).add(0.14)).mul(wetU.sheen).toVar();
       If(lampUniforms.on.greaterThan(0.01), () => {

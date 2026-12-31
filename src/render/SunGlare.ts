@@ -3,11 +3,20 @@
  *  pass: one uniform tells whether the sun is in sight. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Fn, If, dot, float, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, If, dot, float, select, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
 const at = uniform(new THREE.Vector2()), span = uniform(new THREE.Vector2(1, 1)), light = uniform(new THREE.Color(0, 0, 0)), on = uniform(0);
-export const sunGlare = (hdr: any): any => Fn(() => {
+/** share of the sun's disc with sky before it in the picture (five looks at the depth); 1 where it stands outside the picture. The houses are solid only round the
+ *  player, so a camera far from them (a film, a test) saw the glare through a wall */
+const open = (depth: any): any => Fn(() => {
+  const s: any = float(0).toVar(), a: any = at;
+  If(a.x.greaterThan(0).and(a.x.lessThan(1)).and(a.y.greaterThan(0)).and(a.y.lessThan(1)), () => {
+    for (const [x, y] of [[0, 0], [0.22, 0], [-0.22, 0], [0, 0.22], [0, -0.22]]) s.addAssign(select(depth.sample(a.add(vec2(x, y).div(span as any))).r.greaterThanEqual(0.9999999), float(0.2), float(0)));
+  }).Else(() => { s.assign(1); });
+  return s;
+})();
+export const sunGlare = (hdr: any, depth: any): any => Fn(() => {
   const c: any = vec4(hdr).toVar();
-  If((on as any).greaterThan(0.001), () => { const d: any = (vec2(uv()) as any).sub(at as any).mul(span as any), t2: any = dot(d, d); c.rgb.addAssign(vec3(light as any).mul(on as any).mul(float(1).div(t2.mul(0.62).add(1)).add(float(0.1).div(t2.mul(0.03).add(1))))); });
+  If((on as any).greaterThan(0.001), () => { const d: any = (vec2(uv()) as any).sub(at as any).mul(span as any), t2: any = dot(d, d); c.rgb.addAssign(vec3(light as any).mul(on as any).mul(open(depth)).mul(float(1).div(t2.mul(0.62).add(1)).add(float(0.1).div(t2.mul(0.03).add(1))))); });
   return c;
 })();
 const p = new THREE.Vector3(); let seen = 0;

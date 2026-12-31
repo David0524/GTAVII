@@ -42,6 +42,7 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   critic: { at: [-14.6, 1.35, -24.6], to: [-34.38, 2.42, -27.39] }, // look critic's fixed camera at Fifth and W 23rd (docs/look/views.json, jam_night)
   after: { at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31] }, // the blind test's wet road (tools/look/spotList.ts after_rain: clear, wet 0.8, 18:10)
   feet: { at: [-14.6, 1.6, -24.6], to: [-19.5, 0, -25.4] },
+  near: { at: [-14.6, 1.65, -24.6], to: [-20, 0.4, -31] }, // streets' near_road
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
 };
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));

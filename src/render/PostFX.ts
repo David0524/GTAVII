@@ -185,7 +185,7 @@ export class PostFX {
     let hdr: any = this.wet ? this.wet.resolve(color) : vec4(vec4(color).rgb, 1);
     if (this.hot) { const src = color.getTextureNode ? color.getTextureNode() : color; hdr = shimmer(hdr, src, this.scenePass.getTextureNode('depth'), this.camera as THREE.PerspectiveCamera); } // hot asphalt
     hdr = this.steam.over(hdr);
-    if (q.name !== 'low') hdr = sunGlare(hdr); // round a low sun (Low: never in its shader)
+    if (q.name !== 'low') hdr = sunGlare(hdr, this.scenePass.getTextureNode('depth')); // round a low sun (Low: never in its shader)
     // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
     let glowIn: any = vec4(min(vec4(color).rgb, vec3(3.0)), 1);
