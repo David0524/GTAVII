@@ -3,6 +3,7 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { EMPTY_F32, EMPTY_U32, releaseOnDraw } from './releaseOnDraw';
 import { FarRooms, farQuads } from './farRooms';
 import { OPEN_COUNTERS } from '../facade';
 import { doorSides } from './doorSides';
@@ -957,28 +958,6 @@ function portalRect(pts: [number, number, number][], mvp: THREE.Matrix4, camLoca
   if (behind > 0) return { x0: -1, y0: -1, x1: 1, y1: 1 }; // straddles the camera plane: conservative
   return intersect({ x0, y0, x1, y1 }, { x0: -1, y0: -1, x1: 1, y1: 1 });
 }
-/**
- * Drop a mesh's CPU-side vertex arrays once the GPU has them (oversight 9 Dec, the heap step on Corwin's elevator ride):
- * on the mesh's first draw, cache its bounds, swap every attribute's array for an empty one (attribute.count keeps the
- * draw size; nothing updates these buffers again) and empty the BuiltInterior's copy too, so the typed arrays are
- * garbage. Meshes that are never drawn keep their arrays (they have not been uploaded). hold(): a predicate that keeps the
- * arrays a while longer (the prop models read the cell meshes while they load).
- */
-function releaseOnDraw(mesh: THREE.Mesh, owner: { [k: string]: unknown } | null, key: string, hold: () => boolean) {
-  const prev = mesh.onAfterRender;
-  mesh.onAfterRender = function (this: THREE.Object3D, ...args: Parameters<THREE.Object3D["onAfterRender"]>) {
-    prev.apply(this, args);
-    if (hold()) return;
-    mesh.onAfterRender = prev;
-    queueMicrotask(() => {
-      const g = mesh.geometry; g.computeBoundingSphere(); g.computeBoundingBox();
-      for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) (a as { array: ArrayLike<number> }).array = EMPTY_F32;
-      if (g.index) (g.index as { array: ArrayLike<number> }).array = EMPTY_U32;
-      if (owner && owner[key]) owner[key] = { position: EMPTY_F32, normal: EMPTY_F32, color: EMPTY_F32, uv: EMPTY_F32, pat: EMPTY_F32, light: EMPTY_F32, index: EMPTY_U32 };
-    });
-  } as THREE.Object3D['onAfterRender'];
-}
-const EMPTY_F32 = new Float32Array(0), EMPTY_U32 = new Uint32Array(0);
 /** chunk (i, j) as one number for the per-chunk maps (no string per lookup) */
 const ckey = (i: number, j: number) => (i + 512) * 1024 + (j + 512);
 function geom(m: MeshArrays, uv2 = false) {
