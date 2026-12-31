@@ -9,7 +9,7 @@ import { GLYPHS_ITALIC } from '../glyphsItalic';
 import { GLYPHS_ROMAN } from '../glyphsRoman';
 import type { Kit, MatKey } from '../kit';
 import { letters, lettersWidth } from '../props';
-import { begin, inset, paint, rnd, showWindows, spread, type Front } from './mercys';
+import { begin, glowDisc, inset, paint, rnd, showWindows, spread, type Front } from './mercys';
 import { MARBRIDGE_H, marbridgeShadow, marbridgeUpper } from './marbridge';
 import { BRICK, joints, letterBand, PODIUM, podiumBuild, podiumShadow, roofSpec, SHAFT_H, shaftBuild, shaftFaces, shaftShadow } from './mcalpin';
 import { letterGlow, letterRim } from './letterGlow';
@@ -191,7 +191,7 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
         const h = 0.18 + rnd() * 0.34, w = L / n - 0.05; k.rgb = [0.35 + rnd() * 0.5, w, rnd()]; k.uvMap = (q, y) => [(q - s - 0.02) / w, (4.415 - y) / h]; k.wall('streak', s + 0.02, s + 0.02 + w, 4.415 - h, 4.415, d + 0.005); k.rgb = null; k.uvMap = null; } }
     k.f = keep; k.resetState(); }
   // frosted bulbs along the face and round both ends, three of them dead
-  k.resetState(); k.col = BULB; const bulb = (q: number, y: number, d: number, dir: V3, dead: boolean) => { k.col = dead ? [0.1, 0.085, 0.065] : BULB; k.lathe(dead ? 'roofkit' : 'globe', [q, y, d], dir, lod ? [[0.022, 0], [0.036, 0.03], [0, 0.066]] : [[0.018, 0], [0.034, 0.02], [0.034, 0.045], [0, 0.068]], lod ? 5 : 8, [false, false]); };
+  k.resetState(); k.col = BULB; const bulb = (q: number, y: number, d: number, dir: V3, dead: boolean) => { k.col = dead ? [0.1, 0.085, 0.065] : BULB; k.lathe(dead ? 'roofkit' : 'globe', [q, y, d], dir, lod ? [[0.022, 0], [0.036, 0.03], [0, 0.066]] : [[0.016, 0], [0.028, 0.012], [0.036, 0.03], [0.034, 0.046], [0.022, 0.06], [0, 0.066]], lod ? 6 : 10, [false, false]); if (!lod && !dead) glowDisc(k, [q + dir[0] * 0.02, y, d + dir[2] * 0.02], 0.13, 0.75, dir); /* its halo on the bronze behind it */ };
   for (const y of [3.92, 4.38]) { if (lod === 2) { k.col = BULB; k.wall('globe', c - 3.8, c + 3.8, y - 0.02, y + 0.02, 3.41); continue; } const n = lod ? 26 : 39; for (let i = 0; i < n; i++) bulb(c - 3.8 + (i * 7.6) / (n - 1), y, 3.4, [0, 0, 1], y < 4 ? i === 9 || i === 21 : i === 17); const m = lod ? 11 : 16; for (const e of [-1, 1]) for (let i = 0; i < m; i++) bulb(c + e * 3.9, y, 0.25 + (i * 3.0) / (m - 1), [e, 0, 0], e > 0 && y > 4 && i === 4); }
   for (const [s0, s1] of [[ENT0, ENT0 + 0.75], [ENT1 - 0.75, ENT1]]) { k.resetState(); k.rgb = [1.3, 3.9, 0]; k.uvMap = (q, y) => [Math.abs(q - c), 0.9 + (3.8 - y) * 0.85]; k.wall('pavespill', s0, s1, 0.1, 3.8, 0.108); } // and up the jambs
   k.resetState(); k.rgb = [1.7, 3.9, 0]; k.uvMap = (q, _y, d) => [Math.abs(q - c), 0.8 + (d < 2.2 ? (2.2 - d) * 0.55 : (d - 2.2) * 0.4)]; /* no mullion, brightest under the lamps, gone 8.7 m out, over the curb and in the roadway (it ended at 5.2 m in a line) */ for (const [s0, s1, d0] of [[c - 6, c - RUN_W, 0.02], [c + RUN_W, c + 6, 0.02], [c - RUN_W, c + RUN_W, RUN_D]]) for (const [a, b] of [[0.02, 2.2], [2.2, 5.2], [5.2, 8.7]]) if (b > d0) t.pavePool(k, s0, s1, Math.max(a, d0), b); /* round the carpet, which has its own (runner) */ k.rgb = null; k.uvMap = null; // the canopy's lamps on the sidewalk

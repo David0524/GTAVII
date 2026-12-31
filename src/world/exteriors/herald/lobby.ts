@@ -4,6 +4,7 @@
  * brass chandelier. Its light is baked at the vertices, like the show windows' (stage.ts). A design of our own: no photograph of the 1974
  * lobby was found, only that it was marble with a coffered ceiling in 1912.
  */
+import { ceilingSheet, glowDisc } from './mercys';
 import type { FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { heightAt, terrainLoaded } from '../../../shared/terrain';
@@ -82,13 +83,9 @@ export function canopyDress(k: Kit, c: number, lod: 0 | 1 | 2) {
   for (const d of [0.12, 1.68, 3.28]) k.box('roofkit', a, a + 7.8, y - 0.045, y, d - 0.05, d + 0.05, ['top', 'left', 'right']);
   for (let i = 0; i < n; i++) for (const [e, d] of [0.9, 2.48].entries()) {
     const s = a + (i + 0.5) * st, h = Math.abs(Math.sin((i * 7 + e * 13 + 3) * 12.9898) * 43758.5453) % 1, half = st / 2 - 0.12;
-    k.col = [0.33 - h * 0.14, 0.255 - h * 0.12, 0.155 - h * 0.085]; k.grime = 1; k.poly('roofkit', [[s - half, y - 0.012, d - 0.66], [s + half, y - 0.012, d - 0.66], [s + half, y - 0.012, d + 0.66], [s - half, y - 0.012, d + 0.66]], [0, -1, 0], [0.55, 0.95, 0.8, 0.45 + h * 0.4]);
-    if (lod < 2) for (let q = 0; q < (lod ? 3 : 6); q++) { // grease in drips and old damp in rings, dust gathered along the ribs
-      const f = (z: number) => Math.abs(Math.sin((i * 5 + e * 11 + q * 3.7 + z) * 78.233) * 9137.13) % 1, r = 0.05 + f(1) * 0.13, x = s + (f(2) - 0.5) * 2 * (half - r), z = d + (f(3) - 0.5) * 2 * (0.62 - r), g = 0.5 + f(4) * 0.35; k.col = [0.3 * g * (1 - h * 0.3), 0.215 * g * (1 - h * 0.3), 0.12 * g]; const rim = Array.from({ length: 11 }, (_, u): V3 => [x + r * (0.8 + 0.25 * f(u + 9)) * Math.cos((u * Math.PI * 2) / 11), y - 0.0128, z + r * (0.7 + 0.3 * f(u + 23)) * Math.sin((u * Math.PI * 2) / 11)]); k.poly('roofkit', rim, [0, -1, 0]); }
-    if (!(i === 4 && e === 1)) for (const [r0, r1, g] of [[0.2, 0.34, 0.62], [0.34, 0.5, 0.4]]) { // the lamp's own light on the panel round it: two rings, fading out
-      const R = lod ? 12 : 18, ring = (r: number): V3[] => Array.from({ length: R + 1 }, (_, q) => [s + r * Math.cos((q / R) * Math.PI * 2), y - 0.014, d + r * Math.sin((q / R) * Math.PI * 2)]); k.col = [g, g * 0.74, g * 0.4]; k.strip('globe', ring(r0), ring(r1)); }
-    const seg = lod ? 14 : 20; k.col = BRASS; k.grime = 0.8; k.lathe('roofkit', [s, y - 0.012, d], [0, -1, 0], [[0.19, 0], [0.18, 0.035], [0.13, 0.045]], seg, [false, false]);
-    const out = i === 4 && e === 1; k.col = out ? [0.16, 0.14, 0.11] : [2.6, 2.05, 1.25]; k.grime = 1; k.lathe(out ? 'roofkit' : 'globe', [s, y - 0.05, d], [0, -1, 0], [[0.13, 0], [0.12, 0.045], [0.075, 0.085], [0, 0.1]], seg, [false, false]);
+    const dead = i === 4 && e === 1; let u = 0; const r = () => { u++; return Math.abs(Math.sin((i * 5 + e * 11 + u * 3.7 + 1) * 78.233) * 9137.13) % 1; }; ceilingSheet(k, s - half, s + half, d - 0.66, d + 0.66, y - 0.012, [0.31 - h * 0.08, 0.24 - h * 0.07, 0.15 - h * 0.05], (z) => 0.55 + 0.45 * Math.min(1, z / 1.9), [s, d], lod, r); if (lod < 2 && !dead) glowDisc(k, [s, y - 0.017, d], half - 0.02, 1.9);
+    const seg = lod ? 12 : 24; k.col = BRASS; k.grime = 0.8; k.lathe('roofkit', [s, y - 0.012, d], [0, -1, 0], [[0.19, 0], [0.18, 0.035], [0.13, 0.045]], seg, [false, false]);
+    const out = dead; k.col = out ? [0.16, 0.14, 0.11] : [2.6, 2.05, 1.25]; k.grime = 1; k.lathe(out ? 'roofkit' : 'globe', [s, y - 0.05, d], [0, -1, 0], [[0.13, 0], [0.12, 0.045], [0.075, 0.085], [0, 0.1]], seg, [false, false]);
   }
   k.resetState();
 }

@@ -115,25 +115,38 @@ export function archRing(g: Group, m: MatKey, w: number, proj: number) {
   K.strip(m, a, b); K.strip(m, c, b, true);
   K.box(m, g.c - 0.2, g.c + 0.2, g.y1 - 0.05, g.y1 + w + 0.25, 0, proj + 0.12, ['back'], 1, 0.7);
 }
-/** a canopy's ceiling: painted sheets between cover strips, no two of a tone, darker toward the wall; old damp in rings, rust round the lamps and running from the seams, one sheet replaced */
-function soffit(s0: number, s1: number, y: number, out: number, lamps: P2[]) {
-  const nx = Math.max(2, Math.round((s1 - s0) / 1.25)), nz = Math.max(2, Math.round(out / 1.2)), late = Math.floor(rnd() * nx * nz), e = 0.022, F: V3 = [0.27, 0.25, 0.21], q = (a: number, b: number, c: number, d: number, yy: number, g: number[] | number) => K.poly('roofkit', [[a, yy, c], [b, yy, c], [b, yy, d], [a, yy, d]], [0, -1, 0], g);
-  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = s0 + ((s1 - s0) * i) / nx, b = s0 + ((s1 - s0) * (i + 1)) / nx, c = (out * j) / nz, d = (out * (j + 1)) / nz, v = (0.86 + rnd() * 0.26) * (i * nz + j === late ? 1.25 : 1), w = 0.95 + rnd() * 0.1, g = (z: number) => 0.42 + 0.58 * Math.min(1, z / 1.7); paint([0.45 * v, 0.42 * v, 0.36 * v * w], 0.8); q(a + e, b - e, c + e, d - e, y, [0.8 * g(c), 0.8 * g(c), 0.8 * g(d), 0.8 * g(d)]); }
+/** the glow a lamp throws on the ceiling or face it sits on: soft, additive, gone at `r` */
+export function glowDisc(k: Kit, c: V3, r: number, v: number, dir: V3 = [0, -1, 0]) {
+  const um = k.uvMap, rgb = k.rgb, f = 0.45 / r, flat = dir[1] !== 0, side = dir[0] !== 0; k.rgb = [v, 0, 0]; k.uvMap = (s, y, d) => (flat ? [(s - c[0]) * f, (d - c[2]) * f] : side ? [(d - c[2]) * f, (y - c[1]) * f] : [(s - c[0]) * f, (y - c[1]) * f]);
+  const q: V3[] = flat ? [[c[0] - r, c[1], c[2] - r], [c[0] + r, c[1], c[2] - r], [c[0] + r, c[1], c[2] + r], [c[0] - r, c[1], c[2] + r]] : side ? [[c[0], c[1] - r, c[2] + r], [c[0], c[1] - r, c[2] - r], [c[0], c[1] + r, c[2] - r], [c[0], c[1] + r, c[2] + r]] : [[c[0] - r, c[1] - r, c[2]], [c[0] + r, c[1] - r, c[2]], [c[0] + r, c[1] + r, c[2]], [c[0] - r, c[1] + r, c[2]]];
+  k.poly('halo', side && dir[0] < 0 ? [...q].reverse() : q, dir); k.uvMap = um; k.rgb = rgb;
+}
+/** one painted sheet of a canopy's ceiling, seen from below: damp and rust lie IN its paint and fade out into it (cut-out blots read as paper shapes and ghost lamps) */
+export function ceilingSheet(k: Kit, a: number, b: number, c: number, d: number, y: number, col: V3, dim: (d: number) => number, lamp: P2 | null, lod: Lod, r: () => number) {
+  const n = lod === 2 ? 1 : lod ? 4 : 8, um = k.uvMap; k.uvMap = (s, _y, z) => [s, z];
+  const marks = Array.from({ length: 1 + Math.floor(r() * 2.6) }, () => ({ x: a + r() * (b - a), z: c + r() * (d - c), rx: 0.12 + r() * 0.34, rz: 0.1 + r() * 0.3, v: 0.1 + r() * 0.2, rust: r() < 0.35 })), ring = 0.05 + r() * 0.3;
+  const at = (s: number, z: number): V3 => { let dark = 0, rust = 0; for (const m of marks) { const g = Math.exp(-(((s - m.x) / m.rx) ** 2) - ((z - m.z) / m.rz) ** 2); dark += m.v * g; if (m.rust) rust += 0.7 * m.v * g; }
+    if (lamp) { const q = Math.hypot(s - lamp[0], z - lamp[1]); rust += ring * Math.exp(-(((q - 0.16) / 0.13) ** 2)) * (0.65 + 0.35 * Math.sin(Math.atan2(z - lamp[1], s - lamp[0]) * 2 + ring * 20)); }
+    const edge = Math.min(s - a, b - s, z - c, d - z), g = dim(z) * (1 - Math.min(0.6, dark)) * (1 - 0.16 * Math.exp(-edge / 0.07)); return [col[0] * g * (1 - 0.1 * rust), col[1] * g * (1 - 0.42 * rust), col[2] * g * (1 - 0.72 * rust)]; };
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const s = (q: number) => a + ((b - a) * q) / n, z = (q: number) => c + ((d - c) * q) / n, P: V3[] = [[s(i), y, z(j)], [s(i + 1), y, z(j)], [s(i + 1), y, z(j + 1)], [s(i), y, z(j + 1)]]; k.lit('roofkit', P, P.map((): V3 => [0, -1, 0]), P.map(([x, , w]) => at(x, w))); }
+  k.uvMap = um;
+}
+/** a canopy's ceiling: painted sheets between ribs, a lamp in the middle of each; darker toward the wall */
+function soffit(s0: number, s1: number, y: number, out: number, nx: number, nz: number, lamps: P2[]) {
+  const e = 0.022, late = Math.floor(rnd() * nx * nz);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = s0 + ((s1 - s0) * i) / nx, b = s0 + ((s1 - s0) * (i + 1)) / nx, v = (0.9 + rnd() * 0.16) * (i * nz + j === late ? 1.12 : 1) * 0.8; ceilingSheet(K, a + e, b - e, (out * j) / nz + e, (out * (j + 1)) / nz - e, y, [0.45 * v, 0.42 * v, 0.36 * v], (z) => 0.5 + 0.5 * Math.min(1, z / 1.7), lamps[i * nz + j] ?? null, L, rnd); }
   paint([0.2, 0.185, 0.155], 0.7); for (let i = 0; i <= nx; i++) { const x = Math.min(s1 - e, Math.max(s0 + e, s0 + ((s1 - s0) * i) / nx)); K.box('roofkit', x - e, x + e, y - 0.014, y + 0.002, 0, out, ['top', 'back']); } for (let j = 1; j < nz; j++) K.box('roofkit', s0, s1, y - 0.011, y + 0.002, (out * j) / nz - e, (out * j) / nz + e, ['top', 'left', 'right']);
-  const blot = (x: number, z: number, rad: number, c: V3, yy: number) => { const n = 15, o = rnd() * 6; if (x - rad < s0 || x + rad > s1 || z - rad < 0.02 || z + rad > out) return; paint(c, 1); K.poly('roofkit', Array.from({ length: n }, (_, i): V3 => { const g = (i * Math.PI * 2) / n, f = rad * (0.86 + 0.09 * Math.sin(g * 2 + o) + 0.05 * Math.sin(g * 5 + o * 2)); return [x + f * Math.cos(g), yy, z + f * Math.sin(g)]; }), [0, -1, 0]); };
-  for (let i = 0, n = L ? 4 : 10; i < n; i++) { const x = s0 + rnd() * (s1 - s0), z = rnd() ** 1.4 * out, d = 0.1 + rnd() * 0.26, v = 0.75 + rnd() * 0.3; blot(x, z, d, [F[0] * v, F[1] * v * 0.94, F[2] * v * 0.8], y - 0.0025); blot(x, z, d * 0.8, [F[0] * 1.3 * v, F[1] * 1.27 * v, F[2] * 1.18 * v], y - 0.0035); }
-  for (const [x, z] of lamps) if (rnd() < 0.7) blot(x + (rnd() - 0.5) * 0.08, z + (rnd() - 0.5) * 0.08, 0.24 + rnd() * 0.12, [0.25, 0.165, 0.09], y - 0.003);
 }
 /** a metal entrance canopy on rods, lights in its soffit, bronze letters on the edge */
 export function canopy(s: number, w: number, y: number, out: number, text?: string) {
   const h = 0.6; paint(BRONZE, 1); K.box('roofkit', s - w / 2, s + w / 2, y, y + h, 0, out, ['back', 'bottom'], 1, 0.85);
   paint([0.45, 0.42, 0.36], 0.8); K.poly('roofkit', [[s - w / 2, y - 0.012, 0], [s + w / 2, y - 0.012, 0], [s + w / 2, y - 0.012, out], [s - w / 2, y - 0.012, out]], [0, -1, 0]); // (clear of the edge moulding's own underside)
   if (L < 2) {
-    const nl = Math.max(2, Math.round(w / 1.4)), lamps: P2[] = Array.from({ length: nl * 2 }, (_, i): P2 => [s - w / 2 + ((Math.floor(i / 2) + 0.5) * w) / nl, out * (i % 2 ? 0.75 : 0.35)]); soffit(s - w / 2, s + w / 2, y - 0.016, out, lamps);
+    const nl = Math.max(2, Math.round(w / 1.4)), lamps: P2[] = Array.from({ length: nl * 2 }, (_, i): P2 => [s - w / 2 + ((Math.floor(i / 2) + 0.5) * w) / nl, out * (i % 2 ? 0.75 : 0.25)]); soffit(s - w / 2, s + w / 2, y - 0.016, out, nl, 2, lamps);
     paint(BRONZE, 0.9); K.box('roofkit', s - w / 2 - 0.06, s + w / 2 + 0.06, y + h - 0.08, y + h, 0, out + 0.06, ['back']); K.box('roofkit', s - w / 2 - 0.06, s + w / 2 + 0.06, y, y + 0.07, 0, out + 0.06, ['back']);
     for (const q of [-0.42, 0.42]) K.bar('roofkit', [s + q * w, y + h, out - 0.2], [s + q * w, y + 3.2, 0.05], 0.05);
-    for (const [c, d] of lamps) { const seg = L ? 10 : 20, dead = rnd() < 0.07, v = 0.8 + rnd() * 0.3, z = 0.88 + rnd() * 0.18; paint([0.3 * v, 0.22 * v, 0.1 * v], 1); K.lathe('roofkit', [c, y - 0.018, d], [0, -1, 0], [[0.175, 0], [0.175, 0.018], [0.142, 0.03]], seg, [false, false]); // a brass ring, then the glass, each a little other than the next
-      if (dead) paint([0.17, 0.155, 0.125], 1); else paint([v, 0.86 * v * z, 0.62 * v * z * z], 1); K.lathe(dead ? 'roofkit' : 'globe', [c, y - 0.044, d], [0, -1, 0], [[0.142, 0], [0.134, 0.026], [0.108, 0.053], [0.066, 0.074], [0, 0.083]], seg, [false, false]); }
+    for (const [c, d] of lamps) { const seg = L ? 12 : 24, dead = rnd() < 0.07, v = 0.8 + rnd() * 0.3, z = 0.88 + rnd() * 0.18; paint([0.3 * v, 0.22 * v, 0.1 * v], 1); K.lathe('roofkit', [c, y - 0.018, d], [0, -1, 0], [[0.175, 0], [0.175, 0.018], [0.142, 0.03]], seg, [false, false]); // a brass ring, then the glass, each a little other than the next
+      if (dead) paint([0.17, 0.155, 0.125], 1); else paint([v, 0.86 * v * z, 0.62 * v * z * z], 1); K.lathe(dead ? 'roofkit' : 'globe', [c, y - 0.044, d], [0, -1, 0], [[0.142, 0], [0.134, 0.026], [0.108, 0.053], [0.066, 0.074], [0, 0.083]], seg, [false, false]); if (!dead) glowDisc(K, [c, y - 0.021, d], Math.min(0.68, w / nl / 2 - 0.03), 1.5 * v); }
   }
   if (text) { paint(GILT, 1); const lh = Math.min(0.3, (0.3 * (w - 0.5)) / lettersWidth(text, 0.3, 0.12)); letters(K, 'roofkit', text, s, y + 0.3 - lh / 2, out + 0.005, lh, 0.03, L ? 2 : 0, 0.12); }
   K.rgb = [1.25, w / 2, 0.15]; K.uvMap = (q, _y, d) => [Math.abs(q - s), 0.7 + Math.abs(d - out * 0.5) * (d < out * 0.5 ? 0.55 : 0.45)]; T.pavePool(K, s - w / 2 - 1.9, s + w / 2 + 1.9, 0.02, out * 0.5); T.pavePool(K, s - w / 2 - 1.9, s + w / 2 + 1.9, out * 0.5, out * 0.5 + 6); /* (faded out before it ends) */ K.rgb = null; K.uvMap = null; paint(null, 1);

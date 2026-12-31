@@ -60,10 +60,13 @@ function build(list: { spec: BuildingSpec; set: Set }[]) {
 /** what each signed shop sells (SHOP_KIND_ID), so that its window agrees with its board: clothing 5, tailor 17, shoes and hats 16, pawn and cameras 14,
  *  cigars 20, drugstore 23, newsstand 12, diner 8 */
 const TRADE: Record<number, number> = { 2148: 5, 3065: 16, 2938: 5, 603: 16, 547: 17, 2462: 16, 1323: 5, 610: 14, 2529: 14, 1572: 20, 1958: 17, 2599: 5, 920170: 23, 920169: 5, 920167: 1, 920176: 8, 2134: 8, 1518: 17, 920069: 17, 920070: 16, 3404: 12, 2350: 23, 920131: 14 };
+/** one store, one name: these show their own board only, not the planned one of the shop room behind (interiors gave the rooms the boards' trades on 12-31) */
+const ONE_NAME = [2148, 3065, 2938, 603, 2462, 1323, 547, 1518, 610, 2529, 1572];
 /** one sign part for each group that has signs, drawn and swapped with it */
 export function withSigns(fronts: Record<string, BuildingSpec>, groups: Record<string, string[]>) {
   const F = { ...fronts }, G = { ...groups };
   for (const [id, sp] of Object.entries(F)) if (/^row\d+$/.test(id) && TRADE[sp.gameId]) F[id] = { ...sp, faces: sp.faces.map((f) => (f.kind === 'street' ? { ...f, trade: f.trade ?? TRADE[sp.gameId] } : f)) };
+  for (const [id, sp] of Object.entries(F)) if (/^row\d+$/.test(id) && ONE_NAME.includes(sp.gameId)) F[id] = { ...F[id], ownSigns: true };
   for (const [id, sp] of Object.entries(F)) if (sp.gameId && SIGNS[sp.gameId]?.walls && sp.lots) F[id] = { ...sp, lots: sp.lots.map((w) => (w.fill ? w : { ...w, plain: true })) }; // no other old sign or window under ours
   for (const [g, ids] of Object.entries(groups)) {
     const list = ids.flatMap((id) => (/^row\d+$/.test(id) && SIGNS[fronts[id].gameId] ? [{ spec: fronts[id], set: SIGNS[fronts[id].gameId] }] : [])); if (!list.length) continue;
