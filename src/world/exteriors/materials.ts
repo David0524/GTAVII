@@ -49,7 +49,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [2.82, 3.85, 3.95], weather: 1, grain: [0.215, 0.0725], grainAmp: 0.85, mean: [0.0957, 0.0558, 0.0443] },
   stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05, normalScale: 0.5 },
   terracotta: { set: 'textures/exteriors/terracotta_unglazed', tile: 0.9, tint: [0.75, 0.62, 0.55], roughness: 0.8 },
-  slate: { set: 'textures/exteriors/slate_roof', tile: 3.0, tint: [0.379, 0.43, 0.481] },
+  slate: { set: 'textures/exteriors/slate_roof', tile: 3.0, tint: [0.379, 0.43, 0.481], roughness: 0.72, enamel: true, normalScale: 0.5 },
   iron: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [3.2, 3.15, 2.85], roughMul: 0.9, doubleSide: true },
   roof: { set: 'textures/materials/tar_roof', tile: 3.0, tint: [0.7, 0.7, 0.7] },
   shopfront: { set: 'textures/materials/cast_iron_painted', tile: 1.5, tint: [0.158, 0.267, 0.232], roughMul: 0.75, weather: 0.35, enamel: true }, // storefront frames and bulkheads: green enamel over cast iron and wood, glossier than masonry, chipped and grimed (0.21 0.3 0.24 with the map's metalness read near-black by day)

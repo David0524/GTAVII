@@ -296,6 +296,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const w: N = positionWorld.x.add(positionWorld.z), hs: N = fract(sin(floor(w.div(5.3)).mul(12.99).add(3.1)).mul(4375.85)), roof: N = hs.mul(0.75).add(1.55).add(fract(seed.mul(17.3)).mul(0.35));
       const front: N = bands.mul(mix(float(0.085), float(0.022), smoothstep(0.5, 2.1, sy1))), glare: N = mix(vec3(0.012, 0.011, 0.01), vec3(...SKY_DAY).mul(0.17), smoothstep(roof, roof.add(0.05), sy1));
       pane = pane.add(front.add(glare).mul(dayLevel).mul(float(1).sub(ctx.lightsOn)));
+      // a shut shop after dark: what the street lamps reach through the glass, the front of the display and the frame, the back lost in black
+      pane = pane.add(bands.mul(mix(float(0.028), float(0.003), smoothstep(0.3, 1.7, sy1))).mul(vec3(0.86, 0.95, 1)).mul(ctx.lightsOn));
     }
     if (!isShopS) {
       const L = readLife(), blindY: N = fract(vc.b).mul(6), opaque: N = step(6.5, L.cover).mul(L.on), hangs: N = max(is(L.cover, 1), is(L.cover, 2)), full: N = max(is(L.cover, 5), is(L.cover, 6)).mul(0.8), side: N = is(L.cover, 3).mul(step(L.halfW.mul(0.6), abs(uv().x))), inBlind: N = mix(step(blindY, uv().y), max(max(step(blindY, uv().y).mul(hangs), full), max(side, opaque.mul(max(is(L.cover, 8), max(step(uv().y, L.H.mul(0.52)), step(blindY, 0.2)))))), L.on);
@@ -547,8 +549,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // 9000: a light box, milk plastic with tubes behind it: pale by day, soft by night
     // it burns from an hour before sunset; its plastic is one color by day whatever the tubes do behind it, dirt lies thin along the lower edge (uv.x: 0 there, 1 on top)
     // 10000 and up: a big store's show window, lit all day long at its night strength
-    const show: N = step(10000, hi), boxed: N = step(9000, hi).sub(show), hue: N = vc.div(max(vc.r, max(vc.g, vc.b)).max(0.001)), dust: N = float(1).sub(smoothstep(0.14, 0, uv().x).mul(0.3)), mB: N = ctx.minutes ?? uniform(1230), early: N = max(max(step(1165, mB), step(mB, 360)), step(0.35, wetU.wet as N)) /* (and all day in the rain) */.mul(boxed).mul(float(1).sub(ctx.lightsOn));
-    g.colorNode = mix(g.colorNode as N, hue.mul(0.74).mul(dust), boxed); g.roughnessNode = mix(g.roughnessNode as N, float(0.45), boxed);
+    // 11000 and up: a thing in a built room behind glass, uv.x the share of the daylight that reaches it (kit.ts `day`, exteriors 6)
+    const inside: N = step(11000, hi), show: N = step(10000, hi).sub(inside), boxed: N = step(9000, hi).sub(show).sub(inside), hue: N = vc.div(max(vc.r, max(vc.g, vc.b)).max(0.001)), dust: N = float(1).sub(smoothstep(0.14, 0, uv().x).mul(0.3)), mB: N = ctx.minutes ?? uniform(1230), early: N = max(max(step(1165, mB), step(mB, 360)), step(0.35, wetU.wet as N)) /* (and all day in the rain) */.mul(boxed).mul(float(1).sub(ctx.lightsOn));
+    g.colorNode = mix(g.colorNode as N, hue.mul(0.74).mul(dust), boxed).mul(mix(float(1), uv().x.clamp(0, 1), inside)); g.roughnessNode = mix(g.roughnessNode as N, float(0.45), boxed);
     g.emissiveNode = mix(vc, pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), max(ctx.lightsOn, show.mul(0.8)))).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(mix(float(1), dust.mul(1.12), boxed)).add(vc.mul(dust).mul(early).mul(dayLevel).mul(0.32)).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
@@ -688,7 +691,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // (unlit tube glass and a weak glow against the daylight), full at night with the street lights wave
     const a: N = texture(maps.albedo, uv()).a;
     const nm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }); additiveLight(nm);
-    nm.colorNode = vc.mul(a).mul(mix(float(0.25), float(2.4), ctx.lightsOn)).mul(power);
+    // red holds 2 x the tens of minutes when its shop goes dark (0: a tube that burns all night)
+    const tens: N = floor(vc.r.div(2)), gasC: N = vec3(vc.r.sub(tens.mul(2)), vc.g, vc.b), minN: N = ctx.minutes ?? uniform(1230), on: N = max(step(minN.add(step(minN, 360).mul(1440)), tens.mul(10)), step(tens, 0.5));
+    nm.colorNode = gasC.mul(a).mul(mix(float(0.25), float(2.4), ctx.lightsOn)).mul(on.mul(0.97).add(0.03)).mul(power);
     return nm;
   }
   if (def.png && maps && !maps.normal) {

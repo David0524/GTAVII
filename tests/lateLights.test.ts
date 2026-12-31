@@ -16,3 +16,7 @@ test('an upright sign over a shop is wired: red 2 and up, never over 3', () => {
   assert.ok(wired >= 16);
 });
 test('a sign over a live room goes out when the room closes', () => { assert.equal(roomCloses(6), 1200); assert.equal(roomCloses(1), 28 * 60); assert.equal(roomCloses(99), 3000); });
+test("OPEN burns no longer than its shop: red carries the closing time", () => {
+  const col = buildHeroBuilding(HERO_BUILDINGS.f200, 0, { night: true, lod: 1, seed: 7, clearGlass: true }).kit.finish().neon?.color; if (!col) return;
+  for (let i = 0; i < col.length; i += 3) { const tens = Math.floor(col[i] / 2); assert.ok(tens >= 115 && tens <= 300, `${tens}`); assert.ok(col[i] - 2 * tens <= 1.001); }
+});
