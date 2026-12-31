@@ -9,11 +9,12 @@ import type { FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { paint, rnd } from '../herald/mercys';
 import { strokes, strokeWidth } from '../herald/strokes';
+import { lamp } from './boards';
 
 export type P2 = [number, number]; export type V3 = [number, number, number]; export type Lod = 0 | 1 | 2;
 
 /** colors as drawn: enamel and paint are reflectances; tubes, bulbs and opal glass are what the lit part gives off */
-export const BULB: V3 = [2.1, 1.2, 0.48], DEAD: V3 = [0.2, 0.18, 0.15], OPAL: V3 = [1.0, 1.06, 1.0], INK: V3 = [0.02, 0.018, 0.018], RED_LETTER: V3 = [0.3, 0.018, 0.012];
+export const BULB: V3 = [2.1, 1.2, 0.48], DEAD: V3 = [0.2, 0.18, 0.15], TIRED: V3 = [1.15, 0.5, 0.13], OPAL: V3 = [1.0, 1.06, 1.0], INK: V3 = [0.02, 0.018, 0.018], RED_LETTER: V3 = [0.3, 0.018, 0.012];
 export const TUBE = { red: [1.5, 0.12, 0.05] as V3, pink: [1.4, 0.2, 0.5] as V3, blue: [0.16, 0.42, 1.5] as V3, green: [0.12, 1.15, 0.34] as V3, gold: [1.45, 0.72, 0.1] as V3, white: [1.1, 1.05, 0.95] as V3 };
 
 /** a lit rectangle for the light bake: centre, half width and half depth as vectors, the way it shines (world), color times strength on the shop
@@ -55,7 +56,7 @@ export function hang(k: Kit, text: string, s: number, y: number, d: number, h: n
 export function bulbs(k: Kit, s0: number, s1: number, y: number, d: number, step: number, r: number, lod: Lod) {
   if (lod === 2) { paint([BULB[0] * 0.55, BULB[1] * 0.55, BULB[2] * 0.55], 1); k.wall('globe', s0, s1, y - r * 0.8, y + r * 0.8, d); return; }
   const n = Math.max(1, Math.round((s1 - s0) / step)), q = (s1 - s0) / n;
-  for (let i = 0; i < n; i++) { const c = s0 + (i + 0.5) * q, g = 0.85 + rnd() * 0.3; paint(rnd() < 0.066 ? DEAD : BULB, g); k.uvMap = () => [i, 1001];
+  for (let i = 0; i < n; i++) { const c = s0 + (i + 0.5) * q, g = lamp.gain ? 0.55 + rnd() * 0.75 : 0.85 + rnd() * 0.3, was = rnd(); paint(was < (lamp.gain ? 0.1 : 0.066) ? DEAD : lamp.gain && was > 0.88 ? TIRED : BULB, g); /* (Times Square: every lamp its own age) */ k.uvMap = () => [i, 1001];
     if (lod === 0) { const p = hex(c, y, r).map(([u, v]) => [u, v, d] as V3), o: V3 = [c, y, d + r * 0.9]; for (let j = 0; j < 6; j++) k.poly('globe', [p[j], p[(j + 1) % 6], o], [0, 0, 1]); }
     else k.poly('globe', hex(c, y, r).map(([u, v]) => [u, v, d] as V3), [0, 0, 1]); }
   k.uvMap = null;
