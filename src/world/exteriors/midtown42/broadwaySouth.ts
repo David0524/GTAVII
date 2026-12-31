@@ -69,4 +69,4 @@ const houses = [
   { ...boxHouse({ id: 'broadway1485', name: '1485 Broadway', gameId: 920230 /* the id research proposes for the map's empty lot */, box: [-655, -623.8, -1602.75, -1587.65], h: 13, m: BP, tint: { brick_paint: [2.6, 2.2, 1.9] }, street: { e: front85! } }), cut: undefined },
 ];
 export const BROADWAY_SOUTH: Record<string, BuildingSpec> = Object.fromEntries(houses.map((q) => [q.id, q]));
-export const BROADWAY_SOUTH_GROUPS: Record<string, string[]> = { broadway1451: ['broadway1451', 'broadway1457', 'broadway1465'], broadway1460: ['broadway1460'], broadway1485: ['broadway1485'] };
+export const BROADWAY_SOUTH_GROUPS: Record<string, string[]> = { broadway1451: ['broadway1451', 'broadway1457', 'broadway1465'], broadway1460: ['broadway1460'] }; // (1485 goes with the corner house beside it, index.ts: a lot the map has empty calls no front up by itself)
