@@ -113,11 +113,12 @@ async function run() {
   const word = async (sel: string) => (await js<string>(`document.querySelector('${sel}')?.textContent?.trim().replace(/\\s+/g, ' ').slice(0, 90) ?? ''`));
 
   // ---- the steps
+  const owned = new Set<string>(); // (one crowbar is all he can carry: the second counter sells him something else)
   const buyOne = async (shop: string) => { // the counter is open: one thing he can pay for, by the arrow keys and Enter
     const name = await word('.u-shop .u-head h2'), a = await st(); await shot('buy');
-    if (!await focus('.u-shop', `(e) => e.matches('.sh-card:not(.short):not(.illegal)')`)) no(`${shop}: the counter opened, but the arrow keys found nothing he can pay for with $${(a.cash / 100).toFixed(2)}`);
+    if (!await focus('.u-shop', `(e) => e.matches('.sh-card:not(.short):not(.illegal)') && !${JSON.stringify([...owned])}.includes(e.querySelector('.nm b')?.textContent?.trim())`)) no(`${shop}: the counter opened, but the arrow keys found nothing he can pay for with $${(a.cash / 100).toFixed(2)}`);
     const what = await word('.u-shop .is-focus .nm b'); await press('Enter'); const b = await until((s) => s.cash < a.cash, 20); if (!b) no(`${shop}: Enter on '${what}' took no money ('${await word('.u-shop .sh-bubble p')}')`);
-    await press('Escape'); const c = await until((s) => !s.modal && s.screen === 'play', 20); if (!c) no(`${shop}: bought, but Escape did not leave the counter`); await walksOn(c!);
+    owned.add(what); await press('Escape'); const c = await until((s) => !s.modal && s.screen === 'play', 20); if (!c) no(`${shop}: bought, but Escape did not leave the counter`); await walksOn(c!);
     return `'${name}' opened with E, '${what}' bought with Enter: $${(a.cash / 100).toFixed(2)} -> $${(b!.cash / 100).toFixed(2)}, left with Escape`; };
   let peak = 0; // the best speed seen while walking
   const topSpeed = async (n: number, ...keys: string[]) => { let v = 0, mode = ''; const a = await st(); await until((s) => { if (s.v > v) { v = s.v; mode = s.mode; } return s.f - a.f >= n; }, n + 5, ...keys); return { v, mode, far: far(await st(), a) }; };
