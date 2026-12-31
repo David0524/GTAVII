@@ -18,9 +18,9 @@ const STOPS: Record<string, string> = {
 /** pages with a material: there the line is old paint and shows wear once it stands still */
 const WORN = new Set(['hub:settings', 'hub:record', 'hub:saves', 'hub:paper']);
 /** words over the picture of the street, beside a piece of line: [the rows, the whole block] */
-const BESIDE: Record<string, [string, string]> = { answers: ['.u-choices .ch-btn', '.u-choices .ch-wrap'], cart: ['.u-vendor :is(.vc-row, .vc-leave)', '.u-vendor .vc-card'] };
+const BESIDE: Record<string, [string, string]> = { answers: ['.u-choices .ch-btn', '.u-choices .ch-wrap'], cart: ['.u-vendor :is(.vc-row, .vc-leave)', '.u-vendor .vc-card'], travel: ['.u-travel :is(.tv-row, .tv-leave)', '.u-travel .tv-top'] };
 /** a line down the middle: what you look at on the left, the choices as its stops on the right */
-const MIDDLE: Record<string, string> = { clothes: '.u-clothes .cs-slots button', garage: '.u-garage .gr-job', carlot: '.u-carlot .lot-row' };
+const MIDDLE: Record<string, string> = { clothes: '.u-clothes .cs-slots button', garage: '.u-garage .gr-job', carlot: '.u-carlot .lot-row', home: '.u-home .hm-card' };
 /** where the line leaves the road in the title's picture (1920x1080), see tools/ui/design/titlerain.py */
 const ROAD: [number, number][] = [[985, 880], [994, 880], [1002, 880], [1010, 880]];
 
@@ -85,12 +85,13 @@ export class LineStage {
     if (front === 'sleep') { const x = 150, y = H - 150, rows = [...document.querySelectorAll('.u-sleep .ts-opt')], on = rows.find((r) => r.classList.contains('is-focus') || r.querySelector('.is-focus')) ?? rows[0]; for (const r of rows) add({ x, y: this.at(r).y, big: r === on }); return { p: elbow(x, y, W, w, 110), marks, chosen }; }
     if (BESIDE[front]) { // up from the street, a stop for each
       const [sel, all] = BESIDE[front], x = 118, rows = [...document.querySelectorAll(sel)], top = document.querySelector(all), on = rows.find((r) => r.classList.contains('is-focus')) ?? rows[0]; for (const r of rows) add({ x, y: this.at(r).y, big: r === on });
-      return { p: even([[x, H + 34, 34], [x, top ? top.getBoundingClientRect().top / this.u : H * .5, 34]]), marks, chosen };
+      return { p: even([[x, H + 34, 34], [x, top ? top.getBoundingClientRect().top / this.u : front === 'travel' ? -34 : H * .5, 34]]), marks, chosen };
     }
     if (MIDDLE[front]) { // in the garage it turns off under the car
       const rows = [...document.querySelectorAll(MIDDLE[front])], x = (rows[0] ? this.at(rows[0]).l : W * .55) - 74, on = rows.find((r) => r.classList.contains('is-focus')) ?? rows.find((r) => r.matches('.on, .sel')); for (const r of rows) { const y = this.at(r).y; if (y > 40 && y < H - 60) add({ x, y, big: r === on }); }
       return { p: front === 'garage' ? even([[x, -w, w], ...arc(x - 110, H - 200, 110, 0, 90, w), [-w, H - 90, w]]) : even([[x, -w, w], [x, H + w, w]]), marks, chosen };
     }
+    if (front === 'leads') { const y = H * .47; for (const c of document.querySelectorAll('.u-leads .ld-card')) add({ x: this.at(c).l + 32, y, big: c.classList.contains('sel') }); return { p: level(y, W, w), marks, chosen }; }
     if (front === 'weapons') { // the wheel: a stop where each thing hangs
       const e = document.querySelector('.u-weapons .ws-wheel'), s = [...document.querySelectorAll('.u-weapons .ws-slot')], n = document.querySelectorAll('.u-weapons .ws-seg').length || 1; if (!e) return { p: level(foot0(H), W, 34), marks, chosen };
       const c = this.at(e), r = e.getBoundingClientRect().width / 2 / this.u + 20; s.forEach((q, i) => { const a = i / n * Math.PI * 2; add({ x: c.x + Math.sin(a) * r, y: c.y - Math.cos(a) * r, big: q.classList.contains('is-focus') }); });
@@ -108,6 +109,12 @@ export class LineStage {
     }
     const foot = H - 190, x = 150, sel = STOPS[front], rows = sel ? [...document.querySelectorAll(`.u-hub ${sel}`)].map((e) => ({ e, c: this.at(e) })).filter((r) => r.c.seen) : [];
     let p = rows.length ? elbow(x, foot, W, w, 110) : level(foot, W, w);
+    const weeks = front === 'hub:business' ? [...document.querySelectorAll<HTMLElement>('.bk-weeks i')] : [];
+    if (weeks.length > 1) { // eight weeks of takings: the line goes up and down with them, then round and back along the pages
+      const q = weeks.map((e) => [this.at(e).x, 0, parseFloat(e.style.height) || 0]), lo = Math.min(...q.map((z) => z[2])), hi = Math.max(...q.map((z) => z[2])); for (const z of q) z[1] = 436 - 96 * (z[2] - lo) / Math.max(1, hi - lo);
+      const e = W - 56, r = 110, last = q[q.length - 1], wave: Pt[] = [[-w, q[0][1], w], [q[0][0], q[0][1], w]]; for (let i = 1; i < q.length; i++) { const a = q[i - 1], b = q[i], m = (a[0] + b[0]) / 2; wave.push(...bezier([a[0], a[1]], [m, a[1]], [m, b[1]], [b[0], b[1]], w, w, 24)); }
+      q.forEach((z, i) => marks.push({ x: z[0], y: z[1], big: false, goal: i === q.length - 1 })); p = even([...wave, ...arc(e - r, last[1] + r, r, -90, 0, w), ...arc(e - r, foot - r, r, 0, 90, w), [-w, foot, w]]);
+    }
     if (front === 'hub:map') {
       const v = this.host.way?.(), last = [...document.querySelectorAll('.u-hub .hub-tabs button')].pop(), a = v && [v.at[0] / this.u, v.at[1] / this.u];
       const ok = !!(v && last && a![1] < foot - 70 && a![1] > 150 && a![0] > 40 && a![0] < W - 40); if (!ok) this.host.takesWay?.(false, []);

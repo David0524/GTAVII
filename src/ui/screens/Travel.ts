@@ -38,17 +38,17 @@ class StopMap extends AerialMap {
     g.save(); g.lineCap = g.lineJoin = 'round';
     if (to?.line) { // under the avenue; a cab goes by the streets, so it gets no line
       const via = o.stops.filter((s) => s.line === to.line && s.id !== to.id && (s.z - o.from.z) * (s.z - to.z) < 0).sort((a, b) => Math.abs(a.z - o.from.z) - Math.abs(b.z - o.from.z));
-      for (const [w, c] of [[8, 'rgba(0,0,0,.7)'], [4, '#fff']] as const) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(fx, fy); for (const s of [...via, to]) g.lineTo(...this.toScreen(s.x, s.z)); g.stroke(); }
+      for (const [w, c] of [[8, 'rgba(0,0,0,.7)'], [4, '#fff1d8']] as const) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(fx, fy); for (const s of [...via, to]) g.lineTo(...this.toScreen(s.x, s.z)); g.stroke(); }
     }
     for (const s of o.stops) {
       const [x, y] = this.toScreen(s.x, s.z), on = s.id === this.picked;
-      g.beginPath(); g.arc(x, y, on ? 9 : 6, 0, 7); g.fillStyle = on ? '#e8a317' : '#fff'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#000'; g.stroke();
+      g.beginPath(); g.arc(x, y, on ? 9 : 6, 0, 7); g.fillStyle = on ? '#ffbe14' : '#fff'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#000'; g.stroke();
     }
     g.beginPath(); g.rect(fx - 6, fy - 6, 12, 12); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#000'; g.stroke();
     if (to) {
-      const [x, y] = this.toScreen(to.x, to.z); g.font = `600 15px ${F_UI}`; g.textBaseline = 'middle';
-      const w = g.measureText(to.name).width, left = x + w + 30 > this.canvas.clientWidth, bx = left ? x - w - 28 : x + 14;
-      g.fillStyle = '#000'; g.fillRect(bx, y - 13, w + 14, 26); g.fillStyle = '#fff'; g.fillText(to.name, bx + 7, y + 1);
+      const [x, y] = this.toScreen(to.x, to.z); const k = this.k; g.font = `700 ${14 * k}px ${F_UI}`; g.textBaseline = 'middle';
+      const w = g.measureText(to.name).width, left = x + w + 30 > this.canvas.clientWidth, bx = left ? x - w - 28 : x + 14, h = 13 * k;
+      g.fillStyle = '#0a1326'; g.fillRect(bx, y - h, w + 14, 2 * h); g.fillStyle = '#fff1d8'; g.fillText(to.name, bx + 7, y + 1);
     }
     g.restore();
   }

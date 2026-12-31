@@ -56,7 +56,7 @@ export class AerialMap extends FoldingMap {
   private fogKey = '';
   baseUrl = '/';
   /** size of words and signs: 24 px at 1080p, 16 on a Steam Deck; phones keep the size they were made for */
-  private get k() { return innerHeight <= 480 || document.body.classList.contains('touch') ? 1 : Math.max(1, Math.min(innerWidth / 1920, innerHeight / 1080) * 2); }
+  protected get k() { return innerHeight <= 480 || document.body.classList.contains('touch') ? 1 : Math.max(1, Math.min(innerWidth / 1920, innerHeight / 1080) * 2); }
   /** the way is drawn by the line (src/ui/line), which comes up from the foot of the page: leave it out here */
   lineHasRoute = false;
   /** where the line lies between the row of pages and the player (canvas pixels): no names there */
@@ -328,9 +328,9 @@ export class AerialMap extends FoldingMap {
       }
       if (!best || bestL < w + 30) continue;
       for (const f of [0.5, 0.3, 0.7, 0.15, 0.85]) {
-        const k = Math.max(0, Math.min(best.length / 2 - 2, Math.floor((best.length / 2 - 1) * f))) * 2;
-        let k2 = k + 2; while (k2 + 1 < best.length && Math.hypot(best[k2] - best[k], best[k2 + 1] - best[k + 1]) < w + 8) k2 += 2;
-        const ax = best[k], ay = best[k + 1], bx = best[k2], by = best[k2 + 1]; if (bx === undefined || Math.hypot(bx - ax, by - ay) < w + 6) continue;
+        const i0 = Math.max(0, Math.min(best.length / 2 - 2, Math.floor((best.length / 2 - 1) * f))) * 2;
+        let k2 = i0 + 2; while (k2 + 1 < best.length && Math.hypot(best[k2] - best[i0], best[k2 + 1] - best[i0 + 1]) < w + 8) k2 += 2;
+        const ax = best[i0], ay = best[i0 + 1], bx = best[k2], by = best[k2 + 1]; if (bx === undefined || Math.hypot(bx - ax, by - ay) < w + 6) continue;
         let ang = Math.atan2(by - ay, bx - ax); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
         const mx = (ax + bx) / 2, my = (ay + by) / 2; if (mx < 0 || my < 0 || mx > W || my > H) continue;
         text = short(sideOf(n, this.cx + (mx - W / 2) / this.zoom, this.cz + (my - H / 2) / this.zoom));
