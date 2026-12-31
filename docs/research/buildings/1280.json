@@ -299,7 +299,7 @@
    }
   ],
   "use": "post office",
-  "front": "Light stone, monumental: on Lexington a row of giant columns set into the wall between plain corner blocks, tall narrow dark windows several storeys high between piers on the side street, a stone band under them, a heavy cornice all round and a set back attic.",
+  "front": "Pale stone, monumental, no taller than a six-storey house. LEXINGTON AVENUE, from the E 45th St corner southward: a broad plain corner block; then an open porch set back into the wall, two free-standing round columns on high square bases seen for certain (three openings), perhaps a third at its south end; behind them dark metal windows in tiers; a plain piece of wall with one narrow slit window; then about seven tall narrow window strips between flat piers to the south end. E 45TH ST: the plain corner block with one narrow slit window; then a regular row of tall window strips, each about four window tiers high in dark metal frames, between flat piers, at least four seen. All this stands on a low street floor with square openings under a strong ledge; a carved wave-like band runs round the corner block at the foot of the tall part. A smooth broad band, a deep cornice all round, and a low attic set back behind it with small windows in threes and its own green-edged ledge. A flag on a slanting pole at the porch.",
   "sides": null,
   "shops1974": [],
   "changes": "After 1974: gutted and a 38-storey office tower built on top, finished 1992. Do not copy the tower.",
@@ -315,7 +315,8 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "Number of columns on Lexington: not countable at this angle."
+   "A third column at the south end of the porch: not sure at this angle.",
+   "Flag and lamps are of the 1980s picture."
   ],
   "verdict": "wrong building",
   "why": "The game has three invented buildings here (3949 to 3951, 5 to 13 storeys, up to 46.7 m). Really the big stone post office filled the block front to 27 m."
