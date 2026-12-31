@@ -656,7 +656,9 @@ export class MissionRuntime {
     const y = p.interior && p.y !== undefined && !(o.to ?? o.at ?? o.marker ?? '').startsWith('interior.') ? this.host.streetY?.() : undefined; return y !== undefined && y < 1e8 && Math.abs(p.y! - y) > 3.5;
   }
   /** a main job of this lead whose man waits within `r` m of here */
-  waitsHere(r = 25): boolean { const p = this.host.player(); return !(this.active && isMain(this.active.def)) && this.mainTalkNear(p, r); }
+  waitsHere(r = 25): boolean { const p = this.host.player(); return !(this.active && isMain(this.active.def)) && (this.mainTalkNear(p, r) || this.giverNear(p, 6)); }
+  /** anybody with a job to offer stands within `r` m, side jobs too: E is theirs, not the chair's (Carmen's kitchen, the_pot: the key began her talk and "Kill some time" at once) */
+  private giverNear(p: { x: number; z: number }, r: number): boolean { for (const g of this.givers.values()) { const q = g.at?.() ?? g; if (g.who && Math.hypot(q.x - p.x, q.z - p.z) < r) return true; } return false; }
   private mainTalkNear(spot: { x: number; z: number }, r: number) {
     for (const o of this.missions.values()) {
       if (o.kind === 'side' || o.start.type !== 'talk' || this.status(o.id) !== 'available') continue;
