@@ -35,9 +35,9 @@ export class Rain {
   readonly ambient = uniform(new THREE.Color(0.3, 0.3, 0.32));
   private drops: THREE.Mesh; private splashes: THREE.Mesh | null = null; private drips: THREE.Mesh | null = null;
   /** fewer drops, drawn over less detail: each has to show more */
-  private strong = 0.44; private shutter = SHUTTER;
+  private strong = 0.44; private shutter = SHUTTER; private few = 0.5;
   constructor(q: QualitySettings) {
-    if (q.name === 'medium') this.strong = 1.15; else if (q.name === 'low') { this.strong = 1.8; this.shutter = 1 / 36; }
+    if (q.name === 'medium') { this.strong = 1.15; this.few = 1; } else if (q.name === 'low') { this.strong = 1.8; this.shutter = 1 / 36; this.few = 1; }
     this.object.name = 'rain'; this.object.visible = false;
     this.drops = this.mesh(DROPS[q.name], this.dropMaterial(), 'rain:drops');
     if (SPLASHES[q.name]) this.splashes = this.mesh(SPLASHES[q.name], this.splashMaterial(), 'rain:splashes');
@@ -64,8 +64,8 @@ export class Rain {
       // a 2 mm drop: from ~2 m on it is under a pixel, so the ribbon stays about a pixel wide and gets fainter instead
       const pixel: any = dist.div((cameraProjectionMatrix as any).element(1).y).mul(2).div(screenSize.y), r: any = mix(float(0.0005), float(0.0009), big);
       const w: any = max(r, pixel.mul(0.5));
-      // a picture of few lines (Low, a small window) has fat pixels: faded by them the rain was gone at 180 lines and nearly at 540. It fades as at 1200 lines
-      const thin: any = r.div(max(r, pixel.mul(0.5).mul(screenSize.y.div(1200).min(1))));
+      // a picture of few lines (Low, a small window) has fat pixels: faded by them the rain was gone at 180 lines and nearly at 540. It fades as at 1200 lines (High, with five times the drops: half way there)
+      const thin: any = r.div(max(r, pixel.mul(0.5).mul(screenSize.y.div(1200).min(1).pow(this.few))));
       const lamps: any = lampScatter(P, normalize(P.sub(cameraPosition))).mul(0.42);
       lit.assign(vec3(this.ambient as any).mul(0.95).add(lamps));
       alpha.assign(thin.mul(this.strong).mul(smoothstep(1.3, 4.2, dist)).mul(smoothstep(13, 3.5, dist)).mul(step(hash(i.add(40503)), wetU.rain)).mul(step(roofAt(P.xz), P.y)));
