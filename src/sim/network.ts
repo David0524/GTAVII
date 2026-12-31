@@ -2,7 +2,7 @@
  * Runtime view of the lane graph: cached arc lengths, signal timing, adjacency, spatial lookups.
  */
 import { cumLengths, projectOnPoly, sampleAt } from './geom';
-import { JuncFlag, LinkKind, RoadFlag, WalkKind, type LaneGraph } from './laneFormat';
+import { JuncFlag, LinkKind, RoadFlag, WalkKind, type LaneGraph, CURB_LAT, CURB_STEP } from './laneFormat';
 
 export const enum Sig { Green = 0, Yellow = 1, Red = 2, None = 3 }
 
@@ -14,10 +14,17 @@ export class DarkSet extends Set<number> {
   override clear() { if (this.size) this.version++; super.clear(); }
 }
 
+const CN = CURB_LAT.length;
+/** (a curb running along the crosswalk: one side of it or the other) */
+const between = (C: ArrayLike<number>, i: number, t: number) => { const a = C[i], b = C[i + 1]; return Math.abs(b - a) > 0.6 ? (t < 0.5 ? a : b) : a + (b - a) * t; };
+
 export class Network {
   readonly cum: Float32Array[];
   readonly len: Float32Array;
   /** lanes of two streets that start on top of each other behind a junction: for each, the others and how far along them the overlap goes (m) */
+  /** turns nobody can finish: onto a stub too short to wait on, whose own light is never green while the turn's is (Fifth's left onto W 23rd before
+   *  Broadway: whoever wanted it stood at the line for good, and the lane behind them) */
+  readonly deadTurns = new Set<number>();
   readonly twins = new Map<number, { link: number; to: number }[]>();
   /** Lane link ids per road (all directions). */
   readonly roadLanes: number[][];
@@ -28,6 +35,7 @@ export class Network {
   readonly walkLen: Float32Array;
   /** each walk edge's walking band in lat (edge frame): sidewalks reach from near the kerb to near the buildings */
   readonly walkLo: Float32Array; readonly walkHi: Float32Array;
+  /** crosswalks: m from each end to the curb, 37 places across (laneFormat.ts, CURB_LAT) by 2 ends */ private readonly curbs: Float32Array; private readonly walkFrom = new Map<number, number[]>();
   /** per sidewalk end (edge * 2 + 0 at its start, 1 at its end): how far back from the corner people stand waiting for the light, and until when that holds (peds.ts) */
   readonly waitBack: Float32Array; readonly waitTill: Float64Array;
   readonly walkCum: Float32Array[];
@@ -64,6 +72,7 @@ export class Network {
     this.walkLen = new Float32Array(this.walkCum.map((c) => c[c.length - 1] || 0.01));
     this.waitBack = new Float32Array(g.walkEdges.length * 2); this.waitTill = new Float64Array(g.walkEdges.length * 2).fill(-1);
     this.walkLo = new Float32Array(g.walkEdges.length); this.walkHi = new Float32Array(g.walkEdges.length);
+    this.curbs = new Float32Array(g.walkEdges.length * CN * 2).fill(0.9); g.walkEdges.forEach((e, i) => { if (e.curb) this.curbs.set(e.curb, i * CN * 2); if (e.walkFrom) this.walkFrom.set(i, e.walkFrom); });
     g.walkEdges.forEach((e, i) => {
       // the kerb is on lat sign -side; old files (no kerbW/bldgW) keep the symmetric band
       const kw = e.kind === WalkKind.Sidewalk && e.side ? e.kerbW ?? e.half : e.half, bw = e.kind === WalkKind.Sidewalk && e.side ? e.bldgW ?? e.half : e.half;
@@ -78,12 +87,27 @@ export class Network {
       } else this.crosswalkOfJunctionArm.set(e.owner * 16 + e.arm, i);
     });
     this.phaseStart = g.junctions.map((j) => { let t = 0; return j.phases.map((p) => { const s = t; t += p.green + p.yellow + p.allRed; return s; }); });
-    this.coordinateShortLinks();
+    this.coordinateShortLinks(); this.findDeadTurns();
   }
 
+  private findDeadTurns() {
+    this.g.links.forEach((A, a) => {
+      if (A.kind !== LinkKind.Lane || A.next.length < 2 || !this.isSignal(A.endJ)) return;
+      for (const c of A.next) {
+        const out = this.g.links[c].next[0]; if (this.g.links[c].turn === 0 || out === undefined || this.len[out] > 14 || !this.isSignal(this.g.links[out].endJ)) continue; let ok = 0;
+        for (let t = 0; t < 270 && ok < 4; t++) if (this.laneSignal(a, t) === Sig.Green && this.laneSignal(out, t) === Sig.Green && this.laneSignal(out, t + this.len[c] / 5 + 2.5) === Sig.Green) ok++;
+        if (ok < 4) this.deadTurns.add(c);
+      }
+    });
+  }
+  /** Off the curb: on crosswalk e at (s, lat), between where the pavement ends at one side and begins at the other. */
+  offCurb(e: number, s: number, lat: number): boolean {
+    const L = this.walkLen[e], far = s > L / 2, d = far ? L - s : s, q = Math.max(0, Math.min(CN - 1.001, (lat - CURB_LAT[0]) / CURB_STEP)), k = Math.floor(q), i = (far ? CN : 0) + k, F = this.walkFrom.get(e);
+    return d > between(this.curbs, e * CN * 2 + i, q - k) - 0.03 || F !== undefined && d < between(F, i, q - k) + 0.02; // (3 cm onto the curbstone's face: never on the road at the sidewalk's height)
+  }
   /**
-   * Closely spaced signals (a lane under 8 m between two signalled junctions: Flatiron, where Broadway and Fifth
-   * merge between 23rd and 24th, and three others): the downstream arm's green follows the upstream phases that feed
+   * Closely spaced signals (a lane under 10 m between two signalled junctions: Flatiron, where Broadway and Fifth
+   * merge between 23rd and 24th, three others, and Park at 42nd): the downstream arm's green follows the upstream phases that feed
    * the short lane. The pipeline's offsets ignored this, so a car let in on green had no room past the next line and
    * waited in the box (Broadway at Flatiron got ~6 s of each 90 s cycle and queued back past 25th). Fed by one
    * phase: start with it (plus a second to cross). Fed by two: centre the downstream green on their changeover, so each
@@ -94,7 +118,7 @@ export class Network {
     const pairs: { u: number; d: number; arm: number; feed: Set<number> }[] = [];
     const key = new Map<string, (typeof pairs)[number]>();
     g.links.forEach((L, l) => {
-      if (L.kind !== LinkKind.Lane || this.len[l] > 8 || L.startJ < 0 || L.endJ < 0 || L.startJ === L.endJ) return;
+      if (L.kind !== LinkKind.Lane || this.len[l] > 10 || L.startJ < 0 || L.endJ < 0 || L.startJ === L.endJ) return;
       if (!this.isSignalled(L.startJ) || !this.isSignalled(L.endJ) || J[L.startJ].cycle !== J[L.endJ].cycle) return;
       const k = L.startJ + '>' + L.endJ + ':' + L.endArm;
       let pr = key.get(k); if (!pr) { pr = { u: L.startJ, d: L.endJ, arm: L.endArm, feed: new Set() }; key.set(k, pr); pairs.push(pr); }
@@ -104,7 +128,7 @@ export class Network {
     g.links.forEach((L) => {
       if (L.kind !== LinkKind.Lane || L.endJ < 0) return;
       for (const c of L.next) { const out = g.links[c].next[0]; if (out === undefined) continue; const O = g.links[out];
-        const pr = key.get(O.startJ + '>' + O.endJ + ':' + O.endArm); if (!pr || pr.u !== L.endJ || this.len[out] > 8) continue;
+        const pr = key.get(O.startJ + '>' + O.endJ + ':' + O.endArm); if (!pr || pr.u !== L.endJ || this.len[out] > 10) continue;
         const ph = J[L.endJ].arms[L.endArm].phase; if (ph >= 0) pr.feed.add(ph); }
     });
     const done = new Set<number>();

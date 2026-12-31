@@ -2824,6 +2824,8 @@ async function main() {
     } else if (!cover.on) streetWait = 0;
     if (cover.on && player.active && !driving?.driving) cover.lift(); // let go by someone else: never left in the dark
     if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); crowd?.beginPlay?.(); } // first frame with control (after any intro cutscene)
+    // a film before that shows the street too: the rest of its people come while it runs (24 bodies were lent to everybody in the opening: rows of doubles)
+    else if (ui.state === 'cutscene' && ui.cinema.playing && !ui.cinema.holding) crowd?.beginPlay?.();
 
     if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {
       // paused: world frozen, camera holds
