@@ -2259,7 +2259,7 @@ async function main() {
       }
     }
     if (!call.at || call.who) return;
-    if ((call.t += dt) > 0.3 && !player.guided) { const w = body as unknown as Caller; call.who = w; w.act?.('phone'); w.attachProp?.('phone_handset', 'hand_r', RECEIVER.at, RECEIVER.turn); }
+    if ((call.t += dt) > 0.3 && !player.guided || Math.hypot(call.at.x - player.pos.x, call.at.z - player.pos.z) < 2.2 /* a step away: it is in his hand from the first word, not from the second line (M22) */) { const w = body as unknown as Caller; call.who = w; w.act?.('phone'); w.attachProp?.('phone_handset', 'hand_r', RECEIVER.at, RECEIVER.turn); }
   };
   /** where somebody of the story stands, whoever has him: the stage, at the player's side, or the sim (a man who has just been caught) */
   const whereIs = (who: string): { x: number; y: number; z: number } | null => {
