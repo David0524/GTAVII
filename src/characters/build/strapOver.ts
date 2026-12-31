@@ -5,6 +5,7 @@
  */
 import type * as THREE from 'three/webgpu';
 import { KIND } from './MeshBuilder';
+import { STRAP_CORNERS } from './accessories';
 import { mixWeights } from './garmentFit';
 
 const CLEAR = 0.007, FAR = 0.07, NEAR = 0.03;
@@ -42,5 +43,23 @@ export function strapOver(body: THREE.BufferGeometry, cloth: Float32Array, idx: 
     const k = Math.max(m, sum / n); if (k < 1e-4) return;
     P.setXYZ(S[i], P.getX(S[i]) + dir[i][0] * k, P.getY(S[i]) + dir[i][1] * k, P.getZ(S[i]) + dir[i][2] * k); moved++;
   });
+  // laid point by point it had kinks: its middle line is drawn smooth between the bag's two ends, then lifted clear once more where that took it into the cloth
+  const K = STRAP_CORNERS, n = S.length / K; if (moved && Number.isInteger(n) && n > 6) {
+    const mid = (i: number) => [0, 1, 2].map((c) => { let s = 0; for (let k = 0; k < K; k++) s += P.getComponent(S[i * K + k], c); return s / K; }), shift = (i: number, d: number[]) => { for (let k = 0; k < K; k++) for (let c = 0; c < 3; c++) P.setComponent(S[i * K + k], c, P.getComponent(S[i * K + k], c) + d[c]); };
+    for (let round = 0; round < 8; round++) {
+      const M0 = Array.from({ length: n }, (_, i) => mid(i)), last = round === 7, k = last ? 0.25 : 0.5; let M = M0;
+      for (let it = 0; it < (last ? 1 : 2); it++) { const B = M; M = B.map((p, i) => (i < 2 || i > n - 3 ? p : p.map((x, c) => x * (1 - k) + (B[i - 1][c] + B[i + 1][c]) * 0.5 * k))); }
+      M.forEach((p, i) => shift(i, p.map((x, c) => x - M0[i][c]))); if (last) break;
+      // (its edges too: across a rounded shoulder the middle lies clear while they cut in)
+      const up1 = M.map((_, i) => { let m = 0; if (i > 1 && i < n - 2) for (const c of [0, 2, 4]) { const v = S[i * K + c], o = [P.getX(v), P.getY(v) - lift, P.getZ(v)]; m = Math.max(m, reach(o, dir[i * K]).best + CLEAR); } return m; });
+      up1.forEach((_, i) => { if (i < 2 || i > n - 3) return; const d = Math.max(up1[i], (up1[i - 1] + 2 * up1[i] + up1[i + 1]) / 4); if (d > 0) shift(i, dir[i * K].map((x) => x * d)); });
+    }
+  }
+  // and its bones: taken point by point from the scrap of cloth under each, they pulled it into a zigzag once she moved. One set a ring, eased along it
+  const rings = S.length / K; if (sj && sw && Number.isInteger(rings) && rings > 6) {
+    let R = Array.from({ length: rings }, (_, i) => { const m = new Map<number, number>(); for (let k = 0; k < K; k++) for (let c = 0; c < 4; c++) { const w = bw.getComponent(S[i * K + k], c); if (w) { const j = bj.getComponent(S[i * K + k], c); m.set(j, (m.get(j) ?? 0) + w / K); } } return m; });
+    for (let it = 0; it < 10; it++) { const B = R; R = B.map((m, i) => { if (i < 1 || i > rings - 2) return m; const o = new Map<number, number>(); for (const [q, f] of [[B[i - 1], 0.25], [m, 0.5], [B[i + 1], 0.25]] as const) for (const [j, w] of q) o.set(j, (o.get(j) ?? 0) + w * f); return o; }); }
+    R.forEach((m, i) => { const top = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4), s = top.reduce((a, b) => a + b[1], 0) || 1; for (let k = 0; k < K; k++) for (let c = 0; c < 4; c++) { bj.setComponent(S[i * K + k], c, top[c]?.[0] ?? 0); bw.setComponent(S[i * K + k], c, (top[c]?.[1] ?? 0) / s); } });
+  }
   if (moved) P.needsUpdate = bj.needsUpdate = bw.needsUpdate = true; return moved;
 }

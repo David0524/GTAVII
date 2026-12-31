@@ -35,7 +35,7 @@ the rows here, fails the test. Details and older notes: [ASSETS.md](ASSETS.md), 
 |---|---|---|---|---|
 | `body.bin`, `body_low.bin`, `skins_hi.webp`, `skins_lo.webp` | the body, its shapes and skin detail | MakeHuman | CC0 1.0 | [LICENSE.md](https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md), part C, and the skins' headers: read today |
 | `fabric_*` | the weave of six cloths | Poly Haven | CC0 1.0 | [their licence](https://polyhaven.com/license) read today |
-| `rbg/mh_h_*`, `rbg/mh_nick_navy*`, `rbg/mh_nick_suit74*`, `rbg/mh_teddy_khaki*` | our draped clothes | our own patterns; a few use trousers or a shirt front by MargaretToigo, MakeHuman community | our own, CC0 1.0 | `rbg/index.json`, kit by kit |
+| `rbg/mh_h_*`, `rbg/mh_nick_navy*`, `rbg/mh_nick_suit74*`, `rbg/mh_delphine_dress74*`, `rbg/mh_delphine_suit74*`, `rbg/mh_delphine_trench74*`, `rbg/mh_teddy_khaki*` | our draped clothes | our own patterns; a few use trousers or a shirt front by MargaretToigo, MakeHuman community | our own, CC0 1.0 | `rbg/index.json`, kit by kit |
 | `rbg/mh_delphine_coat*` | a winter coat | punkduck, MakeHuman community | CC BY 3.0 | the garment's own header in the pack `dress03_cc-by.zip`: read today; named in the credits |
 | `rbg/mh_nick_suit*`, `rbg/mh_teddy_*`, `rbg/mh_delphine_*`, `rbg/mh_women_*` | older clothes | MargaretToigo and Namuhekam, MakeHuman community | CC0 1.0 | each of the eleven garments' own header in the packs: read today; `rbg/index.json`, kit by kit |
 | `rbg/nick_suit*`, `rbg/teddy_suit*`, `rbg/delphine_coat*` | three early trial garments | Microsoft Rocketbox | MIT | as the heads; notice ships in `rbg/LICENSE-Rocketbox.md` |

@@ -149,6 +149,9 @@ export const SIT_CLIP = /^(Sitting_|sit_)/;
 /** seated: the hips this far behind the seat point (m), and the recline per bone (rad; + leans back), the neck and head
  * turning the other way so the head ends upright (tools/characters/scratch/sitprobe.ts measured the clips) */
 const SIT_BACK = 0.11;
+/** the finger bones that close round a grip (gripHand) */
+const _flat = new THREE.Quaternion();
+const GRIP_JOINTS: { l?: number[]; r?: number[] } = {};
 const SIT_RECLINE: [number, number][] = [[JI.spine_01, -0.2], [JI.spine_02, -0.2], [JI.spine_03, -0.17], [JI.neck_01, 0.26], [JI.Head, 0.2]];
 
 /** Foot IK ignores ground hits more than this above the character's base (m). */
@@ -369,7 +372,9 @@ export class Character {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
     this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), weight: this.appearance.body.macro.weight, sex: this.appearance.sex > 0.5 ? 'm' : 'f', carry: carries(this.outfit.props), skirt: this.outfit.dress || this.outfit.bottom.kind === 'skirt', rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
     // the leads' own walks, and the cast's from their sheets' words (cast.ts); the two with a cane wait for the cane
-    { const g = (this.appearance.gait as { walk?: string }).walk, w = LEAD_WALK[this.desc.hero ?? ''] ?? (g === 'walk_cane_r' ? 'walk_limp_r' : g); if (w) this.animator.setWalk(w); this.animator.restNames = LEAD_RESTS[this.desc.hero ?? ''] ?? []; this.animator.ownHabit = LEAD_HABITS[this.desc.hero ?? ''] ?? ''; }
+    { const g = (this.appearance.gait as { walk?: string }).walk, w = LEAD_WALK[this.desc.hero ?? ''] ?? (g === 'walk_cane_r' ? 'walk_limp_r' : g); if (w) this.animator.setWalk(w);
+      // an officer on his beat: hands behind his back or loose at his sides, and so he stands
+      else if (this.outfit.uniform === 'police') { if (this.desc.seed % 5 < 3 && this.lib.byName.has('walk_handsback')) this.animator.setWalk('walk_handsback'); this.animator.restNames = this.desc.seed & 1 ? ['rest_behind', 'rest_plain', 'rest_behind'] : ['rest_plain', 'rest_behind']; } if (LEAD_RESTS[this.desc.hero ?? '']) this.animator.restNames = LEAD_RESTS[this.desc.hero!]; this.animator.ownHabit = LEAD_HABITS[this.desc.hero ?? ''] ?? ''; }
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();
@@ -596,7 +601,7 @@ export class Character {
         this.meshes.splice(1, 0, hair);
         if (this.asm.hairNear) { this.asm.hairNear = yield* conformHairToSteps(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight); yield; } // (near conform)
         // the opaque cap on the head's own scalp, under both hair LODs (?nocap to compare)
-        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { tag('cap'); const cm = yield* scalpCapMeshSteps(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } yield; /* (cap) */ tag('wisps'); const wm = yield* hairlineWispsMeshSteps(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (wm) { wm.name = 'hairWisps'; this.meshes.push(wm); } }
+        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { tag('cap'); const cm = yield* scalpCapMeshSteps(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; cm.receiveShadow = true; this.meshes.push(cm); } yield; /* (cap) */ tag('wisps'); const wm = yield* hairlineWispsMeshSteps(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (wm) { wm.name = 'hairWisps'; this.meshes.push(wm); } }
       }
     }
     // strand hair LOD (close-ups): a second hair draw, switched with the card hair by on-screen size (main's onBeforeRender)
@@ -656,7 +661,7 @@ export class Character {
       let uniformTrims: THREE.SkinnedMesh | null = null;
       // uniform kits (build/dutyBelt.ts): the duty belt (police with holster and cuff case), the tie ended at the belt, its knot and
       // the collar points; before the kit's mesh, which takes the tucked tie
-      if ((this.outfit.uniform === 'police' || this.outfit.uniform === 'guard') && ga.slot) { tag('duty belt'); const b = dutyBelt(fit.pos, ga.slot, this.asm.lift, this.outfit.uniform === 'police', [fb.joints[JI.pelvis * 3], fb.joints[JI.pelvis * 3 + 2]], { shirt: this.outfit.top.fabric.color, tie: this.outfit.tie?.color ?? null }, fb.joints, !!ga.hung); if (b) { const bm = new THREE.SkinnedMesh(toGeometry(b), characterMaterial()); bm.bind(skeleton, main.bindMatrix); bm.frustumCulled = false; bm.castShadow = true; bm.name = 'dutyBelt'; uniformTrims = bm; } }
+      if ((this.outfit.uniform === 'police' || this.outfit.uniform === 'guard') && ga.slot) { tag('duty belt'); const b = dutyBelt(fit.pos, ga.slot, this.asm.lift, this.outfit.uniform === 'police', [fb.joints[JI.pelvis * 3], fb.joints[JI.pelvis * 3 + 2]], { shirt: this.outfit.top.fabric.color, tie: this.outfit.tie?.color ?? null }, fb.joints, !!ga.hung); if (b) { const bm = new THREE.SkinnedMesh(toGeometry(b), characterMaterial()); bm.bind(skeleton, main.bindMatrix); bm.frustumCulled = false; bm.castShadow = bm.receiveShadow = true; bm.name = 'dutyBelt'; uniformTrims = bm; } }
       tag('kit mesh'); yield;
       this.meshes.push(yield* garmentMeshSteps(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit), this.outfit.modelled?.ownColour ? undefined : outfitSlotPattern(this.outfit), this.outfit.modelled?.ownColour ? null : beltLook(this.outfit)));
       this.garmentFit = fit.stats;
@@ -978,6 +983,7 @@ export class Character {
    * and its hands and feet onto the rungs; while `free` grows it becomes the ordinary standing body again.
    */
   setClimb(p: ClimbPose | null) {
+    this.animator.steps = !p;
     if (p && !this.climb) { this.resetFootLocks(); void this.play('ladder_hold', { loop: true, hold: true, blendIn: 0.25 }).catch(() => {}); this.climbing = true; }
     if (this.climbing && (!p || p.loose)) { this.climbing = false; this.animator.stop('full'); }
     else if (p && !this.climbing && !p.loose) { this.climbing = true; void this.play('ladder_hold', { loop: true, hold: true, blendIn: 0.25 }).catch(() => {}); }
@@ -1051,6 +1057,33 @@ export class Character {
     const ox = this.animator.ownPelvis[0] * (1 - w), oz = this.animator.ownPelvis[2] * (1 - w), O = rot(a.yaw, ox, oz), C = rot(b.yaw, px - ox, pz - oz), S = [O[0] + C[0], O[1] + C[1]], N = rot(yaw);
     if (this.seat) this.seatLast = { p: b.p.clone(), yaw: b.yaw };
     const x = a.p.x + (b.p.x - a.p.x) * w + S[0] - N[0], y = a.p.y + (b.p.y - a.p.y) * w, z = a.p.z + (b.p.z - a.p.z) * w + S[1] - N[1]; this.object.position.set(x, y, z); this.object.rotation.set(0, yaw, 0); if (!this.seat) { this.seatPut0 = a.p; this.seatPut = this.object.position.clone(); }
+  }
+  /**
+   * A hand on a thing that moves by itself (a car's door: its handle, its inside pull): `at` is the grip in the world, told every frame; null lets go.
+   * The hand gets there in a fifth of a second and leaves in a third, and only as far as the arm goes; `what` names the grip: from one to another it goes over in 0.28 s.
+   */
+  setGrip(side: 'l' | 'r', at: THREE.Vector3 | null, what = '') { const g = this.grips[side]; if (!at) { if (g.on) { g.on = false; worldPos(this.bones[JI.spine_03], g.off); g.off.subVectors(g.at, g.off); } return; } if (!g.on && g.w > 0.001) g.what = '?'; g.on = true; if (g.w < 0.001) { g.off.set(0, 0, 0); g.t = 1; } else if (what !== g.what) { g.off.copy(g.at).sub(at); g.t = 0; } g.what = what; g.goal.copy(at); }
+  /** both hands have the wheel (setWheel) */
+  private get wheelOn() { return !!this.wheel; }
+  private grips = { l: { on: false, w: 0, t: 1, lean: 0, what: '', at: new THREE.Vector3(), goal: new THREE.Vector3(), off: new THREE.Vector3() }, r: { on: false, w: 0, t: 1, lean: 0, what: '', at: new THREE.Vector3(), goal: new THREE.Vector3(), off: new THREE.Vector3() } };
+  private gripHand(dt: number) {
+    for (const s of ['l', 'r'] as const) {
+      const g = this.grips[s]; g.w = Math.min(1, Math.max(0, g.w + (g.on ? dt / 0.25 : -dt / 0.34))); if (g.w <= 0) { g.lean = 0; continue; }
+      if (!g.on) worldPos(this.bones[JI.spine_03], g.at).add(g.off); /* (let go: it goes along with him) */ else g.t = Math.min(1, g.t + dt / 0.28), g.at.copy(g.goal).addScaledVector(g.off, 1 - g.t * g.t * (3 - 2 * g.t));
+      const up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], ha = this.bones[JI[`hand_${s}`]], sh = worldPos(up, new THREE.Vector3()), el = worldPos(lo, new THREE.Vector3()), arm = sh.distanceTo(el) + el.distanceTo(worldPos(ha, new THREE.Vector3())), palm = 0.085 * this.object.scale.y;
+      // what the arm lacks the trunk gives: he leans to it, up to 35 degrees
+      { const low = this.bones[JI.spine_01], turn = sh.clone().sub(worldPos(low, new THREE.Vector3())).cross(g.at.clone().sub(sh).normalize()), lever = turn.length(), lack = sh.distanceTo(g.at) - palm - arm * 0.97, want = lever > 0.08 ? Math.min(0.62, Math.max(0, lack / lever)) * g.w : 0; g.lean += (want - g.lean) * Math.min(1, dt * 12);
+        if (g.lean > 0.002 && lever > 0.08) { turn.divideScalar(lever); for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) { const b = this.bones[j], pq = b.parent!.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(turn.clone().applyQuaternion(pq.invert()), g.lean / 2.3)); b.updateMatrixWorld(true); } worldPos(up, sh); worldPos(lo, el);
+          // the other arm goes on hanging while he leans
+          const other = this.bones[JI[`upperarm_${s === 'l' ? 'r' : 'l'}`]], pq = other.parent!.getWorldQuaternion(new THREE.Quaternion()); if (!this.grips[s === 'l' ? 'r' : 'l'].on && !this.wheelOn) { other.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(turn.clone().applyQuaternion(pq.invert()), -g.lean * 0.9)); other.updateMatrixWorld(true); } } }
+      const dir = g.at.clone().sub(sh), far = dir.length() - palm; dir.normalize(); const e = g.w * g.w * (3 - 2 * g.w) * Math.min(1, Math.max(0, 1 - (far - arm) / 0.4)); if (e <= 0) continue; // out of reach: let go
+      const q = ha.getWorldQuaternion(new THREE.Quaternion()), down = new THREE.Vector3(0, -0.35, 0).add(el);
+      twoBoneIK(up, lo, ha, g.at.clone().addScaledVector(dir, -palm), down, e);
+      ha.quaternion.copy(ha.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); ha.updateMatrixWorld(true); 
+      // the fingers go over the grip and close, the thumb's side up and in
+      const body = this.object.getWorldQuaternion(new THREE.Quaternion()), out = s === 'l' ? 1 : -1, F = this.animator.fistPose.q; this.turnHand(s, dir, new THREE.Vector3(-0.75 * out, 0.66, 0).applyQuaternion(body), e * 0.8);
+      for (const j of (GRIP_JOINTS[s] ??= Object.keys(JI).filter((n) => new RegExp(`^(index|middle|ring|pinky|thumb)_0[123]_${s}$`).test(n)).map((n) => (JI as Record<string, number>)[n]))) { const k = j * 4; this.bones[j].quaternion.slerp(new THREE.Quaternion(F[k], F[k + 1], F[k + 2], F[k + 3]), e * 0.72); this.bones[j].updateMatrixWorld(true); }
+    }
   }
   private seatHip = false; private seatFloor: number | null = null; private floorW = 0;
   private floorFeet(dt: number) {
@@ -1272,10 +1305,13 @@ export class Character {
     this.lastRootY = rootY;
     // exact critically damped step (stable at any dt): the explicit form diverged once w*dt > 1, i.e.
     // on any 70+ ms frame (load hitches, software rendering), flinging the skinned body ~1e11 m up
+    // seated, the clip places him and the foot IK is off: what it had lowered his hips by a moment before must not stay (M7: Teddy sat 35 cm under his chair)
+    if (this.seat || this.sitBlend >= 0.5) this.pelvisDrop *= Math.max(0, 1 - dt * 10);
     [this.stepOff, this.stepVel] = criticalSpring(this.stepOff, this.stepVel, 14, dt);
     this.stairT = Math.max(0, this.stairT - dt / 0.9);
     this.animator.stair = this.stairT * this.stairSign;
     this.reloadStep(dt); this.guardStep(dt);
+    if (!this.animator.hipSide && this.meshes.length) this.animator.hipSide = this.hipSide();
     this.animator.update(dt);
     // apply pose
     const pose = this.animator.pose;
@@ -1299,7 +1335,9 @@ export class Character {
       for (const [j, k] of SIT_RECLINE) tilt(j, k);
     }
     // procedural layers
-    if (this.ride) this.rideFrame(dt);
+    if (this.risen) this.riseOut(dt);
+    if (this.sat) this.sitStep(dt);
+    else if (this.ride) this.rideFrame(dt);
     else if (this.climb) this.climbLimbs();
     else if (!this.seat && this.sitBlend < 0.5) this.footIK(dt); // seated: the clip places the feet (IK planted them back under the hips)
     this.floorFeet(dt);
@@ -1314,7 +1352,7 @@ export class Character {
       }
     }
     if (this.prop?.kind === 'broom') aimBroom(this.prop.mesh, this.bones, this.object);
-    this.wheelHands();
+    this.wheelHands(); this.gripHand(dt);
     this.pairIK(dt);
     this.handIK();
     this.lookAtLayer(dt); this.levelHead();
@@ -1519,8 +1557,8 @@ export class Character {
   private bellyOut = -1;
   private belly(y: number) {
     if (this.bellyOut >= 0) return this.bellyOut; const J = this.asm.joints, pz = J[JI.pelvis * 3 + 2]; let m = 0.1;
-    for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P) continue; for (let i = 0; i < P.count; i += 3) if (Math.abs(P.getY(i) - y) < 0.05 && Math.abs(P.getX(i)) < 0.09) m = Math.max(m, P.getZ(i) - pz); }
-    return (this.bellyOut = Math.min(0.32, m));
+    for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P) continue; for (let i = 0; i < P.count; i += 3) { const up = P.getY(i) - y, x = Math.abs(P.getX(i)); if (up > -0.05 && up < 0.2 && x < 0.2) m = Math.max(m, P.getZ(i) - pz - Math.max(0, up - 0.05) * 0.35 - Math.max(0, x - 0.09) * 0.4); } } // (the forearms come down over the belly's widest part, a hand's breadth higher than the hands)
+    return (this.bellyOut = Math.min(0.42, m));
   }
   /** hands folded in front: brought together over this body's own belly, one across the other's wrist */
   private foldHands() {
@@ -1543,6 +1581,12 @@ export class Character {
   }
   /** where the trousers' side is at the hip (their pockets) and the shirt's front at the breastbone, on the drawn body at rest (m) */
   private cloth: { of: unknown; side: number; /** the front of the hip where the pocket opens */ open: number; y: number; front: number; my: number } | null = null;
+  /** how far out the hips go as dressed, from the thigh's joint down to where the fingers hang (jacket and skirt included), for the arms to pass beside them */
+  private hipSide() {
+    const J = this.asm.joints, y = J[JI.thigh_l * 3 + 1], z0 = J[JI.pelvis * 3 + 2], far = J[JI.lowerarm_l * 3] - 0.06; let side = 0;
+    for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P || /hair/i.test(me.name)) continue; for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), v = P.getY(i); if (x < far && v < y + 0.05 && v > y - 0.17 && Math.abs(P.getZ(i) - z0) < 0.07) side = Math.max(side, x); } }
+    return side;
+  }
   private clothAt() {
     const of = this.meshes[0]?.geometry; if (this.cloth?.of === of && this.cloth) return this.cloth; const J = this.asm.joints, y = J[JI.thigh_l * 3 + 1] + 0.01, z0 = J[JI.pelvis * 3 + 2], my = J[JI.neck_01 * 3 + 1] - 0.16; let side = 0.13, open = 0.05, front = J[JI.spine_03 * 3 + 2] + 0.08;
     for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P || /hair/i.test(me.name)) continue; for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), v = P.getY(i), z = P.getZ(i); if (x < 0.26 && Math.abs(v - y) < 0.02 && Math.abs(z - z0) < 0.09) side = Math.max(side, x); if (x < 0.025 && Math.abs(v - my) < 0.02) front = Math.max(front, z); } }
@@ -1560,11 +1604,63 @@ export class Character {
     const w = this.animator.placed.mouth; if (w < 0.01) return; const k = this.object.scale.y, q = this.object.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q).normalize(), what = this.prop?.kind;
     // fingers, knuckles (little finger to index); how far the bite lies from the wrist along fingers, knuckles and out of the palm
     const [F, K, at] = what === 'cup' ? [rot(0.8, 0.1, 0.45), rot(0.12, 0.86, -0.5), [0.07, 0.046, 0.03]] as const : what === 'pretzel' ? [rot(0.5, 0.4, -0.72), rot(0.1, 0.85, 0.45), [0.13, 0, 0.02]] as const : [rot(0.62, 0.72, 0.1), rot(0.6, 0.0, -0.8), [0.09, 0.08, 0.036]] as const;
-    K.addScaledVector(F, -K.dot(F)).normalize(); const P = new THREE.Vector3().crossVectors(K, F), head = this.bones[JI.Head].getWorldQuaternion(new THREE.Quaternion()), m = worldPos(this.bones[JI.eye_l], new THREE.Vector3()).add(worldPos(this.bones[JI.eye_r], new THREE.Vector3())).multiplyScalar(0.5).add(new THREE.Vector3(0, -0.068 * k, 0.024 * k).applyQuaternion(head));
+    K.addScaledVector(F, -K.dot(F)).normalize(); const P = new THREE.Vector3().crossVectors(K, F), head = this.bones[JI.Head].getWorldQuaternion(new THREE.Quaternion()), m = worldPos(this.bones[JI.eye_l], new THREE.Vector3()).add(worldPos(this.bones[JI.eye_r], new THREE.Vector3())).multiplyScalar(0.5).add(new THREE.Vector3(0, this.lipsAt().y * k, (this.lipsAt().z + 0.002) * k).applyQuaternion(head));
     if (what === 'cup') m.addScaledVector(rot(0, 0.25, 1), 0.034);
     else m.y -= 0.012 * k;
     m.addScaledVector(F, -at[0]).addScaledVector(K, -at[1]).addScaledVector(P, -at[2]); const up = this.bones[JI.upperarm_r], lo = this.bones[JI.lowerarm_r];
     twoBoneIK(up, lo, this.bones[JI.hand_r], m, worldPos(up, new THREE.Vector3()).addScaledVector(rot(-0.5, -0.8, 0.1), 0.5), w); this.turnHand('r', F, K, w);
+  }
+  /**
+   * Something small shared between people (M32's pretzel). `character.play('tear_ring' | 'give_piece' | 'take_piece' | 'eat_piece')`; 'contact' comes at the moment the ring gives
+   * (what: 'tear', 1.35 s), the piece is let go (0.86 s) or taken (0.80 s), and at the bite. `giveTo(other)` plays both sides so that the two hands meet. What is held hangs from `pinchAt`.
+   */
+  giveTo(other: Character) {
+    const a = worldPos(this.bones[JI.upperarm_r], new THREE.Vector3()), b = worldPos(other.bones[JI.upperarm_r], new THREE.Vector3()), at = a.clone().lerp(b, 0.5); at.y = Math.min(a.y, b.y) - 0.27; this.meet = at; other.meet = at.clone();
+    return Promise.all([this.play('give_piece'), other.play('take_piece')]).then(() => { this.meet = other.meet = null; });
+  }
+  /** where the right hand meets another's in give_piece and take_piece (world); null: half a meter ahead, a little to the right */
+  meet: THREE.Vector3 | null = null;
+  /** the point between thumb and first finger, in the world: +z on past the fingertips, +y out over the thumb's side of the hand */
+  pinchAt(s: 'l' | 'r', out = new THREE.Matrix4()): THREE.Matrix4 {
+    const end = (n: string) => { const a = worldPos(this.bones[JI[`${n}_02_${s}` as keyof typeof JI]], new THREE.Vector3()), b = worldPos(this.bones[JI[`${n}_03_${s}` as keyof typeof JI]], new THREE.Vector3()); return b.addScaledVector(b.clone().sub(a), 0.8); };
+    const i = end('index'), t = end('thumb'), p = i.clone().add(t).multiplyScalar(0.5), z = p.clone().sub(worldPos(this.bones[JI[`hand_${s}`]], new THREE.Vector3())).normalize(), y = worldPos(this.bones[JI[`index_01_${s}`]], new THREE.Vector3()).sub(worldPos(this.bones[JI[`pinky_01_${s}`]], new THREE.Vector3())); y.addScaledVector(z, -y.dot(z)).normalize(); return out.makeBasis(new THREE.Vector3().crossVectors(y, z), y, z).setPosition(p);
+  }
+  /** a hand put so that its pinch is at a point: fingers along F, knuckles (little finger to index) along K */
+  private pinchTo(s: 'l' | 'r', p: THREE.Vector3, F: THREE.Vector3, K: THREE.Vector3, w: number) {
+    const up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], hand = this.bones[JI[`hand_${s}`]], was = [up, lo, hand].map((b) => b.quaternion.clone()), q = this.object.getWorldQuaternion(new THREE.Quaternion()), pole = worldPos(up, new THREE.Vector3()).add(new THREE.Vector3(s === 'l' ? 0.35 : -0.35, -0.6, -0.15).applyQuaternion(q)), at = p.clone().addScaledVector(F, -0.1), M = new THREE.Matrix4();
+    for (let n = 0; n < 4; n++) { twoBoneIK(up, lo, hand, at, pole, 1); this.turnHand(s, F, K, 1); at.add(p).sub(new THREE.Vector3().setFromMatrixPosition(this.pinchAt(s, M))); } twoBoneIK(up, lo, hand, at, pole, 1); this.turnHand(s, F, K, 1);
+    if (w < 1) { [up, lo, hand].forEach((b, i) => { b.quaternion.copy(was[i].slerp(b.quaternion, w)); }); up.updateMatrixWorld(true); }
+  }
+  private shareHands() {
+    const H = this.animator.share; if (H.w < 0.01) return; const k = this.object.scale.y, q = this.object.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q), sm = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); }, t = H.t;
+    if (H.name === 'tear_ring') {
+      const w = H.w * sm(0.05, 0.6, t) * (1 - sm(1.85, 2.45, t)); if (w < 0.01) return; const C = this.clothAt(), J = this.asm.joints, chest = this.bones[JI.spine_03], mid = worldPos(chest, new THREE.Vector3()).add(rot(0, C.my - J[JI.spine_03 * 3 + 1] - 0.13, C.front - J[JI.spine_03 * 3 + 2] + 0.2).multiplyScalar(k));
+      // a ring 14 cm across: the right hand turns it and draws; at 1.35 s it gives, the hand runs on a little and comes to rest
+      const strain = sm(0.8, 1.3, t), gives = sm(1.33, 1.43, t), back = sm(1.45, 1.8, t), half = 0.066 + 0.008 * strain, far = half + 0.075 * gives - 0.03 * back, twist = (0.55 * strain) * (1 - back * 0.6);
+      this.pinchTo('l', mid.clone().add(rot(half, 0, 0).multiplyScalar(k)), rot(-0.62, 0.05, 0.6).normalize(), rot(0.1, 0.98, -0.1 - 0.25 * strain).normalize(), w);
+      this.pinchTo('r', mid.clone().add(rot(-far, 0.012 * gives * (1 - back), 0).multiplyScalar(k)), rot(0.62, 0.05 + 0.1 * twist, 0.6).normalize(), rot(-0.1, 0.98 - 0.3 * twist, -0.1 + twist).normalize(), w);
+      return;
+    }
+    if (H.name === 'eat_piece') { const w = H.w * sm(0.55, 1.05, t) * (1 - sm(1.45, 1.95, t)); if (w < 0.01) return; const L = this.lipsAt(), head = this.bones[JI.Head].getWorldQuaternion(new THREE.Quaternion()), m = worldPos(this.bones[JI.eye_l], new THREE.Vector3()).add(worldPos(this.bones[JI.eye_r], new THREE.Vector3())).multiplyScalar(0.5).add(new THREE.Vector3(0, L.y * k, (L.z + 0.03) * k).applyQuaternion(head)); this.pinchTo('r', m, rot(0.5, 0.68, -0.42).normalize(), rot(-0.6, 0.15, -0.6).normalize(), w); return; }
+    const gives = H.name === 'give_piece', w = H.w * sm(0.1, 0.74, t) * (1 - sm(gives ? 0.93 : 0.98, 1.5, t)); if (w < 0.01) return;
+    const at = this.meet?.clone() ?? this.object.localToWorld(new THREE.Vector3(gives ? -0.35 : -0.05, 1.08, 0.42)), to = at.clone().sub(worldPos(this.bones[JI.upperarm_r], new THREE.Vector3())).setY(0).normalize(); at.addScaledVector(to, -0.011);
+    // the trunk turns to them, and leans by what the arm lacks
+    { const f = rot(0, 0, 1), yaw = Math.atan2(to.x, to.z) - Math.atan2(f.x, f.z), y = Math.max(-0.75, Math.min(0.75, Math.atan2(Math.sin(yaw), Math.cos(yaw)) * 0.7)) * w, sh = worldPos(this.bones[JI.upperarm_r], new THREE.Vector3()), arm = sh.distanceTo(worldPos(this.bones[JI.lowerarm_r], new THREE.Vector3())) + worldPos(this.bones[JI.lowerarm_r], new THREE.Vector3()).distanceTo(worldPos(this.bones[JI.hand_r], new THREE.Vector3())) + 0.13 * k;
+      const bend = (j: number, axis: THREE.Vector3, r: number) => { const b = this.bones[j], pq = b.parent!.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axis.clone().applyQuaternion(pq.invert()), r)); b.updateMatrixWorld(true); }, Y = new THREE.Vector3(0, 1, 0); for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) bend(j, Y, y / 3); bend(JI.neck_01, Y, -y * 0.3);
+      worldPos(this.bones[JI.upperarm_r], sh); const lack = Math.min(0.62, Math.max(0, (sh.distanceTo(at) - arm * 0.74) / 0.42)) * w, over = new THREE.Vector3().crossVectors(Y, at.clone().sub(sh).setY(0).normalize()); if (lack > 0.002) { for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) bend(j, over, lack / 2.4); bend(JI.neck_01, over, -lack * 0.5); } }
+    // the giver's palm looks up a little, the taker comes from above
+    const side = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), to); this.pinchTo('r', at, to.clone().add(new THREE.Vector3(0, gives ? 0.12 : -0.18, 0)).normalize(), side.multiplyScalar(gives ? -0.45 : 0.55).add(new THREE.Vector3(0, 0.8, 0)).normalize(), w);
+  }
+  private backAt: { of: unknown; y: number; z: number } | null = null;
+  /** hands behind the back: one holds the other's wrist, low, on this body's own back (the filmed arms, on other shoulders, left them a foot apart) */
+  private backHands() {
+    const w = this.animator.placed.behind; if (w < 0.01) return; const J = this.asm.joints, k = this.object.scale.y, of = this.meshes[0]?.geometry, hips = this.bones[JI.pelvis], q = hips.getWorldQuaternion(new THREE.Quaternion()), rot = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c).applyQuaternion(q);
+    if (this.backAt?.of !== of || !this.backAt) { const y = J[JI.thigh_l * 3 + 1] + 0.03 + 0.09 * Math.min(1, Math.max(0, (this.appearance.body.macro.weight - 0.55) / 0.3)); /* (higher on a big man: his arms do not reach round lower) */ let z = J[JI.pelvis * 3 + 2] - 0.08; for (const me of this.meshes) { const P = me.geometry.attributes.position; if (!P || /hair/i.test(me.name)) continue; for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) < 0.14 && Math.abs(P.getY(i) - y) < 0.06) z = Math.min(z, P.getZ(i)); } this.backAt = { of, y, z: Math.max(z, J[JI.pelvis * 3 + 2] - 0.3) }; }
+    const B = this.backAt, y = B.y - J[JI.pelvis * 3 + 1], z = B.z - J[JI.pelvis * 3 + 2], at = worldPos(hips, new THREE.Vector3());
+    for (const s of ['l', 'r'] as const) {
+      const x = s === 'l' ? 1 : -1, up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], p = at.clone().add(rot(x * (s === 'l' ? 0.05 : 0.075), y + (s === 'l' ? -0.01 : 0.02), z - (s === 'l' ? 0.03 : 0.055)).multiplyScalar(k));
+      twoBoneIK(up, lo, this.bones[JI[`hand_${s}`]], p, worldPos(up, new THREE.Vector3()).add(rot(x * 0.4, -0.3, -0.35)), w); this.turnHand(s, rot(-x * 0.75, -0.62, -0.05), rot(-x * 0.6, 0.75, 0), w);
+    }
   }
   /** hands in the trouser pockets, and the fingers at the medal under the shirt: on this body, whatever its hips and chest are */
   private placeHands() {
@@ -1580,6 +1676,67 @@ export class Character {
       twoBoneIK(up, lo, this.bones[JI.hand_r], at, worldPos(up, new THREE.Vector3()).add(rot(-0.22, -0.5, -0.05)), P.medal); this.turnHand('r', dir, rot(-0.55, 0.8, 0.1), P.medal);
     }
   }
+  private sat: { at: THREE.Vector3; from: THREE.Vector3; clip: string; t: number; dur: number; /** for the feet, which go to where they rest once he sits and come back before he gets up (s) */ feet: number; dir: 1 | -1; told?: () => void; /** how he stood when he began to sit down, as drawn */ stood: { q: Float32Array; pelvis: Float32Array } } | null = null;
+  /** the last of getting up, let go over a moment: standing by itself holds the arms and the hips a little otherwise */
+  private risen: { t: number; pel: THREE.Vector3; q: THREE.Quaternion[] } | null = null;
+  private riseOut(dt: number) { const R = this.risen!; R.t += dt; const x = Math.min(1, R.t / 0.55), e = 1 - x * x * (3 - 2 * x); if (x >= 1 || this.loco.velocity[0] ** 2 + this.loco.velocity[2] ** 2 > 0.3) { this.risen = null; return; } this.bones.forEach((o, j) => { if (!/^(thigh|calf|foot|ball)/.test(o.name)) o.quaternion.slerp(R.q[j], e); }); const p = this.bones[JI.pelvis], w = worldPos(p, new THREE.Vector3()).lerp(R.pel, e); p.position.copy(this.object.worldToLocal(w)); this.object.updateMatrixWorld(true); }
+  /** sitting, or on the way down or up */
+  get sits() { return this.sat ? (this.sat.t < this.sat.dur ? (this.sat.dir > 0 ? 'down' : 'up') : 'sat') : null; }
+  /**
+   * He sits down on a chair, a bench or a stool: standing with his back to it (his root a foot's length ahead of the seat's, SIT_AHEAD), he leans, the hips go back and down, and
+   * once he sits the feet come to where they rest. `at`: the root of the seated body (interiors' seats: the floor under the front of the seat, y raised by crowd's seatLift);
+   * `clip`: the way of sitting (seat_0 ..). standUp: the same way up, the trunk first. Timing and angles: docs/refs/movement-keyed.md, section 9.
+   */
+  sitDown(at: THREE.Vector3, clip = 'seat_0', told?: () => void) {
+    const stood = { q: new Float32Array(this.bones.length * 4), pelvis: new Float32Array(this.bones[JI.pelvis].position.toArray()) }; this.bones.forEach((b, j) => b.quaternion.toArray(stood.q, j * 4));
+    if (!this.lib.byName.has(clip) && clip.startsWith('seat_')) return false; // (the ways of sitting come with the crowd: anim/seated.ts)
+    this.sat = { stood, at: at.clone(), from: this.object.position.clone(), clip, t: 0, feet: 0, dur: 1.75 + 0.6 * this.stiff, dir: 1, told }; this.animator.keepStand = true; this.animator.steps = false; this.risen = null; this.resetFootLocks(); void this.play(clip, { loop: true, hold: true, blendIn: 0.01 }).catch(() => {}); return true;
+  }
+  standUp(told?: () => void) { const S = this.sat; if (!S) return; S.dir = -1; S.t = 0; this.animator.plain(); S.dur = 1.7 + 0.9 * this.stiff; S.feet = 0; S.told = told; }
+  /** 0 young and light .. 1 old or very heavy: slower, and leaning further forward */
+  private get stiff() { const m = this.appearance.body.macro; return Math.min(1, Math.max(0, (this.appearance.age - 45) / 30) + Math.max(0, m.weight - 0.7)); }
+  private sitStep(dt: number) {
+    const S = this.sat!, A = S.dir > 0 ? S.stood : this.animator.upright, B = this.animator.pose, was = S.t < S.dur; S.t = Math.min(S.dur, S.t + dt); const down = S.dir > 0;
+    const E = (a: number, b: number, at = u) => { const x = Math.min(1, Math.max(0, (at - a) / (b - a))); return x * x * x * (10 - 15 * x + 6 * x * x); };
+    let u = 0; const pel = this.bones[JI.pelvis], put = (P: { q: ArrayLike<number>; pelvis: ArrayLike<number> }, root: THREE.Vector3) => { this.object.position.copy(root); for (let j = 0; j < this.bones.length; j++) this.bones[j].quaternion.set(P.q[j * 4], P.q[j * 4 + 1], P.q[j * 4 + 2], P.q[j * 4 + 3]); pel.position.set(P.pelvis[0], P.pelvis[1], P.pelvis[2]); this.object.updateMatrixWorld(true); const f = (n: string) => ({ p: worldPos(this.bones[JI[n]], new THREE.Vector3()), q: this.bones[JI[n]].getWorldQuaternion(new THREE.Quaternion()) }); const knee = (n: 'l' | 'r') => worldPos(this.bones[JI[`calf_${n}`]], new THREE.Vector3()).sub(worldPos(this.bones[JI[`thigh_${n}`]], new THREE.Vector3())); return { l: f('foot_l'), r: f('foot_r'), h: f('pelvis'), kl: knee('l'), kr: knee('r') }; };
+    const a = put(A, S.from), b = put(B, S.at), left = new THREE.Vector3(1, 0, 0).applyQuaternion(this.object.quaternion), ahead = new THREE.Vector3(0, 0, 1).applyQuaternion(this.object.quaternion);
+    if (!S.feet) { S.feet = Math.min(0.95, Math.max(0.3, 0.2 + 1.5 * Math.max(a.l.p.distanceTo(b.l.p), a.r.p.distanceTo(b.r.p)))); S.dur += S.feet * (down ? 1.1 : 0.75); }
+    // the trunk's own share of the time, the feet's after it or before
+    const main = S.dur - S.feet * (down ? 1.1 : 0.75), sec = S.t; u = Math.min(1, Math.max(0, down ? sec / main : (sec - S.feet * 0.75) / main));
+    // how far the hips are back, and down; the arms; how the trunk leans; when each foot goes over
+    const back = down ? E(0.04, 0.66) : 1 - E(0.22, 0.74), low = down ? E(0.13, 0.8) : 1 - E(0.32, 0.93), arms = down ? E(0.3, 0.95) : 1 - E(0.3, 0.85), lean = (down ? (32 + 8 * this.stiff) * E(0.02, 0.46) * (1 - E(0.6, 1)) : (38 + 10 * this.stiff) * E(0.02, 0.36) * (1 - E(0.42, 0.95))) * (Math.PI / 180), f0 = main * 0.88, foot = down ? { l: E(f0, f0 + S.feet, sec), r: E(f0 + S.feet * 0.35, S.dur, sec) } : { r: 1 - E(0, S.feet, sec), l: 1 - E(S.feet * 0.35, S.feet * 1.35, sec) };
+    if (S.t >= S.dur && down) { if (was) S.told?.(); return; } // (he sits: the clip has him)
+    const table = S.clip === 'seat_6'; // (at a counter the hands lie on it, not on the legs)
+    const hold = down ? E(0.42, 0.8) : 1 - E(0.36, 0.66), rest = {} as Record<'l' | 'r', THREE.Vector3>; for (const s of ['l', 'r'] as const) { const h = worldPos(this.bones[JI[`hand_${s}`]], new THREE.Vector3()); rest[s] = table ? h : this.bones[JI[`thigh_${s}`]].worldToLocal(h); }
+    for (let j = 0; j < this.bones.length; j++) { _cq4.set(A.q[j * 4], A.q[j * 4 + 1], A.q[j * 4 + 2], A.q[j * 4 + 3]); this.bones[j].quaternion.copy(_cq4.slerp(this.bones[j].quaternion, arms)); }
+    const at = a.h.p.clone().lerp(b.h.p, back); at.y = a.h.p.y + (b.h.p.y - a.h.p.y) * low; pel.position.copy(this.object.worldToLocal(at)); pel.quaternion.copy(this.object.quaternion.clone().invert().multiply(a.h.q.clone().slerp(b.h.q, low))); this.object.updateMatrixWorld(true);
+    const tilt = (j: number, r: number) => { const o = this.bones[j], pq = o.parent!.getWorldQuaternion(new THREE.Quaternion()); o.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(left.clone().applyQuaternion(pq.invert()), r)); o.updateMatrixWorld(true); };
+    tilt(JI.pelvis, lean * 0.45); for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) tilt(j, lean * 0.18); tilt(JI.neck_01, -lean * 0.3); tilt(JI.Head, -lean * 0.15);
+    for (const s of ['l', 'r'] as const) {
+      const k = foot[s], F = a[s].p.clone().lerp(b[s].p, k); F.y += 0.05 * Math.sin(Math.PI * k) * Math.min(1, a[s].p.distanceTo(b[s].p) / 0.08); const th = this.bones[JI[`thigh_${s}`]], ca = this.bones[JI[`calf_${s}`]], fo = this.bones[JI[`foot_${s}`]], x = s === 'l' ? 1 : -1;
+      twoBoneIK(th, ca, fo, F, worldPos(th, new THREE.Vector3()).add(a[s === 'l' ? 'kl' : 'kr'].clone().addScaledVector(ahead, 0.4).addScaledVector(left, x * 0.04).lerp(b[s === 'l' ? 'kl' : 'kr'].clone().add(new THREE.Vector3(0, 0.3, 0)).addScaledVector(ahead, 0.1), Math.max(k, low))), 1); fo.quaternion.copy(fo.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(a[s].q.clone().slerp(b[s].q, k))); fo.updateMatrixWorld(true);
+    }
+    // the hands on the thighs while they are something to lean on
+    for (const s of ['l', 'r'] as const) { if (hold < 0.01) continue; const up = this.bones[JI[`upperarm_${s}`]], lo = this.bones[JI[`lowerarm_${s}`]], ha = this.bones[JI[`hand_${s}`]], keep = ha.getWorldQuaternion(new THREE.Quaternion()); twoBoneIK(up, lo, ha, table ? rest[s] : this.bones[JI[`thigh_${s}`]].localToWorld(rest[s].clone()), worldPos(up, new THREE.Vector3()).addScaledVector(left, s === 'l' ? 0.35 : -0.35).addScaledVector(ahead, -0.3).add(new THREE.Vector3(0, -0.2, 0)), hold); ha.quaternion.copy(ha.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(keep)); ha.updateMatrixWorld(true); }
+    if (S.t >= S.dur && !down) { const h = worldPos(pel, new THREE.Vector3()); this.object.position.copy(S.from); this.object.updateMatrixWorld(true); pel.position.copy(this.object.worldToLocal(h)); this.object.updateMatrixWorld(true); this.sat = null; this.risen = { t: 0, pel: worldPos(pel, new THREE.Vector3()), q: this.bones.map((o) => o.quaternion.clone()) }; this.animator.keepStand = false; this.animator.steps = true; this.animator.stop('full'); this.animator.cut(S.clip); this.resetFootLocks(); this.lookSnap = false; S.told?.(); }
+  }
+  /** from between the eyes to where the lips meet, on this person's own head at rest, on the face's middle line (m) */
+  private lips: { of: unknown; y: number; z: number } | null = null;
+  private lipsAt() {
+    const of = this.meshes[0]?.geometry; if (this.lips?.of === of && this.lips) return this.lips; const J = this.asm.joints, ey = J[JI.eye_l * 3 + 1], ez = J[JI.eye_l * 3 + 2], N = 44, H = 0.001, top = ey - 0.056, F = new Float32Array(N).fill(-1), X = 0.0011;
+    // the face as seen from straight ahead: the first surface at each millimeter of height
+    for (const me of this.meshes) {
+      const P = me.geometry.attributes.position, I = me.geometry.index; if (!P || !I || /hair|beard|lash|eye/i.test(me.name)) continue;
+      for (let t = 0; t < I.count; t += 3) {
+        const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2), ay = P.getY(a), by = P.getY(b), cy = P.getY(c), hi = Math.max(ay, by, cy), lo = Math.min(ay, by, cy); if (hi < top - N * H || lo > top) continue; const ax = P.getX(a), bx = P.getX(b), cx = P.getX(c); if (Math.min(ax, bx, cx) > X || Math.max(ax, bx, cx) < X) continue;
+        const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(d) < 1e-12) continue;
+        for (let k = Math.max(0, Math.ceil((top - hi) / H)); k < N && top - k * H >= lo; k++) { const y = top - k * H, u = ((by - cy) * (X - cx) + (cx - bx) * (y - cy)) / d, v = ((cy - ay) * (X - cx) + (ax - cx) * (y - cy)) / d; if (u < 0 || v < 0 || u + v > 1) continue; F[k] = Math.max(F[k], u * P.getZ(a) + v * P.getZ(b) + (1 - u - v) * P.getZ(c) - ez); }
+      }
+    }
+    // the mouth is the one narrow dent there: 5 mm above and below it the lips stand out
+    let best = 0.001, y = -0.073, z = 0.03; for (let k = 5; k < N - 5; k++) { const a = Math.max(...F.slice(k - 5, k)), b = Math.max(...F.slice(k + 1, k + 6)), dent = Math.min(a, b) - F[k]; if (F[k] > -0.5 && dent > best) { best = dent; y = top - k * H - ey; z = Math.min(a, b); } }
+    return (this.lips = { of, y, z });
+  }
   private meal: Meal | null = null; private mealTold: ((m: MealMoment) => void) | null = null;
   /**
    * He eats at the counter he sits at (Meal.ts): fork, mouth, cup. Returns the meal: every frame after update its `fork` and `cup` are where the things are, `loaded`
@@ -1589,37 +1746,48 @@ export class Character {
   private mealClock = 0; private mealLooked = false;
   private eating() {
     const dt = this.clock - this.mealClock; this.mealClock = this.clock; const M = this.meal!, k = this.object.scale.y, q = this.object.getWorldQuaternion(new THREE.Quaternion()), left = new THREE.Vector3(1, 0, 0).applyQuaternion(q), ahead = new THREE.Vector3(0, 0, 1).applyQuaternion(q), still = worldPos(this.bones[JI.hand_l], new THREE.Vector3());
-    // the left forearm lies on the counter beside the plate, its hand before it
-    { const e = M.w * M.w * (3 - 2 * M.w), side = M.place.plate.clone().addScaledVector(left, 0.2).addScaledVector(ahead, -0.13); side.y += 0.062 * k; still.lerp(side, e); }
+    // the left forearm lies on the counter's edge, the hand flat beside the plate; while the fork loads, its fingers go to the rim and hold it
+    const st = M.steady * M.steady * (3 - 2 * M.steady);
+    { const e = M.w * M.w * (3 - 2 * M.w), side = M.place.plate.clone().addScaledVector(left, 0.262 - 0.03 * st).addScaledVector(ahead, -0.17 + 0.035 * st); side.y += (0.034 + 0.018 * st) * k; still.lerp(side, e); }
     // the trunk goes to the food; the neck keeps the face from going down with it
     const tilt = (j: number, deg: number) => { const b = this.bones[j], pq = b.parent!.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(left.clone().applyQuaternion(pq.invert()), (deg * Math.PI) / 180)); b.updateMatrixWorld(true); };
     for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) tilt(j, (M.lean * M.w) / 3); tilt(JI.neck_01, -M.lean * M.w * 0.55);
     const own = this.lookTarget; if (M.look) this.lookTarget = M.look; this.lookAtLayer(dt); this.mealLooked = true; this.lookTarget = own;
-    const head = this.bones[JI.Head].getWorldQuaternion(new THREE.Quaternion()), eyes = worldPos(this.bones[JI.eye_l], new THREE.Vector3()).add(worldPos(this.bones[JI.eye_r], new THREE.Vector3())).multiplyScalar(0.5), mouth = eyes.add(new THREE.Vector3(0, -0.068 * k, 0.022 * k).applyQuaternion(head));
+    const head = this.bones[JI.Head].getWorldQuaternion(new THREE.Quaternion()), eyes = worldPos(this.bones[JI.eye_l], new THREE.Vector3()).add(worldPos(this.bones[JI.eye_r], new THREE.Vector3())).multiplyScalar(0.5), mouth = eyes.add(new THREE.Vector3(0, this.lipsAt().y * k, this.lipsAt().z * k).applyQuaternion(head));
     M.update(dt, mouth); for (const e of M.drain()) this.mealTold?.(e); this.animator.pinch = M.w * (M.held ? 1 : 0.8); this.animator.curl = 1 - this.flatFork; if (this.faceOn) this.setFace({ visemes: M.chew > 0.004 ? { aa: Math.min(1, M.chew * 1.6) } : {}, blinks: true });
-    { const up = this.bones[JI.upperarm_l], lo = this.bones[JI.lowerarm_l], hand = this.bones[JI.hand_l], keep = hand.getWorldQuaternion(new THREE.Quaternion()); twoBoneIK(up, lo, hand, still, worldPos(lo, new THREE.Vector3()).addScaledVector(left, 0.2), 1); hand.quaternion.copy(hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(keep)); hand.updateMatrixWorld(true); this.turnHand('l', ahead.clone().addScaledVector(left, -0.55).add(new THREE.Vector3(0, 0.28, 0)), left.clone().negate().addScaledVector(ahead, -0.4), M.w); }
+    { const up = this.bones[JI.upperarm_l], lo = this.bones[JI.lowerarm_l], hand = this.bones[JI.hand_l], keep = hand.getWorldQuaternion(new THREE.Quaternion()); twoBoneIK(up, lo, hand, still, worldPos(lo, new THREE.Vector3()).addScaledVector(left, 0.12).add(new THREE.Vector3(0, -0.3, 0)), 1); hand.quaternion.copy(hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(keep)); hand.updateMatrixWorld(true); this.turnHand('l', ahead.clone().addScaledVector(left, -0.42 - 0.2 * st).add(new THREE.Vector3(0, 0.1 - 0.02 * st, 0)), left.clone().negate().addScaledVector(ahead, -0.42 - 0.2 * st), M.w);
+      // (flat on the counter the fingers lie nearly straight, not on their tips)
+      for (const f of ['thumb', 'index', 'middle', 'ring', 'pinky']) for (const n of [1, 2, 3]) { const b = this.bones[JI[`${f}_0${n}_l` as keyof typeof JI]]; b.quaternion.slerp(_flat, M.w * (f === 'thumb' ? 0.85 : n === 1 ? 0.55 : 0.62)); b.updateMatrixWorld(true); }
+      // no fingertip in the counter: the wrist comes up by what the lowest one lacks
+      let deep = 9; for (const f of ['thumb', 'index', 'middle', 'ring', 'pinky']) { const a = worldPos(this.bones[JI[`${f}_02_l` as keyof typeof JI]], new THREE.Vector3()), b = worldPos(this.bones[JI[`${f}_03_l` as keyof typeof JI]], new THREE.Vector3()); deep = Math.min(deep, b.y + 0.85 * (b.y - a.y) - M.place.plate.y - 0.007 * k); }
+      if (deep < 0) { const q = hand.getWorldQuaternion(new THREE.Quaternion()); still.y -= deep * M.w; twoBoneIK(up, lo, hand, still, worldPos(lo, new THREE.Vector3()).addScaledVector(left, 0.12).add(new THREE.Vector3(0, -0.3, 0)), 1); hand.quaternion.copy(hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); hand.updateMatrixWorld(true); } }
     // the hand about the thing: a fork lies along thumb and first finger, a cup hangs by its handle beside the palm
     const z = new THREE.Vector3(0, 0, 1).applyQuaternion(M.tool.q), y = new THREE.Vector3(0, 1, 0).applyQuaternion(M.tool.q), cup = M.held === 'cup' || (!M.held && M.tool.p.distanceTo(M.cup.p) < M.tool.p.distanceTo(M.fork.p));
     this.cupHand += ((cup ? 1 : 0) - this.cupHand) * Math.min(1, dt * 7); const c = this.cupHand;
     const up = this.bones[JI.upperarm_r], lo = this.bones[JI.lowerarm_r], hand = this.bones[JI.hand_r], sh = worldPos(up, new THREE.Vector3()), pole = sh.clone().addScaledVector(left, -0.3 * k).add(new THREE.Vector3(0, -0.45 * k, 0)), was = [up, lo, hand].map((b) => b.quaternion.clone()), at = new THREE.Vector3();
     // round the handle the hand is free to roll: as far as keeps it in line with the forearm (never past 100 degrees)
-    const low = Math.min(1, Math.max(0, 1 - (M.tool.p.y - M.place.plate.y - 0.05) / 0.06)), over = (0.35 + 0.9 * low), across = 1.01 - 0.85 * low * Math.min(1, Math.max(0, 1.5 - Math.abs(z.y) / 0.25)), tip0 = 1.05 * (1 - low), cupF = new THREE.Vector3().crossVectors(z, y).multiplyScalar(Math.cos(tip0)).addScaledVector(y, Math.sin(tip0)), cupK = new THREE.Vector3().crossVectors(cupF, z).multiplyScalar(Math.cos(over)).addScaledVector(z, Math.sin(over)); // (up at the mouth the hand tips up round the handle, or the wrist would have to break)
+    const low = Math.min(1, Math.max(0, 1 - (M.tool.p.y - M.place.plate.y - 0.05) / 0.06)), over = (0.35 + 0.9 * low), across = 1.01 - 0.85 * low * Math.min(1, Math.max(0, 1.5 - Math.abs(z.y) / 0.25)), tip0 = 1.05 * Math.min(1, Math.max(0, (M.tool.p.y - M.place.plate.y - 0.05) / 0.24)), cupF = new THREE.Vector3().crossVectors(z, y).multiplyScalar(Math.cos(tip0)).addScaledVector(y, Math.sin(tip0)), cupK = new THREE.Vector3().crossVectors(cupF, z).multiplyScalar(Math.cos(over)).addScaledVector(z, Math.sin(over)); // (up at the mouth the hand tips up round the handle, or the wrist would have to break)
     // (near the counter the palm looks down, or the fingers would be in it; a fork lying flat is taken from above, along the fingers)
     const arm = new THREE.Vector3(), hold = (roll: number) => { const K = y.clone().applyAxisAngle(z, roll), F = new THREE.Vector3().crossVectors(K, z).multiplyScalar(-Math.sin(across)).addScaledVector(z, Math.cos(across)).multiplyScalar(1 - c).addScaledVector(cupF, c).normalize(); return { K: K.lerp(cupK, c).normalize(), F }; };
     { twoBoneIK(up, lo, hand, M.tool.p, pole, 1); arm.copy(M.tool.p).sub(worldPos(lo, new THREE.Vector3())).normalize(); let best = 9, at = 0; for (let r = -1.7; r <= 1.71; r += 0.1) { const H = hold(r), v = H.F.angleTo(arm) + 0.12 * Math.abs(r) + 3 * low * Math.max(0, H.K.z * H.F.x - H.K.x * H.F.z + 0.9); if (v < best) { best = v; at = r; } } this.gripRoll += (at - this.gripRoll) * (M.w < 0.05 ? 1 : Math.min(1, dt * 6)); }
     this.flatFork = low * (1 - c) * Math.min(1, Math.max(0, 1.5 - Math.abs(z.y) / 0.25)); const { K, F } = hold(this.gripRoll);
     const tip = (f: string) => { const a = worldPos(this.bones[JI[`${f}_02_r`]], new THREE.Vector3()), b = worldPos(this.bones[JI[`${f}_03_r`]], new THREE.Vector3()); return b.clone().add(b.clone().sub(a).multiplyScalar(0.8)); };
-    for (let n = 0; n < 3; n++) { this.turnHand('r', F, K, 1); const grip = tip('thumb').add(tip('index')).multiplyScalar(0.5); at.copy(worldPos(hand, new THREE.Vector3())).add(M.tool.p).sub(grip); twoBoneIK(up, lo, hand, at, pole, 1); } this.turnHand('r', F, K, 1);
+    for (let n = 0; n < 3; n++) { this.turnHand('r', F, K, 1); const grip = tip('thumb').add(tip('index')).multiplyScalar(0.5); if (c > 0) grip.lerp(worldPos(this.bones[JI.index_02_r], new THREE.Vector3()).lerp(worldPos(this.bones[JI.index_03_r], new THREE.Vector3()), 0.5), c); /* (a cup: the first finger is through the handle) */ at.copy(worldPos(hand, new THREE.Vector3())).add(M.tool.p).addScaledVector(z, 0.02 * (1 - c)).sub(grip); twoBoneIK(up, lo, hand, at, pole, 1); } this.turnHand('r', F, K, 1);
+    // near the counter the three free fingers fold: beside the cup's handle and on the way between cup and fork they would be in it
+    this.foldFree += ((M.held === 'fork' && this.steadyFork(M) ? 0 : low) - this.foldFree) * Math.min(1, dt * 9);
+    if (this.foldFree > 0.01) for (const f of ['middle', 'ring', 'pinky']) for (const n of [1, 2, 3]) { const j = JI[`${f}_0${n}_r` as keyof typeof JI], q = this.animator.fistPose.q; this.bones[j].quaternion.slerp(new THREE.Quaternion(q[j * 4], q[j * 4 + 1], q[j * 4 + 2], q[j * 4 + 3]), this.foldFree * M.w * (f === 'middle' ? 0.7 : 0.95)); this.bones[j].updateMatrixWorld(true); }
     if (M.w < 1) { const e = M.w * M.w * (3 - 2 * M.w); [up, lo, hand].forEach((b, i) => { b.quaternion.copy(was[i].slerp(b.quaternion, e)); b.updateMatrixWorld(true); }); }
     if (M.done) { this.meal = null; this.animator.pinch = 0; }
   }
+  private foldFree = 0; private steadyFork(M: Meal) { return this.cupHand < 0.05 && M.w > 0.9; }
   private cupHand = 0; private gripRoll = 0; private flatFork = 0;
   private handIK() {
     if (this.meal) { this.eating(); return; }
     this.foldHands();
     this.touchHands();
     this.placeHands();
-    this.biteHand();
+    this.backHands();
+    this.biteHand(); this.shareHands();
     for (const side of ['l', 'r'] as const) {
       const t = this.handTargets[side]; if (!t) continue;
       const up = this.bones[JI[`upperarm_${side}`]], lo = this.bones[JI[`lowerarm_${side}`]], hand = this.bones[JI[`hand_${side}`]];

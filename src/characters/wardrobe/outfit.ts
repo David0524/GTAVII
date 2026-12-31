@@ -71,7 +71,7 @@ export interface ShoesDesc {
   /** Ankle strap (platforms). */
   strap?: boolean;
 }
-export type HatKind = 'nurseCap' | 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'pillbox' | 'bellhopCap' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
+export type HatKind = 'nurseCap' | 'paperCap' | 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'pillbox' | 'bellhopCap' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
 export interface HatDesc { kind: HatKind; fabric: Fabric }
 export interface GlassesDesc { kind: 'clear' | 'sun' | 'catEye' | 'aviator' | 'horn' | 'half'; frame: string; tint: number; scale: number }
 export interface Outfit {
@@ -528,10 +528,11 @@ export function occupantClass(role: string): string | null {
   if (/guard/.test(r)) return 'guard';
   if (/concession/.test(r)) return 'concession';
   if (/patient_bed/.test(r)) return 'patient';
+  if (/counterman|soda_jerk|short_order|(^|_)cook/.test(r)) return 'counter';
   return null;
 }
 /** one representative role per class (the crowd's template plan) */
-export const OCCUPANT_CLASS_ROLE: Record<string, string> = { nurse: 'staff_nurse', doctor: 'staff_doctor', orderly: 'staff_orderly', hotel: 'staff_desk_clerk', office: 'staff_teller', bellhop: 'staff_bellhop', usher: 'staff_usher', guard: 'staff_guard', concession: 'staff_concession', patient: 'public_patient_bed' };
+export const OCCUPANT_CLASS_ROLE: Record<string, string> = { nurse: 'staff_nurse', doctor: 'staff_doctor', orderly: 'staff_orderly', hotel: 'staff_desk_clerk', office: 'staff_teller', bellhop: 'staff_bellhop', usher: 'staff_usher', guard: 'staff_guard', concession: 'staff_concession', patient: 'public_patient_bed', counter: 'counterman' };
 function occupantPreset(role: string): Preset | null {
   const white = (rng: Rng) => fabric(rng, CLOTH.white, { rough: 0.75, fade: 0 });
   const whiteShoes = (heel = 0.025): ShoesDesc => ({ kind: 'oxford', color: '#e8e4dc', color2: '#c8c4bc', sole: 0.016, heel, wear: 0.1 });
@@ -597,6 +598,13 @@ function occupantPreset(role: string): Preset | null {
     o.outer = null; o.tie = null; o.hat = null; o.glasses = null; o.hosiery = 0; o.socks = null; o.props = []; o.uniform = 'patient';
     o.shoes = { kind: 'slipOn', color: '#d8d4cc', color2: '#c8c4bc', sole: 0.008, heel: 0.01, wear: 0.2 };
     return o;
+  };
+  if (/counterman|soda_jerk|short_order|(^|_)cook/.test(role)) return (rng, male, age) => { // behind a lunch counter: white shirt, sleeves up, a waist apron, a paper cap
+    const o = male ? menOutfit(rng, age, true) : womenOutfit(rng, age, true, true);
+    o.top = { ...o.top, kind: male ? 'dressShirt' : 'blouse', sleeve: rng.chance(0.5) ? 0.45 : 1.25, collar: 'spread', collarPoint: 0.075, open: 1, tucked: true, fabric: white(rng) };
+    if (male || o.dress) { o.bottom = plainTrousers(rng, rng.pick([CLOTH.charcoal, CLOTH.black, CLOTH.suitGrey]), 0.02); o.dress = false; }
+    o.outer = null; o.tie = null; o.braces = null; o.glasses = o.glasses && o.glasses.tint > 0.5 ? null : o.glasses; o.uniform = null; o.props = ['waistApron'];
+    o.hat = { kind: 'paperCap', fabric: fabric(rng, CLOTH.white, { rough: 0.95, fade: 0 }) }; return o;
   };
   return null; // public roles (customers, audience, relatives, waiting patients) and residents: street clothes
 }

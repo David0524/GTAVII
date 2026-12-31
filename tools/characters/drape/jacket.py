@@ -9,6 +9,11 @@ from cuts import CUTS
 cut = CUTS[sys.argv[4] if len(sys.argv) > 4 else 'suit']
 d, out = sys.argv[1], sys.argv[2]; h = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else 0.01; o = Lead(d); import os; os.environ.get('TROUSERS') and o.wear_trousers(os.environ['TROUSERS']); J, ji = o.J, o.ji; idle = o.M['idle']
 arm = np.isin(o.sj, [ji[n] for n in ji if any(s in n for s in ('arm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]); aw = (arm * o.sw).sum(1)
+if sys.argv[4:5] == ['pantsuit']: # (a lined jacket bridges the bust, it does not cling to it: the chest it hangs on is a dressmaker's form, its hollows filled to a curve of 9 cm and its tips planed off)
+    ua_ = o.J[o.ji['upperarm_l']][1]; wst = o.J[o.ji['spine_01']][1]; cz_ = o.J[o.ji['spine_03']][2]; f_ = lambda t: np.clip(t, 0, 1); k_ = f_((ua_ + 0.02 - o.pos[:, 1]) / 0.05) * f_((o.pos[:, 1] - wst - 0.02) / 0.05) * f_((o.pos[:, 2] - cz_) / 0.04) * f_((0.3 - aw) / 0.2)
+    from scipy import ndimage as nd; kt_ = o.tri[aw[o.tri].max(1) < 0.3]; sp_ = samples(o.pos, kt_, vnormals(o.pos, o.tri), k=7)[0]; g_ = 0.004; lo_ = sp_[:, :2].min(0); ix = np.round((sp_[:, :2] - lo_) / g_).astype(int); H_ = np.full(ix.max(0) + 1, -9.); np.maximum.at(H_, (ix[:, 0], ix[:, 1]), sp_[:, 2]); bad = H_ < -8; H_ = H_[tuple(nd.distance_transform_edt(bad, return_indices=True, return_distances=False))]
+    yy = np.arange(-12, 13) * g_; r2 = yy[:, None] ** 2 + yy[None] ** 2; ball = lambda R_: -r2 / (2 * R_)
+    H_ = nd.grey_opening(H_, structure=ball(0.02)); H_ = nd.gaussian_filter(nd.grey_closing(H_, structure=ball(0.09)), 2.5); v_ = np.where(k_ > 0)[0]; q_ = nd.map_coordinates(H_, ((o.pos[v_][:, :2] - lo_) / g_).T, order=1, mode='nearest') + 0.007; d_ = (q_ - o.pos[v_][:, 2]) * k_[v_]; o.pos[v_, 2] += d_; print('chest form: filled by up to', round(np.percentile(d_, 98) * 1000), 'mm, planed by up to', round(-d_.min() * 1000), 'mm')
 def girth(y): p = o.pos[o.used]; return ConvexHull(p[(abs(p[:, 1] - y) < 0.012) & (aw[o.used] < 0.3)][:, [0, 2]]).area
 nk, ua, el, ha = (J[ji[n]] for n in ('neck_01', 'upperarm_l', 'lowerarm_l', 'hand_l')); hps = nk[1] + 0.028
 chest = max(girth(y) for y in np.arange(ua[1] - 0.16, ua[1] - 0.05, 0.02)); wy = J[ji['spine_02']][1]; waist = girth(wy); hip = girth(J[ji['pelvis']][1])
@@ -66,7 +71,7 @@ for lo_, hi_, k, pans in cut['bands'](dict(hem=hem, wl=wl, cuff=cuff)): # (knitt
     m = np.isin(panel, pans) & (flat[:, 1] >= lo_) & (flat[:, 1] <= hi_); e = m[c.E].all(1); dx, dy = (flat[c.E[:, 0]] - flat[c.E[:, 1]]).T; c.L = np.where(e, np.hypot(dx * k, dy), c.L)
 # ---- under it: his body, the shirt, tie and trousers, and the pads ----
 kaw = (np.isin(o.ksj, [ji[n_] for n_ in ji if any(s in n_ for s in ('arm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]) * o.ksw).sum(1)
-kt = o.ktri[np.isin(o.kslot[o.ktri[:, 0]], (1, 2, 5))]; kt = kt[kaw[kt].max(1) < 0.3] # (the shirt's sleeves and cuffs have insides that pushed the coat's sleeve off the arm: there his arm, a little thicker)
+kt = o.ktri[np.isin(o.kslot[o.ktri[:, 0]], (2,) if os.environ.get('UNDER') == 'trousers' else (1, 2, 5))]; kt = kt[kaw[kt].max(1) < 0.3] # (the shirt's sleeves and cuffs have insides that pushed the coat's sleeve off the arm: there his arm, a little thicker)
 q0, n0 = samples(o.pos, o.tri, vnormals(o.pos, o.tri), k=3); q1, n1 = samples(o.kpos, kt, vnormals(o.kpos, kt), k=2); good = (n1 * n0[cKDTree(q0).query(q1)[1]]).sum(1) > 0.3
 armw = np.clip(aw[o.used][cKDTree(o.pos[o.used]).query(q0)[1]] * 2 - 1, 0, 1)
 tip = ua + [0.012, 0.030, -0.002]

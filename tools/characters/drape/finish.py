@@ -99,3 +99,15 @@ def write_kit(tmp, o, meta, parts, uv, hide, bind=None):
     F('rest.f32', rest, 'f4'); F('ref.u16', ref, 'u2'); F('w.f32', W, 'f4'); F('off.f32', off, 'f4'); F('idx.u32', np.concatenate(I), 'u4'); F('uv.u16', np.clip(uv, 0, 1) * 65535, 'u2'); F('hide.u16', np.unique(hide), 'u2')
     for k in ('piece', 'role', 'fab', 'slot', 'hung', 'vcol', 'sj', 'sw'): F(k + '.u8', cat(k), 'u1')
     json.dump(dict(meta=meta), open(f'{tmp}/kit.json', 'w')); print(subprocess.check_output(['npx', 'tsx', f'{ROOT}/tools/characters/drape/pack.ts', os.path.abspath(tmp)], cwd=ROOT).decode().strip())
+def collar_leaf(F0, O, outw, Ps, Ns, kd, over=0., thk=0.0026):
+    """a collar's leaf from its fold F0 to its edge O (points along the neck x 3): stiff cloth of two layers that bridges the folds under it, with an
+    edge as thick as it is and an underside (as in shirt_kit.py). Returns the rows (without the stand), their places down the leaf 0..1, how open to
+    light each is, the leaf's outer grid and its normals, and the leaf's length at each point"""
+    from scipy import ndimage as nd
+    unit = lambda v: v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12); TL = np.array([0.12, 0.3, 0.5, 0.7, 0.88, 1.0]); NS = len(F0); cl = np.array([0.0042, 0.0046, 0.0048, 0.0050, 0.0054, 0.0060]) + over
+    S = np.stack([F0 * (1 - t) + O * t + outw * 0.003 * np.sin(np.pi * t) for t in TL], 1)
+    for _ in range(4):
+        fl = S.reshape(-1, 3); dq, iq = kd.query(fl, k=12); hh = ((fl[:, None] - Ps[iq]) * Ns[iq]).sum(2); hh[dq > 0.012] = 9; lie = np.minimum(hh.min(1), ((fl - Ps[iq[:, 0]]) * Ns[iq[:, 0]]).sum(1)).reshape(NS, len(TL)); need = np.maximum(cl - lie, 0)
+        need = np.maximum(nd.gaussian_filter(nd.maximum_filter(need, (5, 3), mode='nearest'), (2.0, 0.8), mode='nearest'), 0); nS = unit(nd.gaussian_filter(Ns[iq[:, 0]].reshape(NS, len(TL), 3), (4, 1, 0), mode='nearest')); S = S + nS * need[..., None]
+    ed = unit(S[:, -1] - S[:, -2]); rows = [S[:, k] for k in range(6)] + [S[:, -1] + ed * 0.0009 - nS[:, -1] * thk * 0.5] + [S[:, k] - nS[:, k] * thk for k in (5, 4, 3, 2, 1, 0)]
+    return rows, [*(0.28 + 0.64 * TL), 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1], [1, 1, 1, 1, 1, 1, 0.8, 0.45, 0.4, 0.35, 0.3, 0.25, 0.2], S, nS, np.linalg.norm(np.diff(np.concatenate([F0[:, None], S], 1), axis=1), axis=2).sum(1)
