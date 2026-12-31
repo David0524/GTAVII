@@ -90,10 +90,6 @@ W 24th St|one-story bank branch|later|OLD GUILDER SAVINGS|A DIME FOR EVERY DOLLA
 ''', "6th Ave": '''
 816|wholesale florist|firm|DEAD BY SUNDAY|CUT FLOWERS · BUY THEM FRIDAY
 838|pleating and stitching|firm|EVERY PLEAT COUNTED|PLEATING · STITCHING · TWICE IF ASKED
-''', "W 23rd St": '''
-165|used office furniture|likely|THE BOSS'S OLD DESK|DESKS · FILES · CHAIRS THAT STILL TURN
-167|cafe|likely|STIR IT YOURSELF|COFFEE 20¢ · SPOON ON REQUEST
-169|shoe repair|likely|ONE MORE WINTER|SOLES · HEELS · HONEST OPINIONS
 ''', "W 29th St": '''
 143|furriers' supplies|firm|THE FOX'S BUTTONS|HOOKS · LININGS · FURRIERS' NEEDLES
 ''', "W 32nd St": '''

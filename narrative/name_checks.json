@@ -7544,14 +7544,6 @@
    "query2": "\"All Brim\" hats store"
   },
   {
-   "name": "DIM VIEW",
-   "verdict": "clear",
-   "found": "",
-   "link": "",
-   "query": "\"Dim View\" New York shop",
-   "query2": "\"Dim View\" lamps lighting store"
-  },
-  {
    "name": "CC EVERYBODY",
    "verdict": "clear",
    "found": "Everybody, a New York clothing label; another trade",
@@ -7590,6 +7582,38 @@
    "link": "",
    "query": "\"Line Four\" New York optician",
    "query2": "\"Line Four\" eyewear eyeglasses brand"
+  },
+  {
+   "name": "WOBBLES A LITTLE",
+   "verdict": "clear",
+   "found": "Wobble, a club night's record label; another trade",
+   "link": "",
+   "query": "\"Wobbles A Little\" New York",
+   "query2": "\"Wobbles A Little\" restaurant supply furniture store"
+  },
+  {
+   "name": "BOX IS DENTED",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Box Is Dented\" New York store",
+   "query2": "\"Box Is Dented\" appliances discount store name"
+  },
+  {
+   "name": "ONE BAD WHEEL",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"One Bad Wheel\" New York",
+   "query2": "\"One Bad Wheel\" grocery market store"
+  },
+  {
+   "name": "WEIGH MY THUMB",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Weigh My Thumb\" New York",
+   "query2": "\"Weigh My Thumb\" butcher meat market"
   }
  ]
 }

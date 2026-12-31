@@ -722,33 +722,6 @@
    "small": "PLEATING · STITCHING · TWICE IF ASKED"
   },
   {
-   "id": "shopsign.the_bosss_old_desk",
-   "street": "W 23rd St",
-   "address": "165",
-   "trade": "used office furniture",
-   "sure": "likely",
-   "sign": "THE BOSS'S OLD DESK",
-   "small": "DESKS · FILES · CHAIRS THAT STILL TURN"
-  },
-  {
-   "id": "shopsign.stir_it_yourself",
-   "street": "W 23rd St",
-   "address": "167",
-   "trade": "cafe",
-   "sure": "likely",
-   "sign": "STIR IT YOURSELF",
-   "small": "COFFEE 20¢ · SPOON ON REQUEST"
-  },
-  {
-   "id": "shopsign.one_more_winter",
-   "street": "W 23rd St",
-   "address": "169",
-   "trade": "shoe repair",
-   "sure": "likely",
-   "sign": "ONE MORE WINTER",
-   "small": "SOLES · HEELS · HONEST OPINIONS"
-  },
-  {
    "id": "shopsign.the_foxs_buttons",
    "street": "W 29th St",
    "address": "143",

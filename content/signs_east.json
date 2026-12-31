@@ -2063,21 +2063,6 @@
    "days": "mon-sat"
   },
   {
-   "id": "shopsign.east_dim_view",
-   "builder": "exteriors 6",
-   "mapIds": [],
-   "address": "306 Fifth Avenue",
-   "trade": "lamps",
-   "sure": "assumed",
-   "sign": "DIM VIEW",
-   "window": "LAMPS / BRIGHTER AT HOME",
-   "hours": [
-    "09:30",
-    "18:00"
-   ],
-   "days": "mon-sat"
-  },
-  {
    "id": "shopsign.east_cc_everybody",
    "builder": "exteriors 6",
    "mapIds": [],

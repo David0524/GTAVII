@@ -158,7 +158,6 @@ No shop: 39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research
 | free | 398 Fifth Avenue | ladies' shoes | **BREAK THEM IN** | LADIES' SHOES · BANDAGES | 09:30-18:00, mon-sat |
 | free | 420 Lexington Avenue, E 43rd to E 44th St | hats | **HAT IN HAND** | HATS | 09:30-18:00, mon-sat |
 | free | 254 Fifth Avenue, black front, white letters | sun hats | **ALL BRIM** | SUN HATS / ROOM FOR ONE UNDER | 09:30-18:00, mon-sat |
-| free | 306 Fifth Avenue | lamps | **DIM VIEW** | LAMPS / BRIGHTER AT HOME | 09:30-18:00, mon-sat |
 | free | Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign | office stationery | **CC EVERYBODY** | CARBONS · ENVELOPES / ALIBIS | 08:30-17:30, mon-fri |
 | free | Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign | shoeshine and heels | **STAND STILL** | SHINES 50¢ / OTHER FOOT | 07:30-18:00, mon-fri |
 | free | Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign | coffee, takeout | **TO GO ALREADY** | COFFEE 20¢ / LID EXTRA | 06:30-17:00, mon-fri |

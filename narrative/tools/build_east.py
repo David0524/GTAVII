@@ -130,7 +130,6 @@ no id, two doors up from W 36th St|396 Fifth Avenue|cameras|assumed|HEADS CUT OF
 no id, three doors up from W 36th St|398 Fifth Avenue|ladies' shoes|assumed|BREAK THEM IN|LADIES' SHOES · BANDAGES|09:30-18:00|mon-sat|
 free|420 Lexington Avenue, E 43rd to E 44th St|hats|assumed|HAT IN HAND|HATS|09:30-18:00|mon-sat|
 free|254 Fifth Avenue, black front, white letters|sun hats|assumed|ALL BRIM|SUN HATS / ROOM FOR ONE UNDER|09:30-18:00|mon-sat|
-free|306 Fifth Avenue|lamps|assumed|DIM VIEW|LAMPS / BRIGHTER AT HOME|09:30-18:00|mon-sat|
 any front, E 40th-46th St|Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign|office stationery|assumed|CC EVERYBODY|CARBONS · ENVELOPES / ALIBIS|08:30-17:30|mon-fri|
 any front, E 40th-46th St|Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign|shoeshine and heels|assumed|STAND STILL|SHINES 50¢ / OTHER FOOT|07:30-18:00|mon-fri|
 any front, E 40th-46th St|Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign|coffee, takeout|assumed|TO GO ALREADY|COFFEE 20¢ / LID EXTRA|06:30-17:00|mon-fri|Madison 42
