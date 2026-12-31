@@ -38,7 +38,7 @@ const fr1 = (v: number) => v - Math.floor(v);
 export const K14 = 'grain' in (EXT_MATS.brick as object), CLEAR = K14 ? 2 : 0;
 /** three.js' hash() as the shader computes it, and whether a single sheet with this number leans the way that shows the open sky (nodes.ts `flash`, one in five) */
 const gpuHash = (n: number) => { const st = (Math.imul(n >>> 0, 747796405) + 2891336453) >>> 0, w = Math.imul(((st >>> ((st >>> 28) + 4)) ^ st) >>> 0, 277803737) >>> 0; return (((w >>> 22) ^ w) >>> 0) / 4294967296; };
-const mirrors = (v: number) => gpuHash((Math.floor(v * 997) * 2 + 1) * 3 + 21) < 0.2;
+export const mirrors = (v: number) => gpuHash((Math.floor(v * 997) * 2 + 1) * 3 + 21) < 0.2;
 /** A pane's number, picked for a business house: the glass shader reads from it what hangs behind (nodes.ts). Offices and lofts have plain shades and
  *  blinds in white, cream or gray, pale nets, or nothing; no colored drapes. `shaded`: one that does show its shade */
 export const office = (shaded: boolean, sky = false) => { let v = 0.31; for (let i = 0; i < 240; i++) { v = Math.floor(rnd() * 997) / 997 + 0.0005; if (v < 0.99 && mirrors(v) !== sky && i < 200) continue; const clad = fr1(v * 131.7) >= 0.565, ck = fr1(v * 7.3) * 0.75 + 0.25, bk = fr1(v * 3.1), pale = bk < 0.39 || (bk > 0.66 && bk < 0.84); if (fr1(v * 83.1) < 0.06 || ck > 0.98) continue; if (shaded ? clad && pale && ck < 0.44 : !clad || (ck > 0.79 && ck < 0.89) || (pale && ck < 0.44)) break; } return v; };

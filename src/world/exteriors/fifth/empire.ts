@@ -17,7 +17,7 @@
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import { frame, type Kit, type MatKey } from '../kit';
 import { letters } from '../props';
-import { farOnly } from '../farKit'; import { BRONZE, METAL as POLISH, band, ceilingLight, granite, graniteSide, lattice, reeded } from './doorway'; import { CLEAR } from './fifth277'; import { STEEL as NICKEL, drum as turning, hall } from './lobby'; import { noRelief } from './windows';
+import { farOnly } from '../farKit'; import { BRONZE, METAL as POLISH, band, ceilingLight, granite, graniteSide, lattice, reeded } from './doorway'; import { CLEAR, mirrors } from './fifth277'; import { STEEL as NICKEL, drum as turning, hall } from './lobby'; import { noRelief } from './windows';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 type Side = 'E' | 'W' | 'N' | 'S';
@@ -74,8 +74,11 @@ const ends = (r: { x0: number; x1: number; z0: number; z1: number }, s: Side): [
  *  blinds, few of them green or brown; tubes in most lit rooms, a desk lamp in some, no television; `full`: every tube on, for the cleaners */
 const fr1 = (v: number) => v - Math.floor(v);
 function room(lit: boolean, full: boolean) {
-  const tubes = rnd() < 0.7, odd = rnd() < 0.14; let q = rnd();
-  for (let i = 0; i < 40; i++, q = rnd()) { const b = fr1(q * 3.1), kind = fr1(q * 37.13), bright = fr1(q * 91.7); if (!odd && b > 0.4 && b < 0.65) continue; if (lit && (kind > 0.86 || (kind > 0.64) !== (tubes || full) || (full && bright < 0.7))) continue; break; }
+  const tubes = rnd() < 0.7, odd = rnd() < 0.05, sky = rnd() < 0.36; let q = rnd();
+  for (let i = 0; i < 90; i++, q = rnd()) { const b = fr1(q * 3.1), kind = fr1(q * 37.13), bright = fr1(q * 91.7), ck = fr1(q * 7.3) * 0.75 + 0.25;
+    // (over a third lean the way that shows them the sky: a tower's windows have little else before them)
+    // (an office tower: shades and slats in white, cream or gray, pale nets, or nothing; the red and green drapes of the flats next door made a patchwork of it)
+    if ((!odd && !(b < 0.39 || (b > 0.66 && b < 0.84))) || (fr1(q * 131.7) >= 0.55 && ck > 0.44 && ck < 0.79) || ck > 0.98 || fr1(q * 83.1) < 0.04 || (i < 30 && mirrors(q) !== sky)) continue; if (lit && (kind > 0.86 || (kind > 0.64) !== (tubes || full) || (full && bright < 0.7))) continue; break; }
   return q;
 }
 /** the floors the cleaners are on tonight, a side of the tower at a time (storey numbers in FLOORS) */
