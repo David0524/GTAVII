@@ -1,0 +1,71 @@
+{
+ "4": {
+  "bays": 4,
+  "color": "brown",
+  "crown": "bracketed cornice",
+  "fireEscape": true,
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "single"
+ },
+ "42": {
+  "bays": 14,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "paired"
+ },
+ "55": {
+  "bays": 3,
+  "color": "cream",
+  "crown": "bracketed cornice",
+  "fireEscape": true,
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "sideWall": "bare brick",
+  "wall": "brick",
+  "window": "single"
+ },
+ "60": {
+  "bays": 3,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "brick",
+  "window": "triple"
+ },
+ "69": {
+  "bays": 3,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "truckDoors": 1,
+  "wall": "brick",
+  "window": "single"
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "1": {
+  "bays": 7,
+  "color": "brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "paired"
+ },
+ "10": {
+  "bays": 6,
+  "color": "brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "band"
+ },
+ "100": {
+  "kind": "open ground"
+ },
+ "15": {
+  "bays": 7,
+  "color": "brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "paired"
+ },
+ "23": {
+  "bays": 1,
+  "color": "red",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "school: brick tower with one tall glass slot",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "band"
+ },
+ "82": {
+  "kind": "open ground",
+  "note": "war memorial and trees in the park"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "15": {
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.wall": "C",
+  "note": "overhanging concrete building over a sunken roadway",
+  "shade": "light",
+  "wall": "concrete"
+ },
+ "163": {
+  "bays": 14,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "sideWall": "bare brick",
+  "wall": "brick",
+  "window": "paired"
+ }
+}
