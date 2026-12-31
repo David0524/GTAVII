@@ -133,3 +133,7 @@ No. 43 (C) in `bays28.ts`; 44-50 in pale gray-tan brick with its side walls. 24 
 The outline is still the map's, with a bend in W 30th that the record doesn't have. The Grand has columns and pediments on its lower floors, the Breslin a duller red, hotels about a third of their rooms lit after dark.
 Fronts hidden by the block in between draw their far version (`../sight.ts`, a small change in `ExteriorHeroes.ts`): by count 66k triangles less on W 29th at Fifth, 0 to 15k elsewhere.
 The two houses at Greeley Square's south end are gone from the rows. Boards, WebGL2: `board10_evening.jpg` (four hotels at 8:35 pm), `board11_bway29_west.jpg` (taken before the Kodger ad moved up 5 m and one shop bay was split).
+
+**Dec 31.** Blocks 778 and 779 (W 28th to W 30th, Seventh to Eighth): 34 houses after building research 2 (`block778.ts`, `fronts778.ts`, `described.ts`), nine fur lofts with setbacks whose depth is mine, the synagogue and
+the fire patrol house (`caps.ts`, not seen in the game yet). Martingale: two square roofs with stone gables. 1162, 1212, 1263, 1265 and 1271 Broadway after research 1's second reading. Board: `board12_fur_blocks.jpg`.
+Wrong until the map changes: 4060, 4062, 4063 and 3948 stand where the 1980s photographs show parking lots or smaller houses.
