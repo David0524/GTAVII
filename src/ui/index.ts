@@ -352,7 +352,12 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   })();
   // The Line: one line over whatever screen is in front, in every state (update leaves early in some of them)
   const line = new LineStage({
-    front: () => (hub.open ? `hub:${hub.active}` : root.state === 'title' && title?.open && title.up ? 'title' : null),
+    front: () => (hub.open ? `hub:${hub.active}` : root.state === 'title' && title?.open && title.up ? 'title' : Modal.current === dial ? 'phone' : null),
+    way: () => (mapScreen.map as { way?: () => ReturnType<NonNullable<ConstructorParameters<typeof LineStage>[0]['way']>> }).way?.() ?? null,
+    takesWay: (yes, along) => {
+      const m = mapScreen.map as { lineHasRoute?: boolean; lineBoxes?: number[][] }, boxes = along.map(([x, y, w]) => [x - w, y - w, x + w, y + w]), key = (b?: number[][]) => (b ?? []).map((q) => q.map(Math.round)).join();
+      if (m.lineHasRoute === yes && key(m.lineBoxes) === key(boxes)) return; m.lineHasRoute = yes; m.lineBoxes = boxes; mapScreen.map.draw(true);
+    },
     lead: () => host.player().lead, calm: () => uiSettings.get('reduceMotion') || matchMedia('(prefers-reduced-motion: reduce)').matches,
   }, host.baseUrl);
   { const run = root.update; root.update = (dt) => { run(dt); line.update(dt); document.documentElement.dataset.lead = Object.keys(LOOK.lead).find((l) => host.player().lead.includes(l)) ?? 'teddy'; }; }

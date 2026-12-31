@@ -31,10 +31,10 @@ export class BoothDial extends Modal {
     const v = this.v!, cash = this.host.inventory().cash, dime = v.where === 'booth' ? dimeDollars(v.dime) : 0;
     const off = v.wanted || !!this.ringing;
     const ch = v.channel;
-    this.root.innerHTML = `<div class="bd-card${v.wanted ? ' wanted' : ''}">
+    this.root.innerHTML = `<div class="bd-dial" aria-hidden="true">${dime ? `<b>${Math.round(dime * 100)}¢</b>a call` : ''}</div><div class="bd-card${v.wanted ? ' wanted' : ''}">
       <div class="bd-head"><div><b>${v.where === 'booth' ? 'Payphone' : esc(v.place ?? 'Your phone')}</b><span>${v.where === 'booth' ? `${esc(v.place ?? '')}${v.place ? ' · ' : ''}${dime ? `${Math.round(dime * 100)}¢ a call` : ''}` : 'Free from here'}</span></div><span class="a-num">${money(cash)}</span></div>
       ${this.line ? `<p class="bd-line">${esc(this.line)}</p>` : ''}
-      ${v.wanted || !ch ? '' : `<button class="bd-row bd-ch" data-k="ch"><span><b>Call in · ${esc(ch.name)}</b><small>${esc(ch.number)}</small></span><i>${ch.waiting ? `${ch.waiting} waiting` : 'Nothing waiting'}</i></button>
+      ${v.wanted || !ch ? '' : `<button class="bd-row bd-ch" data-k="ch"><span><b>Call in: ${esc(ch.name)}</b><small>${esc(ch.number)}</small></span><i>${ch.waiting ? `${ch.waiting} waiting` : 'Nothing waiting'}</i></button>
       <div class="bd-list">${v.contacts.length ? '' : '<p class="bd-none">No numbers in your book yet.</p>'}${v.contacts.map((c, i) => `<div class="bd-c${this.open1 === c.id ? ' open' : ''}"><button class="bd-row" data-k="c" data-i="${i}"><span><b>${esc(c.name)}</b><small>${esc(c.number)}</small></span><i>${v.late && c.calls.every((x) => x.type !== 'messages') ? 'Late' : ''}</i></button>
         ${this.open1 === c.id ? c.calls.map((x, j) => `<button class="bd-call${x.ready ? '' : ' no'}" data-k="x" data-i="${i}" data-j="${j}"><span>${esc(x.label)}</span><i>${x.ready ? (x.cents - dime * 100 > 0 ? money((x.cents - dime * 100) / 100) : '') : esc(x.note ?? 'Not yet')}</i></button>`).join('') : ''}</div>`).join('')}</div>`}
       <button class="bd-hang">Hang up</button></div>`;

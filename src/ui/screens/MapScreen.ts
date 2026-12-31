@@ -77,7 +77,7 @@ export class MapScreen {
   /** Screen areas the map's own UI covers (measured on open and resize, never per frame). */
   measureOccluders() {
     const c = this.map.canvas.getBoundingClientRect();
-    this.map.occluders = [this.side, this.btns, this.card, this.credit].filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [r.left - c.left - 4, r.top - c.top - 4, r.right - c.left + 4, r.bottom - c.top + 4] as [number, number, number, number]; });
+    this.map.occluders = [this.side, this.btns, this.card, this.credit, ...document.querySelectorAll<HTMLElement>('html.line .u-hub :is(.hub-title b, .hub-title small, .hub-right, .t74-uptown)')].filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [r.left - c.left - 4, r.top - c.top - 4, r.right - c.left + 4, r.bottom - c.top + 4] as [number, number, number, number]; });
   }
 
   private renderSide() {
