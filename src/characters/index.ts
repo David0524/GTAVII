@@ -226,6 +226,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   /** Low: heads for the three nearest people, maps at half size, a third of the hair (setHairLow), nothing fetched before somebody is near */
   const lowLibrary = async () => {
     setGroomHalf(true); const lib = await new HeadLibrary(base + 'rb/', null, null, { half: true, cap: 5 }).init(), asked = new Set<string>();
+    lib.grows = (app) => SHELL_STYLES.has(app.hair.style) || !!cutFor('', app); // (the photographed heads bring painted hair: a gray woman came near and turned brunette)
     lib.cutReady = (app) => { const c = cutFor('', app); if (!c) return false; if (readyGroom(c.cut) && readyShapes()) return true; if (!asked.has(c.cut)) { asked.add(c.cut); Promise.all([loadGroom(base, c.cut), loadFaceShapes(base + 'rb/')]).catch(() => { asked.delete(c.cut); }); } return false; };
     return lib;
   };

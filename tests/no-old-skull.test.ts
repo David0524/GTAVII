@@ -6,7 +6,7 @@ import { generateAppearance } from '../src/characters/body/appearance';
 import { SMOOTH_HEADS, YOUNG_HEADS } from '../src/characters/body/adult';
 import { cutFor } from '../src/characters/face/cuts';
 import { personSeed } from '../src/characters/archetypes';
-import { fitTint, HeadLibrary } from '../src/characters/heads/rocketbox';
+import { fitTint, HeadLibrary, SHELL_STYLES } from '../src/characters/heads/rocketbox';
 
 const j = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8')), src = (f: string) => fs.readFileSync(`src/${f}`, 'utf8');
 const L = new HeadLibrary('x/'); L.index = j('public/characters/rb/index.json').heads; L.cutReady = (a) => !!cutFor('', a); // (as in the game, once the hair is here)
@@ -24,6 +24,10 @@ test('a walker: 6,000 seeds, and every baked one', () => {
 });
 test('people of a scene, enemies, people placed for a picture: by archetype', () => {
   for (const a of ['npc.reference_man', 'npc.reference_woman', 'npc.loiterer', 'npc.shopper', 'npc.commuter', 'npc.beat_cop', 'npc.news_vendor', 'npc.monte_dealer', 'npc.worker_handcart', 'npc.mugger', 'npc.bartender', 'npc.waitress', 'commuter']) for (let s = 1; s <= 60; s++) check(personSeed(a, s), `${a} ${s}`);
+});
+test('Low, where people get heads that grow their own hair', () => {
+  const M = new HeadLibrary('x/'); M.index = L.index; M.cutReady = L.cutReady; M.grows = (a) => SHELL_STYLES.has(a.hair.style) || !!cutFor('', a); const none: string[] = [];
+  for (let s = 1; s <= 3000; s++) { const a = generateAppearance(s); if (!M.always(a, strict)) none.push(`${s} ${a.hair.style}`); } assert.deepEqual(none, []);
 });
 test('with nearly every head worn nearby there is still one', () => {
   const others = L.pool.map((h) => h.id); for (let s = 1; s <= 300; s++) assert.ok(L.always(generateAppearance(s), YOUNG_HEADS, others));

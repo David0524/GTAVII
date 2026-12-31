@@ -82,6 +82,8 @@ export class HeadLibrary {
   onEvict: ((a: HeadAsset) => void) | null = null;
   /** is the cut this person would wear on a common head loaded? asks for it when not (the factory sets this; none on Low) */
   cutReady: ((app: Appearance) => boolean) | null = null;
+  /** set (Low): whose own hair can grow on a common head gets only such a head, and waits for the hair if need be */
+  grows: ((app: Appearance) => boolean) | null = null;
   private cache = new Map<string, Promise<HeadAsset>>();
   index: HeadIndexEntry[] = [];
   /** tiered: loads a KTX2 tier set by quality (src/render/Textures.ts loadTexture); maps without tiers keep the old path */
@@ -136,10 +138,10 @@ export class HeadLibrary {
     const s = m.african + m.asian + m.caucasian || 1;
     const anc = [m.african / s, m.asian / s, m.caucasian / s];
     const tone = hexRGB(app.skin.tone).map(toLin);
-    let best: string | null = null, bestScore = Infinity;
+    const grows = !!this.grows?.(app); let best: string | null = null, bestScore = Infinity;
     for (const h of this.pool) {
       const t = h.tag!;
-      if (t.sex !== sex || exclude.has(h.id)) continue;
+      if (t.sex !== sex || exclude.has(h.id) || (!h.ownHair && grows)) continue;
       // heads with their own scalp hair (ICT pool) grow shells: close crops, afros, bald only, and
       // only the hair their weights were baked for (a 'bald' head holds a fringe, an afro head a full scalp)
       // every other style grows as a cut on the same scalp (face/groom.ts), once that cut is here: until then the head is not offered,
