@@ -63,7 +63,8 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
   const spot = (d: V3): Spot => ({ d, inside: sc.inside(d), az: sc.az(d), up: sc.up(d), rnd: 0 });
   // ---- the scalp's tone under the hair: a fine grid just over the skin, its cover thinning out toward the hairline
   // (a coarser grid's flat faces cut into the round skull by up to `sag` mm: it is raised by that, or scalp shows through in diamonds)
-  const sag = detail > 0.32 ? 0 : detail > 0.05 ? 1.3 : 2;
+  // (0.45: a passer-by's nearest version; their coarse skulls have corners that came through the tone as gray chips at the crown)
+  const sag = detail > 0.6 ? 0 : detail > 0.32 ? 1.2 : detail > 0.05 ? 1.3 : 2;
   // (far away it is lifted to the hair's own height and carries the shape, with a few cards for the outline)
   const far = detail < 0.05, hi = far ? st.layers.reduce((m, l) => Math.max(m, l.core ? l.h[1] : 0), 0) : 0, speck = detail < 0.01;
   {
@@ -72,8 +73,8 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
       const el = Math.PI / 2 - (e / E) * 2.62, az = (a / R) * 2 * Math.PI, d: V3 = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], s = spot(d);
       const cv = s.inside > (far ? -8 : -4) ? clamp(st.cap(s)) * (far ? smooth(-7, 5, s.inside) : 1 - (1 - smooth((st.tone?.[0] ?? 1) + 3 * field(d, 14, 3), (st.tone?.[1] ?? 31) + 3 * field(d, 22, 5), st.bound ? Math.min(s.inside, st.bound(s)) : s.inside)) ** 2) : 0;
       cov[e * (R + 1) + a] = cv; if (s.inside < -14) continue;
-      id[e * (R + 1) + a] = P.length / 3; const p = sc.point(d, ((st.capH ?? 0.9) + sag + (far ? 0 : (st.capUp ?? 0) * (st.vol?.(s) ?? 1)) + hi * 1.05 * (st.vol?.(s) ?? 1)) * mm), n = sc.normal(d), f = norm(mad(st.flow(s, sc), n, -dot(st.flow(s, sc), n)));
-      P.push(...p); Nn.push(...n); T.push(...f); { const pt = !far && st.part && d[1] > 0 ? toPart(d, st.part) : null; UV.push(pt ? clamp(0.5 + pt.mm / 100) : 1, pt ? pt.along : 0); } A.push(cv, 0, 0.5, 1);
+      id[e * (R + 1) + a] = P.length / 3; const p = sc.point(d, ((st.capH ?? 0.9) + sag + (far ? 0 : (st.capUp ?? 0) * (st.vol?.(s) ?? 1)) + hi * 1.05 * (st.vol?.(s) ?? 1) * (1 + 0.3 * field(d, 5, 61) + 0.16 * field(d, 11, 67))) * mm), n = far ? norm([sc.normal(d)[0] + 0.3 * field(d, 9, 71), sc.normal(d)[1] + 0.3 * field(d, 9, 73), sc.normal(d)[2] + 0.3 * field(d, 9, 79)]) : sc.normal(d), f = norm(mad(st.flow(s, sc), n, -dot(st.flow(s, sc), n)));
+      P.push(...p); Nn.push(...n); T.push(...f); { const pt = !far && st.part && d[1] > 0 ? toPart(d, st.part) : null; UV.push(pt ? clamp(0.5 + pt.mm / 100) : 1, pt ? pt.along : 0); } A.push(cv, far ? 1 : 0, 0.5, 1); // (y = 1: this tone is all the hair there is, from far off)
     }
     for (let e = 0; e < E; e++) for (let a = 0; a < R; a++) { const w = R + 1, q = [e * w + a, (e + 1) * w + a, (e + 1) * w + a + 1, e * w + a + 1], v = q.map((k) => id[k]); if (v.some((k) => k < 0) || q.every((k) => !(cov[k] > 0.01))) continue; if (e) I.push(v[0], v[1], v[3]); I.push(v[1], v[2], v[3]); }
   }
