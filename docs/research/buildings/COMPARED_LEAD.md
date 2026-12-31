@@ -50,12 +50,15 @@ G = exteriors-garment-74 695294e1f, F2 = exteriors-fifth-74 36418c19d.
 | 27, 25, 23 W 35th | 561, 2579, 448 | G | red-brown brick; were painted nearly black, 25 and 23 with white window frames | 837, C, paint of the 1980s |
 | 41 W 35th | 1367 | G | dark gray panels, not brown brick | 837, C |
 | 21 W 35th | 950 | G | mansard with dormers missing | 837, C |
-| **Altman's, 355-371 Fifth** | 3455 and others | F2 | the plain map house stands inside the new front and shows through in stripes; the front itself fits | 864, C |
 | **375, 377, 379 Fifth** | 1556, 1925, 662 | F2 | drawn by nobody yet | 865, C |
 | 349 Fifth | 2139 | F2 | blue-violet brick; was gray light stone | 863, B |
 | behind 396-398 Fifth | - | F2 | an interior stands open above the roof | - |
 
-Fits: 335-339, 341-347 and 373 Fifth; 43-49, 35 and 29 W 35th; 372-382, 386-390, 392-394, 396-398 and 400 Fifth (the stone of the Gorham and of 392-394 should be paler).
+Fits: Altman's, 355-371 Fifth, very well (an earlier note of stripes was a fault of the test: the clock stood still); 335-339, 341-347 and 373 Fifth; 43-49, 35 and 29 W 35th; 372-382, 386-390, 392-394, 396-398 and 400 Fifth (the stone of the Gorham and of 392-394 should be paler).
+
+## Compared again
+
+- December 31, exteriors-madison-sq 66d196e46: 174 to 184 Fifth, 23, 25, 27-33, 43-47, 49-51 W 23rd and the open lot at 39-41 now agree with the evidence. Left: 18 W 23rd still gray instead of white, its second floor; 178-180 Fifth needs more glass in the metal bays; 184 one band of sashes; the round-headed middle window of 16.
 
 ## Not decided
 
