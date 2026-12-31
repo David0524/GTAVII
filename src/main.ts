@@ -2177,10 +2177,14 @@ async function main() {
           noTwin(castId); ch = c; waiting.add(c.object.position); c.object.position.set(x, y, z); cast = castBodies.add(castId, c);
           // he turns to the player who comes up to him (a body stands the way its heading says, 0 until told: Mayhew looked down the street)
           const toHim = () => Math.atan2(player.pos.x - x, player.pos.z - z); c.teleport(x, y, z, toHim()); let yaw = toHim();
-          tick = window.setInterval(() => { if (Math.hypot(player.pos.x - x, player.pos.z - z) < 12) yaw = toHim(); c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' }); c.update(0.1); }, 100);
+          // the place on the map may lie on the house's front: half of Mayhew was in the glass beside the Corwin's door (M14). Once its walls are there, and before anybody
+          // sees him close by, he stands clear of them
+          let looks = 0; const clear = () => { const far = Math.hypot(player.pos.x - x, player.pos.z - z); if (looks >= 40 || far > 60 || far < 6 && looks) return; looks++;
+            const q = street.open({ x, y, z }, (p) => !interiors?.inside(p.x, p.y + 0.1, p.z) && physics.ray(p.x, p.y + 1.8, p.z, 0, 1, 0, 60, player.collider) === null); if (q) { x = q.x; y = q.y; z = q.z; yaw = toHim(); c.teleport(x, y, z, yaw); } };
+          tick = window.setInterval(() => { clear(); if (Math.hypot(player.pos.x - x, player.pos.z - z) < 12) yaw = toHim(); c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' }); c.update(0.1); }, 100);
         }).catch((e) => { if ((e as Error)?.name !== 'AbortError') console.warn('[characters] cast', e); });
         // let go of, he walks off like a companion (Mayhew was gone from the Corwin's door with his last line still on the screen, M10)
-        return () => { ac.abort(); clearInterval(tick); if (ch) waiting.delete(ch.object.position); if (ch) leaving.push({ ch, t: 0, down: cast?.down }); cast?.release(); };
+        return Object.assign(() => { ac.abort(); clearInterval(tick); if (ch) waiting.delete(ch.object.position); if (ch) leaving.push({ ch, t: 0, down: cast?.down }); cast?.release(); }, { at: () => ({ x, y, z }) });
       },
     });
     // the objective before a scene gets it ready (UI prepareScene), so the cut has nothing left to load
