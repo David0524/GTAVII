@@ -265,6 +265,16 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
 **Confidence B** for shape and heights. **Night in 1974:** the crown's lamps are said to have been lit first in 1981 (common accounts; no source found yet that proves it was dark in 1974), so the triangles are dark. **Assumed:** floor heights inside the steps, soot, the courts' walls, ground-floor shops.
 
+### American Radiator Building, 40 West 40th Street (block 841, lot 71; map pieces 4571-4584 and 4375-4379)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| Landmarks Preservation Commission, report LP-0878, https://s-media.nyc.gov/agencies/lpc/lp/0878.pdf | 1974 | city document, study only | Black brick, gold-colored stone, fifteen stories without a break, setbacks, showroom, arched entrance; floodlit when new |
+| Brown University, exhibition "Raymond Hood and the American Skyscraper", https://raymond-hood-exhibition.brown.edu (photographs by Pavel Bendov and Hassan Bagheri) | recent | study only, not copied | Tower from the northeast over the park; the extension's lower floors |
+| The map's survey pieces | recent | public data | Outline, steps up to 70 m, top at 103 m, the extension |
+
+**Confidence B** for shape and material. **Assumed:** heights of the steps between 70 and 103 m (scaled from one photograph), how dull the gold was in 1974, showroom divisions, the doorway's place and size, the back. **Night in 1974:** no source yet for floodlights, so none.
+
 ### 389 and 391 Fifth Avenue, northeast corner of E 36th St (block 866, lots 1 and 3; game houses 2101 and 71)
 
 | Source | Date | License | What it shows |

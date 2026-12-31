@@ -11,33 +11,15 @@
  */
 import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
-import { farOnly } from '../farKit';
-import { begin, face, paint, pane } from '../fifth/fifth277';
+import { face, paint, pane } from '../fifth/fifth277';
 import { noRelief } from '../fifth/windows';
+import { FAR, K, L, M, around, bands, flat, rect, start, top, windows } from './parts';
 
 type V3 = [number, number, number]; type P2 = [number, number]; type Lod = 0 | 1 | 2;
 const CX = 488.3, CZ = -1593.8;
 const BRICK: V3 = [0.56, 0.55, 0.51], STEEL: V3 = [0.62, 0.64, 0.66], DULL: V3 = [0.34, 0.355, 0.37], GLASS: V3 = [0.035, 0.04, 0.048], BLACK: V3 = [0.06, 0.06, 0.062], GRAY: V3 = [0.3, 0.3, 0.29], MARBLE: V3 = [0.6, 0.59, 0.55], GRANITE: V3 = [0.03, 0.03, 0.032];
-let K: Kit, T: FacadeTools, L: Lod, FAR = false, W: ReturnType<typeof farOnly> | null = null, OY = 0;
-/** what the flat walls are drawn in: vertex color alone */
-const M = (): MatKey => (FAR || L === 2 ? 'paint' : 'roofkit');
 /** the crown's sheet steel */
 const S: MatKey = 'bronze';
-
-/** `n` windows side by side on each of `rows` floors, flush with the wall; `w`: the share of a bay that is glass; `h`: of a floor */
-function windows(a: number, b: number, y0: number, y1: number, rows: number, n: number, w = 0.52, h = 0.55, d = 0.02, /** the wall's color in the far version, which draws wall and windows in one */ far: V3 = BRICK) {
-  if (W) { paint(far, 1); W.windows(a, b, y0, y1, rows, n, false, d); return; } const bw = (b - a) / n, fh = (y1 - y0) / rows;
-  for (let r = 0; r < rows; r++) { const u = y0 + fh * (r + 0.28), v = u + fh * h; for (let i = 0; i < n; i++) { const c = a + (i + 0.5) * bw; pane(c - (bw * w) / 2, c + (bw * w) / 2, u, v, d, 0.17, L < 2); } }
-}
-/** a plain wall of the color `c`, the whole length */
-const flat = (c: V3, a: number, b: number, y0: number, y1: number, d = 0, g = 1) => { paint(c, g); K.wall(M(), a, b, y0, y1, d); };
-/** level bands, `n` of them, over a..b */
-const bands = (c: V3, a: number, b: number, y0: number, y1: number, n: number, share: number, d = 0.03) => { const h = (y1 - y0) / n; for (let i = 0; i < n; i++) flat(c, a, b, y0 + h * (i + 0.5 - share / 2), y0 + h * (i + 0.5 + share / 2), d); };
-
-/** the walls round a closed outline (given clockwise as seen from above, north up: then every wall looks out), each handed to `f` with its number */
-function around(P: P2[], f: (len: number, i: number) => void) { for (let i = 0; i < P.length; i++) f(face(P[(i + 1) % P.length], P[i]), i); }
-const rect = (x0: number, x1: number, z0: number, z1: number): P2[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-function top(P: P2[], y: number, c: V3 = [0.2, 0.19, 0.18]) { K.resetState(); for (let i = 1; i + 1 < P.length; i++) { const t: V3[] = [P[0], P[i + 1], P[i]].map(([x, z]) => [x, OY + y, z]); if (FAR) K.farRoof(t, c); else { K.col = c; K.worldPoly(M(), t, [0, 1, 0]); } } K.resetState(); }
 
 /** the lower masses: two wings along E 42nd and E 43rd St, light courts between them on the avenue and at the back */
 function body() {
@@ -105,8 +87,7 @@ function crown() {
   face([CX - 1, CZ], [CX + 1, CZ]); paint(STEEL, 1); const n = FAR ? 4 : 8; K.cyl(S, 1, 0, 276, 284, 1.7, 0.95, n, [false, false]); K.cyl(S, 1, 0, 284, 300, 0.95, 0.42, n, [false, false]); K.cyl(S, 1, 0, 300, 319, 0.42, 0.06, n, [false, true]);
 }
 function build(k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') {
-  K = k; T = t; void T; FAR = !!part; L = part ? 2 : lod; OY = oy; begin(k, t, L, oy, 405); W = null;
-  if (FAR) { const own = k.poly.bind(k), bar = S; W = farOnly(k, BRICK); const far = k.poly.bind(k); k.poly = (m, pts, nl, g, c) => (m === bar ? own(m, pts, nl, g, c) : far(m, pts, nl, g, c)); } // (the steel keeps its own material)
+  start(k, oy, lod, t, !!part, 405, BRICK, [S]);
   body(); shaft(); crown(); k.resetState();
 }
 const corners: P2[] = [[456.1, -1624.5], [519.93, -1624.6], [508.1, -1561.44], [456.26, -1561.66]];
