@@ -95,7 +95,8 @@ export class LineStage {
         const e = q[q.length - 1]; marks.push({ x: e[0], y: e[1], big: false, goal: true });
       }
     }
-    const focus = rows.find((r) => r.e.classList.contains('is-focus')) ?? rows.find((r) => r.e.classList.contains('on'));
+    const at = front === 'hub:pockets' ? document.querySelector('.u-pockets .pk-item.is-focus, .u-pockets .pk-item.sel') : null;   // the pocket the chosen thing is in
+    const focus = rows.find((r) => r.e.classList.contains('is-focus')) ?? rows.find((r) => r.e.classList.contains('on')) ?? (at ? rows.filter((r) => r.e.compareDocumentPosition(at) & 4 /* follows it */).pop() : undefined);
     for (const r of rows) if (r.c.y > 60 && r.c.y < foot - 120) add({ x, y: r.c.y, big: r === focus });
     document.querySelectorAll('.u-hub .hub-tabs button').forEach((b) => { const c = this.at(b); if (c.seen) { const a = b.classList.contains('active'); marks.push({ x: c.x, y: foot, big: false }); if (a) { marks.pop(); marks.push({ x: c.x, y: foot, big: true }); if (!rows.length) chosen = marks[marks.length - 1]; } } });
     return { p, marks, chosen };

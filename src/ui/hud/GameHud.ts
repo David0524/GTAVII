@@ -203,9 +203,9 @@ export class GameHud {
     this.mcard.update(dt); this.mtitle.update(dt);
     this.combat.update(dt);
     this.ctx.update(); this.objT = Math.max(0, this.objT - dt);
-    // GTA keeps the radar up while it prompts you: the map and the place name stay with an interaction prompt
+    // GTA keeps the radar up while it prompts you: the map stays with an interaction prompt
     // …and with a help box up ('Press Use to talk.'), which can show before the person is in reach of the prompt (9.1 check)
-    if (this.ctx.el.classList.contains('on') || (this.teachCards.el.classList.contains('on') && !this.teachCards.el.classList.contains('hush'))) { this.ping('minimap', 2); if (this.loc?.district) { this.shown.set('loc', Math.max(this.shown.get('loc') ?? 0, 1)); setClass(this.q('.u-loc'), 'show', true); } }
+    if (this.ctx.el.classList.contains('on') || (this.teachCards.el.classList.contains('on') && !this.teachCards.el.classList.contains('hush'))) { this.ping('minimap', 2); }   // the place name says itself once, 4 s, and goes: with a prompt, the rounds and the police it filled the right side
     this.teachCards.update(dt); this.ghost.update(dt, true); this.witness.update(); this.pickupMarks.update(); this.hintT = Math.max(0, this.hintT - dt);
     this.flushAdded(dt);
     this.t += dt;
@@ -314,7 +314,7 @@ export class GameHud {
       this.text('.u-loc .name', loc.district); this.text('.u-loc .street', loc.crossing);
       if (loc.district && loc.district !== this.last.district) {
         this.last.district = loc.district;
-        setClass(this.q('.u-loc'), 'show', true); this.shown.set('loc', 5);
+        setClass(this.q('.u-loc'), 'show', true); this.shown.set('loc', 4);
       }
       if ((this.shown.get('loc') ?? 0) <= 0) setClass(this.q('.u-loc'), 'show', false);
     }

@@ -209,7 +209,7 @@ export class MockHost implements UiHost {
       diner: { id: 'diner', name: 'Olympia Coffee Shop', kind: 'diner', keeper: 'Gus', greeting: 'Sit anywhere. Coffee\'s fresh, the pie\'s from this morning.', open: true, items: [
         { id: 'f.coffee', name: 'Coffee, regular', price: 0.25, kind: 'food', size: 'pocket', note: 'A little stamina back.' },
         { id: 'f.eggs', name: 'Two eggs, toast, home fries', price: 0.85, kind: 'food', size: 'visible', note: 'Heals 20.' },
-        { id: 'f.cheeseburger', name: 'Deluxe cheeseburger platter', price: 1.65, kind: 'food', size: 'visible', note: 'Heals 40.' },
+        { id: 'f.tuna_salad', name: 'Tuna salad sandwich', price: .95, kind: 'food', size: 'visible', note: 'Heals 40.' },
         { id: 'f.pie', name: 'Cherry pie, à la mode', price: 0.75, kind: 'food', size: 'visible', note: 'Heals 10. Worth it.' },
         { id: 'f.eggcream', name: 'Egg cream', price: 0.35, kind: 'food', size: 'visible', note: 'Cools you down in the heat.' },
       ] },
