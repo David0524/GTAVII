@@ -24,6 +24,8 @@ The bot now photographs every spoken line in the page itself (`line_*.jpg`, `lin
 
 The talk by the compressors is nearly black (mean brightness 2 to 5; z15 and c15: 13 to 15). That set had the room's light on people switched on for Low (fd4b9e4e3); it is off again since 43889c47c. Frames m15_d15_roomlight_on, m15_c15_roomlight_absent. On the way to the ice house somebody on foot stands in the middle of Nick's car (m15_d15_ped_in_car).
 
+Played to the end otherwise, 17 of 17 steps: lost fight and Retry, blows land, quit and Continue in o7, sedan black after both, the truck kept 13 to 73 m ahead, dock film whole. But the street without power is brighter than one with lamps since Low starts in the HDR look: mean brightness 67 to 102 in the dock film (z15, film look: 36 to 73), Ninth Avenue with lamps 43 to 55. Frames m15_d15_dock_hdr_look, m15_z15_dock_film_look, m15_d15_ninth_hdr_look. With engine; M15 waits for it.
+
 ## Where a new player may hesitate
 
 | Place | What | State |
