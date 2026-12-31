@@ -124,7 +124,7 @@ function mesh(g: Groom, sc: Pick<Scalp, 'c' | 'eyeY'>, look: HairLook, o: HairOp
 
 /** a mesh only the shadow cameras see */
 function mesh2(m: THREE.SkinnedMesh, o: HairOpts): THREE.SkinnedMesh {
-  const s = new THREE.SkinnedMesh(m.geometry, m.material); s.bind(o.skeleton, m.bindMatrix); s.frustumCulled = false; s.castShadow = true; s.receiveShadow = false; s.layers.set(SHADOW_ONLY_LAYER); s.userData.hair = m.userData.hair; return s;
+  const s = new THREE.SkinnedMesh(m.geometry, m.material); s.bind(o.skeleton, m.bindMatrix); s.frustumCulled = false; s.castShadow = true; s.receiveShadow = true; /* (never drawn in colour; with another flag than the hair's own the warm-up compiled its shader twice, 1 s) */ s.layers.set(SHADOW_ONLY_LAYER); s.userData.hair = m.userData.hair; return s;
 }
 
 /** builds in slices (slice.ts): the caller drives it a few ms a frame. One of the meshes shows at a time (`view`, before each draw) */
