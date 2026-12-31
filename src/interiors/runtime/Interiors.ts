@@ -47,7 +47,7 @@ export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 import { lightInVolume, softLimit, type PersonLight } from './peopleLight';
 import { camPanes, frontPanes } from './camGlass';
 import { GROUPS } from '../../shared/physicsGroups';
-import { cameraCell, pickCell, WantList, type CellLike } from './locate';
+import { pickCell, WantList, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 /** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
 const PROP_NEAR = Number(globalThis.location ? new URLSearchParams(globalThis.location.search).get('propnear') ?? 20 : 20) || 20;
