@@ -123,7 +123,8 @@ def main():
         print(n, "steps placed;", len(errs), "errors")
         sys.exit(bool(errs))
     for f, d in docs.items():
-        f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+        if json.loads(f.read_text()) != d:   # leave a file alone when nothing in it moves
+            f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     print(n, "steps placed")
 
 
