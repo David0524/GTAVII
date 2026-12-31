@@ -128,3 +128,10 @@ strike, `wind.ts` finds the nearest flag and paper.
     python3 tools/weather/board.py <board.jpg> 3 <out>/dry="18:00 dry" <out>/rain="18:00 rain" <out>/after="18:00 after"
 
 `--gpu` runs WebGPU and records refused pipelines in the .json. Frame times from this container mean nothing.
+
+## Water on the road in three states (2026-12-31)
+- `m.relief.hold` (GroundMaterial.ts) says how deep each hollow is, in meters: wheel ruts, gutter, wide sags, flags settled to one side, holes to the old block. `groundWater` (wetness.ts) lays a waterline into it: `y` standing water, `x` damp, `z` how much of the damp ground has a film that shines.
+- The puddle's edge goes through the stones' height; far off it is their average. Depth clears the mirror. The mirror's strength grows in step with the mask (a curve there drew a flat ring round every puddle).
+- The blur of the mirror (WetReflections `smear`) runs at half size and never reads a mip finer than the way between two taps, or lamps turn into beads at 1080 lines. Judge it at 1920x1080, not at 540 lines.
+- Low and Medium have no mirror pass: no puddle rims there, only damp and the sky's sheen.
+- July 4, 1974: the full moon stands at the end of the cross streets about 20:45 to 20:55 (W 42nd seen: 20:49, 20:52), then goes behind the houses.
