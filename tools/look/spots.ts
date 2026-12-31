@@ -81,7 +81,7 @@ const place = (n: string) => page.evaluate(async (S) => {
   for (const b of Object.values(C.people) as any[]) b.object.position.y = -50;
   if (S.car) {
     const k = `${S.car.cls}${S.car.variant}`; let c = C.cars[k];
-    if (!c) { c = C.cars[k] = T.createStaticCar(T.scene, S.car.cls === 'taxi' ? 'bancroft_cab' : S.car.cls === 'step_van' ? 'walkin' : 'bancroft', { x: 0, y: 0, z: 0, yaw: 0 }, { onGround: true, quality: T.quality, variant: S.car.variant }); c.__up = c.object.position.y; }
+    if (!c) { c = C.cars[k] = T.createStaticCar(T.scene, S.car.cls === 'taxi' ? 'bancroft_cab' : S.car.cls === 'step_van' ? 'walkin' : 'bancroft', { x: 0, y: 0, z: 0, yaw: 0 }, { onGround: true, quality: T.quality, merged: true, share: true, variant: S.car.variant, closeUp: true /* the finer mesh the game draws within 9 m (vehicles, 2026-12-31) */ }); c.__up = c.object.position.y; }
     const y = g(S.car.at[0], S.car.at[1]); c.object.position.set(S.car.at[0], y + c.__up, S.car.at[1]); c.object.rotation.y = S.car.yaw * Math.PI / 180;
     T.contact?.staged.push({ x: S.car.at[0], y, z: S.car.at[1], yaw: c.object.rotation.y, vclass: S.car.cls });
   }
