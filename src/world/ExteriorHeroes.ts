@@ -100,6 +100,8 @@ const NEAR_ON = (typeof location !== 'undefined' && +(new URLSearchParams(locati
 /** past FAR_ON a hero draws its LOD2 (flat windows with the lit flag, no reveals: about a twelfth of the triangles), back to the tier's LOD
  *  under FAR_OFF. Low stands in LOD2 throughout. */
 const FAR_ON = 90, FAR_OFF = 78;
+/** a front once in sight is not hidden again within this many meters of the camera's way: past gaps between houses some switched every meter, and each switch rewrites the index buffers (Fifth, walking: 4.9 a 10 m, now 2.9) */
+const SEEN = 12;
 /** past MILE_ON a hero is a few quads in one material for every front in the city (exteriors far.ts), on all tiers: chunks hold their cut shells
  *  to 700-1000 m, so four areas' fronts would otherwise all stand in LOD2 behind the houses in view */
 const MILE_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('heromile') === '0' ? Infinity : 260, MILE_OFF = 235; // (?heromile=0: A/B)
@@ -124,7 +126,7 @@ const POOLS = new Set<string>(['spill', 'pavespill']);
 export const floodlitOn = (date: string, minutes: number): boolean => date > '1974-07-03' || (date === '1974-07-03' && minutes % 1440 >= 720);
 const FLOOD_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('flood') === '1';
 
-interface Installed { behind?: boolean; /** no window of its fronts can be seen past the houses in between (sight.ts); asked every 16 frames, each front in its turn */ hid?: boolean; turn?: number; /** where its far version begins (BuildingSpec.farOn) */ farOn?: number; /** its height (m) and whether it is near enough to cast */ tall?: number; casts?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+interface Installed { behind?: boolean; /** no window of its fronts can be seen past the houses in between (sight.ts); asked every 16 frames, each front in its turn */ hid?: boolean; turn?: number; /** how far the camera had come when one of its windows was last in sight: it stays drawn in full for SEEN m more */ seen?: number; /** where its far version begins (BuildingSpec.farOn) */ farOn?: number; /** its height (m) and whether it is near enough to cast */ tall?: number; casts?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
 
 const anyLod0 = (chunks: ReadonlySet<string>, lod0: (key: string) => boolean) => { for (const k of chunks) if (lod0(k)) return true; return false; };
 const startsWith = (a: Uint32Array, b: Uint32Array) => { for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false; return true; };
@@ -252,7 +254,7 @@ export class ExteriorHeroes {
   private get merging() { return MERGE; }
   /** the LOD every hero stands at (Ultra's near ones get LOD0 on top) */
   private get standLod(): 0 | 1 | 2 { return this.host.lod === 0 && MERGE ? 1 : this.host.lod; }
-  /** fronts hidden by the houses in between draw their far version (sight.ts) */ sight = SIGHT; private ring = 5; private was = { x: NaN, z: NaN }; private turns = 0; /** the camera over the sidewalk (m) */ private eyeUp = 1.7;
+  /** fronts hidden by the houses in between draw their far version (sight.ts) */ sight = SIGHT; private ring = 5; /** meters the camera has come */ private come = 0; private was = { x: NaN, z: NaN }; private turns = 0; /** the camera over the sidewalk (m) */ private eyeUp = 1.7;
   private frontsOf(id: string): number[][] {
     return (HERO_GROUPS[id] ?? []).filter((q) => !HERO_BUILDINGS[q].lift).flatMap((q) => HERO_BUILDINGS[q].faces).filter((f) => f.kind === 'street' && (f.minLod ?? 0) < 2).map((f) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) || 1; return [f.a[0], f.a[1], -(f.b[1] - f.a[1]) / L, (f.b[0] - f.a[0]) / L, L]; }).filter((f) => f[4] > 1.5);
   }
@@ -290,7 +292,7 @@ export class ExteriorHeroes {
     if (!MERGE) return;
     if (this.host.lod === 0) this.settleClose();
     // as far as the camera comes in 24 frames at this speed, 5 m at least; it settles back slowly, and after a jump at once
-    { const step = Math.hypot(cam.x - this.was.x, cam.z - this.was.z); if (step < 4) this.ring = Math.min(25, Math.max(5, this.ring * 0.98, step * 24)); this.was.x = cam.x; this.was.z = cam.z; }
+    { const step = Math.hypot(cam.x - this.was.x, cam.z - this.was.z); if (step > 0) this.come += step; if (step < 4) this.ring = Math.min(25, Math.max(5, this.ring * 0.98, step * 24)); this.was.x = cam.x; this.was.z = cam.z; }
     for (const h of this.heroes.values()) {
       if (!h.group || !h.arrays) continue;
       const b = (h.box ??= this.boxOf(h.id)), d = Math.hypot(Math.max(b[0] - cam.x, 0, cam.x - b[1]), Math.max(b[2] - cam.z, 0, cam.z - b[3]));
@@ -298,7 +300,7 @@ export class ExteriorHeroes {
       h.mileShown = !whole && !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
       // a house whose every street front faces away stands on the next street, behind the block: its far version (the side walls are in it) from 25 m
       const back = AWAY && d > 25 && (h.fronts ??= this.frontsOf(h.id)).length > 0 && h.fronts.every(([x, z, nx, nz]) => (cam.x - x) * nx + (cam.z - z) * nz < (h.farShown ? 0.5 : -0.5));
-      const ask = this.sight && !back && d > 25 && d < FAR_ON + 5; if (!ask) h.hid = undefined; else if (h.hid === undefined || (this.frame + (h.turn ??= this.turns++)) % 16 === 0) h.hid = outOfSight(h.id, cam.x, cam.z, this.eyeUp, this.ring);
+      const ask = this.sight && !back && d > 25 && d < FAR_ON + 5; if (!ask) { h.hid = undefined; h.seen = undefined; } else if (h.hid === undefined || (this.frame + (h.turn ??= this.turns++)) % 16 === 0) { const out = outOfSight(h.id, cam.x, cam.z, this.eyeUp, this.ring); if (!out) h.seen = this.come; h.hid = out && (h.seen === undefined || this.come - h.seen >= SEEN); }
       h.farShown = !whole && !!h.far && !h.mileShown && (back || h.hid === true || d > (h.farOn ??= Math.min(FAR_ON, ...(HERO_GROUPS[h.id] ?? []).map((q) => HERO_BUILDINGS[q].farOn ?? FAR_ON))) - (h.farShown ? FAR_ON - FAR_OFF : 0));
       if (LIGHT_CAST) {
         // a shadow is as long as the sun is low: at noon in June a third of the building's height, four times it with the sun 14 degrees up. A front that stands
