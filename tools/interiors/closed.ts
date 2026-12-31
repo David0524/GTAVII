@@ -5,7 +5,7 @@
  *   npx tsx tools/interiors/closed.ts [unit ids | --story | --city] [--part 0/4]      exit 1 if there is a hole
  */
 import type { BuiltInterior } from '../../src/interiors/spec';
-import { buildRoom, everyRoom } from './clearance';
+import { buildRoom, everyRoom, Field, inside } from './clearance';
 type V = [number, number, number];
 export interface Hole { cell: string; at: V; eye: V; lines: number; from: string }
 
@@ -37,11 +37,17 @@ export function holes(B: BuiltInterior, o: { yaws?: number } = {}): { holes: Hol
   const look = (cell: number, eye: V, from: string, yaws: [number, number]) => { for (let a = 0; a < Y; a++) for (const pitch of [-0.35, -0.12, 0.02, 0.2, 0.45]) { const w = yaws[0] + (yaws[1] - yaws[0]) * (a + 0.37) / Y, d: V = [Math.sin(w) * Math.cos(pitch), Math.sin(pitch), Math.cos(w) * Math.cos(pitch)]; lines++;
       let at = cell, t = 0; const been: number[] = []; for (let n = 0; n < 24; n++) { const c = cells.get(at); if (!c || c.outdoor) break; const hit = faces(at).hit(eye, d, t, 160); let best = Infinity, to = -2; for (const g of gates.get(at) ?? []) { const q = through(g.pts, eye, d); if (q > t + 1e-3 && q < best) { best = q; to = g.to; } }
         if (hit <= best + 0.35 && hit < Infinity) break; if (best === Infinity) { // out of the cell with nothing drawn
+          if ((gates.get(at) ?? []).some((g) => g.to >= 0 && cells.has(g.to) && faces(g.to).hit(eye, d, t, 160) < 160 && ((q) => { const e = Math.min(...[0, 2].map((k) => (Math.abs(d[k]) > 1e-9 ? Math.max((c.box[k] - eye[k]) / d[k], (c.box[k + 3] - eye[k]) / d[k]) : Infinity))); return Math.abs(q - e) < 0.6; })(faces(g.to).hit(eye, d, t, 160)))) break; // the jamb of an opening, drawn by the cell behind it
           let e = Infinity; for (const k of [0, 1, 2]) if (Math.abs(d[k]) > 1e-9) e = Math.min(e, Math.max((c.box[k] - eye[k]) / d[k], (c.box[k + 3] - eye[k]) / d[k])); const p = [0, 1, 2].map((k) => +(eye[k] + d[k] * Math.max(e, t)).toFixed(1)) as V, id = `${c.name}|${p.map((v) => Math.round(v)).join()}`, h = out.get(id); if (h) h.lines++; else out.set(id, { cell: c.name, at: p, eye: eye.map((v) => +v.toFixed(1)) as V, lines: 1, from }); break; }
         if (to < 0) break; been.push(at); at = to; t = best; } } };
-  for (const c of B.cells) { if (c.outdoor || c.variant || !c.opaque?.index?.length || c.box[1] < -1.2 || c.box[1] > 1.5) continue; const [x0, y0, z0, x1, , z1] = c.box, y = y0 + 1.6; for (const [u, v] of [[0.5, 0.5], [0.25, 0.3], [0.75, 0.7]]) look(c.id, [x0 + (x1 - x0) * u, y, z0 + (z1 - z0) * v], 'inside', [0, Math.PI * 2]); }
+  // from up to four places in each street-level cell where he can stand, reached from the street door, as far apart as the cell allows
+  const s0 = inside(B), stand = s0 ? new Field(B.colliders).spread([s0]).all().filter((q) => q.c > 0.3 && q.p[1] > -1.2 && q.p[1] < 1.5) : [];
+  for (const c of B.cells) { if (c.outdoor || c.variant || !c.opaque?.index?.length) continue; const mine = stand.filter(({ p }) => p[0] > c.box[0] + 0.25 && p[0] < c.box[3] - 0.25 && p[2] > c.box[2] + 0.25 && p[2] < c.box[5] - 0.25 && p[1] > c.box[1] - 0.2 && p[1] < c.box[4] - 1.9); if (!mine.length) continue;
+    const eyes: V[] = [mine[mine.length >> 1].p]; while (eyes.length < 4) { let b = 1.2, e: V | null = null; for (const { p } of mine) { const q = Math.min(...eyes.map((v) => Math.hypot(v[0] - p[0], v[2] - p[2]))); if (q > b) { b = q; e = p; } } if (!e) break; eyes.push(e); }
+    for (const e of eyes) look(c.id, [e[0], e[1] + 1.6, e[2]], 'inside', [0, Math.PI * 2]); }
   for (const d of B.doors) if (d.street && d.cellA >= 0) { const c = Math.cos(d.yaw), s = Math.sin(d.yaw), mx = d.hinge[0] + c * d.w / 2, mz = d.hinge[2] - s * d.w / 2, inn = Math.abs(d.hinge[2]) < 2.5 ? 1 : 0; if (inn) for (const [q, r] of [[0, 0.75], [-0.5, 0.6], [0.5, 0.6]]) look(d.cellA, [mx + q * d.w * 0.8, d.hinge[1] + 1.6, mz + 0.12], 'the street door', [-r * 1.6, r * 1.6]); }
-  return { holes: [...out.values()].filter((h) => h.lines > 1).sort((a, b) => b.lines - a.lines), lines };
+  // the street wall itself (its first 45 cm) is exteriors': glass, piers and the band over the windows; a seam of a line or two between trims is no hole
+  return { holes: [...out.values()].filter((h) => h.lines > 2 && h.at[2] > 0.45).sort((a, b) => b.lines - a.lines), lines };
 }
 
 function main() {

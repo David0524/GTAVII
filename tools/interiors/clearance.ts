@@ -15,7 +15,7 @@ export type P3 = [number, number, number];
 export interface Pinch { unit: string; kind: string; what: 'door' | 'flight' | 'landing' | 'way'; name: string; /** clear width, m */ width: number; at: P3; cell: string; /** the walk that shows it */ path: P3[]; /** what stands on either side */ by: string }
 const G = 0.1, CAP = 0.6, HS = [0.6, 0.8, 1.1, 1.4, 1.6];
 
-class Field {
+export class Field {
   private grid = new Map<number, number[]>(); private c: (ColliderOut & { cy: number; sy: number; cp: number; sp: number })[]; private clr = new Map<number, number>();
   constructor(cols: ColliderOut[]) {
     this.c = cols.map((q) => ({ ...q, cy: Math.cos(q.yaw), sy: Math.sin(q.yaw), cp: Math.cos(q.pitch ?? 0), sp: Math.sin(q.pitch ?? 0) }));
@@ -55,7 +55,7 @@ class Field {
     while (left) { let b = 60; while (!Q[b].length) b--; const s = Q[b].pop()!; left--; if (s.done || !(spots.get(`${s.i},${s.j}`)?.includes(s))) continue; s.done = true;
       for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = (s.i + a) * G, z = (s.j + c) * G; let f = this.floor(x, s.y, z); if (f === null) for (const [e, g] of [[0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]]) { const h = this.floor(x + e, s.y, z + g); if (h !== null && (f === null || h > f)) f = h; } if (f !== null) put(s.i + a, f, s.j + c, s.w, s); }
       jumps?.([s.i * G, s.y, s.j * G], ([x, y, z]) => { const i = Math.round(x / G), j = Math.round(z / G), f = this.floor(i * G, y + 0.1, j * G); if (f !== null) put(i, f, j, s.w, s); }); }
-    return { size: spots.size, at: (x: number, y: number, z: number, r = 0.35): Spot | null => { let b: Spot | null = null; const n = Math.ceil(r / G), ci = Math.round(x / G), cj = Math.round(z / G); for (let a = -n; a <= n; a++) for (let c = -n; c <= n; c++) if (a * a + c * c <= n * n) for (const s of spots.get(`${ci + a},${cj + c}`) ?? []) if (Math.abs(s.y - y) < 0.6 && (!b || s.w > b.w || s.w === b.w && Math.hypot(a, c) < Math.hypot(b.i - ci, b.j - cj))) b = s; return b; } };
+    return { size: spots.size, all: () => [...spots.values()].flat().filter((s) => s.done).map((s) => ({ p: [s.i * G, s.y, s.j * G] as P3, c: s.c })), at: (x: number, y: number, z: number, r = 0.35): Spot | null => { let b: Spot | null = null; const n = Math.ceil(r / G), ci = Math.round(x / G), cj = Math.round(z / G); for (let a = -n; a <= n; a++) for (let c = -n; c <= n; c++) if (a * a + c * c <= n * n) for (const s of spots.get(`${ci + a},${cj + c}`) ?? []) if (Math.abs(s.y - y) < 0.6 && (!b || s.w > b.w || s.w === b.w && Math.hypot(a, c) < Math.hypot(b.i - ci, b.j - cj))) b = s; return b; } };
   }
 }
 interface Spot { i: number; j: number; y: number; w: number; c: number; from: Spot | null; done: boolean }
@@ -71,6 +71,8 @@ export function ways(B: BuiltInterior): Way[] {
 }
 /** The narrowest that passes: 80 cm in the drawings; the grid can lie 2 or 3 cm beside the middle of a gap. */
 export const NARROW = 0.76;
+/** just inside the street door */
+export const inside = (B: BuiltInterior): P3 | null => { const d = B.doors.find((q) => q.street); return d ? [d.hinge[0] + Math.cos(d.yaw) * d.w / 2, d.hinge[1], Math.max(0.9, d.hinge[2] + 0.6)] : null; };
 export function pinches(unit: string, kind: string, B: BuiltInterior, under = NARROW, start?: P3): { found: Pinch[]; n: number; shut: string[]; /** up and down each flight and round each landing, for the game's own player */ routes: { name: string; path: P3[] }[] } {
   const dead = B.doors.filter((d) => d.locked && !d.street && (d.cellA < 0 || d.cellB < 0)).map((d): ColliderOut => ({ c: [d.hinge[0] + Math.cos(d.yaw) * d.w / 2, d.hinge[1] + d.h / 2, d.hinge[2] - Math.sin(d.yaw) * d.w / 2], h: [d.w / 2, d.h / 2, 0.05], yaw: d.yaw })); // locked for good, nothing behind
   const F = new Field([...B.colliders, ...dead]), W = ways(B), out: Pinch[] = [], shut: string[] = [], routes: { name: string; path: P3[] }[] = [], had = new Set<string>(); let n = 0;
@@ -82,7 +84,7 @@ export function pinches(unit: string, kind: string, B: BuiltInterior, under = NA
   const ends = W.flatMap((w) => [w.a, w.b].map((p, k) => ({ w, p, k })));
   for (let i = 0; i < ends.length; i++) if (ends[i].w.what === 'flight') for (let j = 0; j < ends.length; j++) { const A = ends[i], C = ends[j]; if (A.w === C.w || C.w.what === 'flight' && j < i || Math.abs(A.p[1] - C.p[1]) > 0.35 || Math.hypot(A.p[0] - C.p[0], A.p[2] - C.p[2]) > 3.2) continue; if (F.floor(...C.p) === null) continue; local(A.p, C.p, 0.6, 'landing', `${A.w.name} to ${C.w.name}`, C.w.locked); }
   // the widest way from the street
-  const s = start ?? (() => { const d = B.doors.find((q) => q.street); return d ? [d.hinge[0] + Math.cos(d.yaw) * d.w / 2, d.hinge[1], 0.9] as P3 : null; })();
+  const s = start ?? inside(B);
   if (s) { const rode = new Set<string>(), R = F.spread([s], undefined, (p, go) => { for (const m of B.movers ?? []) { const x = m.x - Math.sin(m.yaw) * (m.d / 2 + 0.7), z = m.z - Math.cos(m.yaw) * (m.d / 2 + 0.7); if (rode.has(m.id) || Math.hypot(p[0] - x, p[2] - z) > 0.5 || !m.stops.some((y) => Math.abs(y - p[1]) < 0.5)) continue; rode.add(m.id); for (const y of m.stops) go([x, y, z]); } });
     for (const e of ends) { if (F.floor(...e.p) === null) continue; n++; const q = R.at(...e.p); if (q) add('way', `from the street to ${e.w.name}`, q); } }
   return { found: out, n, shut, routes };
