@@ -15,7 +15,7 @@
 | High crashes while walking | the test machine's memory with two pages, not the game |
 | **Baked light on High 2.5 ms main thread, +10 to 11% frame** | **OPEN**: not checked whether it was still blending in, which costs extra; to be measured again on KIT |
 | Vehicles fc837f1c5 against KIT on High, first run (12-31): -0.3% frame, -1.3% main | **void**: the KIT session had no interiors at all. Run again with rooms on both sides, see below |
-| KIT on High, main thread +1.0% (12-30), then **+4.4%** (12-31) | **OPEN**: each from one start a side. PERF: the same build differs by 1 to 8 ms from start to start on High, and three starts of 390ed320a show no such rise at Times Square |
+| KIT on High, main thread +1.0% (12-30), then +4.4% (12-31) | **NO RESULT, closed.** Each came from one start a side. PERF, four starts a side at three places, day and night: the starts go both ways, KIT lower in four of six (docs/perf/kit-main-thread.md on claude/perf-74) |
 | Every main thread figure on High from one start a side, vehicles' -0.6% too | the ranges given hold only what varies within a start. Small differences (a few ms) are not shown by them. From now on: three or more fresh starts, tools/timing/starts.ts |
 | **Every comparison of game builds up to 12-30**, High and Low, on this page and in the raw readings | **UNCONFIRMED** on one point: nobody checked that the rooms had loaded in each session. Rooms ready before the street sim were lost for the whole session, in about 2 starts of 7 by sim's count with the title skipped, as this timer does. If that rate held here, about half the comparisons had a side without rooms. Worked out, not counted. Sim's fix is fd8cf0e7c; from 12-31 the timer checks it and both sides carry the fix |
 | Own engine's lamps, main thread about +5 ms | **OPEN**: repeats differ too much; needs both states in one page |
@@ -23,7 +23,7 @@
 ## A fault in my timer: the first frame of every block (found 12-31)
 The renderer is made to finish before a block starts, and a frame's time holds the drawing of the frame before it. So the first frame of each block showed the main thread alone:
 about 30 ms on High instead of 2000 to 3000. That was a quarter of the frame readings on High standing, 7 to 17% on Low. They pulled the middle, mostly towards no difference.
-Mended in pair.ts. **Every frame figure further down this page that was given before 12-31, 08:57 UTC is the old one**; all 104 comparisons, old and corrected, are in timing-runs/first-frame.txt.
+Mended in pair.ts, and checked by PERF against an outside clock on Low and High: time per frame agrees within 2%, one block with a very long frame 6.5%. **Every frame figure further down this page that was given before 12-31, 08:57 UTC is the old one**; all 104 comparisons, old and corrected, are in timing-runs/first-frame.txt.
 Half of them move by 0.6 points or less. Main thread figures are not touched. Void and unconfirmed runs stay so (rooms). Those that matter most:
 
 | High | frame as given | corrected |
