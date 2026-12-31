@@ -640,7 +640,7 @@ export class MissionRuntime {
     this.lightsBack(how === 'passed');
     this.letPeopleGo(); this.host.photoEnd?.(); this.heldAgent = null; this.host.agentEnd?.('ambient');
     this.relocated = null;
-    for (const id of this.sceneCars) this.host.sceneCarGone?.(id); this.sceneCars.clear();
+    for (const id of this.sceneCars) this.host.sceneCarGone?.(id); this.sceneCars.clear(); this.carDue = null;
     for (const role of this.roleCars.keys()) this.host.releaseMissionVehicle?.(role);
     this.roleCars.clear();
     this.onEnded?.(id, how);
@@ -1171,8 +1171,9 @@ export class MissionRuntime {
       this.letPeopleGo();
       const its = !!st?.car && lineIf(st.car.if, this.walkState(a).flags);
       if (its && st?.car?.role) this.standCar(st.car.role, at); else if (its && st?.car && !this.sceneCars.has(key)) {
-        const id = this.host.sceneCar?.({ id: key, vclass: st.car.vclass ?? 'sedan', model: st.car.model, x: at.x, z: at.z, ...(st.car.paint ? { paint: parseInt(st.car.paint.slice(1), 16) } : {}), ...(st.car.lights ? { lights: st.car.lights } : {}) });
-        if (id) { this.sceneCars.add(key); for (const [w, seat] of Object.entries(st.car.seats ?? {})) this.host.seatInCar?.(w, key, seat); }
+        const car = st.car, put = () => { const id = this.host.sceneCar?.({ id: key, vclass: car.vclass ?? 'sedan', model: car.model, x: at.x, z: at.z, ...(car.paint ? { paint: parseInt(car.paint.slice(1), 16) } : {}), ...(car.lights ? { lights: car.lights } : {}) });
+          if (id) { this.sceneCars.add(key); for (const [w, seat] of Object.entries(car.seats ?? {})) this.host.seatInCar?.(w, key, seat); } return !!id; };
+        this.carDue = this.host.sceneCar && !put() ? { idx: i, t: 0, put } : null; // its street may not be there yet: asked again until it is (Calloway stood beside no car, M12)
       }
       const off = (p: StagePerson) => p.aside || /\bat the window\b/i.test(p.spot ?? ''); // not whom he goes up to
       // nobody is there twice: who waits hereabouts with a job of his own to offer belongs to the scene now (M10: two Mrs. Baeks at the shop door)
@@ -1327,6 +1328,7 @@ export class MissionRuntime {
   }
   /** the cars of the scenes of this job (staging.ts `car`), by the scene they came for */
   private readonly sceneCars = new Set<string>();
+  /** a scene's car that could not be put down yet */ private carDue: { idx: number; t: number; put: () => boolean } | null = null;
   /** a truck the job is about stands there from the talk on: M15's looters came for an ice truck that nobody saw */
   private standCar(role: string, at: { x: number; z: number } | null | undefined) { if (at && !this.sceneCars.has(role) && this.host.sceneCar?.({ id: role, role, x: at.x, z: at.z })) this.sceneCars.add(role); }
   private letPeopleGo() { const s = this.staged; this.staged = null; s?.release(); }
@@ -1522,6 +1524,7 @@ export class MissionRuntime {
     a.t += dt;
     if (this.outOfTime(a)) { this.fail('timeout'); return; }
     if (!(a.roofs && a.hops)) this.host.midCheckpoint?.(o, a.t); // on the roofs the ledge he reached is where he begins again (the save due up there was made at the bottom of the shaft, M8)
+    if (this.carDue && (a.idx > this.carDue.idx || ((this.carDue.t += dt) >= 1 && ((this.carDue.t = 0), this.carDue.put())))) this.carDue = null;
     this.think(a, o, p, dt); if (o.type === 'goto' && this.enough(a, o, p)) { this.cutOn(a, o); return; }
     // on the way to a house (M10 o5): the dark sets him down before it, and in he goes by himself
     if ((o.type === 'enter_interior' || o.type === 'deliver') && !a.wasCut && !p.interior && !p.inCar && this.enough(a, o, p)) { a.wasCut = true; const on = this.where(o.cutTo!), idx = a.idx; if (on && this.host.carryTo) { a.busy = true; void this.host.carryTo(on.x, on.z).catch((e) => { console.error('[mission] cutTo', e); }).then(() => { if (this.active === a && a.idx === idx) a.busy = false; }); return; } }
