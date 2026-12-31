@@ -7288,6 +7288,46 @@
    "link": "",
    "query": "\"Probity Building\" OR \"Probity Bldg\" New York Fifth Avenue office building",
    "query2": "\"Probity Building\" law offices real estate"
+  },
+  {
+   "name": "OFF HIS BACK",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Off His Back\" New York, any trade",
+   "query2": "\"Off His Back\" shirts store"
+  },
+  {
+   "name": "NOTHING IN IT",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Nothing In It\" New York, any trade",
+   "query2": "\"Nothing In It\" handbags shop"
+  },
+  {
+   "name": "SHORT MEASURE",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Short Measure\" New York, any trade",
+   "query2": "\"Short Measure\" fabric store"
+  },
+  {
+   "name": "SKIPS A LITTLE",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Skips a Little\" New York, any trade",
+   "query2": "\"Skips a Little\" record store OR label"
+  },
+  {
+   "name": "NO PEEKING",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"No Peeking\" New York, any trade",
+   "query2": "\"No Peeking\" curtains window treatments store"
   }
  ]
 }
