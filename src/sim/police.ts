@@ -18,7 +18,7 @@ import { edgeDistance } from '../shared/bounds';
 import { LinkKind } from './laneFormat';
 import { considerContraflow, considerRam } from './contraflow';
 import type { SimCore, CopState, Vehicle, Ped, Actor } from './state';
-import { despawnVehicle, makeVehicle } from './traffic';
+import { despawnVehicle, makeVehicle, placeVehicle } from './traffic';
 import { despawnPed, goFree, pedOutOfView, setPedGoal, spawnPedNear } from './peds';
 
 export type PoliceGoal =
@@ -410,6 +410,8 @@ function arrive(S: SimCore, c: CopState) {
   else S.emit('responderArrived', { id: c.id, role: c.role });
 }
 
+/** m from the player: nearer than this no second car is put there or taken away */
+const MATE_UNSEEN = 110;
 /** Stop across the street: the car turns broadside and every lane of this direction is closed just behind it. */
 function startRoadblock(S: SimCore, v: Vehicle) {
   const net = S.net, L = net.g.links[v.link], grp = net.groups.get(L.group)!;
@@ -418,6 +420,14 @@ function startRoadblock(S: SimCore, v: Vehicle) {
   const mid = grp[Math.floor((grp.length - 1) / 2)];
   v.latTarget = 0; v.lat = 0;
   if (mid !== v.link) { const ratio = net.len[mid] / net.len[v.link]; const occ = S.occ[v.link]; const i = occ.indexOf(v); if (i >= 0) occ.splice(i, 1); v.s *= ratio; v.link = mid; v.prevLink = -1; S.occ[mid].push(v); S.occ[mid].sort((a, b) => a.s - b.s); }
+  // a real roadblock on an avenue is two cars, nose to tail across it: one alone was driven round (gameplay's chases). The second comes with the first, out of his sight
+  const c = v.cop, wide = c?.mode === 'roadblock' && grp.length >= 3 && Math.hypot(v.x - S.focus.x, v.z - S.focus.z) > MATE_UNSEEN;
+  if (wide) {
+    const to = (w: Vehicle, k: number) => { const lane = grp[k]; if (lane === w.link) return; const q = S.occ[w.link], i = q.indexOf(w), was = w.link; if (i >= 0) q.splice(i, 1); w.s *= net.len[lane] / net.len[was]; w.link = lane; w.prevLink = -1; S.occ[lane].push(w); S.occ[lane].sort((a, b) => a.s - b.s); };
+    to(v, Math.floor((grp.length - 1) / 4)); const lane = grp[grp.length - 1 - Math.floor((grp.length - 1) / 4)], s = v.s * (net.len[lane] / net.len[v.link]);
+    if (lane !== v.link && !S.occ[lane].some((w) => Math.abs(w.s - s) < w.len / 2 + 3)) { const m = makeVehicle(S, 'police', 'police', v.arch, lane, s); m.state = 'roadblock'; m.dwell = Infinity; m.v = 0; m.variant = v.variant; c!.mate = m; placeVehicle(S, m); m.px = m.x; m.pz = m.z; m.pyaw = m.yaw; }
+    placeVehicle(S, v);
+  }
   for (const lane of grp) {
     const s = v.s * (net.len[lane] / net.len[v.link]) - 4;
     S.blocks.push({ link: lane, s: Math.max(1, s), until: Infinity, owner: v.id });
@@ -425,6 +435,7 @@ function startRoadblock(S: SimCore, v: Vehicle) {
 }
 function clearRoadblock(S: SimCore, v: Vehicle) {
   S.blocks = S.blocks.filter((b) => b.owner !== v.id);
+  if (v.cop?.mate) { const m = v.cop.mate; v.cop.mate = undefined; if (m.alive) { if (Math.hypot(m.x - S.focus.x, m.z - S.focus.z) > MATE_UNSEEN) despawnVehicle(S, m); else { m.state = 'drive'; m.dwell = 0; } } }
   if (v.state === 'roadblock' || v.state === 'onScene' || v.state === 'boxIn') { v.state = 'drive'; v.dwell = 0; v.latTarget = 0; }
 }
 

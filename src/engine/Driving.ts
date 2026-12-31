@@ -395,7 +395,7 @@ export class Driving {
       if (res && (res as { needsHotwire?: boolean }).needsHotwire) { const h = g.hotwire(); if (h && h.ok) owned.v.hotwire(); else this.hotwiring = true; }
       if (method === 'smash') owned.v.breakWindow('left');
     }
-    if (!this.hotwiring) owned.v.ignition(true, { key: true });
+    if (!this.hotwiring) owned.v.ignition(true, { key: true }); else owned.v.ignition(false); // (a parked car comes out of the factory with its engine running: a stalled hot-wire drove off all the same)
     owned.v.isPlayer = true; (owned.v as unknown as { driverId?: string }).driverId = 'player';
     owned.v.setParked(false);
     this.car = owned; this.camInit = false;
@@ -409,7 +409,7 @@ export class Driving {
     const door = o.v.entryPoints().doors.find((e) => e.seat === 'driver')?.door ?? o.v.object.position.clone();
     o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true }); o.v.ignition(false); o.v.setParked(true);
     o.v.isPlayer = false;
-    this.car = null; this.leaving = false;
+    this.car = null; this.leaving = false; this.hotwiring = false;
     this.d.wheel?.(null, 0);
     this.d.seat(null);
     const y = heightAt(door.x, door.z) + 0.2;
@@ -449,6 +449,7 @@ export class Driving {
         // somebody talks to him at the window: the car stands till he gives gas. In Drive it crept on at 2 m/s, out of Navarro's talk (M3)
         if (this.listens && i.gas < 0.05 && Math.abs(o.v.speed) < 4) o.v.setInput(standStill(o.v.gear));
         else if (this.leaving && i.gas < 0.05) o.v.setInput(Math.abs(o.v.speed) > GET_OUT_SPEED ? { throttle: 0, brake: 1, steer: i.move.x, handbrake: false } : standStill(o.v.gear));
+        else if (this.hotwiring) o.v.setInput({ ...standStill(o.v.gear), throttle: 0, steer: i.move.x }); // (no engine: and the gas pedal doesn't crank it, there is no key)
         else if (i.gas < 0.05 && i.brake < 0.05 && Math.abs(o.v.speed) < CREEP) o.v.setInput({ ...standStill(o.v.gear), steer: i.move.x }); // (in Drive with nobody at the gas it rolled 80 m down W 31st on its own: playtest)
         else o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
       } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });

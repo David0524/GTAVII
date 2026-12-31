@@ -934,6 +934,8 @@ export class Simulation {
    * send it again as they move, it lapses after a minute, `personDown`
    * {pedId, x, z, seconds?} / `personUp` {pedId} for anyone lying on the ground that the sim doesn't already have as dead.
    */
+  /** gameplay has somebody say a line of a pool (a lead whom a bumper touched, and the driver): passed on as `pedGreets` */
+  say(e: { pool: string; context: string; who?: string | null; x: number; z: number }): void { this.core.emit('pedGreets', { id: -1, mood: 'angry', recall: null, archetype: '', ...e }); }
   emit(event: { type: 'threat' | 'blockLane' | 'closeStreet' | 'gunfire' | 'punch' | 'gun' | 'personDown' | 'personUp'; x: number; z: number; y?: number; radius?: number; until?: number; loudness?: number; byPlayer?: boolean; indoors?: boolean; pedId?: number; seconds?: number; drawn?: boolean; aiming?: boolean; yaw?: number; by?: string }): void {
     const S = this.core, net = this.net, R = S.react!;
     if (event.type === 'gun' && event.by && event.by !== 'player') { R.setOtherGun(event.by, { drawn: !!event.drawn, aiming: event.aiming, yaw: event.yaw, x: event.x, y: event.y, z: event.z }); return; }

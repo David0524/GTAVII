@@ -48,7 +48,7 @@ async function run(k: number, star: number, way: string) {
           if (way === 'straight') sc += straight * 60; else { const C = U.filter((u) => { const dx = u.x - pos[0], dz = u.z - pos[2], d = Math.hypot(dx, dz); return d < 60 && (d < 1 || !gp.world.ray([pos[0], 1.6, pos[2]], [dx / d, 0, dz / d], d - 0.5)); }), tx = A.x + ux * 40, tz = A.z + uz * 40; sc += C.length ? Math.min(60, ...C.map((u) => Math.hypot(u.x - tx, u.z - tz))) : 60; if (Math.abs(straight) < 0.5) sc += 20; if (straight < -0.5) sc -= 40; }
           if (sc > bs) { bs = sc; best = e2; bn = at; } }
         ed = best; const F = g.walkEdges[ed]; dir = F.a === bn ? 1 : -1; s = dir > 0 ? 0.01 : net.walkLen[ed] - 0.01; } put(); }
-    tick(); if (V && i % 300 === 0) console.log(`   ${t.toFixed(0)} ${ph} heat ${P.reports[0]?.heat.toFixed(2)} v ${v.toFixed(1)} ` + U.map((u) => `${u.kind}:${u.state}@${Math.hypot(u.x - pos[0], u.z - pos[2]).toFixed(0)}`).join(' '));
+    tick(); if (V && i % 300 === 0) console.log(`   ${t.toFixed(0)} ${ph} heat ${P.reports[0]?.heat.toFixed(2)} v ${v.toFixed(1)} ` + U.map((u) => `${u.kind}:${u.state}@${Math.hypot(u.x - pos[0], u.z - pos[2]).toFixed(0)}${process.env.WHERE && u.kind !== 'foot' ? `(v${u.speed.toFixed(0)} to ${u.target ? Math.hypot(u.x - u.target[0], u.z - u.target[1]).toFixed(0) : '-'} | t->him ${u.target ? Math.hypot(pos[0] - u.target[0], pos[2] - u.target[1]).toFixed(0) : '-'})` : ''}`).join(' '));
   }
   return { res: 'hunted', t: MIN * 60, seen: seenT / (MIN * 60), near, units };
 }

@@ -1064,7 +1064,7 @@ async function main() {
       // what the paper writes up (UI news/PlayerNews): a cop shot, engines called near him, a stall robbed, a hard crash
       x.g.on('copKilled', (e: { by?: string }) => { if (e.by === 'player') uiEvents.emit('deed', { kind: 'officer' }); });
       x.g.on('fire', (e: { kind: string; at?: number[] }) => { if (e.kind === 'engines' && (!e.at || Math.hypot(e.at[0] - player.pos.x, e.at[1] - player.pos.z) < 150)) uiEvents.emit('deed', { kind: 'fire' }); });
-      x.g.on('notice', (e: { kind: string; speed?: number }) => { if (e.kind === 'vendorRobbed') uiEvents.emit('deed', { kind: 'shop_robbed' }); else if (e.kind === 'trafficCrash' && (e.speed ?? 0) > 9) uiEvents.emit('deed', { kind: 'crash' }); });
+      x.g.on('notice', (e: { kind: string; speed?: number }) => { if (e.kind === 'bumperWords') sim?.say({ ...(e as object), react: true } as never); else if (e.kind === 'vendorRobbed') uiEvents.emit('deed', { kind: 'shop_robbed' }); else if (e.kind === 'trafficCrash' && (e.speed ?? 0) > 9) uiEvents.emit('deed', { kind: 'crash' }); });
       x.g.on('taught', (e: { verb: string }) => uiEvents.emit('teach', { verb: TEACH_VERB[e.verb] ?? e.verb, done: true }));
       // witness lines (gameplay ba9d764e): `bark {pool: 'witness', line}` keys into the active objective's witness.lines
       x.g.on('bark', (e: { id?: string; pool?: string; line?: string; bark?: string; speaker?: string; text?: string }) => {

@@ -184,3 +184,12 @@ test('a talk out of the car: the lens closes in on who speaks, and is as it was 
   d.lens(cam, 0.1, false); assert.equal(cam.fov, 60); for (let i = 0; i < 40; i++) d.lens(cam, 0.1, true); assert.equal(cam.fov, 30); for (let i = 0; i < 40; i++) d.lens(cam, 0.1, false); assert.equal(cam.fov, 60);
   d.lens(cam, 0.1, true); assert.ok(cam.fov < 60); d.lens(cam, 0, false); assert.equal(cam.fov, 60); cam.fov = 72; d.lens(cam, 0.1, false); assert.equal(cam.fov, 72, 'the player\'s own setting is left alone');
 });
+
+test('a hot-wire that stalls: the engine is off, gas moves nothing, and the wires have to catch first (hands run, KIT 0b5de1484: it drove off all the same)', () => {
+  for (const ok of [false, true]) { let on = true, input = { throttle: 0 }, tries = 0;
+    const v = veh('veh.p', 1.5, { speed: 0, gear: 1, ignition: (b: boolean) => { on = b; }, hotwire: () => { on = true; }, breakWindow: () => {}, setParked: () => {}, setInput: (i: { throttle: number }) => { input = i; }, update: () => {}, on: () => {}, installMod: () => {} });
+    const player = { pos: { x: 0, y: 0, z: 0 }, active: true, collider: { setEnabled() {} } }, g = { cars: { cars: new Map(), add() {}, methods: () => ['smash'] }, enterCar: () => ({ ok: true, needsHotwire: true }), hotwire: () => ({ ok: ok || ++tries > 1 }) };
+    const d = new Driving({ input: { isTouch: false, gas: 1, brake: 0, move: { x: 0, y: 0 }, isHeld: () => false, activeDevice: 'kbm' }, player, lead: () => 'char.teddy_arce', gameplay: () => g, sim: null, parked: () => [], seat: () => {}, scene: null, physics: { world: null }, factory: {} } as never);
+    d.cars.push({ v, vclass: 'sedan' }); assert.equal(d.tryEnter(), true); assert.equal(on, ok); d.fixed(1 / 60); assert.equal(input.throttle > 0, ok, 'gas');
+    if (!ok) { assert.equal(d.useInCar(), 'started'); assert.equal(on, true); d.fixed(1 / 60); assert.ok(input.throttle > 0); } }
+});

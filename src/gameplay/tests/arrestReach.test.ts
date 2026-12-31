@@ -66,3 +66,9 @@ test('at night and in rain they see less far, a car with its lights on farther t
   const r = rig(), P = r.g.policeSys, u = r.g.registerPolice('foot', 'pct.gramercy', 14, 0, { corrupt: 0 }), at = (min: number, raining: boolean, more = {}) => { r.g.clock.clock.minutes = min; r.g.setContext({ raining }); return P.sightFor(u, { ...r.g.suspect()!, alley: false, ...more }); };
   const day = at(14 * 60, false), night = at(23 * 60, false), wet = at(23 * 60, true); assert.equal(day, 35); assert.ok(night < day * 0.8 && wet < night, `${day} ${night} ${wet}`); assert.ok(at(23 * 60, true, { inVehicle: true }) >= 60); assert.equal(at(23 * 60, true, { indoors: true }), 35);
 });
+test('a bumper touches him: his own line, at most every 20 s, the driver in between; once when he is worn down; nothing over a talk', () => {
+  const r = rig(), said: string[] = []; r.g.on('notice', (e: { kind: string; pool?: string; context?: string; who?: string }) => { if (e.kind === 'bumperWords') said.push(`${e.context}${e.who ? ` ${e.who}` : ''}`); });
+  const bump = (speed: number) => { (r.g as unknown as { onVehicleImpact(e: object): void }).onVehicleImpact({ ped: 'player', speed }); r.step(3); };
+  bump(2); assert.deepEqual(said, ['nudged teddy']); bump(2); assert.deepEqual(said.at(-1), 'pedestrian'); r.step(20); bump(2); assert.equal(said.at(-1), 'nudged teddy');
+  r.g.setStory({ talking: true }); const n = said.length; bump(2); assert.equal(said.length, n); r.g.setStory({ talking: false }); (r.g as unknown as { healthSys: { state(id: string): { hp: number } } }).healthSys.state('player').hp = 50; bump(2); assert.equal(said.at(-1), 'worn teddy'); bump(2); assert.equal(said.at(-1), 'pedestrian');
+});

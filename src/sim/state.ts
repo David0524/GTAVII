@@ -155,6 +155,7 @@ export interface CopState {
   beat?: boolean;
   /** siren goto: the lane group chosen to stop on for this scene (police.ts goalGroupFrom) */
   goalGroup?: number;
+  /** the second car of his roadblock */ mate?: Vehicle;
   id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow' | 'mission'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle' | 'stand';
   /** ram: earliest next attempt */
   ramCd?: number;

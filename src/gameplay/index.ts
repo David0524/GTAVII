@@ -374,7 +374,7 @@ export class Gameplay {
     this.economy = new Economy({ seed: opts.seed == null ? undefined : (this.seed ^ 0x5eed) >>> 0 || 1, inv: this.inv, time: this.clock, crime: (kind, o) => { this.crime(kind, o); }, rng: this.rng, flags: (f) => this.flags.has(f) });
     this.clock.on('timeAdvanced', (e) => { this.ownership.advance(e.fromDay, e.fromMinutes, e.toDay, e.toMinutes); this.ownership.restockWeek(Math.floor(e.toDay / 7)); if (e.toDay > e.fromDay) this.chargeRent(); });
     this.port = this.nullPort();
-    this.policeSys = new Police(this.reg.precincts, this.world, this.rng); this.policeSys.seeing = (x, z) => (0.5 + 0.5 * Math.max(0, Math.min(1, this.light(x, z) * dayLight(this.clock.clock.minutes)))) * (this.pc.raining ? 0.8 : 1); this.policeSys.floorOf = (R) => (this.roomFloor?.key === R.key && this.roomFloor.floor.done ? this.roomFloor.floor : null);
+    this.policeSys = new Police(this.reg.precincts, this.world, this.rng); this.policeSys.seeing = (x, z) => (0.5 + 0.5 * Math.max(0, Math.min(1, this.light(x, z) * dayLight(this.clock.clock.minutes)))) * (this.pc.raining ? 0.8 : 1); this.policeSys.eyesOnStreet = (x, z) => this.pedsWithin(x, z, 45); this.policeSys.floorOf = (R) => (this.roomFloor?.key === R.key && this.roomFloor.floor.done ? this.roomFloor.floor : null);
     this.policeSys.bribeSkill = (id) => (id === this.player?.id ? this.reg.leads.get(this.player.lead)?.bribeSkill ?? 0 : 0);
     this.witnesses = new Witnesses({ peds: () => this.port.peds(), ped: (id) => this.port.ped(id), command: (id, cmd) => this.port.command(id, cmd) }, this.world, this.rng,
       (x, z) => this.light(x, z),
@@ -3460,13 +3460,21 @@ export class Gameplay {
   }
 
   // ------------------------------------------------------------------ external events
+  /** What is said when a car touches him in the road (content/barks/lead_traffic.json): his own line first, at most every 20 s; else its driver's. Once, when he is worn down
+   *  under 60, that. Nothing over a story talk. The engine passes it on to the voices. */
+  private bumper = { at: -1e9, worn: false };
+  private bumperWords() {
+    const p = this.player; if (!p || this.story.talking) return; const hp = this.healthSys.state(p.id)?.hp ?? 100, B = this.bumper; if (hp > 80) B.worn = false;
+    const worn = hp < 60 && !B.worn, his = worn || this.time - B.at >= 20; if (his) B.at = this.time; if (worn) B.worn = true; const at = p.position();
+    this.emit('notice', { kind: 'bumperWords', pool: his ? 'barks.lead_traffic' : 'barks.road_rage', context: his ? (worn ? 'worn' : 'nudged') : 'pedestrian', who: his ? p.lead.replace(/^char\./, '').split('_')[0] : null, x: at[0], z: at[2] });
+  }
   private onVehicleImpact(e: { vehicleId?: string; speed?: number; dv?: number; ped?: string; occupant?: string; driver?: string; prop?: string; impulse?: number }) {
     // e.ped: a pedestrian struck at relative speed e.speed; e.occupant: someone inside a car that changed velocity by e.dv
     if (e.ped && e.speed && (this.struck.get(e.ped) ?? -1) <= this.time) {
       this.struck.set(e.ped, this.time + Gameplay.RUN_OVER.cooldown);
-      const hurt = pedestrianImpactDamage(e.speed); if (hurt <= 0) return; const res = this.applyDamage(e.ped, { amount: hurt, type: 'impact', source: e.driver });
+      const hurt = pedestrianImpactDamage(e.speed); if (hurt <= 0) { if (e.ped === this.player?.id && e.speed > 0.8 && !e.driver) this.bumperWords(); return; } const res = this.applyDamage(e.ped, { amount: hurt, type: 'impact', source: e.driver });
       // seen, felt and heard like any other blow
-      if (res && res.dealt > 0 && e.ped === this.player?.id) { const p = this.player.position(); this.emit('hit', { target: e.ped, region: 'torso', damage: res.dealt, melee: 'car', blocked: false, heavy: true, from: null, killed: res.killed }); this.emit('notice', { kind: 'carKnock', speed: e.speed, point: [p[0], p[1] + 0.9, p[2]] }); }
+      if (res && res.dealt > 0 && e.ped === this.player?.id) { const p = this.player.position(); this.emit('hit', { target: e.ped, region: 'torso', damage: res.dealt, melee: 'car', blocked: false, heavy: true, from: null, killed: res.killed }); this.emit('notice', { kind: 'carKnock', speed: e.speed, point: [p[0], p[1] + 0.9, p[2]] }); if (!res.killed) this.bumperWords(); }
       if (e.driver && e.driver === this.player?.id && res && res.dealt > 0) {
         // one death under his wheels is a hit and run (level three), not a murder with the whole city after him; a second within two minutes is no accident any more
         const again = res.killed && this.time - this.ranOverAt < 120; if (res.killed) this.ranOverAt = this.time; this.crime(again ? 'homicide' : 'hit_and_run', { victim: e.ped }); }
