@@ -47,7 +47,10 @@ ROOM = {("mission.night_desk", "o4"): "room_1112", ("mission.night_desk", "o4b")
         ("mission.rewiring", "o5"): "room_1112", ("mission.partners_meeting", "o3"): "interior.lisle_conference",
         ("mission.partners_meeting", "o4"): "lisle_reception", ("mission.carbon_copy", "o8"): "interior.lisle_records",
         ("mission.carbon_copy", "o8b"): "lisle_private_office",
-        ("mission.tax_day", "o7"): "arden_trunk_room", ("mission.margin_call", "o8"): "lisle_private_office", ("mission.shoebox", "o2"): "arden_trunk_room", ("mission.shoebox", "o7"): "subway_platform", ("mission.side_four_pianos", "o5"): "arden_trunk_room"}
+        ("mission.tax_day", "o7"): "arden_trunk_room", ("mission.margin_call", "o8"): "lisle_private_office", ("mission.shoebox", "o2"): "arden_trunk_room", ("mission.shoebox", "o10"): "back", ("mission.lease", "o4"): "back", ("mission.lease", "o5"): "back", ("mission.the_ledger", "o3d"): "corwin_boiler_room", ("mission.side_four_pianos", "o5"): "arden_trunk_room"}
+
+
+FREE = {("mission.the_ledger", "o4")}   # plays wherever he was left; missions 3 want no place on it
 
 
 def own(o):
@@ -67,7 +70,7 @@ def places(pid, start, steps, staged):
         p = OVER.get((pid, o["id"])) or staged.get((pid, o["id"])) or (None if "side_ev_" in pid else cur) or H
         if isinstance(p, tuple):
             p, room = p
-        out[o["id"]] = (p, room)
+        out[o["id"]] = (None if (pid, o["id"]) in FREE else p, room)
         cur = H if o["type"] in MOVES else p
     return out
 
@@ -86,7 +89,7 @@ def pieces():
 
 def build():
     """(errors, steps placed, files with every place written)"""
-    staged = {(r["mission"], r["objective"]): r["place"] for r in json.loads((C / "scene_staging.json").read_text())["scenes"]}
+    staged = {(r["mission"], r["objective"]): r.get("place", "by branch") for r in json.loads((C / "scene_staging.json").read_text())["scenes"]}
     known = {i["id"] for i in json.loads((C / "interiors.json").read_text())["interiors"]} | {p["id"] for p in json.loads((C / "places.json").read_text())["places"]}
     errs, n, docs = [], 0, {}
     for f, doc, pid, start, steps in pieces():
@@ -100,9 +103,10 @@ def build():
             if (o.get("place"), o.get("room")) != (p, room):
                 errs.append(f"{pid} {o['id']}: place is {o.get('place')!r}/{o.get('room')!r}, should be {p!r}/{room!r}")
             for k, v in (("place", p), ("room", room)):
-                o.pop(k, None)
                 if v:
-                    o[k] = v
+                    o[k] = v   # a key that is there keeps its place in the file
+                else:
+                    o.pop(k, None)
             n += p is not None
             if o["type"] in ("enter_interior", "switch_to", "goto", "deliver") and not own(o):
                 errs.append(f"{pid} {o['id']}: a {o['type']} step must name its own target")

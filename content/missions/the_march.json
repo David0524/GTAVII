@@ -55,6 +55,7 @@
       "route": [
         "loc.corwin_hotel",
         "Broadway & W 32nd St",
+        "Broadway & W 33rd St",
         "Broadway & W 34th St"
       ],
       "dialogue": [
@@ -65,7 +66,31 @@
         "atProgress": 0.5,
         "at": "Broadway & W 32nd St"
       },
-      "place": "interior.corwin_lobby"
+      "place": "interior.corwin_lobby",
+      "march": {
+        "lead": "char.odessa_pruitt",
+        "route": [
+          "Broadway & W 31st St",
+          "Broadway & W 32nd St",
+          "Broadway & W 33rd St",
+          "Broadway & W 34th St"
+        ],
+        "mix": [
+          "npc.parish_priest",
+          "npc.barman",
+          "npc.counterwoman",
+          "npc.kafeneio_widow",
+          "npc.sro_resident",
+          "npc.hk_tenant",
+          "npc.chelsea_resident",
+          "npc.stoop_wife",
+          "npc.stoop_husband",
+          "npc.garment_cutter",
+          "npc.fur_worker",
+          "npc.marcher"
+        ],
+        "once": 4
+      }
     },
     {
       "id": "o2b",
@@ -85,7 +110,33 @@
         2,
         1
       ],
-      "place": "here"
+      "place": "here",
+      "march": {
+        "lead": "char.odessa_pruitt",
+        "route": [
+          "Broadway & W 31st St",
+          "Broadway & W 32nd St",
+          "Broadway & W 33rd St",
+          "Broadway & W 34th St"
+        ],
+        "mix": [
+          "npc.parish_priest",
+          "npc.barman",
+          "npc.counterwoman",
+          "npc.kafeneio_widow",
+          "npc.sro_resident",
+          "npc.hk_tenant",
+          "npc.chelsea_resident",
+          "npc.stoop_wife",
+          "npc.stoop_husband",
+          "npc.garment_cutter",
+          "npc.fur_worker",
+          "npc.marcher"
+        ],
+        "once": 4
+      },
+      "level": "normal",
+      "hurtText": "Mrs. Pruitt got hurt"
     },
     {
       "id": "o3",
@@ -109,7 +160,32 @@
       "text": "Switch to Nick",
       "character": "char.nick_varelas",
       "cut": "transition",
-      "at": "W 32nd St & 6th Ave, NW corner"
+      "at": "Broadway & W 32nd St, NW corner",
+      "march": {
+        "walk": 1.15,
+        "route": [
+          "Broadway & W 31st St",
+          "Broadway & W 32nd St",
+          "Broadway & W 33rd St",
+          "Broadway & W 34th St"
+        ],
+        "ahead": 26,
+        "mix": [
+          "npc.parish_priest",
+          "npc.barman",
+          "npc.counterwoman",
+          "npc.kafeneio_widow",
+          "npc.sro_resident",
+          "npc.hk_tenant",
+          "npc.chelsea_resident",
+          "npc.stoop_wife",
+          "npc.stoop_husband",
+          "npc.garment_cutter",
+          "npc.fur_worker",
+          "npc.marcher"
+        ],
+        "once": 4
+      }
     },
     {
       "id": "o5b",
@@ -117,21 +193,100 @@
       "text": "Watch the marchers go by",
       "script": "dlg.m28_sign",
       "note": "Two marchers cross in front of him with the bedsheet THE CORWIN IS OUR HOME (street_text). The line starts as it becomes readable.",
-      "place": "W 32nd St & 6th Ave"
+      "place": "Broadway & W 32nd St",
+      "march": {
+        "walk": 1.15,
+        "route": [
+          "Broadway & W 31st St",
+          "Broadway & W 32nd St",
+          "Broadway & W 33rd St",
+          "Broadway & W 34th St"
+        ],
+        "near": 16,
+        "ahead": 26,
+        "mix": [
+          "npc.parish_priest",
+          "npc.barman",
+          "npc.counterwoman",
+          "npc.kafeneio_widow",
+          "npc.sro_resident",
+          "npc.hk_tenant",
+          "npc.chelsea_resident",
+          "npc.stoop_wife",
+          "npc.stoop_husband",
+          "npc.garment_cutter",
+          "npc.fur_worker",
+          "npc.marcher"
+        ],
+        "once": 4
+      }
     },
     {
       "id": "o6",
       "type": "goto",
       "text": "Herald Square. Walk to Odessa.",
       "to": "W 34th St & Broadway",
-      "radius": 15
+      "radius": 15,
+      "march": {
+        "walk": 1.15,
+        "route": [
+          "Broadway & W 31st St",
+          "Broadway & W 32nd St",
+          "Broadway & W 33rd St",
+          "Broadway & W 34th St"
+        ],
+        "ahead": 26,
+        "gather": "char.odessa_pruitt",
+        "r": 12,
+        "meet": true,
+        "mix": [
+          "npc.parish_priest",
+          "npc.barman",
+          "npc.counterwoman",
+          "npc.kafeneio_widow",
+          "npc.sro_resident",
+          "npc.hk_tenant",
+          "npc.chelsea_resident",
+          "npc.stoop_wife",
+          "npc.stoop_husband",
+          "npc.garment_cutter",
+          "npc.fur_worker",
+          "npc.marcher"
+        ],
+        "once": 4
+      }
     },
     {
       "id": "o7",
       "type": "dialogue",
       "text": "Talk to Mrs. Pruitt in the crowd",
       "script": "dlg.m28_owner",
-      "place": "loc.herald_sq_store"
+      "place": "loc.herald_sq_store",
+      "march": {
+        "gather": "char.odessa_pruitt",
+        "r": 12,
+        "route": [
+          "Broadway & W 31st St",
+          "Broadway & W 32nd St",
+          "Broadway & W 33rd St",
+          "Broadway & W 34th St"
+        ],
+        "mix": [
+          "npc.parish_priest",
+          "npc.barman",
+          "npc.counterwoman",
+          "npc.kafeneio_widow",
+          "npc.sro_resident",
+          "npc.hk_tenant",
+          "npc.chelsea_resident",
+          "npc.stoop_wife",
+          "npc.stoop_husband",
+          "npc.garment_cutter",
+          "npc.fur_worker",
+          "npc.marcher"
+        ],
+        "once": 4
+      }
     }
   ],
   "fail": [

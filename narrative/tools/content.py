@@ -231,6 +231,7 @@ def main():
                 if i in seen or i >= len(d["lines"]): continue
                 seen.add(i); cur = d["lines"][i]
                 nxt = [idx.get(c.get("goto"), i + 1) for c in cur["choices"]] if "choices" in cur else [idx.get(cur.get("goto"), i + 1)]
+                if cur.get("if") and cur.get("goto"): nxt.append(i + 1)   # not true: the line and its goto are skipped
                 stack += nxt
             for i, l in enumerate(d["lines"]):
                 if i not in seen: E(f"{did}.{l['id']}: unreachable line (no path from the first line)")

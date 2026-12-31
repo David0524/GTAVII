@@ -156,8 +156,7 @@
       "enemyWeapons": [
         "item.nightstick"
       ],
-      "place": "interior.penn_ind_platform",
-      "room": "subway_platform"
+      "place": "interior.penn_ind_platform"
     },
     {
       "id": "o7b",
@@ -192,7 +191,8 @@
       "text": "Talk to Mi-sook in the back room",
       "script": "dlg.m23_mi_sook",
       "requireNoHeat": true,
-      "marker": "interior.hanyang_house"
+      "marker": "interior.hanyang_house",
+      "room": "back"
     },
     {
       "id": "o11",

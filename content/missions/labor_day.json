@@ -47,6 +47,7 @@
       "text": "Answer the phone in the office",
       "script": "dlg.m32_call",
       "marker": "interior.varelas_office",
+      "beside": "Eleni's glass office",
       "offstage": [
         "char.teddy_arce"
       ]
@@ -81,10 +82,6 @@
         {
           "archetype": "npc.plainclothes",
           "count": 3
-        },
-        {
-          "archetype": "npc.lisle_driver",
-          "count": 1
         }
       ],
       "nonLethalAllowed": true,
@@ -95,7 +92,6 @@
         "item.mercer_38_pocketbook"
       ],
       "waves": [
-        1,
         1,
         1,
         1

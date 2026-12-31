@@ -170,8 +170,8 @@ F char.jimmy_brannock tired: Should've paid the fifty, sweetheart.
 R d cold: You wanted to count, Jimmy? Let's count.
 flip o5b
 F npc.carrier_muscle flat: Ride's over, furrier.
-F npc.carrier_muscle smug: Six of us, and he brought a cashmere coat.
-R n grim: Six drivers. I lived through a civil war. I can live through Hector.
+F npc.carrier_muscle smug: Three of us, and he brought a cashmere coat.
+R n grim: Three drivers. I lived through a civil war. I can live through Hector.
 fire_watch o5
 F d vexed: Smoke, no fire, no face. That's no good to anybody.
 F d dry: The cans came out fine. The man holding them's a smudge.

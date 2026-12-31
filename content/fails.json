@@ -1008,7 +1008,7 @@
      "id": "f2",
      "speaker": "npc.carrier_muscle",
      "emotion": "smug",
-     "text": "Six of us, and he brought a cashmere coat."
+     "text": "Three of us, and he brought a cashmere coat."
     }
    ],
    "retry": [
@@ -1016,7 +1016,7 @@
      "id": "r1",
      "speaker": "char.nick_varelas",
      "emotion": "grim",
-     "text": "Six drivers. I lived through a civil war. I can live through Hector."
+     "text": "Three drivers. I lived through a civil war. I can live through Hector."
     }
    ]
   },
