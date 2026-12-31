@@ -450,6 +450,14 @@ No filmed take of either is among the sources we may ship, so `Character.sitDown
 - When the seat is left and how far the trunk leans then: about 27 to 33% of the time; 59 degrees of trunk flexion (plus or minus 18) in one study. Ours: the hips leave at about a third, the trunk leans 38 to 48 degrees on top of how the person sits.
 - Sitting down is not the same film backward: the thighs brake the fall ([PMC11112120](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11112120/)). Ours leans a little less, the hips go back before they go down, and the feet find their place only once the seat has the weight.
 
+### Onto a stool at a counter
+
+- Nobody can stand between a fixed stool and its counter (16 cm): filmed there on 31 December, he stood in the counter. So he backs onto the seat from the aisle, turned 150 degrees from the counter (`Character.stoolSpot`), his feet stay on the floor until he sits, then they leave it and the seat turns under him. Up again the other way.
+- `sitDown(at, 'seat_6', told, counterYaw)`; seen without the game with `sit-sheet.ts --stool 1` (or -1, from the other side).
+- [Est] The turn takes 1.25 s, 1.75 s for the old and heavy. One search on 31 December found no measurement of turning on a seat; the figure is judged by eye.
+- A hand over the counter is always above its top; until the knees come round the hands lie on the thighs.
+- Not solved: the back of a skirt hangs through the seat until she turns; a neighbor's knees are not looked at (choose the side that is free).
+
 ## 10. The arms in walking, seen from the front
 
 Measured on 36 healthy adults at their own pace, 1.27 m/s ([PMC6935151](https://pmc.ncbi.nlm.nih.gov/articles/PMC6935151), table 2; read on 30 December 2026): upper arm out from the body 6.4 ± 3.1 degrees on average (0.6 to 12.8), at most 9.4 ± 3.3; front to back 24.5 ± 8.5 degrees (10.8 to 54.6); elbow bent 11.9 ± 6.0 on average, 27.4 ± 7.9 at most.

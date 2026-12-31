@@ -1,6 +1,6 @@
 diff --git a/src/engine/CarDoor.ts b/src/engine/CarDoor.ts
 new file mode 100644
-index 000000000..e1e33d6ff
+index 0000000000..e1e33d6ff1
 --- /dev/null
 +++ b/src/engine/CarDoor.ts
 @@ -0,0 +1,151 @@
@@ -156,7 +156,7 @@ index 000000000..e1e33d6ff
 +  }
 +}
 diff --git a/src/engine/Driving.ts b/src/engine/Driving.ts
-index 3981b0398..2e9230440 100644
+index 3981b0398f..2e92304401 100644
 --- a/src/engine/Driving.ts
 +++ b/src/engine/Driving.ts
 @@ -21,6 +21,7 @@ import type { Gameplay } from '../gameplay';
@@ -384,10 +384,10 @@ index 3981b0398..2e9230440 100644
    }
  }
 diff --git a/src/main.ts b/src/main.ts
-index c4ea3c9c5..d932d7ebb 100644
+index b9ff252da0..a8533fe67e 100644
 --- a/src/main.ts
 +++ b/src/main.ts
-@@ -482,7 +482,14 @@ async function main() {
+@@ -487,7 +487,14 @@ async function main() {
        parked: () => parkedList,
        attachAudio: (v, vclass) => audioGlue?.audio.attachVehicle({ id: v.id, rpm: () => v.rpm, load: () => v.load, speed: () => v.speed, position: () => { const p = v.object.position; return [p.x, p.y, p.z]; }, on: (t, cb) => v.on(t as never, cb) }, vclass),
        // seated (characters 396a88c): setSeat with the hip seat point starts the drive loop and places the root
@@ -403,7 +403,7 @@ index c4ea3c9c5..d932d7ebb 100644
        wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
      });
      if (params.get('carts') !== '0') carts = new VendorCarts(vf.createVendorProps(physics.world, scene), sim as unknown as VendorSim, {
-@@ -917,6 +924,7 @@ async function main() {
+@@ -915,6 +922,7 @@ async function main() {
        const actorPos = (id: string) => { const a = (x.g as unknown as { actors: Map<string, { pos(): [number, number, number] }> }).actors.get(id)?.pos(); return a ? { x: a[0], z: a[2] } : undefined; };
        x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null; dir?: [number, number, number]; heavy?: boolean }) => {
          const onPlayer = e.target === 'player';
@@ -411,7 +411,7 @@ index c4ea3c9c5..d932d7ebb 100644
          if (onPlayer && (e.heavy || e.downed || e.killed || e.damage >= 12)) ladders.knockOff(); // hit on a ladder: the hands come off
          // the lead flinches (characters 7ffa7f5): direction of travel picks front/back and the head snap
          if (onPlayer && (body as unknown as { blockImpact?: unknown }).blockImpact) applyHit(body as never, e as never);
-@@ -1048,6 +1056,7 @@ async function main() {
+@@ -1046,6 +1054,7 @@ async function main() {
        // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
        type Spot = { x: number; z: number; heading?: number; name?: string };
        const respawnAt = (p: Spot, hours: number) => {
@@ -419,7 +419,7 @@ index c4ea3c9c5..d932d7ebb 100644
          if (driving?.driving) { if (driving.car) driving.tryExit(true); else driving.getOut(); } // whatever the car is still doing: a polite exit is refused above a walking pace, and he came round in the street still at the wheel
          // a place's point may lie in the roadway (both hospitals: a car hit him as he woke) or past the city's edge (the
          // Gramercy infirmary and station house): stand him on the nearest sidewalk (playtest)
-@@ -1060,7 +1069,7 @@ async function main() {
+@@ -1058,7 +1067,7 @@ async function main() {
          respawnAt(e.hospital, e.hoursLost);
          uiEvents.emit('wasted', { lead: e.lead as never, hospital: { id: e.hospital.id ?? 'hospital', name: e.hospital.name ?? 'Hospital' }, bill: e.bill ?? 0, paid: e.paid ?? 0, debt: e.debt ?? 0, writtenOff: e.writtenOff ?? 0, lostCash: e.lostCash, ammoLost: e.ammoLost, hoursLost: e.hoursLost, checkpoint: !!e.checkpoint, debtTotal: e.debtTotal });
        });
@@ -428,7 +428,7 @@ index c4ea3c9c5..d932d7ebb 100644
        x.g.on('released', (e: { lead: string; precinct: string; how: string; by?: string; cents: number; finePaid: number; hoursLost: number; propertyBack: boolean; at: Spot & { id: string; name: string } }) => {
          respawnAt(e.at, e.hoursLost);
          uiEvents.emit('released', e as never);
-@@ -1744,10 +1753,10 @@ async function main() {
+@@ -1742,10 +1751,10 @@ async function main() {
            photoReady: () => !!gp?.g.photoReady(), takePhoto: () => { gp?.g.takePhoto(); },
            // the one touch context button: get out / get in the car (the engine's driving path), else gameplay's verb
            doContext: ((d: unknown) => {
@@ -441,7 +441,7 @@ index c4ea3c9c5..d932d7ebb 100644
              if (elevPrompt) { useElevOrRest(); return; }
              gameplayDoContext(d);
            }) as typeof base.doContext,
-@@ -2030,6 +2039,8 @@ async function main() {
+@@ -2028,6 +2037,8 @@ async function main() {
      const key = `${a!.def.id}#${a!.idx}`; if (desk.key !== key) { desk.key = key; desk.at = castStage.deskAt(room); }
      return desk.at && Math.hypot(desk.at.x - player.pos.x, desk.at.z - player.pos.z) < 4 ? desk.at : null;
    };
@@ -450,7 +450,7 @@ index c4ea3c9c5..d932d7ebb 100644
    const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider);
    /** A scene on a fixed telephone ("Answer the desk phone"): he steps up to it, takes the receiver, and has it at his ear until the scene is over. */
    type Caller = { act?(n: string): void; stopAct?(n: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown };
-@@ -2239,7 +2250,7 @@ async function main() {
+@@ -2238,7 +2249,7 @@ async function main() {
      // 0 warm-late links in play); a provider registered in play waits for the next card
      else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
      else if (warmedArrival && resumeWarm.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') { const ids = new Set(resumeWarm); resumeWarm.clear(); startWarm('resume', ids); }
@@ -476,7 +476,7 @@ index c4ea3c9c5..d932d7ebb 100644
        guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
        guard.run('player body', () => body.update(wdt));
        // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
-@@ -2457,9 +2468,9 @@ async function main() {
+@@ -2459,9 +2470,9 @@ async function main() {
          if (elevPrompt) carPrompt = null;
        }
        if (playing && !frozen && !elevFrozen && !ladders.climbing) {
@@ -490,7 +490,7 @@ index c4ea3c9c5..d932d7ebb 100644
          // a tap faster than a frame (key down and up between two frames: gameplay's bot, a quick finger at low fps) is
 diff --git a/tests/car-door.test.ts b/tests/car-door.test.ts
 new file mode 100644
-index 000000000..330b80304
+index 0000000000..330b803043
 --- /dev/null
 +++ b/tests/car-door.test.ts
 @@ -0,0 +1,82 @@
@@ -578,7 +578,7 @@ index 000000000..330b80304
 +});
 diff --git a/tests/door-hand.test.ts b/tests/door-hand.test.ts
 new file mode 100644
-index 000000000..5da8b5c2d
+index 0000000000..5da8b5c2d7
 --- /dev/null
 +++ b/tests/door-hand.test.ts
 @@ -0,0 +1,22 @@
