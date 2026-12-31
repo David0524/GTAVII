@@ -193,7 +193,7 @@ test('the dark waits till he has said his say on the drive (M15 o7, the ice is t
 test('a truck that waits for him is not lost before he has caught up with it; after that it is (M15 o7, his car a block away)', () => {
   const o = { type: 'follow', target: 'vehicle_role.ice_truck', keepWithinM: 80 } as never, c = { kind: 'tail', dest: null, safe: [], spec: { who: 'vehicle_role.ice_truck', role: 'driver', body: 'car', x: 0, z: 0, waits: 40, route: [{ x: 0, z: 400 }] } } as never;
   const s = (distance: number) => ({ x: 0, z: 0, distance, visible: false, state: 'going', notice: 0, unseenS: 30, closeS: 0 }) as never, j = (d: number) => judgeChase(c, o, s(d), { x: 0, z: -d }, 5, false);
-  assert.equal(j(66), null); assert.equal(j(140), null, 'round the block'); assert.equal(j(400), 'lost', 'he drove away'); assert.equal(j(30), null); assert.equal(j(140), 'lost', 'he had it and let it go');
+  assert.equal(j(66), null); assert.equal(j(140), null, 'round the block'); assert.equal(j(400), 'lost', 'he drove away'); assert.equal(j(30), null); assert.equal(j(140), null, 'round the block to come behind it'); assert.equal(j(210), 'lost', 'he had it and let it go');
 });
 
 test('who falls from the roofs is not caught in the moment she comes down, and begins again on the ledge, whatever was saved in the street (M8 o4)', () => {
@@ -212,7 +212,7 @@ test('who falls from the roofs is not caught in the moment she comes down, and b
 test('who drives ahead of the truck leads it: it is not lost behind him, unless he leaves it streets away (M15 o7 is called "Lead the ice truck")', () => {
   const o = { type: 'follow', target: 'vehicle_role.ice_truck', keepWithinM: 80 } as never, c = { kind: 'tail', dest: { x: 0, z: 400 }, safe: [], had: true, spec: { who: 'vehicle_role.ice_truck', role: 'driver', body: 'car', x: 0, z: 0, waits: 40, route: [{ x: 0, z: 400 }] } } as never;
   const j = (truck: number, me: number) => judgeChase(c, o, { x: 0, z: truck, distance: Math.abs(truck - me), visible: false, state: 'going', notice: 0, unseenS: 30, closeS: 0 } as never, { x: 0, z: me }, 5, false);
-  assert.equal(j(50, 200), null, '150 m ahead'); assert.equal(j(200, 50), 'lost', '150 m behind'); assert.equal(j(-300, 390), 'lost', 'he has left it');
+  assert.equal(j(50, 200), null, '150 m ahead'); assert.equal(j(200, 50), null, '150 m behind: it crawls and waits'); assert.equal(j(260, 50), 'lost', '210 m behind'); assert.equal(j(-300, 390), 'lost', 'he has left it');
 });
 
 test('thoughts on the way: each at its share of it, once in a playthrough, not over a line, never later than the step (M9, M7)', () => {

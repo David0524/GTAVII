@@ -88,7 +88,8 @@ export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: P
   if (!c.had) { if (s.distance <= (c.spec.waits ? c.spec.waits * 1.2 : keep * 0.6)) c.had = true; else return s.distance > keep * (c.spec.waits ? LEFT : LEFT / 2) ? 'lost' : null; }
   // he leads, and the other comes after him as fast as the traffic lets him: that is not losing him
   const led = !!c.spec.waits && !!c.dest && Math.hypot(c.dest.x - player.x, c.dest.z - player.z) < Math.hypot(c.dest.x - s.x, c.dest.z - s.z) - 8; if (led && s.distance <= keep * LEFT * 2) { c.last = { x: s.x, z: s.z, t }; return null; }
-  if (s.distance > keep * TAIL_SLACK || (s.distance > keep && s.unseenS > TAIL_UNSEEN_S)) return 'lost';
+  // one who waits for him is not lost by a one-way block round which his way leads (M15 after Continue: 160 m in his car to come behind the truck, and "You lost them")
+  if (c.spec.waits ? s.distance > keep * 2.5 : s.distance > keep * TAIL_SLACK || (s.distance > keep && s.unseenS > TAIL_UNSEEN_S)) return 'lost';
   if (!c.last || Math.hypot(c.last.x - s.x, c.last.z - s.z) > 0.6) c.last = { x: s.x, z: s.z, t };
   if (s.state === 'arrived' || (c.dest && Math.hypot(c.dest.x - s.x, c.dest.z - s.z) < 14)) c.thereT ??= t;
   if (s.distance > keep) return null;
