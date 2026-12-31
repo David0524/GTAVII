@@ -261,7 +261,7 @@ function decent(o: Outfit, seed: number, male: boolean) {
   const s = o.shoes, who = generateAppearance((seed ^ 0x5bd1e995) >>> 0);
   // a skirt ends below the knee: a woman of fifty, 1.75 m, in a short dress on a hotel's sofa could be taken for a girl from the side (integration, 30 Dec)
   if (!male && o.bottom.kind === 'skirt' && o.bottom.length < 0.11) o.bottom = { ...o.bottom, length: 0.11 + ((seed >>> 9) % 64) / 1000 };
-  { const t = hexToLab(who.skin.tone), q = hexToLab(s.color); if (Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]) < 18) s.color = LEATHER.black; }
+  { const t = hexToLab(who.skin.tone), q = hexToLab(s.color); d = Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]); if (d < 18) s.color = LEATHER.black; /* (thin straps show less than a shoe: tan sandals on a fair foot were a bare foot, the board of 31 Dec) */ if (s.kind === 'sandal' && d < 45) Object.assign(s, { kind: 'slipOn', color: LEATHER.brown, color2: '#2a2018' }); }
 }
 /**
  * Everyday 1974: one loud outfit in ten at most, and then one loud piece with quiet ones; half of the shirts that give up their colour
