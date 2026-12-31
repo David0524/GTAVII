@@ -57,3 +57,9 @@ The same walk four times over: 6.7 km, 50 minutes, KIT ec4861d42, interiors up, 
 - **Textures and the drawing process level off**: +211, +56, +42 MB a round; no more textures after round 3.
 - **The JS heap does not**: +23, +10, +20 MB a round of 1.7 km, about 1 MB for every 100 m walked. Small, but no end to it is in sight. What holds it is not known yet.
 - In all about 0.5 GB more after three further rounds. Not a danger in an hour of play here; a session of several hours would need a look.
+
+## Again on KIT 9d09e5531, three rounds (12-31)
+
+At home after garbage collection, MB: page + drawing process 8486, 8807, 8796 (start 6647); JS heap 206, 228, 237 (start 152); arrays 1567, 1567, 1562. Level after the second round but for the JS heap, whose growth
+shrinks: +22, then +9. About 0.9 GB more than ec4861d42 at the same point: GL textures by our count of 4 bytes a texel 2453 to 2529 MB against 2100 to 2247.
+The second heap snapshot ended the page for lack of memory on this 16 GB machine; what grows is still open.
