@@ -20,6 +20,10 @@ The bot now photographs every spoken line in the page itself (`line_*.jpg`, `lin
 | M19 | n19, other choice p19 | Passed: 13 of 13 both times, no jump, quit and Continue in o4; cellar, shaft, hoist, switch and stair tower by the keys. No step can be lost except by death or arrest. Small, only in p19: a slab of the cellar before Teddy for one line, Vic's one line from behind |
 | M21 | q21, burned branch b21 | Passed: 17 of 17 and 16 of 16, no jump, quit and Continue in o7; Teddy's face at the copier and at the ledger. The lost fight with Retry was seen in p21. Small: Nick's first line at dinner from behind his head |
 
+## M15, run d15 (set 64): does not count
+
+The talk by the compressors is nearly black (mean brightness 2 to 5; z15 and c15: 13 to 15). That set had the room's light on people switched on for Low (fd4b9e4e3); it is off again since 43889c47c. Frames m15_d15_roomlight_on, m15_c15_roomlight_absent. On the way to the ice house somebody on foot stands in the middle of Nick's car (m15_d15_ped_in_car).
+
 ## Where a new player may hesitate
 
 | Place | What | State |
