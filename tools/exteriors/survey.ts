@@ -2,6 +2,7 @@
  *  day: every camera stands where a player can. No staging: the sim runs, nothing is hidden or moved.
  *    [VIEWS=other_area.json] [OUT=folder] [PORT=n] npx tsx tools/exteriors/survey.ts [high|ultra] [name,name…] [q]   from a built tree; writes shots/exteriors/survey/<name>_<tier>.jpg */
 import { chromium } from 'playwright'; import { spawn } from 'node:child_process'; import fs from 'node:fs';
+import { holdStill } from '../look/holdStill';
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 type View = { at: [number, number, number]; to: [number, number, number] };
 export const GROUPS: { time: string; weather: string; views: Record<string, View> }[] = process.env.VIEWS ? JSON.parse(fs.readFileSync(process.env.VIEWS, 'utf8')) : [
@@ -31,7 +32,7 @@ try {
     const vs = Object.entries(g.views).filter(([n]) => !only || only.includes(n)); if (!vs.length) continue;
     const pose = (v: View) => { const [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y; return [x, +y.toFixed(2), z, +(-Math.atan2(dx, -dz) * 180 / Math.PI).toFixed(1), +(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI).toFixed(1)]; };
     const p = await b.newPage({ viewport: { width: VW, height: VH } }); p.setDefaultTimeout(1_200_000); if (GPU) { await p.addInitScript('globalThis.__name = (f) => f;'); await p.addInitScript({ path: new URL('./wgpuProbe.js', import.meta.url).pathname }); }
-    await p.goto(`http://localhost:${PORT}/?${GPU ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${g.time}&weather=${g.weather}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&cam=${pose(vs[0][1]).join(',')}${extra ? '&' + extra : ''}`);
+    await p.goto(`http://localhost:${PORT}/?${GPU ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${g.time}&weather=${g.weather}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0${process.env.HOLD ? '&parkedlod0=1' : ''}&cam=${pose(vs[0][1]).join(',')}${extra ? '&' + extra : ''}`);
     await p.waitForFunction('window.__T74');
 await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.addStyleTag({ content: 'body *{visibility:hidden!important}#surveycv{visibility:visible!important}' }); // the HUD off, as photo mode would
     // CLOCK=20:25: load at the group's own hour, then put the clock forward, on the day before the story: at dusk on June 21 the first mission's film takes the camera
@@ -46,6 +47,7 @@ await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.ad
       const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n0 + 5}`);
       // and interiors' rooms near the camera have their goods on the shelves
       await p.waitForFunction('!(window.__T74.interiors?.stats?.pending > 0)', null, { timeout: 180000, polling: 1000 }).catch(() => console.log('rooms still loading in', name));
+      if (process.env.HOLD) { const q = await holdStill(p); if (!q.ready) console.log('cars and people still loading in', name); } // near cars and people in their detailed form (look critic)
       // three frames a few seconds of street life apart, to pick one without a truck across the lens (say so in the caption)
       for (const k of FRAMES) { { const file = `${OUT}/${name}_${tier}${GPU ? '_webgpu' : ''}${k === 1 ? '' : `_${k}`}.jpg`; if (GPU) { fs.writeFileSync(file, Buffer.from(await p.evaluate(READ) as string, 'base64')); console.log('webgpu', await p.evaluate(`JSON.stringify({ lost: __wgpu.lost, errors: __wgpu.errorCount, failed: (__wgpu.failed || []).length })`)); } else await p.screenshot({ path: file, type: 'jpeg', quality: 88, timeout: 600_000 }); } if (k < FRAMES.length) { await p.waitForTimeout(9000); const n = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n + 8}`); } } // what exteriors draw here (index runs, before culling) beside the whole frame's count, shadow passes included
       const load = await p.evaluate(`(() => { const t = window.__T74, i = t.renderer.info.render; let ext = 0, cast = 0, meshes = 0; t.scene.traverse((o) => { if (!o.isMesh || !o.geometry.index) return; let q = o, v = true, mine = false; while (q) { v = v && q.visible; mine = mine || (q.name || '').startsWith('exteriors'); q = q.parent; } if (!v || !mine) return; const n = Math.min(o.geometry.index.count, o.geometry.drawRange.count) / 3; if (o.name === 'ext_caster') cast += n; else { ext += n; if (n) meshes++; } }); return 'exteriors ' + Math.round(ext / 1000) + 'k tris in ' + meshes + ' meshes, casters ' + Math.round(cast / 1000) + 'k; frame ' + Math.round(i.triangles / 1000) + 'k tris, ' + i.drawCalls + ' draws'; })()`).catch((e) => String(e).slice(0, 160));

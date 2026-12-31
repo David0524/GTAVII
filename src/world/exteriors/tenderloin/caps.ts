@@ -5,6 +5,7 @@ import type { BuildingSpec, FacadeTools, FaceSpec } from '../facade';
 import type { Kit } from '../kit';
 import { roofOf, shadowOf, withFar, type Lod, type P2, type V3 } from './roofs';
 import { drawSign, line, lowBays } from './signs';
+import { blade } from './walk';
 
 const none = { floors: [{ kind: 'single' as const, h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [] as FaceSpec[], blades: [] as number[], collapse: 'faces' as const };
 const boxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
@@ -45,7 +46,7 @@ export const CAPS_BUILDINGS: BuildingSpec[] = [low, lowRoof, shulSpec];
 export const CAPS_GROUPS: Record<string, string[]> = { t_1162: ['tl_1162', 'tl_1162_top'], t_shul: ['tl_162'] };
 
 // ---------------------------------------------------------------- pieces on fronts of the row kit
-export const CAPS = new Set([954, 4356, 1215, 1013]);
+export const CAPS = new Set([954, 4356, 1215, 1013, 2352]);
 export function capPart(id: string, spec: BuildingSpec, i: number, gameId: number): BuildingSpec {
   const f = spec.faces[i], H = spec.roofH, LIGHT: V3 = [0.42, 0.4, 0.35];
   const draw = (k: Kit, oy: number, lod: Lod, t: FacadeTools) => { const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; k.resetState();
@@ -53,6 +54,11 @@ export function capPart(id: string, spec: BuildingSpec, i: number, gameId: numbe
       else for (let j = 0; j <= n; j++) { const s = (L * j) / n, p = j % 8 === 0 ? 0.16 : 0.065; k.box('limestone_smooth', Math.max(0, s - p), Math.min(L, s + p), H + 0.16, H + 0.84, -0.08 - p, -0.08 + p, ['top', 'bottom']); }
       let y = 0; spec.floors.forEach((q, j) => { y += q.h; if (!j || j >= spec.floors.length - 1) return; const W = [['BELTS - BUCKLES', [0.05, 0.075, 0.13], [0.56, 0.53, 0.45]], ['SCARVES', [0.5, 0.47, 0.38], [0.24, 0.04, 0.03]]] as [string, V3, V3][], [w, g, n2] = W[(j + i) % 2]; drawSign(k, oy, lod, t, { a: f.a, b: f.b, s: L / 2, y: y - 0.42, w: L - 0.9, h: 0.72, lines: [w], style: 'board', ground: g, ink: n2 }); k.f = fr; k.resetState(); }); }
     if (gameId === 4356) { const n = i ? Math.max(1, Math.round(L / 4.2)) : 10; for (let j = 0; j <= n; j++) { const s = Math.min(L - 0.3, Math.max(0.3, (L * j) / n)); k.col = [0.36, 0.3, 0.22]; k.grime = 0.92; k.box('terracotta_buff', s - 0.3, s + 0.3, H - 0.8, H + 0.5, -0.34, 0.16, ['bottom'], 1, 0.7); k.box('terracotta_buff', s - 0.2, s + 0.2, H + 0.5, H + 0.8, -0.24, 0.1, ['bottom'], 1, 0.7); if (lod < 2) k.box('terracotta_buff', s - 0.1, s + 0.1, H + 0.8, H + 1.02, -0.14, 0.04, ['bottom'], 1, 0.7); } }
+    if (gameId === 2352 && L > 6) { // 138-142 W 32nd in 1976: a pub's square sign framed with bulbs, a Chinese restaurant's upright one, its curved red and white canopy; the names are narrative's
+      drawSign(k, oy, lod, t, { a: f.a, b: f.b, s: 1.75, y: 4.35, w: 3, h: 1.7, lines: ['ONE FOR', 'THE LOCAL', 'TWO FOR THE EXPRESS'], style: 'board', ground: [0.58, 0.57, 0.53], ink: [0.04, 0.04, 0.045], out: 0.34 }); k.f = fr; k.resetState(); if (lod < 2) for (let q = 0; q < 26; q++) { const u = q < 9 ? [0.3 + (q / 8) * 2.9, 6.12] : q < 18 ? [0.3 + ((q - 9) / 8) * 2.9, 4.28] : q < 22 ? [0.18, 4.6 + (q - 18) * 0.42] : [3.32, 4.6 + (q - 22) * 0.42]; k.col = [1, 0.74, 0.42]; k.box('globe', u[0] - 0.04, u[0] + 0.04, u[1] - 0.04, u[1] + 0.04, 0.34, 0.42, ['back']); }
+      drawSign(k, oy, lod, t, { a: f.a, b: f.b, s: 6.4, y: 4.3, w: 5.2, h: 0.95, lines: ['PHOENIX ON TRACK TWO', 'LUNCH 1.45 - OUT IN TEN MINUTES'], style: 'board', ground: [0.3, 0.035, 0.028], ink: [0.58, 0.54, 0.42], out: 0.3 });
+      blade(k, t, oy, lod, f.a, f.b, 4.15, 4.6, 13.2, 'RESTAURANT', [0.27, 0.035, 0.03], [0.6, 0.58, 0.52], 1.15);
+      k.f = fr; k.resetState(); const n = lod === 2 ? 4 : 9, c = 6.16, W2 = 1.35, arc = (d: number): V3[] => Array.from({ length: n + 1 }, (_, q) => { const a = Math.PI * (1 - q / n); return [c + W2 * Math.cos(a), 2.6 + 0.75 * Math.sin(a), d]; }); for (let q = 0; q < 6; q++) { k.col = q % 2 ? [0.5, 0.48, 0.42] : [0.3, 0.035, 0.028]; const p = arc(0.1 + (q * 1.5) / 6), u = arc(0.1 + ((q + 1) * 1.5) / 6); k.strip('paint', u, p); k.strip('paint', p, u); } k.col = [0.3, 0.035, 0.028]; k.poly('paint', [...arc(1.6)].reverse(), [0, 0, 1]); }
     if (gameId === 1013) { // Fire Patrol No. 3 (779, confidence B): half columns and an entablature round the ground floor, banded stone and lion heads over it
       const h0 = spec.floors[0].h, W: V3 = [0.46, 0.44, 0.4]; k.col = W; k.grime = 0.92; k.box('limestone_smooth', -0.02, L + 0.02, h0 - 0.75, h0 + 0.12, 0, 0.42, ['back'], 1, 0.5); if (lod < 2) k.box('limestone_smooth', -0.1, L + 0.1, h0 + 0.02, h0 + 0.2, 0, 0.56, ['back'], 1, 0.5);
       for (const s of [0.4, 1.35, 3.95, 5.7, L - 0.4]) { k.box('limestone_smooth', s - 0.3, s + 0.3, -0.5, 0.35, 0, 0.4, ['back', 'bottom']); if (lod === 2) k.wall('limestone_smooth', s - 0.22, s + 0.22, 0.35, h0 - 0.75, 0.2); else { k.cyl('limestone_smooth', s, 0.08, 0.35, h0 - 1.0, 0.24, 0.2, 10, [false, false]); k.box('limestone_smooth', s - 0.29, s + 0.29, h0 - 1.0, h0 - 0.75, 0, 0.36, ['back']); } }

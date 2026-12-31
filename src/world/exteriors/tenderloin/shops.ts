@@ -33,7 +33,7 @@ export function dressShops(spec: BuildingSpec, f: FaceSpec, key: string, face: n
   f.dress = e.slice(0, -1).map((a, i): ShopDress => {
     const b = e[i + 1], free = !kinds[i] && !(f.doors ?? []).some((d) => d.s >= a && d.s < b) && !f.freight?.includes(i), q = rnd(g, i, 6), aw = rnd(g, i, 7), color = CANVAS[Math.floor(rnd(g, i, 8) * CANVAS.length)], D: ShopDress = { awning: aw < 0.42 ? 'none' : aw < 0.68 ? 'plain' : aw < 0.86 ? 'stripe' : 'metal', color: aw >= 0.86 ? [0.16, 0.16, 0.155] : color };
     if (f.freight?.includes(i) || (f.quiet && b > f.quiet[0] && a < f.quiet[1])) return D;
-    if (free) { if (q < 0.1) D.gate = 0; else if (q < 0.24) D.gate = 0.8 + rnd(g, i, 9) * 0.9; else if (q < 0.36) { D.painted = [[0.42, 0.41, 0.37], [0.1, 0.15, 0.11], [0.3, 0.28, 0.22]][Math.floor(rnd(g, i, 10) * 3)] as V3; D.awning = 'none'; } }
+    if (free) { if (q < 0.035) D.gate = 0; else if (q < 0.13) { D.fold = true; D.awning = 'none'; } else if (q < 0.24) D.gate = 0.8 + rnd(g, i, 9) * 0.9; else if (q < 0.36) { D.painted = [[0.42, 0.41, 0.37], [0.1, 0.15, 0.11], [0.3, 0.28, 0.22]][Math.floor(rnd(g, i, 10) * 3)] as V3; D.awning = 'none'; } }
     if (free && b - a > 2.4) { const t = rnd(g, i, 11), ghost = rnd(g, i, 12) < 0.45, [ground, ink] = SIGN[Math.floor(rnd(g, i, 13) * SIGN.length)];
       named.add(i); const left = rnd(g, i, 14) < 0.5, what = list[Math.floor(rnd(g, i, 15) * list.length)]; D.kind = kindOf(what);
       // cloth, buttons and beads have no goods of their own yet (interiors'): most of those windows are whitewashed, as a wholesaler with no street trade kept them

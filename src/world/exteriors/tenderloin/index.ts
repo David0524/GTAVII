@@ -41,7 +41,7 @@ const FACES: Record<number, RowFront['faces']> = { 2989: [[-285.23, -657.27, -29
 const LOTS: Record<number, BuildingSpec['lots']> = { 2140: [{ a: [-206.87, -626.87], b: [-220.36, -626.8], from: 24.6 }] };
 /** walls that carry a sign from narrative's list instead of the kit's stock ad: building -> wall index in its lots */
 export const LOT_OPEN = !TENDERLOIN_FRONTS.some((q) => q.id === 3978); // (map.ts)
-const PLAIN: Record<number, number[]> = { 3978: [0], 3975: LOT_OPEN ? [4] : [], 2425: [4], 2182: [5] };
+const PLAIN: Record<number, number[]> = { 3978: [0], 3975: LOT_OPEN ? [4] : [], 2425: [4], 2182: [5], 920052: [0, 1, 2, 3] };
 const SIGNS: Record<string, { gameId: number; list: WallSign[] }> = {
   t_w31s_b6a: { gameId: 3978, list: [
     { a: [-285.58, -656.98], b: [-285.29, -637.94], s: 8.6, y: 13, w: 14, h: 9.5, lines: ['DRIZZLEMAN', 'UMBRELLAS · CANES', 'PRAY FOR US'], style: 'ghost', ground: [0.3, 0.29, 0.25], ink: [0.05, 0.05, 0.07] },
@@ -55,6 +55,16 @@ if (LOT_OPEN) { // the houses that carried these three are a parking lot (lot124
   delete SIGNS.t_w31s_b6a; SIGNS.t_bwayw_30 = { gameId: 3975, list: LOT_SIGNS };
   SIGNS.t_w32s_b6a = { gameId: 1215, list: [{ a: [-287.66, -735.65], b: [-315.66, -735.64], s: 8, y: 7.4, w: 11.5, h: 0.95, lines: ['MADAME ORLANDA WIGS'], style: 'board', ground: [0.23, 0.05, 0.1], ink: [0.58, 0.52, 0.42] }] };
 }
+/** narrative's shops for trades a photograph or a list proves (content/signs_avenues.json, c0a5f8299), beside whatever else the run hangs: W 32nd's camera row after a color photograph of 1976 */
+const CREAM: V3 = [0.56, 0.52, 0.41], PROVEN: { id: number; face: number; sign: Omit<WallSign, 'a' | 'b'> & { a?: [number, number]; b?: [number, number] } }[] = [
+  { id: 2182, face: 0, sign: { s: 11.5, y: 6.4, w: 11.5, h: 1.3, lines: ['LONG EXPOSURE & SON', 'CAMERAS - FILM - THE SON IS SIXTY'], style: 'board', ground: [0.55, 0.38, 0.05], ink: [0.05, 0.045, 0.04], out: 0.3 } },
+  { id: 920051, face: 0, sign: { s: 3.3, y: 5.2, w: 6, h: 1.25, lines: ['WHOSE ELBOW IS THAT', 'CAMERAS - REPAIRS'], style: 'board', ground: [0.56, 0.55, 0.51], ink: [0.36, 0.035, 0.025], out: 0.3 } },
+  { id: 920052, face: 0, sign: { a: [-466.62, -735.6], b: [-466.62, -720.7], s: 7.4, y: 20.6, w: 13.6, h: 3.4, lines: ['THUMB IN', 'THE PICTURE'], style: 'wall', ground: CREAM, ink: [0.33, 0.04, 0.03] } },
+  { id: 920052, face: 0, sign: { a: [-466.62, -735.6], b: [-466.62, -720.7], s: 4.2, y: 11.4, w: 6.2, h: 8.4, lines: ['WE BUY', 'CAMERAS', 'PRINTS BY THURSDAY'], style: 'wall', ground: CREAM, ink: [0.04, 0.07, 0.2] } },
+  { id: 2483, face: 0, sign: { s: 11.6, y: 5.15, w: 5.4, h: 0.95, lines: ["THE FOX'S BUTTONS", "HOOKS - LININGS - FURRIERS' NEEDLES"], style: 'board', ground: [0.05, 0.1, 0.07], ink: [0.56, 0.5, 0.36], out: 0.3 } },
+  { id: 835, face: 0, sign: { s: 3.76, y: 4.55, w: 6.4, h: 0.9, lines: ['DEAD BY SUNDAY', 'CUT FLOWERS - BUY THEM FRIDAY'], style: 'board', ground: [0.5, 0.48, 0.4], ink: [0.05, 0.16, 0.08], out: 0.3 } },
+  { id: 2939, face: 0, sign: { s: 7.4, y: 8.6, w: 11, h: 0.95, lines: ['EVERY PLEAT COUNTED', 'PLEATING - STITCHING - TWICE IF ASKED'], style: 'board', ground: [0.045, 0.06, 0.11], ink: [0.56, 0.54, 0.48], out: 0.34 } },
+];
 /** narrative's painted wall ads (content/wall_ads.json), each on a blank wall that stands clear of its neighbor */
 const ADS: Record<string, { gameId: number; list: WallSign[] }> = {
   t_w27n_67d: { gameId: 2425, list: [{ a: [-387.56, -362.44], b: [-387.61, -375.13], s: 6.3, y: 28, w: 11.4, h: 6.6, lines: ['UNANIMOUS CIGARS', 'NOBODY OBJECTED. 5¢'], style: 'ghost', ground: [0.3, 0.2, 0.08], ink: [0.55, 0.52, 0.44] }] },
@@ -129,7 +139,8 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   for (const { id, spec, i } of built) if (CAPS.has(id)) { const p = capPart(`tl${id}_${i}_caps`, spec, i, id); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   for (const { id, spec, i } of built) if (STRIPS.has(id) && i === 0) { const p = stripPart(`tl${id}_strips`, spec, id); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   for (const { id, spec, i } of built) if (BAYS28[id] && i === 0) { const p = bayPart(`tl${id}_bay`, spec, id); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
-  const hung = boardsFor(run, built), g = SIGNS[run] ?? (hung.length ? { gameId: built[0].id, list: hung } : undefined); if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
+  const own = built.flatMap(({ id, spec, i }) => PROVEN.filter((q) => q.id === id && q.face === i).map((q): WallSign => ({ ...q.sign, a: q.sign.a ?? spec.faces[i].a, b: q.sign.b ?? spec.faces[i].b }))); if (own.length) { const p = signPart(`${run}_proven`, built[0].spec.faces.flatMap((q) => [q.a, q.b]), built[0].id, own); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
+  const hung = boardsFor(run, built.filter((q) => !PROVEN.some((v) => v.id === q.id))), g = SIGNS[run] ?? (hung.length ? { gameId: built[0].id, list: hung } : undefined); if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   for (const { id, spec, i } of built) if (i === 0) STACKS.forEach((q, n) => { if (q[0] !== id) return; const p = stackPart(id, spec, n); if (p) { AREA_BUILDINGS[p.id] = p; ids.push(p.id); } });
   const ad = ADS[run]; if (ad) { const p = signPart(`${run}_ad`, whole.get(ad.gameId)!.faces.flatMap((q) => [q.a, q.b]), ad.gameId, ad.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   AREA_GROUPS[run] = ids;

@@ -49,11 +49,11 @@ function bells(k: Kit, s: number, rows: number, seed: number) {
 }
 /** a wholesaler's own board on the fascia: a painted sheet over the last tenant's name, which still shows beside or through it */
 function shopBoard(k: Kit, b: ShopBoard, h: number, lod: number) {
-  const y0 = h - 0.93, y1 = h - 0.15, D = 0.162, w = b.s1 - b.s0, m = (b.s0 + b.s1) / 2;
-  if (b.old && lod < 2) { k.col = b.oldInk; line(k, b.old, m, y0 + 0.2, D + 0.002, 0.42, w * 0.96, 0.17); } // the ghost, letter for letter where the enamel aged differently
-  if (!b.text) return; const x0 = b.old ? b.s0 + w * b.cover[0] : b.s0 + 0.04, x1 = b.old ? b.s0 + w * b.cover[1] : b.s1 - 0.04;
-  k.col = b.ground; k.box(M, x0, x1, y0 + 0.03, y1 - 0.02, D, D + 0.022, ['back'], 1, 0.82); if (lod === 2) return;
-  k.col = b.ink; const two = b.text.length > 1; line(k, b.text[0], (x0 + x1) / 2, y0 + (two ? 0.34 : 0.22), D + 0.026, two ? 0.32 : 0.4, (x1 - x0) * 0.9, 0.2); if (two) line(k, b.text[1], (x0 + x1) / 2, y0 + 0.11, D + 0.026, 0.14, (x1 - x0) * 0.86, 0.16);
+  const w = b.s1 - b.s0, m = (b.s0 + b.s1) / 2, q = rnd(b.s0 * 3.1, b.ground[0] * 97, b.ink[1] * 53), high = 0.56 + 0.32 * rnd(q, 2), y0 = h - 0.95 + (0.8 - Math.min(0.8, high)) * rnd(q, 3), y1 = Math.min(h - 0.08, y0 + high), D = 0.162, z = (y1 - y0) / 0.78; // no two shops had the same sign painter
+  if (b.old && lod < 2) { k.col = b.oldInk; line(k, b.old, m, h - 0.73, D + 0.002, 0.42, w * 0.96, 0.17); } // the ghost, letter for letter where the enamel aged differently
+  if (!b.text) return; const trim = rnd(q, 5) * 0.16, x0 = b.old ? b.s0 + w * b.cover[0] : b.s0 + 0.04 + w * trim, x1 = b.old ? b.s0 + w * b.cover[1] : b.s1 - 0.04 - w * trim * rnd(q, 6), bare = !b.old && rnd(q, 7) < 0.2; // one in five lettered straight on the fascia, no board
+  if (!bare) { k.col = b.ground; k.box(M, x0, x1, y0, y1, D, D + 0.022 + 0.05 * rnd(q, 8), ['back'], 1, 0.82); } if (lod === 2) return;
+  const F = D + (bare ? 0.004 : 0.026 + 0.05 * rnd(q, 8)); k.col = bare ? (b.ink[0] + b.ink[1] + b.ink[2] > 0.6 ? b.ink : b.ground) : b.ink; const two = b.text.length > 1; line(k, b.text[0], (x0 + x1) / 2, y0 + (two ? 0.34 : 0.2) * z, F, (two ? 0.32 : 0.42) * z, (x1 - x0) * 0.9, 0.2); if (two) line(k, b.text[1], (x0 + x1) / 2, y0 + 0.11 * z, F, 0.14 * z, (x1 - x0) * 0.86, 0.16);
 }
 /** one front's share, or null when it has none */
 export function eyeLevelPart(id: string, spec: BuildingSpec, f: FaceSpec, fills: { a: P2; b: P2 }[], boards: ShopBoard[] = []): BuildingSpec | null {

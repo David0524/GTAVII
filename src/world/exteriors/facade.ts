@@ -86,7 +86,7 @@ export interface FaceSpec {
   oriels?: number[];
 }
 export interface ShopDress { /** 'plain' canvas of one color, 'metal' a fixed sheet-metal canopy */ awning?: 'none' | 'stripe' | 'plain' | 'metal'; color?: [number, number, number];
-  /** a roll-down gate stopped this high over the sidewalk (m); 0 shut. Only over a window without a door or a live room */ gate?: number; /** the show window painted over from inside, in this color */ painted?: [number, number, number];
+  /** a roll-down gate stopped this high over the sidewalk (m); 0 shut. Only over a window without a door or a live room */ gate?: number; /** a folding gate drawn across the whole window, the goods to be seen behind it: how most shops were shut in 1974 */ fold?: boolean; /** the show window painted over from inside, in this color */ painted?: [number, number, number];
   /** what the window shows (a SHOP_KIND_ID) where neither a door nor interiors' index says */ kind?: number; /** or the words on the sign over it: the window follows them (trades.ts) */ trade?: string }
 /** `order`: a base and a capital, for the tall piers of a stone base */
 export interface Piers { fromFloor: number; toFloor: number; mat: MatKey; w: number; proj: number; order?: boolean; /** on every second bay line (and the last) */ every?: number }
@@ -807,6 +807,10 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       if (b - a > 2.4 && !door) for (let q = 1; q <= n; q++) { const c = g0 + ((g1 - g0) * q) / (n + 1), w = ST && FR!.code ? 0.025 : 0.04; k.box(m, c - w, c + w, sl, h - 1.05, glassD, glassD + 0.06, ['back']); }
     });
     if (painted) { k.col = painted; k.grime = 0.9; k.wall('paint', a, b, sl, gTop, glassD + 0.008, [0.8, 0.72, 1, 0.92]); k.col = null; k.grime = 0.6; } // whitewash or old enamel over the plate glass, the transom left clear
+    if (D?.fold && !unit && !door && !gated) { // uprights in pairs with flat iron crossed between them, a rail at head and foot, a padlock
+      const y0 = 0.08, y1 = Math.min(h - 1.15, 2.95), n = Math.max(6, Math.round((b - a) / 0.2)), p = (b - a) / n, d = 0.035, w = 0.011; k.col = [0.62, 0.6, 0.56]; k.grime = 0.8; for (let j = 0; j <= n; j++) k.wall('iron', a + j * p - w, a + j * p + w, y0, y1, d); for (const y of [y0, y1]) k.wall('iron', a, b, y - 0.025, y + 0.025, d + 0.004);
+      for (const m of [0.18, 0.5, 0.82]) { const c = y0 + (y1 - y0) * m, e = 0.21; for (let j = 0; j < n; j++) for (const g of LOD ? [j % 2 ? 1 : -1] : [1, -1]) { const s0 = a + j * p, s1 = s0 + p; k.poly('iron', [[s0, c - g * e - w, d - 0.004], [s1, c + g * e - w, d - 0.004], [s1, c + g * e + w, d - 0.004], [s0, c - g * e + w, d - 0.004]], [0, 0, 1]); } }
+      k.col = [0.3, 0.22, 0.08]; k.box('roofkit', mid - 0.04, mid + 0.04, 1.02, 1.12, d, d + 0.04, ['back']); k.col = null; k.grime = 0.6; }
     if (gated || half !== undefined) {
       // roll-down steel gate, pulled down for the night (or stopped halfway by someone at work), its box under the fascia and side guides
       const foot = gated ? 0 : Math.min(half!, h - 1.6); if (foot) { k.grime = 0.6; k.box('iron', a + 0.05, b - 0.05, foot - 0.06, foot, -0.07, -0.01, []); }
@@ -916,8 +920,13 @@ export function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec[
     const nx = Math.min(9, Math.round(L / 4)), ny = Math.min(12, Math.round((top - y0) / 4.5)), g = (i: number, j: number) => { const e = j === ny ? 0.8 : j === ny - 1 ? 0.92 : 1, c = i === 0 || i === nx ? 0.94 : 1; return (0.76 + 0.3 * h(200 + i * 17 + j * 5.3)) * e * c; };
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) k.wall(M, (L * i) / nx, (L * (i + 1)) / nx, y0 + ((top - y0) * j) / ny, y0 + ((top - y0) * (j + 1)) / ny, 0, [g(i, j), g(i + 1, j), g(i + 1, j + 1), g(i, j + 1)]);
     // where the wall was mended: a paler or darker patch of newer brick
-    if (L > 9 && H > 9) for (let q = 0; q < 2; q++) if (h(300 + q) < 0.7) { const pw = 1.2 + h(310 + q) * 2.6, ph = 1 + h(320 + q) * 3.2, a = 0.6 + h(330 + q) * (L - pw - 1.2), b = Math.max(y0, w.from) + 1 + h(340 + q) * Math.max(0.1, H - ph - 2.5), u = h(350 + q) < 0.5 ? 0.7 : 1.28; k.col = [C[0] * u, C[1] * (u * 1.03), C[2] * (u * 1.05)]; k.wall(M, a, a + pw, b, b + ph, 0.006); k.col = C; }
+    if (L > 9 && H > 9) for (let q = 0; q < Math.min(5, 2 + Math.floor((L * H) / 700)); q++) if (h(300 + q) < 0.7) { const pw = 1.2 + h(310 + q) * 2.6, ph = 1 + h(320 + q) * 3.2, a = 0.6 + h(330 + q) * (L - pw - 1.2), b = Math.max(y0, w.from) + 1 + h(340 + q) * Math.max(0.1, H - ph - 2.5), u = h(350 + q) < 0.5 ? 0.7 : 1.28; k.col = [C[0] * u, C[1] * (u * 1.03), C[2] * (u * 1.05)]; k.wall(M, a, a + pw, b, b + ph, 0.006); k.col = C; }
   }
+  if (LOD < 2 && L > 8 && H > 8 && w.from > 0) {
+    // rain and soot from under the coping, in runs of their own length
+    for (let q = 0, n = Math.min(9, Math.round(L / 3)); q < n; q++) { const rw = 0.7 + 1.9 * h(400 + q), s0 = 0.2 + h(410 + q) * (L - rw - 0.4), rh = Math.min(H - 1, 2 + 11 * h(420 + q)); k.col = null; k.rgb = [0.4 + 0.5 * h(430 + q), rw, h(440 + q)]; k.uvMap = (s2, y) => [(s2 - s0) / rw, (top - y) / rh]; k.wall('streak', s0, s0 + rw, top - rh, top, 0.009 + q * 0.0004); } k.rgb = null; k.uvMap = null;
+    // where an older, taller neighbor stood against it: his plaster and flue, and the line of tar along his roof
+    if (h(450) < 0.45) { const g1 = w.from + 1.6 + 3.2 * h(451), a = h(452) < 0.5 ? 0 : L * 0.45, b = a ? L : L * (0.5 + 0.3 * h(453)), f = a + (b - a) * (0.3 + 0.4 * h(454)); k.col = [C[0] * 1.22, C[1] * 1.24, C[2] * 1.26]; k.wall(M, a + 0.05, b - 0.05, w.from, g1, 0.005, [0.85, 0.85, 1, 1]); k.col = [0.05, 0.047, 0.043]; k.grime = 0.9; k.wall('roofkit', a + 0.05, b - 0.05, g1 - 0.13, g1 + 0.12, 0.008); k.wall('roofkit', f, f + 0.55, w.from, Math.min(top - 1, g1 + 1.3), 0.0085, [0.7, 0.7, 1, 1]); } k.col = C; }
   // it stands 5 cm out: closed at both ends, or a slit of sky shows at the corner where the front begins
   k.col = C; for (const e of [0, L]) { const q = e ? [0, -0.12] : [-0.12, 0]; k.poly(M, [[e, y0, q[0]], [e, y0, q[1]], [e, top, q[1]], [e, top, q[0]]], [e ? 1 : -1, 0, 0], [0.92, 0.92, 0.8, 0.8]); }
   k.col = null;
@@ -935,7 +944,7 @@ export function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec[
       const q = h(70 + c * 31 + f); if (q > 0.88 || (ad && s + ww > a0 - 0.3 && s < a0 + aw + 0.3 && y + 1.6 > ay - 0.2)) continue;
       const wh = 1.45; k.col = null;
       if (q > 0.76) { k.grime = 0.62; k.col = C; k.wall(M, s, s + ww, y, y + wh, 0.015); k.col = null; } // bricked up, the infill darker
-      else { k.rgb = glassRGB(fract(q * 13.7) < 0.16, fract(q * 57.1), ww / 2, fract(q * 7.3) < 0.4 ? wh * 0.55 : 99, wh); k.uvMap = (s2, yy) => [s2 - s - ww / 2, yy - y]; k.wall('glass', s, s + ww, y, y + wh, 0.012); k.rgb = null; k.uvMap = null; }
+      else { k.rgb = glassRGB(fract(q * 13.7) < 0.16, fract(q * 57.1), ww / 2, fract(q * 7.3) < 0.4 ? wh * 0.55 : 99, wh); k.uvMap = (s2, yy) => [s2 - s - ww / 2, yy - y]; k.wall('glass', s, s + ww, y, y + wh, 0.012); k.rgb = null; k.uvMap = null; if (LOD < 2 && y < 40) { k.rgb = [0.45 + 0.4 * fract(q * 91.7), ww + 0.2, fract(q * 31.1)]; k.uvMap = (s2, yy) => [(s2 - s + 0.1) / (ww + 0.2), (y - 0.1 - yy) / 1.7]; k.wall('streak', s - 0.1, s + ww + 0.1, y - 1.8, y - 0.1, 0.0095); k.rgb = null; k.uvMap = null; } }
       if (LOD < 2) { const far = LOD && y > 9; k.grime = 0.6; k.box('stone', s - 0.08, s + ww + 0.08, y - 0.1, y, 0, 0.08, far ? ['back', 'left', 'right', 'top'] : ['back'], 0.9, 0.5); if (far) k.wall('stone', s - 0.1, s + ww + 0.1, y + wh, y + wh + 0.16, 0.03, [0.4, 0.4, 0.7, 0.7]); else k.box('stone', s - 0.1, s + ww + 0.1, y + wh, y + wh + 0.16, 0, 0.03, ['back'], 0.7, 0.4); } // (over 9 m a lintel 3 cm thick is its face, a sill its face and underside: these were the most triangles of a block)
     }
   }
