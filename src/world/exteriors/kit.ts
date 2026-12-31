@@ -42,7 +42,7 @@ export class Kit {
   rgb: [number, number, number] | null = null;
   uvMap: ((s: number, y: number, d: number) => [number, number]) | null = null;
   /** inside a room behind glass: the share of the street's daylight that gets to a depth `d` (no ceiling or side wall shades it otherwise). `lit` hands it to lamp glass
-   *  (nodes.ts 'globe', uv.y 9000: by day only, what glows after dusk stays) and bakes it into plain colors */
+   *  (nodes.ts 'globe', uv.y 11000: by day only, what glows after dusk stays) and bakes it into plain colors */
   day: ((d: number) => number) | null = null;
   /** a paint colour multiplied by the grime factor (the 'paint' material: one draw for every painted prop colour) */
   col: [number, number, number] | null = null;
@@ -64,7 +64,7 @@ export class Kit {
 
   /** A planar polygon with its own normal and finished color at every corner (show windows: the light is baked in). */
   lit(m: MatKey, pts: V3[], nl: V3[], colors: V3[], uv?: [number, number][]) {
-    if (this.day && (m === 'globe' || m === 'roofkit')) { const f = pts.map((p) => this.day!(p[2])); if (m === 'globe') uv ??= f.map((q): [number, number] => [q, 9000]); else colors = colors.map((c, k): V3 => [c[0] * f[k], c[1] * f[k], c[2] * f[k]]); }
+    if (this.day && (m === 'globe' || m === 'roofkit')) { const f = pts.map((p) => this.day!(p[2])); if (m === 'globe') uv ??= f.map((q): [number, number] => [q, 11000.5]); else colors = colors.map((c, k): V3 => [c[0] * f[k], c[1] * f[k], c[2] * f[k]]); }
     const b = this.buf(m), v0 = b.vc;
     pts.forEach(([s, y, d], k) => { b.p.push(...this.w(s, y, d)); b.n.push(...this.wd(...nl[k])); if (uv) b.uv.push(...uv[k]); else b.uv.push(s, y); b.c.push(...colors[k]); });
     for (let k = 1; k + 1 < pts.length; k++) b.idx.push(v0, v0 + k, v0 + k + 1);
