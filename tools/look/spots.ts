@@ -101,14 +101,14 @@ const shoot = async (list: string[], tag = '') => { for (const n of list) try {
   const here = () => page.evaluate(([x, z]) => { const T = (window as any).__T74, c = T.camera.position; return T.mode === 'photo' && Math.hypot(c.x - x, c.z - z) < 0.3; }, [SPOTS[n].at[0], SPOTS[n].at[2]]);
   if (!(await here())) { say(`${n}${tag}: the game had moved the camera; placed again`); await place(n); await frames(6); await settle(60_000); if (!(await here())) throw new Error('the camera does not stay at the spot'); }
   // a spot may ask for no car within so many meters in front of the eye: wait for such a moment (small and quick), nothing is taken away
-  const R = SPOTS[n].clear;
+  const R = SPOTS[n].clear, A = SPOTS[n].alone ?? 0;
   if (R) {
-    const near = () => page.evaluate(([r]) => { const T = (window as any).__T74, c = T.camera, e = c.matrixWorld.elements, p = c.position; if (!T.sim?.vehicles?.length) throw new Error('no list of cars to look at'); return T.sim.vehicles.filter((v: any) => { const q = v.pos ?? v.position ?? v, dx = q.x - p.x, dz = q.z - p.z; return Math.hypot(dx, dz) < (/bus|truck|van|walkin|ice_cream/.test(v.vclass ?? '') ? 1.8 * r : r) /* a truck fills the picture from farther off */ + 2.5 && -dx * e[8] - dz * e[10] > -2; }).length as number; }, [R]);
+    const near = () => page.evaluate(([r, a]) => { const T = (window as any).__T74, c = T.camera, e = c.matrixWorld.elements, p = c.position; if (!T.sim?.vehicles?.length) throw new Error('no list of cars to look at'); return T.sim.vehicles.filter((v: any) => { const q = v.pos ?? v.position ?? v, dx = q.x - p.x, dz = q.z - p.z; return Math.hypot(dx, dz) < (/bus|truck|van|walkin|ice_cream/.test(v.vclass ?? '') ? 1.8 * r : r) /* a truck fills the picture from farther off */ + 2.5 && -dx * e[8] - dz * e[10] > -2; }).length + (a ? T.sim.peds.filter((v: any) => { const dx = v.x - p.x, dz = v.z - p.z, f = -dx * e[8] - dz * e[10], s = Math.abs(dx * e[0] + dz * e[2]); return f > 0 && f < a && s < f * 1.05 + 0.6; }).length : 0) as number; }, [R, A]);
     let free = false; for (let k = 0; k < 6 && !free; k++) {
       await page.setViewportSize(SMALL); for (let i = 0; i < 400 && (await near()); i++) await frames(3);
       await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(3); free = !(await near()) && await here();
     }
-    say(`${n}${tag}: ${free ? `no car within ${R} m` : `STILL a car within ${R} m`}`);
+    say(`${n}${tag}: ${free ? `no car within ${R} m${A ? `, nobody within ${A} m` : ''}` : `STILL a car within ${R} m${A ? ` or somebody within ${A} m` : ''}`}`);
   }
   const f = path.join(OUT, `${n}${tag}.png`);
   if (GPU) fs.writeFileSync(f, Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64')); else await page.screenshot({ path: f, timeout: 240_000 });

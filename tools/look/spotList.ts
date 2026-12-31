@@ -1,7 +1,7 @@
 /** Where the look critic's pictures are taken from (spots.ts takes them, views.ts writes them out for any engine). */
 type V3 = [number, number, number];
 export interface Person { arch: string; seed: number; at: [number, number]; yaw: number; hero?: string }
-export interface Spot { label: string; at: V3; to: V3; time: string; clear?: number; /** story day, e.g. 1974-07-13 */ date?: string; /** 0..1: how wet the street is, whatever the weather (after rain) */ wet?: number; weather: 'clear' | 'overcast' | 'rain'; fov?: number; people?: Person[]; car?: { cls: string; variant: number; at: [number, number]; yaw: number }; room?: string; horse?: { at: [number, number]; yaw: number } }
+export interface Spot { label: string; at: V3; to: V3; time: string; clear?: number; /** wait for nobody within so many meters in front of the lens */ alone?: number; /** story day, e.g. 1974-07-13 */ date?: string; /** 0..1: how wet the street is, whatever the weather (after rain) */ wet?: number; weather: 'clear' | 'overcast' | 'rain'; fov?: number; people?: Person[]; car?: { cls: string; variant: number; at: [number, number]; yaw: number }; room?: string; horse?: { at: [number, number]; yaw: number } }
 /** at, to: world x, height above the drawn ground, z (rooms: above the street door's floor). */
 export const SPOTS: Record<string, Spot> = {
   street_noon: { label: 'W 23rd St, looking west', at: [-29, 1.65, -42], to: [-75, 4, -31], time: '13:00', weather: 'clear' },
@@ -67,10 +67,10 @@ Object.assign(SPOTS, {
   herald_eve: { label: 'Hotel McAlpin from Herald Square, 18:30', at: [-386, 1.7, -908], to: [-300, 37, -880], time: '18:30', weather: 'clear' },
   chelsea_dusk: { label: 'Hotel Chelsea, W 23rd, 20:30', at: [-668, 1.7, -43.5], to: [-706, 20, -16], time: '20:30', weather: 'clear' }, // exteriors 7's camera
   // candidates for a first picture that passes
-  walk_fifth: { label: 'Fifth at W 23rd from the sidewalk at dusk', at: [-28.4, 1.65, -4.5], to: [-27.2, 3.0, -40], time: '20:45', weather: 'clear' }, // up Fifth, the counter's window near at left (oversight)
-  walk_23rd: { label: 'W 23rd from the corner of Fifth at dusk', at: [-28.2, 1.65, -20.4], to: [-70, 3.4, -23.4], time: '20:45', weather: 'clear' }, // along the lit sign into the evening sky
+  walk_fifth: { label: 'Fifth at W 23rd from the sidewalk at dusk', at: [-28.4, 1.65, -4.5], to: [-27.2, 3.0, -40], time: '20:45', weather: 'clear', clear: 5, alone: 8 }, // up Fifth, the counter's window near at left (oversight)
+  walk_23rd: { label: 'W 23rd from the corner of Fifth at dusk', at: [-28.2, 1.65, -20.4], to: [-70, 3.4, -23.4], time: '20:45', weather: 'clear', clear: 5, alone: 8 }, // along the lit sign into the evening sky
   near_dusk: { label: 'Fifth and W 23rd at dusk, two steps nearer', at: [-16.2, 1.5, -24.8], to: [-60, 6.6, -30.2], time: '20:45', weather: 'clear', clear: 11.5 }, // less empty road: sign and people fill more (oversight)
-  jam_noon: { label: 'Fifth and W 23rd, 13:00', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '13:00', weather: 'clear' },
+  jam_noon: { label: 'Fifth and W 23rd, 13:00', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '13:00', weather: 'clear', clear: 11.5 },
   jam_eve: { label: 'Fifth and W 23rd into the low sun, 19:40', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '19:40', weather: 'clear', clear: 11.5 },
   after_rain: { label: 'Fifth and W 23rd after rain, 18:10', at: [-14.6, 1.5, -24.6], to: [-60, 4.2, -31], time: '18:10', weather: 'clear', wet: 0.8, clear: 11.5 },
   sunset_34: { label: 'W 34th St west, July 13, 20:17', at: [-560, 1.65, -909.4], to: [-640, 7, -909.4], time: '20:17', date: '1974-07-13', weather: 'clear', clear: 11.5 },
