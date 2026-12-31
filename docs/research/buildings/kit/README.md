@@ -28,3 +28,8 @@ The readings in `hand/` of December 31, 2026 were made by helpers from the tax p
 | assumed | names of the fields filled without evidence; empty here, for whoever fills them |
 
 Not read by the script, for hand files: `truckDoors` (number), `platform`, `hoist`, `coveredFront` ({kind, from, to}: years between which a screen came), `areaRailing`, `garden`, `stoopSteps`, `fence`, `note` (free words).
+
+## rows.json
+
+The houses nobody draws yet, in the row form of exteriors 7's `side.py` (claude/exteriors-chelsea-74), made by `tools/research/kit_rows.py` from the fields above and not from free words. `guess` names every field filled by a rule. `left` lists the houses that are not in it, with the reason:
+garages, own shapes, houses without a described front, one number for several houses, houses that need the outline from `masses/` first.

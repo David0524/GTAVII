@@ -68,3 +68,4 @@ Never edit `<block>.json` or `<block>.md` by hand: change the `seen` file and ru
   numbers answer with one page "not yet digitized". One request at a time.
 - The city's landmark reports of 1974 to 1980, `https://s-media.nyc.gov/agencies/lpc/lp/<number>.pdf`: Gilsey House 1039, Grand Hotel 1041, Knox Building 1091, Church of the Incarnation 1046.
 - Look at the edges: these pictures also show the neighbors and their shop signs.
+| `python3 tools/research/kit_table.py`, `kit_rows.py` | One row a house for the exteriors kit, and the same in the form exteriors 7's tool reads. |
