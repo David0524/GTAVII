@@ -170,6 +170,7 @@ test("somebody with a side job at the kitchen table: E is theirs, the chair does
   const st = { act: 2, flags: {}, missions: {}, relationships: {} }, me = { x: 0, z: 0 }, d = { id: 'mission.side_x', kind: 'side', title: 'X', start: { type: 'talk', who: 'char.carmen_arce', at: 'here' }, checkpoints: [], objectives: [{ id: 'a', type: 'goto', to: 'here', text: 'x' }] };
   const host = { player: () => ({ ...me, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 800, date: '1974-07-30' }), state: () => st, objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: () => new Promise(() => {}), placeGiver: () => () => {} };
   const rt = new MissionRuntime(host as never, Object.assign(Object.create(new Places([] as never, new Map(), new Map())), { resolve: () => ({ id: 'here', name: 'here', x: 3, z: 0 }) }), new Map([[d.id, d]]) as never, [], new Map()); for (let i = 0; i < 4; i++) rt.update(0.6);
+  assert.equal(rt.mayShop(), true, 'three metres off: the counter'); me.x = 1.5; assert.equal(rt.mayShop(), false, 'before her: not the menu'); me.x = 0;
   assert.equal(rt.waitsHere(), true); me.x = 40; assert.equal(rt.waitsHere(), false);
 });
 
