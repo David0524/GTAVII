@@ -85,4 +85,5 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   w20: { at: [-120, 1.6, 207], to: [-200, 0.6, 207] },               // W 20th, a side street without lane lines
   walk_fifth: { at: [-31, 1.65, -50], to: [-31.6, 0, -55] },          // the sidewalk at one's feet, Fifth above W 23rd
   mcalpin_door: { at: [-268, 1.65, -897.5], to: [-276, 0.2, -895] },  // the sidewalk before the Hotel McAlpin's door
+  bway_w46: { at: [-634, 1.65, -1858], to: [-645, 0.5, -1890] },       // Broadway at W 46th, where the made-up floor used to lie over road and curb
 };

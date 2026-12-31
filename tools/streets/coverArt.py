@@ -158,7 +158,13 @@ def spill(px, py, R0, k): # signed distance-like height of one spill, ragged by 
 al = np.zeros_like(r)
 for px, py, R0, k, w in ((-0.05, 0.03, 0.17, 1.1, 0.62), (0.13, -0.09, 0.10, 2.7, 0.5), (-0.20, -0.14, 0.075, 4.2, 0.55), (0.20, 0.17, 0.06, 0.4, 0.5)):
     e = spill(px, py, R0, k); al = np.maximum(al, w * (0.55 * st(0, 0.006, e) + 0.45 * st(0, 0.004, e) * (1 - st(0.008, 0.02, e))) * (0.8 + 0.14 * field(30, 0.5)))
-drop_ = blobs(120, 0.008, 0.47, 0.35, 0.7); save('10_stain', np.zeros_like(r), 0.12 + 0.02 * run, np.clip(np.maximum(al, drop_ * 0.7), 0, 0.9) * st(0.5, 0.46, np.maximum(np.abs(cx), np.abs(cy))), 1.2, 0)
+drop_ = blobs(120, 0.008, 0.47, 0.35, 0.7); # (the drawn spills above had one flat tone and an outline like a map: the critic's helpers named it 3 of 3.) Old spills instead: soaked in, soft at the edge, darkest where it stood last, a rim only here and there
+al = np.zeros_like(r)
+for px, py, R0, k, w in ((-0.05, 0.03, 0.17, 1.1, 0.5), (0.13, -0.09, 0.10, 2.7, 0.42), (-0.20, -0.14, 0.075, 4.2, 0.46), (0.20, 0.17, 0.06, 0.4, 0.4)):
+    th_ = np.arctan2(cy - py, cx - px); e = R0 * (1 + 0.14 * np.sin(2 * th_ + k) + 0.07 * np.sin(5 * th_ + 2 * k)) + 0.026 * field2(3, 1.5, 40) - np.hypot(cx - px, cy - py); pool = st(-0.5, 1.4, field2(2, 1.6, 16))
+    al = 1 - (1 - al) * (1 - w * (st(-0.02, 0.09, e) * (0.35 + 0.65 * pool) + 0.3 * st(-0.004, 0.006, e) * (1 - st(0.01, 0.03, e)) * st(0.2, 1.0, field2(2, 1.0, 9))))
+al = al * np.clip(0.9 + 0.16 * field2(30, 0.4), 0.4, 1.3)
+save('10_stain', np.zeros_like(r), 0.12 + 0.02 * run, np.clip(np.maximum(al, drop_ * 0.7), 0, 0.9) * st(0.5, 0.46, np.maximum(np.abs(cx), np.abs(cy))), 1.2, 0)
 # 19 rubber left by a turning tire: the whole mark along x, ribbed, scuffed, fading at both ends
 rib = 0.6 + 0.4 * st(0.12, 0.3, np.abs((Y * 6) % 1 - 0.5)); al = st(0.02, 0.10, Y) * st(0.98, 0.9, Y) * rib * st(0, 0.3, X) * st(1.0, 0.6, X) * np.clip(0.42 + 0.30 * field(3, 0.8) + 0.2 * field(40, 0.3), 0, 0.85); save('19_tire', np.zeros_like(r), 0.06 + 0.01 * run, al, 1, 0)
 # 23, 24 one lane's traffic, laid once over a whole crossing (u along the lane, 15 to 35 m; v across): stretched on purpose, wheels draw everything out. Both fade raggedly at their ends

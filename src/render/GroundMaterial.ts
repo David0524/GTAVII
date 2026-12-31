@@ -85,7 +85,9 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const line = (d: any, w: number): any => clamp(float(w / 2).sub(d).div(max(px, 0.002)).add(0.5), 0, 1).mul(min(float(w).div(max(px, 0.002)), 1)); // a line of width w that thins out instead of flickering
   const every4 = (c: any, f: any): any => select(abs(fract(c.div(4)).mul(4).sub(2)).greaterThan(1.5), f, float(1)); // meters to a joint that is a multiple of 20 ft
   const expand: any = line(min(every4(fq.x, fd.x), every4(fq.y, fd.y)), 0.02); // expansion joint, filled with tarred felt
-  const joint: any = V(max(line(jd, 0.013), expand.mul(1.25))), trowel: any = smoothstep(0.075, 0.055, jd).mul(fine); // a tooled joint and the smooth band the edger left beside it
+  // no joint is a ruled line: its lips are chipped, it is packed with dirt in one place and open in the next
+  const ragged: any = V(jd.add(bit.r.sub(0.5).mul(0.02)).add(low.g.sub(0.5).mul(0.012)).max(0)), chipped: any = V(smoothstep(0.52, 0.72, bit.a).mul(smoothstep(0.034, 0.006, jd)).mul(fine));
+  const joint: any = V(max(line(ragged, 0.012).mul(mix(float(0.4), float(1), smoothstep(0.36, 0.6, low.b.mul(0.6).add(bit.b.mul(0.4))))), max(expand.mul(1.1), chipped.mul(0.5)))), trowel: any = smoothstep(0.075, 0.055, jd).mul(fine); // a tooled joint and the smooth band the edger left beside it
   /** 1 underfoot, 0 from a roof: a flag's own shade is for whoever stands on it; from above they run together, or the city wears a checkerboard */
   const close: any = smoothstep(0.34, 0.05, px);
   const ownShade: any = select(h1.lessThan(0.07), float(1.13), select(h1.lessThan(0.17), float(1.06), select(h1.greaterThan(0.91), float(0.83), select(h1.greaterThan(0.79), float(0.92), float(1))))).mul(float(1).add(h2.sub(0.5).mul(0.2))).mul(float(1).add(run.sub(0.5).mul(0.12))), age: any = mix(float(1).add(ownShade.sub(1).mul(0.16)), ownShade, close);
@@ -107,10 +109,12 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const nraw: any = V(lite ? nA : mix(nA, nB, wB)), steep: any = V(nraw.length()), old: any = B(cobbled);
   // the old stones have had eighty years of wheels: level with the road, their edges gone round. A low lamp or a headlight still finds them, but no longer a white rim
   const nd: any = V(nraw.mul(mix(float(1), float(0.46).div(steep.mul(1.5).add(1)), old))); // x east, y north (-z)
+  // where everybody walks: a darker, smoother lane down the middle of the sidewalk, wandering a little
+  const trod: any = V(smoothstep(-1.0, -1.8, kerb.add(mid.a.sub(0.5).mul(1.6))).mul(smoothstep(-4.4, -2.9, kerb.add(mid.a.sub(0.5).mul(1.6)))).mul(inside).mul(isWalk).mul(float(0.5).add(mid.g.mul(0.5)).add(bit.b.mul(0.5))));
   // where the wheels run the stones are ground flat and quiet; between them they stand rough, more in some stretches than in others, and a few big ones look out
   const drops: any = V(lite ? float(0) : det.sample(vec2(z, x).div(1.35), FEATURES).b), rough_: any = mix(float(1.08), float(0.62), track).mul(mix(float(0.66), float(1.15), smoothstep(0.34, 0.66, mid.b))), pebble: any = smoothstep(0.5, 0.85, drops).mul(float(1).sub(track)).mul(select(bit.r.greaterThan(0.47), float(0.75), float(-0.4))).mul(smoothstep(0.03, 0.012, px));
   const far: any = smoothstep(0.34, 0.06, px).mul(det.ready); // the road's stones are lost later than the rest: 40 % of a street picture lies between 5 and 20 m
-  const grain: any = V(mix(float(1), select(onRoad, stones(d.r, px, rough_).add(pebble), stones(d.r, px, float(0.62))), far.mul(select(onRoad, mix(float(1), float(0.3), bare), float(1))))), height: any = V(mix(float(0.5), d.a, near)), n3 = height;
+  const grain: any = V(mix(float(1), select(onRoad, stones(d.r, px, rough_).add(pebble), stones(d.r, px, mix(float(0.54), float(0.34), trod))), far.mul(select(onRoad, mix(float(1), float(0.3), bare), float(1))))), height: any = V(mix(float(0.5), d.a, near)), n3 = height;
 
   // oil soaks in between the stones and falls in drops: thick and unbroken only where a lane is always full
   const soaked: any = smoothstep(0.3, 0.78, oilHere.mul(0.78).add(bit.r.sub(0.5).mul(0.55)).add(bit.a.sub(0.5).mul(0.4)).add(low.a.sub(0.5).mul(0.4)).add(float(0.5).sub(height).mul(0.7)));
@@ -136,8 +140,6 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   // dirt lies in the pores and along the joints and thins out over a hand's width: a hard edge on soft noise reads as camouflage
   const pores: any = clamp(float(1.15).sub(height.mul(1.1)), 0.25, 1);
   const dirt: any = smoothstep(0.4, 0.74, n2.mul(0.34).add(low.g.mul(0.36)).add(bit.r.mul(0.3))).mul(pores).mul(0.34).add(smoothstep(0.2, 0.0, jd).mul(low.a).mul(fine).mul(0.16)).add(smoothstep(0.4, 0.75, bit.a).mul(pores).mul(0.07));
-  // where everybody walks: a darker, smoother lane down the middle of the sidewalk, wandering a little
-  const trod: any = V(smoothstep(-1.0, -1.8, kerb.add(mid.a.sub(0.5).mul(1.6))).mul(smoothstep(-4.4, -2.9, kerb.add(mid.a.sub(0.5).mul(1.6)))).mul(inside).mul(isWalk).mul(float(0.5).add(mid.g.mul(0.5)).add(bit.b.mul(0.5))));
   // open pavement far from any curb (a plaza, the ground round the Garden): wide grubby lanes where people cross it, wandering, over many meters
   const plaza: any = smoothstep(-5.2, -5.9, kerb).mul(inside).mul(isWalk), crossed: any = smoothstep(0.36, 0.7, big.g.mul(0.56).add(mid.b.mul(0.36)).add(bit.g.mul(0.08))).mul(plaza);
   // blocks nobody sweeps (42nd from Broadway to Eighth, Eighth Avenue from 39th to 45th; the papers and spills on them: world/streets/places.ts): trodden gray-black, in broad uneven patches
@@ -178,7 +180,9 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
     const ns: any = near.mul(select(onRoad, select(cobbled, float(1), float(0.75)), float(0.8))).mul(rough).toVar();
     // a crack has two walls: the one that looks to the sun is lit, the other dark
     const wall: any = vec2(-0.5, 0.87).mul(feat.a.sub(0.5).mul(6)).mul(fine).mul(B(onRoad)).mul(smoothstep(0.02, 0.25, crack));
-    const lean: any = vec2(h1, h2).sub(0.5).mul(0.02).mul(isWalk).mul(tilt);
+    // the edger rounded every flag's rim: it falls toward the joint, so a low sun lights one lip and leaves the other dark
+    const inX: any = step(fd.x, fd.y), rim: any = smoothstep(0.02, 0.004, ragged).mul(fine).mul(isWalk).mul(0.55).mul(tilt), gx: any = fract(fq.x).sub(0.5).sign().mul(inX).mul(rim), gz: any = fract(fq.y).sub(0.5).sign().mul(float(1).sub(inX)).mul(rim), lip2: any = vec2(gx.mul(ct).sub(gz.mul(sn)), gx.mul(sn).add(gz.mul(ct)));
+    const lean: any = vec2(h1, h2).sub(0.5).mul(0.02).mul(isWalk).mul(tilt).add(lip2);
     const nx: any = nd.x.mul(ns), ny: any = nd.y.mul(ns);
     const nWorld: any = normalize(vec3(nx.add(lean.x).add(wall.x), 1, ny.negate().add(lean.y).add(wall.y)));
     m.normalNode = select(isCurb.or(isPark), normalize((normalView as any).add(vec3(nd.x, nd.y, 0).mul(near).mul(B(isCurb)).mul(0.6)).add((cameraViewMatrix as any).transformDirection(vec3(0, 1, 0)).mul(B(isCurb)).mul(smoothstep(CURB_TOP + 0.05, CURB_TOP, fac.z)).mul(0.9))), transformNormalToView(nWorld));
