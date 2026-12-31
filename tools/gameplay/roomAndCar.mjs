@@ -19,6 +19,8 @@ try { for (const which of ['room', 'car'].filter((w) => !only || w === only)) {
   else { // a parked car on W 31st between Seventh and Eighth: in, and not away
     const c = await p.evaluate(() => { const T = window.__T74, q = T.player.pos, D = T.driving; const L = D.d.parked().map((v) => ({ id: v.id, vclass: v.vclass, x: v.x, z: v.z, yaw: v.yaw, d: Math.hypot(v.x - q.x, v.z - q.z) })).filter((v) => /sedan|coupe|wagon|compact/.test(v.vclass)).sort((a, b) => a.d - b.d)[0]; if (!L) return null; T.player.teleport(L.x + Math.cos(L.yaw) * 1.7, q.y + 0.2, L.z - Math.sin(L.yaw) * 1.7, 0); return L; }); say('car', JSON.stringify(c));
     await p.waitForTimeout(3000); say('in', await p.evaluate(() => { const D = window.__T74.driving; return [D.tryEnter(), D.lastEnter, D.driving]; }));
+    // out by F and in again, before anybody is after him
+    await p.keyboard.press('f'); await p.waitForTimeout(6000); say('F gets him out', await p.evaluate(() => !window.__T74.driving.driving)); await p.evaluate(() => { if (!window.__T74.driving.driving) window.__T74.driving.tryEnter(); });
     await p.waitForTimeout(3000); await wanted(); await p.waitForTimeout(2500); await shot('spotted'); }
   await p.waitForTimeout(1500); await shot('there'); for (let i = 0; i < 70; i++) { await p.waitForTimeout(3000); const s = await st(); if (i % 3 === 0) say(which, JSON.stringify(s)); if (s.units.some((u) => /encounter|leg [123]/.test(u)) && n < 8) await shot('close'); if (await p.evaluate(() => window.__log.some((e) => e[0] === 'arrested' || e[0] === 'cleared'))) break; }
   await shot('end'); say(which, JSON.stringify(await p.evaluate(() => window.__log.slice(0, 50)))); await p.close(); }
