@@ -58,7 +58,7 @@ test('the fight is lost: they close round her till the card is up, then they are
   const t = rig(); t.move(-30); t.g.update(0.1, 'o2b', lead); t.g.update(0.1, '', null); t.g.update(0.1, 'o2b', lead); assert.deepEqual(t.log.slice(-3), ['end', 'begin 0 -80 -160', 'lead -30'], 'Retry: a column again');
 });
 
-test('on the way to her: they walk until she stands there, come together round her before he is there, and stay so when the talk begins (M28 o6, o7)', () => {
-  const r = rig(), on = { route, walk: 1.2, ahead: 26, meet: true, gather: 'char.odessa_pruitt' }; r.pl.z = -80; r.move(null); r.g.update(0.1, 'o6', on); assert.match(r.log.at(-1)!, /^walk/); r.move(-160); r.g.update(0.1, 'o6', on); assert.match(r.log.at(-1)!, /^gather -160/);
-  const n = r.log.length; r.g.update(0.1, 'o7', { route, gather: 'char.odessa_pruitt' }); assert.equal(r.log.length, n);
+test('on the way to her: they walk until they are with her, come together round her before he is there, and stay so when the talk begins (M28 o6, o7)', () => {
+  const r = rig(), on = { route, walk: 1.2, ahead: 26, gather: 'char.odessa_pruitt' }; r.pl.z = -80; r.move(-160); r.g.update(0.1, 'o6', on); assert.match(r.log.at(-1)!, /^walk/, 'she is a street away: not yet'); r.at(-150); r.g.update(0.1, 'o6', on); assert.match(r.log.at(-1)!, /^gather -160/);
+  const n = r.log.length; r.g.update(0.1, 'o7', { route, gather: 'char.odessa_pruitt' }); assert.equal(r.log.length, n); r.at(-60); r.g.update(0.1, 'o7', { route, gather: 'char.odessa_pruitt' }); assert.match(r.log.slice(n).join(' '), /end begin/, 'left behind on the way: brought there');
 });
