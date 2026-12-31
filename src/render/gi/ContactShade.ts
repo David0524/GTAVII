@@ -18,6 +18,7 @@ const CAR = { k: 0.8, edge: 0.35 }, PERSON = { core: 0.6, coreR2: 0.1, wide: 0.1
 /** a thing on the sidewalk: dark up to its foot, gone this far outside it (a share of its size, m at most); drawn within `far`, `most` at a time; asks for the sun every `every` ms */
 const THING = { k: 0.75, soft: 0.9, most: 0.4, least: 0.12, far: 30, count: 90, every: 8000 };
 
+const CELL = 34, cellOf = (x: number, z: number) => Math.floor(x / CELL) * 65536 + Math.floor(z / CELL);
 const THING_ID = -1e6; // (people have ids above it)
 export class ContactShade {
   readonly mesh: THREE.InstancedMesh;
@@ -42,13 +43,14 @@ export class ContactShade {
     this.mesh = new THREE.InstancedMesh(g, mat, CAP); this.mesh.name = 'contact-shade'; this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.renderOrder = 1;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   }
+  private cells = new Map<number, number[]>(); // (thousands of things: only the nine cells round the camera are looked through)
   private things: { x: number; y: number; z: number; r: number }[] = []; private close: number[] = []; private askedAt = new THREE.Vector2(1e9, 1e9);
   /** what stands on the sidewalk: middle, foot radius, ground height. Call again when things are put out or taken in */
-  setThings(list: readonly { x: number; z: number; r: number }[], ground: (x: number, z: number) => number) { this.things = list.map((t) => ({ x: t.x, y: ground(t.x, t.z), z: t.z, r: t.r })); this.askedAt.set(1e9, 1e9); for (const k of this.suns.keys()) if (k <= THING_ID) this.suns.delete(k); }
+  setThings(list: readonly { x: number; z: number; r: number }[], ground: (x: number, z: number) => number) { this.things = list.map((t) => ({ x: t.x, y: ground(t.x, t.z), z: t.z, r: t.r })); this.askedAt.set(1e9, 1e9); this.cells.clear(); this.things.forEach((t, i) => { const k = cellOf(t.x, t.z); const l = this.cells.get(k); if (l) l.push(i); else this.cells.set(k, [i]); }); for (const k of this.suns.keys()) if (k <= THING_ID) this.suns.delete(k); }
   /** after all movers: they come first when the draw is full */
   still() {
     if (Math.hypot(this.cam.x - this.askedAt.x, this.cam.z - this.askedAt.y) > 3) { // (nearest first, asked again every three metres)
-      this.askedAt.set(this.cam.x, this.cam.z); const d = (i: number) => Math.hypot(this.things[i].x - this.cam.x, this.things[i].z - this.cam.z), l: number[] = []; for (let i = 0; i < this.things.length; i++) if (d(i) < THING.far + 3) l.push(i);
+      this.askedAt.set(this.cam.x, this.cam.z); const d = (i: number) => Math.hypot(this.things[i].x - this.cam.x, this.things[i].z - this.cam.z), l: number[] = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const i of this.cells.get(cellOf(this.cam.x + a * CELL, this.cam.z + b * CELL)) ?? []) if (d(i) < THING.far + 3) l.push(i);
       this.close = l.sort((a, b) => d(a) - d(b)).slice(0, THING.count);
     }
     for (const i of this.close) { const t = this.things[i], e = Math.min(THING.most, Math.max(THING.least, t.r * THING.soft)), h = t.r + e; this.add(t, h, h, -1, Math.max(0.01, (t.r * 0.8) / h), THING.k * (1 - (1 - PERSON.inSun) * this.sun(t, THING_ID - i, THING.every)), THING.far); }
