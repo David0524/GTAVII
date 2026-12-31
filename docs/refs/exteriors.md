@@ -276,6 +276,15 @@ Guessed: the shops of 1974, blinds, rooms, sides. Names by narrative.
 
 **Confidence C**; B for the lower part of 292-298 Madison, 521 Fifth, 50 Vanderbilt, 284 Madison and 18 E 41st. **Assumed:** window counts to one or two, every shop, lobby doors in the middle of a front, 90 Park and the tower at 10 E 40th. Still missing: the blue panels and pinnacles of 295 Madison, the rounded corner of 545 Fifth.
 
+### 234, 240, 242, 254, 256, 306, 308 and 307 Fifth Avenue (blocks 829, 830, 833, 861)
+
+| Source | Date | License | What it shows |
+|---|---|---|---|
+| The city's tax photographs, https://80snyc.bdon.org/photos/1/00829/0035.jpg, 00829/0038, 00829/0039, 00830/0040, 00830/0041, 00833/0042, 00861/0003 | 1980s | city record, study only, not copied | Each front in color; 306 only at the edge of 308's picture; a bus hides 234's street floors |
+| Building research, blocks 829, 830, 833, 861 | 2026 | project record | Dates, heights, which fronts are refacings |
+
+**Confidence B** for 242, 254 and 256, **C** for the rest. **Assumed:** the refacings of 234, 254, 306 and 308 stood in 1974 (their years are unknown), all shops and their trades (placeholders: RADIOS, NOTIONS, RUGS, SUN HATS, BUTTONS, LAMPS, LINENS), W 27th St's side of 234.
+
 ### Chanin Building, 122 East 42nd Street (block 1296, lot 14; map pieces 4484-4512)
 
 | Source | Date | License | What it shows |

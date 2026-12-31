@@ -20,6 +20,9 @@ const HOUSES: House[] = [
     boxes: [[144.4, 173.6, -1481.8, -1474.2, 56.7]], wall: [0.15, 0.11, 0.08], stone: PALE, base: [['shop', 4.9], ['row', 7.2, 2], ['plain', 0.9], ['ledge', 0.4, 0.3]], baseOn: { w: [['shop', 4.9], ['ledge', 0.3, 0.2], ['slim', 48.9, 13]] }, body: { kind: 'single', bay: 2.7 }, head: [['rounds', 4.6], ['ledge', 0.6, 0.6]], bay: 4.2 },
   { id: 'yaleclub', name: '50 Vanderbilt Avenue', address: '50 Vanderbilt Avenue', gameId: 3421, seat: [[209.55, -1723.05], [209.55, -1756.9]], street: { e: 209.55, s: -1723.05 }, ring: [181.2, -1722.95, 209.65, -1722.9, 209.75, -1757.05, 203.9, -1757.1, 203.9, -1755.1, 181.3, -1755.1],
     boxes: [[181.35, 209.55, -1755, -1723.05, 95.2], [204, 209.55, -1756.95, -1755, 95.2]], wall: [0.34, 0.265, 0.18], stone: PALE, base: [['arch', 7.2], ['ledge', 0.45, 0.4], ['slim', 11, 2], ['ledge', 0.7, 0.7]], body: { kind: 'single', bay: 3.7 }, head: [['ledge', 0.5, 0.45], ['row', 14, 4], ['ledge', 1.1, 1.9]], bay: 5.6 },
+  /* 307 Fifth Avenue (block 861, lot 3; 1980s photograph from the north: gray-tan, wide groups of windows, a base with a pale band, ornate top floors under a far cornice) */
+  { id: 'fifth307', name: '307 Fifth Avenue', address: '307 Fifth Avenue', gameId: 618, seat: [[-4.6, -701.5], [-4.6, -692.3]], street: { w: -4.6 }, ring: [-4.75, -692.15, 40.8, -692.15, 40.8, -696.4, 43.6, -696.4, 43.6, -701.6, -4.75, -701.6],
+    boxes: [[-4.6, 40.7, -701.5, -692.3, 61.6], [40.7, 43.5, -701.5, -696.5, 61.6]], wall: [0.31, 0.27, 0.2], stone: PALE, base: [['shop', 5], ['wide', 7.6, 2], ['ledge', 0.5, 0.45], ['row', 3.6], ['ledge', 0.35, 0.3]], body: { kind: 'pair', bay: 3.1 }, head: [['ledge', 0.4, 0.35], ['rounds', 5], ['ledge', 0.9, 1.3]], bay: 4.6 },
 ];
 export const MADISON = Object.fromEntries(HOUSES.map((h) => [h.id, described(h)]));
 /** the map pieces these take from the grammars' lists (avenues.ts) */
