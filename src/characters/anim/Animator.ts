@@ -534,7 +534,7 @@ export class Animator {
         const w = this.tmp2; clearAcc(w);
         if (this.first) this.playFirst(w); else {
           lib.accumulate(this.walk, ((this.lap % wc) + this.phase) / wc * wi.duration, 1, w); normalizePose(w);
-          this.absPelvis(w, this.walk); this.stepOut(w, kWalk, this.walk);
+          this.absPelvis(w, this.walk); if (!OLD_HIPS) this.weigh(w, this.walk, v); this.stepOut(w, kWalk, this.walk);
           this.handOn(w, dt);
         }
         this.lastWalk.copy(w);
@@ -935,6 +935,36 @@ export class Animator {
     this.absPelvis(p, ci);
     return p;
   }
+  /**
+   * The weight in the walk. In people the hips tip 7.7 degrees over a stride (the side whose foot swings hangs lower) and turn about 10, and the trunk turns 14 against
+   * them, 7 over the ground (20 adults, PMC2843703; docs/refs/movement-keyed.md, section 11). Most of the captured walks tip 2 to 4 and turn the shoulders along with
+   * the hips: a person on rails. What a walk lacks of the first swing of each is added in its own time; the legs, the feet and the head stay as filmed.
+   */
+  private lacks = new Map<number, { roll: number[]; yaw: number[]; chest: number[] }>();
+  private lackOf(ci: number) {
+    const had = this.lacks.get(ci); if (had) return had; const J = this.restJoints!, c = this.lib.clips[ci].info, wc = Math.max(1, Math.round(c.cycles ?? 1)), N = 24 * wc, p = new Pose(), sum = { roll: [0, 0], yaw: [0, 0], chest: [0, 0] }, D = Math.PI / 180, left = (((c.contacts.l[0]?.[0] ?? 0) * wc) % 1 + 1) % 1;
+    const add = (o: number[], x: number, a: number) => { o[0] += (2 / N) * x * Math.cos(a); o[1] -= (2 / N) * x * Math.sin(a); };
+    for (let i = 0; i < N; i++) {
+      clearAcc(p); this.lib.accumulate(ci, (i / N) * c.duration, 1, p); normalizePose(p); const a = 2 * Math.PI * (((i / 24) % 1) - left), q = [0, 0, 0, 1], v = [0, 0, 0], at = (x: number, y: number) => rotV(v, q, J[x * 3] - J[y * 3], J[x * 3 + 1] - J[y * 3 + 1], J[x * 3 + 2] - J[y * 3 + 2]);
+      for (let k = 0; k < 4; k++) q[k] = p.q[JI.pelvis * 4 + k]; at(JI.thigh_l, JI.thigh_r); add(sum.roll, Math.asin(Math.max(-1, Math.min(1, v[1] / (Math.hypot(v[0], v[1], v[2]) || 1)))), a); add(sum.yaw, Math.atan2(-v[2], v[0]), a);
+      for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) mulQ(q, q, 0, p.q, j * 4); at(JI.upperarm_l, JI.upperarm_r); add(sum.chest, Math.atan2(-v[2], v[0]), a);
+    }
+    // wanted: [degrees either way, when (of a stride, after the left foot comes down)]
+    const old = sm(58, 74, this.p.age), own = 0.86 + 0.28 * trait(this.p, 11), goal = (deg: number, when: number) => [deg * D * Math.cos(2 * Math.PI * when), -deg * D * Math.sin(2 * Math.PI * when)], len = (x: number[]) => Math.hypot(x[0], x[1]);
+    const tip = goal((this.p.sex === 'f' ? 3.5 : 2.9) * own * (1 - old), 0.14), turn = goal(3.6 * own * (1 - 0.5 * old), 0.06), y = len(sum.yaw), most = 5.8 * D;
+    const L = { roll: len(sum.roll) >= len(tip) ? [0, 0] : [tip[0] - sum.roll[0], tip[1] - sum.roll[1]], yaw: y > most ? [sum.yaw[0] * (most / y - 1), sum.yaw[1] * (most / y - 1)] : [0, 0], chest: [(turn[0] - sum.chest[0]) * (1 - old), (turn[1] - sum.chest[1]) * (1 - old)], left };
+    this.lacks.set(ci, L); return L;
+  }
+  private weigh(p: Pose, ci: number, v: number) {
+    if (!this.restJoints) return; const L = this.lackOf(ci) as ReturnType<Animator['lackOf']> & { left: number }, k = sm(0.35, 1.1, v), a = 2 * Math.PI * (this.phase - L.left), at = (c: number[]) => k * (c[0] * Math.cos(a) - c[1] * Math.sin(a)), roll = at(L.roll), yaw = at(L.yaw), chest = at(L.chest);
+    const about = (y: number, r: number) => { const cy = Math.cos(y / 2), sy = Math.sin(y / 2), cr = Math.cos(r / 2), sr = Math.sin(r / 2); return [sy * sr, sy * cr, cy * sr, cy * cr]; }, inv = (q: ArrayLike<number>) => [-q[0], -q[1], -q[2], q[3]], P = p.q;
+    // every bone's turn in the world is what it was, times what its part of the body adds
+    const step = (j: number, w0: number[], e0: number[], e1: number[]) => { const o = j * 4, l = [P[o], P[o + 1], P[o + 2], P[o + 3]], t = [0, 0, 0, 1], w = [0, 0, 0, 1]; mulQ(w, w0, 0, l, 0); mulQ(t, e0, 0, w0, 0); const back = inv(t); mulQ(t, back, 0, e1, 0); mulQ(t, t, 0, w, 0); for (let i = 0; i < 4; i++) P[o + i] = t[i]; return w; };
+    const o = JI.pelvis * 4, w0 = [P[o], P[o + 1], P[o + 2], P[o + 3]], hip = about(yaw, roll), none = [0, 0, 0, 1], q = [0, 0, 0, 1]; mulQ(q, hip, 0, w0, 0); for (let i = 0; i < 4; i++) P[o + i] = q[i];
+    step(JI.thigh_l, w0, hip, none); step(JI.thigh_r, w0, hip, none);
+    const e1 = about(yaw + (chest - yaw) * 0.34, roll * 0.5), e2 = about(yaw + (chest - yaw) * 0.7, roll * 0.15), e3 = about(chest, 0), e4 = about(chest * 0.45, 0);
+    let w = step(JI.spine_01, w0, hip, e1); w = step(JI.spine_02, w, e1, e2); w = step(JI.spine_03, w, e2, e3); w = step(JI.neck_01, w, e3, e4); step(JI.Head, w, e4, about(chest * 0.2, 0));
+  }
   private absPelvis(p: Pose, ci: number) {
     const c: Clip = this.lib.clips[ci];
     if (c.info.natural) for (let k = 0; k < 3; k++) p.pelvis[k] = p.pelvis[k] * this.legScale + this.restPelvis[k];
@@ -1127,6 +1157,8 @@ const SAID_ARMS = [JI.upperarm_l, JI.lowerarm_l, JI.upperarm_r, JI.lowerarm_r];
 const ARMS = (s: 'l' | 'r') => { const m = new Uint8Array(NUM_JOINTS); JOINTS.forEach((_, i) => { let k: number = i; while (k > 0 && k !== JI[`clavicle_${s}`]) k = JOINTS[k].parent; if (k === JI[`clavicle_${s}`]) m[i] = 255; }); return m; };
 const HEAD1 = new Uint8Array(NUM_JOINTS);
 const ARM_MASK = { l: ARMS('l'), r: ARMS('r') }, TRUNK_MASK = (() => { const m = new Uint8Array(NUM_JOINTS); for (const n of MASKS.upper) if (!ARM_MASK.l[JI[n]] && !ARM_MASK.r[JI[n]]) m[JI[n]] = 255; return m; })();
+/** ?oldhips: the captured walks' hips and shoulders as they come */
+const OLD_HIPS = typeof location !== 'undefined' && location.search.includes('oldhips');
 const /** how fast the beat of the steps slows, at most (strides a second, each second) */ BEAT_FALL = 0.3, TOGETHER = 0.85, WRIST_IN = 0.24, /** how far a heavy man leans his chest back (rad) */ BELLY = 0.12, /** from the hip joint out past the thigh's flesh to the middle of a hand (m) */ HIP_FLESH = 0.168, /** from the cloth over the hip to the middle of the hand beside it (m) */ HAND_ROOM = 0.02;
 /** p.q[j] = p.q[j] * rotation by a about the unit axis ax */
 const rotLocalAfter = (p: Pose, j: number, ax: number[], a: number) => { const n = Math.sin(a / 2); QI[0] = ax[0] * n; QI[1] = ax[1] * n; QI[2] = ax[2] * n; QI[3] = Math.cos(a / 2); mulQ(QC, p.q, j * 4, QI, 0); for (let c = 0; c < 4; c++) p.q[j * 4 + c] = QC[c]; };

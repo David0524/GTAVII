@@ -1,0 +1,7 @@
+/** Weight in the walk, against measured people (tools/characters/walk-body.ts; docs/refs/movement-keyed.md, section 11): the hips tip and turn, the shoulders go against them, the head stays quiet. */
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process';
+test('the hips tip and turn as people\'s do, the shoulders against them, the head stays quiet', () => {
+  const o = execFileSync('npx', ['tsx', 'tools/characters/walk-body.ts', '--json', '--who', 'char.teddy_arce,char.nick_varelas,char.delphine_moore,1,5,6,9'], { encoding: 'utf8' }), R = JSON.parse(o.slice(o.indexOf('[{'))) as { who: string; walk: string; hipRot: number; hipTip: number; chestRot: number; phase: number; headTip: number; headPitch: number; rise: number }[], bad: string[] = []; assert.equal(R.length, 7);
+  for (const r of R) { const no = (ok: boolean, s: string) => { if (!ok) bad.push(`${r.who} (${r.walk}): ${s}`); }; no(r.hipTip > 5 && r.hipTip < 12.5, `hips tip ${r.hipTip}`); no(r.hipRot > 6 && r.hipRot < 17, `hips turn ${r.hipRot}`); no(r.chestRot > 4 && r.chestRot < 14, `shoulders turn ${r.chestRot}`); no(r.phase > 110 && r.phase < 250, `shoulders ${r.phase} degrees from the hips`); no(r.headTip < 7, `head tips ${r.headTip}`); no(r.headPitch < 9, `head nods ${r.headPitch}`); no(r.rise < 8, `rises ${r.rise} cm`); }
+  assert.deepEqual(bad, []);
+});
