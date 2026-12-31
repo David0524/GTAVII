@@ -43,5 +43,16 @@ Camera (-29,-100, yaw 0), 13:00, 16 frames a side, four rounds a run, each again
 | both | -21.7% (-25.2 to -16.3) |
 | the reflections' trace (its target at 0.02 instead of 0.5) | no gain: +1.4% (-2.8 to +2.4) |
 
-The wet surfaces are the main cost, not the drops and not the march of the reflections. Both off saves more than the two one by one; that side also drew 9% fewer triangles, so part of it is
-not rain. Next: the noise on wet walls (`wetSurfaces.ts`, `wallWater`: four noises a pixel) and the full-size smear of the reflections (`WetReflections.resolve`), each switched off by itself.
+Then each half of the wet surfaces by itself (scratch switches in the shader, same camera and method; interiors up on both sides, checked):
+
+| without | frame |
+|---|---|
+| **the full-size smear of the reflections** (`WetReflections.resolve`) | **-10.8%** (-12.3 to -7.8) |
+| the water on walls (`wetSurfaces.ts`, `wallWater`) | none: +0.8% (-0.6 to +2.2) |
+| the falling drops, on a dry street (`rain=0.7` against 0, both `wetness=0`) | -8.2% (-11.7 to -5.2), with 6% fewer triangles on that side |
+
+**The smear is nearly all of what the wet surfaces cost.** It takes 19 samples between mips for every wet pixel at the picture's full size (`TAPS = 9`, both ways), while the trace it reads is half size.
+"Both off" and the last row include something that is not rain: the side without rain drew 6 to 9% fewer triangles. The runs before 22:05 did not record whether the interiors had come up.
+Software makes texture samples dearer than a graphics card does, so the share on real hardware is likely smaller. Not measured at night, where rain showed no cost.
+
+Request to weather: the smear at half size (or far fewer samples), full size only for the last blend. Target: at most 4% of the frame at this camera, pictures as good by day and night.

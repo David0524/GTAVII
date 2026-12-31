@@ -26,6 +26,7 @@ const along = (m: number) => { let i = 0, left = Math.max(0, Math.min(m, LEN - 0
 const GPU = process.argv.includes('--webgpu');
 const browser = await chromium.launch({ args: [...(GPU ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader'] : []), '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } }); page.setDefaultTimeout(900_000);
+if (GPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') }); // first: this container cannot back a WebGPU canvas, and without the stand-in the game falls back to WebGL2
 await page.addInitScript(() => { const g = globalThis as any; g.__name = (f: unknown) => f; Element.prototype.requestPointerLock = function () { return Promise.resolve(); };
   g.__cb = []; const raf = g.requestAnimationFrame.bind(g); g.requestAnimationFrame = (f: FrameRequestCallback) => raf((t: number) => { const a = performance.now(); try { f(t); } finally { const b = performance.now(); if (g.__rec) g.__cb.push([a, b]); } });
   if (g.GPUQueue) { const o = g.GPUQueue.prototype.submit; g.GPUQueue.prototype.submit = function (c: unknown) { return g.__drop ? undefined : o.call(this, c); }; }
@@ -66,6 +67,7 @@ await page.evaluate('window.__drop = true'); { // until nothing new was built fo
   let n = -1, still = Date.now(); const end = Date.now() + 240_000; await new Promise((r) => setTimeout(r, 45_000)); while (Date.now() < end && Date.now() - still < 10_000) { const k = await page.evaluate('window.__builds.length') as number; if (k !== n) { n = k; still = Date.now(); } await new Promise((r) => setTimeout(r, 1000)); }
   const b = await page.evaluate(() => { const l = (window as any).__builds.splice(0); return [l.length, l.filter((x: any) => !x.sameCode).length]; }); say(`before the walk: ${b[0]} builds logged, ${b[1]} of them first ones; settled ${Date.now() < end}`); }
 say('loaded, interiors ' + await page.evaluate('!!window.__T74.interiors') + ', backend ' + await page.evaluate('String(window.__T74.backend)'));
+if (GPU && await page.evaluate('window.__T74.backend') !== 'webgpu') { say('VOID: WebGPU was asked for, the page runs on something else'); process.exit(1); }
 for (let round = 1; round <= ROUNDS; round++) for (const st of ST) {
   const from = LEN * (st + 0.3) / 4, P = Array.from({ length: Math.ceil(PACE * SEC / 0.1) + 1 }, (_, i) => along(from + i * 0.1));
   await page.evaluate((q) => (window as any).__T74.setCamera(...q), P[0]); for (let n = 0, end = Date.now() + 180_000; n < 3 && Date.now() < end;) { n = (await page.evaluate(FRONTS) as { ready: boolean }).ready ? n + 1 : 0; await new Promise((r) => setTimeout(r, 700)); }

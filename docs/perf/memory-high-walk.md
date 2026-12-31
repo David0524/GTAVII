@@ -37,3 +37,6 @@ In the page after the fronts: vehicles' arrays about 185 MB, people's about 100 
 1. **Let go of the merged set's vertex arrays once they are uploaded**, as `World.releaseUploaded` does for the chunks. `src/world/ExteriorHeroes.ts`, `mergedSet`: the arrays stay held twice over, by the
    geometry's attributes and by `parts` (`MergedHeroes.arrays`). Only the index is rewritten later. Expected: about 360 MB less in the page (411 less the index, 12% in the largest mesh). Not tried.
 2. **Smaller vertices**: normal and colour are 3 floats each (`meshes()`: 44 bytes a vertex). As 4 bytes each: 28, a third less in the page, on the card and in every upload. Not tried.
+
+**Item 1 is done by engine** (12-31): `docs/patches/front_memory_nextkit.patch`, bcdedf20c on the engine branch, for the next KIT step. Engine's own measurement with `memwalk.ts` (High, one round), arrays in the page
+before and after: start 1501 / 1170, far end 1438 / 1084, home 1359 / 1037 MB, so 322 MB less at home. Not repeated by me. Each building's own arrays stay; the next merge is made from them.

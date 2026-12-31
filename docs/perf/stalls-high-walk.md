@@ -41,3 +41,24 @@ Two materials make nearly all of it: the authored hair (`hairMH`, MeshPhysicalNo
 
 A shared key alone (`customProgramCacheKey`) would be wrong: the kept state carries the first person's textures and uniforms. It has to be one graph, with each person's textures and numbers read from
 the object or its material when drawn.
+
+## With the game's own preparation on, and the size of the store (12-30, 22:50 to 23:25)
+
+KIT ec4861d42, WebGL2, High, `?keepshaders=N` in a scratch build, nine stretches a run; interiors up in all rows. Rounds 2 and 3 are streets already seen.
+
+| store | round 1: stalls / first builds / repeats | rounds 2-3: stalls / first / repeats | of these, key seen before | arrays held at the end | JS heap |
+|---|---|---|---|---|---|
+| 96 (now) | 75 / 69 / 136 | 71 / 19 / 288 | 101 | 1462 MB | 163 MB |
+| 96, again | 50 / 51 / 145 | 44 / 11 / 289 | 95 | 1441 MB | 161 MB |
+| 256 | 79 / 56 / 126 | 43 / 13 / 157 | 2 | 1579 MB | 179 MB |
+| 400 | 59 / 66 / 124 | 51 / 18 / 223 | 0 | 1683 MB | 186 MB |
+| 400, again | 71 / 56 / 139 | 29 / 14 / 191 | 0 | 1677 MB | 184 MB |
+
+(A second run at 256 came up without interiors and is left out: 182 repeats. It is being repeated.)
+
+- **The finding holds with the preparation on**: in streets already seen 94 to 96% of the builds are repeats, and 86 of 115 stalls at 96 would fall under 100 ms without the pedestrians' repeats (estimate).
+- **A larger store takes away about a third of the repeats** (289 to 157-223): exactly those whose key had been seen, and some more. 400 does no better than 256.
+- **It costs far more memory than the shader text**: about 130 MB of arrays at 256, 230 MB at 400, against 10 to 19 MB of source text. A kept graph holds on to the pedestrian it was built for
+  (`ReferenceNode.reference` in the 12-30 heap snapshot leads from the shader cache to a `hairMH` mesh and its skeleton; that this is all of the 130 MB is my inference).
+- The count of stalls swings too much between equal runs (71 and 44) to rank the sizes by it; the count of builds does not.
+- Round 1's 50 to 75 stalls and 51 to 69 first builds replace the 89 and 83 of the run without the preparation.
