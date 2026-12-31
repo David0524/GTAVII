@@ -29,10 +29,9 @@ import { KIND } from './build/MeshBuilder';
 import { hairOverClothesSteps } from './build/hairOverClothes';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
 import { beardMeshSteps, hairMeshSteps, hairSheet, pedSheet } from './hair';
-import { earFront } from './hair/beard';
-import { BEARDS } from './hair/beard';
-import { NO_JAW, jawShade, SHELL_STYLES, acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type HeadMeshOpts, type NeckData } from './heads/rocketbox';
-import { PLAIN_NECK, carveNeck, type NeckForm } from './face/neck';
+import { BEARDS, earFront } from './hair/beard';
+import { NO_JAW, jawShade, beardShade, SHELL_STYLES, acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type HeadMeshOpts, type NeckData } from './heads/rocketbox';
+import { PLAIN_NECK, beardOf, carveNeck, type NeckForm } from './face/neck';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
@@ -43,6 +42,7 @@ import { Meal, type MealMoment, type MealPlace } from './Meal';
 import { LEAD_WALK, LEAD_RESTS, LEAD_HABITS, carries } from './anim/walks';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { snapRim } from './heads/rimSnap';
+import { denseNeck } from './build/neckDense';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
 import { strapOver } from './build/strapOver';
@@ -73,6 +73,8 @@ export function weaponKindOf(id: string | null): WeaponKind | null {
 
 /** disarm(): the held wrist at the start, the gun grip's offset from it, the disarmer's right */
 interface DisarmPath { wrist: THREE.Vector3; gunOff: THREE.Vector3; right: THREE.Vector3 }
+/** what hangs from the right hand */
+const RIGHT_HAND = ['briefcase', 'shoppingBag', 'paperBag', 'umbrella', 'envelope', 'book', 'lunchPail', 'lunchBag', 'rolledPaper', 'parcel', 'coffee'];
 /** Some borrowed heads have a bun or ponytail modelled into the scalp itself (Tina's, Carmen's): whatever stands more than a centimetre out
  *  behind a skull's own curve is drawn in to it, under the grown hair. Until those people have heads of their own. */
 function flattenBun(geo: THREE.BufferGeometry, eye: number, cx: number) {
@@ -247,7 +249,7 @@ export class Character {
     this.applyOutfitOverrides();
     this.outfitCtx = opts.outfitCtx;
     this.wardrobeSets = opts.build?.wardrobeSets;
-    this.object.name = `character:${desc.hero ?? desc.archetype ?? 'ped'}:${desc.seed}`;
+    this.object.name = `character:${desc.hero ?? desc.archetype ?? 'ped'}:${desc.seed}`; this.object.userData.melanin = this.appearance.skin.melanin;   // (roomLight.ts)
     // named characters' pipelines jump the engine's link queue (src/render/asyncLinks.ts userData.linkPriority; ignored where absent)
     if (desc.hero) this.object.userData.linkPriority = 1;
     this.prebuiltHead = opts.prebuiltHead ?? null;
@@ -424,6 +426,11 @@ export class Character {
     const pick = !grown && packedRB && this.rbFit && this.lod <= 1 ? cutFor(this.desc.hero ?? (passer && !SHELL_STYLES.has(this.appearance.hair.style) ? '' : undefined), this.appearance) : null, groom = pick ? readyGroom(pick.cut) : null, shapes = groom ? readyShapes() : null, cutOn = !!(pick && groom && shapes);
     const sepHair = !grown && !cutOn && !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     const merge = !grown && !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
+    // a finer neck where a written head sits on it: twice halved for the cast, once for a passer-by near you. ?coarseneck
+    if (packedRB && this.rbFit && this.lod === 0 && !(typeof location !== 'undefined' && location.search.includes('coarseneck')) && !(this.asm.main as { dense?: boolean }).dense) {
+      const F = this.rbFit, L = rb!.meta.landmarks, e = F.map(L.LEye[0], L.LEye[1], L.LEye[2]), y1 = e[1] + this.asm.lift - 0.1 * F.s, zc = F.map(L.Head[0], L.Head[1], L.Head[2])[2]; (this.asm.main as { dense?: boolean }).dense = true;
+      for (let k = this.desc.hero ? 2 : 1, d = 0.2; k > 0; k--, d -= 0.03) this.asm.stats.tris += denseNeck(this.asm.main, KIND.skin, (x, y, z) => y < y1 && y > y1 - d && Math.abs(x) < 0.11 && z > zc - 0.09);
+    }
     // a skirt drawn in the body's own mesh (the near ring's kits and our pieces): on skirt bones of its own (build/skirtRig.ts)
     this.skirt?.skeleton.dispose(); this.skirt = null;
     const rig = this.outfit.bottom.kind === 'skirt' && !OLD_SKIRT && !this.garmentAsset() ? rigSkirt(this.asm.main, this.asm.joints, 'near', this.asm.hang) : null;
@@ -514,9 +521,9 @@ export class Character {
     }
     const hopts: HeadMeshOpts & { hairTight: number } = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair || (!!grown && !packedRB), bareScalp: !!grown, roots: passer && cutOn ? new THREE.Color(this.appearance.hair.color).lerp(new THREE.Color(0xb8b4ae), this.appearance.hair.grey * 0.8).toArray() : undefined, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     if (packedRB && this.rbFit && !NO_JAW) { // the jaw's shade on the neck, on the body's skin and on the head's strip alike
-      const F = this.rbFit, up = this.asm.lift, L = rb!.meta.landmarks, e = F.map(L.LEye[0], L.LEye[1], L.LEye[2]), h = F.map(L.Head[0], L.Head[1], L.Head[2]), jaw: [number, number, number, number] = [e[1] + up - 0.11 * F.s, h[2] - 0.005, e[2], 0.5]; hopts.jaw = jaw;
+      const F = this.rbFit, up = this.asm.lift, L = rb!.meta.landmarks, e = F.map(L.LEye[0], L.LEye[1], L.LEye[2]), h = F.map(L.Head[0], L.Head[1], L.Head[2]), jaw: [number, number, number, number, number] = [e[1] + up - 0.11 * F.s, h[2] - 0.005, e[2], 0.5, beardOf(this.desc.hero, this.appearance)]; hopts.jaw = jaw;
       const P = main.geometry.attributes.position, M1 = main.geometry.attributes.m1, C = main.geometry.attributes.cA;
-      if (P && M1 && C) { for (let v = 0; v < P.count; v++) { if (Math.round(M1.getX(v)) !== KIND.skin) continue; const y = P.getY(v); if (y > jaw[0] + 0.02 || y < jaw[0] - 0.22) continue; const k = jawShade(jaw, y, P.getZ(v)); if (k < 0.999) C.setXYZ(v, C.getX(v) * k, C.getY(v) * k, C.getZ(v) * k); } C.needsUpdate = true; }
+      if (P && M1 && C) { for (let v = 0; v < P.count; v++) { if (Math.round(M1.getX(v)) !== KIND.skin) continue; const y = P.getY(v); if (y > jaw[0] + 0.02 || y < jaw[0] - 0.22) continue; const k = jawShade(jaw, y, P.getZ(v)), b = beardShade(jaw, y); if (k < 0.999 || b[0] < 0.999) C.setXYZ(v, C.getX(v) * k * b[0], C.getY(v) * k * b[1], C.getZ(v) * k * b[2]); } C.needsUpdate = true; }
       yield;
     }
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
@@ -538,7 +545,7 @@ export class Character {
       if (packedRB && neckS && !(typeof location !== 'undefined' && location.search.includes('oldrim'))) { const ring = this.rbFit.ringY, lift = this.asm.lift; snapRim(main.geometry, hm.geometry, (x, y, z) => neckS(x, y - lift, z) as { cx: number; cz: number }, (x, z) => ring(x, z) + lift + 0.012); }
       yield; // (the head)
       { // brows, moustache, sideburns: grown like the hair, moving with the face (FaceRig.ride)
-        const fh0 = packedRB && this.lod <= 1 ? faceHairFor(this.desc.hero, this.appearance) : null, fh = fh0 && grown ? { ...fh0, grow: fh0.grow.filter((g) => g !== 'sideburns') } : fh0, gs = fh?.grow.map(readyGroom), S = readyShapes();
+        const fh0 = packedRB && this.lod <= 1 ? faceHairFor(this.desc.hero, this.appearance) : null, fh = fh0 && grown ? { ...fh0, grow: fh0.grow.filter((g) => !/^(sideburns|moustache|beard)$/.test(g)) } : fh0, gs = fh?.grow.map(readyGroom), S = readyShapes();
         if (fh && S && gs!.length && gs!.every((g) => g)) { tag('brows'); const m = groomMesh(joinGrooms(gs as Groom[]), S, rb, hm.geometry.attributes.position.array as Float32Array, this.rbFit.s, { colour: fh.colour, grey: fh.grey, gap: fh.gap }, skeleton, main.bindMatrix, gs!.length > 1 ? 1 : fh.share); m.name = 'groomFace'; m.castShadow = false; this.meshes.push(m); yield; }
       }
       if (grown) {
@@ -548,12 +555,12 @@ export class Character {
         const gh = yield* hairMeshSteps({ pos: hm.geometry.attributes.position.array, idx: rb.idx, skinIdx: rb.meta.skinIdx, kind: rb.kind, hairW: rb.hair, eyeY: eye, centre: [hc[0], hc[1] + up, hc[2]] }, grown,
           { seed: this.desc.seed, skeleton, bindMatrix: main.bindMatrix, headJ: JI.Head, neckJ: JI.neck_01, press: this.outfit.hat ? (p) => { pressUnderHat(p, this.asm.main, JI.Head, KIND.cloth); } : undefined, ped });
         // sideburns and stubble grown on the skin itself, hair by hair (hair/beard.ts), and carried by the moving face
-        const fk = /sideburn/i.test(this.appearance.facialHair) ? 'sideburns' : this.desc.hero === 'char.nick_varelas' || this.desc.hero === 'nick' ? 'stubble' : null;
+        const fk = this.appearance.sex >= 0.5 && BEARDS.test(this.appearance.facialHair) && !faceHairFor(this.desc.hero, this.appearance)?.grow.includes('pencil') ? this.appearance.facialHair : this.desc.hero === 'char.nick_varelas' || this.desc.hero === 'nick' ? 'stubble' : null;
         if (fk && packedRB && this.lod <= 1) {
           tag('stubble'); const at = (l: ArrayLike<number>) => { const q = F.map(l[0], l[1], l[2]); return [q[0], q[1] + up, q[2]]; }, g = hm.geometry, E = [at(L.LEye), at(L.REye)], nose = at(L.MNose), ul = at(L.MUpperLip), ll = at(L.MBottomLip), my = (ul[1] + ll[1]) / 2, ed = E[0][0] - E[1][0], K = Math.abs(ed) / 0.064, n = g.attributes.position.count;
           const face = { eyeL: E[0], eyeR: E[1], eyeDist: Math.abs(ed), noseTip: nose, mouth: [ul[0], my, ul[2]], chin: [ul[0], my - 0.043 * K, ll[2]], headCenter: [ul[0], E[0][1], nose[2] - 0.067 * K], headRadius: 0.117 * K * 0.92, browY: E[0][1] + Math.abs(ed) * 0.32, noseBase: ul[1] + (nose[1] - ul[1]) * 0.45 };
           const sj = new Uint16Array(n * 4), sw = new Float32Array(n * 4), aj = g.attributes.skinIndex, aw = g.attributes.skinWeight; for (let v = 0; v < n; v++) for (let c = 0; c < 4; c++) { sj[v * 4 + c] = aj.getComponent(v, c); sw[v * 4 + c] = aw.getComponent(v, c); } yield;
-          const b = yield* beardMeshSteps({ pos: g.attributes.position.array, nrm: g.attributes.normal.array, idx: rb.idx.subarray(0, rb.meta.skinIdx), skinJ: sj, skinW: sw, skin: (v) => !rb.kind[v], face, lift: 0, ear: earFront(g.attributes.position.array, (v) => !rb.kind[v], E[0][1], nose[2]), lips: Math.abs(at(L.LMouthCorner)[0] - at(L.RMouthCorner)[0]) / 2 }, { kind: fk, color: fk === 'stubble' ? '#463e38' : grown.color, grey: fk === 'stubble' ? 0.5 : grown.grey ?? 0, coily: false, rides: true }, { seed: this.desc.seed, skeleton, bindMatrix: main.bindMatrix, headJ: JI.Head, neckJ: JI.neck_01 });
+          const b = yield* beardMeshSteps({ pos: g.attributes.position.array, nrm: g.attributes.normal.array, idx: rb.idx.subarray(0, rb.meta.skinIdx), skinJ: sj, skinW: sw, skin: (v) => !rb.kind[v], face, lift: 0, ear: earFront(g.attributes.position.array, (v) => !rb.kind[v], E[0][1], nose[2]), lips: Math.abs(at(L.LMouthCorner)[0] - at(L.RMouthCorner)[0]) / 2, thick: /(jimmy_brannock|janos_tibor|yiannis_doukas|delroy_tate|marcus_teague)$/.test(this.desc.hero ?? '') }, { kind: fk, color: fk === 'stubble' ? '#463e38' : grown.color, grey: fk === 'stubble' ? 0.5 : grown.grey ?? 0, coily: false, rides: true }, { seed: this.desc.seed, skeleton, bindMatrix: main.bindMatrix, headJ: JI.Head, neckJ: JI.neck_01 });
           if (b) { this.meshes.push(...b.meshes); const b0 = main.onBeforeRender; main.onBeforeRender = (r, sn, cam, ...rest) => { b0.call(main, r, sn, cam, ...rest); b.view(r, cam); }; } yield;
         }
         this.meshes.push(...gh.meshes); this.asm.hairNear = null;
@@ -715,11 +722,15 @@ export class Character {
     for (const [n, r] of R.entries()) { const d = dropProp(body, r, vel, n); if (d) { this.dropped.push(d); (this.object.parent ?? this.object).add(d.mesh); } }
     this.setCarried(false);
   }
+  /** Where what was dropped lies, once it lies still; null: nothing dropped, or still falling. */
+  droppedAt(): THREE.Vector3 | null { const d = this.dropped; return d.length && d.every((q) => q.rest) ? d[0].bone.position : null; }
+  /** What was dropped is in the hands again. */
+  takeBack() { for (const d of this.dropped) d.end(); this.dropped.length = 0; this.setCarried(true); }
   /** Hands follow the props: handles are gripped, a cigarette is pinched, otherwise relaxed. */
   private applyHands() {
     const p = this.outfit.props;
     const l = p.some((x) => x === 'handbag' || x === 'tote' || x === 'newspaper') ? 'grip' : 'relaxed';
-    const r = p.includes('cigarette') ? 'pinch' : p.some((x) => ['briefcase', 'shoppingBag', 'paperBag', 'umbrella'].includes(x)) ? 'grip' : 'relaxed';
+    const r = p.includes('cigarette') ? 'pinch' : p.some((x) => RIGHT_HAND.includes(x)) ? 'grip' : 'relaxed';
     this.animator?.setHands(l, r);
   }
 
@@ -1199,7 +1210,7 @@ export class Character {
 
   /** desc.overrides: shallow per-slot outfit overrides; they survive wardrobe changes */
   private applyOutfitOverrides() {
-    if (this.desc.overrides) for (const [k, v] of Object.entries(this.desc.overrides)) if (k in this.outfit && k !== 'hair' && k !== 'rbHead' && k !== 'skinTone' && k !== 'headTint' && k !== 'ourHair' && k !== 'rbGarment') {
+    if (this.desc.overrides) for (const [k, v] of Object.entries(this.desc.overrides)) if ((k in this.outfit || k === 'modelled') && k !== 'hair' && k !== 'rbHead' && k !== 'skinTone' && k !== 'headTint' && k !== 'ourHair' && k !== 'rbGarment') {
       const cur = (this.outfit as unknown as Record<string, unknown>)[k];
       (this.outfit as unknown as Record<string, unknown>)[k] = v && typeof v === 'object' && !Array.isArray(v) && cur && typeof cur === 'object' ? { ...cur, ...v } : v;
     }
@@ -1332,7 +1343,7 @@ export class Character {
     if (this.sat) this.sitStep(dt);
     else if (this.ride) this.rideFrame(dt);
     else if (this.climb) this.climbLimbs();
-    else if (!this.seat && this.sitBlend < 0.5) this.footIK(dt); // seated: the clip places the feet (IK planted them back under the hips)
+    else if (!this.seat && this.sitBlend < 0.5 && !full?.startsWith('seat_')) this.footIK(dt); // seated: the clip places the feet (IK planted them back under the hips)
     this.floorFeet(dt);
     this.wrig?.update(dt);
     // head snap from a head hit (critically damped spring, ~0.4 s)
@@ -1790,12 +1801,6 @@ export class Character {
   }
 
   /**
-   * Looking at something, as people do it: the eyes jump there at once, the head follows a moment later and only when they would have to stay turned (over about ten degrees),
-   * the chest last and only for a big turn; let go, the head goes back by itself. The head's own movement in what is played (a nod, a shake) stays in it.
-   * (It was one blend for all three: head and eyes moved off together, and with nothing to look at the head jumped back.)
-   */
-  private gaze = { on: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, goalY: 0, goalP: 0, chest: 0, vc: 0, ownY: 0, ownP: 0, eye: new THREE.Quaternion(), fresh: true };
-  /**
    * Nobody upright holds their head tipped far to a shoulder: up to about 8 degrees as the clip has it, past that less and less, never over 14
    * (the captured listeners bend to 26 and stay there: Delphine in M13 and M17 as if her neck were broken). ?headtip: as captured
    */
@@ -1810,6 +1815,12 @@ export class Character {
     rotateWorld(neck, _lq.setFromAxisAngle(axis, back * 0.6)); rotateWorld(head, _lq.setFromAxisAngle(axis, back * 0.4));
   }
 
+  /**
+   * Looking at something, as people do it: the eyes jump there at once, the head follows a moment later and only when they would have to stay turned (over about ten degrees),
+   * the chest last and only for a big turn; let go, the head goes back by itself. The head's own movement in what is played (a nod, a shake) stays in it.
+   * (It was one blend for all three: head and eyes moved off together, and with nothing to look at the head jumped back.)
+   */
+  private gaze = { on: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, goalY: 0, goalP: 0, chest: 0, vc: 0, ownY: 0, ownP: 0, eye: new THREE.Quaternion(), fresh: true };
   private get stoutness() { return (this.appearance.body.macro as { weight?: number }).weight ?? 0.5; }
   private lookAtLayer(dt: number) {
     if (this.mealLooked) { this.mealLooked = false; return; } // (eating looks first, so that the fork goes to the mouth where it is)

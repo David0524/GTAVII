@@ -36,7 +36,8 @@ import { castBuild, type CastEntry } from './cast';
 import { cutFor, faceHairFor } from './face/cuts';
 import { loadGroom, readyGroom } from './face/groom';
 import { loadFaceShapes, readyShapes } from './face/FaceRig';
-import type { Appearance } from './body/appearance';
+import { streetCut, type Appearance } from './body/appearance';
+import { lowCut } from './body/adult';
 import { headLive, setHeadColour, HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
 export type { CastEntry } from './cast';
 export { CAST_PROPS, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
@@ -52,7 +53,7 @@ export interface CharacterFactory {
    *  50 ms task target). The character joins `scene` only when complete. Rejects with an AbortError, the character
    *  disposed, if `signal` aborts mid-build (the requester went away). Sync spawn() stays for what must exist this frame. */
   spawnAsync(scene: THREE.Object3D, desc: CharacterDesc, o?: { signal?: AbortSignal }): Promise<Character>;
-  createCrowdRenderer(maxInstances: number): { setAgents(list: readonly AgentView[]): void; object: THREE.Object3D; update?(dt: number, camera: THREE.Camera): void; dispose?(): void; /** template bake readiness (scene reveal): 'street' = every family drawable, 'pool' = all baked */ readiness(): ReturnType<CrowdRenderer['readiness']>; whenReady(level?: 'street' | 'pool'): Promise<void> };
+  createCrowdRenderer(maxInstances: number): { setAgents(list: readonly AgentView[]): void; object: THREE.Object3D; update?(dt: number, camera: THREE.Camera): void; dispose?(): void; /** template bake readiness (scene reveal): 'street' = every family drawable, 'pool' = all baked */ readiness(): ReturnType<CrowdRenderer['readiness']>; whenReady(level?: 'street' | 'pool'): Promise<void>; /** the crowd's people beyond the first few are fetched only once the player has taken over */ holdForPlay?(): void; beginPlay?(): void };
   setGround(fn: GroundFn | null): void;
   /** The engine's shadow-pass warm-up (queueShadowWarm): called on every new character and crowd template root before it is shown. */
   setShadowWarm(fn: ((root: THREE.Object3D) => void) | null): void;
@@ -138,6 +139,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   // cards and the authored hairs, inside their heap budget). ?nostrands: off on Ultra too (A/B)
   // Low: no card hair, the shells alone (?lowcards keeps them)
   setCardHair(opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')));
+  if (opts.quality === 'low') streetCut.of = lowCut;
   setStrandLod(opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')));
   // Low: no head of the open world grows hair, so nothing is fetched until a cutscene asks (preloadCine), and those start at a third of the cards
   setHairAtlasBase(base); const hairAtlas = () => loadHairAtlas(base).then(() => undefined, (e) => console.warn('characters: hair atlas', e));
@@ -290,7 +292,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       };
       // a worker that dies (load error, uncaught throw) fails every waiting build, and the next spawn starts a new one
       castWorker.onerror = (e) => { console.warn('[characters] cast worker error', e.message); for (const w of castWaiting.values()) w.rej(new Error(`worker error: ${e.message}`)); castWaiting.clear(); castWorker?.terminate(); castWorker = null; };
-      castWorker.postMessage({ type: 'init', url: base + bodyFile, strands: opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')) });
+      castWorker.postMessage({ type: 'init', url: base + bodyFile, strands: opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')), cards: opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')) });
     }
     const id = ++castSeq;
     return new Promise<any>((res, rej) => {

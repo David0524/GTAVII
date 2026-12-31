@@ -15,6 +15,9 @@ export type HairStyle =
   | 'pageboy' | 'pixie' | 'centerPart' | 'pressedCurl';
 export type FacialHair = 'none' | 'stubble' | 'moustache' | 'horseshoe' | 'sideburns' | 'moustacheSideburns' | 'beard' | 'goatee';
 
+/** the cut a street person is drawn with instead of their own: Low's simple hair (lowCut below), a test page */
+export const streetCut: { of: ((a: Appearance) => HairStyle | null) | null } = { of: null };
+
 export interface SkinDesc {
   /** sRGB hex of the mid-tone (forearm) colour. Kept within measured skin albedo (fair skin peaks
    *  near 0.6-0.65 linear in red): brighter values clip to white under real sunlight. */
@@ -67,8 +70,9 @@ const BROWN_EYES: [string, number][] = [['#3a2414', 5], ['#5a3a1e', 2], ['#20140
 const BACKGROUNDS: Background[] = [
   // European-descended New Yorkers (Irish, Italian, Jewish, Greek, Polish …)
   { w: 50, tone: ['#d6b09a', '#b8896a'], anc: [0.03, 0.02, 0.95], texture: [0, 0.45], hairCols: [['#2a1e16', 3], ['#4a3222', 3], ['#6a4a30', 2], ['#8a6a44', 1], ['#b89060', 0.6], ['#7a3a1e', 0.5], ['#1a1412', 2]], eyes: [['#3a2414', 3], ['#5a6a7a', 2], ['#4a6a4a', 1], ['#6a5a3a', 1]] },
-  // Black New Yorkers (African American, Caribbean)
-  { w: 24, tone: ['#8a5a3c', '#3a2216'], anc: [0.85, 0.02, 0.13], texture: [0.75, 1], hairCols: DARK_HAIR, eyes: BROWN_EYES },
+  // Black New Yorkers (African American, Caribbean). What skin reflects, L* 51 to 30 (face/skinTone.ts: measured arms and the colour chart's patches, as the cast has it). From #8a5a3c down to
+  // #3a2216 (L* 43 to 16) the darkest gave back half the light real skin does and read as black in a room (oversight, 30 Dec)
+  { w: 24, tone: ['#99715a', '#5d4033'], anc: [0.85, 0.02, 0.13], texture: [0.75, 1], hairCols: DARK_HAIR, eyes: BROWN_EYES },
   // Puerto Rican, Dominican and other Latin American New Yorkers (a wide, mixed range)
   { w: 18, tone: ['#c9a07e', '#6a4428'], anc: [0.3, 0.05, 0.65], texture: [0.2, 0.95], hairCols: [['#1a1412', 4], ['#2a1e16', 3], ['#4a3222', 1.5]], eyes: BROWN_EYES },
   // Chinese and other East Asian New Yorkers
@@ -272,6 +276,14 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
     gait: { stride: r.body.normal(1, 0.06, 0.85, 1.15) * (clampAge > 65 ? 0.85 : 1), swing: r.body.normal(1, 0.2, 0.5, 1.5), bounce: r.body.normal(1, 0.2, 0.6, 1.4), speed: r.body.normal(1, 0.08, 0.75, 1.2) * (clampAge > 65 ? 0.8 : 1) },
     ...opts.overrides,
   };
+  // street people: a soft bob without grey, or long loose hair on somebody small or clean-shaven, makes a grown person read as a teenager
+  // (adult.ts, whose rules these are). They get a grown-up's cut and stay who they are: refusing them left the street grey-haired
+  if (opts.sex === undefined && !opts.overrides?.hair) {
+    const h = out.hair, long = /^(bob|pageboy|pixie|longStraight|centerPart|ponytail|braid|shag|earLength|curlyMid|feathered|flip)$/.test(h.style), k = (seed >>> 5) % 8, w = (macro as { weight?: number }).weight ?? 0.5;
+    if (!male && ((/^(bob|pageboy|pixie|shag)$/.test(h.style) && clampAge < 62 && h.grey < 0.4) || (long && clampAge < 45 && (stature < 1.66 || w < 0.38)))) out.hair = { ...h, style: coily ? (k < 4 ? 'afroShort' : 'pressedCurl') : k < 4 ? 'updo' : 'setCurls' };
+    else if (male && long && clampAge < 45 && !/moustache|beard|goatee|horseshoe/i.test(facialHair)) out.hair = { ...h, style: coily ? 'afroShort' : k < 3 ? 'sidePart' : k < 7 ? 'short' : 'slick' };
+  }
+  if (opts.sex === undefined && !opts.overrides?.hair && streetCut.of) { const style = streetCut.of(out); if (style) out.hair = { ...out.hair, style }; }
   // overrides can't make anyone younger than an adult either (age and the body's macro age)
   out.age = Math.max(MIN_ADULT_AGE, out.age); out.stature = Math.max(MIN_STATURE, out.stature);
   out.body = { ...out.body, macro: { ...out.body.macro, age: Math.max(FACE_AGE, out.body.macro.age) } };

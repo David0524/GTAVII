@@ -4,6 +4,7 @@
  * actions (full body / upper body), posture additives (heat slump, age stoop, breathing) and
  * lean into acceleration and turns. Root motion is never used: position belongs to the engine.
  */
+import { SEATS, sitDown } from './seated';
 import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../rig';
 import { AnimLibrary, Pose, clearAcc, normalizePose, type Clip } from './AnimLibrary';
 import { MASKS, handShape } from './authored';
@@ -57,7 +58,7 @@ const STEPS = /^(form_waltz|react_(flinch_b|dive|shout)|fight_(punch|kick|shove)
  *  the standing pose showing through between them */
 const GROUND = /^(fall_down|fall_run|down|down_prone|get_up|get_up_prone)$/;
 export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; loop?: boolean; /** goes on into this one, held till then */ then?: string }> = {
-  listen: { clip: 'Idle_Loop', layer: 'upper', loop: true }, hail_cab: { clip: 'hail_cab', layer: 'upper' }, toss_wrapper: { clip: 'toss_wrapper', layer: 'upper' }, eat: { clip: 'eat', layer: 'upper' }, shine_customer: { clip: 'shine_customer', layer: 'full', loop: true }, monte_shuffle: { clip: 'monte_shuffle', layer: 'upper', loop: true }, hit_head_upper: { clip: 'Hit_Head', layer: 'upper' }, hit_chest: { clip: 'Hit_Chest', layer: 'upper' }, hit_knockback: { clip: 'Hit_Knockback', layer: 'full' }, hit_back: { clip: 'hit_back', layer: 'upper' }, hit_arm_l: { clip: 'hit_arm_l', layer: 'upper' }, hit_arm_r: { clip: 'hit_arm_r', layer: 'upper' }, knee_drop_l: { clip: 'knee_drop_l', layer: 'full' }, knee_drop_r: { clip: 'knee_drop_r', layer: 'full' }, plead: { clip: 'plead', layer: 'full', loop: true }, crawl: { clip: 'crawl', layer: 'full', loop: true }, punch_light: { clip: 'Punch_Jab', layer: 'upper' }, punch_heavy: { clip: 'Punch_Cross', layer: 'upper' }, inspect: { clip: 'inspect', layer: 'full', loop: true }, shove: { clip: 'shove', layer: 'upper', loop: true }, exchange_details: { clip: 'exchange_details', layer: 'upper', loop: true }, play_cards: { clip: 'play_cards', layer: 'full', loop: true }, cooloff: { clip: 'cooloff', layer: 'full', loop: true }, slumped: { clip: 'slumped', layer: 'full', loop: true }, sweep: { clip: 'sweep', layer: 'full', loop: true }, drunk_sway: { clip: 'drunk_sway', layer: 'upper', loop: true }, check_watch: { clip: 'cs.m01.teddy_check_watch', layer: 'upper' }, wave: { clip: 'cs.m01.mayhew_wave', layer: 'upper' }, reload: { clip: 'Pistol_Reload', layer: 'upper' }, shoot: { clip: 'Pistol_Shoot', layer: 'upper' }, sit_stoop: { clip: 'sit_stoop', layer: 'full', loop: true }, climb_ledge: { clip: 'ClimbUp_1m', layer: 'full' }, roll: { clip: 'Roll', layer: 'full' },
+  listen: { clip: 'Idle_Loop', layer: 'upper', loop: true }, hail_cab: { clip: 'hail_cab', layer: 'upper' }, toss_wrapper: { clip: 'toss_wrapper', layer: 'upper' }, eat: { clip: 'eat', layer: 'upper' }, shine_customer: { clip: 'shine_customer', layer: 'full', loop: true }, monte_shuffle: { clip: 'monte_shuffle', layer: 'upper', loop: true }, hit_head_upper: { clip: 'Hit_Head', layer: 'upper' }, hit_chest: { clip: 'Hit_Chest', layer: 'upper' }, hit_knockback: { clip: 'Hit_Knockback', layer: 'full' }, hit_back: { clip: 'hit_back', layer: 'upper' }, hit_arm_l: { clip: 'hit_arm_l', layer: 'upper' }, hit_arm_r: { clip: 'hit_arm_r', layer: 'upper' }, knee_drop_l: { clip: 'knee_drop_l', layer: 'full' }, knee_drop_r: { clip: 'knee_drop_r', layer: 'full' }, plead: { clip: 'plead', layer: 'full', loop: true }, crawl: { clip: 'crawl', layer: 'full', loop: true }, punch_light: { clip: 'Punch_Jab', layer: 'upper' }, punch_heavy: { clip: 'Punch_Cross', layer: 'upper' }, inspect: { clip: 'inspect', layer: 'full', loop: true }, shove: { clip: 'shove', layer: 'upper', loop: true }, exchange_details: { clip: 'exchange_details', layer: 'upper', loop: true }, play_cards: { clip: 'play_cards', layer: 'full', loop: true }, cooloff: { clip: 'cooloff', layer: 'full', loop: true }, slumped: { clip: 'slumped', layer: 'full', loop: true }, sweep: { clip: 'sweep', layer: 'full', loop: true }, drunk_sway: { clip: 'drunk_sway', layer: 'upper', loop: true }, check_watch: { clip: 'cs.m01.teddy_check_watch', layer: 'upper' }, wave: { clip: 'cs.m01.mayhew_wave', layer: 'upper' }, reload: { clip: 'Pistol_Reload', layer: 'upper' }, shoot: { clip: 'Pistol_Shoot', layer: 'upper' }, sit_stoop: { clip: 'sit_stoop', layer: 'full', loop: true }, sit_grass: { clip: 'sit_grass', layer: 'full', loop: true }, climb_ledge: { clip: 'ClimbUp_1m', layer: 'full' }, roll: { clip: 'Roll', layer: 'full' },
   vault: { clip: 'vault', layer: 'full' }, vault_turnstile: { clip: 'vault', layer: 'full' }, climb: { clip: 'climb', layer: 'full' }, fence: { clip: 'fence', layer: 'full' },
   ladder: { clip: 'ladder', layer: 'full', loop: true }, ladder_pull: { clip: 'ladder_pull', layer: 'full' }, ladder_hold: { clip: 'ladder_hold', layer: 'full', loop: true }, hang: { clip: 'hang', layer: 'full', loop: true },
   drop_land: { clip: 'drop_land', layer: 'full' }, drop_roll: { clip: 'Roll', layer: 'full' }, roof_jump: { clip: 'roof_jump', layer: 'full' },
@@ -66,7 +67,7 @@ export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; lo
   vendor: { clip: 'vendor_work', layer: 'upper', loop: true }, flinch: { clip: 'flinch', layer: 'full' }, cower: { clip: 'cower', layer: 'full', loop: true },
   rubberneck: { clip: 'rubberneck', layer: 'full', loop: true }, stumble: { clip: 'stumble', layer: 'full' }, jump: { clip: 'Jump_Start', layer: 'full' },
   land: { clip: 'Jump_Land', layer: 'full' }, hit: { clip: 'Hit_Chest', layer: 'full' }, hit_head: { clip: 'Hit_Head', layer: 'full' }, knockback: { clip: 'Hit_Knockback', layer: 'full' },
-  die: { clip: 'Death01', layer: 'full' }, sit: { clip: 'Sitting_Idle_Loop', layer: 'full', loop: true }, sit_talk: { clip: 'Sitting_Talking_Loop', layer: 'full', loop: true },
+  die: { clip: 'Death01', layer: 'full' }, ...Object.fromEntries(SEATS.map((_, k) => [`seat_${k}`, { clip: `seat_${k}`, layer: 'full' as const, loop: true }])), sit: { clip: 'Sitting_Idle_Loop', layer: 'full', loop: true }, sit_talk: { clip: 'Sitting_Talking_Loop', layer: 'full', loop: true },
   interact: { clip: 'Interact', layer: 'upper' }, pickup: { clip: 'PickUp_Table', layer: 'full' }, phone: { clip: 'Idle_TalkingPhone_Loop', layer: 'upper', loop: true },
   nod: { clip: 'Yes', layer: 'upper' }, shake_head: { clip: 'Idle_No_Loop', layer: 'upper' }, fold_arms: { clip: 'Idle_FoldArms_Loop', layer: 'upper', loop: true },
   drink: { clip: 'Consume', layer: 'upper' }, push_cart: { clip: 'Push_Loop', layer: 'full', loop: true }, push_rack: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true }, carry: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true },
@@ -76,7 +77,7 @@ export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; lo
   vendor_serve: { clip: 'vendor_serve', layer: 'upper' }, vendor_call: { clip: 'vendor_call', layer: 'upper' }, vendor_shout: { clip: 'vendor_shout', layer: 'upper' },
   duck_cart: { clip: 'duck_cart', layer: 'full', loop: true }, right_cart: { clip: 'right_cart', layer: 'full' }, shine_shoes: { clip: 'shine_shoes', layer: 'full', loop: true },
   deal_cards: { clip: 'deal_cards', layer: 'full', loop: true }, queue: { clip: 'queue_wait', layer: 'full', loop: true }, pay: { clip: 'pay', layer: 'upper' },
-  watch: { clip: 'watch_lean', layer: 'full', loop: true }, eat_walk: { clip: 'eat_walk', layer: 'upper', loop: true }, sip_walk: { clip: 'sip_walk', layer: 'upper', loop: true },
+  watch: { clip: 'watch_lean', layer: 'full', loop: true }, eat_walk: { clip: 'eat_walk', layer: 'upper', loop: true }, sip_walk: { clip: 'sip_walk', layer: 'upper', loop: true }, umbrella: { clip: 'umbrella', layer: 'upper', loop: true }, pick_up: { clip: 'pick_up', layer: 'full' },
   shove_run: { clip: 'shove_run', layer: 'full' }, fall_down: { clip: 'fall_down', layer: 'full' }, fall_run: { clip: 'fall_run', layer: 'full', then: 'down_prone' }, down_prone: { clip: 'down_prone', layer: 'full', loop: true }, get_up_prone: { clip: 'get_up_prone', layer: 'full' }, down: { clip: 'down_lie', layer: 'full', loop: true }, lie_bed: { clip: 'lie_bed', layer: 'full', loop: true }, get_up: { clip: 'get_up', layer: 'full' }, angry: { clip: 'argue', layer: 'upper', loop: true },
   ride: { clip: 'ride_sit', layer: 'full', loop: true },
   car_enter_l: { clip: 'car_enter_l', layer: 'full' }, car_exit_l: { clip: 'car_exit_l', layer: 'full' }, pulled_out: { clip: 'pulled_out', layer: 'full' },
@@ -130,6 +131,7 @@ export class Animator {
   restJoints: Float32Array | null = null;
   /** a hand closed round something, both sides (joint-local) */
   readonly fistPose = new Pose();
+  /** seated: how far the table or counter stands above the seat (m); undefined: as most do (seated.ts TABLE_UP) */ tableUp?: number;
   /** the axis each wrist bends about, toward the palm */
   private wrist = { l: [0, 0, 0], r: [0, 0, 0] };
   private buildHandPose() { this.shapeHands(this.handPose, this.hands); this.shapeHands(this.fistPose, { l: 'grip', r: 'grip' }); }
@@ -202,7 +204,7 @@ export class Animator {
     // (the first steps were filmed at a normal stride: short-stepping walkers go straight into their own)
     this.starts = this.walk < 0 || lib.clips[this.walk].info.speed < 0.7 || p.skirt ? [] : ['start_a', 'start_b'].map((n) => lib.byName.get(n) ?? -1).filter((i) => i >= 0);
     if (this.walk >= 0 && p.rest?.shift) {
-      const S = p.sex ?? 'm', L = (re: RegExp) => lib.clips.map((c, i) => (re.test(c.info.name) ? i : -1)).filter((i) => i >= 0); this.calm = L(new RegExp(`^stand_${S}_calm`)); this.acts = L(new RegExp(`^stand_${S}_(?!calm)`));
+      const S = p.sex ?? 'm', L = (re: RegExp) => lib.clips.map((c, i) => (re.test(c.info.name) ? i : -1)).filter((i) => i >= 0); this.calm = L(new RegExp(`^stand_${S}_calm`)); this.acts = L(new RegExp(p.carry ? `^stand_${S}_look` : `^stand_${S}_(?!calm)`)); // (with a briefcase or a bag nobody scratches a cheek: it came up to the chest and hung there, look critic, 31 Dec)
       if (this.calm.length) { this.st.rnd = Math.floor(trait(p, 4) * 1e9) | 1; this.st.cur = this.calm[Math.floor(this.roll() * this.calm.length)]; this.st.t = this.roll() * 0.8 * lib.clips[this.st.cur].info.duration; this.st.act = this.roll() * 60; }
     }
     this.time = Math.random() * 10;
@@ -771,6 +773,9 @@ export class Animator {
     // a jacket over the arm, a cup of coffee: that arm holds it, walking or standing, and gives a little with the step
     { const h = HOLDS[this.p.carry ?? ''], i = h ? lib.byName.get(h.clip) : undefined; if (h && i !== undefined && !crouch && this.grounded) { let f = 1; for (const a of this.actions) if (!a.said) f *= 1 - Math.min(1, a.w); blendInto(out, this.sampleAbs(i, this.time % 2), 0.93 * f * (1 - sm(2.4, 3.4, Math.abs(this.vz))), ARM_MASK[h.s]); } }
     if (!OLD_FLOOR && this.restJoints) this.keepOnFloor(out);
+    if (this.restJoints) for (const a of this.actions) if (a.w > 0.01 && a.name.startsWith('seat_')) sitDown(out.q, out.pelvis, this.restJoints, +a.name.slice(5), Math.min(1, a.w), this.tableUp);
+    // on the ground the hips rest on it, tall or short (the clips' drop is one person's)
+    for (const a of this.actions) if (a.w > 0.01 && (a.name === 'sit_grass' || a.name === 'lie_bed')) out.pelvis[1] += ((a.name === 'sit_grass' ? 0.125 : 0.095) - out.pelvis[1]) * Math.min(1, a.w);
   }
   private stanceW = 1; private restW = 1; private turnW = 0;
 

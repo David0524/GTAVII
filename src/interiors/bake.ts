@@ -185,26 +185,29 @@ function probeVolume(c: CellOut, smp: Sampler, fill: [number, number, number], /
   const [nx, ny, nz] = dims, data = new Float32Array(nx * ny * nz * 4), o = new Float64Array(5);
   const at = (i: number, a: number, n: number) => Math.min(b[a + 3] - 0.05, Math.max(b[a] + 0.05, b[a] + Math.min(i, n - 1) * cell));
   // direct light on every fourth probe (bake cost: the traced lights dominate; perf 10 Dec), trilinear in between
-  const F = coarse ? 1 : 4, cx = Math.ceil((nx - 1) / F) + 1, cy = Math.ceil((ny - 1) / F) + 1, cz = Math.ceil((nz - 1) / F) + 1, D = new Float32Array(cx * cy * cz * 5);
+  const F = coarse ? 1 : 4, cx = Math.ceil((nx - 1) / F) + 1, cy = Math.ceil((ny - 1) / F) + 1, cz = Math.ceil((nz - 1) / F) + 1, D = new Float32Array(cx * cy * cz * 11), dirs = new Int8Array(nx * ny * nz * 8);
   for (let k = 0; k < cz; k++) for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) {
     const px = at(F * i, 0, nx), py = at(F * j, 1, ny), pz = at(F * k, 2, nz);
-    smp(px, py, pz, 0, 0, 0, o, 5); const r0 = o[0], g0 = o[1], b0 = o[2], w0 = o[3];
+    smp(px, py, pz, 0, 0, 0, o, 5); const r0 = o[0], g0 = o[1], b0 = o[2], w0 = o[3], n = ((k * cy + j) * cx + i) * 11; D.set(AIM, n + 5);
     // AO (engine 10 Dec, request 9 option b): the surface AO with an up normal, so a probe by a wall, on the floor or under
     // a desk darkens as the walls and props round it do (box-face distances, occupancy rays, contact shadows)
     smp(px, py, pz, 0, 1, 0, o, 2);
-    D.set([r0, g0, b0, w0, o[4]], ((k * cy + j) * cx + i) * 5);
+    D.set([r0, g0, b0, w0, o[4]], n);
   }
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const fi = Math.min(cx - 1, i / F), fj = Math.min(cy - 1, j / F), fk = Math.min(cz - 1, k / F);
     const i0 = Math.floor(fi), j0 = Math.floor(fj), k0 = Math.floor(fk), i1 = Math.min(cx - 1, i0 + 1), j1 = Math.min(cy - 1, j0 + 1), k1 = Math.min(cz - 1, k0 + 1), u = fi - i0, v = fj - j0, w = fk - k0;
     const y = at(j, 1, ny), fa = 0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2), q = ((k * ny + j) * nx + i) * 4;
-    const lerp5 = (c5: number) => { const g = (ii: number, jj: number, kk: number) => D[((kk * cy + jj) * cx + ii) * 5 + c5];
+    const lerp5 = (c5: number) => { const g = (ii: number, jj: number, kk: number) => D[((kk * cy + jj) * cx + ii) * 11 + c5];
       return ((g(i0, j0, k0) * (1 - u) + g(i1, j0, k0) * u) * (1 - v) + (g(i0, j1, k0) * (1 - u) + g(i1, j1, k0) * u) * v) * (1 - w)
         + ((g(i0, j0, k1) * (1 - u) + g(i1, j0, k1) * u) * (1 - v) + (g(i0, j1, k1) * (1 - u) + g(i1, j1, k1) * u) * v) * w; };
     const ao = lerp5(4), fao = fa * (0.35 + 0.65 * ao);   // as the walls: direct x AO, the bounce fill x height and AO
     for (let c4 = 0; c4 < 4; c4++) data[q + c4] = lerp5(c4) * ao + (c4 < 3 ? fill[c4] * fao : 0);
+    // which way the direct part comes from, as a share of all the light here (as the traced rooms have it: people get a lit side)
+    const all = [0.3 * data[q] + 0.59 * data[q + 1] + 0.11 * data[q + 2] + 1e-5, data[q + 3] + 1e-5];
+    for (let s = 0; s < 2; s++) { let l2 = 0; const v3 = [0, 1, 2].map((a) => { const e = (lerp5(5 + 3 * s + a) * ao) / all[s]; l2 += e * e; return e; }), len = Math.sqrt(l2), m = len > 1 ? 1 / len : 1; for (let a = 0; a < 3; a++) dirs[2 * q + 3 * s + a] = Math.round(127 * v3[a] * m); dirs[2 * q + 6 + s] = Math.round(19 * (1 - Math.min(1, len))); }   // the rest: 15% more from above
   }
-  return { origin: [b[0], b[1], b[2]], cell, dims, data };
+  return { origin: [b[0], b[1], b[2]], cell, dims, data, dirs };
 }
 /** The mean albedo of a cell's floor (up-facing) and walls (vertical), clamped to a plausible range. */
 function albedoTints(m: MeshArrays): { floor: [number, number, number]; wall: [number, number, number] } {
@@ -220,6 +223,8 @@ export interface BakeState { samplers: Map<number, Sampler>; fills: Map<number, 
 /** mode bit 1: direct light (out[0..3]); bit 2: ao (out[4]); bit 4: omnidirectional probe (no surface normal: every
  *  light and window sample counts at 0.3 of its facing strength, near the mean over the faces of a prop: probe means
  *  come out 1.3-1.8x the mean vertex light of their cell before the probe AO; with it, 0.8-1.0x) */
+/** Omnidirectional samples only: brightness of the lamps times the way to them (3), and the same for the windows (3), summed */
+const AIM = new Float64Array(6);
 type Sampler = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: Float64Array, mode?: number) => void;
 
 /** The light at a surface point: out = [lamp r, g, b, window, ao] (direct, before the cell's one-bounce fill). */
@@ -229,7 +234,7 @@ function sampler(c: CellOut, sources: { l: LightOut; via: PortalOut | null; via2
     const px = x + nx * 0.03, py = y + ny * 0.03, pz = z + nz * 0.03;
     const omni = mode & 4, ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz), nb = omni ? 6 : ax >= ay && ax >= az ? (nx > 0 ? 0 : 1) : ay >= az ? (ny > 0 ? 2 : 3) : (nz > 0 ? 4 : 5);
     let r = 0, g = 0, bl = 0, scr = 0, sky = 0;
-    if (mode & 1) {
+    if (mode & 1) { if (omni) AIM.fill(0);
     for (const s of sources) {
       const l = s.l, lx = l.x - px, ly = l.y - py, lz = l.z - pz, d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2);
       let cos = omni ? 0.3 : (lx * nx + ly * ny + lz * nz) / d;
@@ -246,6 +251,7 @@ function sampler(c: CellOut, sources: { l: LightOut; via: PortalOut | null; via2
       if (occ && e > 0.004) e *= occ.traceCached(s.id, px, py, pz, l.x, l.y, l.z, nb);
       if (l.screen) { if (c.screenLit && !s.via) scr += e * (l.color[0] + l.color[1] + l.color[2]) / 3; continue; }   // switched screen spill: the window channel
       r += e * l.color[0]; g += e * l.color[1]; bl += e * l.color[2];
+      if (omni) { const q = e * (0.3 * l.color[0] + 0.59 * l.color[1] + 0.11 * l.color[2]) / d; AIM[0] += lx * q; AIM[1] += ly * q; AIM[2] += lz * q; }
     }
     // window light: sample each glazed street opening at 6 points (rough form factor)
     for (let wi = 0; wi < wins.length; wi++) {
@@ -263,7 +269,7 @@ function sampler(c: CellOut, sources: { l: LightOut; via: PortalOut | null; via2
         // light from a window comes in mostly downward: weight samples on the upper part
         let e = (area / 6) * cv * cw / (Math.PI * (d2 + 0.25)) * (0.6 + sv * 0.6);
         if (occ && e > 0.002) e *= occ.traceCached(5000 + wi * 8 + si, px, py, pz, sx, sy, sz, nb);
-        sky += e;
+        sky += e; if (omni) { const q = (e * (c.win ?? 1)) / d; AIM[3] += lx * q; AIM[4] += ly * q; AIM[5] += lz * q; }
       }
     }
     out[0] = r; out[1] = g; out[2] = bl; out[3] = sky * (c.win ?? 1) + scr;

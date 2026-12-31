@@ -53,7 +53,7 @@ export async function proportions(who: number | string, o: { pool?: boolean; sec
   const jr = (nm: string) => [J[JI[nm] * 3], J[JI[nm] * 3 + 1], J[JI[nm] * 3 + 2]], jw = (nm: string) => new THREE.Vector3().setFromMatrixPosition(bones[JI[nm]].matrixWorld);
   // the head as drawn
   const own = typeof who === 'string' ? (HEROES[who] ? heads.lead(leadHead(({ 'char.teddy_arce': 'teddy', 'char.delphine_moore': 'delphine', 'char.nick_varelas': 'nick' } as Record<string, string>)[who])) : heads.lead(`lead_cast_${who.replace(/^char\./, '')}`))?.id : undefined;
-  const hid = own ?? (typeof who === 'string' || o.pool ? heads.pick(app) : null); let top = -9, chin = 9, ear = new THREE.Vector3(), note = 'generated head', eye = new THREE.Vector3();
+  const hid = own ?? (typeof who === 'string' || o.pool ? heads.pick(app, new Set()) : null); let top = -9, chin = 9, ear = new THREE.Vector3(), note = 'generated head', eye = new THREE.Vector3();
   if (hid) {
     const h = await heads.load(hid), fit = fitHead(h, J), lm = h.meta.landmarks, ey = (lm.LEye[1] + lm.REye[1]) / 2, ez = (lm.LEye[2] + lm.REye[2]) / 2, cx = (lm.LEye[0] + lm.REye[0]) / 2; note = hid; let xm = 0, et: [number, number, number] | null = null;
     for (let q = 0; q < h.kind.length; q++) { if (h.kind[q]) continue; const x = h.pos[q * 3] - cx, y = h.pos[q * 3 + 1], z = h.pos[q * 3 + 2]; if (y > top) top = y; if (Math.abs(x) < 0.012 && z > ez - 0.012 && y > ey - 0.17) chin = Math.min(chin, y); if (x > xm && Math.abs(y - ey) < 0.05 && z < ez - 0.04) { xm = x; et = [h.pos[q * 3], y, z]; } }

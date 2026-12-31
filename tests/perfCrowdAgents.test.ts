@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
 import { CrowdRenderer } from '../src/characters/crowd/CrowdRenderer';
 import { TurnGate } from '../src/characters/crowd/nearPick';
-import { personSeed } from '../src/characters/persons';
+import { adultSeed } from '../src/characters/body/adult';
+import { KIND, personSeed } from '../src/characters/persons';
 import { hash2 } from '../src/characters/util/rng';
 
 const rand = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -26,9 +27,9 @@ export function crowd(Cls: any) {
   const r = Object.assign(Object.create(Cls.prototype), {
     templates, toBuild: [], warmMeshes: [], realDrawn: false, lastT: 0, clock: 0, atlasData: new Uint16Array(0), tplInFlight: 0, bumped: new Set(),
     stats: { templatesReady: 10, nearBuilds: 0, overflow: 0, nearLod0: 0 }, readyN: -1, ready: [], byFamily: new Map(), byArch: new Map(), farSet: new Map(), midSet: new Map(), simplified: 0,
-    cp: new THREE.Vector3(), frustum: new THREE.Frustum(), pv: new THREE.Matrix4(), sphere: new THREE.Sphere(new THREE.Vector3(), 1.2), cartM: new THREE.Matrix4(), frameNo: 0, turnGate: new TurnGate(), nearCands: [], frameStates: [], lastPos: new Map(),
+    cp: new THREE.Vector3(), frustum: new THREE.Frustum(), pv: new THREE.Matrix4(), sphere: new THREE.Sphere(new THREE.Vector3(), 1.2), cartM: new THREE.Matrix4(), frameNo: 0, turnGate: new TurnGate(), nearCands: [], frameStates: [], lastPos: new Map(), poolIdx: new Map(), umbrellaIds: new Set(), dyeCache: new Map(), umbrellas: [], grips: new Map(), pool: null,
     agents: new Map(), planCache: new Map(ARCH.map((a, i) => [a, [i, i + 5]])), plan: [], planArch: [], yawOff: Math.PI, max: 100,
-    q: { near: 6, spare: 2, nearR: 11, midR: 40, farR: 130, occLod0: 2 }, nearLod: 1, nearPool: new Map(), workerReady: true, worker: { postMessage: (m: any) => posted.push(m) }, heads: null,
+    q: { near: 6, spare: 2, nearR: 11, midR: 40, farR: 130, occLod0: 2 }, nearLod: 1, nearPool: new Map(), reqNo: 0, casting: new Map(), workerReady: true, worker: { postMessage: (m: any) => posted.push(m) }, heads: null,
     carts: new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), 12),
   });
   r.setCamera(new THREE.PerspectiveCamera(60, 1.7, 0.1, 500));
@@ -80,7 +81,8 @@ test('setAgents reports and requests what the original walks did', () => {
       for (const m of batch.values()) {
         requests++; const st = c.r.agents.get(m.id), at = list.find((a) => a.id === m.id)!;
         assert.equal(m.seed, st.seed);
-        const tries = [0, 1, 2, 3, 4, 5].map((k) => personSeed(at.archetype, hash2(at.variant, 0xc0ffee + k * 7919))), k = tries.indexOf(m.seed); // (each kind keeps a body of the right sex and age: persons.ts)
+        const tries = [0, 1, 2, 3, 4, 5]
+          .map((k) => { const q = personSeed(at.archetype, hash2(at.variant, 0xc0ffee + k * 7919)); return KIND[at.archetype.replace(/^npc\./, '')] ? q : adultSeed(q); }), k = tries.indexOf(m.seed); // (each kind keeps a body of the right sex and age: persons.ts; nobody reads as under 25: body/adult.ts)
         assert.ok(k >= 0); if (k > 0) varied++;
       }
       for (const id of [...c.r.agents.keys()]) if (s.R() < 0.3) land(c, id as number);

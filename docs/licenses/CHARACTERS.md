@@ -33,6 +33,7 @@ the rows here, fails the test. Details and older notes: [ASSETS.md](ASSETS.md), 
 
 | Files | What | Source | Licence | Evidence |
 |---|---|---|---|---|
+| `crowd/*` | the passers-by from 13 m on: 194 baked bodies, their pictures, six shadow bodies | baked by `tools/crowd/bake` from the heads, hair, body and clothes listed here; `crowd/pool.json` names each one's head | as those: MIT, CC0 1.0, our own | nothing taken from outside |
 | `body.bin`, `body_low.bin`, `skins_hi.webp`, `skins_lo.webp` | the body, its shapes and skin detail | MakeHuman | CC0 1.0 | [LICENSE.md](https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md), part C, and the skins' headers: read today |
 | `hand_skin.webp` | the skin of hands and forearms: wrinkles, creases, tendons, veins, palms | our own work, painted by rule (tools/characters/hand-skin.py) on the MakeHuman body's skin layout (CC0) | CC0 1.0 | nothing taken from outside |
 | `fabric_*` | the weave of six cloths | Poly Haven | CC0 1.0 | [their licence](https://polyhaven.com/license) read today |
