@@ -91,7 +91,8 @@ export interface ShopDress { /** 'plain' canvas of one color, 'metal' a fixed sh
   /** a roll-down gate stopped this high over the sidewalk (m); 0 shut. Only over a window without a door or a live room */ gate?: number; /** the show window painted over from inside, in this color */ painted?: [number, number, number];
   /** what the window shows (a SHOP_KIND_ID) where neither a door nor interiors' index says */ kind?: number; /** or the words on the sign over it: the window follows them (trades.ts) */ trade?: string;
   /** bays with the same word here are one shop: one make of front across them */ shop?: string;
-  /** a room of interiors' own stands behind this window: from afar the pane shows the drawn shop, from about 15 m on it is clear, like the pane of a door; 'always': clear at every distance, the area draws a closed window of its own behind it */ open?: boolean | 'always' }
+  /** a room of interiors' own stands behind this window: from afar the pane shows the drawn shop, from about 15 m on it is clear, like the pane of a door; 'always': clear at every distance, the area draws a closed window of its own behind it */ open?: boolean | 'always';
+  /** where the room behind an open window has its own openings (m along the face): cards and gold letters keep to these, off the dark posts between */ panes?: [number, number][] }
 /** `order`: a base and a capital, for the tall piers of a stone base */
 export interface Piers { fromFloor: number; toFloor: number; mat: MatKey; w: number; proj: number; order?: boolean; /** on every second bay line (and the last) */ every?: number }
 export interface BuildingSpec {
@@ -762,7 +763,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     const shut0 = !entries?.[i]?.unit && !DRESS?.[i] && !(!!QUIET && b > QUIET[0] && a < QUIET[1]) && ((i + phase) * 7) % 3 === 1 && (i + phase) % 2 === 1;
     const porch = ST && !manned && !shut0 && !DRESS?.[i] && !NAMED.includes(i) && b - a > 2.45 && groups!.indexOf(mine) === i ? { left: (i * 5 + Math.round(salt * 40)) % 2 === 0, w: 1.3, deep: 0.75 } : null;
     const p0 = porch ? (porch.left ? a : b - porch.w) : 0, p1 = p0 + (porch?.w ?? 0); // (the porch's mouth)
-    const wa = porch?.left ? p1 : a, wb = porch && !porch.left ? p0 : b, wm = (wa + wb) / 2; // the pane that cards, lettering and neon go on
+    const panes = DRESS?.[i]?.panes, wa = panes ? panes[0][0] : porch?.left ? p1 : a, wb = panes ? panes[panes.length - 1][1] : porch && !porch.left ? p0 : b, wm = (wa + wb) / 2; // the pane that cards, lettering and neon go on
     // bulkhead (split round a door)
     k.grime = 0.6;
     const bulk = (q0: number, q1: number) => { if (q1 - q0 > 0.01) facing(k, BA, (m) => k.box(m, q0, q1, -0.5, sl, glassD - 0.05, glassD + 0.08, ['back'], BA ? 1 : 0.8, BA ? 0.8 : 0.5)); };
@@ -851,7 +852,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     if (!gated && LOD < 2 && E?.kindId === EMPTY && !unit) { const e = door ? Math.max(wa, door.s + door.w / 2 + 0.15) : wa; if (wb - e > 1.4) posterRow(k, e + 0.05, wb - 0.05, 0.95, i * 7 + Math.round(L * 3), undefined, glassD + 0.01); } // a shop to let: pasted over
     const hush = quiet || D?.open === 'always'; // (an area's own window brings its own cards)
     // hand-lettered cards taped inside the glass at eye level (winsigns atlas, 4 × 4), one or two a bay, clear of the door
-    const hung: [number, number, number, number][] = door ? [[door.s - door.w / 2 - 0.12, door.s + door.w / 2 + 0.12, -1, 9]] : []; // what the small price cards keep clear of
+    const hung: [number, number, number, number][] = door ? [[door.s - door.w / 2 - 0.12, door.s + door.w / 2 + 0.12, -1, 9]] : []; panes?.slice(1).forEach((q, j) => hung.push([panes[j][1], q[0], -1, 9])); // what the small price cards keep clear of
     if (!gated && !painted && !hush && LOD < 2 && (i * 7 + Math.round(L * 5)) % 5 !== 4) {
       const cards = (i + Math.round(L)) % 3 === 0 ? 2 : 1;
       for (let c = 0; c < cards; c++) {
@@ -876,8 +877,8 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     } else if (!hush && LOD < 2) {
       // hand-painted gold-leaf lettering on the plate glass (atlas row by bay), just proud of the glass
       // only the trade the bay really is (interiors' kind): the live-unit boards showed SHOE REPAIR on a beauty parlor
-      const row = LETTER_ROW[E?.kindId ?? 0] ?? -1, side = door ? ([[wa, door.s - door.w / 2 - 0.1], [door.s + door.w / 2 + 0.1, wb]] as const).reduce((p, q) => (q[1] - q[0] > p[1] - p[0] + 0.05 ? q : p)) : [wa, wb] as const, /* the painter works on one pane, not across the door's frame */
-        lw = Math.min(side[1] - side[0] - (door ? 0.2 : 0.3), 2.6), l0 = (side[0] + side[1]) / 2 - lw / 2, ly0 = 1.55, lh = lw / 8;
+      const row = LETTER_ROW[E?.kindId ?? 0] ?? -1, side = panes ? panes.reduce((p, q) => (q[1] - q[0] > p[1] - p[0] + 0.05 ? q : p)) : door ? ([[wa, door.s - door.w / 2 - 0.1], [door.s + door.w / 2 + 0.1, wb]] as const).reduce((p, q) => (q[1] - q[0] > p[1] - p[0] + 0.05 ? q : p)) : [wa, wb] as const, /* the painter works on one pane, not across the door's frame */
+        lw = Math.min(side[1] - side[0] - (door || panes ? 0.2 : 0.3), 2.6), l0 = (side[0] + side[1]) / 2 - lw / 2, ly0 = 1.55, lh = lw / 8;
       if (row >= 0 && !painted && lw > 0.95) { k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l0) / lw, 1 - (row + 1) / 4 + ((y - ly0) / lh) / 4];
       k.wall('lettering', l0, l0 + lw, ly0, ly0 + lh, glassD + 0.004); k.rgb = null; k.uvMap = null; }
       // both street tiers draw it (Ultra swaps tiers with distance: an awning must not pop in); half the shops have one, a stair door never
