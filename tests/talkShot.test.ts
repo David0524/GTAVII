@@ -138,3 +138,8 @@ test("two heads together at one corner of a table: hers is shown from where her 
   const wall = (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => (dz < 0 ? at(z, dz, -1.65, len) : null) ?? (dx < 0 ? at(x, dx, -1.1, len) : null);
   assert.ok(talkShot(free, g, m, 1)); const s = talkShot(wall, g, m, 1)!; assert.ok(s, 'there is one'); assert.ok(s.eye.z < -1 && Math.abs(s.eye.x) < 0.6, `${s.eye.x}, ${s.eye.z}`);
 });
+
+test('two men a step apart in a corridor 1.6 m wide: the one who speaks is seen past the other\'s shoulder, not hidden by his back (M2, Mr. Hollis)', () => {
+  const walls: Ray = (x, _y, _z, dx, _dy, _dz, len) => { const t = dx > 0 ? (0.8 - x) / dx : dx < 0 ? (-0.8 - x) / dx : 1e9; return t < len ? Math.max(0, t) : null; };
+  for (const D of [0.6, 0.7, 0.9, 1.3]) { const s: Talker = { x: 0, y: 0, z: 0, head: 1.65 }, l: Talker = { x: 0, y: 0, z: D, head: 1.6 }, q = talkShot(walls, s, l, 1); assert.ok(q, `${D} m`); const t = (l.x * q!.eye.x + l.z * q!.eye.z) / (q!.eye.x ** 2 + q!.eye.z ** 2); assert.ok(Math.hypot(q!.eye.x * t - l.x, q!.eye.z * t - l.z) >= 0.16, `${D} m`); }
+});
