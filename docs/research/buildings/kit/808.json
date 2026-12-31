@@ -1,0 +1,104 @@
+{
+ "1": {
+  "ids": [
+   4138
+  ],
+  "record": "808",
+  "address": "401 Seventh Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 22,
+  "height": 78,
+  "bays": 3,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "mid gray",
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "colorFrom": "photograph of today",
+  "front": "base: Limestone, four stories: tall square-headed window bays of two floors between flat pilasters, a row of small square windows over each, then a frieze, then one more story of small windows under a ledge. No arches. portico: In the middle of Seventh Avenue a slightly forward block with six Ionic columns, a balustrade over it. Three window bays on each side of it. shaft: Gray-tan brick, plain, single windows evenly spaced; at the lowest brick floor every window has a stone frame with a small pediment. crown: Two pale stories with pilasters under a deep cornice; the wings stand open to W 32nd.",
+  "newestPicture": 1983,
+  "pictures": [
+   1929,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "C",
+   "crown": "B",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "40": {
+  "ids": [
+   402
+  ],
+  "record": "808",
+  "address": "Broadway and Sixth Avenue, W 32nd to W 33rd: Gimbels",
+  "covers": null,
+  "kind": "house",
+  "storeys": 10,
+  "height": 57.2,
+  "bays": 7,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "One long pale block of light stone or terra-cotta, even rows of windows in groups between flat piers. A low part of tall bays with piers and small capitals, a dark cornice over it, then the plain window rows, then a decorated top with a projecting cornice. lowest floors: White stone corner with bronze lanterns and a dark bronze plate with the store name; bays with rows of square panels between the windows. The large second-floor windows are blanked with pale panels in the photo of about 1980 and in the later 1980s. streets: W 33rd and W 32nd have the same fronts, long and mostly in shade; the store bridge crosses W 32nd high up. Sixth Avenue foot, 1974: Pale gray-beige stone. Two floors tall bays between flat piers with small carved capitals: shops below, on Sixth behind sloping PALE gray-beige awnings (a dark one round the corner on W 32nd) with bronze lanterns between them; over that plain pale panels, then a dark metal panel of two rows of seven small squares, then the second-floor window filling the bay: a broad middle pane and at each side a narrower window with a bar at half height, thin dark frames, pale curtains drawn behind the glass, then a deep ledge; above it a floor of grouped windows with blinds, a thin molding with small round ornaments, then the shaft. In this picture the second-floor windows are glass, not closed. At the corner of W 32nd an upright dark sign LIQUOR in pale blue-green letters, two floors high. tall sign, Sixth Avenue, 1974: Upright dark blue sign far out over the sidewalk, about five floors high from the ledge up: the store name in orange-red letters one below the other, under it a separate field OPEN TILL 6 in red. A flag and a round pale sign on long rods beside it. It hangs at the W 33rd end. At Christmas 1974 the same place shows MERRY CHRISTMAS in green neon outline letters, and OPEN TILL 9 in orange under it, so the name could be changed for the season. wall letters, Sixth Avenue: The store name in seven single open letters on the wall toward Greeley Square, one letter to a bay in the seven middle bays of nine, each about as high as one floor, on the third row of windows above the ledge over the tall bays. Orange-red neon at night, thin dull red outlines by day. Seen in an undated color aerial, in a color postcard of the later 1950s, and lit at Christmas 1974 as a slanting row of orange shapes left of the tall sign. Christmas 1974: A big frame of white bulbs in the shape of candles and ornaments on the Sixth Avenue wall over the ledge. about 1969, daylight: Wall letters dark brown-red against the pale stone, one to a bay. Pale cream awnings along Sixth, one larger rounded canopy over an entrance, disc-shaped ornaments under the cornice.",
+  "newestPicture": 1983,
+  "pictures": [
+   1910,
+   1961,
+   1968,
+   1969,
+   1974,
+   1980,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": "A",
+   "window": null,
+   "wall": "A",
+   "color": null,
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ }
+}

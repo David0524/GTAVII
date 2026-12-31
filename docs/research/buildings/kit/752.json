@@ -1,0 +1,49 @@
+{
+ "1": {
+  "ids": [
+   1648,
+   2015
+  ],
+  "record": "752",
+  "address": "305 Ninth Avenue (superblock, W 28th to W 29th)",
+  "covers": null,
+  "kind": "house",
+  "storeys": 22,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Penn South towers standing free in planted grounds: dark red-brown brick, light concrete floor lines, metal windows, stacked corner balconies, larger balconies on the top three floors. 22 stories.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": "B",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

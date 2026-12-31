@@ -1,0 +1,547 @@
+{
+ "block between W 40th and W 41st, Eighth to Ninth; lot number not found": {
+  "ids": [
+   3842
+  ],
+  "record": "1032",
+  "address": "Eighth to Ninth Avenue, W 40th to W 41st",
+  "covers": {
+   "sharedWith": [
+    "1032/29 and others"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": 19.8,
+  "bays": null,
+  "window": "deck",
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "buff",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "eighthAvenue: Golden buff brick in three steps. In front two flat wings, each with one long band of windows; between them a tall curved wall with PORT AUTHORITY BUS TERMINAL in raised metal letters; in its middle a tall white panel with five narrow upright windows and a round clock; a flat canopy over the doors. Shops with awnings in the wings. west41st: A long flat brick wall, 244 m. Upper wall blank; about two thirds up one row of small, wide windows, evenly spaced, the whole length; below them larger openings and doors at the street (aerial photo of the early 1950s). No ornament. decks: Above the brick stand the parking decks of 1960 to 1963: three or four open levels with solid pale concrete edges, on large concrete columns that flare toward the top, standing outside the old walls. Thin lamp posts on the top level. Seen from W 39th through gaps in the block. ninthAvenue: April 1973: plain tan-red brick with two small windows; a tall square concrete post up the wall every bay, joined by concrete beams, carrying the decks; ramps leave above.",
+  "newestPicture": 1983,
+  "pictures": [
+   1950,
+   1973,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "29 and others": {
+  "ids": [
+   3842
+  ],
+  "record": "1032",
+  "address": "Southwest corner of W 42nd and Eighth, W 41st to W 42nd",
+  "covers": {
+   "sharedWith": [
+    "1032/block between W 40th and W 41st, Eighth to Ninth; lot number not found"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 3,
+  "height": null,
+  "bays": 3,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": null,
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": "dark",
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": "bare brick",
+  "front": "eighthAvenue, early 1950s: From W 41st: a three-story brick house, three windows wide, dark cornice; a lower three-story one, three windows, with a RIVAL shoe sign; a white three-story one, six windows; then a low stretch with a large sign board; then more old houses to the corner. behind, early 1950s: A big loft block about eight stories high with a bare pale side wall toward Eighth. undated view from above, before 1979: From left to right: a tall building with a bare east wall painted A-1 TYPOGRAPHERS over a large framed blank board; a dark gap; a pale house; a white three-story house with small pointed hoods over its windows, two on its short side and a long row on the other; a long dark brick house with a deep bracketed cornice; low flat roofs with two billboards (one reads Brewed only in Milwaukee); toward 42nd Street a low brick house and a bar with a sign ending OSE BAR.",
+  "newestPicture": 1979,
+  "pictures": [
+   1950,
+   1979
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "48": {
+  "ids": [
+   4472
+  ],
+  "record": "1032",
+  "address": "330 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 35,
+  "height": null,
+  "bays": 1,
+  "window": "band",
+  "windowSome": null,
+  "second": null,
+  "wall": "terracotta",
+  "painted": true,
+  "color": "green",
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": "shops",
+  "sideWall": null,
+  "colorFrom": "photograph of today",
+  "front": "floors: Every floor the same: an unbroken band of windows round the building, and between two window bands an unbroken band of glazed terra-cotta blocks, blue-green, sizes and tones slightly mixed. On W 42nd each band is seven sets of four sash windows, the sets parted by narrow painted metal strips that lie flush, so the bands read as ribbons. Sashes have level bars only, no upright ones. color, 1931 text: Tiles sea green, bluer at the foot and lighter toward the top. Metal strips between the windows dark green-blue, almost black. Window frames apple green. A thin vermilion line on the head of the windows and across the strips. Window shades golden with a broad blue-green stripe down the middle. color, 1975 picture: From Seventh on a gray day: dull dark blue-green to blue-gray, much grayer than in the old text (the 1979 report also says the color had dimmed); the windows read as pale cream patches, because nearly all shades are down. steps: To north and south it steps back at floors 11, 16, 32 and 34, on W 41st also at floor 7. The steps are only one bay deep, so from W 42nd straight on it looks like one flat slab; from Times Square and from Ninth it is a stepped tower with a slim middle. east side: Stepped outline; in the middle two wide upright strips of brick from the lower floors to the crown, with narrow single windows between them; window bands left and right of it. The black and white picture in the report shows the lowest five steps and the low houses in front. crown: Floors 34 and 35 end at the east and west in a stack of thick level ribs, rounded at the corners, like a small pylon. Between them, over the windows of floor 34, the publisher's name in terra-cotta letters 11 feet (3.35 m) high, white with an inset orange stripe, toward W 42nd and W 41st. foot, W 42nd: Seven bays: entrance in the middle one, a store of three bays at each side. Over the shops a blue metal belt with silver bands, on it the publisher's name in letters (replaced by the insurer's three letters after the sale). The entrance walls curve inward, in bands of dark blue and green enameled steel with silver and gold tubes between them.",
+  "newestPicture": 1983,
+  "pictures": [
+   1975,
+   1979,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": "A",
+   "window": "A",
+   "wall": "A",
+   "color": "C",
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "54": {
+  "ids": [],
+  "record": "1032",
+  "address": "338-346 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "concrete",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "garage door",
+  "sideWall": null,
+  "front": "west42nd: Flat pale concrete or stucco front with wide steel windows in long groups, garage doors at the street.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "4 to 162": {
+  "ids": [
+   513,
+   1465,
+   1530,
+   2212,
+   2411,
+   2900
+  ],
+  "record": "1032",
+  "address": "566-580 Ninth Avenue, W 41st to W 42nd",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "white",
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "ninthAvenue: One even row of like four-story houses, three windows each, under one dark cornice line. By the 1980s alternately painted white and left dark brick; fire escapes on some.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "101": {
+  "ids": [],
+  "record": "1032",
+  "address": "355 West 41st Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red",
+  "shade": "middle",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west41st: Red-orange brick tenement, four windows, iron fire escape in the middle, metal cornice. Beside it a five-story brick loft with wide windows.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "1": {
+  "ids": [
+   984
+  ],
+  "record": "1032",
+  "address": "566 Ninth Avenue, corner of W 41st",
+  "covers": null,
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "concrete",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Not seen for 1974. In the 1980s a concrete building of the bus terminal, dated 1979 by the city.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "E",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "E",
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "7": {
+  "ids": [
+   50
+  ],
+  "record": "1032",
+  "address": "347-349 West 41st Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west41st: Two tall stories of mixed brown brick with a long open slot upstairs and a wide roller door below.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "5": {
+  "ids": [],
+  "record": "1032",
+  "address": "353 West 41st Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": "single",
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "loading",
+  "sideWall": null,
+  "front": "west41st: Broad loft of dark brick with a pale frame of piers and bands, wide steel windows on every floor, loading doors below.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "57": {
+  "ids": [
+   2364,
+   2366
+  ],
+  "record": "1032",
+  "address": "West 42nd Street, old lot 57 (about 348)",
+  "covers": {
+   "sharedWith": [
+    "1032/58"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west42nd: Low old front with a corrugated pale panel upstairs, an upright parking sign, a dark shop below.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "58": {
+  "ids": [
+   2364,
+   2366
+  ],
+  "record": "1032",
+  "address": "West 42nd Street, old lot 58 (about 350-354)",
+  "covers": {
+   "sharedWith": [
+    "1032/57"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west42nd: Open car park reaching far back to the rear of a dark five-story loft on W 41st.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

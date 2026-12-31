@@ -1,0 +1,60 @@
+{
+ "1": {
+  "ids": [
+   3827,
+   2667,
+   2668,
+   2669,
+   2670,
+   2671,
+   3048,
+   3049,
+   3050,
+   3051,
+   3084,
+   3085
+  ],
+  "record": "1052",
+  "address": "Whole block, Ninth to Tenth Avenue, W 42nd to W 43rd (site of Manhattan Plaza, 576 Tenth Avenue today)",
+  "covers": null,
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "garage door",
+  "sideWall": null,
+  "front": "No front established for summer 1974. Sources say the lots on the block had been bought up for the project, that it replaced brick row houses, tenements, lofts, perhaps a garage, with shops at street level, and that the court allowed the condemnation of the last few holdout properties in 1974 so that work could proceed. Construction began in 1974 (no month given). The towers of 45 and 46 stories must not be shown finished.",
+  "newestPicture": 1938,
+  "pictures": [
+   1927,
+   1938
+  ],
+  "grade": "D",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "D",
+   "color": null,
+   "crown": null,
+   "ground": "D"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

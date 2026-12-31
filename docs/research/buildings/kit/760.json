@@ -1,0 +1,1517 @@
+{
+ "1": {
+  "ids": [
+   1424
+  ],
+  "record": "760",
+  "address": "468 Ninth Avenue / 371 West 36th Street",
+  "covers": {
+   "sharedWith": [
+    "760/1 (the form gives historic lot 2)"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": 3,
+  "window": "single",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "red-brown",
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "lintel",
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "colorFrom": "photograph of today",
+  "front": "ninthAvenue: Brick, three bays, projecting stone lintels with metal caps and metal sills. Fire escape with cross-braced railings on the corner (south) bay. Dark red-brown in the 1980s. A white band over the shops with red awnings. west36th: Two columns of windows and a narrower third one bricked up; bare brick, lighter than the front, two chimneys (1980s photo). Whether it was painted is not clear. windows: Single openings, double-hung. cornice: Wood: flat frieze, carved ends, S-shaped brackets. base: Stores under a white band and awnings. architect: not known.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "C",
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "1 (the form gives historic lot 2)": {
+  "ids": [
+   1424
+  ],
+  "record": "760",
+  "address": "470 Ninth Avenue",
+  "covers": {
+   "sharedWith": [
+    "760/1"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": 3,
+  "window": "single",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": null,
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "lintel",
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "colorFrom": "photograph of today",
+  "front": "ninthAvenue: Same design as 468: brick, three bays, molded stone lintels, sills. A fire escape two bays wide (1980s photo and form). Dark red-brown in the 1980s. windows: Single openings, double-hung. cornice: Wood: flat frieze, carved ends, S-shaped brackets. base: Store under a band and awning. architect: not known.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "C",
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "3": {
+  "ids": [
+   161
+  ],
+  "record": "760",
+  "address": "472 Ninth Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": 13.4,
+  "bays": 3,
+  "window": "single",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "white",
+  "shade": null,
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "lintel",
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "colorFrom": "photograph of today",
+  "front": "ninthAvenue: Brick painted white or very pale by the 1980s. Three bays of single windows, stone sills; the old projecting lintels are already gone. Fire escape, painted white, on the two right (south) bays. windows: Double-hung sash. cornice: Pressed metal with leaf brackets and panels, painted pale. base: Bar with a red awning lettered 'BAR', a hanging sign, two round cast-iron columns (form). architect: not known.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "C",
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "4": {
+  "ids": [
+   1011
+  ],
+  "record": "760",
+  "address": "474 Ninth Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": 17.2,
+  "bays": 4,
+  "window": "single",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brownstone",
+  "painted": true,
+  "color": "mid gray",
+  "shade": null,
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": "lintel",
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "colorFrom": "photograph of today",
+  "front": "ninthAvenue: Coated brownstone, plain gray in the 1980s, four bays of single windows with brick sills and lintels and no cornice. Black fire escape on the middle bays. Faint painted lettering high on the parapet (the form reads 'Longo Bros. 1933'). windows: Double-hung sash. cornice: none; plain parapet. base: Very wide white sign 'METROPOLITAN Wines and Liquors' across the front; shop door and show window, house door at right. architect: George Hobzeit.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "C",
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "77": {
+  "ids": [
+   136
+  ],
+  "record": "760",
+  "address": "476 Ninth Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 2,
+  "height": 8.2,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": "lintel",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "ninthAvenue: Tan brick in Flemish bond, four windows upstairs on a brick sill course with soldier lintels, a stepped gable with brick coping. All clear in the 1980s photo. windows: Six-over-six originally (form); they look like plain sash in the 1980s. cornice: none; stepped brick gable. base: Dark sign band, a gray awning with lettering (not legible), shop window and door. architect: A.C. Jackson (1937-38 alteration).",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "76": {
+  "ids": [
+   1554
+  ],
+  "record": "760",
+  "address": "478 Ninth Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 3,
+  "height": 10.4,
+  "bays": 3,
+  "window": "single",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "red",
+  "shade": "middle",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "lintel",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "ninthAvenue: Red brick, three bays, molded white stone lintels and sills (1980s photo). windows: Double-hung sash. cornice: Modest wood cornice with dentils, painted white. base: A wide blue awning with script lettering (ends in 'Deli'; the rest is not legible). architect: not known.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "74 (the form gives historic lots 74 and 75)": {
+  "ids": [
+   8
+  ],
+  "record": "760",
+  "address": "480-482 Ninth Avenue / 356.5-358 West 37th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 1,
+  "height": 4.7,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "buff",
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "garage door",
+  "sideWall": null,
+  "front": "ninthAvenue: One story of buff brick with low stepped parapets and stone coping. Two shopfronts with a single window between them. west37th: Same brick; a roll-down door in the 1980s. windows: Shop windows. cornice: none; stepped parapet. base: Both corner shopfronts carry dark signs lettered 'Radius' in script in the 1980s, with a yellow 'store for rent' poster. architect: Alfred A. Tearle.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "1 (the form gives historic lots 5 and 6)": {
+  "ids": [
+   1420
+  ],
+  "record": "760",
+  "address": "365 and 367 West 36th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": 15.7,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched",
+   "wide",
+   "many panes"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "cream",
+  "shade": null,
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "colorFrom": "photograph of today",
+  "front": "west36th: Brick painted white, two very wide window bays on each upper floor with multi-pane factory sash, plain stepped parapet with thin coping (1980s photo and form). windows: Wide tripartite openings. cornice: none; stepped parapet. base: Stores either side of a center entrance; one-story annex to the west. architect: not known; alteration ALT 468-27.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": "C",
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "72": {
+  "ids": [
+   1220
+  ],
+  "record": "760",
+  "address": "354 West 37th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 3,
+  "height": 10.1,
+  "bays": 1,
+  "window": null,
+  "windowSome": [
+   "arched",
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": null,
+  "shade": null,
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "loading",
+  "sideWall": "sign painted on it",
+  "front": "west37th: Brick painted white, weathered in the 1980s. One wide window opening per upper floor (four sashes ganged, form), thin coping, fire escape. A large painted sign covers the side wall. windows: Ganged one-over-one in one wide opening. cornice: none; stone coping. base: Door, loading entrance and niche. architect: not known; alteration ALT 3363-40. 1966: The east side wall carried a big painted sign in white on dark: ...LE over ...IDE and FREIGHT, with a pale address box at the right. A motor-freight firm; the front is not seen.",
+  "newestPicture": 1983,
+  "pictures": [
+   1966,
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "73": {
+  "ids": [
+   837
+  ],
+  "record": "760",
+  "address": "356 West 37th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": 12.7,
+  "bays": 3,
+  "window": "single",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "lintel",
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "loading",
+  "sideWall": null,
+  "front": "west37th: Red-brown brick, three bays, splayed flush lintels, projecting sills. Wrought-iron fire escape stepping from the middle to the east bay. windows: Double-hung sash. cornice: Wood with molded panels and scrolled brackets. base: House door, wide open loading entrance in the middle. architect: not known.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "7": {
+  "ids": [
+   1725
+  ],
+  "record": "760",
+  "address": "361 West 36th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 12,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Dark brick loft with wide windows between thin piers, setbacks at the top, a pale shop base.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "10": {
+  "ids": [
+   2532
+  ],
+  "record": "760",
+  "address": "355 West 36th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 7,
+  "height": null,
+  "bays": 4,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Pale stone and brick front, four windows across on each floor, carved bands between the upper floors, shop base with an awning.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "12": {
+  "ids": [
+   1283
+  ],
+  "record": "760",
+  "address": "347 West 36th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 16,
+  "height": null,
+  "bays": null,
+  "window": "paired",
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "tan",
+  "shade": "middle",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Tan brick loft, many evenly spaced paired windows, a white painted two story base with shop windows, setbacks above.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "18": {
+  "ids": [
+   290
+  ],
+  "record": "760",
+  "address": "341 West 36th Street",
+  "covers": {
+   "sharedWith": [
+    "760/16"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": 1,
+  "window": "band",
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "garage door",
+  "sideWall": null,
+  "front": "Four story orange-tan brick garage with long ribbon windows in three upper bands and a wide vehicle entrance at street level.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "20": {
+  "ids": [],
+  "record": "760",
+  "address": "337 West 36th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": 3,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Narrow pale stone-trimmed brick front, three windows across, three upper floors, roll-down gate and shop door below.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "missing"
+ },
+ "21": {
+  "ids": [
+   516
+  ],
+  "record": "760",
+  "address": "329 West 36th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 12,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "Light brick loft with strong piers and wide windows, a rusticated stone base with a pedimented main entrance.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "7501)": {
+  "ids": [
+   3469
+  ],
+  "record": "760",
+  "address": "315-325 West 36th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 17,
+  "height": null,
+  "bays": null,
+  "window": "triple",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "Art Deco loft: base of sandstone and metal with a triple arched Romanesque entrance, brick piers, setbacks above the 7th floor forming corner pavilions and a central tower.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "32": {
+  "ids": [
+   3833
+  ],
+  "record": "760",
+  "address": "307-313 West 36th Street / 306 West 37th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 18,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "terracotta",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": null,
+  "sideWall": null,
+  "front": "Art Deco loft: four story stone and terra cotta base with large windows and decorative metal spandrels, carved piers at the fourth floor, setbacks from the 9th floor with terra cotta parapets. west37th, 1966: Narrow upright piers of pale terracotta over dark window bays, each pier ending in a small ornamented point at the first setback.",
+  "newestPicture": 1983,
+  "pictures": [
+   1966,
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "38": {
+  "ids": [
+   2656
+  ],
+  "record": "760",
+  "address": "521 Eighth Avenue, corner of W 36th",
+  "covers": null,
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": "show window",
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "eighthAvenue: Low corner building: ground floor shops under a deep pale sign band and a shallow second floor, black tile piers at the corner, a large billboard frame on the roof.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "39": {
+  "ids": [
+   4089
+  ],
+  "record": "760",
+  "address": "523-529 Eighth Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 6,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched"
+  ],
+  "second": "show window",
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "eighthAvenue: Ornate pale brick and stone loft about 24 m wide: shops at the ground, a second floor of large showroom windows with a cornice, three floors grouped in tall round-headed arches, a top floor of small windows under a dark cornice.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "43": {
+  "ids": [
+   1955
+  ],
+  "record": "760",
+  "address": "531-535 Eighth Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 20,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": null,
+  "sideWall": null,
+  "front": "eighthAvenue: Tall tan brick tower with narrow window columns between continuous piers, stepped setbacks to a crown.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "46": {
+  "ids": [
+   2794
+  ],
+  "record": "760",
+  "address": "537 Eighth Avenue, corner of W 37th",
+  "covers": null,
+  "kind": "house",
+  "storeys": 6,
+  "height": null,
+  "bays": null,
+  "window": "paired",
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "white",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "eighthAvenue: White painted or pale stone corner building, narrow on the avenue and long on W 37th: shops, two floors of wide showroom windows, then floors of paired small windows between flat piers, plain top. 1966: W 37th side: plain brick with very wide windows, letters of trimming and binding firms painted on the panes. At the corner a luncheonette with cigars and candy: a dark sign band with round soft-drink discs. Farther west low windows under a metal ledge.",
+  "newestPicture": 1983,
+  "pictures": [
+   1966,
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "51": {
+  "ids": [],
+  "record": "760",
+  "address": "312 West 37th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": "bare brick",
+  "front": "1966: Open parking lot already: cars in rows across the lot, a small dark hut with price boards at the curb, an upright PARK sign, bare side walls left and right.",
+  "newestPicture": 1983,
+  "pictures": [
+   1966,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "55": {
+  "ids": [
+   1298
+  ],
+  "record": "760",
+  "address": "320-324 West 37th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 15,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": "shops",
+  "sideWall": "bare brick",
+  "front": "Brick loft with plain side walls and setbacks, hazy in the photo. 1966: Loft with a pale terracotta skin on the street side: narrow upright piers from bottom to top, small points and shields on the ledges, five or more setbacks, each a narrow terrace. Wide factory windows. The east side is plain brick, its lower part smeared with old gray cement over the parking lot. Pale stone foot, about two floors, with wide shop windows; a finishing works upstairs, a restaurant sign with a soft-drink cap below.",
+  "newestPicture": 1983,
+  "pictures": [
+   1966,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": null,
+   "crown": null,
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "58": {
+  "ids": [
+   378
+  ],
+  "record": "760",
+  "address": "326 West 37th Street",
+  "covers": null,
+  "kind": "open ground",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": true,
+  "stoop": true,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "house door",
+  "sideWall": null,
+  "front": "1966: A house still stood: 326 and 328 were a pair of old tenements, four or five stories, with iron fire escapes, high stoops and stair railings down to the basement. 328 looks pale. Gone by the 1980s, when both are parking.",
+  "newestPicture": 1983,
+  "pictures": [
+   1966,
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "should not exist"
+ },
+ "61": {
+  "ids": [
+   2193
+  ],
+  "record": "760",
+  "address": "332 West 37th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": "bare brick",
+  "front": "Dark brick tenement with iron fire escapes on the front; its bare east side wall with rows of small windows stands open over the parking lot, with a large PARK SAFER parking sign. 1966: The same dark five-story tenement with fire escapes and cornice; 326-330 then stood against its lower part.",
+  "newestPicture": 1983,
+  "pictures": [
+   1966,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": null,
+   "crown": "B",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "62": {
+  "ids": [
+   695
+  ],
+  "record": "760",
+  "address": "334 West 37th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": 4,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": "bracketed cornice",
+  "crownColor": "dark",
+  "heads": "lintel",
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Red-brown brick, four windows across with stone lintels and sills, iron fire escape on the right bays, dark bracketed cornice; shop with a red awning. 1966: The same front, cornice and fire escape.",
+  "newestPicture": 1983,
+  "pictures": [
+   1966,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": null,
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "63": {
+  "ids": [
+   1275
+  ],
+  "record": "760",
+  "address": "336-342 West 37th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 14,
+  "height": null,
+  "bays": null,
+  "window": "triple",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Tall brown brick loft with setbacks and a low darker base section. 1966: Brick loft, straight for about eight floors, then setbacks; window groups of three between flat piers; plain brick east side with single windows. Pale foot of one tall floor under a ledge, with one round-arched opening; a hanging lunch sign and small shop signs.",
+  "newestPicture": 1983,
+  "pictures": [
+   1966,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": "B",
+   "wall": "B",
+   "color": "B",
+   "crown": null,
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "68": {
+  "ids": [
+   352,
+   351
+  ],
+  "record": "760",
+  "address": "352-358 West 37th Street",
+  "covers": {
+   "sharedWith": [
+    "760/67"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "open ground",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "1966: Open parking lot already, with a small pale hut and a Gulf sign at the curb.",
+  "newestPicture": 1983,
+  "pictures": [
+   1966,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "should not exist"
+ },
+ "16": {
+  "ids": [
+   290
+  ],
+  "record": "760",
+  "address": "345 West 36th Street",
+  "covers": {
+   "sharedWith": [
+    "760/18"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 6,
+  "height": 18.3,
+  "bays": 4,
+  "window": "single",
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": true,
+  "color": "white",
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west36th: Handsome narrow loft with a white front: four windows on every floor between slim upright piers, thin ledges, a dark cornice; shop floor painted green with columns.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": null,
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "67": {
+  "ids": [
+   352
+  ],
+  "record": "760",
+  "address": "West 37th Street, old lot 67 (number cut off)",
+  "covers": {
+   "sharedWith": [
+    "760/68"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": 8.2,
+  "bays": 1,
+  "window": "band",
+  "windowSome": [
+   "wide",
+   "many panes"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "buff",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "loading",
+  "sideWall": null,
+  "front": "west37th: Low yellow-brown brick front: a band of small panes upstairs, a wide roller door below. 1966: The same low front with a wide window band upstairs and an upright sign. Inside, a freight forwarder: long concrete room, bare fluorescent tubes, platform scales with round dials, steel carts, cartons.",
+  "newestPicture": 1983,
+  "pictures": [
+   1966,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "B",
+   "crown": null,
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ }
+}

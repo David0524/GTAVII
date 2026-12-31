@@ -1,0 +1,140 @@
+{
+ "1#1": {
+  "ids": [
+   3171
+  ],
+  "record": "747",
+  "address": "212 9 Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 1,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "as in the 1980s photo: Penn South: a cinema with a blank white front, dark canopy and a white marquee stands on W 23rd between two brown-red brick towers with balconies. the box: One closed box, no office windows. Toward the street white ribbed panels in wide smooth fields, with tall dark strips of glass between them from the sidewalk to the roof (three or four strips, all in the western part); the eastern part is higher, blank, white, and carries the entrance. entrance: Deep dark opening at the sidewalk under a flat dark canopy; at the canopy's west end a tall white letter board of five lines facing up the street, a dark panel beside it, a flag on a slanting pole above. around it: Trees and hedges behind a low fence on both sides; the towers stand free. Tower brick in this photograph is an even warm brown with pale floor lines, not red.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "28": {
+  "ids": [
+   1177
+  ],
+  "record": "747",
+  "address": "315 West 23 Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 12,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "buff",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Long buff brick block with even windows, a row of dark arches over the shops along W 23rd, fire escapes.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "1#2": {
+  "ids": [
+   1629
+  ],
+  "record": "747",
+  "address": "Eighth Avenue, northwest corner of W 23rd (about 261 Eighth)",
+  "covers": null,
+  "kind": "house",
+  "storeys": 3,
+  "height": 15.9,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "buff",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Plain yellow brick office part of three floors, set back behind a one-story row of shops on Eighth Avenue (Daytonian in Manhattan, 2010, in words only). Windows not described.",
+  "newestPicture": null,
+  "pictures": null,
+  "grade": "D",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "D",
+   "color": "D",
+   "crown": null,
+   "ground": "D"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "40": {
+  "ids": [
+   5490,
+   5491
+  ],
+  "record": "755",
+  "address": "421 Eighth Avenue, W 31st to W 33rd, back to Ninth",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": 31,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "eighthAvenue: Pale granite: twenty Corinthian columns 53 ft high on a flight of 31 steps the width of the front, between corner pavilions with a half-domed niche; the motto on the frieze; a windowed attic story with a crest of carved leaves. sideStreets: Flat Corinthian pilasters and window bays by turns, arched windows in the pavilions, a dry moat between wall and sidewalk. ninthAvenue: Three large arches with metal grilles in the middle, two of them truck ways.",
+  "newestPicture": 1936,
+  "pictures": [
+   1930,
+   1936
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": "B",
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "ok"
+ }
+}

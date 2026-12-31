@@ -1,0 +1,921 @@
+{
+ "34": {
+  "ids": [
+   416
+  ],
+  "record": "1013",
+  "address": "592-594 Seventh Avenue, just south of W 42nd",
+  "covers": {
+   "sharedWith": [
+    "1013/35",
+    "1013/37"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 11,
+  "height": null,
+  "bays": 3,
+  "window": "paired",
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": "lintel",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "seventhAvenue: Slim tall block of dark brown brick, about eight rows of single windows over a pale two-story shop front with a yellow sign, and an ornate pale crest of round shapes on the roof edge. northWall: Toward 42nd Street, high above the low corner: a dark brick wall with single and paired windows; painted on it NATIONAL in an arc and HOTEL downward in a framed panel with a long arrow pointing down to the entrance. westSide: Three windows a floor with pale lintels, seen behind 206-212.",
+  "newestPicture": 1983,
+  "pictures": [
+   1970,
+   1975,
+   1979,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": "A",
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "29": {
+  "ids": [
+   417
+  ],
+  "record": "1013",
+  "address": "582-584 Seventh Avenue, corner of W 41st",
+  "covers": null,
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "seventhAvenue: Fenced car park against high bare walls with the marks of a house that was pulled down.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "35": {
+  "ids": [
+   416
+  ],
+  "record": "1013",
+  "address": "200-204 West 42nd Street, corner of Seventh",
+  "covers": {
+   "sharedWith": [
+    "1013/34",
+    "1013/37"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west42nd: Nothing of the wall shows. Stacked signs from the shop line to about 15 m: a white picture board on the corner, a yellow one with a hot dog and a white sign on it, a dark one with the slanting neon word PIEL'S, a tall white PIZZA FLORENTINO board with a round red Coca-Cola sign under it. Over the sidewalk one unbroken red neon band: ...RAN, a second name, ...BAR, PIZZA.",
+  "newestPicture": 1983,
+  "pictures": [
+   1973,
+   1975,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "37": {
+  "ids": [
+   416
+  ],
+  "record": "1013",
+  "address": "about 206-212 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1013/34",
+    "1013/35"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 3,
+  "height": null,
+  "bays": null,
+  "window": "single",
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": "black",
+  "shade": "dark",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west42nd: Dark, nearly black three-story front with a plain cornice, broad windows on two floors, and in 1973 two long white sign bands, one under the roof and one over the second floor.",
+  "newestPicture": 1983,
+  "pictures": [
+   1970,
+   1973,
+   1975,
+   1977,
+   1978,
+   1979,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": null,
+   "color": "A",
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "39": {
+  "ids": [
+   3239
+  ],
+  "record": "1013",
+  "address": "214 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 10,
+  "height": null,
+  "bays": 1,
+  "window": "triple",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": true,
+  "color": "light gray",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": "sign painted on it",
+  "front": "west42nd: Very narrow and tall, pale gray limestone. One wide middle bay of three-part windows between plain piers, richer toward a tiled roof with dormers. A tall carved arch behind the sign. The three lowest floors were stripped smooth in 1937. eastWall: Pale side wall high above its neighbor, painted MOVIE STREET OF THE WORLD for BEST and LATEST ENTERTAINMENT!, with two or three small windows cut in it. Still there in 1975. sign: Upright sign about four stories high, cream enamel panels, letters AMSTERDAM one under the other in brown-gold, a square white clock standing on top. The side toward the west is a plain rounded edge with rings. marquee: Box with three white boards and black and red letters. westWall: Dark brick, with an old painted advertisement on the upper part.",
+  "newestPicture": 1983,
+  "pictures": [
+   1970,
+   1972,
+   1973,
+   1975,
+   1977,
+   1978,
+   1979,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": "A",
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "40": {
+  "ids": [
+   84
+  ],
+  "record": "1013",
+  "address": "216 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 3,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west42nd: No windows: the whole upper front is one flat screen of small square openings, about 20 across, in large square panels with thin seams. A plain pale band along the top and a thin pipe railing on the roof. signs in about 1978: Marquee with one white board, small letters CINE 42 standing on it, a narrow upright CINE 42 sign at its east edge.",
+  "newestPicture": 1983,
+  "pictures": [
+   1970,
+   1972,
+   1975,
+   1977,
+   1978,
+   1979,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "41": {
+  "ids": [
+   2876
+  ],
+  "record": "1013",
+  "address": "218 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": 1,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west42nd: Richly carved pale stone front, one wide bay between two broad piers of smooth blocks with a sunk panel in each. Low down a great round-arched window, two stories high, between short round columns; over it a carved band and a sill; then a pair of arched windows with round ornaments in the arch heads; then square windows under a frieze; on each pier near the top a carved shield. A heavy cornice, and the start of a gable above it. after about 1979: In the 1980s all of this was hidden behind blank tan panels.",
+  "newestPicture": 1983,
+  "pictures": [
+   1973,
+   1977,
+   1979,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": "A",
+   "window": "A",
+   "wall": "A",
+   "color": null,
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "42": {
+  "ids": [
+   5125,
+   5126,
+   5127,
+   5128
+  ],
+  "record": "1013",
+  "address": "220 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 24,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "terracotta",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west42nd: White terracotta and marble gone pale gray. A row of round arches two stories high at the foot with small columns; then plain wall with single windows in strong upright piers; arched windows and a hipped roof at the top. sides: The same white face on the sides above the neighbors.",
+  "newestPicture": 1983,
+  "pictures": [
+   1972,
+   1973,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "45": {
+  "ids": [
+   796
+  ],
+  "record": "1013",
+  "address": "226 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1013/46",
+    "1013/49"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": "paired",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west42nd: One narrow white stone front, three parts wide: in the middle a round-arched window three stories high right above the marquee, then two floors of paired windows with small balustrades; at each side a strip of single windows, one a floor; a green metal edge at the roof. marquee: Three-sided, white boards, the name HARRIS in red letters standing on top.",
+  "newestPicture": 1983,
+  "pictures": [
+   1972,
+   1975,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "46": {
+  "ids": [
+   796
+  ],
+  "record": "1013",
+  "address": "228-232 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1013/45",
+    "1013/49"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 6,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "stucco",
+  "painted": true,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west42nd: A great blank pale stucco wall, painted with old lettering (a telephone number), over one row of about twelve small plain windows and a darker second floor of broad windows. signs: One long line over the doors: HUBERTS MUSEUM, PLAYLAND in large letters framed with bulbs, HUBERTS MUSEUM. about 1977, later than our summer: The ground floor had become a coin-film arcade with a white keyhole and eye over the door and a dark tiled wall. Not for 1974.",
+  "newestPicture": 1983,
+  "pictures": [
+   1973,
+   1975,
+   1977,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "A",
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "49": {
+  "ids": [
+   796
+  ],
+  "record": "1013",
+  "address": "234 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1013/45",
+    "1013/46"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west42nd: A slot barely wider than its marquee, between the blank wall and the Empire. Above the marquee a framed picture board under a small gable with the name LIBERTY; the old front behind it hardly shows. Three-sided marquee with bulbs along its edges.",
+  "newestPicture": 1983,
+  "pictures": [
+   1972,
+   1973,
+   1975,
+   1977,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": "A",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "50": {
+  "ids": [
+   795
+  ],
+  "record": "1013",
+  "address": "236-242 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": "band",
+  "windowSome": [
+   "arched",
+   "many panes"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west42nd: Nearly square front of glazed tile blocks, pale gray with soot in 1972. One arch almost the full width of the middle with a window wall of small panes in it, thick panelled piers at both sides with a carved drop on each, a band of six windows over the arch, a deep cornice. marquee: Wide plain white boards on three sides, right across the arch.",
+  "newestPicture": 1983,
+  "pictures": [
+   1972,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": null,
+   "color": null,
+   "crown": "A",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "53": {
+  "ids": [
+   794
+  ],
+  "record": "1013",
+  "address": "244-248 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1013/55"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 6,
+  "height": null,
+  "bays": null,
+  "window": "single",
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "mid gray",
+  "shade": "middle",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west42nd: Six-story loft front of gray-brown brick: in the middle groups of four windows, at each side single windows; a pale stone top floor. The second floor hidden behind a yellow-gold metal grid. signs: On the grid in 1972 four large cut-out painted figures of dancers. Below, a marquee with two tilted boards, ROXY BURLESK in red on yellow and JOY 42ND in blue on white, and at each side a round board: LIVE BURLESK ON STAGE, ADULT MOVIES AND SELECTED SHORTS. West of it a dark sign OFF-TRACK BETTING; red, white and blue bunting in 1972.",
+  "newestPicture": 1983,
+  "pictures": [
+   1971,
+   1972,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "55": {
+  "ids": [
+   794
+  ],
+  "record": "1013",
+  "address": "250-252 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1013/53"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": "black",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": "bare brick",
+  "front": "west42nd: Low black front with white sign boards; a BOOKS shop next to the Anco in about 1978. The bare side walls of the taller houses stand over it.",
+  "newestPicture": 1983,
+  "pictures": [
+   1978,
+   1979,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": "B",
+   "crown": null,
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "57": {
+  "ids": [
+   813
+  ],
+  "record": "1013",
+  "address": "254 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "stucco",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west42nd: A windowless box of plain pale stucco. marquee: Large three-sided marquee with chequered edges and bulbs, the letters ANCO on a board standing on top; along the lower edge COOLED BY REFRIGERATION (1978).",
+  "newestPicture": 1979,
+  "pictures": [
+   1978,
+   1979
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "59": {
+  "ids": [
+   3963,
+   3962
+  ],
+  "record": "1013",
+  "address": "Southeast corner of Eighth Avenue and W 42nd",
+  "covers": {
+   "sharedWith": [
+    "1013/1, 2, 6"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 1,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": null,
+  "sideWall": "sign painted on it",
+  "front": "corner: Temple front of pale granite: rows of deep-cut blocks, a door with columns under a small pediment, very tall round-arched windows with bronze grilles on both streets, a heavy cornice with a balustrade. The 1926 part along Eighth has two more great arches and a set-back upper floor with a row of small arches.",
+  "newestPicture": 1978,
+  "pictures": [
+   1900,
+   1925,
+   1953,
+   1974,
+   1976,
+   1978
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": null,
+   "color": null,
+   "crown": "A",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "1, 2, 6": {
+  "ids": [
+   3962,
+   1310
+  ],
+  "record": "1013",
+  "address": "622-642 Eighth Avenue, east side toward W 41st",
+  "covers": {
+   "sharedWith": [
+    "1012/1",
+    "1012/61",
+    "1012/62 and 63",
+    "1013/59"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": true,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "eighthAvenue: Cleared ground and parked cars, with the back walls of the 42nd Street houses behind. 1976: PARK AND LOCK car lot right up to the corner of W 42nd: painted rows, tall two-sided upright signs, a glass booth, wire fence, a shoe shine stand by the fence.",
+  "newestPicture": 1983,
+  "pictures": [
+   1976,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

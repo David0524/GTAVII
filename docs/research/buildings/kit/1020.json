@@ -1,0 +1,54 @@
+{
+ "29": {
+  "ids": [],
+  "record": "1020",
+  "address": "1600 Broadway, W 48th to W 49th, between Broadway and Seventh",
+  "covers": null,
+  "kind": "house",
+  "storeys": 10,
+  "height": 32.0,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched",
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": "bracketed cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Ten floors of dark red-brown brick with wide grouped windows, round arches in the upper part, a heavy dark cornice. south end, the view up Times Square: Three signs one above the other cover the narrow end. August 1974, by day: low down a red board, white script with a small word above it and a white wave below (soft drink), a black strip under it; above the cornice a blue-gray board with two lines of copper-colored neon script, unlit (whisky); around that one a black frame with white capitals, across the top and down both sides, partly covered by the board in front (radio maker). No thermometer in 1974; an older photo shows one. The white board of the island house stands in front of the lowest part. In spring 1975 and July 1976 the same three signs hang there. east side: A tall upright sign with a clothing name in neon toward Seventh Avenue.",
+  "newestPicture": 1976,
+  "pictures": [
+   1970,
+   1972,
+   1973,
+   1974,
+   1975,
+   1976
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "A",
+   "color": "A",
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

@@ -1,0 +1,1118 @@
+{
+ "36": {
+  "ids": [
+   3471
+  ],
+  "record": "1051",
+  "address": "581 Ninth Avenue / 400 West 42nd Street, southwest corner",
+  "covers": {
+   "sharedWith": [
+    "1051/135",
+    "1051/138",
+    "1051/35"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": 14.6,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": true,
+  "color": null,
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Dark painted corner house with a large painted or mounted advertisement on the upper wall.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "138": {
+  "ids": [
+   3471
+  ],
+  "record": "1051",
+  "address": "406 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1051/135",
+    "1051/35",
+    "1051/36"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 3,
+  "height": 9.1,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Dark brick house of three stories.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "40": {
+  "ids": [
+   1335
+  ],
+  "record": "1051",
+  "address": "414 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": 16.8,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": "lintel",
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Dark brick tenement, stone lintels, fire escape, cornice; small shop with a canopy.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "41": {
+  "ids": [
+   173
+  ],
+  "record": "1051",
+  "address": "416-418 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 2,
+  "height": 8.5,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Wide two-story brick building: a tall upper floor with a long row of windows, pale band over the shop fronts.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "43": {
+  "ids": [
+   1653
+  ],
+  "record": "1051",
+  "address": "420 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1051/44",
+    "1051/45"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": 15.2,
+  "bays": 4,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": "lintel",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Dark brick tenement, four bays, stone lintels, cornice.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "44": {
+  "ids": [
+   1653
+  ],
+  "record": "1051",
+  "address": "422 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1051/43",
+    "1051/45"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": 6.1,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Low building mostly hidden by street trees.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "45": {
+  "ids": [
+   1653
+  ],
+  "record": "1051",
+  "address": "424 West 42nd Street, corner of Dyer Avenue",
+  "covers": {
+   "sharedWith": [
+    "1051/43",
+    "1051/44"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 3,
+  "height": 9.1,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": null,
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Dark brick corner building with large windows, a side wall on Dyer Avenue painted pale with a billboard frame on top.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "49": {
+  "ids": [
+   184
+  ],
+  "record": "1051",
+  "address": "432 West 42nd Street, corner of Dyer Avenue",
+  "covers": {
+   "sharedWith": [
+    "1051/50",
+    "1051/51"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": 16.8,
+  "bays": 4,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "black",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Narrow black-painted brick building, four bays, four floors over a tall shop floor, side wall with fire escape on Dyer Avenue.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "50": {
+  "ids": [
+   184
+  ],
+  "record": "1051",
+  "address": "434 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1051/49",
+    "1051/51"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 1,
+  "height": 5.5,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "One-story white tiled entrance with a small open court behind, in the 1980s.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "51": {
+  "ids": [
+   184
+  ],
+  "record": "1051",
+  "address": "436 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1051/49",
+    "1051/50"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 1,
+  "height": 5.5,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "garage door",
+  "sideWall": null,
+  "front": "Garage entrance with a row of red arrow signs.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "53": {
+  "ids": [
+   182
+  ],
+  "record": "1051",
+  "address": "440-442 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": 12.2,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Dark front with three floors of wide grouped windows and a cornice over the ground floor.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "57": {
+  "ids": [
+   181
+  ],
+  "record": "1051",
+  "address": "444-450 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1051/1"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "own model",
+  "storeys": null,
+  "height": 7.6,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "New theater front of the 1980s (John Houseman Theater Center); not the 1974 front.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "1": {
+  "ids": [
+   180,
+   181
+  ],
+  "record": "1051",
+  "address": "454-468 Tenth Avenue",
+  "covers": {
+   "sharedWith": [
+    "1051/57"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": 1,
+  "window": "band",
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Pale industrial block with three long ribbon windows over a blank ground floor.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "135": {
+  "ids": [
+   3471
+  ],
+  "record": "1051",
+  "address": "579 Ninth Avenue",
+  "covers": {
+   "sharedWith": [
+    "1051/138",
+    "1051/35",
+    "1051/36"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": 14.6,
+  "bays": 3,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Tan brick, three bays, plain windows, black signboard over the shop.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "35": {
+  "ids": [
+   3471,
+   3472
+  ],
+  "record": "1051",
+  "address": "577 Ninth Avenue",
+  "covers": {
+   "sharedWith": [
+    "1051/135",
+    "1051/138",
+    "1051/32",
+    "1051/33",
+    "1051/36"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 3,
+  "height": 14.6,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Tan brick with two floors of wide windows over the shop.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "33": {
+  "ids": [
+   3472
+  ],
+  "record": "1051",
+  "address": "573-575 Ninth Avenue",
+  "covers": {
+   "sharedWith": [
+    "1051/32",
+    "1051/35"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": 12.2,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "cream",
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Cream painted brick tenement with fire escape, dark cornice, meat company signboard.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "32": {
+  "ids": [
+   3472
+  ],
+  "record": "1051",
+  "address": "571 Ninth Avenue",
+  "covers": {
+   "sharedWith": [
+    "1051/33",
+    "1051/35"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 1,
+  "height": 3.7,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "One-story pale box.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "31": {
+  "ids": [
+   3473
+  ],
+  "record": "1051",
+  "address": "567-569 Ninth Avenue",
+  "covers": null,
+  "kind": "open ground",
+  "storeys": 1,
+  "height": 4.6,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Open lot with a vegetable stand under a striped tent.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "29": {
+  "ids": [
+   3841
+  ],
+  "record": "1051",
+  "address": "420 West 41st Street (photo captioned 563 West 41st)",
+  "covers": null,
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Low dark structures by the ramps in the 1980s; the lot's new buildings date from 2000-02.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "8": {
+  "ids": [],
+  "record": "1051",
+  "address": "429 West 41st Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Street and ramps; no building identified.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "E",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "16": {
+  "ids": [],
+  "record": "1051",
+  "address": "Dyer Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Ramp and retaining structure.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "2": {
+  "ids": [
+   4134,
+   4135,
+   4136
+  ],
+  "record": "1051",
+  "address": "445 West 41st Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west41st: Not known.",
+  "newestPicture": null,
+  "pictures": null,
+  "grade": "E",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

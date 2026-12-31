@@ -1,0 +1,440 @@
+{
+ "5": {
+  "ids": [
+   923
+  ],
+  "record": "1016",
+  "address": "245-257 West 44th Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 6,
+  "height": null,
+  "bays": 5,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "west44th: Gold-tan Roman brick with terracotta and stone over a rusticated terracotta ground floor. Wider west part with the entrance, two iron fire galleries, blank wall above with a large arched window near the corner; narrower, taller stage house to the east with five windows a floor on floors 3 to 6.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "11": {
+  "ids": [
+   3340
+  ],
+  "record": "1016",
+  "address": "235-243 West 44th Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 5,
+  "height": null,
+  "bays": 5,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "buff",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west44th: Buff brick in Flemish bond with a diamond pattern and terracotta, granite foot; three levels of iron fire-escape balconies across the auditorium front; stage house with five arched windows a floor; marquee and a large poster board.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "15#1": {
+  "ids": [
+   2836
+  ],
+  "record": "1016",
+  "address": "223-233 West 44th Street",
+  "covers": {
+   "sharedWith": [
+    "1016/15#2"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "own model",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "west44th: White brick and terracotta in Italian Renaissance style: banded stone corners, a very large flat panel of gray on purple-gray scratched-plaster ornament above the entrance, a row of small windows under a heavy cornice with a dark roof above; arched openings and marquee.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "15#2": {
+  "ids": [
+   2836
+  ],
+  "record": "1016",
+  "address": "222 West 45th Street",
+  "covers": {
+   "sharedWith": [
+    "1016/15#1"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "own model",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west45th: White brick in English cross bond with terracotta, scratched-plaster ornament on the upper part, cornice on brackets shaped as theater masks. Stands with the Shubert along Shubert Alley.",
+  "newestPicture": null,
+  "pictures": null,
+  "grade": "D",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "D",
+   "color": "D",
+   "crown": "D",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "36": {
+  "ids": [
+   4256
+  ],
+  "record": "1016",
+  "address": "1515 Broadway, West 44th to 45th",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 54,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "concrete",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "broadway: New dark-glass and concrete office tower set back above a blank concrete podium with a glazed theater lobby.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "7501": {
+  "ids": [
+   4808
+  ],
+  "record": "1016",
+  "address": "700 Eighth Avenue, West 44th to 45th",
+  "covers": null,
+  "kind": "house",
+  "storeys": 27,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": null,
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Very large hotel block: gold-tan Roman brick by the written source (brown in the shaded 1980s photo), dense rows of small single windows on all sides, stepped back at the top with taller center parts and pale trim. base: Rusticated terracotta ground floor by the written source; in the photo a pale base with a row of big round-arched windows two floors high, shops below, a pale ledge above.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "51": {
+  "ids": [
+   3310
+  ],
+  "record": "1016",
+  "address": "234-240 West 45th Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": "paired",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "buff",
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west45th: Buff brick in Flemish bond framed in white terracotta, over a terracotta ground floor with three pairs of bronze and glass doors and a modern marquee with signs. Iron fire galleries with a sheet metal roof across floors 2 and 3, cartouche with swags above. Curved corner at the east (Shubert Alley) end with a pedimented door and a large escutcheon; simple sheet metal cornice and low parapet. West of it the taller six-story stage house in buff brick with segmental-arched windows and a fire escape.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "55": {
+  "ids": [
+   2701
+  ],
+  "record": "1016",
+  "address": "242-250 West 45th Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 6,
+  "height": null,
+  "bays": 5,
+  "window": "paired",
+  "windowSome": [
+   "many panes"
+  ],
+  "second": null,
+  "wall": "terracotta",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west45th: Spanish style. Base of rusticated terracotta with paired glass doors and a modern marquee with signs. Above, Roman brick of golden hue with a five-bay arcade at floors 2 and 3, multi-paned iron windows, paneled terracotta spandrels, and a parapet with an ornate low pediment and finials. A vertical ROYALE sign marks the joint with the stage house to the east, which has rows of windows and a top loggia under a tile roof.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "58": {
+  "ids": [
+   908
+  ],
+  "record": "1016",
+  "address": "252-256 West 45th Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": "paired",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": null,
+  "shade": null,
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west45th: Spanish style. Painted rusticated terracotta ground floor with four pairs of bronze and glass doors, display boxes, and a marquee with signs. Above, golden Roman brick with a central arcade of three tall round-arched windows on terracotta pilasters, medallions, a large vertical sign at the center, and on top a loggia of small columns under a shallow tile roof between low ornamental parapets.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

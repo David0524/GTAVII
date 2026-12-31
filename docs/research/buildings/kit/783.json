@@ -1,0 +1,142 @@
+{
+ "70": {
+  "ids": [
+   4199,
+   4202
+  ],
+  "record": "783",
+  "address": "250 West 34th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 57,
+  "height": 229,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Dark tower on lower steps. In the 1980s photos the lower part reads as even horizontal bands, dark glass and lighter panels by turns; from W 34th the tower reads almost black. tower: Even level bands from the bottom to the top, one to a floor: dark glass, then a lighter gray, metal-looking band, unbroken around the tower. In daylight the bands look silver-gray to white (photographs of lots 809-75 and 783-48), against the light they look dark gray (lot 70). lowerSteps: The wings on W 34th have the same bands crossed by close thin upright bars. At the foot on W 34th, for several floors, close pale upright fins with dark slots between them.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "1": {
+  "ids": [
+   1784
+  ],
+  "record": "783",
+  "address": "460-474 Eighth Avenue, W 33rd to W 34th",
+  "covers": null,
+  "kind": "house",
+  "storeys": 1,
+  "height": 6.3,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "glass",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "eighthAvenue: One-story glass box under a deep white slab edge that overhangs on all sides; dark tall glass set back beneath, bank's name in small letters on the slab at both ends. Trees at the north end.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "48": {
+  "ids": [
+   155,
+   479
+  ],
+  "record": "783",
+  "address": "Seventh Avenue and W 34th, south-west corner (420 Seventh Avenue; 204 W 34th)",
+  "covers": null,
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west34th: Smooth gray modern box with white edges. From the top: a blank gray band; a recessed dark panel, about a third of the height, with a wide red sign on it: a pale square emblem at the left and two lines of pale letters (1980s, not readable); a pale strip; a row of tall narrow windows between slim white uprights with one crossbar; a thin flat pale canopy; shops with red signs. The sign itself is of the 1980s: what hung there in 1974 is not known.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ }
+}

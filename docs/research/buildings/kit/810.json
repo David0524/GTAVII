@@ -1,0 +1,208 @@
+{
+ "1#1": {
+  "ids": [
+   1948
+  ],
+  "record": "810",
+  "address": "441-459 Seventh Avenue, W 34th to W 35th",
+  "covers": {
+   "sharedWith": [
+    "810/1#2"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 20,
+  "height": 61.5,
+  "bays": 7,
+  "window": "band",
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "light gray",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "base: Light gray stone. Above the shop floor, giant square piers stand well forward; between them each bay is filled for two floors by tall narrow windows with thin stone mullions, then a cross piece with a small carved scroll, then one more floor of windows set deep in shadow. A strong plain ledge closes it at the fourth floor. bays: Seventh Avenue: seven wide bays, each three or four windows across, between two narrow end strips with one small window per floor. W 34th: four such bays between narrow strips, then the older 1920s part in darker brick. steps: The wide bays rise six floors to a ledge, then three or four more to a carved edge; above that the pale stone steps back twice, with small paired windows. upper: Above the ledge slim pale piers rise unbroken to the top with dark recessed strips of windows and dark metal panels between them. The whole front reads gray and vertical. No red brick. corner: The end bay at W 34th is a plain stone pavilion with one small window per floor. street: Show windows; flat metal marquee over the avenue entrance with the store's name in standing letters; canopies along W 34th; flagpoles. northEnd: At W 35th the pale front ends in a brick side wall with stone corner blocks above the low corner store. In about 1977 the last shop was Macy's wine store: a long framed sign and two dark awnings.",
+  "newestPicture": 1983,
+  "pictures": [
+   1931,
+   1977,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": "A",
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "78": {
+  "ids": [
+   680
+  ],
+  "record": "810",
+  "address": "461 Seventh Avenue, corner of W 35th",
+  "covers": null,
+  "kind": "house",
+  "storeys": 2,
+  "height": 8.4,
+  "bays": null,
+  "window": "triple",
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": true,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "seventhAvenue: Two stories in pale painted stone or stucco: broad groups of three tall windows upstairs under a plain ledge; shops below with a striped awning. about 1977: Pale walls; upstairs a framed cigar advertisement (Te-Amo) covers the middle on each street side; under it a cigar shop's name band and a tie shop, small awnings round the corner.",
+  "newestPicture": 1983,
+  "pictures": [
+   1977,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": "A",
+   "color": null,
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "1#2": {
+  "ids": [
+   1948
+  ],
+  "record": "810",
+  "address": "Broadway, W 34th to W 35th: Macy's, Broadway side",
+  "covers": {
+   "sharedWith": [
+    "810/1#1"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 10,
+  "height": 46.4,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched",
+   "bay window"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "red",
+  "shade": "middle",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "base: Shop floor of polished red marble round the show windows and doors; above it gray stone and concrete, three to four floors in all. middle: Red brick, floors four to seven. On Broadway seven many-sided bay windows in a row project over three of these floors. top: Floors eight and nine in stone with a row of round-arched windows in three parts, then one more story in brick with a cornice. entrances: Large metal canopies hung on rods over the entrances, bronze and glass revolving doors.",
+  "newestPicture": 1977,
+  "pictures": [
+   1936,
+   1977
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "40": {
+  "ids": [
+   2519
+  ],
+  "record": "810",
+  "address": "1313-1315 Broadway, corner of W 34th",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": 22.1,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "above the shop: Covered by boards on both sides. In about 1967 a holiday picture on top and under it a white board: THE WORLD'S LARGEST STORE. By February 1977 a huge sign with the store's name and its red star. shop: Corner food counter under a broad sign band (Nedick's, about 1967).",
+  "newestPicture": 1983,
+  "pictures": [
+   1936,
+   1967,
+   1977,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

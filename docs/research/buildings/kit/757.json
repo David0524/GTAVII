@@ -1,0 +1,342 @@
+{
+ "1": {
+  "ids": [
+   74
+  ],
+  "record": "757",
+  "address": "408-430 Ninth Avenue, W 33rd to W 34th",
+  "covers": null,
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "both: Long two-story building of orange-tan brick with a pale line under the roof, very wide dark windows upstairs in groups, shops below the full length.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "17": {
+  "ids": [
+   429
+  ],
+  "record": "757",
+  "address": "325-329 West 33rd Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 3,
+  "height": null,
+  "bays": 1,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red",
+  "shade": "middle",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west33rd: Red brick church with stone trim. Two square corner towers with tall narrow arched windows, a round window above and pointed curved caps; between them a gabled front with one very large arched window and three arched doors. A neon cross hangs at the east tower (seen in 2004; its age is not known). 1927: The same: two towers with a round window and one tall narrow arch each, gable between them with one great window, three arched doors.",
+  "newestPicture": 1983,
+  "pictures": [
+   1927,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "20": {
+  "ids": [
+   4113
+  ],
+  "record": "757",
+  "address": "321-323 West 33rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": 5,
+  "window": "single",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west33rd: Five stories of plain tan brick, flat top, five windows a floor, low arches at the street, no fire escape on the front.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "22": {
+  "ids": [
+   2003,
+   2004,
+   2005,
+   2006
+  ],
+  "record": "757",
+  "address": "315-319 West 33rd Street, through to W 34th",
+  "covers": null,
+  "kind": "open ground",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red",
+  "shade": "middle",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": "bare brick",
+  "front": "west33rd: In the 1980s photo an open car park right through the block. Behind it the arched front of the Manhattan Center across W 34th, a low group of dark old houses at its right edge, and a high bare red brick side wall.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "should not exist"
+ },
+ "31": {
+  "ids": [
+   2723
+  ],
+  "record": "757",
+  "address": "461 Eighth Avenue, W 33rd to W 34th",
+  "covers": null,
+  "kind": "house",
+  "storeys": 24,
+  "height": 104.4,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "eighthAvenue: Tall block with a flat roof line: a stone base with large windows, a plain shaft of grouped windows, a richer top.",
+  "newestPicture": 1936,
+  "pictures": [
+   1916,
+   1936
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "54": {
+  "ids": [
+   1069,
+   2514
+  ],
+  "record": "757",
+  "address": "330 West 34th Street, through to W 33rd",
+  "covers": null,
+  "kind": "house",
+  "storeys": 18,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "brown",
+  "shade": "dark",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": null,
+  "sideWall": null,
+  "front": "west34th: Dark brown brick block with corner stones; a three-story base of pale cut stone with two large arches; at the 12th floor a deep stone cornice with small arched windows between its brackets; a stone balustrade and a pale stone attic at the top. west33rd: The same without the bracketed cornice, stepping back from the seventh floor. wing: A lower wing of pale banded stone with a balustrade stands beside it on W 34th.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": "B",
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "66": {
+  "ids": [
+   957
+  ],
+  "record": "757",
+  "address": "354-368 West 34th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 14,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": null,
+  "sideWall": null,
+  "front": "west34th: Dark red brick with pale stone corner blocks and bands. Two wings with small pediments on top frame a deep court. Ground floor of stone with two doors under broken curved pediments; over it a row of tall round-arched windows, then a balustrade. west33rd: The same without setbacks. sign: In the 1980s a tall black upright sign with white letters hung at the west end.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": "B",
+   "wall": "B",
+   "color": "B",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ }
+}

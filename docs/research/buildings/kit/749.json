@@ -1,0 +1,387 @@
+{
+ "1": {
+  "ids": [
+   2541
+  ],
+  "record": "749",
+  "address": "250 9 Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 21,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Penn South tower: brown-red brick, balconies in upright rows with pale slab edges, a notched plan; lawns and trees round it.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "15": {
+  "ids": [
+   4120
+  ],
+  "record": "749",
+  "address": "343 West 25 Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 3,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": "cream",
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": "cream",
+  "heads": "lintel",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Pair of old Italian-style buildings: a cream front with bracketed cornice and stone lintels, and a taller-looking one with rounded bays.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": "C",
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "17#1": {
+  "ids": [
+   4121
+  ],
+  "record": "749",
+  "address": "West 25 Street, western half of lot 17",
+  "covers": {
+   "sharedWith": [
+    "749/17#2"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "own model",
+  "storeys": 1,
+  "height": 16,
+  "bays": null,
+  "window": "triple",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "tan",
+  "shade": "middle",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "A broad gable: raised middle part with a round window over one very tall pointed window in a pale frame, lower sloping sides with one pointed window each. In front of it across the full width a flat-topped porch about 7 m high in tan brick: round arches in threes (door between narrower openings) with pale arch stones, three panels of woven brick above, four short buttresses with small gabled heads, steps with railings. In 1940 four small spires, a cross and a square tower with a steep roof behind the left side; whether they still stood in 1974 is not known. The gable was pale in 1940 and looks pale in the 1980s photo; the red paint of 2023 is later.",
+  "newestPicture": 1983,
+  "pictures": [
+   1940,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": "B",
+   "wall": "B",
+   "color": "C",
+   "crown": "B",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "17#2": {
+  "ids": [
+   4121
+  ],
+  "record": "749",
+  "address": "341 West 25 Street, eastern half of lot 17",
+  "covers": {
+   "sharedWith": [
+    "749/17#1"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "own model",
+  "storeys": 4,
+  "height": 20,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": "bare brick",
+  "front": "White, densely ornamented neo-Gothic front, one of the richest on the block: ground floor of wide round arches, above it a strong molding, then three tall floors behind a screen of slender upright shafts, with arches over the third row, small balcony panels between the floors, and shafts that rise as spikes above the roof line. Plain brick side wall toward the church, clearly higher than the church's gable.",
+  "newestPicture": 1983,
+  "pictures": [
+   1940,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "23": {
+  "ids": [
+   4122
+  ],
+  "record": "749",
+  "address": "329 West 25 Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": "paired",
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "buff",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Plain buff brick block, small paired windows, almost blank side.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "24#1": {
+  "ids": [
+   1137
+  ],
+  "record": "749",
+  "address": "313 8 Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 21,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Penn South tower like 749/1, at the corner of Eighth.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "69": {
+  "ids": [
+   2390
+  ],
+  "record": "749",
+  "address": "348 West 26 Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 3,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": "mid gray",
+  "shade": "middle",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Old stone chapel house: gray rough stone, stepped and curved gable with a round window, three pointed windows, a small tower with a metal dome over the door, a gabled wing with square windows, stone gateposts.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "24#2": {
+  "ids": [
+   2466,
+   2582
+  ],
+  "record": "749",
+  "address": "about 315 West 25 Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": null,
+  "height": 12.9,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "No picture found. Only its kind is known: a low plant building with an attached lower part of 7.0 m to the north (2582).",
+  "newestPicture": null,
+  "pictures": null,
+  "grade": "D",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

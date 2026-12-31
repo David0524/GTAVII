@@ -1,0 +1,94 @@
+{
+ "1": {
+  "ids": [
+   2576
+  ],
+  "record": "748",
+  "address": "311 West 24 Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 1,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Low bank pavilion on the corner: flat roof with a dark edge, walls of yellow tile panels, dark glass; UNION CHELSEA NATIONAL BANK in the 1980s. Part of the Penn South housing of 1963.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "5": {
+  "ids": [
+   1120
+  ],
+  "record": "748",
+  "address": "359 West 24 Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 1,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "buff",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "Small modern church in pale buff brick: plain walls, narrow upright slits of windows, a tall middle block with a metal cross on it, hedge and iron fence in front.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

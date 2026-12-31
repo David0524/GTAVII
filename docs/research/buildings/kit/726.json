@@ -1,0 +1,58 @@
+{
+ "1": {
+  "ids": [
+   3885,
+   3886,
+   3887,
+   3888,
+   3889,
+   3890,
+   3891,
+   3892,
+   3893,
+   3894,
+   3895
+  ],
+  "record": "726",
+  "address": "314-328 Tenth Avenue and the whole block, W 28th to W 29th",
+  "covers": null,
+  "kind": "open ground",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "No buildings: a fenced yard full of trailers and trucks, with the Penn South towers seen beyond.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "should not exist"
+ }
+}

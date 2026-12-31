@@ -1,0 +1,1658 @@
+{
+ "28": {
+  "ids": [
+   1971
+  ],
+  "record": "1014",
+  "address": "1481 Broadway with 201-205 West 42nd Street, corner of Seventh",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 3,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west42nd: Pale stone front of three stories with a rounded corner: a row of shops; a low second floor; then one tall floor of about nine dark windows, each a tall grid, between fluted flat pilasters, with a small boxed sill under each; a plain cornice. corner: Curved. In 1973 a very large red and white sign wrapped it: THE STREET ... TIMES SQUARE BOWLING LANES ... 24 HOURS. By 1975 and in 1977 a yellow ORANGE JULIUS sign (3 DELICIOUS FLAVORS). marquee: On the 42nd Street side west of the shops, white letter board edged with bulbs, RIALTO in small orange letters on top (1977). roof: Large billboards standing on the roof.",
+  "newestPicture": 1983,
+  "pictures": [
+   1973,
+   1977,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "A",
+   "color": null,
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "25": {
+  "ids": [
+   782
+  ],
+  "record": "1014",
+  "address": "207-211 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 3,
+  "height": 21,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": true,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west42nd: Broad plain brick and brownstone front, the stoop gone. High up on each side of a big sign board: small round windows and a few small windows with pointed stone pediments. signs: Tall yellow board above the marquee: 42 ST. THE WORLD'S GREATEST MOVIE CENTER (1971, August 1973). Beside it east of the next house a stacked board FIRST RUN ... / TONIGHT. marquee: Deep, three sided, white letter boards edged with bulbs, VICTORY in white letters standing on top. August 1973: FOR ADULTS ONLY / NAKED ARE THE CHEATERS / ALSO / A TASTE OF HOT LEAD.",
+  "newestPicture": 1983,
+  "pictures": [
+   1971,
+   1973,
+   1975,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "A",
+   "color": null,
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "39": {
+  "ids": [
+   2293
+  ],
+  "record": "1014",
+  "address": "213 West 42nd Street, running through to 214-226 West 43rd Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 3,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brownstone",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "west42nd: Narrow entrance front in brownstone with busts on the second floor (Wikipedia and 42nd Street notes; not seen clearly by me). Upright sign LYRIC and a marquee. west43rd: Wide theater front, banded stone or brick below, a row of arched openings and columns above, round windows over them, a heavy cornice with a green edge.",
+  "newestPicture": 1983,
+  "pictures": [
+   1970,
+   1973,
+   1975,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "A",
+   "color": null,
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "20#1": {
+  "ids": [
+   1356
+  ],
+  "record": "1014",
+  "address": "215-217 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1014/20#2"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 3,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "limestone",
+  "painted": true,
+  "color": "mid gray",
+  "shade": "middle",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": "sign painted on it",
+  "front": "west42nd: Gray limestone front shared with the Apollo: six tall columns in the middle above the marquee with the wall set back behind them, an outer bay at each end with an arched window, a cornice along the whole top. signs: Scaffold frames of painted signs in front of the west part. marquee: Large, three sided, white letter boards edged with bulbs, TIMES SQUARE on top. April 1973 (taken): Steve McQueen CINCINNATI KID / Robert Mitchum ... STUD.",
+  "newestPicture": 1983,
+  "pictures": [
+   1971,
+   1973,
+   1981,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": "A",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "20#2": {
+  "ids": [
+   1356
+  ],
+  "record": "1014",
+  "address": "219-223 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1014/20#1"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 3,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": true,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "west42nd: Entrance in the west end bay of the same limestone front. signs: Upright sign APOLLO; in 1971 a large lit APOLLO board on the roof frame above a painted board ... INTERNATIONAL FILMS. marquee: Rounded, bulbs, brandt's Apollo above. April 1973: Barbra Streisand UP THE SANDBOX / WEEK OF SUSPENSE ... Faye Dunaway DEADLY TRAP.",
+  "newestPicture": 1983,
+  "pictures": [
+   1971,
+   1973,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "A",
+   "color": null,
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "ok"
+ },
+ "17": {
+  "ids": [
+   3839
+  ],
+  "record": "1014",
+  "address": "229 West 42nd Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 6,
+  "height": 21.3,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "terracotta",
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west42nd: White terracotta over brick, richly framed. Above the marquee a wide band of second-floor windows; floors 3 to 5 have five windows each, the middle one set off by piers, with carved panels between floors; over them the lettering SELWYN BUILDING and a small pediment; the sixth floor has two wide windows with a panel between; cornice and stone balustrade. marquee: Deep, white letter boards, a sign 'Selwyn' in script on a green panel above it (1980s); about 1970 'brandt's Selwyn' sign and bulb marquee.",
+  "newestPicture": 1983,
+  "pictures": [
+   1970,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "15": {
+  "ids": [
+   281
+  ],
+  "record": "1014",
+  "address": "233-239 West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 6,
+  "height": null,
+  "bays": 6,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "mid gray",
+  "shade": "middle",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west42nd: Wide plain loft front of gray-brown brick or stone: six stories, about six even bays of wide windows, flat spandrel bands, a flat top with a slightly raised middle. signs: Shop sign boards over the whole ground floor.",
+  "newestPicture": 1983,
+  "pictures": [
+   1978,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": null,
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "13": {
+  "ids": [
+   278,
+   279,
+   280
+  ],
+  "record": "1014",
+  "address": "241 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1014/10",
+    "1014/11",
+    "1014/12",
+    "1014/5",
+    "1014/6",
+    "1014/? (no tax photo found; between lots 6 and 10)"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "west42nd: Low two-story wing with a flat canopy; the hotel tower rises behind it. A small sign at right angles: HOTEL CARTER in 1978 (HOTEL DIXIE before October 1976).",
+  "newestPicture": 1983,
+  "pictures": [
+   1973,
+   1978,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "12": {
+  "ids": [
+   278,
+   279,
+   280
+  ],
+  "record": "1014",
+  "address": "243 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1014/10",
+    "1014/11",
+    "1014/13",
+    "1014/5",
+    "1014/6",
+    "1014/? (no tax photo found; between lots 6 and 10)"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "masonry",
+  "painted": null,
+  "color": "cream",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west42nd: Narrow cream front with banded masonry: above the shop a sign band with Modell's in red script, then one tall arched window two floors high, and a plain banded top. signs: Tall upright sign MODELL'S, with 243 at its foot, reaching well above the neighbors.",
+  "newestPicture": 1983,
+  "pictures": [
+   1975,
+   1978,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "11": {
+  "ids": [
+   278,
+   279,
+   280
+  ],
+  "record": "1014",
+  "address": "about 245-247 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1014/10",
+    "1014/12",
+    "1014/13",
+    "1014/5",
+    "1014/6",
+    "1014/? (no tax photo found; between lots 6 and 10)"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": 3,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west42nd: Pale limestone-like loft front, three bays (narrow, wide, narrow), four floors of windows over the shop, and a raised carved parapet at the top.",
+  "newestPicture": 1983,
+  "pictures": [
+   1978,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": null,
+   "wall": "B",
+   "color": null,
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "10": {
+  "ids": [
+   278,
+   279,
+   280
+  ],
+  "record": "1014",
+  "address": "249 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1014/11",
+    "1014/12",
+    "1014/13",
+    "1014/5",
+    "1014/6",
+    "1014/? (no tax photo found; between lots 6 and 10)"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": 1,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west42nd: Narrow front of one bay: two large arched windows one above the other with a band of chevron ornament between them, dark cornice. marquee: Broad three sided marquee with HAREM in white on a black band over white letter boards edged with bulbs. 1975: FARM GAMES ...; 1978: INTO TEENAGE ... / NOW-THERAPY. signs: An upright PEPSI / FLAME STEAK sign at its west edge.",
+  "newestPicture": 1983,
+  "pictures": [
+   1971,
+   1975,
+   1978,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": "A",
+   "window": "A",
+   "wall": null,
+   "color": null,
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "? (no tax photo found; between lots 6 and 10)": {
+  "ids": [
+   278,
+   279,
+   280
+  ],
+  "record": "1014",
+  "address": "about 251-253 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1014/10",
+    "1014/11",
+    "1014/12",
+    "1014/13",
+    "1014/5",
+    "1014/6"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 7,
+  "height": null,
+  "bays": 5,
+  "window": null,
+  "windowSome": [
+   "many panes"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": true,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west42nd: Big brown brick loft, the tallest house near Eighth: seven stories, broad bays of large many-paned factory windows between piers with pale stone caps at the top. signs: At the foot FLAME STEAK; upright and flat signs for books, cameras and travel; a black banner higher up. 1976: Windows of 4 by 3 panes and more in five wide bays, many tilted open, air conditioners in some; camera and electronics shops below under white boards.",
+  "newestPicture": 1978,
+  "pictures": [
+   1975,
+   1976,
+   1978
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": "A",
+   "window": null,
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "6": {
+  "ids": [
+   278,
+   279,
+   280
+  ],
+  "record": "1014",
+  "address": "about 255-257 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1014/10",
+    "1014/11",
+    "1014/12",
+    "1014/13",
+    "1014/5",
+    "1014/? (no tax photo found; between lots 6 and 10)"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": 3,
+  "window": "single",
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": null,
+  "shade": "dark",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": "bare brick",
+  "front": "west42nd: Narrow dark-painted brick house of five stories and three bays: two rows of three small windows at the top with a dark cornice; below, a white two-story frame shaped as a porch with columns and a pediment (seen clearly in the 1980s). westWall: Blank dark side wall above the low neighbor with a large white board: WEST SHANGHAI RESTAURANT COCKTAILS and a red arrow down (1978). signs: Large neon hanging sign WEST SHANGHAI CHINESE AMERICAN RESTAURANT and an upright CHINESE RESTAURANT BAR board (1975). 1976: Over the shop a pale frame with a low gable and the restaurant's name, strings of small flags; three single windows a floor in the brick above; blank side wall with the white board and arrow.",
+  "newestPicture": 1983,
+  "pictures": [
+   1975,
+   1976,
+   1978,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": "A",
+   "window": "A",
+   "wall": "A",
+   "color": null,
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "5": {
+  "ids": [
+   278,
+   279,
+   280
+  ],
+  "record": "1014",
+  "address": "about 259 West 42nd Street",
+  "covers": {
+   "sharedWith": [
+    "1014/10",
+    "1014/11",
+    "1014/12",
+    "1014/13",
+    "1014/6",
+    "1014/? (no tax photo found; between lots 6 and 10)"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west42nd: Two stories. Above the shop three tall round-arched windows with many dark panes, dark frame, flat top; between the drug store and the Chinese restaurant.",
+  "newestPicture": 1983,
+  "pictures": [
+   1976,
+   1978,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": null,
+   "color": null,
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "1": {
+  "ids": [],
+  "record": "1014",
+  "address": "660-666 Eighth Avenue with the corner of West 42nd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": "white",
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "eighthAvenue: Long low white front of two stories with a flat roof and shop signs (Brew Burger, cameras, 1978). A large billboard stands on the roof. west42nd: Same low front: a lunch counter at the corner (sign ...EDICKS, taken as Nedick's), a barber pole, a yellow PORT AUTHORITY BUS TERMINAL / ENTRANCE TO SUBWAY sign, Whelan drug store with a PEPSI sign. colors, 1971: Lunch counter sign cream with orange letters; bus terminal sign yellow with black letters; drug store sign white with blue letters under a red, white and blue soft drink sign; red and white barber pole. 1976: One long low white wall with a rounded corner and a dark cornice line; roof full of air ducts and two very large boards on steel legs. Every shop its own board, a covered sidewalk stand at the curb.",
+  "newestPicture": 1983,
+  "pictures": [
+   1971,
+   1975,
+   1976,
+   1978,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": "A",
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "missing"
+ },
+ "33": {
+  "ids": [
+   920230
+  ],
+  "record": "1014",
+  "address": "1485 Broadway",
+  "covers": null,
+  "kind": "house",
+  "storeys": 3,
+  "height": null,
+  "bays": 1,
+  "window": "band",
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "broadway: Three floors. Over the shop two floors of one very wide opening between dark metal pilasters, in 1970 closed with orange-brown boards or curtains; plain dark cornice; at the south edge a narrow bay with a round window. A square yellow sign with dark letters hangs in the opening. The Rialto marquee reaches in front of it. 1980s, wall: Boards gone: a pale stone or terracotta front. The middle is one wide opening between narrow end bays, with a band of dark windows on each of the two upper floors and a plain panel between them; the end bay has a small round window low and a square one above, framed by flat pillars; plain cornice across all. Dark sign band over the shop.",
+  "newestPicture": 1983,
+  "pictures": [
+   1970,
+   1978,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": "A",
+   "window": "A",
+   "wall": "A",
+   "color": null,
+   "crown": "A",
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "missing"
+ },
+ "35": {
+  "ids": [
+   1970
+  ],
+  "record": "1014",
+  "address": "1489 Broadway",
+  "covers": {
+   "sharedWith": [
+    "1014/36",
+    "1014/37",
+    "1014/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "1970: Low shop floor (hi-fi shop, small white sign boxes) under signs. At the south edge a tall red-brown upright sign with a round head and vertical lettering, still there in 1978. North of it one very large flat billboard on a steel frame, about three floors high, blank white in the picture, with lamps on a catwalk along the top. behind: The brown brick wall of 1501 Broadway stands directly behind.",
+  "newestPicture": 1983,
+  "pictures": [
+   1970,
+   1978,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "36": {
+  "ids": [
+   1970
+  ],
+  "record": "1014",
+  "address": "1491 Broadway, corner of West 43rd",
+  "covers": {
+   "sharedWith": [
+    "1014/35",
+    "1014/37",
+    "1014/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "1970: Low shop floor (hi-fi shop, small white sign boxes) under signs. At the south edge a tall red-brown upright sign with a round head and vertical lettering, still there in 1978. North of it one very large flat billboard on a steel frame, about three floors high, blank white in the picture, with lamps on a catwalk along the top. behind: The brown brick wall of 1501 Broadway stands directly behind.",
+  "newestPicture": 1983,
+  "pictures": [
+   1970,
+   1978,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": "A"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "37": {
+  "ids": [
+   1970
+  ],
+  "record": "1014",
+  "address": "about 208 West 43rd Street",
+  "covers": {
+   "sharedWith": [
+    "1014/35",
+    "1014/36",
+    "1014/38"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west43rd: Dark low front; the photo is mostly taken up by the Hotel Carter behind.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "38": {
+  "ids": [
+   1970
+  ],
+  "record": "1014",
+  "address": "about 210-212 West 43rd Street",
+  "covers": {
+   "sharedWith": [
+    "1014/35",
+    "1014/36",
+    "1014/37"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": 2,
+  "window": "single",
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": true,
+  "color": null,
+  "shade": "light",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west43rd: Narrow pale painted house, five stories, two windows a floor, flat top; a white DELICATESSEN sign over the shop.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": null,
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "41": {
+  "ids": [
+   208
+  ],
+  "record": "1014",
+  "address": "about 218-228 West 43rd Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": null,
+  "newestPicture": null,
+  "pictures": null,
+  "grade": "E",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "55": {
+  "ids": [
+   2980
+  ],
+  "record": "1014",
+  "address": "250-262 West 43rd Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 25,
+  "height": null,
+  "bays": null,
+  "window": "single",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "tan",
+  "shade": "middle",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": true,
+  "ground": null,
+  "sideWall": null,
+  "front": "Tall tan brick tower with many small single windows, stepping back in several tiers near the top. On top a lit sign Dixie HOTEL; on the west side of the shaft a white painted board HOTEL DIXIE (1978). Arched top-floor windows and a balustrade on a lower wing. 1978, from the southwest: Even tan brick with small single windows in regular rows on the west and south sides alike. The west part steps in once near the top, the east part goes down in several steps. Painted board high on the west side: white field with small dark lines above, white letters on blue below. On the highest roof a small sign, script over HOTEL.",
+  "newestPicture": 1983,
+  "pictures": [
+   1978,
+   1983
+  ],
+  "grade": "A",
+  "grades": {
+   "shape": null,
+   "window": "A",
+   "wall": "A",
+   "color": "A",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "58": {
+  "ids": [],
+  "record": "1014",
+  "address": "about 264-268 West 43rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 2,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": "brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "garage door",
+  "sideWall": null,
+  "front": "west43rd: Low brown front with a deep flat band over a dark ground floor; taller buildings behind.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "59": {
+  "ids": [],
+  "record": "1014",
+  "address": "about 270 West 43rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west43rd: Low streamlined bar front: ribbed metal, curved glass, script sign ... Cocktail Lounge, an upright sign above.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "60": {
+  "ids": [],
+  "record": "1014",
+  "address": "about 274 West 43rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "glass",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west43rd: Low glass front with a big upright neon sign FOOD and a cross sign BAR.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "61": {
+  "ids": [
+   3845
+  ],
+  "record": "1014",
+  "address": "678 Eighth Avenue, at West 43rd Street",
+  "covers": {
+   "sharedWith": [
+    "1014/4",
+    "1014/62",
+    "1014/63",
+    "1014/64"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 11,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "Dark brick slab with regular small windows and water tanks on the roof, above a lower corner front.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "62": {
+  "ids": [
+   3845
+  ],
+  "record": "1014",
+  "address": "676 Eighth Avenue",
+  "covers": {
+   "sharedWith": [
+    "1014/4",
+    "1014/61",
+    "1014/63",
+    "1014/64"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": "lintel",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "eighthAvenue: Red-brown brick house: two floors of windows with stone lintels (about four a floor), below them a brown band and one floor of large glass, then the shop with sign boards.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "63": {
+  "ids": [
+   3845
+  ],
+  "record": "1014",
+  "address": "672 Eighth Avenue",
+  "covers": {
+   "sharedWith": [
+    "1014/4",
+    "1014/61",
+    "1014/62",
+    "1014/64"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "own model",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "eighthAvenue: Blank upper wall of fine metal ribbing over a deep theater marquee with chasing lights (1980s).",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "64": {
+  "ids": [
+   3845
+  ],
+  "record": "1014",
+  "address": "670 Eighth Avenue",
+  "covers": {
+   "sharedWith": [
+    "1014/4",
+    "1014/61",
+    "1014/62",
+    "1014/63"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "own model",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "eighthAvenue: Plain tan box with no windows above the shops and the end of the marquee (1980s).",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "4": {
+  "ids": [
+   3845,
+   3846
+  ],
+  "record": "1014",
+  "address": "668 Eighth Avenue",
+  "covers": {
+   "sharedWith": [
+    "1014/61",
+    "1014/62",
+    "1014/63",
+    "1014/64"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": true,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "eighthAvenue: Narrow shop front all covered by large painted food signs, a row of round ornaments and a sign frame on the roof.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "136": {
+  "ids": [],
+  "record": "1014",
+  "address": "West 43rd Street, old lot 136 (west of the corner of Broadway; number cut off)",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": "dark gray",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west43rd: Dark gray front with a wide window group on each of three floors, small square windows in the top floor, dark awning over a restaurant door.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

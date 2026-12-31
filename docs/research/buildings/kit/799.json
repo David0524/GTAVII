@@ -1,0 +1,1299 @@
+{
+ "1": {
+  "ids": [
+   1024
+  ],
+  "record": "799",
+  "address": "225-227 Seventh Avenue, NE corner W 23rd",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": 15.1,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "material: Tan-brown brick. layout: Plain postwar corner house: four storeys, windows in vertical strips with brick panels between, no cornice; a white awning round the corner shop in the 1980s.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "3": {
+  "ids": [
+   1233
+  ],
+  "record": "799",
+  "address": "229-233 Seventh Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 7,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "concrete",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "material: Pale concrete or limestone grid. layout: Seven storeys and more: a flat grid of square bays, dark spandrels under wide windows, no cornice; shops below. A postwar building.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "6": {
+  "ids": [
+   1983
+  ],
+  "record": "799",
+  "address": "167-169 West 23rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 3,
+  "height": 11.3,
+  "bays": 1,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "cast iron",
+  "painted": true,
+  "color": "white",
+  "shade": "light",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "material: White-painted cast iron or terra cotta. layout: Three storeys, one wide bay of three to four windows between columns on each floor, a curved pediment over the shop, a stepped parapet with a round-headed panel.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "8": {
+  "ids": [
+   934
+  ],
+  "record": "799",
+  "address": "165 West 23rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": 17.2,
+  "bays": null,
+  "window": "single",
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "material: Dark red-brown brick. layout: Fire escape on the west side, small single windows.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "D",
+  "grades": {
+   "shape": null,
+   "window": "D",
+   "wall": "D",
+   "color": "D",
+   "crown": null,
+   "ground": "D"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "9": {
+  "ids": [
+   925
+  ],
+  "record": "799",
+  "address": "163 West 23rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 6,
+  "height": 22.4,
+  "bays": 2,
+  "window": "triple",
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "brown",
+  "shade": "dark",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "material: Dark brown brick with patterned panels. layout: Two wide triple windows a storey, plain parapet, entrance under a small canopy. above the shop, original: Brown brick laid in diamond and herringbone patterns; four-story twisted rope columns of terra cotta with an eagle on each of two; a terra cotta name panel between leaf tiles.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": "B",
+   "window": "B",
+   "wall": "B",
+   "color": "B",
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "10": {
+  "ids": [
+   2289
+  ],
+  "record": "799",
+  "address": "161 West 23rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": 17.5,
+  "bays": 2,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "white",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "material: White-painted brick with dark shutters, storey 2 one wide window. layout: Two windows a storey with shutters over a band of glass; shop.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "11": {
+  "ids": [
+   801
+  ],
+  "record": "799",
+  "address": "159 West 23rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": 17.6,
+  "bays": 3,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red",
+  "shade": "middle",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "material: Red brick. layout: Three bays, small sash windows, dark metal cornice; a projecting sign.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "12": {
+  "ids": [
+   2439
+  ],
+  "record": "799",
+  "address": "155-157 West 23rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 12,
+  "height": 46.7,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": "bare brick",
+  "front": "material: Pale rusticated stone base of three storeys, darker brick or terra cotta shaft. layout: Arched entrance bays at both ends of the base, a balcony line over it, seven to eight storeys of narrow windows between piers, an ornamental crown of two storeys, cornice. about 1930: Same tall loft: banded stone base, plain shaft, arched top row under a deep cornice; bare pale side wall to the east with a few windows, a water tank on the roof.",
+  "newestPicture": 1983,
+  "pictures": [
+   1930,
+   1935,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": null,
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "21": {
+  "ids": [
+   1917
+  ],
+  "record": "799",
+  "address": "137-153 West 23rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 11,
+  "height": 34.4,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "brown",
+  "shade": "dark",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": true,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "material: Brown brick, pale slab lines. layout: A very long flat slab, about 65 m: some eleven equal storeys of windows with an air conditioner sleeve each, a white band over the shops.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "D",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "D",
+   "color": "D",
+   "crown": null,
+   "ground": "D"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "24": {
+  "ids": [
+   3168
+  ],
+  "record": "799",
+  "address": "133-135 West 23rd Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": 5,
+  "height": 17.8,
+  "bays": 3,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "material: Dark red-brown brick. layout: Three bays, storeys 3 to 5 with coupled sash, iron bands between, storey 2 a wide window, plain cornice.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "28": {
+  "ids": [
+   1622
+  ],
+  "record": "799",
+  "address": "119-121 West 23rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 10,
+  "height": 43.7,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "arched",
+   "bay window"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "buff",
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "material: Buff brick and terra cotta. layout: Two-storey rusticated base with three great arches, five storeys, an arched storey, top storeys, projecting bays or balconies at the west.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "30": {
+  "ids": [
+   1520
+  ],
+  "record": "799",
+  "address": "115-117 West 23rd Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 6,
+  "height": 20.4,
+  "bays": 2,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "material: Tan and brown brick. layout: Two broad bays, a strip window across each on every storey, a stepped parapet.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "35": {
+  "ids": [
+   2041
+  ],
+  "record": "799",
+  "address": "101-111 West 23rd Street / Sixth Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 6,
+  "height": 18.5,
+  "bays": null,
+  "window": null,
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": true,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "material: Red-brown brick. layout: Six storeys, plain: groups of small and wide windows, red-painted fire escapes on the W 23rd side, no cornice.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "51": {
+  "ids": [
+   1626
+  ],
+  "record": "799",
+  "address": "118 West 24th Street",
+  "covers": {
+   "sharedWith": [
+    "799/46"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": 3,
+  "window": "single",
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west24th: Plain red-brown brick, three windows on each floor, flat top, brick shaft beside it; low wall with a pale door to a yard on the left.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong building"
+ },
+ "53": {
+  "ids": [],
+  "record": "799",
+  "address": "122 West 24th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": 5,
+  "window": "single",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red",
+  "shade": "middle",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": "hood",
+  "fireEscape": true,
+  "stoop": true,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "house door",
+  "sideWall": null,
+  "front": "west24th: Orange-red brick, five windows on each floor with arched pale hoods, round-headed door over a short stoop in the middle, fire escape, flat top without cornice.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "40": {
+  "ids": [
+   3045
+  ],
+  "record": "799",
+  "address": "725 Sixth Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched",
+   "wide"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "sixthAvenue: Brick upper floors with arched windows, a wide metal-and-glass window bay on floor 2, shop below.",
+  "newestPicture": 1983,
+  "pictures": [
+   1936,
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "41": {
+  "ids": [
+   1977
+  ],
+  "record": "799",
+  "address": "727 Sixth Avenue",
+  "covers": null,
+  "kind": "house",
+  "storeys": 4,
+  "height": null,
+  "bays": null,
+  "window": "arched",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "sixthAvenue: Brick with stone trim: top floor of four round-arched windows under a cornice, four square windows on floor 3, one great segment-arched window on floor 2, hardware shop below.",
+  "newestPicture": 1983,
+  "pictures": [
+   1936,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": "B",
+   "wall": "B",
+   "color": null,
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "42": {
+  "ids": [
+   1039
+  ],
+  "record": "799",
+  "address": "729 Sixth Avenue, corner of W 24th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "red-brown",
+  "shade": "dark",
+  "crown": "bracketed cornice",
+  "crownColor": "light",
+  "heads": "hood",
+  "fireEscape": true,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "sixthAvenue: Dark red brick with window hoods, pale cornice. west24: Dark red brick with pale stone band courses, fire escape, pale green-white bracketed cornice; a white one-story shop wing stands out at street level.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "46": {
+  "ids": [
+   1626
+  ],
+  "record": "799",
+  "address": "108-110 West 24th Street",
+  "covers": {
+   "sharedWith": [
+    "799/51"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "open ground",
+  "storeys": null,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": null,
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "should not exist"
+ },
+ "57": {
+  "ids": [
+   3808
+  ],
+  "record": "799",
+  "address": "130-134 West 24th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west24: Long tan-brown brick loft, even rows of windows, round-headed on the top floor, dark cornice, dark ground floor.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "60": {
+  "ids": [
+   2715
+  ],
+  "record": "799",
+  "address": "136-138 West 24th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 5,
+  "height": null,
+  "bays": null,
+  "window": "paired",
+  "windowSome": [
+   "arched"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": "plain cornice",
+  "crownColor": "dark",
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west24: Tan brick loft, round-headed top windows, paired windows between piers on floors 2 to 4, round-arched ground-floor openings, dark cornice. No fire escape on the front.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "63": {
+  "ids": [
+   4037
+  ],
+  "record": "799",
+  "address": "140 West 24th Street (old lot 63)",
+  "covers": {
+   "sharedWith": [
+    "799/64"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 3,
+  "height": null,
+  "bays": null,
+  "window": "band",
+  "windowSome": [
+   "many panes"
+  ],
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "dark",
+  "crown": "shaped parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "garage door",
+  "sideWall": null,
+  "front": "west24: Narrow dark brick front with stepped gable parapet, two upper floors of multi-pane window bands, plain door below.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": "C",
+   "wall": "C",
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "wrong front"
+ },
+ "64": {
+  "ids": [
+   4037
+  ],
+  "record": "799",
+  "address": "about 146 West 24th Street (old lot 64)",
+  "covers": {
+   "sharedWith": [
+    "799/63"
+   ],
+   "from": null,
+   "to": null
+  },
+  "kind": "house",
+  "storeys": 12,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "masonry",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west24: Tall pale masonry loft with piers and dark window bays; white side wall.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "67": {
+  "ids": [
+   1597
+  ],
+  "record": "799",
+  "address": "148-150 West 24th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 12,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": null,
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west24: Tall pale stone and brick loft, piers with windows between, ornamented lower floors, shop floor.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "C",
+   "color": null,
+   "crown": null,
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "69": {
+  "ids": [
+   2315
+  ],
+  "record": "799",
+  "address": "152 West 24th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 3,
+  "height": null,
+  "bays": 1,
+  "window": "band",
+  "windowSome": [
+   "wide"
+  ],
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "plain parapet",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "shops",
+  "sideWall": null,
+  "front": "west24: Pale front with one wide window band on each of floors 2 and 3, plain parapet, dark shop front.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": "C",
+   "window": "C",
+   "wall": null,
+   "color": null,
+   "crown": "C",
+   "ground": "C"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "54": {
+  "ids": [
+   232
+  ],
+  "record": "799",
+  "address": "124-128 West 24th Street",
+  "covers": null,
+  "kind": "house",
+  "storeys": 6,
+  "height": null,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": null,
+  "painted": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": null,
+  "crownColor": null,
+  "heads": "arch",
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west24: Long tan loft front, round-headed top windows, windows between piers on floors 2 to 5, dark ground floor with a white awning.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "C",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": null,
+   "color": "C",
+   "crown": null,
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ },
+ "25": {
+  "ids": [
+   5547,
+   5548
+  ],
+  "record": "799",
+  "address": "123-131 West 23rd Street",
+  "covers": null,
+  "kind": "own model",
+  "storeys": null,
+  "height": 19.3,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "limestone",
+  "painted": null,
+  "color": null,
+  "shade": null,
+  "crown": "bracketed cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": null,
+  "sideWall": null,
+  "front": "west23rd: Classical stone front, dark gray-brown with soot: flat pillars at both sides, a plain broad wall with one round window in the middle, a doorway with a carved frame and a small figure niche below it, a heavy cornice and a low triangular gable with a cross. Two street trees.",
+  "newestPicture": 1983,
+  "pictures": [
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": null,
+   "crown": "B",
+   "ground": null
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}

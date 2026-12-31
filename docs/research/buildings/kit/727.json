@@ -1,0 +1,50 @@
+{
+ "1": {
+  "ids": [
+   4864
+  ],
+  "record": "727",
+  "address": "341 Ninth Avenue / 401 West 29th Street, the whole block to W 30th: Morgan parcel post building",
+  "covers": null,
+  "kind": "house",
+  "storeys": 10,
+  "height": 61.6,
+  "bays": null,
+  "window": null,
+  "windowSome": null,
+  "second": null,
+  "wall": "brick",
+  "painted": null,
+  "color": null,
+  "shade": "light",
+  "crown": "plain cornice",
+  "crownColor": null,
+  "heads": null,
+  "fireEscape": null,
+  "stoop": null,
+  "airConditioners": null,
+  "setback": null,
+  "steps": null,
+  "stepsBack": null,
+  "ground": "lobby",
+  "sideWall": null,
+  "front": "ninthAvenue: Ten stories in the Art Deco classical manner: a pale limestone base with a wide entrance, tall window bays of dark metal and glass between pale piers running up to a band above floor 8 and a cornice above floor 9. west29th: Very long side of tan brick piers and tall window bays; the western part toward Tenth Avenue is six stories (survey).",
+  "newestPicture": 1983,
+  "pictures": [
+   1931,
+   1932,
+   1983
+  ],
+  "grade": "B",
+  "grades": {
+   "shape": null,
+   "window": null,
+   "wall": "B",
+   "color": null,
+   "crown": "B",
+   "ground": "B"
+  },
+  "assumed": [],
+  "verdict": "not compared"
+ }
+}
