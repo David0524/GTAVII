@@ -634,7 +634,7 @@
   },
   "sides": null,
   "shops1974": [],
-  "changes": "Window frames are red today; nothing shows that for 1974.",
+  "changes": "Window frames are red in the 1980s photograph of the house beside it (lot 13) and again today, so red is likely for 1974 too.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00806/0058.jpg",
@@ -651,6 +651,14 @@
     "date": "about 2021",
     "shows": "The W 30th side, lower and middle floors",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00806/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 806 lot 13",
+    "date": "1983-88",
+    "shows": "Its W 30th side and west wall at the right, in color: tan brick, pale stone base, red window frames",
+    "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
   "records": [
@@ -661,8 +669,8 @@
   ],
   "confidence": "B",
   "openQuestions": [
-   "Color of the window frames in 1974",
-   "How many steps, and at which floors after the ninth"
+   "How many steps, and at which floors after the ninth",
+   "Red window frames: seen from 1983-88 on, likely but not proven for 1974"
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws 19 floors, limestone base and top with buff terracotta between. The report gives 17 stories in brick over a three-story limestone base.",

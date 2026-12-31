@@ -9,14 +9,14 @@
   "kind": "house",
   "storeys": 8,
   "height": null,
-  "bays": null,
-  "window": null,
+  "bays": 4,
+  "window": "single",
   "windowSome": null,
   "second": null,
   "wall": "limestone",
   "painted": null,
-  "color": null,
-  "shade": "light",
+  "color": "tan",
+  "shade": "middle",
   "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
@@ -37,15 +37,16 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
-   "window": null,
+   "shape": "D",
+   "window": "C",
    "wall": "C",
-   "color": null,
+   "color": "C",
    "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "note": "few narrow slits, one column of wide windows in a deep slot"
  },
  "18": {
   "ids": [
@@ -57,15 +58,15 @@
   "kind": "house",
   "storeys": 10,
   "height": null,
-  "bays": null,
-  "window": null,
+  "bays": 1,
+  "window": "blank panels",
   "windowSome": null,
   "second": null,
   "wall": "concrete",
   "painted": null,
-  "color": null,
-  "shade": null,
-  "crown": null,
+  "color": "tan",
+  "shade": "middle",
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -83,15 +84,16 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
-   "window": null,
+   "shape": "C",
+   "window": "C",
    "wall": "C",
-   "color": null,
-   "crown": null,
+   "color": "C",
+   "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "note": "upright ribbed panels"
  },
  "37": {
   "ids": [
@@ -103,15 +105,15 @@
   "kind": "house",
   "storeys": null,
   "height": null,
-  "bays": null,
+  "bays": 5,
   "window": "single",
   "windowSome": null,
   "second": null,
   "wall": "limestone",
   "painted": null,
-  "color": null,
+  "color": "cream",
   "shade": "light",
-  "crown": null,
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -131,14 +133,15 @@
   ],
   "grade": "D",
   "grades": {
-   "shape": null,
-   "window": "D",
-   "wall": "D",
-   "color": null,
-   "crown": null,
+   "shape": "D",
+   "window": "C",
+   "wall": "C",
+   "color": "C",
+   "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "wrong building",
+  "note": "state in summer 1974 not known: building site"
  }
 }

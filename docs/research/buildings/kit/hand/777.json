@@ -1,0 +1,44 @@
+{
+ "1": {
+  "bays": 4,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "few narrow slits, one column of wide windows in a deep slot",
+  "shade": "middle",
+  "wall": "limestone",
+  "window": "single"
+ },
+ "18": {
+  "bays": 1,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "upright ribbed panels",
+  "shade": "middle",
+  "wall": "concrete",
+  "window": "blank panels"
+ },
+ "37": {
+  "bays": 5,
+  "color": "cream",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "state in summer 1974 not known: building site",
+  "shade": "light",
+  "wall": "limestone",
+  "window": "single"
+ }
+}

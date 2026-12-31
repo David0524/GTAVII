@@ -1,0 +1,44 @@
+{
+ "1": {
+  "bays": 1,
+  "color": "white",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "one floor of dark glass under a deep white roof edge",
+  "shade": "light",
+  "wall": "glass",
+  "window": "band"
+ },
+ "48": {
+  "bays": 1,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "second": "blank",
+  "shade": "light",
+  "wall": "stucco",
+  "window": "band"
+ },
+ "70": {
+  "bays": 1,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "light level bands between dark glass, the other face a fine grid",
+  "shade": "light",
+  "wall": "metal",
+  "window": "band"
+ }
+}

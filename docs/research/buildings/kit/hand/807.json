@@ -1,0 +1,164 @@
+{
+ "1": {
+  "bays": 7,
+  "grade.shape": "D",
+  "grade.window": "C",
+  "window": "single"
+ },
+ "17": {
+  "bays": 3,
+  "grade.shape": "C",
+  "grade.window": "C",
+  "window": "single"
+ },
+ "18": {
+  "bays": 3,
+  "grade.shape": "D",
+  "grade.window": "C",
+  "window": "arched"
+ },
+ "22": {
+  "bays": 5,
+  "grade.shape": "D",
+  "grade.window": "C",
+  "window": "arched"
+ },
+ "24": {
+  "bays": 2,
+  "color": "light gray",
+  "crown": "bracketed cornice",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "limestone",
+  "window": "triple"
+ },
+ "26": {
+  "bays": 4,
+  "color": "cream",
+  "crown": "shaped parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "brick",
+  "window": "paired"
+ },
+ "39": {
+  "bays": 7,
+  "grade.shape": "D",
+  "grade.window": "C",
+  "window": "single"
+ },
+ "43": {
+  "bays": 3,
+  "color": "brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "heads": "arch",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "single"
+ },
+ "48": {
+  "bays": 3,
+  "color": "dark gray",
+  "crown": "plain parapet",
+  "grade.color": "D",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "band"
+ },
+ "57": {
+  "bays": 2,
+  "color": "brown",
+  "crown": "shaped parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "band"
+ },
+ "58": {
+  "bays": 1,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "second": "blank",
+  "shade": "light",
+  "wall": "stucco",
+  "window": "band"
+ },
+ "59": {
+  "bays": 3,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "D",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "limestone",
+  "window": "band"
+ },
+ "62": {
+  "bays": 3,
+  "color": "brown",
+  "crown": "shaped parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "single"
+ },
+ "64": {
+  "bays": 3,
+  "color": "dark gray",
+  "crown": "plain parapet",
+  "grade.color": "D",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "dark",
+  "wall": "brick",
+  "window": "single"
+ },
+ "65": {
+  "bays": 3,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "light",
+  "wall": "stucco",
+  "window": "arched"
+ }
+}

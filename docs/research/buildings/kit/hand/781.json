@@ -1,0 +1,15 @@
+{
+ "1": {
+  "color": "brown",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.wall": "C",
+  "shade": "dark",
+  "wall": "concrete"
+ },
+ "2": {
+  "crown": "plain parapet",
+  "grade.crown": "C"
+ }
+}
