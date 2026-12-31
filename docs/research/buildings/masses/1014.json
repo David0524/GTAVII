@@ -662,14 +662,53 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920230,
+   "new": true,
+   "replaces": [],
+   "lot": "1014/33",
+   "name": null,
+   "address": "1485 Broadway",
+   "built": null,
+   "storeys": 3,
+   "confidence": "A",
+   "outlineFrom": "the open ground left between the game's own houses 1971 (north edge z -1587.61) and 1970 (south edge z -1602.81), as deep as 1971; the photographs show the house filling the space between these two neighbors",
+   "heightFrom": "three floors, the two upper ones as one tall opening; clearly lower than the 18.7 m corner house in the pictures: 13 m assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 13,
+     "ring": [
+      [
+       -663.3,
+       -1602.81
+      ],
+      [
+       -626.67,
+       -1602.81
+      ],
+      [
+       -626.67,
+       -1587.61
+      ],
+      [
+       -663.3,
+       -1587.61
+      ],
+      [
+       -663.3,
+       -1602.81
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
-  {
-   "address": "1485 Broadway",
-   "building": null,
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
   {
    "address": "about 218-228 West 43rd Street",
    "building": [

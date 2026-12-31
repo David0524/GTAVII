@@ -45,7 +45,7 @@ exteriors-chelsea-74, 9411476a4 (December 30, 16:34). Some of these points were 
 
 ## 2. Herald Square, W 34th Street to Seventh, Seventh to W 35th, Eighth at W 31st
 
-exteriors-herald-74, de0dfe7d3 (December 30). Nine views at 13:00. Two more (W 30th by the station house, the McAlpin from the south) follow.
+exteriors-herald-74, de0dfe7d3 (December 30). Nine views at 13:00. A tenth shows W 30th by the station house.
 
 ### Must change, most visible first
 
@@ -60,6 +60,7 @@ exteriors-herald-74, de0dfe7d3 (December 30). Nine views at 13:00. Two more (W 3
 
 | House | Game | What | Evidence |
 |---|---|---|---|
+| St. John's church and convent, 207-223 W 30th, beside the garage | 3851 | open pavement and a red brick side wall where the view should meet the brown stone church, set back behind steps, and the four-story convent. No builder draws them | 780, B |
 | Korvette | 4380 to 4386 | the strips are **white marble, smooth**; close up they look like rough gray rock | 809, A |
 | 414 Eighth, by the cop bar | 2380 | one floor: right. The wall was buff **brick**, with one long green streamlined sign the full width over a wide window | 780, C |
 | low corner Seventh and W 34th, southwest | 155, 479 | smooth gray panels with white edges, not rough stone; the red lines are not in the photograph | 783, C |
@@ -67,7 +68,7 @@ exteriors-herald-74, de0dfe7d3 (December 30). Nine views at 13:00. Two more (W 3
 
 ### Fits
 
-The McAlpin; Korvette's shape, slots, letters and canopies; the store's Broadway and W 34th sides and its pale Seventh Avenue building with the giant piers; the slab 112-122 with its fins; 126, 128 with the letters at the top, 130-132, 134, 136, 138, 140, 144; the brown loft 156-160 with its painted wall; the white corner house 439 and the brown loft 433-435; 442-444 Seventh and the tan tower behind it; on Eighth 410 and 412 with the round arches.
+The McAlpin; Korvette's shape, slots, letters and canopies; the store's Broadway and W 34th sides and its pale Seventh Avenue building with the giant piers; the slab 112-122 with its fins; 126, 128 with the letters at the top, 130-132, 134, 136, 138, 140, 144; the brown loft 156-160 with its painted wall; the white corner house 439 and the brown loft 433-435; 442-444 Seventh and the tan tower behind it; on Eighth 410 and 412 with the round arches; the white parking garage on W 30th, a very good match, and the station house beside it.
 
 ## 3. Times Square, W 42nd to W 48th, west side and the island
 
@@ -77,7 +78,7 @@ exteriors-timessq-74, 5de1fc10a (December 30). Ten views at 13:00. The boxes for
 
 | House | Game | What is wrong | Evidence |
 |---|---|---|---|
-| **gap at 1485 Broadway**, between the curved corner and 1489 | none | a hole down to the ground with a bare brick side wall behind it, on the square itself. Three floors stood there: over the shop one very wide opening of two floors between dark metal pilasters, plain dark cornice, a narrow bay with a round window at the south edge, a square yellow sign. Needs an outline from the engine | 1014, A (1970, 1978) |
+| **gap at 1485 Broadway**, between the curved corner and 1489 | none | a hole down to the ground with a bare brick side wall behind it, on the square itself. Three floors stood there: over the shop one very wide opening of two floors between dark metal pilasters, plain dark cornice, a narrow bay with a round window at the south edge, a square yellow sign. Outline proposed in masses/1014.json: 920230, filling the 15.2 m between the neighbors, 13 m high (assumed) | 1014, A (1970, 1978) |
 | **1481 Broadway, the curved corner of W 42nd** | 1971 | still three equal rows of band windows. Was a low second floor, then **one tall floor** of upright windows about two stories high between smooth pillars (item 6 of BUILT_VS_EVIDENCE.md) | 1014, A |
 | **the island house with the arches, Seventh Avenue side** | 920219 | (a) the **big box on the wall** is missing: gold frame, cream top with a movie house's name in script, white letter board below, about as high as the arches and two arches wide, a little north of the middle. (b) The shop signs run the wrong way round: from the **south** it was dance hall (green and red neon), arcade (red with bulbs), cameras (yellow, black, red), shoes (pink with dark script), pale green. (c) Between the arches stood tall narrow windows with frames, and the wall panels were patterned brick; now bare smooth wall | 1019, A (October 1973) |
 | **the same house, north end on W 48th** | 920219 | bare gray wall with one window. The white wall, the cornice and the shop signs ran on round the corner | 1019, C (1980s); A for the wall beside it |

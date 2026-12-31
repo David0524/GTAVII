@@ -1032,7 +1032,7 @@
    "1974": "1-1014-33",
    "today": "1-1014-7501"
   },
-  "gameId": null,
+  "gameId": 920230,
   "address": "1485 Broadway",
   "name": null,
   "built": null,
@@ -1042,7 +1042,8 @@
   "footprint": null,
   "use": "Shops and offices",
   "front": {
-   "broadway": "Three floors. Over the shop two floors of one very wide opening between dark metal pilasters, in 1970 closed with orange-brown boards or curtains; plain dark cornice; at the south edge a narrow bay with a round window. A square yellow sign with dark letters hangs in the opening. The Rialto marquee reaches in front of it."
+   "broadway": "Three floors. Over the shop two floors of one very wide opening between dark metal pilasters, in 1970 closed with orange-brown boards or curtains; plain dark cornice; at the south edge a narrow bay with a round window. A square yellow sign with dark letters hangs in the opening. The Rialto marquee reaches in front of it.",
+   "1980s, wall": "Boards gone: a pale stone or terracotta front. The middle is one wide opening between narrow end bays, with a band of dark windows on each of the two upper floors and a plain panel between them; the end bay has a small round window low and a square one above, framed by flat pillars; plain cornice across all. Dark sign band over the shop."
   },
   "sides": null,
   "shops1974": [],
@@ -1075,7 +1076,9 @@
   ],
   "records": [],
   "confidence": "A",
-  "openQuestions": [],
+  "openQuestions": [
+   "Exact width and height: the outline 920230 fills the gap of 15.2 m between the neighbors, 13 m high is assumed."
+  ],
   "verdict": "missing",
   "verdictWhy": "game_at finds no building between z -1588 and -1603 at x -640, between the Rialto (1971) and 1970. Real: a three story front.",
   "grade": 1,
