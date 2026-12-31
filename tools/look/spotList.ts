@@ -84,11 +84,11 @@ Object.assign(SPOTS, {
   ref_person_6_back: { label: 'reference people at 6 m, back, in mid-step: man left, woman right', at: [-60.2, 1.62, -19.6], to: [-66.2, 0.95, -19.24], time: '13:00', weather: 'clear', empty: 30, people: [{ arch: 'npc.reference_man', seed: 70919, at: [-66.2, -19.74], yaw: 192, walk: 3.3 }, { arch: 'npc.reference_woman', seed: 77892, at: [-66.2, -18.74], yaw: 192, walk: 3.7 }] },
   // the Empire State Building, views by exteriors 6 (tools/exteriors/fifth_shots.ts); the owner asked for it on 2026-12-31
   esb_up_day: { label: 'Empire State Building, up from W 33rd and Fifth, 13:00', at: [-9, 1.7, -812], to: [-88, 160, -860], time: '13:00', weather: 'clear', clear: 8 },
-  esb_up_dusk: { label: 'Empire State Building, up from W 33rd and Fifth, 20:50', at: [-9, 1.7, -812], to: [-88, 160, -860], time: '20:50', weather: 'clear', clear: 8 },
+  esb_up_dusk: { label: 'Empire State Building, up from W 33rd and Fifth, 20:40', at: [-9, 1.7, -812], to: [-88, 160, -860], time: '20:40', weather: 'clear', clear: 8 },
   esb_door: { label: 'Empire State Building, its door from across Fifth, 10:00', at: [-9, 1.7, -863], to: [-37, 9, -863], time: '10:00', weather: 'clear', empty: 30 },
   esb_door_5: { label: 'Empire State Building, its door at 5 m, 10:00', at: [-31.8, 1.65, -863], to: [-37, 3.1, -863], time: '10:00', weather: 'clear', empty: 30 },
-  esb_far_sunset: { label: 'Empire State Building from Madison Square at sunset, 20:15', at: [20, 1.7, -87], to: [-101, 215, -860], time: '20:15', weather: 'clear', clear: 8 },
-  esb_far_night: { label: 'Empire State Building from Madison Square at night, 22:30', at: [20, 1.7, -87], to: [-101, 215, -860], time: '22:30', weather: 'clear', clear: 8 },
+  esb_far_sunset: { label: 'Empire State Building from Madison Square at sunset, 19:55', at: [20, 1.7, -87], to: [-101, 215, -860], time: '19:55', weather: 'clear', clear: 8 },
+  esb_far_night: { label: 'Empire State Building from Madison Square at night, 22:30', at: [20, 1.7, -87], to: [-101, 215, -860], time: '22:30', weather: 'clear', clear: 8 }, // run it with --q=flood=1: in the city the floodlights only burn from July 4, 1974 on
   walk_feet: { label: 'the sidewalk at one\'s feet, Fifth above W 23rd, 13:00', at: [-31, 1.65, -50], to: [-31.6, 0, -55], time: '13:00', weather: 'clear', empty: 12 }, // streets' own view walk_fifth
   w28_night: { label: 'W 28th St west of Sixth, 02:30, empty', at: [-250, 1.65, -432], to: [-310, 5, -427], time: '02:30', weather: 'clear', clear: 20, alone: 20 },
   martingale_dusk: { label: 'Hotel Martingale from Sixth Avenue, 20:35', at: [-346.5, 1.7, -728], to: [-268, 52, -765], time: '20:35', weather: 'clear', clear: 8 }, // camera by exteriors 3, 1.5 m aside of a lamp post
