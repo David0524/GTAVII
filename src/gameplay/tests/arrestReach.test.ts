@@ -46,8 +46,12 @@ test('B41: he sits still in a stolen car: they see him in it, come to its door a
   const r = rig(undefined, { armed: false }); r.g.world.add({ id: 'floor', c: [0, -0.5, 0], h: [80, 0.5, 80], yaw: 0, material: 'concrete' } as never); r.g.world.add({ id: 'his car', c: [0, 0.75, 0], h: [0.95, 0.65, 2.5], yaw: 0, material: 'brick' } as never);
   r.g.setContext({ vehicle: 'his car' } as never); assert.equal(r.g.suspect()!.inVehicle, true);
   const u = r.g.registerPolice('foot', 'pct.gramercy', 9, 3, { corrupt: 0 }); u.yaw = Math.atan2(9, 3); assert.ok(r.g.policeSys.canSee(u, r.g.suspect()!.pos, u.sight, r.g.suspect()!), 'he can be seen in it');
-  r.g.crime('vehicle_theft' as never, { visible: true, noise: 10 } as never); const a = arrestOf(r, 60); assert.ok(a.at, 'never found'); assert.ok(a.at.d <= 2.65, `arrested from ${a.at.d.toFixed(1)} m`);
+  r.g.crime('vehicle_theft' as never, { visible: true, noise: 10 } as never); const a = arrestOf(r, 60); assert.ok(a.at, 'never found'); assert.ok(a.at.d <= 2.65, `arrested from ${a.at.d.toFixed(1)} m`); assert.ok(Math.abs(a.at.x) > 1 && Math.abs(a.at.z) < 1.3, `at a door, not in the car: ${a.at.x.toFixed(1)}, ${a.at.z.toFixed(1)}`);
   r.g.world.add({ id: 'house', c: [5, 2, 0], h: [0.2, 2, 20], yaw: 0, material: 'brick' } as never); u.x = 9; u.z = 3; assert.ok(!r.g.policeSys.canSee(u, r.g.suspect()!.pos, u.sight, r.g.suspect()!), 'not through a house');
+});
+test('B41: from ahead or behind they come round the corner of the car to its door, never through it', () => {
+  for (const [x, z] of [[0.2, 9], [-0.3, -9], [-7, 2]] as const) { const r = rig(undefined, { armed: false }); r.g.setContext({ vehicle: 'his car' } as never); const u = r.g.registerPolice('foot', 'pct.gramercy', x, z, { corrupt: 0 }); u.yaw = Math.atan2(x, z);
+    r.g.crime('assault' as never, { victim: 'ped:x', visible: true, noise: 10 } as never); let through = 0, at = ''; r.g.policeSys.on('arrested', () => { at = `${u.x.toFixed(1)},${u.z.toFixed(1)}`; }); r.until(() => { if (Math.abs(u.x) < 0.9 && Math.abs(u.z) < 2.5) through++; return at !== ''; }, 40); assert.ok(at, `never arrested from ${x}, ${z}`); assert.equal(through, 0, `through the car from ${x}, ${z}`); }
 });
 test('a car nobody saw him get into: he is known in it only close by and slow; seen getting in, its color goes out on the radio; another car starts afresh', () => {
   const r = rig(undefined, { armed: false }), P = r.g.policeSys, u = r.g.registerPolice('foot', 'pct.gramercy', 14, 0, { corrupt: 0 }); u.yaw = Math.PI / 2;
