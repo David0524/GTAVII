@@ -30,6 +30,8 @@ export function genArdenRoofs(c: GenCtx) {
 
   // ------------------------------------------------ what exteriors draw, made solid
   solid(w0, -2, 0, w1, WR, Z(-1283.11)); solid(w0, -2, Z(-1283.11), X(-923.82), WR, D); solid(X(-923.82), -2, Z(-1281.84), X(-910.08), WR, Z(-1267.51)); solid(X(-923.82), WR - 0.15, Z(-1283.11), X(-910.45), WR, Z(-1281.84));   // (the Arden's own rooms and fire stair reach 1.2 m into the wing: over them only its roof)
+  // what exteriors set on the two roofs (31 Dec): a skylight and a chimney on each
+  for (const [a, b, c1, d, y, h] of [[-920.1, -916.7, -1276.4, -1274.5, WR, 0.8], [-911.8, -910.8, -1269.5, -1268.5, WR, 2], [-941.4, -939.4, -1293.6, -1290.8, LR, 0.85], [-936.7, -935.7, -1266.5, -1265.5, LR, 2]]) solid(X(a), y - 0.05, Z(c1), X(b), y + h, Z(d));
   solid(l1, -2, D - 0.15, w0, 6, D + 0.15);   // the shaft's end
   const B = { x0: X(M8.bulkhead.x[0]), x1: X(M8.bulkhead.x[1]), z0: Z(M8.bulkhead.z[0]), z1: Z(M8.bulkhead.z[1]) }, T = 0.35;   // the low roof is a slab with a hole at the stairhead; the shop and the hall are under it
   solid(l0, LR - T, 0, l1, LR, B.z0); solid(l0, LR - T, B.z1, l1, LR, D); solid(l0, LR - T, B.z0, B.x0, LR, B.z1); solid(B.x1, LR - T, B.z0, l1, LR, B.z1);

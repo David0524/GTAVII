@@ -13,4 +13,7 @@ for (const b of I.b as unknown[][]) if ([1364, 1036, 1623].includes(b[0] as numb
 const ARCADE = 6; let arcade = 0; for (const b of I.b as unknown[][]) if (b[0] === 2821) for (const u of b[14] as (number | string)[][]) if (u[13] === 'interior.varelas_office' && u[6] !== ARCADE) { u[6] = ARCADE; arcade++; }
 // the Penny Lantern Diner (b1294u1, W 23rd and Ninth) reaches 9 m into its house, whose hall gives up its last 2 m: the side job Night Owl Special plays in there
 for (const b of I.b as unknown[][]) if (b[0] === 1294) { const u = b[14] as number[][]; u[0][5] = 14; u[1][5] = 9; }
+// houses whose drawn front is lower than the map's record (exteriors 7, after their photographs): floors, roof height over ground, a flat roof one can step out on
+const LOW: Record<number, [number, number, 0 | 1]> = { 3071: [2, 6.9, 0], 1950: [3, 10.4, 1], 1983: [3, 10.4, 1] };
+for (const b of I.b as unknown as (number | string)[][]) { const q = LOW[b[0] as number]; if (q) { b[6] = q[0]; b[8] = Math.round(((b[9] as number) + q[1]) * 100) / 100; b[11] = q[2]; } }
 fs.writeFileSync(F, JSON.stringify(I) + (raw.endsWith('\n') ? '\n' : '')); console.log(`Lisle's street door ${moved ? 'moved to' : 'is at'} ${T} m along the front; ${out} generated rooms taken out; Varelas & Co.'s ${arcade ? 'moved' : 'in place'}`);

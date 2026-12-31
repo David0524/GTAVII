@@ -252,10 +252,10 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     col = mix(col, vec3(0.05, 0.04, 0.035), isBack.mul(shop).mul(step(abs(p.x), 0.5)).mul(step(shelfY, 2.1)));   // the stockroom doorway
     // the hall: marble slabs to 2.1 m with thin joints and a dark base and cap, painted plaster over them, a terrazzo floor in
     // brass-edged squares, and on the back wall a pair of bronze elevator doors in a dark frame with the call light between them
-    const slab = floor(along.div(1.1)), vein = h1(slab.add(seed.mul(37))).mul(0.12).add(sin(along.mul(5.3).add(shelfY.mul(3.1)).add(slab.mul(9))).mul(0.03)).add(0.9);
+    const hw3 = h1(seed.add(33)), slab = floor(along.div(1.1)), vein = h1(slab.add(seed.mul(37))).mul(0.12).add(sin(along.mul(5.3).add(shelfY.mul(3.1)).add(slab.mul(9))).mul(0.03)).add(0.9);
     const jointW = step(0.012, fract(along.div(1.1))).mul(0.35).add(0.65), marble = mix(vec3(0.5, 0.45, 0.37), vec3(0.4, 0.36, 0.33), step(0.5, h1(seed.add(29)))).mul(vein).mul(jointW);
     const trim = step(shelfY, 0.16).add(step(2.03, shelfY).mul(step(shelfY, 2.12))).clamp(0, 1), onWall = isSide.add(isBack).mul(hall);
-    col = mix(col, mix(mix(marble, vec3(0.14, 0.11, 0.09), trim), vec3(0.5, 0.45, 0.35), step(2.12, shelfY)), onWall);
+    col = mix(col, mix(mix(marble, vec3(0.14, 0.11, 0.09), trim), select(hw3.lessThan(0.4), vec3(0.34, 0.27, 0.17), select(hw3.lessThan(0.72), vec3(0.2, 0.25, 0.19), vec3(0.32, 0.24, 0.19))), step(2.12, shelfY)), onWall);   // the paint over it: tan, green or a dull rose
     const ex = abs(p.x).sub(0.85), leaf = abs(ex).sub(0.42), eF = onWall.mul(isBack).mul(step(abs(ex), 0.52)).mul(step(shelfY, 2.2)), eD = eF.mul(step(leaf, 0)).mul(step(shelfY, 2.08));
     col = mix(col, vec3(0.12, 0.09, 0.06), eF); col = mix(col, vec3(0.42, 0.29, 0.14).mul(step(0.012, abs(ex)).mul(0.6).add(0.4)).mul(mix(0.8, 1.1, step(0.5, fract(shelfY.mul(0.72))))), eD);
     const tileE = step(0.02, fract(p.x.div(0.9))).mul(step(0.02, fract(p.z.div(0.9)))); col = mix(col, mix(vec3(0.3, 0.22, 0.1), vec3(0.42, 0.38, 0.32), tileE), isFloor.mul(hall));
@@ -278,7 +278,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const lampLight = lampC.mul(lampAt(0.2, 83).add(lampAt(0.5, 87)).add(lampAt(0.8, 91)).mul(corner).mul(mix(0.75, 1.15, mood)).add(0.045)).mul(open).mul(float(1).sub(shutK.mul(0.96))).add(vec3(1.0, 0.72, 0.42).mul(bulb.mul(0.42)).mul(shutK).mul(float(1).sub(empty)));
     const nightLight = vec3(0.05, 0.04, 0.03).mul(float(1).sub(open)).mul(depthFall);
     const dayIn = vec3(0.5, 0.48, 0.44).mul(daylight).mul(depthFall).mul(0.28);
-    const lampTube = isCeil.mul(step(abs(p.x), 0.06)).mul(open).mul(mix(1.6, 2.4, fluo)).mul(float(1).sub(shutK)).mul(float(1).sub(evening.mul(hair)));   // the lamp strip down the ceiling
+    const lampTube = isCeil.mul(mix(step(abs(p.x), 0.06), step(vec2(p.x, fract(p.z.div(2.6)).sub(0.5).mul(2.6)).length(), 0.16), hall)).mul(open).mul(mix(1.6, 2.4, fluo)).mul(float(1).sub(shutK)).mul(float(1).sub(evening.mul(hair)));   // the lamp strip down the ceiling
     // ---- day depth (oversight 17 Dec, wu_facade: "grey, flat, no depth by day"; then "push the falloff, quite dark at the
     // back"). Window light dies fast into the room; the fixtures pool on the floor and walls below them (not on the
     // ceiling round them: exteriors' context frame had the bay tops near-white); the back half falls to a third
@@ -289,7 +289,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const backDim = mix(float(1), float(0.4), smoothstep(D.mul(0.25), D.mul(0.9), p.z));   // v5: the mid-room a touch lifted (oversight: goods floating in a void)
     const dayMix = smoothstep(0.15, 0.7, daylight);   // by night the old lamp model stands (accepted), by day the depth model
     const tubeK = mix(float(1), float(0.55), dayMix);
-    let room: N = mix(col.mul(lampLight.add(nightLight).add(dayIn)), col.mul(lampPools.add(nightLight).add(dayIn2)).mul(backDim), dayMix).add(lampC.mul(lampTube).mul(tubeK));
+    let room: N = mix(col.mul(lampLight.add(nightLight).add(dayIn)), col.mul(lampPools.add(nightLight).add(dayIn2)).mul(backDim), dayMix).mul(mix(float(1), mix(float(0.62), float(0.26), smoothstep(0.2, 2.2, p.z)), hall.mul(dayMix))).add(lampC.mul(lampTube).mul(tubeK));   // an entrance hall seen from a bright sidewalk is dark: floor light at the door, one or two globes (exteriors 3, 31 Dec: white boxes behind the doors)
     // ---- a luncheonette (oversight 30 Dec: "an empty box with a cake on a ledge"): counter across the room, stools before it, a pie case and
     // sugar and napkins on it, the back counter with the urn, cups on a shelf, the letter board over it, warm globes; cards on the glass
     { const rv: N = room.toVar(); If(lunch.greaterThan(0.5), () => {

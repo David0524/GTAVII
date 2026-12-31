@@ -312,7 +312,7 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
       P.bareBulb(k, hxm, L.zs - 1.0, y0 + L.fh - 0.25, st.bulbI * 1.25 * dim);
       if (k.wr.chance(0.8)) P.bareBulb(k, hxm, WALL_T + 2.2, y0 + L.fh - 0.25, st.bulbI * 0.9);
     } else P.bareBulb(k, (L.x0 + L.x1) / 2, (WALL_T + L.zs) / 2 + 0.5, y0 + L.fh - 0.25, st.bulbI * (r.chance(0.12) ? 0.25 : 1));
-    if (r.chance(0.7)) { const bx = (L.x0 + L.x1) / 2, bz = (zBackL + L.ze) / 2, by = yb + 2.4 > yc + 1 ? yc : yb + 2.3; k.tube([bx, by, bz], [bx, yb + L.fh - 0.2, bz], 0.004, M.black, 4); P.bareBulb(k, bx, bz, by, st.bulbI * 0.7); }   // on a drop cord from the next half landing (validator: it hung from nothing)
+    if (r.chance(0.7) && (!top || L.roof /* no stairhead over it to hang from */)) { const bx = (L.x0 + L.x1) / 2, bz = (zBackL + L.ze) / 2, by = yb + 2.4 > yc + 1 ? yc : yb + 2.3; k.tube([bx, by, bz], [bx, yb + L.fh - 0.2, bz], 0.004, M.black, 4); P.bareBulb(k, bx, bz, by, st.bulbI * 0.7); }   // on a drop cord from the next half landing (validator: it hung from nothing)
     if (!narrow) k.at(y0, () => P.radiator(k, { x: L.x0 + 0.02, z: L.zs - 1.2, yaw: -Math.PI / 2 }, 0.6));   // narrow: the hero dresses its corridor
     if (f > 0 && r.chance(0.3) && !narrow) k.at(y0, () => P.trashCan(k, L.x1 - 0.35, L.zs - 0.4));
     if (prevCell >= 0) k.portalFloor(prevCell, cell, L.x0, L.zs + L.landing, L.x1, L.ze, y0);
