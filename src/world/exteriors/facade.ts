@@ -849,9 +849,10 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.rgb = null; k.uvMap = null;
     }
     if (!gated && LOD < 2 && E?.kindId === EMPTY && !unit) { const e = door ? Math.max(wa, door.s + door.w / 2 + 0.15) : wa; if (wb - e > 1.4) posterRow(k, e + 0.05, wb - 0.05, 0.95, i * 7 + Math.round(L * 3), undefined, glassD + 0.01); } // a shop to let: pasted over
+    const hush = quiet || D?.open === 'always'; // (an area's own window brings its own cards)
     // hand-lettered cards taped inside the glass at eye level (winsigns atlas, 4 × 4), one or two a bay, clear of the door
     const hung: [number, number, number, number][] = door ? [[door.s - door.w / 2 - 0.12, door.s + door.w / 2 + 0.12, -1, 9]] : []; // what the small price cards keep clear of
-    if (!gated && !painted && !quiet && LOD < 2 && (i * 7 + Math.round(L * 5)) % 5 !== 4) {
+    if (!gated && !painted && !hush && LOD < 2 && (i * 7 + Math.round(L * 5)) % 5 !== 4) {
       const cards = (i + Math.round(L)) % 3 === 0 ? 2 : 1;
       for (let c = 0; c < cards; c++) {
         const e = cardAt(k, mid, E?.kindId ?? 0, c), cw = 0.42 + ((i + c) % 3) * 0.06, cy0 = 0.72 + ((i * 3 + c) % 4) * 0.12;
@@ -862,24 +863,25 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
         k.wall('winsigns', c0, c0 + cw, cy0, cy0 + cw, glassD + 0.006); k.rgb = null; k.uvMap = null; hung.push([c0, c0 + cw, cy0, cy0 + cw]);
       }
     }
-    if (!gated && !painted && !quiet && LOD < 2) priceCards(k, E?.kindId ?? 0, seed, wa, wb, gTop, glassD + 0.007, hung);
+    if (!gated && !painted && !hush && LOD < 2) priceCards(k, E?.kindId ?? 0, seed, wa, wb, gTop, glassD + 0.007, hung);
     if (gated) {
       // (gate drawn above)
-    } else if (!quiet && !painted && i % 3 === 2) {
+    } else if (!hush && !painted && i % 3 === 2) {
      const opts = NEON_BY_KIND[E?.kindId ?? 0] ?? (LATE_KINDS.has(E?.kindId ?? 0) ? [2] : null); if (opts) { // (OPEN burns only where the shop does stay open late)
       // a neon in the window (neon atlas: 2 × 4 tiles; the gas colour in the vertex colour), on the glass
       const e = opts[(i + Math.round(L * 3)) % opts.length], nw = Math.min(1.4, wb - wa - 0.3), nh = nw / 2, n0 = wm - nw / 2, ny0 = 1.35;
       const gas: [number, number, number][] = [[1.0, 0.16, 0.12], [0.25, 0.45, 1.0], [1.0, 0.3, 0.7], [0.3, 1.0, 0.45], [1.0, 0.62, 0.18]];
       k.rgb = gas[(i * 3 + e) % gas.length]; k.uvMap = (s2, y) => [(e % 2) * 0.5 + ((s2 - n0) / nw) * 0.5, 1 - (Math.floor(e / 2) + 1) * 0.25 + ((y - ny0) / nh) * 0.25];
       k.wall('neon', n0, n0 + nw, ny0, ny0 + nh, glassD + 0.012); k.rgb = null; k.uvMap = null; }
-    } else if (!quiet && LOD < 2) {
+    } else if (!hush && LOD < 2) {
       // hand-painted gold-leaf lettering on the plate glass (atlas row by bay), just proud of the glass
       // only the trade the bay really is (interiors' kind): the live-unit boards showed SHOE REPAIR on a beauty parlor
-      const row = LETTER_ROW[E?.kindId ?? 0] ?? -1, lw = Math.min(wb - wa - 0.3, 2.6), l0 = wm - lw / 2, ly0 = 1.55, lh = lw / 8;
-      if (row >= 0 && !painted && wb - wa > 1.3) { k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l0) / lw, 1 - (row + 1) / 4 + ((y - ly0) / lh) / 4];
+      const row = LETTER_ROW[E?.kindId ?? 0] ?? -1, side = door ? ([[wa, door.s - door.w / 2 - 0.1], [door.s + door.w / 2 + 0.1, wb]] as const).reduce((p, q) => (q[1] - q[0] > p[1] - p[0] + 0.05 ? q : p)) : [wa, wb] as const, /* the painter works on one pane, not across the door's frame */
+        lw = Math.min(side[1] - side[0] - (door ? 0.2 : 0.3), 2.6), l0 = (side[0] + side[1]) / 2 - lw / 2, ly0 = 1.55, lh = lw / 8;
+      if (row >= 0 && !painted && lw > 0.95) { k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l0) / lw, 1 - (row + 1) / 4 + ((y - ly0) / lh) / 4];
       k.wall('lettering', l0, l0 + lw, ly0, ly0 + lh, glassD + 0.004); k.rgb = null; k.uvMap = null; }
       // both street tiers draw it (Ultra swaps tiers with distance: an awning must not pop in); half the shops have one, a stair door never
-      if (!quiet && b - a > 2 && !LADDERS.some(([p, q]) => q > a - 0.1 && p < b + 0.1) && (D?.awning ? D.awning !== 'none' : (i + phase) % 2 === 0)) {
+      if (!hush && b - a > 2 && !LADDERS.some(([p, q]) => q > a - 0.1 && p < b + 0.1) && (D?.awning ? D.awning !== 'none' : (i + phase) % 2 === 0)) {
       // canvas awning on iron arms, rolled out (striped canvas: rgb = stripe colour)
       const ya = h - 1.05, out = 1.25, drop = 0.55;
       // eight patterns in turn along the row, so none comes back within four shops: six stripes, two plain canvases

@@ -6,6 +6,8 @@ const [dist, tier = 'high', list = '', rounds = '2', frames = '90', gpu] = proce
 const SPOTS = [['W 23rd', -60, -42, 90], ['W 23rd east', 11, -48, 90], ...(list ? list.split(';').map((q) => { const [n, p] = q.split('='); return [n, ...p.split(',').map(Number)]; }) : [])] as [string, number, number, number][];
 const srv = spawn('npx', ['vite', 'preview', '--outDir', dist, '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'ignore', detached: true }); for (let i = 0; i < 60; i++) { if (await fetch(`http://localhost:${PORT}/`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 500)); }
 await loadTerrain(`http://localhost:${PORT}/data/terrain.bin`); const pose = ([, x, z, yaw]: [string, number, number, number]) => [x, +(heightAt(x, z) + 1.85).toFixed(2), z, yaw, 2];
+const LIST = SPOTS.slice(1), all = new Map<string, string[]>();
+try { for (let part = 0; part < LIST.length; part += 3) { /* a page that has seen five streets runs out of memory here: the yardstick and three streets a page */ const SET = [SPOTS[0], ...LIST.slice(part, part + 3)];
 const b = await chromium.launch({ args: GPU ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   const p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.setDefaultTimeout(900_000); await p.addInitScript('globalThis.__name = (f) => f;'); if (GPU) await p.addInitScript({ path: new URL('./wgpuProbe.js', import.meta.url).pathname });
@@ -13,13 +15,14 @@ try {
     const l = [[g.WebGL2RenderingContext, ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']], [g.GPURenderPassEncoder, ['draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect', 'executeBundles']]].filter(([c]) => c).flatMap(([c, m]) => (m as string[]).map((n) => [(c as any).prototype, n, (c as any).prototype[n]])); g.__drop = (on: boolean) => { for (const [G, n, f] of l) G[n] = on ? () => undefined : f; }; });
   await p.goto(`http://localhost:${PORT}/?${GPU ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&time=13:00&weather=clear&story=0&cam=${pose(SPOTS[0]).join(',')}`); await p.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await p.evaluate('__T74.whenIdle()');
   const out = new Map<string, { ms: number[]; tris: number; draws: number; fronts: number }>();
-  for (let r = 0; r < +rounds; r++) for (const s of r % 2 ? [...SPOTS].reverse() : SPOTS) {
+  for (let r = 0; r < +rounds; r++) for (const s of r % 2 ? [...SET].reverse() : SET) {
     const v = await p.evaluate(async ({ q, n, first }) => { const g = globalThis as any, T = g.__T74, E = g.__ev, wait = async (k: number) => { for (let i = 0; i < k; i++) { const d = T.drawnFrames; await new Promise<void>((res) => { const t = () => (T.drawnFrames > d ? res() : requestAnimationFrame(t)); requestAnimationFrame(t); }); } };
       T.setCamera(...q); g.__drop(true); await Promise.race([T.whenIdle(), new Promise((res) => setTimeout(res, first ? 90_000 : 45_000))]); // every front that is due stands, nothing waits
       let still = 0, was = -1; for (let i = 0; i < 400 && still < 40; i++) { await wait(1); const H = T.world.heroes, k = H?.heroIds?.size ?? 0; still = k === was && !H?.nextBuild && !H?.next ? still + 1 : 0; was = k; }
       const ms: number[] = []; for (let i = 0; i < n; i++) { const c = E.cpu; await wait(1); ms.push(E.cpu - c); } g.__drop(false); await wait(2); const I = T.renderer.info.render; return { ms, tris: I.triangles, draws: I.drawCalls ?? I.calls, fronts: T.world.heroes?.heroIds?.size ?? 0 }; }, { q: pose(s), n: +frames, first: !r });
     const o = out.get(s[0]) ?? { ms: [], tris: 0, draws: 0, fronts: 0 }; o.ms.push(...v.ms); Object.assign(o, { tris: v.tris, draws: v.draws, fronts: v.fronts }); out.set(s[0], o); const a = [...v.ms].sort((x, y) => x - y); console.log(`round ${r + 1} ${s[0]}: ${a[a.length >> 1].toFixed(2)} ms`);
   }
-  const med = (l: number[]) => { const a = [...l].sort((x, y) => x - y); return [a[a.length >> 1], a[Math.floor(a.length * 0.95)]]; }, base = med(out.get(SPOTS[0][0])!.ms)[0]; console.log(`\n${tier}${GPU ? ' WebGPU' : ' WebGL2'}, main thread, draws dropped, ${rounds} rounds of ${frames} frames:`);
-  for (const [n, o] of out) { const [m, hi] = med(o.ms); console.log(`${n}: ${m.toFixed(2)} ms (95%: ${hi.toFixed(1)}), ${((m / base) * 100).toFixed(0)}% of ${SPOTS[0][0]}; ${Math.round(o.tris / 1000)}k triangles, ${o.draws} draws, ${o.fronts} front groups`); }
-} finally { await b.close(); try { process.kill(-srv.pid!); } catch { /* gone already */ } }
+  const med = (l: number[]) => { const a = [...l].sort((x, y) => x - y); return [a[a.length >> 1], a[Math.floor(a.length * 0.95)]]; }, base = med(out.get(SPOTS[0][0])!.ms)[0];   for (const [n, o] of out) { const [m, hi] = med(o.ms); all.set(n, [...(all.get(n) ?? []), `${n}: ${m.toFixed(2)} ms (95%: ${hi.toFixed(1)}), ${((m / base) * 100).toFixed(0)}% of ${SPOTS[0][0]}; ${Math.round(o.tris / 1000)}k triangles, ${o.draws} draws, ${o.fronts} front groups`]); }
+} finally { await b.close(); }
+} console.log(`\n${tier}${GPU ? ' WebGPU' : ' WebGL2'}, main thread, draws dropped, ${rounds} rounds of ${frames} frames:`); for (const l of all.values()) for (const q of l) console.log(q);
+} finally { try { process.kill(-srv.pid!); } catch { /* gone already */ } }
