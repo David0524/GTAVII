@@ -53,7 +53,9 @@ Share of the picture, eye 1.65 m, three views at each street, sky and street are
 
 ## Known faults
 - Real roadway, curbs and lamps past z = -1874 are on streets' branch and come with integration; seen here only in a test build.
-- No cars and walkers past z = -1874 until sim extends its streets.
+- Cars, people, signals and real ground past z = -1874 are on sim's branch (d40a7ed20, which holds streets' ground). Pictures of the joined test build: shots/exteriors/timessq/alive/, taken with ?exp=0.45, because the
+  baked light opens the eye by more than a stop there as long as it doesn't know these signs (told baked light; `signLightAt` in streetLight.ts is made for it).
+- The made-up floor of Fringe.ts lies over streets' ground at W 46th and W 47th: docs/exteriors/fringe_floor.patch.
 - The wall right round a board and over the three big marquees takes a soft glow of its color (`spill` in west46.ts); walls farther off wait for the light bake.
 - Manhole covers stay a little dark inside the signs' light on the road.
 - Moving from W 45th to 43rd (or W 46th to 45th), a finished set of far fronts is not handed over for a long time and everything is drawn twice; the log is with loading and perf (tools/exteriors/timessq_loadlog.ts). It shows on the build before Times Square too.
