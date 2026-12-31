@@ -2,72 +2,21 @@
 The baked things and the sausages are NVIDIA's SimReady assets (CC-BY 4.0, each package's license read; credits in docs/CREDITS.md); trays, stand, rail and the arranging are ours.
 bakery.py packages_dir out      The originals stay out of the repository."""
 import sys, os, glob; sys.path.insert(0, os.path.dirname(__file__))
-from shapes import *
-Image.MAX_IMAGE_PIXELS = None
-src, out = sys.argv[1:3]; want = sys.argv[3:]; reset(); sheet = np.ones((2048, 2048, 3)) * .5; T_ = lambda x, y, s: (x / 2048, y / 2048, s / 2048)
-def put(x, y, s, a): sheet[y:y + s, x:x + s] = a
+from simready import *
+src, out = sys.argv[1:3]; want = sys.argv[3:]; reset(); sheet = np.ones((2048, 2048, 3)) * .5
 PLs = [(r * .0790 / .1232, z * .72) for r, z in RESTAURANT]; PF = float(plate_z(.02, PLs)) - .0006
 # model: package, its square in the sheet, scale, how much light comes through, turn, triangles of one piece at the three steps when it stands alone
 M_ = {'donut': ('food_prepared_donut_p01', (0, 0, 512), 1., .30), 'bagel_b': ('food_prepared_bagel_b01', (512, 0, 512), 1.12, .22), 'bagel_h': ('food_prepared_bagel_h01', (1024, 0, 512), 1.08, .22), 'roll': ('food_packaged_bread_danish_c01', (1536, 0, 512), 1.12, .22),
       'rye': ('grocery_bakery_bread_a01', (0, 512, 512), 1.28, .10), 'pump': ('grocery_bakery_bread_cutted_b01', (512, 512, 512), 1.10, .10), 'sausage': ('food_sausage_cured_a01', (1024, 512, 512), 1.12, .18)}
 PLATE, PLAIN = (0, 1024, 512), (512, 1024, 512); U4 = lambda i, j: box(i / 2, j / 2, .5, .5); STEEL, WHITE, PAPER, GREASE = U4(0, 0), U4(1, 0), U4(0, 1), U4(1, 1)
-class Model: pass
-def model(key):
-    pkg, sq, sc, sss = M_[key]; f = sorted(glob.glob(f'{src}/{pkg}/simready_usd/sm_*.usd*'), key=len)[0]; old = set(bpy.data.objects); bpy.ops.wm.usd_import(filepath=f); bpy.context.view_layer.update(); o = [q for q in set(bpy.data.objects) - old if q.type == 'MESH'][0]; W = np.array(o.matrix_world); v = co(o) @ W[:3, :3].T + W[:3, 3]; uv = uvs(o); li = loops(o)
-    if key != 'sausage': v = v - [(v[:, 0].min() + v[:, 0].max()) / 2, (v[:, 1].min() + v[:, 1].max()) / 2, v[:, 2].min()]
-    n = bpy.data.meshes.new(key); F = []; at = 0
-    for p in o.data.polygons: F.append(li[at:at + p.loop_total].tolist()); at += p.loop_total
-    n.from_pydata((v * sc).tolist(), [], F); l = n.uv_layers.new(); l.data.foreach_set('uv', uv.ravel()); q = bpy.data.objects.new(key, n); bpy.context.scene.collection.objects.link(q); weld(q, 1e-5); tx = {k: glob.glob(f'{src}/{pkg}/simready_usd/Textures/*_{k}.png')[0] for k in ('alb', 'orm')}
-    a = np.asarray(Image.open(tx['alb']).convert('RGB').resize((sq[2],) * 2, Image.LANCZOS), float) / 255.; put(*sq, a); m = Model(); m.key, m.o, m.sss, m.tile, m.orm, m.full, m.low = key, q, sss, T_(*sq), np.asarray(Image.open(tx['orm']).convert('RGB').resize((512, 512)), float)[::-1] / 255., full_normals(q, 1), {}; return m
-def wrap(m, a, b):
-    """a clean skin of a x b drawn over a scan too torn to be thinned; each face takes its picture from one island of the scan's"""
-    from scipy.spatial import cKDTree; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
-    if not hasattr(m, 'isl'):
-        P, li, uv = co(m.o), loops(m.o), uvs(m.o); key = np.c_[li, np.round(uv * 8192).astype(int)]; _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); tot = np.array([p.loop_total for p in m.o.data.polygons]); st = np.r_[0, np.cumsum(tot)[:-1]]; nxt = np.arange(len(li)) + 1; nxt[st + tot - 1] = st
-        m.pt, m.uv = P[li[first]], uv[first]; m.isl = connected_components(coo_matrix((np.ones(len(li)), (inv, inv[nxt])), (len(first),) * 2), False)[1]; m.near = cKDTree(m.pt); m.each = {}; m.tree = bvh([m.o])
-    P = co(m.o); lo, hi = P.min(0), P.max(0); c = (lo + hi) / 2; d = ball(1., a, b, lambda u, v: np.stack(np.broadcast_arrays(u, v), -1), 3, (1, 1, 1), 0., 'wrap'); v = co(d); u = v * (hi - lo) / 2; u /= np.linalg.norm(u, axis=1)[:, None]; R = float(np.linalg.norm(hi - lo)); w = []
-    for q in u: h = m.tree.ray_cast(Vector(c + q * R), Vector(-q), 2 * R)[0]; w.append(np.array(h) if h is not None else c + q * .02)
-    set_co(d, np.array(w)); outward(d, c); cen = np.array([p.center[:] for p in d.data.polygons]); isl = m.isl[m.near.query(cen, k=5)[1]]; V = co(d); li = loops(d); out_ = np.zeros((len(li), 2))
-    for p, near5 in zip(d.data.polygons, isl):
-        k_ = np.bincount(near5).argmax()
-        if k_ not in m.each: s_ = np.flatnonzero(m.isl == k_); m.each[k_] = (cKDTree(m.pt[s_]), m.uv[s_])
-        t, uv_ = m.each[k_]; r_ = range(p.loop_start, p.loop_start + p.loop_total); out_[r_] = uv_[t.query(V[li[r_]])[1]]
-    d.data.uv_layers[0].data.foreach_set('uv', out_.ravel()); return d
-def piece(m, tris, at=(0, 0, 0), rot=0., tilt=0., roll=0., long=1.):
-    """a thinned copy of a model with the full one's shading, set down somewhere"""
-    if tris not in m.low:
-        d = wrap(m, *((8, 11) if tris > 250 else (6, 14) if tris > 90 else (3, 7))) if m.key in ('rye', 'pump') and tris < 500 else decimated(m.o, tris) if tris > 90 else decimated(decimated(m.o, 400), tris)
-        P = co(d); nr = np.empty(len(d.data.loops) * 3); d.data.corner_normals.foreach_get('vector', nr); N = np.zeros_like(P); np.add.at(N, loops(d), nr.reshape(-1, 3)); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9; g = np.zeros(len(P)); g[loops(d)] = sample(m.orm[..., 1:2], uvs(d))[:, 0]; m.low[tris] = (d, borrow(m.full, P, N), np.clip(1.05 - g, .06, .93))
-    d, N, wet = m.low[tris]; o = d.copy(); o.data = d.data.copy(); bpy.context.scene.collection.objects.link(o); P0 = co(o) * [1, 1, long]; set_co(o, P0); spun(o, at, rot, tilt, roll); from_ = np.array(at); P1 = co(o); A = np.linalg.lstsq(np.c_[P0, np.ones(len(P0))], P1, rcond=None)[0][:3]; N = N @ A
-    from scipy.spatial import cKDTree
-    return (o, m.tile, wet, m.sss, (cKDTree(co(o)), N))
+setup(src, sheet, M_)
 own = lambda o, wet, sss=0: (o, T_(*PLAIN), wet, sss, None)
 def pan(w, d, k, h=.020):
     """an aluminum sheet pan with a sheet of white paper in it"""
     c, s = pk(k, 5, 3, 1), .022; an = np.concatenate([np.linspace(q * math.pi / 2, (q + 1) * math.pi / 2, c + 1) for q in range(4)]); cx = np.repeat([1, -1, -1, 1], c + 1); cy = np.repeat([1, 1, -1, -1], c + 1); ring = lambda e, z: np.stack([cx * (w / 2 - s) + (s + e) * np.cos(an), cy * (d / 2 - s) + (s + e) * np.sin(an), np.full(len(an), z)], -1)
     close = lambda p: np.r_[p, p[:1]]; ln = np.linspace(0, 1, len(an) + 1); wall = lambda pr, n: grid([close(ring(e, z)) for e, z in pr], [STEEL(ln, np.full(len(ln), i / len(pr))) for i in range(len(pr))], n); a = wall([(-.010, 0), (-.002, h), (.002, h + .001)], 'pan'); outward(a, (0, 0, h / 2)); b = wall([(.002, h + .001), (-.003, h - .001), (-.011, .002)], 'pan'); outward(b, (0, 0, h / 2)); b.data.flip_normals()
     p = paper(w - .040, d - .040, k, int(w * 1e3), PAPER, .006); set_co(p, co(p) + [0, 0, .0030]); return [own(a, 1.), own(b, 1.), own(p, .35, .95)]
-def settle(items, seed):
-    """each piece comes to rest on what already lies there: (function of (at) -> piece, x, y); heights on a 3 mm grid"""
-    G = .003; H = {}; done = []
-    for make, x, y, low in items:
-        P = low(x, y); c = np.round(P[:, :2] / G).astype(int); f_ = np.array([H.get(tuple(q), 0.) - h for q, h in zip(c, P[:, 2])]) if len(H) else np.array([-P[:, 2].min()]); low_ = P[:, 2] < np.median(P[:, 2]); z = max(float(np.percentile(f_[low_], 84)) if len(f_) > 1 else f_[0], -P[:, 2].min());          # bread gives a little: not one crumb alone carries it
-        done.append((make, (x, y, float(z)))); 
-        for q, h in zip(c, P[:, 2] + z): H[tuple(q)] = max(H.get(tuple(q), 0.), h)
-    return done
-def heap(ms, spots, seed, tris, k, base=.0035, tiltby=.16):
-    """the same heap at every step: resting places are found once, on the fine models"""
-    key = (tuple(m.key for m in ms), seed)
-    if key not in heap.at:
-        q = np.random.default_rng(seed); L = []; its = []
-        for i, (x, y) in enumerate(spots):
-            m = ms[int(q.integers(len(ms)))]; P = co(m.o); up = i >= heap.flat; e = (q.uniform(0, 6.28), q.normal(0, tiltby if up else .03), q.normal(0, tiltby if up else .03)); from mathutils import Euler; R = np.array(Euler((e[2], e[1], e[0])).to_matrix()); jit = .016 if up else .004; V = P[::max(1, len(P) // 9000)] @ R.T; its.append((m, x + q.normal(0, jit), y + q.normal(0, jit), lambda X, Y, V=V: V + [X, Y, 0])); L.append((m, e))
-        heap.at[key] = [(m, at, e) for (m, at), (_, e) in zip(settle(its, seed), L)]
-    return [piece(m, tris[k], (at[0], at[1], at[2] + base - .0012), *e) for i, (m, at, e) in enumerate(heap.at[key]) if k < 2 or i % 3]
-heap.at = {}; heap.flat = 0
 def small_plate(k): p = plate([PLs, [PLs[i] for i in (0, 3, 5, 7, 9, 12, 15)], [PLs[i] for i in (0, 3, 8, 14)]][k], (44, 18, 10)[k], .0790); return (p, T_(*PLATE), .95, 0, None)
-ALLM = {}; G_ = lambda key: ALLM.setdefault(key, None) or ALLM.__setitem__(key, model(key)) or ALLM[key]
-def lathe(pr, sg, uv, name='ware'): an = np.linspace(0, 2 * math.pi, sg + 1); o = grid([np.stack([r * np.cos(an), r * np.sin(an), np.full(sg + 1, z)], -1) for r, z in pr], [uv(an / 6.2832, np.full(sg + 1, i / len(pr))) for i in range(len(pr))], name); weld(o, 1e-5); import bmesh; b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data); b.free(); return o
 # ---- dishes
 doughnut = lambda k: [small_plate(k), piece(G_('donut'), (2600, 640, 150)[k], (0, 0, PF), .4)]
 bagel = lambda k: [small_plate(k), piece(G_('bagel_h'), (3000, 700, 160)[k], (0, 0, PF), .5)]

@@ -24,7 +24,8 @@ export const FOOD_PLACES: Record<string, Placed[]> = {
     { dish: 'pickle_bowl', x: 11.47, y: 1.0, z: 7.3, yaw: 0.4 }, { dish: 'pickle_bowl', x: 11.49, y: 1.0, z: 7.6, yaw: 2.6 },
   ],
   // on top of the glass case, at the eye of who waits: bagels, seeded rolls, ryes, dried sausages
-  'interior.zelnicks#bread': [{ dish: 'deli_bagels', x: 11.63, y: 1.28, z: 4.31, yaw: -E }, { dish: 'deli_rolls', x: 11.63, y: 1.28, z: 3.86, yaw: -E }, { dish: 'deli_loaves', x: 11.64, y: 1.28, z: 3.21, yaw: -E }, { dish: 'deli_sausages', x: 11.62, y: 1.28, z: 2.48, yaw: -E }],
+  'interior.zelnicks#bread': [{ dish: 'deli_bagels', x: 11.63, y: 1.28, z: 4.31, yaw: -E }, { dish: 'deli_rolls', x: 11.63, y: 1.28, z: 3.86, yaw: -E }, { dish: 'deli_loaves', x: 11.64, y: 1.28, z: 3.21, yaw: -E }, { dish: 'deli_sausages', x: 11.62, y: 1.28, z: 2.48, yaw: -E },
+    { dish: 'deli_loaves', x: 13.12, y: 0.92, z: 7.42, yaw: -E }],
   // and at two of its tables
   'interior.zelnicks#tables': [{ dish: 'pastrami', x: 3.7, y: 0.755, z: 4.93, yaw: 0 }, { dish: 'pastrami_half', x: 5.45, y: 0.755, z: 6.12, yaw: Math.PI }],
   // Ma's flat: three clean plates laid (a scene puts its own dinner under the same name, '#table'), and in her kitchen what stands on the range, by the sink and in it

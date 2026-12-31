@@ -5,6 +5,7 @@ SHEETS = {'deli': [('reuben', 0, 0, 1024), ('plate_pastrami', 1024, 0, 512), ('s
     'more': [('more', 0, 0, 2048)],
     'found': [('found', 0, 0, 2048)],
     'bakery': [('bakery', 0, 0, 2048)],
+    'market': [('market', 0, 0, 2048)],
     'sunday': [('sunday', 0, 0, 2048)],
     'home': [('pot', 0, 0, 1024), ('pot_rice', 1024, 0, 1024), ('pot_crust', 0, 1024, 1024)],
     'royal': [('pie', 0, 0, 1024), ('plate_pie', 1024, 0, 512), ('setting', 1536, 0, 512), ('plate_pie_half', 1024, 512, 512), ('coffee', 1536, 512, 512), ('plate_pie_end', 0, 1024, 512)],

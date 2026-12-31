@@ -90,3 +90,7 @@ For a cut without a jump, put the pieces in the whole one's frame (move, then tu
 | a | 0.0693 | 0.0279 | -1.4477 |
 | b | -0.0680 | 0.0318 | 1.5105 |
 | c | -0.0185 | 0.0389 | 2.3641 |
+
+## Market goods (sheet `market`)
+
+For the food shops of Ninth Avenue, on Exteriors 5's stands: `market_fish` (four striped bass on ice), `market_fish_b` (trout and sardines), each filling a crate 0.48 x 0.40 m; `market_cuts` (a white tray of steaks and chops, 0.48 x 0.40); `market_links` (a rail 1.0 m long at height 0, sausages hanging up to 0.55 m below it); `market_loaves` (a board 1.0 x 0.40). They throw no shade of their own: crate, tray or awning does. Not placed yet.
