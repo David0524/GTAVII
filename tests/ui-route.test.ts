@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { RouteGraph, turns, callout, routeVoice, voicedCallout } from '../src/ui/map/Route';
+import { RouteGraph, deadTurnsOf, turns, callout, routeVoice, voicedCallout } from '../src/ui/map/Route';
 import { StreetIndex } from '../src/ui/map/grid';
 
 const streets = JSON.parse(fs.readFileSync('public/data/streets.json', 'utf8'));
@@ -34,6 +34,16 @@ test('car route honours 1974 one-ways (never shorter than on foot)', () => {
     const dot = (bx - ax) * dir[0] + (bz - az) * dir[1];
     if (Math.hypot(bx - ax, bz - az) > 1) assert.ok(dot * s.o > 0, `wrong way on ${s.n}`);
   }
+});
+
+test('a car\'s line keeps off a turn nobody can finish (Fifth southbound, left onto E 23rd), and still gets there; on foot it is a corner like any other', () => {
+  const G = new RouteGraph(streets), a = idx.resolve('5th Ave & W 27th St')!, b = idx.resolve('E 23rd St', ['Madison Ave', 'Park Ave S'], 'north') ?? idx.resolve('E 23rd St & Madison Ave')!, was = G.find(a[0], a[1], b[0], b[1], 'car')!; assert.ok(was);
+  // the sharpest left of that way: exactly that one is dead
+  let k = -1, most = 0; for (let i = 2; i < was.pts.length / 2 - 2; i++) { const p = was.pts, h = (j: number) => Math.atan2(p[2 * j + 3] - p[2 * j + 1], p[2 * j + 2] - p[2 * j]), d = Math.abs(Math.atan2(Math.sin(h(i) - h(i - 1)), Math.cos(h(i) - h(i - 1)))); if (d > most) { most = d; k = i; } }
+  const p = was.pts, unit = (j: number) => { const x = p[2 * j + 2] - p[2 * j], z = p[2 * j + 3] - p[2 * j + 1], L = Math.hypot(x, z); return [x / L, z / L]; }, i = unit(k - 1), o = unit(k), x = p[2 * k], z = p[2 * k + 1];
+  const net = { deadTurns: new Set([1]), g: { links: [{ pts: [] }, { pts: [x - i[0] * 6, z - i[1] * 6, x - i[0] * 3, z - i[1] * 3, x + o[0] * 3, z + o[1] * 3, x + o[0] * 6, z + o[1] * 6] }] } }; G.dead = deadTurnsOf(net)!; assert.equal(G.dead.length, 1);
+  const now = G.find(a[0], a[1], b[0], b[1], 'car')!; assert.ok(now, 'another way'); assert.ok(now.length > was.length); const q = now.pts; for (let j = 1; j < q.length / 2 - 1; j++) if (Math.hypot(q[2 * j] - x, q[2 * j + 1] - z) < 1) { const u = [q[2 * j] - q[2 * j - 2], q[2 * j + 1] - q[2 * j - 1]], v = [q[2 * j + 2] - q[2 * j], q[2 * j + 3] - q[2 * j + 1]]; assert.ok(!((u[0] * i[0] + u[1] * i[1]) / Math.hypot(...u) > 0.8 && (v[0] * o[0] + v[1] * o[1]) / Math.hypot(...v) > 0.8), 'the same turn'); }
+  const f = G.find(a[0], a[1], b[0], b[1], 'foot')!; assert.ok(Math.abs(f.length - g.find(a[0], a[1], b[0], b[1], 'foot')!.length) < 0.01); assert.equal(deadTurnsOf(null), null); assert.deepEqual(deadTurnsOf({ g: { links: [] } }), []);
 });
 
 test('turn call-outs read like a 1974 passenger', () => {

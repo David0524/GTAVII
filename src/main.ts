@@ -54,6 +54,7 @@ import { npcSeed } from './engine/npcSeed';
 import { createEdgeLook } from './engine/edgeLook';
 import { SharedButton, carFirst } from './input/sharedButton';
 import { createFightCam } from './engine/fightCam';
+import { deadTurnsOf } from './ui/map/Route';
 import { hurtBy } from './ui/hurtWords';
 import { ahead, before, createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
 import { createTalkLight, liftSpeaker, roomSource } from './engine/talkLight';
@@ -1697,6 +1698,7 @@ async function main() {
     },
     // Retry (request 20): gameplay's mid-objective save first (put the player back there), else the scripted checkpoint
     storyGap: () => missions?.storyGap() ?? null,
+    deadTurns: () => (simReady ? deadTurnsOf(sim?.network as never) : null),
     skipToStory: () => { const g = missions?.storyGap(); if (g) { worldClock.date = g.date; worldClock.minutes = g.minutes; } },
     skipObjective: () => {
       if (!missions?.canSkip) return;
