@@ -245,7 +245,8 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
         // crossed the stop line during the last two steps: check both step times
         // signals are re-evaluated with today's power state; skip the instant power was switched (a car that crossed a dead signal is legal)
         const red = sim.time - powerChangedAt > 0.2 && net.laneSignal(pl, sim.time) === Sig.Red && net.laneSignal(pl, sim.time - SIM_DT) === Sig.Red && net.laneSignal(pl, sim.time - 2 * SIM_DT) === Sig.Red;
-        if (red && !v.cop?.siren) note('redLight', `#${v.id} ran red from lane ${pl} at t=${sim.time.toFixed(1)}`);
+        // (nor one making way for a radio car on a call right behind it: it edges out once the crossing is clear, and the sim says so)
+        if (red && !v.cop?.siren && !((sim.debugAgents().core.vehicles.find((w) => w.id === v.id)?.scaredT ?? 0) > sim.time - 0.1)) note('redLight', `#${v.id} ran red from lane ${pl} at t=${sim.time.toFixed(1)}`);
       }
       prevLink.set(v.id, v.link);
       // deadlock bookkeeping

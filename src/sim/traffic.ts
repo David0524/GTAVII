@@ -494,7 +494,7 @@ function pathObstructed(S: SimCore, v: Vehicle, c: number): boolean {
     const w = S.vehicles[gi[cj]];
     if (!w || w === v || !w.alive || w.link === c || (w.link === v.link && Math.abs(v.lat) < 1) || (w.link === exit && Math.abs(w.lat) < 0.5 && w.lcT >= 1)) continue; // in the gutter, the lane's queue is being passed, not followed; (the exit lane's queue is followed, unless pulled aside or mid lane change into the swing)
     // two at their lines, each waiting for the other's body to clear its path: the lower id goes first
-    if (w.blockedBy === 'box' && w.v < 0.3 && w.id > v.id && S.net.g.links[w.link].kind === LinkKind.Lane && S.net.len[w.link] - w.s < w.len / 2 + 3) continue;
+    if (w.blockedBy === 'box' && w.v < 0.3 && w.id > v.id && S.net.g.links[w.link].kind === LinkKind.Lane && S.net.len[w.link] - w.s < w.len / 2 + 3 && S.net.len[w.link] - w.s > w.len / 2 - 1.5) continue; // (not one whose nose is out over its line already: a cab turned through a bus that stood 6 m into the junction)
     obsCand.push(w);
   } }
   for (const w of obsCand) {
@@ -1236,7 +1236,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
   }
   // a siren stuck behind a queue at a light: the drivers ahead of it edge out on the red as soon as the crossing is clear, first the one at the line
   for (let k = 0; k < S.vehicles.length; k++) {
-    const w = S.vehicles[k]; if (!w.alive || !w.cop?.siren || (w.cop.quiet && !w.cop.urgent) || w.state !== 'drive' || w.v > 2 || w.stopT < 1.5 || S.net.g.links[w.link].kind !== LinkKind.Lane) continue;
+    const w = S.vehicles[k]; if (!w.alive || !w.cop?.siren || (w.cop.quiet && !w.cop.urgent) || w.cop.arrived || w.cop.done || w.cop.mode === 'idle' || w.state !== 'drive' || w.v > 2 || w.stopT < 1.5 || S.net.g.links[w.link].kind !== LinkKind.Lane) continue;
     const q = S.occ[w.link]; for (let j = 0; j < q.length; j++) { const u = q[j]; if (u !== w && !u.cop && u.state === 'drive' && u.s > w.s && u.s - w.s < 60 && u.v < 3) u.scaredT = S.t + 1.5; }
   }
   { const lc = S.lcList; let n = 0; for (let k = 0; k < lc.length; k++) { const w = lc[k]; if (w.alive && w.lcT < 1 && w.lcFrom >= 0) lc[n++] = w; } lc.length = n; }
