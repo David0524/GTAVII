@@ -124,4 +124,7 @@ export const piers260: Real = { out: 0.4, noBlade: true, far: () => ({ c: [0.2, 
   paint(W, 0.97); k.wall(BR, 0, L, top, H); if (lod < 2) { paint([W[0] * 1.1, W[1] * 1.1, W[2] * 1.1], 1); for (let q = 0; q <= n; q++) { const s = Math.min(L - 0.4, Math.max(0.4, e + q * b)); k.box(BR, s - 0.4, s + 0.4, y1 + 0.3, H - 0.1, 0, 0.26, ['back', 'bottom', 'top'], 1, 0.85); } }
   paint(S, 1); for (const [y, p] of [[y1 / 2 - 0.25, 0.3], [y1 - 0.2, 0.45]] as const) k.box(LS, 0, L, y, y + 0.42, 0, p, ['back'], 1, 0.4); streaks(c, top, 7, 0.012); streaks(c, y1, 2.5, 0.012); coping(c, S);
 } };
-export const MORE34: Record<number, Real> = { 3065: tiles124, 1572: blank142, 2401: dark429, 1521: panels431, 1518: wines211, 3196: show460, 1211: decks323, 1498: old365, 1794: corner432, 476: power240, 2723: crafts461, 4113: plain321, 2380: bar414, 806: deli458, 2059: piers260 };
+/** off: the story's Midtown Central station house has its door in this wall (interiors, building 476, 24.4 m along the front), and a power house has none there. Oversight decides which stands */
+const POWER_HOUSE: boolean = false;
+export const MORE34: Record<number, Real> = { 3065: tiles124, 1572: blank142, 2401: dark429, 1521: panels431, 1518: wines211, 3196: show460, 1211: decks323, 1498: old365, 1794: corner432, 2723: crafts461, 4113: plain321, 2380: bar414, 806: deli458, 2059: piers260 };
+if (POWER_HOUSE) MORE34[476] = power240;

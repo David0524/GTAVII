@@ -22,3 +22,14 @@ export function letterGlow(k: Kit, w: GlowText, box: [number, number, number, nu
     if (Math.abs(V[j][i] - V[j + 1][i + 1]) <= Math.abs(V[j][i + 1] - V[j + 1][i])) b.idx.push(a, a + 1, a + nx + 2, a, a + nx + 2, a + nx + 1); else b.idx.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1); }
   k.uvMap = um;
 }
+
+/** Channel letters: metal sides from `d0` to `d1` and a metal lip of width `lip` round each face, along the letters' own outlines (outer ones and holes alike) */
+export function letterRim(k: Kit, w: GlowText, d0: number, d1: number, lip: number, side: V3, edge: V3) {
+  const q = w.h / 1000, adv = (ch: string) => (ch === ' ' ? 330 : w.G[ch]?.[0] ?? 0) * q + w.track * w.h; let x = w.s - ([...w.text].reduce((n, ch) => n + adv(ch), 0) - w.track * w.h) / 2;
+  for (const ch of w.text) { const g = w.G[ch]; if (g) { let o = 0, turn = 0; for (const n of g[3]) { const P: [number, number][] = []; for (let i = 0; i < n; i++) P.push([x + g[1][(o + i) * 2] * q, w.y + g[1][(o + i) * 2 + 1] * q]); o += n;
+    if (!turn) { let a = 0; P.forEach((p, i) => { const r = P[(i + 1) % n]; a += p[0] * r[1] - r[0] * p[1]; }); turn = a > 0 ? 1 : -1; } // the first outline is the letter's own: the ink lies to its left when it runs counterclockwise, and the holes run the other way
+    const N = P.map((p, i): [number, number] => { const r = P[(i + n - 1) % n], s = P[(i + 1) % n], u = (a: number, b: number): [number, number] => { const l = Math.hypot(a, b) || 1; return [a / l, b / l]; }, e = u(p[0] - r[0], p[1] - r[1]), f = u(s[0] - p[0], s[1] - p[1]), m = u(-(e[1] + f[1]) * turn, (e[0] + f[0]) * turn), c = Math.max(0.45, m[0] * -f[1] * turn + m[1] * f[0] * turn); return [m[0] / c, m[1] / c]; });
+    P.forEach((p, i) => { const j = (i + 1) % n, r = P[j], A: V3 = [p[0], p[1], d1], B: V3 = [r[0], r[1], d1], A1: V3 = [p[0] + N[i][0] * lip, p[1] + N[i][1] * lip, d1], B1: V3 = [r[0] + N[j][0] * lip, r[1] + N[j][1] * lip, d1], l = Math.hypot(r[0] - p[0], r[1] - p[1]) || 1, out: V3 = [((r[1] - p[1]) / l) * turn, (-(r[0] - p[0]) / l) * turn, 0], o3 = (z: V3): V3 => [z[0] + out[0] * 0.004, z[1] + out[1] * 0.004, z[2]], back = (z: V3): V3 => [z[0], z[1], d0];
+      k.col = edge; k.poly('roofkit', turn > 0 ? [A, B, B1, A1] : [B, A, A1, B1], [0, 0, 1]); k.col = side; const a = o3(A), b = o3(B); k.poly('roofkit', turn > 0 ? [back(a), back(b), b, a] : [back(b), back(a), a, b], out); }); } } x += adv(ch); }
+  k.col = null;
+}
