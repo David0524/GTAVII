@@ -22,6 +22,7 @@ bl_ = [(.0905, .0935, (.18, .30, .52)), (.1130, .1142, (.18, .30, .52))]; put('p
 bo = L(flat_(222, 206, 176), C(176, 144, 104), smooth(.3, .7, ns(9, 1250))); put('bone', 2, 1, bo); put('fat', 3, 1, L(flat_(238, 220, 190), C(206, 160, 110), smooth(.35, .7, ns(7, 1255))))
 sheet = np.ones((2048, 2048, 3)) * [.45, .3, .2]
 for (i, j), p in pics.items(): sheet[j * 512:j * 512 + 512, i * 512:i * 512 + 512] = p
+cell['ware'], cell['foil'] = box(.75, .75, .125, .25), box(.875, .75, .125, .25); sheet[1536:2048, 1792:2048] = (flat_(206, 207, 210) * (.90 + .16 * ns(40, 1406))[..., None])[:, :256]
 save_png(f'{out}/sunday.png', sheet); c = cell
 # ---- the shoulder: long side in x, carved from its +x end; the shank bone sticks out at -x
 f_ = np.random.default_rng(1260).uniform(0, 6.28, 9); CUT = .062
@@ -99,6 +100,31 @@ def sides(k):
     r = crock(k, .086, .060, c['ware'], .044) + mv(heap(k, .076, .076, .034, 1410, False), (0, 0, .040)); q = np.random.default_rng(1411); b = crock(k, .056, .044, c['ware'], .034); an = np.linspace(0, 2 * math.pi, pk(k, 36, 18, 8) + 1); b.append((upward(grid([np.stack([.050 * g_ * np.cos(an), .050 * g_ * np.sin(an), np.full(len(an), .0345 + .0010 * (g_ > .9))], -1) for g_ in (.02, .5, 1.)], [c['beans'](.5 + .46 * g_ * np.cos(an), .5 + .46 * g_ * np.sin(an)) for g_ in (.02, .5, 1.)], 'sauce')), ALL, .94, .3))
     for m in range(pk(k, 46, 10, 0)): a, f = q.uniform(0, 6.28), math.sqrt(q.random()) * .92; b.append((spun(ball(.0062, pk(k, 5, 3), pk(k, 8, 5), c['beans'], 1420 + m, (1.25, .8, .7), .03, 'bean'), (.050 * f * math.cos(a), .050 * f * math.sin(a), .0350 + q.uniform(0, .0022)), q.uniform(0, 6)), ALL, .90, .3))
     r += mv(b, (.170, .285, 0)); sg = pk(k, 22, 12, 6); an = np.linspace(0, 2 * math.pi, sg + 1); pr = [(.0190, 0, 1.), (.0208, .003, .98), (.0208, .078, .24), (.0165, .094, .18), (.0098, .106, .15), (.0098, .118, .145), (.0122, .1185, .13), (.0122, .138, .02), (.0004, .1395, .0)]; pr = pr if k < 2 else [pr[i] for i in (0, 2, 4, 7, 8)]; o = grid([np.stack([q_ * np.cos(an), q_ * np.sin(an), np.full(sg + 1, z)], -1) for q_, z, _ in pr], [c['bottle'](an / 6.2832, np.full(sg + 1, v)) for *_, v in pr], 'bottle'); outward(o, (0, 0, .06)); r.append((spun(o, (.190, -.275, 0), 1.2), ALL, .94, .1)); return r
+def foil(k):
+    """her leftover plate for the way home: foil pressed over the food, pleated round the rim and folded under. On a table or in two hands (the rim is 0.133 from the middle, 0.02 up)"""
+    from scipy.spatial import Delaunay
+    q = np.random.default_rng(1500); R = .131; n = pk(k, 96, 44, 18); pts, hs = [], []; ph = q.uniform(0, 6.28, 8)
+    food = lambda x, y: .040 * np.exp(-((x + .036) ** 2 + (y - .030) ** 2) / .0017) + .034 * np.exp(-((x - .044) ** 2 + (y - .020) ** 2) / .0018) + .021 * np.exp(-((x + .004) ** 2 + (y + .050) ** 2) / .0026) + .009 * np.exp(-(x ** 2 + y ** 2) / .0060)
+    m = pk(k, 1100, 210, 22)
+    many = noise(64, 5, 1501, 2)
+    while len(pts) < m:          # pressed on by hand: small flats at every tilt, close together in some places and wide in others
+        r, a = math.sqrt(q.random()) * .84, q.uniform(0, 6.2832); u, v = r * math.cos(a), r * math.sin(a); w = float(many[int((u + 1) * 31), int((v + 1) * 31)])
+        if q.random() < .10 + .90 * smooth(.42, .66, w): pts.append((u, v)); hs.append(q.normal(0, pk(k, .00075, .0011, .0018)) * (.35 + 1.3 * q.random() ** 2))
+    pleat = np.sort((np.arange(n) + q.uniform(-.32, .32, n)) / n * 6.2832); deep = q.uniform(.35, 1.3, n) * np.where(np.arange(n) % 2, 1, -1)
+    rings = pk(k, (.875, .93, .975, 1.02, 1.07, 1.12, 1.19, 1.27), (.90, .99, 1.07, 1.16, 1.27), (.94, 1.06, 1.27))
+    for r in rings: pts += [(r * math.cos(a), r * math.sin(a)) for a in pleat + q.normal(0, .06 / n * 6, n)]; hs += list(deep * .0021 * np.clip((r - .80) / .2, 0, 1) + q.normal(0, .0004, n))
+    P2, H = np.array(pts), np.array(hs)
+    for _ in range(pk(k, 26, 12, 0)):          # long folds from the hand that smoothed it down: a sharp ridge or valley, fading at its ends
+        a, d0, at, ln, w = q.uniform(0, 3.1416), q.uniform(-.75, .75), q.uniform(-.5, .5), q.uniform(.18, .5), q.uniform(.035, .10); u, v = P2[:, 0] * math.cos(a) + P2[:, 1] * math.sin(a), -P2[:, 0] * math.sin(a) + P2[:, 1] * math.cos(a); H = H + q.choice([-1, 1, 1]) * q.uniform(.0010, .0030) * np.clip(1 - abs(v - d0) / w, 0, 1) * np.clip(1 - ((u - at) / ln) ** 2, 0, 1) * (np.hypot(*P2.T) < .9)
+    T = Delaunay(P2).simplices; r, a = np.hypot(*P2.T), np.arctan2(P2[:, 1], P2[:, 0])
+    prof = np.array([(0, 0), (.62, .0085), (.90, .0175), (1.0, .0205), (1.045, .0185), (1.085, .0125), (1.27, .0050)]); rr = np.interp(r, [0, .62, .90, 1.0, 1.045, 1.085, 1.27], [0, .62 * R, .90 * R, R, R * 1.012, R * .985, R * .80]); z = np.interp(r, prof[:, 0], [.0085, .0125, .0175, .0205, .0180, .0125, .0050]); top = np.clip(1 - (r - .72) / .25, 0, 1); x, y = rr * np.cos(a), rr * np.sin(a)
+    out_ = np.clip((r - .97) / .06, 0, 1); x, y, z = x + np.cos(a) * H * out_, y + np.sin(a) * H * out_, z + H * (1 - out_ * .6) + food(x, y) * top; z = np.maximum(z, .0034); V = np.stack([x, y, z], -1)
+    F3 = V[T].reshape(-1, 3); UV = np.stack(c['foil'](.5 + .46 * P2[:, 0] / 1.27, .5 + .46 * P2[:, 1] / 1.27), -1) if isinstance(c['foil'](.5, .5), tuple) else np.array([c['foil'](.5 + .46 * u / 1.27, .5 + .46 * v / 1.27) for u, v in P2]); o = new_mesh('foil', [tuple(v) for v in F3], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(T))], [tuple(u) for u in UV[T].reshape(-1, 2)])
+    me = o.data; f_ = [i for i, p in enumerate(me.polygons) if (p.normal.z if r[T[i]].mean() < 1.04 else -p.normal.z if r[T[i]].mean() > 1.085 else p.normal.x * p.center.x + p.normal.y * p.center.y) < 0]; [me.polygons[i].flip() for i in f_]; me.update()
+    ix = np.array([[P_ - 3 * i for P_ in me.polygons[i].vertices] for i in range(len(T))]); fl = np.array([p.normal[:] for p in me.polygons]); ar = np.array([p.area for p in me.polygons]); sm = np.zeros((len(P2), 3)); [np.add.at(sm, T[:, j], fl * ar[:, None]) for j in range(3)]; sm /= np.linalg.norm(sm, axis=1)[:, None] + 1e-12
+    cn = fl[:, None] * .42 + sm[T[np.arange(len(T))[:, None], ix]] * .58; cn /= np.linalg.norm(cn, axis=2)[:, :, None]; me.normals_split_custom_set(cn.reshape(-1, 3).tolist())          # thin foil bends into its creases
+    sg = pk(k, 48, 20, 8); an = np.linspace(0, 2 * math.pi, sg + 1); b = grid([np.stack([q_ * np.cos(an), q_ * np.sin(an), np.full(sg + 1, z_)], -1) for q_, z_ in ((.114, .0075), (.076, .0030), (.074, .0002), (.070, .0002), (.068, .0030), (.0004, .0030))], [c['ware'](an / 6.2832, np.full(sg + 1, i / 5)) for i in range(6)], 'under'); [p.flip() for p in b.data.polygons if p.normal.z > 0]; b.data.update()
+    return [(o, ALL, 1., 0), (b, ALL, .92, 0)]
 def served(k):
     r = [dish(k, 'plate')] + mv(heap(k, .054, .046, .032, 1300), (-.036, .032, Z), .5)
     for m, (x, y, a, t) in enumerate(((.040, .030, .5, 0), (.050, .016, 1.1, .10))[:pk(k, 2, 1, 1)]): r += mv(slice_(k, .042, .031, 1310 + m), (x, y, Z + .006 * m), a, t)
@@ -112,7 +138,7 @@ def tostones(k):
     r = [dish(k, 'plate', .82, .82)]; q = np.random.default_rng(1350)
     for m, (x, y, l) in enumerate(((-.030, -.024, 0), (.018, -.034, 0), (.040, .006, 0), (.012, .036, 0), (-.034, .022, 0), (0, 0, 0), (-.012, -.018, 1), (.022, -.008, 1), (.006, .022, 1), (.002, .002, 2))[:pk(k, 10, 10, 6)]): r += mv(toston(k, 1351 + m), (x * .95, y * .95, Z + .001 + .0088 * l), q.uniform(0, 6), q.uniform(-.22, .22) if l else 0)
     return r
-for name, fn in (('ma_sides', sides), ('ma_plate', lambda k: [dish(k, 'plate')]), ('pernil', pernil), ('pernil_plate', served), ('pernil_plate_end', scraps), ('tostones', tostones)):
+for name, fn in (('plate_foil', foil), ('ma_sides', sides), ('ma_plate', lambda k: [dish(k, 'plate')]), ('pernil', pernil), ('pernil_plate', served), ('pernil_plate_end', scraps), ('tostones', tostones)):
     res = []
     for k in range(3): it = fn(k); t = bvh([q[0] for q in it if not q[0].name.startswith(('salt', 'plate'))]); res.append(join([arrays(o, tl, t, w, s, (lambda P, N_: np.maximum(openness(t, P, N_), .08))) for o, tl, w, s in it]))
     write_dish(f'{out}/{name}.bin', name, res, 'sunday', dict(feet=[[0, 0, .058, .058, .060], [.170, -.285, .038, .038, .044], [.190, .275, .018, .018, .10]]) if name == 'ma_sides' else None)

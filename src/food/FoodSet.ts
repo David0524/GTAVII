@@ -84,6 +84,8 @@ export class FoodSet {
   }
   private glass: THREE.Mesh | null = null; private card = { value: new THREE.Color() };
   /** once per frame; `eye` in world space. Rebuilds the one mesh only when a dish changes step. */
+  /** triangles it may draw from now on */
+  set budget(n: number) { this.o = { ...this.o, budget: n }; }
   update(dt: number, eye: THREE.Vector3) {
     if (!this.mesh) return; if (this.steam) foodUniforms.steam.value = Math.max(foodUniforms.steam.value, this.steamT += dt); if ((this.lightAge += dt) > 0.3) { this.lightAge = 0; this.readLight(); }
     this.object.worldToLocal(this.eye.copy(eye)); const e = this.eye, want = chooseSteps(this.placed.map((p, i) => reachOf(p, this.dish[i], e.x, e.y, e.z)), this.steps, this.o.low ? STEPS_LOW : STEPS_HIGH, this.dish.map((d) => d.steps.map((q) => q.index.length / 3)), this.o.budget);
@@ -110,3 +112,6 @@ function shadows(placed: readonly Placed[], dish: readonly Dish[]) {
     if (isTall(dish[i])) { const o = pos.length / 3; for (const [a, b] of LONG) { pos.push(p.x, p.y + 0.0006, p.z); uv.push(a, 3 + b); } ix.push(o, o + 2, o + 1, o, o + 3, o + 2); } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new THREE.Mesh(g, shadowMaterial()); m.name = 'food_shade'; m.renderOrder = 1; m.matrixAutoUpdate = false; return m;
 }
+
+/** one budget for several sets seen together: the nearest is served first, the next gets what it left */
+export function updateTogether(sets: { set: FoodSet; d: number }[], budget: number, dt: number, eye: THREE.Vector3) { let left = budget; for (const q of sets.sort((a, b) => a.d - b.d)) { q.set.budget = Math.max(600, left); q.set.update(dt, eye); left -= q.set.stats.tris; } }

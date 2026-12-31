@@ -58,3 +58,15 @@ for name, (r0, tile, crumbs, bits) in STAGE.items():
     save_png(f'{out}/plate_{name}.png', pl); P = PLATE
     def out_(k): seg, prof = [(48, P), (18, [P[0], P[3], P[5], P[7], P[9], P[12], P[15]]), (9, [P[0], P[3], P[8], P[14]])][k]; return join([arrays(o, t, tree, w, s) for o, t, w, s in (S0 if k == 0 else scene(k))] + [arrays(plate(prof, seg, PR0), tile, tree, .95, 0)])
     write_dish(f'{out}/{name}.bin', name, [out_(k) for k in range(3)], 'royal', {})
+# ---- one bite in the fork's frame (as egg_bite in eggs.py: z up, tines toward -y): soft apple under a flake of crust
+def forkful(m):
+    q = np.random.default_rng(51); ph = q.uniform(0, 6.28, 6); an = np.linspace(0, 2 * math.pi, 4 * m + 1); an[-1] = 0; box_ = lambda t: 1 / np.maximum(abs(np.cos(t)), abs(np.sin(t))) ** .75; w = lambda t: .0088 * box_(t) * (1 + .08 * np.sin(3 * t + ph[0]) + .05 * np.sin(7 * t + ph[1])); P, T = [], []
+    for z, s_, v in ((.0012, .86, .56), (.0040, 1.0, .60), (.0075, .97, .66), (.0105, .92, .70), (.0118, 1.02, .735)): e = s_ + (.05 * np.sin(5 * an + z * 900 + ph[2])); P.append(np.stack([w(an) * e * np.cos(an), -.0985 + w(an) * e * np.sin(an) * .92, np.full(len(an), z) + .0006 * np.sin(4 * an + ph[3])], -1)); T.append(np.stack([.15 + .25 * an / 6.2832, np.full(len(an), v)], -1))
+    sd = grid_(P, T, 'side'); P, T = [], []
+    for s_ in np.linspace(1.04, 0, max(2, m // 2) + 1): P.append(np.stack([w(an) * s_ * np.cos(an), -.0985 + w(an) * s_ * np.sin(an) * .92, .0119 + .0030 * max(0., 1 - s_ ** 2) ** .5 + .0008 * np.sin(3 * an + ph[4]) * s_], -1)); T.append(np.stack([.42 + .10 * s_ * np.cos(an), .22 + .10 * s_ * np.sin(an)], -1))
+    return [(sd, .80, .6), (grid_(P, T, 'crust'), .34, .30)]
+def grid_(P, T, name):
+    P, T = np.array(P), np.array(T); a, b = P.shape[:2]; o = new_mesh(name, P.reshape(-1, 3), [(i * b + j, i * b + j + 1, (i + 1) * b + j + 1, (i + 1) * b + j) for i in range(a - 1) for j in range(b - 1)], T.reshape(-1, 2)); weld(o, 1e-6); return face_out(o)
+res = []
+for m in (9, 4, 2): it = forkful(m); t = bvh([q[0] for q in it]); res.append(join([arrays(o, T_PIE, t, w, s) for o, w, s in it]))
+write_dish(f'{out}/pie_bite.bin', 'pie_bite', res, 'royal', dict(feet=[]))

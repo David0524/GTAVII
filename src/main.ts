@@ -118,6 +118,7 @@ import { HorseViews } from './vehicles/horse/HorseViews';
 import M1_JSON from '../content/missions/dusk_on_broadway.json';
 import { createGroundItems } from './engine/GroundItems';
 import { createBurden, loadAt } from './engine/Burden';
+import { FOOD_SCENES, serve, clear, type FoodScene } from './food/scenes';
 import { clubOf, showBlow, showReload } from './engine/fightShow';
 import { createCutsceneTrafficHold } from './engine/CutsceneTrafficHold';
 import { applyHit, applyCover, type GameplayCover } from './characters/gameplayHooks';
@@ -2349,7 +2350,7 @@ async function main() {
   /** a point and a heading of the world in a room's own frame (food/RoomFood) */
   const inFrame = (room: string, x: number, y: number, z: number, yaw: number) => { const f = roomFrames.get(room); if (!f) return null; const dx = x - f.ox, dz = z - f.oz, sx = Math.sin(yaw), sz = Math.cos(yaw), u = sx * f.ux + sz * f.uz, n = sx * f.nx + sz * f.nz; return { x: dx * f.ux + dz * f.uz, y: y - f.oy, z: dx * f.nx + dz * f.nz, yaw: Math.atan2(-u, -n) }; };
   /** the lunch a mission waits for (M12: "Take a stool, Mercy's. Wait for 12:30"): coffee and pie, at the lead's own stool, gone in half a minute */
-  const PIE = ['item.coffee', 'item.pie'] as const, lunchDue = () => { const a = missions?.active, o = a?.def.objectives[a.idx]; return !!a && !a.busy && o?.type === 'wait' && /\bstool\b/i.test(o.text ?? ''); }; let lunch = false, lunchDone = '';
+  const PIE = ['item.coffee', 'item.pie'] as const, lunchDue = () => { const a = missions?.active, o = a?.def.objectives[a.idx]; return !!a && !a.busy && o?.type === 'wait' && /\bstool\b/i.test(o.text ?? ''); }; let lunch = false, lunchDone = '', lunchPlate: FoodScene | null = null;
   const freeStool = (room: string, mk: readonly unknown[]): Stool => {
     if (!interiors || !gp) return null; const own = interiors.stools(room), set = interiors.slots(room).filter((s) => /_stool$/.test(s.role)); if (!own.length && !set.length) return null;
     const c = nearestCounter(mk as never, player.pos, 9), keyed = c?.shop && gp.g.reg.shops.get(c.shop)?.stock.some((q) => q.item === 'item.diner_meal') ? c.shop : null; if (keyed && !gp.g.shops.isOpen(keyed)) return null; const shop = keyed ?? `counter:${room}`; // (most lunch counters have no till of their own in shops.json: a plate costs the same there)
@@ -2364,15 +2365,29 @@ async function main() {
     if (who === pieOut || !roomFood) return; const R = 'interior.royal_cafeteria', s = who ? interiors?.slots(R).find((q) => q.role === who) : undefined; if (who && !s) return; // (its room is not there yet)
     const at = s && inFrame(R, s.x + Math.sin(s.yaw) * 0.6, s.y, s.z + Math.cos(s.yaw) * 0.6, s.yaw); if (who && !at) return; pieOut = who; const c = at ? Math.cos(at.yaw) : 1, n = at ? Math.sin(at.yaw) : 0;
     roomFood.place(R, 'story', at ? [{ dish: 'pie', x: at.x, y: 0.75, z: at.z, yaw: at.yaw }, { dish: 'coffee', x: at.x + 0.23 * c, y: 0.75, z: at.z - 0.23 * n, yaw: at.yaw + 0.6 }] : null); };
-  /** M7: Ma's roast on her table while he goes up and eats, the plates empty when he goes to look for Mayhew; her clean ones back when that is behind him */
-  let dinner: string | null = null; const maDinner = () => { const a = missions?.active, o = a?.def.id === 'mission.yes' ? a.def.objectives[a.idx]?.id : undefined, now = o === 'o2' || o === 'o2b' || o === 'o3' ? 'full' : o === 'o4' ? 'eaten' : null; if (now === dinner || !roomFood) return; dinner = now;
-    const y = 11.586, plate = now === 'eaten' ? 'pernil_plate_end' : 'pernil_plate'; roomFood.place('interior.carmen_apartment', '#table', now ? [{ dish: 'pernil', x: -0.27, y, z: 6.43, yaw: 1.75 }, { dish: 'ma_sides', x: -0.55, y, z: 6.43, yaw: 0 }, { dish: plate, x: -0.88, y, z: 6.43, yaw: -Math.PI / 2 }, { dish: plate, x: -0.6, y, z: 6.68, yaw: 0 }, { dish: plate, x: -0.6, y, z: 6.18, yaw: Math.PI }] : null); };
+  /** M7: Ma's roast on her table while he goes up and eats, the plates empty when he goes to look for Mayhew, and his under foil in both his hands: to the station house, where it
+   *  stays on Kearney's desk. M12: the pie plate goes when she sits down beside him, a tuna for each comes (dlg.m12_calloway), and hers is untouched while Delphine looks on */
+  const TUNA = (his: string) => ({ ...FOOD_SCENES.m12.half, places: [...FOOD_SCENES.m12.half.places.map((q) => (/^pie/.test(q.dish) ? { ...q, dish: his } : q)), { dish: 'tuna', x: 2.17, y: 1.002, z: 8.85, yaw: Math.PI / 2 }] }), PLATE = 'plate_foil';
+  const onTables = new Map<string, FoodScene>(), table = (key: string, s: FoodScene | null) => { const was = onTables.get(key) ?? null; if (was === s || !roomFood) return; if (was && (!s || s.room !== was.room || s.name !== was.name)) clear(roomFood, was); if (s) { serve(roomFood, s); onTables.set(key, s); } else onTables.delete(key); };
+  const TUNA_WHOLE = TUNA('tuna'), TUNA_HALF = TUNA('tuna_half');
+  let foil: ReturnType<RoomFood['hold']> | null = null, foilArms: unknown = null; const foilAt = new THREE.Matrix4(), foilTurn = new THREE.Quaternion(), foilPos = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
+  const storyTables = () => {
+    const a = missions?.active, id = a?.def.id, k = a?.idx ?? -1, o = a?.def.objectives[k]?.id ?? '', past = (step: string) => { const i = a!.def.objectives.findIndex((q) => q.id === step); return i >= 0 && k > i; }, yes = id === 'mission.yes', S = FOOD_SCENES;
+    const down = yes && (past('o5') || (o === 'o5' && missions!.line === 'dlg.m07_kearney/l5')), has = yes && !down && (o === 'o4' || o === 'o5');
+    table('ma', yes ? (o === 'o2' || o === 'o2b' || o === 'o3' ? S.m7.dinner : o === 'o4' ? S.m7.eaten : null) : null); table('desk', down ? S.m7.desk : null);
+    table('mercy', id === 'mission.lunch_counter' ? (o === 'o1b' ? lunchPlate : o === 'o2' ? TUNA_WHOLE : o === 'o3' || o === 'o3b' || o === 'o4' ? TUNA_HALF : null) : null);
+    const free = has && mode === 'onfoot' && !driving?.driving && uiRef.ui?.state !== 'cutscene' && !gp?.g.inFight, hands = body as unknown as { act?(n: string): void; stopAct?(n: string): void; jointWorld?(n: string, out?: THREE.Vector3): THREE.Vector3 };
+    if (free && !foil && roomFood) { foil = roomFood.hold(PLATE); foil.ready.catch(() => undefined); } if (!has && foil) { foil.dispose(); foil = null; }
+    const arms = free ? body : null; if (arms !== foilArms) { (foilArms as typeof hands | null)?.stopAct?.('carry'); if (arms) hands.act?.('carry'); foilArms = arms; }
+    if (!foil) return; const l = free ? hands.jointWorld?.('middle_01_l') : null, r = free ? hands.jointWorld?.('middle_01_r') : null; if (!l || !r) { foil.at(null); return; }
+    // between his knuckles (24 cm apart), the rim on his fingers, level
+    const yaw = player.heading + Math.PI; foilPos.addVectors(l, r).multiplyScalar(0.5); foilPos.x += Math.sin(yaw) * 0.03; foilPos.z += Math.cos(yaw) * 0.03; foilPos.y += 0.01; foil.at(foilAt.compose(foilPos, foilTurn.setFromAxisAngle(UP, yaw), ONE)); };
   /** M8 o6: what the six left standing at Rita's bar when they were walked out, a glass before each stool */
   let glassesOut = false; const leftGlasses = () => { const on = swept(); if (on === glassesOut || !roomFood) return; const R = 'interior.arden_lobby', S = on ? (interiors?.slots(R) ?? []).filter((q) => q.role === 'public_bar').slice(0, 6) : []; if (on && !S.length) return; glassesOut = on;
     roomFood.place(R, 'sweep', on ? S.flatMap((q, i) => { const f = inFrame(R, q.x + Math.sin(q.yaw) * 0.42 + Math.cos(q.yaw) * 0.1 * (i % 2 ? 1 : -1), q.y, q.z + Math.cos(q.yaw) * 0.42 - Math.sin(q.yaw) * 0.1 * (i % 2 ? 1 : -1), q.yaw); return f ? [{ dish: i % 3 === 1 ? 'beer_short' : 'highball', x: f.x, y: 1.05, z: f.z, yaw: f.yaw + Math.PI }] : []; }) : null); };
-  const dishes = (n: 0 | 1 | 2 | null) => { if (!mealAt || !roomFood) return; const p = inFrame(mealAt.room, mealPlate.x, mealPlate.y, mealPlate.z, mealPlate.yaw); if (!p) return;
+  const dishes = (n: 0 | 1 | 2 | null) => { if (lunch) { lunchPlate = n === null ? null : [FOOD_SCENES.m12.served, FOOD_SCENES.m12.half, FOOD_SCENES.m12.done][n]; return; } if (!mealAt || !roomFood) return; const p = inFrame(mealAt.room, mealPlate.x, mealPlate.y, mealPlate.z, mealPlate.yaw); if (!p) return;
     const c = Math.cos(p.yaw), s = Math.sin(p.yaw), off = (a: number, b: number) => ({ x: p.x + a * c + b * s, y: p.y, z: p.z - a * s + b * c }); // (a to the eater's right, b toward him)
-    roomFood.place(mealAt.room, 'meal', n === null ? null : [{ dish: (lunch ? (['pie', 'pie_half', 'pie_end'] as const) : (['eggs', 'eggs_half', 'eggs_end'] as const))[n], x: p.x, y: p.y, z: p.z, yaw: p.yaw }, { dish: 'setting', ...off(0, 0.03), yaw: p.yaw }, { dish: lunch ? (['coffee', 'coffee_half', 'coffee_end'] as const)[n] : 'coffee', ...off(0.23, -0.12), yaw: p.yaw + 0.5 }]); };
+    roomFood.place(mealAt.room, 'meal', n === null ? null : [{ dish: (['eggs', 'eggs_half', 'eggs_end'] as const)[n], x: p.x, y: p.y, z: p.z, yaw: p.yaw }, { dish: 'setting', ...off(0, 0.03), yaw: p.yaw }, { dish: 'coffee', ...off(0.23, -0.12), yaw: p.yaw + 0.5 }]); };
   const sitDown = () => {
     const s = stool; if (!s || !gp) return; lunch = lunchDue(); const costs = gp.g.mealPrice(s.shop, lunch ? PIE : undefined); if (costs !== null && gp.g.inv.ensure(party.activeId).money < costs) { uiEvents.emit('notify', { kind: 'toast', text: `${lunch ? 'Coffee and pie' : 'A plate'} is $${(costs / 100).toFixed(2)}. ${refusal('no_money')}` }); return; } dishes(null); mealAt = s; const pl = plateAt(s.seat), down = physics.ray(pl.x, s.seat.y + 1.7, pl.z, 0, -1, 0, 1.2, player.collider); const top = down === null ? 1 : 1.7 - down, mark = interiors!.markers(s.room).filter((m) => /^perla_plate|_plate$/.test(m.name ?? '') && Math.hypot(m.x - pl.x, m.z - pl.z) < 0.4)[0]; mealPlate = { x: mark?.x ?? pl.x, y: mark?.y ?? s.seat.y + (Math.abs(top - 1) < 0.08 ? 1 : top), z: mark?.z ?? pl.z, yaw: s.seat.yaw }; // (a lunch counter's top is drawn at 1 m; its solid block ends 4 cm lower, and so did the plate)
     const F = (FOOD_FILE as { sit?: { biz?: string; lines?: string[] } } | undefined)?.sit, biz = SHOPS_JSON.find((q) => q.id === s.shop)?.biz ?? ''; mealRoll = Math.random();
@@ -2386,7 +2401,7 @@ async function main() {
     const a = missions?.active, key = a ? `${a.def.id}#${a.idx}` : ''; if (meal.at && !(lunch && meal.done)) return 'eats'; if (lunch && meal.served) lunchDone = key; /* (up before the last bite is done too) */ if (lunchDone === key) return 'done';
     const R = missions?.roomWanted ?? null; return R && interiors?.slots(R).some((q) => q.role === party.activeId.slice(5)) ? 'free' : null; };
   const eatTick = (dt: number) => {
-    if (lunch && !meal.at && !lunchDue()) { lunch = false; lunchDone = ''; }
+    if (lunch && !meal.at && !lunchDue()) { lunch = false; lunchDone = ''; lunchPlate = null; }
     // his plate is empty and she sits beside him: she begins, he need not get up for it
     if (meal.at && lunch && meal.done && !lunchDue() && missions?.wantsMark?.key) missions.talkNow();
     if (!meal.at) return; const mv = Math.hypot(input.move.x, input.move.y) > 0.3 || input.pressed('jump') || input.pressed('use') || input.pressed('crouch');
@@ -2986,7 +3001,7 @@ async function main() {
       const camIn = ui.state === 'cutscene' && cineInterior;
       const f = mode === 'onfoot' && !camIn ? player.pos : camera.position;
       guard.run('interiors', () => interiors!.update(dt, f, worldClock, camera));
-      guard.run('food', () => { herPie(); maDinner(); leftGlasses(); roomFood?.update(dt, camera.position); });
+      guard.run('food', () => { herPie(); storyTables(); leftGlasses(); roomFood?.update(dt, camera.position); });
       if (roomPeople) { const who = cuts.shot ? speakerBody(cuts.who) as { object?: THREE.Object3D; appearance?: { skin?: { tone?: string } } } | null : null; roomPeople.speaker = who?.object ? { of: who.object, lift: (l) => { liftSpeaker(l as never, skinOf(who.appearance?.skin?.tone), renderer.toneMappingExposure); } } : null; }
       FRONT.now = ui.state === 'cutscene' ? FRONT.scene : FRONT.play;
       if (ROOM_PEOPLE.on) guard.run('room people', () => (roomPeople ??= new RoomPeople(scene, (x, y, z, q) => interiors!.lightAt(x, y, z, q as never), personLight, (x, y, z) => interiors!.roomRound(x, y, z) as never)).update(camera, dt, performance.now() / 1000));   // ?roomlight: people take the room's own light

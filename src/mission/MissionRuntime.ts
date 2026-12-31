@@ -1207,6 +1207,7 @@ export class MissionRuntime {
   get speaker(): string | null { return this.active?.busy ? this.voice : null; }
   /** whom it is said to, in narrative's words; null: not known */
   get listener(): string | null { return this.active?.busy ? this.toWhom : null; }
+  /** the line that is being said or was said last ('dlg.x/l4') */ line = '';
   private voice: string | null = null; private toWhom: string | null = null;
   /** Who a running scene is with: whoever is speaking, or while the lead speaks, whoever spoke last. The camera turns to him. */
   get scenePartner(): string | null { return this.active?.busy ? this.facing : null; }
@@ -1724,7 +1725,7 @@ export class MissionRuntime {
         const key = `${script}/${l.id}`;
         if (!(this.retrying && this.host.skip?.(key))) { // heard before the fail: skip on the retry (its goto still counts)
           if (walking) { await this.together(run, begun); if (!live()) return; begun = true; }
-          this.host.heard?.(key);
+          this.host.heard?.(key); this.line = key;
           if (l.speaker && l.speaker !== this.host.player().lead) this.facing = l.speaker;
           this.voice = l.speaker ?? null; this.toWhom = this.host.saidTo?.(script, l.id) ?? null; this.saying++; try { await this.host.say(l, script); } finally { this.saying--; }
           if (!live()) return;

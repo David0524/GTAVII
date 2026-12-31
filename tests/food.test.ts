@@ -1,6 +1,6 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as THREE from 'three/webgpu'; import { RoomFood } from '../src/food/RoomFood';
-import { mergeDishes, readDish } from '../src/food/dish'; import { shapeLight, sideLight } from '../src/food/light'; import { FOOD_BUDGET, FOOD_PLACES } from '../src/food/places'; import { BUDGET, STEPS_HIGH, chooseSteps, reachOf } from '../src/food/FoodSet';
+import { mergeDishes, readDish } from '../src/food/dish'; import { shapeLight, sideLight } from '../src/food/light'; import { FOOD_BUDGET, FOOD_PLACES, ROOM_BUDGET } from '../src/food/places'; import { BUDGET, STEPS_HIGH, chooseSteps, reachOf } from '../src/food/FoodSet';
 import { CART_FOOD, underUmbrella } from '../src/food/CartFood';
 const load = (n: string) => { const b = fs.readFileSync(`public/food/${n}.bin`); return readDish(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); };
 const names = [...new Set(Object.values(FOOD_PLACES).flat().map((p) => p.dish))];
@@ -47,7 +47,7 @@ test('measured light passes unchanged; a room without a direction gets lamps fro
 test('whoever sits down in front of a plate sees that plate in full', () => {
   for (const [room, list] of Object.entries(FOOD_PLACES)) list.forEach((p, i) => {
     const d = list.map((q) => load(q.dish)), t = d.map((q) => q.steps.map((s) => s.index.length / 3)); if (t[i][0] < 6000 || /^(case|steam)_/.test(p.dish)) return;   // cups, forks and scraps may give way; nobody sits before a tray in the glass case
-    const x = p.x + Math.sin(p.yaw) * 0.56, z = p.z + Math.cos(p.yaw) * 0.56, y = p.y + 0.33, s = chooseSteps(list.map((q, k) => reachOf(q, d[k], x, y, z)), list.map(() => -1), STEPS_HIGH, t, FOOD_BUDGET[room]);
+    const x = p.x + Math.sin(p.yaw) * 0.56, z = p.z + Math.cos(p.yaw) * 0.56, y = p.y + 0.33, s = chooseSteps(list.map((q, k) => reachOf(q, d[k], x, y, z)), list.map(() => -1), STEPS_HIGH, t, FOOD_BUDGET[room] ?? ROOM_BUDGET[room.split('#')[0]]);
     assert.equal(s[i], 0, `${room} ${p.dish}: ${s.join(' ')}`);
   });
 });
@@ -81,4 +81,14 @@ test('a dish on a table under a pulled-down lamp gets the light of the table top
   const look = { lampPower: 1, lampTint: { r: 1, g: 1, b: 1 }, window: { r: 0, g: 0, b: 0 }, ambient: 0.01 }, tops = new Tops([cell]), at = (x: number, y: number, z: number) => tops.lift(x, y + 0.12, z, look, softLimit(lightInVolume((cell as { irradiance: never }).irradiance, x, y + 0.12, z, look, personLight())));
   const l = at(2, 0.75, 2), up = l.fillUp[0] + l.key[0] * Math.max(0, l.dir[1]); assert.ok(up > 1 && up < 1.5, `as bright as the cloth, softly limited: ${up}`); assert.ok(l.dir[1] > 0.6 && Math.abs(Math.hypot(...l.dir) - 1) < 1e-6);
   const far = at(0.3, 0.75, 0.3); assert.ok(far.fillUp[0] < 0.2, 'away from the table nothing changes');
+});
+
+test('the food of the story: every dish of a scene is baked, shares its sheet and lies apart from its neighbors', async () => {
+  const { FOOD_SCENES, STREET_BITES, serve, clear } = await import('../src/food/scenes');
+  for (const [m, S] of Object.entries(FOOD_SCENES)) for (const [k, s] of Object.entries(S)) {
+    const d = s.places.map((p) => ({ p, d: load(p.dish) })), sheets = new Set(d.map((q) => q.d.sheet).filter((q) => q !== '*')); assert.ok(sheets.size <= 1, `${m}.${k}: ${[...sheets]}`);
+    const plates = d.filter((q) => !['setting', 'ma_sides'].includes(q.p.dish)); for (const a of plates) for (const b of plates) if (a !== b) { const gap = Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z) - Math.min(a.d.max[0], a.d.max[2]) - Math.min(b.d.max[0], b.d.max[2]); assert.ok(gap > 0, `${m}.${k}: ${a.p.dish} and ${b.p.dish} ${gap}`); }
+  }
+  for (const n of Object.values(STREET_BITES).flat()) assert.ok(load(n).steps.length === 3, n); for (const n of ['fork_held', 'pie_bite', 'cup_held']) load(n);
+  const calls: unknown[][] = [], f = { place: (...a: unknown[]) => { calls.push(a); } }; serve(f as never, FOOD_SCENES.m12.half); clear(f as never, FOOD_SCENES.m12.half); assert.equal(calls[0][1], '#end'); assert.equal(calls[1][2], null);
 });
