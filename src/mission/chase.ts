@@ -105,13 +105,15 @@ export function offHim(p: { x: number; z: number }, at: { x: number; z: number }
 const OFF_HIM = 8;
 
 /** one point of a way over the roofs that is built: where it begins and where it leaves him */
-export interface Hop { a: readonly number[]; b: readonly number[] }
+export interface Hop { a: readonly number[]; b: readonly number[]; /** 'roof_gap': a leap, over only once he is down on the other side */ kind?: string }
 /** What of content's `traversal` has to be passed to be over the roofs: up, across and in. The cans and the tank on the way are there for the taking. */
 export const OVER_ROOFS = /^(drop_ladder|fire_escape|roof_jump|hang_drop)$/;
 /** the escape over the roofs: which mark is next (its height too), and how many he has passed. Later ones count at once: who finds another way across has been across */
 export function roofWay(hops: readonly Hop[], n: number, p: { x: number; y: number; z: number }): { n: number; next: { x: number; y: number; z: number } | null } {
   const at = (q: readonly number[]) => Math.hypot(q[0] - p.x, q[2] - p.z) < 2.6 && Math.abs(q[1] - p.y) < 1.6;
-  for (let i = hops.length - 1; i >= n; i--) if (at(hops[i].b)) { n = i + 1; break; }
+  // (in the air over the shaft he is near the far mark as well: who fell began again on the other side)
+  const over = (g: Hop) => { const dx = g.b[0] - g.a[0], dz = g.b[2] - g.a[2], L = Math.hypot(dx, dz) || 1; return p.y > g.b[1] - 0.3 && ((p.x - g.a[0]) * dx + (p.z - g.a[2]) * dz) / L > L - 0.9; };
+  for (let i = hops.length - 1; i >= n; i--) if (at(hops[i].b) && (hops[i].kind !== 'roof_gap' || over(hops[i]))) { n = i + 1; break; }
   const h = hops[n]; if (!h) return { n, next: null };
   // up to where it begins; from there to where it ends
   const q = Math.hypot(h.a[0] - p.x, h.a[2] - p.z) < 2.2 && Math.abs(h.a[1] - p.y) < 1.6 ? h.b : h.a; return { n, next: { x: q[0], y: q[1], z: q[2] } };
