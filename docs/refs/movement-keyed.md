@@ -471,11 +471,12 @@ Ours stood 13 to 16 degrees out on everybody: a rule that kept hands out of the 
 |---|---|---|---|---|
 | Hips tip to the side | 7.7 degrees | 1.9 to 3.9 in ten of thirteen walkers | about 7 to 11 | [normal gait, pelvis and lumbar spine](https://www.researchgate.net/publication/247022235_Three-dimensional_Relationships_between_the_Movements_of_the_Pelvis_and_Lumbar_Spine_during_Normal_Gait), from the abstract |
 | Hips turn about the vertical | 10.4 | 8.5 to 22.7 | 8.5 to 16 | same |
-| Trunk turns over the ground | 6.9 ± 2.9 | 4.9 to 24.7 | 8 to 12 | [20 adults of 21 to 40 at 1.2 m/s](https://pmc.ncbi.nlm.nih.gov/articles/PMC2843703/), table 2 |
-| Trunk against the hips | 13.7 ± 4.9 | mostly along with them | against them | same |
+| Trunk turns over the ground | 6.9 ± 2.9 | 4.9 to 24.7 | 8 to 12 (the old walk 24, as filmed) | [20 adults of 21 to 40 at 1.2 m/s](https://pmc.ncbi.nlm.nih.gov/articles/PMC2843703/), table 2 |
+| Trunk against the hips | 13.7 ± 4.9 | mostly along with them | against them (not the old walk) | same |
 | Shoulders behind the hips | 20 degrees of a stride at 0.3 m/s, 150 at 1.5 | mostly 16 to 41 or 297 to 351 | 147 to 209 | [thorax and pelvis](https://www.nature.com/articles/s41598-018-37549-9), from the search result |
 
 - Ours at 1.3 m/s, thirteen people: `npx tsx tools/characters/walk-body.ts`. The shoulders are measured at the joints, so the collarbones count along.
 - `Animator.weigh` adds what a captured walk lacks of the first swing of each, in time with its own left foot; legs, feet and head stay as filmed. `?oldhips` shows the walks as they came.
 - Past 58 the correction fades, past 74 there is none: the captured old walk sways in its own way.
 - [Est] When the hips tip most (0.14 of a stride after the foot comes down), and that women tip a fifth more.
+- **Fingers at rest** ([Est], nothing measured was looked up): each wanders a few degrees by itself, gives with every step, and every 5 to 16 seconds the hand gathers from the little finger inward (`Animator.liveFingers`; `?stillfingers` turns it off). Before, every relaxed hand was one fixed pose.

@@ -677,6 +677,7 @@ export class Animator {
     this.counting(out);
     // a free hand hangs a little toward its palm while walking (captured hands are flat gloves: ours stood back 5 to 12 degrees)
     { let free = moveW * (1 - Math.max(this.gun.readyW, this.gun.aimW)); for (const a of this.actions) free *= 1 - Math.min(1, a.w); const h = free * WRIST_IN / 2; if (h > 0.002 && this.walk >= 0) for (const s of ['l', 'r'] as const) if (this.hands[s] === 'relaxed') { const a = this.wrist[s], j = s === 'l' ? JI.hand_l : JI.hand_r, n = Math.sin(h); QI[0] = a[0] * n; QI[1] = a[1] * n; QI[2] = a[2] * n; QI[3] = Math.cos(h); mulQ(QC, out.q, j * 4, QI, 0); for (let c = 0; c < 4; c++) out.q[j * 4 + c] = QC[c]; } }
+    this.liveFingers(out, dt, moveW, hw);
     // fists while he fights (not for a shove), and round a bar
     // the shoulder goes behind a jab (the clip throws it with the arm alone)
     for (const a of this.actions) if (a.name === 'punch_light') { const w = Math.min(1, a.w) * sm(0.04, 0.18, a.t) * (1 - sm(0.26, 0.5, a.t)); if (w > 0.002) rotLocal(out, JI.spine_03, 0, -0.13 * w, 0); }
@@ -936,6 +937,21 @@ export class Animator {
     return p;
   }
   /**
+   * A hand at rest is never a cast: each finger wanders a few degrees by itself, they give with every step, the outer ones more and a little later, and now and then
+   * the hand gathers, the little finger first. Only hands that hold nothing. (The amounts are judged by eye.) ?stillfingers
+   */
+  private gather = { l: { at: 3, t: -1, much: 0 }, r: { at: 5, t: -1, much: 0 } };
+  private liveFingers(out: Pose, dt: number, moveW: number, free: number) {
+    if (STILL_FINGERS || free < 0.05 || !this.restJoints || this.pinch > 0.01 || this.share.l > 0.01 || this.share.r > 0.01 || this.hold.l || this.hold.r) return; const seed = trait(this.p, 13) * 40;
+    for (const s of ['l', 'r'] as const) {
+      if (this.hands[s] !== 'relaxed') continue; const G = this.gather[s], x = this.wrist[s], o = seed + (s === 'l' ? 0 : 17.3); G.at -= dt; if (G.at <= 0 && G.t < 0) { G.t = 0; G.much = 0.16 + 0.22 * this.roll(); G.at = 5 + 11 * this.roll(); } if (G.t >= 0 && (G.t += dt) > 1.7) G.t = -1;
+      LIVE.forEach((f, i) => {
+        const w = this.time, wander = 0.05 * Math.sin(w * (0.53 + 0.07 * i) + o + i * 1.9) + 0.03 * Math.sin(w * (1.31 + 0.11 * i) + o * 2 + i * 0.8), step = moveW * (0.03 + 0.014 * i) * Math.sin(4 * Math.PI * (this.phase - 0.03 * i) + (s === 'l' ? 0 : 0.4)), late = (3 - i) * 0.09, close = G.t < 0 ? 0 : G.much * sm(late, late + 0.35, G.t) * (1 - sm(late + 0.6, late + 1.3, G.t));
+        const a = (wander + step + close) * free; for (const [j, k] of [[JI[`${f}_01_${s}`], 0.55], [JI[`${f}_02_${s}`], 1], [JI[`${f}_03_${s}`], 0.6]] as const) { const h = (a * k) / 2, n = Math.sin(h); QI[0] = x[0] * n; QI[1] = x[1] * n; QI[2] = x[2] * n; QI[3] = Math.cos(h); mulQ(QC, QI, 0, out.q, j * 4); for (let c = 0; c < 4; c++) out.q[j * 4 + c] = QC[c]; }
+      });
+    }
+  }
+  /**
    * The weight in the walk. In people the hips tip 7.7 degrees over a stride (the side whose foot swings hangs lower) and turn about 10, and the trunk turns 14 against
    * them, 7 over the ground (20 adults, PMC2843703; docs/refs/movement-keyed.md, section 11). Most of the captured walks tip 2 to 4 and turn the shoulders along with
    * the hips: a person on rails. What a walk lacks of the first swing of each is added in its own time; the legs, the feet and the head stay as filmed.
@@ -1157,6 +1173,7 @@ const SAID_ARMS = [JI.upperarm_l, JI.lowerarm_l, JI.upperarm_r, JI.lowerarm_r];
 const ARMS = (s: 'l' | 'r') => { const m = new Uint8Array(NUM_JOINTS); JOINTS.forEach((_, i) => { let k: number = i; while (k > 0 && k !== JI[`clavicle_${s}`]) k = JOINTS[k].parent; if (k === JI[`clavicle_${s}`]) m[i] = 255; }); return m; };
 const HEAD1 = new Uint8Array(NUM_JOINTS);
 const ARM_MASK = { l: ARMS('l'), r: ARMS('r') }, TRUNK_MASK = (() => { const m = new Uint8Array(NUM_JOINTS); for (const n of MASKS.upper) if (!ARM_MASK.l[JI[n]] && !ARM_MASK.r[JI[n]]) m[JI[n]] = 255; return m; })();
+const LIVE = ['index', 'middle', 'ring', 'pinky'] as const, STILL_FINGERS = typeof location !== 'undefined' && location.search.includes('stillfingers');
 /** ?oldhips: the captured walks' hips and shoulders as they come */
 const OLD_HIPS = typeof location !== 'undefined' && location.search.includes('oldhips');
 const /** how fast the beat of the steps slows, at most (strides a second, each second) */ BEAT_FALL = 0.3, TOGETHER = 0.85, WRIST_IN = 0.24, /** how far a heavy man leans his chest back (rad) */ BELLY = 0.12, /** from the hip joint out past the thigh's flesh to the middle of a hand (m) */ HIP_FLESH = 0.168, /** from the cloth over the hip to the middle of the hand beside it (m) */ HAND_ROOM = 0.02;
