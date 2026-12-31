@@ -44,7 +44,7 @@ export function dyesOf(o: Outfit, seed: number, woman = false, skin?: string): D
   if (o.uniform) return [];
   const one = o.dress && !o.outer, suit = suited(o), upper = linOf((o.outer ?? o.top).fabric.color), lower = linOf(o.bottom.fabric.color), out: Dye[] = [], had: [RGB, RGB][] = [[upper, lower]];
   const tone = skin ? linOf(skin) : null; // (outfit.ts UPPER_OFF_SKIN: no cloth the colour of the wearer's skin)
-  const reach = (from: RGB, l: string[]) => l.map((h) => linOf(h)).filter((t) => factor(from, t).every((g) => g <= GAIN_MAX) && apart(from, t) > 14 && (!tone || apart(tone, t) >= (from === upper ? 17.5 : 10.5)));
+  const reach = (from: RGB, l: string[]) => l.map((h) => linOf(h)).filter((t) => factor(from, t).every((g) => g <= GAIN_MAX) && apart(from, t) > 14 && (!tone || apart(tone, t) >= (from === upper ? 17.5 : 15)));
   const plain = reach(upper, o.outer ? COAT : SHIRT), strong = o.outer && !woman ? [] : reach(upper, woman ? STRONG_W : STRONG_M), ups = [...plain, ...strong], lows = one || suit ? [] : reach(lower, LEGS); if (!ups.length && !lows.length) return [];
   const N = (ups.length || 1) * (lows.length + 1); let k = Math.imul(seed ^ 0x2545f491, 0x9e3779b1) >>> 0;
   for (let i = 0; i < N * 6 && out.length < DYES_MAX; i++) {

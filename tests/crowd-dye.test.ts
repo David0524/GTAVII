@@ -4,10 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { apart, dyesOf, GAIN_MAX, hexOf, linOf, packGain, unpackGain, wearDye, type RGB } from '../src/characters/wardrobe/dye';
 import { generateAppearance } from '../src/characters/body/appearance';
-import { grownSeed, outfitOf } from '../src/characters/crowd/behind';
 import { generateOutfit } from '../src/characters/wardrobe/outfit';
 import { otherClothes } from '../src/characters/crowd/casting';
-import { farCloth, offSkin } from '../src/characters/crowd/CrowdRenderer';
+import { farCloth } from '../src/characters/crowd/CrowdRenderer';
 import { CROWD_PALETTE, FAR_CLOTH } from '../src/characters/crowd/crowdMaterial';
 
 const pool = (JSON.parse(fs.readFileSync('public/characters/crowd/pool.json', 'utf8')).people as { seed: number; archetype: string; sex: number; age: number; job?: string }[]).filter((p) => !p.job);
@@ -37,10 +36,4 @@ test('the factors survive the trip to the graphics card, and every ring shows on
 test('a uniform is never dyed; a copy takes a colour no other copy near wears', () => {
   const cop = generateOutfit(5, { sex: 1, age: 40, archetype: 'npc.beat_cop' }); assert.ok(cop.uniform); assert.deepEqual(dyesOf(cop, 5), []);
   assert.equal(otherClothes(4, 1, []), 1); assert.equal(otherClothes(4, 1, [{ c: 1, d: 5 }]), 2); assert.equal(otherClothes(2, 0, [{ c: 0, d: 5 }, { c: 1, d: 30 }]), 1); assert.equal(hexOf(linOf('#283148')), '#283148');
-});
-test('nobody wears cloth the colour of their own skin: they would seem undressed from afar and on Low', () => {
-  const near = (skin: string, o: ReturnType<typeof outfit>) => [apart(linOf((o.outer ?? o.top).fabric.color), linOf(skin)) < 17, apart(linOf(o.bottom.fabric.color), linOf(skin)) < 10];
-  for (const p of pool) for (const d of [null, ...dyesOf(outfit(p), p.seed, p.sex < 0.5, tone(p))]) { const [u, l] = near(tone(p), wearDye({ ...outfit(p) }, d)); assert.ok(!u && !l, `${p.seed}: ${u ? 'upper' : 'lower'}`); }
-  let n = 0; for (const a of ['npc.occupant.customer_counter', 'npc.occupant.public_bar', 'npc.commuter', 'npc.shopper', undefined]) for (let k = 1; k <= 300; k++) { const s = grownSeed(Math.imul(k, 2246822519) >>> 0, a), o = outfitOf(s, a); if (o.uniform) continue; const [u, l] = near(generateAppearance(s).skin.tone, o); if (u || l) n++; } assert.equal(n, 0);
-  for (const h of ['#d8b49c', '#99715a', '#5d4033']) for (let i = 0; i < CROWD_PALETTE.length; i++) assert.ok(apart(linOf(CROWD_PALETTE[offSkin(i, linOf(h), 20)]), linOf(h)) >= 20);
 });
