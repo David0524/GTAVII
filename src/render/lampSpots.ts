@@ -10,7 +10,7 @@
  * cone tipped a little out along the arm (the field's roadway throw).
  */
 import * as THREE from 'three/webgpu';
-import { LAMP_RANGE, type Lamp } from '../world/lampField';
+import { LAMP_RANGE, SPOT_ANGLE, SPOT_DROP, SPOT_TILT, type Lamp } from '../world/lampField';
 import { positionWorld, normalWorld, uniform } from 'three/tsl';
 import { MERCURY_RGB, SODIUM_RGB, lampUniforms } from './lampLight';
 import { lampSeen, type LampShadows } from './own/lampShadows';
@@ -62,7 +62,7 @@ export class LampSpots {
     this.object.name = 'lamp-spots';
     for (let i = 0; i < Math.min(budget, LAMP_SPOT_MAX); i++) {
       // angle 1.2 rad, penumbra 1: smoothstep(cos 69°, 1, cosθ), a little wider than the field's 0.05 + 0.95·cos²θ so walls just outside the pool keep light when a spot takes over
-      const s = new THREE.SpotLight(0xffffff, 0, LAMP_RANGE, 1.2, 1, 2);
+      const s = new THREE.SpotLight(0xffffff, 0, LAMP_RANGE, SPOT_ANGLE, 1, 2);
       s.castShadow = !!shadows;
       if (shadows) { // not three's shadow for a spot (a map and a texture each) but the lamp's own map, which the street uses too
         const at = uniform(new THREE.Vector3()), code = uniform(0); this.heads.push({ at, code });
@@ -98,7 +98,7 @@ export class LampSpots {
       s.intensity = lampUniforms.intensity.value * on * slot.fade;
       s.position.set(l.x, l.y, l.z);
       if (this.shadows) { this.heads[k].at.value.set(l.x, l.y, l.z); this.heads[k].code.value = this.shadows.codeOf(slot.id); }
-      s.target.position.set(l.x + l.ax * 1.2, 0, l.z + l.az * 1.2);
+      s.target.position.set(l.x + l.ax * SPOT_TILT, l.y - SPOT_DROP, l.z + l.az * SPOT_TILT); // (it was height 0 over the sea: on low ground the cones leaned, below it they pointed up)
       s.target.updateMatrixWorld();
     });
   }

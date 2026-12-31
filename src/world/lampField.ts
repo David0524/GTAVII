@@ -19,8 +19,11 @@ export interface Lamp {
   jitter: number;
 }
 
-/** reach of one fixture (m): the shader's window falls to zero here */
-export const LAMP_RANGE = 20;
+/** reach of one fixture (m): the shader's window falls to zero here. 20 until 2026-12-30: the middle of the crossing at Fifth and W 23rd, 18 m from the nearest lamp, got nothing at
+ *  all, where the lamps' own distribution gives a sixteenth of what stands right under one (oversight: the road went black between burning lamps). ?lamprange=20 as before */
+export const LAMP_RANGE = Number(new URLSearchParams(globalThis.location?.search ?? '').get('lamprange')) || 34;
+/** the real spot of a near lamp (render/lampSpots.ts): half its cone, and where it points: this far down, this far out along the arm (m) */
+export const SPOT_ANGLE = 1.2, SPOT_DROP = 8.5, SPOT_TILT = 1.2;
 /** a park globe against a cobra head (a ~150 W lamp in an acorn refractor vs 400 W mercury) */
 export const INCANDESCENT_GAIN = 0.18;
 /** a park globe's reach (m): a pool round the post, not a street's worth */
@@ -40,7 +43,7 @@ export interface LampGrid {
 
 /** rough strength of a lamp at a ground point: the shader's distribution without the normal term */
 export function lampWeight(l: Lamp, x: number, z: number) {
-  const dx = x - l.x, dz = z - l.z, h = Math.max(1, l.y), d2 = dx * dx + dz * dz + h * h, d = Math.sqrt(d2);
+  const dx = x - l.x, dz = z - l.z, h = l.kind === 2 ? 4 : 8.5 /* over its own ground; l.y is the height over the sea */, d2 = dx * dx + dz * dz + h * h, d = Math.sqrt(d2);
   if (d > LAMP_RANGE + 8) return 0;
   const c = h / d;
   if (l.kind === 2) return d > INCANDESCENT_RANGE + 4 ? 0 : INCANDESCENT_GAIN * (0.5 + 0.5 * c * c) * c / d2;
