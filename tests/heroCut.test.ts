@@ -37,7 +37,7 @@ const chunkOf = (gameId: number, [x0, x1, z0, z1]: number[]) => {
   return null;
 };
 /** new buildings on lots the map has empty (docs/exteriors/north_massing.json, "new"): no record and no shell to cut */
-const NEW = new Set((JSON.parse(fs.existsSync('docs/exteriors/north_massing.json') ? fs.readFileSync('docs/exteriors/north_massing.json', 'utf8') : '{"buildings":[]}') as { buildings: { building: number; new?: boolean }[] }).buildings.filter((b) => b.new).map((b) => b.building));
+const NEW = new Set((JSON.parse(fs.existsSync('docs/exteriors/north_massing.json') ? fs.readFileSync('docs/exteriors/north_massing.json', 'utf8') : '{"buildings":[]}') as { buildings: { building: number; new?: boolean }[] }).buildings.filter((b) => b.new).map((b) => b.building).concat(920230 /* 1485 Broadway: the map has a gap, midtown42/broadwaySouth.ts */));
 const inRing = (r: ArrayLike<number>, x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
 /** what never was a building of the map: the freight viaduct at Tenth Avenue, the parking lot at 1241 Broadway */
 NEW.add(990001); NEW.add(990002); // (engine numbers new houses 900000 to 940000 and up: these stay far from it)

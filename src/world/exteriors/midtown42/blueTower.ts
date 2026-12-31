@@ -22,7 +22,7 @@ const STRIP: V3 = [0.018, 0.036, 0.042], VERMILION: V3 = [0.3, 0.055, 0.03], IVO
 const STEPS: { n: number; s: number; h: number }[] = [{ n: -1532.8, s: -1472.5, h: 23.4 }, { n: -1532.8, s: -1479.3, h: 40.2 }, { n: -1526.1, s: -1486, h: 60.2 }, { n: -1519.4, s: -1492.65, h: 120.2 }, { n: -1512.7, s: -1499.4, h: 129.5 }, { n: -1508.25, s: -1503.75, h: 137.5 }];
 const TOP = 137.5, CROWN_TOP = 148.4, NF = (h: number) => Math.round((h - 1.5) / FH);
 /** the tile, floor by floor: bluer at the foot, lighter toward the top, no two bands quite alike */
-const tile = (f: number) => { const u = Math.min(1, f / 34), v = 0.92 + rnd() * 0.14; paint([(0.125 + 0.05 * u) * v, (0.245 + 0.07 * u) * v, (0.33 + 0.02 * u) * v], 0.95); };
+const tile = (f: number) => { const u = Math.min(1, f / 34), v = 0.92 + rnd() * 0.14; paint([(0.085 + 0.045 * u) * v, (0.135 + 0.055 * u) * v, (0.19 + 0.035 * u) * v], 0.95); };
 const pane = (k: Kit, t: FacadeTools, a: number, b: number, y0: number, y1: number, d: number) => { const c = (a + b) / 2, down = rnd() < 0.84; k.rgb = t.glassRGB(rnd() < 0.045, rnd(), (b - a) / 2, down ? 0.12 + rnd() * 0.75 : 99, y1 - y0); k.uvMap = (s, y) => [s - c, y - y0]; k.wall('glass', a, b, y0, y1, d); k.rgb = null; k.uvMap = null; };
 /** floors f0 to f1 of a wall from s0 to s1: sets of `per` windows with dark metal strips between them, flush, a thin red line on their heads */
 function ribbons(k: Kit, t: FacadeTools, s0: number, s1: number, f0: number, f1: number, sets: number, per: number, lod: Lod) {
