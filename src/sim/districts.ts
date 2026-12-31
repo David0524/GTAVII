@@ -116,14 +116,14 @@ export function deuceWalks(S: SimCore): number[] {
  */
 const FULL_H = [180, 540, 780, 1080, 1290];
 const side = [0.4, 3, 5, 4, 1.2], STREETS: { is: (x: number, z: number, av: boolean) => boolean; n: number[] }[] = [
-  { is: (x, z, av) => !av && Math.abs(z + 909) < 25 && x > -700 && x < 0, n: [1, 25, 50, 45, 10] }, // W 34th, Herald Square
+  { is: (x, z, av) => !av && Math.abs(z + 909) < 25 && x > -700 && x < 0, n: [1, 25, 50, 45, 8] }, // W 34th, Herald Square
   { is: (x, z, av) => !av && Math.abs(z + 1549) < 25 && x > -885 && x < -600, n: [6, 15, 30, 35, 35] }, // W 42nd, Seventh to Eighth
   { is: (_x, z, av) => !av && Math.abs(z + 1549) < 25, n: [2, 15, 25, 25, 12] },
   { is: (_x, z, av) => !av && (Math.abs(z + 31) < 25 || Math.abs(z + 909) < 25), n: [1, 15, 12, 15, 3] }, // 23rd; 34th away from Herald
   { is: (x, z, av) => av && z < -1560 && x > -700 && x < -540, n: [6, 12, 30, 30, 35] }, // Times Square
   { is: (x, z, av) => av && Math.abs(z + 1549) < 170 && x > -960 && x < -800, n: [3, 25, 30, 40, 20] }, // Eighth by the bus terminal
   { is: (x, z, av) => av && z > -1180 && z < -700 && x > -680 && x < -270, n: [1, 25, 38, 40, 9] }, // Sixth, Broadway and Seventh round Herald Square and the station
-  { is: (x, z, av) => av && z > -700 && z < -250 && x > -320 && x < -40, n: [0.5, 8, 8, 6, 1.5] }, // Broadway, W 26th to W 31st: wholesale
+  { is: (x, z, av) => av && z > -700 && z < -250 && x > -320 && x < -40, n: [1, 8, 8, 6, 7.5] }, // Broadway, W 26th to W 31st: wholesale by day, four hotels and their bars in the evening
   { is: (x, z, av) => av && Math.abs(x + 20) < 40 && z < -800, n: [0.6, 20, 34, 32, 6] }, // Fifth by its stores
   { is: (_x, _z, av) => av, n: [0.8, 12, 15, 15, 5] },
   { is: (x, z) => z < -960 && z > -1500 && x < -330 && x > -885, n: [0.3, 12, 18, 9, 1.5] }, // the Garment District's side streets
