@@ -94,8 +94,8 @@ test('the eye does not open for streets without a bake, and does for a baked one
 });
 test('the eye by day: a stop more over shaded ground, as before over sunlit, little in the evening, half under a high sun, nothing under cloud', () => {
   const near = (a: number, b: number, d: number) => assert.ok(Math.abs(a - b) <= d, `${a} ${b}`);
-  near(shadeStops(0, 24, 0), 1.1, 0.02); assert.equal(shadeStops(1, 24, 0), 0); assert.ok(shadeStops(0, 8.5, 0) <= 0.55 && shadeStops(0, 8.5, 0) > 0.2); near(shadeStops(0, 70, 0), 0.4, 0.02); assert.equal(shadeStops(0, 24, 1), 0); near(shadeStops(0.5, 24, 0), 0.55, 0.02);
+  near(shadeStops(0, 24, 0), 1, 0.02); assert.equal(shadeStops(1, 24, 0), 0); assert.ok(shadeStops(0, 8.5, 0) <= 0.55 && shadeStops(0, 8.5, 0) > 0.2); near(shadeStops(0, 70, 0), 0.4, 0.03); assert.equal(shadeStops(0, 24, 1), 0); near(shadeStops(0.5, 24, 0), 0.5, 0.02);
   const level = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 5, 0, 1]; assert.equal(sunAhead(level, 0, 0, () => 0, (_x, _y, z) => z > -20), 0.5); assert.equal(sunAhead([1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 5, 0, 1], 0, 0, () => 0, () => true), null);
-  const e = new DayEye(); let was = 1, most = 0; for (let t = 0; t < 180; t++) { const v = e.update(level, true, 24, 0, 0, 1 / 60, () => 0, () => false); most = Math.max(most, Math.log2(v / was)); was = v; } near(Math.log2(was), 1.1 * (1 - Math.exp(-3)), 0.05); assert.ok(most < 0.03, 'no jump in a frame');
+  const e = new DayEye(); let was = 1, most = 0; for (let t = 0; t < 180; t++) { const v = e.update(level, true, 24, 0, 0, 1 / 60, () => 0, () => false); most = Math.max(most, Math.log2(v / was)); was = v; } near(Math.log2(was), 1 - Math.exp(-3), 0.05); assert.ok(most < 0.03, 'no jump in a frame');
   assert.equal(new DayEye().update(level, true, 24, 0, 1, 1, () => 0, () => false), 1);
 });

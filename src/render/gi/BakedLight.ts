@@ -316,7 +316,7 @@ export class BakedLight {
   private sunAhead(e: ArrayLike<number>, p: THREE.Vector3): number | null { const A = this.atmosphere; return !this.sunAt || A.overcast > 0.5 || A.state.sunElevation < 1 ? null : sunAhead(e, p.x, p.z, heightAt, (x, y, z) => this.sunAt!(x, y, z, A.sunDir)); }
   private ev = 0; private evT = 0;
   /**
-   * Exposure multiplier for the light where the camera stands and looks (?adapt=1; at most 0.3 stops in high sun, a stop at golden hour and under cloud, over ~3 s; up to 1.1 by day when the ground ahead is in shade, dayEye.ts): 1 in the open,
+   * Exposure multiplier for the light where the camera stands and looks (?adapt=1; at most 0.3 stops in high sun, a stop at golden hour and under cloud, over ~3 s; and up to 1 on top by day when the ground ahead is in shade, dayEye.ts): 1 in the open,
    * outside the block and when `on` is false; at night by up to 1.5 stops away from the lamps (nightStops) (indoors, cutscenes). Read from the volume's CPU copy: no pass, no readback.
    */
   adaptation(cam: THREE.Camera, on: boolean, dt: number): number {
@@ -326,7 +326,7 @@ export class BakedLight {
       const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, p.y - e[9] * d, p.z - e[10] * d]);
       this.faceWant = on && this.faceStop && this.face ? this.faceStop * smooth01((this.face.share - 1 / 6) * 12) * this.shadeAt(this.face.p) : 0;
       // (while a new mix goes up, which is every few minutes of game time, it holds what it had: going to 0 dipped the exposure for a second each time)
-      if (!on || !this.pending) this.evWant = on && L && this.openBits ? Math.max(ahead === null ? 0 : shadeStops(ahead, this.atmosphere.state.sunElevation, this.atmosphere.overcast) * (1 - this.atmosphere.state.lightsOn), eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, this.sunnyStops()) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * (ahead ?? 0)))
+      if (!on || !this.pending) this.evWant = on && L && this.openBits ? (ahead === null ? 0 : shadeStops(ahead, this.atmosphere.state.sunElevation, this.atmosphere.overcast) * (1 - this.atmosphere.state.lightsOn)) + eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, this.sunnyStops()) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * (ahead ?? 0))
         + (this.lamps.length ? nightStops(this.tex.image.data as Uint8Array, this.place!, pts, this.lamps, lampUniforms.intensity.value as number) * this.atmosphere.state.lightsOn * smooth01((-3 - this.atmosphere.state.sunElevation) / 5) : 0) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1)); this.faceEv += (this.faceWant - this.faceEv) * (1 - Math.exp(-dt / 0.4)); // (within a second)

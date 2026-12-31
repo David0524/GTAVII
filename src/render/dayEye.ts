@@ -1,5 +1,5 @@
 /**
- * The eye by day in a shaded street: when the ground ahead lies in shade it opens, by up to 1.1 stops, and closes again as sunlit ground comes into view. Set only by the sun, the
+ * The eye by day in a shaded street: when the ground ahead lies in shade it opens, by up to a stop on top of what it does anyway, and closes again as sunlit ground comes into view. Set only by the sun, the
  * houses and where one looks, so cars and signs don't move it, and it is the same on every tier, with baked light or without (look critic, docs/look/TARGETS.md, 2026-12-30:
  * the middle of a shaded street stood at 69 of 255, photographs have 87 to 145).
  */
@@ -7,7 +7,7 @@ const ramp = (a: number, b: number, x: number) => { const t = Math.min(1, Math.m
 /** where the ground is looked at, metres ahead */
 export const AHEAD = [4, 8, 14, 22, 32, 45];
 /** ?dayeye=: the most stops; 0 turns it off */
-const MOST = Number(new URLSearchParams(globalThis.location?.search ?? '').get('dayeye') ?? 1.1);
+const MOST = Number(new URLSearchParams(globalThis.location?.search ?? '').get('dayeye') ?? 1);
 type Ray = (x: number, y: number, z: number) => boolean;
 /** share of the ground ahead that lies in the sun; `e`: the camera's world matrix. Straight up or down there is no ahead: null */
 export function sunAhead(e: ArrayLike<number>, x: number, z: number, ground: (x: number, z: number) => number, inSun: Ray): number | null {
@@ -18,7 +18,7 @@ export function sunAhead(e: ArrayLike<number>, x: number, z: number, ground: (x:
 /** stops the eye opens for shaded ground: nothing for a sun at the horizon (evening stays evening: under half a stop at 19:40 in June), all of it from 15 degrees, less under a high
  *  sun (0.4 from 65 degrees), nothing under a closed cloud cover, where there is no sunlit street to compare with */
 export function shadeStops(ahead: number, elevation: number, overcast: number): number {
-  return MOST * (1 - ahead) * ramp(1, 16, elevation) * (1 - 0.64 * Math.min(1, Math.max(0, (elevation - 40) / 25))) * (1 - ramp(0.15, 0.5, overcast));
+  return MOST * (1 - ahead) * ramp(1, 16, elevation) * (1 - 0.6 * Math.min(1, Math.max(0, (elevation - 40) / 25))) * (1 - ramp(0.15, 0.5, overcast));
 }
 /** the same for a build without baked light (Low): asks where the sun falls five times a second, follows over some 2 seconds; the exposure's factor */
 export class DayEye {
