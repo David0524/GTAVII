@@ -19,21 +19,22 @@
       /* The 3D view is sized by CSS to the whole layout viewport; the engine reads its real size every frame
          (iOS Safari reports stale innerWidth on rotation and may not fire resize again). */
       #app > canvas.t74-view { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
-      /* the first second before the script runs (board 15): the wordmark and a running leader line, the same identity as the
-         title that follows, instead of a line of monospace */
-      #loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; color: #e0d6c0; font: 500 13px 'Libre Franklin', system-ui, sans-serif; }
-      #loading img { width: min(360px, 62vw); height: auto; opacity: 0; animation: t74b-in .8s .1s ease-out forwards; }
-      #loading i { display: block; width: min(220px, 40vw); height: 2px; background: rgba(224,214,192,.16); position: relative; overflow: hidden; }
-      #loading i::after { content: ''; position: absolute; inset: 0; width: 34%; background: #e0d6c0; animation: t74b-run 1.4s ease-in-out infinite; }
-      #loading span { color: rgba(224,214,192,.6); }
-      @keyframes t74b-in { to { opacity: 1; } }
-      @keyframes t74b-run { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
-      @media (prefers-reduced-motion: reduce) { #loading img { animation: none; opacity: 1; } #loading i::after { animation: none; width: 100%; opacity: .4; } }
+      /* the first second before the script runs: the name in the game's own letters and the line with one stop running along it, as on the
+         title that follows */
+      @font-face { font-family: 'T74 Line'; src: url('%BASE_URL%fonts/T74Line.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
+      #loading { position: fixed; inset: 0; background: #111c2e; color: #fff1d8; font: 700 max(16px, 2.6vmin) 'Libre Franklin', system-ui, sans-serif; }
+      #loading b { position: absolute; left: 4.4vw; bottom: calc(40vh + 7vmin); font: 900 min(19vmin, 15vw)/.94 'T74 Line', 'Libre Franklin', sans-serif; letter-spacing: -.012em; }
+      #loading b em { display: block; font-style: normal; color: #ffbe14; }
+      #loading i { position: absolute; left: 0; right: 0; top: 60vh; height: 4vmin; background: #ffbe14; }
+      #loading i::after { content: ''; position: absolute; left: -4vmin; top: 50%; width: 1.9vmin; height: 1.9vmin; margin-top: -.95vmin; border-radius: 50%; background: #14100a; animation: t74b-run 2.2s ease-in-out infinite; }
+      #loading span { position: absolute; left: 4.4vw; top: calc(60vh + 9vmin); }
+      @keyframes t74b-run { to { transform: translateX(calc(100vw + 8vmin)); } }
+      @media (prefers-reduced-motion: reduce) { #loading i::after { animation: none; left: 5vw; } }
     </style>
   </head>
   <body>
     <div id="app"></div>
-    <div id="loading" role="status" aria-label="Tenderloin '74, loading"><img src="%BASE_URL%ui/wordmark.svg" alt="" /><i></i><span>Manhattan · Summer 1974</span></div>
+    <div id="loading" role="status" aria-label="Tenderloin '74, loading"><b aria-hidden="true">Tenderloin<em>’74</em></b><i></i><span>Manhattan · Summer 1974</span></div>
     <!-- Data attribution (ODbL): title-screen footer, full map screen and Credits; not an always-on overlay (user, 2026-11-27). -->
     <script type="module" src="/src/main.ts"></script>
   </body>

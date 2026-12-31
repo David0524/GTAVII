@@ -138,8 +138,16 @@ shape; `line.css` the pages). It is loaded last and only where the page has the 
 | Map, telephone | `shots/ui/line/step3_map_phone.jpg` |
 | Shop, passed, failed with Retry, hospital, booking | `shots/ui/line/step4_shop_cards.jpg` |
 | Display in play, police in five steps | `shots/ui/line/step5_play.jpg` (top left: the running game on Low; the others: the real display over a still of the game) |
+| Pockets; calmer right side in play; custody | `shots/ui/line/step6_pockets.jpg` |
+| Wait, sleep, answers, weapon wheel | `shots/ui/line/step7_wait_answers_wheel.jpg` |
+| Street cart, clothes, garage, your cars, car lot | `shots/ui/line/step8_shops_cars.jpg` |
+| Business, paper, home, choice of lead, subway, cab | `shots/ui/line/step9_last_pages.jpg` |
+| First second, loading card, high contrast | `shots/ui/line/step10_loading_contrast.jpg` |
 
-- **Still in the old layout:** Pockets, Business, Paper, Cars, garage, clothes, choice of lead, sleep and wait, travel, car lot, home, weapon wheel, answers, street cart, loading card.
+- **Smallest text of ours:** 27 px at 1080p, 18 on a Steam Deck's screen. Smaller: key names (22), and in the newspaper and the pocketbook the date line, the boxes
+  beside the name, the column heads and tabs.
+- **Still in the old layout:** notes and slips that drop in (tickets, the pay slip), the end roll. Touch keeps its own layout.
 - **Other than in the film:** the map is the game's own, seen from above in night colors, not the tilted city.
-- **Not tried:** a real Steam Deck, a controller in the hand, reduced motion by eye, Low on real hardware. In the software-drawn game on Low the whole interface
+- **Reduced motion:** the line stands in its new place at once (one picture after a change of page, 17 without the setting).
+- **Not tried:** a real Steam Deck, a controller in the hand, Low on real hardware. In the software-drawn game on Low the whole interface
   takes 0.0 to 0.1 ms per frame (95 of 100 frames: 0.2 or less); that is script time only, without the browser's painting.
