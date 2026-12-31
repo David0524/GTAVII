@@ -39,3 +39,5 @@ export const FOOD_PLACES: Record<string, Placed[]> = {
 export const FOOD_BUDGET: Record<string, number> = { 'interior.zelnicks': 18000, 'interior.zelnicks#bread': 12000 };
 /** triangles for all groups of a room together, a scene's too: the nearest group takes first. Mercy's long counter may have 28,000, glass and steam with it */
 export const ROOM_BUDGET: Record<string, number> = { 'interior.herald_lunch_counter': 27000 };
+/** what all guests of a room may have before them (GuestFood) */
+export const GUEST_BUDGET = 14000;

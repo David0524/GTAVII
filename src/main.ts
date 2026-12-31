@@ -59,6 +59,7 @@ import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
 import { RoomFood } from './food/RoomFood';
+import { GuestFood } from './food/GuestFood';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createCastStage, type StageBody } from './engine/CastStage';
@@ -794,7 +795,7 @@ async function main() {
   const lineLog: { t: number; script: string; line: string; how: string; readingSecs: number; clipSecs?: number }[] = [];
   const cineBeams: import('./vehicles').LightCandidate[] = []; // a cutscene's lit cars (cutsceneProps state 'headlights')
   let cineFlags = new Set<string>(); // cutscene decor flags (cutsceneFlags), read by the interiors' story state
-  let roomFood: RoomFood | null = null;
+  let roomFood: RoomFood | null = null, guestFood: GuestFood | null = null;
   let interiors: Interiors | null = null, insideKind: string | null = null, insideKey: string | null = null, insideT = 0;
   // where the player is, for missions' enter_interior (hero id, tagged child unit, cell) and the child units of that build
   let insideWhere: { ids: string[]; units: string[] } | undefined;
@@ -818,7 +819,7 @@ async function main() {
     sim?.setInteriorTier(quality.name === 'low' ? 'low' : quality.name === 'medium' ? 'medium' : 'high');
     it.onBuilt.add((id) => { try { sim?.interiorShown(id, it.slots(id) as never, it.streetDoors(id)); } catch (e) { guard.report('occupancy', e); } });
     it.onUnloaded.add((id) => sim?.interiorHidden(id));
-    if (params.get('food') !== '0') { const rf = roomFood = new RoomFood(scene, (x, y, z, q) => it.lightAt(x, y, z, q), personLight, { low: quality.name === 'low', sky: atmosphere, shut: sunBlocked, look: (id) => it['live'].get(id)?.look }); it.onBuilt.add((id, b) => rf.shown(id, b.frame, b.cells)); it.onUnloaded.add((id) => rf.hidden(id)); }   // food on the tables (src/food)
+    if (params.get('food') !== '0') { const rf = roomFood = new RoomFood(scene, (x, y, z, q) => it.lightAt(x, y, z, q), personLight, { low: quality.name === 'low', sky: atmosphere, shut: sunBlocked, look: (id) => it['live'].get(id)?.look }); const gf = guestFood = new GuestFood(rf, { sitters: () => (sim?.occupants ?? []).filter((q) => q.pose === 'sit'), hour: () => worldClock.minutes / 60 }); it.onBuilt.add((id, b) => { rf.shown(id, b.frame, b.cells); gf.shown(id, it.unit(id)?.u.kind ?? '', it.slots(id), b.frame); }); it.onUnloaded.add((id) => { gf.hidden(id); rf.hidden(id); }); }   // food on the tables (src/food)
     it.onBuilt.add((id, b) => { world.setInteriorLive(id, true); unitsByBuild.set(id, [...new Set(b.cells.flatMap((c) => (c.unit ? [c.unit] : [])))]); });
     it.onUnloaded.add((id) => { world.setInteriorLive(id, false); unitsByBuild.delete(id); });
     // scenery cars on interiors' `vehicle_*` slots (Dukes' garage lift); interiors provides the body collider.
@@ -2402,7 +2403,7 @@ async function main() {
       const camIn = ui.state === 'cutscene' && cineInterior;
       const f = mode === 'onfoot' && !camIn ? player.pos : camera.position;
       guard.run('interiors', () => interiors!.update(dt, f, worldClock, camera));
-      guard.run('food', () => roomFood?.update(dt, camera.position));
+      guard.run('food', () => { guestFood?.update(dt, camera.position); roomFood?.update(dt, camera.position); });
       if (ROOM_PEOPLE) guard.run('room people', () => (roomPeople ??= new RoomPeople(scene, (x, y, z, q) => interiors!.lightAt(x, y, z, q as never), personLight, (x, y, z) => interiors!.roomRound(x, y, z) as never)).update(camera, dt, performance.now() / 1000));   // ?roomlight: people take the room's own light
       interiors.colliders(physics.world);
       if ((insideT -= dt) <= 0) {

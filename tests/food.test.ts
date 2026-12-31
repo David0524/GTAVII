@@ -92,3 +92,16 @@ test('the food of the story: every dish of a scene is baked, shares its sheet an
   for (const n of Object.values(STREET_BITES).flat()) assert.ok(load(n).steps.length === 3, n); for (const n of ['fork_held', 'pie_bite', 'cup_held']) load(n);
   const calls: unknown[][] = [], f = { place: (...a: unknown[]) => { calls.push(a); } }; serve(f as never, FOOD_SCENES.m12.half); clear(f as never, FOOD_SCENES.m12.half); assert.equal(calls[0][1], '#end'); assert.equal(calls[1][2], null);
 });
+
+test('guests: a plate before everybody who sits, turned to them, on the table, one sheet a room; a seat left empty is cleared', async () => {
+  const { GuestFood, MENUS, orderFor, menuOf, setPlace, LEFT_S } = await import('../src/food/GuestFood');
+  for (const [k, l] of Object.entries(MENUS)) for (const m of l) { const s = new Set(m.dishes.flat().map((d) => load(d).sheet)); assert.equal(s.size, 1, k); for (const c of m.cup ?? []) assert.equal(load(c).sheet, '*', c); }
+  assert.equal(menuOf('b1896s6', 'coffee_shop'), 'coffee'); assert.equal(menuOf('x', 'pawn'), null); for (let i = 0; i < 60; i++) { const c = orderFor('coffee', `s${i}`, 1, i % 24); assert.ok(c.plate || c.cup); }
+  const placed: { id: string; name: string; l: { dish: string; x: number; y: number; z: number; yaw: number }[] | null }[] = [], A = 0.7, fr = { ox: 100, oy: 5, oz: -40, ux: Math.cos(A), uz: Math.sin(A), nx: -Math.sin(A), nz: Math.cos(A) }, room = new THREE.Matrix4().set(fr.ux, 0, fr.nx, fr.ox, 0, 1, 0, fr.oy, fr.uz, 0, fr.nz, fr.oz, 0, 0, 0, 1);
+  const w = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyMatrix4(room), at = w(2, 0, 3), dir = new THREE.Vector3(-1, 0, 0).transformDirection(room), seat = { id: 'a', role: 'g', x: at.x, y: at.y, z: at.z, yaw: Math.atan2(dir.x, dir.z), pose: 'sit', sitting: { table: at.y + 1, plate: [0.4, 0] as [number, number], cup: [0.55, 0.24] as [number, number] } };
+  let sitting = [{ x: at.x, y: at.y, z: at.z }]; const food = { toRoom: (_: string, x: number, z: number) => { const v = new THREE.Vector3(x, 0, z).applyMatrix4(room.clone().invert()); return [v.x, v.z]; }, place: (id: string, name: string, l: never) => placed.push({ id, name, l }) };
+  const g = new GuestFood(food as never, { sitters: () => sitting, hour: () => 12 }); g.shown('b1s1', 'coffee_shop', [seat, { ...seat, id: 'b', x: seat.x + 3 }], fr); g.update(1.1, at); const l = placed.at(-1)!.l!; assert.ok(l.length >= 1 && l.length <= 2);
+  const P = setPlace(seat, { plate: ['eggs', 'eggs', 'eggs'], cup: ['coffee', 'coffee', 'coffee'], stage: 0 }, 0, (x, z) => food.toRoom('', x, z) as [number, number], Math.atan2(fr.uz, fr.ux), fr.oy); assert.ok(Math.abs(P[0].x - 1.6) < 1e-6 && Math.abs(P[0].z - 3) < 1e-6 && Math.abs(P[0].y - 1) < 1e-6, JSON.stringify(P[0]));
+  assert.ok(Math.sin(P[0].yaw) > 0.9, 'the eater at +x of the plate, as at Mercy’s'); assert.ok(Math.abs(P[1].x - 1.45) < 1e-6 && Math.abs(P[1].z - 2.76) < 1e-6, 'the cup to his right'); for (const q of l) assert.ok(Math.abs(q.y - 1) < 1e-6);
+  sitting = []; g.update(1.1, at); assert.ok(placed.at(-1)!.l); for (let t = 0; t < LEFT_S + 3; t += 1.1) g.update(1.1, at); assert.equal(placed.at(-1)!.l, null);
+});

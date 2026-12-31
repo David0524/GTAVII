@@ -46,6 +46,11 @@ Pictures for the shop screen: `public/food/items/<name>.webp`, 384 px, one camer
 
 `interior.herald_lunch_counter#end` is the far end of Mercy's counter, a group of its own that M12 takes over. A room in `ROOM_BUDGET` shares one budget among all its groups, a scene's too: the nearest is served first.
 
+## Guests
+
+`GuestFood` (made in main.ts beside `roomFood`) puts a plate, a cup or both before everybody the sim has sitting at a counter or table, each at its own stage; the twelve nearest a room, one draw, 14,000 triangles. Menus by room or kind of shop: `MENUS`, `menuOf`. It needs `sitting.plate` and `sitting.cup` from Interiors' slots (65834fef5 or later); without them nothing is served. Seats with food of their own in places.ts keep it.
+A visit one watches, with Movement's `LunchVisit`: `const f = guestFood.visit(room, seatId, 'eggs' | 'pie')`, then `{ plate: f.plate, cup: f.cup, cupZ: f.cupZ, told: f.told }` into its order, `f.hands(v.meal)` every frame, `f.end()` when he has left. Not yet tried with a live visit.
+
 ## Pieces for a hand
 
 `roomFood.hold('fork_held')` gives a piece that moves: `ready` (a promise), `at(matrix)` every frame with its place in the world (null = out of sight), `dispose()`. Game axes, metres:

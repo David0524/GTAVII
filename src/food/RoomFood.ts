@@ -3,7 +3,7 @@ import * as THREE from 'three/webgpu';
 import { FoodSet, updateTogether } from './FoodSet';
 import type { DishLight } from './light';
 import type { Placed } from './dish';
-import { FOOD_BUDGET, FOOD_PLACES, ROOM_BUDGET } from './places';
+import { FOOD_BUDGET, FOOD_PLACES, GUEST_BUDGET, ROOM_BUDGET } from './places';
 import { Tops } from './tops';
 import type { CellOut } from '../interiors/spec';
 import type { LightLook, PersonLight } from '../interiors/runtime/peopleLight';
@@ -22,6 +22,8 @@ export class RoomFood {
     this.hidden(id); const f = frame, at = new THREE.Matrix4().set(f.ux, 0, f.nx, f.ox, 0, 1, 0, f.oy, f.uz, 0, f.nz, f.oz, 0, 0, 0, 1), r: Room = { at, inv: at.clone().invert(), batches: new Map(), tops: cells && this.o.look ? new Tops(cells) : null }; this.rooms.set(id, r);
     for (const [k, places] of Object.entries(FOOD_PLACES)) if (places.length && (k === id || k.startsWith(`${id}#`))) r.batches.set(k.slice(id.length), { places, set: null, pause: 0 }); for (const [k, places] of this.staged.get(id) ?? []) r.batches.set(k, { places, set: null, pause: 0 });
   }
+  /** a point of the world in a room's own frame (x, z); null while the room isn't there */
+  toRoom(id: string, x: number, z: number): [number, number] | null { const r = this.rooms.get(id); if (!r) return null; this.v.set(x, 0, z).applyMatrix4(r.inv); return [this.v.x, this.v.z]; }
   hidden(id: string) { for (const b of this.rooms.get(id)?.batches.values() ?? []) b.set?.dispose(); this.rooms.delete(id); }
   /**
    * For a scene: puts dishes on a table of a room (metres in the room's own frame, yaw 0 = the eater is at +z), under a name of the caller's.
@@ -40,7 +42,7 @@ export class RoomFood {
       const e = this.v.copy(eye).applyMatrix4(r.inv); let d = Infinity; for (const p of b.places) d = Math.min(d, Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z));
       if (!b.set) {
         if (d > LOAD || (b.pause -= dt) > 0) continue; const w = new THREE.Vector3();
-        const set = b.set = new FoodSet(b.places, (x, y, z) => { w.set(x, y, z).applyMatrix4(r.at); if (!this.lightAt(w.x, w.y, w.z, this.l as never)) return null; w.set(this.l.dir[0], this.l.dir[1], this.l.dir[2]).transformDirection(r.inv); const l = { fillUp: this.l.fillUp, fillDown: this.l.fillDown, key: this.l.key, dir: [w.x, w.y, w.z] } as PersonLight, look = this.o.look?.(id); return r.tops && look ? r.tops.lift(x, y, z, look, l) : l; }, { ...this.o, budget: FOOD_BUDGET[id + name] });
+        const set = b.set = new FoodSet(b.places, (x, y, z) => { w.set(x, y, z).applyMatrix4(r.at); if (!this.lightAt(w.x, w.y, w.z, this.l as never)) return null; w.set(this.l.dir[0], this.l.dir[1], this.l.dir[2]).transformDirection(r.inv); const l = { fillUp: this.l.fillUp, fillDown: this.l.fillDown, key: this.l.key, dir: [w.x, w.y, w.z] } as PersonLight, look = this.o.look?.(id); return r.tops && look ? r.tops.lift(x, y, z, look, l) : l; }, { ...this.o, budget: FOOD_BUDGET[id + name] ?? (name === 'guests' ? GUEST_BUDGET : undefined) });
         set.object.matrixAutoUpdate = false; set.object.matrix.copy(r.at); set.object.updateMatrixWorld(true); this.scene.add(set.object);
         set.ready.catch((err) => { console.warn('[food]', name, err); if (b.set === set) { set.dispose(); b.set = null; b.pause = 20; } });   // a lost download: try again later, the table stays empty
       } else if (d > DROP) { b.set.dispose(); b.set = null; } else if (all) sets.push({ set: b.set, d }); else b.set.update(dt, eye);
