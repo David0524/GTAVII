@@ -69,6 +69,19 @@ A material is compiled again when one of its meshes takes sun shadows and anothe
 **On bb24f472e both are gone already**; letting belt and cap take shadows changed nothing measurable there, so that change was dropped. What is left is on purpose: `lod1`, the far
 houses, take no shadows (1.2 to 1.4 s), cheaper in every frame; and the crowd's two materials share only their pixel shader, the far people move more cheaply.
 
+## Built again and again in play
+three builds a shader for each material, and a person's own material is a new one even when only the numbers differ (PERF, stalls-high-walk.md). Characters' branch has one material
+each for hair, heads and draped cloth, with what differs read from the mesh. T, 31 Dec, PERF's tool, WebGL2, High, two streets walked twice, two runs each:
+| | integration d442ee65c | characters fdd1d2473 |
+|---|---|---|
+| builds of a source that had been built before | 184, 164 | 61, 57 |
+| their time | 4.7, 4.8 s | 1.7, 1.2 s |
+| frames over 100 ms, the first street's first walk left out (the game was still settling) | 28, 30 | 11, 5 |
+| graphs in the cache at the end | 310, 312 | 260, 259 |
+
+The two states differ in more than this, so not all of the gain need come from the shared materials. Left on fdd1d2473: eyelashes (26 in each run; one material since 57e9d9976, not measured), the
+bus cabin on parked and passing cars (10 and 6), the shop cards `art_cards` (4). In integration 85 % of the repeats were people's hair and skin with their shadows.
+
 ## A 1x1 placeholder can make a second shader
 A `DataTexture` starts with nearest filtering, and three then writes `textureLoad` instead of `textureSample`: another text, compiled again when the real picture comes.
 Placeholders need the real one's filters (`magFilter` Linear, `minFilter` LinearMipmapLinear). On bb24f472e the people's warm-up has it. Tried there with the
