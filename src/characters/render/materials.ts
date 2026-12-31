@@ -9,6 +9,7 @@
  * Per-vertex data means every character shares one compiled pipeline per material.
  */
 import * as THREE from 'three/webgpu';
+import { smoothPixel } from './perObject';
 import { SkinNodeMaterial, catchDir, catchSize } from './skinLighting';
 import { HairNodeMaterial } from './hairLighting';
 import { eyeIsland, eyeColour } from '../heads/eyeUV';
@@ -60,7 +61,7 @@ export function setFabricMaps(a: THREE.Texture, b: THREE.Texture) {
  * texture array sampled with the MakeHuman UVs (attribute uv1 = u, v, layer). High has 18 layers
  * (age × sex × ancestry), Low 6 (age × sex). Installed by the factory before materials are built.
  */
-export const skinMaps = { strip: (() => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); t.needsUpdate = true; return t; })() as THREE.Texture, layers: 18 };
+export const skinMaps = { strip: smoothPixel([128, 128, 128, 255]) as THREE.Texture, layers: 18 };
 export function setSkinMaps(strip: THREE.Texture, layers: number) { skinMaps.strip = strip; skinMaps.layers = layers; }
 /** Real-world tile size of the scanned swatches (m). */
 const FABRIC_TILE = 0.27;

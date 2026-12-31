@@ -543,8 +543,8 @@
    "source": "own cut and drape (tools/characters/drape), trousers too",
    "kind": "mh",
    "licence": "own work of this project; no outside asset",
-   "bytes": 310228,
-   "tris": 7715,
+   "bytes": 314064,
+   "tris": 7836,
    "ktx2": [
     "c",
     "n",
@@ -556,34 +556,8 @@
    "source": "own cut and drape (tools/characters/drape), trousers too",
    "kind": "mh",
    "licence": "own work of this project; no outside asset",
-   "bytes": 322868,
-   "tris": 8009,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
-   "id": "mh_delphine_dress74",
-   "source": "own cut and drape (tools/characters/drape)",
-   "kind": "mh",
-   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
-   "bytes": 242600,
-   "tris": 5739,
-   "ktx2": [
-    "c",
-    "n",
-    "r"
-   ]
-  },
-  {
-   "id": "mh_nick_suit74",
-   "source": "own cut and drape (tools/characters/drape)",
-   "kind": "mh",
-   "licence": "own work of this project; no outside asset",
-   "bytes": 518116,
-   "tris": 13452,
+   "bytes": 328748,
+   "tris": 8190,
    "ktx2": [
     "c",
     "n",
@@ -595,8 +569,8 @@
    "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
    "licence": "own work of this project; no outside asset",
-   "bytes": 519432,
-   "tris": 13484,
+   "bytes": 552088,
+   "tris": 14465,
    "ktx2": [
     "c",
     "n",
@@ -604,12 +578,25 @@
    ]
   },
   {
-   "id": "mh_delphine_trench74",
-   "source": "own cut and drape (tools/characters/drape), over mh_h_blouse_slacks",
+   "id": "mh_nick_suit74",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 545068,
+   "tris": 14253,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_delphine_dress74",
+   "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
    "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
-   "bytes": 326800,
-   "tris": 7663,
+   "bytes": 259028,
+   "tris": 6143,
    "ktx2": [
     "c",
     "n",
@@ -621,8 +608,21 @@
    "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
    "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
-   "bytes": 392592,
-   "tris": 9767,
+   "bytes": 415028,
+   "tris": 10419,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_delphine_trench74",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_blouse_slacks",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 362664,
+   "tris": 8514,
    "ktx2": [
     "c",
     "n",

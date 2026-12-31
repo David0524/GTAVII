@@ -53,6 +53,8 @@ export interface Appearance {
   eyeColor: string;
   /** Posture: 0 upright … 1 stooped (age, heat, fatigue). */
   slump: number;
+  /** how far the collarbones hang below the stock stance, radians: the bodies stand square-shouldered (tools/characters/proportions.ts, slope) */
+  shoulders?: number;
   /** Gait character: stride scale, arm swing, bounce. */
   gait: { stride: number; swing: number; bounce: number; speed: number; /** a captured walk (anim/walks.ts), from the sheet's words */ walk?: string };
   /** what they never take off (build/jewellery.ts) */

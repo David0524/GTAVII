@@ -30,6 +30,7 @@ if cut['zip'] is None:
     lowp = np.where((panel < 3) & (flat[:, 1] < hem + 0.22))[0]; cv = x[lowp]; out = cv - [body[:, 0][abs(body[:, 1] - (hps + hem)) < 0.05].mean(), 0, body[:, 2][abs(body[:, 1] - (hps + hem)) < 0.05].mean()]; out[:, 1] = 0; out = unit(out) if False else out / (np.linalg.norm(out, axis=1, keepdims=True) + 1e-9)
     i_ = cKDTree(Pu).query(cv)[1]; gap_ = ((cv - Pu[i_]) * out).sum(1); ramp = np.clip((hem + 0.22 - flat[lowp][:, 1]) / 0.15, 0, 1); mx = HEMGAP + 0.010 * ramp; pull = np.maximum(gap_ - mx, 0) * 0.85 * ramp * (not cut['long']); d_ = np.zeros((len(x), 1)); d_[lowp, 0] = pull; d_ = smooth(d_, tri, ids, 25)[lowp, 0]; x[lowp] -= out * d_[:, None]; print('hem drawn in by up to', round(d_.max() * 1000), 'mm')
     hv = np.concatenate([E['e2_hem'], E['e0_hem'], E['e1_hem']]); hv = hv[abs(flat[hv][:, 0]) > np.where(panel[hv] < 2, 0.11, 0)]; an = np.arctan2(x[hv][:, 0], x[hv][:, 2] - x[hv][:, 2].mean()); o_ = np.argsort(an); yy_ = ndimage.gaussian_filter1d(np.r_[x[hv][o_, 1]], 14, mode='nearest'); dy = np.zeros(len(hv)); dy[o_] = yy_ - x[hv][o_, 1]; dd_, j_ = cKDTree(x[hv][:, [0, 2]]).query(x[lowp][:, [0, 2]]); x[lowp, 1] += dy[j_] * np.clip(1 - (flat[lowp][:, 1] - hem) / 0.10, 0, 1); x = together(x, ids); print('hem levelled by up to', round(abs(dy).max() * 1000), 'mm')
+x, LOCK = clean_edges(x, tri, ids, E, ('e0_hem', 'e2_hem', 'e1_hem'))
 if SUIT: # (no point of the coat's lower part inside the trousers: one at the hem came through them at every step)
     Pt0, Nt0 = samples(kidle, kt0, vnormals(kidle, kt0), 0.004); Tt0 = cKDTree(Pt0); lo_ = np.where((panel < 3) & (flat[:, 1] < hem + 0.12))[0]; fade = 1 - sm((flat[lo_][:, 1] - hem - 0.05) / 0.07); x0_ = x.copy()
     for r_ in range(6): # (in soft rounds: point by point it dented the cloth)
@@ -42,11 +43,11 @@ T, W, _ = closest(bodyS, o.tri, sewn); w = weights_at(o, T, W); far = [o.ji[n] f
 for s in 'lr': # (the skirts swing with the hips more than with the legs)
     a, b = o.ji[f'thigh_{s}'], o.ji[f'calf_{s}']; w[:, o.ji['pelvis']] += w[:, a] * (1 - LEG) + w[:, b] * (not cut['long']); w[:, a] = w[:, a] * LEG + w[:, b] * cut['long']; w[:, b] = 0
 w /= w.sum(1, keepdims=True) + 1e-9; w = smooth(w, tri, ids, 40); w1 = smooth(w, tri, ids, IT); a_ = sm((hps + wl - 0.03 - x[:, 1]) / 0.10)[:, None] * (panel < 3)[:, None]; w = w * (1 - a_) + w1 * a_; sj, sw = top4(w)
-nrm = seam_normals(x, tri, ids); nrm = unit(smooth(nrm, tri, ids, 2)); closed = not SUIT and not cut['open'] and cut['zip'] is None
+x = iron(x, tri, ids); nrm = seam_normals(x, tri, ids); nrm = unit(smooth(nrm, tri, ids, 2)); closed = not SUIT and not cut['open'] and cut['zip'] is None
 if closed and ov > 0.018: # (the right front where the left lies over it: never seen, and it fought with the layer on top)
     q_ = flat[tri]; tri = tri[~((panel[tri[:, 0]] == 1) & (q_[:, :, 0].min(1) > -ov + 0.012) & (q_[:, :, 1].max(1) < BP[1] - 0.03) & (q_[:, :, 1].min(1) > (z['buttons'][:, 1].min() - 0.03 if cut['long'] else -9)))]
 if closed and ov <= 0.018: m_ = (panel == 1) & (flat[:, 0] > -ov - 0.004) & (flat[:, 1] < BP[1] - 0.02); x[m_] -= nrm[m_] * 0.003; x = together(x, ids)
-lowT = reduce(tmp, x, nrm, tri, target); used = np.unique(lowT); re = np.full(len(x), -1); re[used] = np.arange(len(used)); L = dict(x=x[used], tri=re[lowT]); L['ids'] = np.unique(ids[used], return_inverse=True)[1]; L['n'] = seam_normals(L['x'], L['tri'], L['ids'])
+lowT = reduce(tmp, x, nrm, tri, target, lock=LOCK); used = np.unique(lowT); re = np.full(len(x), -1); re[used] = np.arange(len(used)); L = dict(x=x[used], tri=re[lowT]); L['ids'] = np.unique(ids[used], return_inverse=True)[1]; L['n'] = seam_normals(L['x'], L['tri'], L['ids'])
 Ps, Ns = samples(L['x'], L['tri'], L['n'], 0.004); kd = cKDTree(Ps); Pb, Nb = samples(body, o.tri, vnormals(body, o.tri), 0.004); kb = cKDTree(Pb)
 def above(p, c, only=True): i = kd.query(p)[1]; dd = ((p - Ps[i]) * Ns[i]).sum(1); m = np.maximum(c - dd, 0) if only else c - dd; return p + np.reshape(m, (-1, 1)) * Ns[i]
 Lp_ = panel[used][L['tri'][:, 0]]; side_ = [samples(L['x'], L['tri'][Lp_ == k], L['n'], 0.004) for k in range(5)]; skd = [cKDTree(a) for a, _ in side_]
@@ -125,7 +126,7 @@ for k in range(5):
     mk = pan == k; q = np.stack([(xx[mk] + 0.5) / K, (yy[mk] + 0.5) / K - TOPV], 1) - off[k]; hh = np.zeros(len(q)); dk = np.ones(len(q)); C = lambda n: cKDTree(np.concatenate([np.linspace(a, b, 8, endpoint=False) for a, b in zip(flat[E[f'e{k}_{n}']][:-1], flat[E[f'e{k}_{n}']][1:])])).query(q)[0]
     for n in ((['sh', 'side', 'armf'] if k < 2 else ['sh', 'sh2', 'side', 'side2', 'armb', 'armb2']) if k < 3 else ['armf', 'armb', 'ub', 'uf']): dd = C(n); hh += groove(dd); dk *= 1 - 0.3 * np.exp(-(dd / 0.002) ** 2)
     if k > 2: dd = np.minimum(C('armf'), C('armb')); hh += 0.0022 * (cut['pad'] >= 0.01) * np.exp(-((dd - 0.008) / 0.006) ** 2) * (q[:, 1] > 0.03) # (the roped sleeve head)
-    if k == 2 and cut['vent']: dd = abs(q[:, 0]); hh += groove(dd); vent = q[:, 1] < hem + 0.2; hh += np.where(vent, step(q[:, 0], 0.0, 0.0012), 0); dk *= np.where(vent, 1 - 0.45 * np.exp(-((q[:, 0] - 0.001) / 0.002) ** 2), 1 - 0.25 * np.exp(-(dd / 0.002) ** 2)) # (centre seam, the vent below it)
+    if k == 2 and cut['vent']: dd = abs(q[:, 0]); hh += groove(dd); vent = q[:, 1] < hem + 0.2; hh += np.where(vent, step(q[:, 0], 0.0, 0.0012) * sm((q[:, 0] + 0.05) / 0.045) * sm((hem + 0.2 - q[:, 1]) / 0.03), 0); dk *= np.where(vent, 1 - 0.45 * np.exp(-((q[:, 0] - 0.001) / 0.002) ** 2), 1 - 0.25 * np.exp(-(dd / 0.002) ** 2)) # (centre seam, the vent below it)
     if k < 2 and cut['dart']: dx = abs(abs(q[:, 0]) - 0.125 - 0.02 * (q[:, 1] - wl)); hh += groove(dx, 0.0004) * (q[:, 1] < -0.26) * (q[:, 1] > y0) # (the front dart)
     if cut['rib']: # (ribbed bands: hem, cuffs, a cardigan's front edge)
         rb = lambda m, u: m * (-0.0006 * (0.5 + 0.5 * np.cos(u * 2 * np.pi / 0.0055)) - 0.0004); lowb = sm((float((hem if k < 3 else cuff)) + cut['rib'] - q[:, 1]) / 0.002 + 0.5); hh += rb(lowb, q[:, 0])
@@ -190,7 +191,7 @@ for v in kv:
     if h[0] is None or kslot_[v] == 5 or (kslot_[v] == 1 and kidle[v][1] > hps - 0.06): continue
     dd = do.query(np.array(h[0]))[0]; cov[v] = dd; a = max(sm(dd / FD + ADD), behind(kidle[v]) if kslot_[v] == 1 else 0); W2[v] = W2[v] * (1 - a) + coat_at(h) * a
 # (the shirt's chest is kept further in than the rest: seen aslant past the lapel it had holes)
-W2 /= W2.sum(1, keepdims=True); kt = kt[~(cov[kt] > np.where(np.isin(kslot_[kt[:, 0]], (2, 4)), 0.17 if str(z['cut']) == 'pantsuit' else 0.13 if cut['open'] or cut['rib'] else 0.075, np.where(kidle[kt][:, :, 1].min(1) > hps - 0.30, 0.13, 0.06))[:, None]).all(1)]; 
+W2 /= W2.sum(1, keepdims=True); kt = kt[~(cov[kt] > np.where(np.isin(kslot_[kt[:, 0]], (2, 4)), 0.26 if str(z['cut']) == 'pantsuit' else 0.13 if cut['open'] or cut['rib'] else 0.075, np.where(kidle[kt][:, :, 1].min(1) > hps - 0.30, 0.13, 0.06))[:, None]).all(1)]; 
 if SUIT: sd_ = (kslot_ == 1) & (kidle[:, 1] < hps - 0.18) & (abs(kidle[:, 0] - body[o.used][:, 0].mean()) > 0.15); print('shirt left out at the sides', sd_[kt].any(1).sum()); kt = kt[~sd_[kt].any(1)] # (a buttoned coat never shows it there: under the arms it came out white)
 if os.environ.get('NOCOLLAR'): # (the coat was hung without the shell, which stands out of it where it is fuller: only what shows in the opening stays, and a hand's breadth under the edge)
     Tq, Wq, _ = closest(x, tri[panel[tri[:, 0]] < 3], kidle); tq = tri[panel[tri[:, 0]] < 3][Tq]; on_ = (x[tq] * Wq[:, :, None]).sum(1); nn_ = (nrm[tq] * Wq[:, :, None]).sum(1); far2 = do.query(on_)[0]; near2 = np.linalg.norm(on_ - kidle, axis=1) < 0.05
