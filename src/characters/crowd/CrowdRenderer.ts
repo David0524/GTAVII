@@ -315,6 +315,8 @@ export class CrowdRenderer {
   }
   private readyWaiters: { level: 'street' | 'pool'; res: () => void }[] = [];
   private flushReady() { if (!this.readyWaiters.length) return; const r = this.readiness(); this.readyWaiters = this.readyWaiters.filter((w) => (r[w.level] ? (w.res(), false) : true)); }
+  /** has everyone who should be a full body right now got theirs? For pictures: hold the street still, then wait for ten frames of yes (tools/look/holdStill.ts) */
+  get nearDone(): boolean { for (const st of this.agents.values()) if (st.pending || st.upgrading || (st.slot && !st.near)) return false; return true; }
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
   /** the engine's FrameProfile.mark (x15 crowd probe): setAgents charges 'crowd:plan' (per-agent distances and rings),
    *  'crowd:agents' (near/mid/far per agent, near-ring Character updates included: their share is stats.nearMs) and
