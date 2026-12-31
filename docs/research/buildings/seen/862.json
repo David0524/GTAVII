@@ -482,10 +482,10 @@
   },
   "7501": {
    "address": "161 Madison Avenue",
-   "storeys": "12 (records)",
-   "use": "loft or offices",
-   "front": "Brown-red brick front with light stone trim, regular single windows and a fire escape; only its lower floors seen at the edge of the neighbor's photograph.",
-   "confidence": "C",
+   "storeys": "11 and a later top floor",
+   "use": "hotel in 1974 (made into offices from 1983), shops below",
+   "front": "Red brick hotel front, four windows wide, with thick white stone and terra cotta trim and toothed white stone strips up both edges. Street floor of pale stone: a door in the middle between two shops. Second floor pale stone with small brick panels; third floor of four dark metal bay windows between big stone brackets that carry a full-width balcony with a black iron rail at the fourth floor. Above it brick, white stones over every window, oval and long white panels between the windows; small curved iron balconies in the middle at the seventh floor and at all four windows higher up. Dark window frames.",
+   "confidence": "B",
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "extraPhotos": [
@@ -496,11 +496,23 @@
      "date": "c. 1982-1987",
      "shows": "right-hand neighbor of No. 165",
      "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2025/02/the-1902-warrington-hotel-161-madison.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "1941, about 2024",
+     "shows": "whole front in color; street floor of 1941",
+     "rights": "reference only"
     }
    ],
    "open": [
-    "No photograph of its own lot. Top and full width not seen."
-   ]
+    "The big cornice with end brackets was still there in 1941 and is gone today; when it went is not known.",
+    "The street floor of today was made after 1983. In 1941: a restaurant in the northern (left) shop, white globe lamps at the hotel door; a restaurant stayed there for decades.",
+    "Grade B: 1941 and today agree above the street floor."
+   ],
+   "name": "Hotel Warrington",
+   "built": "1901-1902",
+   "builtSource": "Daytonian in Manhattan (Israels & Harder)"
   },
   "59": {
    "address": "26 East 33rd Street",

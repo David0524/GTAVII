@@ -6,8 +6,16 @@
  },
  "15": {
   "window": "single",
-  "grade.window": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "grade.window": "B",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead",
+  "wall": "brick",
+  "color": "cream",
+  "shade": "light",
+  "ground": "shops",
+  "crown": "shaped parapet",
+  "grade.color": "C",
+  "grade.crown": "B",
+  "grade.ground": "B"
  },
  "16": {
   "window": "single",

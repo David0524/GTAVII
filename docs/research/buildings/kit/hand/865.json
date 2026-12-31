@@ -19,7 +19,20 @@
  "42": {
   "crown": "plain parapet",
   "grade.crown": "C",
-  "readFrom": "tax photograph, about 1982-87"
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead",
+  "window": "triple",
+  "windowSome": [
+   "bay window",
+   "wide"
+  ],
+  "wall": "brick",
+  "color": "red-brown",
+  "shade": "middle",
+  "ground": "lobby",
+  "grade.window": "C",
+  "grade.wall": "B",
+  "grade.color": "C",
+  "grade.ground": "C"
  },
  "67": {
   "window": "single",

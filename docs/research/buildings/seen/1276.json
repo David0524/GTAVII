@@ -198,12 +198,13 @@
    "address": "501 Fifth Avenue, SE corner of E 42nd St",
    "storeys": "21 (records); about 20 can be counted, upper floors blur",
    "use": "offices, bank-like base",
-   "front": "Slender white tower with punched windows, several grouped under small arches low on the shaft; tall base of white stone with high round-arched windows (4 visible on the left face, 3 on the right), small pedimented doors or windows at the corner, and a heavy cornice above.",
+   "front": "Slender corner tower, pale stone and pale tan brick. Base: a low street floor, over it giant round arches two floors high between Corinthian half-columns, three on Fifth Avenue and five on E 42nd, a small framed window at each corner; an entablature with a stone rail; a floor of three-part windows with small triangular gables; then about fourteen plain floors of single and paired windows; a top part of tall windows between piers under a deep cornice.",
    "confidence": "B",
    "verdict": "mass ok, front not compared",
    "open": [
     "The use of the arched base cannot be read from the photograph.",
-    "Grade B: same front in the picture (August, 1929) and in the 1980s photograph. No picture of 1974 itself."
+    "Grade B: same front in the picture (August, 1929) and in the 1980s photograph. No picture of 1974 itself.",
+    "The street floor of 1974 was faced with BLACK GRANITE panels, put on in the 1960s and since removed (words of the owner, in the blog): do not draw it in limestone."
    ],
    "extraPhotos": [
     {
@@ -212,8 +213,18 @@
      "date": "August, 1929",
      "shows": "front, seen with the 1980s photograph",
      "rights": "reference only"
+    },
+    {
+     "link": "https://daytoninmanhattan.blogspot.com/2023/12/the-1917-astor-trust-building-501-fifth.html",
+     "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+     "date": "1917, about 2023",
+     "shows": "whole tower, base close",
+     "rights": "reference only"
     }
-   ]
+   ],
+   "name": "Astor Trust Building",
+   "built": "1915-1917",
+   "builtSource": "Daytonian in Manhattan (Montague Flagg)"
   },
   "999": {
    "address": "Park Avenue Viaduct, Park Avenue from E 40th St over E 41st and E 42nd St to Grand Central",

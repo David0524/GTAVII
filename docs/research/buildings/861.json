@@ -1118,15 +1118,15 @@
    599
   ],
   "address": "148 Madison Avenue, SW corner of E 32nd St",
-  "name": null,
-  "built": 1917,
-  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "name": "Remsen Building",
+  "built": "1916",
+  "builtSource": "Daytonian in Manhattan",
   "demolished": null,
   "heightM": 64.8,
   "storeys": "about 16 (records 16)",
   "footprint": "as in the game",
   "use": "offices",
-  "front": "Tower with a light stone base of about five storeys, 3 bays with large windows, a gray-brown shaft of grouped windows, and a lighter ornamented top under a cornice. Top carries decorated bands and bracketed ledges across the centre bays.",
+  "front": "Corner tower, three bays on Madison Avenue and six on E 32nd St. Four-storey base of pale terra cotta tiles, many of them with leaf ornament; over each entrance a tall Gothic arch group with a pointed hood. Gray to sandy brick shaft of nine plain floors; at the thirteenth floor a terra cotta ledge and a hanging Gothic screen; ornamented top storeys with close window groups under a cornice.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -1144,6 +1144,13 @@
     "archive": "OldNYC, New York Public Library",
     "date": "1916",
     "shows": "front, seen with the 1980s photograph",
+    "rights": "reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2026/07/the-1916-remsen-building-148-madison.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "about 2025",
+    "shows": "both fronts in color, entrance and top close",
     "rights": "reference only"
    }
   ],

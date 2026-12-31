@@ -12,27 +12,37 @@
    102,
    103
   ],
-  "address": "101 Park Avenue, E 40th to E 41st St",
-  "name": null,
-  "built": null,
-  "builtSource": null,
+  "address": "101 Park Avenue, NE corner of E 40th St",
+  "name": "Architects' Building",
+  "built": "1912-1913",
+  "builtSource": "Daytonian in Manhattan (Ewing & Chappell, La Farge & Morris)",
   "demolished": null,
   "heightM": null,
-  "storeys": "not known",
+  "storeys": "17 (16 of 1913 and one more by 1929)",
   "footprint": "not known",
-  "use": null,
-  "front": null,
+  "use": "offices, two shops below",
+  "front": "Big plain corner office block of brick over limestone and granite. Two-storey base of square stone piers with tall show windows and panels between them; one floor with carved panels at the ends between two ledges; then about eleven even floors, flat brick without ornament, windows in close groups (Park Avenue: a pair, three groups of three, a pair; E 40th: about seven groups of three). An iron-railed balcony on brackets across the middle of the Park Avenue side below the top part; the top part in two tall floors between flat pilasters, a bracketed cornice, one more floor behind a solid parapet.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
-  "confidence": "E",
+  "photos": [
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2026/11/the-lost-architects-building-101-park.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "1913, 1929, about 1940",
+    "shows": "both street fronts from the SW, whole; history to 1979",
+    "rights": "reference only"
+   }
+  ],
+  "confidence": "B",
   "openQuestions": [
-   "Needs a photograph of the 1970s or the tax photographs of about 1940."
+   "Height not in any record: about 65 m by the count of floors is an ASSUMPTION.",
+   "Brick color not said (\"warm tones of granite, limestone and brick\", 1913); no color picture found.",
+   "North of it on Park Avenue, up to E 41st, the picture of the 1920s shows a second, narrower building of about ten storeys, pale, with ledges and a cornice. Whether it still stood in 1974 is not known; where the two met is not known in metres.",
+   "Grade B: pictures of 1913 to about 1940 and the date of demolition; no picture of 1974."
   ],
   "verdict": "wrong building",
-  "why": "What the game has here is invented. The building there today is of 1982; what stood here in 1974 is in none of the records.",
-  "noMass": "nothing is known of 1974"
+  "why": "The game has invented low buildings here. The Architects' Building, 17 storeys, stood on the NE corner of Park Avenue and E 40th St from 1913 until 1979."
  },
  {
   "lot": "1-01295-0017",

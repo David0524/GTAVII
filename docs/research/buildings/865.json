@@ -509,16 +509,16 @@
   "gameId": [
    3008
   ],
-  "address": "28 East 36th Street",
+  "address": "28-36 East 36th Street",
   "name": null,
-  "built": 1949,
-  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "built": "1949",
+  "builtSource": "Daytonian in Manhattan (H. I. Feldman)",
   "demolished": null,
   "heightM": 43.2,
-  "storeys": "12 (record; about 11 or 12 seen)",
+  "storeys": "12 and setbacks",
   "footprint": "as in the game",
   "use": "apartments",
-  "front": "Dark brick postwar apartment block with rows of windows, corner windows and setbacks at the top; a low light wall and planting at the sidewalk.",
+  "front": "Postwar apartment house of red-brown brick, wide and flat, with stacks of rounded corner bay windows from the fourth floor up, wide three-part metal windows between them. The three lowest floors are pale stone, and a smooth pale stone strip with small paired windows runs up five floors over the entrance in the middle; dark red canopy to the curb, low planting behind a black rail. Steps back near the top.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -530,10 +530,19 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://daytoninmanhattan.blogspot.com/2024/06/h-i-feldmans-1949-36-east-36th-street.html",
+    "archive": "Daytonian in Manhattan (blog, Tom Miller)",
+    "date": "1948 drawing, about 2023",
+    "shows": "whole front in color, entrance close",
+    "rights": "reference only"
    }
   ],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "Street trees and window frames of today are newer; air conditioners stood in the wall below the windows."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

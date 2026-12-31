@@ -34,5 +34,22 @@
   "grade.window": "D",
   "grade.crown": "C",
   "readFrom": "tax photograph, about 1982-87, enlarged, read by the research lead"
+ },
+ "7501": {
+  "bays": 4,
+  "window": "single",
+  "windowSome": [
+   "bay window"
+  ],
+  "wall": "brick",
+  "color": "red",
+  "shade": "middle",
+  "ground": "shops",
+  "grade.shape": "B",
+  "grade.window": "B",
+  "grade.wall": "B",
+  "grade.color": "C",
+  "grade.ground": "C",
+  "readFrom": "photographs in Daytonian in Manhattan, read by the research lead"
  }
 }
