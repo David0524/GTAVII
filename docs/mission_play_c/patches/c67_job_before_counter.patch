@@ -1,0 +1,34 @@
+commit 5ec9ace2a1105fca2f7977fec99a386f471c9312
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 31 09:07:55 2026 +0000
+
+    Who stands before somebody with a job talks to them, not to the counter (Night Owl Special)
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index a90e2ecc4..1ff3d77d4 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -1165,7 +1165,7 @@ export class MissionRuntime {
+     return !a.busy && !/^(combat|chase|race|follow|escort|evade|protect|herd|stealth|photo)$/.test(o.type) && !o.timeLimitSec && !o.softTimerSec;
+   }
+   /** ... and buy something: whoever walks along with him waits at the door (the whole first evening is a walk with Mayhew, and not a counter served him) */
+-  mayShop(): boolean { const a = this.active, o = a?.def.objectives[a.idx] as (Objective & { softTimerSec?: number }) | undefined; return this.maySpare() || (!!a && !a.busy && o?.type === 'escort' && !o.timeLimitSec && !o.softTimerSec); }
++  mayShop(): boolean { const a = this.active, o = a?.def.objectives[a.idx] as (Objective & { softTimerSec?: number }) | undefined; if (!a && this.giverNear(this.host.player(), 2.2)) return false; /* he stands before somebody who has a job for him: E is hers, a step aside it is the counter's (Takis at his own diner's door: the key brought the menu) */ return this.maySpare() || (!!a && !a.busy && o?.type === 'escort' && !o.timeLimitSec && !o.softTimerSec); }
+   /** who has the word, or had it last, in the scene that is on (the lead too) */
+   get speaker(): string | null { return this.active?.busy ? this.voice : null; }
+   /** whom it is said to, in narrative's words; null: not known */
+diff --git a/tests/missionGate.test.ts b/tests/missionGate.test.ts
+index 2754f073b..31d8d3043 100644
+--- a/tests/missionGate.test.ts
++++ b/tests/missionGate.test.ts
+@@ -170,6 +170,7 @@ test("somebody with a side job at the kitchen table: E is theirs, the chair does
+   const st = { act: 2, flags: {}, missions: {}, relationships: {} }, me = { x: 0, z: 0 }, d = { id: 'mission.side_x', kind: 'side', title: 'X', start: { type: 'talk', who: 'char.carmen_arce', at: 'here' }, checkpoints: [], objectives: [{ id: 'a', type: 'goto', to: 'here', text: 'x' }] };
+   const host = { player: () => ({ ...me, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 800, date: '1974-07-30' }), state: () => st, objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: () => new Promise(() => {}), placeGiver: () => () => {} };
+   const rt = new MissionRuntime(host as never, Object.assign(Object.create(new Places([] as never, new Map(), new Map())), { resolve: () => ({ id: 'here', name: 'here', x: 3, z: 0 }) }), new Map([[d.id, d]]) as never, [], new Map()); for (let i = 0; i < 4; i++) rt.update(0.6);
++  assert.equal(rt.mayShop(), true, 'three metres off: the counter'); me.x = 1.5; assert.equal(rt.mayShop(), false, 'before her: not the menu'); me.x = 0;
+   assert.equal(rt.waitsHere(), true); me.x = 40; assert.equal(rt.waitsHere(), false);
+ });
+ 

@@ -32,3 +32,25 @@ export function castVoice(speaker: string, info?: { age?: number; pron: 'he' | '
   if (info?.pron === 'she') return { variant: SHE[x % SHE.length], pitch: Math.round(66 - old * 14 + (r - 0.5) * 12), speed, gap };
   return { variant: ANY[x % ANY.length], pitch: Math.round(38 + r * 30), speed, gap };
 }
+
+/** Street vendors (content/vendors.json): their daily lines are said in the same voices as their calls. */
+const VENDOR_KINDS = new Set(['hot_dog', 'pretzel_knish', 'italian_ice', 'nut_roaster', 'coffee_cart', 'fruit_stand', 'flower_stand', 'newsstand', 'shoeshine', 'peddler', 'monte']);
+/** barks.shot_street: a man's or a woman's voice, as the crowd drew them; a call from a booth is one person's from start to end. */
+export const shotSpeaker = (context: string, woman: boolean): string => `npc.${context.startsWith('phone.') ? 'phone' : 'street'}_${woman ? 'woman' : 'man'}`;
+/** A pool that says which lead speaks (barks.lead_traffic: `lead`). */
+export const leadSpeaker = (lead?: string): string | undefined => (lead ? ({ teddy: 'char.teddy_arce', delphine: 'char.delphine_moore', nick: 'char.nick_varelas' } as Record<string, string>)[lead.toLowerCase()] : undefined);
+/** barks.door_calls: three doormen; the same one at the same door every night. */
+export const DOOR_MEN = ['npc.door_calls', 'npc.door_calls.b', 'npc.door_calls.c'] as const;
+export const doorSpeaker = (x: number, z: number): string => DOOR_MEN[Math.abs(Math.round(x / 6) * 7 + Math.round(z / 6) * 13) % 3];
+/** barks.indoor_fear: each kind of room has its own frightened owner and its own frightened guest. */
+export const fearSpeaker = (context: string, who?: string): string => `npc.indoors.${context.split('.')[0]}_${who === 'staff' ? 'staff' : 'guest'}`;
+/** Who says a line of barks.shops or barks.daily_change: the role its context starts with. Same answer at build time (tools/audio/voices.ts) and in play. */
+export const roleSpeaker = (context: string): string => { const role = context.split('.')[0]; return VENDOR_KINDS.has(role) ? 'npc.vendor_calls' : `npc.occupant.${role}`; };
+
+/**
+ * Under which names a line somebody in a room says may be recorded: the sim's `npc.occupant.staff_teller` is the script's `npc.occupant.teller`; what a role has
+ * no words of its own for comes from the general service pool, a customer's from the passers-by. (Until 31 December nobody indoors was heard: only the first was tried.)
+ */
+export function recordedAs(speaker: string): string[] {
+  const m = /^npc\.occupant\.(.+)$/.exec(speaker); if (!m) return [speaker]; return [speaker, `npc.occupant.${m[1].replace(/^(staff|public)_/, '')}`, 'npc.service', 'npc.passerby'];
+}

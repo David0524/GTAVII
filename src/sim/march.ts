@@ -84,11 +84,11 @@ export class March {
     // first the two cloths, each held open between its two, with nobody between it and the middle: a man stood before the bedsheet's HOME for the whole talk (M28)
     const open: { a: number; q: number; half: number }[] = [], placed = new Set<Marcher>(), free = (px: number, pz: number) => !inSolid(S, px, pz) && (roadway(S, px, pz) || kerbside(S, px, pz)), turn = (u: number) => Math.atan2(Math.sin(u), Math.cos(u));
     const pl = S.actors.find((q) => q.kind === 'player'), beyond = pl && hyp(x - pl.x, z - pl.z) > 0.5 ? Math.atan2(-(x - pl.x), -(z - pl.z)) : null; // the bedsheet behind her, as whoever comes up to her sees her
-    for (const [two, w, first, to] of [[this.list.filter((m) => m.row === 2 && (m.col === 2 || m.col === 4)), SHEET_W, -0.7, beyond], [this.list.filter((m) => m.row === 0), SIGNS.banner.sizeM[0], 0.7, null]] as [Marcher[], number, number, number | null][]) {
+    for (const [two, w, first, to] of [[this.list.filter((m) => m.row === 2 && (m.col === 2 || m.col === 4)), SHEET_W, -0.7, beyond], [this.list.filter((m) => m.row === 0), SIGNS.banner.sizeM[0], 0.7, beyond === null ? null : beyond + 1.05]] as [Marcher[], number, number, number | null][]) {
       if (two.length !== 2) continue; let done = false;
-      for (let q = to === null ? 4 : 3.4; q <= 6.5 && !done; q += 0.5) for (const off of [...(to === null ? [] : [to - yaw, to - yaw + 0.3, to - yaw - 0.3, to - yaw + 0.55, to - yaw - 0.55]), first, first * 1.4, first * 0.6, first * 1.9, -first, -first * 1.6, 0]) {
+      for (let q = to === null ? 4 : 3.4; q <= 6.5 && !done; q += 0.5) for (const off of [...(to === null ? [] : [to - yaw, to - yaw + 0.3, to - yaw - 0.3, to - yaw + 0.55, to - yaw - 0.55, ...(two[0].row === 0 ? [to - yaw - 2.1, to - yaw - 2.4, to - yaw - 1.8] : [])]), first, first * 1.4, first * 0.6, first * 1.9, -first, -first * 1.6, 0]) {
         const a = yaw + off, half = Math.atan((w / 2 + 0.45) / q), dx = -Math.sin(a), dz = -Math.cos(a), at2 = [-1, 1].map((e) => [x + dx * q + dz * e * w / 2, z + dz * q - dx * e * w / 2]);
-        if (open.some((o) => Math.abs(turn(o.a - a)) < o.half + half) || !free(x + dx * q, z + dz * q) || at2.some(([px, pz]) => !free(px, pz))) continue;
+        if (beyond !== null && Math.abs(turn(a - beyond)) > 1.75 /* not on the player's side of her: the banner hung before Nick for all his lines */ || open.some((o) => Math.abs(turn(o.a - a)) < o.half + half) || !free(x + dx * q, z + dz * q) || at2.some(([px, pz]) => !free(px, pz))) continue;
         if (hyp(two[0].p.x - at2[0][0], two[0].p.z - at2[0][1]) + hyp(two[1].p.x - at2[1][0], two[1].p.z - at2[1][1]) > hyp(two[0].p.x - at2[1][0], two[0].p.z - at2[1][1]) + hyp(two[1].p.x - at2[0][0], two[1].p.z - at2[0][1])) at2.reverse();
         two.forEach((m, i) => { m.tx = at2[i][0]; m.tz = at2[i][1]; m.go = S.t; m.there = false; m.cloth = true; m.bow = undefined; placed.add(m); }); open.push({ a, q, half }); done = true; break;
       }
@@ -96,7 +96,7 @@ export class March {
     const spots: [number, number, number][] = []; let k = 0;
     for (let ring = 0; spots.length < this.list.length && ring < 24; ring++) {
       const q = near + ring * 1.0; if (q > far && spots.length >= this.list.length * 0.6 && q > far + 6) break; const span = Math.min(2.6, 1.75 + ring * 0.06), m = Math.floor((2 * span * q) / 1.0);
-      for (let i = 0; i <= m; i++, k++) { const a = yaw - span + (2 * span * i) / Math.max(1, m) + (h01(k, 7) - 0.5) * (0.4 / q), d = q + (h01(k, 9) - 0.5) * 0.5, sx = x - Math.sin(a) * d, sz = z - Math.cos(a) * d; if (inSolid(S, sx, sz) || !(roadway(S, sx, sz) || kerbside(S, sx, sz)) || open.some((o) => d < o.q + 0.8 && Math.abs(turn(a - o.a)) < o.half)) continue; spots.push([sx, sz, ring]); }
+      for (let i = 0; i <= m; i++, k++) { const a = yaw - span + (2 * span * i) / Math.max(1, m) + (h01(k, 7) - 0.5) * (0.4 / q), d = q + (h01(k, 9) - 0.5) * 0.5, sx = x - Math.sin(a) * d, sz = z - Math.cos(a) * d; if (inSolid(S, sx, sz) || !(roadway(S, sx, sz) || kerbside(S, sx, sz)) || (beyond !== null && d < 6 && Math.abs(turn(a - beyond)) > Math.PI - 0.55) /* the way between him and her stays free */ || open.some((o) => d < o.q + 0.8 && Math.abs(turn(a - o.a)) < o.half)) continue; spots.push([sx, sz, ring]); }
     }
     const left = this.list.filter((m) => !placed.has(m)), t = S.t; for (const m of left) m.cloth = false;
     for (const [sx, sz, ring] of spots) { if (!left.length) break; let b = 0, bd = Infinity; for (let i = 0; i < left.length; i++) { const d = hyp(left[i].p.x - sx, left[i].p.z - sz); if (d < bd) { bd = d; b = i; } } const m = left[b]; left[b] = left[left.length - 1]; left.pop(); m.tx = sx; m.tz = sz; m.go = t + ring * 0.25 + m.jit * 1.5; m.there = false; }

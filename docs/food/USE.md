@@ -34,6 +34,18 @@ Free table tops in a room: `npx tsx tools/food/tops.ts interior.royal_cafeteria`
 
 Pictures for the shop screen: `public/food/items/<name>.webp`, 384 px, one camera and light for all, made from these models by `tools/food/items.py`. Load them when the screen opens.
 
+## The story's moments
+
+`src/food/scenes.ts` holds them ready: `serve(roomFood, FOOD_SCENES.m12.half)` is one change, `clear(roomFood, FOOD_SCENES.m12.half)` ends it. To look at one: the room page with `&scene=m12.half;m12.delphine`.
+
+| moment | on the table | in the hand (`roomFood.hold`) |
+|---|---|---|
+| M12, Mercy's, Teddy at z 8.25, Calloway 8.85, Delphine 4.05 | `m12.served`, `m12.half`, `m12.done`; hers: `m12.delphine`, `m12.delphineHalf` | `fork_held` + `pie_bite` (same frame), `cup_held`, `cup_held_half` |
+| M7, Ma's | `m7.dinner`, `m7.eaten`, `m7.wrapped` (his plate under foil at his place); on the sergeant's desk `m7.desk` | `plate_foil` in both hands: origin under the plate's middle, +y up, the rim 0.133 out and 0.02 up |
+| M5, the pretzel cart; M10, the coffee cart | what lies on the cart (CartFood) | `pretzel_held`, `coffee_paper_held`; `roll_held`, `roll_held_half` (the buttered roll half in its wax paper, bitten at +z, frame as the pretzel's) |
+
+`interior.herald_lunch_counter#end` is the far end of Mercy's counter, a group of its own that M12 takes over. A room in `ROOM_BUDGET` shares one budget among all its groups, a scene's too: the nearest is served first.
+
 ## Pieces for a hand
 
 `roomFood.hold('fork_held')` gives a piece that moves: `ready` (a promise), `at(matrix)` every frame with its place in the world (null = out of sight), `dispose()`. Game axes, metres:
@@ -68,15 +80,21 @@ Outdoors a piece from `hold` takes the sky's light, given `sky` and `shut` when 
 
 Steam rises by itself over `coffee`, `cup_held`, `coffee_paper`, `beef_soup`, `steam_meats` and `well_franks` (the table HOT in FoodSet.ts), one draw a set; half-drunk cups have gone cold.
 
-`found_shaker`, `found_pot`, `found_pan`: NVIDIA's models on the `found` sheet, a trial (board 39), not placed anywhere yet.
+`found_pan`, `found_pot`, `found_shaker`, `found_colander`: NVIDIA's models on the `found` sheet; they stand in Ma's kitchen (`interior.carmen_apartment#kitchen`).
 
 ## Dinner at Ma's (M7)
 
-`pernil` (the burnt shoulder on its platter, 0.40 x 0.27 m, carved at one end), `pernil_plate` (served: pork, crackling, rice with pigeon peas, three tostones), `pernil_plate_end` (eaten), `tostones` (a dish of ten, 0.20 m). All on the `sunday` sheet: one call. The table in `interior.carmen_apartment`: top y 11.586, x -1.02 to -0.02, z 6.05 to 6.80.
+`pernil` (the burnt shoulder on its platter, 0.40 x 0.27 m, carved at one end), `pernil_plate` (served: pork, crackling, rice with pigeon peas, three tostones), `pernil_plate_end` (eaten), `tostones` (a dish of ten, 0.20 m). All on the `sunday` sheet: one call. `ma_plate` is her clean plate; three lie on the table when no scene is on. Place the dinner under the name `'#table'` and it takes their place; cleared with null, they come back. The table in `interior.carmen_apartment`: top y 11.586, x -1.02 to -0.02, z 6.05 to 6.80.
 
-## Bakery (sheet `bakery`)
+The whole dinner at her table (one call under the name `#table`, which takes her clean plates away; y 11.586): `pernil` at -0.27, 6.43, yaw 1.75; `ma_sides` (one piece: the bowl of rice in the middle, red beans, a bottle of hot sauce) at -0.55, 6.43, yaw 0; `pernil_plate` at (-0.88, 6.43, yaw -PI/2), (-0.60, 6.68, yaw 0), (-0.60, 6.18, yaw PI), each going to `pernil_plate_end` when eaten.
 
-`doughnut`, `bagel`, `cake_slice` on a small plate (with item pictures), `cake_stand` (six slices of eight under glass, 0.30 across, 0.24 high), and Zelnick's `deli_bagels`, `deli_rolls`, `deli_loaves`, `deli_sausages`. NVIDIA's models, CC-BY 4.0. They stand in their own groups: `interior.herald_lunch_counter#cake`, `interior.zelnicks#bread`. `doughnut` moved here from `more`: it no longer shares a call with that sheet.
+Light: a room's light points are too far apart to hold the cone of a lamp pulled down over a table. When a room is built, `tops.ts` notes the baked light on its table tops (`shown(id, frame, cells)` and the option `look`, both in the one line of main.ts), and a dish gets at least what the top under it shows. The same gap leaves hands and faces over such a table too dark; the cure for them is in the room's points (every point, not every fourth, near a lamp with a cone).
+
+## Bakery and cake
+
+Sheet `bakery` (NVIDIA's models, CC-BY 4.0): `doughnut`, `bagel` on a small plate, with item pictures, and Zelnick's `deli_bagels`, `deli_rolls`, `deli_loaves`, `deli_sausages`, in the group `interior.zelnicks#bread`.
+Sheet `counter` (our own): `cake_slice` on a small plate, `cake_stand` (three quarters of the cake under glass, 0.30 across, 0.24 high), at Mercy's in the counter's own draw.
+`FOOD_BUDGET` in places.ts: how many triangles a group may draw at once, where it is not the usual 24,000.
 
 ## The pretzel torn in three (M32)
 
@@ -88,3 +106,8 @@ For a cut without a jump, put the pieces in the whole one's frame (move, then tu
 | a | 0.0693 | 0.0279 | -1.4477 |
 | b | -0.0680 | 0.0318 | 1.5105 |
 | c | -0.0185 | 0.0389 | 2.3641 |
+
+## Market goods (sheet `market`)
+
+For the food shops of Ninth Avenue, on Exteriors 5's stands: `market_fish` (four striped bass on ice), `market_fish_b` (trout and sardines), each filling a crate 0.48 x 0.40 m; `market_cuts`, `market_cuts_b` (white trays of steaks, chops and a coil of sausage, 0.48 x 0.40); `market_links` (a rail 1.0 m long at height 0, sausages hanging up to 0.55 m below it); `market_loaves` (a board 1.0 x 0.30). They throw no shade of their own: crate, tray or awning does.
+`src/food/StreetFood.ts` loads, lights and draws them; exteriors' `longRowFood()` says where they lie (541 to 547 Ninth). `docs/food/market.patch` joins the two: it goes on after claude/exteriors-garment-74 (d6d1fd866 or later) and this branch are together.

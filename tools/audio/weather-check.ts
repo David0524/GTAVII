@@ -10,6 +10,10 @@
  *  G. Open hydrant: present on a summer afternoon, absent in winter and at night; level falls with distance.
  *  H. Dawn chorus in the park peaking 5-7 a.m.; trains and sirens carry at night (in their own bands); a whole day in 96 s:
  *     no bed switches (<= 1 dB per game minute).
+ *  J. Steam vents (heard to about 8 m), wet footsteps, the hush of heavy rain, the drain's gurgle afterwards, umbrellas.
+ *  I. The game's one weather state: street rain and car roof follow `rain`, tyres and drips follow `wet`, awning cover.
+ *  K. The storm and the wind one sees: each drawn strike heard distance / 343 s later, from its side; a cloud flash
+ *     without the crack; one crack per stroke; nothing made up besides; the wind bed moves with the gusts.
  *   npx tsx tools/audio/weather-check.ts            (PART=AB for some)
  * Writes shots/audio/weather.ogg to listen to.
  */
@@ -73,8 +77,8 @@ function distinct(rows: { name: string; lvl: number; p: number[] }[], label: str
 }
 
 async function main() {
-  const server = await createServer({ server: { port: 5209, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();
-  const b = await chromium.launch(); page = await b.newPage(); await page.goto('http://127.0.0.1:5209/?audio=offline');
+  const server = await createServer({ server: { port: +(process.env.PORT ?? 5209), host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();
+  const b = await chromium.launch(); page = await b.newPage(); await page.goto(`http://127.0.0.1:${process.env.PORT ?? 5209}/?audio=offline`);
   await page.waitForFunction(() => (window as any).__T74AUDIO?.ready);
   if (want('A')) {
     console.log('A. rain by surface, each alone at intensity 0.7');
@@ -159,6 +163,83 @@ async function main() {
     const summer = await n('side_2pm'), night = await n('side_3am'), winter = await n('side_2pm', undefined, '1974-12-10'), rain = (await render({ scene: 'side_2pm', rain: [[0, 0.5]] }, 0.6, '^$')).res.hydrantsOpen;
     console.log(`  hydrants the summer schedule opens across the map: a June afternoon ${summer}, 3 a.m. ${night}, a December afternoon ${winter}, a rainy June afternoon ${rain}`);
     if (!(summer > 0 && night === 0 && winter === 0 && rain === 0)) fail('hydrant schedule');
+  }
+  if (want('I')) {
+    console.log("I. the game's one weather state (followWeather), home theatre profile, each sound alone");
+    const HT = { profile: 'homeTheatre' }, RAINS = '^(bed\\.(rain|rrain\\.|cloth))', S = (r: { M: Float32Array; sr: number }, a: number, b: number) => rms(seg(r.M, r.sr, a, b));
+    // I1 rain on the street against `rain` at a fixed wet: louder with it, silent at 0 on a drying street (wet below the drips), nothing left after it stops.
+    const lv: number[] = []; for (const q of [0, 0.2, 0.7, 1]) lv.push(S(await render({ ...HT, shared: [[0, q, 0.5]] }, 8, RAINS), 3, 7.8));
+    console.log(`  street rain: 0 ${lv[0].toFixed(1)}, 0.2 ${lv[1].toFixed(1)}, 0.7 ${lv[2].toFixed(1)}, 1 ${lv[3].toFixed(1)} dB`);
+    if (lv[0] > -90) fail('rain heard at rain 0'); if (!(lv[2] > lv[1] + 3 && lv[3] > lv[2] + 1)) fail('street rain does not grow with rain');
+    const st = await render({ ...HT, shared: [[0, 0.7, 0.5], [6, 0.7, 0.5], [6.5, 0, 0.5], [99, 0, 0.5]] }, 40, RAINS); const after = [8, 10, 15, 30, 38].map((t) => S(st, t, t + 1.5));
+    console.log(`  rain stops at 6.5 s: before ${S(st, 3, 6).toFixed(1)}; then at 8, 10, 15, 30, 38 s ${after.map((v) => v.toFixed(1)).join(', ')} dB`);
+    if (after[4] > -90) fail('rain still sounding 30 s after it stopped on a street too dry to drip');
+    // I2 under an awning: the canvas over the head, the open street a little lower; solid cover only lower.
+    const c = await render({ ...HT, shared: [[0, 0.7, 1]], cover: [[0, 0], [6, 1], [13, 0]] }, 20, '^bed\\.awning$'), o = await render({ ...HT, shared: [[0, 0.7, 1]], cover: [[0, 0], [6, 1], [13, 0]] }, 20, RAINS), all = await render({ ...HT, shared: [[0, 0.7, 1]], cover: [[0, 0], [6, 1], [13, 0]] }, 20, '^bed\\.(rain|rrain\\.|cloth|awning)', [], true);
+    const A = [S(c, 3, 5.8), S(c, 8, 12.8), S(c, 16, 19.8)], O = [S(o, 3, 5.8), S(o, 8, 12.8), S(o, 16, 19.8)], T = [S(all, 3, 5.8), S(all, 8, 12.8)];
+    console.log(`  awning overhead: out ${A[0].toFixed(1)}, under ${A[1].toFixed(1)}, out again ${A[2].toFixed(1)} dB; open-street rain ${O.map((v) => v.toFixed(1)).join(', ')} dB; both together ${T.map((v) => v.toFixed(1)).join(' -> ')} dB`);
+    if (A[0] > -90 || A[2] > -90) fail('awning heard from the open'); if (!(A[1] - O[1] >= -8 && A[1] - O[1] <= 2)) fail(`awning ${(A[1] - O[1]).toFixed(1)} dB re the street rain (want -8..+2)`);
+    if (!(O[0] - O[1] >= 1.5 && O[0] - O[1] <= 6)) fail('open-street rain should drop a little (1.5-6 dB) under cover');
+    const sy = await render({ ...HT, recordings: false, shared: [[0, 0.7, 1]], cover: [[0, 0], [8, 1]] }, 16, '^bed\\.rain$'); const pa = prof(seg(sy.M, sy.sr, 4, 7.8), sy.sr), pb = prof(seg(sy.M, sy.sr, 10, 15.8), sy.sr);
+    console.log(`  synthesis only: centroid ${pa.c.toFixed(0)} -> ${pb.c.toFixed(0)} Hz under the canvas`); if (pb.c > pa.c * 0.9) fail('without recordings the awning is not heard');
+    const dry = await render({ ...HT, shared: [[0, 0, 1]], cover: [[0, 1]] }, 6, '^bed\\.awning$'); if (S(dry, 2, 5.8) > -90) fail('awning drums with no rain');
+    // I3 car roof, from the driver's seat.
+    const drive = (sp: number) => ({ profile: 'v8_small', cabin: true, keys: [[0, 700, 0.15, sp], [60, 700, 0.15, sp]] }), roof: number[] = [];
+    for (const q of [0, 0.2, 0.7]) roof.push(S(await render({ ...HT, shared: [[0, q, 1]], drive: drive(0) }, 8, '^cabin\\.r*rain$'), 3, 7.8));
+    console.log(`  car roof: 0 ${roof[0].toFixed(1)}, 0.2 ${roof[1].toFixed(1)}, 0.7 ${roof[2].toFixed(1)} dB`); if (roof[0] > -90 || !(roof[2] > roof[1] + 3)) fail('car roof does not follow rain');
+    // I4 tyres follow wet, not rain: the player's car at 12 m/s, energy at 3-6 kHz.
+    const tyre: Record<string, number> = {}; for (const [n, q, w] of [['dry', 0, 0], ['rain over, wet 0.9', 0, 0.9], ['raining, wet 0.9', 0.7, 0.9], ['drying, wet 0.4', 0, 0.4]] as const) { const r = await render({ ...HT, shared: [[0, q, w]], drive: { ...drive(12), cabin: false, keys: [[0, 1800, 0.3, 12], [60, 1800, 0.3, 12]] } }, 7, '^(veh\\.|vehicle|engine|attached|test\\.car)'); tyre[n] = welch(seg(r.M, r.sr, 3, 6.8), r.sr, 3000, 6000); }
+    console.log(`  tyres, 3-6 kHz: ${Object.entries(tyre).map(([n, v]) => `${n} ${v.toFixed(1)}`).join('; ')} dB`);
+    const [d0, w9, r9, w4] = Object.values(tyre); if (!(w9 > d0 + 3)) fail('no wet hiss after the rain'); if (Math.abs(w9 - r9) > 1) fail('tyre hiss changes with rain at the same wet'); if (!(w4 < w9 - 1 && w4 > d0)) fail('hiss does not fade as the street dries');
+    // I5 drips with wet after the rain.
+    const dr: number[] = []; for (const w of [1, 0.85, 0.7]) dr.push(S(await render({ ...HT, shared: [[0, 0, w]] }, 14, '^bed\\.rain$'), 7, 13.8)); console.log(`  drips after the rain: wet 1 ${dr[0].toFixed(1)}, 0.85 ${dr[1].toFixed(1)}, 0.7 ${dr[2].toFixed(1)} dB`);
+    if (!(dr[0] > dr[1] && dr[1] > -90 && dr[2] < -90)) fail('drips do not follow wet');
+  }
+  if (want('J')) {
+    console.log('J. steam vents; people and streets in the wet (home theatre profile)');
+    const HT = { profile: 'homeTheatre' }, L = (r: { M: Float32Array; sr: number }, a: number, b: number) => rms(seg(r.M, r.sr, a, b)), W = (w: number, q = 0) => ({ shared: [[0, q, w]] });
+    // J1 a vent at 2..18 m against the whole street without it, in the hiss's own band (2-5 kHz) and the rumble's (60-200 Hz).
+    const at = async (o: Record<string, unknown>, only: string) => { const r = await render({ ...HT, ...o }, 9, only); const x = seg(r.M, r.sr, 3, 8.8); return [rms(x), welch(x, r.sr, 2000, 5000), welch(x, r.sr, 60, 200)]; };
+    const street = await at({ ...W(0.2), steam: [] }, '.*'), ST = '^em\\.steam$';
+    const lev: Record<string, number[][]> = {}; for (const kind of ['manhole', 'stack']) { lev[kind] = []; for (const d of [2, 4, 8, 12, 18]) lev[kind].push(await at({ ...W(0.2), steam: [{ kind, along: d, strength: kind === 'stack' ? 1 : 0.75 }] }, ST)); 
+      console.log(`  ${kind.padEnd(7)} at 2, 4, 8, 12, 18 m: ${lev[kind].map((v) => v[0].toFixed(1)).join(', ')} dB; over the 3 a.m. street in the hiss band ${lev[kind].map((v) => (v[1] - street[1]).toFixed(1)).join(', ')}, in the rumble band ${lev[kind].map((v) => (v[2] - street[2]).toFixed(1)).join(', ')} dB`); }
+    for (const kind of ['manhole', 'stack']) { const s0 = lev[kind].map((v) => Math.max(v[1] - street[1], v[2] - street[2])); if (!(s0[0] > 3)) fail(`${kind} not heard at 2 m`); if (!(s0[2] > -6)) fail(`${kind} lost before 8 m`); if (lev[kind][4][0] > -90) fail(`${kind} still playing at 18 m`); if (!(s0[3] < s0[1] - 6)) fail(`${kind} does not fall away past 8 m`); }
+    if (!(lev.stack[1][0] > lev.manhole[1][0] + 3)) fail('a stack should be louder than a manhole');
+    const wet = await at({ ...W(1, 0.7), steam: [{ kind: 'manhole', along: 4, strength: 0.75 }] }, ST); console.log(`  manhole at 4 m in the rain: ${(wet[0] - lev.manhole[1][0]).toFixed(1)} dB stronger`); if (!(wet[0] > lev.manhole[1][0] + 1.5)) fail('steam not stronger in the wet');
+    // J2 steps: dry, wet; same steps.
+    const steps = Array.from({ length: 12 }, (_, i) => ({ t: 1 + i * 0.5, play: 'step:concrete', offset: [1, 0], params: { intensity: 0.8 } })), st2: number[] = [], hi: number[] = [];
+    for (const w of [0, 0.5, 1]) { const r = await render({ ...HT, ...W(w) }, 8, '^step\\.', steps, w === 1); const x = seg(r.M, r.sr, 0.9, 7); st2.push(rms(x)); hi.push(welch(x, r.sr, 2000, 6000)); }
+    console.log(`  footsteps dry, wet 0.5, wet 1: ${st2.map((v) => v.toFixed(1)).join(', ')} dB; 2-6 kHz ${hi.map((v) => (v - hi[0]).toFixed(1)).join(', ')} dB re dry`); if (!(hi[1] > hi[0] + 1.5 && hi[2] > hi[1] + 1 && st2[2] < st2[0] + 4)) fail('wet footsteps');
+    // J3 the hush: traffic beds, dry against a downpour.
+    const tr: number[] = []; for (const q of [0, 0.4, 1]) tr.push((await at({ scene: 'herald_rush', ...W(1, q) }, '^(bed\\.(roar|wash)|traffic\\.sector)'))[0]); console.log(`  traffic beds, rain 0, 0.4, 1 (street equally wet): ${tr.map((v) => v.toFixed(1)).join(', ')} dB`); if (!(tr[0] - tr[2] > 2 && tr[0] - tr[2] < 5 && Math.abs(tr[0] - tr[1]) < 0.7)) fail('heavy-rain hush');
+    // J4 the drain gurgles after the rain, not in it.
+    const gu = await render({ scene: 'eighth_rain', ...HT, shared: [[0, 0.8, 1], [20, 0.8, 1], [20.5, 0, 1], [999, 0, 1]] }, 70, '^drain\\.gurgle$', [], true); const g0 = L(gu, 5, 20), g1 = L(gu, 25, 68); console.log(`  drain gurgle: in the rain ${g0.toFixed(1)}, after it ${g1.toFixed(1)} dB; ${gu.res.stats.ambience.events?.gurgle ?? 0} in 50 s`); if (g0 > -90 || g1 < -75) fail('drain gurgle');
+    // J5 umbrellas.
+    const um = await render({ ...HT, ...W(1, 0.7) }, 5, '^foley\\.umbrella', [{ t: 0.5, play: 'umbrella:open', offset: [2, 0] } /* loads it: offline time outruns the load */, { t: 2, play: 'umbrella:open', offset: [2, 0] }, { t: 3, play: 'umbrella:close', offset: [2, 0] }], true); console.log(`  umbrella 2 m off: open ${L(um, 2, 2.5).toFixed(1)}, shut ${L(um, 3, 3.6).toFixed(1)} dB`); if (L(um, 2, 2.5) < -60 || L(um, 3, 3.6) < -65) fail('umbrella not heard');
+  }
+  if (want('K')) {
+    console.log('K. the strikes and gusts the game draws (followStorm, followWind)');
+    const hit = (distance: number, bearing: number, ground = true, strokes: [number, number][] = [[0, 1]]) => ({ t: 1, play: `strike:${JSON.stringify({ distance, bearing, ground, strokes: strokes.map(([t, k]) => ({ t, k })) })}` });
+    const sky = (ev: unknown[], sec = 9, listen = false) => render({ scene: 'bryant_noon', shared: [[0, 0.6, 0.6]], profile: 'homeTheatre' }, sec, '^thunder\\.', ev, listen);
+    const lr = (r: { res: any; sr: number }, a: number, b: number) => { const buf = Buffer.from(r.res.pcm, 'base64'), f = new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4), i0 = Math.floor(a * r.sr), i1 = Math.floor(b * r.sr); let l = 0, q = 0; for (let i = i0; i < i1; i++) { l += f[2 * i] ** 2; q += f[2 * i + 1] ** 2; } return 10 * Math.log10((l + 1e-14) / (q + 1e-14)); };
+    // K1 side: four bearings a quarter turn apart; opposite ones must land on opposite sides.
+    const side: number[] = []; let first = -1; for (let i = 0; i < 4; i++) { const r = await sky([hit(800, i * Math.PI / 2)]); const d = r.res.thunder.at + 800 / 343; if (i === 0) { const w = Math.round(r.sr * 0.005); let k = 0; while (k < r.M.length / w - 1 && rms(r.M.subarray(k * w, k * w + w)) < -90) k++; first = k * 0.005 - r.res.thunder.at; } side.push(lr(r, d, d + 3)); }
+    const axis = Math.abs(side[0]) > Math.abs(side[1]) ? 0 : 1;
+    console.log(`  a strike 800 m off: heard ${first.toFixed(3)} s after the flash (${(800 / 343).toFixed(3)}); left minus right at four bearings ${side.map((v) => v.toFixed(1)).join(', ')} dB`);
+    if (Math.abs(first - 800 / 343) > 0.03) fail('thunder not on time'); if (!(side[axis] * side[axis + 2] < 0 && Math.abs(side[axis] - side[axis + 2]) > 3)) fail('thunder has no direction'); if (Math.max(...side.map(Math.abs)) > 12) fail('thunder in one ear only');
+    // K2 a bolt cracks, a flash in the cloud rolls; three strokes crack three times.
+    const D = 1 + 800 / 343, bolt = await sky([hit(800, 0)]), cloud = await sky([hit(800, 0, false)]), three = await sky([hit(800, 0, true, [[0, 1], [0.42, 0.9], [0.85, 0.8]])], 9, true);
+    const hi = (r: { M: Float32Array; sr: number }, a: number, b: number) => welch(seg(r.M, r.sr, a, b), r.sr, 1500, 8000);
+    const crack = hi(bolt, D, D + 2) - hi(cloud, D, D + 2), again = [0.42, 0.85].map((t) => hi(three, D + t, D + t + 0.3) - hi(bolt, D + t, D + t + 0.3));
+    console.log(`  above 1.5 kHz: a bolt ${crack.toFixed(1)} dB over a flash in the cloud; later strokes add ${again.map((v) => v.toFixed(1)).join(' and ')} dB as they land`);
+    if (crack < 6) fail('a cloud flash should roll without the crack'); if (Math.min(...again) < 1.5) fail('later strokes not heard');
+    // K3 two drawn strikes in 90 s of rain: exactly two thunders.
+    const two = await sky([hit(2500, 1), { ...hit(6000, 4), t: 30 }], 90, true); console.log(`  90 s of rain with two strikes drawn: ${two.res.stats.ambience.events.thunder} heard`); if (two.res.stats.ambience.events.thunder !== 2) fail('audio still makes up its own thunder');
+    // K4 the wind bed follows the gust one sees.
+    const keys: [number, number][] = [[0, 0.2], [6, 0.2], [8, 1.3], [12, 1.3], [15, 0.2], [22, 0.2], [24, 0.9], [28, 0.9], [31, 0.1], [40, 0.1]], g = (t: number) => { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const [a, b] = [keys[i], keys[i + 1]]; return a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))); };
+    const corr = async (scene: string) => { const r = await render({ scene, wind: keys }, 40, '^bed\\.wind$', [], scene === 'garment_10am'), x: number[] = [], y: number[] = []; for (let t = 3; t < 39; t += 0.5) { x.push(g(t - 0.4)); y.push(rms(seg(r.M, r.sr, t, t + 0.5))); } const m = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length, mx = m(x), my = m(y); let xy = 0, xx = 0, yy = 0; x.forEach((v, i) => { xy += (v - mx) * (y[i] - my); xx += (v - mx) ** 2; yy += (y[i] - my) ** 2; }); return [xy / Math.sqrt(xx * yy), rms(seg(r.M, r.sr, 9, 12)) - rms(seg(r.M, r.sr, 3, 6))]; };
+    const cg = await corr('garment_10am'), cb = await corr('bryant_noon'); console.log(`  wind against the gust seen: correlation ${cg[0].toFixed(2)} between towers, ${cb[0].toFixed(2)} in the park; a strong gust is ${cg[1].toFixed(1)} / ${cb[1].toFixed(1)} dB over the lull`);
+    if (Math.min(cg[0], cb[0]) < 0.8 || Math.min(cg[1], cb[1]) < 5) fail('the wind does not follow the gusts one sees');
   }
   if (want('H')) {
     console.log('H. time of day');

@@ -11,11 +11,17 @@ import { Rng } from '../worklets/dsp';
 
 export const GROUPS: Record<string, string[]> = {
   boot: ['ui.move', 'ui.select', 'ui.back', 'ui.map', 'ui.switch', 'ui.pickup', 'ui.coins', 'step.concrete', 'step.asphalt', 'step.grating', 'step.park', 'door.slam', 'impact.light', 'signal.click', 'whistle.hail', 'brake.squeal', 'manhole.clank', 'drip'],
-  traffic: ['impact.heavy', 'glass', 'bus.door', 'impact.fender', 'exhaust.pop', 'gear.clunk', 'air.hiss', 'flasher.on', 'flasher.off', 'dash.tick', 'cabin.rattle', 'splash.foot', 'splash.tyre', 'tin.bird'],
+  traffic: ['crash.thud', 'crash.crumple', 'crash.debris', 'crash.scrape', 'crash.lamp', 'crash.crack', 'tyre.burst', 'tyre.flap', 'engine.crank', 'engine.stall', 'impact.heavy', 'glass', 'bus.door', 'impact.fender', 'exhaust.pop', 'gear.clunk', 'air.hiss', 'flasher.on', 'flasher.off', 'dash.tick', 'cabin.rattle', 'splash.foot', 'step.wet', 'splash.tyre', 'tin.bird'],
   vendors: ['vendor.steam', 'vendor.sizzle', 'vendor.roaster', 'vendor.bell', 'vendor.chime', 'vendor.change', 'vendor.spill', 'vendor.rag', 'cart.rattle'],
-  combat: ['gun.snub', 'gun.pistol', 'gun.sawnoff', 'gun.rifle', 'gun.smg', 'gun.far.handgun', 'gun.far.shotgun', 'gun.far.rifle', 'gun.tail', 'bullet.crack', 'impact.flesh', 'impact.water', 'shell.brass', 'shell.hull', 'gun.cheap', 'gun.service', 'gun.magnum', 'gun.shotgun', 'gun.pump', 'gun.dry', 'gun.reload', 'bullet.whiz', 'bullet.ricochet', 'impact.brick', 'impact.metal', 'impact.wood', 'impact.dirt', 'glass', 'test.click'],
-  movement: ['step.granite', 'step.subwaytile', 'step.stoop', 'step.iron', 'step.rung', 'step.gravel', 'fence.rattle', 'foley.cloth', 'foley.vault', 'foley.climb', 'foley.land', 'foley.roll', 'foley.ragdoll', 'paper.crumple'],
-  interior: ['monitor.beep', 'radiator.knock', 'flap.clack', 'pa.chime', 'billiard.click', 'register.ring', 'teleprinter', 'air.ratchet', 'clipper.buzz', 'keycut', 'step.wood', 'step.tile', 'phone.ring', 'elevator.call', 'elevator.doors', 'elevator.gate', 'elevator.ding', 'elevator.ride'],
+  combat: ['voice.scream.woman', 'voice.scream.man', 'voice.gasp.woman', 'voice.gasp.man', 'gun.snub', 'gun.pistol', 'gun.sawnoff', 'gun.rifle', 'gun.smg', 'gun.far.handgun', 'gun.far.shotgun', 'gun.far.rifle', 'gun.tail', 'bullet.crack', 'impact.flesh', 'impact.water', 'shell.brass', 'shell.hull', 'gun.cheap', 'gun.service', 'gun.magnum', 'gun.shotgun', 'gun.pump', 'gun.dry', 'gun.reload', 'bullet.whiz', 'bullet.ricochet', 'impact.brick', 'impact.metal', 'impact.wood', 'impact.dirt', 'glass', 'test.click'],
+  movement: ['door.latch', 'door.creak', 'door.shut', 'door.glass', 'door.metal', 'door.locked', 'fight.body', 'fight.head', 'fight.block', 'fight.swing', 'fight.grab', 'step.granite', 'step.subwaytile', 'step.stoop', 'step.iron', 'step.rung', 'step.gravel', 'fence.rattle', 'foley.cloth', 'foley.vault', 'foley.climb', 'foley.land', 'foley.roll', 'foley.ragdoll', 'foley.tackle', 'foley.sprawl', 'foley.breath.in', 'foley.breath.out', 'camera.shutter', 'camera.wind', 'camera.instant', 'paper.crumple'],
+  interior: ['food.plate', 'food.egg', 'food.scrape', 'food.passbell', 'food.spoon', 'food.pour', 'knuckle.wood', 'phone.hook', 'step.carpet', 'step.lino', 'monitor.beep', 'radiator.knock', 'flap.clack', 'pa.chime', 'billiard.click', 'register.ring', 'teleprinter', 'air.ratchet', 'clipper.buzz', 'keycut', 'step.wood', 'step.tile', 'phone.ring', 'elevator.call', 'elevator.doors', 'elevator.gate', 'elevator.ding', 'elevator.ride'],
+  /** Racks and hand trucks, theatre fronts, the flower market: wanted when one is near (world/trade.ts). */
+  trade: ['trade.roll', 'trade.rack', 'trade.truck', 'trade.marquee', 'trade.neon', 'trade.pail', 'trade.pour', 'trade.snip'],
+  /** Small wonders that are only heard (world/wonders.ts): wanted near one. */
+  /** Hands on the beat (world/march.ts): wanted while a march is on. */
+  march: ['clap.hands'],
+  wonders: ['wonder.bell', 'wonder.handbell', 'wonder.buttons', 'wonder.sewing', 'wonder.fan', 'wonder.sax.wrong', 'wonder.sax.right'],
   garment: ['cart.rattle', 'dock.bang', 'jackhammer', 'truck.compactor'],
   district: ['bed.idle', 'bed.arcade', 'bed.leaves'],
   /** Horses (hansom cabs, mounted police): wanted while one is bound to audio. */
@@ -23,8 +29,8 @@ export const GROUPS: Record<string, string[]> = {
   park: ['bird.sparrow', 'bird.starling', 'bird.pigeon', 'bird.robin', 'bird.dove', 'chess.clack', 'pigeon.flutter'],
   night: ['ship.horn', 'train.distant'],
   power: ['power.down', 'power.up'],
-  calendar: ['bell', 'firework'],
-  rain: ['thunder.near', 'thunder.far'],
+  calendar: ['bell', 'firework.far', 'firecracker'],
+  rain: ['thunder.near', 'thunder.far', 'drain.gurgle', 'foley.umbrella.open', 'foley.umbrella.close'],
 };
 /** Families whose content needs the full band; the rest bake at the lower rate to save memory. Distant reports and
  *  canyon tails are low-passed by the air already, so they don't need it. */
@@ -137,6 +143,11 @@ export class AssetBank {
     this.entries.set(family, { buffers, bytes, lastUse: performance.now(), group, streamed });
     this.stats.decodedBytes += bytes; if (RESIDENT.has(family)) this.stats.residentBytes += bytes;
     this.enforceBudget(group);
+  }
+
+  /** These before anything still waiting (New Game's card can't wait for the guns). */
+  first(families: string[]): Promise<void> {
+    return Promise.all(families.map((f) => { if (this.entries.has(f)) return; const p = this.loading.get(f); if (p) return p; const np = this.loadFamilyNow(f, 'boot').finally(() => this.loading.delete(f)); this.loading.set(f, np); return np; })).then(() => undefined);
   }
 
   /** Make sure every family in a group is resident (idempotent, concurrent-safe). */

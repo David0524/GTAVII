@@ -34,7 +34,7 @@ export function createEdgeLook() {
 export const VIEW_S = 2.2, VIEW_M = 140;
 /**
  * Up on the roof for the first time (the stairs of M8's escape are behind her): the picture of that mission is the street below, with the people being walked to
- * the wagon. The camera shows it once, over her shoulder, and gives itself back; at once when the player looks round. She can walk on meanwhile.
+ * the patrol cars. The camera shows it once, over her shoulder, and gives itself back; at once when the player looks round. She can walk on meanwhile.
  */
 export function createTopView() {
   let key = '', left = 0;

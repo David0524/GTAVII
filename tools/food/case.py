@@ -24,6 +24,7 @@ save_png(f'{out}/case_b.png', np.vstack([np.hstack([sl_, po_]), np.hstack([li_, 
 A, SAL, KNI, B = (0, 0, .5), (.5, 0, .25), (.75, 0, .25), (.5, .25, .25); q4 = lambda i, j: box(i / 2, j / 2, .5, .5); FULL = box(0, 0, 1, 1)
 # kind: tile, its corner, half sizes of a slice, squareness, ruffle, columns, wet
 KIND = {'corned': (A, q4(0, 0), .068, .047, 2.6, .0032, 2, .44), 'beef': (A, q4(1, 0), .070, .052, 2.3, .0050, 2, .46), 'turkey': (A, q4(0, 1), .072, .050, 2.3, .0026, 2, .34), 'tongue': (A, q4(1, 1), .046, .052, 2.2, .0016, 3, .42), 'salami': (SAL, FULL, .0455, .0455, 2.0, .0010, 3, .38)}
+LEFT = {'tongue': (.62, .40, .52), 'corned': (1, .72, 1), 'salami': (1, 1, .70), 'beef': (.86, 1, 1), 'turkey': (1, .90, 1)}; LOOSE = {'tongue': .35, 'beef': .16, 'turkey': .10, 'corned': .12, 'salami': .08}          # what is left of each row; how many slices slid out of it
 def sliced(kind, deep):
     """rows of slices, each lying on the one before it"""
     tile, uv, rx, ry, sq, ruf, cols, wet = KIND[kind]; seed = sum(map(ord, kind))
@@ -32,8 +33,8 @@ def sliced(kind, deep):
         for c in range(cols):
             x0 = (c - (cols - 1) / 2) * (.272 / cols)
             for m in range(n):
-                if c == cols - 1 and m > n * .72 and kind in ('corned', 'salami'): continue          # some of it is sold
-                cx, cy, tilt, sc, rot = x0 + q.normal(0, .003), deep / 2 - ry - m * step + q.normal(0, .002), .30 + q.normal(0, .05), q.uniform(.92, 1.05), q.normal(0, .10); ph = q.uniform(0, 6.28, 3); an = np.linspace(0, 2 * math.pi, b, endpoint=False) + rot; b0 = len(V)
+                if m > n * LEFT[kind][c]: continue          # some of it is sold
+                cx, cy, tilt, sc, rot = x0 + q.normal(0, .003), deep / 2 - ry - m * step + q.normal(0, .002), .30 + q.normal(0, .05), q.uniform(.92, 1.05), q.normal(0, .10); ph = q.uniform(0, 6.28, 3); slid = q.random() < LOOSE[kind]; cx, rot, tilt = cx + slid * q.normal(0, .016), rot + slid * q.normal(0, .6), tilt * (1 - .35 * slid); an = np.linspace(0, 2 * math.pi, b, endpoint=False) + rot; b0 = len(V)
                 for i in range(a + 1):
                     r_ = i / a; ex, ey = np.sign(np.cos(an)) * abs(np.cos(an)) ** (2 / sq) * r_, np.sign(np.sin(an)) * abs(np.sin(an)) ** (2 / sq) * r_
                     if i == 0: ex, ey, aa = ex[:1], ey[:1], an[:1]

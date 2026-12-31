@@ -231,3 +231,10 @@ test('enough of a long way: once what was due is said the picture goes dark and 
   const go = async (k: number) => { Object.assign(r.p, { x: a.x + (z.x - a.x) * k, z: a.z + (z.z - a.z) * k, inCar: false }); for (let i = 0; i < 16; i++) { r.rt.update(0.5); await new Promise((q) => setImmediate(q)); } };
   await go(0); r.rt.begin(D); await go(0); await go(0.4); assert.deepEqual([asked, carried, r.cur()], [['dlg.one'], [], 'a']); await go(0.6); assert.deepEqual(carried, [[z.x, z.z]]); assert.equal(r.cur(), 'b');
 });
+
+test('the dark on the way to a house sets him down before it once, and he goes in himself (M10 o5)', async () => {
+  const D = { id: 'mission.t', title: 'T', number: 10, act: 1, start: { type: 'talk' }, objectives: [{ id: 'a', type: 'enter_interior', marker: '8th Ave & W 31st St', cutTo: '8th Ave & W 31st St', cutAt: 0.5 }, { id: 'b', type: 'wait', seconds: 999 }] } as unknown as MissionDef;
+  const a = at('8th Ave & W 40th St')!, z = at('8th Ave & W 31st St')!, r = rig(D, () => null), host = (r.rt as unknown as { host: MissionHost }).host, carried: number[][] = []; host.carryTo = async (x, y) => { carried.push([x, y]); return true; };
+  const go = async (k: number) => { Object.assign(r.p, { x: a.x + (z.x - a.x) * k, z: a.z + (z.z - a.z) * k, inCar: false }); for (let i = 0; i < 16; i++) { r.rt.update(0.5); await new Promise((q) => setImmediate(q)); } };
+  await go(0); r.rt.begin(D); await go(0); assert.equal(carried.length, 0); await go(0.6); await go(0.7); assert.deepEqual([carried.length, r.cur()], [1, 'a']);
+});

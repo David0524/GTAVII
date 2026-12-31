@@ -1,0 +1,39 @@
+commit 6a19bfe6b371fd02753b52602f9bed2bdc2864e7
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 31 03:56:18 2026 +0000
+
+    A side job's person wins E over 'Kill some time' as well; pictures of M28's square
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index e5bd8f292..c90f6d509 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -656,7 +656,9 @@ export class MissionRuntime {
+     const y = p.interior && p.y !== undefined && !(o.to ?? o.at ?? o.marker ?? '').startsWith('interior.') ? this.host.streetY?.() : undefined; return y !== undefined && y < 1e8 && Math.abs(p.y! - y) > 3.5;
+   }
+   /** a main job of this lead whose man waits within `r` m of here */
+-  waitsHere(r = 25): boolean { const p = this.host.player(); return !(this.active && isMain(this.active.def)) && this.mainTalkNear(p, r); }
++  waitsHere(r = 25): boolean { const p = this.host.player(); return !(this.active && isMain(this.active.def)) && (this.mainTalkNear(p, r) || this.giverNear(p, 6)); }
++  /** anybody with a job to offer stands within `r` m, side jobs too: E is theirs, not the chair's (Carmen's kitchen, the_pot: the key began her talk and "Kill some time" at once) */
++  private giverNear(p: { x: number; z: number }, r: number): boolean { for (const g of this.givers.values()) { const q = g.at?.() ?? g; if (g.who && Math.hypot(q.x - p.x, q.z - p.z) < r) return true; } return false; }
+   private mainTalkNear(spot: { x: number; z: number }, r: number) {
+     for (const o of this.missions.values()) {
+       if (o.kind === 'side' || o.start.type !== 'talk' || this.status(o.id) !== 'available') continue;
+diff --git a/tests/missionGate.test.ts b/tests/missionGate.test.ts
+index 2c5f87a10..c18f8dd59 100644
+--- a/tests/missionGate.test.ts
++++ b/tests/missionGate.test.ts
+@@ -165,3 +165,10 @@ test('he stands where a story job begins, hours too soon: he is asked once wheth
+   assert.deepEqual((await run(65, { x: 5 }, true, true)).asked, [], 'not over a film');
+   assert.deepEqual((await run(65, { x: 30 })).asked, []); assert.deepEqual((await run(65, { x: 5, inCar: true })).asked, []); assert.deepEqual((await run(1150, { x: 5 })).asked, []);
+ });
++
++test("somebody with a side job at the kitchen table: E is theirs, the chair does not offer to wait (the_pot)", () => {
++  const st = { act: 2, flags: {}, missions: {}, relationships: {} }, me = { x: 0, z: 0 }, d = { id: 'mission.side_x', kind: 'side', title: 'X', start: { type: 'talk', who: 'char.carmen_arce', at: 'here' }, checkpoints: [], objectives: [{ id: 'a', type: 'goto', to: 'here', text: 'x' }] };
++  const host = { player: () => ({ ...me, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 800, date: '1974-07-30' }), state: () => st, objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: () => new Promise(() => {}), placeGiver: () => () => {} };
++  const rt = new MissionRuntime(host as never, Object.assign(Object.create(new Places([] as never, new Map(), new Map())), { resolve: () => ({ id: 'here', name: 'here', x: 3, z: 0 }) }), new Map([[d.id, d]]) as never, [], new Map()); for (let i = 0; i < 4; i++) rt.update(0.6);
++  assert.equal(rt.waitsHere(), true); me.x = 40; assert.equal(rt.waitsHere(), false);
++});

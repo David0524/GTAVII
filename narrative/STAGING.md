@@ -55,7 +55,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M10 o6 | interior.shamrock_rail | carl_mayhew: at the bar with the envelopes, stand |  |
 | M11 o1 | interior.arden_lobby † | rita_haines: slot `bartender_rita`, stand |  |
 | M11 o3 | interior.royal_cafeteria | tina_mercado: slot `tina_mercado`, sit; lonnie_gage: at the window, then the table, stand |  |
-| M11 o5 | loc.bauer_arcade | ray_bauer: in the arcade doorway, lean |  |
+| M11 o5 | loc.bauer_arcade | ray_bauer: in the arcade doorway, stand |  |
 | M11 o7 | interior.arden_back_stairs † | marcus_teague: slot `back_stairs_a`, stand |  |
 | M12 o0 | loc.corwin_hotel | nobody |  |
 | M12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit; counterwoman: behind the counter, stand | cut.m12_lunch_counter |

@@ -21,8 +21,8 @@ export function readDish(buf: ArrayBuffer): Dish {
   return { name: h.name, sheet: h.sheet, feet: h.feet ?? [[(h.min[0] + h.max[0]) / 2, (h.min[2] + h.max[2]) / 2, (h.max[0] - h.min[0]) / 2, (h.max[2] - h.min[2]) / 2]], min: h.min, max: h.max, steps };
 }
 
-/** Where a dish stands: metres in the frame of the set, yaw 0 = the eater is at +z. */
-export interface Placed { dish: string; x: number; y: number; z: number; yaw: number }
+/** Where a dish stands: metres in the frame of the set, yaw 0 = the eater is at +z. tilt: it lies on a slab that rises away from him by so much (radians). */
+export interface Placed { dish: string; x: number; y: number; z: number; yaw: number; tilt?: number }
 
 export interface Merged { pos: Float32Array; nrm: Int8Array; uv: Uint16Array; a: Uint8Array; b: Uint8Array; index: Uint32Array }
 /** All dishes of a set in one mesh, each at its own detail step (-1: left out). nrm.w = the dish's row in the light table. */
@@ -31,13 +31,13 @@ export function mergeDishes(list: readonly { d: Dish; p: Placed; step: number }[
   const m: Merged = { pos: new Float32Array(nv * 3), nrm: new Int8Array(nv * 4), uv: new Uint16Array(nv * 2), a: new Uint8Array(nv * 4), b: new Uint8Array(nv * 4), index: new Uint32Array(ni) };
   let v = 0, t = 0;
   list.forEach(({ d, p, step }, row) => {
-    if (step < 0) return; const s = d.steps[Math.min(step, d.steps.length - 1)], c = Math.cos(p.yaw), k = Math.sin(p.yaw);
+    if (step < 0) return; const s = d.steps[Math.min(step, d.steps.length - 1)], c = Math.cos(p.yaw), k = Math.sin(p.yaw), ct = Math.cos(p.tilt ?? 0), st = Math.sin(p.tilt ?? 0);
     // the four side values turn with the dish: room side q is seen by the dish at angle q - yaw
     const turn = p.yaw / (Math.PI / 2), base = Math.floor(turn), f = turn - base;
     for (let i = 0; i < s.n; i++) {
-      const j = v + i, x = s.pos[i * 3], z = s.pos[i * 3 + 2], nx = s.nrm[i * 3], nz = s.nrm[i * 3 + 2];
-      m.pos[j * 3] = p.x + x * c + z * k; m.pos[j * 3 + 1] = p.y + s.pos[i * 3 + 1]; m.pos[j * 3 + 2] = p.z - x * k + z * c;
-      m.nrm[j * 4] = Math.round(nx * c + nz * k); m.nrm[j * 4 + 1] = s.nrm[i * 3 + 1]; m.nrm[j * 4 + 2] = Math.round(-nx * k + nz * c); m.nrm[j * 4 + 3] = row;
+      const j = v + i, x = s.pos[i * 3], y0 = s.pos[i * 3 + 1], z0 = s.pos[i * 3 + 2], y = y0 * ct - z0 * st, z = y0 * st + z0 * ct, nx = s.nrm[i * 3], ny0 = s.nrm[i * 3 + 1], nz0 = s.nrm[i * 3 + 2], ny = ny0 * ct - nz0 * st, nz = ny0 * st + nz0 * ct;
+      m.pos[j * 3] = p.x + x * c + z * k; m.pos[j * 3 + 1] = p.y + y; m.pos[j * 3 + 2] = p.z - x * k + z * c;
+      m.nrm[j * 4] = Math.round(nx * c + nz * k); m.nrm[j * 4 + 1] = Math.round(ny); m.nrm[j * 4 + 2] = Math.round(-nx * k + nz * c); m.nrm[j * 4 + 3] = row;
       for (let q = 0; q < 4; q++) { const lo = (((q + base) % 4) + 4) % 4, hi = (lo + 1) % 4; m.b[j * 4 + q] = Math.round(s.b[i * 4 + lo] * (1 - f) + s.b[i * 4 + hi] * f); }
     }
     m.uv.set(s.uv, v * 2); m.a.set(s.a, v * 4); for (let i = 0; i < s.index.length; i++) m.index[t + i] = s.index[i] + v;
