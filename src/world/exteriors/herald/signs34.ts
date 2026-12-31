@@ -4,6 +4,7 @@ import type { BuildingSpec, FacadeTools } from '../facade';
 import { GLYPHS_SLAB } from '../glyphsSlab';
 import type { Kit } from '../kit';
 import { letters, lettersWidth } from '../props';
+import { SHOP_KIND_ID } from '../../../interiors/windowRooms';
 import { begin, paint } from './mercys';
 import { onPaint } from './real34';
 
@@ -59,7 +60,8 @@ function build(list: { spec: BuildingSpec; set: Set }[]) {
 }
 /** what each signed shop sells (SHOP_KIND_ID), so that its window agrees with its board: clothing 5, tailor 17, shoes and hats 16, pawn and cameras 14,
  *  cigars 20, drugstore 23, newsstand 12, diner 8 */
-const TRADE: Record<number, number> = { 2148: 5, 3065: 16, 2938: 5, 603: 16, 547: 17, 2462: 16, 1323: 5, 610: 14, 2529: 14, 1572: 20, 1958: 17, 2599: 5, 920170: 23, 920169: 5, 920167: 1, 920176: 8, 680: 20, 2134: 8, 1518: 17, 920069: 17, 920070: 16, 3404: 12, 2350: 23, 920131: 14 };
+const MENS = SHOP_KIND_ID.menswear ?? 5; // (shirts, slacks and ties: interiors 256118f89; plain clothing until that is in)
+const TRADE: Record<number, number> = { 2148: 5, 3065: MENS, 2938: 5, 603: MENS, 547: 17, 2462: 16, 1323: 5, 610: 14, 2529: 14, 1572: 20, 1958: MENS, 2599: 5, 920170: 23, 920169: MENS, 920167: 1, 920176: 8, 680: 20, 2134: 8, 1518: 17, 920069: 17, 920070: 16, 3404: 12, 2350: 23, 920131: 14 };
 /** one store, one name: these show their own board only, not the planned one of the shop room behind (interiors gave the rooms the boards' trades on 12-31) */
 const ONE_NAME = [680, 920131, 2148, 3065, 2938, 603, 2462, 1323, 547, 1518, 610, 2529, 1572];
 /** one sign part for each group that has signs, drawn and swapped with it */
