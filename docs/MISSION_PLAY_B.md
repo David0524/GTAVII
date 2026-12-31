@@ -36,7 +36,11 @@ Run f15 (set 66, room light off): both faces readable by the compressors again, 
 | i1 | M1 to M4, one new game | M1, M4 without a jump; M2 two steps skipped, M3 one | Does not count. Mr. Hollis stood before the elevator after Retry (fixed); a cab crumpled into spikes; a car through Teddy at the cab line; Dwayne in pure blue. The card after M3 names M4's place and 8:00 AM |
 | m16 | M16 | 12 of 12, no jump | Lisle's long white hair: with characters |
 | x17 | M17 | 15 of 15, no jump | Delphine bends over sideways in the talk with Tina: with characters |
-| g14 | M14 | 13 of 13, no jump | Half of Mayhew in the glass by the Corwin (fixed, to be seen in n14) |
+| g14 | M14 | 13 of 13, no jump | Half of Mayhew in the glass by the Corwin (fixed, seen right in n14) |
+| n14 (set 68) | M14 | 14 of 14, no jump | Mayhew whole. New: in the vault the camera finds no shot for three lines and Yiannis speaks twice behind Teddy (right in g14): with UI logic |
+| i2 (set 67) | M1, first of four | 10 of 10, no jump | Mr. Lefkowitz runs as himself. A door leaf before Mrs. Pruitt in her first line of the last scene: with UI logic |
+
+Full suite on 1efae0732: 2815 tests, 2 failures, both known (skin through clothing; 30 old names).
 
 ## Where a new player may hesitate
 
