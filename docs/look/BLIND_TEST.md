@@ -44,6 +44,9 @@
 | road, dry, Flatiron 10:00 | 31 Dec | 12 (12 to 15) | join12, streets 5a7292f49 (first round) | streets |
 | windows by day, own engine | 31 Dec | pair only | step 3, A (mirrors the sky) against B: B better, 2 of 3 (clear) | own engine |
 | ANCHOR: wet road of join9 | 31 Dec | 22 (18 to 30) | the very same crop; before: 18, 14, 25, 30, 30 | |
+| whole picture: up into the crowns, 18:00 | 31 Dec | 9 (7 to 9) | join13, vegetation e7299f82f | vegetation |
+| whole picture: park across, 18:00 | 31 Dec | 6 (4 to 6) | join13; pair against join8: new better, 3 of 3 (all tiny) | vegetation, streets |
+| ANCHOR: wet road of join9 | 31 Dec | 30 (30 to 50) | the very same crop; before: 18, 14, 25, 30, 30, 22 | |
 
 How to read it: the same old crop got 18 from one helper and 14 from the next, so numbers this low say only "seen through"; a few points up or down mean nothing. Whether a piece got
 better is told by the PAIR test since test 5: old and new crop side by side, order drawn by lot, a new helper who isn't told which is new.
@@ -268,3 +271,22 @@ Three new helpers. Photographs 94 to 99 (2018701128, -081, -086, -078; 03a), all
 
 A correction of my own: after test 5 I had asked exteriors 1 to let single bricks fade out with distance. That took the courses away too, and all three helpers name their absence first. What should fade is the difference in tone between neighboring bricks, not the lines between the courses.
 On the road I had asked for a reason behind each change of tone; an even line of tar all around isn't one that convinces.
+
+## Test 10: two park views without people, cars, glass near the lens (31 December, 13:38 UTC)
+
+Oversight's and my strongest candidates for a first pass: `shots/look/candidates/crowns_up_1800_join13.jpg` and `park_across_1800_join13.jpg`. Three new helpers, among a Bryant Park view (09a), a honey locust (2018701100), autumn
+crowns from below (USGS) and an old elm (USDA; both new). Photographs 95 to 98. No pass: found at a glance by all three. The two show the same place, so one may have given the other away.
+
+| | helper 1, 2, 3 | first giveaway (how many of three) |
+| --- | --- | --- |
+| up into the crowns | 9, 9, 7 | the near leaves top middle: flat, oversized, same-shaped cut-outs pasted in a clump (3) |
+| park across | 6, 6, 4 | the lawn: a flat, smeared carpet without standing blades (3) |
+| anchor | 50, 30, 30 | flat stains without relief (3) |
+
+Second and third reasons. Crowns: limbs as smooth tubes that go straight to leaves, hardly any twigs between (3); far crowns an even confetti without deep shade (2). Park: trunks meet the ground like posts, no root flare, litter, grass around them (3);
+near leaves large flat cut-outs (3); benches identical, clean, aligned (2).
+What looked photographic: depth of the canopy, haze between far trunks, the dappled light, backlit against shaded greens.
+Changes they would make first: crowns: twigs carrying smaller, curled leaves in layered sprays (3 of 3); park: real ground with uneven blades, leaves, twigs and worn edges (3 of 3).
+Pair, park across, join8 against join13: new better 3 of 3, all tiny: lit and shaded leaves apart, more variation; worse: a few near leaves almost lime, standing alone.
+
+A lesson about the scale: whole pictures get 4 to 12 whatever we do; a helper who has found one thing is sure. So the first reason and the pair say more than the number.
