@@ -162,13 +162,19 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "shops",
   "shade": "light",
   "sideWall": "signs on the wall",
   "wall": "brick",
   "window": "triple"
+ },
+ "61": {
+  "crownColor": "light gray",
+  "grade.crownColor": "C"
  },
  "8": {
   "bays": 7,

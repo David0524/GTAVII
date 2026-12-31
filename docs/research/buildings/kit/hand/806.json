@@ -182,11 +182,15 @@
   "bays": 2,
   "color": "light gray",
   "crown": "plain cornice",
+  "crownColor": "dark",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "D",
+  "grade.ground": "D",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "shops",
   "shade": "light",
   "wall": "brick",
   "window": "triple"
@@ -244,6 +248,8 @@
  },
  "76": {
   "bays": 6,
+  "crownColor": "tan",
+  "grade.crownColor": "D",
   "grade.shape": "D",
   "grade.window": "C",
   "window": "single"

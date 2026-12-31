@@ -66,7 +66,7 @@
   "color": "dark gray",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -89,7 +89,8 @@
    "wall": "B",
    "color": "D",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -307,7 +308,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west30th: Fur district loft: a stone base of about three stories with large windows, tan-gray brick above with close vertical piers, stepped setbacks near the top with pointed pier ends.",
   "newestPicture": 1983,
@@ -321,7 +322,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -447,7 +448,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west30th: Classical loft in tan brick and stone, three bays. Stone base with a wide flattened arch between two pedimented doors. Above, the middle bay is four stacked loggias with half columns; side windows with stone voussoirs, arched on floor 2. Stone parapet with a balustrade.",
   "newestPicture": 1983,
@@ -462,7 +463,7 @@
    "wall": "B",
    "color": "B",
    "crown": "B",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared",
@@ -965,7 +966,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "hood",
   "fireEscape": null,
   "stoop": null,
@@ -989,7 +990,8 @@
    "wall": "C",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"

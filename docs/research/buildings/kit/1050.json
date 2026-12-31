@@ -24,7 +24,7 @@
   "color": null,
   "shade": null,
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -46,7 +46,8 @@
    "wall": "C",
    "color": null,
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -124,7 +125,7 @@
   "color": "red-brown",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "arch",
   "fireEscape": true,
   "stoop": null,
@@ -132,7 +133,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Red brick tenement, fire escape, arched stone lintels, pale painted ground floor.",
   "newestPicture": 1983,
@@ -146,7 +147,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"

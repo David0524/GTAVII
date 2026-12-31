@@ -65,7 +65,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -88,7 +88,8 @@
    "wall": "B",
    "color": "B",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -206,7 +207,7 @@
   "color": "mid gray",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "arch",
   "fireEscape": true,
   "stoop": null,
@@ -229,7 +230,8 @@
    "wall": "C",
    "color": "B",
    "crown": "C",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -453,7 +455,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": "bare brick",
   "front": "Dark red brick loft, windows paired under arches, fire escape; blank party wall with parking signs beside it (1980s).",
   "newestPicture": 1983,
@@ -467,7 +469,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "wrong building"
@@ -499,7 +501,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Light tan brick tower with close piers and many window rows, two-story stone base.",
   "newestPicture": 1983,
@@ -513,7 +515,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -663,7 +665,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": "bare brick",
   "front": "White painted loft, four bays, six stories, round arches on the third floor, heavy dark cornice, fire escape.",
   "newestPicture": 1983,
@@ -677,7 +679,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "wrong building"
@@ -859,7 +861,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Pale gray painted front, three bays, five stories, banded second floor, pedimented windows, dark cornice, fire escape.",
   "newestPicture": 1983,
@@ -873,7 +875,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "wrong building",
@@ -954,7 +956,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Light cream or gray front, a tight grid of many narrow windows between thin piers, six stories, dark cornice. No fire escape seen on the front.",
   "newestPicture": 1983,
@@ -968,7 +970,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -1054,7 +1056,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "seventhAvenue: Tall light tan office loft, piers and close window grid, three-story base with larger windows, setbacks at the top.",
   "newestPicture": 1983,
@@ -1068,7 +1070,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "ok"
@@ -1100,7 +1102,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Narrow light brick loft with dark window bays, double-height second floor.",
   "newestPicture": 1983,
@@ -1114,7 +1116,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1194,7 +1196,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Tan brick with mottled stone Gothic ornament, nine recessed bays of three windows between piers, setbacks above the seventh floor.",
   "newestPicture": 1983,
@@ -1208,7 +1210,7 @@
    "wall": "B",
    "color": "B",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1424,7 +1426,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Light stone or buff front, two-story base with piers, five floors of regular windows, dark cornice.",
   "newestPicture": 1983,
@@ -1438,7 +1440,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"

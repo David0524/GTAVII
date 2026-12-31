@@ -112,7 +112,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -135,7 +135,8 @@
    "wall": "A",
    "color": "C",
    "crown": "C",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -169,7 +170,7 @@
   "color": "red-brown",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "red",
   "heads": "arch",
   "fireEscape": null,
   "stoop": null,
@@ -193,7 +194,8 @@
    "wall": "A",
    "color": "C",
    "crown": "C",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong building"
@@ -375,7 +377,7 @@
   "color": "white",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -383,7 +385,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Pale painted stone and brick tenement, four bays, columned doorway, fire escape, bracketed cornice.",
   "newestPicture": 1983,
@@ -397,7 +399,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -429,7 +432,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Tan brick and stone tenement, fire escape, dark cornice; twin of 325.",
   "newestPicture": 1983,
@@ -443,7 +446,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -475,7 +478,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Tan brick and stone tenement, four bays, fire escape, dark cornice.",
   "newestPicture": 1983,
@@ -489,7 +492,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -513,7 +516,7 @@
   "color": "dark gray",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -521,7 +524,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": "bare brick",
   "front": "Dark brick house with fire escape and cornice, long blank side wall.",
   "newestPicture": 1983,
@@ -535,7 +538,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -745,7 +749,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Plain buff brick house, three bays, flat parapet.",
   "newestPicture": 1983,
@@ -759,7 +763,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1159,7 +1163,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": true,
   "stoop": true,
@@ -1181,7 +1185,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"

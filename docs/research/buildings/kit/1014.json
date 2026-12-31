@@ -66,7 +66,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "hood",
   "fireEscape": null,
   "stoop": true,
@@ -91,7 +91,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -763,7 +764,7 @@
   "color": "dark gray",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "arch",
   "fireEscape": null,
   "stoop": null,
@@ -787,7 +788,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong building"
@@ -1416,7 +1418,7 @@
   "color": "red-brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": null,
@@ -1438,7 +1440,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"

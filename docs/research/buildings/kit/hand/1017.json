@@ -88,9 +88,11 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "D",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "middle",
   "wall": "stucco",
   "window": "single"
@@ -117,9 +119,11 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "D",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "middle",
   "wall": "stucco",
   "window": "single"

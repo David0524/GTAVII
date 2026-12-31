@@ -236,7 +236,7 @@
   "color": "white",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light gray",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -260,7 +260,8 @@
    "wall": "A",
    "color": "A",
    "crown": "A",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong building"
@@ -771,7 +772,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": "signs on the wall",
   "front": "west41st: Plain loft with a visible pale concrete frame: six rows of wide steel windows with brick between, bare brick side wall with two framed advertising boards.",
   "newestPicture": 1983,
@@ -785,7 +786,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"

@@ -2,7 +2,9 @@
  "78": {
   "bays": 3,
   "crown": "plain cornice",
+  "crownColor": "light",
   "grade.crown": "C",
+  "grade.crownColor": "C",
   "grade.shape": "D",
   "grade.window": "C",
   "window": "triple"

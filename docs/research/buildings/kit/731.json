@@ -338,7 +338,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Plain gray tan brick apartment house of seven stories, seven window bays with a narrow one in the middle, paired dark sash, two black fire escapes, a pale band above the second floor, flat top without cornice.",
   "newestPicture": 1983,
@@ -352,7 +352,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -490,7 +490,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Tall white brick apartment block of the 1960s: wide dark windows in regular bays with an air conditioner sleeve under each, a darker two-story base, set back at the top.",
   "newestPicture": 1983,
@@ -504,7 +504,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"

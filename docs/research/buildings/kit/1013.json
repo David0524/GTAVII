@@ -183,7 +183,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -211,7 +211,8 @@
    "wall": "C",
    "color": "D",
    "crown": "A",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -682,7 +683,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west42nd: Six-story loft front of gray-brown brick: in the middle groups of four windows, at each side single windows; a pale stone top floor. The second floor hidden behind a yellow-gold metal grid. signs: On the grid in 1972 four large cut-out painted figures of dancers. Below, a marquee with two tilted boards, ROXY BURLESK in red on yellow and JOY 42ND in blue on white, and at each side a round board: LIVE BURLESK ON STAGE, ADULT MOVIES AND SELECTED SHORTS. West of it a dark sign OFF-TRACK BETTING; red, white and blue bunting in 1972.",
   "newestPicture": 1983,
@@ -698,7 +699,7 @@
    "wall": "A",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "wrong front",

@@ -108,6 +108,10 @@
   "wall": "stucco",
   "window": "blank panels"
  },
+ "50": {
+  "grade.ground": "D",
+  "ground": "house door"
+ },
  "54": {
   "color": "light gray",
   "crown": "shaped parapet",
@@ -139,9 +143,11 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "D",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "light",
   "wall": "brick",
   "window": "triple"

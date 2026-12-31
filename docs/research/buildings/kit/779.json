@@ -18,7 +18,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": null,
@@ -40,7 +40,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -301,7 +302,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "colorFrom": "photograph of today",
   "front": "west29th: Plain brick loft, three bays of strip windows over a three-story stone base; setbacks above floor 7 with angled corner pavilions.",
@@ -316,7 +317,7 @@
    "wall": "B",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -348,7 +349,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "colorFrom": "photograph of today",
   "front": "west29th: Wide brick and stone loft with little ornament: asymmetrical window groups in the stone base, a simple cornice, then close wide brick piers with single narrow windows, pointed pier caps, a stepped tower on the east side.",
@@ -363,7 +364,7 @@
    "wall": "B",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -443,7 +444,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west29th: Brick loft with a three-story base, close piers above and setbacks at the top.",
   "newestPicture": 1983,
@@ -457,7 +458,7 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -770,7 +771,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "seventhAvenue: Narrow tan brick tower with close windows and piers, over a low base with a stone top floor.",
   "newestPicture": 1983,
@@ -784,7 +785,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1006,7 +1007,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west30th: Brick loft with tall grouped windows between piers and stepped setbacks.",
   "newestPicture": 1983,
@@ -1020,7 +1021,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1140,7 +1141,7 @@
   "color": "mid gray",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "tan",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -1162,7 +1163,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1188,7 +1190,7 @@
   "color": "mid gray",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -1210,7 +1212,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1385,7 +1388,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "loading",
   "sideWall": null,
   "front": "west30th: Fire patrol house: temple front ground floor with half columns and a wide middle door; floors 2 and 3 banded in stone with two square windows each and lion heads; floor 4 one large round arch; plain parapet. Red brick with light ground floor in the 1980s.",
   "newestPicture": 1983,
@@ -1399,7 +1402,7 @@
    "wall": "C",
    "color": "B",
    "crown": "B",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"

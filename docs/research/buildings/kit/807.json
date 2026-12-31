@@ -20,7 +20,7 @@
   "color": "mid gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": "arch",
   "fireEscape": null,
   "stoop": null,
@@ -44,7 +44,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -313,7 +314,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": "dark gray-brown brick with worn white painted store names",
   "front": "west31st: Three-bay loft, three windows to a bay. Three-story stone base with pilasters and a cornice, brick shaft, two-story top with stone pilasters between cornices, penthouse. west32nd: The same three-part design on W 32nd. A green copper three-level skybridge to Gimbels leaves the east bay at floors 10 to 12. cornice: Shallow stone cornice above floor 13, projecting metal cornice at floor 15. 1976 picture: Over the low houses of W 32nd the whole west wall is seen: dark gray-brown brick, small windows in rows, the name of the department store painted in white along the top and down both edges, half worn away.",
   "newestPicture": 1983,
@@ -328,7 +329,7 @@
    "wall": "A",
    "color": "A",
    "crown": "A",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -400,7 +401,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -422,7 +423,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared"

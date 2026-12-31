@@ -608,7 +608,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -616,7 +616,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west31st: Pale stone or brick loft, two sets of three windows: two-story base with a cornice, five plain floors, a cornice, then a top floor under a projecting cornice with a round ornament at one end.",
   "newestPicture": 1983,
@@ -630,7 +630,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -885,7 +886,7 @@
   "color": "mid gray",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "tan",
   "heads": "arch",
   "fireEscape": null,
   "stoop": null,
@@ -908,7 +909,8 @@
    "wall": "B",
    "color": "B",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"

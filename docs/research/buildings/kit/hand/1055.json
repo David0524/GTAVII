@@ -36,6 +36,16 @@
   "kind": "open ground",
   "note": "playground with trees and a small house"
  },
+ "130": {
+  "crownColor": "dark",
+  "grade.crownColor": "D"
+ },
+ "136": {
+  "crownColor": "dark",
+  "grade.crownColor": "C",
+  "grade.ground": "C",
+  "ground": "house door"
+ },
  "15": {
   "bays": 4,
   "color": "brown",
@@ -43,9 +53,11 @@
   "fireEscape": true,
   "grade.color": "D",
   "grade.crown": "C",
+  "grade.ground": "D",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "dark",
   "wall": "brick",
   "window": "single"
@@ -390,9 +402,11 @@
   "bays": 4,
   "color": "red-brown",
   "crown": "bracketed cornice",
+  "crownColor": "brown",
   "fireEscape": true,
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
@@ -453,8 +467,10 @@
   "bays": 3,
   "color": "red-brown",
   "crown": "bracketed cornice",
+  "crownColor": "dark",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "D",
   "grade.ground": "C",
   "grade.shape": "D",
   "grade.wall": "C",
@@ -549,9 +565,11 @@
   "bays": 4,
   "color": "red-brown",
   "crown": "bracketed cornice",
+  "crownColor": "brown",
   "fireEscape": true,
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "D",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
@@ -559,6 +577,12 @@
   "shade": "dark",
   "wall": "brick",
   "window": "single"
+ },
+ "57": {
+  "crownColor": "brown",
+  "grade.crownColor": "D",
+  "grade.ground": "C",
+  "ground": "house door"
  },
  "58": {
   "bays": 4,

@@ -255,7 +255,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west45th: Plain house front faced in tan siding or stucco panels, four or five small sash windows on floors 2 and 3, flat top with no cornice, doors and a roll-down gate at the ground.",
   "newestPicture": 1983,
@@ -269,7 +269,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "missing"
@@ -299,7 +299,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west45th: Plain house front faced in tan siding or stucco panels, four or five small sash windows on floors 2 and 3, flat top with no cornice, doors and a roll-down gate at the ground.",
   "newestPicture": 1983,
@@ -313,7 +313,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "missing"

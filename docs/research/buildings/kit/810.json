@@ -72,7 +72,7 @@
   "color": null,
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -95,7 +95,8 @@
    "wall": "A",
    "color": null,
    "crown": "C",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "ok"

@@ -1,6 +1,8 @@
 {
  "1": {
   "bays": 7,
+  "crownColor": "light",
+  "grade.crownColor": "D",
   "grade.shape": "D",
   "grade.window": "C",
   "window": "single"
@@ -51,10 +53,14 @@
  },
  "28": {
   "grade": "A",
+  "grade.ground": "D",
+  "ground": "shops",
   "sideWall": "dark gray-brown brick with worn white painted store names"
  },
  "39": {
   "bays": 7,
+  "crownColor": "light",
+  "grade.crownColor": "D",
   "grade.shape": "D",
   "grade.window": "C",
   "window": "single"
