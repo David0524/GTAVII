@@ -13,6 +13,17 @@
    "load": "cartons"
   },
   {
+   "id": "bay_tl_grand_1_6",
+   "gameId": 3743,
+   "x": -201.61,
+   "z": -656.57,
+   "yaw": 0.0057,
+   "width": 1.6,
+   "floor": 0,
+   "building": "1232 Broadway",
+   "load": "cartons"
+  },
+  {
    "id": "bay_tl_breslin_0_17",
    "gameId": 3348,
    "x": -158.47,
@@ -238,6 +249,18 @@
    "freight": true
   },
   {
+   "id": "bay_tl4114_0_0_f5",
+   "gameId": 4114,
+   "x": -83.02,
+   "z": -518.59,
+   "yaw": -3.1371,
+   "width": 2.95,
+   "floor": 0,
+   "building": "",
+   "load": "cartons",
+   "freight": true
+  },
+  {
    "id": "bay_tl1183_0_0_f0",
    "gameId": 1183,
    "x": -273.23,
@@ -342,6 +365,18 @@
    "width": 2.94,
    "floor": 0,
    "building": "7 WEST 30 STREET",
+   "load": "cartons",
+   "freight": true
+  },
+  {
+   "id": "bay_tl4099_0_0_f7",
+   "gameId": 4099,
+   "x": -108.93,
+   "z": -578.51,
+   "yaw": 0.0033,
+   "width": 3.04,
+   "floor": 0,
+   "building": "",
    "load": "cartons",
    "freight": true
   },

@@ -142,6 +142,8 @@ try {
         ps[1] = +(y0 + S.at[1]).toFixed(2); ps[4] = +(Math.atan2(S.to[1] - S.at[1], Math.hypot(S.to[0] - S.at[0], S.to[2] - S.at[2])) * 180 / Math.PI).toFixed(1);
       }
       if (S.cam) { ps.splice(0, 5, ...S.cam); await page.evaluate(([x, y, z, yaw]) => { const T = (window as any).__T74; T.player.teleport(x, y - 1.6, z, yaw * Math.PI / 180); T.scene.traverse((o: any) => { if (/^character:char\.teddy_arce/.test(o.name)) o.traverse((m: any) => m.layers.disableAll()); }); }, S.cam); } // (the lead stands where the camera is: without his body, or it looks out of his head)
+      // the lead goes along (unseen): houses are solid only round him, and the eye by day asks them whether it stands in the sun (baked light, 12-30)
+      if (!S.cam && !S.room) await page.evaluate(([x, , z, yaw]) => { const T = (window as any).__T74, y = T.surfaceAt?.(x, z); if (y == null || !T.player?.teleport) return; T.player.teleport(x, y, z, yaw * Math.PI / 180); T.scene.traverse((o: any) => { if (/^character:char\.teddy_arce/.test(o.name)) o.traverse((m: any) => m.layers.disableAll()); }); }, ps);
       const arrived = await page.evaluate('__T74.drawnFrames') as number; await page.evaluate((p) => (window as any).__T74.setCamera(...p), ps);
       if (S.cam) await frames(120); // the room streams in
       // small picture while the sky eases over, streaming catches up and shadows refresh
@@ -188,6 +190,12 @@ try {
         await page.screenshot({ path: path.join(OUT, `${name}.png`) });
         (info as any).glError = await page.evaluate('__T74.renderer.backend.gl ? __T74.renderer.backend.gl.getError() : null');
       }
+      // who stands near the camera: height as drawn, age, what they do, where in the picture (a low head at the picture's edge: somebody bending, or somebody too short?)
+      (info as any).people = await page.evaluate(() => {
+        const T = (window as any).__T74; let c: any = null; T.scene.traverse((o: any) => { if (o.userData?.crowd) c = o.userData.crowd; }); if (!c?.agents) return null; const out: unknown[] = [];
+        for (const [id, st] of c.agents) { const n = st.near; if (!n?.jointWorld || !n.appearance || !(st.d < 12)) continue; const h = n.jointWorld('Head').clone(), f = Math.min(n.jointWorld('ball_l').y, n.jointWorld('ball_r').y), up = h.y - f, q = h.project(T.camera); if (q.z > 1 || Math.abs(q.x) > 1.2 || q.y < -2) continue;
+          out.push({ id, arch: st.archetype ?? null, seed: st.seed, action: st.nearAction ?? null, tall: +n.appearance.stature.toFixed(2), headOverFeet: +up.toFixed(2), age: Math.round(n.appearance.age), man: n.appearance.sex > 0.5, d: +st.d.toFixed(1), at: [+((q.x + 1) / 2).toFixed(2), +((1 - q.y) / 2).toFixed(2)] }); }
+        return out; }).catch((e: Error) => String(e).slice(0, 200));
       const third = await lowerThird(page, path.join(OUT, `${name}.png`)); (info as any).lowerThird = third; if (noStreet(third)) { say(`FAIL ${name}: lower third mean ${third.mean}, ${Math.round(third.black * 100)}% black`); process.exitCode = 1; }
       await page.setViewportSize({ width: 192, height: 108 });
       const bad = log.filter((l) => !/404|deprecat|GPU stall|ReadPixels/i.test(l)); log = [];
