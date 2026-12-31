@@ -20,6 +20,19 @@ The bot now photographs every spoken line in the page itself (`line_*.jpg`, `lin
 | M19 | n19, other choice p19 | Passed: 13 of 13 both times, no jump, quit and Continue in o4; cellar, shaft, hoist, switch and stair tower by the keys. No step can be lost except by death or arrest. Small, only in p19: a slab of the cellar before Teddy for one line, Vic's one line from behind |
 | M21 | q21, burned branch b21 | Passed: 17 of 17 and 16 of 16, no jump, quit and Continue in o7; Teddy's face at the copier and at the ledger. The lost fight with Retry was seen in p21. Small: Nick's first line at dinner from behind his head |
 
+## Where a new player may hesitate
+
+| Place | What | State |
+|---|---|---|
+| M1 o7, stick-up | The hint on disarming came while the gunman could not be seen | He is seen at once (g1) |
+| M2 o4b, corridor | The two movers come only once Teddy is out of Mr. Hollis's door. Five blows in 10 s end it for someone who does not hit back (g1: 14, 28, 14 and 28, health 72 to 0) | To look at in h1: is it clear that he must fight, and with which key? |
+| M3 to M4 | M3 ends about 4 AM, M4 opens at 8 AM the same day | "Go there / wait until then" card added by UI logic; not yet seen here |
+| M15 o7, ice truck | "Lead the ice truck": lead it or follow it? | Both work now |
+
+## To play again after others' changes
+
+M14, M16, M17, M20, M21: narrative's moved doors. M19: Corwin cellar (interiors). M20, M21: Lisle's street door at the south end of the front (interiors).
+
 ## Where a run begins
 
 `docs/bot_saves/before_M<n>_<wire|burned>.json`, made by `tools/gameplay/startSaves.cjs`. The missions before are NOT PLAYED in them: each was closed by the game's own
