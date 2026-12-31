@@ -28,7 +28,7 @@ test('the eyes jump there, the head follows and stays behind on small ones, and 
 
 test('a minute and a half in a talk: no hand, head or hip ever jumps, the feet hold, nothing comes round again', async () => {
   const { execFileSync } = await import('node:child_process');
-  // (fixed starts; at 4 and 38 a foot of 41 slid 5.5 and 22.8 cm before f69d3cc217)
+  // (fixed starts, so it gives the same answer every time. The slides of 5.5 cm reported on 31 Dec were the tool's: it took the ground's height at one moment, now and then mid-step; 30bd42bea9)
   for (const [who, start] of [['char.nick_varelas', '1'], ['char.teddy_arce', '2'], ['41', '4'], ['41', '38']]) { const o = execFileSync('npx', ['tsx', 'tools/characters/presence.ts', '--who', who, '--start', start, '--json'], { encoding: 'utf8' }), R = JSON.parse(o.slice(o.indexOf('{'))) as { fastest: number; feetSlide: number; shifts: number; alikest: number; handsMove: number };
     assert.ok(R.fastest < 420, `${who}: something moves at ${R.fastest} cm a second`); assert.ok(R.feetSlide < 4, `${who}: feet slide ${R.feetSlide} cm`); assert.ok(R.shifts >= 2 && R.shifts <= 12, `${who}: ${R.shifts} shifts of weight`); assert.ok(R.alikest > 0.12, `${who}: two seconds alike to ${R.alikest} cm`); assert.ok(R.handsMove > 0.12 && R.handsMove < 0.75, `${who}: hands move ${R.handsMove}`); }
 });
