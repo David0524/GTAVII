@@ -449,9 +449,9 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "bands": "upright piers without a break",
+  "bands": "pale ledge over the second floor",
   "doorAt": "pointed arch at the left",
-  "fireFlights": "pale ledge over the second floor"
+  "trait": "upright piers without a break"
  },
  "17": {
   "ids": [
@@ -502,10 +502,10 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "bands": "pale brick, wide triple windows in the middle, white ground floor with a great flat arch and heads of stone",
+  "bands": "white line over the ground floor",
   "doorAt": "two side doors under small gables",
-  "fireFlights": "white line over the ground floor",
-  "note": "middle bay open galleries with columns, side bays single windows"
+  "note": "middle bay open galleries with columns, side bays single windows",
+  "trait": "pale brick, wide triple windows in the middle, white ground floor with a great flat arch and heads of stone"
  },
  "19": {
   "ids": [

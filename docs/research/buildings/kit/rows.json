@@ -2771,6 +2771,7 @@
 "windows": "same",
 "words": "the same white piers and tall dark window strips"
 },
+"trait": "white piers with gold ornament at the top, tall dark window strips",
 "material": "limestone",
 "grades": {
 "shape": "C",
@@ -2778,13 +2779,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1034/29",
-"words": "Art Deco bank of white stone: flat fluted pilasters on a one-story base, tall recessed dark window strips with metal spandrels between them, colored terracotta capitals, a thin dentil band and slight cornice. Three strips on the avenue, more on W 43rd.",
-"blank": [
-"heads"
-]
+"words": "Art Deco bank of white stone: flat fluted pilasters on a one-story base, tall recessed dark window strips with metal spandrels between them, colored terracotta capitals, a thin dentil band and slight cornice. Three strips on the avenue, more on W 43rd."
 },
 {
 "id": 1002,
@@ -2804,6 +2803,7 @@
 "height": 13.6,
 "color": "white",
 "shade": "light",
+"trait": "white paint, plain small windows, wide dark window group on the second floor, dark red bar front",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -2811,13 +2811,11 @@
 "wall": "A",
 "color": "A",
 "crown": "C",
-"ground": "A"
+"ground": "A",
+"heads": "C"
 },
 "record": "1034/31",
-"words": "Narrow white painted brick house, three windows to a floor, a large second-floor window, bar front below.",
-"blank": [
-"heads"
-]
+"words": "Narrow white painted brick house, three windows to a floor, a large second-floor window, bar front below."
 },
 {
 "id": 3034,
@@ -2839,6 +2837,10 @@
 "height": 16.0,
 "color": "brown",
 "shade": "dark",
+"fireAt": "2-3",
+"fireFlights": "parallel",
+"bands": "white band over the second floor",
+"trait": "black-brown paint, second floor framed in white, striped awning",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -2847,13 +2849,11 @@
 "color": "C",
 "crown": "C",
 "ground": "A",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1034/32",
-"words": "Narrow dark brick house with fire escape; second floor front painted white; awning below. about 1977: Dark brick with a fire escape, the second floor a painted pale show window with script lettering, white awning at the street.",
-"blank": [
-"heads"
-]
+"words": "Narrow dark brick house with fire escape; second floor front painted white; awning below. about 1977: Dark brick with a fire escape, the second floor a painted pale show window with script lettering, white awning at the street."
 },
 {
 "id": 920072,
@@ -2883,6 +2883,8 @@
 "height": 18.6,
 "color": "red-brown",
 "shade": "dark",
+"bands": "pale ledge over the fourth floor",
+"trait": "red-brown brick and stone, row of round arches on the fourth floor, pairs of small arches on top, very worn side wall",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -2891,7 +2893,8 @@
 "color": "C",
 "crown": "C",
 "ground": "A",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1034/33",
 "words": "Narrow tall brick house: arched windows on the fourth floor, a wide glazed second floor, yellow sign over the shop. about 1977: Dark brick, the tallest of the row. Fourth floor three round-arched windows with stone keystones, plain windows above. Second floor painted, wide glass. A tall pale upright sign three floors high at its northern edge, a white sign over the shop with dark letters."
@@ -2919,6 +2922,14 @@
 "height": 15.8,
 "color": "tan",
 "shade": "middle",
+"secondStreet": {
+"columns": 11,
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same brick and windows, sign boards along the whole side"
+},
+"trait": "gray-tan brick, small plain windows, dark cornice, big sign boards over the shops",
 "material": "brick",
 "grades": {
 "shape": "A",
@@ -2926,7 +2937,8 @@
 "wall": "A",
 "color": "A",
 "crown": "A",
-"ground": "A"
+"ground": "A",
+"heads": "C"
 },
 "record": "1034/36",
 "words": "Tan brick corner house: three windows to a floor on the avenue, about eleven along W 44th, stone lintels, dark heavy cornice, small shops with signs all round. about 1977: Tan-gray brick, three wide-set windows a floor with flat stone lintels; shops: photo and camera shop, Greek snack bar, pizza at the corner, each with its own board. Two door-less phone stalls and a lamp at the curb."
@@ -2947,6 +2959,7 @@
 "outline": "ready",
 "wide": true,
 "height": 30.5,
+"trait": "covered in scaffolding in the 1980s photograph, front of 1974 not seen",
 "material": null,
 "grades": {
 "shape": null,
@@ -2954,7 +2967,8 @@
 "wall": null,
 "color": null,
 "crown": null,
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "1034/37",
 "words": "A ten-story building wrapped in scaffold netting in the 1980s, plain grid of windows, sign on the roof.",
@@ -2962,7 +2976,6 @@
 "wall",
 "bays",
 "crown",
-"heads",
 "window",
 "ground"
 ]
@@ -2981,11 +2994,15 @@
 "fire": "one",
 "crown": "plain",
 "trim": "pale",
+"heads": "hood",
 "window": "single",
 "ground": "house door",
 "height": 17.6,
 "color": "white",
 "shade": "light",
+"doorAt": "left of the middle, up steps",
+"fireAt": "1-2",
+"trait": "white painted, ornate frames, rounded bay at the right, free side wall with worn paint",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -2994,13 +3011,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1034/27",
-"words": "Pale painted stone and brick tenement, four bays, columned doorway, fire escape, bracketed cornice.",
-"blank": [
-"heads"
-]
+"words": "Pale painted stone and brick tenement, four bays, columned doorway, fire escape, bracketed cornice."
 },
 {
 "id": 2298,
@@ -3022,6 +3037,9 @@
 "height": 18.3,
 "color": "tan",
 "shade": "middle",
+"doorAt": "left part, under the fire escape, dark porch",
+"fireAt": "2-3",
+"trait": "tan-gray brick with pale stone frames, long blank side wall free at the right",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3029,7 +3047,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1034/20",
 "words": "Tan brick and stone tenement, fire escape, dark cornice; twin of 325."
@@ -3054,6 +3073,11 @@
 "height": 18.3,
 "color": "tan",
 "shade": "middle",
+"doorAt": "middle, under the fire escape, dark porch",
+"fireAt": "2-3",
+"fireFlights": "parallel",
+"bands": "line under the second floor",
+"trait": "tan-gray brick with pale stone frames, twin of 323",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3061,7 +3085,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1034/19",
 "words": "Tan brick and stone tenement, four bays, fire escape, dark cornice."
@@ -3086,6 +3111,9 @@
 "color": "dark gray",
 "shade": "dark",
 "sideWall": "bare brick",
+"fireAt": "1-2",
+"fireFlights": "zigzag",
+"trait": "dark front, fire escape at the left, large blank plastered side wall at the left",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3094,13 +3122,11 @@
 "color": "D",
 "crown": "C",
 "ground": "D",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1034/18",
-"words": "Dark brick house with fire escape and cornice, long blank side wall.",
-"blank": [
-"heads"
-]
+"words": "Dark brick house with fire escape and cornice, long blank side wall."
 },
 {
 "id": 3901,
@@ -3119,6 +3145,8 @@
 "height": 11.9,
 "color": "cream",
 "shade": "light",
+"doorAt": "right, low",
+"trait": "pale brick, three windows, no cornice, small vents under the windows",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3126,13 +3154,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1034/103",
-"words": "Plain buff brick house, three bays, flat parapet.",
-"blank": [
-"heads"
-]
+"words": "Plain buff brick house, three bays, flat parapet."
 },
 {
 "id": 1546,
@@ -3151,6 +3177,7 @@
 "height": 13.4,
 "color": "light gray",
 "shade": "light",
+"trait": "pale stucco, plain small windows, no cornice, dark shop front",
 "material": "stucco",
 "grades": {
 "shape": "C",
@@ -3158,13 +3185,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1034/3",
-"words": "Pale painted brick, three bays, shop below, partly hidden by a tree.",
-"blank": [
-"heads"
-]
+"words": "Pale painted brick, three bays, shop below, partly hidden by a tree."
 },
 {
 "id": 2428,
@@ -3187,6 +3212,7 @@
 "height": 7.0,
 "color": "tan",
 "shade": "middle",
+"trait": "tan brick with small diamond shapes, three wide window pairs",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3194,13 +3220,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1034/63",
-"words": "Two-story tan brick with diamond ornaments, two wide windows upstairs, shops below.",
-"blank": [
-"heads"
-]
+"words": "Two-story tan brick with diamond ornaments, two wide windows upstairs, shops below."
 },
 {
 "id": 3135,
@@ -3226,6 +3250,7 @@
 "windows": "few",
 "words": "smooth gray-green wall, two or three wide windows on each floor at uneven distances"
 },
+"trait": "smooth gray-green stucco, windows in pairs, striped awning",
 "shaped": true,
 "material": "stucco",
 "grades": {
@@ -3234,13 +3259,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1034/61",
-"words": "Three-story corner house painted olive tan, large windows on one face and narrow ones on the other, striped awning round the corner, plain parapet.",
-"blank": [
-"heads"
-]
+"words": "Three-story corner house painted olive tan, large windows on one face and narrow ones on the other, striped awning round the corner, plain parapet."
 },
 {
 "id": 2908,
@@ -3262,6 +3285,11 @@
 "height": 18.2,
 "color": "red-brown",
 "shade": "dark",
+"doorAt": "left, beside the shop",
+"fireAt": "1-2",
+"fireFlights": "parallel",
+"bands": "pale bands at heads and sills",
+"trait": "orange-brown brick with pale bands, fire escape over the left half, large white plastered side wall",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3269,7 +3297,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1034/60",
 "words": "Brick tenement with fire escape over a shop front with a canopy."
@@ -3293,11 +3322,15 @@
 "fire": "one",
 "crown": "plain",
 "trim": "dark",
+"heads": "lintel",
 "window": "single",
 "ground": "house door",
 "height": 15.9,
 "color": "brown",
 "shade": "dark",
+"doorAt": "middle, open stair hall between two pale basement walls",
+"fireAt": "2-3",
+"trait": "dark red-brown brick, dark cornice",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3306,13 +3339,11 @@
 "color": "D",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1034/59",
-"words": "Dark brick tenement with a stoop and fire escape; lower floors in deep shadow.",
-"blank": [
-"heads"
-]
+"words": "Dark brick tenement with a stoop and fire escape; lower floors in deep shadow."
 },
 {
 "id": 1060,
@@ -3333,6 +3364,8 @@
 "height": 7.5,
 "color": "light gray",
 "shade": "light",
+"bands": "pale top wall",
+"trait": "one band of steel windows over a blue sign wall",
 "material": "limestone",
 "grades": {
 "shape": "C",
@@ -3340,13 +3373,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1034/58",
-"words": "Two stories, a wide band of upstairs windows over a blue signboard.",
-"blank": [
-"heads"
-]
+"words": "Two stories, a wide band of upstairs windows over a blue signboard."
 },
 {
 "id": 920075,
@@ -3367,6 +3398,7 @@
 "height": 8.5,
 "color": "white",
 "shade": "light",
+"trait": "white painted, dark sign band between the floors, red shop sign",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3374,13 +3406,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1034/55",
-"words": "Three-story white painted house, three windows to a floor, shop below.",
-"blank": [
-"heads"
-]
+"words": "Three-story white painted house, three windows to a floor, shop below."
 },
 {
 "id": 77,
@@ -3396,6 +3426,7 @@
 "color": "dark gray",
 "shade": "dark",
 "sideWall": "bare brick",
+"trait": "pale plastered side wall free over the parking lot, front in deep shade",
 "material": null,
 "grades": {
 "shape": null,
@@ -3403,14 +3434,14 @@
 "wall": null,
 "color": "D",
 "crown": null,
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "1034/46",
 "words": "Narrow tall building; the photo shows mostly its blank side wall.",
 "blank": [
 "bays",
 "crown",
-"heads",
 "window",
 "ground"
 ]
@@ -3438,6 +3469,8 @@
 "color": "tan",
 "shade": "middle",
 "sideWall": "bare brick",
+"bands": "two pale ledges over the base",
+"trait": "tan brick piers, wide steel windows, dark side wall",
 "material": "brick",
 "grades": {
 "shape": null,
@@ -3445,13 +3478,13 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "1034/22 to 26",
 "words": "west43rd: Loft block of pale tan brick with wide steel windows in even groups between plain piers, no cornice to speak of, flat top; a two-story base with large openings; dark bare side wall toward the west.",
 "blank": [
 "bays",
-"heads",
 "window",
 "ground"
 ]
@@ -3485,6 +3518,8 @@
 "windows": "same",
 "words": "the same wide windows, brick instead of pale stone toward the back"
 },
+"bands": "pale stone base over the shops",
+"trait": "tan brick, wide windows in threes",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -3492,13 +3527,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1035/29",
-"words": "Tan brick commercial building with pale stone or terracotta piers, big windows in pairs, a stone cornice at the south corner; the northern part is plainer. Shops and a corner bar below.",
-"blank": [
-"heads"
-]
+"words": "Tan brick commercial building with pale stone or terracotta piers, big windows in pairs, a stone cornice at the south corner; the northern part is plainer. Shops and a corner bar below."
 },
 {
 "id": 4419,
@@ -3521,6 +3554,13 @@
 "height": 12.2,
 "color": "cream",
 "shade": "light",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same front"
+},
+"trait": "cream tiles, two rows of wide windows, small posts along the roof edge",
 "material": "terracotta",
 "grades": {
 "shape": "C",
@@ -3528,13 +3568,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1035/36",
-"words": "Three stories of buff brick and terracotta: two upper floors of wide grouped windows between thin piers, ornamented parapet, shops below.",
-"blank": [
-"heads"
-]
+"words": "Three stories of buff brick and terracotta: two upper floors of wide grouped windows between thin piers, ornamented parapet, shops below."
 },
 {
 "id": 2228,
@@ -3561,6 +3599,7 @@
 "height": 13.2,
 "color": "white",
 "shade": "light",
+"trait": "three old houses under one white front, small white bracketed cornice, dark glazed ground floor with a round awning",
 "shaped": true,
 "material": "brick",
 "grades": {
@@ -3569,13 +3608,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "D"
+"ground": "D",
+"heads": "C"
 },
 "record": "1035/42",
-"words": "White painted house front with a bracketed cornice, two rows of square windows over a tall ground floor with awnings.",
-"blank": [
-"heads"
-]
+"words": "White painted house front with a bracketed cornice, two rows of square windows over a tall ground floor with awnings."
 },
 {
 "id": 2025,
@@ -3590,12 +3627,14 @@
 "bays": 2,
 "crown": "bracket",
 "trim": "tan",
-"heads": "lintel",
 "window": "single",
 "ground": "house door",
 "height": 14.0,
 "color": "cream",
 "shade": "light",
+"doorAt": "two red doors, left and right of the basement window",
+"bands": "thin dark lines",
+"trait": "cream paint, two windows a floor, one with rounded top",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3604,7 +3643,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1035/46",
 "words": "Narrow pale house, two bays, bracketed cornice, plain stone ground floor."
@@ -3623,11 +3663,14 @@
 "stoop": true,
 "crown": "bracket",
 "trim": "brown",
+"heads": "lintel",
 "window": "single",
 "ground": "house door",
 "height": 13.7,
 "color": "red-brown",
 "shade": "dark",
+"doorAt": "left, up a high stoop",
+"trait": "dark red-brown stone, small canopy over the basement door",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3636,13 +3679,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1035/146",
-"words": "Red brick rowhouse with a high stoop, two bays, ornamented cornice; three floors over a raised basement.",
-"blank": [
-"heads"
-]
+"words": "Red brick rowhouse with a high stoop, two bays, ornamented cornice; three floors over a raised basement."
 },
 {
 "id": 3188,
@@ -3665,6 +3706,8 @@
 "height": 32.0,
 "color": "red-brown",
 "shade": "dark",
+"doorAt": "under a flat canopy",
+"trait": "1950s brick apartment house, wide low windows between brick bands",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -3672,13 +3715,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1035/47",
-"words": "Red-brown brick apartment house of about twelve floors with rows of wide windows and a canopy.",
-"blank": [
-"heads"
-]
+"words": "Red-brown brick apartment house of about twelve floors with rows of wide windows and a canopy."
 },
 {
 "id": 3944,
@@ -3694,7 +3735,6 @@
 "fire": "one",
 "crown": "plain",
 "trim": "brown",
-"heads": "arched",
 "window": "single",
 "windowSome": [
 "arched"
@@ -3703,6 +3743,10 @@
 "height": 16.7,
 "color": "red-brown",
 "shade": "dark",
+"doorAt": "middle, between two wide arches of the ground floor",
+"fireAt": "2-3",
+"fireFlights": "parallel",
+"trait": "red-brown brick, plain top without cornice, wide arches at the street",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3711,7 +3755,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1035/54",
 "words": "Dark red brick tenement, four bays, fire escape in the middle, arched ground-floor window."
@@ -3735,6 +3780,10 @@
 "height": 16.6,
 "color": "red",
 "shade": "middle",
+"doorAt": "middle, up steps",
+"fireAt": "2-3",
+"fireFlights": "parallel",
+"trait": "bright red-brown brick, plain top, basement in dark stone with arches; trees",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3742,13 +3791,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1035/58",
-"words": "Red brick tenement, four bays, fire escape, flat parapet, stoop.",
-"blank": [
-"heads"
-]
+"words": "Red brick tenement, four bays, fire escape, flat parapet, stoop."
 },
 {
 "id": 2141,
@@ -3774,6 +3821,11 @@
 "height": 18.0,
 "color": "mid gray",
 "shade": "middle",
+"doorAt": "middle, wide round arch, up steps",
+"fireAt": "2-3",
+"fireFlights": "zigzag",
+"bands": "stone lines at every floor",
+"trait": "gray brick, round arches on the fourth floor, brown stone ground floor, twin of 360",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3782,7 +3834,8 @@
 "color": "D",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1035/59",
 "words": "Buff and brown brick tenement, arched windows on the fourth floor, fire escape, bracketed cornice, rusticated base with arched door and stoop. Twin of 360."
@@ -3811,6 +3864,11 @@
 "height": 18.0,
 "color": "mid gray",
 "shade": "middle",
+"doorAt": "middle, wide round arch, up steps",
+"fireAt": "2-3",
+"fireFlights": "parallel",
+"bands": "stone lines at every floor",
+"trait": "gray brick, round arches on the fourth floor, brown stone ground floor, twin of 358",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3819,7 +3877,8 @@
 "color": "D",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1035/60",
 "words": "Twin of 358: arched fourth-floor windows, fire escape, bracketed cornice, arched door on a stoop."
@@ -3845,6 +3904,14 @@
 "height": 57.6,
 "color": "brown",
 "shade": "dark",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same brick and window pairs"
+},
+"bands": "pale lines at the base",
+"trait": "dark brown brick, stepped roof edge, pale base with patterned bands",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -3852,13 +3919,11 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "D"
+"ground": "D",
+"heads": "C"
 },
 "record": "1035/1",
-"words": "Art Deco loft block of brick and terracotta: wide industrial windows between brick piers, paneled spandrels, banded pale base.",
-"blank": [
-"heads"
-]
+"words": "Art Deco loft block of brick and terracotta: wide industrial windows between brick piers, paneled spandrels, banded pale base."
 },
 {
 "id": 3046,
@@ -3879,6 +3944,9 @@
 "height": 17.8,
 "color": "white",
 "shade": "light",
+"fireAt": "2-3",
+"fireFlights": "parallel",
+"trait": "white paint, windows all alike, no ornament, plain top",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3887,13 +3955,11 @@
 "color": "C",
 "crown": "C",
 "ground": "D",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1035/5",
-"words": "White painted tenement, four bays, dark fire escape.",
-"blank": [
-"heads"
-]
+"words": "White painted tenement, four bays, dark fire escape."
 },
 {
 "id": 2974,
@@ -3918,6 +3984,11 @@
 "height": 17.5,
 "color": "dark gray",
 "shade": "dark",
+"doorAt": "middle",
+"fireAt": "2-3",
+"fireFlights": "parallel",
+"bands": "lines at every floor",
+"trait": "black-gray paint, round arches on the fourth floor, brown stone ground floor; same design as 347 and 349",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3926,7 +3997,8 @@
 "color": "D",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1035/6",
 "words": "Dark painted tenement with arched fourth-floor windows, fire escape, cornice."
@@ -3941,10 +4013,15 @@
 "storeys": 5,
 "conf": "C",
 "fire": "one",
+"heads": "arched",
 "windowSome": [
 "arched"
 ],
 "height": 17.2,
+"doorAt": "middle",
+"fireAt": "2-3",
+"bands": "lines at every floor",
+"trait": "same design as 347, pale paint, brown stone ground floor",
 "material": null,
 "grades": {
 "shape": null,
@@ -3952,7 +4029,8 @@
 "wall": null,
 "color": null,
 "crown": null,
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "1035/7",
 "words": "Cream painted twin of 347, seen at the edge of the neighbor's photo: arched fourth-floor windows, pale fire escape.",
@@ -3960,7 +4038,6 @@
 "wall",
 "bays",
 "crown",
-"heads",
 "window",
 "ground"
 ]
@@ -3987,6 +4064,11 @@
 "height": 17.2,
 "color": "cream",
 "shade": "light",
+"doorAt": "middle, cream arched porch",
+"fireAt": "2-3",
+"fireFlights": "parallel",
+"bands": "lines at every floor",
+"trait": "cream paint, round arches on the fourth floor, very dark ground floor, deep red-brown cornice",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -3994,7 +4076,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1035/8",
 "words": "Cream painted brick tenement, four bays, arched windows on the fourth floor, cream fire escape, red-brown cornice, stone door surround."
@@ -4016,6 +4099,7 @@
 "height": 11.6,
 "color": "dark gray",
 "shade": "dark",
+"trait": "black top wall over a wide steel and glass front with white panels",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -4023,12 +4107,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "1035/9",
 "words": "Low dark building: upper floors as a grid of windows with white panels between dark uprights.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -4051,6 +4135,7 @@
 "height": 11.6,
 "color": "light gray",
 "shade": "light",
+"trait": "pale tile, three window groups with short dark lines beside them, wide shop window",
 "material": "limestone",
 "grades": {
 "shape": "C",
@@ -4058,13 +4143,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1035/11",
-"words": "Pale Art Deco front with stepped piers and large upper windows, shop with a signboard below.",
-"blank": [
-"heads"
-]
+"words": "Pale Art Deco front with stepped piers and large upper windows, shop with a signboard below."
 },
 {
 "id": 2058,
@@ -4088,6 +4171,9 @@
 "color": "dark gray",
 "shade": "dark",
 "sideWall": "bare brick",
+"fireAt": "2-3",
+"fireFlights": "parallel",
+"trait": "gray-brown stone, dark green cornice with a round arch in the middle",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -4096,7 +4182,8 @@
 "color": "D",
 "crown": "C",
 "ground": "D",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1035/12",
 "words": "Dark brick tenement, four bays, fire escape, cornice with a rounded middle pediment."
@@ -4119,6 +4206,8 @@
 ],
 "height": 9.0,
 "shade": "dark",
+"bands": "pale line under the roof edge",
+"trait": "long low dark front with wide arches and round disks",
 "material": "brick",
 "grades": {
 "shape": null,
@@ -4126,7 +4215,8 @@
 "wall": "C",
 "color": null,
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "1035/13",
 "words": "Long, low dark brick and stone hall with tall round-arched windows and a cornice.",
@@ -4158,6 +4248,7 @@
 "height": 45.2,
 "color": "tan",
 "shade": "middle",
+"trait": "tan loft stepping back, pale base with tall openings",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -4166,12 +4257,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "1035/17",
 "words": "Tall brick and stone loft with setbacks, large windows, pale stone lower floors.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -4194,6 +4285,13 @@
 "ground": "shops",
 "color": "brown",
 "shade": "dark",
+"secondStreet": {
+"grade": "C",
+"shop": "corner",
+"windows": "same",
+"words": "the same brick, more windows along W 45th, plain ground floor behind the corner shop"
+},
+"trait": "dark brown brick, white awning at the corner",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -4201,7 +4299,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/1",
 "words": "Dark red brick corner tenement with pale stone or painted lintel bands on every floor, a heavy dark bracketed cornice, a fire escape at the left end of the avenue front, shops with signboards and an awning wrapping the corner."
@@ -4227,6 +4326,7 @@
 "ground": "shops",
 "color": "brown",
 "shade": "dark",
+"trait": "red-brown brick with pale bent heads joined into bands, pale sills, seven windows a floor",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -4234,7 +4334,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/2",
 "words": "Dark red brick tenement, pale arched or capped lintels, fire escape across the windows, shops at the base."
@@ -4257,6 +4358,7 @@
 "ground": "shops",
 "color": "red-brown",
 "shade": "dark",
+"trait": "same brick and pale bent heads as 644",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -4264,7 +4366,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/3",
 "words": "Red-brown brick tenement, white stone lintels on every window, about 8 window bays, fire escapes, three small shops."
@@ -4286,6 +4389,9 @@
 "ground": "shops",
 "color": "red-brown",
 "shade": "dark",
+"fireAt": "2 of 3 window pairs",
+"fireFlights": "parallel",
+"trait": "red-brown brick, paler blocks up the piers, windows in pairs",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -4293,14 +4399,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/4",
 "words": "Dark brick tenement with pale rough quoin strips dividing the front into pavilions, paired windows, a central fire escape, two shops at the base.",
-"note": "not drawable from a row: a middle part that rises higher",
-"blank": [
-"heads"
-]
+"note": "not drawable from a row: a middle part that rises higher"
 },
 {
 "id": 1965,
@@ -4321,6 +4425,9 @@
 "ground": "house door",
 "color": "red-brown",
 "shade": "dark",
+"doorAt": "middle, light porch",
+"fireAt": "1-3",
+"trait": "bright red brick with pale heads, long balconies, low gable in the cornice line",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -4329,7 +4436,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1036/9",
 "words": "Red brick tenement with white stone lintel and sill bands, a bracketed cornice with a small pediment in the middle, fire escapes across floors 2 to 5, a doorway with a pale stone surround and a few steps."
@@ -4349,6 +4457,7 @@
 "window": "single",
 "color": "brown",
 "shade": "dark",
+"trait": "dark brick, light top floor with small arches",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -4356,12 +4465,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "1036/10",
 "words": "Large brick apartment building with a pale top story and pale ground floor, seen in deep shade at a sharp angle.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -4381,6 +4490,8 @@
 "window": "single",
 "color": "tan",
 "shade": "middle",
+"bands": "pale top floor",
+"trait": "tan brick, heavy cornice",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -4388,13 +4499,13 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "1036/14",
 "words": "Tall tan brick apartment building with regular small windows, a molded band below the top floors and a flat cornice; wings with light courts.",
 "blank": [
 "trim",
-"heads",
 "ground"
 ]
 },
@@ -4444,7 +4555,6 @@
 "fire": "one",
 "crown": "plain",
 "trim": "green",
-"heads": "arched",
 "wide": true,
 "window": "single",
 "windowSome": [
@@ -4452,6 +4562,8 @@
 ],
 "color": "red-brown",
 "shade": "dark",
+"bands": "pale stone base of two floors with banded corners, arched windows",
+"trait": "red-brown brick, green cornice",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -4459,7 +4571,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "1036/28",
 "words": "Red brick upper floors with arched window heads over a tall white stone base of arched and square windows, a green copper-colored cornice, long front of many bays.",
@@ -4484,6 +4597,7 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"trait": "white balconies on both sides of a blank white corner tower",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -4491,13 +4605,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/29",
-"words": "White apartment tower with continuous balconies on both street fronts, a plain pale service shaft on the 45th Street side, shops at the base and a canopy at the entrance.",
-"blank": [
-"heads"
-]
+"words": "White apartment tower with continuous balconies on both street fronts, a plain pale service shaft on the 45th Street side, shops at the base and a canopy at the entrance."
 },
 {
 "id": 1468,
@@ -4515,6 +4627,7 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"trait": "white painted low front with raised letters at the top",
 "material": "stucco",
 "grades": {
 "shape": "C",
@@ -4522,13 +4635,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/33",
-"words": "eighthAvenue: Narrow low commercial front, painted pale, with a flat parapet carrying the word CENTURY, a small clover-like emblem, a middle shuttered window between two small ones, a deep canopy or balcony band over a tall shop floor.",
-"blank": [
-"heads"
-]
+"words": "eighthAvenue: Narrow low commercial front, painted pale, with a flat parapet carrying the word CENTURY, a small clover-like emblem, a middle shuttered window between two small ones, a deep canopy or balcony band over a tall shop floor."
 },
 {
 "id": 2967,
@@ -4554,8 +4665,10 @@
 "grade": "C",
 "shop": "along",
 "windows": "same",
-"words": "rows of plain single windows"
+"words": "the same cream front"
 },
+"fireAt": "at the south end",
+"trait": "cream paint, four rows of plain windows, dark bracketed cornice",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -4563,13 +4676,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/36",
-"words": "Pale painted corner building with quoins at the corner, a dark bracketed cornice, plain sash windows in even bays on floors 2 to 4, a fire escape on the avenue front, shops all round the base.",
-"blank": [
-"heads"
-]
+"words": "Pale painted corner building with quoins at the corner, a dark bracketed cornice, plain sash windows in even bays on floors 2 to 4, a fire escape on the avenue front, shops all round the base."
 },
 {
 "id": 2384,
@@ -4586,6 +4697,9 @@
 "window": "single",
 "color": "tan",
 "shade": "middle",
+"doorAt": "middle, under a dark stone head",
+"bands": "white and black stripes at the base",
+"trait": "tan brick with a stepped gable and a white cross-shaped ornament",
 "shaped": true,
 "material": "brick",
 "grades": {
@@ -4594,12 +4708,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "1036/41",
 "words": "Brick upper part of four floors with four windows each under a stepped gable with a white flower-shaped emblem, over a two-story white base with dark horizontal stripes and a central door.",
 "blank": [
-"heads",
 "ground"
 ]
 },
@@ -4622,6 +4736,8 @@
 "ground": "house door",
 "color": "brown",
 "shade": "dark",
+"doorAt": "middle, up a high stoop, arched under a small gable",
+"trait": "brown stone, flat hoods over all windows, green cornice; twin of 326",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -4629,7 +4745,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/43",
 "words": "Brownstone row house, three bays, hooded windows, pedimented parlor windows and door, high stoop, dark bracketed cornice."
@@ -4653,6 +4770,8 @@
 "ground": "house door",
 "color": "brown",
 "shade": "dark",
+"doorAt": "right, up a high stoop, arched under a small gable",
+"trait": "brown stone, flat hoods over all windows, green cornice; twin of 324",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -4661,7 +4780,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1036/44",
 "words": "Brownstone row house like No. 324: three bays, hooded windows, pedimented parlor floor, high stoop, bracketed cornice."
@@ -4684,6 +4804,8 @@
 "ground": "house door",
 "color": "light gray",
 "shade": "light",
+"doorAt": "right, up a high stoop",
+"trait": "white paint, no window frames, no cornice",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -4692,13 +4814,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1036/45",
 "words": "Wide pale painted house front with many plain windows, flat parapet with no projecting cornice, a stoop at the right.",
-"blank": [
-"heads"
-],
 "pieces": [
 3183
 ]
@@ -4721,6 +4841,8 @@
 "ground": "house door",
 "color": "light gray",
 "shade": "light",
+"doorAt": "right, up a high stoop",
+"trait": "white paint, no window frames, no cornice",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -4729,13 +4851,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1036/45",
 "words": "Wide pale painted house front with many plain windows, flat parapet with no projecting cornice, a stoop at the right.",
-"blank": [
-"heads"
-],
 "pieceOf": 2440
 },
 {
@@ -4752,11 +4872,12 @@
 "stoop": true,
 "crown": "bracket",
 "trim": "dark",
-"heads": "lintel",
 "window": "single",
 "ground": "lobby",
 "color": "brown",
 "shade": "dark",
+"doorAt": "under a dark round awning",
+"trait": "brown stone front smoothed, green cornice, tree",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -4764,7 +4885,8 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/46",
 "words": "Painted brown-gray brick row house, three bays, plain lintels, dark bracketed cornice, stoop and area entrance."
@@ -4789,6 +4911,8 @@
 "ground": "house door",
 "color": "brown",
 "shade": "dark",
+"doorAt": "middle, high round arch over a curved dark canopy",
+"trait": "brown stone front smoothed, one wide front of five windows, green cornice",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -4797,13 +4921,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1036/47",
-"words": "Painted row house matching its neighbors, three bays, arched doorway at the parlor floor, bracketed cornice.",
-"blank": [
-"heads"
-]
+"words": "Painted row house matching its neighbors, three bays, arched doorway at the parlor floor, bracketed cornice."
 },
 {
 "id": 1179,
@@ -4822,6 +4944,8 @@
 "ground": "lobby",
 "color": "brown",
 "shade": "dark",
+"doorAt": "low, in the basement",
+"trait": "brown stone front smoothed, wide shop-like window on the parlor floor",
 "material": "brownstone",
 "grades": {
 "shape": "D",
@@ -4829,13 +4953,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/48",
-"words": "Wide painted brick house front, about five or six window bays, dark bracketed cornice, low areaway entrance.",
-"blank": [
-"heads"
-]
+"words": "Wide painted brick house front, about five or six window bays, dark bracketed cornice, low areaway entrance."
 },
 {
 "id": 2127,
@@ -4850,6 +4972,7 @@
 "crown": "bracket",
 "color": "mid gray",
 "shade": "middle",
+"trait": "brown stone front smoothed, tree before it",
 "material": null,
 "grades": {
 "shape": null,
@@ -4857,14 +4980,14 @@
 "wall": null,
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"heads": "C"
 },
 "record": "1036/149",
 "words": "Painted brown-gray row house with plain windows and a bracketed cornice, partly behind a street tree. No photo filed under its own number; seen at the left of the lot 49 photo.",
 "blank": [
 "bays",
 "trim",
-"heads",
 "window",
 "ground"
 ]
@@ -4882,7 +5005,7 @@
 "bays": 3,
 "crown": "bracket",
 "trim": "pale",
-"heads": "arched",
+"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -4890,6 +5013,9 @@
 "ground": "house door",
 "color": "white",
 "shade": "light",
+"doorAt": "right, round arch",
+"bands": "pale lines at every floor",
+"trait": "white paint, thin frames, restaurant in the basement under dark awnings",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -4898,7 +5024,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1036/49",
 "words": "White painted row house, three bays, molded lintels, bracketed cornice, arched door."
@@ -4922,6 +5049,8 @@
 "ground": "house door",
 "color": "brown",
 "shade": "dark",
+"doorAt": "right, red door, white steps",
+"trait": "dark brown stone, flat heads, ornate door head, awnings over the basement",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -4930,7 +5059,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1036/50",
 "words": "Dark brownstone row house, three bays, hooded windows, cornice, high stoop with a red door."
@@ -4949,7 +5079,7 @@
 "stoop": true,
 "crown": "bracket",
 "trim": "green",
-"heads": "arched",
+"heads": "lintel",
 "window": "single",
 "windowSome": [
 "arched"
@@ -4957,6 +5087,8 @@
 "ground": "house door",
 "color": "tan",
 "shade": "middle",
+"doorAt": "right, round arch, up a stoop",
+"trait": "brown stone, wide flat frames, small paned parlor windows",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -4965,7 +5097,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1036/51",
 "words": "Brown painted row house, three bays, cornice, arched door at the head of a stoop."
@@ -4988,7 +5121,6 @@
 "stoop": true,
 "crown": "bracket",
 "trim": "green",
-"heads": "arched",
 "window": "single",
 "windowSome": [
 "arched"
@@ -4996,6 +5128,8 @@
 "ground": "house door",
 "color": "tan",
 "shade": "middle",
+"doorAt": "middle and right, round arches, up stoops",
+"trait": "tan smoothed front, plain windows",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -5004,7 +5138,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1036/52",
 "words": "Wide tan painted front (about 35 ft), five bays, plain lintels, arched doorways, bracketed cornice, stoop."
@@ -5030,6 +5165,8 @@
 "ground": "house door",
 "color": "white",
 "shade": "light",
+"doorAt": "left, blue double door with round top",
+"trait": "white paint, three-sided bay up the right half",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -5038,13 +5175,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1036/53",
-"words": "Narrow white house with a three-sided bay the full height, bracketed cornice following the bay, arched door at a stoop.",
-"blank": [
-"heads"
-]
+"words": "Narrow white house with a three-sided bay the full height, bracketed cornice following the bay, arched door at a stoop."
 },
 {
 "id": 2722,
@@ -5065,6 +5200,11 @@
 "ground": "lobby",
 "color": "tan",
 "shade": "middle",
+"doorAt": "middle, small dark columns",
+"fireAt": "4-5",
+"fireFlights": "parallel",
+"bands": "pale stone lines, light and dark stripes on the second floor",
+"trait": "tan brick, small gables over some windows",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -5073,7 +5213,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1036/54",
 "words": "Large apartment house of dark brick with many pale stone bands and keyed lintels, rusticated stone base, columned entrance porch with a balustrade, a central fire escape, pedimented window frames at the ends and a deep bracketed cornice."
@@ -5096,6 +5237,8 @@
 "ground": "house door",
 "color": "light gray",
 "shade": "light",
+"doorAt": "right, up a stoop, dark frame",
+"trait": "white-gray paint, three-sided bay up the left half",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -5104,13 +5247,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1036/57",
-"words": "Pale clapboard-like house with a three-sided bay, bracketed cornice, high stoop.",
-"blank": [
-"heads"
-]
+"words": "Pale clapboard-like house with a three-sided bay, bracketed cornice, high stoop."
 },
 {
 "id": 2144,
@@ -5130,6 +5271,8 @@
 "ground": "house door",
 "color": "mid gray",
 "shade": "middle",
+"doorAt": "middle, up a stoop, shares wide steps with 364",
+"trait": "gray smoothed front, plain windows",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -5138,13 +5281,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1036/58",
-"words": "Gray painted row house, three bays, bracketed cornice, stoop with twin doors.",
-"blank": [
-"heads"
-]
+"words": "Gray painted row house, three bays, bracketed cornice, stoop with twin doors."
 },
 {
 "id": 874,
@@ -5164,6 +5305,8 @@
 "ground": "house door",
 "color": "mid gray",
 "shade": "middle",
+"doorAt": "left, up a stoop",
+"trait": "tan-gray smoothed front, white awning over the basement",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -5172,13 +5315,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1036/59",
-"words": "Gray-tan painted row house, three bays, bracketed cornice, stoop.",
-"blank": [
-"heads"
-]
+"words": "Gray-tan painted row house, three bays, bracketed cornice, stoop."
 },
 {
 "id": 2044,
@@ -5198,6 +5339,8 @@
 "ground": "house door",
 "color": "mid gray",
 "shade": "middle",
+"doorAt": "middle, up a stoop, dark frame",
+"trait": "tan smoothed front, dark round awning over the basement at the left",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -5206,13 +5349,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1036/157",
-"words": "Tan painted row house, three bays, bracketed cornice, high stoop.",
-"blank": [
-"heads"
-]
+"words": "Tan painted row house, three bays, bracketed cornice, high stoop."
 },
 {
 "id": 1070,
@@ -5232,6 +5373,8 @@
 "ground": "house door",
 "color": "tan",
 "shade": "middle",
+"doorAt": "right, up a stoop",
+"trait": "tan smoothed front, green cornice",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -5240,13 +5383,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "C"
+"crownColor": "C",
+"heads": "C"
 },
 "record": "1036/159",
-"words": "Tan painted row house, three bays, bracketed cornice, high stoop; next to the bay front of 368.",
-"blank": [
-"heads"
-]
+"words": "Tan painted row house, three bays, bracketed cornice, high stoop; next to the bay front of 368."
 },
 {
 "id": 2436,
@@ -5266,6 +5407,8 @@
 "ground": "house door",
 "color": "light gray",
 "shade": "light",
+"doorAt": "left, up a stoop",
+"trait": "tan smoothed front, three-sided bay, green cornice",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -5274,13 +5417,11 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1036/60",
-"words": "Tan painted house with a three-sided bay, bracketed cornice following the bay, stoop.",
-"blank": [
-"heads"
-]
+"words": "Tan painted house with a three-sided bay, bracketed cornice following the bay, stoop."
 },
 {
 "id": 2216,
@@ -5341,6 +5482,9 @@
 "ground": "shops",
 "color": "mid gray",
 "shade": "middle",
+"fireAt": "1-2 and 4-6",
+"fireFlights": "parallel",
+"trait": "tan-gray plaster, plain top, two fire escapes side by side",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -5348,13 +5492,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/62",
-"words": "Pale painted brick, six windows a floor, two fire escapes, flat cornice, two shops.",
-"blank": [
-"heads"
-]
+"words": "Pale painted brick, six windows a floor, two fire escapes, flat cornice, two shops."
 },
 {
 "id": 2923,
@@ -5373,6 +5515,8 @@
 "ground": "shops",
 "color": "mid gray",
 "shade": "middle",
+"fireAt": "1-2",
+"trait": "tan-gray plaster like 656, in deep shade",
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -5380,13 +5524,11 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/163",
-"words": "Narrow olive-tan painted brick, three bays, one fire escape, shop with a vertical sign.",
-"blank": [
-"heads"
-]
+"words": "Narrow olive-tan painted brick, three bays, one fire escape, shop with a vertical sign."
 },
 {
 "id": 1753,
@@ -5405,6 +5547,9 @@
 "ground": "shops",
 "color": "red-brown",
 "shade": "dark",
+"fireAt": "2 of 3 window pairs",
+"fireFlights": "parallel",
+"trait": "red-brown brick, paler blocks up the piers, windows in pairs",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -5412,13 +5557,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/63",
-"words": "Dark red brick with pale rough quoin strips, paired windows, central fire escape, bracketed cornice, two shops.",
-"blank": [
-"heads"
-]
+"words": "Dark red brick with pale rough quoin strips, paired windows, central fire escape, bracketed cornice, two shops."
 },
 {
 "id": 900,
@@ -5471,6 +5614,9 @@
 "ground": "shops",
 "color": "mid gray",
 "shade": "middle",
+"fireAt": "2-3",
+"fireFlights": "zigzag",
+"trait": "tan-gray plaster, plain top, dark free side wall over a low shop",
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -5478,13 +5624,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"heads": "C"
 },
 "record": "1036/162",
-"words": "Pale painted tenement, four bays, central fire escape, doors up a few steps, a one-story shop wing beside it on the west.",
-"blank": [
-"heads"
-]
+"words": "Pale painted tenement, four bays, central fire escape, doors up a few steps, a one-story shop wing beside it on the west."
 },
 {
 "id": 2270,
@@ -5505,6 +5649,8 @@
 "ground": "house door",
 "color": "tan",
 "shade": "middle",
+"doorAt": "right, dark, over a gray basement awning",
+"trait": "tan-brown stone, small gables over the parlor windows, flat hoods above",
 "material": "brownstone",
 "grades": {
 "shape": "C",
@@ -5513,7 +5659,8 @@
 "color": "C",
 "crown": "C",
 "ground": "C",
-"crownColor": "D"
+"crownColor": "D",
+"heads": "C"
 },
 "record": "1036/142",
 "words": "Brownstone row house, three bays, hooded windows, pedimented parlor windows, high stoop, bracketed cornice."
@@ -41587,8 +41734,8 @@
 "color": "tan",
 "shade": "middle",
 "doorAt": "pointed arch at the left",
-"fireFlights": "pale ledge over the second floor",
-"bands": "upright piers without a break",
+"bands": "pale ledge over the second floor",
+"trait": "upright piers without a break",
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -41629,8 +41776,8 @@
 "color": "tan",
 "shade": "middle",
 "doorAt": "two side doors under small gables",
-"fireFlights": "white line over the ground floor",
-"bands": "pale brick, wide triple windows in the middle, white ground floor with a great flat arch and heads of stone",
+"bands": "white line over the ground floor",
+"trait": "pale brick, wide triple windows in the middle, white ground floor with a great flat arch and heads of stone",
 "material": "brick",
 "grades": {
 "shape": "B",

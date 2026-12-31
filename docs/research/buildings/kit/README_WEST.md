@@ -34,3 +34,5 @@ The map cuts some houses in two or more. `pieces.json` lists the pieces; `kit_ro
 ## Doors and fire escapes of tenements (December 31, 2026)
 
 `doorAt`, `fireAt` (windows counted from the left, seen from the street) and `bands` are read so far only for block 1055, from its tax photographs. What they show holds for most five-story houses with four windows a floor there: the house door is in the middle, often in a pale frame, with two windows on each side; the fire escape hangs on the two middle windows, over the door; its flights all lean the same way, parallel, and do not zigzag.
+
+Update, December 31, afternoon: `doorAt`, `fireAt`, `fireFlights` (parallel or zigzag, where the flights can be seen), `bands`, `heads` and `trait` (what tells the house from its neighbors) are now also read for blocks 804, 805, 806, 778, 779, 780, 762, 763, 1034, 1035 and 1036. Of 38 fire escapes whose flights can be made out there, 32 run parallel and six zigzag: use the field, and parallel where it is missing. `heads: none` in the table means flat openings without heads.

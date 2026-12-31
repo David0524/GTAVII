@@ -54,12 +54,11 @@
   "window": "single"
  },
  "15": {
-  "bands": "upright piers without a break",
+  "bands": "pale ledge over the second floor",
   "bays": 6,
   "color": "tan",
   "crown": "plain parapet",
   "doorAt": "pointed arch at the left",
-  "fireFlights": "pale ledge over the second floor",
   "grade.color": "C",
   "grade.crown": "C",
   "grade.heads": "C",
@@ -68,14 +67,14 @@
   "grade.window": "C",
   "heads": "none",
   "shade": "middle",
+  "trait": "upright piers without a break",
   "wall": "brick",
   "window": "single"
  },
  "17": {
-  "bands": "pale brick, wide triple windows in the middle, white ground floor with a great flat arch and heads of stone",
+  "bands": "white line over the ground floor",
   "bays": 3,
   "doorAt": "two side doors under small gables",
-  "fireFlights": "white line over the ground floor",
   "grade.ground": "D",
   "grade.heads": "C",
   "grade.shape": "C",
@@ -83,6 +82,7 @@
   "ground": "shops",
   "heads": "hood",
   "note": "middle bay open galleries with columns, side bays single windows",
+  "trait": "pale brick, wide triple windows in the middle, white ground floor with a great flat arch and heads of stone",
   "window": "single"
  },
  "19": {
