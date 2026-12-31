@@ -675,6 +675,123 @@
    "sure": "firm",
    "sign": "HOUND & BARREL",
    "small": "EVERY BEER COMES WITH A FRIEND"
+  },
+  {
+   "id": "shopsign.second_best_humidor",
+   "street": "7th Ave",
+   "address": "461",
+   "trade": "cigar store with a soda counter",
+   "sure": "firm",
+   "sign": "SECOND BEST HUMIDOR",
+   "small": "CIGARS · EGG CREAMS · NOT TOGETHER"
+  },
+  {
+   "id": "shopsign.dead_by_sunday",
+   "street": "6th Ave",
+   "address": "816",
+   "trade": "wholesale florist",
+   "sure": "firm",
+   "sign": "DEAD BY SUNDAY",
+   "small": "CUT FLOWERS · BUY THEM FRIDAY"
+  },
+  {
+   "id": "shopsign.every_pleat_counted",
+   "street": "6th Ave",
+   "address": "838",
+   "trade": "pleating and stitching",
+   "sure": "firm",
+   "sign": "EVERY PLEAT COUNTED",
+   "small": "PLEATING · STITCHING · TWICE IF ASKED"
+  },
+  {
+   "id": "shopsign.the_bosss_old_desk",
+   "street": "W 23rd St",
+   "address": "165",
+   "trade": "used office furniture",
+   "sure": "likely",
+   "sign": "THE BOSS'S OLD DESK",
+   "small": "DESKS · FILES · CHAIRS THAT STILL TURN"
+  },
+  {
+   "id": "shopsign.stir_it_yourself",
+   "street": "W 23rd St",
+   "address": "167",
+   "trade": "cafe",
+   "sure": "likely",
+   "sign": "STIR IT YOURSELF",
+   "small": "COFFEE 20¢ · SPOON ON REQUEST"
+  },
+  {
+   "id": "shopsign.one_more_winter",
+   "street": "W 23rd St",
+   "address": "169",
+   "trade": "shoe repair",
+   "sure": "likely",
+   "sign": "ONE MORE WINTER",
+   "small": "SOLES · HEELS · HONEST OPINIONS"
+  },
+  {
+   "id": "shopsign.the_foxs_buttons",
+   "street": "W 29th St",
+   "address": "143",
+   "trade": "furriers' supplies",
+   "sure": "firm",
+   "sign": "THE FOX'S BUTTONS",
+   "small": "HOOKS · LININGS · FURRIERS' NEEDLES"
+  },
+  {
+   "id": "shopsign.long_exposure_son",
+   "street": "W 32nd St",
+   "address": "110-114",
+   "trade": "large camera store",
+   "sure": "firm",
+   "sign": "LONG EXPOSURE & SON",
+   "small": "CAMERAS · FILM · THE SON IS SIXTY"
+  },
+  {
+   "id": "shopsign.whose_elbow_is_that",
+   "street": "W 32nd St",
+   "address": "130-132",
+   "trade": "camera shop",
+   "sure": "likely",
+   "sign": "WHOSE ELBOW IS THAT",
+   "small": "CAMERAS · REPAIRS"
+  },
+  {
+   "id": "shopsign.thumb_in_the_picture",
+   "street": "W 32nd St",
+   "address": "134-136",
+   "trade": "used cameras, photo finishing",
+   "sure": "likely",
+   "sign": "THUMB IN THE PICTURE",
+   "small": "WE BUY CAMERAS · PRINTS BY THURSDAY"
+  },
+  {
+   "id": "shopsign.one_for_the_local",
+   "street": "W 32nd St",
+   "address": "138",
+   "trade": "Irish pub",
+   "sure": "likely",
+   "sign": "ONE FOR THE LOCAL",
+   "small": "TWO FOR THE EXPRESS"
+  },
+  {
+   "id": "shopsign.phoenix_on_track_two",
+   "street": "W 32nd St",
+   "address": "140-142",
+   "trade": "Chinese restaurant",
+   "sure": "likely",
+   "sign": "PHOENIX ON TRACK TWO",
+   "small": "LUNCH $1.45 · OUT IN TEN MINUTES"
+  },
+  {
+   "id": "shopsign.missed_the_5_49",
+   "street": "W 33rd St",
+   "address": "137",
+   "trade": "Irish bar with food",
+   "sure": "firm",
+   "sign": "MISSED THE 5:49",
+   "small": "HOT PLATES · THERE'S A 6:12"
   }
  ],
  "cinema": {

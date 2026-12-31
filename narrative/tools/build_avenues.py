@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shop names for Eighth and Ninth Avenues, address by address, after the real trades (building research 2, SHOPS_1974.md, ac5a3f12b on
+"""Shop names for Eighth and Ninth Avenues, and a few houses near Penn Station and on W 23rd, address by address, after the real trades (building research 2, SHOPS_1974.md, ac5a3f12b on
 claude/building-research-74-west). Writes content/signs_avenues.json.  --check; --real FILE compares with the research.
 address | trade | how sure (firm, likely, later = seen in the 1980s only) | sign over the shop | small line on the window or awning"""
 import difflib, json, re, sys
@@ -82,6 +82,26 @@ W 24th St|one-story bank branch|later|OLD GUILDER SAVINGS|A DIME FOR EVERY DOLLA
 647|hardware|later|THE RIGHT WRENCH|WRONG ONES ON THE LEFT
 659|dry cleaner|later|HANGER NINE|COSTUMES · UNIFORMS · REGRETS
 44th-45th St|neighborhood bar and grill|firm|HOUND & BARREL|EVERY BEER COMES WITH A FRIEND
+''', # the rows below: TRADES_BY_BLOCK_WEST.md, 0d69d2a2b, only trades proven or likely for 1974 that no shop of ours had yet
+"7th Ave": '''
+461|cigar store with a soda counter|firm|SECOND BEST HUMIDOR|CIGARS · EGG CREAMS · NOT TOGETHER
+''', "6th Ave": '''
+816|wholesale florist|firm|DEAD BY SUNDAY|CUT FLOWERS · BUY THEM FRIDAY
+838|pleating and stitching|firm|EVERY PLEAT COUNTED|PLEATING · STITCHING · TWICE IF ASKED
+''', "W 23rd St": '''
+165|used office furniture|likely|THE BOSS'S OLD DESK|DESKS · FILES · CHAIRS THAT STILL TURN
+167|cafe|likely|STIR IT YOURSELF|COFFEE 20¢ · SPOON ON REQUEST
+169|shoe repair|likely|ONE MORE WINTER|SOLES · HEELS · HONEST OPINIONS
+''', "W 29th St": '''
+143|furriers' supplies|firm|THE FOX'S BUTTONS|HOOKS · LININGS · FURRIERS' NEEDLES
+''', "W 32nd St": '''
+110-114|large camera store|firm|LONG EXPOSURE & SON|CAMERAS · FILM · THE SON IS SIXTY
+130-132|camera shop|likely|WHOSE ELBOW IS THAT|CAMERAS · REPAIRS
+134-136|used cameras, photo finishing|likely|THUMB IN THE PICTURE|WE BUY CAMERAS · PRINTS BY THURSDAY
+138|Irish pub|likely|ONE FOR THE LOCAL|TWO FOR THE EXPRESS
+140-142|Chinese restaurant|likely|PHOENIX ON TRACK TWO|LUNCH $1.45 · OUT IN TEN MINUTES
+''', "W 33rd St": '''
+137|Irish bar with food|firm|MISSED THE 5:49|HOT PLATES · THERE'S A 6:12
 '''}
 CINEMA = {"id": "shopsign.the_good_seat", "address": "W 23rd St, 8th-9th Aves (the co-op houses' cinema)", "name": "THE GOOD SEAT", "sure": "a cinema stood there; its 1974 name isn't known",
           "marquee": [["LOVE IN A", "WALK-UP"], ["THE ELEVATOR", "WALTZ"], ["MY LANDLORD'S", "OTHER HAT"]], "small": "NEIGHBORS $1.50 · STRANGERS $1.50",

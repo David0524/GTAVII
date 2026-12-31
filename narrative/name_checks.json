@@ -7414,6 +7414,110 @@
    "link": "",
    "query": "\"She Has One\" New York, any trade",
    "query2": "\"She Has One\" gift shop name"
+  },
+  {
+   "name": "SECOND BEST HUMIDOR",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Second Best Humidor\" New York",
+   "query2": "\"Second Best Humidor\" cigar store"
+  },
+  {
+   "name": "DEAD BY SUNDAY",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Dead By Sunday\" New York",
+   "query2": "\"Dead By Sunday\" flowers"
+  },
+  {
+   "name": "EVERY PLEAT COUNTED",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Every Pleat Counted\" New York",
+   "query2": "\"Every Pleat Counted\" pleating or stitching"
+  },
+  {
+   "name": "THE BOSS'S OLD DESK",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"The Boss's Old Desk\" New York",
+   "query2": "\"The Boss's Old Desk\" used office furniture"
+  },
+  {
+   "name": "STIR IT YOURSELF",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Stir It Yourself\" New York",
+   "query2": "\"Stir It Yourself\" coffee shop"
+  },
+  {
+   "name": "ONE MORE WINTER",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"One More Winter\" New York",
+   "query2": "\"One More Winter\" shoe repair"
+  },
+  {
+   "name": "THE FOX'S BUTTONS",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"The Fox's Buttons\" New York",
+   "query2": "\"The Fox's Buttons\" furrier supplies or buttons"
+  },
+  {
+   "name": "LONG EXPOSURE & SON",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Long Exposure & Son\" New York",
+   "query2": "\"Long Exposure & Son\" camera store"
+  },
+  {
+   "name": "WHOSE ELBOW IS THAT",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Whose Elbow Is That\" New York",
+   "query2": "\"Whose Elbow Is That\" camera shop"
+  },
+  {
+   "name": "THUMB IN THE PICTURE",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Thumb In The Picture\" New York",
+   "query2": "\"Thumb In The Picture\" camera shop or photo studio"
+  },
+  {
+   "name": "ONE FOR THE LOCAL",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"One For The Local\" New York",
+   "query2": "\"One For The Local\" pub"
+  },
+  {
+   "name": "PHOENIX ON TRACK TWO",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Phoenix On Track Two\" New York",
+   "query2": "\"Phoenix On Track Two\" Chinese restaurant"
+  },
+  {
+   "name": "MISSED THE 5:49",
+   "verdict": "clear",
+   "found": "",
+   "link": "",
+   "query": "\"Missed The 5:49\" New York",
+   "query2": "\"Missed The 5:49\" bar near Penn Station"
   }
  ]
 }
