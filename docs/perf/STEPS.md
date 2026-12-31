@@ -46,7 +46,7 @@ Base: d4fec54a6, the integration commit both branches grew from; rooms fix on bo
 | vegetation 99fe83c69, 18:00 | both, 8 visits | **+1.4 to +3.8%** | **+4.9%** | +1.3% | +6.2% | **yes, just** |
 | | park (88, -160) | visits 1.02 0.97 1.05 1.05 | +6.6%, 27.2 -> 29.0 ms | 374 -> 379 | 2.76 -> 3.03 M | |
 | | Fifth, W 23rd | visits 1.06 0.92 1.17 0.97 | +3.2%, 31.3 -> 32.3 ms | 432 -> 438 | 2.63 -> 2.66 M | |
-| streets' new road 62455bb7c, day and night | both, 12 visits | **+2.8 to +3.5%** | **+0.1 to +0.4%**, 34.0 -> 34.0 ms | +1.3% | +0.9% | **yes** |
+| streets' new road 62455bb7c, day and night | both, 12 visits | **+2.8 to +4.3%** | **+0.1 to +0.4%**, 34.0 -> 34.0 ms | +1.3% | +0.9% | **yes** |
 | | (17, -52), W 23rd | -0.1 to +1.5%, visits 1.04 1.00 1.03, night 1.03 0.89 0.95 | | 449 -> 459 | about equal | |
 | | (-14.6, -24.6), Fifth | **+4 to +6%**, visits 1.10 1.02 1.06, night 1.06 1.06 1.06 | | 520 -> 527 | about equal | |
 
