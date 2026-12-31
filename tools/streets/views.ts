@@ -83,4 +83,6 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   mcalpin_isle: { at: [-356, 1.7, -936], to: [-336, 0, -917] },      // Herald Square's island
   dots: { at: [-2.0, 1.6, -20.6], to: [-2.4, 1.24, -18.7] },         // missions 2: dots on the sidewalk on Low, before the Flatiron
   w20: { at: [-120, 1.6, 207], to: [-200, 0.6, 207] },               // W 20th, a side street without lane lines
+  walk_fifth: { at: [-31, 1.65, -50], to: [-31.6, 0, -55] },          // the sidewalk at one's feet, Fifth above W 23rd
+  mcalpin_door: { at: [-268, 1.65, -897.5], to: [-276, 0.2, -895] },  // the sidewalk before the Hotel McAlpin's door
 };
