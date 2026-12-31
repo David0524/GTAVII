@@ -50,7 +50,14 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "columns": 1,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "one",
+   "words": "patched red brick, bricked-up windows, almost no openings"
+  }
  },
  "2": {
   "ids": [
@@ -625,7 +632,13 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same upright window strips and heavy cornice"
+  }
  },
  "55": {
   "ids": [

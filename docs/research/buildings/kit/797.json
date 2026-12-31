@@ -635,7 +635,13 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same stone front"
+  }
  },
  "54": {
   "ids": [

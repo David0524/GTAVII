@@ -46,7 +46,15 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "columns": 9,
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick with white bands"
+  }
  },
  "2": {
   "ids": [
@@ -341,7 +349,14 @@
    "crownColor": "D"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "columns": 10,
+   "fire": true,
+   "grade": "C",
+   "windows": "same",
+   "words": "gray-green paint, the same hooded windows, two fire escapes"
+  }
  },
  "5": {
   "ids": [],
@@ -954,7 +969,14 @@
   },
   "assumed": [],
   "verdict": "wrong front",
-  "note": "metal bay windows at the corner"
+  "note": "metal bay windows at the corner",
+  "secondStreet": {
+   "columns": 8,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same tan brick; plain pale ground floor wall behind the corner shop"
+  }
  },
  "41": {
   "ids": [

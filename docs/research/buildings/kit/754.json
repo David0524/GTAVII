@@ -46,7 +46,15 @@
   },
   "assumed": [],
   "verdict": "wrong front",
-  "note": "W 30th side nine windows"
+  "note": "W 30th side nine windows",
+  "secondStreet": {
+   "columns": 7,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same red brick, windows at uneven distances; the hotel's name in tall letters under the cornice and upright signs at the corner"
+  }
  },
  "37": {
   "ids": [

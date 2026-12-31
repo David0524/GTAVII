@@ -12,6 +12,14 @@
   "grade.wall": "C",
   "grade.window": "C",
   "heads": "lintel",
+  "secondStreet": {
+   "columns": 4,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "gray paint, small windows at uneven distances"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "single"

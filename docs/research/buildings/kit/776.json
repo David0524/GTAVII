@@ -990,7 +990,13 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "green and pale level bands"
+  "note": "green and pale level bands",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same pale and blue-green bands"
+  }
  },
  "7501": {
   "ids": [

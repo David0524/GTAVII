@@ -977,7 +977,14 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brown brick and window groups"
+  }
  },
  "48": {
   "ids": [

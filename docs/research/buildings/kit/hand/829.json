@@ -1,7 +1,14 @@
 {
  "1": {
   "crownColor": "dark",
-  "grade.crownColor": "C"
+  "grade.crownColor": "C",
+  "secondStreet": {
+   "columns": 1,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "one",
+   "words": "patched red brick, bricked-up windows, almost no openings"
+  }
  },
  "11": {
   "bays": 5,
@@ -99,6 +106,12 @@
   "grade.crown": "C",
   "grade.shape": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same upright window strips and heavy cornice"
+  },
   "window": "triple"
  },
  "3": {

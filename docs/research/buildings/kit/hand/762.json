@@ -240,7 +240,14 @@
  },
  "70": {
   "crownColor": "dark",
-  "grade.crownColor": "C"
+  "grade.crownColor": "C",
+  "secondStreet": {
+   "columns": 1,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "one",
+   "words": "bare dark brick with one column of small windows"
+  }
  },
  "71": {
   "crownColor": "brown",

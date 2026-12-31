@@ -685,7 +685,14 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "corner windows"
+  "note": "corner windows",
+  "secondStreet": {
+   "columns": 8,
+   "grade": "C",
+   "shop": "none",
+   "windows": "same",
+   "words": "the same pale brick, windows wrap the corner"
+  }
  },
  "7": {
   "ids": [

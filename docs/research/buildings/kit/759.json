@@ -47,7 +47,14 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "columns": 7,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brown brick and stone heads"
+  }
  },
  "1 (the form gives historic lot 2; date of the merger not checked)": {
   "ids": [

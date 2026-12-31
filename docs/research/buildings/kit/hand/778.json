@@ -1,4 +1,13 @@
 {
+ "1": {
+  "secondStreet": {
+   "columns": 8,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white front and windows"
+  }
+ },
  "18": {
   "bays": 3,
   "color": "red-brown",
@@ -305,6 +314,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "heads": "lintel",
+  "secondStreet": {
+   "columns": 1,
+   "grade": "C",
+   "shop": "along",
+   "windows": "one",
+   "words": "red painted brick, two small windows one above the other; low plain ground floor wall under a strip of red roof tiles"
+  },
   "shade": "middle",
   "sideWall": "bare brick",
   "wall": "brick",

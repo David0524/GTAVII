@@ -292,6 +292,13 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brown brick and window groups"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "single"

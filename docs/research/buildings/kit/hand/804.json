@@ -355,6 +355,14 @@
   "grade.window": "C",
   "heads": "lintel",
   "note": "W 29th side nine windows",
+  "secondStreet": {
+   "columns": 6,
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white front"
+  },
   "shade": "light",
   "wall": "brick",
   "window": "single"

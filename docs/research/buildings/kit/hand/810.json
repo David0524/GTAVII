@@ -7,6 +7,12 @@
   "grade.crownColor": "C",
   "grade.shape": "D",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same"
+  },
   "window": "triple"
  }
 }

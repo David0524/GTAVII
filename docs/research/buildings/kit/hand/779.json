@@ -127,6 +127,14 @@
   "wall": "stucco",
   "window": "band"
  },
+ "36": {
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same"
+  }
+ },
  "39": {
   "bays": 7,
   "color": "tan",

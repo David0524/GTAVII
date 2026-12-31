@@ -4,6 +4,13 @@
   "grade.shape": "C",
   "grade.window": "C",
   "note": "W 30th side six windows, round corner bay",
+  "secondStreet": {
+   "columns": 7,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same pale front; white painted bar front along the whole ground floor"
+  },
   "window": "single"
  },
  "10": {

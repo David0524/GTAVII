@@ -197,6 +197,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "W 24th side in cream brick with few windows",
+  "secondStreet": {
+   "columns": 4,
+   "grade": "C",
+   "shop": "along",
+   "windows": "few",
+   "words": "tan brick, windows at uneven distances, big painted advertisement at the top"
+  },
   "shade": "light",
   "wall": "brick",
   "window": "single"

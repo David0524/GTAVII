@@ -94,6 +94,14 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "W 39th side six single windows",
+  "secondStreet": {
+   "columns": 5,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "tan brick, two fire escapes in a zigzag side by side, dark glazed band over a blank ground floor"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "triple"
@@ -149,6 +157,12 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "two floors of glass under a deep dark band, bank",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same"
+  },
   "shade": "dark",
   "wall": "metal",
   "window": "triple"

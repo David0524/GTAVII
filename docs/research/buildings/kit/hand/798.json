@@ -194,6 +194,13 @@
   "grade.shape": "D",
   "grade.window": "C",
   "heads": "arch",
+  "secondStreet": {
+   "columns": 12,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same iron front"
+  },
   "window": "triple"
  },
  "49": {

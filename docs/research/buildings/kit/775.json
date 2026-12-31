@@ -45,7 +45,15 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 4,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "gray paint, small windows at uneven distances"
+  }
  },
  "2": {
   "ids": [

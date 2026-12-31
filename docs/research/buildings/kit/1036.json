@@ -646,7 +646,15 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 9,
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "rows of plain single windows"
+  }
  },
  "37": {
   "ids": [
@@ -1695,7 +1703,15 @@
    "crownColor": "D"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 3,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "dark red brick, no windows near the corner, two or three columns farther back, big painted boards at the corner"
+  }
  },
  "62": {
   "ids": [

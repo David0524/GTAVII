@@ -1,7 +1,15 @@
 {
  "1": {
   "crownColor": "brown",
-  "grade.crownColor": "C"
+  "grade.crownColor": "C",
+  "secondStreet": {
+   "columns": 9,
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick with white bands"
+  }
  },
  "10": {
   "bays": 9,
@@ -114,6 +122,13 @@
   "grade.window": "C",
   "ground": "shops",
   "note": "metal bay windows at the corner",
+  "secondStreet": {
+   "columns": 8,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same tan brick; plain pale ground floor wall behind the corner shop"
+  },
   "shade": "light",
   "wall": "brick",
   "window": "single"
@@ -179,7 +194,14 @@
  },
  "64": {
   "crownColor": "green",
-  "grade.crownColor": "D"
+  "grade.crownColor": "D",
+  "secondStreet": {
+   "columns": 10,
+   "fire": true,
+   "grade": "C",
+   "windows": "same",
+   "words": "gray-green paint, the same hooded windows, two fire escapes"
+  }
  },
  "65": {
   "bays": 1,

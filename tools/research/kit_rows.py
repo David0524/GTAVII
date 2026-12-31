@@ -84,7 +84,7 @@ for b, J in KIT.items():
         if r['window'] is None: g.append('window')
         if r['ground'] == 'shops' or p[4] and r['ground'] != 'house door': o['shop'] = True
         if r['ground'] is None: g.append('ground')
-        for q in ('window', 'windowSome', 'second', 'ground', 'height', 'color', 'shade', 'sideWall', 'stepsBack', 'setback', 'steps'):
+        for q in ('window', 'windowSome', 'second', 'ground', 'height', 'color', 'shade', 'sideWall', 'secondStreet', 'stepsBack', 'setback', 'steps'):
             if r.get(q): o[q] = r[q]
         if not x and r['ids'][0] in TOP: o['height'] = TOP[r['ids'][0]]
         o['shaped'] = True if r['crown'] == 'shaped parapet' else None; o = {a_: b_ for a_, b_ in o.items() if b_ is not None}

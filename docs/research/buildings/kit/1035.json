@@ -44,7 +44,14 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 10,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same wide windows, brick instead of pale stone toward the back"
+  }
  },
  "36": {
   "ids": [

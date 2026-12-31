@@ -177,6 +177,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "bank: one floor of brick under a heavy pale roof edge",
+  "secondStreet": {
+   "columns": 0,
+   "grade": "C",
+   "shop": "none",
+   "windows": "blank",
+   "words": "bare brick with a strip of small windows under a deep pale concrete edge"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "blank panels"
@@ -209,6 +216,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "W 43rd side in white painted brick, single windows",
+  "secondStreet": {
+   "columns": 8,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "plain white wall with rows of small single windows, much simpler than the avenue front"
+  },
   "shade": "light",
   "wall": "limestone",
   "window": "triple"

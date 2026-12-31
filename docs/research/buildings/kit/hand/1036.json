@@ -215,6 +215,14 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "columns": 9,
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "rows of plain single windows"
+  },
   "shade": "light",
   "wall": "brick",
   "window": "single"
@@ -523,6 +531,14 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "columns": 3,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "dark red brick, no windows near the corner, two or three columns farther back, big painted boards at the corner"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"

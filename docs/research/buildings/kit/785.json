@@ -236,7 +236,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same window bands"
+  }
  },
  "1": {
   "ids": [
@@ -334,7 +340,13 @@
   "assumed": [],
   "verdict": "wrong front",
   "long side with wide window groups": true,
-  "note": "rounded corner window"
+  "note": "rounded corner window",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white tile front"
+  }
  },
  "7": {
   "ids": [

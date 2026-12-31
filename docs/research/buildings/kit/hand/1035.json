@@ -85,6 +85,13 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "columns": 10,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same wide windows, brick instead of pale stone toward the back"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "triple"

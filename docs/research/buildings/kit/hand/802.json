@@ -344,6 +344,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "ground": "shops",
+  "secondStreet": {
+   "columns": 3,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "white painted brick, three tall narrow windows; yellow awning along half"
+  },
   "shade": "light",
   "wall": "brick",
   "window": "single"

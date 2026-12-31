@@ -8,6 +8,12 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brick piers and wide windows"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "triple"

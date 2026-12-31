@@ -134,6 +134,14 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "columns": 4,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "red painted brick, bricked-up windows near the corner, a big advertisement over the corner shop, fire escape at the back"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "single"

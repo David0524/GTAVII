@@ -22,3 +22,11 @@ Made by `python3 tools/research/kit_rows.py all` from the table, in the row form
 ## Pieces (December 31, 2026)
 
 The map cuts some houses in two or more. `pieces.json` lists the pieces; `kit_rows.py` gives each a row: `pieceOf` is the map number of the main piece, `pieces` on the main row lists the others. Draw them as one front: same brick, cornice line, story heights, fire escape on one of them only. `bays` is the share by width (grade D). `piece: side street, rear part` is the back of a corner house: no shop, no stoop; bays not known. `heads` may be `none` in the table: flat openings without heads; the row then simply has no `heads` and does not list it as blank.
+
+## Second street of a corner house (December 31, 2026)
+
+`secondStreet` says what the other side of a corner house looks like, read from the wide 1980s tax photographs that show both sides (55 corner houses; the other 172 corners have only a narrow picture and no such field yet).
+- `windows`: `same` as the front; `few` (scattered, fewer than the front); `one` column; `blank`.
+- `columns`: how many columns of windows were counted on that side, bricked-up ones not included. Left out where they were not counted.
+- `shop`: `along` the whole side; `corner` only, with a plain wall behind it; `none`. `fire`: a fire escape on that side.
+- `words`: what a drawing should not miss. Grade C: seen in the 1980s, so paint and boards may be later than 1974.

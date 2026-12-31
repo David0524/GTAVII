@@ -230,6 +230,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "W 30th side about seven pairs",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white piers and wide windows"
+  },
   "shade": "light",
   "wall": "terracotta",
   "window": "paired"

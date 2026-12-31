@@ -1376,7 +1376,14 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 3,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "white painted brick, three tall narrow windows; yellow awning along half"
+  }
  },
  "78": {
   "ids": [

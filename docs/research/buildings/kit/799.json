@@ -44,7 +44,13 @@
   },
   "assumed": [],
   "verdict": "wrong front",
-  "note": "dark tan brick with pale panels under the windows"
+  "note": "dark tan brick with pale panels under the windows",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same upright window strips"
+  }
  },
  "3": {
   "ids": [
@@ -627,7 +633,15 @@
   },
   "assumed": [],
   "verdict": "wrong front",
-  "note": "W 24th side about ten openings a floor"
+  "note": "W 24th side about ten openings a floor",
+  "secondStreet": {
+   "columns": 10,
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brown brick"
+  }
  },
  "51": {
   "ids": [
@@ -870,7 +884,15 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 5,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "dark brick with pale bands, windows at uneven distances, white painted sign wall at the ground floor"
+  }
  },
  "46": {
   "ids": [

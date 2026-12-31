@@ -46,7 +46,15 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "columns": 11,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same brick and windows; awning over half of the side, blue-green painted ground floor behind it"
+  }
  },
  "32": {
   "ids": [

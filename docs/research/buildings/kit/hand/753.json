@@ -363,6 +363,13 @@
   "grade.window": "C",
   "ground": "shops",
   "heads": "lintel",
+  "secondStreet": {
+   "columns": 4,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "dark brick, few windows, chimneys on the roof edge"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "single"

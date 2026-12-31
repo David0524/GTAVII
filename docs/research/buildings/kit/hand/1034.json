@@ -114,6 +114,12 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "tall upright window strips between flat pilasters, not level bands",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white piers and tall dark window strips"
+  },
   "shade": "light",
   "wall": "limestone",
   "window": "band"
@@ -316,6 +322,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "W 44th side",
+  "secondStreet": {
+   "columns": 2,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "smooth gray-green wall, two or three wide windows on each floor at uneven distances"
+  },
   "shade": "middle",
   "the avenue side has five single windows under a dark cornice": true,
   "wall": "stucco",

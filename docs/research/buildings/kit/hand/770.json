@@ -11,6 +11,14 @@
   "grade.window": "C",
   "heads": "lintel",
   "note": "W 20th side seven windows, some bricked up",
+  "secondStreet": {
+   "columns": 6,
+   "fire": true,
+   "grade": "C",
+   "shop": "none",
+   "windows": "few",
+   "words": "two columns of bricked-up windows next to the corner, then real ones with the fire escape; blank ground floor"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"
@@ -367,6 +375,14 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "W 21st side about eight windows",
+  "secondStreet": {
+   "columns": 7,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "pale blue-gray paint, two fire escapes, plain ground floor behind the corner shop"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "single"

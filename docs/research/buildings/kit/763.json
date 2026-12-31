@@ -954,7 +954,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same window band"
+  }
  },
  "38": {
   "ids": [
@@ -1048,7 +1054,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same window band"
+  }
  },
  "43": {
   "ids": [

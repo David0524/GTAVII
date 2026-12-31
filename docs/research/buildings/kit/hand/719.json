@@ -352,6 +352,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "pitched roof with two dormers and a gable wall on W 21st",
+  "secondStreet": {
+   "columns": 1,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "one",
+   "words": "gable end of bare tan brick, one shuttered window on each floor"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "single"

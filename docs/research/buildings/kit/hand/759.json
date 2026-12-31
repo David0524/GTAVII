@@ -11,6 +11,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "heads": "lintel",
+  "secondStreet": {
+   "columns": 7,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brown brick and stone heads"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"

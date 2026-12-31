@@ -312,6 +312,14 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "green painted ground floor with blind arches",
+  "secondStreet": {
+   "columns": 4,
+   "fire": true,
+   "grade": "C",
+   "shop": "none",
+   "windows": "same",
+   "words": "painted pale above, gray below; wide blind arches on the ground floor"
+  },
   "shade": "light",
   "wall": "brick",
   "window": "single"

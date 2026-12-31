@@ -44,7 +44,14 @@
   },
   "assumed": [],
   "verdict": "wrong front",
-  "note": "bank: one floor of brick under a heavy pale roof edge"
+  "note": "bank: one floor of brick under a heavy pale roof edge",
+  "secondStreet": {
+   "columns": 0,
+   "grade": "C",
+   "shop": "none",
+   "windows": "blank",
+   "words": "bare brick with a strip of small windows under a deep pale concrete edge"
+  }
  },
  "32": {
   "ids": [
@@ -990,7 +997,14 @@
   },
   "assumed": [],
   "verdict": "wrong front",
-  "note": "W 43rd side in white painted brick, single windows"
+  "note": "W 43rd side in white painted brick, single windows",
+  "secondStreet": {
+   "columns": 8,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "plain white wall with rows of small single windows, much simpler than the avenue front"
+  }
  },
  "49#2": {
   "ids": [

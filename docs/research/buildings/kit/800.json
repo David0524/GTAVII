@@ -1555,7 +1555,15 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 6,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "very dark paint, several windows closed, blank ground floor with machines in the wall"
+  }
  },
  "78": {
   "ids": [

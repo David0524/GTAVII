@@ -46,7 +46,14 @@
    "crownColor": "D"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "secondStreet": {
+   "columns": 12,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same iron front"
+  }
  },
  "49": {
   "ids": [

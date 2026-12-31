@@ -10,6 +10,12 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same wide windows in two rows"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "triple"

@@ -742,7 +742,13 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "ok"
+  "verdict": "ok",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same"
+  }
  },
  "39": {
   "ids": [

@@ -854,7 +854,14 @@
   },
   "assumed": [],
   "verdict": "wrong front",
-  "note": "W 30th side about seven pairs"
+  "note": "W 30th side about seven pairs",
+  "secondStreet": {
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white piers and wide windows"
+  }
  },
  "7501": {
   "ids": [

@@ -44,7 +44,14 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 1,
+   "grade": "C",
+   "shop": "along",
+   "windows": "one",
+   "words": "red painted brick, two small windows one above the other; low plain ground floor wall under a strip of red roof tiles"
+  }
  },
  "72": {
   "ids": [
@@ -328,7 +335,14 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 8,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white front and windows"
+  }
  },
  "7": {
   "ids": [

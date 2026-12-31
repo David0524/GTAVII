@@ -9,6 +9,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "heads": "lintel",
+  "secondStreet": {
+   "columns": 2,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "brick with worn pale paint, two columns of windows, gray painted ground floor without openings"
+  },
   "shade": "light",
   "wall": "brick",
   "window": "single"

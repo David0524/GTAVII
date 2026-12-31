@@ -1366,7 +1366,14 @@
    "crownColor": "C"
   },
   "assumed": [],
-  "verdict": "not compared"
+  "verdict": "not compared",
+  "secondStreet": {
+   "columns": 4,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "dark brick, few windows, chimneys on the roof edge"
+  }
  },
  "37": {
   "ids": [

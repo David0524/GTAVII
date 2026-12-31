@@ -844,6 +844,13 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "Ninth Avenue side about eight windows",
+  "secondStreet": {
+   "columns": 8,
+   "grade": "C",
+   "shop": "along",
+   "windows": "few",
+   "words": "very dark painted brick, windows with white frames in uneven groups; low white glazed shop front along the base"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"

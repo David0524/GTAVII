@@ -9,6 +9,12 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "dark tan brick with pale panels under the windows",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same upright window strips"
+  },
   "shade": "middle",
   "wall": "brick",
   "window": "single"
@@ -144,6 +150,14 @@
   "grade.wall": "C",
   "grade.window": "C",
   "note": "W 24th side about ten openings a floor",
+  "secondStreet": {
+   "columns": 10,
+   "fire": true,
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same brown brick"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "triple"
@@ -190,6 +204,14 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "columns": 5,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "few",
+   "words": "dark brick with pale bands, windows at uneven distances, white painted sign wall at the ground floor"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "single"

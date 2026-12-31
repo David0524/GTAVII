@@ -33,7 +33,15 @@
   "crownColor": "dark",
   "grade.crownColor": "C",
   "grade.ground": "C",
-  "ground": "shops"
+  "ground": "shops",
+  "secondStreet": {
+   "columns": 11,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "the same brick and windows; awning over half of the side, blue-green painted ground floor behind it"
+  }
  },
  "32": {
   "crownColor": "dark",

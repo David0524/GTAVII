@@ -47,7 +47,15 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "apartment house, no shops: windows and a hedge with an iron fence on both streets; about 12 windows on W 45th with the fire escape in the middle of that side, 7 on Tenth"
+  "note": "apartment house, no shops: windows and a hedge with an iron fence on both streets; about 12 windows on W 45th with the fire escape in the middle of that side, 7 on Tenth",
+  "secondStreet": {
+   "columns": 10,
+   "fire": true,
+   "grade": "C",
+   "shop": "none",
+   "windows": "same",
+   "words": "rows of single windows, house windows on the ground floor too, fence and shrubs before it"
+  }
  },
  "3": {
   "ids": [
@@ -836,7 +844,15 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "W 45th side about eight windows"
+  "note": "W 45th side about eight windows",
+  "secondStreet": {
+   "columns": 7,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "painted cream, single windows, some bricked up; blank painted wall at the ground floor behind the corner shop"
+  }
  },
  "31": {
   "ids": [
@@ -1115,7 +1131,15 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "W 46th side nearly blank"
+  "note": "W 46th side nearly blank",
+  "secondStreet": {
+   "columns": 1,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "one",
+   "words": "deep red painted brick, bricked-up window panels near the corner, one column of real windows with the fire escape; small white arched door at the far end"
+  }
  },
  "37": {
   "ids": [
@@ -1968,7 +1992,14 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "side street wall nearly blank"
+  "note": "side street wall nearly blank",
+  "secondStreet": {
+   "columns": 1,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "one",
+   "words": "deep red painted brick, one column of windows at the back, chimneys on the roof edge"
+  }
  },
  "62": {
   "ids": [

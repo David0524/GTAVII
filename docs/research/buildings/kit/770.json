@@ -229,7 +229,15 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "W 21st side about eight windows"
+  "note": "W 21st side about eight windows",
+  "secondStreet": {
+   "columns": 7,
+   "fire": true,
+   "grade": "C",
+   "shop": "corner",
+   "windows": "same",
+   "words": "pale blue-gray paint, two fire escapes, plain ground floor behind the corner shop"
+  }
  },
  "44": {
   "ids": [
@@ -1222,7 +1230,15 @@
   },
   "assumed": [],
   "verdict": "not compared",
-  "note": "W 20th side seven windows, some bricked up"
+  "note": "W 20th side seven windows, some bricked up",
+  "secondStreet": {
+   "columns": 6,
+   "fire": true,
+   "grade": "C",
+   "shop": "none",
+   "windows": "few",
+   "words": "two columns of bricked-up windows next to the corner, then real ones with the fire escape; blank ground floor"
+  }
  },
  "2": {
   "ids": [

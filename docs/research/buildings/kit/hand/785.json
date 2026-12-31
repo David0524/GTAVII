@@ -157,6 +157,12 @@
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same window bands"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "band"
@@ -241,6 +247,12 @@
   "grade.window": "C",
   "long side with wide window groups": true,
   "note": "rounded corner window",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same white tile front"
+  },
   "shade": "light",
   "wall": "terracotta",
   "window": "single"

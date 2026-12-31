@@ -121,6 +121,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same window band"
+  },
   "shade": "dark",
   "wall": "brick",
   "window": "band"
@@ -165,6 +171,12 @@
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "secondStreet": {
+   "grade": "C",
+   "shop": "along",
+   "windows": "same",
+   "words": "the same window band"
+  },
   "shade": "light",
   "wall": "limestone",
   "window": "band"

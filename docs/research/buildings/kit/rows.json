@@ -2042,6 +2042,13 @@
 "height": 9.0,
 "color": "red-brown",
 "shade": "dark",
+"secondStreet": {
+"columns": 0,
+"grade": "C",
+"shop": "none",
+"windows": "blank",
+"words": "bare brick with a strip of small windows under a deep pale concrete edge"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -2612,6 +2619,13 @@
 "height": 23.2,
 "color": "white",
 "shade": "light",
+"secondStreet": {
+"columns": 8,
+"grade": "C",
+"shop": "corner",
+"windows": "same",
+"words": "plain white wall with rows of small single windows, much simpler than the avenue front"
+},
 "material": "limestone",
 "grades": {
 "shape": "C",
@@ -2751,6 +2765,12 @@
 "height": 23.2,
 "color": "white",
 "shade": "light",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same white piers and tall dark window strips"
+},
 "material": "limestone",
 "grades": {
 "shape": "C",
@@ -3199,6 +3219,13 @@
 "height": 10.5,
 "color": "mid gray",
 "shade": "middle",
+"secondStreet": {
+"columns": 2,
+"grade": "C",
+"shop": "corner",
+"windows": "few",
+"words": "smooth gray-green wall, two or three wide windows on each floor at uneven distances"
+},
 "shaped": true,
 "material": "stucco",
 "grades": {
@@ -3451,6 +3478,13 @@
 "height": 20.4,
 "color": "tan",
 "shade": "middle",
+"secondStreet": {
+"columns": 10,
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same wide windows, brick instead of pale stone toward the back"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -4514,6 +4548,14 @@
 "ground": "shops",
 "color": "cream",
 "shade": "light",
+"secondStreet": {
+"columns": 9,
+"fire": true,
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "rows of plain single windows"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -5258,6 +5300,14 @@
 "ground": "shops",
 "color": "red-brown",
 "shade": "dark",
+"secondStreet": {
+"columns": 3,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "few",
+"words": "dark red brick, no windows near the corner, two or three columns farther back, big painted boards at the corner"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -9189,6 +9239,14 @@
 "height": 24.7,
 "color": "tan",
 "shade": "middle",
+"secondStreet": {
+"columns": 10,
+"fire": true,
+"grade": "C",
+"shop": "none",
+"windows": "same",
+"words": "rows of single windows, house windows on the ground floor too, fence and shrubs before it"
+},
 "stepsBack": true,
 "material": "brick",
 "grades": {
@@ -9652,6 +9710,14 @@
 "height": 20.8,
 "color": "cream",
 "shade": "light",
+"secondStreet": {
+"columns": 7,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "same",
+"words": "painted cream, single windows, some bricked up; blank painted wall at the ground floor behind the corner shop"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -9844,6 +9910,14 @@
 "height": 14.7,
 "color": "red",
 "shade": "middle",
+"secondStreet": {
+"columns": 1,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "one",
+"words": "deep red painted brick, bricked-up window panels near the corner, one column of real windows with the fire escape; small white arched door at the far end"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10454,6 +10528,13 @@
 "height": 13.3,
 "color": "red",
 "shade": "middle",
+"secondStreet": {
+"columns": 1,
+"grade": "C",
+"shop": "corner",
+"windows": "one",
+"words": "deep red painted brick, one column of windows at the back, chimneys on the roof edge"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -10628,6 +10709,13 @@
 "height": 11.9,
 "color": "tan",
 "shade": "middle",
+"secondStreet": {
+"columns": 1,
+"grade": "C",
+"shop": "corner",
+"windows": "one",
+"words": "gable end of bare tan brick, one shuttered window on each floor"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -14619,6 +14707,13 @@
 "ground": "house door",
 "color": "dark gray",
 "shade": "dark",
+"secondStreet": {
+"columns": 8,
+"grade": "C",
+"shop": "along",
+"windows": "few",
+"words": "very dark painted brick, windows with white frames in uneven groups; low white glazed shop front along the base"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -14650,6 +14745,13 @@
 "window": "single",
 "color": "dark gray",
 "shade": "dark",
+"secondStreet": {
+"columns": 8,
+"grade": "C",
+"shop": "along",
+"windows": "few",
+"words": "very dark painted brick, windows with white frames in uneven groups; low white glazed shop front along the base"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -18649,6 +18751,14 @@
 "height": 14.8,
 "color": "tan",
 "shade": "middle",
+"secondStreet": {
+"columns": 11,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "same",
+"words": "the same brick and windows; awning over half of the side, blue-green painted ground floor behind it"
+},
 "material": "brick",
 "grades": {
 "shape": "B",
@@ -18680,6 +18790,14 @@
 ],
 "color": "tan",
 "shade": "middle",
+"secondStreet": {
+"columns": 11,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "same",
+"words": "the same brick and windows; awning over half of the side, blue-green painted ground floor behind it"
+},
 "material": "brick",
 "grades": {
 "shape": "B",
@@ -25127,6 +25245,13 @@
 "ground": "shops",
 "color": "tan",
 "shade": "middle",
+"secondStreet": {
+"columns": 4,
+"grade": "C",
+"shop": "corner",
+"windows": "few",
+"words": "dark brick, few windows, chimneys on the roof edge"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -25913,6 +26038,14 @@
 "color": "red-brown",
 "shade": "dark",
 "sideWall": "sign painted on it",
+"secondStreet": {
+"columns": 7,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "same",
+"words": "the same red brick, windows at uneven distances; the hotel's name in tall letters under the cornice and upright signs at the corner"
+},
 "material": "brick",
 "grades": {
 "shape": "B",
@@ -25943,6 +26076,14 @@
 "color": "red-brown",
 "shade": "dark",
 "sideWall": "sign painted on it",
+"secondStreet": {
+"columns": 7,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "same",
+"words": "the same red brick, windows at uneven distances; the hotel's name in tall letters under the cornice and upright signs at the corner"
+},
 "material": "brick",
 "grades": {
 "shape": "B",
@@ -26876,6 +27017,12 @@
 "ground": "shops",
 "color": "brown",
 "shade": "dark",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same wide windows in two rows"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -27084,6 +27231,12 @@
 "ground": "shops",
 "color": "brown",
 "shade": "dark",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same brick piers and wide windows"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -28980,6 +29133,14 @@
 "height": 20.1,
 "color": "red",
 "shade": "middle",
+"secondStreet": {
+"columns": 9,
+"fire": true,
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same brick with white bands"
+},
 "material": "brick",
 "grades": {
 "shape": "B",
@@ -29117,6 +29278,13 @@
 "ground": "shops",
 "height": 16.8,
 "color": "mid gray",
+"secondStreet": {
+"columns": 10,
+"fire": true,
+"grade": "C",
+"windows": "same",
+"words": "gray-green paint, the same hooded windows, two fire escapes"
+},
 "material": "brick",
 "grades": {
 "shape": "B",
@@ -29492,6 +29660,13 @@
 "ground": "shops",
 "color": "cream",
 "shade": "light",
+"secondStreet": {
+"columns": 8,
+"grade": "C",
+"shop": "corner",
+"windows": "same",
+"words": "the same tan brick; plain pale ground floor wall behind the corner shop"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -29886,6 +30061,13 @@
 "ground": "shops",
 "color": "red",
 "shade": "dark",
+"secondStreet": {
+"columns": 1,
+"grade": "C",
+"shop": "corner",
+"windows": "one",
+"words": "bare dark brick with one column of small windows"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -30898,6 +31080,12 @@
 "ground": "shops",
 "color": "brown",
 "shade": "dark",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same window band"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -30931,6 +31119,12 @@
 "ground": "shops",
 "color": "light gray",
 "shade": "light",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same window band"
+},
 "material": "limestone",
 "grades": {
 "shape": "D",
@@ -31235,6 +31429,14 @@
 "height": 13.4,
 "color": "blue-gray",
 "shade": "middle",
+"secondStreet": {
+"columns": 7,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "same",
+"words": "pale blue-gray paint, two fire escapes, plain ground floor behind the corner shop"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -31927,6 +32129,14 @@
 "height": 18.5,
 "color": "brown",
 "shade": "dark",
+"secondStreet": {
+"columns": 6,
+"fire": true,
+"grade": "C",
+"shop": "none",
+"windows": "few",
+"words": "two columns of bricked-up windows next to the corner, then real ones with the fire escape; blank ground floor"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -33571,6 +33781,13 @@
 "ground": "shops",
 "color": "tan",
 "shade": "middle",
+"secondStreet": {
+"fire": true,
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same brown brick and window groups"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -34853,6 +35070,13 @@
 "ground": "shops",
 "color": "cream",
 "shade": "light",
+"secondStreet": {
+"columns": 2,
+"grade": "C",
+"shop": "corner",
+"windows": "few",
+"words": "brick with worn pale paint, two columns of windows, gray painted ground floor without openings"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -36785,6 +37009,13 @@
 "color": "white",
 "shade": "light",
 "sideWall": "sign painted on it",
+"secondStreet": {
+"columns": 4,
+"grade": "C",
+"shop": "along",
+"windows": "few",
+"words": "tan brick, windows at uneven distances, big painted advertisement at the top"
+},
 "height": 15.0,
 "shaped": true,
 "material": "brick",
@@ -37087,6 +37318,14 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"secondStreet": {
+"columns": 4,
+"fire": true,
+"grade": "C",
+"shop": "none",
+"windows": "same",
+"words": "painted pale above, gray below; wide blind arches on the ground floor"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -37755,6 +37994,14 @@
 "ground": "shops",
 "color": "mid gray",
 "shade": "middle",
+"secondStreet": {
+"columns": 4,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "few",
+"words": "gray paint, small windows at uneven distances"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -38757,6 +39004,12 @@
 "height": 9.3,
 "color": "light gray",
 "shade": "light",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same pale and blue-green bands"
+},
 "material": "stucco",
 "grades": {
 "shape": "C",
@@ -38887,6 +39140,13 @@
 "color": "red",
 "shade": "middle",
 "sideWall": "bare brick",
+"secondStreet": {
+"columns": 1,
+"grade": "C",
+"shop": "along",
+"windows": "one",
+"words": "red painted brick, two small windows one above the other; low plain ground floor wall under a strip of red roof tiles"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -39075,6 +39335,13 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"secondStreet": {
+"columns": 8,
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same white front and windows"
+},
 "material": "brick",
 "grades": {
 "shape": "B",
@@ -40117,6 +40384,12 @@
 "height": 16.4,
 "color": "cream",
 "shade": "light",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same"
+},
 "material": "terracotta",
 "grades": {
 "shape": "C",
@@ -40795,6 +41068,13 @@
 "height": 10.9,
 "color": "cream",
 "shade": "light",
+"secondStreet": {
+"columns": 7,
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same pale front; white painted bar front along the whole ground floor"
+},
 "material": "masonry",
 "grades": {
 "shape": "C",
@@ -42556,6 +42836,12 @@
 "ground": "shops",
 "color": "brown",
 "shade": "dark",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same window bands"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -42624,6 +42910,12 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same white tile front"
+},
 "shaped": true,
 "material": "terracotta",
 "grades": {
@@ -45916,6 +46208,13 @@
 "height": 20.1,
 "color": "cream",
 "shade": "light",
+"secondStreet": {
+"columns": 8,
+"grade": "C",
+"shop": "none",
+"windows": "same",
+"words": "the same pale brick, windows wrap the corner"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -46651,6 +46950,12 @@
 "ground": "shops",
 "color": "light gray",
 "shade": "light",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same stone front"
+},
 "material": "limestone",
 "grades": {
 "shape": "D",
@@ -47118,6 +47423,13 @@
 ],
 "ground": "shops",
 "height": 25.1,
+"secondStreet": {
+"columns": 12,
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same iron front"
+},
 "material": "cast iron",
 "grades": {
 "shape": "D",
@@ -47916,6 +48228,12 @@
 "height": 15.1,
 "color": "tan",
 "shade": "middle",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same upright window strips"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -48322,6 +48640,14 @@
 "height": 18.5,
 "color": "red-brown",
 "shade": "dark",
+"secondStreet": {
+"columns": 10,
+"fire": true,
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same brown brick"
+},
 "material": "brick",
 "grades": {
 "shape": "D",
@@ -48497,6 +48823,14 @@
 "ground": "shops",
 "color": "brown",
 "shade": "dark",
+"secondStreet": {
+"columns": 5,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "few",
+"words": "dark brick with pale bands, windows at uneven distances, white painted sign wall at the ground floor"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -49646,6 +49980,14 @@
 "ground": "shops",
 "color": "brown",
 "shade": "dark",
+"secondStreet": {
+"columns": 6,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "few",
+"words": "very dark paint, several windows closed, blank ground floor with machines in the wall"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -50076,6 +50418,14 @@
 "height": 12.1,
 "color": "red",
 "shade": "middle",
+"secondStreet": {
+"columns": 4,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "few",
+"words": "red painted brick, bricked-up windows near the corner, a big advertisement over the corner shop, fire escape at the back"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -51393,6 +51743,13 @@
 "height": 8.3,
 "color": "white",
 "shade": "light",
+"secondStreet": {
+"columns": 3,
+"grade": "C",
+"shop": "corner",
+"windows": "few",
+"words": "white painted brick, three tall narrow windows; yellow awning along half"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -53614,6 +53971,14 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"secondStreet": {
+"columns": 6,
+"fire": true,
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same white front"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -54616,6 +54981,13 @@
 "height": 12.2,
 "color": "cream",
 "shade": "light",
+"secondStreet": {
+"fire": true,
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same white piers and wide windows"
+},
 "material": "terracotta",
 "grades": {
 "shape": "C",
@@ -56560,6 +56932,12 @@
 "ground": "shops",
 "height": 8.4,
 "shade": "light",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same"
+},
 "material": "limestone",
 "grades": {
 "shape": "D",
@@ -57684,6 +58062,12 @@
 "ground": "shops",
 "color": "dark gray",
 "shade": "dark",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same"
+},
 "material": "metal",
 "grades": {
 "shape": "D",
@@ -57933,6 +58317,14 @@
 "height": 14.5,
 "color": "tan",
 "shade": "middle",
+"secondStreet": {
+"columns": 5,
+"fire": true,
+"grade": "C",
+"shop": "corner",
+"windows": "few",
+"words": "tan brick, two fire escapes in a zigzag side by side, dark glazed band over a blank ground floor"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -58630,6 +59022,13 @@
 "ground": "shops",
 "color": "red",
 "shade": "middle",
+"secondStreet": {
+"columns": 1,
+"grade": "C",
+"shop": "corner",
+"windows": "one",
+"words": "patched red brick, bricked-up windows, almost no openings"
+},
 "material": "brick",
 "grades": {
 "shape": "C",
@@ -59050,6 +59449,12 @@
 "ground": "shops",
 "color": "white",
 "shade": "light",
+"secondStreet": {
+"grade": "C",
+"shop": "along",
+"windows": "same",
+"words": "the same upright window strips and heavy cornice"
+},
 "material": "terracotta",
 "grades": {
 "shape": "C",
