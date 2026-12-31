@@ -497,7 +497,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const vn = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)), h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
       const Nw: N = T.normalWorldGeometry, al: N = positionWorld.x.mul(Nw.z).sub(positionWorld.z.mul(Nw.x)), y: N = positionWorld.y, near: N = smoothstep(110, 25, positionWorld.sub(cameraPosition).length());
       const brush: N = vn(vec2(al.mul(1.15).add(y.mul(0.7)), y.mul(8.5))).mul(0.6).add(vn(vec2(al.mul(3.1), y.mul(2.6))).mul(0.4)).sub(0.5).mul(near), run: N = vn(vec2(al.mul(4.3), y.mul(0.3))).sub(0.5), pale: N = smoothstep(0.35, 0.95, vn(vec2(al.mul(0.27), y.mul(0.31)))).mul(0.24);
-      laid = mix(vc, vec3(dot(vc, vec3(0.3, 0.55, 0.15))).mul(0.85).add(0.035), pale).mul(brush.mul(0.34).add(run.mul(0.3)).add(1));
+      laid = mix(vc, vec3(dot(vc, vec3(0.3, 0.55, 0.15))).mul(0.9).add(0.008), pale).mul(brush.mul(0.36).add(run.mul(0.22)).add(1));
     }
     g.colorNode = mix(g.colorNode as N, laid.mul(0.8), board); g.roughnessNode = mix(g.roughnessNode as N, float(0.8), board); const back: N = mix(float(1), uv().x.max(0).mul(ctx.lightsOn), board);
     g.emissiveNode = mix(mix(vc, laid, board), pic, rng(4000)).mul(mix(mix(float(0.04), float(0), tube), float(0.75), max(ctx.lightsOn, byDay))).mul(flash).mul(chase).mul(giant).mul(fail).mul(beacon).mul(writes).mul(back).mul(power); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
