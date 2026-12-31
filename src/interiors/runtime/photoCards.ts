@@ -4,7 +4,8 @@
  * likeness: a fighter under ring lights, a crew in two rows, a liner in harbor, an elevated avenue, a portrait in a hat,
  * a racehorse, a storefront with its owner. No real person or place. Few variants, shared by all rooms.
  */
-import * as THREE from 'three/webgpu';
+import type * as THREE from 'three/webgpu';
+import { cardTex, newCanvas } from './cardHost';
 
 type G = CanvasRenderingContext2D;
 const KINDS = 7, SEEDS = 3;
@@ -50,17 +51,17 @@ function subject(g: G, w: number, h: number, kind: number, r: () => number) {
   }
 }
 
-const cache = new Map<string, THREE.CanvasTexture>();
+const cache = new Map<string, THREE.Texture>();
 /** The print for a slot: subject and print chosen from its id, shape rounded to portrait, square or landscape. */
 export function photoTexture(id: string, aspect: number): THREE.Texture {
   let h = 2166136261; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619) >>> 0;
   const shape = aspect < 0.88 ? 0 : aspect > 1.14 ? 2 : 1, kind = h % KINDS, seed = (h >>> 8) % SEEDS, key = `photo:${kind}:${seed}:${shape}`, hit = cache.get(key); if (hit) return hit;
-  const [W, H] = [[192, 256], [224, 224], [256, 192]][shape], cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!, r = rnd(kind * 31 + seed * 7 + shape + 1);
-  const sw = Math.round(W * 0.42), sh = Math.round(H * 0.42), sm = document.createElement('canvas'); sm.width = sw; sm.height = sh; subject(sm.getContext('2d')!, sw, sh, kind, r);
+  const [W, H] = [[192, 256], [224, 224], [256, 192]][shape], cv = newCanvas(); cv.width = W; cv.height = H; const g = cv.getContext('2d')!, r = rnd(kind * 31 + seed * 7 + shape + 1);
+  const sw = Math.round(W * 0.42), sh = Math.round(H * 0.42), sm = newCanvas(); sm.width = sw; sm.height = sh; subject(sm.getContext('2d')!, sw, sh, kind, r);
   const mat = seed === 2 ? 0 : Math.round(Math.min(W, H) * 0.07); g.fillStyle = '#cfc4a6'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(sm, mat, mat, W - 2 * mat, H - 2 * mat);
   const im = g.getImageData(mat, mat, W - 2 * mat, H - 2 * mat), d = im.data, iw = im.width, ih = im.height;   // an old print: lifted blacks, yellowed whites, grain, darker corners
   for (let k = 0; k < d.length; k += 4) { const x = (k / 4) % iw / iw - 0.5, y = Math.floor(k / 4 / iw) / ih - 0.5, v = Math.max(0, Math.min(1, d[k] / 255 * (1 - (x * x + y * y) * 0.55) + (r() - 0.5) * 0.07)), t = 0.1 + v * 0.8; d[k] = 255 * t * 0.97; d[k + 1] = 255 * t * 0.9; d[k + 2] = 255 * t * 0.74; }
   g.putImageData(im, mat, mat); if (seed === 1 && (kind === 0 || kind === 4 || kind === 5)) { g.strokeStyle = 'rgba(28,30,60,0.8)'; g.lineWidth = 1.6; g.beginPath(); let x = W * 0.5, y = H * 0.85; g.moveTo(x, y); for (let q = 0; q < 16; q++) { const nx = x + W * 0.022, ny = H * 0.85 + (r() - 0.6) * H * 0.07; g.quadraticCurveTo(x + W * 0.02, y - H * 0.03, nx, ny); x = nx; y = ny; } g.stroke(); }   // signed across the corner
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.name = key; cache.set(key, t); return t;
+  const t = cardTex(cv, 1, key); cache.set(key, t); return t;
 }
 export const releasePhotos = (t: THREE.Texture) => { for (const [k, v] of cache) if (v === t) cache.delete(k); };

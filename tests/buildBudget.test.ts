@@ -105,6 +105,15 @@ test('a set whose meshes were met before it was marked whole is still reported c
   ready.add('roof'); for (let n = 0; n < 4; n++) frame();
   assert.ok(b.shown(set)); assert.equal(seen.length, 3);
 });
+test('what takes a shell\'s place is drawn only once it was said to be complete, and complete means in every pass', () => {
+  const f = fake(0), late = new Set(['main glass']), seen: string[] = [], r = f.r as unknown as Record<string, unknown> & typeof f.r; let pass = 'pre';
+  const P = { isReady: (o: { name: string }) => !late.has(`${pass} ${o.name}`) }; r._pipelines = P; r._objects = { get: (o: { name: string }) => Object.assign(o, { object: o }) as never };
+  const ctx: Record<string, object> = { pre: {}, main: {} }, build = r._renderObjectDirect; r._renderObjectDirect = (o) => { build(o); if (P.isReady(o)) seen.push(`${pass} ${o.name}`); }; r._handleObjectFunction = r._renderObjectDirect;
+  const b = installBuildBudget(r as unknown as THREE.WebGPURenderer, true, f.now), hero = new THREE.Group(); hero.userData.whole = true; hero.add(...['wall', 'glass'].map((n) => Object.assign(new THREE.Mesh(), { name: n })));
+  const frame = () => { seen.length = 0; const said = b.shown(hero); b.frame(9, () => { for (pass of ['pre', 'main']) { r._currentRenderContext = ctx[pass]; for (const o of hero.children) (r._handleObjectFunction as (o: unknown) => void)(o); } }); assert.equal(seen.length, said ? 4 : 0, `said ${said}, drawn ${seen.join()}`); return said; };
+  for (let n = 0; n < 5; n++) assert.equal(frame(), false, 'the pre-pass alone does not make it complete');
+  late.clear(); let n = 0; while (!frame()) assert.ok(++n < 5);
+});
 test('what is put off is served by nearness and size, people and cars first, not in drawing order', () => {
   const f = fake(10), eye = new THREE.PerspectiveCamera(), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, (o) => o.name === 'player', eye);
   const at = (o: THREE.Object3D, x: number) => { o.position.x = x; o.updateMatrixWorld(true); return o; };
