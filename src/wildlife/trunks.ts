@@ -19,7 +19,7 @@ export function standing(p: Profile, m: THREE.Matrix4, ground: number, yaw: numb
   const v = new THREE.Vector3(), c = Math.cos(yaw), sn = Math.sin(yaw), e = m.elements;
   const at = (h: number): [number, number, number] => {
     const y = Math.max(0, (h + ground - e[13]) / s), k = Math.min(p.length - 1, Math.max(0, (y - 0.25) / 0.5)), i = Math.min(p.length - 1, Math.floor(k)), j = Math.min(p.length - 1, i + 1), t = k - i, q = [0, 1, 2].map((a) => p[i][a] + (p[j][a] - p[i][a]) * t), u = Math.min(1, y / fade), g = thick + (1 - thick) * u * u * (3 - 2 * u) - 1;
-    v.set(q[0], y, q[1]).applyMatrix4(m); return [v.x + (q[0] * c + q[1] * sn) * g, v.z + (-q[0] * sn + q[1] * c) * g, q[2] * (sw + g)];
+    v.set(q[0], y, q[1]).applyMatrix4(m); return [v.x + (q[0] * c + q[1] * sn) * g * sw, v.z + (-q[0] * sn + q[1] * c) * g * sw, q[2] * sw * (1 + g)];
   };
   const o = at(0); return { x: o[0], y: ground, z: o[1], at, top: 0.25 + 0.5 * (p.length - 1) * s };
 }

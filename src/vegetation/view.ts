@@ -11,6 +11,8 @@
  */
 import * as THREE from 'three/webgpu';
 
+/** ?vegnew=0: without what came on 2026-12-30/31 near the eye: grass blades, bench rows, litter on the lawn, dry leaves, animals (timing's A/B; the leaves have ?novegnear) */
+export const VEG_NEW = !(typeof location !== 'undefined' && location.search.includes('vegnew=0'));
 const OFF = typeof location !== 'undefined' && location.search.includes('vegcullold');
 const RAD = Math.PI / 180, TURN = 13, GROW = 18, MOVE = 2.5, PAD = 3;
 

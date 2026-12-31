@@ -11,14 +11,14 @@
  */
 import * as THREE from 'three/webgpu';
 import {
-  texture, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, mix, attribute, cameraPosition, Fn, abs, cos, step, varyingProperty,
+  texture, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, mix, attribute, atan, cameraPosition, Fn, abs, cos, step, varyingProperty,
   length, sin, cameraViewMatrix, vec4, normalize, normalMap, mx_cell_noise_float, floor, fract, dot, clamp, max,
 } from 'three/tsl';
 import { whereBaked } from './gi';
 import { pools, soak, wetGround } from './wet';
 import { natural, relLum, LEAF_OLD } from './foliage';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
-import type { ViewSet } from './view';
+import { VEG_NEW, type ViewSet } from './view';
 import type { QualityName } from '../render/textureTiers';
 import { applyLampLight } from '../render/lampLight';
 import { vegUniforms } from './TreeKit';
@@ -123,7 +123,7 @@ export class Lawns {
     }
     return 1;
   }
-  private trunkDist(x: number, z: number) {
+  trunkDist(x: number, z: number) {
     let best = 99; const gx = Math.floor(x / 10), gz = Math.floor(z / 10);
     for (let i = gx - 1; i <= gx + 1; i++) for (let j = gz - 1; j <= gz + 1; j++) { const t = this.trunks.get(`${i},${j}`); if (t) for (let k = 0; k < t.length; k += 2) best = Math.min(best, Math.hypot(t[k] - x, t[k + 1] - z)); }
     return best;
@@ -398,14 +398,14 @@ export class Lawns {
       // fallen leaves: a few per square metre, drifted toward the edges; one ellipse per 0.2 m cell, faded with distance
       const LC = 0.2, cell = floor(pw.div(LC)), cid = vec3(cell.x, cell.y, 0);
       const r0 = mx_cell_noise_float(cid), r1 = mx_cell_noise_float(cid.add(vec3(0, 0, 17))), r2 = mx_cell_noise_float(cid.add(vec3(0, 0, 31)));
-      const leafP = smoothstep(0.98, 0.6, wm.g).mul(WORN_OLD ? 0.05 : 0.09).add(0.006).add(lip.mul(0.04));
+      const leafP = this.quality === 'high' || this.quality === 'ultra' ? float(0) /* real ones lie there: Fallen.ts */ : smoothstep(0.98, 0.6, wm.g).mul(WORN_OLD ? 0.05 : 0.09).add(0.006).add(lip.mul(0.04));
       const lc = fract(pw.div(LC)).sub(vec2(r1.mul(0.4).add(0.3), r2.mul(0.4).add(0.3)));
       const ang = r1.mul(6.283), ca = sin(ang.add(1.5708)), sa = sin(ang);
       // a curled leaf, not a coin: narrow ellipse, one side pinched
       const le0 = vec2(dot(lc, vec2(ca, sa)), dot(lc, vec2(sa.negate(), ca))), le = le0.mul(vec2(float(5.5).add(le0.y.mul(9)), 8.5));
       const camD = length(positionWorld.sub(cameraPosition));
-      const leaf = r0.lessThan(leafP).select(smoothstep(1.0, 0.75, length(le)), float(0)).mul(smoothstep(30, 14, camD));
-      const leafCol = mix(vec3(0.17, 0.13, 0.06), vec3(0.11, 0.12, 0.05), r2).mul(r1.mul(0.4).add(0.8)); // dry plane / locust litter, dull
+      const leaf = r0.lessThan(leafP).select(smoothstep(1.0, 0.8, length(le).mul(sin(atan(le.y, le.x).mul(5)).mul(0.3).add(1.18))), float(0)).mul(smoothstep(30, 14, camD));
+      const leafCol = mix(vec3(0.15, 0.095, 0.045), vec3(0.1, 0.095, 0.042), r2).mul(r1.mul(0.4).add(0.8)); // dry plane / locust litter, dull
       // asphalt block: neutral gray, each stretch laid and patched at another time (the scan leaned green, and all blocks matched)
       const pt = texture(tex.paver, puv).rgb, pl = dot(pt, vec3(0.2126, 0.7152, 0.0722)), age = mx_noise_float(vec3(pw.x.mul(0.55), 6.6, pw.y.mul(0.55))), blk = mx_noise_float(vec3(pw.x.mul(2.7), 3.8, pw.y.mul(2.7)));
       const paverCol = mix(vec3(pl), pt, 0.25).mul(vec3(1.035, 1.0, 0.95)).mul(float(1.13).sub(grime).add(age.mul(0.22)).add(blk.mul(0.24)));
@@ -427,7 +427,7 @@ export class Lawns {
 
     // ---- grass (High/Ultra): short blades round the camera, one draw. Each stands on, and is colored, lit and worn by, the ground at its foot
     // (the tufts before were 40 cm cards a meter apart: single dark cut-outs on a painted green; look critic, 2026-12-30)
-    const R = TUFT_RADIUS[this.quality];
+    const R = VEG_NEW ? TUFT_RADIUS[this.quality] : 0;
     if (R > 0) {
       const g2 = new THREE.InstancedBufferGeometry(), at: number[] = [], in3: number[] = [], rb = (k: number, s: number) => hash1(k * 1.37 + s * 11.3, k * 0.71 - s * 5.9);
       // aBlade: foot in the patch (-0.5..0.5), chance, corner (-1, 1 the foot, 0 the tip) · aTrio: what three blades share when they are a clover leaf: its place, and the blade's third of the turn

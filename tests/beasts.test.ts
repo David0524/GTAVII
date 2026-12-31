@@ -6,7 +6,7 @@ import { Beasts, SPECIES, type BeastView } from '../src/wildlife/Beasts';
 
 test('each animal has its real size, stands on its feet and faces out, at every level', () => {
   // nose to root of tail, and height of the back (m): gray squirrel, brown rat, cat, medium dog
-  const want = { squirrel: [0.24, 0.12], rat: [0.23, 0.08], cat: [0.49, 0.3], dog: [0.92, 0.58] };
+  const want = { squirrel: [0.23, 0.125], rat: [0.23, 0.08], cat: [0.49, 0.3], dog: [0.92, 0.58] };
   for (const s of SPECIES) for (const lv of [0, 1, 2] as const) {
     const g = beastGeometry(s, lv), p = g.attributes.position, part = g.attributes.aPart, ix = g.index!.array, box = new THREE.Box3().setFromBufferAttribute(p as THREE.BufferAttribute); let z0 = 9, z1 = -9, y1 = 0;
     for (let i = 0; i < p.count; i++) { if (!part.getY(i)) { z0 = Math.min(z0, p.getZ(i)); z1 = Math.max(z1, p.getZ(i)); } if (!part.getY(i) && !part.getX(i)) y1 = Math.max(y1, p.getY(i)); }

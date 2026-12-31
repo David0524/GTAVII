@@ -42,7 +42,7 @@ export class SurfaceRoots {
       if (h < 13) continue;
       const hs = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
       // trunk base radius ~0.18-0.42 m from height; the template is built for a 0.3 m trunk
-      const rt = Math.min(0.8, Math.max(0.18, girth?.get(`${x},${z}`) ?? 0.012 * h + 0.06)), s = rt / 0.3; // the drawn trunk's own radius at the ground
+      const rt = Math.min(0.8, Math.max(0.18, girth?.get(`${x},${z}`) ?? 0.012 * h + 0.06)), s = (rt * 0.84) / 0.3; // the drawn trunk's own radius at the ground
       let pick: [number, number] | null = null;
       for (let k = 0; k < 16 && !pick; k++) {
         const yaw = (hs + k / 16) * Math.PI * 2, v = (k + (hs < 0.5 ? 0 : 1)) % 2;

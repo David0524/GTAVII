@@ -67,3 +67,5 @@ From general knowledge, not sourced: small trees up to 1.8 times quicker, twigs 
 ## The park at 18:00 (2026-12-30)
 - Worn lawn, about half bare, flat tufts, bare strips of 1 to 2 m along paths and behind benches, benches end to end with their backs to the grass: two photographs of Washington Square Park, 1974, as described by research 2 (SIX_PAIRS.md, pair 7, claude/building-research-74-west). We have not seen a photograph of Madison Square itself at eye level from those years.
 - Leaf sizes: plane 12 to 18 cm (look critic's figure); ours 10 to 17 cm. Blade lengths (3 to 6 cm) and clover are from general knowledge.
+- Leaves, 2026-12-31: photographed single leaves (ambientCG LeafSet010, 014, 016, CC0) on folded blades near the eye; cards rebuilt from the same scans at 12 to 18 cm for the plane, a third of them nearly on edge. Real plane leaves: 12 to 20 cm wide (oversight's and the look critic's figure, not checked against a source by us).
+- W 34th Street, south side between Sixth and Seventh: no street tree in photographs of the 1980s of all fifteen houses (building research 2).

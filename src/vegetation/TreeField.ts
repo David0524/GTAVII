@@ -25,8 +25,9 @@ import { Florists, type Shop } from './Florists';
 import { streetPlan, type Pit } from './streetPlan';
 import { TreeBatch } from './TreeBatch';
 import { NearLeaves } from './NearLeaves';
+import { FallenLeaves } from './Fallen';
 import { Drips, updateWet } from './wet';
-import { ViewSet, perPass, setCounts } from './view';
+import { VEG_NEW, ViewSet, perPass, setCounts } from './view';
 import { TreeGround } from './Ground';
 import { Lawns } from './Lawn';
 import { ParkDressing, benchRows } from './ParkDressing';
@@ -89,7 +90,7 @@ export class TreeField {
   roots: SurfaceRoots | null = null;
   flowers: FlowerBeds | null = null;
   ivy: Ivy | null = null;
-  near: NearLeaves | null = null; private drips: Drips | null = null; private trunks: Trunk[] = []; private girths = new Map<string, number>();
+  near: NearLeaves | null = null; private fallen: FallenLeaves | null = null; private drips: Drips | null = null; private trunks: Trunk[] = []; private girths = new Map<string, number>();
   /** true once park furniture from exteriors' kit is built: Parks skips its own (ENGINE_REQUESTS vegetation 3) */
   get dressesPark() { return !!this.dressing?.dressed; }
   /** sidewalk tree pits, standing tree or not (streetPlan.ts) */
@@ -212,7 +213,8 @@ export class TreeField {
     }
     data.copyWithin(N * 8, 0, N * 8); // the second copy, for the bark's second set of numbers
     const treeTex = new THREE.DataTexture(data, N * 4, 1, THREE.RGBAFormat, THREE.FloatType); treeTex.name = 'vegetation:trees'; treeTex.needsUpdate = true;
-    if (this.lod.lod0 > 0 && NearLeaves.on(this.quality.name)) this.near = new NearLeaves(this.quality.name, this.inst.map((it, i) => ({ ...it, kind: this.kit.variants[it.variant].kind, H: FORMS[this.kit.variants[it.variant].form].H, W: FORMS[this.kit.variants[it.variant].form].crownWidth * FORMS[this.kit.variants[it.variant].form].H, m: new THREE.Matrix4().fromArray(mats4, i * 16) })), (v) => this.kit.geometry(v, 'lod0').mesh.sprays);
+    const sheet = NearLeaves.on(this.quality.name) ? await loadTexture(renderer, 'vegetation/tex/leaf_single_albedo', { quality: this.quality.name }) : null;
+    if (sheet && this.lod.lod0 > 0) this.near = new NearLeaves(this.quality.name, this.inst.map((it, i) => ({ ...it, kind: this.kit.variants[it.variant].kind, H: FORMS[this.kit.variants[it.variant].form].H, W: FORMS[this.kit.variants[it.variant].form].crownWidth * FORMS[this.kit.variants[it.variant].form].H, m: new THREE.Matrix4().fromArray(mats4, i * 16) })), (v) => this.kit.geometry(v, 'lod0').mesh.sprays, sheet);
     const mats = this.kit.materials(treeTex, this.near?.places);
     for (const lod of lods) {
       const gs = slots.map((v) => this.kit.geometry(v, lod));
@@ -258,7 +260,7 @@ export class TreeField {
         .catch((e) => console.warn('[vegetation] lawns', e));
       this.lawns?.setTrees(this.trees.filter((t) => t[2] >= 13).map((t) => [t[0], t[1]]));
       if (this.lawns) this.ground?.clipToLawn((x: number, z: number) => this.lawns!.lawnAt(x, z)); // decals stay off walks and pavement
-      if (this.lawns) { const L = this.lawns; parkLife.plant(this.trunks, (x, z) => L.lawnAt(x, z), (x, z) => heightAt(x, z) + CURB_HEIGHT); }
+      if (this.lawns) { const L = this.lawns; if (sheet && VEG_NEW) { this.fallen = new FallenLeaves(sheet, (x, z) => (L.lawnAt(x, z) ? 1 : L.walkAt(x, z) ? 2 : 0), (x, z) => L.trunkDist(x, z)); this.root.add(this.fallen.mesh); } parkLife.plant(this.trunks, (x, z) => L.lawnAt(x, z), (x, z) => heightAt(x, z) + CURB_HEIGHT); }
       // weeds at the rail bases (High/Ultra, inside the tuft radius): ?novegrailweeds
       if (this.lawns) await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), benchRows()]).then(([d, rows]) => { this.lawns!.setRails(railsHere(d.rails)); this.lawns!.setBenches([...(d.benches ?? []), ...rows]); this.lawns!.setPits(this.pits); }).catch(() => undefined);
       // shrub borders inside the Madison hoop fences (eye-level pass): ?novegshrubs
@@ -294,7 +296,7 @@ export class TreeField {
       if (!new URLSearchParams(location.search).has('noveglitter')) {
         const sides = fetch(`${import.meta.env.BASE_URL}vegetation/railsides.bin`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
         await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/litter_albedo'), lt('vegetation/tex/litter_nr'), sides])
-          .then(([d, albedo, nr, sb]) => { const l = new LitterDrift(this.quality.name); l.build(railsHere(d.rails), { albedo, nr }, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined, sb ? new Uint8Array(sb) : undefined, location.search.includes('veglawnold') ? [] : this.lawns?.walkEdges(-20, 140, -280, -30), this.pits, BRYANT_HEDGES, this.view, this.lawns ? [...this.lawns.turf(-20, 140, -280, -30), ...this.lawns.turf(-300, -180, -1500, -1430)] : []); this.litter = l; this.root.add(l.root); })
+          .then(([d, albedo, nr, sb]) => { const l = new LitterDrift(this.quality.name); l.build(railsHere(d.rails), { albedo, nr }, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined, sb ? new Uint8Array(sb) : undefined, location.search.includes('veglawnold') ? [] : this.lawns?.walkEdges(-20, 140, -280, -30), this.pits, BRYANT_HEDGES, this.view, this.lawns && VEG_NEW ? [...this.lawns.turf(-20, 140, -280, -30), ...this.lawns.turf(-300, -180, -1500, -1430)] : []); this.litter = l; this.root.add(l.root); })
           .catch((e) => console.warn('[vegetation] litter', e));
       }
       // park furniture from exteriors' kit (board accepted 2026-12-17): on by default, ?novegdress kills it; when built,
@@ -342,7 +344,7 @@ export class TreeField {
     this.ground?.update(dt, cam);
     const turned = !!camera && !this.view.covers(camera);
     if (turned) { this.view.aim(camera); this.t = 0; }
-    this.lawns?.update(cam, camera && this.view, turned); this.near?.update(cam, camera && this.view, turned);
+    this.lawns?.update(cam, camera && this.view, turned); this.near?.update(cam, camera && this.view, turned); this.fallen?.update(cam, camera && this.view, turned);
     this.dressing?.update(dt, cam, this.view, turned);
     this.litter?.update(dt, cam, this.view, turned); this.florists?.update(dt, cam, turned);
     this.shrubs?.update(dt, cam, this.view, turned);

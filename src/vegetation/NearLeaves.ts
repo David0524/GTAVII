@@ -1,17 +1,17 @@
 /**
  * Real leaves round the camera (vegetation stream, 2026-12-30; High and Ultra). A crown is drawn as flat 1.1 m cards, each a photographed spray of
  * forty leaves: from a few meters they were hanging sheets, and at a slant all their leaves squashed the same way, like strokes of a brush. Near the
- * eye every card gives way to the same spray in the round: leaves of true size, each at its own angle, folded on the midrib, curled and hanging.
+ * eye every card gives way to the same spray in the round: photographed leaves of true size, each at its own angle, folded on the midrib, curled and hanging.
  *
  * Which cards give way is decided by the place of their twig, here and in the card's shader alike (TreeKit: nearLeaves), so none is drawn twice or lost.
  * One instanced draw for each kind of leaf and of two levels in range: plane, elm, pin oak (the honey locust's fine leaflets stay on cards). ?novegnear.
  */
 import * as THREE from 'three/webgpu';
-import { Fn, abs, attribute, cameraPosition, cameraViewMatrix, clamp, cross, dot, float, fract, max, mix, mx_noise_float, normalize, positionWorld, pow, sin, smoothstep, step, varyingProperty, vec3, vec4 } from 'three/tsl';
+import { Fn, attribute, cameraPosition, cameraViewMatrix, cross, dot, float, floor, fract, max, mix, mx_noise_float, normalize, positionWorld, pow, sin, smoothstep, step, texture, varyingProperty, vec2, vec3, vec4 } from 'three/tsl';
 import type { QualityName } from '../render/textureTiers';
 import type { ViewSet } from './view';
 import { SPRAY } from './gen/tree';
-import { TARGET } from './foliage';
+import { natural } from './foliage';
 import { applyLampLight } from '../render/lampLight';
 import { whereBaked } from './gi';
 import { SKY_THRU, nearLeaves, treeHue, vegUniforms } from './TreeKit';
@@ -22,13 +22,16 @@ export interface NearTree { x: number; y: number; z: number; s: number; sw: numb
 /** full leaves to the first, light ones to the second (m) */
 const REACH: Partial<Record<QualityName, [number, number]>> = { ultra: [6, 14], high: [3.5, 9.5] }, CAP = [500, 2600], F = 28;
 type Kind = 0 | 1 | 3;
-interface Leafage { n: number; len: [number, number]; outline: [number, number][]; far: [number, number][]; size: number }
-/** half outlines, stalk to tip: across and along, in leaf lengths */
-export const LEAFAGE: Record<Kind, Leafage> = {
-  0: { n: 58, size: 1.1, len: [0.1, 0.17], outline: [[0.17, -0.05], [0.47, 0.05], [0.33, 0.19], [0.44, 0.3], [0.6, 0.55], [0.4, 0.51], [0.24, 0.55], [0.26, 0.76]], far: [[0.47, 0.03], [0.33, 0.21], [0.6, 0.55], [0.23, 0.57]] },
-  1: { n: 74, size: 1.25, len: [0.085, 0.13], outline: [[0.17, 0.08], [0.27, 0.3], [0.27, 0.52], [0.17, 0.78]], far: [[0.27, 0.36]] },
-  3: { n: 50, size: 0.95, len: [0.1, 0.15], outline: [[0.06, 0.12], [0.27, 0.16], [0.08, 0.27], [0.42, 0.44], [0.1, 0.52], [0.34, 0.76], [0.09, 0.8]], far: [[0.27, 0.16], [0.09, 0.28], [0.42, 0.46], [0.1, 0.55]] },
-};
+interface Leafage { n: number; /** photograph's side: blade and stalk (m) */ len: [number, number]; size: number }
+/** plane blades 11 to 17 cm, elm 8 to 13, pin oak 9 to 15; the stalk is the photograph's */
+export const LEAFAGE: Record<Kind, Leafage> = { 0: { n: 84, size: 1.1, len: [0.15, 0.235] }, 1: { n: 90, size: 1.25, len: [0.095, 0.15] }, 3: { n: 66, size: 0.95, len: [0.1, 0.165] } };
+/** rows of the sheet of single leaves (masters.py --single), four of a kind */
+const ROW: Record<Kind, number> = { 0: 0, 1: 1, 3: 2 };
+/** one blade: folded on the midrib, curled along it, wavy at the rim. rows: 3 near, 1 light */
+export function blade(V: (u: number, v: number) => THREE.Vector3, rows: number, put: (p: THREE.Vector3, u: number, v: number) => number, idx: number[]) {
+  const at: number[][] = []; for (let r = 0; r <= rows; r++) at.push([-1, 0, 1].map((u) => put(V(u * 0.5, r / rows), u, r / rows)));
+  for (let r = 0; r < rows; r++) for (let k = 0; k < 2; k++) idx.push(at[r][k], at[r][k + 1], at[r + 1][k], at[r][k + 1], at[r + 1][k + 1], at[r + 1][k]);
+}
 const rng = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 /** a spray a unit long: grows along +y from the origin, faces +z. aLeaf: across the blade (-1..1), along it (0..1), its own chance, wood (1) */
@@ -40,16 +43,12 @@ export function sprayGeometry(kind: Kind, near: boolean): THREE.BufferGeometry {
   for (let k = 0; k < 4; k++) stick(stem(k / 4), stem((k + 1) / 4), 0.0055 * (1 - k * 0.2), 0.0055 * (0.8 - k * 0.2));
   for (let k = 0; k < 9; k++) { const t = 0.1 + k * 0.1, s = k % 2 ? 1 : -1, l = 0.44 * Math.sin(Math.PI * (0.2 + 0.68 * t)), a = stem(t), b = a.clone().add(V(s * l, l * 0.55, (R() - 0.5) * 0.3)); sides.push({ a, b }); if (near) stick(a, b, 0.0032, 0.0015); }
   sides.push({ a: stem(0.8), b: stem(1.05) });
-  const half = near ? L.outline : L.far;
   for (let i = 0; i < L.n; i++) {
-    const S = sides[i % sides.length], f = 0.22 + 0.78 * ((Math.floor(i / sides.length) + R() * 0.8) / Math.ceil(L.n / sides.length)), at = S.a.clone().lerp(S.b, Math.min(1, f)), along = S.b.clone().sub(S.a).normalize(), turn = (i + Math.floor(i / sides.length)) % 2 ? 1 : -1;
-    // the blade points out from the twig, to one side and the next; its face looks where it likes, mostly up out of the spray
-    const d = along.clone().multiplyScalar(0.7).add(V(-along.y, along.x, 0).multiplyScalar(turn * (0.5 + R() * 0.6))).add(V(0, 0, (R() - 0.6) * 0.8)).normalize(), n0 = V((R() - 0.5) * 2.2, (R() - 0.5) * 2.2, 0.75), n = n0.addScaledVector(d, -n0.dot(d)).normalize(), x = d.clone().cross(n), len = (L.len[0] + (L.len[1] - L.len[0]) * R()) / L.size, own = R();
-    const foot = at.clone().addScaledVector(d, len * 0.22), fold = 0.12 + R() * 0.3, curl = (R() - 0.2) * 0.75, C = (u: number, v: number) => foot.clone().addScaledVector(x, u * len).addScaledVector(d, v * len).addScaledVector(n, len * (fold * Math.abs(u) - curl * v * v));
-    if (near) { const w = 0.006; idx.push(put(at.clone().addScaledVector(x, w * 0.5), n, [0, 0, own, 0.7]), put(at.clone().addScaledVector(x, -w * 0.5), n, [0, 0, own, 0.7]), put(foot, n, [0, 0, own, 0.7])); }
-    const nn = (u: number) => n.clone().addScaledVector(x, -Math.sign(u) * fold).normalize();
-    // two halves, each a fan from the middle of the midrib, so that the fold keeps its edge
-    for (const s of [1, -1]) { const c = put(C(0, 0.34), nn(s), [0, 0.34, own, 0]); let last = put(C(0, 0), nn(s), [0, 0, own, 0]); for (const [u, v] of [...half, [0, 1] as [number, number]]) { const q = put(C(u * s, v), nn(s), [s * u * 1.7, v, own, 0]); if (s > 0) idx.push(c, last, q); else idx.push(c, q, last); last = q; } }
+    const S = sides[i % sides.length], f = 0.2 + 0.8 * ((Math.floor(i / sides.length) + R() * 0.8) / Math.ceil(L.n / sides.length)), at = S.a.clone().lerp(S.b, Math.min(1, f)), along = S.b.clone().sub(S.a).normalize(), turn = (i + Math.floor(i / sides.length)) % 2 ? 1 : -1;
+    // the blade points out from the twig, to one side and the next; its face looks where it likes, a third of them nearly on edge to the spray
+    const d = along.clone().multiplyScalar(0.7).add(V(-along.y, along.x, 0).multiplyScalar(turn * (0.5 + R() * 0.7))).add(V(0, 0, (R() - 0.6) * 1.1)).normalize(), tilt = R() < 0.34 ? 3.6 : 1.7, n0 = V((R() - 0.5) * tilt, (R() - 0.5) * tilt, 0.7), n = n0.addScaledVector(d, -n0.dot(d)).normalize(), x = d.clone().cross(n), len = (L.len[0] + (L.len[1] - L.len[0]) * R()) / L.size, own = R();
+    const fold = 0.15 + R() * 0.5, curl = (R() - 0.2) * 0.8, wave = (R() - 0.5) * 0.22, C = (u: number, v: number) => at.clone().addScaledVector(x, u * len).addScaledVector(d, v * len).addScaledVector(n, len * (fold * Math.abs(u) - curl * v * v + wave * Math.sin(v * 5 + u * 4)));
+    blade(C, near ? 3 : 1, (p, u, v) => { const e = 0.04, a = C(u * 0.5 + (u > 0 ? -e : e), v), t = C(u * 0.5, v + e).sub(p), c = p.clone().sub(a).multiplyScalar(u > 0 ? 1 : -1); const q = c.cross(t).normalize(); if (!u) q.copy(n); return put(p, q.dot(n) < 0 ? q.negate() : q, [u, v, own, 0]); }, idx);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aLeaf', new THREE.Float32BufferAttribute(leaf, 4)); g.setIndex(idx); return g;
 }
@@ -58,11 +57,11 @@ export class NearLeaves {
   readonly root = new THREE.Group(); readonly places: THREE.DataTexture;
   static on(q: QualityName) { return !!REACH[q] && !(typeof location !== 'undefined' && location.search.includes('novegnear')); }
   private sets: { kind: number; lv: number; mesh: THREE.Mesh<THREE.InstancedBufferGeometry>; ib: THREE.InstancedInterleavedBuffer; n: number }[] = []; private sprays = new Map<number, Float32Array>(); private last = new THREE.Vector3(1e9, 0, 0); private reach: [number, number];
-  constructor(quality: QualityName, private trees: NearTree[], load: (variant: number) => number[]) {
+  constructor(quality: QualityName, private trees: NearTree[], load: (variant: number) => number[], sheet: THREE.Texture) {
     this.root.name = 'vegetation:nearleaves'; this.reach = REACH[quality]!;
     const d = new Float32Array(trees.length * 4); trees.forEach((t, i) => d.set([t.m.elements[12], t.m.elements[13], t.m.elements[14], 0], i * 4)); this.places = new THREE.DataTexture(d, trees.length, 1, THREE.RGBAFormat, THREE.FloatType); this.places.name = 'vegetation:places'; this.places.needsUpdate = true;
     const kinds = new Set<number>(); for (const t of trees) if (t.kind !== 2) { kinds.add(t.kind); if (!this.sprays.has(t.variant)) this.sprays.set(t.variant, Float32Array.from(load(t.variant))); }
-    for (const kind of kinds) { const mat = material(kind as Kind); for (const lv of [0, 1]) {
+    for (const kind of kinds) { const mat = material(kind as Kind, sheet); for (const lv of [0, 1]) {
       const g = new THREE.InstancedBufferGeometry().copy(sprayGeometry(kind as Kind, !lv) as never) as THREE.InstancedBufferGeometry, ib = new THREE.InstancedInterleavedBuffer(new Float32Array(CAP[lv] * F), F); for (let k = 0; k < F / 4; k++) g.setAttribute(`iN${k}`, new THREE.InterleavedBufferAttribute(ib, 4, k * 4)); g.instanceCount = 0;
       const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.visible = false; mesh.receiveShadow = true; mesh.name = `vegetation:nearleaves:${kind}:${lv}`; this.root.add(mesh); this.sets.push({ kind, lv, mesh, ib, n: 0 });
     } }
@@ -102,8 +101,8 @@ export class NearLeaves {
 }
 
 const v3 = vec3 as any, v4 = vec4 as any, unit = normalize as any, blend = mix as any; // (the shader below mixes numbers and nodes more freely than the types allow)
-function material(kind: Kind) {
-  const m = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide }), U = vegUniforms as any, vL = varyingProperty('vec4', 'vNearL') as any, vN = varyingProperty('vec4', 'vNearN') as any, vB = varyingProperty('vec4', 'vNearB') as any, vI = varyingProperty('vec3', 'vNearI') as any, t0 = TARGET[(['plane', 'elm', 'locust', 'pinoak'] as const)[kind]];
+function material(kind: Kind, sheet: THREE.Texture) {
+  const m = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 }), U = vegUniforms as any, vL = varyingProperty('vec4', 'vNearL') as any, vN = varyingProperty('vec4', 'vNearN') as any, vB = varyingProperty('vec4', 'vNearB') as any, vI = varyingProperty('vec3', 'vNearI') as any;
   m.positionNode = Fn(() => {
     const [A, T, C, O, P, W, Z] = [0, 1, 2, 3, 4, 5, 6].map((k) => attribute(`iN${k}`, 'vec4') as any), p = attribute('position', 'vec3') as any, n = attribute('normal', 'vec3') as any, L = attribute('aLeaf', 'vec4') as any;
     const y = T.xyz, zr = C.xyz.sub(y.mul(dot(C.xyz, y))), z = unit(zr), x = cross(y, z), flip = step(0.5, T.w).mul(2).sub(1), world = (q: any) => x.mul(q.x.mul(flip)).add(y.mul(q.y)).add(z.mul(q.z));
@@ -117,17 +116,19 @@ function material(kind: Kind) {
     off.addAssign(v3(o.x.mul(c).add(o.z.mul(s)), o.y, o.z.mul(c).sub(o.x.mul(s)))); off.addAssign(nw.mul(sin(U.time.mul(17).add(own.mul(40)).add(L.x.mul(1.5))).mul(U.wind).mul(gust.add(0.2)).mul(0.012).mul(L.y).mul(wood.oneMinus())));
     vL.assign(v4(L.x, L.y, own, wood)); vN.assign(v4(nw, C.w)); vB.assign(O); vI.assign(v3(P.y, T.w, L.w)); return A.xyz.add(off);
   })();
-  const u: any = abs(vL.x), v = vL.y, own = vL.z, wood = vL.w, ao = vN.w, outer = vB.w, own2: any = fract(own.mul(37.7));
-  // the blade: pale midrib and side veins, darker between, a few spots, each leaf its own green; one in fifteen has begun to yellow in the city's air
-  const rib: any = smoothstep(0.05, 0.012, u), side = smoothstep(0.2, 0.0, abs(fract(v.mul(5).sub(u.mul(2.2))).sub(0.5))).mul(smoothstep(0.02, 0.2, u)).mul(0.16), spot = smoothstep(0.42, 0.6, mx_noise_float(v3(vL.x.mul(4), v.mul(7), own.mul(91))));
-  const base: any = v3(...t0).mul(own.mul(0.75).add(0.62)).mul(blend(v3(0.92, 1, 1), v3(1.22, 1.06, 0.72), smoothstep(0.82, 1, own2)));
-  const leafC = base.mul(float(0.93).add(side)).mul(blend(v3(1), v3(1.5, 1.35, 1.4), rib)).mul(blend(v3(1), v3(0.75, 0.5, 0.45), spot.mul(0.6))), hue = treeHue(vI.x) as any;
-  const albedo = blend(leafC.mul(hue).mul(U.leafTint), v3(0.075, 0.062, 0.045), step(0.9, vI.z)).mul(ao).mul(soak(0.78) as any).toVar(); m.colorNode = albedo.mul(1.1);
-  // a leaf shows its own face, turned a little toward the way the crown faces; whichever side is seen, light falls on the one that looks out
-  const nW = unit(vN.xyz), bent = unit(vB.xyz), facing = nW.mul(step(0, dot(nW, bent)).mul(2).sub(1)), nLit = unit(blend(facing, bent, 0.35)); m.normalNode = unit((cameraViewMatrix as any).mul(v4(nLit, 0)).xyz);
-  const V = unit(positionWorld.sub(cameraPosition)), L = unit(U.sunDir), seen = nW.mul(step(dot(nW, V), 0).mul(2).sub(1)), thru = max(dot(seen, L).negate(), 0), back = thru.add(pow(max(dot(V, L), 0), 3).mul(0.26)).add(0.03), leafy = wood.oneMinus();
-  const glow = albedo.mul(blend(v3(0.72, 1, 0.44), v3(1, 1.08, 0.34), outer)).mul(U.sunColor).mul(back).mul(outer.mul(outer).mul(outer)).mul(blend(float(1), float(0.55), rib));
-  m.emissiveNode = glow.mul(clamp(dot(facing, bent).mul(0.6).add(0.55), 0.55, 1.15)).add(albedo.mul(v3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4) as any)).add((leafShine(unit((cameraViewMatrix as any).mul(v4(seen, 0)).xyz) as any, 0.6) as any).mul(outer)).mul(leafy);
+  const own = vL.z, wood = step(0.5, vL.w), ao = vN.w, outer = vB.w, own2: any = fract(own.mul(37.7)), own3: any = fract(own.mul(71.3)), leafy = wood.oneMinus();
+  const tile = floor(own.mul(3.999)), tx: any = texture(sheet, vec2(tile.add(vL.x.mul(own2.greaterThan(0.5).select(0.5, -0.5)).add(0.5)).div(4), float(3 - ROW[kind]).add(vL.y).div(4)) as any);
+  // each leaf its own green and tone; one in fifteen has begun to yellow in the city's air
+  const key = (['plane', 'elm', 'locust', 'pinoak'] as const)[kind], leafC = (natural(tx.rgb, key) as any).mul(own.mul(0.8).add(0.6)).mul(blend(v3(0.9, 1, 1), v3(1.3, 1.08, 0.7), smoothstep(0.8, 1, own2)));
+  const nW = unit(vN.xyz), bent = unit(vB.xyz), facing = nW.mul(step(0, dot(nW, bent)).mul(2).sub(1)), V = unit(positionWorld.sub(cameraPosition)), L = unit(U.sunDir);
+  // from below one sees undersides: paler, grayer, duller than the upper face
+  const under = step(0, dot(facing, V)).mul(leafy), leafU = blend(leafC, v3(1.12, 1.1, 1.3).mul(dot(leafC, v3(0.2126, 0.7152, 0.0722))).mul(1.15), under.mul(0.45)), hue = treeHue(vI.x) as any;
+  const albedo = blend(leafU.mul(hue).mul(U.leafTint), v3(0.075, 0.062, 0.045), wood).mul(ao).mul(soak(0.78) as any).toVar(); m.colorNode = albedo.mul(1.1); m.opacityNode = tx.a.mul(1.15).max(wood);
+  const nLit = unit(blend(facing, bent, 0.25)); m.normalNode = unit((cameraViewMatrix as any).mul(v4(nLit, 0)).xyz);
+  // light through the blade: from the far side, by its own angle to the sun. A leaf stands in the sun or in its neighbors' shade, often part and part: so one glows beside one that is nearly black
+  const seen = nW.mul(step(dot(nW, V), 0).mul(2).sub(1)), thru = max(dot(seen, L).negate(), 0), back = thru.add(pow(max(dot(V, L), 0), 3).mul(0.26)).add(0.03), sunny = smoothstep(0.42, 0.62, own3.mul(0.8).add(mx_noise_float(positionWorld.mul(11)).mul(0.3)).add(outer.mul(0.28))).mul(1.4).add(0.12);
+  const glow = albedo.mul(blend(v3(0.72, 1, 0.44), v3(1.06, 1.12, 0.3), outer)).mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(sunny);
+  m.emissiveNode = glow.add(albedo.mul(v3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4) as any)).add((leafShine(unit((cameraViewMatrix as any).mul(v4(seen, 0)).xyz) as any, 0.6) as any).mul(outer).mul(under.oneMinus())).mul(leafy);
   applyLampLight(m as never);
   return m;
 }

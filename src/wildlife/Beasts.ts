@@ -37,7 +37,7 @@ export const sizeOf = (s: string, variant: number) => (s === 'dog' ? 0.62 + 0.5 
 
 export class Beasts {
   readonly root = new THREE.Group(); private bufs: THREE.InstancedInterleavedBuffer[] = []; private meshes: THREE.Mesh<THREE.InstancedBufferGeometry>[] = []; private minds = new Map<string, Mind>(); private frame = 0;
-  private off = typeof location !== 'undefined' && location.search.includes('nobeasts');
+  private off = typeof location !== 'undefined' && (location.search.includes('nobeasts') || location.search.includes('vegnew=0'));
   constructor(private quality: QualityName) {
     this.root.name = 'wildlife:beasts'; if (this.off) return; const furred = quality === 'ultra' || quality === 'high', plain = material(false), hairy = furred ? material(true) : plain;
     for (const s of SPECIES) for (const lv of [0, 1, 2] as const) {
@@ -57,7 +57,7 @@ export class Beasts {
     const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.6, side: THREE.DoubleSide });
     m.positionNode = Fn(() => {
       const p = attribute('position', 'vec3') as any, A = (attribute('iTie0', 'vec4') as any).xyz, B = (attribute('iTie1', 'vec4') as any).xyz, d = B.sub(A), L = d.length(), slack = max(float(1.55).sub(L), 0.03), t = p.x, sag = slack.mul(1.5).min(A.y.sub(B.y).mul(0.5).add(0.32)).max(0.02), c = A.add(d.mul(t)).sub((vec3 as any)(0, sag.mul(t.mul(t.oneMinus())).mul(4), 0));
-      const side: any = normalize((vec3 as any)(d.z, 0.001, d.x.negate())); normalLocal.assign(normalize(side.mul(cos(p.y)).add(vec3(0, 1, 0).mul(sin(p.y))))); return c.add(side.mul(cos(p.y)).add(vec3(0, 1, 0).mul(sin(p.y))).mul(0.005));
+      const side: any = normalize((vec3 as any)(d.z, 0.001, d.x.negate())); normalLocal.assign(normalize(side.mul(cos(p.y)).add(vec3(0, 1, 0).mul(sin(p.y))))); return c.add(side.mul(cos(p.y)).add(vec3(0, 1, 0).mul(sin(p.y))).mul(0.0085));
     })();
     m.colorNode = vec3(0.045, 0.026, 0.016); applyLampLight(m as never); const mesh = new THREE.Mesh(g, m); mesh.name = 'wildlife:leash'; mesh.frustumCulled = false; mesh.visible = false; mesh.castShadow = this.quality !== 'low'; this.leash = mesh; this.root.add(mesh);
   }

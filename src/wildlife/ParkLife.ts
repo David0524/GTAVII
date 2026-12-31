@@ -16,6 +16,7 @@ interface Squirrel extends BeastView { climb: number; spin: number; home: Trunk;
 interface Sparrow extends AnimalView { group: Group; tx: number; tz: number; t: number; hop: number; fx: number; fy: number; fz: number; gx: number; gy: number; gz: number; u: number; dur: number }
 interface Group { tree: Trunk; x: number; z: number; mode: 'ground' | 'up' | 'crown' | 'down'; t: number; birds: Sparrow[] }
 type Ground = (x: number, z: number) => boolean;
+const OFF = typeof location !== 'undefined' && location.search.includes('vegnew=0');
 const AWAKE = 95, TAU = Math.PI * 2;
 /** hours a day animals are about: squirrels and sparrows both sleep at night */
 export const awake = (hour: number) => hour > 5.2 && hour < 20.3;
@@ -52,7 +53,7 @@ export class ParkLife {
   private threat(x: number, z: number, r: number): Person | null { let b: Person | null = null, d = r; for (const p of this.near) { const q = Math.hypot(p.x - x, p.z - z); if (q < d) { d = q; b = p; } } return b; }
 
   update(dt: number, cam: { x: number; z: number }, people: readonly Person[], hour = 12, rain = 0) {
-    const h = Math.min(dt, 0.1), out = awake(hour) && rain < 0.4; this.squirrels.length = 0; this.sparrows.length = 0; if (!out || !this.trees.length) return;
+    const h = Math.min(dt, 0.1), out = awake(hour) && rain < 0.4; this.squirrels.length = 0; this.sparrows.length = 0; if (OFF || !out || !this.trees.length) return;
     this.near.length = 0; for (const p of people) if (p.alive !== false && Math.abs(p.x - cam.x) < AWAKE + 8 && Math.abs(p.z - cam.z) < AWAKE + 8) this.near.push(p);
     for (const s of this.all) if (Math.hypot(s.home.x - cam.x, s.home.z - cam.z) < AWAKE) { if (h > 0) this.squirrel(s, h); this.squirrels.push(s); }
     for (const g of this.groups) if (Math.hypot(g.x - cam.x, g.z - cam.z) < AWAKE) { if (h > 0) this.flock(g, h); if (g.mode !== 'crown') for (const b of g.birds) if (b.state !== 'gone') this.sparrows.push(b); }

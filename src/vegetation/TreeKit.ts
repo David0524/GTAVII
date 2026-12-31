@@ -63,7 +63,7 @@ const PINOAK_LOD1_SAT = qp('posat', 0.7);
 const PINOAK_LOD1_GAIN = qp('pogain', 1.25); // measured with tools/vegetation/lodtone.py (?posat / ?pogain to tune)
 
 /** leaves across one atlas tile */
-const LEAVES = 9;
+const LEAVES = 11;
 /** leaf-sized cells of a card (q in leaves), for where the texture's own leaves have shrunk to a few pixels: x opens or closes a
  *  cell (add to alpha), y is its shade. Fades out up close, and again under ~1 px, where it would only shimmer */
 export const leafSpeck = (q: THREE.Node, seed: THREE.Node | number) => {
@@ -324,7 +324,9 @@ export class TreeKit {
     // transmitted light is yellower than reflected: a leaf passes little blue (chlorophyll and carotenoids absorb it twice)
     // one leaf against the sun is about as bright as a leaf lit from the front, and yellower; deeper in, leaves behind leaves pass little (look critic, 2026-12-25)
     // a leaf passes about half as much red as green (0.78 on this albedo): more, and a low red sun turned June crowns yellow (2026-12-23)
-    const glow = albedo.mul(LEAF_OLD ? vec3(1) : mix(vec3(0.72, 1.0, 0.44), vec3(1.0, 1.08, 0.34), outer)).mul(U.sunColor).mul(back).mul(outer.mul(outer).mul(outer));
+    // one leaf stands in the sun, the next in its shade: leaf-sized cells of the card pass more or less of it (no two or three flat tones)
+    const lq = uv().mul(LEAVES * 2).floor(), sunny = smoothstep(0.25, 0.75, sin(lq.x.mul(12.99).add(lq.y.mul(78.23)).add(ph.mul(7))).mul(43758.5).fract()).mul(1.1).add(0.45);
+    const glow = albedo.mul(sunny).mul(LEAF_OLD ? vec3(1) : mix(vec3(0.72, 1.0, 0.44), vec3(1.0, 1.08, 0.34), outer)).mul(U.sunColor).mul(back).mul(outer.mul(outer).mul(outer));
     // and sky light through the crown: leaf masses overhead whose bent normals face down went black
     leaf.emissiveNode = TRANS_OLD ? glow : glow.add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4))).add(leafShine(faceN).mul(outer));
     // cards of the sprays that stand as real leaves round the camera (NearLeaves.ts) fold up to a point: by the place of their twig, the same for every corner

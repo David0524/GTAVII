@@ -13,7 +13,7 @@
  * (ENGINE_REQUESTS "From vegetation: 3").
  */
 import * as THREE from 'three/webgpu';
-import type { ViewSet } from './view';
+import { VEG_NEW, type ViewSet } from './view';
 import { TreeBatch } from './TreeBatch';
 import { railsHere } from './penn';
 import { float } from 'three/tsl';
@@ -38,7 +38,7 @@ const NEAR_M = 25, DRESS_OLD = typeof location !== 'undefined' && location.searc
 
 /** the rows along Madison Square's paths (tools/vegetation/benches.ts), beside parks.json's own */
 let rows: Promise<number[][]> | null = null;
-export const benchRows = () => (rows ??= fetch(`${import.meta.env.BASE_URL}vegetation/benches.json`).then((r) => r.json()).then((d) => d.benches as number[][]).catch(() => []));
+export const benchRows = () => (rows ??= !VEG_NEW ? Promise.resolve([]) : fetch(`${import.meta.env.BASE_URL}vegetation/benches.json`).then((r) => r.json()).then((d) => d.benches as number[][]).catch(() => []));
 
 export class ParkDressing {
   readonly root = new THREE.Group();

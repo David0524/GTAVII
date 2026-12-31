@@ -28,9 +28,9 @@ os.makedirs(OUT, exist_ok=True)
 
 # species -> (leaf set, bark set, leaf arrangement, leaves per cluster, leaf scale in tile, colour grade (mul rgb), bark grade)
 SPECIES = {
-    # London plane: big palmate leaves, few per cluster, alternate on stout twigs (LeafSet010 is maple-like: the
+    # London plane: big palmate leaves, 12-18 cm on a 1.1 m card, alternate on stout twigs (they were 18-27 cm until 2026-12-31; LeafSet010 is maple-like: the
     # plane's leaf is the same palmate 3-5 lobed form)
-    'plane': ('LeafSet010', 'Bark009', 'spray', (40, 46), 0.22, (0.62, 0.72, 0.5), (0.42, 0.42, 0.36)),  # Bark009 is a pale scan: NYC planes read grey-buff with cream patches
+    'plane': ('LeafSet010', 'Bark009', 'spray', (92, 100), 0.15, (0.62, 0.72, 0.5), (0.42, 0.42, 0.36)),  # Bark009 is a pale scan: NYC planes read grey-buff with cream patches
     # privet (the 1970s park hedge): 4-5 cm oval leaves packed on upright shoots, for 0.45 m hedge cards; no bark
     'privet': ('LeafSet014', None, 'spray', (150, 170), 0.115, (0.5, 0.62, 0.42), None),
     # American elm: doubly serrate oval leaves, 8-15 cm (NDSU, MN DNR), on a 1.25 m card (2026-12-24: they were 30 cm)
@@ -173,7 +173,8 @@ def spray(leaves, count, scale_frac, tile, rnd):
     w = max(2, tile // 170)
     stem, _ = twig((tile * 0.5, tile * 0.985), (rnd.random() - 0.5) * 0.15, tile * 0.76, w + 2)
     twigs = [(stem, 0.35)]
-    for k, i in enumerate((2, 4, 6, 8)):
+    fine = scale_frac == 0.15  # the plane, 2026-12-31: more, shorter side twigs, and a third of the leaves nearly on edge
+    for k, i in enumerate((1, 3, 4, 6, 7, 9) if fine else (2, 4, 6, 8)):
         side = (-1 if k % 2 else 1) * (1 if rnd.random() < 0.9 else -1)
         twigs.append((twig(stem[i], side * (0.75 + rnd.random() * 0.45), tile * (0.36 - 0.03 * k) * (0.85 + rnd.random() * 0.3), w)[0], 0.25))
     n, order = rnd.randint(*count), []
@@ -186,7 +187,7 @@ def spray(leaves, count, scale_frac, tile, rnd):
         order.append((rnd.random(), pts[j], ang, tile * scale_frac * (0.72 + 0.45 * rnd.random())))
     order.sort(key=lambda o: o[0])
     for k, (_, at, ang, s) in enumerate(order):
-        col, al, nm = rnd.choice(leaves); f = 1.0 if rnd.random() < 0.5 else 0.5 + 0.4 * rnd.random()  # foreshortened: turned off the plane
+        col, al, nm = rnd.choice(leaves); f = (0.22 + 0.25 * rnd.random() if rnd.random() < 0.33 else 0.6 + 0.4 * rnd.random()) if fine else 1.0 if rnd.random() < 0.5 else 0.5 + 0.4 * rnd.random()  # foreshortened: turned off the plane
         sz = (max(4, int(col.size[0] * f)), col.size[1])
         # keep the leaf within the tile (paste clips silently at the edge: a straight cut)
         x, y = at; r = s * 0.98; t = math.radians(ang); ex, ey = x - math.sin(t) * r, y - math.cos(t) * r
@@ -262,6 +263,18 @@ def grade(img, mul):
     lin = arr ** 2.2 * np.array(mul)
     return Image.fromarray(np.clip(lin ** (1 / 2.2) * 255, 0, 255).astype(np.uint8), 'RGB')
 
+
+if '--single' in sys.argv:
+    # one leaf to a tile, for the real leaves near the eye (NearLeaves.ts): four each of plane, elm, pin oak; stalk at the bottom middle
+    T = SIZE // 4; A = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0)); rnd = random.Random(1231)
+    for row, key in enumerate(('plane', 'elm', 'pinoak')):
+        leaves = extract_leaves(os.path.join(SRC, SPECIES[key][0]))
+        for k in range(4):
+            col, al, _ = leaves[k % len(leaves)]; f = T * 0.94 / max(col.size); sz = (max(1, round(col.size[0] * f)), max(1, round(col.size[1] * f)))
+            col, al = weather(col.resize(sz, Image.LANCZOS), al.resize(sz, Image.LANCZOS), rnd)
+            c, a = Image.new('RGB', (T, T)), Image.new('L', (T, T), 0); at = ((T - sz[0]) // 2, T - sz[1] - round(T * 0.02)); c.paste(col, at); a.paste(al, at)
+            A.paste(Image.merge('RGBA', (*bleed(grade(c, SPECIES[key][5]), a).split(), a)), (k * T, row * T))
+    A.save(os.path.join(OUT, 'leaf_single_albedo.png')); print('leaf_single'); sys.exit()
 
 for key, (leafset, barkset, arrangement, count, scale_frac, leaf_mul, bark_mul) in SPECIES.items():
     if '--only' in sys.argv and key not in sys.argv[sys.argv.index('--only') + 1].split(','): continue
