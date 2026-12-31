@@ -76,7 +76,7 @@ export class PauseHub {
     const prev = this.tabs.find((t) => t.id === this.active);
     if (prev && prev.id !== id) { prev.close?.(); prev.el.style.display = 'none'; }
     const t = this.tabs.find((x) => x.id === id) ?? this.tabs[0];
-    this.active = t.id; t.el.style.display = '';
+    this.active = t.id; t.el.style.display = ''; this.root.dataset.tab = t.id;
     const st = this.input.promptStyle;
     if (t.group) this.lastInGroup.set(t.group, t.id);
     // header (DESIGN_A): the screen's name large on the left, where/when under it; tabs with icons; money and resume on the right
@@ -97,7 +97,8 @@ export class PauseHub {
     t.open((items, keep, focus) => { this.nav.set(items, keep); if (focus != null) this.nav.focus(Math.min(focus, items.length - 1)); });
     this.foot.innerHTML = st === 'touch'
       ? `<span>Tap to choose</span>${t.hint ? `<span>${t.hint}</span>` : ''}`
-      : `<span>${glyph('confirm', st)} Select</span><span>${glyph('back', st)} Back</span>${this.only ? '' : `<span>${glyph('pause', st)} Resume</span>`}${t.hint ? `<span>${t.hint}</span>` : ''}`;
+      : `<span>${glyph('confirm', st)} Select</span><span>${glyph('back', st)} Back</span>${this.only ? '' : `<span class="go">${glyph('pause', st)} Resume</span>`}${t.hint ? `<span class="tip">${t.hint}</span>` : ''}`;
+    this.foot.querySelector('.go')?.addEventListener('click', () => this.hide());
   }
 
   update(dt: number) {

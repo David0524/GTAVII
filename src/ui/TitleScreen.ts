@@ -32,6 +32,8 @@ export class TitleScreen {
   private nav: MenuNav;
   open = true;
   private ready = false;
+  /** the menu is up (the loading picture has gone) */
+  get up() { return this.ready; }
 
   private skyline: LoadingSkyline | null = null;
   private lineTimer = 0;
@@ -39,7 +41,8 @@ export class TitleScreen {
     this.nav = new MenuNav(input);
     this.root.className = 't74-screen t74-letterbox t74-grain';
     this.root.innerHTML = `<div class="t74-vignette"></div>
-      <div class="t74-logo"><img class="wordmark" src="${import.meta.env.BASE_URL}ui/wordmark.svg" alt="Tenderloin ’74">
+      <div class="ln-title-pic" style="background-image:url(${import.meta.env.BASE_URL}ui/line/title.webp)"></div>
+      <div class="t74-logo"><img class="wordmark" src="${import.meta.env.BASE_URL}ui/wordmark.svg" alt="Tenderloin ’74"><h1 class="ln-name" aria-hidden="true">Tenderloin <b>’74</b></h1>
       <div class="t74-tagline">Manhattan · Summer 1974</div></div>`;
     this.menu.className = 't74-menu'; this.menu.style.visibility = 'hidden';
     this.leader.className = 't74-leader';
@@ -110,13 +113,13 @@ export class TitleScreen {
     ];
     this.menu.innerHTML = '';
     const items = opts.filter(([k]) => k !== 'continue' || continueLabel).map(([k, label, sub]) => {
-      const b = document.createElement('button');
+      const b = document.createElement('button'); b.classList.toggle('long', label.length > 10);
       b.innerHTML = `${label}${sub ? `<span class="sub">${escapeHtml(sub)}</span>` : ''}`;
       this.menu.appendChild(b);
       return { el: b, activate: () => this.onChoice({ kind: k }) };
     });
     this.menu.style.visibility = '';
-    this.nav.set(items);
+    this.nav.set(items); this.root.classList.add('up');
     const press = document.createElement('div'); press.className = 't74-press';
     press.innerHTML = `${glyph('confirm', st)} Select`;
     this.root.appendChild(press);

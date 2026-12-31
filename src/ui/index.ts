@@ -53,7 +53,10 @@ import './ui.css';
 import './a.css';
 import './a-screens.css';
 import './cine-a.css';
-import './gta.css'; // last: the HUD in GTA's language (playtest 2026-12-03)
+import './gta.css'; // the HUD in GTA's language (playtest 2026-12-03)
+import './line/line.css'; // last: The Line (owner's pick, December 2026; docs/ui/design/README.md)
+import { LineStage } from './line/LineStage';
+import { LOOK } from './line/look';
 import { CinematicPlayer, type PlayOptions } from '../cinematics/CinematicPlayer';
 import { hasCutscene, isBlocked, sceneTriggers } from '../cinematics/content';
 import { sceneFor } from '../cinematics/triggers';
@@ -347,6 +350,12 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       },
     };
   })();
+  // The Line: one line over whatever screen is in front, in every state (update leaves early in some of them)
+  const line = new LineStage({
+    front: () => (hub.open ? `hub:${hub.active}` : root.state === 'title' && title?.open && title.up ? 'title' : null),
+    lead: () => host.player().lead, calm: () => uiSettings.get('reduceMotion') || matchMedia('(prefers-reduced-motion: reduce)').matches,
+  }, host.baseUrl);
+  { const run = root.update; root.update = (dt) => { run(dt); line.update(dt); document.documentElement.dataset.lead = Object.keys(LOOK.lead).find((l) => host.player().lead.includes(l)) ?? 'teddy'; }; }
   pictureOut(host); // engine calls host.onGraphicsLost; the lab mock exposes a trigger
   let starting = false;
   if (o.title) {

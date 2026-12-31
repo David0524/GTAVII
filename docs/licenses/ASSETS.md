@@ -364,3 +364,11 @@ placed on one sheet, a printed maker's name removed from the coffee pot, two pin
 | Salt shaker | huggingface.co/datasets/nvidia/simready-assets, package `kitchenware_shaker_c01` | CC-BY 4.0 | public/food/found_shaker.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
 | Steel coffee pot | huggingface.co/datasets/nvidia/simready-assets, package `kitchenware_kettle_v01` | CC-BY 4.0 | public/food/found_pot.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
 | Worn frying pan | huggingface.co/datasets/nvidia/simready-assets, package `cookware_pan_aged_a01` | CC-BY 4.0 | public/food/found_pan.bin, found.webp | yes, once placed | NVIDIA, docs/CREDITS.md |
+
+### Interface in the game: The Line (src/ui/line, public/ui/line)
+| Asset | Source | Licence | Checked | Use |
+|---|---|---|---|---|
+| public/fonts/T74Line.woff2 | our own drawing (`tools/ui/design/type/build.py`) | ours | 2026-12-31 | headlines, names, figures |
+| public/ui/line/asphalt.webp, brick.webp, concrete.webp | ambientCG Asphalt025C, Bricks097, Concrete031, lit and painted by `tools/ui/design/plates.py` | CC0 1.0 | 2026-12-31 | ground of the pause pages |
+| public/ui/line/title.webp | a frame of our own game, the line painted on by `tools/ui/design/titlerain.py` | ours | 2026-12-31 | title |
+| public/ui/line/worn.webp | made by us from noise | ours | 2026-12-31 | wear of the painted line |
