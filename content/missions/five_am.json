@@ -141,7 +141,9 @@
           "at": 0.4,
           "script": "dlg.m10_walk_rail"
         }
-      ]
+      ],
+      "cutTo": "8th Ave & W 31st St",
+      "cutAt": 0.55
     },
     {
       "id": "o6",

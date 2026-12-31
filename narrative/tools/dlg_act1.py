@@ -151,6 +151,9 @@ S("dlg.m06_payout_table", "M6 o1. Sunday, the Arden's lobby bar. Rita behind the
   (D, "noticing", "Two dollars short, and powder on your cheek in this heat. Who did that, honey?"),
   (TIN, "deflecting", "The door. The door did it. Big mean door. Can we do the money?"),
   (D, "brisk", "We do the money. Then we talk about the door."))
+S("dlg.m06_walk_down", "M6 o2, on the way down Eighth to the hotel, a Sunday evening. The club's money is in her bag. It plays while she walks. Delphine's inner voice.",
+  (D, "inner", "Sunday night on Eighth. Church shoes going home, work shoes going out. Everybody nods."),
+  (D, "inner", "Twenty women in this bag, in ones and fives. Heaviest thing I own."))
 S("dlg.m06_claudette", "M6 o3. Hotel Pennsylvania staff entrance, W 33rd St. Claudette in her uniform.",
   (CLA, "formal", "Delphine. You walked all this way with my turn in your bag?"),
   (D, "warm", "Ninety-eight. Tina's good for the two. Count it. I'd be insulted if you didn't."),
@@ -159,6 +162,9 @@ S("dlg.m06_claudette", "M6 o3. Hotel Pennsylvania staff entrance, W 33rd St. Cla
   (D, "dry", "Nobody trusts the shoebox. That's why it works."),
   (CLA, "curious", "And what do you want, Delphine? When it's your turn?"),
   (D, "quiet", "A room with our name on the lease. A door that locks from our side."))
+S("dlg.m06_walk_back", "M6 o4, on the way back up Eighth, after Claudette. It plays while she walks. Delphine's inner voice.",
+  (D, "inner", "A room with our name on the lease. I never said it out loud before."),
+  (D, "inner", "Well. Now it's a job."))
 S("dlg.m06_the_tax", "M6 o5. 8th Ave & W 38th St. Brannock's car at the curb, Lonnie leaning on it.",
   (LON, "smooth", "Del, baby. Sunday best. Jimmy wants a word about the new rates."),
   (BRA, "flat", "Tax is due, sweetheart. City's broke, didn't you hear?"),
@@ -183,6 +189,9 @@ S("dlg.m07_notices", "M7 o1. Corwin lobby. Prentiss has a stack of yellow notice
   (PRE, "friendly", "Thirty days is a conversation, not a deadline. Five hundred if you go early."),
   (T, "cold", "Take your paper out of my lobby."),
   (PRE, "friendly", "I'm in the moving business, Teddy. Moving's healthy. Ask Inez. She's thinking."))
+S("dlg.m07_walk_to_ma", "M7 o2, on the way to Penn South, the yellow notices behind him. It plays while he walks. Teddy's inner voice.",
+  (T, "inner", "A radio, a hot plate, a Navy blanket. Hollis could pack in ten minutes. And go where?"),
+  (T, "inner", "I won't tell Ma till we've eaten. She'll know before I sit down."))
 S("dlg.m07_dinner_sideways", "M7 o2b. Comedy beat (variety pass, 2 Dec). Carmen's Penn South flat: she has invited company. Teddy did not know.",
   (CAR, "bright", "Teodoro! You remember Gloria Ortiz? From the fourth floor? She's a nurse. A nurse!"),
   ("npc.penn_south_neighbor", "polite", "Your mother told me you were tall. She lies about everything else, too?"),
@@ -203,11 +212,16 @@ S("dlg.m07_carmen", "M7 o3. Carmen's table, Penn South. Rice, beans, the fan on 
   (CAR, "quiet", "For a thousand a week? Carrying what, Teodoro?"),
   (T, "quiet", "Paper, Ma. Just paper."),
   (CAR, "sad", "In nineteen seventy-one you also told me paper. Eat. You'll do what you do."))
+S("dlg.m07_walk_to_station", "M7 o4, on the way to the station house with Ma's plate, wrapped in foil. It plays while he walks. Teddy's inner voice.",
+  (T, "inner", "Rice, beans, the burnt end. She wrapped it twice, so she's mad."),
+  (T, "inner", "Carl wants a yes. Ma wants the plate back."))
 S("dlg.m07_kearney", "M7 o5. Midtown Central front desk. Sgt. Kearney behind the blotter.",
   (KEA, "gruff", "Arce. Front desk is for complaints, son. Yours I've heard. Next."),
   (T, "flat", "Looking for Carl."),
   (KEA, "contempt", "Mayhew? Try the Rail. He drinks there like he's paying rent."),
   (KEA, "gruff", "Took a turkey every Christmas for twenty years. Never a dollar. Write that."),
+  {"id": "l4a", "speaker": T, "emotion": "dry", "text": "My mother's pernil. I can't walk into the Rail with it. You want it?"},
+  {"id": "l4b", "speaker": KEA, "emotion": "gruff", "text": "That the crispy end? That's no bribe, that's supper. Put it down. She gets her plate back."},
   (KEA, "quiet", "Whatever he's selling you, son, check the bottom of the box."))
 S("dlg.m07_yes", "M7 o7. The Shamrock Rail, end of the bar. Mayhew alone with a beer and a racing form.",
   (MAY, "warm", "Kid. Sit. Knew you'd come. Nobody says no in July."),
@@ -231,6 +245,8 @@ S("dlg.m08_spotted", "M8 o3. 8th & W 38th. The flash goes off. Brannock turns.",
   (D, "inner", "Rule three."),
   (BRA, "angry", "Stop right there! Police!"),
   {"id": "l4b", "speaker": BRA, "emotion": "angry", "text": "Get the wagon! Everybody on this block goes in! Everybody!"})
+S("dlg.m08_lonnie_shirt", "M8 o3b, between two exchanges of the fight. Lonnie steps back and looks at his shirt.",
+  (LON, "alarmed", "That's silk, Del! Silk! Forty dollars! Can't we do this like business people?"))
 S("dlg.m08_roofs", "M8 o4, on the roofs of W 39th. Below, on Eighth, a police wagon and six women walking to it. It plays while she climbs. Delphine's inner voice.",
   (D, "inner", "The wagon. They're walking them out. Coats on, heads up."),
   (D, "inner", "Four, five, six. For one picture. Six."),
@@ -267,6 +283,15 @@ S("dlg.m09_envelope", "M9 o4. Royal Cafeteria, Eighth & 41st. The woman in the o
   {"id": "l_trust", "speaker": D, "emotion": "surprised", "text": "You didn't count. Lord. Either you're a fool or something I haven't met yet.", "goto": "l_end"},
   {"id": "l_end", "speaker": T, "emotion": "tired", "text": "Happy Fourth of July, Miss…"},
   {"id": "l_end2", "speaker": D, "emotion": "cool", "text": "Moore. Delphine Moore. Go on. Your sergeant's waiting."})
+S("dlg.m09_tail_shoes", "M9 o6, the first stretch down Eighth on the night of the Fourth. It plays while she follows. Delphine's inner voice.",
+  (D, "inner", "Eighth Avenue with no trucks on it. I can hear his shoes from here."),
+  (D, "inner", "Left heel's going. Somebody ought to tell him."))
+S("dlg.m09_tail_roofs", "M9 o6, about half way. People sit up on the roofs of Eighth Avenue, waiting for fireworks. It plays while she follows. Delphine's inner voice.",
+  (D, "inner", "Everybody's up on the tar tonight. Folding chairs, cold beer, waiting on the sky."),
+  (D, "inner", "Best seats in New York, and nobody's selling them."))
+S("dlg.m09_tail_bangs", "M9 o6, the last stretch before W 35th St. It plays while she follows. Delphine's inner voice.",
+  (D, "inner", "Firecrackers since Monday. By Tuesday I'd quit jumping."),
+  (D, "inner", "Bad night to need help. One more bang, and who'd look up?"))
 S("dlg.m09_ambush", "M9 o7. 8th Ave & W 35th St. Delphine, tailing, sees two men step out of a doorway at Teddy.",
   (D, "inner", "Rule five: know where your money's going. Mine's going to Thirty-First and Eighth."),
   (D, "inner", "Lonnie's boys, two, in the doorway. Cops don't stand like that, honey."),
