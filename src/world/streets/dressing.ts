@@ -202,15 +202,15 @@ const inside = (x: number, z: number) => inRing(x, z, P);
     for (const [ax, az, bx, bz] of q.strips) { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, n = Math.round(L / 1.1); for (let k = 0; k < n; k++) { const t = ((k + 0.5) * L) / n, X = ax + ux * t, Z = az + uz * t; if (mine(X - ox, Z - oz) && inside(X, Z) && open(X - ox, Z - oz)) lay(X - ox, Z - oz, ux, uz, L / n + 0.004, 0.2, 0.3 + R() * 0.08, LIFT * 0.22); } } }
   D.base = roadBase;
 
-  const met: [number, number][] = [], tarred = (x: number, z: number, ux: number, uz: number, l: number, w: number, rgb: RGB) => D.rect(x, z, ux, uz, [[-l / 2, 0.35], [l / 2, 0.65]], [[-w / 2, 0.4], [w / 2, 0.6]], LIFT * 0.75, rgb, LAYER.patchSawn, 0.06); // the middle of a picture without its edges; old tar is dull
+  const met: [number, number][] = [], tarred = (x: number, z: number, ux: number, uz: number, l: number, w: number, rgb: RGB) => D.rect(x, z, ux, uz, [[-l / 2, 0.35], [l / 2, 0.65]], [[-w / 2, 0.4], [w / 2, 0.6]], LIFT * 0.75, rgb, LAYER.patchSawn, 0.06, 0.6); // the middle of a picture without its edges; old tar is dull
   // tar poured along a cut: `along` gives the cut's place at u meters, (sx, sz) is across it; points every `S` meters, the same from whichever piece they are asked for
-  const pour = (along: (u: number) => V2, u0: number, u1: number, sx: number, sz: number, k: number, S = 0.2) => {
+  const pour = (along: (u: number) => V2, u0: number, u1: number, sx: number, sz: number, k: number, S = 0.2, thin = 1) => {
       const at = (f: number, m: number) => { const i = Math.floor(f), t = f - i, q = (n: number) => { const h = Math.sin(n * 127.1 + (k * 7 + m) * 311.7 + (k + m) * 7.3) * 43758.5; return h - Math.floor(h); }, e = t * t * (3 - 2 * t); return q(i) * (1 - e) + q(i + 1) * e; };
       const cuts = [u0]; for (let i = Math.floor(u0 / S) + 1; i * S < u1 - 0.02; i++) if (i * S > u0 + 0.02) cuts.push(i * S); cuts.push(u1);
-      const half = (u: number) => 0.01 + 0.03 * at(u / 0.55, 1) ** 1.4 * (0.45 + 0.55 * at(u / 2.6, 2)) + 0.012 * at(u / 0.23, 5), P = (u: number, d: number): V2 => { const [X, Z] = along(u), o = d + (at(u / 1.1, 3) - 0.5) * 0.022; return [X + sx * o, Z + sz * o]; };
-      for (let i = 1; i < cuts.length; i++) { const a = cuts[i - 1], b = cuts[i], um = (a + b) / 2, gone = at(um / 1.7, 4) < 0.2, ha = half(a), hb = half(b), v = 0.062 + 0.03 * at(um / 0.8, 6);
+      const half = (u: number) => thin * (0.01 + 0.03 * at(u / 0.55, 1) ** 1.4 * (0.45 + 0.55 * at(u / 2.6, 2)) + 0.012 * at(u / 0.23, 5)), P = (u: number, d: number): V2 => { const [X, Z] = along(u), o = d + (at(u / 1.1, 3) - 0.5) * 0.022; return [X + sx * o, Z + sz * o]; };
+      for (let i = 1; i < cuts.length; i++) { const a = cuts[i - 1], b = cuts[i], um = (a + b) / 2, gone = at(um / (thin < 1 ? 5 : 1.7), 4) < (thin < 1 ? 0.5 : 0.2), ha = half(a), hb = half(b), v = 0.062 + 0.03 * at(um / 0.8, 6);
         if (gone) { const [X, Z] = P(um, 0); tarred(X, Z, sz, -sx, b - a + 0.02, 0.009, [0.17, 0.167, 0.16]); }
-        else D.quad([P(a, -ha), P(b, -hb), P(b, hb), P(a, ha)], [[0.35, 0.4], [0.65, 0.4], [0.65, 0.6], [0.35, 0.6]], LIFT * 0.75, [v, v * 0.98, v * 0.94], LAYER.patchSawn, Math.atan2(-sx, sz), 0.06, 0); }
+        else D.quad([P(a, -ha), P(b, -hb), P(b, hb), P(a, ha)], [[0.35, 0.4], [0.65, 0.4], [0.65, 0.6], [0.35, 0.6]], LIFT * 0.75, [v, v * 0.98, v * 0.94], LAYER.patchSawn, Math.atan2(-sx, sz), 0.06, 0.6); }
     };
   // cracks run full of tar here and there (their own dice below)
   const sealer = (R: () => number, under: (x: number, z: number) => boolean = () => false, STEP = 0.17) => (x: number, z: number, g0: number, len: number): [number, number, number][] => { const path: [number, number, number][] = [];
@@ -220,7 +220,7 @@ const inside = (x: number, z: number) => inRing(x, z, P);
         if (mine(x, z) && road(x, z)[0] > 0.5) {
           const jag = R(), tar = Math.min(1, Math.max(0, (at(s / 1.3, 1) - 0.42) * 6)), wide = (0.007 + 0.006 * jag + tar * (0.012 + 0.03 * at(s / 0.8, 2) ** 1.5)) * (0.35 + 0.65 * ends), dark = 0.07 + (1 - tar) * 0.03 + (1 - ends) * 0.05 + 0.02 * at(s / 0.4, 4), mx = x + Math.cos(g) * e / 2, mz = z + Math.sin(g) * e / 2;
           if (at(s / 0.6, 3) > 0.2 + 0.12 * (1 - tar) && !under(mx, mz)) {
-            if (tar > 0.35) D.rect(mx, mz, Math.cos(g), Math.sin(g), [[-e / 2 - 0.01, (s - 0.01) / 1.2], [e / 2 + 0.01, (s + e + 0.01) / 1.2]], [[-wide, 0], [wide, 1]], LIFT * 0.76, TAR_BEAD, LAYER.bead, 0.08); // a bead that stands up from the road
+            if (tar > 0.35) D.rect(mx, mz, Math.cos(g), Math.sin(g), [[-e / 2 - 0.01, (s - 0.01) / 1.2], [e / 2 + 0.01, (s + e + 0.01) / 1.2]], [[-wide, 0], [wide, 1]], LIFT * 0.76, TAR_BEAD, LAYER.bead, 0.08, 0.6); // a bead that stands up from the road
             else tarred(mx, mz, Math.cos(g), Math.sin(g), e + 0.02, wide, [dark, dark * 0.98, dark * 0.95]);
           } counts.sealed = (counts.sealed ?? 0) + 1;
         }
@@ -236,7 +236,7 @@ const inside = (x: number, z: number) => inRing(x, z, P);
     for (const q of [-1, 1]) pour((u) => at(u, q * H), -W, W, -uz, ux, id + q, 1.8); if (ends) for (const q of [-1, 1]) pour((u) => at(q * W, u), -H, H, -ux, -uz, id + q * 3, 1.8);
   };
   D.stamp = (x, z, ux, uz, w, d, y, rgb, layer, metal = 0, stony = 0) => {
-    if (D.base === 0 && (layer === LAYER.waffle || layer === LAYER.vented)) stamp0(x, z, uz, -ux, w * 1.5, w * 1.5, y - 0.001, [0.27, 0.267, 0.26], LAYER.collar, 0, 1);
+    if (D.base === 0 && (layer === LAYER.waffle || layer === LAYER.vented)) stamp0(x, z, uz, -ux, w * 1.5, w * 1.5, y - 0.001, [0.235, 0.232, 0.226], LAYER.collar, 0, 1);
     stamp0(x, z, ux, uz, w, d, y, rgb, layer, metal, D.base === 0 && (layer === LAYER.stain || layer === LAYER.drips) ? 1 : stony);
   };
   // ---- the roadway. Under 23rd Street's steam the covers are vented, where weather's plumes come up
@@ -318,6 +318,8 @@ const inside = (x: number, z: number) => inRing(x, z, P);
         ends = false; for (let q = 0; q < n; q++) { const u0 = off - l / 2 + (l * q) / n, a = at(t + bow(q), u0 - 0.04), b = at(t + bow(q + 1), u0 + l / n + 0.04), d = Math.hypot(b[0] - a[0], b[1] - a[1]); D.patch((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (b[0] - a[0]) / d, (b[1] - a[1]) / d, d, w, LIFT * (0.5 + 0.004 * q), g.map((v) => v * (0.98 + 0.04 * (q % 2))) as RGB, pic); } ends = true;
         if (mine(X, Z)) D.patch(X, Z, nx, nz, w + 0.75, w + 0.55, LIFT * 0.52, g.map((v) => v * 1.05) as RGB, LAYER.patchWorn); counts.cut = (counts.cut ?? 0) + 1; } }
     }
+    // where the paver laid one lane and came back for the next, a seam runs the whole block; tarred later
+    if (s.L > 24) { const Q = seq(strHash(`paver|${Math.round(s.ax + ox)}|${Math.round(s.az + oz)}`)); if (Q() < 0.5) { const n = Math.max(2, Math.round(s.st.w / 3.4)), off = (1 + Math.floor(Q() * (n - 1))) * (s.st.w / n) - s.h + (Q() - 0.5) * 0.5, id = Math.floor(Q() * 900); for (let u = 0; u < s.L; u += 12) { const [mx, mz] = at(Math.min(s.L, u + 6), off); if (mine(mx, mz) && !other(u + 6, off, 4)) pour((q) => { const [x, z] = at(q, off + 0.05 * Math.sin(q * 0.21 + id) + 0.02 * Math.sin(q * 0.83 + id * 2)); return [x, z]; }, u, Math.min(s.L, u + 12), -s.uz, s.ux, id, 2.4, 0.4); } } }
     // tar run into the cracks, a wandering line
     for (let t = R() * 14; t < s.L - 4; t += 12 + R() * 22) {
       const l = 3 + R() * 9, across = R() < 0.3, x0 = (R() * 2 - 1) * (s.h - 1.2), n = Math.round(l / 1.1); let off = x0, tt = t; const [px, pz] = at(tt, off), u = R(); const flip = R() < 0.5 ? 1 : -1; if (!mine(px, pz)) continue;
@@ -419,6 +421,8 @@ const inside = (x: number, z: number) => inRing(x, z, P);
       }
     }
   }
+  // nothing stands on a clean spot: round every pole's and box's foot the broom misses, dogs stop, rust and rain run down
+  D.base = WALK; for (const a of avoid) if (a.r < 0.46 && mine(a.x, a.z) && onWalk(a.x, a.z) && !built(a.x, a.z)) { const q = seq(strHash(`foot|${Math.round((a.x + ox) * 10)}|${Math.round((a.z + oz) * 10)}`)), t = q() * 6.28, w = a.r * 1.6 + 0.42 + q() * 0.3, v = 0.42 + q() * 0.25; D.stamp(a.x, a.z, Math.cos(t), Math.sin(t), w, w * (0.85 + q() * 0.3), LIFT * 0.5, [v, v * 0.95, v * 0.88], LAYER.stain); counts.foot = (counts.foot ?? 0) + 1; }
   // ---- where crowds wait (streets/places.ts)
   D.base = WALK;
   for (const p of PLACES) { if (p.kind === 'slabs') continue;

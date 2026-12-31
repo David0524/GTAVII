@@ -14,6 +14,8 @@ import { loadTexture, type QualityName } from './Textures';
 export const GROUND_LAYERS = ['0_asphalt_open', '1_asphalt_tight', '2_concrete', '3_belgian_block', '4_features', '5_noise', '6_asphalt_polished'];
 export const ASPHALT_OPEN = 0, ASPHALT_TIGHT = 1, CONCRETE = 2, BLOCK = 3, FEATURES = 4, NOISE = 5, POLISHED = 6;
 /** meters a repeat, by surface layer */
+/** cosine and sine of the asphalt pictures' turn against the grid: laid square, their repeats lie in rows across every street */
+export const TURNED = [0.9205, 0.3907];
 export const LAYER_TILE = [2, 2, 1.25, 2.35, 1, 1, 2.2]; // both asphalts alike: the ground chooses between them within one read
 
 /** asphalt's light and dark round 1, from a surface layer's r. A picture's smaller copies average the stones away faster than a lens does (a photograph of a crossing keeps a spread of 9 to 10 of 255 in 30 x 30 pixels at 3 to 4 m,

@@ -10,7 +10,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
 import { attribute, positionWorld, vec3, vec2, float, floor, fract, cos, sin, smoothstep, mix, select, step, normalWorld, cameraPosition, cameraViewMatrix, Fn, If, hash, fwidth, min, abs, max, clamp, normalize, transformNormalToView, normalView, output, vec4, specularColor, specularColorBlended, specularF90 } from 'three/tsl';
-import { ASPHALT_OPEN, ASPHALT_TIGHT, POLISHED, BLOCK, CONCRETE, FEATURES, LAYER_TILE, NOISE, groundDetail, stones } from './groundDetail';
+import { ASPHALT_OPEN, ASPHALT_TIGHT, POLISHED, BLOCK, CONCRETE, FEATURES, LAYER_TILE, NOISE, groundDetail, stones, TURNED } from './groundDetail';
 import { CURB_TOP } from '../world/streets/dressing';
 import { FILM_MASK } from './WetReflections';
 import { WET_N, WET_SPAN, decodeKerb, groundWater, skySheen, streetTurn, wetMap, wetU } from './wetness';
@@ -95,7 +95,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   // ---- surface detail: two looks at the photographs, turned and scaled against each other, patched together by noise
   const cobbled = bare.greaterThan(0.001), isStone = k.greaterThan(10.5).and(k.lessThan(19.5)), curbUV: any = select(isStone, fac.yz, vec2(x.add(z), p.y));
   const layA: any = select(onRoad, select(smoothA.greaterThan(0.5), float(ASPHALT_TIGHT), float(ASPHALT_OPEN)), float(CONCRETE)), layB: any = select(cobbled, float(BLOCK), select(onRoad, float(POLISHED), float(CONCRETE)));
-  const uvA: any = select(isCurb, curbUV, vec2(x, z.negate())).div(select(onRoad, float(LAYER_TILE[ASPHALT_OPEN]), float(LAYER_TILE[CONCRETE])));
+  const uvA: any = select(isCurb, curbUV, select(onRoad, vec2(x.mul(TURNED[0]).add(z.mul(TURNED[1])), x.mul(TURNED[1]).sub(z.mul(TURNED[0]))), vec2(x, z.negate()))).div(select(onRoad, float(LAYER_TILE[ASPHALT_OPEN]), float(LAYER_TILE[CONCRETE])));
   const R = [0.7986, 0.6018], rq: any = vec2(x.mul(R[0]).add(z.mul(R[1])), x.mul(R[1]).sub(z.mul(R[0])));
   const uvB: any = select(isCurb, curbUV.yx.mul(1.7), select(cobbled, vec2(x, z.negate()).div(LAYER_TILE[BLOCK]), rq.div(select(onRoad, float(LAYER_TILE[POLISHED]), float(1.61)))));
   // lite: one photograph, the old block where it shows
@@ -103,12 +103,12 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const near: any = V(smoothstep(0.16, 0.03, px).mul(det.ready));
   const wB: any = V(select(cobbled, bare, select(onRoad, clamp(track.mul(1.5).add(dB.a.sub(dA.a).mul(track.mul(float(1).sub(track)).mul(4))), 0, 1) /* the tires have ground the stones flat: where the two meet, whichever stones stand higher show */, smoothstep(0.45, 0.55, mid.b.mul(0.5).add(low.a.mul(0.5))))));
   const d: any = V(lite ? dA : mix(dA, dB, wB));
-  const nA: any = dA.yz.mul(2).sub(1), nB0: any = dB.yz.mul(2).sub(1), nB: any = select(cobbled, nB0, vec2(nB0.x.mul(R[0]).add(nB0.y.mul(R[1])), nB0.x.mul(R[1]).sub(nB0.y.mul(R[0]))));
+  const nA0: any = dA.yz.mul(2).sub(1), nA: any = select(onRoad.and(isCurb.not()), vec2(nA0.x.mul(TURNED[0]).add(nA0.y.mul(TURNED[1])), nA0.x.mul(TURNED[1]).sub(nA0.y.mul(TURNED[0]))), nA0), nB0: any = dB.yz.mul(2).sub(1), nB: any = select(cobbled, nB0, vec2(nB0.x.mul(R[0]).add(nB0.y.mul(R[1])), nB0.x.mul(R[1]).sub(nB0.y.mul(R[0]))));
   const nraw: any = V(lite ? nA : mix(nA, nB, wB)), steep: any = V(nraw.length()), old: any = B(cobbled);
   // the old stones have had eighty years of wheels: level with the road, their edges gone round. A low lamp or a headlight still finds them, but no longer a white rim
   const nd: any = V(nraw.mul(mix(float(1), float(0.46).div(steep.mul(1.5).add(1)), old))); // x east, y north (-z)
   // where the wheels run the stones are ground flat and quiet; between them they stand rough, more in some stretches than in others, and a few big ones look out
-  const drops: any = V(lite ? float(0) : det.sample(vec2(z, x).div(1.35), FEATURES).b), rough_: any = mix(float(0.95), float(0.55), track).mul(mix(float(0.75), float(1.12), smoothstep(0.34, 0.66, mid.b))), pebble: any = smoothstep(0.5, 0.85, drops).mul(float(1).sub(track)).mul(select(bit.r.greaterThan(0.47), float(0.75), float(-0.4))).mul(smoothstep(0.03, 0.012, px));
+  const drops: any = V(lite ? float(0) : det.sample(vec2(z, x).div(1.35), FEATURES).b), rough_: any = mix(float(0.95), float(0.55), track).mul(mix(float(0.62), float(1.12), smoothstep(0.34, 0.66, mid.b))), pebble: any = smoothstep(0.5, 0.85, drops).mul(float(1).sub(track)).mul(select(bit.r.greaterThan(0.47), float(0.75), float(-0.4))).mul(smoothstep(0.03, 0.012, px));
   const far: any = smoothstep(0.34, 0.06, px).mul(det.ready); // the road's stones are lost later than the rest: 40 % of a street picture lies between 5 and 20 m
   const grain: any = V(mix(float(1), select(onRoad, stones(d.r, px, rough_).add(pebble), d.r.mul(2)), select(onRoad, far, near).mul(select(onRoad, mix(float(1), float(0.3), bare), float(0.95))))), height: any = V(mix(float(0.5), d.a, near)), n3 = height;
 
@@ -130,7 +130,7 @@ export function createGroundMaterial(lite = false, o: { water?: boolean; detail?
   const newer: any = smoothstep(0.34, 0.66, big.g.mul(0.93).add(mid.g.mul(0.07)));
   const roadTone: any = mix(float(1.34), float(0.96), newer).mul(float(0.93).add(big.r.mul(0.14))).mul(float(0.98).add(n2.mul(0.04)));
   const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(polish))), vec3(0.106, 0.104, 0.1), bare.mul(0.8))
-    .mul(float(1).sub(oil.mul(0.42))).mul(float(1).sub(drips.mul(0.4)))
+    .mul(float(1).sub(oil.mul(0.5))).mul(float(1).sub(drips.mul(0.52)))
     .mul((mix(vec3(1), mix(vec3(0.61, 0.6, 0.575), vec3(1.23, 1.2, 1.14), smoothstep(0.5, 0.75, low.a)), gutter) as any)) // and right at the curb it never quite dries: a dark ragged line with grit in it
     .mul(float(1).sub(smoothstep(0.34, 0.04, kerb.add(low.g.sub(0.5).mul(0.35))).mul(inside).mul(B(isRoad)).mul(0.34))).mul(float(1).add(gutter.mul(smoothstep(0.25, 0.6, drops)).mul(1.1)));
   // dirt lies in the pores and along the joints and thins out over a hand's width: a hard edge on soft noise reads as camouflage

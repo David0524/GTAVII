@@ -27,14 +27,20 @@ h = sq * inner * 0.8 + ring(0.415, 0.44) * 0.85 + ring(0.458, 0.495) * 1.0
 for s in (-1, 1): h *= st(0.014, 0.02, np.hypot(cx - s * 0.36, cy * 0.6))
 # tires strike the rim and the squares' tops: bare bright metal there, most on the outer rim, not all the way round
 shine = lambda: (ring(0.462, 0.492) * 0.17 + ring(0.418, 0.438) * 0.09) * np.clip(0.75 + 0.35 * np.sin(th + 0.8) + 0.12 * wear, 0.15, 1.3)
-save('0_cover_waffle', h, iron(h) + shine() + 0.03 * sq * inner, 1 - st(0.494, 0.499, r), 0.84, 0.007)
+g2 = np.random.default_rng(23) # dice of its own, so that no other picture moves
+def field2(lo, slope, hi=300): a = np.fft.ifft2(np.fft.fft2(g2.normal(size=(M, M))) * np.where((F >= lo) & (F < hi), np.maximum(F, 1) ** -slope, 0)).real; return a / a.std()
+def used(h, lum): # forty years in the road: the low places packed with street dirt, more on one side; the joint between lid and frame full of it, open and black in places; tops worn bright only where the wheels go
+    side_, crumbs = field2(1, 1.7, 14), field2(40, 0.2); pack = st(-0.7, 0.9, side_) * (1 - np.clip(h, 0, 1)); joint_ = ring(0.443, 0.456); open_ = st(0.1, 0.9, field2(3, 1.2, 40))
+    lum = lum * (0.82 + 0.16 * field2(2, 1.5, 30)) + 0.10 * np.clip(h, 0, 1) * st(0.2, 1.3, side_ * -1) * st(-0.4, 0.8, field2(8, 0.9))
+    lum = lum * (1 - 0.8 * pack) + 0.8 * pack * (0.088 + 0.018 * crumbs); return np.clip(np.where(joint_ > 0.3, 0.02 + (1 - open_) * (0.075 + 0.015 * crumbs), lum), 0.012, 0.5)
+save('0_cover_waffle', h, used(h, iron(h) + shine() + 0.03 * sq * inner), 1 - st(0.494, 0.499, r), 0.84, 0.007)
 # 1 vented cover: rings of round holes between raised rings, spokes
 h = 0.55 * np.ones_like(r)
 for a, b in ((0.05, 0.075), (0.155, 0.175), (0.265, 0.285), (0.375, 0.395)): h = np.maximum(h, ring(a, b))
 h = np.maximum(h, ((np.abs(((th / (2 * np.pi) * 12) % 1) - 0.5) * 2 * np.pi / 12 * r < 0.006) & (r > 0.075) & (r < 0.375)) * 1.0); dark = np.ones_like(r)
 for R, n in ((0.115, 6), (0.22, 12), (0.33, 24)):
     t = ((th / (2 * np.pi) * n + 0.5) % 1 - 0.5) * 2 * np.pi / n * R; hole = 1 - st(0.018, 0.022, np.hypot(r - R, t)); h *= 1 - hole; dark *= 1 - 0.93 * hole
-h = np.where(r > 0.405, ring(0.42, 0.445) * 0.8 + ring(0.46, 0.495), h); save('1_cover_vented', h, iron(h) * dark + shine(), 1 - st(0.494, 0.499, r), 0.84, 0.008)
+h = np.where(r > 0.405, ring(0.42, 0.445) * 0.8 + ring(0.46, 0.495), h); save('1_cover_vented', h, used(h, iron(h) + shine()) * dark, 1 - st(0.494, 0.499, r), 0.84, 0.008)
 # 2 subway grating, repeats every 0.5 m: bearing bars on edge, round ties across; dark below
 bar = 1 - st(0.17, 0.24, np.abs((X * 16) % 1 - 0.5)); tie = 1 - st(0.05, 0.08, np.abs((Y * 5) % 1 - 0.5)); h = np.maximum(bar, tie * 0.75)
 save('2_grating', h, np.clip(0.012 + h * (0.12 + 0.02 * wear + 0.02 * rust), 0, 1), np.ones_like(r), 0.5, 0.012, 0.6)
@@ -176,4 +182,4 @@ save('25_tar_bead', dome * thin_ + 0.05 * field(60, 0.3) * dome, np.clip(0.075 +
 
 # 26 the ring of newer asphalt round a cover, 1.5 times as wide as the cover: cut out by hand, so ragged outside, sunk toward the iron, tar where the two meet
 out_ = 0.452 + 0.012 * wob / 0.036 + 0.006 * field(9, 1.0); ins = st(0.0, 0.010, out_ - r)
-save('26_collar', st(0.33, 0.45, r), np.clip(0.30 + 0.01 * wear + 0.01 * grit - 0.22 * st(0.352, 0.338, r + 0.004 * field(6, 1.0)) - 0.17 * st(0.0, 0.012, out_ - r) * st(0.02, 0.008, out_ - r), 0.04, 1), ins * 0.94, 1.26, 0.012, 1.0)
+save('26_collar', st(0.325, 0.43, r), np.clip(0.30 + 0.01 * wear + 0.01 * grit - 0.22 * st(0.352, 0.338, r + 0.004 * field(6, 1.0)) - 0.17 * st(0.0, 0.012, out_ - r) * st(0.02, 0.008, out_ - r), 0.04, 1), ins * 0.94, 1.26, 0.022, 1.0)
