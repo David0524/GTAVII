@@ -242,4 +242,15 @@ const loft433: Real = { out: 0.85, far: () => ({ c: [0.14, 0.1, 0.085], rows: 5,
   streaks(c, top, 4, 0.012); bracketed(c, 1.5, 0.85, T, 0.9);
 } };
 
-export const REAL34: Record<number, Real> = { 2148: loft108, 603: shoe, 547: glass130, 1323: pink136, 610: dark138, 2529: arches140, 1958: loft144, 1607: bands152, 920170: low439, 920169: loft433, 2000: dark427, 3066: white425, 3505: tan421 };
+/** the low west wing of 112 W 34th beside No. 124 (1954 by the records): one smooth pale frame round the whole front, inside it large panes in three wide panels, dark green glass, pale
+ *  blinds; no brick, no single windows (left edge of the city's photograph of block 809 lot 59, 1983 to 1988; read by building research 2). How the panes are cut is a GUESS */
+const wing112: Real = { out: 0.2, far: () => ({ c: [0.44, 0.43, 0.39], rows: 3, cols: 3, y0: 0.8 }), draw: (c) => {
+  const { k, L, H, lod } = c, P = onStone(0.5, 0.485, 0.44), e = 0.42, y0 = 0.55, y1 = H - 0.95, h = (y1 - y0) / 3, w = (L - 2 * e) / 3, D: V3 = [0.07, 0.078, 0.07];
+  paint(P, 1); k.wall('limestone_smooth', 0, L, 0, y0); k.wall('limestone_smooth', 0, L, y1, H); for (const [a, b] of [[0, e], [L - e, L]]) k.wall('limestone_smooth', a, b, y0, y1);
+  paint(P, 0.7); const S = -0.24; k.poly('limestone_smooth', [[e, y0, S], [e, y0, 0], [L - e, y0, 0], [L - e, y0, S]], [0, 1, 0]); k.poly('limestone_smooth', [[e, y1, 0], [e, y1, S], [L - e, y1, S], [L - e, y1, 0]], [0, -1, 0], 0.5); k.poly('limestone_smooth', [[e, y0, 0], [e, y0, S], [e, y1, S], [e, y1, 0]], [1, 0, 0], 0.7); k.poly('limestone_smooth', [[L - e, y0, S], [L - e, y0, 0], [L - e, y1, 0], [L - e, y1, S]], [-1, 0, 0], 0.7);
+  if (lod < 2) { paint(P, 1); for (const [a, b, y, z] of [[0, L, 0, 0.16], [0, L, H - 0.16, H]]) k.box('limestone_smooth', a, b, y, z, 0, 0.1, ['back'], 1, 0.6); for (const s of [0, L - 0.16]) k.box('limestone_smooth', s, s + 0.16, 0.16, H - 0.16, 0, 0.1, ['back', 'top', 'bottom'], 1, 0.8); } // the frame's own thin edge
+  for (let f = 0; f < 3; f++) { const y = y0 + f * h; paint([0.055, 0.085, 0.07], 1); k.wall('paint', e, L - e, y, y + 0.72, S); for (let q = 0; q < 3; q++) lights(c, e + q * w + 0.05, e + (q + 1) * w - 0.05, y + 0.72, y + h, 2, S, D, 0.3); if (lod < 2) { paint(D, 1); k.box('paint', e, L - e, y + 0.68, y + 0.76, S, S + 0.05, ['back', 'left', 'right'], 1, 0.7); if (f) k.box('paint', e, L - e, y - 0.04, y + 0.04, S, S + 0.05, ['back', 'left', 'right'], 1, 0.7); } }
+  if (lod < 2) { paint(D, 1); for (let q = 0; q <= 3; q++) { const s = Math.min(L - e - 0.05, Math.max(e + 0.05, e + q * w)); k.box('paint', s - 0.05, s + 0.05, y0, y1, S, S + 0.09, ['back', 'top', 'bottom'], 1, 0.8); } }
+  streaks(c, y1, 2, 0.012); coping(c, P);
+} };
+export const REAL34: Record<number, Real> = { 5341: wing112, 2148: loft108, 603: shoe, 547: glass130, 1323: pink136, 610: dark138, 2529: arches140, 1958: loft144, 1607: bands152, 920170: low439, 920169: loft433, 2000: dark427, 3066: white425, 3505: tan421 };
