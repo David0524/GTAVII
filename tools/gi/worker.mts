@@ -29,13 +29,13 @@ const R2 = [0.7548776662466927, 0.5698402909980532]; // low-discrepancy sequence
 const REACH = 15;
 /** how far a glowing rectangle is followed: until it gives what a 4 m² shop window gives at REACH, so a 70 m² sign over Times Square reaches the road; 90 m at most */
 const reaches = S.shops.map((w) => { const A = 4 * Math.hypot(w[4] * w[8] - w[5] * w[7], w[5] * w[6] - w[3] * w[8], w[3] * w[7] - w[4] * w[6]), Y = w[12] * 0.2126 + w[13] * 0.7152 + w[14] * 0.0722; return Math.min(90, REACH * Math.max(1, Math.sqrt((A * Y) / 3))); });
-function shopLight(x: number, y: number, z: number, n: number, add: (e: number, dx: number, dy: number, dz: number, w: number[]) => void) {
+function shopLight(x: number, y: number, z: number, few: number, add: (e: number, dx: number, dy: number, dz: number, w: number[]) => void) {
   for (let i = 0; i < S.shops.length; i++) { const w = S.shops[i], R2MAX = reaches[i] * reaches[i]; // [centre, half width u, half height v, normal: 3 each, rgb]
     const rx = x - w[0], ry = y - w[1], rz = z - w[2], out = rx * w[9] + ry * w[10] + rz * w[11], r2 = rx * rx + ry * ry + rz * rz; if (out <= 0.05 || r2 > R2MAX) continue;
-    const area = 4 * Math.hypot(w[4] * w[8] - w[5] * w[7], w[5] * w[6] - w[3] * w[8], w[3] * w[7] - w[4] * w[6]), dA = area / n, u0 = rnd(), v0 = rnd(), fade = (1 - r2 / R2MAX) ** 2; // to nothing at REACH: no edge
+    const area = 4 * Math.hypot(w[4] * w[8] - w[5] * w[7], w[5] * w[6] - w[3] * w[8], w[3] * w[7] - w[4] * w[6]), n = r2 < 6 * area ? few * 8 : few /* close to the glass a dozen points missed or overshot: cells there held twice what a window can give (Seventh Avenue, 2026-12-31) */, dA = area / n, u0 = rnd(), v0 = rnd(), fade = (1 - r2 / R2MAX) ** 2; // to nothing at REACH: no edge
     for (let k = 0; k < n; k++) {
       const s = ((u0 + k * R2[0]) % 1) * 2 - 1, t = ((v0 + k * R2[1]) % 1) * 2 - 1; // (8 cm off the rectangle, clear of its own glass or bulbs)
-      const lx = w[0] + w[3] * s + w[6] * t + w[9] * 0.08 - x, ly = w[1] + w[4] * s + w[7] * t + w[10] * 0.08 - y, lz = w[2] + w[5] * s + w[8] * t + w[11] * 0.08 - z, d2 = Math.max(0.09, lx * lx + ly * ly + lz * lz), d = Math.sqrt(d2), dx = lx / d, dy = ly / d, dz = lz / d, cw = -(dx * w[9] + dy * w[10] + dz * w[11]); if (cw <= 0) continue;
+      const lx = w[0] + w[3] * s + w[6] * t + w[9] * 0.08 - x, ly = w[1] + w[4] * s + w[7] * t + w[10] * 0.08 - y, lz = w[2] + w[5] * s + w[8] * t + w[11] * 0.08 - z, d2 = Math.max(0.04, lx * lx + ly * ly + lz * lz), d = Math.sqrt(d2), dx = lx / d, dy = ly / d, dz = lz / d, cw = -(dx * w[9] + dy * w[10] + dz * w[11]); if (cw <= 0) continue;
       if (tr.closest(x, y, z, dx, dy, dz, d - 0.02, true) >= 0) continue;
       add((cw * dA * fade) / d2, dx, dy, dz, w);
     }
