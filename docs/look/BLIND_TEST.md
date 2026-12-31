@@ -130,7 +130,7 @@ crops in pairs without knowing which was new (`pairs/t5_*.jpg`).
 | tree | 3 | no difference | leaves as flat cut-outs in clumps, no light through them, no stems |
 | street and sidewalk, lower half | not scored | no difference to tiny. In disfavor of the new: hard-edged dark slabs, plain nearest cab | cars: plastic paint, opaque glass |
 
-## Test 6: three helpers each, an anchor in every round (31 December, 08:45 UTC)
+## Test 6: three helpers each, an anchor in every round (31 December, 08:42 UTC)
 
 New rules (oversight): three new helpers a round, each with the pictures in another order drawn by lot (`tools/look/panel.py`); the number is the middle one of three, the spread beside it; a pair is won with two of three;
 the same old crop (wet road, join9) goes along every time as an anchor; every helper names the FIRST thing that gave a picture away. One helper wrote the numbers down only after seeing the pairs, so its numbers for
@@ -179,7 +179,7 @@ Going by the first thing named rather than by all of them, people and things tha
 Pictures: claude/own-engine-74, `shots/engine/step2/second/`. 20:45: B, A close behind, C last (wall over the shops 62 and evenly lit; A and B 42). 22:30: B clearly (wall 36, A 57).
 Sidewalk before the lit band: A by a little. Headlights: B clearly. Goes to three helpers when both B of 22:30 are one picture.
 
-## Test 7: after rain with the new road, whole and in parts (31 December, 09:05 UTC)
+## Test 7: after rain with the new road, whole and in parts (31 December, 08:57 UTC)
 
 Three new helpers, as in test 6. `shots/look/candidates/after_rain_1810_join11.jpg` among photographs (11b with real rain; Library of Congress 2018701086, -128, -080, -097: by day; cuts of 05a, 06b, 2018701096). Photographs 97 to 99.
 I had thought it our strongest picture. No pass: 7, 6, 7, at a glance by all three, and all three named the same thing first: the green car at 8 m.
