@@ -487,10 +487,10 @@ export class VehicleAudio {
         const w = (perp < Math.max(12, c.width * 0.6) ? 1 : 0.3) / (1 + (d / 35) ** 2);
         const s = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 0 : 1) : (dz > 0 ? 2 : 3);
         // A car with its own engine is out of the mass (it was in both, and the mass drowned the cars going by).
-        const own = this.engines.has(v.id) ? 0 : MASS; sectorD[s] += w * own; sectorS[s] += w * own * v.speed; if (v.vclass === 'bus' || v.vclass === 'box_truck' || v.vclass === 'garbage') sectorH[s] += w * own;
-        if (d < 60) { near += 1 / (1 + d / 20); nearSpeed += v.speed; if (v.vclass === 'bus' || v.vclass === 'box_truck') nearHeavy++; }
+        const own = this.engines.has(v.id) ? 0 : MASS; sectorD[s] += w * own; sectorS[s] += w * own * Math.abs(v.speed); if (v.vclass === 'bus' || v.vclass === 'box_truck' || v.vclass === 'garbage') sectorH[s] += w * own;
+        if (d < 60) { near += 1 / (1 + d / 20); nearSpeed += Math.abs(v.speed); if (v.vclass === 'bus' || v.vclass === 'box_truck') nearHeavy++; }
         this.vehicleEvents(v, now, dt);
-        if (d < 35) this.tyreSplash(v.x, gh(v.x, v.z) + 0.2, v.z, v.speed, dt);
+        if (d < 35) this.tyreSplash(v.x, gh(v.x, v.z) + 0.2, v.z, Math.abs(v.speed), dt);
       }
       for (const e of this.engines.values()) { let kept = false; for (let i = 0; i < nc && !kept; i++) kept = cV[i].id === e.id; if (!kept) { e.voice.stop(0.4); e.siren?.stop(0.4); this.engines.delete(e.id); } }
       for (let ci = 0; ci < nc; ci++) { const v = cV[ci];
@@ -503,8 +503,8 @@ export class VehicleAudio {
         }
         if (dt > 0 && e.seen < now) { e.vel[0] = (v.x - e.pos[0]) / dt; e.vel[1] = 0; e.vel[2] = (v.z - e.pos[2]) / dt; }
         e.seen = now; e.pos[0] = v.x; e.pos[1] = v.y + 0.5; e.pos[2] = v.z;
-        this.drivetrain(e, v.speed, dt);
-        if (e.voice.src) { e.h?.set(e.rpm, e.load, v.speed, env.weather.wet); if (this.blocksAt) e.h?.setBlocks(v.speed > 0.3 ? this.blocksAt(v.x, v.z) : 0); }
+        const moving = Math.abs(v.speed); /* backing up: negative */ this.drivetrain(e, moving, dt);
+        if (e.voice.src) { e.h?.set(e.rpm, e.load, moving, env.weather.wet); if (this.blocksAt) e.h?.setBlocks(moving > 0.3 ? this.blocksAt(v.x, v.z) : 0); }
         const siren = (v.lights & VehicleLights.Siren) !== 0;
         if (siren && !e.siren) { const seed = this.rng.u32(); const te = e; e.siren = env.vm.play({ name: 'siren.car', bus: 'sfx', category: 'siren', priority: 7, loop: true, gain: 0.9, at: () => te.pos, vel: () => te.vel, doppler: true, occlude: true, build: (ctx) => sirenSource(ctx, 'wail', seed) }); }
         if (!siren && e.siren) { e.siren.stop(0.3); e.siren = undefined; }
