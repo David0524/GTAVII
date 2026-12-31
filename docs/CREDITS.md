@@ -64,15 +64,22 @@ Made from scans of real food, changed by us (plates removed, recolored, thinned,
 | Grilled beef (its grain) | "Beef for sukiyaki" (sketchfab.com/3d-models/beef-for-sukiyaki-59c298074dd744a487445284e6bdfa9d) | seirogan | CC-BY 4.0 |
 | Baked bagel | "food_prepared_bagel_h01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Glazed doughnut | "food_prepared_donut_p01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
-| Chocolate layer cake | "food_prepared_cake_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Sesame bagel | "food_prepared_bagel_b01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Seeded knot roll | "food_packaged_bread_danish_c01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Rye loaf | "grocery_bakery_bread_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Half a pumpernickel | "grocery_bakery_bread_cutted_b01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Dried sausages | "food_sausage_cured_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Striped bass | "food_fish_stripedBass_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Sardines | "food_fish_spottedSardine_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Trout | "food_fish_rainbowTrout_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Chops | "food_prepared_steak_c01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Steaks | "food_prepared_steak_h01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Long loaves | "food_prepared_baguette_d01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Round floured loaves | "food_prepared_bread_panDiCasa_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Salt shaker | "kitchenware_shaker_c01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Steel coffee pot | "kitchenware_kettle_v01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 | Worn frying pan | "cookware_pan_aged_a01", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
+| Enamel colander (floor redrawn) | "cookware_colander_enamel_old_a02", SimReady assets (huggingface.co/datasets/nvidia/simready-assets) | NVIDIA | CC-BY 4.0 |
 
 Eggs, home fries and all plates are our own.
 

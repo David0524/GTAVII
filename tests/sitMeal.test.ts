@@ -27,3 +27,6 @@ test('the cook says one thing or nothing; rain only before rain', () => {
   const quiet = all({ clouds: false, rain: false }).filter((l) => !l).length; assert.ok(quiet > 80, `silent ${quiet} of 200`);
 });
 test('at the open counter on the avenue the lens stands on the kitchen side, over the plate, and looks out at him and the street', () => { const a = mealShotOut(seat, () => 9), pl = plateAt(seat); assert.ok(a.eye.x > pl.x + 0.5, 'beyond the plate'); assert.ok(a.at.x < seat.x - 1.5, 'out over his shoulder'); assert.ok(a.eye.y > a.at.y); });
+test('a slice of pie in the middle of a mission is gone in half a minute, and then he is done', () => {
+  const m = new SitMeal(); m.sit(seat, null, 4); let t = 0; for (; t < 200 && !m.done; t += 0.05) m.update(0.05, false, () => true); assert.ok(t > 30 && t < 45, `${t.toFixed(0)} s`); assert.ok(m.at, 'and sits on');
+});

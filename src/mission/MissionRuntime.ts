@@ -338,6 +338,8 @@ export interface MissionHost {
   /** the clock back to a time it has shown */
   setClock?(c: { date: string; minutes: number }): void;
   midCheckpoint?(o: Objective, elapsedSec: number): void;
+  /** at a counter with a stool for him: free, he sits and eats, his plate is empty (or he has left it); null: none here */
+  atTable?(): 'free' | 'eats' | 'done' | null;
   /** something happens on the way, beside a thought (M12: a monte crew folds as she comes along). `ahead`: nothing yet, but it will at so much of the way of whoever walks there: set it up */
   onTheWay?(event: string, about: string | null, ahead?: number): void;
   /** a dialogue line was heard / may be skipped on a retry */
@@ -394,6 +396,8 @@ export const SKIP_AFTER = 3;
 export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted', 'vehicle_destroyed', 'essential_died', 'timer', 'spotted', 'target_lost', 'caught']);
 /** an escape over the roofs goes on till he is over them, this long at most */
 const ROOFS_S = 300;
+/** so long he may look for his stool before he is asked whether to wait (s) */
+const STOOL_S = 25;
 /** so long is it quiet between a line and a thought (s) */
 const HUSH_S = 5;
 /** so far from a small job's talk he has left it */
@@ -1548,8 +1552,12 @@ export class MissionRuntime {
       case 'wait':
         if (!a.asked && this.outside(a, o, p, dt)) return; // waiting at the desk is done at the desk
         if (!o.until && o.seconds) { done = this.waited(a, o, p, dt); break; }
+        // a stool at a counter (M12): what he orders there is the wait. Nobody asks him while he eats, and with the plate empty it is time; who only stands about is asked a little later than elsewhere
+        const table = o.until && /\bstool\b/i.test(o.text ?? '') ? this.host.atTable?.() ?? null : null;
+        if (table === 'eats') { a.t = Math.min(a.t, 2); break; }
+        if (table === 'done' && !a.asked && this.host.waitTo) { a.asked = true; this.host.waitTo(o.until!); break; }
         // once per objective: ask (UI waitPrompt) or, headless, skip after 2 s
-        if (o.until && a.t > 2 && !a.asked && this.host.waitTo && !inWindow(this.host.clock().minutes, [o.until, o.until])) {
+        if (o.until && a.t > (table ? STOOL_S : 2) && !a.asked && this.host.waitTo && !inWindow(this.host.clock().minutes, [o.until, o.until])) {
           a.asked = true;
           if (this.host.askWait) void this.host.askWait(a.def.id, a.def.title, o.until, o.until).then((ok) => { if (this.active !== a) return; if (ok) this.host.waitTo!(o.until!); else a.asked = false; });
           else this.host.waitTo(o.until);

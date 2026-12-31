@@ -31,12 +31,14 @@ export function mealShotOut(s: Seat, free: (from: V, dir: V, len: number) => num
 }
 
 export class SitMeal {
-  at: Seat | null = null; t = 0; served = false; private bites = 0; private rest = 0; private say: string | null = null; private stage = 0;
+  at: Seat | null = null; t = 0; served = false; private bites = 0; private rest = 0; private say: string | null = null; private stage = 0; private pace = 1;
   /** `line`: what the cook says at this sitting, null for nothing. The key that sat him down, or the stick he walked up with, does not stand him up again */
-  sit(seat: Seat, line: string | null) { this.at = seat; this.t = 0; this.served = false; this.bites = this.stage = this.rest = 0; this.say = line; }
+  /** `pace`: a slice of pie in the middle of a mission is gone in half a minute */
+  sit(seat: Seat, line: string | null, pace = 1) { this.pace = pace; this.at = seat; this.t = 0; this.served = false; this.bites = this.stage = this.rest = 0; this.say = line; }
+  /** the plate is empty */ get done() { return this.served && this.stage === 2; }
   /** `paid`: called once when the plate comes; false: he has no money, and only sits */
   update(dt: number, moving: boolean, paid: () => boolean, rush = false): MealEvent[] {
-    if (!this.at) return []; const out: MealEvent[] = [], was = this.t; this.t += dt;
+    if (!this.at) return []; const out: MealEvent[] = [], was = this.t; this.t += dt * (this.t >= MEAL.plate ? this.pace : 1);
     if (rush) { this.at = null; return [{ kind: 'left' }]; }
     this.rest = moving ? this.rest : this.rest + dt; if (moving && this.rest >= MEAL.hold) { this.at = null; return [{ kind: 'left' }]; }
     const past = (s: number) => was < s && this.t >= s;

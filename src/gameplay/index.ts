@@ -237,6 +237,8 @@ class LazyAimTarget implements AimTarget {
 }
 
 const BEAT_COP = /^npc\.(beat_cop|police_officer|mounted_officer)$/;
+/** what a counter puts before whoever just sits down */
+const DAILY_PLATE: readonly string[] = ['item.diner_meal'];
 export class Gameplay {
   readonly reg: Registry;
   /** Run seed (?seed=N via the engine, default 0x1974): the shared Rng and the numbers game draw from it, so a bot run's seed reproduces every roll. */
@@ -2032,10 +2034,10 @@ export class Gameplay {
     return true;
   }
   /** a plate at the counter, eaten where he sits (engine/sitMeal): paid when it comes; false: he hasn't the money, or they don't serve it */
-  mealPrice(shop: string): number | null { return this.reg.shops.has(shop) ? this.shops.price(shop, 'item.diner_meal') : this.reg.items.get('item.diner_meal')?.price ?? null; }
-  counterMeal(shop: string): boolean { const lead = this.player?.lead, price = this.mealPrice(shop); return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
+  mealPrice(shop: string, of: readonly string[] = DAILY_PLATE): number | null { let sum = 0; for (const i of of) { const p = this.reg.shops.has(shop) && this.reg.shops.get(shop)!.stock.some((q) => q.item === i) ? this.shops.price(shop, i) : this.reg.items.get(i)?.price ?? null; if (p === null) return null; sum += p; } return sum; }
+  counterMeal(shop: string, of?: readonly string[]): boolean { const lead = this.player?.lead, price = this.mealPrice(shop, of); return !!lead && price !== null && this.inv.spend(lead, price, `shop:${shop}`); }
   /** and what it gives, bite by bite: together what the bought plate gives */
-  mealBite(share: number) { if (this.player) this.healthSys.treat(this.player.id, { heal: (this.reg.items.get('item.diner_meal')?.heal ?? 40) * share, stopBleeding: share > 0, wearRelief: 0.5 * share }); }
+  mealBite(share: number, of: readonly string[] = DAILY_PLATE) { if (this.player) this.healthSys.treat(this.player.id, { heal: of.reduce((a, i) => a + (this.reg.items.get(i)?.heal ?? (of === DAILY_PLATE ? 40 : 0)), 0) * share, stopBleeding: share > 0, wearRelief: 0.5 * share }); }
   /** what he has put down himself, where it lies */
   readonly loose: { id: string; item: string; qty: number; x: number; z: number; gun?: GunState }[] = [];
   private looseN = 0;
