@@ -70,8 +70,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
    *  over the roofs. h = height on the glass (m above the sidewalk), pane = a whole number per pane. rgb, and how much of it covers the display. */
   /** in a blackout one lit window in four has a candle on the table, a few percent of the lamp and never still */
   const candle = (seed: N): N => step(fract(seed.mul(57.7)), 0.25).mul(sin(T.time.mul(7).add(seed.mul(90))).mul(sin(T.time.mul(2.3).add(seed.mul(31)))).mul(0.012).add(0.05));
-  /** the day panes on trial (?panes=2): mostly dark with depth, a mirrored picture only where it has contrast, some sky. Off until the critic's blind pair prefers them */
-  const PN = urlFlag('panes') === '2';
+  /** panes by day: mostly dark with depth, a mirrored picture only where it has contrast, some sky (preferred 3 of 3 in the critic's blind pair, 31 Dec; ?panes=1: the older ones) */
+  const PN = urlFlag('panes') !== '1';
   const mirror = (h: N, pane: N): { rgb: N; amount: N; /** the houses and street alone, the sky alone, and how much of the pane holds sky */ low: N; sky: N; open: N } => {
     const V: N = normalize(positionWorld.sub(cameraPosition)), Nh: N = normalize(vec3(T.normalWorldGeometry.x, 0, T.normalWorldGeometry.z)), vn: N = dot(V, Nh), R: N = V.sub(Nh.mul(vn.mul(2)));
     const cosV: N = abs(vn), tF: N = float(28).div(max(cosV, 0.1)), tip: N = hash(pane.mul(3).add(5)).sub(0.5), tipY: N = hash(pane.mul(3).add(6)).sub(0.5);
@@ -473,7 +473,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
         const open2: N = smoothstep(soft, soft.negate(), abs(sx2).sub(halfW.add(0.01))).mul(smoothstep(soft, soft.negate(), sy2.sub(paneH))), has: N = step(0.01, paneH).mul(step(0.02, dot(S, n)));
         m.colorNode = m.colorNode.mul(mix(float(1), mix(float(0.34), float(1), open2), has)); }
       // and in the shade the recess is a dark place too: least light under the head and at the jambs, on frame, blind and paint alike
-      const deep: N = mix(float(1), mix(float(0.42), float(1), smoothstep(-0.03, 0.55, paneH.sub(py))).mul(mix(float(0.68), float(1), smoothstep(0, 0.2, halfW.sub(abs(px))))), step(0.01, paneH));
+      const deep: N = mix(float(1), mix(float(0.26), float(1), smoothstep(-0.03, 0.7, paneH.sub(py))).mul(mix(float(0.5), float(1), smoothstep(0, 0.24, halfW.sub(abs(px))))), step(0.01, paneH));
       m.colorNode = m.colorNode.mul(deep); m.emissiveNode = m.emissiveNode.mul(mix(mix(float(1), deep, 0.6), float(1), ctx.lightsOn));
     }
     return m;
@@ -859,13 +859,17 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
         // brick its own shade, then runs of a few bricks, then the bricklayer's days; each goes only when a pixel covers it, the broad ones never
         const [gu, gv] = grain, clay = gu < 0.3, far: N = positionWorld.sub(cameraPosition).length(), pxm: N = far.mul(0.0011), U: N = uv();
         const ro: N = floor(U.y.add(wn(vec2(U.x.mul(0.55), U.y.mul(0.2))).mul(gv * 0.35)).div(gv)), col: N = floor(U.x.div(gu).add(fract(ro.mul(0.5)))), b1: N = hash(ro.mul(131.0).add(col)).sub(0.5), b2: N = hash(ro.mul(131.0).add(col).add(7919.0)).sub(0.5);
-        const one: N = smoothstep(clay ? 1.05 : 2.4, clay ? 0.3 : 0.9, pxm.div(gv)), runs: N = wn(vec2(U.x.div(gu * 1.5), U.y.div(gv * 3.3))).sub(0.5), lay: N = wn(vec2(U.x.div(gu * 4.1).add(17), U.y.div(gv * 10.7))).sub(0.5), days: N = wn(vec2(U.x.div(3.9), U.y.div(2.6).add(9))).sub(0.5);
+        const one: N = smoothstep(2.4, 0.9, pxm.div(gv)), close: N = clay ? smoothstep(1.2, 0.35, pxm.div(gv)) : float(1), runs: N = wn(vec2(U.x.div(gu * 1.5), U.y.div(gv * 3.3))).sub(0.5), lay: N = wn(vec2(U.x.div(gu * 4.1).add(17), U.y.div(gv * 10.7))).sub(0.5), days: N = wn(vec2(U.x.div(3.9), U.y.div(2.6).add(9))).sub(0.5);
         // mended places: a panel of newer or older brick, cut along the courses
         const pc: N = vec2(U.x.div(6.1), U.y.div(4.3)), pi: N = floor(pc), pf: N = fract(pc), ph: N = pi.x.mul(37.0).add(pi.y.mul(113.0)), pa: N = vec2(hash(ph.add(1)), hash(ph.add(2))).mul(0.35).add(0.05), pb: N = pa.add(vec2(hash(ph.add(3)), hash(ph.add(4))).mul(0.4).add(0.12));
         const jag: N = b1.mul(0.03), patch: N = step(pa.x.add(jag), pf.x).mul(step(pf.x, pb.x.add(jag))).mul(step(pa.y, pf.y)).mul(step(pf.y, pb.y)).mul(step(hash(ph.add(5)), 0.17)), pt: N = hash(ph.add(6)).sub(0.45);
         // (one brick in fourteen burnt nearly black, one in ten a clear orange: a kiln never gave one tone)
         const b3: N = hash(ro.mul(131.0).add(col).add(3301.0)), burnt: N = clay ? step(0.93, b3).mul(one) : float(0), light: N = clay ? step(b3, 0.1).mul(one) : float(0);
-        const spread: N = b1.mul(one).mul(clay ? 0.56 : 0.4).sub(burnt.mul(0.42)).add(light.mul(0.3)).add(runs.mul(clay ? 0.26 : 0.17)).add(lay.mul(0.2)).add(days.mul(0.2)).add(patch.mul(pt).mul(0.3)).mul(K(def.grainAmp ?? 1));
+        // the courses stay readable as long as a pixel can carry them (without them a wall is plaster): each a tone of its own, a thin line of mortar between, pale in one part of the wall and
+        // sooted in the next; only the contrast between single bricks calms down with the distance
+        const pg: N = pxm.div(gv), cv: N = fract(U.y.add(wn(vec2(U.x.mul(0.55), U.y.mul(0.2))).mul(gv * 0.35)).div(gv)), line: N = clay ? smoothstep(max(pg.mul(0.75), 0.16), float(0.02), min(cv, float(1).sub(cv))).mul(smoothstep(1.35, 0.5, pg)).mul(plainFar ? plainFar.mul(0.8).add(0.2) : 1) : float(0);
+        const mortar: N = line.mul(mix(float(-0.2), float(0.26), smoothstep(-0.12, 0.12, days.add(lay.mul(0.6))))), course: N = clay ? hash(ro.add(4177)).sub(0.5).mul(smoothstep(2.2, 0.8, pg)).mul(0.13) : float(0);
+        const spread: N = b1.mul(one).mul(clay ? close.mul(0.22).add(0.34) : 0.4).sub(burnt.mul(close.mul(0.2).add(0.22))).add(light.mul(close.mul(0.14).add(0.16))).add(mortar).add(course).add(runs.mul(clay ? 0.26 : 0.17)).add(lay.mul(0.2)).add(days.mul(0.2)).add(patch.mul(pt).mul(0.3)).mul(K(def.grainAmp ?? 1));
         const seen: N = plainFar ? plainFar.mul(0.75).add(0.25) : float(1), hue: N = b2.mul(one).mul(0.24).sub(light.mul(0.12)).add(lay.mul(0.06)).add(patch.mul(pt).mul(-0.1)).mul(seen).mul(K(def.grainAmp ?? 1));
         alb = alb.mul(float(1).add(spread.mul(seen)).max(0.35)).mul(vec3(1, float(1).add(hue.mul(0.6)), float(1).add(hue))); }
       const grey: N = smoothstep(0.42, 0.8, wn(vec2(hz.mul(0.35).add(7.1), y.mul(0.22))).mul(0.6).add(wn(vec2(hz.mul(1.7), y.mul(1.1).add(3.3))).mul(0.4)));

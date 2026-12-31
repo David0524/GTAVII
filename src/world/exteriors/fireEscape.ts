@@ -85,3 +85,15 @@ export function fireEscapeShadow(k: Kit, cx: number, width: number, levels: numb
     const dir = fall ? fall : i % 2 === 0 ? 1 : -1, yB = next + 0.08, sA = dir > 0 ? s0 + 0.35 : s1 - 0.35, sB = dir > 0 ? s1 - 0.7 : s0 + 0.7; k.poly('shadowiron', [[sA, y, 0.22], [sB, yB, 0.22], [sB, yB, 0.58], [sA, y, 0.58]], [0, 1, 0]);
   });
 }
+
+/** Low, near: the same escape in flat pieces, twelve triangles a level and the drop ladder with its rungs, because the player can climb it there too (it was not drawn at all, and he hung in the air) */
+export function fireEscapeLow(k: Kit, cx: number, width: number, levels: number[], groundFloorH: number, fall: -1 | 0 | 1 = 0) {
+  const E = escapeLayout(cx, width, levels, groundFloorH, fall), { s0, s1, depth: D, rail: H } = E; k.grime = 0.8;
+  const strip = (p: [number, number, number][], n: [number, number, number]) => { k.poly('iron', p, n); k.poly('iron', [...p].reverse(), [-n[0], -n[1], -n[2]], 0.5); };
+  for (const { y, stair } of E.levels) {
+    strip([[s0, y, D], [s1, y, D], [s1, y, 0], [s0, y, 0]], [0, 1, 0]); k.wall('iron', s0, s1, y - 0.07, y + 0.02, D); k.wall('iron', s0, s1, y + H - 0.03, y + H + 0.02, D);
+    if (stair) { const { sA, sB, yA, yB, dir } = stair, up: [number, number, number][] = [[sA, yA, E.out], [sB, yB, E.out], [sB, yB, E.in], [sA, yA, E.in]]; strip(dir > 0 ? up : [up[1], up[0], up[3], up[2]], [0, 1, 0]); }
+  }
+  if (E.ladder) { const { s0: a, s1: b, d, foot, top, deck } = E.ladder; for (const s of [a, b]) k.wall('iron', s - 0.025, s + 0.025, foot, top, d); for (let y = foot + FIRST; y < deck + 0.02; y += RUNG) k.wall('iron', a, b, y - 0.018, y + 0.018, d); }
+  k.grime = 1;
+}

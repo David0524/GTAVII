@@ -21,7 +21,7 @@ import { KINDS } from '../../interiors/catalog';
 import sliceBays from '../../../public/data/interiors/slice_bays.json';
 import { Kit, frame, type Frame, type MatKey } from './kit';
 import { heightAt, terrainLoaded } from '../../shared/terrain';
-import { escapeLayout, escapeSpan, fireEscape, fireEscapeShadow, type EscapeLayout } from './fireEscape';
+import { escapeLayout, escapeSpan, fireEscape, fireEscapeLow, fireEscapeShadow, type EscapeLayout } from './fireEscape';
 import { buildFireSite } from './lot';
 import { buildMasses, massShadow, type MassSpec } from './mass';
 import { BAY_FLOORS, BAY_KINDS } from './bayFloors';
@@ -239,7 +239,7 @@ export function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: num
     // below the sills: soot thickest right under each (a pair counts as one), gone a meter down
     if (m === 'relief' || LOD === 2 || hs[0].y0 - y0 < 0.5) k.wall(m, s0, s1, y0, hs[0].y0, d);
     else { const g = k.grime, runs: [number, number][] = []; for (const h of hs) { const e = runs[runs.length - 1]; if (e && h.s0 - e[1] < 0.6) e[1] = h.s1; else runs.push([h.s0, h.s1]); }
-      let q = s0; for (const [a, b] of runs) { k.wall(m, q, a, y0, hs[0].y0, d); k.wall(m, a, b, y0, hs[0].y0, d, [g, g, g * 0.5, g * 0.5]); q = b; } k.wall(m, q, s1, y0, hs[0].y0, d); }
+      let q = s0; for (const [a, b] of runs) { k.wall(m, q, a, y0, hs[0].y0, d); k.wall(m, a, b, y0, hs[0].y0, d, [g, g, g * 0.36, g * 0.36]); q = b; } k.wall(m, q, s1, y0, hs[0].y0, d); }
     const lap = m === 'relief' ? 0 : 0.01; // the piers run 1 cm into the strips: edges that only meet leave hairline sparks a kilometre from the origin
     for (const h of hs) { k.wall(m, s, h.s0, h.y0 - lap, h.y1 + lap, d); s = h.s1; }
     k.wall(m, s, s1, hs[0].y0 - lap, hs[0].y1 + lap, d); return;
@@ -251,7 +251,7 @@ export function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: num
     pier(s, h.s0);
     // below the sill: soot and shade are thickest right under it and gone a meter down (in the vertex colors)
     const under = m !== 'relief' && LOD < 2 && h.y0 - y0 > 0.4 ? h.y0 - 0.2 : 0, g = k.grime;
-    if (under) { k.wall(m, h.s0, h.s1, under, h.y0, d, [g * 0.8, g * 0.8, g * 0.42, g * 0.42]); k.wall(m, h.s0, h.s1, y0, under, d, [g, g, g * 0.8, g * 0.8]); } else k.wall(m, h.s0, h.s1, y0, h.y0, d);
+    if (under) { k.wall(m, h.s0, h.s1, under, h.y0, d, [g * 0.74, g * 0.74, g * 0.3, g * 0.3]); k.wall(m, h.s0, h.s1, y0, under, d, [g, g, g * 0.74, g * 0.74]); } else k.wall(m, h.s0, h.s1, y0, h.y0, d);
     if (!h.arch) { const g = k.grime; k.wall(m, h.s0, h.s1, h.y1, y1, d, [g, g, g * e, g * e]); }
     else {
       const r = (h.s1 - h.s0) / 2, cx = h.s0 + r, N = 10;
@@ -1189,7 +1189,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         // (high up a pair shares one sill and one lintel: from the street the 40 cm between them can't be told)
         const twin = HIGH && f.kind === 'paired' && !orielBays.length ? mainHoles.indexOf(h) : -1; if (twin % 2 === 1) { holes++; continue; }
         const dressed = twin >= 0 && mainHoles[twin + 1] ? { ...h, s1: mainHoles[twin + 1].s1 } : h;
-        k.grime = 0.9 * (0.8 + 0.26 * fract(Math.sin(h.s0 * 12.9898 + h.y0 * 78.233) * 43758.5453)); // (no two stone frames weathered alike)
+        k.grime = 0.9 * (0.62 + 0.4 * fract(Math.sin(h.s0 * 12.9898 + h.y0 * 78.233) * 43758.5453)); // (no two stone frames weathered alike)
         if (f.frame && framed(h)) { holes++; continue; }
         if (f.surround !== false) surround(k, dressed, { lintel: 0.28, band: 0.14, proj: 0.035 });
         else if (LOD < 2) {
@@ -1338,7 +1338,8 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     // fire escape
     if (face.fireEscape) {
       const levels = escapeLevels(spec, face), { fall = 0, span = 1 } = face.fireEscape;
-      if (LOD < 2) for (const b of face.fireEscape.bays) if (b + span <= centers.length) fireEscape(k, ...escapeSpan((centers[b] + centers[b + span - 1]) / 2, bw * (span - 0.05), L), levels, spec.floors[0].h, LOD === 1, fall);
+      if (LOD < 2) { for (const b of face.fireEscape.bays) if (b + span <= centers.length) fireEscape(k, ...escapeSpan((centers[b] + centers[b + span - 1]) / 2, bw * (span - 0.05), L), levels, spec.floors[0].h, LOD === 1, fall); }
+      else for (const b of face.fireEscape.bays) if (b + span <= centers.length) fireEscapeLow(k, ...escapeSpan((centers[b] + centers[b + span - 1]) / 2, bw * (span - 0.05), L), levels, spec.floors[0].h, fall);
     }
   }
   k.heightGrime = null;

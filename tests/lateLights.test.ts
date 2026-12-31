@@ -20,3 +20,7 @@ test("OPEN burns no longer than its shop: red carries the closing time", () => {
   const col = buildHeroBuilding(HERO_BUILDINGS.f200, 0, { night: true, lod: 1, seed: 7, clearGlass: true }).kit.finish().neon?.color; if (!col) return;
   for (let i = 0; i < col.length; i += 3) { const tens = Math.floor(col[i] / 2); assert.ok(tens >= 115 && tens <= 300, `${tens}`); assert.ok(col[i] - 2 * tens <= 1.001); }
 });
+test('Low draws the fire escapes the player is offered', () => {
+  const spec = HERO_BUILDINGS.wu186, n = (lod: 0 | 1 | 2) => (buildHeroBuilding(spec, 0, { night: true, lod, seed: 7 }).kit.finish().iron?.index.length ?? 0) / 3;
+  assert.ok(n(2) > 60 && n(2) < 400, `${n(2)}`);
+});
