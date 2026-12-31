@@ -176,6 +176,19 @@ function streetThings(o: Outfit, seed: number, male: boolean) {
   o.props.push(rng.weighted(office ? [['coffee', 2], ['envelope', 4], ['rolledPaper', 3], ['book', 1], ['lunchBag', 1]] : male ? work ? [['lunchPail', 5], ['lunchBag', 3], ['rolledPaper', 1]] : [['coffee', 2], ['rolledPaper', 3], ['lunchBag', 3], ['paperBag', 3], ['parcel', 2], ['book', 1]] : [['coffee', 1], ['parcel', 2], ['paperBag', 3], ['book', 2], ['envelope', 1], ['lunchBag', 1]]));
 }
 
+/** A man in a tucked shirt and trousers with nothing in his hands is one smooth outline, and at 15 m a mannequin (look critic, 31 Dec: something should break every second
+ *  one's). In July: the short-sleeved shirt hangs out over the trousers, a paper or a bag is carried, the jacket is over the arm, older men have a hat on, a few an open
+ *  blouson. Its own dice; one in six stays as he is. ?smoothmen */
+function brokenOutline(o: Outfit, seed: number, age: number) {
+  if (o.uniform || o.props.length || o.outer || o.hat || !o.top.tucked || (typeof location !== 'undefined' && location.search.includes('smoothmen'))) return;
+  const rng = new Rng((seed ^ 0x51ed270b) >>> 0), shirt = /Shirt$/.test(o.top.kind); if (rng.chance(0.16)) return;
+  if (age >= 50 && rng.chance(0.4)) { o.hat = { kind: rng.weighted<HatKind>([['straw', 3], ['flatCap', 2], ['fedora', 1]]), fabric: fabric(rng, rng.pick([CLOTH.tweedOat, CLOTH.trench, CLOTH.charcoal])) }; return; }
+  if (shirt && !o.tie && !o.braces && o.top.sleeve < 1.2 && rng.chance(0.55)) { o.top.tucked = false; return; }
+  const k = rng.weighted([['newspaper', 4], ['paperBag', 2], ['rolledPaper', 2], ['lunchBag', 1.5], ['jacketOverArm', o.top.kind === 'dressShirt' ? 3.5 : 0], ['blouson', o.top.kind === 'workShirt' ? 2.5 : 1]] as [string, number][]);
+  if (k !== 'blouson') { o.props.push(k); return; }
+  o.outer = { kind: 'windbreaker', length: 0.08 + rng.range(0, 0.05), lapel: 0, open: 1, sleeve: 1.97, belted: false, fabric: fabric(rng, rng.pick(['#8b8674', '#4b5563', '#5b5a45', '#6d7074'])) }; dressed(o, seed);
+}
+
 // --- generator -----------------------------------------------------------------------------------
 export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   // one written person: the clothes of their sheet, not a type's random ones
@@ -220,6 +233,7 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   // as many wear glasses as on film: one man in four, one woman in six, sunglasses few (docs/research/people/STREET_CLOTHES_1974.md). It was more than half
   if (STREET.has(arch.replace(/^npc\./, '')) && o.glasses && ((Math.imul(seed ^ 0x61a55e5, 0x9e3779b1) >>> 12) & 0xffff) / 65536 > (o.glasses.tint > 0.5 ? (male ? 0.3 : 0.2) : male ? 0.62 : 0.38)) o.glasses = null;
   if (STREET.has(arch.replace(/^npc\./, '')) && !ctx.propsList?.length) streetThings(o, seed, male);
+  if (STREET.has(arch.replace(/^npc\./, '')) && !ctx.propsList?.length && male) brokenOutline(o, seed, age);
   for (const p of ctx.propsList ?? []) if (!o.props.includes(p)) o.props.push(p);
 
   // wear: grit raises dirt/fade; workers' shoes scuffed
