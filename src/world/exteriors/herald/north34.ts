@@ -151,7 +151,9 @@ const pawn486: Real = { noBlade: true, h: 6.8, roofs: [{ r: rect(-864.8, -847, -
   const out = 0.95, a = y0 + 0.25, z = y1 - 1.0; paint([0.4, 0.4, 0.4], 1); k.box('roofkit', m - 0.11, m + 0.11, a, z, D, out, [], 1, 0.75);
   for (const sd of [1, -1]) { const p = k.w(m + sd * 0.115, 0, sd > 0 ? out : 0.05), keep = k.f; k.f = { ox: p[0], oy: keep.oy, oz: p[2], tx: -sd * keep.nx, tz: -sd * keep.nz, nx: sd * keep.tx, nz: sd * keep.tz }; paint([1, 0.12, 0.05], 1); const st = (z - a - 0.1) / 5; [...'LOANS'].forEach((ch, q) => letters(k, 'globe', ch, 0.45, z - 0.05 - (q + 1) * st + 0.08, 0.012, st * 0.8, 0.03, 2)); k.f = keep; }
   paint([0.6, 0.4, 0.07], 1); for (const [q, y] of [[-0.2, 0.42], [0.2, 0.42], [0, 0.12]]) k.lathe('bronze', [m + q * 0.01, z + y + 0.15, 0.45 + q * 1.4], [0, 1, 0], [[0, -0.17], [0.12, -0.12], [0.17, 0], [0.12, 0.12], [0, 0.17]], lod ? 8 : 16, [false, false]);
-  const t = 'JEWELRY · CAMERAS', lh = Math.min(0.5, (0.5 * (L - M - 0.3)) / lettersWidth(t, 0.5, 0.1)); paint([0.62, 0.61, 0.57], 1); letters(k, 'roofkit', t, m, 0.45, 0.02, lh, 0.05, lod ? 2 : 0, 0.1); paint([0.3, 0.3, 0.3], 1); k.box('paint', M, L, H - 0.05, H + 0.14, -0.3, 0.05, ['bottom'], 1, 0.6);
+  // narrative's name for it (content/signs_garment.json there), the only one in the city: a black board across the front, red tubes, a painted line under them
+  paint([0.025, 0.024, 0.024], 1); k.box('roofkit', 0.15, L - 0.15, 0.02, 0.92, 0, 0.26, ['back'], 1, 0.7); const put = (t: string, y: number, hh: number, m: 'globe' | 'roofkit', c: V3) => { const lh = Math.min(hh, (hh * (L - 0.9)) / lettersWidth(t, hh, 0.1)); paint(c, 1); letters(k, m, t, L / 2, y, 0.265, lh, 0.03, lod ? 2 : 0, 0.1); };
+  put('NEVERMIND PAWNBROKER', 0.36, 0.44, 'globe', [1.1, 0.13, 0.06]); if (lod < 2) put("MONEY LOANED · WE DON'T ASK EITHER", 0.1, 0.17, 'roofkit', [0.62, 0.58, 0.46]); paint([0.3, 0.3, 0.3], 1); k.box('paint', M, L, H - 0.05, H + 0.14, -0.3, 0.05, ['bottom'], 1, 0.6);
 } };
 
 /** The south-west corner of Seventh and W 34th (420 Seventh, 204 W 34th; block 783 lot 48, 1969): one modern low block, a gray fascia as tall as a floor over the

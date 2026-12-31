@@ -15,7 +15,7 @@ const sum = (c: V3) => c[0] + c[1] + c[2], pale = (bg: V3, fg: V3) => sum(bg) > 
 const BH = 1.06, CELL = 1.12;
 /** a sign painted on a side wall: the wall (it faces along (-tz, tx)), where it starts, its foot over the shops' level, width and height, its lines from the top */
 interface Painted { a: [number, number]; b: [number, number]; s: number; y: number; w: number; h: number; bg: V3; lines: [string, number, V3][] }
-interface Set { board?: [string, V3, V3]; /** the front's own blank sign panel (foot over the shop, height, how far it stands out): the board's letters go on it, no board of ours */ panel?: [number, number, number]; stack?: [string, V3, V3]; banner?: string; walls?: Painted[] }
+interface Set { board?: [string, V3, V3]; /** a small line under the board's name */ small?: string; /** the face the signs hang on (else the longest) */ face?: number; /** the front's own blank sign panel (foot over the shop, height, how far it stands out): the board's letters go on it, no board of ours */ panel?: [number, number, number]; stack?: [string, V3, V3]; banner?: string; walls?: Painted[] }
 const SIGNS: Record<number, Set> = {
   2148: { board: ['HOSIERY · LINGERIE', PLUM, CREAM], stack: ['WIGS', RED, WHITE] }, 5341: { stack: ['BAR', BLACK, ORANGE] }, 3065: { board: ['BUSTLE BROGUES', BLACK, GOLD], stack: ['SHOES', NAVY, WHITE] }, 2938: { board: ['LUGGAGE · HANDBAGS', CREAM, RED], panel: [0.1, 2.0, 0.3] },
   603: { board: ['FLEETSHOE', NAVY, CREAM] }, 547: { board: ['FABRICS · TRIMMINGS · ZIPPERS', AQUA, WHITE] }, 2462: { board: ['SHOES FOR THE FAMILY', NAVY, ORANGE], stack: ['SHOES', RED, CREAM] }, 1323: { banner: 'LOST OUR LEASE AGAIN', board: ['DRESSES AT A PRICE', CREAM, BLACK] },
@@ -24,7 +24,7 @@ const SIGNS: Record<number, Set> = {
   1607: { board: ['RECORDS · TAPES', PLUM, ORANGE] }, 2599: { board: ['BRIDAL GOWNS UPSTAIRS', WHITE, PLUM], stack: ['FURS', BLACK, GOLD], walls: [ // both side walls of 156-160 carried a furrier's painted signs, proven for 1951 and 1986 (14to42.net, by building research 2); the words here are ours
     { a: [-549, -862.67], b: [-549.13, -892.71], s: 8, y: 30, w: 19, h: 13, bg: [0.33, 0.3, 0.24], lines: [['FURS', 4.2, [0.05, 0.05, 0.06]], ['THREE GENERATIONS', 1.5, [0.3, 0.05, 0.035]], ['STORAGE · REPAIRS', 1.5, [0.05, 0.05, 0.06]]] },
     { a: [-567.79, -892.69], b: [-567.79, -870.49], s: 2, y: 28, w: 17, h: 15, bg: [0.05, 0.055, 0.075], lines: [['ONE OF THE', 1.4, [0.42, 0.4, 0.33]], ['CITY\'S GREAT', 1.9, [0.42, 0.4, 0.33]], ['FURRIERS', 3.0, [0.45, 0.34, 0.1]]] }] }, 920170: { stack: ['DRUGS', GREEN, WHITE] }, 920169: { board: ['SPORT SHIRTS · SLACKS', GOLD, RED], stack: ['SHIRTS', RED, GOLD] },
-  2134: { board: ['LUNCH · FOUNTAIN', RED, CREAM] }, 1518: { board: ['BUTTONS · THREAD', CREAM, GREEN] }, 920069: { board: ['UNIFORMS FOR ALL TRADES', NAVY, WHITE] }, 920070: { board: ['HATS CLEANED · BLOCKED', GREEN, CREAM] }, 3404: { board: ['TICKETS · NOVELTIES', ORANGE, WHITE] }, 4129: { stack: ['DANCE', AQUA, CREAM] }, 2350: { board: ['TRUSSES · SURGICAL', CREAM, NAVY] },
+  2134: { board: ['LUNCH · FOUNTAIN', RED, CREAM] }, 1518: { board: ['BUTTONS · THREAD', CREAM, GREEN] }, 920069: { board: ['UNIFORMS FOR ALL TRADES', NAVY, WHITE] }, 920070: { board: ['HATS CLEANED · BLOCKED', GREEN, CREAM] }, 3404: { board: ['TICKETS · NOVELTIES', ORANGE, WHITE] }, 4129: { stack: ['DANCE', AQUA, CREAM] }, 680: { board: ['SECOND BEST HUMIDOR', GREEN, GOLD], small: 'CIGARS · EGG CREAMS · NOT TOGETHER', face: 1 } /* narrative's name for a cigar store with a soda counter, proven for 1974 */, 2350: { board: ['TRUSSES · SURGICAL', CREAM, NAVY] },
 };
 function build(list: { spec: BuildingSpec; set: Set }[]) {
   return (k: Kit, oy0: number, lod: 0 | 1 | 2, t: FacadeTools) => {
@@ -37,11 +37,11 @@ function build(list: { spec: BuildingSpec; set: Set }[]) {
     for (const { spec, set } of list) {
       // the building's own level (a row steps down the hill), its longest front
       const gr = spec.faces.flatMap((f) => [f.a, f.b]).map(([x, z]) => t.groundAt(x, z)), oy = gr.some((v) => v === null) ? oy0 : gr.reduce((a, v) => a! + v!, 0)! / gr.length + 0.15;
-      const f = [...spec.faces].sort((p, q) => Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) - Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]))[0], { fr, L } = t.frameFor(f.a, f.b, oy), h = spec.floors[0].h, id = spec.gameId; k.f = fr; k.resetState();
+      const f = set.face !== undefined ? spec.faces[set.face] : [...spec.faces].sort((p, q) => Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) - Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]))[0], { fr, L } = t.frameFor(f.a, f.b, oy), h = spec.floors[0].h, id = spec.gameId; k.f = fr; k.resetState();
       const fit = (text: string, hh: number, w: number, G?: typeof GLYPHS_SLAB) => Math.min(hh, (hh * w) / lettersWidth(text, hh, 0.12, G));
       if (set.board) { // between the shop's cornice and the second-floor sills
         const [text, bg, fg] = set.board, w = Math.min(L - 0.5, 13), a = (L - w) / 2, y = h + 0.06, G = id % 3 === 0 && [...text].every((c) => c === ' ' || GLYPHS_SLAB[c]) ? GLYPHS_SLAB : undefined, own = set.panel; if (!own) { paint(bg, 1); k.box('roofkit', a, a + w, y, y + BH, 0, 0.24, ['back'], 1, 0.7); if (pale(bg, fg) && id % 2) k.wall('globe', a + 0.06, a + w - 0.06, y + 0.06, y + BH - 0.06, 0.243); }
-        const lh = fit(text, own ? own[1] * 0.5 : 0.68, w - 0.8, G), mid = own ? h + own[0] + own[1] / 2 : y + BH / 2, out = own ? own[2] + 0.01 : 0.25; paint(fg, 1); if (lod < 2) letters(k, id % 2 && !pale(bg, fg) ? 'globe' : 'roofkit', text, L / 2, mid - lh / 2, out, lh, 0.03, 2, 0.12, G);
+        const lh = fit(text, own ? own[1] * 0.5 : set.small ? 0.52 : 0.68, w - 0.8, G), mid = own ? h + own[0] + own[1] / 2 : y + BH / 2 + (set.small ? 0.16 : 0), out = own ? own[2] + 0.01 : 0.25; paint(fg, 1); if (lod < 2) letters(k, id % 2 && !pale(bg, fg) ? 'globe' : 'roofkit', text, L / 2, mid - lh / 2, out, lh, 0.03, 2, 0.12, G); if (set.small && lod < 2) letters(k, 'roofkit', set.small, L / 2, y + 0.13, 0.25, fit(set.small, 0.2, w - 0.8), 0.012, 2, 0.12);
       }
       if (set.banner) { // painted cloth tied across the second-floor windows, sagging a little
         const w = Math.min(L - 1, 8), a = (L - w) / 2, y = h + 1.55, N = lod === 2 ? 1 : 6, dip = (q: number) => -0.22 * Math.sin(Math.PI * q); paint(WHITE, 0.95);
@@ -59,9 +59,9 @@ function build(list: { spec: BuildingSpec; set: Set }[]) {
 }
 /** what each signed shop sells (SHOP_KIND_ID), so that its window agrees with its board: clothing 5, tailor 17, shoes and hats 16, pawn and cameras 14,
  *  cigars 20, drugstore 23, newsstand 12, diner 8 */
-const TRADE: Record<number, number> = { 2148: 5, 3065: 16, 2938: 5, 603: 16, 547: 17, 2462: 16, 1323: 5, 610: 14, 2529: 14, 1572: 20, 1958: 17, 2599: 5, 920170: 23, 920169: 5, 920167: 1, 920176: 8, 2134: 8, 1518: 17, 920069: 17, 920070: 16, 3404: 12, 2350: 23, 920131: 14 };
+const TRADE: Record<number, number> = { 2148: 5, 3065: 16, 2938: 5, 603: 16, 547: 17, 2462: 16, 1323: 5, 610: 14, 2529: 14, 1572: 20, 1958: 17, 2599: 5, 920170: 23, 920169: 5, 920167: 1, 920176: 8, 680: 20, 2134: 8, 1518: 17, 920069: 17, 920070: 16, 3404: 12, 2350: 23, 920131: 14 };
 /** one store, one name: these show their own board only, not the planned one of the shop room behind (interiors gave the rooms the boards' trades on 12-31) */
-const ONE_NAME = [2148, 3065, 2938, 603, 2462, 1323, 547, 1518, 610, 2529, 1572];
+const ONE_NAME = [680, 920131, 2148, 3065, 2938, 603, 2462, 1323, 547, 1518, 610, 2529, 1572];
 /** one sign part for each group that has signs, drawn and swapped with it */
 export function withSigns(fronts: Record<string, BuildingSpec>, groups: Record<string, string[]>) {
   const F = { ...fronts }, G = { ...groups };
