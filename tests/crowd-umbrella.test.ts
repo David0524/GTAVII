@@ -6,7 +6,7 @@ import { CROWD_SET, CORE_CLIPS } from '../src/characters/crowd/bake';
 import { stateAction, withBag } from '../src/characters/crowd/CrowdRenderer';
 
 test('an umbrella is small, upright, closed over the head and faces outward', () => {
-  for (const cloth of SHAPES) {
+  for (const cloth of [...SHAPES, CLEAR]) {
   const m = umbrellaMesh(cloth), n = m.pos.length / 3; let top = -9, wide = 0;
   for (let v = 0; v < n; v++) { top = Math.max(top, m.pos[v * 3 + 1]); wide = Math.max(wide, Math.hypot(m.pos[v * 3], m.pos[v * 3 + 2])); }
   assert.ok(m.idx.length / 3 <= 216); assert.ok(top > 0.6 && top < 0.7); assert.ok(wide > 0.4 && wide < 0.55);
@@ -15,7 +15,7 @@ test('an umbrella is small, upright, closed over the head and faces outward', ()
   assert.equal(off, 0);
   for (const c of CLOTHS) assert.ok(TINTS[c - 1]); for (const t of m.tint) assert.ok(t >= 1 && t <= TINTS.length);
   }
-  assert.ok(CLOTHS.filter((c) => c === 1).length * 2 < CLOTHS.length + 1 && CLOTHS.filter((c) => c === CLEAR).length === 1);
+  assert.ok(CLOTHS.filter((c) => c === 1).length * 2 <= CLOTHS.length && !CLOTHS.includes(CLEAR));
 });
 test('people under an umbrella hold it, walking or standing, and drop the pose to run or fall', () => {
   const at = (speed: number, state = 'walk') => stateAction('general', { id: 1, x: 0, y: 0, z: 0, yaw: 0, speed, state, archetype: 'npc.commuter', variant: 0, umbrella: true } as never);
