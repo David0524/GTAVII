@@ -63,7 +63,6 @@ export class PowerGrid {
   private zones: Zone[] = [];
   private jitter: number[];
   private dark: Uint8Array;
-  private eye = 0;
   private cutKey = '';
   private cutList: PowerCut[] = [];
   constructor(private s: PowerSinks) { this.jitter = s.lamps.map((l) => l.jitter); this.dark = new Uint8Array(s.lamps.length); }
@@ -99,14 +98,8 @@ export class PowerGrid {
     if (key !== this.cutKey) { this.cutKey = key; this.cutList = this.zones.filter((q) => q.state !== 'on').map((q) => ({ rect: [q.rect.x0, q.rect.z0, q.rect.x1, q.rect.z1], level: q.to })); }
     return this.cutList;
   }
-  /** how far his eyes are used to the dark, 0..1: slow to open (about 15 s), quick to close */
-  get adapted() { return this.eye; }
-
-  /** `dt` of play (0 while paused); x, z: whose eyes */
-  update(dt: number, x: number, z: number) {
-    const want = this.zones.length ? 1 - this.level(x, z) : 0;
-    this.eye += (want - this.eye) * (1 - Math.exp(-dt / (want > this.eye ? 5 : 0.8)));
-    if (this.eye < 1e-3 && !want) this.eye = 0;
+  /** `dt` of play (0 while paused) */
+  update(dt: number) {
     if (!this.zones.length) return;
     let moved = false;
     for (const q of [...this.zones]) {
@@ -132,6 +125,6 @@ export class PowerGrid {
     const keep = new Set((d?.zones ?? []).map((q) => keyOf(q.rect)));
     for (const q of [...this.zones]) if (!keep.has(q.key)) { this.set(q.rect, 'on', undefined, true); this.zones.splice(this.zones.indexOf(q), 1); }
     for (const q of d?.zones ?? []) this.set(q.rect, q.state, q.left ?? undefined, true);
-    this.apply(); this.eye = 0;
+    this.apply();
   }
 }

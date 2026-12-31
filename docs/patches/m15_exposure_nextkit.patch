@@ -1,0 +1,30 @@
+diff --git a/src/main.ts b/src/main.ts
+index 71ee1951b..d21339974 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -2321,11 +2321,11 @@ async function main() {
+     setStreetLightsOn(light.lightsOn);
+     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
+     updateStreetLightShadows(streetLights, camera.position, dt);
+-    // in a street without power the eyes open slowly, by a stop and a half at the most (PowerGrid.adapted)
++    // lamps out: no exposure to make up for it, or the dark street ends up brighter than a lit one (M15's dock at 4 AM); PowerGrid.adapted only holds the night eye back (gi.eyeOpen)
+     { const P = mode === 'onfoot' ? player.pos : camera.position; guard.run('power', () => power.update(playing && !frozen ? dt : 0, P.x, P.z)); }
+     const eye = gi && adaptOn() ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
+     atmosphere.eye = adaptMode() === '2' ? eye : 1;
+-    renderer.toneMappingExposure = light.exposure * expMul * eye * 2 ** (1.5 * power.adapted * light.lightsOn) * (1 - 0.62 * storm.strength * (1 - light.night)); // a thunderhead takes most of the day's light; the eye makes up for half of it
++    renderer.toneMappingExposure = light.exposure * expMul * eye * (1 - 0.62 * storm.strength * (1 - light.night)); // a thunderhead takes most of the day's light; the eye makes up for half of it
+     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
+     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
+     postfx?.setTimeOfDay(light.night, light.blueHour, atmosphere.overcast);
+diff --git a/tests/powerGrid.test.ts b/tests/powerGrid.test.ts
+index 86d003250..16790f2fa 100644
+--- a/tests/powerGrid.test.ts
++++ b/tests/powerGrid.test.ts
+@@ -42,3 +42,7 @@ test('cuts: the level a zone ends at, from the first moment, and the same list u
+   assert.deepEqual(a, [{ rect: [-892, -918, -318, -264], level: 0 }]); r.run(r.p, 2); assert.equal(r.p.cuts(), a, 'the flicker asks for nothing new');
+   r.p.set('m18', 'dim'); assert.equal(r.p.cuts()[0].level, 0.45); r.p.set('m18', 'on'); assert.deepEqual(r.p.cuts(), []); r.run(r.p, 2); assert.deepEqual(r.p.cuts(), []);
+ });
++test('a street without power gets no exposure to make up for it: it stays darker than one with lamps', async () => {
++  const src = (await import('node:fs')).readFileSync('src/main.ts', 'utf8'), line = src.split('\n').filter((l) => /renderer\.toneMappingExposure = /.test(l)); assert.equal(line.length, 1); assert.doesNotMatch(line[0], /power/);
++  assert.match(src, /eyeOpen = \(\) => power\.adapted/); // (and the night eye is held back there; the pictures: tools/dev/powerStreets.ts)
++});

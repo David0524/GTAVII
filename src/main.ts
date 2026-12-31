@@ -2105,9 +2105,9 @@ async function main() {
     setStreetLightsOn(light.lightsOn);
     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
     updateStreetLightShadows(streetLights, camera.position);
-    // in a street without power the eyes open slowly, by a stop and a half at the most (PowerGrid.adapted)
-    { const P = mode === 'onfoot' ? player.pos : camera.position; guard.run('power', () => power.update(playing && !frozen ? dt : 0, P.x, P.z)); }
-    renderer.toneMappingExposure = light.exposure * expMul * 2 ** (1.5 * power.adapted * light.lightsOn);
+    // lamps out: no exposure to make up for it, or the dark street turns out brighter than a lit one (M15's dock at 4 AM, 31 Dec; tools/dev/powerStreets.ts)
+    guard.run('power', () => power.update(playing && !frozen ? dt : 0));
+    renderer.toneMappingExposure = light.exposure * expMul;
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postfx?.setTimeOfDay(light.night, light.blueHour, light.lightsOn);
     prof.mark('atmosphere+env');

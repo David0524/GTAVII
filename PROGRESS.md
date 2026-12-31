@@ -1037,3 +1037,10 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - **Held:** 920233 (134 W 28th) stands on two places of M10's film; it waits until that film has moved. The gate line and steps of the church on W 30th are not built.
 - **Checked:** full suite 818 tests, 816 pass, 0 fail, 2 known TODO; nine views at noon on Medium: no holes, no overlaps. **Not seen clearly:** the car parks themselves and the convent (cars or the angle in the way).
 - Start-up: loading's one line of programs, most wanted first (9cf7b26df), is joined with the cure for refused pipelines (4d2b88b05).
+
+### 31 Dec: a street without power stays darker than a lit one (M15)
+- **Cause:** the exposure opened by up to 1.5 stops when the lamps went out. Gone here (`PowerGrid.adapted` with it). In integration's tree the same line goes; `adapted` stays there, because it holds the baked light's night eye back (docs/patches/m15_exposure_nextkit.patch, made on e7e3ecf63).
+- **Measured** at 4 AM, Eighth Avenue and W 30th, WebGL2, brightness of the picture 0 to 255, lamps on / out, on e7e3ecf63 with the patch: Low 47.9 / 35.4, Medium 44.6 / 34.5, High 46.0 / 36.6; exposure the same in each pair. Picture: shots/blackout_exposure.png (Low, Medium, High from the top).
+- **Before,** on mission play 2's tree (67ff602c2): 56.0 / 46.9, 70.4 / 66.6, 90.0 / 83.3: hardly darker, the look of an overcast day.
+- **Tool:** tools/dev/powerStreets.ts takes the pair on each setting and fails when the dark one is brighter. Test in tests/powerGrid.test.ts.
+- **Not looked at:** the faces in M15's dock film (mission play 2 has the scene), WebGPU, Ultra.

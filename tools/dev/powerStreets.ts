@@ -1,0 +1,27 @@
+/**
+ * A street whose lamps are out must stay darker than the same street with them on, on every setting and in every look (oversight, 31 Dec: M15's dock at 4 AM looked like
+ * an overcast day). The same picture twice, lamps on and out, 20 s of eyes getting used to it in between; the mean of the picture and of its lower half, 0..255.
+ *   npx tsx tools/dev/powerStreets.ts --dist=<dist> --out=<dir> [--tiers=low,medium,high] [--looks=hdr-neutral,film] [--time=04:00] [--at=x,z>tx,tz] [--exe=<browser>]
+ */
+import fs from 'node:fs'; import path from 'node:path'; import { chromium } from 'playwright'; import { startServer } from '../load/server'; import { loadTerrain, heightAt } from '../../src/shared/terrain';
+const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d, OUT = path.resolve(arg('out', 'perf-out/power')), D = path.resolve(arg('dist', 'dist')), exe = arg('exe', ''); fs.mkdirSync(OUT, { recursive: true });
+const [[x, z], [tx, tz]] = arg('at', '-885,-590>-840,-596').split('>').map((q) => q.split(',').map(Number)), srv = await startServer(D, { mbit: 1000, rttMs: 1 }); let bad = 0;
+{ const f = globalThis.fetch; globalThis.fetch = (async () => new Response(fs.readFileSync(path.join(D, 'data/terrain.bin')))) as typeof fetch; await loadTerrain('terrain.bin'); globalThis.fetch = f; }
+const V = [x, heightAt(x, z) + 1.7, z, (Math.atan2(x - tx, z - tz) * 180) / Math.PI, 4], t0 = Date.now();
+for (const tier of arg('tiers', 'low,medium,high').split(',')) for (const look of arg('looks', 'hdr-neutral,film').split(',')) {
+  const b = await chromium.launch({ ...(exe ? { executablePath: path.resolve(exe) } : {}), args: [`--ignore-certificate-errors-spki-list=${srv.spki}`, '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } });
+  p.setDefaultTimeout(900_000); await p.addInitScript('globalThis.__name = (f) => f;'); p.on('pageerror', (e) => console.log('page error', e.message.slice(0, 200)));
+  await p.goto(`${srv.url}?webgl=1&quality=${tier}&look=${look}&fresh=1&title=0&hud=0&sound=0&seed=1974&autoq=0&adaptive=0&peds=0&time=${arg('time', '04:00')}&cam=${V}`);
+  await p.waitForFunction('window.__T74', undefined, { polling: 1000 });
+  // a night start opens with a film (hold Enter), or asks "wait until 8:15 PM?" at any moment of the first minutes, and the picture stands still behind the card
+  const no = p.getByText('Not now').first(), clear = async () => { if (await no.isVisible().catch(() => false)) { const q = await no.boundingBox({ timeout: 20_000 }).catch(() => null); if (q) { const X = q.x + q.width / 2, Y = q.y + q.height / 2; await p.mouse.move(X, Y); await p.waitForTimeout(300); await p.mouse.down(); await p.waitForTimeout(200); await p.mouse.up(); await p.waitForTimeout(500); } if (await no.isVisible().catch(() => false)) await no.evaluate((e) => (e.closest('button') ?? e as HTMLElement).click()).catch(() => undefined); } };
+  const frames = async (n: number) => { for (let k = 0, seen = -1; await p.evaluate('__T74.drawnFrames') as number < n; k++) { await p.waitForTimeout(8000); await clear(); /* (a click in the card's first moments is not taken) */ if (k % 8 === 7) { const v = await p.evaluate('__T74.drawnFrames') as number; console.log(`  waiting: ${v} pictures, screen ${await p.evaluate('__T74.screen')}`); if (v === seen) await p.screenshot({ path: path.join(OUT, 'stuck.png'), timeout: 60_000 }).catch(() => undefined); seen = v; } } };
+  for (let k = 0; k < 12; k++) { await p.waitForTimeout(8000); await clear(); if (await p.evaluate('__T74.screen') === 'play') break; if (await no.isVisible()) continue; /* Enter on the card is "Wait": 16 hours go by */ await p.keyboard.down('Enter'); await p.waitForTimeout(5000); await p.keyboard.up('Enter'); await p.waitForTimeout(1000); }
+  await frames(4); await p.evaluate('Promise.race([__T74.whenIdle(), new Promise((r) => setTimeout(r, 120000))])');
+  await p.evaluate((q) => (window as any).__T74.setCamera(...q), V); console.log(tier, look, 'screen:', await p.evaluate('__T74.screen'), Math.round((Date.now() - t0) / 1000), 's');
+  const shot = async (n: string) => { const f = await p.evaluate('__T74.drawnFrames') as number; await frames(f + 12); const s = await p.screenshot({ path: path.join(OUT, `${tier}_${look}_${n}.png`), timeout: 300_000 });
+    return p.evaluate(async (u) => { const i = await createImageBitmap(await (await fetch(u)).blob()), k = new OffscreenCanvas(i.width, i.height).getContext('2d')!; k.drawImage(i, 0, 0); const mean = (y0: number) => { const d = k.getImageData(0, y0, i.width, i.height - y0).data; let t = 0; for (let q = 0; q < d.length; q += 4) t += 0.2126 * d[q] + 0.7152 * d[q + 1] + 0.0722 * d[q + 2]; return +(t / (d.length / 4)).toFixed(1); }; return [mean(0), mean(i.height >> 1), +(window as any).__T74.renderer.toneMappingExposure.toFixed(2)]; }, `data:image/png;base64,${s.toString('base64')}`); };
+  const on = await shot('on'); await p.evaluate(([a, c]) => (window as any).__T74.power.set({ x0: a - 300, x1: a + 300, z0: c - 300, z1: c + 300 }, 'off'), [x, z]); await p.waitForTimeout(20_000); const off = await shot('off'), ok = off[0] < on[0] && off[1] < on[1]; if (!ok) bad++;
+  console.log(`${tier} ${look}: lamps on ${on.join(' / ')}, out ${off.join(' / ')} (picture / lower half / exposure) ${ok ? 'ok' : 'WRONG'}`); await b.close();
+}
+srv.stop(); console.log(bad ? 'FAIL' : 'PASS'); process.exit(bad ? 1 : 0);
