@@ -68,6 +68,9 @@ Still old boxes on purpose: 160 (401-409 W 22nd), 1023 (342-350 Ninth), 2811, 24
 ## Ninth Avenue at W 21st and two churches (12-30)
 `ninth22.ts`: 183 to 189 Ninth (719, B; https://80snyc.bdon.org/photos/1/00719/0038.jpg, 0040, 0041), the seminary library 175 Ninth (718, B; …/00718/0001.jpg), the church 315 W 22nd (746, C; …/00746/0028.jpg), the chapel house 348 W 26th (749, C; …/00749/0069.jpg). The boarded shop of 189 is of the 1980s and is drawn open.
 
+## The brick church at Ninth and W 28th (12-31)
+`apostles.ts`: 298 Ninth (record 751, B for the shape, https://80snyc.bdon.org/photos/1/00751/0076.jpg) and the lone house 360 W 28th (C, 0075.jpg). Windows, brackets, doors and the spire's green metal are guessed. St. Peter's on the south side of W 20th (4853 to 4856) has no record yet and is not drawn.
+
 ## Names (12-30)
 `names.ts` hangs narrative's boards from content/signs_chelsea.json (its copy here is narrative's file, change it there): by game id, wall and first bay. A house in that file carries no stock board.
 Without names: 228 to 240 Seventh, 695, 711, 725 and 727 Sixth, the low row 6379, most of Eighth and Ninth from W 27th.
