@@ -55,7 +55,8 @@ Looked for by game id in the exteriors branches on December 30, 20:45. If one st
 | M7, cop bar | 254-256 W 31st (2838, C) | tall dark brick tower, about 15 floors, small windows, steps back near the top |
 | M7, Penn South | 322-326 Eighth (2531, C) | dark brick tower of 21 floors with steps, two-story base framed in pale stone |
 | M14, kafeneio | 303 W 29th (1264, C) | five floors, gray-brown brick, dark cornice, small garden in front |
-| M14 to M20, Varelas loft | 122-128 W 30th (5596, C) | garage-like block of four floors: three long strip windows between pale bands, open ground floor |
+| M14 to M20, **Varelas loft** | 127-133 W 30th, north side (2821, **B**) | the Greeley Arcade Building of 1926, 17 floors: three floors of limestone in six bays, wide and narrow windows between beaded colonnettes, a round arch to the arcade in the third bay from the west; above light tan brick, three single windows to a bay; steps back from the ninth floor with small arches at the tops. (Until December 31, 2026 this row named the house across the street by mistake; the place is set in content/places.json and by interiors.) |
+| M14 to M20, across from the loft | 122-128 W 30th (5590, 5596, C) | garage-like block of four floors: three long strip windows between pale bands, open ground floor |
 | M22, W 40th and Seventh | 560-564 Seventh (3953), 567 Seventh (2759), 147 W 40th (2300), 143 W 40th (2643), all C | flat box of pale panels with dark upright strips; narrow dark front with ribbon windows; narrow white brick house of four floors; open parking deck of eight levels with a big PARK sign |
 | M13, Bryant Park | 115-119 W 40th (1709, C) | buff loft of 22 floors, slim piers the whole height, carved canopies low down |
 | M23, W 26th and Seventh | 275 Seventh (4752 to 4758, B) | setback tower of 27 floors, buff brick and terracotta, four-story base of eleven bays in iron frames |

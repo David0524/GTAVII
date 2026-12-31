@@ -624,14 +624,17 @@
   "heightSource": "the game's map (city footprint data, today)",
   "storeys": 17,
   "footprint": null,
-  "use": "Offices and showrooms over a shop arcade",
+  "use": "Offices and showrooms over a shop arcade. In the game: the Varelas loft (W 30th side).",
   "front": {
-   "west31st": "Six-bay base of three stories in limestone with detailed window frames; brick above with little ornament; setbacks from the ninth floor with arcaded tops and corner tower shapes.",
-   "west30th": "Same design; an arcade passes through the building."
+   "west30th, base": "Three floors of limestone, six bays between plain narrow piers, a dark molded ledge over floor 3. Floors 2 and 3 of every bay: three windows, a wide one in the middle and a narrow one at each side, parted by slim beaded colonnettes; carved panels between the floors; a heavy sill under floor 2 with a row of small upright panels below it. Ground floor: shop windows with a high band of upright bars or balusters in dark metal or stone over them. In the third bay from the west a round arch with several moldings: the way into the arcade.",
+   "west30th, above": "Light tan, rough brick, nearly without ornament. Every bay three equal single windows with small dark sills, narrow brick between them, wider brick between the bays. At the tops of the setbacks a corbel of small running arches in pale stone, with thick rounded capitals or stubs standing up at the corners.",
+   "setbacks": "From the ninth floor on, several, so that towers stand at the corners (landmark report).",
+   "west side": "Bare same brick over the low neighbor, one column of windows near the street: three together on the lower floors, two together higher up, then single ones.",
+   "west31st": "The same design; in the 1980s photograph the base reads as two rows of wide window groups under a ledge, five to six rows of grouped windows above before the first step."
   },
   "sides": null,
   "shops1974": [],
-  "changes": "",
+  "changes": "Window frames are red today; nothing shows that for 1974.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00806/0058.jpg",
@@ -657,7 +660,10 @@
    }
   ],
   "confidence": "B",
-  "openQuestions": [],
+  "openQuestions": [
+   "Color of the window frames in 1974",
+   "How many steps, and at which floors after the ninth"
+  ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws 19 floors, limestone base and top with buff terracotta between. The report gives 17 stories in brick over a three-story limestone base.",
   "grade": 2,
