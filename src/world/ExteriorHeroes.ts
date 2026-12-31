@@ -103,7 +103,7 @@ const FAR_ON = 90, FAR_OFF = 78;
  *  to 700-1000 m, so four areas' fronts would otherwise all stand in LOD2 behind the houses in view */
 const MILE_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('heromile') === '0' ? Infinity : 260, MILE_OFF = 235; // (?heromile=0: A/B)
 /** Low takes that step sooner, for houses without signs of their own: the lit signs are what one steers by at that distance, the windows between them are not */
-const LOW_MILE = 0.58, SIGNS = 40; // (150 m; triangles in 'globe', the glowing material)
+const LOW_MILE = 0.46, SIGNS = 40; // (120 m; triangles in 'globe', the glowing material)
 
 /** Shadows come from three light casters a hero (heroWorker HeroCast), not from its walls: 600 k triangles for sixty fronts were cast into every
  *  cascade. The houses (not the whole row) within CAST_NEAR cast their window reliefs and real ironwork too, the others simplified fire escapes. ?heroshadow=full: the old way (A/B) */
