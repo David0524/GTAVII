@@ -1,0 +1,58 @@
+commit e4bce76863aa50a90de130d78b357bdf2b4fa372
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 31 09:33:55 2026 +0000
+
+    Who joins the player leaves the scene she was in: one Mrs. Pruitt, and her talk on the walk is heard
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index 8728f9b50..4dbe2ad5b 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -369,6 +369,9 @@ export function createCastStage(d0: CastStageDeps) {
+     /** whoever is there sits or stands in a booth: seen through its window, though what is round him is solid */
+     inBooth(q: V3) { for (const a of actors) if (a.at?.booth && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.5 && Math.abs(a.at.y - q.y) < 1.5) return true; return false; },
+     /** where one of them stands; null: not in the world (yet) */
++    /** he walks at the player's side from now on: whatever stands of him in a scene goes, there is one of him (Mrs. Pruitt stayed in the lobby while she walked up Broadway, and her
++     *  lines waited for the one in the lobby: M28) */
++    joins(who: string) { for (const a of [...actors]) if (a.who === who) leave(a); },
+     where(who: string) { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
+     /** the body itself, for a gesture of the story */
+     body(who: string): unknown { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) return a.ch; return null; },
+diff --git a/src/main.ts b/src/main.ts
+index 5bcd73901..5b900c96c 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -2162,7 +2162,7 @@ async function main() {
+           if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
+           rec.shown = performance.now();
+           // a Retry on the spot: the one it let go of may still be walking away in the picture, and there would be two of him
+-          noTwin(castId);
++          noTwin(castId); castStage.joins(castId);
+           const h = player.heading; ch.object.position.set(player.pos.x + Math.cos(h) * 1.6, player.pos.y, player.pos.z - Math.sin(h) * 1.6);
+           c = { ch, vx: 0, vz: 0, cast: castBodies.add(castId, ch) }; companions.push(c);
+         }).catch((e) => { clearTimeout(late); if ((e as Error)?.name !== 'AbortError') { rec.error = String((e as Error)?.message ?? e); console.error(`[characters] companion ${castId} failed to build`, e); } });
+@@ -2263,7 +2263,7 @@ async function main() {
+   const RECEIVER = { at: [0.022, 0.045, -0.012], turn: [0.3, -0.9, 0.7] } as const;
+   /** where somebody of the story stands, whoever has him: the stage, at the player's side, or the sim (a man who has just been caught) */
+   const whereIs = (who: string): { x: number; y: number; z: number } | null => {
+-    const w = castStage.where(who) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position; if (w) return w;
++    const w = companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position ?? castStage.where(who); if (w) return w;
+     const q = (gp?.g as unknown as { photoFind?(id: string): { pos: readonly number[] } | null } | undefined)?.photoFind?.(who)?.pos; return q ? { x: q[0], y: q[1], z: q[2] } : null;
+   };
+   const carTalked = { who: '', from: null as { x: number; y: number; z: number } | null, looks: false };
+diff --git a/tests/castStage.test.ts b/tests/castStage.test.ts
+index b72901bbc..499462fa7 100644
+--- a/tests/castStage.test.ts
++++ b/tests/castStage.test.ts
+@@ -316,3 +316,8 @@ test('switched to in a big room: not at the newsstand\'s booth, nor where there
+   const two = rig([{ role: 'commuter', x: 8, y: 0.15, z: 40, yaw: 1, cell: 'interior.penn_ind_platform' } as never, { role: 'commuter', x: 8, y: 0.15, z: 20, yaw: 1 }]); two.w.built = two.w.inside = true; assert.ok(Math.abs(two.s.leadSpot('interior.penn', 'char.delphine_moore')!.z - 20) < 3, 'in the concourse, not on the subway platform under it');
+   const own = rig([{ role: 'commuter', x: 8, y: 0.15, z: 20, yaw: 1 }, { role: 'nick_desk', x: 8, y: 0.15, z: 0, yaw: 2 }]); own.w.built = own.w.inside = true; assert.ok(Math.abs(own.s.leadSpot('interior.x', 'char.nick_varelas')!.z) < 3, 'his own first');
+ });
++
++test('who joins the player is in no scene any more: one Mrs. Pruitt, and she is where she walks (M28 o2)', async () => {
++  const r = rig([{ role: 'chair', x: 52, y: 1, z: 3, yaw: 1 }]); Object.assign(r.player, { x: 52, y: 1, z: 1 }); r.w.built = r.w.inside = true;
++  r.s.stage([{ who: 'char.odessa_pruitt' }, { who: 'char.carmen_arce' }], { x: 50, z: 0 }, 'interior.r'); await r.tick(); assert.ok(r.s.where('char.odessa_pruitt')); r.s.joins('char.odessa_pruitt'); assert.equal(r.s.where('char.odessa_pruitt'), null); assert.ok(r.s.where('char.carmen_arce'));
++});

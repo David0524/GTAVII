@@ -13,7 +13,7 @@ export interface MarchWish {
   /** who walks in it (npc archetypes), the first `once` of them one time each */ mix?: string[]; once?: number;
   /** it comes together round this person */ gather?: string; /** how wide the half circle is (m) */ r?: number }
 export interface MarchSim { begin(o: { route: P[]; mix?: string[]; once?: number }): number; lead(x: number, z: number): void; walk(speed: number): void; gather(x: number, z: number, r?: number, yaw?: number): void; end(): void; view?(): { front: P }; readonly running: boolean; /** how many there are; those too far from the player are taken away */ readonly size?: number }
-const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z);
+const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.z - b.z), near = (a: P | null, b: P | null, r: number) => !!a && !!b && dist(a, b) < r;
 /** how far along the line the point nearest to q is, how far q is off it, and the length of all */
 function along(R: P[], q: P) { let s = 0, best = 0, bd = Infinity; for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i], L = dist(a, b) || 1, t = Math.max(0, Math.min(1, ((q.x - a.x) * (b.x - a.x) + (q.z - a.z) * (b.z - a.z)) / (L * L))), d = Math.hypot(q.x - a.x - (b.x - a.x) * t, q.z - a.z - (b.z - a.z) * t); if (d < bd) { bd = d; best = s + t * L; } s += L; } return { s: best, total: s, off: bd }; }
 /** the line from `from` m on */
@@ -34,7 +34,7 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
       closing = 0; led = wish.lead;
       const w = wish.route.join('|'), all = wish.route.map((r) => d.place(r)).filter((q): q is P => !!q);
       // a column that has gathered does not form up again by itself: the next way, or the same one tried again, is a new one. And one that is still far off when it is to stand round her is brought there
-      const late = !!wish.gather && !wish.walk && !gathered && !!head() && all.length > 1 && dist(head()!, all[all.length - 1]) > 45;
+      const her = wish.gather ? d.who(wish.gather) : null, late = !!wish.gather && !wish.walk && !!head() && (gathered ? !!her && !near(her, head(), 45) : all.length > 1 && dist(head()!, all[all.length - 1]) > 45);
       if (way && (w !== way || !m.running || m.size === 0 /* (he went too far from them) */ || (gathered && !wish.gather) || late)) off();
       if (!way) {
         if (tryAt > 0) return; tryAt = 1; let at = all; if (at.length < 2) return; const T = along(at, d.player());
@@ -44,7 +44,7 @@ export function createMarchGlue(d: { sim(): MarchSim | undefined; place(ref: str
         else if (wish.ahead) at = rest(at, Math.max(0, Math.min(T.total - 14, T.s - wish.ahead)));
         if (!m.begin({ route: at, ...(wish.mix ? { mix: wish.mix, once: wish.once ?? 0 } : {}) })) return; way = w;
       }
-      if (wish.gather && !(wish.walk && !d.who(wish.gather)) /* (on the way to her, and she is not there yet: they walk on) */) { const key = `at ${wish.gather}`, q = d.who(wish.gather); /* (she is put on the sidewalk a moment later than the step begins, and not where its place is) */ if (q && (gathered !== key || !round || dist(q, round) > 3)) { gathered = key; round = { x: q.x, z: q.z }; m.gather(q.x, q.z, wish.r ?? 12); } return; }
+      if (wish.gather && !(wish.walk && gathered === '' && !near(d.who(wish.gather), head(), 25)) /* (on the way to her: they walk on until they are there) */) { const key = `at ${wish.gather}`, q = d.who(wish.gather); /* (she is put on the sidewalk a moment later than the step begins, and not where its place is) */ if (q && (gathered !== key || !round || dist(q, round) > 3)) { gathered = key; round = { x: q.x, z: q.z }; m.gather(q.x, q.z, wish.r ?? 12); } return; }
       if (wish.lead) { const q = d.who(wish.lead); if (q) m.lead(q.x, q.z); return; }
       if (wish.meet && !met) { const h = head(), T = along(all, d.player()); if (h && T.s - along(all, h).s > BEFORE && T.total - T.s < SEEN) { met = true; const e = rest(all, T.total - STOP_SHORT)[0]; m.lead(e.x, e.z); } }
       m.walk(met ? 0 : wish.walk ?? 0);

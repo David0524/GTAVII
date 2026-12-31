@@ -735,7 +735,9 @@ export class MissionRuntime {
     const y = p.interior && p.y !== undefined && !(o.to ?? o.at ?? o.marker ?? '').startsWith('interior.') ? this.host.streetY?.() : undefined; return y !== undefined && y < 1e8 && Math.abs(p.y! - y) > 3.5;
   }
   /** a main job of this lead whose man waits within `r` m of here */
-  waitsHere(r = 25): boolean { const p = this.host.player(); return !(this.active && isMain(this.active.def)) && this.mainTalkNear(p, r); }
+  waitsHere(r = 25): boolean { const p = this.host.player(); return !(this.active && isMain(this.active.def)) && (this.mainTalkNear(p, r) || this.giverNear(p, 6)); }
+  /** anybody with a job to offer stands within `r` m, side jobs too: E is theirs, not the chair's (Carmen's kitchen, the_pot: the key began her talk and "Kill some time" at once) */
+  private giverNear(p: { x: number; z: number }, r: number): boolean { for (const g of this.givers.values()) { const q = g.at?.() ?? g; if (g.who && Math.hypot(q.x - p.x, q.z - p.z) < r) return true; } return false; }
   private mainTalkNear(spot: { x: number; z: number }, r: number) {
     for (const o of this.missions.values()) {
       if (o.kind === 'side' || o.start.type !== 'talk' || this.status(o.id) !== 'available') continue;
@@ -956,9 +958,17 @@ export class MissionRuntime {
   private notYet(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
     return this.waits(a, o, p, dt) || (o.type === 'dialogue' && !!this.host.interval?.(a.def.id, o.id));
   }
+  /** A side job's talk that is set somewhere in the street, and he is streets away from it: he goes there first, with the marker on it.
+   *  (Fire-Escape Gardens: "Show Moretti the shots" was over at Ninth Avenue, 700 m from her stand, with nobody there. For a room the door does it.) */
+  private streetAway(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>): boolean {
+    if (a.def.kind !== 'side' || o.type !== 'dialogue' || (o as { voice?: string }).voice || !o.place || o.place === 'here' || o.place.startsWith('interior.')) return false;
+    const at = this.where(o.place); if (!at || Math.hypot(at.x - p.x, at.z - p.z) <= (a.said === 'street' ? 14 : 45)) return false;
+    if (a.said !== 'street') { a.said = 'street'; this.host.objective({ text: o.text ?? '', target: { x: at.x, z: at.z, label: at.name }, mission: a.def.id }); } return true;
+  }
   private waits(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
     if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
     if (this.host.riding?.()) return true; // on the floor already and still in the elevator's dark: the whole film of M17 ran behind its dial
+    if (this.streetAway(a, o, p)) return true;
     if (a.gaveUp === a.idx) return false;
     // he watches them go by: the line comes when they are there (M28 o5b), after 45 s all the same
     if (o.type === 'dialogue' && o.march?.near && (this.host.marchDistance?.() ?? 0) > o.march.near) {
@@ -1192,7 +1202,7 @@ export class MissionRuntime {
     return !a.busy && !/^(combat|chase|race|follow|escort|evade|protect|herd|stealth|photo)$/.test(o.type) && !o.timeLimitSec && !o.softTimerSec;
   }
   /** ... and buy something: whoever walks along with him waits at the door (the whole first evening is a walk with Mayhew, and not a counter served him) */
-  mayShop(): boolean { const a = this.active, o = a?.def.objectives[a.idx] as (Objective & { softTimerSec?: number }) | undefined; return this.maySpare() || (!!a && !a.busy && o?.type === 'escort' && !o.timeLimitSec && !o.softTimerSec); }
+  mayShop(): boolean { const a = this.active, o = a?.def.objectives[a.idx] as (Objective & { softTimerSec?: number }) | undefined; if (!a && this.giverNear(this.host.player(), 2.2)) return false; /* he stands before somebody who has a job for him: E is hers, a step aside it is the counter's (Takis at his own diner's door: the key brought the menu) */ return this.maySpare() || (!!a && !a.busy && o?.type === 'escort' && !o.timeLimitSec && !o.softTimerSec); }
   /** who has the word, or had it last, in the scene that is on (the lead too) */
   get speaker(): string | null { return this.active?.busy ? this.voice : null; }
   /** whom it is said to, in narrative's words; null: not known */

@@ -22,9 +22,9 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 | **M23** | **passed**, Low: run 22 (set aa67fdcd0), every step played, quit on Penn's platform and Continue, second choice; first choice in run 20 |
 | **M24** | **passed**, Low: run 19 (set 8), every step played, fight won at the first try with the guard, every picture right. "Refuse", Retry, quit in o3 and Continue: run 18 |
 | **M26** | **passed**, Low: run 14, every step played, fight and chase won at the first try, every speaker in the picture. Quit and Continue: run 8; arrested, Retry: run 12 |
-| M25 | every step, both choices, a quit and Continue played (runs 3 to 7); Kearney seen in every line (run 7), the film's car has its body, rain streaks in the film. Open: rain in play cannot be seen in the rain copy, on Low or Medium, though the game says 0.70. To be judged on the integrated build |
+| **M25** | **passed**, Low, on the merged set (459a3347f and before: fbf9a3c18): run n25_1, every step played, rain and a wet street in play and in the film (`img/m25_wet_street_low.jpg`, `img/m25_rain_film_low.jpg`), Kearney and Mayhew seen in every line. Other choice, quit and Continue: runs 3 to 7 |
 | **M27** | **passed**, Low: run 11, every step played, locker fight won at the first try (health 90 to 61). Other choice, quit at the lockers and Continue: run 7; Retry: runs 5, 8, 10. On Low Delphine stays dark indoors (no spare lamp there); on Medium she can be read (run m27_med) |
-| M28 | runs 7 and 9 (Low): every step in one run, a mixed march of 40, the fight won at the first try. Second choice, quit in o2b and Continue: run 8; Retry: runs 2, 3, 5, 6. Mrs. Pruitt never dies (c58). Open: the bedsheet free in her shot (c60, playing), listeners and hands (asked of movement) |
+| M28 | run n28_1 on the merged set: fight lost, Retry, won; both cloths open behind Mrs. Pruitt, the crowd listens (`img/m28_square_new_set.jpg`). Not passed: on this set the six lines of the walk up Broadway are not spoken (being looked into). Run 13 before the merge had everything. Lost fight on screen: run lost2; second choice: run 10; quit: run 8 |
 | **M29** | **passed**, Low: run d5, ledger burned, every step played, the talk at the boiler; first try of the fight lost, Retry, won. "Calloway": run b1, "the paper": b2, "keep it": b3. Quit in the fight and Continue: run 2 |
 | M30 | every step played with all three choices: sell (run 3), keep, with a quit in o4 and Continue (run 4), the council (run 5). Open: in the film Nick holds an arm straight up in "I keep it" (`img/m30_s6b_arm.jpg`), with UI |
 | **M31** | **passed**, Low: run 6, "merge with the kye", every step played, every speaker in the picture, the talks at the table in the back room. The shop: run 1; "keep the club moving", quit and Continue: run 5. Lost and Retry: not played (Lonnie alone has never won) |
@@ -171,6 +171,14 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
 - M32 3: the lead switched to was put on the first free place of the whole station, a dark subway platform; she fell on the tracks and could not get out (c62). The bot paced the cutting floor, 71 m up, for seven minutes before it learned to leave a building for the car.
 - The brown-orange of M28's pictures is the old build. The same moment on KIT (ec4861d42), 10 in the morning: blue sky, gray stone (`img/m28_walk_old_build_and_kit.jpg`). KIT has no march yet.
 - An M31 run was started twice over the same folder and is void (mine).
+
+## 31 December: the merge with gameplay's next set (gray stone, blue sky, rain), side jobs
+
+- The crowd of M28: both cloths on her far side, nobody between Nick and her, room round him (c60, c64, c65). When the crowd set off for her from two streets away it was lost on the way.
+- Continue under the street: he was let go behind the title and lifted to the street (c65); the save knows his building now, because Penn's doors are 40 m from its middle.
+- Two keys on one: "Wait" at Carmen's kitchen table and the diner's menu before Takis took E together with the talk. Whoever has a job to offer wins now (c66).
+- Side jobs: a talk set somewhere in the street waits until he is there (Fire-Escape Gardens: over 700 m from her stand).
+- The failed card went away by itself after 14 s and the mission with it; UI has fixed it.
 
 ## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each; before set 5, whose rules changed them)
 
