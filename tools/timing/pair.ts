@@ -59,7 +59,7 @@ const open = async (name: string, dir: string, q: string, spin: number, gpu: num
   const base = await serve(dir); await loadTerrain(`${base}/data/terrain.bin`);
   const server = await chromium.launchServer(opt.gpu ? { ...(opt.exe ? { executablePath: path.resolve(opt.exe), env: { ...process.env, GALLIUM_OVERRIDE_CPU_CAPS: 'avx' } as Record<string, string> } : {}), args: [...(opt.exe ? ['--no-sandbox', '--disable-gpu-sandbox'] : []), '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-watchdog'] } : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), browser = await chromium.connect(server.wsEndpoint());
   const page = await browser.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 }); page.setDefaultTimeout(900_000);
-  const errors: string[] = []; page.on('console', (m) => { if (m.text().startsWith('[timing]')) console.error(`${((Date.now() - t0) / 1000).toFixed(0)} s ${name.slice(0, 9)}${m.text().slice(8)}`); }); page.on('pageerror', (e) => errors.push((e.stack ?? e.message).slice(0, 300)));
+  const errors: string[] = []; page.on('console', (m) => { if (/^interiors /.test(m.text()) && m.type() === 'warning') console.error(`${name.slice(0, 9)} says: ${m.text().slice(0, 300)}`); if (m.text().startsWith('[timing]')) console.error(`${((Date.now() - t0) / 1000).toFixed(0)} s ${name.slice(0, 9)}${m.text().slice(8)}`); }); page.on('pageerror', (e) => errors.push((e.stack ?? e.message).slice(0, 300)));
   await page.addInitScript('globalThis.__name = (f) => f;');
   if (GPU) await page.addInitScript({ path: path.join(import.meta.dirname, '../integration/wgpuProbe.js') }); // this container cannot show a WebGPU canvas, and trying loses the device: the probe hands out a texture and holds each frame until the card has drawn the last but one
   if (opt.aniso) await page.addInitScript((max) => { const g = globalThis as any, G = WebGL2RenderingContext.prototype as any; g.__aniso = 0; for (const m of ['texParameterf', 'texParameteri', 'samplerParameterf', 'samplerParameteri']) { const o = G[m]; G[m] = function (t: unknown, p: number, v: number) { if (p === 0x84fe && v > max) { g.__aniso++; v = max; } return o.call(this, t, p, v); }; } }, +opt.aniso);
@@ -92,6 +92,11 @@ const open = async (name: string, dir: string, q: string, spin: number, gpu: num
   const [x, y, z, yaw, p] = poses(0);
   await page.goto(`${base}/?${GPU ? '' : 'webgl=1&'}quality=${TIER}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=13:00&cam=${[x, y, z, yaw, p].join(',')}${q ? '&' + q : ''}`);
   await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await page.evaluate('__T74.whenIdle()');
+  // now and then a session never gets its rooms (the start of the interiors throws, the game warns and plays on): such a page is started afresh, three times at most
+  for (let k = 1; k <= 3 && await page.evaluate("'interiors' in __T74"); k++) {
+    if (await page.waitForFunction('!!__T74.interiors', undefined, { timeout: 90_000 }).then(() => true, () => false)) break;
+    console.error(`${name.slice(0, 9)}: session ${k} has no rooms${k < 3 ? ', started afresh' : ''}`); if (k === 3) break; await page.reload(); await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await page.evaluate('__T74.whenIdle()');
+  }
   if (opt.warm) { await page.evaluate('__drop(true)'); await new Promise((r) => setTimeout(r, +opt.warm * 1000)); await page.evaluate('__drop(false)'); }
   await page.evaluate('__freeze(true)');
   return { name, page, gpu: gpuOf(server.process().pid!), errors, close: async () => { await Promise.race([server.kill(), new Promise((r) => setTimeout(r, 10_000))]); } };
