@@ -79,4 +79,6 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   fifth_drive: { at: [-21.5, 1.25, -1150], to: [-22.5, 0.9, -1230] }, // driving north through the forties
   herald_34: { at: [-300, 1.7, -905], to: [-318, 1.0, -885] },        // Herald Square's corner at W 34th
   near_road: { at: [-14.6, 1.65, -24.6], to: [-20, 0.4, -31] },       // the look critic's test piece: the road at one's feet, Fifth and W 23rd
+  flat_road: { at: [16, 1.65, -58], to: [9, 0, -50] },               // the road by the Flatiron, 3 to 8 m, in the light of 10:00
+  mcalpin_isle: { at: [-356, 1.7, -936], to: [-336, 0, -917] },      // Herald Square's island
 };
