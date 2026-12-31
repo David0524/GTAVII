@@ -261,11 +261,26 @@ function shop(a: number, b: number, i: number, first: boolean, last: boolean, le
   if (open) { K.rgb = [0.75 + seed * 0.4, hw - 0.1, 0]; K.uvMap = (s, _y, d) => [s - mid, d - OUT]; T.pavePool(K, a - 1.8, b + 1.8, OUT + 0.02, 4.1); K.rgb = null; K.uvMap = null; }
   K.f = f0;
 }
-/** an eagle in cut stone, wings folded: a block with planes */
-function eagle(c: number, y: number) {
-  paint(null, 1); K.box(STONE(), c - 0.42, c + 0.42, y, y + 2.35, 0.3, 0.86, ['back', 'bottom'], 1, 0.7); if (L === 2) return;
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) K.box(STONE(), c + s * (0.53 + i * 0.22) - 0.11, c + s * (0.53 + i * 0.22) + 0.11, y + 0.12, y + 2.62 - i * 0.5, 0.3, 0.74 - i * 0.12, ['back'], 1, 0.65);
-  K.box(STONE(), c - 0.26, c + 0.26, y + 2.35, y + 2.95, 0.36, 0.94, ['back', 'bottom'], 1, 0.75); K.box(STONE(), c - 0.08, c + 0.08, y + 2.45, y + 2.68, 0.94, 1.14, ['back'], 0.9, 0.5);
+/** the front of a stylized eagle, how far out of the wall at (u, v): u -1 to 1 across, v 0 to 1 from the claws to the crown; `q`: the way its head turns. LP-2000 names two over the
+ *  main door and does not describe them: the cut is ours */
+function eagleAt(u: number, v: number, q: number) {
+  const s = Math.abs(u), dome = (x: number, y: number, rx: number, ry: number, h: number, k = 0.5) => { const r = (x / rx) ** 2 + (y / ry) ** 2; return r < 1 ? h * (1 - r) ** k : 0; }, fr = (x: number) => x - Math.floor(x); let h = 0;
+  // the wings, folded and squared: long quills in four layers under three rows of small feathers
+  const out = v < 0.7 ? 0.6 + 0.36 * (v / 0.7) ** 0.7 : 0.96 - (v - 0.7) * 0.35, lid = 0.9 - Math.max(0, s - 0.45) ** 2 * 0.55, foot = 0.02 + Math.max(0, 0.62 - s) * 0.12 + Math.max(0, s - 0.55) * 0.55;
+  if (s > 0.2 && s < out && v < lid && v > foot) { const t = (s - 0.2) / (out - 0.2); if (v < 0.6) { const f = fr(t * 4), n = Math.floor(t * 4); h = 0.5 - n * 0.05 - 0.05 * f ** 2 - 0.085 * Math.max(0, 1 - Math.min(f, 1 - f) / 0.24); } else { const row = Math.floor((v - 0.6) / 0.1), f = fr(t * 6 + row * 0.5) - 0.5, y = fr((v - 0.6) / 0.1); h = 0.52 + row * 0.02 - t * t * 0.16 - 0.075 * Math.max(0, 1 - Math.max(0, y - f * f * 1.2) / 0.34); } }
+  // breast and legs, cut into scallops
+  const B = dome(u, v - 0.46, 0.36, 0.42, 0.74); if (B > 0) { const row = Math.floor(v * 12), f = fr(u * 5.5 + (row % 2) * 0.5) - 0.5, y = fr(v * 12); h = Math.max(h, B - (v < 0.76 ? 0.05 * Math.max(0, 1 - Math.max(0, y - f * f * 1.8) / 0.4) : 0)); }
+  for (const e of [-0.17, 0.17]) { h = Math.max(h, dome(u - e, v - 0.17, 0.13, 0.17, 0.62), v < 0.09 && Math.abs(u - e) < 0.15 ? 0.7 - (fr((u - e) * 10 + 0.5) < 0.16 ? 0.09 : 0) - (0.09 - v) * 0.3 : 0); }
+  // neck and head in profile, a heavy brow, a hooked beak
+  h = Math.max(h, dome(u, v - 0.8, 0.2, 0.17, 0.72), dome(u - q * 0.02, v - 0.9, 0.17, 0.095, 0.8)); const x = u * q; if (x > 0.08 && x < 0.34) { const up = 0.925 - Math.max(0, x - 0.2) ** 2 * 3.2, lo = x < 0.24 ? 0.872 : 0.872 - (x - 0.24) * 0.5; if (v < up && v > lo) h = Math.max(h, 0.7 - (x - 0.08) * 0.6); } if ((x - 0.075) ** 2 / 0.0011 + (v - 0.915) ** 2 / 0.00018 < 1) h -= 0.09;
+  return h;
+}
+function eagle(c: number, y: number, q: number) {
+  if (L === 2) { paint(null, 1); K.box(STONE(), c - 0.75, c + 0.75, y, y + 2.6, 0.1, 0.6, ['back', 'bottom'], 1, 0.7); K.box(STONE(), c - 0.2, c + 0.2, y + 2.6, y + 3.1, 0.2, 0.75, ['back', 'bottom'], 1, 0.7); return; }
+  const W = 1.12, H = 3.1, nx = L ? 34 : 64, ny = L ? 46 : 88, at = (i: number, j: number) => { const u = (i / nx) * 2 - 1, v = j / ny; return i <= 0 || i >= nx || j >= ny || j < 0 ? 0 : eagleAt(u, v, q); }, G = Array.from({ length: ny + 1 }, (_, j) => Array.from({ length: nx + 1 }, (_, i) => at(i, j) * 0.95)), dx = (2 * W) / nx, dy = H / ny, g = (i: number, j: number) => G[Math.max(0, Math.min(ny, j))][Math.max(0, Math.min(nx, i))];
+  const P = (i: number, j: number): V3 => [c - W + i * dx, y + j * dy, g(i, j) + 0.002], N = (i: number, j: number): V3 => { const a = -(g(i + 1, j) - g(i - 1, j)) / (2 * dx), b = -(g(i, j + 1) - g(i, j - 1)) / (2 * dy), l = Math.hypot(a, b, 1); return [a / l, b / l, 1 / l]; };
+  /* soot sits in the cuts and under the wings; rain keeps the breast and the crown pale */ const C = (i: number, j: number): V3 => { const m = (g(i - 2, j) + g(i + 2, j) + g(i, j - 2) + g(i, j + 2)) / 4, k = Math.max(0.42, Math.min(1.06, 0.9 + (g(i, j) - m) * 2.2 + N(i, j)[1] * 0.14)); return [k, k * 0.99, k * 0.97]; };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const I = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]] as P2[]; if (I.every(([a, b]) => g(a, b) < 0.01)) continue; const p = I.map(([a, b]) => P(a, b)); K.lit(STONE(), p, I.map(([a, b]) => N(a, b)), I.map(([a, b]) => C(a, b)), p.map((v) => [v[0], v[1]])); }
 }
 /** an entrance bay: stone surround standing proud, a tall window in three, doors, and on the side streets a metal canopy */
 function entrance(a: number, b: number, main: boolean) {
@@ -280,7 +295,7 @@ function entrance(a: number, b: number, main: boolean) {
   else tall(hole, 0.5, 3, 3);
   tall(at, 0.35, 2, 1);
   if (L < 2) {
-    for (const q of [-1, 1]) { const x = c + q * (hw + (main ? 0.96 : 0.6)), w = main ? 1.86 : 0.9; if (main) { granite(K, q < 0 ? a - 0.05 : c + hw, q < 0 ? c - hw : b + 0.05, -1.2, 5.95, 0.14); reeded(K, x, w, 5.95, 17.6, 0.5, L === 0); K.resetState(0.98); eagle(x, 17.6); continue; } paint(null, 0.98); K.box(STONE(), x - w / 2, x + w / 2, -1.2, main ? 17.6 : 17.2, 0, P, ['back', 'bottom'], 1, 0.8); for (const r of [-0.27, 0, 0.27]) K.box(STONE(), x + r * w - 0.09, x + r * w + 0.09, 1.2, main ? 17.0 : 16.6, P, P + 0.09, ['back'], 1, 0.75); if (main) eagle(x, 17.6); }
+    for (const q of [-1, 1]) { const x = c + q * (hw + (main ? 0.96 : 0.6)), w = main ? 1.86 : 0.9; if (main) { granite(K, q < 0 ? a - 0.05 : c + hw, q < 0 ? c - hw : b + 0.05, -1.2, 5.95, 0.14); reeded(K, x, w, 5.95, 17.6, 0.5, L === 0); K.resetState(0.98); eagle(x, 17.6, -q); continue; } paint(null, 0.98); K.box(STONE(), x - w / 2, x + w / 2, -1.2, main ? 17.6 : 17.2, 0, P, ['back', 'bottom'], 1, 0.8); for (const r of [-0.27, 0, 0.27]) K.box(STONE(), x + r * w - 0.09, x + r * w + 0.09, 1.2, main ? 17.0 : 16.6, P, P + 0.09, ['back'], 1, 0.75); }
   }
   if (main && L < 2) { paint([0.33, 0.25, 0.12], 1); letters(K, 'roofkit', 'EMPIRE STATE', c, 21.15, 0, 0.92, 0.07, L, 0.22); }
   const dy = rise, f0 = K.f; K.f = { ...f0, oy: f0.oy + F }; // from here down everything stands on the pavement in front of the door
