@@ -1,9 +1,9 @@
 diff --git a/src/engine/CarDoor.ts b/src/engine/CarDoor.ts
 new file mode 100644
-index 000000000..883cc43c3
+index 000000000..e1e33d6ff
 --- /dev/null
 +++ b/src/engine/CarDoor.ts
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,151 @@
 +/**
 + * Getting into and out of a car on screen. The rules (theft, missions, the sim) take the car the moment `use` is pressed, as before; this
 + * only carries the body there: along the car to the nearest free door, the door open, in, the door shut, and across the bench if it was the
@@ -32,6 +32,8 @@ index 000000000..883cc43c3
 +const WALK_MAX = 1.5, SLIP = 0.2, SEAT_DROP = 0.514, SLIDE = 0.55;
 +/** how far the door goes open (of its whole swing); it moves as an arm moves it, not on a spring: seconds in the clips over which it is pulled open and drawn or sent shut */
 +const WIDE = 0.68, SWING = { in: [0.18, 0.62, 1.1, 1.66], out: [0.08, 0.5, 0.98, 1.44] };
++/** taken away meanwhile (a mission's car, one that fell through the street): nothing more is asked of it */
++const gone = (v: Vehicle) => (v as unknown as { disposed?: boolean }).disposed === true;
 +const ease = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 +
 +export class CarDoor {
@@ -101,9 +103,14 @@ index 000000000..883cc43c3
 +  }
 +  /** he sits already, and the hand is still at the pull until the door is shut */
 +  private after: { v: Vehicle; side: Side; t: number } | null = null;
++  /** On the way out the player already stands at the exit spot. If he is somewhere else (a scene, a chapter, a trip took him), or the car is gone, the body follows him: true, and it is over. */
++  elsewhere(p: { x: number; z: number }): boolean {
++    const v = this.v; if (this.phase !== 'out' || !v) return false; if (!gone(v)) { const s = this.exitSpot(v); if (Math.hypot(p.x - s.x, p.z - s.z) < 0.8) return false; }
++    this.stop(); return true;
++  }
 +  private letGo() { this.body.hand?.('l', null); this.body.hand?.('r', null); }
 +  /** Drop it at once; the doors shut by themselves. */
-+  stop() { this.letGo(); this.after = null; if (this.v && this.phase) this.closing.push({ v: this.v, side: this.side, at: this.clock }); this.phase = null; this.v = null; }
++  stop() { this.letGo(); this.after = null; if (this.v && this.phase && !gone(this.v)) this.closing.push({ v: this.v, side: this.side, at: this.clock }); this.phase = null; this.v = null; }
 +
 +  /** a seat clip's root: on the road while the feet are on the road, on the car's floor once they are in it */
 +  private place(v: Vehicle, up: number) {
@@ -119,7 +126,8 @@ index 000000000..883cc43c3
 +    return r;
 +  }
 +  private step(dt: number): 'seated' | 'out' | null {
-+    this.clock += dt; for (let i = this.closing.length - 1; i >= 0; i--) if (this.clock >= this.closing[i].at) { const c = this.closing.splice(i, 1)[0]; c.v.setDoor(c.side, 0); }
++    this.clock += dt; for (let i = this.closing.length - 1; i >= 0; i--) if (this.clock >= this.closing[i].at) { const c = this.closing.splice(i, 1)[0]; if (!gone(c.v)) c.v.setDoor(c.side, 0); }
++    if (this.after && gone(this.after.v)) { this.after = null; this.letGo(); }
 +    const v = this.v; if (!v || !this.phase) return null; this.t += dt * (this.phase === 'walk' ? 1 : this.speed);
 +    const side = this.side === 'driver' ? 'l' : 'r';
 +    if (this.phase === 'walk') {
@@ -148,7 +156,7 @@ index 000000000..883cc43c3
 +  }
 +}
 diff --git a/src/engine/Driving.ts b/src/engine/Driving.ts
-index 3981b0398..6db2a946e 100644
+index 3981b0398..619d5cc09 100644
 --- a/src/engine/Driving.ts
 +++ b/src/engine/Driving.ts
 @@ -21,6 +21,7 @@ import type { Gameplay } from '../gameplay';
@@ -327,11 +335,12 @@ index 3981b0398..6db2a946e 100644
          const raw = { throttle: i.gas, brake: i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
          o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
        } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
-@@ -427,16 +489,17 @@ export class Driving {
+@@ -427,16 +489,18 @@ export class Driving {
  
    /** Every frame after physics: seat, player position, actors, gameplay context, camera, hero ring, despawn. */
    update(dt: number, night: number, cam: THREE.PerspectiveCamera) {
 -    const o = this.car, r = this.rides;
++    if (this.door.elsewhere(this.d.player.pos)) this.d.seat(null);
 +    const o = this.car, r = this.rides, step = this.door.update(dt);
 +    if (step === 'seated') { this.onSeated?.(); this.onSeated = null; } else if (step === 'out') this.d.seat(null);
      if (r) {
@@ -350,7 +359,7 @@ index 3981b0398..6db2a946e 100644
          const w = o.v.steeringWheelPose();
          this.d.wheel({ center: w.centre, axis: w.axis, up: w.up, radius: w.radius }, Math.max(-1, Math.min(1, this.d.input.move.x)));
        }
-@@ -475,6 +538,8 @@ export class Driving {
+@@ -475,6 +539,8 @@ export class Driving {
  
    /** who speaks to the player in his car, and from where the camera shows him (engine/sceneFrame carTalk); null: behind the car as ever */
    talk: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null;
@@ -359,7 +368,7 @@ index 3981b0398..6db2a946e 100644
    private chase(dt: number, cam: THREE.PerspectiveCamera, v = this.car!.v) {
      const p = v.object.position;
      this.fwd.set(0, 0, -1).applyQuaternion(v.object.quaternion); this.fwd.y = 0; this.fwd.normalize();
-@@ -486,8 +551,9 @@ export class Driving {
+@@ -486,8 +552,9 @@ export class Driving {
      if (hit !== null) want.set(p.x + (dx / L) * Math.max(1.2, hit - 0.3), roofY + (dy / L) * Math.max(1.2, hit - 0.3), p.z + (dz / L) * Math.max(1.2, hit - 0.3));
      const look = new THREE.Vector3().copy(p).addScaledVector(this.fwd, 4 + speed * 0.15); look.y = p.y + 1.1;
      if (this.talk && speed < 1) { want.set(this.talk.from.x, this.talk.from.y, this.talk.from.z); look.set(this.talk.to.x, this.talk.to.y + 1.35, this.talk.to.z); }
@@ -372,7 +381,7 @@ index 3981b0398..6db2a946e 100644
    }
  }
 diff --git a/src/main.ts b/src/main.ts
-index c6f2cb4ae..0ec051310 100644
+index c6f2cb4ae..b3f70055e 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -472,7 +472,14 @@ async function main() {
@@ -429,6 +438,15 @@ index c6f2cb4ae..0ec051310 100644
    const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider);
    /** A scene on a fixed telephone ("Answer the desk phone"): he steps up to it, takes the receiver, and has it at his ear until the scene is over. */
    type Caller = { act?(n: string): void; stopAct?(n: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown };
+@@ -2218,7 +2229,7 @@ async function main() {
+     // 0 warm-late links in play); a provider registered in play waits for the next card
+     else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
+     else if (warmedArrival && resumeWarm.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') { const ids = new Set(resumeWarm); resumeWarm.clear(); startWarm('resume', ids); }
+-    if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
++    if (ui.state === 'cutscene') { driving?.interrupt(); /* a scene takes the lead over: not halfway through a car's door */ loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
+     const playing = ui.state === 'play' && !ui.paused;
+     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
+     if (ui.state !== lastUiState) loadReport.mark(`ui:${ui.state}`); // phase timeline (oversight: title → card → opening → control)
 @@ -2358,13 +2369,13 @@ async function main() {
        const inCar = !!driving?.driving;
        if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
@@ -459,10 +477,10 @@ index c6f2cb4ae..0ec051310 100644
          // a tap faster than a frame (key down and up between two frames: gameplay's bot, a quick finger at low fps) is
 diff --git a/tests/car-door.test.ts b/tests/car-door.test.ts
 new file mode 100644
-index 000000000..55649df46
+index 000000000..e549b4c24
 --- /dev/null
 +++ b/tests/car-door.test.ts
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,62 @@
 +/** Getting in and out of a car (engine/CarDoor.ts) with the real body and clips on a stand-in car: from every side, no jumps, feet on the road, seated facing ahead in time. */
 +import { test } from 'node:test';
 +import assert from 'node:assert/strict';
@@ -518,6 +536,12 @@ index 000000000..55649df46
 +test('blocked on both sides, or no doors: says no', () => {
 +  const v = car(0), d = new CarDoor({ walk() {}, seat() {} }, seatFacing, () => ({ ray: () => 0.3, ground: () => 0 })); assert.equal(d.begin(v as never, { x: 18, y: 0, z: -6, yaw: 0 }, false), false);
 +  const w = car(0); w.doorOpen = () => null as never; assert.equal(new CarDoor({ walk() {}, seat() {} }, seatFacing, () => ({ ray: () => null, ground: () => 0 })).begin(w as never, { x: 18, y: 0, z: -6, yaw: 0 }, false), false);
++});
++test('a scene or a trip takes him while he gets out, or the car goes: the door lets go and asks nothing of a car that is gone', () => {
++  const make = () => { const v = car(0) as ReturnType<typeof car> & { disposed?: boolean }, asked: string[] = [], set = v.setDoor; v.setDoor = (s: string, o: number) => { asked.push(v.disposed ? 'gone' : 'there'); return set(s, o); }; let seats = 0; const d = new CarDoor({ walk() {}, seat() { seats++; } }, seatFacing, () => ({ ray: () => null, ground: () => 0 })); assert.ok(d.leave(v as never, false)); const at = d.exitSpot(v as never); for (let i = 0; i < 20; i++) { assert.equal(d.elsewhere(at), false); d.update(1 / 60); } return { v, d, at, asked, seats: () => seats }; };
++  const a = make(); assert.equal(a.d.elsewhere({ x: a.at.x + 40, z: a.at.z }), true); assert.equal(a.d.leaving, false); const n = a.seats(); for (let i = 0; i < 90; i++) a.d.update(1 / 60); assert.equal(a.seats(), n, 'the body is not placed any more'); assert.equal(a.v.doors.driver.to, 0, 'the door shuts');
++  const b = make(); b.d.stop(); b.v.disposed = true; for (let i = 0; i < 90; i++) b.d.update(1 / 60); assert.ok(!b.asked.includes('gone'));
++  const c = make(); c.v.disposed = true; assert.equal(c.d.elsewhere(c.at), true); for (let i = 0; i < 90; i++) c.d.update(1 / 60); assert.ok(!c.asked.includes('gone'));
 +});
 diff --git a/tests/door-hand.test.ts b/tests/door-hand.test.ts
 new file mode 100644

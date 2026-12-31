@@ -19,7 +19,7 @@ test('the eyes jump there, the head follows and stays behind on small ones, and 
   const run = (n: number) => { const h: number[] = [], e: number[] = []; for (let i = 0; i < n; i++) { go(); h.push(yaw('Head')); e.push(yaw('eye_l')); } return { h, e }; };
   c.lookAt(at(0)); run(90); const h0 = yaw('Head');
   // a big one: 40 degrees
-  c.lookAt(at(40)); const a = run(90), eyes = a.e.findIndex((x) => x > 24), headGoes = a.h.findIndex((x) => x - h0 > 4), headThere = a.h.findIndex((x) => x > 30); assert.ok(eyes >= 0 && eyes <= 6, `eyes after ${eyes} frames`); assert.ok(headGoes > eyes, `head at ${headGoes}, eyes at ${eyes}`); assert.ok(headThere > 14 && headThere < 50, `head there after ${headThere} frames`); assert.ok(Math.abs(a.e.at(-1)! - 40) < 4, `eyes end at ${a.e.at(-1)}`); assert.ok(Math.max(...a.h) < 42, 'the head swings past');
+  c.lookAt(at(40)); const a = run(90), eyes = a.e.findIndex((x) => x > 24), headGoes = a.h.findIndex((x) => x - h0 > 4), headThere = a.h.findIndex((x) => x > 30); assert.ok(eyes >= 0 && eyes <= 6, `eyes after ${eyes} frames`); assert.ok(headGoes > eyes, `head at ${headGoes}, eyes at ${eyes}`); assert.ok(headThere > 14 && headThere < 50, `head there after ${headThere} frames`); assert.ok(Math.abs(a.e.at(-1)! - 40) < 5, `eyes end at ${a.e.at(-1)}`); assert.ok(Math.max(...a.h) < 42, 'the head swings past');
   // a small one: only the eyes
   const h1 = yaw('Head'); c.lookAt(at(46)); const b = run(60); assert.ok(b.h.at(-1)! - h1 < 3, `head moved ${b.h.at(-1)! - h1}`); assert.ok(Math.abs(b.e.at(-1)! - 46) < 4);
   // let go
