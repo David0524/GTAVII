@@ -1,0 +1,29 @@
+{
+ "1": {
+  "bays": 1,
+  "color": "white",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "note": "closed white box with dark glass end",
+  "shade": "light",
+  "wall": "metal",
+  "window": "blank panels"
+ },
+ "28": {
+  "bays": 16,
+  "color": "tan",
+  "crown": "plain parapet",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "grade.shape": "D",
+  "grade.wall": "C",
+  "grade.window": "C",
+  "shade": "middle",
+  "wall": "brick",
+  "window": "paired"
+ }
+}

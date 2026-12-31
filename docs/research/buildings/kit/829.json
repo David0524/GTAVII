@@ -590,7 +590,7 @@
   "window": "triple",
   "windowSome": null,
   "second": null,
-  "wall": "cast iron",
+  "wall": "terracotta",
   "painted": true,
   "color": "white",
   "shade": "light",
@@ -614,7 +614,7 @@
   "grades": {
    "shape": "C",
    "window": "C",
-   "wall": "C",
+   "wall": "B",
    "color": "C",
    "crown": "C",
    "ground": "B"
@@ -732,7 +732,7 @@
   "window": "paired",
   "windowSome": null,
   "second": null,
-  "wall": "limestone",
+  "wall": "brick",
   "painted": null,
   "color": "mid gray",
   "shade": "middle",
@@ -756,7 +756,7 @@
   "grades": {
    "shape": "B",
    "window": "B",
-   "wall": "C",
+   "wall": "B",
    "color": "D",
    "crown": "B",
    "ground": "B"

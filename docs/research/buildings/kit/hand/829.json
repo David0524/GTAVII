@@ -88,9 +88,7 @@
   "crown": "plain cornice",
   "grade.crown": "C",
   "grade.shape": "C",
-  "grade.wall": "C",
   "grade.window": "C",
-  "wall": "cast iron",
   "window": "triple"
  },
  "3": {
@@ -134,10 +132,8 @@
   "grade.color": "D",
   "grade.crown": "C",
   "grade.shape": "C",
-  "grade.wall": "C",
   "grade.window": "C",
   "shade": "middle",
-  "wall": "limestone",
   "window": "paired"
  },
  "59": {
