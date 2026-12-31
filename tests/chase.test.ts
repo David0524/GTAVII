@@ -174,3 +174,13 @@ test('where the roofs stand the street door round the corner is no way out, and 
     Object.assign(r.p, { x: q.x, y: 0, z: q.z }); r.run(3); assert.equal(r.cur(), 'o5', 'over the roofs and in');
   }
 });
+
+test('who falls from the roofs is not caught in the moment she comes down, and begins again on the ledge, whatever was saved in the street (M8 o4)', () => {
+  const def = read('content/missions/back_stairs.json') as MissionDef, k = def.objectives.findIndex((o) => o.id === 'o4'), a = at('8th Ave & W 38th St')!, H: Record<string, { a: number[]; b: number[]; kind?: string }> = { 'tv.arden_fe_ladder': { a: [a.x - 50, 0, a.z - 70], b: [a.x - 50, 4, a.z - 70] }, 'tv.arden_fe_stairs': { a: [a.x - 50, 4, a.z - 70], b: [a.x - 45, 17, a.z - 70] }, 'tv.w39_shaft_gap': { kind: 'roof_gap', a: [a.x - 55, 17, a.z - 60], b: [a.x - 60, 16, a.z - 60] }, 'tv.w39_bulkhead': { a: [a.x - 62, 16, a.z - 50], b: [a.x - 62, 16, a.z - 48] } };
+  const r = rig(def, () => st({ x: a.x, z: a.z - 40, distance: 40 })), host = (r.rt as unknown as { host: MissionHost }).host, saves: number[] = [], back: number[][] = []; host.climb = (n) => H[n] ?? null; host.streetY = () => 0; host.midCheckpoint = () => { saves.push((r.p as unknown as { y: number }).y); }; host.putBack = (q) => { back.push([q.x, q.y, q.z]); };
+  Object.assign(r.p, a, { inCar: false, y: 0 }); r.rt.begin(def, k); r.run(3); assert.ok(saves.length > 0, 'in the street it may be saved');
+  for (const h of [H['tv.arden_fe_ladder'], H['tv.arden_fe_stairs']]) for (const q of [h.a, h.b]) { Object.assign(r.p, { x: q[0], y: q[1], z: q[2] }); r.run(1); }
+  r.set(st({ x: a.x - 50, z: a.z - 70, distance: 2, closeS: 30, visible: true })); saves.length = 0; Object.assign(r.p, { x: a.x - 57, y: 17, z: a.z - 60 }); r.run(20); Object.assign(r.p, { y: 1 }); r.run(1);
+  assert.equal(r.cur(), 'o4', 'not caught in the air'); assert.deepEqual(saves, [], 'and nothing saved on the way down'); r.run(5); assert.equal(r.cur(), null, 'who stays down there with him is');
+  assert.ok(r.rt.retry({ objective: 'o4', elapsed: 90 })); assert.deepEqual(back.at(-1), H['tv.arden_fe_stairs'].b, 'back on the ledge, not where the street save was made');
+});
