@@ -30,6 +30,9 @@ export interface Described extends Storeys {
 const LOFT = (n: number, up: number, wall: Wall, more: Partial<Described> = {}): Described => ({ up, n, wall, k: 'paired', p: 0.75, crown: 'corbel', heads: 'lintel', piers: true, ...more });
 const BASE = (wall: Wall, from = 1, to = 2): Record<number, Storeys> => Object.fromEntries(Array.from({ length: to - from + 1 }, (_, i) => [from + i, { wall, ...(i === to - from ? { belt: 0.42 } : {}) }]));
 export const DESCRIBED: Record<number, Described> = {
+  // engine's map 865a493bd (map951.ts; building research 2, all C)
+  920023: { up: 3, n: 3, wall: 'granite', p: 1.0, crown: 'parapet', heads: 'lintel', at: { 1: { k: 'triple', p: 0.35, sill: 0.5 } } }, 920231: { up: 2, n: 5, wall: 'brown', k: 'triple', p: 0.9, crown: 'parapet', piers: true }, 920232: { up: 4, n: 7, wall: 'white', p: 0.95, crown: 'parapet', belt: 0.24, heads: 'lintel' },
+  920042: { up: 3, n: 3, wall: 'cream', crown: 'bracket', trim: 'dark', heads: 'lintel', fe: [1] }, 920043: { up: 4, n: 3, wall: 'graypaint', crown: 'bracket', trim: 'dark', heads: 'hood', stone: 1.5, fe: [1], at: { 1: { belt: 0.3 } } }, 920234: { up: 6, n: 5, wall: 'oxblood', k: 'paired', p: 1.1, crown: 'corbel', heads: 'brick', fe: [2] }, 920235: { up: 1, n: 2, wall: 'brown', crown: 'parapet', heads: 'brick' },
   // W 28th to W 30th, Seventh to Eighth (778, 779; block778.ts has the tall lofts)
   2308: { up: 3, n: 3, wall: 'red', crown: 'parapet', heads: 'lintel' }, 377: { up: 3, n: 3, wall: 'red', crown: 'bracket', trim: 'dark', heads: 'hood', stone: 1.4, fe: [1] },
   1565: { up: 2, n: 1, wall: 'cream', k: 'triple', p: 2.2, crown: 'parapet', at: { [-1]: { k: 'triple', p: 1.2 } } }, 2972: { up: 1, n: 1, wall: 'tan', k: 'triple', p: 1.6, crown: 'parapet' },

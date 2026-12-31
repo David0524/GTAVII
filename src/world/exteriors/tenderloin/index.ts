@@ -32,6 +32,7 @@ import { TOWER1250, TOWER1250_GROUPS } from './tower1250';
 import { CAPS, CAPS_BUILDINGS, CAPS_GROUPS, capPart, LOW1162, LOW_H, SHUL } from './caps';
 import { STYLE_778, TOWERS_778 } from './block778';
 import { FRONT_LOT, LOFT2821, LOFT2821_GROUPS } from './loft2821';
+import { CARPARKS, CARPARK_GROUPS } from './carparks';
 import { NW29, NW29_BUILDINGS, NW29_GROUPS } from './nw29';
 
 /** seventy years of soot fell unevenly: the kit's red brick as it comes, plum, brown, liver-gray, near-black by turns, so a block isn't one color */
@@ -72,8 +73,8 @@ const ADS: Record<string, { gameId: number; list: WallSign[] }> = {
 };
 /** Fifth Avenue's own fronts are the sixth exteriors chat's (738, 1508 and 2740 stay here, their side-street fronts) */
 const READY = /^t_(?!fifth|w3[0123][ns]_5b)/, /* (762, 500, 2680: stfrancis.ts, 3737: station.ts) */ NOT_MINE = new Set([3868, 762, 500, 2680, 3737, 152, 434, 444, 645, 1368, 1390, 1482, 2068, 2460, 3704, 4910]);
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...NW29_BUILDINGS, ...CAPS_BUILDINGS, ...LOFT2821, ...GRAND, ...WALK, ...MARTINGALE, ...HIGHLINE, ...FRAMES, STATION, ...STFRANCIS, ...(LOT_OPEN ? [LOT1241] : [])].map((s) => [s.id, s]));
-export const AREA_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...NW29_GROUPS, ...CAPS_GROUPS, ...LOFT2821_GROUPS, ...GRAND_GROUPS, ...WALK_GROUPS, ...MARTINGALE_GROUPS, ...HIGHLINE_GROUPS, ...FRAME_GROUPS, ...STFRANCIS_GROUPS, t_station30: ['tl_station30'], ...(LOT_OPEN ? { t_lot1241: ['tl_lot1241'] } : {}) };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...NW29_BUILDINGS, ...CAPS_BUILDINGS, ...LOFT2821, ...CARPARKS, ...GRAND, ...WALK, ...MARTINGALE, ...HIGHLINE, ...FRAMES, STATION, ...STFRANCIS, ...(LOT_OPEN ? [LOT1241] : [])].map((s) => [s.id, s]));
+export const AREA_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...NW29_GROUPS, ...CAPS_GROUPS, ...LOFT2821_GROUPS, ...CARPARK_GROUPS, ...GRAND_GROUPS, ...WALK_GROUPS, ...MARTINGALE_GROUPS, ...HIGHLINE_GROUPS, ...FRAME_GROUPS, ...STFRANCIS_GROUPS, t_station30: ['tl_station30'], ...(LOT_OPEN ? { t_lot1241: ['tl_lot1241'] } : {}) };
 /** the trades' boards over the second floor: narrative's names in turn along a block, on about every other house, then plain trades as those blocks had */
 const PLAIN_TRADES: Record<string, string[]> = { w28_67: ['CUT FLOWERS', 'PLANTS · FERNS', 'FLORISTS SUPPLIES', 'ROSES', 'WREATHS · RIBBON'], w27_67: ['PALMS · PLANTS', 'CUT FLOWERS'], w30_67: ['FURS', 'RAW SKINS', 'FUR STORAGE'], w29_67: ['FURS', 'FUR TRIMMINGS', 'LININGS'], w29_b6: ['WIGS', 'IMPORTS'], w30_b6: ['NOVELTIES', 'TOYS · GIFTS'], w32_b6: ['HANDBAGS', 'JEWELRY'] };
 const BOARDS: [V3, V3][] = [[[0.5, 0.47, 0.38], [0.05, 0.09, 0.05]], [[0.05, 0.1, 0.07], [0.58, 0.52, 0.38]], [[0.26, 0.05, 0.04], [0.58, 0.54, 0.44]], [[0.045, 0.06, 0.11], [0.56, 0.54, 0.48]], [[0.52, 0.4, 0.1], [0.05, 0.045, 0.04]], [[0.45, 0.45, 0.43], [0.3, 0.04, 0.035]]];

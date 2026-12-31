@@ -1,0 +1,35 @@
+/** Car parks between Seventh and Eighth where the map had seven invented buildings until engine's 865a493bd: 217-219 W 28th, one from W 28th through to W 29th, 211 W 29th. Open lots with parked cars
+ *  and a wooden booth in the city's photographs of the 1980s; nothing shows them in 1974, and the deeds don't name a house: a best guess, chosen by oversight (Dec 31, 1974's ground unknown). The cars
+ *  are the vehicles chat's: PARKED. */
+import type { BuildingSpec, FaceSpec, FacadeTools } from '../facade';
+import type { Kit } from '../kit';
+import { MAP } from './map';
+import { drawSign } from './signs';
+
+type P2 = [number, number]; type V3 = [number, number, number];
+interface Lot { id: string; gameId: number; /** the ground [x0, x1, z0, z1]; */ rects: [number, number, number, number][]; /** its open side on the street, west to east or east to west as a front runs, and where the gate is on it */ street: { a: P2; b: P2; gate: [number, number] }[]; booth: P2; sign: P2; price: string[] }
+const LOTS: Lot[] = [
+  { id: 'tl_park217', gameId: 990003, rects: [[-702, -687.6, -460.4, -439.8]], street: [{ a: [-702.3, -439.8], b: [-687.4, -439.8], gate: [8.6, 13.4] }], booth: [-700.4, -442.2], sign: [-699.2, -440.4], price: ['PARK', '1 HR .85', 'ALL DAY 2.50'] },
+  { id: 'tl_park247', gameId: 990004, rects: [[-815.4, -786.4, -499, -440], [-808.6, -771.2, -499, -469.8]], street: [{ a: [-815.6, -439.7], b: [-786.2, -439.7], gate: [18, 24] }, { a: [-771, -499.3], b: [-808.8, -499.3], gate: [5, 11] }], booth: [-790.6, -442.6], sign: [-788.4, -440.6], price: ['PARK', '1 HR .75', 'ALL DAY 2.25', 'IN BY 9 OUT BY 6'] },
+  { id: 'tl_park211', gameId: 990005, rects: [[-670.6, -657.6, -538.4, -518.6]], street: [{ a: [-670.8, -518.4], b: [-657.3, -518.4], gate: [1, 5.8] }], booth: [-659.6, -521.4], sign: [-658.6, -519.4], price: ['PARKING', 'FURRIERS WELCOME', 'NO COATS LEFT IN CARS'] },
+];
+/** where cars can stand, nose to the walls, clear of gates and booths (x, z, yaw) */
+export const PARKED: { x: number; z: number; yaw: number }[] = [...[-458, -451.6].flatMap((z) => [0, 1, 2, 3, 4].map((i) => ({ x: -700.4 + i * 2.75, z, yaw: 0 }))), ...[-496, -481, -474.8, -461, -454.6].flatMap((z) => Array.from({ length: z < -470 ? 15 : 9 }, (_, i) => ({ x: (z < -470 ? -807 : -813.6) + i * (z < -470 ? 2.5 : 2.9), z, yaw: 0 })).filter((c) => !(z === -496 && c.x > -784))), ...[-536, -529.6].flatMap((z) => [0, 1, 2, 3].map((i) => ({ x: -669 + i * 2.9, z, yaw: 0 })))].map((c) => ({ ...c, x: +c.x.toFixed(2) }));
+const noise = (a: number, b: number) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
+function draw(q: Lot, k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
+  const y = (x: number, z: number) => (t.groundAt(x, z) ?? oy - 0.15) + 0.15, flat = (c: V3, p: P2[], h: number) => { k.rgb = c; k.worldPoly('roofkit', p.map(([x, z]): V3 => [x, y(x, z) + h, z]), [0, 1, 0]); k.rgb = null; }; k.resetState();
+  for (const [n, [x0, x1, z0, z1]] of q.rects.entries()) { const nx = lod === 2 ? 2 : Math.max(2, Math.round((x1 - x0) / 5)), nz = lod === 2 ? 2 : Math.max(2, Math.round((z1 - z0) / 5)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const X = (u: number) => x0 + ((x1 - x0) * u) / nx, Z = (u: number) => z0 + ((z1 - z0) * u) / nz, v = 0.08 + 0.045 * noise(i + n * 7, j + q.gameId); flat([v, v * 0.97, v * 0.92], [[X(i), Z(j + 1)], [X(i + 1), Z(j + 1)], [X(i + 1), Z(j)], [X(i), Z(j)]], 0.03 + n * 0.004); } }
+  if (lod < 2) for (const c of PARKED) if (q.rects.some(([x0, x1, z0, z1]) => c.x > x0 && c.x < x1 && c.z > z0 && c.z < z1)) flat([0.022, 0.02, 0.019], Array.from({ length: 7 }, (_, i): P2 => { const a = (-i / 7) * Math.PI * 2, r = 0.25 + 0.2 * noise(i, c.x); return [c.x + Math.cos(a) * r, c.z - 1.2 + Math.sin(a) * r * 1.5]; }), 0.042);
+  // posts and a slack chain on the building line, open at the gate
+  for (const { a, b, gate } of q.street) { const { fr, L } = t.frameFor(a, b, 0); k.f = fr; const g = (s: number) => y(a[0] + ((b[0] - a[0]) * s) / L, a[1] + ((b[1] - a[1]) * s) / L);
+    for (const [p0, p1] of [[0.3, gate[0]], [gate[1], L - 0.3]]) { const n = Math.max(1, Math.round((p1 - p0) / 2.6)); if (p1 - p0 < 0.6) continue; for (let i = 0; i <= n; i++) { const s = p0 + ((p1 - p0) * i) / n, s1 = p0 + ((p1 - p0) * (i + 1)) / n; k.grime = 0.85; k.col = i % 3 ? [0.33, 0.25, 0.05] : [0.24, 0.18, 0.06]; k.cyl('paint', s, 0, g(s) - 0.3, g(s) + 0.86, 0.045, 0.045, lod === 2 ? 4 : 7); if (i === n || lod === 2) continue; k.col = [0.13, 0.085, 0.06]; const at = (u: number): V3 => [s + (s1 - s) * u, g(s) + (g(s1) - g(s)) * u + 0.8 - 1.04 * u * (1 - u), 0]; for (let u = 0; u < 4; u++) k.bar('paint', at(u / 4), at((u + 1) / 4), 0.022); } } }
+  // the attendant's booth: boards, a window on every side, a tar-paper roof
+  const [bx, bz] = q.booth, g = y(bx, bz), w = 0.95, C: P2[] = [[bx + w, bz - w], [bx - w, bz - w], [bx - w, bz + w], [bx + w, bz + w]]; C.forEach((c, i) => { const { fr, L } = t.frameFor(c, C[(i + 1) % 4], 0); k.f = { ...fr, oy: g }; k.grime = 0.85; k.col = [0.24, 0.27, 0.2]; k.wall('paint', 0, L, -0.3, 2.25, 0); if (lod === 2) return; k.col = [0.05, 0.06, 0.068]; k.wall('paint', 0.25, L - 0.25, 1.05, 1.85, 0.012); k.col = [0.38, 0.35, 0.27]; for (const s of [0.25, L / 2, L - 0.25]) k.box('paint', s - 0.03, s + 0.03, 1.0, 1.9, 0, 0.03, ['back']); });
+  k.f = { ox: bx, oy: g, oz: bz, tx: 1, tz: 0, nx: 0, nz: 1 }; k.col = [0.05, 0.05, 0.048]; k.box('paint', -w - 0.22, w + 0.22, 2.25, 2.37, -w - 0.22, w + 0.22, []);
+  const [sx, sz] = q.sign, gs = y(sx, sz); k.f = { ox: sx, oy: gs, oz: sz, tx: 1, tz: 0, nx: 0, nz: 1 }; k.col = [0.16, 0.16, 0.155]; for (const s of [-1.3, 1.3]) k.cyl('paint', s, 0, -0.3, 3.9, 0.06, 0.06, lod === 2 ? 4 : 8); k.resetState();
+  for (const [a, b] of [[[sx - 1.4, sz], [sx + 1.4, sz]], [[sx + 1.4, sz], [sx - 1.4, sz]]] as [P2, P2][]) drawSign(k, gs, lod, t, { a, b, s: 1.4, y: 2, w: 2.8, h: 1.8, lines: q.price, style: 'board', ground: [0.48, 0.36, 0.06], ink: [0.05, 0.045, 0.045], out: 0.05 });
+  k.resetState();
+}
+const none = { collapse: 'faces' as const, floors: [{ kind: 'single' as const, h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, blades: [] as number[], ownSigns: true, ownFar: true };
+export const CARPARKS: BuildingSpec[] = MAP === 950 ? LOTS.map((q) => { const xs = q.rects.flatMap((r) => [r[0], r[1]]), zs = q.rects.flatMap((r) => [r[2], r[3]]), [x0, x1, z0, z1] = q.rects[0], m = (z0 + z1) / 2; return { ...none, id: q.id, name: 'car park', address: '', gameId: q.gameId, roofH: 4, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], faces: [{ a: [x0 + 2, m], b: [x1 - 2, m], kind: 'street' } as FaceSpec] /* open ground: cuts nothing, names the lot to the map tile (as lot1241.ts) */, seat: q.street.flatMap((s) => [s.a, s.b]), build: (k, oy, lod, t, part) => { if (part !== 'flood') draw(q, k, oy, part ? 2 : lod, t); }, proxy: () => {} }; }) : [];
+export const CARPARK_GROUPS: Record<string, string[]> = Object.fromEntries(CARPARKS.map((q) => [q.id.replace('tl_', 't_'), [q.id]]));
