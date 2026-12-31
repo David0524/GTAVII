@@ -93,4 +93,5 @@ For a cut without a jump, put the pieces in the whole one's frame (move, then tu
 
 ## Market goods (sheet `market`)
 
-For the food shops of Ninth Avenue, on Exteriors 5's stands: `market_fish` (four striped bass on ice), `market_fish_b` (trout and sardines), each filling a crate 0.48 x 0.40 m; `market_cuts` (a white tray of steaks and chops, 0.48 x 0.40); `market_links` (a rail 1.0 m long at height 0, sausages hanging up to 0.55 m below it); `market_loaves` (a board 1.0 x 0.40). They throw no shade of their own: crate, tray or awning does. Not placed yet.
+For the food shops of Ninth Avenue, on Exteriors 5's stands: `market_fish` (four striped bass on ice), `market_fish_b` (trout and sardines), each filling a crate 0.48 x 0.40 m; `market_cuts`, `market_cuts_b` (white trays of steaks, chops and a coil of sausage, 0.48 x 0.40); `market_links` (a rail 1.0 m long at height 0, sausages hanging up to 0.55 m below it); `market_loaves` (a board 1.0 x 0.30). They throw no shade of their own: crate, tray or awning does.
+`src/food/StreetFood.ts` loads, lights and draws them; exteriors' `longRowFood()` says where they lie (541 to 547 Ninth). `docs/food/market.patch` joins the two: it goes on after claude/exteriors-garment-74 (d6d1fd866 or later) and this branch are together.

@@ -37,6 +37,15 @@ def cuts(k):
     if k < 2:
         for m in range(pk(k, 34, 14)): x = q.uniform(-.21, .21); o = ball(q.uniform(.006, .011) * pk(k, 1, 1.4), pk(k, 3, 2), pk(k, 6, 4), LEAF, 1560 + m, (1.3, 1, .7), .5, 'leaf'); r.append((spun(o, (x, .004 + q.normal(0, .006), .010 + q.uniform(0, .006)), q.uniform(0, 6)), P2, .35, .6, None))
     return r
+def cuts_b(k):
+    """the other tray: a coil of fresh sausage, two big steaks, a few chops, part of it sold"""
+    r = tray(.48, .40, k); q = np.random.default_rng(1590); t = np.linspace(0, 1, pk(k, 150, 44, 16)); a = t * 6.2832 * 3.1; R_ = .022 + .062 * t; P = np.c_[-.125 + R_ * np.cos(a), .075 + R_ * np.sin(a) * .95, .0165 + .002 * np.sin(a * 3)]; b = pk(k, 9, 5, 3); d_ = np.gradient(P, axis=0); d_ /= np.linalg.norm(d_, axis=1)[:, None]; an = np.linspace(0, 2 * math.pi, b + 1); sd = np.cross([0, 0, 1.], d_); sd /= np.linalg.norm(sd, axis=1)[:, None]; rad = .0118 * np.minimum(1, np.minimum(t, 1 - t) * 40 + .3)
+    o = grid([p + rr * (np.cos(an)[:, None] * s_ + np.sin(an)[:, None] * np.array([0, 0, 1.])) for p, rr, s_ in zip(P, rad, sd)], [LINK(np.full(b + 1, (v * 6) % 1), abs(an / math.pi - 1)) for v in t], 'coil'); f = np.array([p_.center[:] for p_ in o.data.polygons]); nn = np.array([p_.normal[:] for p_ in o.data.polygons]); near = P[((f[:, None] - P[None]) ** 2).sum(2).argmin(1)]; o.data.flip_normals() if (nn * (f - near)).sum() < 0 else 0; r.append((o, P2, .84, .35, None))
+    for x, y, a_ in ((.065, .085, 1.35), (.150, .070, 1.75)): r.append(piece(G_('steak'), (700, 150, 24)[k], (x, y, .006 + .010 * (x > .1)), a_, 0, .06 * (x > .1)))
+    for m in range(4): r.append(piece(G_('chop'), (330, 76, 14)[k], (-.180 + m * .044, -.105 + q.normal(0, .006), .006 + .0050 * (m > 0)), q.normal(-.2, .08), -.16 * (m > 0), 0))
+    if k < 2:
+        for m in range(pk(k, 26, 10)): x = q.uniform(-.21, .21); o = ball(q.uniform(.006, .011) * pk(k, 1, 1.4), pk(k, 3, 2), pk(k, 6, 4), LEAF, 1600 + m, (1.3, 1, .7), .5, 'leaf'); r.append((spun(o, (x, -.030 + q.normal(0, .007), .010 + q.uniform(0, .006)), q.uniform(0, 6)), P2, .35, .6, None))
+    return r
 def links(k):
     """a steel rail; ropes of fresh sausage looped over it, pairs of dried ones beside them. The rail is at height 0, all hangs below"""
     q = np.random.default_rng(1570); r = [(spun(lathe([(.0075, -.50), (.0075, .50)], pk(k, 9, 6, 4), STEEL, 'rail'), (0, 0, 0), 0, math.pi / 2), P2, 1., 0, None)]; b = pk(k, 8, 4, 3)
@@ -53,8 +62,10 @@ def loaves(k):
     for i in range(2): r.append(piece(G_('long'), (720, 130, 22)[k], (-.262 + q.normal(0, .014), -.050 + i * .098, .072), math.pi / 2 + q.normal(0, .05), 0, 0))
     for x, z in ((.075, 0), (.245, 0), (.412, 0), (.160, .070), (.330, .068)): r.append(piece(G_('round'), (900, 170, 26)[k], (x, q.normal(0, .010), .012 + z), q.uniform(0, 6), q.normal(0, .06) * (z > 0), 0))
     return r
-D_ = dict(market_fish=crate_fish(0), market_fish_b=crate_fish(1), market_cuts=cuts, market_links=links, market_loaves=loaves)
-[G_(k) for k in M_]; save_png(f'{out}/market.png', sheet[::-1])
+D_ = dict(market_fish=crate_fish(0), market_fish_b=crate_fish(1), market_cuts=cuts, market_cuts_b=cuts_b, market_links=links, market_loaves=loaves)
+[G_(k) for k in M_]
+for k in ('chop', 'steak'): x, y, n = M_[k][1]; a = sheet[y:y + n, x:x + n]; g_ = a.mean(2, keepdims=True); sheet[y:y + n, x:x + n] = np.clip((g_ + (a - g_) * .74) * [.88, .84, .84], 0, 1)          # the scans' red is a picture book's
+save_png(f'{out}/market.png', sheet[::-1])
 for name in want or D_:
     res = []; air = name == 'market_links'
     for k in range(3): it = D_[name](k); t = bvh([q[0] for q in it if not q[0].name.startswith(('leaf',))]); f_ = in_air(t) if air else (lambda P, N_: np.maximum(openness(t, P, N_), .08)); res.append(join([arrays(o, tl, t, w, s, f_, fn) for o, tl, w, s, fn in it]))

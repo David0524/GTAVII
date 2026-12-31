@@ -8,6 +8,7 @@ import type { Placed } from './dish';
 /** world meters; yaw 0 = the customer stands at +z; tilt = the slab rises away from him (radians) */
 export interface StreetPiece { piece: string; x: number; y: number; z: number; yaw: number; tilt: number }
 /** a window is loaded when the eye is this near one of its pieces, and let go beyond (m); farther off the front's own flat patches do */
+const MIX = [0, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1];   // which of two trays, so that no pattern shows
 const LOAD = 22, DROP = 28, BUDGET = 14000;
 interface Window_ { at: THREE.Vector3; places: Placed[]; set: FoodSet | null; pause: number; age: number; light: DishLight }
 export class StreetFood {
@@ -19,7 +20,7 @@ export class StreetFood {
     const kinds = new Map<string, StreetPiece[]>(); for (const p of pieces) { const k = p.piece.replace(/_(fish|cuts|links|loaves).*/, (_, w: string) => (w === 'fish' ? ':fish' : w === 'loaves' ? ':bread' : ':meat')); kinds.set(k, [...(kinds.get(k) ?? []), p]); }
     for (const list of kinds.values()) {
       const at = new THREE.Vector3(); for (const p of list) at.add(this.e.set(p.x, p.y, p.z)); at.divideScalar(list.length); let n = 0;
-      this.windows.push({ at, set: null, pause: 0, age: 9, light: { fillUp: [0, 0, 0], fillDown: [0, 0, 0], key: [0, 0, 0], dir: [0, 1, 0] }, places: list.map((p) => ({ dish: p.piece === 'market_fish' && n++ % 2 ? 'market_fish_b' : p.piece, x: p.x - at.x, y: p.y - at.y, z: p.z - at.z, yaw: p.yaw, tilt: p.tilt })) });
+      this.windows.push({ at, set: null, pause: 0, age: 9, light: { fillUp: [0, 0, 0], fillDown: [0, 0, 0], key: [0, 0, 0], dir: [0, 1, 0] }, places: list.map((p) => ({ dish: /_(fish|cuts)$/.test(p.piece) && MIX[n++ % MIX.length] ? `${p.piece}_b` : p.piece, x: p.x - at.x, y: p.y - at.y, z: p.z - at.z, yaw: p.yaw, tilt: p.tilt })) });
     }
   }
   update(dt: number, eye: THREE.Vector3) {

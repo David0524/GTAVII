@@ -19,7 +19,9 @@ export function chooseSteps(dist: readonly number[], was: readonly number[], ban
   const out: number[] = dist.map((d, i) => { const k = (q: number) => bands[q] * (was[i] >= 0 && was[i] <= q ? 1.12 : 1); return d < k(0) ? 0 : d < k(1) ? 1 : d < k(2) ? 2 : -1; }), at = (i: number, s: number) => (s < 0 ? 0 : tris[i][Math.min(s, tris[i].length - 1)]);
   let left = budget - out.reduce((n, s, i) => n + at(i, s), 0) + out.reduce((n, s, i) => n + (s === 0 ? at(i, 0) - at(i, 1) : 0), 0);   // as if every near dish were at its middle step
   const near = out.map((s, i) => (s === 0 ? i : -1)).filter((i) => i >= 0).sort((p, q) => dist[p] * (was[p] === 0 ? 0.85 : 1) - dist[q] * (was[q] === 0 ? 0.85 : 1));
-  for (const i of near) { const more = at(i, 0) - at(i, 1); if (more <= left) left -= more; else out[i] = 1; } return out;
+  for (const i of near) { const more = at(i, 0) - at(i, 1); if (more <= left) left -= more; else out[i] = 1; }
+  let over = -(budget - out.reduce((n, s, i) => n + at(i, s), 0)); for (const i of out.map((s, k) => (s === 1 ? k : -1)).filter((k) => k >= 0).sort((p, q) => dist[q] - dist[p])) { if (over <= 0) break; over -= at(i, 1) - at(i, 2); out[i] = 2; }   // a long shop window: the far trays give way
+  return out;
 }
 
 const dishes = new Map<string, Promise<Dish>>(), sheets = new Map<string, { t: Promise<THREE.Texture>; users: number }>();
@@ -86,7 +88,7 @@ export class FoodSet {
     if (!this.mesh) return; if (this.steam) foodUniforms.steam.value = Math.max(foodUniforms.steam.value, this.steamT += dt); if ((this.lightAge += dt) > 0.3) { this.lightAge = 0; this.readLight(); }
     this.object.worldToLocal(this.eye.copy(eye)); const e = this.eye, want = chooseSteps(this.placed.map((p, i) => reachOf(p, this.dish[i], e.x, e.y, e.z)), this.steps, this.o.low ? STEPS_LOW : STEPS_HIGH, this.dish.map((d) => d.steps.map((q) => q.index.length / 3)), this.o.budget);
     if (want.every((s, i) => s === this.steps[i])) return; this.steps = want; const old = this.mesh.geometry;
-    this.mesh.visible = want.some((s) => s >= 0); this.shade!.visible = !this.o.held && want.some((s) => s === 0 || s === 1); if (this.steam) this.steam.visible = this.placed.some((p, i) => p.dish in HOT && (want[i] === 0 || want[i] === 1)); if (this.glass) this.glass.visible = this.placed.some((p, i) => p.dish in GLASSES && (want[i] === 0 || want[i] === 1)); if (this.mesh.visible) { this.mesh.geometry = geometryOf(mergeDishes(this.dish.map((d, i) => ({ d, p: this.placed[i], step: want[i] })))); old.dispose(); }
+    this.mesh.visible = want.some((s) => s >= 0); this.mesh.renderOrder = want.some((s) => s === 0 || s === 1) ? -20 : 0;   /* near food is drawn before the room: what it hides need not be painted first (Zelnick's: 690 ms a software frame -> 554, without food 591) */ this.shade!.visible = !this.o.held && want.some((s) => s === 0 || s === 1); if (this.steam) this.steam.visible = this.placed.some((p, i) => p.dish in HOT && (want[i] === 0 || want[i] === 1)); if (this.glass) this.glass.visible = this.placed.some((p, i) => p.dish in GLASSES && (want[i] === 0 || want[i] === 1)); if (this.mesh.visible) { this.mesh.geometry = geometryOf(mergeDishes(this.dish.map((d, i) => ({ d, p: this.placed[i], step: want[i] })))); old.dispose(); }
   }
   /** its mesh exists and has a step chosen */
   get drawn() { return !!this.mesh?.visible; }
