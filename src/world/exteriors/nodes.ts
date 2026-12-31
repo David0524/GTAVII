@@ -234,7 +234,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return max(smoothstep(fw.add(0.065), float(0.065).sub(fw.mul(0.5)), e), smoothstep(fw.add(0.03), float(0.03).sub(fw.mul(0.5)), rail)).mul(step(0.01, H));
   };
   const sashShade = (py: N, H: N): N => float(1).sub(smoothstep(0.14, 0.0, H.mul(0.52).sub(0.03).sub(py)).mul(step(py, H.mul(0.52))).mul(0.55).mul(step(0.01, H))); // the upper sash stands proud: a shadow on the lower
-  const sashColour = (seed: N): N => { const p: N = fract(seed.mul(3.7)); return mix(mix(mix(vec3(0.38, 0.35, 0.29), vec3(0.12, 0.085, 0.06), step(0.5, p)), vec3(0.09, 0.11, 0.09), step(0.78, p)), vec3(0.44, 0.45, 0.46), step(0.92, p)); }; // cream, brown, green; one in twelve replaced in bare aluminum
+  const sashColour = (seed: N): N => { if (def.sash) return K3(def.sash).mul(fract(seed.mul(3.7)).mul(0.5).add(0.75)); const p: N = fract(seed.mul(3.7)); return mix(mix(mix(vec3(0.38, 0.35, 0.29), vec3(0.12, 0.085, 0.06), step(0.5, p)), vec3(0.09, 0.11, 0.09), step(0.78, p)), vec3(0.44, 0.45, 0.46), step(0.92, p)); }; // cream, brown, green; one in twelve replaced in bare aluminum
 
   if ((def.kind === 'window' || def.kind === 'shop') && ctx.simpleGlass) {
     const on: N = step(0.5, vc.r), seed: N = vc.r.sub(on.mul(0.5)).div(0.49), lit: N = on.mul(max(power, candle(seed)));
@@ -441,11 +441,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return pm;
   }
   if (def.kind === 'nickel') {
-    // upright metal on a tower: strips that throw the sky and the sun back, and between the windows cast aluminum gone dull, folded in chevrons. No two panels hang
+    // upright metal on a tower: strips that throw the sky and the sun back, and between the windows cast aluminum gone dull, pressed with two mirrored lightning bolts that make a chevron. No two panels hang
     // quite true, so on a sunny side some flash and their neighbors stay gray (as in the landmark report's photograph of 1981)
     const nm = new THREE.MeshStandardNodeMaterial({ side }), q: N = uv(), sp: N = step(900, q.x), id: N = floor(q), f: N = fract(q), away: N = positionWorld.sub(cameraPosition).length();
     const h1: N = hash(id.x.mul(7.31).add(id.y.mul(131.7))), h2: N = hash(id.x.mul(3.17).add(id.y.mul(57.3)).add(11)), h3: N = hash(id.x.mul(19.7).add(id.y.mul(91.1)).add(5)), nG: N = normalize(T.normalWorldGeometry), tu: N = normalize(cross(vec3(0, 1, 0), nG).add(vec3(1e-5, 0, 0)));
-    const X: N = f.x.sub(0.5).mul(1.5), ph: N = abs(X).mul(5.2).add(f.y.mul(1.9)), near: N = smoothstep(120, 35, away).mul(step(0.1, f.x)).mul(step(f.x, 0.9)), fold: N = step(0.5, fract(ph)).mul(2).sub(1).mul(near).mul(0.3), up: N = step(0.7, abs(nG.y));
+    const X: N = f.x.sub(0.5).mul(1.5), bolt: N = abs(fract(f.y.mul(1.5)).sub(0.5)).mul(2), ph: N = abs(X).mul(4.4).add(f.y.mul(1.6)).add(bolt.mul(0.75)), near: N = smoothstep(120, 35, away).mul(step(0.1, f.x)).mul(step(f.x, 0.9)), fold: N = step(0.5, fract(ph)).mul(2).sub(1).mul(near).mul(0.3), up: N = step(0.7, abs(nG.y));
     const lean: N = tu.mul(h1.sub(0.5).mul(0.11).add(fold.mul(T.sign(X)).mul(0.94))).add(vec3(0, 1, 0).mul(h2.sub(0.5).mul(0.13).add(fold.mul(0.34)))).mul(sp).mul(float(1).sub(up));
     nm.normalNode = normalize(T.cameraViewMatrix.mul(T.vec4(normalize(nG.add(lean)), 0)).xyz);
     const dull: N = h3.mul(0.34).add(0.8).mul(float(1).sub(smoothstep(0.32, 0, f.y).mul(0.22))); // (each oxidized a little its own way; dirt lies along the foot)

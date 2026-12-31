@@ -85,7 +85,7 @@ function room(lit: boolean, full: boolean) {
 const CLEAN: Record<Side, number[]> = { E: [9, 38, 61], W: [22, 47], N: [14, 30, 55], S: [7, 41, 42, 66] }; let SIDE: Side = 'E';
 function pane(a: number, b: number, y0: number, y1: number, d: number, lit: boolean, seed: number, full = false) {
   const m = (a + b) / 2, h = y1 - y0, q = rnd(), blind = full || q > 0.68 ? 99 : q < 0.1 ? 0.12 : h * (0.25 + rnd() * 0.65); // two in three have a blind down somewhere, one in ten all the way
-  void seed; K.rgb = T.glassRGB(lit, room(lit, full), (b - a) / 2, blind, h); K.uvMap = (s, y) => [s - m, y - y0]; K.wall('glass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null;
+  void seed; K.rgb = T.glassRGB(lit, room(lit, full), (b - a) / 2, blind, h); K.uvMap = (s, y) => [s - m, y - y0]; K.wall('redglass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null;
 }
 function streak(a: number, b: number, y: number, len: number, str: number) { K.rgb = [str, b - a, rnd()]; K.uvMap = (s, v) => [(s - a) / (b - a), (y - v) / len]; K.wall('streak', a, b, y - len, y, 0.012); K.rgb = null; K.uvMap = null; }
 
@@ -178,9 +178,9 @@ function mast(oy: number) {
   for (let i = 0; i < N; i++) {
     const q = ((i + 0.5) / N) * 8, glass = Math.round(q) % 2 === 0;
     if (!glass) { facet(metal(), i, R, R, 334, 371.4); K.uvMap = null; }
-    else for (let j = 0, m = FAR ? 1 : 6; j < m; j++) { const y0 = 334 + (37.4 * j) / m, y1 = 334 + (37.4 * (j + 1)) / m; if (FAR) { paint([0.12, 0.125, 0.13]); facet('paint', i, R, R, y0, y1); } else { K.rgb = T.glassRGB(j % 3 === 1, rnd(), 1, 99, 0); K.uvMap = () => [0, 1.2]; facet('glass', i, R, R, y0, y1 - 0.7); K.rgb = null; K.uvMap = null; facet(metal(MAST, 0.6), i, R, R, y1 - 0.7, y1); K.uvMap = null; } }
+    else for (let j = 0, m = FAR ? 1 : 6; j < m; j++) { const y0 = 334 + (37.4 * j) / m, y1 = 334 + (37.4 * (j + 1)) / m; if (FAR) { paint([0.12, 0.125, 0.13]); facet('paint', i, R, R, y0, y1); } else { K.rgb = T.glassRGB(j % 3 === 1, rnd(), 1, 99, 0); K.uvMap = () => [0, 1.2]; facet('redglass', i, R, R, y0, y1 - 0.7); K.rgb = null; K.uvMap = null; facet(metal(MAST, 0.6), i, R, R, y1 - 0.7, y1); K.uvMap = null; } }
     // the 102nd floor: a ring of windows, then the platform's drum and the cone
-    facet(metal(), i, R, 5.75, 371.4, 372.4); K.uvMap = null; if (FAR) { paint([0.34, 0.27, 0.17]); facet('globe', i, 5.75, 5.75, 372.4, 374.6); } else { K.rgb = T.glassRGB(true, 0.31, 1, 99, 0); K.uvMap = () => [0, 0.6]; facet('glass', i, 5.75, 5.75, 372.4, 374.6); K.rgb = null; K.uvMap = null; }
+    facet(metal(), i, R, 5.75, 371.4, 372.4); K.uvMap = null; if (FAR) { paint([0.34, 0.27, 0.17]); facet('globe', i, 5.75, 5.75, 372.4, 374.6); } else { K.rgb = T.glassRGB(true, 0.31, 1, 99, 0); K.uvMap = () => [0, 0.6]; facet('redglass', i, 5.75, 5.75, 372.4, 374.6); K.rgb = null; K.uvMap = null; }
     facet(metal(), i, 5.75, 5.95, 374.6, 375.1); facet('paint', i, 5.95, 4.3, 375.1, 375.11); K.uvMap = null; // then the collar under the antenna: dark, and wider at its top than at its foot
     paint([0.09, 0.09, 0.09], 1); facet('paint', i, 4.3, 4.4, 375.11, 377.4); facet('paint', i, 4.4, 5.35, 377.4, 380.4); paint(MAST, 0.8); facet('paint', i, 5.35, 5.35, 380.4, 381); facet('paint', i, 5.35, 0.6, 381, 381.4);
   }

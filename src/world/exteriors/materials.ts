@@ -9,6 +9,7 @@ export interface ExtMat {
   /** linear multiply on albedo (after the set's encode tint) */
   tint?: [number, number, number];
   color?: [number, number, number];
+  /** windows: the paint of every frame, in place of the street's mixture */ sash?: [number, number, number];
   roughness?: number; roughMul?: number; metalness?: number;
   /** large-scale 1974 weathering on textured masonry (0..1): soot patches, rain-washed streaks, a tone that drifts storey by storey */
   weather?: number;
@@ -55,6 +56,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   shopfront: { set: 'textures/materials/cast_iron_painted', tile: 1.5, tint: [0.158, 0.267, 0.232], roughMul: 0.75, weather: 0.35, enamel: true }, // storefront frames and bulkheads: green enamel over cast iron and wood, glossier than masonry, chipped and grimed (0.21 0.3 0.24 with the map's metalness read near-black by day)
   sash: { set: null, tile: 1, color: [0.19, 0.15, 0.11], roughness: 0.55, doubleSide: true },
   glass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.08, metalness: 0.0, litEmissive: [1.0, 0.68, 0.36], kind: 'window', room: { depth: 4.2, extraHalf: 1.1, floor: -0.85, ceil: 2.6 } },
+  redglass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.08, metalness: 0.0, litEmissive: [1.0, 0.68, 0.36], kind: 'window', room: { depth: 4.2, extraHalf: 1.1, floor: -0.85, ceil: 2.6 }, sash: [0.2, 0.05, 0.036] }, // the Empire State's windows: frames in the red of 1931, by 1974 dull and chalky
   shopglass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.06, metalness: 0.0, litEmissive: [1.0, 0.8, 0.55], kind: 'shop', room: { depth: 7.5, extraHalf: 0.4, floor: -0.55, ceil: 3.3 } },
   acunit: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.86, 0.82, 0.72], roughMul: 1.0, enamel: true, weather: 0.35 } /* lighter beige enamel: must read against the brick at 40 m */,
   awning: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.92, kind: 'awning', doubleSide: true },
@@ -119,8 +121,8 @@ const NOT_AT: Record<0 | 1 | 2, readonly MatKey[]> = {
   0: ['spill'], 1: ['spikes', 'spill'],
   2: ['sash', 'bronze', 'marble', 'esbstone', 'polish', 'stained', 'storysign', 'roofkit', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
 };
-/** The materials a tier really draws (heroes, street and park props, road dressing), for warming only those: Ultra 51,
- *  High and Medium 50, Low 34. Listed from the builders' output (2026-12-23); a new part must be checked against it. */
+/** The materials a tier really draws (heroes, street and park props, road dressing), for warming only those: Ultra 52,
+ *  High and Medium 51, Low 35. Listed from the builders' output (2026-12-23); a new part must be checked against it. */
 export function drawnKeys(lod: 0 | 1 | 2): MatKey[] {
   const no = new Set<MatKey>([...UNUSED, ...NOT_AT[lod]]);
   return (Object.keys(EXT_MATS) as MatKey[]).filter((k) => !no.has(k));
