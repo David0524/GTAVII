@@ -122,6 +122,7 @@ import { Steam } from './render/Steam';
 import { Spray } from './render/Spray';
 import { attachCloudShade, blockShade, slide as cloudSlide, updateCloudShade } from './render/cloudShade';
 import { STAND_OUT_CIRCLES } from './world/exteriors/fifth/standOut';
+import { STOOP_CIRCLES, stoopBoxes } from './world/exteriors/chelsea/stoops';
 import { cloudCover, cloudsFor, dawnFogAt, hazeAt, heatAt, hotDay, mistAt, type Clouds } from './world/air';
 import { attachHaze, updateGroundFog, updateHaze } from './render/haze';
 import { heat } from './render/Shimmer';
@@ -305,6 +306,7 @@ async function main() {
   // vehicles request 18: the poles are solid (cars took the lamps' line straight through them). Ø 24 cm, 8 m tall, from the kerb top
   physics.addPosts(placeStreetLights(streets).map((p) => ({ x: p.x, y: p.y, z: p.z, r: 0.12, h: 8 })));
   physics.addStatic(subwayStairBoxes()); // exteriors 7(b): the BMT stair flights in the cut wells
+  physics.addBoxes(stoopBoxes()); // the side streets' stoops: people and cars stop at them, the player climbs them
   scene.add(streetLights);
   // the lamp field: world materials sum the four nearest lamps per fragment (streetlight pass; replaces the disc pools)
   // vegetation 3: the parks' acorn globes join the field (kind 2, dim and warm), after the street lamps so lamp ids
@@ -425,7 +427,7 @@ async function main() {
     if (!sim) return;
     // the sim's signal heads replace the OSM poles: every lit head is one the cars obey
     signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); furniture.signalGroup.visible = false;
-    tellWalkers = () => sim.setObstacles([...furniture.obstacles(false), ...signals!.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps), ...STAND_OUT_CIRCLES]); tellWalkers();
+    tellWalkers = () => sim.setObstacles([...furniture.obstacles(false), ...signals!.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps), ...STAND_OUT_CIRCLES, ...STOOP_CIRCLES]); tellWalkers();
     (sim as unknown as { setKerbBlocks?(p: readonly { x: number; z: number }[]): void }).setKerbBlocks?.(STEAM_VENTS.filter((v) => v.kind === 'stack')); // nobody parks on a steam stack (sim 4de0c3f8)
     simReady = true; loadReport.mark('sim');
   }).catch((e) => console.warn('sim', e));

@@ -18,6 +18,10 @@ const WALLS: Record<string, [MatKey, V3]> = {
 const TRIM: Record<string, V3> = { dark: [0.055, 0.05, 0.047], black: [0.04, 0.038, 0.036], green: [0.07, 0.115, 0.085], brown: [0.12, 0.08, 0.055], red: [0.18, 0.045, 0.035], white: [0.46, 0.45, 0.4], pale: [0.42, 0.4, 0.34], cream: [0.44, 0.4, 0.31], gray: [0.24, 0.24, 0.23] };
 const DOORS: V3[] = [[0.1, 0.05, 0.03], [0.05, 0.08, 0.055], [0.04, 0.04, 0.045], [0.16, 0.03, 0.025], [0.06, 0.07, 0.12], [0.19, 0.12, 0.06]], SILLS: V3[] = [[1.1, 1.05, 0.95], [0.85, 0.8, 0.75], [0.6, 0.5, 0.45]];
 
+/** a stoop as it is drawn: from the door's middle on the wall line (x, z), along the wall (tx, tz), out over the walk on the normal (-tz, tx) */
+export interface Stoop { spec: string; x: number; z: number; tx: number; tz: number; rise: number; steps: number; tread: number; land: number; /** half the width with its cheek walls */ half: number }
+export const STOOPS: Stoop[] = [];
+const STEP = { n: 6, tread: 0.24, land: 0.5 };
 function make(r: Row): BuildingSpec[] {
   const [mat, c0] = WALLS[r.wall] ?? WALLS.brick, v = 0.93 + rand(r.id, 1) * 0.14, c = c0.map((q, i) => q * v * (1 + (rand(r.id, 2 + i) - 0.5) * 0.05)) as V3, loft = !!r.wide && r.storeys >= 5, L = Math.max(...r.f.filter((q) => !q[4]).map((q) => Math.hypot(q[2] - q[0], q[3] - q[1])));
   const ch = r.crown === 'bracket' ? Math.min(1.25, r.h * 0.075) : r.crown === 'plain' ? 0.75 : 0.85, attic = r.attic && L > 4.5 ? Math.min(3.0, r.h * 0.2) : 0, body = r.h - ch - attic;
@@ -38,13 +42,14 @@ function make(r: Row): BuildingSpec[] {
   spec.id = `cs${r.id}`; if (shop) return [spec];
   // the house door: at one end of the front, up a stoop or two steps; frame, hood, a glazed transom
   const main = faces.reduce((q, e) => (Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) > Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) ? e : q)), n = Math.max(1, Math.round((L - 2 * main.margin!) / main.bay!)), at = main.margin! + main.bay! * (L > 12 ? Math.floor(n / 2) + 0.5 : rand(r.id, 10) < 0.5 ? 0.5 : n - 0.5), rise = r.stoop ? 1.1 : 0.32, leaf = DOORS[Math.floor(rand(r.id, 11) * DOORS.length)], frame: V3 = r.wall === 'white' || rand(r.id, 12) < 0.4 ? [0.42, 0.4, 0.35] : [0.2, 0.14, 0.105];
+  if (r.stoop) { const l = Math.hypot(main.b[0] - main.a[0], main.b[1] - main.a[1]), tx = (main.b[0] - main.a[0]) / l, tz = (main.b[1] - main.a[1]) / l; STOOPS.push({ spec: `${spec.id}_door`, x: main.a[0] + tx * at, z: main.a[1] + tz * at, tx, tz, rise, steps: STEP.n, tread: STEP.tread, land: STEP.land, half: 0.92 }); }
   const door: BuildingSpec = { id: `${spec.id}_door`, name: `${r.address}, door`, address: '', gameId: r.id, bbox: spec.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 1, reveal: 0, faces: [], ownFar: true, seat: spec.faces.flatMap((q) => [q.a, q.b]),
     build: (k, oy, l, t, part) => {
       if (part === 'distant') return; begin(k, l, t, r.id); k.f = t.frameFor(main.a, main.b, oy).fr; const P = plain(), y0 = rise, y1 = Math.min(rise + 2.15, r.h - 1), top = y1 + 0.42, D = 0.13; paint(frame, 1);
       for (const e of [-1, 1]) k.box(P, at + e * 0.68 - 0.14, at + e * 0.68 + 0.14, y0 - 0.3, top + 0.1, 0, D + 0.05, ['back'], 1, 0.7); k.box(P, at - 0.98, at + 0.98, top + 0.1, top + 0.32, 0, 0.34, ['back'], 1, 0.4); paint(frame, 0.8); k.wall(P, at - 0.56, at + 0.56, y0, top + 0.1, D - 0.08);
       paint(leaf, 1); k.wall(P, at - 0.5, at + 0.5, y0, y1, D - 0.06); if (l < 2) { paint(leaf, 1.7); for (const [a, b] of [[0.18, 0.85], [1.0, 1.95]]) for (const s of [-0.43, 0.05]) k.wall(P, at + s, at + s + 0.38, y0 + a, y0 + b, D - 0.053); paint([0.4, 0.3, 0.1], 1); k.box(P, at + 0.4, at + 0.45, y0 + 0.98, y0 + 1.03, D - 0.06, D, ['back']); }
       win({ c: at, w: 0.96, y0: y1 + 0.06, y1: top }, P, D - 0.05, 0, 0.6);
-      const N = r.stoop ? 6 : 2, tread = r.stoop ? 0.24 : 0.28, land = r.stoop ? 0.5 : 0.2, out = land + (N - 1) * tread; for (let i = 0; i < N; i++) { paint([0.24, 0.19, 0.155], 0.98 - (i % 2) * 0.06); k.box(P, at - 0.72, at + 0.72, i ? (rise * i) / N : -0.6, (rise * (i + 1)) / N, 0, out - i * tread, ['back', 'bottom']); }
+      const N = r.stoop ? STEP.n : 2, tread = r.stoop ? STEP.tread : 0.28, land = r.stoop ? STEP.land : 0.2, out = land + (N - 1) * tread; for (let i = 0; i < N; i++) { paint([0.24, 0.19, 0.155], 0.98 - (i % 2) * 0.06); k.box(P, at - 0.72, at + 0.72, i ? (rise * i) / N : -0.6, (rise * (i + 1)) / N, 0, out - i * tread, ['back', 'bottom']); }
       if (r.stoop) for (const e of [-1, 1]) { const s = at + e * 0.82; paint([0.22, 0.17, 0.14], 0.9); k.box(P, s - 0.1, s + 0.1, -0.6, rise * 0.55, 0, out + 0.05, ['back', 'bottom']); k.box(P, s - 0.1, s + 0.1, rise * 0.55, rise + 0.05, 0, land + tread, ['back', 'bottom']); if (l < 2) { k.col = null; k.grime = 0.8; k.bar('iron', [s, rise + 0.92, 0.05], [s, rise + 0.92, land + 0.1], 0.035); k.bar('iron', [s, rise + 0.92, land + 0.1], [s, 1.0, out], 0.035); for (let i = 0; i < (l ? 5 : 10); i++) { const u = i / (l ? 4 : 9), d = 0.06 + u * (out - 0.06), y = d < land + 0.1 ? rise + 0.92 : rise + 0.92 - ((d - land - 0.1) / (out - land - 0.1)) * (rise - 0.08); k.bar('iron', [s, y - 0.9, d], [s, y, d], 0.018); } } }
       k.resetState();
     }, proxy: () => {} };

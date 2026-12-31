@@ -65,6 +65,9 @@ export function compactPieces(pos: ArrayLike<number>, idx: ArrayLike<number>, ox
   return out;
 }
 
+/** an upright box that never moves: center, half sizes, turn about y */
+export interface FixedBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number }
+
 export class Physics {
   static async create(): Promise<Physics> { await RAPIER.init(); return new Physics(); }
 
@@ -87,20 +90,24 @@ export class Physics {
   private constructor() { this.world.timestep = this.step; }
 
   // ---- street posts (vehicles request 18): fixed thin cylinders, streamed in 100 m cells with the chunk radius
-  private postCells = new Map<string, { posts: { x: number; y: number; z: number; r: number; h: number }[]; colliders: RAPIER.Collider[] | null; cx: number; cz: number }>();
+  private postCells = new Map<string, { posts: { x: number; y: number; z: number; r: number; h: number }[]; boxes: FixedBox[]; colliders: RAPIER.Collider[] | null; cx: number; cz: number }>();
   /** Register solid posts (lamp poles, sign posts): radius r, height h from the base y. Colliders exist near the focus only. */
   addPosts(posts: { x: number; y: number; z: number; r: number; h: number }[]) {
-    for (const p of posts) {
-      const cx = Math.floor(p.x / 100), cz = Math.floor(p.z / 100), k = `${cx},${cz}`;
-      let c = this.postCells.get(k); if (!c) this.postCells.set(k, c = { posts: [], colliders: null, cx: (cx + 0.5) * 100, cz: (cz + 0.5) * 100 });
-      c.posts.push(p);
-    }
+    for (const p of posts) this.cellAt(p.x, p.z).posts.push(p);
+  }
+  /** Register solid upright boxes (house stoops: center, half sizes, turned by yaw). Streamed in the same cells as the posts. */
+  addBoxes(boxes: FixedBox[]) { for (const b of boxes) this.cellAt(b.x, b.z).boxes.push(b); }
+  private cellAt(x: number, z: number) {
+    const cx = Math.floor(x / 100), cz = Math.floor(z / 100), k = `${cx},${cz}`;
+    let c = this.postCells.get(k); if (!c) this.postCells.set(k, c = { posts: [], boxes: [], colliders: null, cx: (cx + 0.5) * 100, cz: (cz + 0.5) * 100 });
+    return c;
   }
   private syncPosts(x: number, z: number) {
     for (const c of this.postCells.values()) {
       const d = Math.hypot(Math.max(Math.abs(x - c.cx) - 50, 0), Math.max(Math.abs(z - c.cz) - 50, 0));
       if (d <= this.radius && !c.colliders) {
         c.colliders = c.posts.map((p) => this.world.createCollider(RAPIER.ColliderDesc.cylinder(p.h / 2, p.r).setTranslation(p.x, p.y + p.h / 2, p.z).setFriction(0.6).setCollisionGroups(GROUPS.world)));
+        for (const b of c.boxes) c.colliders.push(this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation({ x: 0, y: Math.sin(b.yaw / 2), z: 0, w: Math.cos(b.yaw / 2) }).setFriction(0.8).setCollisionGroups(GROUPS.world)));
       } else if (d > this.radius + 120 && c.colliders) { this.drop(c.colliders); c.colliders = null; }
     }
   }
