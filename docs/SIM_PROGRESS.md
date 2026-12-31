@@ -3116,5 +3116,16 @@ Seventh. The piece now runs through; in six minutes 54 cars go on down Broadway 
 queue at a light edge out over the line once the crossing is clear, as people do; they do it only for a car still on its way. Stuck time in 22 test calls: 6.5 -> 3.5 s on seed 7, 8.7 -> 7.6 s on seed 1974. A
 turning cab now waits for a bus standing over its own line, and onlookers step down when they leave the curb.
 
-*vs GTA V / VI / RDR2.* GTA V's drivers swerve aside for a siren wherever they are, and often into each other or the curb; ours leave the queue only when the crossing is clear, without a collision in the test
+*vs GTA V / VI / RDR2* (from memory, not measured). GTA V's drivers swerve aside for a siren wherever they are, and often into each other or the curb; ours leave the queue only when the crossing is clear, without a collision in the test
 calls. Weak still: the square itself crawls at about 2.3 mph with some 70 percent of the cars standing, and a radio car can wait two minutes in it.
+
+**A car on the sidewalk (playtest's B43), and people inside each other (31 Dec).** `src/sim/standingCars.ts`; `Simulation.setStandingCars(list)` takes every car of the player's that stands still. Its body stands among
+the walk's obstacles, so people use the gap beside it. Where the gap takes only one stream, those with the curb on their right step round by the gutter and the others keep the gap. Where the car closes the
+sidewalk they go round by the gutter, or one in five looks and turns back; on a crosswalk they go round the nearer end; where a parked car shuts the gutter all turn back. Whoever stood where it stopped steps out.
+Four places, along and across, four seeds, 90 s each: at most 6 people stand before it (55 before), the longest wait is 14 s (90 before). Test: `tests/standingCar.test.ts`.
+
+Two more causes of people pressed together. Someone held up beside a shop window stopped to look at it in the middle of the sidewalk, and one such knot at Herald held up to 49 people; now only people already
+walking along the glass and not in a squeeze stop. And a street that has just been filled had up to 22 pairs standing inside each other (a picture with the clock stopped kept them so); now 0 to 3.
+
+*vs GTA V / VI / RDR2* (from memory, not measured). GTA V's people also walk round a car left on the sidewalk, singly, on streets with a fraction of this crowd; we know of no game where a lunch-hour stream splits
+round one and takes to the gutter. Not looked at in a browser yet.
