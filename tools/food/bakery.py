@@ -9,7 +9,7 @@ PLs = [(r * .0790 / .1232, z * .72) for r, z in RESTAURANT]; PF = float(plate_z(
 M_ = {'donut': ('food_prepared_donut_p01', (0, 0, 512), 1., .30), 'bagel_b': ('food_prepared_bagel_b01', (512, 0, 512), 1.12, .22), 'bagel_h': ('food_prepared_bagel_h01', (1024, 0, 512), 1.08, .22), 'roll': ('food_packaged_bread_danish_c01', (1536, 0, 512), 1.12, .22),
       'rye': ('grocery_bakery_bread_a01', (0, 512, 512), 1.28, .10), 'pump': ('grocery_bakery_bread_cutted_b01', (512, 512, 512), 1.10, .10), 'sausage': ('food_sausage_cured_a01', (1024, 512, 512), 1.12, .18)}
 PLATE, PLAIN = (0, 1024, 512), (512, 1024, 512); U4 = lambda i, j: box(i / 2, j / 2, .5, .5); STEEL, WHITE, PAPER, GREASE = U4(0, 0), U4(1, 0), U4(0, 1), U4(1, 1)
-setup(src, sheet, M_)
+setup(src, sheet, M_); TOPS.update(bagel_h=(1536, 512, 256), bagel_b=(1792, 512, 256), roll=(1536, 768, 256))
 own = lambda o, wet, sss=0: (o, T_(*PLAIN), wet, sss, None)
 def pan(w, d, k, h=.020):
     """an aluminum sheet pan with a sheet of white paper in it"""
@@ -40,8 +40,9 @@ def deli_sausages(k):
 D_ = dict(doughnut=doughnut, bagel=bagel, deli_bagels=deli_bagels, deli_rolls=deli_rolls, deli_loaves=deli_loaves, deli_sausages=deli_sausages)
 gz_ = L(flat_(248, 247, 240), C(224, 208, 170), smooth(.56, .70, ns(7, 958)) * smooth(1.0, .5, abs(Y)) * .75); gz_ = L(gz_, C(226, 222, 210), smooth(.6, .8, ns(14, 959)) * .5); f4 = lambda a, b, c, d: np.vstack([np.hstack([a[:256, :256], b[:256, :256]]), np.hstack([c[:256, :256], d[:256, :256]])]); put(*PLAIN, f4(flat_(206, 206, 204) * (.95 + .08 * ns(40, 956))[..., None], flat_(238, 235, 226) * (.98 + .04 * ns(6, 955))[..., None], L(flat_(248, 247, 240), C(238, 235, 222), smooth(.5, .8, ns(6, 957)) * .6), gz_)[::-1])
 put(*PLATE, plate_picture(512, None, [(.0690, .0708, (.10, .27, .19))], 970, None, R=.0790, prof=PLs)[::-1])
-[G_(k) for k in M_]; save_png(f'{out}/bakery.png', sheet[::-1])
+[G_(k) for k in M_]
 for name in want or D_:
     res = []
     for k in range(3): it = D_[name](k); t = bvh([q[0] for q in it if not q[0].name.startswith('plate')]); res.append(join([arrays(o, tl, t, w, s, (lambda P, N_: np.maximum(openness(t, P, N_), .05)), fn) for o, tl, w, s, fn in it]))
     write_dish(f'{out}/{name}.bin', name, res, 'bakery', dict(feet=[[-.205, 0, .046, .046, .012], [.205, 0, .046, .046, .012]]) if name == 'deli_sausages' else dict(feet=[[-.355 + i * .130, 0, .060, .150, .075] for i in range(5)] + [[.330, 0, .090, .075, .080]]) if name == 'deli_loaves' else None)
+save_png(f'{out}/bakery.png', sheet[::-1])          # last: the pictures from above are made on the way

@@ -5,7 +5,7 @@ from simready import *
 src, out = sys.argv[1:3]; want = sys.argv[3:]; reset(); sheet = np.ones((2048, 2048, 3)) * .5
 M_ = {'bass': ('food_fish_stripedBass_a01', (0, 0, 512), .66, .12), 'sardine': ('food_fish_spottedSardine_a01', (512, 0, 512), .92, .12), 'trout': ('food_fish_rainbowTrout_a01', (1024, 0, 512), .84, .12), 'chop': ('food_prepared_steak_c01', (1536, 0, 512), 1.18, .30), 'steak': ('food_prepared_steak_h01', (0, 512, 512), .74, .30),
       'sausage': ('food_sausage_cured_a01', (512, 512, 512), 1.12, .18), 'long': ('food_prepared_baguette_d01', (1024, 512, 512), 1.38, .15), 'round': ('food_prepared_bread_panDiCasa_a01', (1536, 512, 512), 1., .12)}
-setup(src, sheet, M_); OWN, OWN2 = (0, 1024, 512), (512, 1024, 512); Q = lambda i, j: box(i / 2, j / 2, .5, .5); ICE, ENAMEL, PAPER, WOOD = Q(0, 0), Q(1, 0), Q(0, 1), Q(1, 1); LINK, LEAF, STEEL, STRING = Q(0, 0), Q(1, 0), Q(0, 1), Q(1, 1)
+setup(src, sheet, M_); TOPS['round'] = (1024, 1024, 256); OWN, OWN2 = (0, 1024, 512), (512, 1024, 512); Q = lambda i, j: box(i / 2, j / 2, .5, .5); ICE, ENAMEL, PAPER, WOOD = Q(0, 0), Q(1, 0), Q(0, 1), Q(1, 1); LINK, LEAF, STEEL, STRING = Q(0, 0), Q(1, 0), Q(0, 1), Q(1, 1)
 f4 = lambda a, b, c, d: np.vstack([np.hstack([a[::2, ::2], b[::2, ::2]]), np.hstack([c[::2, ::2], d[::2, ::2]])])[::-1]
 ic = L(flat_(224, 233, 237), C(248, 251, 252), smooth(.35, .7, ns(40, 1500))); ic = L(ic, C(178, 198, 210), smooth(.58, .75, ns(52, 1501)) * .75); wd = lines(L(flat_(176, 136, 90), C(146, 106, 66), smooth(.3, .7, ns(4, 1502))), 200, C(120, 84, 50), 200, 500, 2, 1503, ang=(-.05, .05), a=.5); wd = L(wd, C(236, 224, 200), smooth(.6, .8, ns(8, 1504)) * .5)
 pa = L(flat_(246, 244, 236), C(196, 110, 104), smooth(.62, .74, ns(6, 1505)) * .45); put(*OWN, f4(ic, flat_(238, 236, 228) * (.97 + .05 * ns(6, 1506))[..., None], pa, wd))
@@ -65,8 +65,9 @@ def loaves(k):
 D_ = dict(market_fish=crate_fish(0), market_fish_b=crate_fish(1), market_cuts=cuts, market_cuts_b=cuts_b, market_links=links, market_loaves=loaves)
 [G_(k) for k in M_]
 for k in ('chop', 'steak'): x, y, n = M_[k][1]; a = sheet[y:y + n, x:x + n]; g_ = a.mean(2, keepdims=True); sheet[y:y + n, x:x + n] = np.clip((g_ + (a - g_) * .74) * [.88, .84, .84], 0, 1)          # the scans' red is a picture book's
-save_png(f'{out}/market.png', sheet[::-1])
+
 for name in want or D_:
     res = []; air = name == 'market_links'
     for k in range(3): it = D_[name](k); t = bvh([q[0] for q in it if not q[0].name.startswith(('leaf',))]); f_ = in_air(t) if air else (lambda P, N_: np.maximum(openness(t, P, N_), .08)); res.append(join([arrays(o, tl, t, w, s, f_, fn) for o, tl, w, s, fn in it]))
     write_dish(f'{out}/{name}.bin', name, res, 'market', dict(feet=[]))
+save_png(f'{out}/market.png', sheet[::-1])
