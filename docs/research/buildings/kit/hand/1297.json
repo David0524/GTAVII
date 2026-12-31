@@ -1,0 +1,49 @@
+{
+ "27": {
+  "window": "band",
+  "color": "black",
+  "crown": "plain parapet",
+  "second": "show window",
+  "shade": "dark",
+  "grade.color": "D",
+  "grade.window": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "29": {
+  "wall": "masonry",
+  "color": "light gray",
+  "crown": "plain parapet",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.wall": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "30": {
+  "wall": "masonry",
+  "color": "white",
+  "crown": "plain parapet",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.wall": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "31": {
+  "color": "cream",
+  "ground": "shops",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "33": {
+  "color": "light gray",
+  "crown": "plain parapet",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

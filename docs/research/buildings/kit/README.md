@@ -2,6 +2,7 @@
 
 Made from the records by `tools/research/kit_table.py`; run it again after a record changes. `<block>.json`: key = lot, or `lot#n` when a lot has several houses. **Blank (null) = not known: fill it from TYPICAL_FRONTS.md and mark it assumed.**
 Values put in by hand or read from a photograph stand in `hand/<block>.json` ({key: {field: value}}, `grade.<field>` for a grade) and always win.
+The readings in `hand/` of December 31, 2026 were made by helpers from the tax photographs of about 1982-87 and checked by the research lead in a tenth of the houses. Colors never better than C, dark gray and black D (shade can deceive); window counts on tall or wide fronts D.
 
 | Field | Meaning |
 |---|---|

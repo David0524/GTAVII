@@ -1,0 +1,27 @@
+{
+ "25": {
+  "crown": "plain cornice",
+  "ground": "house door",
+  "grade.crown": "C",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "28": {
+  "bays": 3,
+  "color": "light gray",
+  "crown": "plain parapet",
+  "grade.shape": "C",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "9": {
+  "color": "dark gray",
+  "crown": "plain parapet",
+  "shade": "dark",
+  "grade.color": "D",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "1": {
+  "color": "light gray",
+  "crown": "plain parapet",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "11": {
+  "fireEscape": true,
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "14": {
+  "bays": 3,
+  "grade.shape": "B",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "18": {
+  "window": "single",
+  "color": "light gray",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "19": {
+  "window": "single",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "25": {
+  "window": "single",
+  "color": "cream",
+  "crown": "shaped parapet",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.window": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "29": {
+  "window": "single",
+  "color": "tan",
+  "ground": "lobby",
+  "shade": "middle",
+  "grade.color": "C",
+  "grade.window": "C",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "54": {
+  "ground": "house door",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

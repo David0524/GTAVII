@@ -1,0 +1,23 @@
+{
+ "42": {
+  "bays": 1,
+  "window": "band",
+  "wall": "masonry",
+  "crown": "plain parapet",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "43": {
+  "wall": "masonry",
+  "color": "white",
+  "crown": "plain parapet",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.wall": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

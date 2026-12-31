@@ -878,12 +878,12 @@
   "storeys": 20,
   "height": 65,
   "bays": null,
-  "window": null,
+  "window": "single",
   "windowSome": null,
   "second": null,
   "wall": "brick",
   "painted": null,
-  "color": null,
+  "color": "brown",
   "shade": "dark",
   "crown": "shaped parapet",
   "crownColor": null,
@@ -894,7 +894,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": "bare brick",
   "front": "Needle-thin tower, hardly more than 8 m wide: dark brick, flat blank side walls standing free above its low neighbors, small stepped top; signs at street level. In 1934 an ornamental band and a balustrade crossed the lower storeys.",
   "newestPicture": 1987,
@@ -906,14 +906,15 @@
   "grade": "B",
   "grades": {
    "shape": null,
-   "window": null,
+   "window": "C",
    "wall": "B",
-   "color": null,
+   "color": "C",
    "crown": "B",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "wrong building",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "27": {
   "ids": [
@@ -1112,15 +1113,15 @@
   "storeys": 3,
   "height": null,
   "bays": 1,
-  "window": null,
+  "window": "triple",
   "windowSome": [
    "wide"
   ],
   "second": null,
   "wall": "limestone",
   "painted": null,
-  "color": null,
-  "shade": "light",
+  "color": "mid gray",
+  "shade": "middle",
   "crown": "plain cornice",
   "crownColor": "light",
   "heads": null,
@@ -1141,14 +1142,15 @@
   "grade": "C",
   "grades": {
    "shape": "C",
-   "window": null,
+   "window": "C",
    "wall": "C",
-   "color": null,
+   "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "wrong building",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "34#1": {
   "ids": [
@@ -1758,7 +1760,7 @@
   "storeys": 5,
   "height": null,
   "bays": null,
-  "window": null,
+  "window": "triple",
   "windowSome": [
    "wide"
   ],
@@ -1787,14 +1789,15 @@
   "grade": "C",
   "grades": {
    "shape": null,
-   "window": null,
+   "window": "C",
    "wall": null,
    "color": null,
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "wrong building",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "131": {
   "ids": [
@@ -1815,7 +1818,7 @@
   "kind": "house",
   "storeys": 5,
   "height": null,
-  "bays": null,
+  "bays": 3,
   "window": "arched",
   "windowSome": [
    "arched",
@@ -1824,8 +1827,8 @@
   "second": null,
   "wall": "brick",
   "painted": null,
-  "color": null,
-  "shade": null,
+  "color": "light gray",
+  "shade": "light",
   "crown": "plain cornice",
   "crownColor": null,
   "heads": null,
@@ -1845,15 +1848,16 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
+   "shape": "C",
    "window": "C",
    "wall": "C",
-   "color": null,
+   "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "wrong building",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "137": {
   "ids": [

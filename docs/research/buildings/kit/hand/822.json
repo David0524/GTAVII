@@ -1,0 +1,109 @@
+{
+ "30": {
+  "color": "light gray",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "31": {
+  "window": "triple",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "49": {
+  "window": "single",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "51": {
+  "window": "single",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "54": {
+  "ground": "shops",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "58": {
+  "bays": 6,
+  "grade.shape": "D",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "61": {
+  "window": "triple",
+  "color": "buff",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "62": {
+  "window": "triple",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "66": {
+  "color": "light gray",
+  "fireEscape": true,
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "67": {
+  "bays": 6,
+  "grade.shape": "D",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "69": {
+  "window": "triple",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "75": {
+  "bays": 3,
+  "window": "single",
+  "grade.shape": "B",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "76": {
+  "bays": 2,
+  "wall": "glass",
+  "color": "white",
+  "ground": "lobby",
+  "grade.shape": "B",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.wall": "C",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "78": {
+  "bays": 1,
+  "fireEscape": true,
+  "second": "show window",
+  "grade.shape": "B",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "79": {
+  "bays": 2,
+  "second": "show window",
+  "grade.shape": "B",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "80": {
+  "bays": 2,
+  "window": "single",
+  "wall": "masonry",
+  "color": "mid gray",
+  "fireEscape": true,
+  "second": "show window",
+  "grade.shape": "B",
+  "shade": "middle",
+  "grade.color": "C",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

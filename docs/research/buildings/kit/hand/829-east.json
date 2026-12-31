@@ -1,0 +1,25 @@
+{
+ "35": {
+  "window": "band",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "38": {
+  "bays": 3,
+  "color": "light gray",
+  "grade.shape": "C",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "39": {
+  "wall": "masonry",
+  "color": "cream",
+  "crown": "shaped parapet",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.wall": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "17": {
+  "wall": "masonry",
+  "crown": "plain parapet",
+  "grade.wall": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "23": {
+  "wall": "masonry",
+  "crown": "plain parapet",
+  "grade.wall": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "33": {
+  "window": "band",
+  "wall": "glass",
+  "color": "dark gray",
+  "shade": "dark",
+  "grade.color": "D",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "40": {
+  "window": "band",
+  "wall": "masonry",
+  "crown": "plain parapet",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

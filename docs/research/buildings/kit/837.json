@@ -164,7 +164,7 @@
   "painted": null,
   "color": null,
   "shade": null,
-  "crown": null,
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -187,11 +187,12 @@
    "window": "C",
    "wall": "C",
    "color": null,
-   "crown": null,
+   "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "wrong building",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "9": {
   "ids": [
@@ -1492,7 +1493,7 @@
   "second": null,
   "wall": "masonry",
   "painted": null,
-  "color": null,
+  "color": "light gray",
   "shade": "light",
   "crown": "shaped parapet",
   "crownColor": null,
@@ -1516,12 +1517,13 @@
    "shape": "C",
    "window": null,
    "wall": "C",
-   "color": null,
+   "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "wrong building",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "74": {
   "ids": [

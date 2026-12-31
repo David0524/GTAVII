@@ -1,0 +1,69 @@
+{
+ "13": {
+  "bays": 1,
+  "wall": "masonry",
+  "crown": "plain parapet",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "26": {
+  "bays": 3,
+  "wall": "masonry",
+  "color": "dark gray",
+  "grade.shape": "C",
+  "shade": "dark",
+  "grade.color": "D",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "3": {
+  "wall": "masonry",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "31": {
+  "color": "brown",
+  "shade": "dark",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "32": {
+  "bays": 3,
+  "window": "single",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "66": {
+  "bays": 3,
+  "window": "triple",
+  "wall": "masonry",
+  "color": "dark gray",
+  "grade.shape": "D",
+  "shade": "dark",
+  "grade.color": "D",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "69": {
+  "window": "triple",
+  "color": "light gray",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "72": {
+  "window": "single",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "76": {
+  "wall": "masonry",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

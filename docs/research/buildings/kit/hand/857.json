@@ -1,0 +1,15 @@
+{
+ "40": {
+  "color": "tan",
+  "shade": "middle",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "75": {
+  "window": "single",
+  "ground": "lobby",
+  "grade.window": "C",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

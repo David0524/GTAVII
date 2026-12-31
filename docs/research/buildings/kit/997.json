@@ -203,7 +203,7 @@
   "storeys": 13,
   "height": 49.3,
   "bays": null,
-  "window": null,
+  "window": "single",
   "windowSome": [
    "bay window"
   ],
@@ -232,14 +232,15 @@
   "grade": "C",
   "grades": {
    "shape": null,
-   "window": null,
+   "window": "C",
    "wall": "C",
    "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "23": {
   "ids": [
@@ -395,7 +396,7 @@
   "kind": "house",
   "storeys": 8,
   "height": 35.1,
-  "bays": null,
+  "bays": 4,
   "window": "arched",
   "windowSome": [
    "arched"
@@ -424,7 +425,7 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
+   "shape": "C",
    "window": "C",
    "wall": "C",
    "color": "C",
@@ -432,6 +433,7 @@
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  }
 }

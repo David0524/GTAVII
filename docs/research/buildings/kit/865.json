@@ -450,7 +450,7 @@
   "painted": null,
   "color": null,
   "shade": "dark",
-  "crown": null,
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -473,11 +473,12 @@
    "window": null,
    "wall": "C",
    "color": null,
-   "crown": null,
+   "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "32": {
   "ids": [
@@ -490,14 +491,14 @@
   "storeys": 20,
   "height": 72.3,
   "bays": null,
-  "window": null,
+  "window": "single",
   "windowSome": null,
   "second": null,
   "wall": "brick",
   "painted": null,
   "color": "cream",
   "shade": "light",
-  "crown": null,
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -517,14 +518,15 @@
   "grade": "C",
   "grades": {
    "shape": null,
-   "window": null,
+   "window": "C",
    "wall": "C",
    "color": "C",
-   "crown": null,
+   "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "40": {
   "ids": [
@@ -544,7 +546,7 @@
   "painted": null,
   "color": "tan",
   "shade": "middle",
-  "crown": null,
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -567,11 +569,12 @@
    "window": null,
    "wall": "C",
    "color": "C",
-   "crown": null,
+   "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "42": {
   "ids": [
@@ -591,7 +594,7 @@
   "painted": null,
   "color": null,
   "shade": "dark",
-  "crown": null,
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -614,11 +617,12 @@
    "window": null,
    "wall": "C",
    "color": null,
-   "crown": null,
+   "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "53": {
   "ids": [
@@ -678,7 +682,7 @@
   "storeys": 5,
   "height": 18.9,
   "bays": 3,
-  "window": null,
+  "window": "single",
   "windowSome": null,
   "second": null,
   "wall": "masonry",
@@ -705,14 +709,15 @@
   "grade": "C",
   "grades": {
    "shape": "C",
-   "window": null,
+   "window": "C",
    "wall": "C",
    "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "68": {
   "ids": [
@@ -725,14 +730,14 @@
   "storeys": 5,
   "height": 18.8,
   "bays": 3,
-  "window": null,
+  "window": "single",
   "windowSome": [
    "wide"
   ],
   "second": null,
-  "wall": null,
+  "wall": "masonry",
   "painted": true,
-  "color": null,
+  "color": "cream",
   "shade": "light",
   "crown": "bracketed cornice",
   "crownColor": "dark",
@@ -754,14 +759,15 @@
   "grade": "C",
   "grades": {
    "shape": "C",
-   "window": null,
-   "wall": null,
-   "color": null,
+   "window": "C",
+   "wall": "C",
+   "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "69": {
   "ids": [
@@ -774,7 +780,7 @@
   "storeys": 5,
   "height": 18.8,
   "bays": 3,
-  "window": null,
+  "window": "single",
   "windowSome": null,
   "second": null,
   "wall": "brick",
@@ -801,14 +807,15 @@
   "grade": "C",
   "grades": {
    "shape": "C",
-   "window": null,
+   "window": "C",
    "wall": "C",
    "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "71": {
   "ids": [

@@ -402,7 +402,7 @@
   "second": null,
   "wall": "brick",
   "painted": null,
-  "color": null,
+  "color": "brown",
   "shade": "dark",
   "crown": null,
   "crownColor": null,
@@ -426,12 +426,13 @@
    "shape": null,
    "window": "C",
    "wall": "C",
-   "color": null,
+   "color": "C",
    "crown": null,
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "46": {
   "ids": [
@@ -498,7 +499,7 @@
   "second": null,
   "wall": "limestone",
   "painted": null,
-  "color": null,
+  "color": "light gray",
   "shade": "light",
   "crown": "bracketed cornice",
   "crownColor": null,
@@ -522,12 +523,13 @@
    "shape": "C",
    "window": "C",
    "wall": "C",
-   "color": null,
+   "color": "C",
    "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "wrong building",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "50": {
   "ids": [
@@ -539,15 +541,15 @@
   "kind": "house",
   "storeys": null,
   "height": 11.7,
-  "bays": null,
-  "window": null,
+  "bays": 1,
+  "window": "triple",
   "windowSome": [
    "wide"
   ],
   "second": null,
-  "wall": null,
+  "wall": "masonry",
   "painted": null,
-  "color": null,
+  "color": "dark gray",
   "shade": "dark",
   "crown": null,
   "crownColor": null,
@@ -568,15 +570,16 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
-   "window": null,
-   "wall": null,
-   "color": null,
+   "shape": "C",
+   "window": "C",
+   "wall": "C",
+   "color": "D",
    "crown": null,
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "51": {
   "ids": [
@@ -605,7 +608,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Narrow brick tower, 2 to 3 windows wide, single windows with light sills, light stone base floors and a heavy top cornice.",
   "newestPicture": 1987,
@@ -620,10 +623,11 @@
    "wall": "C",
    "color": null,
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "54": {
   "ids": [

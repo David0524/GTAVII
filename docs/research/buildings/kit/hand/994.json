@@ -1,0 +1,22 @@
+{
+ "1": {
+  "bays": 3,
+  "window": "triple",
+  "wall": "masonry",
+  "color": "mid gray",
+  "grade.shape": "C",
+  "shade": "middle",
+  "grade.color": "C",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "16": {
+  "bays": 2,
+  "color": "cream",
+  "grade.shape": "C",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

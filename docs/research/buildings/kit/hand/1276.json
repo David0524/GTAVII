@@ -1,0 +1,25 @@
+{
+ "22": {
+  "window": "band",
+  "color": "cream",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "24": {
+  "wall": "masonry",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "66": {
+  "window": "band",
+  "wall": "masonry",
+  "color": "white",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

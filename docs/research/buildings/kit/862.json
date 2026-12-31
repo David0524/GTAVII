@@ -215,9 +215,9 @@
   "second": null,
   "wall": "masonry",
   "painted": null,
-  "color": null,
+  "color": "dark gray",
   "shade": "dark",
-  "crown": null,
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -239,12 +239,13 @@
    "shape": null,
    "window": "C",
    "wall": "C",
-   "color": null,
-   "crown": null,
+   "color": "D",
+   "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "11": {
   "ids": [
@@ -580,7 +581,7 @@
   "painted": null,
   "color": "tan",
   "shade": "middle",
-  "crown": null,
+  "crown": "plain cornice",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -589,7 +590,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Romanesque Revival front of tan-brown Roman brick and stone: two big round arches at street level (one the door), a second floor with a central round-arched window between small square ones, a top band of small windows under a projecting eave. Described by the city in August 1970: three storeys of Roman brick and stone; two linked arches at the street, a wide arched middle window with five rings of brick between two high narrow windows on the second floor, a row of windows with small columns between them on top.",
   "newestPicture": 1987,
@@ -603,11 +604,12 @@
    "window": "B",
    "wall": "B",
    "color": "B",
-   "crown": null,
-   "ground": null
+   "crown": "C",
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "26": {
   "ids": [
@@ -666,7 +668,7 @@
   "kind": "house",
   "storeys": 2,
   "height": 7.9,
-  "bays": null,
+  "bays": 3,
   "window": null,
   "windowSome": [
    "wide"
@@ -674,9 +676,9 @@
   "second": null,
   "wall": "limestone",
   "painted": null,
-  "color": null,
+  "color": "light gray",
   "shade": "light",
-  "crown": null,
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -695,15 +697,16 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
+   "shape": "C",
    "window": null,
    "wall": "C",
-   "color": null,
-   "crown": null,
+   "color": "C",
+   "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "29": {
   "ids": [

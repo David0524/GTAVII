@@ -1,0 +1,28 @@
+{
+ "57": {
+  "window": "single",
+  "color": "light gray",
+  "ground": "lobby",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.window": "C",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "66": {
+  "window": "single",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "70": {
+  "window": "single",
+  "fireEscape": true,
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "71": {
+  "window": "single",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

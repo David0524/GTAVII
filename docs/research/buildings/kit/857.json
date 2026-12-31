@@ -451,8 +451,8 @@
   "second": null,
   "wall": "masonry",
   "painted": null,
-  "color": null,
-  "shade": "light",
+  "color": "tan",
+  "shade": "middle",
   "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
@@ -475,12 +475,13 @@
    "shape": "C",
    "window": "C",
    "wall": "C",
-   "color": null,
+   "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "wrong building",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "46": {
   "ids": [],
@@ -634,7 +635,7 @@
   "storeys": 12,
   "height": 46.5,
   "bays": null,
-  "window": null,
+  "window": "single",
   "windowSome": [
    "arched",
    "bay window"
@@ -653,7 +654,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "lobby",
   "sideWall": null,
   "front": "Beaux-Arts: white rusticated limestone base of about three storeys, arched openings and doorway on the ground floor, rectangular windows above, two cornice bands; dark brick shaft with many windows and columns of projecting bays up to a heavy cornice.",
   "newestPicture": 1987,
@@ -664,14 +665,15 @@
   "grade": "B",
   "grades": {
    "shape": null,
-   "window": null,
+   "window": "C",
    "wall": "B",
    "color": "B",
    "crown": "B",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "76": {
   "ids": [

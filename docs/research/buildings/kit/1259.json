@@ -20,9 +20,9 @@
   "second": null,
   "wall": null,
   "painted": null,
-  "color": null,
-  "shade": null,
-  "crown": null,
+  "color": "light gray",
+  "shade": "light",
+  "crown": "plain parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -44,12 +44,13 @@
    "shape": null,
    "window": "C",
    "wall": null,
-   "color": null,
-   "crown": null,
+   "color": "C",
+   "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "11": {
   "ids": [
@@ -96,7 +97,8 @@
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "14": {
   "ids": [
@@ -108,7 +110,7 @@
   "kind": "house",
   "storeys": 4,
   "height": 30.3,
-  "bays": null,
+  "bays": 3,
   "window": "paired",
   "windowSome": null,
   "second": "blank",
@@ -136,7 +138,7 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": null,
+   "shape": "B",
    "window": "B",
    "wall": "B",
    "color": "B",
@@ -144,7 +146,8 @@
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "18": {
   "ids": [
@@ -157,14 +160,14 @@
   "storeys": 4,
   "height": 14.2,
   "bays": null,
-  "window": null,
+  "window": "single",
   "windowSome": [
    "wide"
   ],
   "second": null,
   "wall": "limestone",
   "painted": null,
-  "color": null,
+  "color": "light gray",
   "shade": "light",
   "crown": "bracketed cornice",
   "crownColor": null,
@@ -186,14 +189,15 @@
   "grade": "C",
   "grades": {
    "shape": null,
-   "window": null,
+   "window": "C",
    "wall": "C",
-   "color": null,
+   "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "19": {
   "ids": [
@@ -221,7 +225,7 @@
   "storeys": 20,
   "height": 78.6,
   "bays": null,
-  "window": null,
+  "window": "single",
   "windowSome": null,
   "second": null,
   "wall": "brick",
@@ -248,14 +252,15 @@
   "grade": "C",
   "grades": {
    "shape": null,
-   "window": null,
+   "window": "C",
    "wall": "C",
    "color": "C",
    "crown": null,
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "25": {
   "ids": [
@@ -272,14 +277,14 @@
   "storeys": 11,
   "height": 47.6,
   "bays": null,
-  "window": null,
+  "window": "single",
   "windowSome": null,
   "second": null,
   "wall": "masonry",
   "painted": null,
-  "color": null,
+  "color": "cream",
   "shade": "light",
-  "crown": null,
+  "crown": "shaped parapet",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -299,14 +304,15 @@
   "grade": "C",
   "grades": {
    "shape": null,
-   "window": null,
+   "window": "C",
    "wall": "C",
-   "color": null,
-   "crown": null,
+   "color": "C",
+   "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "29": {
   "ids": [
@@ -323,15 +329,15 @@
   "storeys": 3,
   "height": 25.5,
   "bays": null,
-  "window": null,
+  "window": "single",
   "windowSome": [
    "arched"
   ],
   "second": null,
   "wall": "brick",
   "painted": null,
-  "color": null,
-  "shade": "light",
+  "color": "tan",
+  "shade": "middle",
   "crown": "bracketed cornice",
   "crownColor": null,
   "heads": null,
@@ -341,7 +347,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "lobby",
   "sideWall": null,
   "front": "Italian Renaissance palazzo: rusticated light stone ground floor with an arched central door and square windows; a very tall upper floor of tan brick with pilasters, a balcony, framed windows and round windows above them; heavy cornice and roof balustrade. Flags over the door.",
   "newestPicture": 1987,
@@ -352,14 +358,15 @@
   "grade": "C",
   "grades": {
    "shape": null,
-   "window": null,
+   "window": "C",
    "wall": "C",
-   "color": null,
+   "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "35#1": {
   "ids": [],
@@ -631,7 +638,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Beaux-Arts front 50 feet wide: a two-storey, three-bay base of rusticated light limestone with granite steps and iron railings, a tall multi-pane window between Ionic half-columns over the door, and a toothed cornice. A four-bay shaft of red brick (Flemish bond) with one-over-one windows, pale keystones, pedimented outer windows and a central balcony at the 3rd floor, two bracketed balconies at the 7th. A small 9th floor under a wide bracketed copper cornice, a 10th with a big arched window and cartouche, and a copper mansard. In the 1979 photograph: a slanting flagpole at the middle and many window air conditioners.",
   "newestPicture": 1987,
@@ -647,10 +654,11 @@
    "wall": "A",
    "color": null,
    "crown": "A",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong front"
+  "verdict": "wrong front",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "117": {
   "ids": [

@@ -1,0 +1,33 @@
+{
+ "130": {
+  "window": "triple",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "131": {
+  "bays": 3,
+  "color": "light gray",
+  "grade.shape": "C",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "26": {
+  "window": "single",
+  "color": "brown",
+  "ground": "shops",
+  "shade": "dark",
+  "grade.color": "C",
+  "grade.window": "C",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "33": {
+  "window": "triple",
+  "color": "mid gray",
+  "shade": "middle",
+  "grade.color": "C",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

@@ -122,9 +122,9 @@
   "second": null,
   "wall": null,
   "painted": null,
-  "color": null,
-  "shade": null,
-  "crown": null,
+  "color": "dark gray",
+  "shade": "dark",
+  "crown": "plain cornice",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -146,12 +146,13 @@
    "shape": "C",
    "window": "C",
    "wall": null,
-   "color": null,
-   "crown": null,
+   "color": "D",
+   "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "7#1": {
   "ids": [
@@ -263,7 +264,7 @@
   "second": null,
   "wall": "masonry",
   "painted": null,
-  "color": null,
+  "color": "cream",
   "shade": "light",
   "crown": "bracketed cornice",
   "crownColor": null,
@@ -287,12 +288,13 @@
    "shape": null,
    "window": "C",
    "wall": "C",
-   "color": null,
+   "color": "C",
    "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "12": {
   "ids": [
@@ -401,7 +403,7 @@
   "kind": "house",
   "storeys": 4,
   "height": 30.4,
-  "bays": null,
+  "bays": 3,
   "window": null,
   "windowSome": null,
   "second": null,
@@ -428,7 +430,7 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": null,
+   "shape": "B",
    "window": null,
    "wall": "B",
    "color": "B",
@@ -436,7 +438,8 @@
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "20": {
   "ids": [
@@ -455,7 +458,7 @@
   "storeys": 5,
   "height": 40,
   "bays": null,
-  "window": null,
+  "window": "single",
   "windowSome": [
    "many panes"
   ],
@@ -464,7 +467,7 @@
   "painted": null,
   "color": "red",
   "shade": "middle",
-  "crown": null,
+  "crown": "mansard",
   "crownColor": null,
   "heads": null,
   "fireEscape": null,
@@ -484,14 +487,15 @@
   "grade": "C",
   "grades": {
    "shape": null,
-   "window": null,
+   "window": "C",
    "wall": "C",
    "color": "C",
-   "crown": null,
+   "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "24#1": {
   "ids": [
@@ -1055,13 +1059,13 @@
   "kind": "house",
   "storeys": 12,
   "height": 45.9,
-  "bays": null,
+  "bays": 3,
   "window": "single",
   "windowSome": null,
   "second": null,
   "wall": "masonry",
   "painted": null,
-  "color": null,
+  "color": "light gray",
   "shade": "light",
   "crown": null,
   "crownColor": null,
@@ -1082,15 +1086,16 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
+   "shape": "D",
    "window": "C",
    "wall": "C",
-   "color": null,
+   "color": "C",
    "crown": null,
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "68": {
   "ids": [
@@ -1113,7 +1118,7 @@
   "window": "single",
   "windowSome": null,
   "second": null,
-  "wall": null,
+  "wall": "masonry",
   "painted": true,
   "color": "white",
   "shade": "light",
@@ -1138,13 +1143,14 @@
   "grades": {
    "shape": "C",
    "window": "C",
-   "wall": null,
+   "wall": "C",
    "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "wrong building",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "69": {
   "ids": [
@@ -1163,11 +1169,11 @@
   "kind": "house",
   "storeys": 5,
   "height": 18,
-  "bays": null,
+  "bays": 3,
   "window": "single",
   "windowSome": null,
   "second": null,
-  "wall": null,
+  "wall": "masonry",
   "painted": true,
   "color": "white",
   "shade": "light",
@@ -1190,15 +1196,16 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
+   "shape": "C",
    "window": "C",
-   "wall": null,
+   "wall": "C",
    "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "wrong building",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "71": {
   "ids": [
@@ -1210,7 +1217,7 @@
   "kind": "house",
   "storeys": 9,
   "height": 34.2,
-  "bays": null,
+  "bays": 3,
   "window": null,
   "windowSome": [
    "arched"
@@ -1239,7 +1246,7 @@
   ],
   "grade": "C",
   "grades": {
-   "shape": null,
+   "shape": "D",
    "window": null,
    "wall": "C",
    "color": "C",
@@ -1247,7 +1254,8 @@
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "169": {
   "ids": [
@@ -1270,9 +1278,9 @@
   "window": null,
   "windowSome": null,
   "second": "show window",
-  "wall": null,
+  "wall": "masonry",
   "painted": null,
-  "color": null,
+  "color": "cream",
   "shade": "light",
   "crown": "plain parapet",
   "crownColor": null,
@@ -1295,13 +1303,14 @@
   "grades": {
    "shape": null,
    "window": null,
-   "wall": null,
-   "color": null,
+   "wall": "C",
+   "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "wrong building"
+  "verdict": "wrong building",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "7501": {
   "ids": [

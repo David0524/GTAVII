@@ -738,10 +738,10 @@
    "wide"
   ],
   "second": null,
-  "wall": null,
+  "wall": "limestone",
   "painted": null,
-  "color": null,
-  "shade": null,
+  "color": "light gray",
+  "shade": "light",
   "crown": "plain cornice",
   "crownColor": null,
   "heads": null,
@@ -763,13 +763,14 @@
   "grades": {
    "shape": "C",
    "window": "C",
-   "wall": null,
-   "color": null,
+   "wall": "C",
+   "color": "C",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "71": {
   "ids": [

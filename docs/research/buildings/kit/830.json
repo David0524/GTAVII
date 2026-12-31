@@ -968,7 +968,7 @@
   "kind": "house",
   "storeys": 6,
   "height": 25.1,
-  "bays": null,
+  "bays": 3,
   "window": "arched",
   "windowSome": [
    "arched"
@@ -997,7 +997,7 @@
   ],
   "grade": "B",
   "grades": {
-   "shape": null,
+   "shape": "B",
    "window": "B",
    "wall": "B",
    "color": "B",
@@ -1005,7 +1005,8 @@
    "ground": "B"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "42": {
   "ids": [

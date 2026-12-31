@@ -1,0 +1,61 @@
+{
+ "10": {
+  "color": "cream",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "16": {
+  "bays": 3,
+  "grade.shape": "B",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "169": {
+  "wall": "masonry",
+  "color": "cream",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "20": {
+  "window": "single",
+  "crown": "mansard",
+  "grade.window": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "4": {
+  "color": "dark gray",
+  "crown": "plain cornice",
+  "shade": "dark",
+  "grade.color": "D",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "66": {
+  "bays": 3,
+  "color": "light gray",
+  "grade.shape": "D",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "68": {
+  "wall": "masonry",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "69": {
+  "bays": 3,
+  "wall": "masonry",
+  "grade.shape": "C",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "71": {
+  "bays": 3,
+  "grade.shape": "D",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

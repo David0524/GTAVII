@@ -1,0 +1,85 @@
+{
+ "12": {
+  "bays": 1,
+  "window": "band",
+  "ground": "house door",
+  "grade.shape": "C",
+  "grade.window": "C",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "31": {
+  "window": "single",
+  "wall": "masonry",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "35": {
+  "window": "single",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "36": {
+  "window": "band",
+  "wall": "masonry",
+  "color": "dark gray",
+  "shade": "dark",
+  "grade.color": "D",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "39": {
+  "color": "light gray",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "48": {
+  "wall": "masonry",
+  "color": "light gray",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "56": {
+  "ground": "garage door",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "58": {
+  "bays": 3,
+  "crown": "plain parapet",
+  "grade.shape": "D",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "69": {
+  "wall": "masonry",
+  "color": "black",
+  "shade": "dark",
+  "grade.color": "D",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "77": {
+  "wall": "concrete",
+  "color": "tan",
+  "shade": "middle",
+  "grade.color": "C",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "81": {
+  "window": "arched",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "83": {
+  "wall": "masonry",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

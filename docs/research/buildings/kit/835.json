@@ -57,7 +57,7 @@
   "storeys": 6,
   "height": 23.3,
   "bays": 3,
-  "window": null,
+  "window": "triple",
   "windowSome": null,
   "second": null,
   "wall": "terracotta",
@@ -84,14 +84,15 @@
   "grade": "C",
   "grades": {
    "shape": "C",
-   "window": null,
+   "window": "C",
    "wall": "C",
    "color": "C",
    "crown": "C",
    "ground": null
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "15": {
   "ids": [

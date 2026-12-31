@@ -1,0 +1,20 @@
+{
+ "60": {
+  "bays": 3,
+  "grade.shape": "D",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "64": {
+  "window": "single",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "67": {
+  "window": "triple",
+  "color": "dark gray",
+  "shade": "dark",
+  "grade.color": "D",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

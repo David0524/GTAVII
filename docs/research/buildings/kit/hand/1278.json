@@ -1,0 +1,58 @@
+{
+ "1": {
+  "color": "buff",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "14": {
+  "color": "buff",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "62": {
+  "window": "single",
+  "color": "light gray",
+  "second": "show window",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "63": {
+  "bays": 1,
+  "color": "light gray",
+  "grade.shape": "C",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "64": {
+  "bays": 1,
+  "color": "light gray",
+  "grade.shape": "C",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "69": {
+  "window": "band",
+  "wall": "glass",
+  "crown": "plain parapet",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "8": {
+  "bays": 5,
+  "color": "light gray",
+  "ground": "lobby",
+  "grade.shape": "C",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

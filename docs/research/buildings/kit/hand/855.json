@@ -1,0 +1,20 @@
+{
+ "17": {
+  "window": "single",
+  "color": "light gray",
+  "ground": "lobby",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.window": "C",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "20": {
+  "color": "mid gray",
+  "ground": "shops",
+  "shade": "middle",
+  "grade.color": "C",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

@@ -1,0 +1,127 @@
+{
+ "1": {
+  "crown": "plain parapet",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "10": {
+  "window": "single",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "16": {
+  "crown": "plain parapet",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "24": {
+  "crown": "shaped parapet",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "4": {
+  "window": "single",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "47": {
+  "bays": 3,
+  "window": "single",
+  "color": "light gray",
+  "grade.shape": "D",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "59": {
+  "bays": 3,
+  "grade.shape": "B",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "6": {
+  "bays": 1,
+  "grade.shape": "B",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "62": {
+  "bays": 1,
+  "window": "band",
+  "crown": "plain cornice",
+  "grade.shape": "B",
+  "grade.window": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "63": {
+  "color": "light gray",
+  "fireEscape": true,
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "65": {
+  "color": "cream",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "68": {
+  "bays": 3,
+  "color": "light gray",
+  "grade.shape": "B",
+  "shade": "light",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "69": {
+  "window": "triple",
+  "wall": "masonry",
+  "color": "white",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "70": {
+  "bays": 3,
+  "fireEscape": true,
+  "grade.shape": "B",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "72": {
+  "fireEscape": true,
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "75": {
+  "bays": 1,
+  "wall": "masonry",
+  "grade.shape": "B",
+  "grade.wall": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "76": {
+  "window": "single",
+  "wall": "masonry",
+  "color": "white",
+  "crown": "plain parapet",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.window": "C",
+  "grade.wall": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "82": {
+  "color": "mid gray",
+  "shade": "middle",
+  "grade.color": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "83": {
+  "bays": 3,
+  "grade.shape": "B",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}

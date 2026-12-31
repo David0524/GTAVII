@@ -104,12 +104,12 @@
   "storeys": 3,
   "height": 19,
   "bays": 5,
-  "window": null,
+  "window": "single",
   "windowSome": null,
   "second": null,
   "wall": "limestone",
   "painted": null,
-  "color": null,
+  "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
   "crownColor": null,
@@ -120,7 +120,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "lobby",
   "sideWall": null,
   "front": "Low light stone palazzo: three storeys, five bays on the avenue and about eight on E 25th, tall ground-floor windows and two doors with pediments, windows with flat heads, cornice and parapet with open panels. In 1931 it was the Provident Loan Society; a tall flagpole stood on the roof, and the second-floor windows had small balustraded panels below the sills.",
   "newestPicture": 1987,
@@ -132,14 +132,15 @@
   "grade": "B",
   "grades": {
    "shape": "B",
-   "window": null,
+   "window": "C",
    "wall": "B",
-   "color": null,
+   "color": "C",
    "crown": "B",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "20": {
   "ids": [
@@ -159,8 +160,8 @@
   "second": null,
   "wall": "limestone",
   "painted": null,
-  "color": null,
-  "shade": "dark",
+  "color": "mid gray",
+  "shade": "middle",
   "crown": null,
   "crownColor": null,
   "heads": null,
@@ -170,7 +171,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Narrow dark stone front in ornate style, one wide window a storey, red awning.",
   "newestPicture": 1987,
@@ -183,12 +184,13 @@
    "shape": "C",
    "window": null,
    "wall": "C",
-   "color": null,
+   "color": "C",
    "crown": null,
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "24": {
   "ids": [

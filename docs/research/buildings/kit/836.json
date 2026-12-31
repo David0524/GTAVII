@@ -611,12 +611,12 @@
   "storeys": 4,
   "height": 13.1,
   "bays": 3,
-  "window": null,
+  "window": "single",
   "windowSome": null,
   "second": "blank",
-  "wall": null,
+  "wall": "masonry",
   "painted": true,
-  "color": null,
+  "color": "dark gray",
   "shade": "dark",
   "crown": "plain cornice",
   "crownColor": "dark",
@@ -638,14 +638,15 @@
   "grade": "C",
   "grades": {
    "shape": "C",
-   "window": null,
-   "wall": null,
-   "color": null,
+   "window": "C",
+   "wall": "C",
+   "color": "D",
    "crown": "C",
    "ground": "C"
   },
   "assumed": [],
-  "verdict": "mass ok, front not compared"
+  "verdict": "mass ok, front not compared",
+  "readFrom": "tax photograph, about 1982-87"
  },
  "64": {
   "ids": [

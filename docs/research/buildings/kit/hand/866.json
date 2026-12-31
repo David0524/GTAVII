@@ -1,0 +1,37 @@
+{
+ "13": {
+  "wall": "masonry",
+  "color": "white",
+  "crown": "plain parapet",
+  "shade": "light",
+  "grade.color": "C",
+  "grade.wall": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "35": {
+  "window": "single",
+  "crown": "plain parapet",
+  "grade.window": "C",
+  "grade.crown": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "39": {
+  "window": "single",
+  "ground": "house door",
+  "grade.window": "C",
+  "grade.ground": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "42": {
+  "window": "single",
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ },
+ "67": {
+  "window": "single",
+  "fireEscape": true,
+  "grade.window": "C",
+  "readFrom": "tax photograph, about 1982-87"
+ }
+}
