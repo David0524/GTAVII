@@ -223,6 +223,7 @@ if SK_:
     wv_ = SK_['wide']; wl_ = (wv_ @ np.array([.3, .6, .1]))[:, None]; wd = wl_ * (1.5 - .5 * fair) + (wv_ - wl_) * np.array([1, .8, .7]) * (0.07 + 0.93 * fair); hv_ = SK_['hi']; hl2 = (hv_ @ np.array([.3, .6, .1]))[:, None]; hv_ = hl2 + (hv_ - hl2) * (.12 + .88 * fair)   # (a fair skin's red and violet flecks do not show through a deep one)
     col = col * np.exp(np.clip(wd, -.5, .4) + np.clip(hv_, -.9, .6) * (1 - 0.0 * lipM[:, None]) * (1 - .5 * hairM[:, None]))
     lipC = lipC * np.exp(np.clip(SK_['hi'], -.5, .4))
+lipC *= (1 - (.42 * np.where(inner, .6, np.exp(-(np.maximum(dv, 0) / .0022) ** 2)) if SK_ else 0 * dv))[:, None]
 col = col * (1 - lipM[:, None]) + lipC * lipM[:, None]
 # brows: strands along the arc
 sl = np.where(u < 0.5, tL, tR)
@@ -447,7 +448,7 @@ rough = np.full(N, 0.55 if SK_ else 0.6)   # (docs/refs/faces.md 2.3, 3.2: the b
 tzone = np.maximum(blob(u, v, 0.5, 0.84, 0.12, 0.06), blob(u, v, 0.5, 0.62, 0.05, 0.1)) * isF
 rough -= (0.09 if SK_ else 0.06) * tzone + (0.05 * noseM if SK_ else 0)
 rough += 0.04 * cheekM
-rough = rough * (1 - lipM) + (0.42 - 0.12 * lipInner) * lipM
+rough = rough * (1 - lipM) + (0.53 - 0.07 * lipInner) * lipM   # (at .42 to .30 closed lips took four times the cheek's sky: gray-violet on deep skin)
 rough += 0.06 * (fbm(p + 9.1, 120, 2) - 0.5) * skinMask
 if SK_: rough += (.10 * (fbm(p + 77, 60, 2) - .5) - .035 * ridge + .03 * low_ + .02 * eyeM) * (1 - lipM) * isF     # (oil lies in patches, and on the high planes)
 if SK_: rough -= np.clip(0.085 * SK_['gloss'], -.12, .14) * (1 - lipM) * isF
@@ -461,6 +462,8 @@ if SK_ and os.path.exists(job['cavity']):   # measured (tools/faces/cavity.py)
     ao_ = (cm_[ay_, ax_] * (1 - bx_) + cm_[ay_, ax_ + 1] * bx_) * (1 - by_) + (cm_[ay_ + 1, ax_] * (1 - bx_) + cm_[ay_ + 1, ax_ + 1] * bx_) * by_
     lipZ_ = blob(u, v, .5, .43, .115, .075) > .3; ao_ = np.where(lipZ_, np.maximum(ao_, .55), ao_); cav = np.where(isF, np.clip(.04 + .96 * ao_ ** 1.5, 0, 1), 1.0)
 else: cav -= 0.25 * alarM
+lipSlit = np.where(inner, .8, np.exp(-(np.maximum(dv, 0) / .0022) ** 2)) * isF * inX   # where the lips touch: the darkest line of the mouth, no sky in it
+if SK_: cav *= 1 - .7 * lipSlit
 cav[r == MOUTH] = 0.45; cav[r == SOCKET] = 0.7
 skw = np.where(skinMask | (r == GUMS) | (r == MOUTH) | (r == SOCKET), 1.0, 0.0)
 pk = np.zeros((W, W, 3)); pk[ii] = np.stack([rough, cav, skw], 1)

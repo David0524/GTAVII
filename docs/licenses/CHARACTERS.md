@@ -10,7 +10,7 @@ the rows here, fails the test. Details and older notes: [ASSETS.md](ASSETS.md), 
 
 | Files | What | Source | Licence | Evidence |
 |---|---|---|---|---|
-| `rb/ict_*`, `rb/ict_pool_topo.bin`, `rb/face_shapes.bin` | 32 passers-by, the face's movements | ICT-FaceKit Light, USC Institute for Creative Technologies; made-up people, nobody fitted | MIT | [LICENSE](https://github.com/ICT-VGL/ICT-FaceKit/blob/master/LICENSE) read today; notice ships in `rb/LICENSE-ICT-FaceKit.md` |
+| `rb/ict_*`, `rb/ict_pool_topo.bin`, `rb/face_shapes.bin` | 52 passers-by, the face's movements | ICT-FaceKit Light, USC Institute for Creative Technologies; made-up people, nobody fitted | MIT | [LICENSE](https://github.com/ICT-VGL/ICT-FaceKit/blob/master/LICENSE) read today; notice ships in `rb/LICENSE-ICT-FaceKit.md` |
 | `rb/lead_cast_*`, `rb/lead_delphine*`, `rb/lead_teddy_ict_*`, `rb/lead_nick_ict_*` | the written cast | the same; skin detail from MakeHuman's skins (CC0) and measured off Rocketbox's (MIT) | MIT and CC0 1.0 | as above and below |
 | `rb/Male_Adult_*`, `rb/Female_Adult_*`, `rb/Female_Party_*`, `rb/lead_teddy.*`, `rb/lead_teddy_[cnol]*`, `rb/lead_nick.*`, `rb/lead_nick_[cnol]*` | photographed heads of adults | Microsoft Rocketbox | MIT | [LICENSE.md](https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md) read today; notice ships in `rb/LICENSE-Rocketbox.md` |
 
@@ -40,6 +40,7 @@ the rows here, fails the test. Details and older notes: [ASSETS.md](ASSETS.md), 
 | `rbg/mh_delphine_coat*` | a winter coat | punkduck, MakeHuman community | CC BY 3.0 | the garment's own header in the pack `dress03_cc-by.zip`: read today; named in the credits |
 | `rbg/mh_nick_suit*`, `rbg/mh_teddy_*`, `rbg/mh_delphine_*`, `rbg/mh_women_*` | older clothes | MargaretToigo and Namuhekam, MakeHuman community | CC0 1.0 | each of the eleven garments' own header in the packs: read today; `rbg/index.json`, kit by kit |
 | `rbg/nick_suit*`, `rbg/teddy_suit*`, `rbg/delphine_coat*` | three early trial garments | Microsoft Rocketbox | MIT | as the heads; notice ships in `rbg/LICENSE-Rocketbox.md` |
+| `crowd/*` | 194 walkers, each baked whole from the parts above | our own bake (`tools/crowd/bake`) of the heads, hair, bodies, clothes and cloth listed in this table; nothing else goes in | MIT, CC0 1.0, CC BY 3.0, as the parts | the rows of the parts; their notices and credits cover these too |
 | `*/index.json`, `*/LICENSE-*.md`, `*/CREDITS-*.md` | our lists and the notices themselves | our own | our own | |
 
 ## What to know before selling
