@@ -1,0 +1,288 @@
+From ee14dd948ef7f42c3b1d0aae175faeebbe87fd86 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 15:10:59 +0000
+Subject: [PATCH] F8 twice: a two-minute measurement for a real graphics card,
+ one file at the end
+
+Four views, each part of the city left out in turn, smaller pictures, without full-screen passes; the untouched picture every third step. The card's own time per pass where it gives one. Nothing is saved or loaded.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ52TcBDp8z541BmvaN
+---
+ src/engine/debug/Measure.ts | 130 ++++++++++++++++++++++++++++++++++++
+ src/engine/renderer.ts      |   2 +-
+ src/main.ts                 |  16 ++++-
+ src/world/ExteriorHeroes.ts |   2 +
+ tests/measure.test.ts       |  42 ++++++++++++
+ 5 files changed, 189 insertions(+), 3 deletions(-)
+ create mode 100644 src/engine/debug/Measure.ts
+ create mode 100644 tests/measure.test.ts
+
+diff --git a/src/engine/debug/Measure.ts b/src/engine/debug/Measure.ts
+new file mode 100644
+index 000000000..0f5ccc193
+--- /dev/null
++++ b/src/engine/debug/Measure.ts
+@@ -0,0 +1,130 @@
++/**
++ * The two-minute measuring mode (15X, for oversight, 2026-12-31): press F8 twice, wait, send back one file. For whoever tries the game on a gaming PC: it answers
++ * at once what no test here can, where a real graphics card's time goes.
++ *
++ * F8 starts the game anew with ?measure=1 (a free camera, no player: nothing is saved or loaded). It stands at four views, leaves out one part of the city after
++ * another, tries smaller pictures, and comes back to the untouched picture every few steps, so that a machine getting warmer does not look like a saving.
++ * What counts is the card's own clock per pass. Where that is missing there is only the time between pictures, and a screen's fixed rate can hide everything:
++ * the file says so (`capped`).
++ */
++import * as THREE from 'three/webgpu';
++
++export const PARTS = ['plain houses', 'detailed fronts', 'ground', 'cars', 'people', 'trees and parks', 'lamps and street furniture', 'the rest'] as const;
++export type Part = (typeof PARTS)[number];
++/** which part of the city an object belongs to, by the name of its top group and its own */
++export function partOf(top: string, own: string, path = ''): Part {
++  if (/^(vehicle|police|horse|carriage)/i.test(top)) return 'cars';
++  if (/^(character|crowd|combatants|people)/i.test(top)) return 'people';
++  if (/^(parks|vegetation)/i.test(top)) return 'trees and parks';
++  if (/^(street|signal|storefront)/i.test(top)) return 'lamps and street furniture';
++  if (/^ext_caster/.test(top)) return 'detailed fronts';
++  if (top === 'world') return /ground|curb|road|street|decal|kerb|sidewalk/i.test(own) ? 'ground' : /^(ext_|hero|front)/i.test(own) || /hero|front|exteriors/i.test(path) ? 'detailed fronts' : 'plain houses';
++  return 'the rest';
++}
++
++export type Step = { kind: 'as it is' } | { kind: 'without'; part: Part } | { kind: 'size'; scale: number } | { kind: 'no glow and other full-screen passes' };
++export const nameOf = (s: Step) => (s.kind === 'without' ? `without ${s.part}` : s.kind === 'size' ? `${Math.round(s.scale * 100)}% of the pixels each way` : s.kind);
++/** the steps at one view: the untouched picture first, last and after every third step */
++export function stepsOf(): Step[] {
++  const trials: Step[] = [{ kind: 'size', scale: 0.5 }, { kind: 'size', scale: 2 / 3 }, { kind: 'no glow and other full-screen passes' }, ...PARTS.map((part) => ({ kind: 'without' as const, part }))], out: Step[] = [{ kind: 'as it is' }];
++  trials.forEach((t, i) => { out.push(t); if (i % 3 === 2 || i === trials.length - 1) out.push({ kind: 'as it is' }); });
++  return out;
++}
++export interface View { name: string; minutes: number; x: number; z: number; yaw: number }
++const AT: [string, number, number, number][] = [['W 23rd Street', -56.1, -42, -90], ['over Madison Square', 17.4, -52.5, -54.8]];
++export const VIEWS: View[] = [780, 1350].flatMap((minutes) => AT.map(([name, x, z, yaw]) => ({ name, minutes, x, z, yaw })));
++/** FIRST: the game has only just started; programs and textures still come in for a while. CALM: nothing outstanding for this long (s) */
++export const SETTLE = 0.6, TAKE = 1.4, ARRIVE = 4, FIRST = 18, CALM = 2, ARRIVE_MAX = 60;
++
++export interface Row { view: string; clock: string; step: string; pictures: number; interval: number; interval95: number; game: number; card: number | null; passes?: Record<string, number>; draws: number; triangles: number }
++export const middle = (l: number[], p = 0.5) => { if (!l.length) return 0; const s = [...l].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
++/** what each step saves against the untouched pictures before and after it, in percent of them; `card` time where there is one, else the time between pictures */
++export function savings(rows: Row[]): { view: string; clock: string; step: string; saves: number; by: 'card' | 'interval' }[] {
++  const out: ReturnType<typeof savings> = [];
++  rows.forEach((r, i) => {
++    if (r.step === 'as it is') return;
++    const same = (q: Row) => q.view === r.view && q.clock === r.clock && q.step === 'as it is', near = [rows.slice(0, i).reverse().find(same), rows.slice(i + 1).find(same)].filter((q): q is Row => !!q); if (!near.length) return;
++    const by = r.card !== null && near.every((q) => q.card !== null) ? 'card' as const : 'interval' as const, base = near.reduce((s, q) => s + (q[by] as number), 0) / near.length;
++    if (base > 0) out.push({ view: r.view, clock: r.clock, step: r.step, by, saves: Math.round((1 - (r[by] as number) / base) * 1000) / 10 });
++  });
++  return out;
++}
++/** pictures come at the screen's own beat (or a half, a third of it) whatever is left out: the time between them then says nothing */
++export function capped(rows: Row[]): boolean {
++  const l = rows.map((r) => r.interval), m = middle(l); if (l.length < 6 || !m) return false;
++  return l.filter((v) => Math.abs(v - m) < 0.04 * m).length > 0.7 * l.length;
++}
++
++export interface MeasureHost {
++  scene: THREE.Scene; draws(): { draws: number; triangles: number };
++  go(v: View): void; /** has everything arrived that this view wants? */ ready(): boolean;
++  size(scale: number): void; post(on: boolean): void;
++  /** the card's time per pass since the last call, largest first; empty where the card tells nothing */ passes(): { label: string; ms: number }[]; clearPasses(): void;
++  about(): Record<string, unknown>; save(name: string, text: string): void;
++}
++
++export class Measure {
++  readonly rows: Row[] = []; done = false;
++  private v = -1; private s = 0; private t = 0; private calm = 0; private phase: 'arrive' | 'settle' | 'take' = 'arrive'; private steps = stepsOf(); private hidden: [THREE.Object3D, number][] = []; private late: string[] = [];
++  private iv: number[] = []; private js: number[] = []; private el: HTMLElement | null = null; private part = new WeakMap<THREE.Object3D, Part>();
++  constructor(private host: MeasureHost, say?: (text: string) => void) {
++    if (say) { this.say = say; return; }
++    const e = this.el = document.createElement('div'); e.className = 't74-bench'; Object.assign(e.style, { position: 'fixed', left: '50%', top: '16px', transform: 'translateX(-50%)', zIndex: '61', font: '15px ui-monospace, monospace', color: '#efe3c4', background: '#0c0b0add', padding: '8px 16px', textAlign: 'center', whiteSpace: 'pre-line' }); document.body.appendChild(e);
++  }
++  private say: (text: string) => void = (text) => { if (this.el) this.el.textContent = text; };
++  private get view() { return VIEWS[this.v]; }
++  /** once a picture. interval: real time since the last one, ms · game: our own code in it, ms */
++  update(dt: number, interval: number, game: number) {
++    if (this.done) return;
++    if (this.v < 0) { this.next(); return; }
++    this.t += dt;
++    if (this.phase === 'arrive') {
++      const ready = this.host.ready(); this.calm = ready ? this.calm + dt : 0;
++      if ((this.t < (this.v ? ARRIVE : FIRST) || this.calm < CALM) && this.t < ARRIVE_MAX) return;
++      if (!ready) this.late.push(`${this.view.name} ${this.view.minutes}`);
++      this.s = 0; this.begin(); return;
++    }
++    if (this.phase === 'settle') { if (this.t < SETTLE) return; this.phase = 'take'; this.t = 0; this.iv = []; this.js = []; this.host.clearPasses(); return; }
++    this.iv.push(interval); this.js.push(game);
++    if (this.t < TAKE || this.iv.length < 5) return;
++    const p = this.host.passes(), d = this.host.draws(), r2 = (x: number) => Math.round(x * 100) / 100, m = this.view.minutes;
++    this.rows.push({ view: this.view.name, clock: `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`, step: nameOf(this.steps[this.s]), pictures: this.iv.length, interval: r2(middle(this.iv)), interval95: r2(middle(this.iv, 0.95)), game: r2(middle(this.js)), card: p.length ? r2(p.reduce((s, q) => s + q.ms, 0)) : null, ...(p.length ? { passes: Object.fromEntries(p.slice(0, 14).map((q) => [q.label, r2(q.ms)])) } : {}), draws: d.draws, triangles: d.triangles });
++    this.undo(); this.s++;
++    if (this.s < this.steps.length) this.begin(); else this.next();
++  }
++  private next() {
++    this.v++; this.t = this.calm = 0; this.phase = 'arrive';
++    if (this.v >= VIEWS.length) { this.finish(); return; }
++    this.host.go(this.view); this.say(`MEASURING, about two minutes. Please touch nothing.\n${this.v + 1} of ${VIEWS.length}: ${this.view.name}`);
++  }
++  private begin() {
++    const s = this.steps[this.s]; this.t = 0; this.phase = 'settle';
++    if (s.kind === 'without') this.host.scene.traverse((o) => { const m = o as THREE.Mesh; if ((m.isMesh || (o as THREE.Points).isPoints || (o as THREE.Line).isLine || (o as THREE.Sprite).isSprite) && this.partIs(o) === s.part) { this.hidden.push([o, o.layers.mask]); o.layers.mask = 0; } });
++    else if (s.kind === 'size') this.host.size(s.scale); else if (s.kind !== 'as it is') this.host.post(false);
++  }
++  private undo() {
++    const s = this.steps[this.s]; for (const [o, m] of this.hidden.splice(0)) o.layers.mask = m;
++    if (s.kind === 'size') this.host.size(1); else if (s.kind === 'no glow and other full-screen passes') this.host.post(true);
++  }
++  private partIs(o: THREE.Object3D): Part {
++    let p = this.part.get(o); if (p) return p;
++    const path: string[] = []; let top = o; for (let x: THREE.Object3D | null = o; x && !(x as THREE.Scene).isScene; x = x.parent) { path.push(x.name); top = x; }
++    this.part.set(o, p = partOf(top.name || top.type, o.name || o.type, path.join('/'))); return p;
++  }
++  report() { return { what: "Tenderloin '74, two-minute measurement", version: 1, about: this.host.about(), capped: capped(this.rows), card: this.rows.some((r) => r.card !== null) ? 'per pass, from its own clock, ms' : 'this browser or card tells nothing: only the time between pictures', notReady: this.late, savings: savings(this.rows), rows: this.rows }; }
++  private finish() {
++    this.done = true; const name = `tenderloin-measurement-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
++    this.host.save(name, JSON.stringify(this.report(), null, 1)); this.say(`DONE, thank you.\nThe file ${name} is in your downloads: please send it back.\nPress F8 to return to the game.`);
++  }
++}
++
++/** F8: asks once, then starts over in measuring mode; in it, F8 leads back. Nothing is saved or loaded */
++export function measureKey(search: string, armed: boolean): { ask: true } | { search: string } {
++  const p = new URLSearchParams(search);
++  if (p.get('measure') === '1') { for (const k of ['measure', 'title', 'cam', 'hud', 'minimap', 'adaptive', 'autoq', 'timescale', 'time']) p.delete(k); return { search: p.toString() }; }
++  if (!armed) return { ask: true };
++  for (const [k, v] of Object.entries({ measure: '1', title: '0', cam: `${AT[0][1]},6,${AT[0][2]},${AT[0][3]},2`, hud: '0', minimap: '0', adaptive: '0', autoq: '0', timescale: '0', time: '13:00' })) p.set(k, v);
++  return { search: p.toString() };
++}
++/** how long the whole run takes at least, s */
++export const runTime = () => FIRST - ARRIVE + VIEWS.length * (ARRIVE + stepsOf().length * (SETTLE + TAKE));
+diff --git a/src/engine/renderer.ts b/src/engine/renderer.ts
+index 94b9877de..54cb2b55e 100644
+--- a/src/engine/renderer.ts
++++ b/src/engine/renderer.ts
+@@ -29,7 +29,7 @@ export async function createRenderer(container: HTMLElement, pixelRatio: number,
+   const params = new URLSearchParams(location.search);
+   const forceWebGL = webglForced() || !('gpu' in navigator);
+   // GPU timestamps for the device perf report (?hud=1 or ?gpu=1); WebGPU only where 'timestamp-query' exists
+-  const trackTimestamp = (params.get('hud') === '1' || params.get('gpu') === '1' || params.has('bench')) && params.get('gpu') !== '0' || !!opts.timestamps; // ?bench also times passes // ?gpu=0: A/B the query cost
++  const trackTimestamp = (params.get('hud') === '1' || params.get('gpu') === '1' || params.has('bench') || params.get('measure') === '1') && params.get('gpu') !== '0' || !!opts.timestamps; // ?bench also times passes // ?gpu=0: A/B the query cost
+   const requiredLimits = forceWebGL ? {} : await adapterLimits();
+   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL, powerPreference: 'high-performance', trackTimestamp, requiredLimits });
+   await renderer.init();
+diff --git a/src/main.ts b/src/main.ts
+index 71ee1951b..41f465e8a 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -24,6 +24,7 @@ import { frameBudget, installAsyncLinks } from './render/asyncLinks';
+ import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
+ import { installNodeBuildStats } from './render/nodeBuildStats';
+ import { installStillTables } from './render/stillTables';
++import { Measure, measureKey } from './engine/debug/Measure';
+ import { PRESETS } from './engine/quality';
+ import { adapterFacts, benchVerdict, cacheKey, loadVerdict, median, pickTier, saveVerdict, SCALED_RES, to1080, ultraGates } from './engine/tier';
+ import { World } from './world/World';
+@@ -102,7 +103,7 @@ import { warmClasses, warmProviders, registerWarmup, lateWarmProviders, warmPass
+ import { Bench, type BenchCase } from './engine/debug/Bench';
+ import { FrameProfile } from './engine/debug/FrameProfile';
+ import { AutoQuality, ladder, rememberedLevel, ULTRA_RUNGS } from './engine/AutoQuality';
+-import { buildReport, mountReportButton, perfSamples } from './engine/debug/PerfReport';
++import { gpuName, buildReport, mountReportButton, perfSamples } from './engine/debug/PerfReport';
+ import { Physics } from './physics/Physics';
+ import RAPIER from './shared/rapier';
+ import { G, groups } from './shared/physicsGroups';
+@@ -234,7 +235,7 @@ async function main() {
+   const runSeed = Number(params.get('seed') ?? 1974) >>> 0;
+   const adaptMode = () => params.get('adapt') ?? (lookLevels.adapt ? '2' : '0'), adaptOn = () => adaptMode() === '1' || adaptMode() === '2'; // ?adapt=1 (2: the sky left out): eye adaptation from the baked light, at most a stop (render/gi)
+   const expMul = Number(params.get('exp') ?? 1) || 1; // ?exp=: exposure multiplier for look A/B
+-  const trackGpu = (params.get('hud') === '1' || params.get('gpu') === '1' || params.has('bench')) && params.get('gpu') !== '0';
++  const trackGpu = (params.get('hud') === '1' || params.get('gpu') === '1' || params.has('bench') || params.get('measure') === '1') && params.get('gpu') !== '0';
+ 
+   const scene = new THREE.Scene();
+   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.15, 30000);
+@@ -1236,6 +1237,16 @@ async function main() {
+   let passesAtBaseline = '';
+   const benchMeasure = (b: Bench) => { if (gpuPasses) b.onMeasure = (name, ph) => { if (name !== 'baseline') return; if (ph === 'start') gpuPasses.reset(); else passesAtBaseline = gpuPasses.text(); }; };
+   if (bench) benchMeasure(bench);
++  // F8 twice: the two-minute measurement for a real graphics card, one file at the end (engine/debug/Measure.ts)
++  const measure = params.get('measure') !== '1' ? null : new Measure({ scene, draws: () => ({ draws: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles }),
++    go: (v) => { worldClock.minutes = v.minutes; setMode('photo'); fly.set(v.x, surfaceAt(v.x, v.z) + 1.7, v.z, THREE.MathUtils.degToRad(v.yaw), THREE.MathUtils.degToRad(2)); },
++    ready: () => world.idle && links.pending() === 0 && !(builds.skipped > 0) && !world.heroes?.waiting, size: (k) => { wantSize(true, basePr * k); }, post: (on) => { benchFlags.noPost = !on; },
++    passes: () => gpuPasses?.table() ?? [], clearPasses: () => gpuPasses?.reset(),
++    about: () => ({ card: gpuName(renderer), drawnWith: backend, setting: quality.name, width: renderer.domElement.width, height: renderer.domElement.height, pixelRatio: basePr, processors: navigator.hardwareConcurrency, build: buildId, browser: navigator.userAgent, address: location.search, when: new Date().toISOString() }),
++    save: (name, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); (window as unknown as { __measured?: string }).__measured = text; } });
++  let measureArmed = 0;
++  window.addEventListener('keydown', (e: KeyboardEvent) => { if (e.code !== 'F8' || e.repeat) return; e.preventDefault(); const r = measureKey(location.search, performance.now() < measureArmed); if ('search' in r) { location.search = r.search; return; }
++    measureArmed = performance.now() + 6000; const n = document.createElement('div'); n.className = 't74-bench'; n.textContent = 'Measure for two minutes? The game starts anew; what is not saved is lost. Press F8 again.'; Object.assign(n.style, { position: 'fixed', left: '50%', top: '16px', transform: 'translateX(-50%)', zIndex: '61', font: '15px ui-monospace, monospace', color: '#efe3c4', background: '#0c0b0add', padding: '8px 16px' }); document.body.appendChild(n); setTimeout(() => n.remove(), 6000); });
+   let benchScale = 1;
+   const tierBench = { state: (tier.bench ? 'run' : 'off') as 'off' | 'run' | 'done' | 'aborted', samples: [] as number[], skip: 0, ms: NaN, ms1080: NaN, verdict: tier.verdict ?? null as string | null, note: '' };
+   const applyVerdict = (v: string | null, why: string) => {
+@@ -2701,6 +2712,7 @@ async function main() {
+     if (frameCount === 0) loadReport.mark('first-frame');
+     loadReport.frameCpu(performance.now() - cpu0); perfSamples.cpu.push(performance.now() - cpu0);
+     if (bench && frameCount > 0 && (ui.state === 'play' || mode === 'photo') && world.idle && (player.active || mode === 'photo')) bench.update(dt, rawDt * 1000, performance.now() - cpu0, lastGpuMs);
++    if (measure && frameCount > 0) measure.update(rawDt, rawDt * 1000, performance.now() - cpu0);
+     if (bench?.done && !benchPanel && !benchFromUi) { benchPanel = true; bench.showPanel(reportText()); } // UI draws its own panel
+     // title benchmark (engine/tier.ts): GPU ms of the real title frame with the full Ultra pass list, every 2nd frame
+     // once the title is settled; 60 samples, median at 1080p -> keep Ultra, Ultra at 0.77, or step down to High's passes
+diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
+index 9ff1505d0..caf5d574b 100644
+--- a/src/world/ExteriorHeroes.ts
++++ b/src/world/ExteriorHeroes.ts
+@@ -247,6 +247,8 @@ export class ExteriorHeroes {
+     pools(this.merged?.group); pools(this.close?.set.group); for (const h of this.heroes.values()) pools(h.group);
+   }
+ 
++  /** fronts asked for and not in the picture yet (engine/debug/Measure) */
++  get waiting(): number { let n = this.next || this.nextBuild ? 1 : 0; for (const h of this.heroes.values()) if (!h.gone && (!h.group || h.pending !== undefined)) n++; return n; }
+   private get merging() { return MERGE; }
+   /** the LOD every hero stands at (Ultra's near ones get LOD0 on top) */
+   private get standLod(): 0 | 1 | 2 { return this.host.lod === 0 && MERGE ? 1 : this.host.lod; }
+diff --git a/tests/measure.test.ts b/tests/measure.test.ts
+new file mode 100644
+index 000000000..3f53c8039
+--- /dev/null
++++ b/tests/measure.test.ts
+@@ -0,0 +1,42 @@
++// The two-minute measuring mode: its plan, its sums, and that it puts everything back.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { Measure, PARTS, VIEWS, capped, measureKey, partOf, runTime, savings, stepsOf, type MeasureHost, type Row } from '../src/engine/debug/Measure';
++
++const row = (step: string, card: number | null, interval = 16): Row => ({ view: 'v', clock: '13:00', step, pictures: 9, interval, interval95: interval, game: 1, card, draws: 1, triangles: 1 });
++test('about two minutes, every part once a view, never more than three steps from an untouched picture', () => {
++  assert.ok(runTime() > 90 && runTime() < 170, `${runTime()} s`);
++  const s = stepsOf(); assert.deepEqual(s.filter((q) => q.kind === 'without').map((q) => (q as { part: string }).part), [...PARTS]);
++  assert.equal(s[0].kind, 'as it is'); assert.equal(s.at(-1)!.kind, 'as it is'); let run = 0; for (const q of s) { run = q.kind === 'as it is' ? 0 : run + 1; assert.ok(run <= 3); }
++});
++test('streets are not trees', () => {
++  assert.equal(partOf('streetFurniture', 'mesh'), 'lamps and street furniture'); assert.equal(partOf('parks', 'tree:leaves'), 'trees and parks'); assert.equal(partOf('world', 'ext_brick'), 'detailed fronts');
++  assert.equal(partOf('world', 'buildings'), 'plain houses'); assert.equal(partOf('world', 'streetDecals'), 'ground'); assert.equal(partOf('vehicle-parked', 'x'), 'cars'); assert.equal(partOf('skyline', 'x'), 'the rest');
++});
++test('a saving is measured against the pictures before and after; the card counts before the screen', () => {
++  const s = savings([row('as it is', 10), row('without cars', 9), row('as it is', 14)]); assert.deepEqual(s.map((q) => [q.saves, q.by]), [[25, 'card']]);
++  assert.deepEqual(savings([row('as it is', null, 20), row('without cars', null, 15), row('as it is', null, 20)]).map((q) => [q.saves, q.by]), [[25, 'interval']]);
++});
++test('a screen that holds the pictures back is noticed', () => {
++  assert.equal(capped(Array.from({ length: 10 }, () => row('x', null, 16.7))), true); assert.equal(capped(Array.from({ length: 10 }, (_, i) => row('x', null, 10 + i))), false);
++});
++test('F8 asks first, starts over, and leads back to the address one came from', () => {
++  assert.deepEqual(measureKey('?quality=high', false), { ask: true }); const on = measureKey('?quality=high', true) as { search: string }; assert.match(on.search, /measure=1/); assert.match(on.search, /quality=high/);
++  assert.deepEqual(measureKey(`?${on.search}`, false), { search: 'quality=high' });
++});
++test('a whole run: every view and step has a row, one file is written, nothing stays hidden, small or bare', () => {
++  const scene = new THREE.Scene(), add = (n: string) => { const g = new THREE.Group(), m = new THREE.Mesh(); g.name = n; g.add(m); scene.add(g); return m; }, all = [add('vehicle-traffic'), add('crowd'), add('parks'), add('streetLights')];
++  const files: string[] = []; let size = 1, post = true, went = 0; const seenHidden = new Set<string>();
++  const host: MeasureHost = { scene, draws: () => ({ draws: 1, triangles: 1 }), go: () => { went++; }, ready: () => true, size: (s) => { size = s; }, post: (o) => { post = o; }, clearPasses: () => {}, passes: () => { for (const m of all) if (m.layers.mask === 0) seenHidden.add(m.parent!.name); return [{ label: 'scene', ms: size * size * (post ? 10 : 9) }]; }, about: () => ({}), save: (_n, t) => files.push(t) };
++  const M = new Measure(host, () => {}); for (let i = 0; i < 40000 && !M.done; i++) M.update(1 / 60, 16.7, 2);
++  assert.ok(M.done); assert.equal(went, VIEWS.length); assert.equal(M.rows.length, VIEWS.length * stepsOf().length); assert.equal(files.length, 1); const f = JSON.parse(files[0]); assert.equal(f.savings.length, VIEWS.length * (PARTS.length + 3));
++  assert.equal(f.savings.find((q: { step: string }) => q.step.startsWith('50%')).saves, 75); assert.deepEqual([...seenHidden].sort(), ['crowd', 'parks', 'streetLights', 'vehicle-traffic']);
++  assert.ok(all.every((m) => m.layers.mask === 1)); assert.equal(size, 1); assert.equal(post, true);
++});
++test('it waits for the city: nothing is measured while something is still on its way, and what never came is named', () => {
++  let ready = false; const host: MeasureHost = { scene: new THREE.Scene(), draws: () => ({ draws: 1, triangles: 1 }), go: () => {}, ready: () => ready, size: () => {}, post: () => {}, clearPasses: () => {}, passes: () => [], about: () => ({}), save: () => {} };
++  const M = new Measure(host, () => {}), run = (s: number) => { for (let i = 0; i < s * 60; i++) M.update(1 / 60, 16.7, 2); };
++  run(30); assert.equal(M.rows.length, 0); ready = true; run(1); assert.equal(M.rows.length, 0); run(6); assert.ok(M.rows.length > 0); assert.deepEqual(M.report().notReady, []);
++  ready = false; run(400); assert.ok(M.done); assert.equal(M.report().notReady.length, VIEWS.length - 1);
++});
+-- 
+2.43.0
+

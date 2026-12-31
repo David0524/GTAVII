@@ -1,0 +1,1102 @@
+{
+ "what": "Tenderloin '74, two-minute measurement",
+ "version": 1,
+ "about": {
+  "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "drawnWith": "webgl2",
+  "setting": "low",
+  "width": 240,
+  "height": 135,
+  "pixelRatio": 0.75,
+  "processors": 4,
+  "build": "main-Cs-hsSSh.js",
+  "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36",
+  "address": "?webgl=1&quality=low&sound=0&measure=1&title=0&cam=-56.1%2C6%2C-42%2C-90%2C2&adaptive=0&autoq=0&timescale=0&time=13%3A00",
+  "when": "2026-12-31T14:44:39.959Z"
+ },
+ "capped": false,
+ "card": "this browser or card tells nothing: only the time between pictures",
+ "notReady": [
+  "W 23rd Street 780"
+ ],
+ "savings": [
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "50% of the pixels each way",
+   "by": "interval",
+   "saves": -2
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "67% of the pixels each way",
+   "by": "interval",
+   "saves": 30.6
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "no glow and other full-screen passes",
+   "by": "interval",
+   "saves": 38.8
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without plain houses",
+   "by": "interval",
+   "saves": 28
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without detailed fronts",
+   "by": "interval",
+   "saves": 28
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without ground",
+   "by": "interval",
+   "saves": 28
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without cars",
+   "by": "interval",
+   "saves": 14.3
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without people",
+   "by": "interval",
+   "saves": 14.3
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without trees and parks",
+   "by": "interval",
+   "saves": -4.7
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without lamps and street furniture",
+   "by": "interval",
+   "saves": 13
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without the rest",
+   "by": "interval",
+   "saves": 13
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "50% of the pixels each way",
+   "by": "interval",
+   "saves": 18.2
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "67% of the pixels each way",
+   "by": "interval",
+   "saves": 18.2
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "no glow and other full-screen passes",
+   "by": "interval",
+   "saves": 9.1
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without plain houses",
+   "by": "interval",
+   "saves": 0.1
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without detailed fronts",
+   "by": "interval",
+   "saves": 0
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without ground",
+   "by": "interval",
+   "saves": 10
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without cars",
+   "by": "interval",
+   "saves": 9.9
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without people",
+   "by": "interval",
+   "saves": 10
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without trees and parks",
+   "by": "interval",
+   "saves": 10.1
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without lamps and street furniture",
+   "by": "interval",
+   "saves": 10
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without the rest",
+   "by": "interval",
+   "saves": 0.1
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "50% of the pixels each way",
+   "by": "interval",
+   "saves": 28.6
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "67% of the pixels each way",
+   "by": "interval",
+   "saves": 21.4
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "no glow and other full-screen passes",
+   "by": "interval",
+   "saves": 14.3
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without plain houses",
+   "by": "interval",
+   "saves": 4
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without detailed fronts",
+   "by": "interval",
+   "saves": 12
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without ground",
+   "by": "interval",
+   "saves": 12
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without cars",
+   "by": "interval",
+   "saves": 20
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without people",
+   "by": "interval",
+   "saves": 20
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without trees and parks",
+   "by": "interval",
+   "saves": 12
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without lamps and street furniture",
+   "by": "interval",
+   "saves": 12.9
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without the rest",
+   "by": "interval",
+   "saves": 4.3
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "50% of the pixels each way",
+   "by": "interval",
+   "saves": 25
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "67% of the pixels each way",
+   "by": "interval",
+   "saves": 16.6
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "no glow and other full-screen passes",
+   "by": "interval",
+   "saves": 0
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without plain houses",
+   "by": "interval",
+   "saves": 12
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without detailed fronts",
+   "by": "interval",
+   "saves": -4
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without ground",
+   "by": "interval",
+   "saves": 12
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without cars",
+   "by": "interval",
+   "saves": 23.1
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without people",
+   "by": "interval",
+   "saves": 15.4
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without trees and parks",
+   "by": "interval",
+   "saves": 15.4
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without lamps and street furniture",
+   "by": "interval",
+   "saves": 4
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without the rest",
+   "by": "interval",
+   "saves": 12
+  }
+ ],
+ "rows": [
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "as it is",
+   "pictures": 5,
+   "interval": 566.7,
+   "interval95": 2183.2,
+   "game": 177.5,
+   "card": null,
+   "draws": 202,
+   "triangles": 872237
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "50% of the pixels each way",
+   "pictures": 5,
+   "interval": 416.6,
+   "interval95": 516.7,
+   "game": 169.5,
+   "card": null,
+   "draws": 210,
+   "triangles": 881667
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "67% of the pixels each way",
+   "pictures": 5,
+   "interval": 283.3,
+   "interval95": 1100,
+   "game": 63.5,
+   "card": null,
+   "draws": 217,
+   "triangles": 886115
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "no glow and other full-screen passes",
+   "pictures": 6,
+   "interval": 250.1,
+   "interval95": 483.3,
+   "game": 101.9,
+   "card": null,
+   "draws": 219,
+   "triangles": 888672
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "as it is",
+   "pictures": 5,
+   "interval": 250.1,
+   "interval95": 1166.6,
+   "game": 35.9,
+   "card": null,
+   "draws": 244,
+   "triangles": 906018
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without plain houses",
+   "pictures": 9,
+   "interval": 150,
+   "interval95": 216.6,
+   "game": 22.4,
+   "card": null,
+   "draws": 185,
+   "triangles": 767126
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without detailed fronts",
+   "pictures": 10,
+   "interval": 150,
+   "interval95": 150.1,
+   "game": 22.6,
+   "card": null,
+   "draws": 232,
+   "triangles": 824872
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without ground",
+   "pictures": 9,
+   "interval": 150.1,
+   "interval95": 399.9,
+   "game": 24,
+   "card": null,
+   "draws": 205,
+   "triangles": 736007
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "as it is",
+   "pictures": 9,
+   "interval": 166.7,
+   "interval95": 183.3,
+   "game": 21.6,
+   "card": null,
+   "draws": 223,
+   "triangles": 899824
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without cars",
+   "pictures": 10,
+   "interval": 150,
+   "interval95": 166.7,
+   "game": 18.9,
+   "card": null,
+   "draws": 178,
+   "triangles": 799578
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without people",
+   "pictures": 10,
+   "interval": 149.9,
+   "interval95": 150.1,
+   "game": 19.3,
+   "card": null,
+   "draws": 219,
+   "triangles": 836050
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without trees and parks",
+   "pictures": 8,
+   "interval": 183.2,
+   "interval95": 200,
+   "game": 23.6,
+   "card": null,
+   "draws": 262,
+   "triangles": 883299
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "as it is",
+   "pictures": 8,
+   "interval": 183.2,
+   "interval95": 200,
+   "game": 18.9,
+   "card": null,
+   "draws": 245,
+   "triangles": 934461
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without lamps and street furniture",
+   "pictures": 9,
+   "interval": 166.6,
+   "interval95": 200.1,
+   "game": 24.2,
+   "card": null,
+   "draws": 222,
+   "triangles": 800024
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "without the rest",
+   "pictures": 9,
+   "interval": 166.6,
+   "interval95": 216.8,
+   "game": 21.5,
+   "card": null,
+   "draws": 205,
+   "triangles": 851604
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "13:00",
+   "step": "as it is",
+   "pictures": 7,
+   "interval": 200,
+   "interval95": 300,
+   "game": 22.2,
+   "card": null,
+   "draws": 252,
+   "triangles": 950742
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "as it is",
+   "pictures": 5,
+   "interval": 200,
+   "interval95": 1183.3,
+   "game": 21.5,
+   "card": null,
+   "draws": 223,
+   "triangles": 876458
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "50% of the pixels each way",
+   "pictures": 10,
+   "interval": 149.9,
+   "interval95": 150.1,
+   "game": 16.9,
+   "card": null,
+   "draws": 204,
+   "triangles": 854457
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "67% of the pixels each way",
+   "pictures": 10,
+   "interval": 150,
+   "interval95": 200,
+   "game": 18.1,
+   "card": null,
+   "draws": 203,
+   "triangles": 871390
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "no glow and other full-screen passes",
+   "pictures": 9,
+   "interval": 166.7,
+   "interval95": 183.4,
+   "game": 16.1,
+   "card": null,
+   "draws": 201,
+   "triangles": 870630
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "as it is",
+   "pictures": 9,
+   "interval": 166.7,
+   "interval95": 183.4,
+   "game": 20.2,
+   "card": null,
+   "draws": 202,
+   "triangles": 879397
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without plain houses",
+   "pictures": 9,
+   "interval": 166.6,
+   "interval95": 183.4,
+   "game": 15.7,
+   "card": null,
+   "draws": 159,
+   "triangles": 738003
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without detailed fronts",
+   "pictures": 8,
+   "interval": 166.7,
+   "interval95": 216.7,
+   "game": 15.8,
+   "card": null,
+   "draws": 194,
+   "triangles": 793231
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without ground",
+   "pictures": 9,
+   "interval": 150.1,
+   "interval95": 183.2,
+   "game": 15.2,
+   "card": null,
+   "draws": 190,
+   "triangles": 723805
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "as it is",
+   "pictures": 9,
+   "interval": 166.7,
+   "interval95": 200,
+   "game": 15.2,
+   "card": null,
+   "draws": 206,
+   "triangles": 863232
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without cars",
+   "pictures": 9,
+   "interval": 150.1,
+   "interval95": 166.7,
+   "game": 15.2,
+   "card": null,
+   "draws": 160,
+   "triangles": 757424
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without people",
+   "pictures": 10,
+   "interval": 150,
+   "interval95": 166.7,
+   "game": 15,
+   "card": null,
+   "draws": 185,
+   "triangles": 768054
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without trees and parks",
+   "pictures": 10,
+   "interval": 149.9,
+   "interval95": 150.1,
+   "game": 14.8,
+   "card": null,
+   "draws": 186,
+   "triangles": 754607
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "as it is",
+   "pictures": 9,
+   "interval": 166.6,
+   "interval95": 166.7,
+   "game": 14.1,
+   "card": null,
+   "draws": 205,
+   "triangles": 859962
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without lamps and street furniture",
+   "pictures": 10,
+   "interval": 150,
+   "interval95": 183.4,
+   "game": 16.2,
+   "card": null,
+   "draws": 176,
+   "triangles": 708566
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "without the rest",
+   "pictures": 9,
+   "interval": 166.5,
+   "interval95": 183.3,
+   "game": 14,
+   "card": null,
+   "draws": 191,
+   "triangles": 804740
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "13:00",
+   "step": "as it is",
+   "pictures": 9,
+   "interval": 166.6,
+   "interval95": 183.3,
+   "game": 15.9,
+   "card": null,
+   "draws": 207,
+   "triangles": 854983
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "as it is",
+   "pictures": 6,
+   "interval": 266.7,
+   "interval95": 300,
+   "game": 26.8,
+   "card": null,
+   "draws": 254,
+   "triangles": 1310845
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "50% of the pixels each way",
+   "pictures": 5,
+   "interval": 166.7,
+   "interval95": 1216.7,
+   "game": 22.5,
+   "card": null,
+   "draws": 248,
+   "triangles": 1040416
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "67% of the pixels each way",
+   "pictures": 8,
+   "interval": 183.4,
+   "interval95": 266.7,
+   "game": 20.7,
+   "card": null,
+   "draws": 251,
+   "triangles": 1044131
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "no glow and other full-screen passes",
+   "pictures": 7,
+   "interval": 200,
+   "interval95": 250,
+   "game": 22.5,
+   "card": null,
+   "draws": 250,
+   "triangles": 1040329
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "as it is",
+   "pictures": 7,
+   "interval": 200,
+   "interval95": 216.7,
+   "game": 20.9,
+   "card": null,
+   "draws": 252,
+   "triangles": 1040003
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without plain houses",
+   "pictures": 7,
+   "interval": 200.1,
+   "interval95": 250,
+   "game": 23.2,
+   "card": null,
+   "draws": 213,
+   "triangles": 911306
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without detailed fronts",
+   "pictures": 8,
+   "interval": 183.3,
+   "interval95": 216.7,
+   "game": 20.1,
+   "card": null,
+   "draws": 235,
+   "triangles": 928614
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without ground",
+   "pictures": 8,
+   "interval": 183.3,
+   "interval95": 216.7,
+   "game": 20.1,
+   "card": null,
+   "draws": 231,
+   "triangles": 871309
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "as it is",
+   "pictures": 7,
+   "interval": 216.7,
+   "interval95": 233.3,
+   "game": 20.4,
+   "card": null,
+   "draws": 250,
+   "triangles": 1031290
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without cars",
+   "pictures": 9,
+   "interval": 166.7,
+   "interval95": 200,
+   "game": 17.2,
+   "card": null,
+   "draws": 175,
+   "triangles": 785977
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without people",
+   "pictures": 9,
+   "interval": 166.6,
+   "interval95": 200,
+   "game": 16.6,
+   "card": null,
+   "draws": 225,
+   "triangles": 948402
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without trees and parks",
+   "pictures": 8,
+   "interval": 183.3,
+   "interval95": 183.4,
+   "game": 16.3,
+   "card": null,
+   "draws": 244,
+   "triangles": 951710
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "as it is",
+   "pictures": 8,
+   "interval": 199.9,
+   "interval95": 200,
+   "game": 17.9,
+   "card": null,
+   "draws": 249,
+   "triangles": 1034576
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without lamps and street furniture",
+   "pictures": 8,
+   "interval": 166.8,
+   "interval95": 216.6,
+   "game": 17.4,
+   "card": null,
+   "draws": 222,
+   "triangles": 892324
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "without the rest",
+   "pictures": 8,
+   "interval": 183.4,
+   "interval95": 216.6,
+   "game": 17.3,
+   "card": null,
+   "draws": 202,
+   "triangles": 939209
+  },
+  {
+   "view": "W 23rd Street",
+   "clock": "22:30",
+   "step": "as it is",
+   "pictures": 8,
+   "interval": 183.3,
+   "interval95": 183.4,
+   "game": 17.9,
+   "card": null,
+   "draws": 247,
+   "triangles": 1030267
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "as it is",
+   "pictures": 8,
+   "interval": 199.9,
+   "interval95": 216.7,
+   "game": 16.7,
+   "card": null,
+   "draws": 224,
+   "triangles": 946179
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "50% of the pixels each way",
+   "pictures": 9,
+   "interval": 150,
+   "interval95": 200,
+   "game": 16.1,
+   "card": null,
+   "draws": 224,
+   "triangles": 944765
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "67% of the pixels each way",
+   "pictures": 9,
+   "interval": 166.7,
+   "interval95": 183.4,
+   "game": 16.4,
+   "card": null,
+   "draws": 226,
+   "triangles": 948112
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "no glow and other full-screen passes",
+   "pictures": 8,
+   "interval": 199.9,
+   "interval95": 216.6,
+   "game": 15.7,
+   "card": null,
+   "draws": 225,
+   "triangles": 953818
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "as it is",
+   "pictures": 8,
+   "interval": 200,
+   "interval95": 216.6,
+   "game": 15.7,
+   "card": null,
+   "draws": 228,
+   "triangles": 954822
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without plain houses",
+   "pictures": 8,
+   "interval": 183.4,
+   "interval95": 233.3,
+   "game": 14.8,
+   "card": null,
+   "draws": 181,
+   "triangles": 822633
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without detailed fronts",
+   "pictures": 7,
+   "interval": 216.6,
+   "interval95": 233.4,
+   "game": 16.5,
+   "card": null,
+   "draws": 216,
+   "triangles": 890621
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without ground",
+   "pictures": 8,
+   "interval": 183.4,
+   "interval95": 216.7,
+   "game": 14,
+   "card": null,
+   "draws": 214,
+   "triangles": 828799
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "as it is",
+   "pictures": 7,
+   "interval": 216.7,
+   "interval95": 250,
+   "game": 15.3,
+   "card": null,
+   "draws": 229,
+   "triangles": 968698
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without cars",
+   "pictures": 9,
+   "interval": 166.6,
+   "interval95": 200.1,
+   "game": 14.1,
+   "card": null,
+   "draws": 159,
+   "triangles": 735252
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without people",
+   "pictures": 8,
+   "interval": 183.3,
+   "interval95": 200,
+   "game": 15.5,
+   "card": null,
+   "draws": 212,
+   "triangles": 893648
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without trees and parks",
+   "pictures": 8,
+   "interval": 183.4,
+   "interval95": 216.7,
+   "game": 15.4,
+   "card": null,
+   "draws": 207,
+   "triangles": 869410
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "as it is",
+   "pictures": 7,
+   "interval": 216.7,
+   "interval95": 250,
+   "game": 18.1,
+   "card": null,
+   "draws": 227,
+   "triangles": 974865
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without lamps and street furniture",
+   "pictures": 7,
+   "interval": 200,
+   "interval95": 216.7,
+   "game": 14.6,
+   "card": null,
+   "draws": 197,
+   "triangles": 823675
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "without the rest",
+   "pictures": 8,
+   "interval": 183.3,
+   "interval95": 200,
+   "game": 15,
+   "card": null,
+   "draws": 211,
+   "triangles": 918661
+  },
+  {
+   "view": "over Madison Square",
+   "clock": "22:30",
+   "step": "as it is",
+   "pictures": 8,
+   "interval": 200,
+   "interval95": 216.6,
+   "game": 14.2,
+   "card": null,
+   "draws": 227,
+   "triangles": 987411
+  }
+ ]
+}
