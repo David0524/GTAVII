@@ -93,6 +93,10 @@ bus cabin on parked and passing cars (10 and 6), the shop cards `art_cards` (4).
 Shader builds are 0 to 11 ms of an average frame over 100 ms on ec030a163 (0 to 19 on its base). The number of such frames cannot be compared with the table above: the machine was about
 half as fast, an ordinary frame took 85 to 90 ms.
 
+**Building a street's shaders a block ahead: left out** (agreed with oversight, 31 Dec). It was meant against stutter in streets seen for the first time. On WebGPU at most one
+first-time build a run fell in a frame over 100 ms (PERF, stalls-high-walk.md), and on WebGL2 with the shared materials builds are 0 to 11 ms of such a frame. Worth another look only if
+first-time builds come up in slow frames again. Engine's conditions, should it come: one build a frame, only with time left, never beside another; nothing seen early or in parts.
+
 ## A 1x1 placeholder can make a second shader
 A `DataTexture` starts with nearest filtering, and three then writes `textureLoad` instead of `textureSample`: another text, compiled again when the real picture comes.
 Placeholders need the real one's filters (`magFilter` Linear, `minFilter` LinearMipmapLinear). On bb24f472e the people's warm-up has it. Tried there with the
