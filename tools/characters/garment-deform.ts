@@ -20,7 +20,7 @@ import type { GarmentAsset } from '../../src/characters/build/rbGarment.ts';
 THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as any;
 await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 const loadG = (id: string): GarmentAsset => {
   const c = readContainer(rd(`public/characters/rbg/${id}.bin`)), b = c.blobs, t = new THREE.Texture();
   return { meta: c.meta, pos: new Float32Array(0), nrm: new Int8Array(0), uv: b.get('uv') as Uint16Array, sj: new Uint8Array(0), sw: new Uint8Array(0), idx: b.get('idx') as Uint16Array,

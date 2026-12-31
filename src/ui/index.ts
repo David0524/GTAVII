@@ -256,7 +256,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       // the world behind a menu: graded (theme.css body.u-menu), never hidden; in-play overlays (choices, weapons) leave it live
       document.body.classList.toggle('u-menu', hub.open || !!blocking);
       if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && Modal.current !== cart && Modal.current !== dial && input.activeDevice === 'touch'); touch.update(dt); } // the cart's rows take the thumbs
-      hud.setVisible(root.state === 'play' && !hub.open && !blocking && uiSettings.get('hud'));
+      hud.setVisible(root.state === 'play' && !hub.open && !blocking && !host.camera?.landing && uiSettings.get('hud')); // not before the lens has landed behind the player
       if (hud.visible) hud.update(dt);
     },
     get paused() { return root.state !== 'play' || !!(Modal.current && Modal.current !== choices); },

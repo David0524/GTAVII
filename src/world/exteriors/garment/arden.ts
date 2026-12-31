@@ -22,7 +22,7 @@ export const CHASE = {
 const seatOf = (p: P2[]) => p;
 function wing(): BuildingSpec[] {
   const r = rowSpec({ id: 522, address: 'HOTEL ARDEN, REAR WING', year: 1898, h: WING_H, style: 3, faces: [[-927.06, -1297.78, -933, -1297.78, [[1.1, 1.0, 13]]]], lots: [[-933, -1297.78, -933, -1264.38, 0]], fills: [] }).spec;
-  r.id = 'arden_wing'; r.seat = seatOf(WING); r.cut = { ring: OLD, h: 25.7 }; r.faces[0].fireEscape = { bays: [1], fromFloor: 1 }; r.tint = { ...r.tint, brick: [0.62, 0.66, 0.78] }; r.blades = [];
+  r.id = 'arden_wing'; r.seat = seatOf(WING); r.cut = { ring: OLD, h: 25.7 }; r.faces[0].fireEscape = undefined; /* (interiors draw the one she climbs, gen/heroes/ardenRoofs.ts: two stood inside each other) */ r.tint = { ...r.tint, brick: [0.62, 0.66, 0.78] }; r.blades = [];
   const roof: BuildingSpec = { ...r, id: 'arden_wing_roof', cut: undefined, faces: [], lots: [], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, piers: undefined, build: (k, oy) => { k.resetState(); k.grime = 0.8; for (const t of earclip(WING)) { const v = t.map((i): V3 => [WING[i][0], oy + WING_H, WING[i][1]]), up = (v[1][2] - v[0][2]) * (v[2][0] - v[0][0]) - (v[1][0] - v[0][0]) * (v[2][2] - v[0][2]) > 0; k.worldPoly('roof', up ? v : [v[0], v[2], v[1]], [0, 1, 0]); } } };
   return [r, roof];
 }

@@ -44,8 +44,10 @@ export interface GiLight {
   minutes: number;
   /** street lamps, 0..1 */
   lamps: number;
-  /** lit shop windows' radiance (layer 'shops': their direct and bounced light; older bakes have none) */
+  /** lit shop windows' and signs' radiance (layer 'shops': their bounced light, and in files without a layer 'shopsDirect' their direct light too; the oldest have none) */
   shops?: number;
+  /** 0: without their direct light, for a renderer that has it itself (files with a layer 'shopsDirect'); 1 when absent */
+  shopsDirect?: number;
   /** parts of town without power: there the light of lamps and windows is `level` of itself (0 a blackout). x0, z0, x1, z1 in world metres */
   dark?: readonly { readonly rect: readonly [number, number, number, number]; readonly level: number }[];
   /** how much of the sky's light is gone at FADE[1] metres up (night: the city's glow comes from the streets; 0 by day) */
@@ -79,7 +81,7 @@ export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, ou
   const use: [number, number, number, number][] = [[li('skyB'), ...L.sky]];
   if (L.sun[1] > 1e-5) { use.push([li(`sun${bl.i}`), L.sun[0] * (1 - bl.t), L.sun[1] * (1 - bl.t), L.sun[2] * (1 - bl.t)]); if (bl.t > 0) use.push([li(`sun${bl.j}`), L.sun[0] * bl.t, L.sun[1] * bl.t, L.sun[2] * bl.t]); }
   if (L.lamps > 0) use.push([li('lamps'), L.lamps, L.lamps, L.lamps]);
-  if (L.shops) use.push([li('shops'), L.shops, L.shops, L.shops]);
+  if (L.shops) { use.push([li('shops'), L.shops, L.shops, L.shops]); const d = L.shops * (L.shopsDirect ?? 1); if (d > 0) use.push([li('shopsDirect'), d, d, d]); }
   const suns = new Set(use.slice(1).filter(([i]) => h.layers[i]?.name.startsWith('sun')).map(([i]) => i)); let sunY = 0, allY = 0;
   const on = use.filter(([i]) => i >= 0), a = [0, 0, 0], b = [0, 0, 0, 0, 0, 0, 0, 0, 0], S = [0, 0, 0], fade = L.skyFade ?? 0, T: number[] = Array(12).fill(0); const cc = [0, 0, 0]; let cd = 0;
   h.grids.forEach((g, gi) => {

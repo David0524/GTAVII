@@ -66,3 +66,14 @@ young), Teddy and Nick (`?ictleads`) are done so. Next: Rita, Mi-sook, Ostrow.
 - **Glasses** by the sheet's words (`glassesFrom` in cast.ts): half-moons, cat-eye, black-framed, thick, tinted.
 - Rebuild order: `set_skins.py`, `bake-ict.ts <name>` (whole head) or `--texonly`, then `head-ktx2.ts`. Never run two whole bakes at once without
   restoring `index.json` after: each rewrites it.
+
+## 24 and 25 December: years, zones, colour, acting
+
+- **Under 25: out.** All 31 Rocketbox pool heads looked at side by side; 21 could pass for under 25 and are in `POOL_OUT` (`heads/rocketbox.ts`; `tests/adults-only.test.ts` names the ten that stay). 34 new passers-by (`tools/faces/pool.py`, 31 to 70) take every hairstyle, with the cuts grown on them at 30% (LOD 1) or 50% (LOD 0) of the locks and the hair's colour on the scalp under them.
+- **Years** (`old` in `ict_leads.json` / `ict_pool.json`, 0 at 30, 1 at about 65): form in `bake-ict.ts` (bags, hanging outer lid, hollow temples and cheeks, jowls, thinner lips, neck bands), lines in `ict_tex.py`, each person's own.
+- **Zones** (`ict_tex.py`): paler forehead, darker sockets, red nose, cheeks and ears, lighter high planes on deep skin, oil in patches, softer uneven lips.
+- **Colour maps are UASTC** (`fine` in `tools/textures/ktx2.ts`). ETC1S was up to 11 levels off in blue where Delphine's skin has about 28: violet blotches, green cast. Mean error now 0.8 (was 3.2). 2048: about 1.5 MB a file, 5.3 MB on the GPU (calculated).
+- **Size by use** (`grade` in `characters/index.ts`): cast heads stand at 1024 on High and Ultra; the first three people of a film get 2048 colour put under the face on screen, fetched behind the scene, and go back after it. Not yet seen swapping in the running game.
+- **Sheen by day** (`skinLighting.ts`, look critic's find): 3.2% facing, from where the reflection points. `?nosheen`, `window.__sheen`.
+- **Mouth timing from the voice** (`tools/faces/lips.mjs`, checked by `sync.ts`): needs audio's sound lengths for all lines. **Acting** (`src/cinematics/acting.ts`): brows, lids, blinks, nods and breath from each line's words and emotion; the scene's own gaze always wins.
+- Open: WebGPU, Low, hands, beards, Mei-lin's neck, passers-by in a real street, Odessa with the sheen.
