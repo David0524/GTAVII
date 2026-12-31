@@ -113,15 +113,16 @@ def gutter_trash():
     for _ in range(24): lay(r_(0, 1) * 0.205 + 0.035 + 0.275 * g.integers(4), np.clip(0.28 + 0.07 * g.normal(), 0.05, 0.5), r_(0, 3.1), r_(0.026, 0.048), 0.0078, 0.5, 0.35, 0.0007, 0, lambda a, b: np.where(a > 0.006, 0.55, 1.0)) # butts, the filter end tan
     q_ = (X * 4) % 1; fade = st(0, 0.05, np.minimum(q_, 1 - q_)) * st(0, 0.03, np.minimum(Y, 1 - Y)); save('17_scraps', H * (A > 0.9), np.clip(L * (0.95 + 0.04 * rust), 0.03, 0.62), A * 0.97 * fade, 1.1, 0.004, 0.7)
     # 20: what drifts against the curb, 2.2 x 0.55 m, the curb at the top edge (V = 0): sand and street dirt thinning out into the road, then butts, crumbs, splinters, bits of leaf
-    W_ = 2.2; U = X * W_; H, L, A = np.zeros((M, M)), np.full((M, M), 0.13), np.zeros((M, M)); reach = 0.17 + 0.05 * noise(2, 1.2, 20)
-    sand = st(0.9, 0.0, V / np.clip(reach, 0.06, 1)); grain_ = noise(90, 0.0, 400); A = np.clip(sand * (0.62 + 0.2 * noise(10, 0.8)) + 0.22 * sand * grain_, 0, 0.85); L = 0.12 + 0.035 * noise(6, 0.8) + 0.05 * np.clip(grain_, -1, 2)
+    W_ = 2.2; U = X * W_; H, L, A = np.zeros((M, M)), np.full((M, M), 0.13), np.zeros((M, M)); reach = 0.2 + 0.07 * noise(2, 1.2, 20)
+    sand = st(0.9, 0.0, V / np.clip(reach, 0.06, 1)); grain_ = noise(90, 0.0, 400); A = np.clip(sand * (0.78 + 0.2 * noise(10, 0.8)) + 0.22 * sand * grain_, 0, 0.85); L = 0.088 + 0.028 * noise(6, 0.8) + 0.045 * np.clip(grain_, -1, 2)
     down = lambda: min(0.5, 0.012 + abs(g.normal()) * 0.13)
     for _ in range(190): lay(r_(0.03, 2.17), down(), r_(0, 3.1), r_(0.006, 0.022), r_(0.004, 0.012), (0.12, 0.17, 0.3, 0.5)[g.integers(4)], 0.3, 0.003)
     for _ in range(26): lay(r_(0.05, 2.15), down(), r_(0, 3.1), r_(0.03, 0.07), r_(0.018, 0.035), r_(0.1, 0.2), 0.3 + 0.3 * np.clip(crush, 0, 1.5), 0.005, 0, lambda a, b: 0.75 + 0.25 * (np.abs(b) > 0.0015), True) # dead leaves
     for _ in range(46): lay(r_(0.04, 2.16), down(), g.normal() * 0.6, r_(0.026, 0.048), 0.0078, 0.5, 0.35, 0.0007, 0, lambda a, b: np.where(a > 0.006, 0.55, 1.0))
     for _ in range(12): lay(r_(0.05, 2.15), down(), r_(0, 3), r_(0.03, 0.065), r_(0.02, 0.04), r_(0.26, 0.5), 0.5 + 0.4 * np.clip(crush, 0, 2), 0.004, 0, lambda a, b: 0.65 + 0.35 * np.clip(crush, 0, 1.6))
     for _ in range(4): lay(r_(0.05, 2.15), down(), r_(-0.3, 0.3), r_(0.08, 0.13), 0.0035, 0.33, 0.4, 0.0005) # ice cream sticks
-    save('20_drift', H * (A > 0.9), np.clip(L, 0.03, 0.6), A * 0.97 * st(0, 0.05, np.minimum(X, 1 - X)) * st(1, 0.95, Y), 2.2, 0.004, 0.7)
+    L = np.where(L > 0.14, 0.14 + (L - 0.14) * 0.42, L) * (0.86 + 0.1 * field2(8, 0.6)) # a day in the gutter: nothing there stays white
+    save('20_drift', H * (A > 0.9), np.clip(L, 0.03, 0.4), A * 0.97 * st(0, 0.05, np.minimum(X, 1 - X)) * st(1, 0.95, Y), 2.2, 0.004, 0.7)
     # 21: the garment trade's sweepings, four groups side by side like 17: snippets of cloth with pinked edges, tangled thread, pattern paper with its dashed line, a broken hanger
     W_ = 1.1; U = X * W_; H, L, A = np.zeros((M, M)), np.full((M, M), 0.3), np.zeros((M, M)); weave = 0.93 + 0.07 * np.sign(np.sin(U * 5200) * np.sin(V * 5200)); drape = np.clip(np.abs(noise(9, 1.5, 70)), 0, 2)
     pink = lambda a, b: np.ones_like(a)

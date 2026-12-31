@@ -94,7 +94,7 @@ class Decals {
 }
 
 /** paper on pale concrete: white cups, dark wrappers, brown bags, handbills on colored stock (reflectance over the drawn picture's own) */
-const PAPER: RGB[] = [[1.75, 1.72, 1.62], [1.6, 1.55, 1.4], [0.38, 0.36, 0.34], [0.82, 0.64, 0.45], [0.86, 0.45, 0.4], [0.48, 0.55, 0.72], [1.1, 0.98, 0.66], [0.5, 0.5, 0.48]];
+const PAPER: RGB[] = [[1.32, 1.28, 1.18], [1.2, 1.14, 1.0], [0.38, 0.36, 0.34], [0.82, 0.64, 0.45], [0.86, 0.45, 0.4], [0.48, 0.55, 0.72], [1.1, 0.98, 0.66], [0.5, 0.5, 0.48]];
 
 /** pieces of the paper picture (tools/streets/handbillArt.py): its place there (u0, v0, u1, v1; the picture is 1.2 m), tints, and how many of a hundred */
 const NEWS: RGB[] = [[1.12, 1.06, 0.92], [0.95, 0.88, 0.72], [1.0, 0.97, 0.9]], BILL: RGB[] = [[0.92, 0.89, 0.81], [0.86, 0.7, 0.66], [0.88, 0.82, 0.6], [0.7, 0.78, 0.66], [0.7, 0.74, 0.79], [0.92, 0.89, 0.81]] /* bleached and walked gray: no color here is a fresh one */, PLAIN: RGB[] = [[1.1, 1.08, 1.04], [1.05, 0.98, 0.88]];
