@@ -40,7 +40,7 @@ Pictures for the shop screen: `public/food/items/<name>.webp`, 384 px, one camer
 
 | moment | on the table | in the hand (`roomFood.hold`) |
 |---|---|---|
-| M12, Mercy's, Teddy at z 8.25, Calloway 8.85, Delphine 4.05 | `m12.served`, `m12.half`, `m12.done`; hers: `m12.delphine`, `m12.delphineHalf` | `fork_held` + `pie_bite` (same frame), `cup_held`, `cup_held_half` |
+| M12, Mercy's, Teddy at z 8.25, Calloway 8.85, Delphine 4.05 | `m12.served`, `m12.half`, `m12.done` (pie); from Calloway's first line `m12.tuna`, then `m12.tunaHalf`; hers: `m12.delphine`, `m12.delphineHalf` | `fork_held` + `pie_bite` (same frame), `cup_held`, `cup_held_half` |
 | M7, Ma's | `m7.dinner`, `m7.eaten`, `m7.wrapped` (his plate under foil at his place); on the sergeant's desk `m7.desk` | `plate_foil` in both hands: origin under the plate's middle, +y up, the rim 0.133 out and 0.02 up |
 | M5, the pretzel cart; M10, the coffee cart | what lies on the cart (CartFood) | `pretzel_held`, `coffee_paper_held`; `roll_held`, `roll_held_half` (the buttered roll half in its wax paper, bitten at +z, frame as the pretzel's) |
 

@@ -100,6 +100,24 @@
       "voice": "car"
     },
     {
+      "context": "lost",
+      "emotion": "weary",
+      "text": "Central, no suspect. Half the block says left. Half says right.",
+      "voice": "car"
+    },
+    {
+      "context": "lost",
+      "emotion": "dry",
+      "text": "Trail's cold, Central. Nobody saw a thing. Nobody ever does.",
+      "voice": "car"
+    },
+    {
+      "context": "lost",
+      "emotion": "flat",
+      "text": "All cars, call off the search. Back to your sectors.",
+      "voice": "dispatcher"
+    },
+    {
       "context": "cooldown",
       "emotion": "flat",
       "text": "Central, cancel that. Complainant isn't sure what she saw.",

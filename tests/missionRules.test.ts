@@ -185,3 +185,9 @@ test('over the roofs and in at the stairhead he has shaken him, however near the
   Object.assign(p, { x: 0, y: 5, z: 0 }); r.run(2); Object.assign(p, { x: -4, y: 16, z: 10 }); r.run(2); assert.equal(r.cur(), 'e', 'on the low roof, not in yet');
   Object.assign(p, { x: -6, y: 16, z: 22 }); r.run(2); assert.equal(r.cur(), 'end'); assert.deepEqual(r.ends, []);
 });
+
+test("a scene's car whose street is not there yet is put down once it is, and only once (M12: Calloway stood beside no car)", () => {
+  let loaded = false; const log: string[] = []; const r = rig([{ id: 'a', type: 'goto', to: HERE, radius: 5 }, { id: 'd', type: 'dialogue', script: 'dlg.x', place: HERE, text: 'Ask' }, END], {}, { loadDialogue: () => new Promise(() => {}), stage: () => () => {}, stagedAt: () => null,
+    staging: ((_m: string, o: string) => (o === 'd' ? { mission: 'm', objective: 'd', people: [{ who: 'char.ruth' }], car: { vclass: 'sedan', paint: '#b59a72' } } : null)) as never, sceneCar: (c) => { if (!loaded) return null; log.push(c.vclass!); return c.id; }, sceneCarGone: () => { log.push('gone'); } });
+  r.p.x += 200; r.rt.begin(r.def); r.run(4); assert.deepEqual(log, []); loaded = true; r.run(6); assert.deepEqual(log, ['sedan']);
+});

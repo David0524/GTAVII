@@ -653,10 +653,11 @@ export class Vendors {
     // how far along his way each block of it begins, and which way he takes it
     const E0 = g.walkEdges[p.edge], legs = [{ e: p.edge, from: -(p.dir > 0 ? p.s : net.walkLen[p.edge] - p.s), up: p.dir > 0 }]; let d = net.walkLen[p.edge] + legs[0].from, n = p.dir > 0 ? E0.b : E0.a;
     for (const e of p.path) { const E = g.walkEdges[e], up = E.a === n; legs.push({ e, from: d, up }); d += net.walkLen[e]; n = up ? E.b : E.a; }
-    const want = d * A.share + 18; let best = -1, bd = 26;
+    // the mission counts her way as the crow flies (MissionRuntime.behind), so the box is put down by the same count: it stood 86 m off when she had come so far
+    const end = g.walkEdges[p.path[p.path.length - 1]]; sampleAt(end.pts, net.walkCum[p.path[p.path.length - 1]], p.goal.s ?? 0, tmp); const ex = tmp[0], ez = tmp[1], all = hyp(ex - p.x, ez - p.z) || 1, want = A.share * all + 18; let best = -1, bd = 26;
     g.spots.forEach((q, i) => {
       const L = legs.find((l) => l.e === q.edge); if (!L || S.spotOwner[i] >= 0 || S.spotOwner[i] === SPOT_FURNITURE || this.list.has(`vendor:${i}`) || this.kindFor(i) !== null) return;
-      const at = L.from + (L.up ? q.s : net.walkLen[q.edge] - q.s), off = Math.abs(at - want); if (at < 30 || off >= bd) return;
+      const at = L.from + (L.up ? q.s : net.walkLen[q.edge] - q.s), off = Math.abs(all - hyp(ex - q.x, ez - q.z) - want); if (at < 30 || off >= bd) return;
       bd = off; best = i;
     });
     if (best < 0) this.ahead = null; else A.spot = best;
