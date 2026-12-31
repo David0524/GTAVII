@@ -228,6 +228,7 @@ async function main() {
   const tier = pickTier({ url: params.get('quality'), preset: presetSetting, coarse, gatesFail: facts ? ultraGates(facts) : null, cached: facts && params.get('tierbench') !== '1' ? loadVerdict(tierKey) : null });
   if (params.get('tierbench') === '1' && tier.name === 'ultra') tier.bench = true; // ?tierbench=1: re-run the benchmark
   const quality = { ...PRESETS[tier.name] };
+  ROOM_PEOPLE.on = params.has('roomlight') ? params.get('roomlight') !== '0' : quality.name === 'low'; // people take their room's light; before any material is made
   evenRain.on = params.has('wetlite') ? params.get('wetlite') !== '0' : quality.name === 'low'; // before any material is made
   // 9.4 gate (Low textures): exteriors' facade sets, the PBR material sets (2D and MaterialLibrary arrays) and vegetation's
   // maps load their 512 files at 256 on Low; sign lettering stays 512 (set before any load starts)
@@ -2894,7 +2895,7 @@ async function main() {
       guard.run('interiors', () => interiors!.update(dt, f, worldClock, camera));
       guard.run('food', () => { herPie(); leftGlasses(); roomFood?.update(dt, camera.position); });
       if (roomPeople) { const who = cuts.shot ? speakerBody(cuts.who) as { object?: THREE.Object3D; appearance?: { skin?: { tone?: string } } } | null : null; roomPeople.speaker = who?.object ? { of: who.object, lift: (l) => { liftSpeaker(l as never, skinOf(who.appearance?.skin?.tone), renderer.toneMappingExposure); } } : null; }
-      if (ROOM_PEOPLE) guard.run('room people', () => (roomPeople ??= new RoomPeople(scene, (x, y, z, q) => interiors!.lightAt(x, y, z, q as never), personLight, (x, y, z) => interiors!.roomRound(x, y, z) as never)).update(camera, dt, performance.now() / 1000));   // ?roomlight: people take the room's own light
+      if (ROOM_PEOPLE.on) guard.run('room people', () => (roomPeople ??= new RoomPeople(scene, (x, y, z, q) => interiors!.lightAt(x, y, z, q as never), personLight, (x, y, z) => interiors!.roomRound(x, y, z) as never)).update(camera, dt, performance.now() / 1000));   // ?roomlight: people take the room's own light
       interiors.colliders(physics.world);
       if ((insideT -= dt) <= 0) {
         insideT = 0.2;
@@ -3000,7 +3001,7 @@ async function main() {
     guard.run('march', () => marchTick(dt));
     guard.run('gun fx', () => gunFx?.update(dt));
     guard.run('face light', () => ui.cinema.lightFaces(fxLights, renderer.toneMappingExposure)); // cutscenes light faces with the idle pool
-    guard.run('talk light', () => talkLight.update(dt, insideWhere && ROOM_PEOPLE ? null : cuts.shot, cuts.shot ? speakerBody(cuts.who) : null, fxLights, scene, renderer.toneMappingExposure, insideWhere ? (e) => { const q = personLight(); return interiors!.lightAt(e[0], e[1], e[2], q as never) ? roomSource(q as never, e) : null; } : null)); // and so does a talk in play
+    guard.run('talk light', () => talkLight.update(dt, insideWhere && ROOM_PEOPLE.on ? null : cuts.shot, cuts.shot ? speakerBody(cuts.who) : null, fxLights, scene, renderer.toneMappingExposure, insideWhere ? (e) => { const q = personLight(); return interiors!.lightAt(e[0], e[1], e[2], q as never) ? roomSource(q as never, e) : null; } : null)); // and so does a talk in play
     if (!groundItems && gp) groundItems = createGroundItems({ scene, gameplay: gp.g as never, ground: surfaceAt, camera: () => camera });
     guard.run('ground items', () => groundItems?.update());
     guard.run('burden', () => carryLoad(playing ? dt : 0));

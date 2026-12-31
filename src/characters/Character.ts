@@ -584,7 +584,7 @@ export class Character {
     tag('pack'); yield;
     for (const m of this.meshes) { yield* packVertexBuffersSteps(m.geometry); this.object.add(m); yield; }
     if (this.faceOn && this.lod === 0) { const l = lashMesh(this.faceOn.mesh, this.faceOn.head); if (l) { this.meshes.push(l); this.object.add(l); } }
-    if (ROOM_PEOPLE) for (const m of this.meshes) for (const q of [m.material].flat()) roomLit(q as THREE.Material);   // before their first draw: no compile when one walks in
+    if (ROOM_PEOPLE.on) for (const m of this.meshes) for (const q of [m.material].flat()) roomLit(q as THREE.Material);   // before their first draw: no compile when one walks in
     const p = bones[JI.pelvis].position;
     this.restPelvis = [p.x, p.y, p.z];
     this.stats.tris = this.asm.stats.tris + this.asm.stats.hairTris;

@@ -37,7 +37,7 @@ export const skinMRT = { enabled: false };
 
 import { outdoors, roomIndirect, roomKey } from './roomLight';
 type N = any;
-/** ?roomlight: skin takes a room's own light (roomLight.ts); off until interiors' lightAt answers in the game */
+/** skin takes a room's own light (roomLight.ts) by itself; off for good */
 const ROOM_LIGHT = false;   // roomPeople.ts wraps every lit material, this one too; with both on, each took the other's key away and faces went flat
 
 class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
