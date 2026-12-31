@@ -165,7 +165,7 @@ export function dirtOf(x: number, z: number): number {
 /** crossings that surely have a trench along the avenue: x, z, how far east of the middle (GUESSED). Fifth and W 23rd */
 const TRENCHES: [number, number, number][] = [[-18.5, -31.3, -4.4]];
 /** the bead's picture carries its own black */
-const TAR_BEAD: RGB = [0.8, 0.79, 0.77];
+const TAR_BEAD: RGB = [0.46, 0.45, 0.435];
 /** tarred cracks that start at a given point (x, z, heading, meters): the ones that run out of the bottom of the lead picture (camera -14.6, -24.6) */
 const SEALED: [number, number, number, number][] = [[-15.6, -25.9, 3.35, 9], [-19.4, -22.9, 2.9, 5]];
 /** repairs at a given point (x, z, long side, short side, tone; 0.3 is old asphalt): over the smallest of three look-alike islands of old paving in the lead picture, and a long dark one in its left half */
@@ -208,7 +208,7 @@ const inside = (x: number, z: number) => inRing(x, z, P);
       const at = (f: number, m: number) => { const i = Math.floor(f), t = f - i, q = (n: number) => { const h = Math.sin(n * 127.1 + (k * 7 + m) * 311.7 + (k + m) * 7.3) * 43758.5; return h - Math.floor(h); }, e = t * t * (3 - 2 * t); return q(i) * (1 - e) + q(i + 1) * e; };
       const cuts = [u0]; for (let i = Math.floor(u0 / S) + 1; i * S < u1 - 0.02; i++) if (i * S > u0 + 0.02) cuts.push(i * S); cuts.push(u1);
       const half = (u: number) => 0.01 + 0.03 * at(u / 0.55, 1) ** 1.4 * (0.45 + 0.55 * at(u / 2.6, 2)) + 0.012 * at(u / 0.23, 5), P = (u: number, d: number): V2 => { const [X, Z] = along(u), o = d + (at(u / 1.1, 3) - 0.5) * 0.022; return [X + sx * o, Z + sz * o]; };
-      for (let i = 1; i < cuts.length; i++) { const a = cuts[i - 1], b = cuts[i], um = (a + b) / 2, gone = at(um / 1.7, 4) < 0.2, ha = half(a), hb = half(b), v = 0.095 + 0.035 * at(um / 0.8, 6);
+      for (let i = 1; i < cuts.length; i++) { const a = cuts[i - 1], b = cuts[i], um = (a + b) / 2, gone = at(um / 1.7, 4) < 0.2, ha = half(a), hb = half(b), v = 0.062 + 0.03 * at(um / 0.8, 6);
         if (gone) { const [X, Z] = P(um, 0); tarred(X, Z, sz, -sx, b - a + 0.02, 0.009, [0.17, 0.167, 0.16]); }
         else D.quad([P(a, -ha), P(b, -hb), P(b, hb), P(a, ha)], [[0.35, 0.4], [0.65, 0.4], [0.65, 0.6], [0.35, 0.6]], LIFT * 0.75, [v, v * 0.98, v * 0.94], LAYER.patchSawn, Math.atan2(-sx, sz), 0.06, 0); }
     };
@@ -218,7 +218,7 @@ const inside = (x: number, z: number) => inRing(x, z, P);
       for (let s = 0; s < len; s += STEP) {
         sway = sway * 0.82 + (R() - 0.5) * 0.36; g = g0 + sway + (R() - 0.5) * 0.35; const e = STEP, nx = x + Math.cos(g) * e, nz = z + Math.sin(g) * e, ends = Math.min(1, (len - s) / 2.2, 0.15 + s / 1.2);
         if (mine(x, z) && road(x, z)[0] > 0.5) {
-          const jag = R(), tar = Math.min(1, Math.max(0, (at(s / 1.3, 1) - 0.42) * 6)), wide = (0.007 + 0.006 * jag + tar * (0.012 + 0.03 * at(s / 0.8, 2) ** 1.5)) * (0.35 + 0.65 * ends), dark = 0.15 + (1 - tar) * 0.045 + (1 - ends) * 0.05 + 0.02 * at(s / 0.4, 4), mx = x + Math.cos(g) * e / 2, mz = z + Math.sin(g) * e / 2;
+          const jag = R(), tar = Math.min(1, Math.max(0, (at(s / 1.3, 1) - 0.42) * 6)), wide = (0.007 + 0.006 * jag + tar * (0.012 + 0.03 * at(s / 0.8, 2) ** 1.5)) * (0.35 + 0.65 * ends), dark = 0.07 + (1 - tar) * 0.03 + (1 - ends) * 0.05 + 0.02 * at(s / 0.4, 4), mx = x + Math.cos(g) * e / 2, mz = z + Math.sin(g) * e / 2;
           if (at(s / 0.6, 3) > 0.2 + 0.12 * (1 - tar) && !under(mx, mz)) {
             if (tar > 0.35) D.rect(mx, mz, Math.cos(g), Math.sin(g), [[-e / 2 - 0.01, (s - 0.01) / 1.2], [e / 2 + 0.01, (s + e + 0.01) / 1.2]], [[-wide, 0], [wide, 1]], LIFT * 0.76, TAR_BEAD, LAYER.bead, 0.08); // a bead that stands up from the road
             else tarred(mx, mz, Math.cos(g), Math.sin(g), e + 0.02, wide, [dark, dark * 0.98, dark * 0.95]);

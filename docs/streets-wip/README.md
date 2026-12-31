@@ -13,6 +13,7 @@ Checked: type check clean; full suite 7,136 tests, 6 failed. The same six fail o
     npx tsx tools/streets/northGround.ts --write
     npx tsx tools/streets/corners.ts -18 -32 30 --write
     npx tsx tools/streets/heraldTip.ts --write      (new since the bundle)
+    npx tsx tools/vegetation/lawns.ts               (after heraldTip: soil, and the fences' sides, which go by their place in the list)
     npx tsx tools/streets/sideDashes.ts --write     (new since the bundle: 134 chunks, paint only)
     npx tsx tools/streets/furniture.ts --write
     npx tsx tools/streets/curbTrash.ts

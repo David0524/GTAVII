@@ -1,5 +1,5 @@
 /** Herald Square's island, its south end: the map's park beds run out there in slivers a hand wide, dark wedges between the paving. They become sidewalk and their low fence goes (the 1974 paving there is GUESSED).
- *    npx tsx tools/streets/heraldTip.ts [--write]      Safe to run again, on any map. */
+ *    npx tsx tools/streets/heraldTip.ts [--write]      Safe to run again, on any map. Then tools/vegetation/lawns.ts. */
 import fs from 'node:fs'; import { apply } from './plan1974';
 type P = [number, number]; const RING: P[] = [[-350.6, -943.5], [-339.2, -943.5], [-339.2, -922.5], [-350.6, -922.5]], write = process.argv.includes('--write');
 const r = apply({ streets: [], flat: [[RING]], keepPaint: true }); if (write) r.write();
