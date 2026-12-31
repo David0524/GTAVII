@@ -5,9 +5,10 @@
  *   npx tsx tools/integration/play.ts --dist=<dist> --out=<dir> [--tier=high] [--gpu] [--budget=1800] [--q=extra&params]
  *
  * Fails on: a page error, a WebGL error, any WebGPU error, a refused pipeline, a lost device, a caught frame error, the
- * stand-in body drawn in play, or no companion. Pictures: title, opening, play. Seconds here say nothing about a real card.
+ * stand-in body drawn in play, or no companion. Then into a parked car, drive, out with F, on foot (carStep.ts; --nocar leaves it out). Pictures: title, opening, play, drive, onfoot. Seconds here say nothing about a real card.
  */
-import { lowerThird, noStreet } from './street';
+import { lowerThird, noStreet } from './street'; import { judge } from './refused';
+import { carStep } from './carStep';
 import { chromium } from 'playwright';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
@@ -32,7 +33,8 @@ const seen = new Set<string>();
 const fronts = async (when: string, must = false) => { const t = String(await page.evaluate(() => { const T = (window as any).__T74, H = T.world?.heroes; if (!H) return 'no heroes'; const all = [...H.heroes.values()], c = T.camera.position, d = (h: any) => { const b = h.box ?? H.boxOf(h.id); return Math.hypot(Math.max(b[0] - c.x, 0, c.x - b[1]), Math.max(b[2] - c.z, 0, c.z - b[3])); }; const near = all.filter((h) => d(h) < 120); return `${near.filter((h) => H.heroIds.has(h.id)).length} of ${near.length} within 120 m, ${H.heroIds.size} of ${all.length} in all, frames drawn ${T.drawnFrames}, near street ${JSON.stringify(T.nearStreet?.last ?? null)}`; }).catch((e) => String(e).slice(0, 120))); say(`fronts ${when}: ${t}`); const m = /^(\d+) of (\d+) within/.exec(t); if (must && m && m[1] !== m[2]) fail.push(`fronts ${when}: only ${m[1]} of ${m[2]} near the player`); };
 page.on('pageerror', (e) => { fail.push(`page error: ${e.message.slice(0, 300)}`); });
 let cardUp = ''; // loading's rehearsal (cinematics/rehearse.ts) says when the opening may be seen; before that all is behind the card
-page.on('console', (m) => { const t = m.text(); if (/^\[(opening|near street)\]/.test(t)) { if (t.startsWith('[opening]')) cardUp = t; say(`  ${t.slice(0, 900)}`); } if (/GL_INVALID|Device Lost|castReady did not resolve/i.test(t)) fail.push(`console: ${t.slice(0, 300)}`); if ((m.type() === 'error' || m.type() === 'warning') && !/404/.test(t) && !seen.has(t.slice(0, 80))) { seen.add(t.slice(0, 80)); say(`  ${m.type()}: ${t.slice(0, 260)}`); } });
+const links: string[] = []; // [asyncLinks]: what was refused and built anew
+page.on('console', (m) => { const t = m.text(); if (t.startsWith('[asyncLinks]')) { links.push(t); say(`  ${t.slice(0, 300)}`); } if (/^\[(opening|near street)\]/.test(t)) { if (t.startsWith('[opening]')) cardUp = t; say(`  ${t.slice(0, 900)}`); } if (/GL_INVALID|Device Lost|castReady did not resolve/i.test(t)) fail.push(`console: ${t.slice(0, 300)}`); if ((m.type() === 'error' || m.type() === 'warning') && !/404/.test(t) && !seen.has(t.slice(0, 80))) { seen.add(t.slice(0, 80)); say(`  ${m.type()}: ${t.slice(0, 260)}`); } });
 await page.addInitScript('globalThis.__name = (f) => f;');
 // headless Chromium floods a page with mouse events once the mouse is locked, and frames collapse (PERF): never let it lock, and count who asked
 await page.addInitScript(`globalThis.__lockAsked = 0; Element.prototype.requestPointerLock = function () { globalThis.__lockAsked++; return Promise.resolve(); };`);
@@ -78,6 +80,7 @@ try {
     await fronts('at control'); await shot('play'); await fronts('after the picture', true); say(`play: ${JSON.stringify(last)}`);
     if (!last!.named.includes('char.carl_mayhew')) fail.push('no companion (char.carl_mayhew) in the scene 240 s into play');
     if (last!.standIn && last!.standIn !== 0) fail.push(`stand-in body seen: ${JSON.stringify(last!.standIn)}`);
+    if (!opt.nocar) { const c = await carStep(page, say, (n) => shot(n)).catch((e) => [`car: stopped: ${(e as Error).message.slice(0, 200)}`]); res.car = c.length ? c : 'in, driven, out, on foot'; fail.push(...c); last!.guard = await ask<number>('__T74.frameGuard?.total ?? 0'); }
     if (last!.guard) fail.push(`${last!.guard} caught frame errors: ${await ask('JSON.stringify([...__T74.frameGuard.errors].slice(0, 5))')}`);
   }
   res.last = last; res.render = await ask(`({ draws: __T74.renderer.info.render.drawCalls, tris: __T74.renderer.info.render.triangles, mouseLocked: !!document.pointerLockElement, lockAsked: globalThis.__lockAsked, heapMB: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1048576), marks: __T74.load.marks.slice(-30) })`);
@@ -86,8 +89,8 @@ try {
   const rooms = await ask<number>('(() => { let n = 0; for (const _ of __T74.interiors?.allUnits?.() ?? []) n++; return n; })()'); res.rooms = rooms; say(`rooms known: ${rooms}`); if (!((rooms ?? 0) > 0)) fail.push('no interiors in this session');
   res.backend = await ask<string>('__T74.backend'); if (res.backend !== (GPU ? 'webgpu' : 'webgl2')) fail.push(`the game runs on ${res.backend}, not on ${GPU ? 'webgpu' : 'webgl2'}`);
   if (GPU) {
-    const g = await ask<{ errors: number; first: unknown[]; refused: string[]; lost: unknown[] }>('({ errors: __wgpu.errorCount, first: __wgpu.errors.slice(0, 8), refused: __wgpu.failed.map((f) => f.phase + " " + f.label + ": " + f.message), lost: __wgpu.lost, totals: __wgpu.totalsNow() })', 120_000);
-    res.gpu = g; if (!g) fail.push('no answer from the GPU probe'); else { if (g.errors) fail.push(`${g.errors} WebGPU errors: ${JSON.stringify(g.first).slice(0, 900)}`); if (g.refused.length) fail.push(`${g.refused.length} refused pipelines: ${g.refused.slice(0, 4).join(' | ').slice(0, 900)}`); if (g.lost.length) fail.push(`device lost: ${JSON.stringify(g.lost)}`); }
+    const g = await ask<{ errors: number; first: unknown[]; refused: string[]; labels: string[]; lost: unknown[] }>('({ errors: __wgpu.errorCount, first: __wgpu.errors.slice(0, 8), refused: __wgpu.failed.map((f) => f.phase + " " + f.label + ": " + f.message), labels: __wgpu.failed.map((f) => f.label), lost: __wgpu.lost, totals: __wgpu.totalsNow() })', 120_000);
+    res.gpu = g; if (!g) fail.push('no answer from the GPU probe'); else { if (g.errors) fail.push(`${g.errors} WebGPU errors: ${JSON.stringify(g.first).slice(0, 900)}`); const v = judge(g.labels, links); say(v.text); if (v.bad.length) fail.push(`${v.text} | ${g.refused.slice(0, 4).join(' | ').slice(0, 900)}`); if (g.lost.length) fail.push(`device lost: ${JSON.stringify(g.lost)}`); }
   } else { const e = await ask<number>('__T74.renderer.backend.gl.getError()'); res.glError = e; if (e) fail.push(`WebGL error ${e}`); }
 } catch (e) { fail.push(`stopped: ${(e as Error).message.slice(0, 500)}`); }
 if (missing.size) { res.missing = [...missing]; say(`missing files: ${[...missing].slice(0, 20).join(' ')}`); }
