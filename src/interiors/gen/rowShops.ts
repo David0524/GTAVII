@@ -71,7 +71,7 @@ function drawerWall(k: Kit, B: Board, a0: number, a1: number, y0: number, y1: nu
     else leaf(k, B, a - 0.02, a + 0.02, y + 0.001, y + 0.041, 0.3075, tint(M.porcelain, t < 0.85 ? '#f0e8d4' : '#5a3a2a')); } });
 }
 /** a paint can with its lid rim, bail and label */
-function paintCan(k: Kit, x: number, y: number, z: number, r: number, h: number, yaw: number, pi: number, seg: number) {
+export function paintCan(k: Kit, x: number, y: number, z: number, r: number, h: number, yaw: number, pi: number, seg: number) {
   const C = ['#8e2a22', '#2a5a7c', '#d0a63a', '#3f6a48', '#d8d0bc', '#7a4a86'][pi % 6];
   k.cyl(x, y, z, r, h - 0.006, tint(M.paper, C), seg, { top: false }); k.cyl(x, y + h - 0.006, z, r + 0.002, 0.006, tint(M.steel, '#b4b8b6'), seg);
   if (!k.low) { const nx = -Math.sin(yaw), nz = -Math.cos(yaw), w = r * 1.1; k.quad([x + nx * (r + 0.002) + nz * w / 2, y + h * 0.28, z + nz * (r + 0.002) - nx * w / 2], [-nz * w, 0, nx * w], [0, h * 0.4, 0], [nx, 0, nz], tint(M.paper, pi % 2 ? '#efe6cc' : '#e0c878'), { tess: 99 }); }
@@ -155,7 +155,7 @@ export function hardwareHero(c: GenCtx) {
   rowLight(k, s.cell, 1.6); backRoom(c, s, 'storage');
 }
 /** a pail or tub: flared, rolled rim, bail; `up` = seen from below, hung by its bail */
-function pail(k: Kit, x: number, y: number, z: number, r: number, h: number, m: Mat, up = false) {
+export function pail(k: Kit, x: number, y: number, z: number, r: number, h: number, m: Mat, up = false) {
   turned(k, x, z, up ? [[0.001, y], [r * 0.74, y], [r, y + h], [r * 1.05, y + h]] : [[r * 0.74, y], [r, y + h], [r * 1.05, y + h + 0.004]], m, 14, false); if (!up) k.cyl(x, y + h * 0.55, z, r * 0.86, 0.002, tint(m, m.c.map((v) => v * 0.35) as V3), 12);
   if (k.low) return; for (let q = 0; q < 6; q++) { const a = q / 6 * Math.PI, b = (q + 1) / 6 * Math.PI, s = up ? 1 : 0.35; k.tube([x + Math.cos(a) * r, y + h + Math.sin(a) * r * s, z], [x + Math.cos(b) * r, y + h + Math.sin(b) * r * s, z], 0.004, BLUED, 3); }
 }
@@ -183,7 +183,7 @@ export function shoe(k: Kit, x: number, y: number, z: number, yaw: number, m: Ma
 }
 const LEATHER = ['#1a1310', '#3a1f12', '#5a2c18', '#7a4a28', '#241a16', '#6a1f1c', '#c8b48c', '#4a3a2a'].map((c) => tint(M.vinylBrown, c, { wear: 0.35 }));
 const KINDS4 = ['oxford', 'pump', 'loafer', 'boot'] as const;
-function pair(k: Kit, x: number, y: number, z: number, yaw: number, R: () => number, max = 0.3) { let t = KINDS4[Math.floor(R() * 4)]; if (t === 'boot' && max < 0.24) t = 'oxford'; const m = LEATHER[Math.floor(R() * LEATHER.length)], c = Math.cos(yaw) * 0.056, w = Math.sin(yaw) * 0.056, s = t === 'pump' ? 0.9 : 1; for (const h of [-1, 1]) shoe(k, x + c * h, y, z - w * h, yaw + h * 0.05 + (R() - 0.5) * 0.08, m, t, s, -h); }
+export function pair(k: Kit, x: number, y: number, z: number, yaw: number, R: () => number, max = 0.3) { let t = KINDS4[Math.floor(R() * 4)]; if (t === 'boot' && max < 0.24) t = 'oxford'; const m = LEATHER[Math.floor(R() * LEATHER.length)], c = Math.cos(yaw) * 0.056, w = Math.sin(yaw) * 0.056, s = t === 'pump' ? 0.9 : 1; for (const h of [-1, 1]) shoe(k, x + c * h, y, z - w * h, yaw + h * 0.05 + (R() - 0.5) * 0.08, m, t, s, -h); }
 
 /** No. 16 W 23rd St: shoe repair, a deep narrow shop. */
 export function shoeHero(c: GenCtx) {

@@ -12,6 +12,6 @@ test('cuts.json matches the rooms and the buildings', () => {
 });
 test('the wall across the Shamrock Rail is left out of both buildings it belongs to', () => {
   setWallCuts(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/interiors/cuts.json'), 'utf8')));
-  for (const id of [1562, 2380]) for (const [a, b] of [[-840, -862], [-862, -840]]) { const q = wallCuts(id, a, -650.04, b, -650.04); assert.ok(q.some((c) => c.s1 - c.s0 > 6.5 && c.y1 > 1), `building ${id}: ${JSON.stringify(q)}`); }   // (Abend Bail crosses the same wall further along)
+  for (const id of [1562, 2380]) for (const [a, b] of [[-840, -862], [-862, -840]]) { const q = wallCuts(id, a, -650.04, b, -650.04); assert.ok(q.some((c) => c.s1 - c.s0 > 6.5 && c.y1 - c.y0 > 3), `building ${id}: ${JSON.stringify(q)}`); }   // (Abend Bail crosses the same wall further along)
   assert.equal(wallCuts(1562, -840, -657, -862, -657).length, 0, 'the street wall stays');
 });

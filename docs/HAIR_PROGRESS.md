@@ -1,5 +1,18 @@
 # HAIR_PROGRESS
 
+## 31 December
+
+- Hairlines: finer hairs over a faint shade of cut hairs in the skin; no whole lock runs along the line. Short hair ends on the ear's upper edge.
+- Moustaches follow the lip and taper; heavy ones by name (Character.ts). Nick's stubble is patches of clipped hair (mark 0.47 in `hA.w`), the same patches shade hairlines and sideburns.
+- Afros: from 3 m off the shape under the tufts is as big as the hair (loose black flakes, seed 400389912).
+- The nearest version is DETAIL 0.8: about 19,000 to 21,000 triangles by style, measured offline.
+- Older card hair: characters' shared material (`render/perObject.ts`), test in tests/hairSharedMaterial.test.ts. On High only a braided or bald head could still ask for it.
+- Ultra: a new noise threshold each frame, averaged by TRAA (`setHairHashed`); three's alphaHash stood still and left dots. Before and after: shots/hair/U1. A slight grain stays at the edge in stills after 26 frames; not seen in motion.
+- Seen on WebGPU High and on Low: Nick, Delphine, Claudette, Jimmy (30 December's state).
+
+Open: the sideburns of Jimmy and Lonnie look a little speckled at 0.6 m; frame time needs a machine with a GPU; Delphine reported bald on Medium in M8 (not reproduced on the street).
+
+
 ## 30 December: the whole written cast looked at, 0.6-0.7 m, noon, High
 
 - Nick: stubble as single 2 mm hairs (4,712 triangles at 1 m, about 1,500 at 3 m, none beyond). Every hair moves with the skin at its root (`FaceRig.ride(mesh, from)`). The painted shadow under it is the faces chat's.

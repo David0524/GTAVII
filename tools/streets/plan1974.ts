@@ -23,7 +23,7 @@ export interface Patch {
   /** where today's paint goes */ wipe?: Poly[];
   /** today's park beds and paths that were plain sidewalk; what public/data/parks.json has there goes too */ flat?: Poly[];
   /** a park's fence, trees, benches and lamps that step back from a strip made sidewalk: the place, and how far in x and z */ back?: [Poly, number, number][];
-  /** open asphalt besides the streets' own strips */ pave?: Poly[];
+  /** open asphalt besides the streets' own strips */ pave?: Poly[]; /** the paint round it stays */ keepPaint?: true;
   /** kept as sidewalk inside the new roadway */ islands?: Poly[];
 }
 const box = (x0: number, z0: number, x1: number, z1: number): Poly => [[[x0, z0], [x1, z0], [x1, z1], [x0, z1]]];
@@ -182,7 +182,7 @@ export function apply(given: Patch, dir = 'public/data') {
   if (patch.nodes && add.length) for (const q of streets) for (let k = 0; k < q.p.length; k += 2) for (const [a, b, c, d] of patch.nodes) if (Math.hypot(q.p[k] - a, q.p[k + 1] - b) < 0.12 && !patch.drop?.some(([n, x, z]) => q.n === n && Math.hypot(q.p[0] - x, q.p[1] - z) < 0.2)) { q.p[k] = c; q.p[k + 1] = d; break; }
   if (patch.nodes && add.length) for (const q of streets) for (let k = 2; k < q.p.length; k += 2) if (q.p.length > 4 && q.p[k] === q.p[k - 2] && q.p[k + 1] === q.p[k - 1]) { q.p.splice(k, 2); k -= 2; }
   const drop = (q: Street) => !!patch.drop?.some(([n, x, z]) => q.n === n && Math.hypot(q.p[0] - x, q.p[1] - z) < 0.2), kept = streets.filter((q) => !drop(q)), close = patch.close ?? [];
-  const laid = union([...bufferLines(lines), ...(patch.pave ?? [])]), strip = patch.islands?.length ? difference(laid, patch.islands) : laid, touched = patch.close || patch.pave || patch.wipe ? union([...bufferClose([...(patch.pave ?? []), ...close]), ...(patch.wipe ?? [])]) : [], strokes = add.length ? [...paintOf(add, kept), ...drawn(patch)] : patch.streets.length ? [] : drawn(patch) /* paint alone: its `wipe` takes away what an earlier run drew */, chunks = new Map<string, Uint8Array>(); let paved = 0;
+  const laid = union([...bufferLines(lines), ...(patch.pave ?? [])]), strip = patch.islands?.length ? difference(laid, patch.islands) : laid, touched = patch.keepPaint ? [] : patch.close || patch.pave || patch.wipe ? union([...bufferClose([...(patch.pave ?? []), ...close]), ...(patch.wipe ?? [])]) : [], strokes = add.length ? [...paintOf(add, kept), ...drawn(patch)] : patch.streets.length ? [] : drawn(patch) /* paint alone: its `wipe` takes away what an earlier run drew */, chunks = new Map<string, Uint8Array>(); let paved = 0;
   for (const c of world.chunks as { key: string; i: number; j: number }[]) {
     const ox = (c.i + 0.5) * S, oz = (c.j + 0.5) * S, h = S / 2, square: Poly = [[[ox - h, oz - h], [ox + h, oz - h], [ox + h, oz + h], [ox - h, oz + h]]], here = intersect(strip, [square]), shut = close.length ? intersect(close, [square]) : [], isles = patch.islands?.length ? intersect(patch.islands, [square]) : [], flat = patch.flat?.length ? intersect(patch.flat, [square]) : [], rub = patch.wipe?.length ? intersect(patch.wipe, [square]) : []; if (!here.length && !shut.length && !flat.length && !rub.length) continue;
     const bytes = new Uint8Array(fs.readFileSync(`${dir}/chunks/${c.key}.bin`)), d = readChunk(bytes.buffer.slice(0)), polys = (kind: number): Poly[] => d.ground.filter((g) => g.kind === kind).map((g) => g.rings.map((r) => Array.from({ length: r.length / 2 }, (_, k) => [r[2 * k] + ox, r[2 * k + 1] + oz] as P)));

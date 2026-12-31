@@ -75,6 +75,8 @@ export function weaponKindOf(id: string | null): WeaponKind | null {
 
 /** disarm(): the held wrist at the start, the gun grip's offset from it, the disarmer's right */
 interface DisarmPath { wrist: THREE.Vector3; gunOff: THREE.Vector3; right: THREE.Vector3 }
+/** what hangs from the right hand */
+const RIGHT_HAND = ['briefcase', 'shoppingBag', 'paperBag', 'umbrella', 'envelope', 'book', 'lunchPail', 'lunchBag', 'rolledPaper', 'parcel', 'coffee'];
 /** Some borrowed heads have a bun or ponytail modelled into the scalp itself (Tina's, Carmen's): whatever stands more than a centimetre out
  *  behind a skull's own curve is drawn in to it, under the grown hair. Until those people have heads of their own. */
 function flattenBun(geo: THREE.BufferGeometry, eye: number, cx: number) {
@@ -249,7 +251,7 @@ export class Character {
     this.applyOutfitOverrides();
     this.outfitCtx = opts.outfitCtx;
     this.wardrobeSets = opts.build?.wardrobeSets;
-    this.object.name = `character:${desc.hero ?? desc.archetype ?? 'ped'}:${desc.seed}`;
+    this.object.name = `character:${desc.hero ?? desc.archetype ?? 'ped'}:${desc.seed}`; this.object.userData.melanin = this.appearance.skin.melanin;   // (roomLight.ts)
     // named characters' pipelines jump the engine's link queue (src/render/asyncLinks.ts userData.linkPriority; ignored where absent)
     if (desc.hero) this.object.userData.linkPriority = 1;
     this.prebuiltHead = opts.prebuiltHead ?? null;
@@ -730,11 +732,15 @@ export class Character {
     for (const [n, r] of R.entries()) { const d = dropProp(body, r, vel, n); if (d) { this.dropped.push(d); (this.object.parent ?? this.object).add(d.mesh); } }
     this.setCarried(false);
   }
+  /** Where what was dropped lies, once it lies still; null: nothing dropped, or still falling. */
+  droppedAt(): THREE.Vector3 | null { const d = this.dropped; return d.length && d.every((q) => q.rest) ? d[0].bone.position : null; }
+  /** What was dropped is in the hands again. */
+  takeBack() { for (const d of this.dropped) d.end(); this.dropped.length = 0; this.setCarried(true); }
   /** Hands follow the props: handles are gripped, a cigarette is pinched, otherwise relaxed. */
   private applyHands() {
     const p = this.outfit.props;
     const l = p.some((x) => x === 'handbag' || x === 'tote' || x === 'newspaper') ? 'grip' : 'relaxed';
-    const r = p.includes('cigarette') ? 'pinch' : p.some((x) => ['briefcase', 'shoppingBag', 'paperBag', 'umbrella'].includes(x)) ? 'grip' : 'relaxed';
+    const r = p.includes('cigarette') ? 'pinch' : p.some((x) => RIGHT_HAND.includes(x)) ? 'grip' : 'relaxed';
     this.animator?.setHands(l, r);
   }
 
@@ -1214,7 +1220,7 @@ export class Character {
 
   /** desc.overrides: shallow per-slot outfit overrides; they survive wardrobe changes */
   private applyOutfitOverrides() {
-    if (this.desc.overrides) for (const [k, v] of Object.entries(this.desc.overrides)) if (k in this.outfit && k !== 'hair' && k !== 'rbHead' && k !== 'skinTone' && k !== 'headTint' && k !== 'ourHair' && k !== 'rbGarment') {
+    if (this.desc.overrides) for (const [k, v] of Object.entries(this.desc.overrides)) if ((k in this.outfit || k === 'modelled') && k !== 'hair' && k !== 'rbHead' && k !== 'skinTone' && k !== 'headTint' && k !== 'ourHair' && k !== 'rbGarment') {
       const cur = (this.outfit as unknown as Record<string, unknown>)[k];
       (this.outfit as unknown as Record<string, unknown>)[k] = v && typeof v === 'object' && !Array.isArray(v) && cur && typeof cur === 'object' ? { ...cur, ...v } : v;
     }
@@ -1347,7 +1353,7 @@ export class Character {
     if (this.sat) this.sitStep(dt);
     else if (this.ride) this.rideFrame(dt);
     else if (this.climb) this.climbLimbs();
-    else if (!this.seat && this.sitBlend < 0.5) this.footIK(dt); // seated: the clip places the feet (IK planted them back under the hips)
+    else if (!this.seat && this.sitBlend < 0.5 && !full?.startsWith('seat_')) this.footIK(dt); // seated: the clip places the feet (IK planted them back under the hips)
     this.floorFeet(dt);
     this.wrig?.update(dt);
     // head snap from a head hit (critically damped spring, ~0.4 s)
@@ -1805,12 +1811,6 @@ export class Character {
   }
 
   /**
-   * Looking at something, as people do it: the eyes jump there at once, the head follows a moment later and only when they would have to stay turned (over about ten degrees),
-   * the chest last and only for a big turn; let go, the head goes back by itself. The head's own movement in what is played (a nod, a shake) stays in it.
-   * (It was one blend for all three: head and eyes moved off together, and with nothing to look at the head jumped back.)
-   */
-  private gaze = { on: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, goalY: 0, goalP: 0, chest: 0, vc: 0, ownY: 0, ownP: 0, eye: new THREE.Quaternion(), fresh: true };
-  /**
    * Nobody upright holds their head tipped far to a shoulder: up to about 8 degrees as the clip has it, past that less and less, never over 14
    * (the captured listeners bend to 26 and stay there: Delphine in M13 and M17 as if her neck were broken). ?headtip: as captured
    */
@@ -1825,6 +1825,12 @@ export class Character {
     rotateWorld(neck, _lq.setFromAxisAngle(axis, back * 0.6)); rotateWorld(head, _lq.setFromAxisAngle(axis, back * 0.4));
   }
 
+  /**
+   * Looking at something, as people do it: the eyes jump there at once, the head follows a moment later and only when they would have to stay turned (over about ten degrees),
+   * the chest last and only for a big turn; let go, the head goes back by itself. The head's own movement in what is played (a nod, a shake) stays in it.
+   * (It was one blend for all three: head and eyes moved off together, and with nothing to look at the head jumped back.)
+   */
+  private gaze = { on: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, goalY: 0, goalP: 0, chest: 0, vc: 0, ownY: 0, ownP: 0, eye: new THREE.Quaternion(), fresh: true };
   private get stoutness() { return (this.appearance.body.macro as { weight?: number }).weight ?? 0.5; }
   private lookAtLayer(dt: number) {
     if (this.mealLooked) { this.mealLooked = false; return; } // (eating looks first, so that the fork goes to the mouth where it is)

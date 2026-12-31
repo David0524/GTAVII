@@ -1135,6 +1135,8 @@ function deepOf(lin: ArrayLike<number>) {
  *  for that tone, takes a wider range so a render-side grade of the sheet tone reaches it as it reaches the body). */
 export function tintFor(h: HeadAsset | HeadIndexEntry, targetHex: string, lo = 0.8, hi = 1.25): [number, number, number] {
   const src = ('meta' in h ? h.meta.skinRGB : h.skinRGB).map(toLin), dst = hexRGB(targetHex).map(toLin);
+  // the darkest scans were photographed at half of what skin reflects: they may come up to a tone it does (30 Dec: such a face stayed black over a brown neck)
+  if (hi < 2.4 && src[1] < 0.06) hi = 2.4;
   return [0, 1, 2].map((i) => Math.min(hi, Math.max(lo, (dst[i] + 0.005) / (src[i] + 0.005)))) as [number, number, number];
 }
 
