@@ -7,6 +7,7 @@
 import * as THREE from 'three/webgpu';
 import { float, positionWorld, step, texture, vec3, wgslFn } from 'three/tsl';
 import { heightAt } from '../../shared/terrain';
+import { Blocks } from './blocks';
 import { frameUniform } from '../frameUniform';
 import { SHOP_H, SHOP_W, ShopFiller, levelsAt, readShops, type ShopFile } from './shopFile';
 import { SHOP_LIT, SHOP_PARTS } from './shopWgsl';
@@ -39,10 +40,11 @@ export class ShopLight {
   /** beside the street lamps' 30 lux. 1 is what the light list says; the look critic measured it a stop too bright (December 30), and its 65 cd/m2 for a window is an estimate */ gain = 0.5;
   /** what filling the lists may take of a frame, ms; the first time, before anything is seen, eight times that */ budget = 1;
   /** false: the painted pools and the bake's direct light are back, for a comparison in one page */ enabled = true;
+  /** people and cars that stand in the light */ readonly blocks = new Blocks();
   readonly stats = { area: '', lights: 0, burning: 0, fills: 0, frames: 0, fillMs: 0 };
   readonly mb = (W * H * 16) / 1048576;
   constructor(private base: string) { live = this; this.t.minFilter = this.t.magFilter = THREE.NearestFilter; this.t.needsUpdate = true; this.t.name = 'own:shops'; }
-  at(P: N, n: N): N { return (lit as N)({ t: texture(this.t), P, n, grid: this.grid, more: this.more }); }
+  at(P: N, n: N): N { return (lit as N)({ t: texture(this.t), P, n, grid: this.grid, more: this.more, B: this.blocks.buffer, near: this.blocks.grid }); }
   get ready() { return this.shown !== null && this.enabled; }
   /** nothing being filled */
   get settled() { return this.shown !== null && this.fill === null && this.shown.file === this.file; }

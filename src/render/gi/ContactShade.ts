@@ -36,10 +36,11 @@ export class ContactShade {
     this.mesh = new THREE.InstancedMesh(g, mat, CAP); this.mesh.name = 'contact-shade'; this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.renderOrder = 1;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   }
-  begin(camera: THREE.Camera) { this.n = this.rays = 0; this.now = performance.now(); if (this.suns.size > 400) for (const [k, v] of this.suns) if (this.now - v.seen > 5000) this.suns.delete(k); this.cam.setFromMatrixPosition(camera.matrixWorld); }
+  begin(camera: THREE.Camera) { this.n = this.rays = 0; this.now = performance.now(); if (this.suns.size > 400) for (const [k, v] of this.suns) if (this.now - v.seen > 5000) this.suns.delete(k); this.cam.setFromMatrixPosition(camera.matrixWorld); this.blocks?.begin(this.cam.x, this.cam.z); }
   /** `len` runs along the car's own z */
-  car(c: Mover, len: number, wid: number) { this.add(c, wid / 2 + CAR.edge, len / 2 + CAR.edge, (wid / 2 - CAR.edge) / (wid / 2 + CAR.edge), (len / 2 - CAR.edge) / (len / 2 + CAR.edge), CAR.k); }
-  person(c: Mover, id = 0) { const h = PERSON.half; this.add(c, h, h, -1, 0, 1 - (1 - PERSON.inSun) * this.sun(c, id)); }
+  /** the own renderer's shop light takes the same people and cars (render/own/blocks.ts) */ blocks: { begin(x: number, z: number): void; add(c: Mover, long: number, wide: number, high: number, low?: number): void; end(): void } | null = null;
+  car(c: Mover, len: number, wid: number) { this.blocks?.add(c, len, wid, len > 6.5 ? 2.6 : 1.35, 0.2); this.add(c, wid / 2 + CAR.edge, len / 2 + CAR.edge, (wid / 2 - CAR.edge) / (wid / 2 + CAR.edge), (len / 2 - CAR.edge) / (len / 2 + CAR.edge), CAR.k); }
+  person(c: Mover, id = 0) { this.blocks?.add(c, 0.42, 0.42, 1.72); const h = PERSON.half; this.add(c, h, h, -1, 0, 1 - (1 - PERSON.inSun) * this.sun(c, id)); }
   /** 0 in the shade … 1 in the sun, eased as they walk over the edge */
   private sun(c: Mover, id: number): number {
     if (!this.sunAt || Math.hypot(c.x - this.cam.x, c.z - this.cam.z) > FAR) return 0;
@@ -54,5 +55,5 @@ export class ContactShade {
     this.m.set(q * hx, 0, s * hz, c.x, 0, 1, 0, c.y + 0.012, -s * hx, 0, q * hz, c.z, 0, 0, 0, 1); this.mesh.setMatrixAt(i, this.m);
     this.shape.setXYZ(i, ex, ez, k * Math.min(1, (FAR - d) / 12)); // fades out with distance: no pop
   }
-  end() { this.mesh.count = this.n; this.mesh.visible = this.n > 0; if (this.n) { this.mesh.instanceMatrix.needsUpdate = true; this.shape.needsUpdate = true; } }
+  end() { this.blocks?.end(); this.mesh.count = this.n; this.mesh.visible = this.n > 0; if (this.n) { this.mesh.instanceMatrix.needsUpdate = true; this.shape.needsUpdate = true; } }
 }

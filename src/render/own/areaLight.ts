@@ -97,10 +97,10 @@ export function buildRectGrid(rects: readonly Rect[], o: GridOptions = {}): Rect
 /** where a height stands between the two the rest is kept at: 0 low, 1 high, more above */
 export const restRise = (h: number) => Math.max(0, Math.log((Math.max(h, 0) + 4) / (HEAD + 4)) / Math.log((REST_HIGH + 4) / (HEAD + 4)));
 /** rgb lux at a point, the way the shader adds it up */
-export function gridLux(g: RectGrid, rects: readonly Rect[], p: V3, n: V3): [number, number, number] {
+export function gridLux(g: RectGrid, rects: readonly Rect[], p: V3, n: V3, /** how much of a strong light people and cars leave: blockGrid.ts */ open?: (r: Rect) => number): [number, number, number] {
   const out: [number, number, number] = [0, 0, 0], fx = (p[0] - g.ox) / RECT_CELL, fz = (p[2] - g.oz) / RECT_CELL, i = Math.floor(fx), j = Math.floor(fz); if (i < 0 || j < 0 || i >= g.nx || j >= g.nz) return out;
   const c = j * g.nx + i, a = fx - i, b = fz - j;
-  for (let k = 0; k < RECT_SLOTS; k++) { const q = g.cells[c * RECT_SLOTS + k]; if (q < 0) break; const f = rectLux(rects[q], p, n); for (let e = 0; e < 3; e++) out[e] += f * rects[q].rgb[e]; }
+  for (let k = 0; k < RECT_SLOTS; k++) { const q = g.cells[c * RECT_SLOTS + k]; if (q < 0) break; const f = rectLux(rects[q], p, n) * (open ? open(rects[q]) : 1); for (let e = 0; e < 3; e++) out[e] += f * rects[q].rgb[e]; }
   const rise = restRise(p[1] - g.y[c]);
   for (let axis = 0; axis < 3; axis++) for (let e = 0; e < 3; e++) { const v = [0, 0]; for (let high = 0; high < 2; high++) for (let corner = 0; corner < 4; corner++) v[high] += (corner & 1 ? a : 1 - a) * (corner >> 1 ? b : 1 - b) * g.rest[c * REST_SIZE + high * 72 + corner * 18 + (axis * 2 + (n[axis] < 0 ? 1 : 0)) * 3 + e];
     out[e] += n[axis] * n[axis] * (rise < 1 ? v[0] + (v[1] - v[0]) * rise : v[1] * Math.min(1, v[1] / Math.max(v[0], 1e-6)) ** (rise - 1)); }

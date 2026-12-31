@@ -266,9 +266,9 @@ export class CarLightPool {
   /** the own renderer's headlights (render/own/beams.ts): takes every lit car's beams, then nobody needs a spot or a painted pool */
   beams: { enabled: boolean; take(order: readonly LightCandidate[]): void } | null = null;
 
-  constructor(scene: THREE.Object3D, quality: Quality, shadowsOnFirst = false) {
+  constructor(scene: THREE.Object3D, quality: Quality, shadowsOnFirst = false, spots?: number) {
     this.object.name = 'vehicle-lights';
-    const b = LIGHT_BUDGET[quality];
+    const b = { ...LIGHT_BUDGET[quality], ...(spots === undefined ? {} : { spots }) };
     for (let i = 0; i < b.spots; i++) {
       // distance 0 (no cutoff, inverse-square only): a finite cutoff left these spots lighting
       // nothing in the node renderer, so the player's headlamps glowed but threw no pool.

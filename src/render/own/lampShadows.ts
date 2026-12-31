@@ -109,9 +109,13 @@ export class LampShadows {
   /** map number and fade of a lamp for lights that are not in the lamp table (lampSpots.ts) */
   codeOf(id: number) { return this.codes.get(id) ?? 0; }
 
+  /** live switches, for measuring in one page (TIMING). `moving` false: no fresh maps of people and cars, theirs fade out; `enabled` false: no map is drawn at all and no lamp asks for one. Both take effect at the next frame */
+  moving = true; enabled = true;
+
   /** once a frame, before the picture is drawn. `all`: draw every waiting map now (a cut, a new place: nobody sees the wait) */
   update(dt: number, cam: THREE.Vector3, lightsOn: number, all = false) {
     this.frame++;
+    if (!this.enabled) { for (const id of this.codes.keys()) this.host.setCode(id, 0); this.codes = new Map(); return; }
     if ((this.clock -= dt) <= 0) { this.clock = 0.25; this.want = lightsOn > 0 ? nearestLamps(this.lamps, cam.x, cam.z, this.slots.length, 120) : []; }
     stepMaps(this.slots, this.want, all ? 100 : dt);
     const v = this.host.version(); if (v !== this.version) { this.version = v; for (const s of this.slots) if (s.drawn) s.stale = true; }
@@ -122,7 +126,7 @@ export class LampShadows {
     }
     this.stats.waiting = this.slots.filter((s) => s.id >= 0 && (!s.drawn || s.stale)).length;
     // people and cars: only lamps close enough to tell
-    const close = this.want.filter((id) => { const l = this.lamps[id], dx = l.x - cam.x, dz = l.z - cam.z; return dx * dx + dz * dz < 45 * 45; }).map((id) => this.slots.findIndex((s) => s.id === id && s.drawn)).filter((k) => k >= 0).slice(0, this.lives.length);
+    const close = !this.moving ? [] : this.want.filter((id) => { const l = this.lamps[id], dx = l.x - cam.x, dz = l.z - cam.z; return dx * dx + dz * dz < 45 * 45; }).map((id) => this.slots.findIndex((s) => s.id === id && s.drawn)).filter((k) => k >= 0).slice(0, this.lives.length);
     for (const m of this.lives) if (m.of >= 0 && !this.slots[m.of].drawn) { m.of = -1; m.drawn = false; m.fade = 0; } // its lamp's map went to another lamp
     for (const m of stepLive(this.lives, close, all ? this.lives.length : this.conf.redraw, all ? 100 : dt)) { const k = this.lives[m].of; this.draw(this.slots[k].id, k, true, this.slots.length + m); }
     const now = new Map<number, number>(); this.slots.forEach((s, k) => { if (s.id < 0) return; const m = this.lives.findIndex((q) => q.of === k && q.drawn); now.set(s.id, mapCode(k, s.drawn ? s.fade : 0, m, m < 0 ? 0 : this.lives[m].fade)); });

@@ -350,7 +350,7 @@ async function main() {
     sound: (r, st) => audioGlue?.audio.setPower(`${(r.x0 + r.x1) / 2},${(r.z0 + r.z1) / 2},${Math.sqrt(((r.x1 - r.x0) * (r.z1 - r.z0)) / Math.PI)}`, st),
   });
   if (gi) { gi.powerCuts = () => power.cuts(); gi.eyeOpen = () => power.adapted; } // a street without power throws no light back either
-  const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0), lampShadows);
+  const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? /* people and cars have the lamps from the table, shadows and all: six lights fewer in every shader */ (lampShadows && gi ? 0 : null) ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0), lampShadows);
   wetWall(world.buildingMat, { drink: 0.52, gloss: 0.15, runs: false }); // before the lamps: their light on it darkens too
   for (const m of [world.groundMat, world.groundDry, world.streetDecalMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
   // exteriors hero-block hook (oversight 9.4): the slice's hero buildings replace their shells on every tier, at the
@@ -552,7 +552,7 @@ async function main() {
   const fxLights = gunplayLights(scene, quality.name);
   // the car lights and the burning-car light too: made with the vehicle factory after the title, they changed the light set,
   // so every lit program the title warmed was linked again at New Game and once more at the first car (PERF 3b977d43)
-  if (quality.name === 'high' || quality.name === 'ultra') carLights = new CarLightPool(scene, quality.name, false);
+  if (quality.name === 'high' || quality.name === 'ultra') carLights = new CarLightPool(scene, quality.name, false, carBeams ? 0 : undefined); // (with the own headlights no spots at all: four lights fewer)
   if (carLights && carBeams) carLights.beams = { get enabled() { return carBeams.enabled; }, take: (order) => carBeams.update(order, camera.position, atmosphere.state.lightsOn, (sim?.vehicles ?? []).map((v) => ({ x: v.x, z: v.z, long: 4.9, wide: 1.9 }))) };
   addFireLight(scene);
   const vehEuler = new THREE.Euler();
@@ -2609,7 +2609,7 @@ async function main() {
     // the sky each car and person hides from the ground under them (the bake holds only what stands still); ?contact=0
     if (contact) guard.run('contact shade', () => {
       const D = VEHICLE_DIMS, car = (c: Mover, k: string) => { const [l, w] = D[k] ?? D.sedan; if (w > 1) contact!.car(c, l, w); };
-      contact!.begin(camera);
+      contact!.blocks = shopLight?.blocks ?? null; contact!.begin(camera);
       for (const x of contact!.staged) if (x.vclass) car(x, x.vclass); else contact!.person(x);
       if (driving) for (const o of driving.cars) { const q = o.v.object; car({ x: q.position.x, y: q.position.y, z: q.position.z, yaw: Math.atan2(2 * (q.quaternion.w * q.quaternion.y + q.quaternion.x * q.quaternion.z), 1 - 2 * (q.quaternion.x ** 2 + q.quaternion.y ** 2)) }, o.vclass); }
       if (traffic && sim && simReady) for (const v of sim.vehicles) car(v, v.vclass);
