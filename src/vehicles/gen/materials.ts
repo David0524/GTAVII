@@ -1,8 +1,8 @@
 import * as THREE from 'three/webgpu';
-import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
+import { min, dFdx, dFdy, faceDirection, fwidth, normalView, normalViewGeometry, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
 import { noise, fractal } from './noiseTex';
 import { SLOTS, type Slot } from './builder';
-import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property } from 'three/tsl';
+import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow, property, cameraViewMatrix, positionWorld } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
 import { MAX_PARTS } from './join';
@@ -580,10 +580,59 @@ let vehEnv: THREE.Texture | null = null;
 let vehEnvK = 1;
 const envMats = new Map<THREE.MeshStandardMaterial, number>();
 export function setVehicleEnvironment(t: THREE.Texture | null) {
+  if (t === vehEnv) return;
   vehEnv = t;
   for (const m of envMats.keys()) { m.envMap = t; m.needsUpdate = true; }
 }
-const lacquerK = frameUniform(1);
+/**
+ * A panel's normal bent by a height in meters computed in the shader. three's bumpMap moves the texture coordinate to
+ * find its slope, so a height made from the position came out flat; this takes the slope across the pixel instead.
+ */
+function relief(h: N): N {
+  const n: N = normalView, sx: N = dFdx(positionView), sy: N = dFdy(positionView);
+  const r1: N = sy.cross(n), r2: N = n.cross(sx), det: N = sx.dot(r1).mul(faceDirection);
+  const grad: N = det.sign().mul(dFdx(h).mul(r1).add(dFdy(h).mul(r2)));
+  return max(det.abs(), 1e-12).mul(n).sub(grad).normalize();
+}
+/** `?vehcrown=0`: paint mirrors as if its panels were dead flat, at one gain for sky and street. */
+export const CROWN = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehcrown') !== '0'; } catch { return true; } })();
+/**
+ * The normal paint mirrors with. Sheet metal is never flat: a hood is crowned about 3 m across and a flank rolls in above
+ * and below its widest line, so the street comes back small, sky over a horizon line over road. The panels here are flat
+ * between their edges and spread a few windows over the whole hood. `p`: the place on the car (m, y up from the road);
+ * `up`: how far the panel faces up (a material whose own normal this is must not ask for the world's: that asks for itself);
+ * its directions are found from how it runs along the ground beside the world position, so nothing more is handed down.
+ */
+export function crownNormal(p: N, base: N = normalView, up: N = normalWorld.y): N {
+  if (!CROWN) return base;
+  const flat: N = smoothstep(float(0.7), float(0.92), up), side: N = smoothstep(float(0.6), float(0.3), abs(up));
+  const lx: N = (dFdx(p) as N).xz, ly: N = (dFdy(p) as N).xz, wx: N = (dFdx(positionWorld) as N).xz, wy: N = (dFdy(positionWorld) as N).xz;
+  const turn: N = vec2(lx.dot(wx).add(ly.dot(wy)), lx.x.mul(wx.y).sub(lx.y.mul(wx.x)).add(ly.x.mul(wy.y).sub(ly.y.mul(wy.x)))), t: N = turn.div(max(turn.length(), 1e-12));
+  const c: N = vec2(p.x.div(3), p.z.div(12)).mul(flat), dy: N = p.y.sub(0.66);
+  const lift: N = dy.mul(float(1.6)).mul(smoothstep(float(0.75), float(0.5), abs(dy))).mul(side);
+  const w: N = vec3(c.x.mul(t.x).sub(c.y.mul(t.y)), lift, c.x.mul(t.y).add(c.y.mul(t.x)));
+  return base.add((cameraViewMatrix as N).mul(vec4(w, 0)).xyz).normalize();
+}
+/** The normal glass mirrors with: a windshield curves across the car, a side window leans out a little below its middle. */
+function paneNormal(p: N): N {
+  if (!CROWN) return normalView;
+  const lx: N = (dFdx(p) as N).xz, ly: N = (dFdy(p) as N).xz, wx: N = (dFdx(positionWorld) as N).xz, wy: N = (dFdy(positionWorld) as N).xz;
+  const turn: N = vec2(lx.dot(wx).add(ly.dot(wy)), lx.x.mul(wx.y).sub(lx.y.mul(wx.x)).add(ly.x.mul(wy.y).sub(ly.y.mul(wy.x)))), t: N = turn.div(max(turn.length(), 1e-12));
+  const end: N = smoothstep(float(0.6), float(0.3), abs(normalLocal.x)), cx: N = p.x.mul(end).mul(float(0.35)), cz: N = p.z.mul(float(1).sub(end)).mul(0.06);
+  const w: N = vec3(cx.mul(t.x).sub(cz.mul(t.y)), p.y.sub(1.15).mul(float(0.5)), cx.mul(t.y).add(cz.mul(t.x)));
+  return normalView.add((cameraViewMatrix as N).mul(vec4(w, 0)).xyz).normalize();
+}
+/** Chrome mirrors the open sky at its real range too: the panorama holds it near a wall's level, and bumpers came out brushed steel. */
+const chromeSky = (f0: N): N | undefined => { if (!vehEnv) return undefined; const c: N = (pmremTexture(vehEnv, reflectVector, float(0.05)) as N).rgb; return c.mul(smoothstep(float(0.3), float(0.95), c.dot(vec3(0.2126, 0.7152, 0.0722)))).mul(float(2)).mul(f0).mul(lacquerK).mul(REFLECTED); };
+/** Where a view-space normal `n` mirrors the eye to, in the world. */
+const mirrored = (n: N): N => (n === normalView ? reflectVector : ((positionViewDirection as N).negate().reflect(n) as N).transformDirection(cameraViewMatrix));
+/** The panorama holds the sky near a lit wall's level (it also fills the shade): a mirror sees it at its real range. */
+const ranged = (t: N, n: N, top: N = float(4)): N => { const c: N = t.rgb; return CROWN && n !== normalView ? c.mul(smoothstep(float(0.3), float(0.95), c.dot(vec3(0.2126, 0.7152, 0.0722))).mul(top).add(1)) : c; };
+/** The same for glass: a window shows the sky once, not five times over (at 19:40 rear windows stood white and shut). */
+export const GLASS_RANGE = 0.15;
+/** Glass over a 4% mirror: 6% face on. At 7.6% and the range above, side windows at 19:40 were a white film over the driver. */
+export const GLASS_WEIGHT = 1.5;
+const lacquerK = frameUniform(1), dayK = frameUniform(1);
 /**
  * How much of the panorama the scene's lights let a pixel mirror: 1 in the open, less in a building's shade (the baked
  * street light dims three's own reflections there, render/gi/BakedLight). The sheens below are added as emitted light,
@@ -619,11 +668,14 @@ function readsReflected(m: THREE.Material) {
     return model;
   };
 }
-/** The sky's share of car reflections, 1 by day to ~0.12 with the street lights on (engine's env level), as a node. */
-const vehSkyK = frameUniform(1);
-export function vehicleSkyNode(): N { return vehSkyK as N; }
+/** How bright the night street stands in paint, glass and chrome, 1 as it is. `?vehnightmirror=0`: as before (0.12). */
+const NIGHT_MIRROR = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehnightmirror') ?? 1) : 1;
+/** Day or night for looks painted into colors: 1 by day to ~0.12 with the street lights on, whatever the clouds do. */
+export function vehicleSkyNode(): N { return dayK as N; }
 /** Extra specular-only sky gain on the High/Ultra lacquer (A/B: `?vehlacq=0`). */
 const LACQUER_GAIN = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehlacq') ?? 2.2) : 2.2;
+/** With the crown: how much more than a 4% mirror the lacquer gives (the sky's own range is put back in `ranged`). */
+export const COAT_GAIN = 1.4;
 /** More of it on doors and fenders. */
 const SIDE_GAIN = 3.2;
 /**
@@ -631,29 +683,37 @@ const SIDE_GAIN = 3.2;
  * lacquer's roughness, Schlick Fresnel (F0 0.04), times the lacquer weight; once per pixel, not per light. Point and
  * key-light highlights stay on the base specular lobe.
  */
-function lacquerLobe(weight: N, rough: N, own?: N): N | null {
+function lacquerLobe(weight: N, rough: N, own?: N, n: N = normalView, top?: N): N | null {
   if (!vehEnv) return null;
-  const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
+  const nv: N = n.dot(positionViewDirection).clamp(0, 1);
   const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5)));
   // `own`: the gain over a clearcoat that already gives F of the light. Together they never return more than arrives
   // (a flat van side seen along its length came out near white: 5 x 0.4 of the street)
   const share: N = own ? max(F.mul(weight).div(F.mul(weight).add(1)).sub(F), 0).mul(own) : F.mul(weight);
-  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(share).mul(lacquerK).mul(REFLECTED);
+  return ranged(pmremTexture(vehEnv, mirrored(n), rough), n, top).mul(share).mul(lacquerK).mul(REFLECTED);
 }
 /** The street mirrored in a traffic car's paint and glass: one read of the panorama, `weight` over a 4% Fresnel mirror, never above 1. */
-export function streetMirror(weight: N, rough: N, coat: N): N | null {
-  if (!vehEnv) return null;
-  const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
+export function streetMirror(weight: N, rough: N, coat: N, n: N = normalView, top?: N): N | null {
+  if (!vehEnv) { console.warn('[vehicles] a mirror was built before the panorama: these cars reflect nothing'); return null; }
+  const nv: N = n.dot(positionViewDirection).clamp(0, 1);
   const k: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5))).mul(weight);
-  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(k.div(k.add(1)).mul(coat)).mul(lacquerK).mul(REFLECTED);
+  return ranged(pmremTexture(vehEnv, mirrored(n), rough), n, top).mul(k.div(k.add(1)).mul(coat)).mul(lacquerK).mul(REFLECTED);
 }
-/** `k`: 1 by day … 0.12 at night. `light`: how much of a clear day's light there is; the panorama is a clear day's, and under cloud, with the eye open, paint and glass shone white */
-export function setVehicleEnvironmentIntensity(k: number, light = 1) {
+/**
+ * `k`: the hour, 1 by day to ~0.12 with the street lights on. `sky`: how bright the sky is against a clear one, about
+ * 1/6 under full cloud. Without it cars mirrored a clear sky in the rain while the camera opened up for the dark
+ * street: every body came out silver.
+ */
+export function setVehicleEnvironmentIntensity(k: number, sky = 1) {
   // the street lights' panorama once they are mostly on (engine: k = 1 - 0.88 lightsOn), with some hysteresis
   if (k < 0.5) setVehicleEnvironmentNight(true); else if (k > 0.62) setVehicleEnvironmentNight(false);
   if (k < 0.9 && k >= 0.5) prepareVehicleEnvironment(1); // dusk: the night floats (8 MB, freed on upload) at idle
-  vehEnvK = k * light; lacquerK.value = k * light; vehSkyK.value = k; (cabinCloud as unknown as { value: number }).value = light;
-  for (const [m, base] of envMats) m.envMapIntensity = base * k * light;
+  dayK.value = k; vehEnvK = k * sky;
+  // by night the mirror shows the night panorama, whose shops, signs and lamps are already at their own brightness: `k` is
+  // for the day's one, and dimmed by it a lit shop front stood in a windshield at an eighth of itself (black glass)
+  const n = Math.max(0, Math.min(1, (0.5 - k) / 0.38)); lacquerK.value = vehEnvK + (Math.max(NIGHT_MIRROR, vehEnvK) - vehEnvK) * n;
+  (cabinCloud as unknown as { value: number }).value = sky;
+  for (const [m, base] of envMats) m.envMapIntensity = base * vehEnvK;
 }
 /** Register a material for the car reflection panorama (the instanced traffic and parked proxies use it too). */
 export function reflective<T extends THREE.Material>(m: T, intensity = 1): T {
@@ -815,7 +875,8 @@ const MEDIUM_STD_CLASS = VEHPHYS === 'std' || VEHPHYS === 'fake';
 const MEDIUM_FAKE = VEHPHYS === 'fake';
 /** A paint's own values (makePaint leaves them on userData). */
 interface PaintVals { base: N; metK: N; metal: N; rough0: N; coat: N }
-function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions; cabin?: CabinWear }): BuiltSet {
+/** In steps, about a millisecond each (createMaterialSetSteps); `buildSet` in one go. */
+function* buildSetSteps(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions; cabin?: CabinWear }): Generator<void, BuiltSet> {
   if (q === 'low') crossfade = false; // phones: no always-on discard
   // light trims (cream, white vinyl) clip in sun: cap the albedo near 0.75 so the grain and seams hold
   if (o.seat !== undefined) {
@@ -859,7 +920,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const metK: N = all ? all[0].metK.mul(first) : cu(metallic ? 1 : 0);
     const metalU: N = all ? null : cu(metallic ? (p instanceof THREE.MeshPhysicalNodeMaterial || (q === 'medium' && MEDIUM_FAKE) ? 0.55 : 0.45) : 0);
     p.metalnessNode = all ? all[0].metal.mul(first) : metalU;
-    let wearCol: N = base, rustM: N = float(0), rustEdge: N = float(0), chipPit: N = float(0), chipF: N | null = null, ageN: N = float(0), aboveBox: N = float(0);
+    let wearCol: N = base, rustM: N = float(0), rustEdge: N = float(0), chipPit: N = float(0), chipF: N | null = null, ageN: N = float(0), aboveBox: N = float(0), dullN: N = float(0);
     if (wearOn) {
       const pl0: N = positionLocal;
       // sun fade: up-facing panels (roof, hood, deck) go pale and chalky; blotchy, never uniform
@@ -869,8 +930,11 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // a low-frequency term so neighbouring panels don't match
       const panelN: N = (noise(pl0.mul(vec3(0.9, 0.6, 0.55)).add(7.3)) as N).mul(0.5).add(0.5);
       ageN = (u.age as N).mul(float(0.12).add(up.mul(0.88))).mul(float(0.45).add(blot.mul(0.45)).add(panelN.mul(0.45)));
+      // the shine goes with the years, on every side: a 1970s car wears one layer of enamel, polished by hand or not at
+      // all. In broad patches (where it was rubbed, where it was not), worst on the tops. 0 = as delivered.
+      dullN = (u.age as N).mul(float(0.35).add(blot.mul(0.75)).add(panelN.mul(0.3))).mul(float(0.75).add(up.mul(0.45)));
       const luma: N = (base as N).dot(vec3(0.3, 0.55, 0.15));
-      const chalk: N = mix(base, vec3(luma, luma, luma).mul(0.8).add(0.14), 0.45); // paler, still its own color
+      const chalk: N = mix(base, vec3(luma, luma, luma).add(float(0.03)), 0.45); // paler, still its own color (a dark paint stays dark: 0.14 of white turned every brown car pink)
       wearCol = mix(base, chalk, clamp(ageN, 0, 0.85));
       // rust: bubbling along the arch lips (a band just outside each opening) and the rockers
       const sideV: N = sideU;
@@ -1009,6 +1073,8 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     // dent's rim (the crease, where the slope is steepest) and its crumple ridges (high curvature
     // inside it), in speckled flakes sized by how deep the dent went; primer at the flake edge,
     // bare steel in the middle of the bigger ones
+    // old dings of a car whose panels are not bent (parked cars share them): a negative depth, drawn as relief only
+    let dentH: N = float(0);
     if (physical) {
       const pc: N = positionLocal;
       const curvD: N = length(fwidth(normalView)).div(max(length(fwidth(positionView)), float(1e-5)));
@@ -1016,6 +1082,8 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       u.dents.p.forEach((dp, i) => {
         const D: N = dp as unknown as N, A: N = (u.dents.a[i >> 2] as unknown as N)[(['x', 'y', 'z', 'w'] as const)[i & 3]];
         const f: N = float(1).sub(length(pc.sub(D.xyz)).div(D.w));
+        const f0: N = clamp(f, 0, 1);
+        dentH = dentH.add(min(A, float(0)).mul(f0).mul(f0).mul(float(3).sub(f0.mul(2))));
         // a narrow band at the rim (the fold line) and the sharpest crumple ridges only; flat areas stay clean
         const rim: N = smoothstep(float(0.06), float(0.16), f).mul(smoothstep(float(0.34), float(0.2), f));
         const inside: N = smoothstep(float(0.0), float(0.2), f).mul(smoothstep(float(35), float(80), curvD));
@@ -1077,25 +1145,27 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       const pm = p as THREE.MeshPhysicalNodeMaterial;
       // a thin film of dust still lets the street through; only thick dirt kills the mirror
       const film: N = smoothstep(float(0.35), float(0.95), g.mask);
-      pm.clearcoatRoughnessNode = mix(float(0.03).add(ageN.mul(0.03)).add(film.mul(0.3)).add(fleetU.mul(0.24)), float(0.02).add(fleetU.mul(0.08)), wet); // old lacquer still mirrors the sky (0.03-0.08)
+      pm.clearcoatRoughnessNode = mix(float(0.035).add(dullN.mul(float(0.4))).add(film.mul(0.3)).add(fleetU.mul(0.24)), float(0.02).add(fleetU.mul(0.08)), wet); // new: a mirror; a hard-run cab: a broad soft sheen (0.2-0.35)
       // old lacquer is gone in patches (chalky), rust has none
       // the clearcoat carries the sharp sky and city reflection; old lacquer is gone in patches
       // (chalky), rust has none, and road dirt and spray kill it locally
-      pm.clearcoatNode = coat.mul(float(1).sub(clamp(ageN.mul(0.22), 0, 0.3))).mul(float(1).sub(rustM)).mul(float(1).sub(film.mul(0.85))).mul(float(1).sub(fleetU.mul(0.5)));
+      pm.clearcoatNode = coat.mul(float(1).sub(clamp(dullN.mul(0.45), 0, 0.5))).mul(float(1).sub(rustM)).mul(float(1).sub(film.mul(0.85))).mul(float(1).sub(fleetU.mul(0.5)));
+      // the pigment lies in the lacquer, with no air above it: a second 4% mirror under the coat greyed every dark color
+      pm.specularIntensityNode = mix(float(0.25), float(1), clamp(rustM.add(film), 0, 1));
       // orange peel (subtle, only in reflections) + water beads
-      const peel: N = (noise(pl.mul(70)) as N).mul(0.00012).mul(near(1.2, 7));
+      const peel: N = (noise(pl.mul(170)) as N).mul(0.000006).mul(near(0.8, 3));
       const blister: N = smoothstep(float(0.35), float(0.8), noise(pl.mul(140)) as N);
-      const bubbles: N = wearOn ? rustM.mul((noise(pl.mul(60)) as N).mul(0.0009).sub(0.0005)).add(rustM.mul(chipPit).mul(0.0006)).add(rustEdge.mul(blister).mul(0.0012)).mul(near(1, 6)) : float(0);
-      pm.normalNode = bumpMap(peel.add(bead.mul(0.0012).mul(near(1, 8))).add(bubbles));
+      const bubbles: N = wearOn ? rustM.mul((noise(pl.mul(60)) as N).mul(0.0004).sub(0.0005)).add(rustM.mul(chipPit).mul(0.0003)).add(rustEdge.mul(blister).mul(0.0004)).mul(near(1, 6)) : float(0);
+      pm.normalNode = relief(peel.add(bead.mul(0.0008).mul(near(1, 5))).add(bubbles).add(dentH));
       if (ultra) {
         // Ultra: a layered finish. Orange peel is a property of the lacquer, so it moves to the
         // clearcoat normal (two scales: the ~8 mm peel and a finer spray texture) and the water beads
         // sit on top of it; the base coat underneath gets the metallic flakes as tilted facets that
         // glint individually under a streetlight. Solid colours keep a flat base.
-        const peelU: N = (fractal(pl.mul(48), 2) as N).mul(0.00016).add((noise(pl.mul(210)) as N).mul(0.00003)).mul(near(1.5, 14));
-        pm.clearcoatNormalNode = bumpMap(peelU.add(bead.mul(0.0012).mul(near(1, 8))));
-        const facet: N = metK.mul((noise(pl.mul(1300)) as N).mul(0.00003).mul(near(0.4, 2.5)));
-        pm.normalNode = bumpMap(facet.add(bubbles));
+        const peelU: N = (fractal(pl.mul(90), 2) as N).mul(0.00001).add((noise(pl.mul(260)) as N).mul(0.000003)).mul(near(0.8, 4));
+        pm.clearcoatNormalNode = crownNormal(pl, relief(peelU.add(bead.mul(0.0008).mul(near(1, 5))).add(dentH)));
+        const facet: N = metK.mul((noise(pl.mul(1300)) as N).mul(0.00001).mul(near(0.4, 1.5)));
+        pm.normalNode = relief(facet.add(bubbles).add(dentH));
       }
       if (q !== 'medium') {
         // dust: a dry film on the up-facing panels of cars that stand outside (age, dirt), blotchy,
@@ -1103,10 +1173,10 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
         const dN: N = (fractal(pl.mul(9), 3) as N).mul(0.5).add(0.5);
         const dust: N = clamp((u.age as N).mul(0.5).add((u.dirt as N).mul(0.6)), 0, 0.85).mul(smoothstep(float(0.6), float(0.97), normalWorld.y))
           .mul(float(0.55).add(smoothstep(float(0.3), float(0.8), dN).mul(0.45))).mul(float(1).sub(wet.mul(0.85))).mul(float(1).sub(u.burnt as N));
-        p.colorNode = mix(p.colorNode as N, color(0x9a907f), dust.mul(0.2));
+        p.colorNode = mix(p.colorNode as N, color(0x9a907f), dust.mul(float(0.07)));
         p.roughnessNode = mix(p.roughnessNode as N, float(0.7), dust.mul(0.6));
         pm.clearcoatNode = (pm.clearcoatNode as N).mul(float(1).sub(dust.mul(0.3)));
-        pm.clearcoatRoughnessNode = mix(pm.clearcoatRoughnessNode as N, float(0.14), dust);
+        pm.clearcoatRoughnessNode = max(pm.clearcoatRoughnessNode as N, mix(pm.clearcoatRoughnessNode as N, float(0.14), dust));
       }
     }
     if (q === 'medium' && MEDIUM_FAKE) {
@@ -1126,7 +1196,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // the upright panels show the street more than a 4% mirror would: the panorama's walls are far below a lit wall's
       // real range, so doors came out one smooth color
       const upright: N = smoothstep(float(0.75), float(0.35), abs(normalWorld.y));
-      const lobe = lacquerLobe(upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), pm.clearcoatRoughnessNode as N, pm.clearcoatNode as N);
+      const lobe = lacquerLobe(CROWN ? float(COAT_GAIN) : upright.mul(SIDE_GAIN).add(LACQUER_GAIN).add(1.6), max(pm.clearcoatRoughnessNode as N, float(1).sub(upright).mul(float(0.12))), pm.clearcoatNode as N, crownNormal(pl));
       if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
     }
     withLodMask(p); reflective(p);
@@ -1186,7 +1256,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     })() as N;
     const crazed: N = (clamp(crack, 0, 1) as N).mul(cracked as N);
     // road film / dried rain on the glass, from the scanned grime streaks, scaled by the car's dirt
-    let film: N = physical ? (smoothstep(float(0.25), float(0.7), tri('grime', 0.8)) as N).mul(0.7).add(0.3).mul(u.dirt as N).mul(0.6) : float(0);
+    let film: N = physical ? (smoothstep(float(0.25), float(0.7), tri('grime', 0.8)) as N).mul(0.7).add(0.3).mul(u.dirt as N).mul(0.6).mul(float(0.15)) : float(0);
     if (physical) {
       // grime collects along the bottom edge of every pane (the belt seal)
       const belt: N = beltU;
@@ -1223,7 +1293,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     // the pane mirrors the car panorama (street, sky and lamp heads), not each of the scene's lights: what direct light
     // is left on the surface is a faint glint. Cheaper too: no clearcoat per light
     if (physical) {
-      const mirror = lacquerLobe(float(1).sub(br).mul(1.9).mul(float(1).sub(part.mul(0.8))), mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1)));
+      const mirror = lacquerLobe(float(1).sub(br).mul(float(GLASS_WEIGHT)).mul(float(1).sub(part.mul(0.8))), mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1)), undefined, paneNormal(p), float(GLASS_RANGE));
       if (mirror) glass.emissiveNode = mirror;
       glass.specularIntensityNode = mix(float(0.12), float(0.6), crazed);
     }
@@ -1231,12 +1301,13 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     if (seeThrough) {
       // tinted, partly transparent so the cabin reads; cracked glass goes milky, shattered is open
       glass.transparent = true; glass.depthWrite = false;
-      glass.opacityNode = mix(mix(mix(mix(mix(float(0.58), float(0.16), part), float(0.9), (u.tint as N).mul(mix(float(1), float(0.3), lam))), float(0.9), clamp(film.mul(0.9), 0, 1)), float(0.88), (cracked as N)), float(0.0), br);
+      glass.opacityNode = mix(mix(mix(mix(mix(float(0.35), float(0.16), part), float(0.9), (u.tint as N).mul(mix(float(1), float(0.3), lam))), float(0.9), clamp(film.mul(0.9), 0, 1)), float(0.88), (cracked as N)), float(0.0), br);
     }
     withLodMask(glass); reflective(glass, physical && vehEnv ? 0 : 1.15); // (the mirror above reads it instead)
     owned.push(glass);
     return glass;
   };
+  yield;
   const panes = {
     front: { cracked: fu(0), broken: fu(0), hit: v3u() }, rear: { cracked: fu(0), broken: fu(0), hit: v3u() },
     left: { cracked: fu(0), broken: fu(0), hit: v3u() }, right: { cracked: fu(0), broken: fu(0), hit: v3u() },
@@ -1244,6 +1315,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   const glass = makeGlass(u.cracked, fu(0));
   const see = o.seeThroughGlass ?? false;
   const glassF = makeGlass(panes.front.cracked, panes.front.broken, see, { hit: panes.front.hit, laminated: true }, true), glassB = makeGlass(panes.rear.cracked, panes.rear.broken, see, { hit: panes.rear.hit, laminated: true });
+  yield;
   const glassL = makeGlass(panes.left.cracked, panes.left.broken, see, { hit: panes.left.hit, laminated: false }), glassR = makeGlass(panes.right.cracked, panes.right.broken, see, { hit: panes.right.hit, laminated: false });
   // lamp intensities are per car (brake lights, dash): a uniform each, the material's own emissiveIntensity stays 1
   const lampK = new Map<THREE.Material, N>();
@@ -1414,7 +1486,9 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const hot: N = smoothstep(float(0.42), float(0.06), out), bowl: N = smoothstep(float(1.05), float(0.2), out);
     const flutes: N = mix(float(0.7).add(prism.mul(0.6)), mix(float(0.25).add(prism.mul(1.3)), float(1), hot.mul(0.7)), close);
     const all0: N = float(0.1).add(core.mul(core).mul(2.4));
-    headlamp.emissiveNode = emis.mul(mix(all0, float(0.03).add(bowl.mul(bowl).mul(0.7)).add(hot.mul(hot).mul(9)), close)).mul(flutes);
+    // it throws its light ahead: the brightest thing in the street from the front, a dim lens from the side
+    const throwK: N = float(0.45).add(pow((normalViewGeometry as N).dot(positionViewDirection).clamp(0, 1), float(6)).mul(1.8));
+    headlamp.emissiveNode = emis.mul(mix(all0, float(0.03).add(bowl.mul(bowl).mul(0.7)).add(hot.mul(hot).mul(9)), close)).mul(flutes).mul(throwK);
     headlamp.transparent = true; headlamp.depthWrite = false;
     headlamp.opacityNode = max(mix(float(0.95), opac, intact), lit.mul(0.8));
   } // glassy lens over a silvered reflector
@@ -1433,6 +1507,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   // all draw with one program (a texture's identity is not part of it)
   if (gauge.map) for (const m of [taillamp, indicator, reverse, needle, dome, meter]) if (!m.map) { m.map = whiteFace(); m.emissiveMap = m.map; }
 
+  yield;
   // chrome per car: polish swirl and pitting as shared, plus water spots and road film by the car's
   // dirt (heaviest low on the bumpers) and rust freckles in the plating on old cars
   let chrome: THREE.Material = s.chrome!;
@@ -1463,9 +1538,10 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       return {
         // what faces down mirrors the road close under it, in the car's own shade: the dark lower half of a bumper
         col: mix(mix(chromeBase, color(0x8c877e), dirtC.mul(0.55)), color(0x6a4a2e), freck.mul(0.7)).mul(mix(float(0.45), float(1), smoothstep(float(-0.3), float(0.04), (reflectVector as N).y))),
-        rough: float(0.1).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(0.12)).add((u.dirt as N).mul(spots.mul(0.3).add(smudge.mul(0.1)))).add(dirtC.mul(0.35)).add(freck.mul(0.5)).add(buff.mul(0.06))
+        rough: float(0.03).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(float(0.05))).add((u.dirt as N).mul(spots.mul(0.3).add(smudge.mul(0.1))).mul(float(0.4))).add(dirtC.mul(float(0.2))).max(0.02).add(freck.mul(0.5)).add(buff.mul(0.06))
           .add(float(1).sub(near(7, 22)).mul(0.14)), // farther off a moulding is a pixel wide: a sharp mirror there flickers
         metal: float(1), h: chromeH(pc, freck),
+        emis: chromeSky(chromeBase),
       };
     };
     // wheels: brake dust and road grime on the covers and steel wheels (wheel space: radius from
@@ -1484,7 +1560,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       };
     };
     reflOuts = [chromeOut, dustOut(1, 0.12, 0xd6d4cf, true), dustOut(0.2, 0.55, 0x1c1d1e, false)];
-    const refl = uberMaterials(reflOuts);
+    const refl = uberMaterials(reflOuts, { emissive: true });
     for (const m of refl) { withLodMask(m); reflective(m); owned.push(m); }
     [chrome, wheelChrome, wheelTrim] = refl;
     // a car without a shaped wheel: no lettering band or kerb scuffs (wheel radii 0), no dust or bloom (off)
@@ -1501,6 +1577,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const lowW: N = smoothstep(float(0.15), float(-0.3), pw.y); // wheel space: y is up from the hub
     return { col: mix(color(0xe0ddd4), color(0x5e4e3c), clamp((u.dirt as N).mul(float(0.55).add(lowW.mul(0.7)).add(nW.mul(0.5))), 0, 0.9)), rough: float(0.7), metal: float(0) };
   } : null;
+  yield;
   const trimOuts = [shutOut, seatOut, webOut, imOut, wwOut, tyOut].filter((f): f is () => UberOut => !!f);
   const trimMats = uberMaterials(trimOuts, { emissive: q !== 'low' });
   for (const m of trimMats) { withLodMask(m); owned.push(m); }
@@ -1590,7 +1667,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       const tj = own(withLodMask(uberMaterials(outs.map(([, f]) => f), { emissive: true, look: lookV.sub(LOOK.trim - 1) })[0]), 'jtrim');
       outs.forEach(([m], i) => at.set(m, [tj, LOOK.trim + i]));
       if (reflOuts) {
-        const rj = own(reflective(withLodMask(uberMaterials(reflOuts, { look: lookV.sub(LOOK.refl - 1) })[0])), 'jchrome');
+        const rj = own(reflective(withLodMask(uberMaterials(reflOuts, { emissive: true, look: lookV.sub(LOOK.refl - 1) })[0])), 'jchrome');
         [chrome, wheelChrome!, wheelTrim!].forEach((m, i) => at.set(m, [rj, LOOK.refl + i]));
       }
       if (VEH_FAR) joinedFar = farSet([vals(paint), vals(paint2), vals(roof), vals(mismatch ?? paint)], outs, own);
@@ -1607,8 +1684,10 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     }
     return { mats, bins, looks };
   };
+  yield;
   const mismatch = rec ? withDamage(makePaint(0x808080, false)) : null;
   named(mismatch, 'mismatch');
+  yield;
   const joined = joinSet();
   return {
     array, bySlot, u, panes, mismatch, joined, joinedFar,
@@ -1628,7 +1707,13 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   };
 }
 
-type SetOptions = Parameters<typeof buildSet>[1];
+type SetOptions = Parameters<typeof buildSetSteps>[1];
+function runAll<T>(it: Generator<void, T>): T { for (;;) { const r = it.next(); if (r.done) return r.value; } }
+const buildSet = (q: Quality, o: SetOptions) => runAll(buildSetSteps(q, o));
+/** `it` with every step in record mode `r`, and other cars free to build between its steps. */
+function* recorded<T>(it: Generator<void, T>, r: Rec): Generator<void, T> {
+  for (;;) { let n: IteratorResult<void, T>; const was = rec; rec = r; try { n = it.next(); } finally { rec = was; } if (n.done) return n.value; yield; }
+}
 /**
  * Tiers whose cars share material sets (per-car values, cavity textures included, are per-object slots). Every tier
  * shares; `?vehshare=0` turns it off (a set per car, the old High/Ultra path) for an A/B.
@@ -1638,11 +1723,23 @@ const SHARE_TIERS = new Set<Quality>(typeof location !== 'undefined' && new URLS
 export const sharesMaterials = (q: Quality) => SHARE_TIERS.has(q);
 const SHARED = new Map<string, { set: BuiltSet; nodes: N[]; sig: string; slot: Map<N, number> }>();
 let sigWarned = false;
+/**
+ * A roof in the body's color or in its own, a second color or none: one structure all the same (`?vehroof=0`: a set each,
+ * which built the paint, glass, chrome and trims again for every combination). The set always has all three paints; which
+ * of them a slot draws with is the car's own choice (`tied`).
+ */
+const ONE_ROOF = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehroof') !== '0'; } catch { return true; } })();
+function tied<T extends { array: THREE.Material[]; wheelArray: THREE.Material[]; joined: JoinedSet; joinedFar: JoinedSet | null; bySlot: Record<Slot, THREE.Material> }>(b: T, o: SetOptions): T {
+  const second: Slot = o.paint2 === undefined ? 'paint' : 'paint2', roof: Slot = typeof o.roof === 'number' ? 'roof' : o.roof === 'paint2' ? second : 'paint';
+  const from = SLOTS.map((s) => SLOTS.indexOf(s === 'roof' ? roof : s === 'paint2' ? second : s)), n = SLOTS.length;
+  const pickJ = (j: JoinedSet): JoinedSet => { const at = j.bins.map((_, i) => from[i % n] + (i >= n ? n : 0)); return { mats: j.mats, bins: at.map((i) => j.bins[i]), looks: at.map((i) => j.looks[i]) }; };
+  return { ...b, array: from.map((i) => b.array[i]), wheelArray: from.map((i) => b.wheelArray[i]), joined: pickJ(b.joined), joinedFar: b.joinedFar && pickJ(b.joinedFar), bySlot: { ...b.bySlot, paint2: b.bySlot[second], roof: b.bySlot[roof] } };
+}
 /** What shapes the graphs (everything else is a per-car value). The signature check below catches anything missed. */
 export function shareKey(q: Quality, o: SetOptions) {
   const sh = o.wear?.shape, wearOn = !!o.wear && (o.wear.age > 0 || o.wear.rust > 0);
   return [q, wearOn, !!o.wear, !!sh, !!sh?.wheel, !!sh?.box, !!sh?.seams?.length, !!sh?.screen, !!o.cabin, o.seeThroughGlass ?? false,
-    o.interior !== undefined, typeof o.roof === 'number' ? 'own' : o.roof, o.paint2 !== undefined, o.seat !== undefined].join('|');
+    o.interior !== undefined, ...(ONE_ROOF ? [] : [typeof o.roof === 'number' ? 'own' : o.roof, o.paint2 !== undefined]), o.seat !== undefined].join('|');
 }
 const matSig = (b: BuiltSet) => [...b.array, ...b.wheelArray].map((m) => `${m.type}${m.transparent ? 't' : ''}`).join(',');
 /**
@@ -1650,16 +1747,17 @@ const matSig = (b: BuiltSet) => [...b.array, ...b.wheelArray].map((m) => `${m.ty
  * same material instances, so a new car costs no node builds; its values (paint, dirt, wear, damage, glass, lamps)
  * live in its own store (bind) and reach the shared uniforms per drawn object. Without `share` it is one set per car.
  */
-export function createMaterialSet(q: Quality, o: SetOptions & { share?: boolean }): MaterialSet {
-  if (!o.share || !SHARE_TIERS.has(q)) return buildSet(q, o);
+export function createMaterialSet(q: Quality, o: SetOptions & { share?: boolean }): MaterialSet { return runAll(createMaterialSetSteps(q, o)); }
+export function* createMaterialSetSteps(q: Quality, o0: SetOptions & { share?: boolean }): Generator<void, MaterialSet> {
+  if (!o0.share || !SHARE_TIERS.has(q)) return yield* buildSetSteps(q, o0);
+  const o = ONE_ROOF ? { ...o0, paint2: o0.paint2 ?? o0.paint, roof: typeof o0.roof === 'number' ? o0.roof : o0.paint } : o0, own = (m: MaterialSet) => (ONE_ROOF ? tied(m, o0) : m);
   const key = shareKey(q, o), hit = SHARED.get(key);
   // build in record mode: every per-car value gets its slot (the cached set's node for that slot on a hit)
   const r: Rec = { vals: [], nodes: hit?.nodes ?? null, made: [], sig: [] };
-  rec = r;
-  let fresh: BuiltSet;
-  try { fresh = buildSet(q, o); } finally { rec = null; }
+  const fresh: BuiltSet = yield* recorded(buildSetSteps(q, o), r);
+  yield;
   const sig = `${r.sig.join(',')}|${matSig(fresh)}`;
-  let base = hit;
+  let base = hit ?? SHARED.get(key); // (another car of this structure may have finished meanwhile)
   if (!base) {
     base = { set: fresh, nodes: r.made, sig, slot: new Map(r.made.map((n, i) => [n, i])) };
     SHARED.set(key, base);
@@ -1670,13 +1768,13 @@ export function createMaterialSet(q: Quality, o: SetOptions & { share?: boolean 
     fresh.dispose();
     const r2: Rec = { vals: [], nodes: null, made: [], sig: [] };
     rec = r2;
-    let own: BuiltSet;
-    try { own = buildSet(q, o); } finally { rec = null; }
-    return carView({ set: own, slot: new Map(r2.made.map((n, i) => [n, i])) }, r2.vals, own, false);
+    let mine: BuiltSet;
+    try { mine = buildSet(q, o); } finally { rec = null; }
+    return own(carView({ set: mine, slot: new Map(r2.made.map((n, i) => [n, i])) }, r2.vals, mine, false));
   }
   // a set another car already draws: staged promotions must not hide its materials (traffic.ts promote)
   if (base.set !== fresh) for (const m of [...base.set.array, ...base.set.wheelArray, ...base.set.joined.mats, ...(base.set.mismatch ? [base.set.mismatch] : [])]) if (m) m.userData.shareReused = true;
-  return carView(base, r.vals, fresh, base.set !== fresh);
+  return own(carView(base, r.vals, fresh, base.set !== fresh));
 }
 /** One car's view of a shared set: the shared materials, handles on its own values. */
 function carView(base: { set: BuiltSet; slot: Map<N, number> }, vals: Vals, fresh: BuiltSet, discardFresh: boolean): MaterialSet {

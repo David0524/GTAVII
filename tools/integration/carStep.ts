@@ -18,7 +18,7 @@ export function pickCar(p: { x: number; z: number }, cars: readonly { x: number;
 }
 
 export async function carStep(page: Page, say: (m: string) => void, shot: (n: string) => Promise<void>): Promise<string[]> {
-  const st = () => page.evaluate(`(() => { const T = __T74, D = T.driving, o = D?.car, p = o ? o.v.object.position : T.player.pos; return { f: T.drawnFrames, in: !!D?.driving, hot: !!D?.hotwiring, speed: o ? +o.v.speed.toFixed(2) : 0, x: +p.x.toFixed(2), z: +p.z.toFixed(2), foot: T.player.active, enter: D?.lastEnter ?? '', screen: T.screen }; })()`) as Promise<{ f: number; in: boolean; hot: boolean; speed: number; x: number; z: number; foot: boolean; enter: string; screen: string }>;
+  const st = () => page.evaluate(`(() => { const T = __T74, D = T.driving, o = D?.car, p = o ? o.v.object.position : T.player.pos; return { f: T.drawnFrames, in: !!D?.driving && !D.entering, hot: !!D?.hotwiring, speed: o ? +o.v.speed.toFixed(2) : 0, x: +p.x.toFixed(2), z: +p.z.toFixed(2), foot: T.player.active && !D?.leaving, enter: D?.lastEnter ?? '', screen: T.screen }; })()`) as Promise<{ f: number; in: boolean; hot: boolean; speed: number; x: number; z: number; foot: boolean; enter: string; screen: string }>;
   type S = Awaited<ReturnType<typeof st>>;
   // hold a key (or none) until it is so, at most `frames` drawn frames
   const until = async (ok: (s: S) => boolean, frames: number, key?: string) => { const f0 = (await st()).f, end = Date.now() + 600_000; if (key) await page.keyboard.down(key); try { for (;;) { const s = await st(); if (ok(s)) return s; if (s.f - f0 > frames || Date.now() > end) return null; await page.waitForTimeout(200); } } finally { if (key) await page.keyboard.up(key); } };
@@ -28,7 +28,7 @@ export async function carStep(page: Page, say: (m: string) => void, shot: (n: st
   say(`car: ${c.id} at ${c.x.toFixed(1)}, ${c.z.toFixed(1)}, ${c.room.toFixed(1)} m of room ahead`);
   await page.evaluate(`__T74.player.teleport(${c.x - Math.cos(c.yaw) * 1.9}, __T74.player.pos.y + 0.5, ${c.z + Math.sin(c.yaw) * 1.9}, 0)`);
   await until(() => false, 15); // the prompt is asked for five times a second
-  for (let i = 0; i < 4 && !(await st()).in; i++) await press('f');
+  for (let i = 0; i < 4 && !(await st()).in; i++) { await press('f'); await until((s) => s.in, 60); } // (doors that open take their time: no second F meanwhile)
   let s = await st(); if (!s.in) return [`car: F did not get the player in (${JSON.stringify(s)})`];
   for (let i = 0; i < 12 && s.hot; i++) { await press('f'); s = await st(); }
   if (s.hot) return ['car: the hot-wire never took in 12 tries']; if (!s.in) return ['car: he was out again before he drove'];
@@ -36,7 +36,7 @@ export async function carStep(page: Page, say: (m: string) => void, shot: (n: st
   let far = await until((n) => gone(n) > 2, 240, 'w'); if (!far) far = await until((n) => gone(n) > 2, 240, 's');
   if (!far) return [`car: it did not drive 2 m (${JSON.stringify(await st())})`];
   await shot('drive'); const slow = await until((n) => n.speed < 1, 240, 'Space'); if (!slow) return [`car: it did not stop (${JSON.stringify(await st())})`];
-  await press('f'); s = await st(); if (s.in || !s.foot) { await press('f'); const t = await st(); return [`car: F did not get the player out at ${s.speed} m/s (a second press: ${t.in ? 'still in' : 'out'})`]; }
+  await press('f'); s = await until((n) => !n.in && n.foot, 120) ?? await st(); if (s.in || !s.foot) { await press('f'); const t = await st(); return [`car: F did not get the player out at ${s.speed} m/s (a second press: ${t.in ? 'still in' : 'out'})`]; }
   const b = s, walked = await until((n) => !n.in && Math.hypot(n.x - b.x, n.z - b.z) > 0.7, 120, 'w') ?? await until((n) => !n.in && Math.hypot(n.x - b.x, n.z - b.z) > 0.7, 120, 's');
   if (!walked) return [`car: out, but he cannot walk (${JSON.stringify(await st())})`];
   await shot('onfoot'); say(`car: in (${a.enter}), drove ${gone(far).toFixed(1)} m, out with F, on foot`);

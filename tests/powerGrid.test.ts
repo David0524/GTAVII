@@ -42,3 +42,7 @@ test('cuts: the level a zone ends at, from the first moment, and the same list u
   assert.deepEqual(a, [{ rect: [-892, -918, -318, -264], level: 0 }]); r.run(r.p, 2); assert.equal(r.p.cuts(), a, 'the flicker asks for nothing new');
   r.p.set('m18', 'dim'); assert.equal(r.p.cuts()[0].level, 0.45); r.p.set('m18', 'on'); assert.deepEqual(r.p.cuts(), []); r.run(r.p, 2); assert.deepEqual(r.p.cuts(), []);
 });
+test('a street without power gets no exposure to make up for it: it stays darker than one with lamps', async () => {
+  const src = (await import('node:fs')).readFileSync('src/main.ts', 'utf8'), line = src.split('\n').filter((l) => /renderer\.toneMappingExposure = /.test(l)); assert.equal(line.length, 1); assert.doesNotMatch(line[0], /power/);
+  assert.match(src, /eyeOpen = \(\) => power\.adapted/); // (and the night eye is held back there; the pictures: tools/dev/powerStreets.ts)
+});

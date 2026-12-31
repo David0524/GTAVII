@@ -13,7 +13,7 @@ export interface PhotoCtx {
   Z(s: number): number; halfW(s: number): number; topY(s: number): number; sideX(s: number, y: number): number;
   /** Windshield / backlight surface: xf -1..1 across, v 0..1 up. */
   screen(end: 'front' | 'back', xf: number, v: number): V3;
-  axles: { s: number }[]; archR: number; doorSeams: number[]; pullAt: (i: number, back: number, y: number) => number;
+  axles: { s: number; skirt?: boolean }[]; archR: number; doorSeams: number[]; pullAt: (i: number, back: number, y: number) => number;
 }
 
 /** Round trim along a smooth path as one swept tube (joints share vertices, unlike GeoBuilder.tubePath's cylinders). */
@@ -26,6 +26,11 @@ export function tube(b: GeoBuilder, slot: Slot, pts: V3[], r: number, radial = 6
 function archLips({ b, m, Z, sideX, axles, archR }: PhotoCtx) {
   const R = m.wheelR, n = 34;
   for (const a of axles) for (const sx of [1, -1]) {
+    if (a.skirt) { // a skirt fills the opening: only its shut line shows
+      const r = archR + 0.012, y0 = R * 0.92 + 0.012, t0 = Math.asin((y0 - R) / r);
+      b.tubePath('grille', Array.from({ length: n + 1 }, (_, k) => { const t = lerp(t0, Math.PI - t0, k / n), s = a.s + Math.cos(t) * r, y = R + Math.sin(t) * r; return [sx * (sideX(s, y) + 0.001), y, Z(s)] as V3; }), 0.0028, 3);
+      continue;
+    }
     const rows: V3[][] = [];
     for (let k = 0; k <= n; k++) {
       const t = lerp(-0.1, Math.PI + 0.1, k / n), c = Math.cos(t), sn = Math.sin(t);
@@ -55,6 +60,19 @@ function screenSeals({ b, m, screen }: PhotoCtx) {
     };
     tube(b, 'rubber', ring(-0.004, 0.002), 0.011, 6, true, 2);
     tube(b, 'chrome', ring(0.012, 0.006), 0.0065, 6, true, 2);
+  }
+}
+
+/** The cowl between hood and glass: a row of dark air slots with the pressed bars between them, along the foot of the windshield. */
+function cowl({ b, m, Z, halfW, topY }: PhotoCtx) {
+  if (!m.hood) return;
+  const g = m.gh, sH = m.hood[1], hw = halfW(g.sA0) * 0.72, step = 0.019, n = Math.floor(hw / step);
+  for (let k = -n; k <= n; k++) {
+    const x = k * step, xf = x / halfW(g.sA0), s1 = g.sA0 - g.bow * (1 - xf * xf) - 0.03, s0 = Math.max(sH + 0.018, s1 - 0.085);
+    if (s1 - s0 < 0.02 || k === 0) continue;
+    const s = (s0 + s1) / 2, y = topY(s) + m.crown * (1 - (x / halfW(s)) ** 2) * 0.9;
+    b.box('grille', x, y + 0.0005, Z(s), 0.0085, 0.008, s1 - s0);
+    b.box('paint', x + step / 2, y + 0.002, Z(s), 0.0075, 0.008, s1 - s0);
   }
 }
 
@@ -156,7 +174,7 @@ function lampTrim({ b, m, Z, halfW }: PhotoCtx) {
   }
 }
 
-export function photoDetails(c: PhotoCtx) { lampTrim(c); archLips(c); screenSeals(c); wipers(c); doorMirror(c); handles(c); badges(c); }
+export function photoDetails(c: PhotoCtx) { lampTrim(c); archLips(c); screenSeals(c); cowl(c); wipers(c); doorMirror(c); handles(c); badges(c); }
 
 /** Formed bumper section [outward, up] for a face of height h: a ledge on top, a rolled brow, a ridge, a tucked-in lower face. */
 export function bumperProfile(h: number): [number, number][] {
