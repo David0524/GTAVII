@@ -216,6 +216,7 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   if (!OLD_CALM && !o.uniform) calm(o, seed, age, male);
   // tan leather is the colour of a tanned foot: at 10 m the man in tan loafers was barefoot
   if (STREET.has(arch.replace(/^npc\./, '')) && o.shoes.color === LEATHER.tan && !/sandal/.test(o.shoes.kind)) o.shoes.color = '#5f3a22';
+  if (!o.uniform || /^vendor/.test(o.uniform)) decent(o, seed, male);
   // as many wear glasses as on film: one man in four, one woman in six, sunglasses few (docs/research/people/STREET_CLOTHES_1974.md). It was more than half
   if (STREET.has(arch.replace(/^npc\./, '')) && o.glasses && ((Math.imul(seed ^ 0x61a55e5, 0x9e3779b1) >>> 12) & 0xffff) / 65536 > (o.glasses.tint > 0.5 ? (male ? 0.3 : 0.2) : male ? 0.62 : 0.38)) o.glasses = null;
   if (STREET.has(arch.replace(/^npc\./, '')) && !ctx.propsList?.length) streetThings(o, seed, male);
@@ -254,6 +255,14 @@ export function navyNotPurple(hex: string): string {
   const [L, a, b] = hexToLab(hex); if (!/^#/.test(hex) || b > -5 || a > -b * 1.4) return hex; // (plum and wine stay what they are)
   const k = Math.min(1, (L < 30 ? 15 : 20) / Math.hypot(a, b)), A = Math.min(a, -b * 0.12); return a === A && k === 1 ? hex : labToHex(L, A * k, b * k);
 }
+/** What nobody goes out in, sellers included: a short skirt, shoes one doesn't see */
+function decent(o: Outfit, seed: number, male: boolean) {
+  // shoes the colour of the skin over them look like bare feet from across the street (oversight, 30 Dec): such a pair is black. (The body's seed is this one's: every caller mixes it so)
+  const s = o.shoes, who = generateAppearance((seed ^ 0x5bd1e995) >>> 0);
+  // a skirt ends below the knee: a woman of fifty, 1.75 m, in a short dress on a hotel's sofa could be taken for a girl from the side (integration, 30 Dec)
+  if (!male && o.bottom.kind === 'skirt' && o.bottom.length < 0.11) o.bottom = { ...o.bottom, length: 0.11 + ((seed >>> 9) % 64) / 1000 };
+  { const t = hexToLab(who.skin.tone), q = hexToLab(s.color); if (Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]) < 18) s.color = LEATHER.black; }
+}
 /**
  * Everyday 1974: one loud outfit in ten at most, and then one loud piece with quiet ones; half of the shirts that give up their colour
  * become stripes, checks or plaids on a quiet ground. Shoes go with the clothes: no sneakers or work boots under dress trousers or a jacket,
@@ -286,8 +295,6 @@ function calm(o: Outfit, seed: number, age: number, male: boolean) {
   if (loudness(s.color) > 0.12) s.color = s.kind === 'sneaker' ? rng.pick([CLOTH.navy, LEATHER.white, '#2c2a2a']) : rng.pick([LEATHER.oxblood, LEATHER.brown]);
   // belts: a third of the men's dress trousers and most women's slacks have none (tab or elastic waists)
   if (!o.dress && o.bottom.belt && o.bottom.kind === 'trousers' && rng.chance(male ? 0.33 : 0.5)) o.bottom.belt = null;
-  // shoes the colour of the skin over them look like bare feet from across the street (oversight, 30 Dec): such a pair is black. (The body's seed is this one's: every caller mixes it so)
-  { const t = hexToLab(generateAppearance((seed ^ 0x5bd1e995) >>> 0).skin.tone), q = hexToLab(s.color); if (Math.hypot(t[0] - q[0], t[1] - q[1], t[2] - q[2]) < 18) s.color = LEATHER.black; }
 }
 
 function shoesMen(rng: Rng, age: number, formal: boolean): ShoesDesc {

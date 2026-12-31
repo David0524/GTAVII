@@ -89,7 +89,7 @@ export function castRoom(role: string, variant: number, all: readonly (Look | nu
 }
 
 /** two copies of one person are kept this far apart when the pool allows, two people with one scanned face this far (m) */
-export const WIDE_R = 60, COPY_R = 60, FACE_R = 25, /** whoever is out of view and this near a copy of themselves becomes someone else */ TWIN_R = 45;
+export const WIDE_R = 60, COPY_R = 60, FACE_R = 30, /** whoever is out of view and this near a copy of themselves becomes someone else */ TWIN_R = 45;
 /** the same side of the same street counts as nearer than it is: walking down a block one passes everybody on it (oversight). The grid runs
  *  along x and z; a sidewalk is about 5 m wide, a block up to 270 m long */
 const LINE_W = 5, LINE_K = 0.4;
@@ -102,6 +102,11 @@ export interface Placed { x: number; y: number; z: number; want: number; /** how
 export function twinsSoon(dx: number, dz: number, wx: number, wz: number): boolean {
   const d = Math.hypot(dx, dz); if (d < TWIN_R) return true; if (d > 95) return false;
   const w = wx * wx + wz * wz, t = w > 0.04 ? Math.min(30, Math.max(0, -(dx * wx + dz * wz) / w)) : 0; return Math.hypot(dx + wx * t, dz + wz * t) < 12;
+}
+/** two people with one scanned face: so near that both can be read, or about to be */
+export function facesSoon(dx: number, dz: number, wx: number, wz: number): boolean {
+  const d = Math.hypot(dx, dz); if (d < 26) return true; if (d > 60) return false;
+  const w = wx * wx + wz * wz, t = w > 0.04 ? Math.min(20, Math.max(0, -(dx * wx + dz * wz) / w)) : 0; return Math.hypot(dx + wx * t, dz + wz * t) < 14;
 }
 /** Which of `n` colours of clothes a copy wears: from place `k0` on the first no other copy near wears, else the one worn furthest away.
  *  `copies`: the others drawn as the same person, their colour and how far they are */

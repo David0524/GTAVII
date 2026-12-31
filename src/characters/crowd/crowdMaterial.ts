@@ -4,7 +4,7 @@
  * for every crowd draw.
  */
 import * as THREE from 'three/webgpu';
-import { uniformArray, int as tint_int, attribute, Fn, float, vec3, ivec2, int, textureLoad, mix, cross, cos, sin, dot, floor, mod, normalLocal, positionLocal, uniform, varying, transformNormalToView, texture, uv, batchIndirectIndex } from 'three/tsl';
+import { dFdx, dFdy, fwidth, sign, abs, positionView, mx_noise_float, vec2, uniformArray, int as tint_int, attribute, Fn, float, vec3, ivec2, int, textureLoad, mix, cross, cos, sin, dot, floor, mod, normalLocal, positionLocal, uniform, varying, transformNormalToView, texture, uv, batchIndirectIndex } from 'three/tsl';
 import { surfaceNodes } from '../render/materials';
 import { NB } from './bake';
 import { EMPTY_HANDS, PEOPLE_ROW, PEOPLE_TEXELS } from './crowdBatch';
@@ -81,6 +81,17 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
     const face = opts.people ? cl.z.lessThan(0.1).select(float(1).sub(px.a), float(0)).mul(float(1).sub(cut)) : float(0);
     const rough: any = mix(mix(float(0.8), float(1), cut), float(0.52), face); m.roughnessNode = tint ? tint.greaterThan(0.5).select(float(0.3), rough) : rough; // (an open umbrella is wet)
     (m as THREE.MeshPhysicalNodeMaterial).specularIntensityNode = mix(float(1), float(0.15), cut); m.metalnessNode = float(0);
+    // folds in the cloth: creases across the knee, the elbow and the waist, where two bones share the skin, and soft long ones down a leg or a sleeve. In the surface's
+    // slope and a little in its colour; no triangle more (look critic, 30 Dec: from 9 m trousers were as smooth as plastic). ?clothfolds: off until seen in a picture
+    if (tint && typeof location !== 'undefined' && location.search.includes('clothfolds')) {
+      const bend = varying(float(1).sub((cw as any).x).mul(2.3).clamp(0, 1), 'vCrowdBend') as any, p = uv().mul(vec2(3.6, 2.7)) as any; // (the pictures' own metres: about 7 mm a texel)
+      const cloth: any = px.a.sub(0.5).abs().mul(2).smoothstep(0.55, 0.85).mul(cl.z.greaterThan(0.1).select(float(1), float(0))).mul(cl.z.lessThan(0.5).select(float(1), float(0))).mul(float(1).sub(cut)).mul(tint.lessThan(0.5).select(float(1), float(0)));
+      const wob: any = mx_noise_float(p.mul(7)), turnIt: any = p.y.mul(62).add(p.x.mul(16)).add(wob.mul(3.4)), sharp: any = float(1).sub(fwidth(turnIt).mul(0.45)).clamp(0, 1); // (gone before it flickers)
+      const crease: any = float(1).sub(sin(turnIt).abs()).pow(2.2).mul(bend).mul(sharp), drape: any = mx_noise_float(vec2(p.x.mul(26), p.y.mul(3.1)));
+      const N: any = transformNormalToView(vNormal.normalize()), h: any = drape.mul(0.42).sub(crease).mul(cloth).mul(0.0075), dpx = dFdx(positionView), dpy = dFdy(positionView), r1 = cross(dpy, N), r2 = cross(N, dpx), det: any = dot(dpx, r1);
+      m.normalNode = abs(det).mul(N).sub(sign(det).mul(r1.mul(dFdx(h)).add(r2.mul(dFdy(h))))).normalize();
+      m.colorNode = (m.colorNode as any).mul(float(1).sub(crease.mul(0.3).add(drape.negate().max(0).mul(0.22)).mul(cloth)));
+    }
     return m;
   }
   // per-instance colour per garment slot (1 top, 2 bottom, 3 coat): a 1974 palette colour (CROWD_PALETTE, picked by

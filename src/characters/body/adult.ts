@@ -24,10 +24,10 @@ export const SHORT = 1.62, TALL = 1.68;
 export const BIG_HAIR = /^(setCurls|afro|pressedCurl|curlyMid|flip|shag)$/;
 export const slightUnderHair = (a: { sex: number; stature: number; body: { macro: unknown }; hair: { grey: number } }) => { const w = (a.body.macro as { weight?: number }).weight ?? 0.5; return a.sex < 0.5 && a.hair.grey < 0.5 && a.stature < 1.7 && (w < 0.51 || a.stature < 1.64); };
 export const SEEN_MIN = 5.9;
-export const grayFromBehind = (a: { sex: number; age: number; hair: { grey: number } }) => a.sex < 0.5 && a.age >= 55 && a.hair.grey >= 0.4;
-/** A short dress or skirt, no bag, coat or cardigan and hair without gray on a woman of under 1.70 m reads as a girl from behind, whatever her age (a woman of 54, 1.64 m, by the hotel
- *  on Herald Square: oversight, 30 Dec) */
-export const girlishFromBehind = (a: { sex: number; stature: number; hair: { grey: number } }, o: { bottom: { kind: string; length: number }; outer?: unknown; props: readonly string[] }) => a.sex < 0.5 && a.stature < 1.7 && a.hair.grey < 0.5 && !o.outer && o.bottom.kind === 'skirt' && o.bottom.length < 0.09 && !o.props.some((p) => /bag|tote|envelope|briefcase/i.test(p));
+export const grayFromBehind = (a: { sex: number; age: number; hair: { grey: number } }) => a.sex < 0.5 && a.age >= 55 && a.hair.grey >= 0.6; // (at 0.45 it looks brown from behind: the board of 30 Dec)
+/** A short dress or skirt on a woman reads as a girl from behind or seated, whatever her age, height and bag (a woman of 54, 1.64 m, by the hotel on Herald Square;
+ *  another of 50, 1.75 m, on the Corwin's sofa: 30 Dec). The street's outfits have none (wardrobe/outfit.ts calm) */
+export const girlishFromBehind = (a: { sex: number; stature: number; hair: { grey: number } }, o: { bottom: { kind: string; length: number }; }) => a.sex < 0.5 && o.bottom.kind === 'skirt' && o.bottom.length < 0.09;
 export const grownClothes = (w: { hat: boolean; skirt: boolean; carried: boolean; jeans: boolean }) => !w.hat && !w.jeans && w.carried;
 /** cuts that read young on a small or slight person */
 export const YOUNG_HAIR = /^(bob|pageboy|pixie|longStraight|centerPart|ponytail|braid|shag|earLength|curlyMid|feathered|flip)$/;
@@ -38,6 +38,8 @@ export function readsYoung(a: Pick<Appearance, 'sex' | 'age' | 'stature' | 'body
   if (H < (man && a.age < 45 ? TALL : SHORT) && !(H >= 1.53 && grayFromBehind(a))) return 'small';
   // a soft bob with no grey in it, on the smooth face of a generated woman, reads as a girl at any age (the Arden's guest: 49, 1.66 m, average build)
   if (!man && a.age < 62 && /^(bob|pageboy|pixie|shag)$/.test(a.hair.style) && a.hair.grey < 0.4) return `soft cut (${a.hair.style}), no grey`;
+  // from behind neither the face nor the age helps: a slight small woman without gray hair stays a girl at fifty (the board of 30 Dec)
+  if (!man && H < 1.66 && weight < 0.38 && a.hair.grey < 0.5) return 'slight and small, no gray';
   if (a.age >= 45) return null;
   // a round body has a round face, and on it even thirty-six years look smooth and childlike when she is small as well (oversight, 25 Dec: a guest on Kaplan's stool, 1.63 m)
   if (!man && a.age < 42 && weight > 0.57 && H < 1.67) return 'small and round-faced';
