@@ -26,6 +26,8 @@ The talk by the compressors is nearly black (mean brightness 2 to 5; z15 and c15
 
 Played to the end otherwise, 17 of 17 steps: lost fight and Retry, blows land, quit and Continue in o7, sedan black after both, the truck kept 13 to 73 m ahead, dock film whole. But the street without power is brighter than one with lamps since Low starts in the HDR look: mean brightness 67 to 102 in the dock film (z15, film look: 36 to 73), Ninth Avenue with lamps 43 to 55. Frames m15_d15_dock_hdr_look, m15_z15_dock_film_look, m15_d15_ninth_hdr_look. With engine; M15 waits for it.
 
+Run f15 (set 66, room light off): both faces readable by the compressors again, 13 to 15 (m15_f15_compressors).
+
 ## Where a new player may hesitate
 
 | Place | What | State |
