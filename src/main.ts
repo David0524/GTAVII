@@ -1135,9 +1135,10 @@ async function main() {
       // place names (the rendered vocabulary); dispatch lines show as subtitles
       const bindDispatch = () => {
         if (!audioGlue) return;
-        const A = audioGlue.audio as unknown as { bindGameplay?: (g: unknown) => void; placeName?: (x: number, z: number) => string; on: (t: 'dispatch', cb: (e: { text: string; speaker: string; duration: number }) => void) => void };
+        const A = audioGlue.audio as unknown as { bindGameplay?: (g: unknown) => void; placeName?: (x: number, z: number) => string; radioWaits?: (f: () => boolean) => void; on: (t: 'dispatch', cb: (e: { text: string; speaker: string; duration: number }) => void) => void };
         if (!A.bindGameplay || !A.placeName) return;
         A.bindGameplay(x.g); x.g.policeSys.placeName = (px, pz) => A.placeName!(px, pz);
+        A.radioWaits?.(() => !!missions?.speaking);
         A.on('dispatch', (e) => uiEvents.emit('subtitle', { speaker: e.speaker, text: e.text, channel: 'ambient', seconds: e.duration }));
       };
       bindDispatch();
