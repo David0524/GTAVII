@@ -7,19 +7,65 @@
   "bays": 3,
   "color": "light gray",
   "crown": "bracketed cornice",
+  "crownColor": "light",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "C",
+  "grade.ground": "D",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "heads": "arch",
   "shade": "light",
   "wall": "limestone",
   "window": "arched"
  },
+ "28": {
+  "crownColor": "dark",
+  "grade.crownColor": "D"
+ },
  "30": {
   "kind": "open ground",
   "note": "gap between houses behind a fence"
+ },
+ "31": {
+  "crownColor": "dark",
+  "grade.crownColor": "C",
+  "grade.ground": "C",
+  "ground": "shops"
+ },
+ "32": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
+ },
+ "33": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
+ },
+ "34": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
+ },
+ "35": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
+ },
+ "36": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
+ },
+ "37": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
+ },
+ "38": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
+ },
+ "39": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
  },
  "40": {
   "bays": 3,
@@ -40,9 +86,11 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "shade": "middle",
   "wall": "brick",
   "window": "single"

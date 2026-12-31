@@ -28,7 +28,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": "bare brick",
   "front": "west39th: Brick, very dark in the 1980s photo (form: red, now painted), three bays with a column of small windows between the two east ones, molded lintels that show white, sills with pendants. The form's fire escape on the west side cannot be made out in the dark photo. windows: Double-hung sash. cornice: Plain brick parapet in 2021 (the old cornice is gone); what stood in 1974 is not clear. base: Form's brick infill at street level is called non-historic; 1974 state unknown. architect: not known.",
   "newestPicture": 1983,
@@ -42,7 +42,7 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -68,7 +68,7 @@
   "color": "buff",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "hood",
   "fireEscape": true,
   "stoop": null,
@@ -76,7 +76,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west39th: Buff brick with sandstone and terra cotta over a rusticated stone first floor painted pale, four bays. Pedimented and starburst hoods on floors 2 and 3, round arches on floor 4, flat lintels on floor 5. Fire escape up the middle. windows: Double-hung; arched on floor 4. cornice: Heavy geometric cornice with brackets. base: Round-arched central portico on columns, a square window each side. architect: George F. Pelham; mason J. Van Dolson.",
   "newestPicture": 1983,
@@ -90,7 +90,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"

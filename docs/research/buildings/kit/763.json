@@ -20,7 +20,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -43,7 +43,8 @@
    "wall": "A",
    "color": "C",
    "crown": "C",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front",
@@ -70,7 +71,7 @@
   "color": "white",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -93,7 +94,8 @@
    "wall": "A",
    "color": "C",
    "crown": "C",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -119,7 +121,7 @@
   "color": "white",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -142,7 +144,8 @@
    "wall": "A",
    "color": "C",
    "crown": "C",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -168,7 +171,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -191,7 +194,8 @@
    "wall": "A",
    "color": "C",
    "crown": "C",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -217,7 +221,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "tan",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -240,7 +244,8 @@
    "wall": "A",
    "color": "A",
    "crown": "A",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -266,7 +271,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "tan",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -289,7 +294,8 @@
    "wall": "A",
    "color": "C",
    "crown": "A",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -315,7 +321,7 @@
   "color": "mid gray",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -338,7 +344,8 @@
    "wall": "A",
    "color": "C",
    "crown": "C",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -1203,7 +1210,7 @@
   "color": "mid gray",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -1225,7 +1232,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": null,
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "ok"
@@ -1437,7 +1445,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Low yellow brick building: six small windows on the second floor, a ground floor with doors and a long sign, white painted side wall.",
   "newestPicture": 1983,
@@ -1451,7 +1459,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "wrong building",

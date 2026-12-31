@@ -1,4 +1,8 @@
 {
+ "1": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
+ },
  "10": {
   "bays": 9,
   "color": "red",
@@ -12,6 +16,10 @@
   "shade": "middle",
   "wall": "brick",
   "window": "single"
+ },
+ "2": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
  },
  "20": {
   "bays": 2,
@@ -43,14 +51,22 @@
   "bays": 3,
   "color": "light gray",
   "crown": "plain cornice",
+  "crownColor": "light",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "C",
+  "grade.ground": "D",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "loading",
   "shade": "light",
   "wall": "limestone",
   "window": "triple"
+ },
+ "3": {
+  "crownColor": "light gray",
+  "grade.crownColor": "C"
  },
  "32": {
   "bays": 1,
@@ -92,9 +108,11 @@
   "crown": "bracketed cornice",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "C",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "shops",
   "note": "metal bay windows at the corner",
   "shade": "light",
   "wall": "brick",
@@ -135,9 +153,11 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "D",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "shops",
   "shade": "light",
   "wall": "brick",
   "window": "triple"
@@ -148,12 +168,18 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "D",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "shops",
   "shade": "light",
   "wall": "brick",
   "window": "band"
+ },
+ "64": {
+  "crownColor": "green",
+  "grade.crownColor": "D"
  },
  "65": {
   "bays": 1,
@@ -168,6 +194,10 @@
   "shade": "light",
   "wall": "terracotta",
   "window": "blank panels"
+ },
+ "66": {
+  "crownColor": "green",
+  "grade.crownColor": "C"
  },
  "7": {
   "bays": 3,
@@ -187,12 +217,16 @@
   "bays": 4,
   "color": "cream",
   "crown": "plain cornice",
+  "crownColor": "light",
   "fireEscape": true,
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "C",
+  "grade.ground": "D",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "shops",
   "note": "empty shell in the 1980s",
   "shade": "light",
   "wall": "brick",

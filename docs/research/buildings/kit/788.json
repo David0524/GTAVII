@@ -345,7 +345,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -367,7 +367,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -391,7 +392,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -413,7 +414,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": null,
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -673,7 +675,7 @@
   "color": "cream",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "mid gray",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -695,7 +697,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "ok"
@@ -862,7 +865,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "mid gray",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -884,7 +887,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "ok"

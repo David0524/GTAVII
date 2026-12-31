@@ -18,7 +18,7 @@
   "color": "cream",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -44,7 +44,8 @@
    "wall": "C",
    "color": "C",
    "crown": "A",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -70,7 +71,7 @@
   "color": "red-brown",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -95,7 +96,8 @@
    "wall": "A",
    "color": "A",
    "crown": "A",
-   "ground": "A"
+   "ground": "A",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "ok"
@@ -211,7 +213,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -233,7 +235,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -644,7 +647,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west37th: Tan brick industrial front, three wide bays of multi-pane metal windows, thin piers, flat top.",
   "newestPicture": 1983,
@@ -658,7 +661,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "wrong front"

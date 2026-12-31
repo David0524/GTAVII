@@ -197,7 +197,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "arch",
   "fireEscape": true,
   "stoop": null,
@@ -205,7 +205,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": "bare brick",
   "front": "west35th: Dark red brick loft, five stories: a ground floor with roll-down gates under a metal shelf, then four floors of closely spaced tall windows with arched heads, one opening per bay, about 8 bays. Heavy bracketed cornice. One fire escape with stairs near the middle. The window openings look blanked or shuttered in the 1980s.",
   "newestPicture": 1983,
@@ -219,7 +219,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong building"
@@ -476,7 +477,7 @@
   "color": "dark gray",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -484,7 +485,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": "bare brick",
   "front": "Dark brick tenement with a fire escape. Its long east side wall is painted white with small windows, facing the parking lots toward Ninth Avenue.",
   "newestPicture": 1983,
@@ -498,7 +499,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -530,7 +532,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Pale painted brick tenement, six stories, four bays of single windows with flat lintels, black fire escape up the middle, dark bracketed cornice with a raised center. House door at ground level.",
   "newestPicture": 1983,
@@ -544,7 +546,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -568,7 +570,7 @@
   "color": "cream",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -590,7 +592,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": null,
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "not compared",
@@ -623,7 +626,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Six stories: ground floor and second floor faced smooth in a pale color, four floors of dark gray brick above with bands, four bays, fire escape on the middle, plain flat top.",
   "newestPicture": 1983,
@@ -637,7 +640,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -661,7 +664,7 @@
   "color": "red-brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -669,7 +672,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Narrow six-story tenement in very dark brick over a white painted ground floor with three openings; three bays on floor 2 and four bays on floors 3 to 6, low cornice. No fire escape on the front.",
   "newestPicture": 1983,
@@ -683,7 +686,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -707,7 +711,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light gray",
   "heads": "arch",
   "fireEscape": true,
   "stoop": null,
@@ -715,7 +719,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Gray painted brick tenement, five stories, four bays, fire escape up the middle, bracketed cornice; a smooth base with a round-headed door.",
   "newestPicture": 1983,
@@ -729,7 +733,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -753,7 +758,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "mid gray",
   "heads": null,
   "fireEscape": true,
   "stoop": null,
@@ -761,7 +766,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Gray brown brick tenement, five stories, four bays, fire escape up the middle, bracketed cornice with a raised center.",
   "newestPicture": 1983,
@@ -775,7 +780,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -1223,7 +1229,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -1245,7 +1251,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "missing"

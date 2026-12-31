@@ -20,7 +20,7 @@
   "color": "red-brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -43,7 +43,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "D"
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "ok"
@@ -69,7 +70,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -91,7 +92,8 @@
    "wall": "B",
    "color": "B",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -118,7 +120,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -140,7 +142,8 @@
    "wall": "B",
    "color": "B",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -166,7 +169,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -188,7 +191,8 @@
    "wall": "B",
    "color": "B",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -214,7 +218,7 @@
   "color": null,
   "shade": null,
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -237,7 +241,8 @@
    "wall": null,
    "color": null,
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "ok"
@@ -263,7 +268,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": null,
@@ -286,7 +291,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -312,7 +318,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": true,
@@ -334,7 +340,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -360,7 +367,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -382,7 +389,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -408,7 +416,7 @@
   "color": "brown",
   "shade": null,
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "hood",
   "fireEscape": true,
   "stoop": true,
@@ -431,7 +439,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -457,7 +466,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": null,
@@ -477,7 +486,8 @@
    "wall": "D",
    "color": "D",
    "crown": "D",
-   "ground": "D"
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -503,7 +513,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": null,
   "fireEscape": true,
   "stoop": true,
@@ -525,7 +535,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -652,7 +663,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Tan brick loft with paired and triple windows in even bays, a stone ground floor with several dark openings, setbacks at the top.",
   "newestPicture": 1983,
@@ -666,7 +677,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "ok"
@@ -692,7 +703,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light gray",
   "heads": "arch",
   "fireEscape": true,
   "stoop": null,
@@ -700,7 +711,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Pale painted or light stone and brick front, one of three matching houses (327, 329, 331). Rusticated ground floor with round-arched windows and a dark doorway; square windows with lintels on floors 2 to 4; top floor with a row of round arches; bracketless flat cornice. Iron fire escape with a stair ladder across the middle.",
   "newestPicture": 1983,
@@ -714,7 +725,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -740,7 +752,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light gray",
   "heads": "arch",
   "fireEscape": true,
   "stoop": null,
@@ -748,7 +760,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "Middle house of the three matching pale fronts: rusticated base with round-arched windows and doorway, three floors of square windows, arched top floor, fire escapes at both sides.",
   "newestPicture": 1983,
@@ -762,7 +774,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -788,7 +801,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light gray",
   "heads": "arch",
   "fireEscape": true,
   "stoop": true,
@@ -811,7 +824,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -1115,7 +1129,7 @@
   "color": "buff",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": "arch",
   "fireEscape": null,
   "stoop": null,
@@ -1137,7 +1151,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "ok"

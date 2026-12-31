@@ -78,7 +78,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Broad brick setback tower: a base of about four stories (stone-faced piers at the corner, large windows), a belt cornice, a second cornice a few floors higher, then dark red-brown brick with close rows of windows, setbacks with arched top windows and, set back, a tower with a pyramid roof (1930 views).",
   "newestPicture": 1983,
@@ -94,7 +94,7 @@
    "wall": "B",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "ok"
@@ -118,7 +118,7 @@
   "color": "mid gray",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -126,7 +126,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "lobby",
   "sideWall": null,
   "front": "west39th: Narrow loft front of masonry, dark and greenish in the photograph: a tall stone base with one large doorway and a side window under a cornice; above, a wide middle bay of grouped windows with spandrels between narrow side bays, piers running up to a top cornice.",
   "newestPicture": 1983,
@@ -140,7 +140,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -314,7 +315,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west40th: Very narrow tower (15 m front, listed lot 75 ft) entirely in white glazed terra cotta with Gothic ornament on all four sides: a base of tall arched openings, a shaft of grouped windows between slim piers, a richly crowned top with a cornice carried on carved figures and a small square tower above. crown: Small square Gothic turret with pinnacles.",
   "newestPicture": 1983,
@@ -330,7 +331,7 @@
    "wall": "B",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -362,7 +363,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Postwar office block with setbacks: continuous horizontal ribbon windows alternating with light spandrel bands across the whole front; a plain white end wall; a bank at street level in the 1980s.",
   "newestPicture": 1983,
@@ -376,7 +377,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "wrong front"

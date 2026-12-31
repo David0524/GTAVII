@@ -17030,7 +17030,9 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "window": "single",
+"ground": "house door",
 "height": 20.0,
 "color": "dark gray",
 "shade": "dark",
@@ -17042,14 +17044,13 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": "D",
+"crownColor": "C"
 },
 "record": "732/68",
 "words": "Six-story dark brick tenement with a fire escape and a plain cornice; a long side wall painted white with small windows toward the east.",
 "blank": [
-"trim",
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -17166,11 +17167,14 @@
 "bays": 5,
 "fire": "one",
 "crown": "plain",
+"trim": "dark",
 "heads": "arched",
+"shop": true,
 "window": "single",
 "windowSome": [
 "arched"
 ],
+"ground": "shops",
 "color": "tan",
 "shade": "middle",
 "sideWall": "bare brick",
@@ -17181,14 +17185,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D",
+"crownColor": "C"
 },
 "record": "733/23",
-"words": "west35th: Dark red brick loft, five stories: a ground floor with roll-down gates under a metal shelf, then four floors of closely spaced tall windows with arched heads, one opening per bay, about 8 bays. Heavy bracketed cornice. One fire escape with stairs near the middle. The window openings look blanked or shuttered in the 1980s.",
-"blank": [
-"trim",
-"ground"
-]
+"words": "west35th: Dark red brick loft, five stories: a ground floor with roll-down gates under a metal shelf, then four floors of closely spaced tall windows with arched heads, one opening per bay, about 8 bays. Heavy bracketed cornice. One fire escape with stairs near the middle. The window openings look blanked or shuttered in the 1980s."
 },
 {
 "id": 2392,
@@ -17203,7 +17204,9 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "window": "single",
+"ground": "house door",
 "height": 17.0,
 "color": "dark gray",
 "shade": "dark",
@@ -17215,14 +17218,13 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": "D",
+"crownColor": "C"
 },
 "record": "733/43",
 "words": "Dark brick tenement with a fire escape. Its long east side wall is painted white with small windows, facing the parking lots toward Ninth Avenue.",
 "blank": [
-"trim",
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -17241,6 +17243,7 @@
 "trim": "dark",
 "heads": "lintel",
 "window": "single",
+"ground": "house door",
 "height": 17.5,
 "color": "cream",
 "shade": "light",
@@ -17251,13 +17254,10 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "733/44",
-"words": "Pale painted brick tenement, six stories, four bays of single windows with flat lintels, black fire escape up the middle, dark bracketed cornice with a raised center. House door at ground level.",
-"blank": [
-"ground"
-]
+"words": "Pale painted brick tenement, six stories, four bays of single windows with flat lintels, black fire escape up the middle, dark bracketed cornice with a raised center. House door at ground level."
 },
 {
 "id": 1596,
@@ -17272,6 +17272,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "window": "single",
 "height": 17.9,
 "color": "cream",
@@ -17283,12 +17284,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"crownColor": "D"
 },
 "record": "733/45",
 "words": "Pale painted tenement, six stories, four bays, pale fire escape up the middle. A timber sidewalk shed covers the ground floor in the 1980s.",
 "blank": [
-"trim",
 "heads",
 "ground"
 ]
@@ -17308,6 +17309,7 @@
 "crown": "parapet",
 "window": "single",
 "second": "show window",
+"ground": "house door",
 "height": 19.4,
 "color": "tan",
 "shade": "middle",
@@ -17318,13 +17320,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "733/46",
 "words": "Six stories: ground floor and second floor faced smooth in a pale color, four floors of dark gray brick above with bands, four bays, fire escape on the middle, plain flat top.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -17339,7 +17340,10 @@
 "conf": "C",
 "bays": 4,
 "crown": "bracket",
+"trim": "dark",
+"shop": true,
 "window": "single",
+"ground": "shops",
 "height": 19.8,
 "color": "red-brown",
 "shade": "dark",
@@ -17350,14 +17354,13 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": "D",
+"crownColor": "C"
 },
 "record": "733/59",
 "words": "Narrow six-story tenement in very dark brick over a white painted ground floor with three openings; three bays on floor 2 and four bays on floors 3 to 6, low cornice. No fire escape on the front.",
 "blank": [
-"trim",
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -17373,8 +17376,10 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "pale",
 "heads": "arched",
 "window": "single",
+"ground": "house door",
 "height": 16.8,
 "color": "light gray",
 "shade": "light",
@@ -17385,14 +17390,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C",
+"crownColor": "C"
 },
 "record": "733/65",
-"words": "Gray painted brick tenement, five stories, four bays, fire escape up the middle, bracketed cornice; a smooth base with a round-headed door.",
-"blank": [
-"trim",
-"ground"
-]
+"words": "Gray painted brick tenement, five stories, four bays, fire escape up the middle, bracketed cornice; a smooth base with a round-headed door."
 },
 {
 "id": 885,
@@ -17407,7 +17409,9 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "gray",
 "window": "single",
+"ground": "house door",
 "height": 17.2,
 "color": "tan",
 "shade": "middle",
@@ -17418,15 +17422,14 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D",
+"crownColor": "C"
 },
 "record": "733/66",
 "words": "Gray brown brick tenement, five stories, four bays, fire escape up the middle, bracketed cornice with a raised center.",
 "note": "not drawable from a row: a middle part that rises higher",
 "blank": [
-"trim",
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -17474,6 +17477,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "plain",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -17488,13 +17492,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "D"
 },
 "record": "733/68",
-"words": "tenthAvenue: Narrow brown brick tenement, three windows to a floor with stone lintels, fire escape, flat cornice, shop front at the ground.",
-"blank": [
-"trim"
-]
+"words": "tenthAvenue: Narrow brown brick tenement, three windows to a floor with stone lintels, fire escape, flat cornice, shop front at the ground."
 },
 {
 "id": 1806,
@@ -17543,6 +17545,7 @@
 "crown": "bracket",
 "trim": "dark",
 "window": "single",
+"ground": "house door",
 "height": 18.5,
 "color": "cream",
 "shade": "light",
@@ -17553,13 +17556,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "734/9",
 "words": "Six-story pale painted tenement, four bays, fire escape on the middle, plain dark cornice, ground floor windows and door.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -17575,7 +17577,10 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
+"shop": true,
 "window": "single",
+"ground": "shops",
 "height": 19.0,
 "color": "tan",
 "shade": "middle",
@@ -17586,14 +17591,13 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D",
+"crownColor": "C"
 },
 "record": "734/13",
 "words": "Six-story tenement: pale painted two lowest floors, gray brown brick above, four bays, fire escape on the two middle bays, heavy bracketed cornice.",
 "blank": [
-"trim",
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -17784,6 +17788,7 @@
 "stoop": true,
 "fire": "one",
 "crown": "plain",
+"trim": "dark",
 "window": "single",
 "ground": "house door",
 "height": 16.7,
@@ -17796,12 +17801,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "735/8",
 "words": "Five-story brick tenement, pale painted ground floor with tall windows and a stoop, fire escape balconies on every upper floor.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -17819,6 +17824,7 @@
 "stoop": true,
 "fire": "one",
 "crown": "plain",
+"trim": "dark",
 "window": "single",
 "ground": "house door",
 "height": 17.3,
@@ -17831,12 +17837,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "735/9",
 "words": "Five-story brick tenement, the twin of 449: pale ground floor with a center door and stoop, fire escapes above.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -17854,6 +17860,7 @@
 "stoop": true,
 "fire": "one",
 "crown": "bracket",
+"trim": "pale",
 "window": "single",
 "ground": "house door",
 "height": 16.7,
@@ -17866,12 +17873,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "D"
 },
 "record": "735/10",
 "words": "Five-story brick tenement, four bays, wide fire escape balconies on floors 2 to 5, door up a short stoop.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -17889,6 +17896,7 @@
 "stoop": true,
 "fire": "one",
 "crown": "plain",
+"trim": "pale",
 "window": "single",
 "ground": "house door",
 "height": 14.6,
@@ -17901,12 +17909,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "D"
 },
 "record": "735/11",
 "words": "Four floors of dark brick over a raised basement, high stoop to the door, four bays, fire escape on the right half, bracketed cornice.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -17926,6 +17934,7 @@
 "trim": "dark",
 "heads": "lintel",
 "window": "single",
+"ground": "house door",
 "height": 14.8,
 "color": "red-brown",
 "shade": "dark",
@@ -17936,13 +17945,10 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "735/57",
-"words": "Five-story red brick tenement, four bays with dark lintels, fire escape up the middle, painted ground floor, dark cornice.",
-"blank": [
-"ground"
-]
+"words": "Five-story red brick tenement, four bays with dark lintels, fire escape up the middle, painted ground floor, dark cornice."
 },
 {
 "id": 2622,
@@ -17957,6 +17963,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "pale",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -17970,12 +17977,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "735/58",
 "words": "Five-story pale gray tenement, four bays, fire escape on the right, ground floor with two shop windows and a door, bracketed cornice.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -17995,7 +18002,9 @@
 "outline": "ready",
 "bays": 3,
 "crown": "bracket",
+"trim": "brown",
 "window": "single",
+"ground": "house door",
 "height": 7.3,
 "color": "tan",
 "shade": "middle",
@@ -18006,14 +18015,13 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C",
+"crownColor": "C"
 },
 "record": "735/59",
 "words": "Three-story yellow gray brick house: two upper floors of three windows, a heavy old cornice, a painted ground floor with two doors.",
 "blank": [
-"trim",
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -18035,6 +18043,7 @@
 "crown": "bracket",
 "trim": "dark",
 "window": "single",
+"ground": "house door",
 "height": 16.2,
 "color": "red-brown",
 "shade": "dark",
@@ -18045,46 +18054,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "735/60",
 "words": "Five-story red brick tenement, fire escape up the middle, dark cornice, ground floor painted over.",
 "blank": [
-"heads",
-"ground"
-]
-},
-{
-"id": 3062,
-"address": "440-442 West 38th Street",
-"street": 38,
-"side": "W",
-"ave": 0,
-"no": 440,
-"storeys": 2,
-"wall": "dark",
-"conf": "C",
-"bays": 6,
-"crown": "parapet",
-"window": "single",
-"height": 15.3,
-"color": "dark gray",
-"shade": "dark",
-"shaped": true,
-"material": "brick",
-"grades": {
-"shape": "C",
-"window": "C",
-"wall": "C",
-"color": "C",
-"crown": "C",
-"ground": null
-},
-"record": "735/61",
-"words": "Gray brick firehouse with stepped vertical piers rising above the roof line, a wide upper floor of six windows, two red-framed engine doors with carved lettering over them, a flagpole.",
-"blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -18100,11 +18075,13 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "brown",
 "heads": "arched",
 "window": "single",
 "windowSome": [
 "arched"
 ],
+"ground": "house door",
 "height": 29.6,
 "color": "red-brown",
 "shade": "dark",
@@ -18115,14 +18092,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C",
+"crownColor": "D"
 },
 "record": "735/63",
-"words": "Narrow red brick tenement with arched windows, fire escape, a tall ornamented cornice with a small center gable, white painted ground floor with an arched door.",
-"blank": [
-"trim",
-"ground"
-]
+"words": "Narrow red brick tenement with arched windows, fire escape, a tall ornamented cornice with a small center gable, white painted ground floor with an arched door."
 },
 {
 "id": 4079,
@@ -18175,6 +18149,7 @@
 "windowSome": [
 "arched"
 ],
+"ground": "house door",
 "height": 15.3,
 "color": "dark gray",
 "shade": "dark",
@@ -18186,13 +18161,10 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "736/39",
-"words": "west39th: Brick, very dark in the 1980s photo (form: red, now painted), three bays with a column of small windows between the two east ones, molded lintels that show white, sills with pendants. The form's fire escape on the west side cannot be made out in the dark photo. windows: Double-hung sash. cornice: Plain brick parapet in 2021 (the old cornice is gone); what stood in 1974 is not clear. base: Form's brick infill at street level is called non-historic; 1974 state unknown. architect: not known.",
-"blank": [
-"ground"
-]
+"words": "west39th: Brick, very dark in the 1980s photo (form: red, now painted), three bays with a column of small windows between the two east ones, molded lintels that show white, sills with pendants. The form's fire escape on the west side cannot be made out in the dark photo. windows: Double-hung sash. cornice: Plain brick parapet in 2021 (the old cornice is gone); what stood in 1974 is not clear. base: Form's brick infill at street level is called non-historic; 1974 state unknown. architect: not known."
 },
 {
 "id": 1405,
@@ -18207,11 +18179,13 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "hood",
 "window": "single",
 "windowSome": [
 "arched"
 ],
+"ground": "house door",
 "height": 15.6,
 "color": "buff",
 "shade": "light",
@@ -18222,14 +18196,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C",
+"crownColor": "C"
 },
 "record": "736/40",
-"words": "west39th: Buff brick with sandstone and terra cotta over a rusticated stone first floor painted pale, four bays. Pedimented and starburst hoods on floors 2 and 3, round arches on floor 4, flat lintels on floor 5. Fire escape up the middle. windows: Double-hung; arched on floor 4. cornice: Heavy geometric cornice with brackets. base: Round-arched central portico on columns, a square window each side. architect: George F. Pelham; mason J. Van Dolson.",
-"blank": [
-"trim",
-"ground"
-]
+"words": "west39th: Buff brick with sandstone and terra cotta over a rusticated stone first floor painted pale, four bays. Pedimented and starburst hoods on floors 2 and 3, round arches on floor 4, flat lintels on floor 5. Fire escape up the middle. windows: Double-hung; arched on floor 4. cornice: Heavy geometric cornice with brackets. base: Round-arched central portico on columns, a square window each side. architect: George F. Pelham; mason J. Van Dolson."
 },
 {
 "id": 1125,
@@ -18445,12 +18416,14 @@
 "bays": 4,
 "fire": "one",
 "crown": "plain",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
 "windowSome": [
 "arched"
 ],
+"ground": "shops",
 "height": 14.8,
 "color": "tan",
 "shade": "middle",
@@ -18461,14 +18434,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": null
+"ground": "C",
+"crownColor": "C"
 },
 "record": "737/31",
-"words": "ninthAvenue: Before the rebuilding: tan-brown brick, four bays of plain single windows, flat lintels and sills. west39th: A long plain brick side, about eleven window bays, with one fire escape toward the west end; ground floor painted teal-green with small openings. windows: Double-hung sash. cornice: Simple dark cornice running round the corner. base: Red sign 'VINNIE'S ...' and a long white awning over the sidewalk produce stands. architect: not known.",
-"blank": [
-"trim",
-"ground"
-]
+"words": "ninthAvenue: Before the rebuilding: tan-brown brick, four bays of plain single windows, flat lintels and sills. west39th: A long plain brick side, about eleven window bays, with one fire escape toward the west end; ground floor painted teal-green with small openings. windows: Double-hung sash. cornice: Simple dark cornice running round the corner. base: Red sign 'VINNIE'S ...' and a long white awning over the sidewalk produce stands. architect: not known."
 },
 {
 "id": 157,
@@ -18481,6 +18451,7 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
+"trim": "dark",
 "heads": "hood",
 "shop": true,
 "window": "single",
@@ -18498,13 +18469,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "737/32",
-"words": "ninthAvenue: Tan brick, three bays, each window with a projecting flat hood; five stories in the 1980s photo. No fire escape can be made out, though the form describes one on the north side. windows: Double-hung sash. cornice: Dark cornice. base: White sign band and pale awning, a hanging sign at floor 2, plants or produce in front. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Tan brick, three bays, each window with a projecting flat hood; five stories in the 1980s photo. No fire escape can be made out, though the form describes one on the north side. windows: Double-hung sash. cornice: Dark cornice. base: White sign band and pale awning, a hanging sign at floor 2, plants or produce in front. architect: not known."
 },
 {
 "id": 1751,
@@ -18518,6 +18487,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "hood",
 "shop": true,
 "window": "single",
@@ -18534,13 +18504,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "737/33",
-"words": "ninthAvenue: Brick with coated stone trim, four bays, segmental lintels and sills on brackets (projecting hoods still there in the 1980s). Fire escape up the middle with a blank white board hung on it. windows: Double-hung sash, one per bay. cornice: Pressed metal with scrolled brackets and foliage panels. base: Sign 'CENTRAL FISH CO.', blue and white awnings; one square cast-iron pier at the south end. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick with coated stone trim, four bays, segmental lintels and sills on brackets (projecting hoods still there in the 1980s). Fire escape up the middle with a blank white board hung on it. windows: Double-hung sash, one per bay. cornice: Pressed metal with scrolled brackets and foliage panels. base: Sign 'CENTRAL FISH CO.', blue and white awnings; one square cast-iron pier at the south end. architect: not known."
 },
 {
 "id": 2567,
@@ -18554,6 +18522,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "paired",
@@ -18570,13 +18539,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "737/34",
-"words": "ninthAvenue: Coated brick, pale in the 1980s, three bays, segmental-arched lintels, sills on brackets. Fire escape up the north side. windows: Double-hung sash, one per bay. cornice: Pressed metal with single and paired brackets. base: Dark blue sign ('International ... Groceries and Meat Market') and white awning, goods out on the sidewalk. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Coated brick, pale in the 1980s, three bays, segmental-arched lintels, sills on brackets. Fire escape up the north side. windows: Double-hung sash, one per bay. cornice: Pressed metal with single and paired brackets. base: Dark blue sign ('International ... Groceries and Meat Market') and white awning, goods out on the sidewalk. architect: not known."
 },
 {
 "id": 1091,
@@ -18590,6 +18557,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -18606,13 +18574,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "737/35",
-"words": "ninthAvenue: Brick with coated trim, three bays, splayed lintels and flat sills with moldings still on. Fire escape up the north side; a large 'FRUIT MARKET' signboard at floor 2. windows: Double-hung sash, one per bay. cornice: Pressed metal with geometric brackets and dentils, stepping out at the middle. base: Sign and awning over produce. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick with coated trim, three bays, splayed lintels and flat sills with moldings still on. Fire escape up the north side; a large 'FRUIT MARKET' signboard at floor 2. windows: Double-hung sash, one per bay. cornice: Pressed metal with geometric brackets and dentils, stepping out at the middle. base: Sign and awning over produce. architect: not known."
 },
 {
 "id": 763,
@@ -18626,6 +18592,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "hood",
 "shop": true,
 "window": "paired",
@@ -18642,13 +18609,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "737/36",
-"words": "ninthAvenue: Brick, three bays, splayed lintels; pointed pedimented hoods show in the 1980s below the top floor too. Fire escape on the two south bays, hung with signboards. windows: Double-hung sash, one per bay. cornice: Pressed metal with single and paired brackets and recessed panels. base: 'MEAT MARKET' signboards, awning, one square cast-iron pier at the south end. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick, three bays, splayed lintels; pointed pedimented hoods show in the 1980s below the top floor too. Fire escape on the two south bays, hung with signboards. windows: Double-hung sash, one per bay. cornice: Pressed metal with single and paired brackets and recessed panels. base: 'MEAT MARKET' signboards, awning, one square cast-iron pier at the south end. architect: not known."
 },
 {
 "id": 3123,
@@ -18662,6 +18627,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -18679,13 +18645,11 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "737/37",
-"words": "ninthAvenue: Red brick, three bays, flat brick lintels and sills, one of a row of three to 539. Fire escape on the two south bays. windows: Double-hung sash, one per bay. cornice: Pressed metal with brackets and recessed panels. base: Sign 'WEST AFRICAN GROCERY' and white awning. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick, three bays, flat brick lintels and sills, one of a row of three to 539. Fire escape on the two south bays. windows: Double-hung sash, one per bay. cornice: Pressed metal with brackets and recessed panels. base: Sign 'WEST AFRICAN GROCERY' and white awning. architect: not known."
 },
 {
 "id": 1953,
@@ -18699,6 +18663,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -18715,13 +18680,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "737/38",
-"words": "ninthAvenue: Brick with sandstone, three bays, molded lintels. Fire escape on the two south bays. windows: Double-hung; four-over-four wood sash survive on floor 3 (form). cornice: Pressed metal with brackets and recessed panels. base: Sign with the word 'Italian' (rest not legible), roll-down gate. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick with sandstone, three bays, molded lintels. Fire escape on the two south bays. windows: Double-hung; four-over-four wood sash survive on floor 3 (form). cornice: Pressed metal with brackets and recessed panels. base: Sign with the word 'Italian' (rest not legible), roll-down gate. architect: not known."
 },
 {
 "id": 1415,
@@ -18734,6 +18697,7 @@
 "conf": "B",
 "bays": 3,
 "crown": "bracket",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "paired",
@@ -18750,13 +18714,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "737/39",
-"words": "ninthAvenue: Brick with sandstone, three bays, molded lintels and sills. Looks pale or painted at the edge of the 1980s photo of 537. west40th: Five bays of single and paired windows; plain brick parapet. windows: Double-hung sash. cornice: Pressed metal with brackets, on the avenue front only. base: Store; W 40th first floor bricked and painted. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick with sandstone, three bays, molded lintels and sills. Looks pale or painted at the edge of the 1980s photo of 537. west40th: Five bays of single and paired windows; plain brick parapet. windows: Double-hung sash. cornice: Pressed metal with brackets, on the avenue front only. base: Store; W 40th first floor bricked and painted. architect: not known."
 },
 {
 "id": 792,
@@ -18771,6 +18733,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -18788,13 +18751,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "D"
 },
 "record": "737/28",
-"words": "west39th: Red brick with stone trim, painted (form). Two like fronts of four bays each, projecting molded lintels and sills with pendants, a fire escape up the middle of each. In the 1980s: a shop awning at one side and two arched doorway canopies under a pink front with a script sign (not legible). windows: Double-hung sash. cornice: A dark bracketed cornice shows in the 1980s; the form says today's matching cornices were put up after 1980, so the 1974 cornice is not known. base: Cast-iron piers; arched restaurant entrance. architect: J.M. Forster.",
-"blank": [
-"trim"
-]
+"words": "west39th: Red brick with stone trim, painted (form). Two like fronts of four bays each, projecting molded lintels and sills with pendants, a fire escape up the middle of each. In the 1980s: a shop awning at one side and two arched doorway canopies under a pink front with a script sign (not legible). windows: Double-hung sash. cornice: A dark bracketed cornice shows in the 1980s; the form says today's matching cornices were put up after 1980, so the 1974 cornice is not known. base: Cast-iron piers; arched restaurant entrance. architect: J.M. Forster."
 },
 {
 "id": 2726,
@@ -18808,11 +18769,13 @@
 "conf": "B",
 "bays": 3,
 "crown": "bracket",
+"trim": "pale",
 "heads": "arched",
 "window": "arched",
 "windowSome": [
 "arched"
 ],
+"ground": "house door",
 "color": "light gray",
 "shade": "light",
 "material": "limestone",
@@ -18822,14 +18785,11 @@
 "wall": "C",
 "color": "C",
 "crown": "B",
-"ground": null
+"ground": "D",
+"crownColor": "C"
 },
 "record": "737/27",
-"words": "west39th: Pale Roman brick with rough granite trim, three wide bays under round arches on floor 4, six small windows on floor 5 (1980s photo and form). Plain flat top in the 1980s. windows: Wide sash in the bays; six narrow on floor 5. cornice: Plain in the photo; today's bracketed cornice is 2013. base: Central cast-iron pier, brick piers, door openings. architect: James W. Cole; builders Gillespie Bros. 1934: Same front: three bays under round arches on the fourth floor, small windows on the fifth. A deep cornice stood on top then; in the 1980s photo the top is flat.",
-"blank": [
-"trim",
-"ground"
-]
+"words": "west39th: Pale Roman brick with rough granite trim, three wide bays under round arches on floor 4, six small windows on floor 5 (1980s photo and form). Plain flat top in the 1980s. windows: Wide sash in the bays; six narrow on floor 5. cornice: Plain in the photo; today's bracketed cornice is 2013. base: Central cast-iron pier, brick piers, door openings. architect: James W. Cole; builders Gillespie Bros. 1934: Same front: three bays under round arches on the fourth floor, small windows on the fifth. A deep cornice stood on top then; in the 1980s photo the top is flat."
 },
 {
 "id": 2246,
@@ -18848,6 +18808,7 @@
 "windowSome": [
 "arched"
 ],
+"ground": "house door",
 "height": 12.8,
 "color": "mid gray",
 "shade": "middle",
@@ -18858,13 +18819,10 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "737/41",
-"words": "west40th: Modern front: mixed red brick on floor 1 under a stone band, blue-glazed brick above, three window bays, plain brick parapet. Dark upper floors over a light base in the 1980s photo. windows: Plain sash with blue-brick soldier sills and lintels. cornice: none; brick parapet. base: Door and two windows. architect: not known; alteration ALT 1306-58.",
-"blank": [
-"ground"
-]
+"words": "west40th: Modern front: mixed red brick on floor 1 under a stone band, blue-glazed brick above, three window bays, plain brick parapet. Dark upper floors over a light base in the 1980s photo. windows: Plain sash with blue-brick soldier sills and lintels. cornice: none; brick parapet. base: Door and two windows. architect: not known; alteration ALT 1306-58."
 },
 {
 "id": 3795,
@@ -26719,6 +26677,7 @@
 "conf": "B",
 "bays": 5,
 "crown": "plain",
+"trim": "pale",
 "heads": "arched",
 "wide": true,
 "window": "paired",
@@ -26735,13 +26694,11 @@
 "wall": "B",
 "color": "C",
 "crown": "C",
-"ground": "B"
+"ground": "B",
+"crownColor": "D"
 },
 "record": "758/28",
-"words": "west34th: Two-story rusticated pale stone base with arched doors and a long flat canopy; above it brown brick, mostly blank, with five bays of small windows in the middle; at the sixth floor paired arched windows with stone columns, stone balconies under them; an attic story on top.",
-"blank": [
-"trim"
-]
+"words": "west34th: Two-story rusticated pale stone base with arched doors and a long flat canopy; above it brown brick, mostly blank, with five bays of small windows in the middle; at the sixth floor paired arched windows with stone columns, stone balconies under them; an attic story on top."
 },
 {
 "id": 1144,
@@ -26757,6 +26714,7 @@
 "wide": true,
 "shop": true,
 "window": "triple",
+"ground": "shops",
 "color": "tan",
 "shade": "middle",
 "stepsBack": true,
@@ -26767,13 +26725,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "758/82",
 "words": "Tan brick loft, large windows in even bays, a three-story paler base, stepped back at the top.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -26820,13 +26777,16 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
+"trim": "dark",
 "heads": "lintel",
 "wide": true,
+"shop": true,
 "window": "single",
 "windowSome": [
 "wide"
 ],
 "second": "show window",
+"ground": "shops",
 "color": "brown",
 "shade": "dark",
 "sideWall": "sign painted on it",
@@ -26837,15 +26797,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C",
+"crownColor": "C"
 },
 "record": "758/5",
 "words": "west34th: Narrow dark old front of four stories with wide windows and a cornice; a red awning. The bare yellow brick side wall faces a car park and carried painted signs in the 1980s.",
-"note": "not drawable from a row: mural or big painted sign",
-"blank": [
-"trim",
-"ground"
-]
+"note": "not drawable from a row: mural or big painted sign"
 },
 {
 "id": 2649,
@@ -26859,6 +26816,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "brown",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -26876,13 +26834,11 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "759/1 (the form gives historic lot 2; date of the merger not checked)",
-"words": "ninthAvenue: Red brick (form), stone trim, three bays of single windows. Flat lintels and sills that projected then (shaved later). Fire escape up the north side. Seen only small and at a slant in the one 1980s photo of lot 1, taken from across Ninth Avenue at W 36th, where it looks pale. windows: Two-over-two wood sash (form: three survive on floor 4). cornice: Pressed metal: leaf brackets, small blocks, dentils, raised panels in the frieze. base: Cast-iron piers, fluted with circle motifs, at both ends and near the middle. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick (form), stone trim, three bays of single windows. Flat lintels and sills that projected then (shaved later). Fire escape up the north side. Seen only small and at a slant in the one 1980s photo of lot 1, taken from across Ninth Avenue at W 36th, where it looks pale. windows: Two-over-two wood sash (form: three survive on floor 4). cornice: Pressed metal: leaf brackets, small blocks, dentils, raised panels in the frieze. base: Cast-iron piers, fluted with circle motifs, at both ends and near the middle. architect: not known."
 },
 {
 "id": 1888,
@@ -26896,6 +26852,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "brown",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -26914,13 +26871,11 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "759/1 (the form gives historic lot 3; date of the merger not checked)",
-"words": "ninthAvenue: Red brick with stone and terra cotta (form). Four bays: two slightly set back in the middle with the fire escape, two projecting outer bays with molded lintels on floors 2 to 4 and terra-cotta spandrel panels; a flat lintel course on floor 5. windows: Single square-headed openings, double-hung. cornice: Large stepped pressed-metal cornice with brackets and a sawtooth frieze. base: Central house door between cast-iron piers, wood cornice with curved brackets over the shops. architect: J. Kastner.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick with stone and terra cotta (form). Four bays: two slightly set back in the middle with the fire escape, two projecting outer bays with molded lintels on floors 2 to 4 and terra-cotta spandrel panels; a flat lintel course on floor 5. windows: Single square-headed openings, double-hung. cornice: Large stepped pressed-metal cornice with brackets and a sawtooth frieze. base: Central house door between cast-iron piers, wood cornice with curved brackets over the shops. architect: J. Kastner."
 },
 {
 "id": 3182,
@@ -26934,6 +26889,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "brown",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -26951,13 +26907,11 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "759/1 (the form gives historic lot 4; date of the merger not checked)",
-"words": "ninthAvenue: Red brick with stone and terra cotta, four bays, the middle two set back with the fire escape. Bracketed or carved lintels on the outer bays, decorative brick panels between floors and under the cornice. The 1980s photo shows it dark, with a tall stepped top and fire escape. windows: Single square-headed openings, double-hung. cornice: Large stepped pressed-metal cornice with oversized brackets and a central sunburst. base: Cast-iron piers; entry up two steps. architect: M.V.B. Ferdon.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick with stone and terra cotta, four bays, the middle two set back with the fire escape. Bracketed or carved lintels on the outer bays, decorative brick panels between floors and under the cornice. The 1980s photo shows it dark, with a tall stepped top and fire escape. windows: Single square-headed openings, double-hung. cornice: Large stepped pressed-metal cornice with oversized brackets and a central sunburst. base: Cast-iron piers; entry up two steps. architect: M.V.B. Ferdon."
 },
 {
 "id": 1799,
@@ -26970,6 +26924,7 @@
 "conf": "B",
 "bays": 3,
 "crown": "bracket",
+"trim": "brown",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -26987,13 +26942,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "759/1 (the form gives historic lot 79; date of the merger not checked)",
-"words": "ninthAvenue: Form: red brick, three bays, projecting molded stone lintels and pressed-metal sills. The 1980s photo shows the whole front painted white with dark window frames. windows: Single openings, double-hung. cornice: Pressed metal with fluted brackets and circles; dark in the 1980s photo. base: Cast-iron storefront with fleur-de-lis piers under a wide pale sign in the 1980s. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Form: red brick, three bays, projecting molded stone lintels and pressed-metal sills. The 1980s photo shows the whole front painted white with dark window frames. windows: Single openings, double-hung. cornice: Pressed metal with fluted brackets and circles; dark in the 1980s photo. base: Cast-iron storefront with fleur-de-lis piers under a wide pale sign in the 1980s. architect: not known."
 },
 {
 "id": 1088,
@@ -27007,6 +26960,7 @@
 "bays": 4,
 "stoop": true,
 "crown": "bracket",
+"trim": "brown",
 "heads": "lintel",
 "window": "paired",
 "windowSome": [
@@ -27023,13 +26977,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "759/1 (the form gives historic lot 78; date of the merger not checked)",
-"words": "ninthAvenue: Red brick (common bond) with limestone trim, four bays. Floors 2 to 4: windows read as two pairs with shared molded lintels and quoins; floor 5 four single windows with soldier-brick arches and keystones. No fire escape is described, and none shows in the 1980s photo, where the brick is dark and unpainted-looking. windows: Single square-headed openings. cornice: Modest cornice of shallow curved brackets. base: Stoop with curved cheek walls, iron railings, limestone door surround, store beside it. architect: Joseph Wolf.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick (common bond) with limestone trim, four bays. Floors 2 to 4: windows read as two pairs with shared molded lintels and quoins; floor 5 four single windows with soldier-brick arches and keystones. No fire escape is described, and none shows in the 1980s photo, where the brick is dark and unpainted-looking. windows: Single square-headed openings. cornice: Modest cornice of shallow curved brackets. base: Stoop with curved cheek walls, iron railings, limestone door surround, store beside it. architect: Joseph Wolf."
 },
 {
 "id": 2292,
@@ -27043,6 +26995,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "brown",
 "heads": "lintel",
 "wide": true,
 "shop": true,
@@ -27061,13 +27014,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "759/1 (the form gives historic lot 77; date of the merger not checked)",
-"words": "ninthAvenue: Red brick with limestone trim, four bays. The three northern bays are grouped with quoins and shared lintels on floors 2 to 4; the south bay is plainer and carries the fire escape (1980s photo and form). Tan-brown brick in the 1980s, not the red paint of today. west36th: Seven bays; the outer ones paired with quoins, three single in the middle. Seen clearly in the 1980s photo. A chimney on brackets from floor 4. windows: Single square-headed, double-hung; floor 5 soldier-brick arches with keystones. cornice: Cornice of shallow curved brackets with a brick parapet pierced by pointed triple openings. base: Stores with sign bands; a red awning on W 36th and a 'Cleaners' sign near the corner in the 1980s. architect: Joseph Wolf.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick with limestone trim, four bays. The three northern bays are grouped with quoins and shared lintels on floors 2 to 4; the south bay is plainer and carries the fire escape (1980s photo and form). Tan-brown brick in the 1980s, not the red paint of today. west36th: Seven bays; the outer ones paired with quoins, three single in the middle. Seen clearly in the 1980s photo. A chimney on brackets from floor 4. windows: Single square-headed, double-hung; floor 5 soldier-brick arches with keystones. cornice: Cornice of shallow curved brackets with a brick parapet pierced by pointed triple openings. base: Stores with sign bands; a red awning on W 36th and a 'Cleaners' sign near the corner in the 1980s. architect: Joseph Wolf."
 },
 {
 "id": 2782,
@@ -27083,6 +27034,7 @@
 "stoop": true,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "hood",
 "window": "single",
 "windowSome": [
@@ -27098,14 +27050,12 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "759/7",
 "words": "west35th: Rusticated brownstone with flat bands and terra cotta, four bays. Raised first floor with a central door up a stoop, carved heads and figures, a cornice over floor 1. Molded hoods above. Fire escape up the middle (1980s photo and form). Dark in the 1980s. windows: Single square-headed, double-hung. cornice: Heavy stepped cornice with two starbursts and brackets; it shows in the 1980s photo. base: Raised basement with iron railings and posts. architect: Ralph S. Townsend.",
-"note": "not drawable from a row: sculpture",
-"blank": [
-"trim"
-]
+"note": "not drawable from a row: sculpture"
 },
 {
 "id": 23,
@@ -27121,6 +27071,7 @@
 "stoop": true,
 "fire": "one",
 "crown": "bracket",
+"trim": "brown",
 "wide": true,
 "window": "triple",
 "windowSome": [
@@ -27137,12 +27088,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "759/1 (the form gives historic lot 75; date of the merger not checked)",
 "words": "west36th: Red brick with limestone trim, three bays. Two west bays paired with quoins on floors 2 to 4; the east bay projects a little and carries the fire escape. Floor 5: three windows with soldier-brick arches. windows: Single square-headed, double-hung. cornice: Cornice of shallow curved brackets and a parapet with pointed triple openings. base: Stoop with curved cheek walls, limestone door surround under a bracketed cornice, store beside it. architect: Joseph Wolf.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -27193,7 +27144,9 @@
 "bays": 7,
 "crown": "parapet",
 "wide": true,
+"shop": true,
 "window": "paired",
+"ground": "shops",
 "color": "tan",
 "shade": "middle",
 "stepsBack": true,
@@ -27204,13 +27157,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "759/18",
 "words": "Tan brick loft with paired and triple windows in even bays, a stone ground floor with several dark openings, setbacks at the top.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -27226,79 +27178,7 @@
 "bays": 5,
 "fire": "one",
 "crown": "bracket",
-"heads": "arched",
-"window": "single",
-"windowSome": [
-"arched"
-],
-"color": "light gray",
-"shade": "light",
-"material": "brick",
-"grades": {
-"shape": "C",
-"window": "C",
-"wall": "C",
-"color": "C",
-"crown": "C",
-"ground": null
-},
-"record": "759/23",
-"words": "Pale painted or light stone and brick front, one of three matching houses (327, 329, 331). Rusticated ground floor with round-arched windows and a dark doorway; square windows with lintels on floors 2 to 4; top floor with a row of round arches; bracketless flat cornice. Iron fire escape with a stair ladder across the middle.",
-"blank": [
-"trim",
-"ground"
-]
-},
-{
-"id": 830,
-"address": "329 West 35th Street",
-"street": 35,
-"side": "W",
-"ave": 0,
-"no": 329,
-"storeys": 5,
-"wall": "pale",
-"conf": "C",
-"bays": 5,
-"fire": "one",
-"crown": "bracket",
-"heads": "arched",
-"window": "single",
-"windowSome": [
-"arched"
-],
-"color": "light gray",
-"shade": "light",
-"material": "brick",
-"grades": {
-"shape": "D",
-"window": "C",
-"wall": "C",
-"color": "C",
-"crown": "C",
-"ground": null
-},
-"record": "759/24",
-"words": "Middle house of the three matching pale fronts: rusticated base with round-arched windows and doorway, three floors of square windows, arched top floor, fire escapes at both sides.",
-"blank": [
-"trim",
-"ground"
-]
-},
-{
-"id": 1228,
-"address": "327 West 35th Street",
-"street": 35,
-"side": "W",
-"ave": 0,
-"no": 327,
-"storeys": 5,
-"wall": "pale",
-"conf": "B",
-"bays": 5,
-"stoop": true,
-"fire": "one",
-"crown": "bracket",
+"trim": "pale",
 "heads": "arched",
 "window": "single",
 "windowSome": [
@@ -27314,13 +27194,82 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "B"
+"ground": "C",
+"crownColor": "C"
+},
+"record": "759/23",
+"words": "Pale painted or light stone and brick front, one of three matching houses (327, 329, 331). Rusticated ground floor with round-arched windows and a dark doorway; square windows with lintels on floors 2 to 4; top floor with a row of round arches; bracketless flat cornice. Iron fire escape with a stair ladder across the middle."
+},
+{
+"id": 830,
+"address": "329 West 35th Street",
+"street": 35,
+"side": "W",
+"ave": 0,
+"no": 329,
+"storeys": 5,
+"wall": "pale",
+"conf": "C",
+"bays": 5,
+"fire": "one",
+"crown": "bracket",
+"trim": "pale",
+"heads": "arched",
+"window": "single",
+"windowSome": [
+"arched"
+],
+"ground": "house door",
+"color": "light gray",
+"shade": "light",
+"material": "brick",
+"grades": {
+"shape": "D",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "C",
+"crownColor": "C"
+},
+"record": "759/24",
+"words": "Middle house of the three matching pale fronts: rusticated base with round-arched windows and doorway, three floors of square windows, arched top floor, fire escapes at both sides."
+},
+{
+"id": 1228,
+"address": "327 West 35th Street",
+"street": 35,
+"side": "W",
+"ave": 0,
+"no": 327,
+"storeys": 5,
+"wall": "pale",
+"conf": "B",
+"bays": 5,
+"stoop": true,
+"fire": "one",
+"crown": "bracket",
+"trim": "pale",
+"heads": "arched",
+"window": "single",
+"windowSome": [
+"arched"
+],
+"ground": "house door",
+"color": "light gray",
+"shade": "light",
+"material": "brick",
+"grades": {
+"shape": "C",
+"window": "C",
+"wall": "C",
+"color": "C",
+"crown": "C",
+"ground": "B",
+"crownColor": "C"
 },
 "record": "759/25",
-"words": "East house of the three matching pale fronts: arched ground floor with the doorway at the right, three floors of square windows, arched top floor, fire escape on the left. about 1920: The same: rusticated ground floor with round-arched windows, doorway with a porch frame at the right, stoop, flat ledges over the windows, small iron balconies at the left. Then with a stoop of about seven steps.",
-"blank": [
-"trim"
-]
+"words": "East house of the three matching pale fronts: arched ground floor with the doorway at the right, three floors of square windows, arched top floor, fire escape on the left. about 1920: The same: rusticated ground floor with round-arched windows, doorway with a porch frame at the right, stoop, flat ledges over the windows, small iron balconies at the left. Then with a stoop of about seven steps."
 },
 {
 "id": 3529,
@@ -27469,6 +27418,7 @@
 "conf": "C",
 "bays": 6,
 "crown": "plain",
+"trim": "pale",
 "heads": "arched",
 "wide": true,
 "shop": true,
@@ -27487,13 +27437,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "759/45",
-"words": "eighthAvenue: Buff and tan brick Art Deco loft with Gothic details: three story base of large showroom windows, shaft of six bays of three windows between brick piers, arched windows and corbelled arch cornice at each setback, four setbacks above the 16th floor and a pointed corner tower at the northeast.",
-"blank": [
-"trim"
-]
+"words": "eighthAvenue: Buff and tan brick Art Deco loft with Gothic details: three story base of large showroom windows, shaft of six bays of three windows between brick piers, arched windows and corbelled arch cornice at each setback, four setbacks above the 16th floor and a pointed corner tower at the northeast."
 },
 {
 "id": 748,
@@ -27746,6 +27694,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -27762,13 +27711,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "760/1",
-"words": "ninthAvenue: Brick, three bays, projecting stone lintels with metal caps and metal sills. Fire escape with cross-braced railings on the corner (south) bay. Dark red-brown in the 1980s. A white band over the shops with red awnings. west36th: Two columns of windows and a narrower third one bricked up; bare brick, lighter than the front, two chimneys (1980s photo). Whether it was painted is not clear. windows: Single openings, double-hung. cornice: Wood: flat frieze, carved ends, S-shaped brackets. base: Stores under a white band and awnings. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick, three bays, projecting stone lintels with metal caps and metal sills. Fire escape with cross-braced railings on the corner (south) bay. Dark red-brown in the 1980s. A white band over the shops with red awnings. west36th: Two columns of windows and a narrower third one bricked up; bare brick, lighter than the front, two chimneys (1980s photo). Whether it was painted is not clear. windows: Single openings, double-hung. cornice: Wood: flat frieze, carved ends, S-shaped brackets. base: Stores under a white band and awnings. architect: not known."
 },
 {
 "id": 920315,
@@ -27786,6 +27733,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -27801,13 +27749,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "760/1 (the form gives historic lot 2)",
-"words": "ninthAvenue: Same design as 468: brick, three bays, molded stone lintels, sills. A fire escape two bays wide (1980s photo and form). Dark red-brown in the 1980s. windows: Single openings, double-hung. cornice: Wood: flat frieze, carved ends, S-shaped brackets. base: Store under a band and awning. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Same design as 468: brick, three bays, molded stone lintels, sills. A fire escape two bays wide (1980s photo and form). Dark red-brown in the 1980s. windows: Single openings, double-hung. cornice: Wood: flat frieze, carved ends, S-shaped brackets. base: Store under a band and awning. architect: not known."
 },
 {
 "id": 161,
@@ -27821,6 +27767,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "pale",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -27837,13 +27784,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "760/3",
-"words": "ninthAvenue: Brick painted white or very pale by the 1980s. Three bays of single windows, stone sills; the old projecting lintels are already gone. Fire escape, painted white, on the two right (south) bays. windows: Double-hung sash. cornice: Pressed metal with leaf brackets and panels, painted pale. base: Bar with a red awning lettered 'BAR', a hanging sign, two round cast-iron columns (form). architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick painted white or very pale by the 1980s. Three bays of single windows, stone sills; the old projecting lintels are already gone. Fire escape, painted white, on the two right (south) bays. windows: Double-hung sash. cornice: Pressed metal with leaf brackets and panels, painted pale. base: Bar with a red awning lettered 'BAR', a hanging sign, two round cast-iron columns (form). architect: not known."
 },
 {
 "id": 1011,
@@ -27923,6 +27868,7 @@
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
+"trim": "pale",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -27940,13 +27886,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "760/76",
-"words": "ninthAvenue: Red brick, three bays, molded white stone lintels and sills (1980s photo). windows: Double-hung sash. cornice: Modest wood cornice with dentils, painted white. base: A wide blue awning with script lettering (ends in 'Deli'; the rest is not legible). architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick, three bays, molded white stone lintels and sills (1980s photo). windows: Double-hung sash. cornice: Modest wood cornice with dentils, painted white. base: A wide blue awning with script lettering (ends in 'Deli'; the rest is not legible). architect: not known."
 },
 {
 "id": 1220,
@@ -28001,6 +27945,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "lintel",
 "window": "single",
 "windowSome": [
@@ -28017,13 +27962,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "D"
 },
 "record": "760/73",
-"words": "west37th: Red-brown brick, three bays, splayed flush lintels, projecting sills. Wrought-iron fire escape stepping from the middle to the east bay. windows: Double-hung sash. cornice: Wood with molded panels and scrolled brackets. base: House door, wide open loading entrance in the middle. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "west37th: Red-brown brick, three bays, splayed flush lintels, projecting sills. Wrought-iron fire escape stepping from the middle to the east bay. windows: Double-hung sash. cornice: Wood with molded panels and scrolled brackets. base: House door, wide open loading entrance in the middle. architect: not known."
 },
 {
 "id": 1725,
@@ -28074,6 +28017,7 @@
 "conf": "C",
 "bays": 5,
 "crown": "plain",
+"trim": "pale",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -28087,12 +28031,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "760/10",
 "words": "Pale stone and brick front, four windows across on each floor, carved bands between the upper floors, shop base with an awning.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -28143,6 +28087,7 @@
 "outline": "ready",
 "bays": 3,
 "crown": "plain",
+"trim": "tan",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -28156,13 +28101,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "760/20",
-"words": "Narrow pale stone-trimmed brick front, three windows across, three upper floors, roll-down gate and shop door below.",
-"blank": [
-"trim"
-]
+"words": "Narrow pale stone-trimmed brick front, three windows across, three upper floors, roll-down gate and shop door below."
 },
 {
 "id": 516,
@@ -28309,6 +28252,7 @@
 "conf": "C",
 "bays": 5,
 "crown": "plain",
+"trim": "cream",
 "heads": "arched",
 "shop": true,
 "window": "paired",
@@ -28325,13 +28269,11 @@
 "wall": "C",
 "color": null,
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "760/39",
-"words": "eighthAvenue: Ornate pale brick and stone loft about 24 m wide: shops at the ground, a second floor of large showroom windows with a cornice, three floors grouped in tall round-headed arches, a top floor of small windows under a dark cornice.",
-"blank": [
-"trim"
-]
+"words": "eighthAvenue: Ornate pale brick and stone loft about 24 m wide: shops at the ground, a second floor of large showroom windows with a cornice, three floors grouped in tall round-headed arches, a top floor of small windows under a dark cornice."
 },
 {
 "id": 1955,
@@ -28347,6 +28289,7 @@
 "wide": true,
 "shop": true,
 "window": "paired",
+"ground": "shops",
 "color": "tan",
 "shade": "middle",
 "stepsBack": true,
@@ -28357,13 +28300,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "760/43",
 "words": "eighthAvenue: Tall tan brick tower with narrow window columns between continuous piers, stepped setbacks to a crown.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -28452,6 +28394,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "plain",
+"trim": "brown",
 "window": "single",
 "color": "tan",
 "shade": "middle",
@@ -28463,12 +28406,12 @@
 "wall": "B",
 "color": "D",
 "crown": "B",
-"ground": null
+"ground": null,
+"crownColor": "C"
 },
 "record": "760/61",
 "words": "Dark brick tenement with iron fire escapes on the front; its bare east side wall with rows of small windows stands open over the parking lot, with a large PARK SAFER parking sign. 1966: The same dark five-story tenement with fire escapes and cornice; 326-330 then stood against its lower part.",
 "blank": [
-"trim",
 "heads",
 "ground"
 ]
@@ -28592,6 +28535,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "brown",
 "heads": "hood",
 "shop": true,
 "window": "single",
@@ -28609,13 +28553,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "761/1",
-"words": "ninthAvenue: Red brick with sandstone trim (the trim painted pale by the 1980s). Four bays of single windows. The two outer bays step slightly forward, with rough quoins and bracketed hoods on floors 2 to 4; flat lintels on the two middle bays. Stone sill and lintel bands right across floors 2 and 3, brick panels under the windows. Floor 5: square windows under flat segmental arches. Fire escape on the two middle bays. west37th: The long side, about 29 m. Seven window bays between two slightly projecting brick chimneys with corbels and vertical ribs, blind panels at the west end, the same pale bands running round the corner. A second fire escape about two thirds of the way back. windows: Double-hung sash, one opening per bay. cornice: Pressed metal: brackets, swags and starbursts in the frieze, dentils above; dark in the 1980s photo. base: Cast-iron piers with flutes and rosettes, a pale band over the shops. architect: Thom & Wilson.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick with sandstone trim (the trim painted pale by the 1980s). Four bays of single windows. The two outer bays step slightly forward, with rough quoins and bracketed hoods on floors 2 to 4; flat lintels on the two middle bays. Stone sill and lintel bands right across floors 2 and 3, brick panels under the windows. Floor 5: square windows under flat segmental arches. Fire escape on the two middle bays. west37th: The long side, about 29 m. Seven window bays between two slightly projecting brick chimneys with corbels and vertical ribs, blind panels at the west end, the same pale bands running round the corner. A second fire escape about two thirds of the way back. windows: Double-hung sash, one opening per bay. cornice: Pressed metal: brackets, swags and starbursts in the frieze, dentils above; dark in the 1980s photo. base: Cast-iron piers with flutes and rosettes, a pale band over the shops. architect: Thom & Wilson."
 },
 {
 "id": 2889,
@@ -28629,6 +28571,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "hood",
 "shop": true,
 "window": "single",
@@ -28646,13 +28589,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "761/2",
-"words": "ninthAvenue: The same design as the avenue front of 484: red brick, sandstone trim (painted pale by the 1980s), four bays, the outer two forward with quoins and bracketed hoods, bands across floors 2 and 3, flat arches over floor 5. Fire escape on the two middle bays, straight ladders falling to the right. windows: Double-hung sash, one opening per bay. cornice: Pressed metal with a deep frieze, weathered gray-green in the 1980s photo. base: Two small shops with a dark house door between them. architect: Thom & Wilson.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: The same design as the avenue front of 484: red brick, sandstone trim (painted pale by the 1980s), four bays, the outer two forward with quoins and bracketed hoods, bands across floors 2 and 3, flat arches over floor 5. Fire escape on the two middle bays, straight ladders falling to the right. windows: Double-hung sash, one opening per bay. cornice: Pressed metal with a deep frieze, weathered gray-green in the 1980s photo. base: Two small shops with a dark house door between them. architect: Thom & Wilson."
 },
 {
 "id": 4017,
@@ -28666,6 +28607,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "pale",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -28683,13 +28625,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "761/3",
-"words": "ninthAvenue: Red brick, painted pale by the 1980s, with painted stone trim. Four bays of single windows, tall on floor 2 and shorter going up; projecting molded lintels, sills on small brackets. Fire escape on the two middle bays, straight ladders falling to the right. windows: Two-over-two double-hung sash. cornice: Pressed metal: scrolled leaf brackets, small blocks, paneled frieze. base: One wide shop: center entrance set back, tall show windows with small opening lights above, recessed cast-iron piers, pressed-metal cornice with flowers; house door beside it. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick, painted pale by the 1980s, with painted stone trim. Four bays of single windows, tall on floor 2 and shorter going up; projecting molded lintels, sills on small brackets. Fire escape on the two middle bays, straight ladders falling to the right. windows: Two-over-two double-hung sash. cornice: Pressed metal: scrolled leaf brackets, small blocks, paneled frieze. base: One wide shop: center entrance set back, tall show windows with small opening lights above, recessed cast-iron piers, pressed-metal cornice with flowers; house door beside it. architect: not known."
 },
 {
 "id": 2994,
@@ -28703,6 +28643,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "green",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -28717,13 +28658,11 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "761/66",
-"words": "ninthAvenue: Bare red-brown brick, stone trim. Four bays of single windows, projecting molded lintels, sills on small brackets. Fire escape on the two middle bays, straight ladders falling to the left. windows: Double-hung sash, one opening per bay. cornice: A deep dark-green metal cornice that stands higher than its neighbors. There in 1932 and in the 1980s, gone today: it belongs in 1974. base: One shop with a wide white sign band.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Bare red-brown brick, stone trim. Four bays of single windows, projecting molded lintels, sills on small brackets. Fire escape on the two middle bays, straight ladders falling to the left. windows: Double-hung sash, one opening per bay. cornice: A deep dark-green metal cornice that stands higher than its neighbors. There in 1932 and in the 1980s, gone today: it belongs in 1974. base: One shop with a wide white sign band."
 },
 {
 "id": 3804,
@@ -28737,6 +28676,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "green",
 "heads": "hood",
 "shop": true,
 "window": "single",
@@ -28750,13 +28690,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "D"
 },
 "record": "761/64",
-"words": "ninthAvenue: Brick, painted gray by the 1980s. Four bays; molded hoods with a flat curve over every window, sills on small brackets. west38th: The same, 14 bays, three fire escapes; the western one has basket railings with a circle in the middle. windows: Double-hung sash, one opening per bay. cornice: Metal, small brackets, running round the corner. base: Shops with sign bands on both streets.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick, painted gray by the 1980s. Four bays; molded hoods with a flat curve over every window, sills on small brackets. west38th: The same, 14 bays, three fire escapes; the western one has basket railings with a circle in the middle. windows: Double-hung sash, one opening per bay. cornice: Metal, small brackets, running round the corner. base: Shops with sign bands on both streets."
 },
 {
 "id": 2736,
@@ -28807,8 +28745,11 @@
 "bays": 4,
 "fire": "one",
 "crown": "plain",
+"trim": "pale",
 "heads": "lintel",
+"shop": true,
 "window": "single",
+"ground": "shops",
 "color": "cream",
 "shade": "light",
 "material": "brick",
@@ -28818,14 +28759,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D",
+"crownColor": "C"
 },
 "record": "761/9",
-"words": "Tenement with rusticated stone piers at the ground floor and quoined window surrounds in pale stone on dark brick, heavy lintels, iron fire escape on the left bays; many dark or boarded windows.",
-"blank": [
-"trim",
-"ground"
-]
+"words": "Tenement with rusticated stone piers at the ground floor and quoined window surrounds in pale stone on dark brick, heavy lintels, iron fire escape on the left bays; many dark or boarded windows."
 },
 {
 "id": 920015,
@@ -28940,12 +28878,14 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
+"trim": "pale",
 "heads": "arched",
 "wide": true,
 "window": "triple",
 "windowSome": [
 "arched"
 ],
+"ground": "loading",
 "color": "light gray",
 "shade": "light",
 "sideWall": "bare brick",
@@ -28956,14 +28896,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D",
+"crownColor": "C"
 },
 "record": "761/28",
-"words": "Tan brick building of middle height with narrow piers and a row of small pointed or arched heads, seen at a sharp angle next to the white corner building on Eighth Avenue. 1966: 309-311 is clearly lower than its neighbor 313-321 (nine floors): flat roof with a pitched skylight, well below the upper half of the neighbor's bare side wall. A second low roof lies nearer Eighth Avenue.",
-"blank": [
-"trim",
-"ground"
-]
+"words": "Tan brick building of middle height with narrow piers and a row of small pointed or arched heads, seen at a sharp angle next to the white corner building on Eighth Avenue. 1966: 309-311 is clearly lower than its neighbor 313-321 (nine floors): flat roof with a pitched skylight, well below the upper half of the neighbor's bare side wall. A second low roof lies nearer Eighth Avenue."
 },
 {
 "id": 2492,
@@ -29085,6 +29022,7 @@
 "windowSome": [
 "bay window"
 ],
+"ground": "shops",
 "color": "cream",
 "shade": "light",
 "material": "brick",
@@ -29094,13 +29032,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "761/39",
 "words": "eighthAvenue: Tan brick corner building with a chamfered corner and dark projecting metal oriel, stone trimmed windows on two upper floors under a deep dark overhanging cornice.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -29149,10 +29086,12 @@
 "bays": 6,
 "crown": "parapet",
 "wide": true,
+"shop": true,
 "window": "triple",
 "windowSome": [
 "wide"
 ],
+"ground": "shops",
 "color": "light gray",
 "shade": "light",
 "stepsBack": true,
@@ -29163,13 +29102,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "761/53",
 "words": "Big tan brick loft with wide windows, a two story pale stone base with large showroom windows, setbacks.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -29218,7 +29156,9 @@
 "bays": 2,
 "crown": "parapet",
 "wide": true,
+"shop": true,
 "window": "band",
+"ground": "shops",
 "color": "light gray",
 "shade": "light",
 "material": "brick",
@@ -29228,13 +29168,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "761/62",
 "words": "Gray brick or stone factory front with wide groups of windows filling each floor, plain spandrels and a flat cornice.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -29253,6 +29192,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "brown",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -29270,13 +29210,11 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "762/3",
-"words": "ninthAvenue: Red brick with stone, four bays of single windows, flat lintels and sills joined by stone bands. Fire escape up the middle. Five stories in the 1980s; the sixth is an addition of 2011-13. windows: Double-hung sash. cornice: Pressed metal with festoons, dentils and scrolled blocks. base: Orange-yellow awnings, a door, a roll-down gate. architect: C.W. Clinton.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick with stone, four bays of single windows, flat lintels and sills joined by stone bands. Fire escape up the middle. Five stories in the 1980s; the sixth is an addition of 2011-13. windows: Double-hung sash. cornice: Pressed metal with festoons, dentils and scrolled blocks. base: Orange-yellow awnings, a door, a roll-down gate. architect: C.W. Clinton."
 },
 {
 "id": 920318,
@@ -29294,6 +29232,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "hood",
 "shop": true,
 "window": "arched",
@@ -29310,13 +29249,11 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "762/4",
-"words": "ninthAvenue: Tan brick with stone and terra cotta, four bays. Curved and pointed pediments on floors 2 and 3, round-arched windows on floor 4, keystones above, heavy banding. Fire escape up the middle. Dark with soot in the 1980s. windows: Double-hung; arched on floor 4. cornice: Large bracketed cornice with a panel reading OREGON. base: Arched entrance porch on columns (moved to the north bay at some date; center originally), shops with orange awnings. architect: G.F. Pelham.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Tan brick with stone and terra cotta, four bays. Curved and pointed pediments on floors 2 and 3, round-arched windows on floor 4, keystones above, heavy banding. Fire escape up the middle. Dark with soot in the 1980s. windows: Double-hung; arched on floor 4. cornice: Large bracketed cornice with a panel reading OREGON. base: Arched entrance porch on columns (moved to the north bay at some date; center originally), shops with orange awnings. architect: G.F. Pelham."
 },
 {
 "id": 2164,
@@ -29330,6 +29267,7 @@
 "bays": 5,
 "fire": "one",
 "crown": "plain",
+"trim": "dark",
 "heads": "hood",
 "shop": true,
 "window": "single",
@@ -29347,13 +29285,11 @@
 "wall": "B",
 "color": "D",
 "crown": "C",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "762/5",
-"words": "ninthAvenue: Same design as 508: tan brick, pedimented windows on floors 2 and 3, round arches on floor 4, engaged pilasters. Fire escape up the middle. Very dark in the 1980s photo. windows: Double-hung; arched on floor 4. cornice: Large bracketed cornice with a panel reading MAINE. base: Arched central porch on columns (form); shop signs and awnings in the 1980s, not legible. architect: G.F. Pelham.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Same design as 508: tan brick, pedimented windows on floors 2 and 3, round arches on floor 4, engaged pilasters. Fire escape up the middle. Very dark in the 1980s photo. windows: Double-hung; arched on floor 4. cornice: Large bracketed cornice with a panel reading MAINE. base: Arched central porch on columns (form); shop signs and awnings in the 1980s, not legible. architect: G.F. Pelham."
 },
 {
 "id": 3125,
@@ -29367,6 +29303,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "brown",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -29384,13 +29321,11 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "762/73",
-"words": "ninthAvenue: Red brick, three bays, projecting stone lintels and metal sills. Fire escape on the two north bays. windows: Double-hung sash, one opening per bay. cornice: Wood: flat frieze, scrolled brackets, carved drops at the ends. base: White sign 'MICHAEL'S MEAT MARKET', a red awning, a hanging sign at floor 2. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick, three bays, projecting stone lintels and metal sills. Fire escape on the two north bays. windows: Double-hung sash, one opening per bay. cornice: Wood: flat frieze, scrolled brackets, carved drops at the ends. base: White sign 'MICHAEL'S MEAT MARKET', a red awning, a hanging sign at floor 2. architect: not known."
 },
 {
 "id": 2114,
@@ -29404,6 +29339,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "brown",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -29421,13 +29357,11 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "762/72",
-"words": "ninthAvenue: Red brick, three bays, stone lintels and sills. Fire escape with simple basket railings on the two north bays. windows: Double-hung sash, one opening per bay. cornice: Wood: flat frieze, scrolled brackets, carved drops at the ends. base: Red sign '518 DISCOUNT CORP, hardware, housewares'; a hanging sign at floor 2. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick, three bays, stone lintels and sills. Fire escape with simple basket railings on the two north bays. windows: Double-hung sash, one opening per bay. cornice: Wood: flat frieze, scrolled brackets, carved drops at the ends. base: Red sign '518 DISCOUNT CORP, hardware, housewares'; a hanging sign at floor 2. architect: not known."
 },
 {
 "id": 1461,
@@ -29441,6 +29375,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "brown",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -29458,13 +29393,11 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "762/71",
-"words": "ninthAvenue: Red brick, three bays, stone lintels and metal sills. Fire escape on the two north bays. windows: Double-hung sash, one opening per bay. cornice: Wood: flat frieze, scrolled brackets, carved drops at the ends. base: Dark green sign ending '...AINS MARKET' (first letters unclear), produce out front. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick, three bays, stone lintels and metal sills. Fire escape on the two north bays. windows: Double-hung sash, one opening per bay. cornice: Wood: flat frieze, scrolled brackets, carved drops at the ends. base: Dark green sign ending '...AINS MARKET' (first letters unclear), produce out front. architect: not known."
 },
 {
 "id": 2013,
@@ -29477,6 +29410,7 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
+"trim": "dark",
 "shop": true,
 "window": "single",
 "windowSome": [
@@ -29492,12 +29426,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "762/70",
 "words": "ninthAvenue: Brick, three bays of single windows, four stories in the 1980s photo. White lit sign boxes with red Coca-Cola roundels round the corner, one lettered 'ITALIAN ICES'. west39th: A nearly blank dark brick wall with a few small windows; pale painted base. Sign box near the corner. windows: Double-hung sash. cornice: Dark, shallow; removed in 2009. base: Shopfront at the corner. architect: not known.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -29513,6 +29447,7 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -29531,13 +29466,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "D"
 },
 "record": "762/68",
-"words": "west39th: Brick painted pale, three bays, molded brownstone lintels, simple sills. No fire escape shows on the front in the 1980s photo, although the form (2021) describes one on the two west bays. windows: Double-hung sash. cornice: Wood with brackets, dark. base: Tall first floor on brick piers: house door at the west, store with a dark awning; people at a stall on the sidewalk. architect: not known.",
-"blank": [
-"trim"
-]
+"words": "west39th: Brick painted pale, three bays, molded brownstone lintels, simple sills. No fire escape shows on the front in the 1980s photo, although the form (2021) describes one on the two west bays. windows: Double-hung sash. cornice: Wood with brackets, dark. base: Tall first floor on brick piers: house door at the west, store with a dark awning; people at a stall on the sidewalk. architect: not known."
 },
 {
 "id": 1695,
@@ -29862,6 +29795,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "heads": "hood",
 "shop": true,
 "window": "arched",
@@ -29878,13 +29812,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "762/49",
-"words": "Red-brown brick with arched stone lintels, fire escape, bracketed cornice, shop below.",
-"blank": [
-"trim"
-]
+"words": "Red-brown brick with arched stone lintels, fire escape, bracketed cornice, shop below."
 },
 {
 "id": 711,
@@ -29998,6 +29930,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "plain",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -30015,13 +29948,11 @@
 "wall": "A",
 "color": "C",
 "crown": "C",
-"ground": "A"
+"ground": "A",
+"crownColor": "C"
 },
 "record": "763/1",
-"words": "ninthAvenue: Brick painted white or very pale by the 1980s, three bays, stone lintels and sills. Fire escape with basket railings and an ornamental center panel on the north bay, shared with 526. west39th: Two bays of small windows in a broad painted wall (1980s photo and form). windows: Double-hung sash (two-over-two originally), one per bay. cornice: Wood: flat frieze and brackets, dark. base: Corner store with signs on both streets (one reads 'GROCERY' in small view). architect: not known. april1973: painted cream; black iron fire escapes; dark cornice (color photo of April 1973).",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick painted white or very pale by the 1980s, three bays, stone lintels and sills. Fire escape with basket railings and an ornamental center panel on the north bay, shared with 526. west39th: Two bays of small windows in a broad painted wall (1980s photo and form). windows: Double-hung sash (two-over-two originally), one per bay. cornice: Wood: flat frieze and brackets, dark. base: Corner store with signs on both streets (one reads 'GROCERY' in small view). architect: not known. april1973: painted cream; black iron fire escapes; dark cornice (color photo of April 1973)."
 },
 {
 "id": 1033,
@@ -30035,6 +29966,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "plain",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -30052,13 +29984,11 @@
 "wall": "A",
 "color": "C",
 "crown": "C",
-"ground": "A"
+"ground": "A",
+"crownColor": "C"
 },
 "record": "763/2",
-"words": "ninthAvenue: Brick, painted pale in the 1980s photo (the form calls it red with painted trim), three bays, projecting lintels and sills. Fire escape with basket railings and an ornamental center panel shared with 524; in the photo it is on the right (south) bay. windows: Double-hung sash (two-over-two originally), one per bay. cornice: Wood: flat frieze and brackets, dark. base: Sign 'ORIENTAL FOOD' over a striped awning. architect: not known. april1973: painted cream; black iron fire escapes; dark cornice (color photo of April 1973).",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick, painted pale in the 1980s photo (the form calls it red with painted trim), three bays, projecting lintels and sills. Fire escape with basket railings and an ornamental center panel shared with 524; in the photo it is on the right (south) bay. windows: Double-hung sash (two-over-two originally), one per bay. cornice: Wood: flat frieze and brackets, dark. base: Sign 'ORIENTAL FOOD' over a striped awning. architect: not known. april1973: painted cream; black iron fire escapes; dark cornice (color photo of April 1973)."
 },
 {
 "id": 1981,
@@ -30072,6 +30002,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "plain",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -30089,13 +30020,11 @@
 "wall": "A",
 "color": "C",
 "crown": "C",
-"ground": "A"
+"ground": "A",
+"crownColor": "C"
 },
 "record": "763/3",
-"words": "ninthAvenue: Brick, painted pale by the 1980s, three bays, projecting lintels and sills. Fire escape with basket railings and an ornamental center panel on the north bay, shared with 530. windows: Double-hung sash (two-over-two originally), one per bay. cornice: Sheet metal with scrolled brackets and a paneled frieze. base: White sign reading 'GROCERY' with beer and soda lettering; old metal cornice over the door (form). architect: not known. april1973: painted cream; black iron fire escapes; dark cornice (color photo of April 1973).",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick, painted pale by the 1980s, three bays, projecting lintels and sills. Fire escape with basket railings and an ornamental center panel on the north bay, shared with 530. windows: Double-hung sash (two-over-two originally), one per bay. cornice: Sheet metal with scrolled brackets and a paneled frieze. base: White sign reading 'GROCERY' with beer and soda lettering; old metal cornice over the door (form). architect: not known. april1973: painted cream; black iron fire escapes; dark cornice (color photo of April 1973)."
 },
 {
 "id": 2061,
@@ -30109,6 +30038,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "plain",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -30126,13 +30056,11 @@
 "wall": "A",
 "color": "C",
 "crown": "C",
-"ground": "A"
+"ground": "A",
+"crownColor": "C"
 },
 "record": "763/4",
-"words": "ninthAvenue: Brick, painted pale in the 1980s photo, three bays, projecting lintels and sills. Fire escape with basket railings and an ornamental center panel on the south bay, shared with 528. windows: Double-hung sash (two-over-two originally), one per bay. cornice: Sheet metal with scrolled brackets and a paneled frieze. base: Wide white sign beginning 'ORIENTAL' over the store. architect: not known. april1973: painted cream; black iron fire escapes; dark cornice (color photo of April 1973).",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick, painted pale in the 1980s photo, three bays, projecting lintels and sills. Fire escape with basket railings and an ornamental center panel on the south bay, shared with 528. windows: Double-hung sash (two-over-two originally), one per bay. cornice: Sheet metal with scrolled brackets and a paneled frieze. base: Wide white sign beginning 'ORIENTAL' over the store. architect: not known. april1973: painted cream; black iron fire escapes; dark cornice (color photo of April 1973)."
 },
 {
 "id": 3078,
@@ -30146,6 +30074,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "tan",
 "heads": "lintel",
 "shop": true,
 "window": "paired",
@@ -30163,13 +30092,11 @@
 "wall": "A",
 "color": "A",
 "crown": "A",
-"ground": "A"
+"ground": "A",
+"crownColor": "C"
 },
 "record": "763/5",
-"words": "ninthAvenue: Red brick with pale painted stone trim, four bays. Projecting brownstone lintels and sills; the two middle bays step forward on floors 2 to 4, with a continuous lintel at floor 4 and an incised brick panel above. Wrought-iron basket fire escape on the middle bays. windows: Double-hung sash. cornice: Pressed metal with a table of paired small arches, dentils and egg-and-dart. base: Two shop signs: one with 'Philippine Food Center', one 'JB FISH'; house door between. architect: George Keister. april1973: bare dark red-brown brick, stone trim painted dark; black iron fire escapes; dark cornice (color photo of April 1973).",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Red brick with pale painted stone trim, four bays. Projecting brownstone lintels and sills; the two middle bays step forward on floors 2 to 4, with a continuous lintel at floor 4 and an incised brick panel above. Wrought-iron basket fire escape on the middle bays. windows: Double-hung sash. cornice: Pressed metal with a table of paired small arches, dentils and egg-and-dart. base: Two shop signs: one with 'Philippine Food Center', one 'JB FISH'; house door between. architect: George Keister. april1973: bare dark red-brown brick, stone trim painted dark; black iron fire escapes; dark cornice (color photo of April 1973)."
 },
 {
 "id": 975,
@@ -30183,6 +30110,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "tan",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -30200,13 +30128,11 @@
 "wall": "A",
 "color": "C",
 "crown": "A",
-"ground": "A"
+"ground": "A",
+"crownColor": "D"
 },
 "record": "763/77",
-"words": "ninthAvenue: Brick that looks painted pink-tan in the 1980s photo, four bays. Projecting brownstone lintels and sills; the two middle bays step forward on floors 2 to 4, with a continuous lintel at floor 4 and an incised brick panel above. Wrought-iron basket fire escape on the middle bays. windows: Double-hung sash. cornice: Pressed metal with a table of paired small arches, dentils and egg-and-dart. base: Sign 'VICTOR'S MEAT MARKET' (first letter cut off), one shutter down. architect: George Keister. april1973: painted cream; black iron fire escapes; dark cornice (color photo of April 1973).",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick that looks painted pink-tan in the 1980s photo, four bays. Projecting brownstone lintels and sills; the two middle bays step forward on floors 2 to 4, with a continuous lintel at floor 4 and an incised brick panel above. Wrought-iron basket fire escape on the middle bays. windows: Double-hung sash. cornice: Pressed metal with a table of paired small arches, dentils and egg-and-dart. base: Sign 'VICTOR'S MEAT MARKET' (first letter cut off), one shutter down. architect: George Keister. april1973: painted cream; black iron fire escapes; dark cornice (color photo of April 1973)."
 },
 {
 "id": 1072,
@@ -30220,6 +30146,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "plain",
+"trim": "dark",
 "heads": "lintel",
 "shop": true,
 "window": "single",
@@ -30237,13 +30164,11 @@
 "wall": "A",
 "color": "C",
 "crown": "C",
-"ground": "A"
+"ground": "A",
+"crownColor": "D"
 },
 "record": "763/76",
-"words": "ninthAvenue: Brick painted pale, four bays. Projecting brownstone lintels and sills; the two middle bays step forward on floors 2 to 4, with a continuous lintel at floor 4 and an incised brick panel above. Wrought-iron basket fire escape on the middle bays. windows: Double-hung sash. cornice: Pressed metal with a table of paired small arches, dentils and egg-and-dart. base: Shops, too dark to read. architect: George Keister. april1973: painted cream; black iron fire escapes; dark cornice (color photo of April 1973).",
-"blank": [
-"trim"
-]
+"words": "ninthAvenue: Brick painted pale, four bays. Projecting brownstone lintels and sills; the two middle bays step forward on floors 2 to 4, with a continuous lintel at floor 4 and an incised brick panel above. Wrought-iron basket fire escape on the middle bays. windows: Double-hung sash. cornice: Pressed metal with a table of paired small arches, dentils and egg-and-dart. base: Shops, too dark to read. architect: George Keister. april1973: painted cream; black iron fire escapes; dark cornice (color photo of April 1973)."
 },
 {
 "id": 1714,
@@ -30666,6 +30591,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "plain",
+"trim": "pale",
 "window": "single",
 "windowSome": [
 "arched"
@@ -30679,12 +30605,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"crownColor": "D"
 },
 "record": "763/46",
 "words": "Pale stone or painted front with a rounded bay or balconied fire escape, arched ground floor openings and an awning.",
 "blank": [
-"trim",
 "heads",
 "ground"
 ]
@@ -30701,8 +30627,10 @@
 "conf": "C",
 "bays": 6,
 "crown": "parapet",
+"shop": true,
 "window": "single",
 "second": "blank",
+"ground": "shops",
 "color": "cream",
 "shade": "light",
 "height": 8.0,
@@ -30713,13 +30641,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "763/60",
 "words": "Low yellow brick building: six small windows on the second floor, a ground floor with doors and a long sign, white painted side wall.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -40783,8 +40710,11 @@
 "conf": "C",
 "bays": 1,
 "crown": "plain",
+"trim": "pale",
 "wide": true,
+"shop": true,
 "window": "triple",
+"ground": "shops",
 "color": "light gray",
 "shade": "light",
 "material": "limestone",
@@ -40794,14 +40724,13 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C",
+"crownColor": "C"
 },
 "record": "784/15",
 "words": "west34th: Narrow seven-story gray loft, broad window groups between slim piers, a plain top.",
 "blank": [
-"trim",
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -40968,10 +40897,12 @@
 "bays": 5,
 "crown": "parapet",
 "wide": true,
+"shop": true,
 "window": "triple",
 "windowSome": [
 "wide"
 ],
+"ground": "shops",
 "color": "white",
 "shade": "light",
 "material": "brick",
@@ -40981,13 +40912,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "784/54",
 "words": "west35th: Two stories, white painted brick, wide windows upstairs, sign bands below.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -41004,6 +40934,7 @@
 "wide": true,
 "shop": true,
 "window": "paired",
+"ground": "shops",
 "shade": "dark",
 "stepsBack": true,
 "material": "brick",
@@ -41013,13 +40944,12 @@
 "wall": "C",
 "color": null,
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "784/77",
 "words": "Slim dark brick tower, upright strips of windows, setbacks at the top, stone at the lowest floors.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -41102,10 +41032,12 @@
 "bays": 6,
 "crown": "parapet",
 "wide": true,
+"shop": true,
 "window": "paired",
 "windowSome": [
 "wide"
 ],
+"ground": "shops",
 "color": "tan",
 "shade": "middle",
 "material": "brick",
@@ -41115,13 +41047,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "784/64",
 "words": "west35th: Brick with a white stone base of three floors, wide show windows on the second.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -41169,7 +41100,9 @@
 "bays": 7,
 "crown": "parapet",
 "wide": true,
+"shop": true,
 "window": "triple",
+"ground": "shops",
 "color": "dark gray",
 "shade": "dark",
 "material": "brick",
@@ -41179,13 +41112,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "784/71",
 "words": "west35th: Brick piers over a stone base with strong ledges.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -41237,6 +41169,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "pale",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -41249,12 +41182,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "D"
 },
 "record": "784/50",
 "words": "west35th: Narrow pale house, fire escape with slanted ladders down the whole front, a bracketed sign, an awning.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -41838,7 +41771,9 @@
 "bays": 9,
 "crown": "parapet",
 "wide": true,
+"shop": true,
 "window": "single",
+"ground": "shops",
 "color": "tan",
 "shade": "middle",
 "stepsBack": true,
@@ -41849,13 +41784,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "785/15",
 "words": "west35th: Pale base, third-floor windows in groups, brick shaft above, setbacks.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -42015,7 +41949,9 @@
 "bays": 6,
 "crown": "parapet",
 "wide": true,
+"shop": true,
 "window": "triple",
+"ground": "shops",
 "color": "tan",
 "shade": "middle",
 "stepsBack": true,
@@ -42026,13 +41962,12 @@
 "wall": "B",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "785/67",
 "words": "west36th: Two-story base with large glass between piers and a stone band above; brick shaft in even bays, setbacks at the top.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -42080,6 +42015,7 @@
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
+"trim": "pale",
 "wide": true,
 "window": "triple",
 "color": "tan",
@@ -42091,12 +42027,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": null,
+"crownColor": "D"
 },
 "record": "785/75",
 "words": "west36th: Rusticated pale stone base of two floors with grouped windows, tall shaft with upright bays and iron-looking balconies or spandrels, deep top cornice.",
 "blank": [
-"trim",
 "heads",
 "ground"
 ]
@@ -42112,6 +42048,7 @@
 "conf": "A",
 "bays": 4,
 "crown": "bracket",
+"trim": "dark",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -42125,12 +42062,12 @@
 "wall": "C",
 "color": "C",
 "crown": "A",
-"ground": "A"
+"ground": "A",
+"crownColor": "C"
 },
 "record": "786/42",
 "words": "seventhAvenue: Beaux Arts hotel: rusticated limestone base of two floors and a plain third floor, then red brick with limestone quoins and bands, carved window frames and small balconies, a deep bracketed cornice with cresting at the top. west36th: Same design; rounded-looking banded corner pier. corner: Upright 'Hotel York' sign and a roof sign in the 1923 photo; not known for 1974. corner, 1970s: Color picture: a cigar shop fills the corner. White sign boards on both streets with big dark red letters and small yellow panels with black type; under them worn dark red awnings on open iron frames, crowded lit windows, magazines, yellow posters. Next to it on Seventh a shoe shop: red neon script on dark upright boards. Above, banded gray stone with small iron balconies, dark with soot.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -42145,6 +42082,7 @@
 "conf": "A",
 "bays": 9,
 "crown": "plain",
+"trim": "dark",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -42162,12 +42100,12 @@
 "wall": "A",
 "color": "A",
 "crown": "A",
-"ground": "A"
+"ground": "A",
+"crownColor": "D"
 },
 "record": "786/51",
 "words": "seventhAvenue: Brown-red brick loft tower: plain piers, windows in groups of three, a corbelled cornice about the 17th floor and set-back floors above; wide shop windows at the street. west36th: Same, stepping back. west37th: Same, stepping back. note: 24 stories: the 1926 photo shows about 16 or 17 to the main cornice and 6 or 7 above, which fits the Skyscraper Museum's 24.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -42250,6 +42188,7 @@
 "bays": 4,
 "fire": "one",
 "crown": "bracket",
+"trim": "pale",
 "wide": true,
 "shop": true,
 "window": "single",
@@ -42263,12 +42202,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "786/18",
 "words": "west36th: Gray cast-stone or painted front, regular rows of about five windows on each floor, a full-height fire escape on the right, plain top.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -42528,10 +42467,12 @@
 "bays": 3,
 "crown": "parapet",
 "wide": true,
+"shop": true,
 "window": "triple",
 "windowSome": [
 "many panes"
 ],
+"ground": "shops",
 "color": "tan",
 "shade": "middle",
 "material": "brick",
@@ -42541,13 +42482,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "786/66",
 "words": "west37th: Tan brick industrial front, three wide bays of multi-pane metal windows, thin piers, flat top.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -42700,6 +42640,7 @@
 "conf": "C",
 "bays": 6,
 "crown": "bracket",
+"trim": "pale",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -42716,12 +42657,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "787/20",
 "words": "west37th: White glazed or pale stone front. Base of about three stories with a broad segmental arch over many narrow lights and tall side openings, a heavy sill band above; then tight rows of small windows between white piers, the two end bays framed separately; a corbelled crown at the top.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -42802,11 +42743,13 @@
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
+"trim": "dark",
 "wide": true,
 "window": "paired",
 "windowSome": [
 "wide"
 ],
+"ground": "loading",
 "color": "dark gray",
 "shade": "dark",
 "material": "brick",
@@ -42816,14 +42759,13 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": "D",
+"crownColor": "C"
 },
 "record": "787/31",
 "words": "west37th: Narrow front painted dark, with wide grouped windows filling each floor between thin spandrels, a ribbon of windows on the second floor, a low railing across the third floor, small ornaments at the top. Ground floor faced in white brick with two doors (probably the 1987 alteration). No fire escape visible.",
 "blank": [
-"trim",
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -42837,6 +42779,7 @@
 "conf": "B",
 "bays": 4,
 "crown": "bracket",
+"trim": "tan",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -42854,12 +42797,12 @@
 "wall": "B",
 "color": "C",
 "crown": "C",
-"ground": "B"
+"ground": "B",
+"crownColor": "D"
 },
 "record": "787/40",
 "words": "seventhAvenue: Sheer front with no setback. Two to three story pale stone base with shop windows and a large entrance at the north end; above, tan-brown brick with grouped windows (pairs at the ends, triples between, four bays), thin stone belt courses every few floors, an arched corbel cornice and a low top story. west37th: Long side in the same design, about nine bays, stone base with tall openings.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -43151,6 +43094,7 @@
 "conf": "C",
 "bays": 5,
 "crown": "plain",
+"trim": "gray",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -43164,12 +43108,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "D"
 },
 "record": "787/84",
 "words": "eighthAvenue: Base of about three stories with large glazed openings between stone or metal piers, rounded at the corner; above, a tall dark brick shaft with continuous piers and many grouped windows.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -43381,6 +43325,7 @@
 "conf": "C",
 "bays": 1,
 "crown": "bracket",
+"trim": "dark",
 "wide": true,
 "shop": true,
 "window": "band",
@@ -43394,12 +43339,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "788/24",
 "words": "west38th: Front painted or clad very dark, a full-width window band on each floor, a low ornamented parapet, shop with a hanging sign.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -43415,6 +43360,7 @@
 "conf": "C",
 "bays": 6,
 "crown": "plain",
+"trim": "dark",
 "wide": true,
 "window": "triple",
 "color": "light gray",
@@ -43426,12 +43372,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"crownColor": "D"
 },
 "record": "788/26",
 "words": "west38th: Long, low pale stone front of two tall stories: flat piers, big square windows, a modest cornice; a higher plain stone section with narrow tall openings at the east end.",
 "blank": [
-"trim",
 "heads",
 "ground"
 ]
@@ -43620,6 +43566,7 @@
 "conf": "C",
 "bays": 5,
 "crown": "bracket",
+"trim": "gray",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -43633,12 +43580,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "D"
 },
 "record": "788/46",
 "words": "seventhAvenue: Pale stone or light brick corner loft: two-story base with wide glazed openings in a white frame, regular windows in pairs and threes above, a cornice. west38th: Same design.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -43756,6 +43703,7 @@
 "conf": "C",
 "bays": 7,
 "crown": "plain",
+"trim": "gray",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -43772,12 +43720,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "D"
 },
 "record": "788/66",
 "words": "west39th: Wide loft with a pale masonry grid: broad white piers and floor bands, wide dark window openings, two-story base, flat roof with a small cornice.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -43958,6 +43906,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "dark",
 "shop": true,
 "window": "single",
 "ground": "shops",
@@ -43970,12 +43919,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "789/4",
 "words": "eighthAvenue: Pale painted tenement, about four windows wide, front fire escape down the middle, a cornice with a row of round ornaments.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -44349,10 +44298,12 @@
 "crown": "parapet",
 "heads": "arched",
 "wide": true,
+"shop": true,
 "window": "triple",
 "windowSome": [
 "arched"
 ],
+"ground": "shops",
 "color": "tan",
 "shade": "middle",
 "stepsBack": true,
@@ -44363,13 +44314,10 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "789/44",
-"words": "west40th: Narrow tan setback tower on a pale base: upright piers, small windows, round-arched windows on upper floors, stepped crown.",
-"blank": [
-"ground"
-]
+"words": "west40th: Narrow tan setback tower on a pale base: upright piers, small windows, round-arched windows on upper floors, stepped crown."
 },
 {
 "id": 944,
@@ -44416,6 +44364,7 @@
 "conf": "B",
 "bays": 6,
 "crown": "bracket",
+"trim": "dark",
 "heads": "arched",
 "shop": true,
 "window": "arched",
@@ -44432,13 +44381,11 @@
 "wall": "B",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "789/60",
-"words": "west40th: Pale brick, a fine old front: three tall round-arched windows on the second floor, six small arched windows on the third, a heavy bracketed cornice; dark shop front. about 1930: The same: three tall round arches on the second floor, six small arched windows above, heavy bracketed cornice. The brick is then very DARK beside pale neighbors.",
-"blank": [
-"trim"
-]
+"words": "west40th: Pale brick, a fine old front: three tall round-arched windows on the second floor, six small arched windows on the third, a heavy bracketed cornice; dark shop front. about 1930: The same: three tall round arches on the second floor, six small arched windows above, heavy bracketed cornice. The brick is then very DARK beside pale neighbors."
 },
 {
 "id": 1016,
@@ -44452,6 +44399,7 @@
 "conf": "B",
 "bays": 6,
 "crown": "plain",
+"trim": "pale",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -44465,12 +44413,12 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": "B"
+"ground": "B",
+"crownColor": "D"
 },
 "record": "789/62",
 "words": "west40th: Wide loft with a tall framed base of two to three floors, upright piers and grouped windows, stepped top.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -44487,7 +44435,9 @@
 "bays": 5,
 "crown": "parapet",
 "wide": true,
+"shop": true,
 "window": "triple",
+"ground": "shops",
 "color": "tan",
 "shade": "middle",
 "material": "brick",
@@ -44497,13 +44447,12 @@
 "wall": "B",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "789/67",
 "words": "west40th: Narrow tall tan brick loft rising well above its neighbours, windows in rows, stepped crown.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -44522,6 +44471,7 @@
 ],
 "bays": 4,
 "crown": "plain",
+"trim": "dark",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -44538,12 +44488,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "B"
+"ground": "B",
+"crownColor": "C"
 },
 "record": "789/69",
 "words": "west40th: Low row of pale loft fronts, wide grouped windows between flat piers, heavy projecting cornice, shops with signs.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -44626,6 +44576,7 @@
 "bays": 3,
 "fire": "one",
 "crown": "bracket",
+"trim": "cream",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -44639,12 +44590,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "789/79",
 "words": "eighthAvenue: Wide pale terracotta or brick front, three big window bays on two upper floors, a decorated parapet, fire escape in the middle.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -55630,6 +55581,7 @@
 "conf": "B",
 "bays": 6,
 "crown": "plain",
+"trim": "gray",
 "wide": true,
 "shop": true,
 "window": "triple",
@@ -55646,12 +55598,12 @@
 "wall": "B",
 "color": "D",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "D"
 },
 "record": "811/68",
 "words": "seventhAvenue: Three-story pale stone base with wide windows, dark brick shaft with groups of three windows, cornice at the top. west36th: Same design.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -55666,6 +55618,7 @@
 "conf": "C",
 "bays": 5,
 "crown": "plain",
+"trim": "pale",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -55680,12 +55633,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "811/21",
 "words": "broadway: Wedge-shaped front: three-story white base with a colonnade at the second floor and two white bands, red-brown brick above with windows in even rows, a rounded corner, a cornice band near the top. west35th: Same design.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -55739,6 +55692,7 @@
 "conf": "B",
 "bays": 7,
 "crown": "bracket",
+"trim": "gray",
 "wide": true,
 "shop": true,
 "window": "paired",
@@ -55753,12 +55707,12 @@
 "wall": "C",
 "color": "C",
 "crown": "B",
-"ground": "B"
+"ground": "B",
+"crownColor": "D"
 },
 "record": "812/1",
 "words": "seventhAvenue: From the top: a row of short windows under the heavy cornice; three rows in pale terracotta with piers; a belt; one brick row; a belt; eight brick rows with groups of three windows and single windows between; one row in banded stone; a very tall banded stone base with canopies at the corner. west36th: Same design. A wing of about 25 m, then an open gap, then a second wing with the same top.",
 "blank": [
-"trim",
 "heads"
 ]
 },
@@ -56081,6 +56035,7 @@
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
+"trim": "dark",
 "window": "paired",
 "color": "tan",
 "shade": "middle",
@@ -56091,12 +56046,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"crownColor": "D"
 },
 "record": "812/68",
 "words": "west37th: Dark banded (rusticated) masonry, three bays of double-hung windows on each floor, a cornice with a small center crest over the second floor and another below the top floor. No fire escape seen.",
 "blank": [
-"trim",
 "heads",
 "ground"
 ]
@@ -56455,6 +56410,7 @@
 "conf": "C",
 "bays": 3,
 "crown": "bracket",
+"trim": "dark",
 "heads": "lintel",
 "wide": true,
 "shop": true,
@@ -56474,13 +56430,11 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": "C"
+"ground": "C",
+"crownColor": "C"
 },
 "record": "813/36",
-"words": "sixthAvenue: Cream painted brick, 3 bays. Top two floors have small double-hung windows with dark projecting lintels and sills; the second floor is one wide studio window of five tall lights under a flat lintel; shop with awning below; flat dark roof edge.",
-"blank": [
-"trim"
-]
+"words": "sixthAvenue: Cream painted brick, 3 bays. Top two floors have small double-hung windows with dark projecting lintels and sills; the second floor is one wide studio window of five tall lights under a flat lintel; shop with awning below; flat dark roof edge."
 },
 {
 "id": 2559,
@@ -56597,6 +56551,7 @@
 "conf": "C",
 "bays": 3,
 "crown": "plain",
+"trim": "dark",
 "wide": true,
 "window": "triple",
 "height": 32.0,
@@ -56609,12 +56564,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": null,
+"crownColor": "C"
 },
 "record": "813/40",
 "words": "west38th: Nine-story loft front: rusticated light stone base of two stories; above, a wide middle bay with three windows per floor between dark metal spandrels, flanked by narrow stone piers with one window each; a top floor with a row of small oval windows under a cornice.",
 "blank": [
-"trim",
 "heads",
 "ground"
 ]
@@ -56743,6 +56698,7 @@
 "wide": true,
 "shop": true,
 "window": "triple",
+"ground": "shops",
 "height": 132.8,
 "color": "tan",
 "shade": "middle",
@@ -56754,13 +56710,12 @@
 "wall": "B",
 "color": "B",
 "crown": "B",
-"ground": null
+"ground": "D"
 },
 "record": "814/19",
 "words": "Very large setback tower by Ely Jacques Kahn. A base of about four stories with tall flat stone piers and dark glazing; above it a tan brick shaft with tightly spaced windows between continuous vertical piers; stepped setbacks to a high flat top.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -56980,6 +56935,7 @@
 "windowSome": [
 "arched"
 ],
+"ground": "shops",
 "height": 109.7,
 "color": "tan",
 "shade": "middle",
@@ -56991,13 +56947,12 @@
 "wall": "B",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "815/14",
 "words": "Broad brick setback tower: a base of about four stories (stone-faced piers at the corner, large windows), a belt cornice, a second cornice a few floors higher, then dark red-brown brick with close rows of windows, setbacks with arched top windows and, set back, a tower with a pyramid roof (1930 views).",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -57012,8 +56967,10 @@
 "conf": "C",
 "bays": 1,
 "crown": "bracket",
+"trim": "dark",
 "wide": true,
 "window": "triple",
+"ground": "lobby",
 "color": "mid gray",
 "shade": "middle",
 "height": 18.5,
@@ -57024,14 +56981,13 @@
 "wall": "C",
 "color": "D",
 "crown": "C",
-"ground": null
+"ground": "C",
+"crownColor": "D"
 },
 "record": "815/20",
 "words": "west39th: Narrow loft front of masonry, dark and greenish in the photograph: a tall stone base with one large doorway and a side window under a cornice; above, a wide middle bay of grouped windows with spandrels between narrow side bays, piers running up to a top cornice.",
 "blank": [
-"trim",
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -57147,10 +57103,12 @@
 "bays": 3,
 "crown": "parapet",
 "wide": true,
+"shop": true,
 "window": "triple",
 "windowSome": [
 "arched"
 ],
+"ground": "shops",
 "height": 102.7,
 "color": "cream",
 "shade": "light",
@@ -57161,14 +57119,13 @@
 "wall": "B",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "C"
 },
 "record": "815/39",
 "words": "west40th: Very narrow tower (15 m front, listed lot 75 ft) entirely in white glazed terra cotta with Gothic ornament on all four sides: a base of tall arched openings, a shaft of grouped windows between slim piers, a richly crowned top with a cornice carried on carved figures and a small square tower above. crown: Small square Gothic turret with pinnacles.",
 "note": "not drawable from a row: turret or dome, sculpture",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -57185,6 +57142,7 @@
 "wide": true,
 "shop": true,
 "window": "band",
+"ground": "shops",
 "height": 82.2,
 "color": "light gray",
 "shade": "light",
@@ -57196,13 +57154,12 @@
 "wall": "C",
 "color": "C",
 "crown": "C",
-"ground": null
+"ground": "D"
 },
 "record": "815/46",
 "words": "Postwar office block with setbacks: continuous horizontal ribbon windows alternating with light spandrel bands across the whole front; a plain white end wall; a bank at street level in the 1980s.",
 "blank": [
-"heads",
-"ground"
+"heads"
 ]
 },
 {
@@ -59932,6 +59889,13 @@
 ],
 "433-439 West 37th Street",
 "a shape of its own: open ground"
+],
+[
+[
+3062
+],
+"440-442 West 38th Street",
+"garage"
 ],
 [
 [

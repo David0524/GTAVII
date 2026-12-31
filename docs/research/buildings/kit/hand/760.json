@@ -1,10 +1,24 @@
 {
+ "1": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
+ },
+ "1 (the form gives historic lot 2)": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
+ },
+ "1 (the form gives historic lots 5 and 6)": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
+ },
  "10": {
   "bays": 5,
   "color": "light gray",
   "crown": "plain cornice",
+  "crownColor": "light gray",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
@@ -55,8 +69,10 @@
   "bays": 3,
   "color": "tan",
   "crown": "plain cornice",
+  "crownColor": "tan",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
@@ -77,6 +93,10 @@
   "shade": "light",
   "wall": "brick",
   "window": "triple"
+ },
+ "3": {
+  "crownColor": "light",
+  "grade.crownColor": "C"
  },
  "32": {
   "crown": "plain parapet",
@@ -100,7 +120,9 @@
  "39": {
   "bays": 5,
   "crown": "plain cornice",
+  "crownColor": "cream",
   "grade.crown": "C",
+  "grade.crownColor": "C",
   "grade.shape": "D",
   "grade.window": "C",
   "window": "paired"
@@ -109,8 +131,10 @@
   "bays": 6,
   "crown": "plain parapet",
   "grade.crown": "C",
+  "grade.ground": "D",
   "grade.shape": "D",
   "grade.window": "C",
+  "ground": "shops",
   "window": "paired"
  },
  "46": {
@@ -142,9 +166,11 @@
   "bays": 4,
   "color": "tan",
   "crown": "plain cornice",
+  "crownColor": "brown",
   "fireEscape": true,
   "grade.color": "D",
   "grade.crown": "C",
+  "grade.crownColor": "C",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
@@ -220,6 +246,14 @@
   "shade": "middle",
   "wall": "brick",
   "window": "band"
+ },
+ "73": {
+  "crownColor": "dark",
+  "grade.crownColor": "D"
+ },
+ "76": {
+  "crownColor": "light",
+  "grade.crownColor": "C"
  },
  "77": {
   "bays": 4,

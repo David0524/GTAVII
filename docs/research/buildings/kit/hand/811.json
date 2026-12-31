@@ -40,6 +40,8 @@
  },
  "21": {
   "bays": 5,
+  "crownColor": "light",
+  "grade.crownColor": "C",
   "grade.shape": "D",
   "grade.window": "C",
   "window": "paired"
@@ -149,8 +151,10 @@
   "bays": 6,
   "color": "dark gray",
   "crown": "plain cornice",
+  "crownColor": "mid gray",
   "grade.color": "D",
   "grade.crown": "C",
+  "grade.crownColor": "D",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",

@@ -20,7 +20,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -28,7 +28,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "ninthAvenue: Before the rebuilding: tan-brown brick, four bays of plain single windows, flat lintels and sills. west39th: A long plain brick side, about eleven window bays, with one fire escape toward the west end; ground floor painted teal-green with small openings. windows: Double-hung sash. cornice: Simple dark cornice running round the corner. base: Red sign 'VINNIE'S ...' and a long white awning over the sidewalk produce stands. architect: not known.",
   "newestPicture": 1983,
@@ -42,7 +42,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": null
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -68,7 +69,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "hood",
   "fireEscape": null,
   "stoop": null,
@@ -90,7 +91,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -116,7 +118,7 @@
   "color": "buff",
   "shade": null,
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "hood",
   "fireEscape": true,
   "stoop": null,
@@ -139,7 +141,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -165,7 +168,7 @@
   "color": "buff",
   "shade": null,
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -188,7 +191,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -214,7 +218,7 @@
   "color": "red-brown",
   "shade": null,
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -239,7 +243,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -265,7 +270,7 @@
   "color": "red-brown",
   "shade": null,
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "hood",
   "fireEscape": true,
   "stoop": null,
@@ -290,7 +295,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -316,7 +322,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -340,7 +346,8 @@
    "wall": "B",
    "color": "B",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -366,7 +373,7 @@
   "color": "red-brown",
   "shade": null,
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -391,7 +398,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -417,7 +425,7 @@
   "color": "red",
   "shade": null,
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": null,
@@ -442,7 +450,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -517,7 +526,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -539,7 +548,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": "C"
+   "ground": "C",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -565,7 +575,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": "arch",
   "fireEscape": null,
   "stoop": null,
@@ -573,7 +583,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west39th: Pale Roman brick with rough granite trim, three wide bays under round arches on floor 4, six small windows on floor 5 (1980s photo and form). Plain flat top in the 1980s. windows: Wide sash in the bays; six narrow on floor 5. cornice: Plain in the photo; today's bracketed cornice is 2013. base: Central cast-iron pier, brick piers, door openings. architect: James W. Cole; builders Gillespie Bros. 1934: Same front: three bays under round arches on the fourth floor, small windows on the fifth. A deep cornice stood on top then; in the 1980s photo the top is flat.",
   "newestPicture": 1983,
@@ -588,7 +598,8 @@
    "wall": "C",
    "color": "C",
    "crown": "B",
-   "ground": null
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "not compared"
@@ -670,7 +681,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "house door",
   "sideWall": null,
   "front": "west40th: Modern front: mixed red brick on floor 1 under a stone band, blue-glazed brick above, three window bays, plain brick parapet. Dark upper floors over a light base in the 1980s photo. windows: Plain sash with blue-brick soldier sills and lintels. cornice: none; brick parapet. base: Door and two windows. architect: not known; alteration ALT 1306-58.",
   "newestPicture": 1983,
@@ -684,7 +695,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "not compared"

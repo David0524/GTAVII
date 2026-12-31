@@ -3,8 +3,10 @@
   "bays": 5,
   "color": "red-brown",
   "crown": "bracketed cornice",
+  "crownColor": "brown",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
@@ -12,6 +14,42 @@
   "shade": "dark",
   "wall": "brick",
   "window": "single"
+ },
+ "1 (the form gives historic lot 2; date of the merger not checked)": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
+ },
+ "1 (the form gives historic lot 3; date of the merger not checked)": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
+ },
+ "1 (the form gives historic lot 4; date of the merger not checked)": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
+ },
+ "1 (the form gives historic lot 75; date of the merger not checked)": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
+ },
+ "1 (the form gives historic lot 77; date of the merger not checked)": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
+ },
+ "1 (the form gives historic lot 78; date of the merger not checked)": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
+ },
+ "1 (the form gives historic lot 79; date of the merger not checked)": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
+ },
+ "1 (the form gives historic lot 80; date of the merger not checked)": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
+ },
+ "1 (the form gives historic lots 5 and 6; date of the merger not checked)": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
  },
  "14": {
   "bays": 7,
@@ -32,9 +70,11 @@
   "crown": "plain parapet",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.ground": "D",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "shops",
   "shade": "middle",
   "wall": "brick",
   "window": "paired"
@@ -43,12 +83,16 @@
   "bays": 5,
   "color": "light gray",
   "crown": "bracketed cornice",
+  "crownColor": "light gray",
   "fireEscape": true,
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "C",
+  "grade.ground": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "heads": "arch",
   "shade": "light",
   "wall": "brick",
@@ -58,12 +102,16 @@
   "bays": 5,
   "color": "light gray",
   "crown": "bracketed cornice",
+  "crownColor": "light gray",
   "fireEscape": true,
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "C",
+  "grade.ground": "C",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "heads": "arch",
   "shade": "light",
   "wall": "brick",
@@ -73,9 +121,11 @@
   "bays": 5,
   "color": "light gray",
   "crown": "bracketed cornice",
+  "crownColor": "light gray",
   "fireEscape": true,
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
@@ -154,6 +204,10 @@
   "shade": "middle",
   "wall": "brick",
   "window": "triple"
+ },
+ "45": {
+  "crownColor": "light",
+  "grade.crownColor": "C"
  },
  "49": {
   "bays": 1,
@@ -262,6 +316,10 @@
   "shade": "dark",
   "wall": "brick",
   "window": "triple"
+ },
+ "7": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
  },
  "72": {
   "bays": 5,

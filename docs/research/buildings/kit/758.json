@@ -161,7 +161,7 @@
   "color": "brown",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": "arch",
   "fireEscape": null,
   "stoop": null,
@@ -184,7 +184,8 @@
    "wall": "B",
    "color": "C",
    "crown": "C",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -216,7 +217,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Tan brick loft, large windows in even bays, a three-story paler base, stepped back at the top.",
   "newestPicture": 1983,
@@ -230,7 +231,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -351,7 +352,7 @@
   "color": "brown",
   "shade": "dark",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "lintel",
   "fireEscape": null,
   "stoop": null,
@@ -359,7 +360,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": "sign painted on it",
   "front": "west34th: Narrow dark old front of four stories with wide windows and a cornice; a red awning. The bare yellow brick side wall faces a car park and carried painted signs in the 1980s.",
   "newestPicture": 1983,
@@ -373,7 +374,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"

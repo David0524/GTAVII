@@ -20,7 +20,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "brown",
   "heads": "hood",
   "fireEscape": true,
   "stoop": null,
@@ -42,7 +42,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -68,7 +69,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "dark",
   "heads": "hood",
   "fireEscape": true,
   "stoop": null,
@@ -90,7 +91,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -116,7 +118,7 @@
   "color": "red",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light gray",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -139,7 +141,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -212,7 +215,7 @@
   "color": "red-brown",
   "shade": "dark",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "green",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -235,7 +238,8 @@
    "wall": "B",
    "color": "B",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -309,7 +313,7 @@
   "color": "mid gray",
   "shade": null,
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "green",
   "heads": "hood",
   "fireEscape": true,
   "stoop": null,
@@ -333,7 +337,8 @@
    "wall": "B",
    "color": "C",
    "crown": "B",
-   "ground": "B"
+   "ground": "B",
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -449,7 +454,7 @@
   "color": "cream",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": "lintel",
   "fireEscape": true,
   "stoop": null,
@@ -457,7 +462,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Tenement with rusticated stone piers at the ground floor and quoined window surrounds in pale stone on dark brick, heavy lintels, iron fire escape on the left bays; many dark or boarded windows.",
   "newestPicture": 1983,
@@ -471,7 +476,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front",
@@ -684,7 +690,7 @@
   "color": "light gray",
   "shade": "light",
   "crown": "plain cornice",
-  "crownColor": null,
+  "crownColor": "light",
   "heads": "arch",
   "fireEscape": null,
   "stoop": null,
@@ -692,7 +698,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "loading",
   "sideWall": "bare brick",
   "front": "Tan brick building of middle height with narrow piers and a row of small pointed or arched heads, seen at a sharp angle next to the white corner building on Eighth Avenue. 1966: 309-311 is clearly lower than its neighbor 313-321 (nine floors): flat roof with a pitched skylight, well below the upper half of the neighbor's bare side wall. A second low roof lies nearer Eighth Avenue.",
   "newestPicture": 1983,
@@ -707,7 +713,8 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D",
+   "crownColor": "C"
   },
   "assumed": [],
   "verdict": "wrong front"
@@ -927,7 +934,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "eighthAvenue: Tan brick corner building with a chamfered corner and dark projecting metal oriel, stone trimmed windows on two upper floors under a deep dark overhanging cornice.",
   "newestPicture": 1983,
@@ -941,7 +948,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "wrong front",
@@ -1066,7 +1073,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Big tan brick loft with wide windows, a two story pale stone base with large showroom windows, setbacks.",
   "newestPicture": 1983,
@@ -1080,7 +1087,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "ok"
@@ -1158,7 +1165,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": null,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Gray brick or stone factory front with wide groups of windows filling each floor, plain spandrels and a flat cornice.",
   "newestPicture": 1983,
@@ -1172,7 +1179,7 @@
    "wall": "C",
    "color": "C",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "wrong front"

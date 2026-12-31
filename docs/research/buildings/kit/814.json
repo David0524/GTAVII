@@ -127,7 +127,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "Very large setback tower by Ely Jacques Kahn. A base of about four stories with tall flat stone piers and dark glazing; above it a tan brick shaft with tightly spaced windows between continuous vertical piers; stepped setbacks to a high flat top.",
   "newestPicture": 1983,
@@ -142,7 +142,7 @@
    "wall": "B",
    "color": "B",
    "crown": "B",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "not compared"

@@ -459,7 +459,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west35th: Pale base, third-floor windows in groups, brick shaft above, setbacks.",
   "newestPicture": 1983,
@@ -473,7 +473,7 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "D"
   },
   "assumed": [],
   "verdict": "ok"
@@ -746,7 +746,7 @@
   "setback": null,
   "steps": null,
   "stepsBack": true,
-  "ground": null,
+  "ground": "shops",
   "sideWall": null,
   "front": "west36th: Two-story base with large glass between piers and a stone band above; brick shaft in even bays, setbacks at the top.",
   "newestPicture": 1983,
@@ -761,7 +761,7 @@
    "wall": "B",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": "C"
   },
   "assumed": [],
   "verdict": "ok"
@@ -831,7 +831,7 @@
   "color": "tan",
   "shade": "middle",
   "crown": "bracketed cornice",
-  "crownColor": null,
+  "crownColor": "light gray",
   "heads": null,
   "fireEscape": null,
   "stoop": null,
@@ -853,7 +853,8 @@
    "wall": "C",
    "color": "D",
    "crown": "C",
-   "ground": null
+   "ground": null,
+   "crownColor": "D"
   },
   "assumed": [],
   "verdict": "ok"

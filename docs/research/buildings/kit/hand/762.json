@@ -68,6 +68,10 @@
   "wall": "brick",
   "window": "paired"
  },
+ "3": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
+ },
  "33": {
   "bays": 5,
   "crown": "plain parapet",
@@ -88,6 +92,10 @@
   "shade": "light",
   "wall": "limestone",
   "window": "band"
+ },
+ "4": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
  },
  "42": {
   "bays": 6,
@@ -129,9 +137,11 @@
   "bays": 4,
   "color": "red-brown",
   "crown": "bracketed cornice",
+  "crownColor": "dark",
   "fireEscape": true,
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "C",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
@@ -144,9 +154,11 @@
   "bays": 5,
   "color": "dark gray",
   "crown": "plain cornice",
+  "crownColor": "dark",
   "fireEscape": true,
   "grade.color": "D",
   "grade.crown": "C",
+  "grade.crownColor": "C",
   "grade.shape": "D",
   "grade.wall": "C",
   "grade.window": "C",
@@ -201,8 +213,10 @@
   "bays": 3,
   "color": "cream",
   "crown": "plain cornice",
+  "crownColor": "dark",
   "grade.color": "C",
   "grade.crown": "C",
+  "grade.crownColor": "D",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
@@ -223,5 +237,21 @@
   "shade": "dark",
   "wall": "brick",
   "window": "single"
+ },
+ "70": {
+  "crownColor": "dark",
+  "grade.crownColor": "C"
+ },
+ "71": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
+ },
+ "72": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
+ },
+ "73": {
+  "crownColor": "brown",
+  "grade.crownColor": "C"
  }
 }

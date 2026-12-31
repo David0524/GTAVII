@@ -85,13 +85,21 @@
   "crown": "plain parapet",
   "grade.color": "D",
   "grade.crown": "C",
+  "grade.ground": "D",
   "grade.shape": "C",
   "grade.wall": "C",
   "grade.window": "C",
+  "ground": "house door",
   "heads": "lintel",
   "shade": "dark",
   "sideWall": "bare brick",
   "wall": "brick",
   "window": "single"
+ },
+ "40": {
+  "crownColor": "dark",
+  "grade.crownColor": "C",
+  "grade.ground": "C",
+  "ground": "house door"
  }
 }
