@@ -13,6 +13,7 @@
 | house by day | 31 Dec | 6 | join8, madison 833f3064c | exteriors 1 |
 | people | 31 Dec | 4 | join8, crowd 854efbbe4 | crowd, characters |
 | whole pictures | 31 Dec | 5 of 5 found at once | rain, McAlpin (nearest), W 34th, park, W 23rd | all |
+| whole pictures | 31 Dec | 3 of 3 found at once | 20:45 nearer (97 % sure), sunset under the canopy (99), church at W 29th by day (97, "the strongest of the three") | all |
 
 A new line for every new test, the old ones stay. Now and then one of our older pictures goes along, to see that the scale stays the same.
 Priorities (oversight, 31 December): 1 near road, 2 people, 3 mirrored surroundings with the house by day.
@@ -78,3 +79,18 @@ The two crops with FRANKLY ORANGE on them share a source and may have given each
 Crops: road wet after_rain join9 (.36,.68,.72,1); road dry flatiron join8 (.10,.72,.42,1); house night mcalpin_island join8 (.33,0,.68,.62); house day flatiron join8 (.72,.24,1,.62);
 car walk_23rd join9 (.74,.52,1,.80); person walk_fifth join8 (.20,.48,.45,.98); tree park_across join8 (.60,0,.95,.66); shop walk_fifth join8 (0,0,.32,.62).
 Photographs: 11b, 08a (road); 01a, 03a (house); 06a, 06b (car); 08a (person); 09a (tree); 02a (shop).
+
+## Test 4: three whole pictures among five photographs (31 December)
+
+Ours: near_dusk_2045_join9, sunset_canopy_join9 (both `shots/look/candidates/`), and the church at W 29th by day (`shots/exteriors/fifth/marble_5_day.jpg` of claude/exteriors-fifth-74, bf82f8b9c;
+newer work on the church, 782611085, is not in it). Photographs not used as whole pictures before: 04a, 05a, 11a, 13a, 13b. New helper. A weakness of this round: no new photographs could be had
+(Wikimedia Commons refuses for the moment), and the five are close views and two interiors, none a wide street, so wide views alone could have given ours away.
+All three found at a glance, all five photographs right at 99 %.
+
+| picture | sure | what gave it away first | what looked truly photographic |
+| --- | --- | --- | --- |
+| 20:45, two steps nearer | 97 | people stiff and placed on the ground; the big gray wall even, its windows clean cut-outs; road smooth, cobbles fade into asphalt without an edge; shop light barely reaches the sidewalk | sky, receding lamps, exposure, the brick corner with its lit sign |
+| under the canopy, sunset | 99 | the canopy's blank underside and pale lamps; milky windows, smeared stone; garbage bags barely grounded; cab's paint mirrors hardly anything; no long shadows on the paving | glow of the sun, composition, the uneven bright panes on the dark tower |
+| church, W 29th, day | 97 | the tan houses' windows as flat brown rectangles; stone in one tone, hardly any soot or stains; cars and small people in like brown coats; shade evenly filled | proportions, view upward, sky, cast shadows, the far tower ("cropped to steeple, sky and tower, it might fool me briefly") |
+
+Common to all three: large surfaces have no history of their own, glass has nothing believable in or behind it, people look placed rather than caught.
