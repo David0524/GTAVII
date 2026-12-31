@@ -231,7 +231,7 @@ export function createCastStage(d0: CastStageDeps) {
     const stays = (s.actors.find((a) => a.ch && a.at && !a.at.car) ?? [...actors].find((a) => a.ch && a.at && !a.at.car && !a.scene.room && !s.actors.includes(a) && Math.hypot(a.scene.at.x - s.at.x, a.scene.at.z - s.at.z) < 5))?.at;
     /** room for his shoulders: not in the thickness of a front (M18: Brannock 'at the dock' was a hand coming out of the bricks) */
     const elbow = (q: V3) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => d.clear(q, { x: q.x + Math.sin(k * Math.PI / 4) * 0.45, y: q.y, z: q.z + Math.cos(k * Math.PI / 4) * 0.45 }));
-    const on = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] && elbow({ x, y, z }) ? { x, y, z } : null; };
+    const curb = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] ? { x, y, z } : null; }, on = (x: number, z: number): V3 | null => { const q = curb(x, z); return q && elbow(q) ? q : null; };
     // 'at his stand', 'under the streetlight': in the light of the nearest lamp, a step off its post (Earl Poole was a voice out of the dark behind a mailbox)
     // (the light hangs over the roadway: the nearest free sidewalk to it. A post in the middle of the crossing, as at 42nd & 7th, has none: the next lamp)
     const lit = !atBench && s.actors.some((a) => LIT.test(a.person.spot ?? '')) ? lampsNear(d.lamps?.() ?? [], s.at).map((post) => [1, 1.6, 2.3, 3, 3.8].map((r) => Array.from({ length: 16 }, (_, k) => on(post.x + Math.sin(k * Math.PI / 8) * r, post.z + Math.cos(k * Math.PI / 8) * r)).find((q): q is V3 => !!q && !d.street?.taken(q))).find((q) => q)).find((q) => q) : null;
@@ -254,7 +254,7 @@ export function createCastStage(d0: CastStageDeps) {
     const inHouse = Math.abs(pl.y - c.y) > 2.5 || !!d0.indoors?.(pl.x, pl.y + 0.2, pl.z), from = inHouse ? { ...pl, x: 2 * c.x - pl.x, z: 2 * c.z - pl.z } : pl;
     halfCircle(c, from, n, inHouse ? r + 0.9 : r).forEach((q, i) => {
       const a = s.actors[i]; if (a.at && (a.ch || a.at.car || a.at.phone)) return; // here since the scene before
-      const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && on(wall.x, wall.z); if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
+      const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && (/\bdoorway\b/i.test(a.person.spot ?? '') ? curb : on)(wall.x, wall.z); /* in a doorway his back is 30 cm off the door: with an elbow's room asked for he stood out on the sidewalk (Bauer, M11). Elsewhere it stays asked for: Brannock's hand came out of the bricks (M18) */ if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
       // first where nothing stands between him and the place, or him and the player: the floor of a loading bay is as high as the sidewalk, and while its house is not
       // built nothing tells that it is indoors (Brannock and Yiannis stood in there, 7 and 14 m from Teddy: M18)
       const open = (v: V3 | null): v is V3 => free(v) && d.sky?.(v) !== false && (d.clear({ x: s.at.x, y: v.y, z: s.at.z }, v) || d.clear(pl, v));

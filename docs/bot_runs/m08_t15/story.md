@@ -1,0 +1,17 @@
+Story run: missions 8 to 8, seed 1974. Jumps, clock changes and rigged fights are the bot's; see the script's header.
+
+| t (s) | step | result | notes | errors | MB |
+|---|---|---|---|---|---|
+| 101 | New Game to play | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} | Failed to load resource: the server responded with a status of 404 (Not Found); Failed to load resource: the server responded with a status of 404 (Not Found); warn characters: cine spawn of npc.park_sleeper:0 before preloadCine resolved: Low detail | 3420 |
+| 111 | M8 play as delphine_moore | PASS | as the lead picker does |  | 3134 |
+| 600 | M8 back_stairs begins | PASS | CLOCK set by the bot, 1974-06-21 20:16 to 1974-07-02 21:05; waypoint on the map; to its start: WALKED 1912 m in 421 game s; mission.side_permit_fight had begun instead (dropped by the bot); available, act 1, 1974-07-02; NOT played before it, closed with their pay, things and flags: 5,1,3,2,4,6,7 |  | 4671 |
+| 664 | M8.o0 dialogue: Talk to Tina outside the Arden | PASS | the scene waited; walked up from 14 m; char.tina_mercado 2.1 m;  [15 game s] |  | 4396 |
+| 688 | M8.o1 goto: Find Brannock's car, Eighth & 38th | PASS | to 8th Ave & W 38th St: WALKED 81 m in 17 game s; HUD "Photograph the handoff" [18 game s] |  | 4539 |
+| 710 | M8.o2 photo: Photograph the handoff | PASS | WALKED 26 m in 5 game s; walked round to it, 3 m; in the picture: [["char.jimmy_brannock","x 726 y 368, 16 m"],["char.lonnie_gage","x 673 y 367, 17 m"]]; char.jimmy_brannock with char.lonnie_gage: photographed with E [12 game s] |  | 4523 |
+| 770 | M8.o3 dialogue: Talk your way past Brannock | PASS | the scene waited; walked up from 17 m; char.jimmy_brannock 1.9 m, char.lonnie_gage 2.4 m;  [15 game s] |  | 4423 |
+| 783 | M8.o3a dialogue: Face Lonnie, Eighth & 38th | PASS | char.lonnie_gage 2.4 m;  [2 game s] |  | 4547 |
+| 795 | M8.o3b combat: Fight past Lonnie, Eighth & 38th | PASS | 1 of them, melee; FOUGHT with fists: 2 blows in 1 game s, health 81;  [3 game s] |  | 4687 |
+| 982 | M8.o4 evade: Up the Arden fire escape, over the roofs | PASS | shake: he is there, 16 m; up to 16 m off after 0 game s; sweep 0:arrived@-870,-1329 3:arrived@-870,-1328 4:arrived@-869,-1331 6:arrived@-870,-1328 9:arrived@-870,-1326; RAN 16 m to the fire escape; up the ladder, 4.6 m; floors climbed 3.7, 3.4, 3.2, 4.0 m; up the stairs to 19.0 m; the sweep below: 7 people, 77 m off; run-up from 3.4/-0.5; at the edge: 0.33 m before the mark, 0.0 m; LEAPT the gap; not in at the stairhead; down the stair, 17.6 m; down and out on the street; OVER THE ROOFS; LOST him without a jump in 124 game s;  [128 game s] |  | 4519 |
+| 997 | M8.o5 enter_interior: Sit at Rita's bar like nothing happened | PASS | to interior.arden_lobby: WALKED in 25 m in 7 game s; in by the door ("Go in"); HUD "Talk to Rita at her bar" [10 game s] |  | 4461 |
+| 1097 | M8.o6 dialogue: Talk to Rita at her bar | PASS | HUD "Talk to Rita at her bar"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 3 m; char.rita_haines 2.4 m, char.jimmy_brannock 2.9 m; room arden_lobby (interior.arden_lobby): 95 m2, 21 places, 0.3 m above the street;  [23 game s] |  | 4339 |
+| 1104 | M8 back_stairs ends | PASS | PLAYED; the clock was set by the bot at its start; 1 of 27 lines with somebody in the wrong place; before anyone has looked at the pictures; {"status":"done","act":1} | warn [mission] unresolved place here | 4398 |

@@ -203,6 +203,9 @@ test('who falls from the roofs is not caught in the moment she comes down, and b
   r.set(st({ x: a.x - 50, z: a.z - 70, distance: 2, closeS: 30, visible: true })); saves.length = 0; Object.assign(r.p, { x: a.x - 57, y: 17, z: a.z - 60 }); r.run(20); Object.assign(r.p, { y: 1 }); r.run(1);
   assert.equal(r.cur(), 'o4', 'not caught in the air'); assert.deepEqual(saves, [], 'and nothing saved on the way down'); r.run(5); assert.equal(r.cur(), null, 'who stays down there with him is');
   assert.ok(r.rt.retry({ objective: 'o4', elapsed: 90 })); assert.deepEqual(back.at(-1), H['tv.arden_fe_stairs'].b, 'back on the ledge, not where the street save was made');
+  // the roof belongs to the house there: the way goes on from it all the same, and he is after her again
+  const say: string[] = []; host.objective = (q) => { say.push(q?.text ?? ''); }; const b = H['tv.arden_fe_stairs'].b; Object.assign(r.p, { x: b[0], y: b[1], z: b[2], interior: 'hero' }); r.set(st({ x: a.x, z: a.z - 40, distance: 40 })); const before = r.specs.length; r.run(3);
+  assert.equal(r.cur(), 'o4'); assert.equal(r.rt.active!.hops, 2); assert.ok(r.specs.length > before, 'the chase is on'); assert.ok(!say.some((q) => /to the street/.test(q)), say.join(' | '));
 });
 
 test('who drives ahead of the truck leads it: it is not lost behind him, unless he leaves it streets away (M15 o7 is called "Lead the ice truck")', () => {
