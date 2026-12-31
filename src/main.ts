@@ -53,6 +53,7 @@ import { npcSeed } from './engine/npcSeed';
 import { createEdgeLook, createTopView } from './engine/edgeLook';
 import { SharedButton, carFirst } from './input/sharedButton';
 import { createFightCam } from './engine/fightCam';
+import { deadTurnsOf } from './ui/map/Route';
 import { hurtBy } from './ui/hurtWords';
 import { ahead, before, createTalkCuts, inTheWay, type Talker } from './engine/talkShot';
 import { createTalkLight, liftSpeaker, roomSource } from './engine/talkLight';
@@ -96,6 +97,7 @@ import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createCastStage, eyesOver, talkerOf, type StageBody } from './engine/CastStage';
 import { streetSpots } from './engine/streetSpot';
+import { isTelephone, onTheLine } from './engine/onTheLine';
 import { RoomTalk } from './engine/RoomTalk';
 import { AfterTalk } from './engine/AfterTalk';
 import { ShopTalk, isStaff, type Bark, type Look } from './engine/ShopTalk';
@@ -600,6 +602,7 @@ async function main() {
   const vehEuler = new THREE.Euler();
   let beatPosts = false;
   const crowdFeed: NonNullable<typeof sim>['peds'][number][] = []; // street peds + interior occupants (their pose: sit/lie floor-root anchors), one array reused per frame
+  let crowdDrawn: typeof crowdFeed = crowdFeed; // those of them who are in the picture
   afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then(async (f) => {
     chars = f;
     f.setShadowWarm?.(queueShadowWarm); // characters cb13781b: new bodies, near-ring Characters (incl. LOD 0 upgrades), crowd template meshes
@@ -1645,7 +1648,7 @@ async function main() {
     drawnFrames: () => drawnFrames,
     /* what the build budget has put off counts too: its people were not in the picture yet, and M17's film opened on an empty office */
     pendingLinks: () => links.pending() + builds.skipped + 11 * world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length, pendingCast: () => links.castPending(),
-    cutsceneGround: (g) => { (sim as unknown as { setFilm?(g: unknown): void } | null)?.setFilm?.(g); carts?.film(g); steam.film(g); },
+    cutsceneGround: (g) => { (sim as unknown as { setFilm?(g: unknown): void } | null)?.setFilm?.(g); carts?.film(g); steam.film(g); if (g) castStage.sweep(); /* whose own scene is over (Mr. Ostrow after the notice, between Vic and Mrs. Pruitt in M2's film) is gone behind the black */ },
     cutsceneSet: (st) => {
       // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
       // end jumping > 2 m in a frame, or a new anchor), so its clearing of marks and the lens happens on the cut, out of sight
@@ -1691,6 +1694,7 @@ async function main() {
     },
     // Retry (request 20): gameplay's mid-objective save first (put the player back there), else the scripted checkpoint
     storyGap: () => missions?.storyGap() ?? null,
+    deadTurns: () => (simReady ? deadTurnsOf(sim?.network as never) : null),
     skipToStory: () => { const g = missions?.storyGap(); if (g) { worldClock.date = g.date; worldClock.minutes = g.minutes; } },
     skipObjective: () => {
       if (!missions?.canSkip) return;
@@ -2171,10 +2175,14 @@ async function main() {
           noTwin(castId); ch = c; waiting.add(c.object.position); c.object.position.set(x, y, z); cast = castBodies.add(castId, c);
           // he turns to the player who comes up to him (a body stands the way its heading says, 0 until told: Mayhew looked down the street)
           const toHim = () => Math.atan2(player.pos.x - x, player.pos.z - z); c.teleport(x, y, z, toHim()); let yaw = toHim();
-          tick = window.setInterval(() => { if (Math.hypot(player.pos.x - x, player.pos.z - z) < 12) yaw = toHim(); c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' }); c.update(0.1); }, 100);
+          // the place on the map may lie on the house's front: half of Mayhew was in the glass beside the Corwin's door (M14). Once its walls are there, and before anybody
+          // sees him close by, he stands clear of them
+          let looks = 0; const clear = () => { const far = Math.hypot(player.pos.x - x, player.pos.z - z); if (looks >= 40 || far > 60 || far < 6 && looks) return; looks++;
+            const q = street.open({ x, y, z }, (p) => !interiors?.inside(p.x, p.y + 0.1, p.z) && physics.ray(p.x, p.y + 1.8, p.z, 0, 1, 0, 60, player.collider) === null); if (q) { x = q.x; y = q.y; z = q.z; yaw = toHim(); c.teleport(x, y, z, yaw); } };
+          tick = window.setInterval(() => { clear(); if (Math.hypot(player.pos.x - x, player.pos.z - z) < 12) yaw = toHim(); c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' }); c.update(0.1); }, 100);
         }).catch((e) => { if ((e as Error)?.name !== 'AbortError') console.warn('[characters] cast', e); });
         // let go of, he walks off like a companion (Mayhew was gone from the Corwin's door with his last line still on the screen, M10)
-        return () => { ac.abort(); clearInterval(tick); if (ch) waiting.delete(ch.object.position); if (ch) leaving.push({ ch, t: 0, down: cast?.down }); cast?.release(); };
+        return Object.assign(() => { ac.abort(); clearInterval(tick); if (ch) waiting.delete(ch.object.position); if (ch) leaving.push({ ch, t: 0, down: cast?.down }); cast?.release(); }, { at: () => ({ x, y, z }) });
       },
     });
     // the objective before a scene gets it ready (UI prepareScene), so the cut has nothing left to load
@@ -2224,8 +2232,8 @@ async function main() {
   /** the telephone nearest to him in the rooms that are up, on his floor (interiors mark every one: 'payphone') */
   const phoneBy = (r: number) => {
     let best: { x: number; y: number; z: number } | null = null, bd = r;
-    for (const L of (interiors as unknown as { live?: Map<string, { matrix: THREE.Matrix4; built: { markers?: { type: string; x: number; y: number; z: number }[] } }> } | null)?.live?.values() ?? []) for (const m of L.built.markers ?? []) {
-      if (m.type !== 'payphone') continue; const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix), d = Math.hypot(v.x - player.pos.x, v.z - player.pos.z); if (Math.abs(v.y - player.pos.y - 0.6) < 1.4 && d < bd) { bd = d; best = { x: v.x, y: v.y, z: v.z }; }
+    for (const L of (interiors as unknown as { live?: Map<string, { matrix: THREE.Matrix4; built: { markers?: { type: string; name?: string; x: number; y: number; z: number }[] } }> } | null)?.live?.values() ?? []) for (const m of L.built.markers ?? []) {
+      if (!isTelephone(m)) continue; const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix), d = Math.hypot(v.x - player.pos.x, v.z - player.pos.z); if (Math.abs(v.y - player.pos.y - 0.6) < 1.4 && d < bd) { bd = d; best = { x: v.x, y: v.y, z: v.z }; }
     }
     return best;
   };
@@ -2237,7 +2245,7 @@ async function main() {
   /** the givers who stand on the street (spawnCast) */
   const waiting = new Set<{ x: number; y: number; z: number }>();
   const onCall = (dt: number) => {
-    const a = missions?.active, o = a?.def.objectives[a.idx], on = !!o && a!.busy && o.type === 'dialogue' && /\b(phone|call)\b/i.test(o.text ?? '') && (!missions!.scenePartner || !whereIs(missions!.scenePartner)) && !driving?.driving && uiRef.ui?.state === 'play', key = on ? `${a!.def.id}#${a!.idx}` : '';
+    const a = missions?.active, o = a?.def.objectives[a.idx], on = !!o && a!.busy && o.type === 'dialogue' && /\b(phone|call)\b/i.test(o.text ?? '') && onTheLine(missions!.scenePartner ? whereIs(missions!.scenePartner) : null, player.pos) && !driving?.driving && uiRef.ui?.state === 'play', key = on ? `${a!.def.id}#${a!.idx}` : '';
     if (key !== call.key) {
       if (call.who) { call.who.stopAct?.('phone'); call.who.attachProp?.(null, 'hand_r'); call.who = null; }
       call.key = key; call.t = 0; call.at = on ? phoneBy(6) ?? boothBy(6) : null; orbit.calling = !!call.at;
@@ -3064,7 +3072,7 @@ async function main() {
     guard.run('ground items', () => groundItems?.update());
     guard.run('burden', () => carryLoad(playing ? dt : 0));
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); (crowd as { hour?: number }).hour = (worldClock.minutes / 60) % 24; { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z) && !(swept() && a.role === 'public_bar' && a.interior === 'interior.arden_lobby') && !(chair.at && Math.abs(chair.at.y - a.y) < 1.2 && Math.hypot(chair.at.x - a.x, chair.at.z - a.z) < 0.6)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size || unseen.size ? all.filter((p) => !unseen.has(p) && !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); (crowd as { hour?: number }).hour = (worldClock.minutes / 60) % 24; { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z) && !(swept() && a.role === 'public_bar' && a.interior === 'interior.arden_lobby') && !(chair.at && Math.abs(chair.at.y - a.y) < 1.2 && Math.hypot(chair.at.x - a.x, chair.at.z - a.z) < 0.6)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowdDrawn = cutSet || hid?.size || unseen.size ? all.filter((p) => !unseen.has(p) && !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all; crowd!.setAgents(crowdDrawn as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
     // the sky each car and person hides from the ground under them (the bake holds only what stands still); ?contact=0
     if (contact) guard.run('contact shade', () => {
       const D = VEHICLE_DIMS, car = (c: Mover, k: string) => { const [l, w] = D[k] ?? D.sedan; if (w > 1) contact!.car(c, l, w); };
@@ -3073,7 +3081,7 @@ async function main() {
       if (driving) for (const o of driving.cars) { const q = o.v.object; car({ x: q.position.x, y: q.position.y, z: q.position.z, yaw: Math.atan2(2 * (q.quaternion.w * q.quaternion.y + q.quaternion.x * q.quaternion.z), 1 - 2 * (q.quaternion.x ** 2 + q.quaternion.y ** 2)) }, o.vclass); }
       if (traffic && sim && simReady) for (const v of sim.vehicles) if (!cutHold?.hidden.has(v.id)) car(v, v.vclass);
       if (parked && !driving?.takenParked.size) for (const c of parkedList) car(c, c.vclass); else if (parked) for (const c of parkedList) if (!driving!.takenParked.has(c.id)) car(c, c.vclass);
-      if (crowd) for (const p of crowdFeed as unknown as (Mover & { pose?: string; alive?: boolean; inVehicle?: unknown })[]) if (!p.pose && !p.inVehicle && p.alive !== false) contact!.person(p, (p as unknown as { id: number }).id);
+      if (crowd) for (const p of crowdDrawn /* whom a film hides has no shade either: a black patch lay on the crossing at the end of the opening */ as unknown as (Mover & { pose?: string; alive?: boolean; inVehicle?: unknown })[]) if (!p.pose && !p.inVehicle && p.alive !== false) contact!.person(p, (p as unknown as { id: number }).id);
       for (const c of companions) contact!.person(c.ch.object.position, -c.ch.object.id);
       if (body.object.visible && !driving?.car) contact!.person(body.object.position, -body.object.id);
       contact!.end();

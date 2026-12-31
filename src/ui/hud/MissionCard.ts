@@ -51,7 +51,7 @@ export class MissionCard {
     clearTimeout(this.going); // the last card's farewell must not take this one away: nothing would lift the gray it lays over the game
     const c = this.ctx();
     this.retry = !ok && c?.retry ? c.retry : null; this.skip = this.retry && e.canSkip && c?.skip ? c.skip : null; this.sel = 0;
-    this.cash = ok ? e.cash ?? 0 : 0; this.shown = 0; this.t = 0; this.dur = ok ? 6 : this.skip ? 20 : this.retry ? 14 : 5;
+    this.cash = ok ? e.cash ?? 0 : 0; this.shown = 0; this.t = 0; this.dur = ok ? 6 : this.retry ? (e.side ? 14 : Infinity) : 5; // a story job's Retry waits for him, as the hospital's card does: the pad put down for fourteen seconds, and the whole job was gone (M28)
     this.el.className = `u-mcard ${ok ? 'pass' : 'fail'}`;
     // narrative's words (content/ui/ui_cards.json): the head big; passed: the job under it; failed: the job over it, why under it
     const w = cardWords(ok ? (e.side ? 'side_passed' : 'mission_passed') : 'mission_failed', { mission: e.title, reason: failWhy(e.reason) });

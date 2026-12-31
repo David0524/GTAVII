@@ -124,6 +124,14 @@ test('the room the step names is not built yet (Retry): nobody is put beside the
   built = true; await run(); const p = s.where('char.hollis')!; assert.ok(Math.hypot(p.x - 60, p.z - 4) < 2.5, `${p.x} ${p.z}`);
 });
 
+test('after Retry nobody knows where he came from: his own place in the house says it, and he stands at his door, not in the middle of the corridor', async () => {
+  const at = new Map<string, THREE.Object3D>(), bed = { role: 'hollis_bed', x: 6, y: 0, z: 0, yaw: 0, pose: 'sit' as const, seat: 0.5 };
+  const s = createCastStage({ ready: () => true, player: () => ({ x: 20, y: 0, z: 4 }), road: () => -99, ground: () => 0, slots: (_r, cell) => (!cell || cell === 'room_1112' ? [bed] : []), streetDoors: () => [], inside: () => true, clear: () => true, bind: () => ({ down: false, release() {} }), cellSpot: (_r, _c, from) => ({ x: from ? from.x : 60, y: 0, z: 4 }),
+    spawn: async (who) => { const o = new THREE.Object3D(); at.set(who, o); return { object: o, setDowned() {}, ...turns(o), dispose() {}, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
+  s.stage([{ who: 'char.walter_hollis', pose: 'lean' }], { x: 0, z: 0 }, 'interior.eleven', 'corridor'); for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); }
+  const p = s.where('char.walter_hollis')!; assert.ok(Math.hypot(p.x - 6, p.z - 4) < 2.5, `${p.x} ${p.z}`);
+});
+
 test('the spot at the desk has room behind it for the camera, where there is any', () => {
   // the desk's front along x = 1; a pillar 1 m in front of it, straight across from the clerk
   const desk = { role: 'staff_desk_clerk', x: 2, y: 0, z: 0, yaw: 0 }, pillar = (x: number, z: number) => x > -2.2 && x < -1 && Math.abs(z) < 0.6;

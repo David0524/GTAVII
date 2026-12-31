@@ -161,6 +161,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const leads = new LeadPicker(input, host);
   const weapons = new WeaponSelect(input, host);
   const choices = new Choices(input);
+  let deadTold = false; // the turns no car can finish, for the line on the map
   const waitPrompt = new WaitPrompt(input, host), gapPrompt = new GapPrompt(input), gap = new GapOffer(() => host.storyGap?.() ?? null);
   const mouseBack = new MouseBack();
   host.on('missionEnd', (e) => { if (e.result === 'passed') gap.jobDone(); });
@@ -261,6 +262,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       for (const m of modals) m.update(dt);
       endRoll.watch(dt, root.state === 'play' && !Modal.current && !hud.asking && !hud.cardUp && !host.objective());
       // the Pocketbook's pencil tick: a line written since the book was last opened (checked every 2 s; silent otherwise)
+      if (!deadTold) { const l = host.deadTurns?.(); if (l) { deadTold = true; o.model.setDeadTurns(l); } }
       if ((pbT -= dt) <= 0) { pbT = 2; document.body.classList.toggle('pb-unread', pocketbook.unread() > 0); }
       if (root.state === 'play' && !Modal.current && !hud.asking) { // a failed job's Retry / Carry on keeps Esc for itself
         if (input.pressed('pause') || input.pressed('map')) root.show('map');

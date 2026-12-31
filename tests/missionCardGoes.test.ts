@@ -8,3 +8,9 @@ test('the end card goes once, however many frames there are', async () => {
   const { MissionCard } = await import('../src/ui/hud/MissionCard'); const c = new MissionCard(); c.show({ result: 'passed', title: 'Hack', cash: 40 } as never); assert.ok(c.open);
   for (let t = 0; t < 7; t += 0.1) c.update(0.1); for (let i = 0; i < 60; i++) { c.update(1 / 60); await new Promise((r) => setTimeout(r, 10)); } assert.equal(c.open, false, 'still open a while after its time');
 });
+
+test('a failed story job with Retry waits as long as he likes; a side job\'s card goes by itself', async () => {
+  const { MissionCard } = await import('../src/ui/hud/MissionCard'); const input = { pressed: () => false, promptStyle: 'keyboard' };
+  const up = async (side: boolean, secs: number) => { const c = new MissionCard(() => ({ input, retry: () => {}, skip: () => {} }) as never); c.show({ result: 'failed', title: 'The March', reason: 'Mrs. Pruitt got hurt.', canSkip: !side, ...(side ? { side: true } : {}) } as never); for (let t = 0; t < secs; t += 0.5) c.update(0.5); await new Promise((r) => setTimeout(r, 450)); return c.open; };
+  assert.equal(await up(false, 600), true, 'ten minutes later'); assert.equal(await up(true, 30), false);
+});
