@@ -14,6 +14,7 @@ import { ARDEN, roofThings } from './arden';
 import { byRecord, RECORDS } from './records';
 import { church, CHURCH } from './holyInnocents';
 import { parkingLot, SILK, silkWindow } from './places';
+import { LONG_EDGES, LONG_ROW, longRow } from './longRow';
 import { DECKS, parkingDeck } from './decks';
 import { LOT_CIRCLES, LOTS, openLot } from './lots';
 import { GAME_ID, rebuild } from './broadway1411';
@@ -175,11 +176,10 @@ function besideLadder(p: BuildingSpec, f: FaceSpec, b: FloorSign): FloorSign {
   return b;
 }
 /** the four food shops behind the long fruit stand, 541 to 547 Ninth from the south: narrative's names (content/signs_avenues.json); the awnings there are the streets chat's, 2.3 to 2.74 m up, so the boards stand over them */
-const LONG_ROW: [string, string, number][] = [['TIDEWATER NINTH · FISH', 'PORGIES · SQUID · EELS FRIDAYS', 4], ['BLOCK & TACKLEY MEATS', 'SOUP BONES 10¢ · FOR SOUP', 2], ['PANETTERIA ALBADORO', 'SFOGLIATELLE SATURDAYS · LINE FORMS LEFT', 1], ['BRUISED BUT SWEET', 'NO SIGNS. NO SONG. JUST FRUIT', 3]], LONG_TRADE = ['FISH', 'BUTCHER', 'GROCERY · BREAD', 'FRUIT'];
-function longRow(p: BuildingSpec): FloorSign[] {
-  const f = p.faces.find((q) => Math.abs(q.b[0] - q.a[0]) < 1)!, L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), e = [0.3, 6.2, 12.1, 16.6, +(L - 0.3).toFixed(2)]; f.shopEdges = e; f.named = [0, 1, 2, 3]; f.dress = LONG_TRADE.map((trade) => ({ trade, awning: 'none' as const })); f.freight = undefined; p.blades = [];
-  LONG_TRADE.forEach((trade, i) => { sells(f, i, trade, e); f.dress![i] = { trade, awning: 'none' }; });
-  return LONG_ROW.map(([text, small, look], i) => ({ a: f.a, b: f.b, s: (e[i] + e[i + 1]) / 2, y: 2.95, w: e[i + 1] - e[i] - 0.35, h: 1.15, text, small, look }));
+const LONG_TRADE = ['FISH', 'BUTCHER', 'GROCERY · BREAD', 'FRUIT'];
+function dressLongRow(p: BuildingSpec): void {
+  const f = p.faces.find((q) => Math.abs(q.b[0] - q.a[0]) < 1)!, L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), e = LONG_EDGES(L); f.shopEdges = e; f.named = [0, 1, 2, 3]; f.freight = undefined; f.dress = []; p.blades = []; p.plainShops = true; p.tint = { ...p.tint, shopfront: [0.62, 0.6, 0.55], brick_paint: [0.55, 0.62, 0.62] };
+  LONG_TRADE.forEach((trade, i) => { sells(f, i, trade, e); f.dress![i] = { trade, awning: 'none', open: 'always' }; });
 }
 /** the food shops' goods on the sidewalk (foodRow.ts) */
 const STANDS: Stand[] = [];
@@ -228,7 +228,7 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec[] {
   }
   if (id === COFFEE.id) for (const p of parts) if (!p.lift) for (const f of p.faces) { const at = f.dress?.findIndex((d) => d?.trade === 'COFFEE SHOP') ?? -1; if (at < 0 || !f.shopEdges) continue; const [a, b] = [f.shopEdges[at], f.shopEdges[at + 1]]; boards.push({ a: f.a, b: f.b, s: (a + b) / 2, y: p.floors[0].h - 0.95, w: b - a - 0.5, h: 0.82, text: COFFEE.text, look: COFFEE.look }); }
   if (id === 3925) { const f = parts[0].faces[0], y = parts[0].floors[0].h - 0.95; boards.push({ a: f.a, b: f.b, s: 7.4, y, w: 5.2, h: 0.82, text: 'GARAGE · DAY & NIGHT', look: 0 }, { a: f.a, b: f.b, s: 22.2, y, w: 10.4, h: 0.82, text: 'PARKING · STORAGE · REPAIRS', look: 3 }); blades0.push({ a: f.a, b: f.b, s: 13.8, y: 4.2, h: 4.4, text: 'MORIBUND', ground: [0.5, 0.48, 0.41], ink: [0.03, 0.05, 0.11] }); }
-  if (id === 1122) boards.push(...longRow(parts[0]));
+  if (id === LONG_ROW) dressLongRow(parts[0]);
   boards.push(...shopNames(id, parts), ...freightWords(parts));
   const ways = [...new Set([...boards, ...walls, ...blades].map((g) => facing(g.a, g.b)))], on = (w: string) => <T extends { a: [number, number]; b: [number, number] }>(l: T[]) => l.filter((g) => facing(g.a, g.b) === w);
   return ways.map((w, i) => { const q = signs(i ? `gs${id}_${w}` : `gs${id}`, ground ?? parts[0], on(w)(boards), on(w)(walls), on(w)(blades)); SIDE.set(q.id, w); return q; });
@@ -331,6 +331,8 @@ for (const [group, ids] of Object.entries(AREA_GROUPS)) {
   AREA_GROUPS[group] = keep; for (const [w, l] of Object.entries(more)) AREA_GROUPS[`${group}_${w}`] = l;
 }
 
+/** the food row at Ninth and W 40th: its windows and boards, with the front they belong to */
+{ const of = Object.values(AREA_BUILDINGS).find((p) => p.gameId === LONG_ROW && p.floors.length > 1 && p.faces.some((f) => Math.abs(f.b[0] - f.a[0]) < 1))!, q = longRow(of, of.faces.find((f) => Math.abs(f.b[0] - f.a[0]) < 1)!); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[Object.keys(AREA_GROUPS).find((n) => AREA_GROUPS[n].includes(of.id))!].push(q.id); }
 /** the parking deck on W 35th, both its fronts in one */
 { const ids = Object.keys(AREA_BUILDINGS).filter((id) => AREA_BUILDINGS[id].gameId === DECKS && AREA_BUILDINGS[id].floors.length > 1), all = ids.map((id) => AREA_BUILDINGS[id]), own = Object.keys(AREA_BUILDINGS).filter((id) => AREA_BUILDINGS[id].gameId === DECKS); const q = parkingDeck({ ...all[0], id: `deck${DECKS}`, faces: all.flatMap((p) => p.faces) }), g = Object.keys(AREA_GROUPS).find((n) => AREA_GROUPS[n].includes(ids[0]))!; for (const id of own) { delete AREA_BUILDINGS[id]; for (const n of Object.keys(AREA_GROUPS)) { AREA_GROUPS[n] = AREA_GROUPS[n].filter((v) => v !== id); if (!AREA_GROUPS[n].length) delete AREA_GROUPS[n]; } } AREA_BUILDINGS[q.id] = q; (AREA_GROUPS[g] ??= []).push(q.id); }
 /** the open lots, each in the group of the house beside it: a group without a street wall never stands */

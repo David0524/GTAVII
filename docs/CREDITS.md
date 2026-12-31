@@ -56,3 +56,5 @@ Comparison pictures only (crops on `shots/exteriors/wall/` boards, not in the ga
 Story signs (`public/textures/exteriors/signs/story.*`): the project owner's own sign pictures from `art/signs` and `art/landmarks`, cut and put on one sheet by `tools/exteriors/storysigns.py`.
 
 Painted walls, ghost signs, posters and the eight gold window signs (`public/textures/exteriors/signs/wallads.*`, `upperletters.*`): the project owner's own artwork (release Images002), aged and put on two sheets by `tools/exteriors/wallads.py` and `upperletters.py`.
+
+Sign painters' letters on Ninth Avenue (`src/world/exteriors/garment/longRow.ts`): the faces of `src/world/exteriors/signFaces.ts` (made by `tools/exteriors/signfonts.py`, licenses in `docs/licenses/OFL-signs.txt`) and Knewave by Tyler Finck (`garment/brushFace.ts`, docs/licenses/OFL-1.1-Knewave.txt), all SIL Open Font License 1.1.

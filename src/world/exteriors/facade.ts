@@ -87,7 +87,7 @@ export interface ShopDress { /** 'plain' canvas of one color, 'metal' a fixed sh
   /** a roll-down gate stopped this high over the sidewalk (m); 0 shut. Only over a window without a door or a live room */ gate?: number; /** the show window painted over from inside, in this color */ painted?: [number, number, number];
   /** what the window shows (a SHOP_KIND_ID) where neither a door nor interiors' index says */ kind?: number; /** or the words on the sign over it: the window follows them (trades.ts) */ trade?: string;
   /** bays with the same word here are one shop: one make of front across them */ shop?: string;
-  /** a room of interiors' own stands behind this window: from afar the pane shows the drawn shop, from about 15 m on it is clear, like the pane of a door */ open?: boolean }
+  /** a room of interiors' own stands behind this window: from afar the pane shows the drawn shop, from about 15 m on it is clear, like the pane of a door; 'always': clear at every distance, the area draws a closed window of its own behind it */ open?: boolean | 'always' }
 /** `order`: a base and a capital, for the tall piers of a stone base */
 export interface Piers { fromFloor: number; toFloor: number; mat: MatKey; w: number; proj: number; order?: boolean; /** on every second bay line (and the last) */ every?: number }
 export interface BuildingSpec {
@@ -762,7 +762,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     // shopRoomNode sizes its room to the glass (sill at uv y 0, top passed in vertex blue): the transom included
     const ry = 0.55, gTopUV = h - 1.05 - ry;
     const seen = !!D?.open && clear, GM: MatKey = (unit && clear) || seen ? 'clearglass' : 'shopglass';
-    k.rgb = shopRGB(lit, seed, hw, E?.kindId ?? 0, gTopUV); if (seen) k.rgb = [k.rgb[0] + 4, k.rgb[1], k.rgb[2]]; k.uvMap = (s2, y) => [s2 - mid, y - ry];
+    k.rgb = shopRGB(lit, seed, hw, E?.kindId ?? 0, gTopUV); if (seen) k.rgb = [k.rgb[0] + (D!.open === 'always' ? 2 : 4), k.rgb[1], k.rgb[2]]; k.uvMap = (s2, y) => [s2 - mid, y - ry];
     if (door) {
       const d0 = Math.max(a + 0.05, door.s - door.w / 2), d1 = Math.min(b - 0.05, door.s + door.w / 2), dh = Math.min(door.h, gTop - 0.1), yb = Math.min(0, thr) - 0.02; // (from just under the threshold's top)
       if (d0 - a > 0.25) k.wall(GM, a, d0 - 0.05, sl, gTop, glassD);
