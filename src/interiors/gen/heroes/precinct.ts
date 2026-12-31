@@ -108,7 +108,7 @@ export function genStationHouse(c: GenCtx) {
   const book = k.cell('precinct_booking', [x0, 0, rear0, xBook1, H, zEnd], 0);
   k.portalRect(hall, book, dBook, rear0, dBook + 0.9, rear0, 0, 2.1);
   k.door(`${u.id}:booking`, dBook, 0, rear0 + 0.04, 0.9, 2.1, 0, 1, { cellA: hall, cellB: book, mat: tint(M.paintBrown, '#4a3a2a'), glazed: true });
-  k.room(x0, rear0, xBook1, zEnd, 0, H, { floor: tint(M.lino, '#5e6250'), wall: GREEN, ceiling: M.acoustic }, {}, { skip: ['z0'] });
+  k.room(x0, rear0, xBook1, zEnd, 0, H, { floor: tint(M.lino, '#5e6250'), wall: GREEN, ceiling: M.acoustic }, { z0: [{ s0: dBook - x0, s1: dBook + 0.9 - x0, y0: 0, y1: 2.1 }] });   // (these three rooms had no front wall of their own)
   const cellD = Math.min(2.4, (zEnd - rear0) * 0.4), zc = zEnd - cellD;          // two cells along the back wall
   const cw = (xBook1 - x0) / 2;
   for (let q = 0; q < 2; q++) {
@@ -145,7 +145,7 @@ export function genStationHouse(c: GenCtx) {
   const must = k.cell('precinct_muster', [xBook1, 0, rear0, xProp0, H, zEnd], 0);
   k.portalRect(hall, must, dMuster, rear0, dMuster + 0.9, rear0, 0, 2.1);
   k.door(`${u.id}:muster`, dMuster, 0, rear0 + 0.04, 0.9, 2.1, 0, 1, { cellA: hall, cellB: must, mat: tint(M.paintBrown, '#4a3a2a') });
-  k.room(xBook1, rear0, xProp0, zEnd, 0, H, { floor: tint(M.planksWorn, '#5a4634'), wall: GREEN, ceiling: M.tin }, {}, { skip: ['z0', 'x0'] });
+  k.room(xBook1, rear0, xProp0, zEnd, 0, H, { floor: tint(M.planksWorn, '#5a4634'), wall: GREEN, ceiling: M.tin }, { z0: [{ s0: dMuster - xBook1, s1: dMuster + 0.9 - xBook1, y0: 0, y1: 2.1 }] }, { skip: ['x0'] });
   k.wall(xBook1, zEnd, xBook1, rear0, 0, H, GREEN, 1); // faces +x, into the muster room
   const mw = xProp0 - xBook1;
   k.at(0, () => {
@@ -160,7 +160,7 @@ export function genStationHouse(c: GenCtx) {
   // ------------------------------------------------ property clerk's cage
   const prop = k.cell('precinct_property', [xProp0, 0, rear0, x1, H, zEnd], 0);
   k.portalRect(hall, prop, dProp, rear0, dProp + 0.9, rear0, 0, 2.1);
-  k.room(xProp0, rear0, x1, zEnd, 0, H, { floor: tint(M.concrete, '#6a665e'), wall: GREEN, ceiling: M.ceilingPlaster }, {}, { skip: ['z0', 'x0'] });
+  k.room(xProp0, rear0, x1, zEnd, 0, H, { floor: tint(M.concrete, '#6a665e'), wall: GREEN, ceiling: M.ceilingPlaster }, { z0: [{ s0: dProp - xProp0, s1: dProp + 0.9 - xProp0, y0: 0, y1: 2.1 }] }, { skip: ['x0'] });
   k.wall(xProp0, zEnd, xProp0, rear0, 0, H, GREEN, 1); // faces +x, into the property room
   // wire-mesh cage across the room with a pass-through counter; steel shelves of envelopes and tagged evidence behind
   const zCage = rear0 + 1.4;

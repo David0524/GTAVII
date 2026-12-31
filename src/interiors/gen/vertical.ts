@@ -239,7 +239,7 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
       { const d = u.door.t, side = d > u.w - d ? -1 : 1; k.slot('resident_stoop', Math.max(0.3, Math.min(u.w - 0.3, d + side * (u.door.w / 2 + 0.45))), 0, -0.45, Math.PI); }   // out on the sidewalk beside the street door, watching the street, clear of the doorway
     } else {
       // slab with the stair well open behind the front landing
-      k.box(L.x0, y0 - 0.25, WALL_T, L.x1, y0, L.zs + L.landing, M.concrete, { collide: true, faces: 0b001100 });
+      k.box(L.x0, y0 - 0.25, WALL_T, L.x1, y0, L.zs + L.landing, M.concrete, { collide: true, faces: 0b101100 });
       if (narrow) { k.floor(Lh.x0, WALL_T, L.x1, L.zs, y0 + 0.002, st.floor); k.floor(L.x0, L.zs, L.x1, L.zs + L.landing, y0 + 0.002, st.floor); }
       else k.floor(L.x0, WALL_T, L.x1, L.zs + L.landing, y0 + 0.002, st.floor);
     }
@@ -432,7 +432,7 @@ export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: nu
     k.wall(L.x1, L.ze, L.x0, L.ze, y0, y0 + L.fh, wall, 1);
     // f = 0: the floor covers the whole compartment and runs through the doorway (no gaps under the door or the flight)
     if (f === 0) { k.floor(L.x0, L.zs - 0.16, L.x1, L.ze, 0, tread); k.portalRect(lobbyCell, cell, dx0, L.zs - 0.15, dx1, L.zs - 0.15, 0, 2.1); }
-    else k.box(L.x0, y0 - 0.2, L.zs, L.x1, y0, L.zs + L.landing, tread, { collide: true, faces: 0b001100 });
+    else k.box(L.x0, y0 - 0.2, L.zs, L.x1, y0, L.zs + L.landing, tread, { collide: true, faces: 0b101100 });   // (its edge to the stairwell too)
     k.door(`${u.id}:fire${f}`, dx0, y0, L.zs - 0.07, 0.9, 2.1, 0, f === 0 ? -1 : 1, { cellA: cell, cellB: f === 0 ? lobbyCell : -1, locked: f > 0 && !open.includes(f), mat: tint(M.steel, '#5a5a52') });
     cells.push(cell);
     k.box(dx0, y0 + 2.2, L.zs - 0.18, dx0 + 0.35, y0 + 2.35, L.zs - 0.16, M.exitSign, { occlude: false });
@@ -442,7 +442,7 @@ export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: nu
     wellGuard(k, L.x0 + fw, L.x1 - fw, f > 0 ? [[y0, L.zs + L.landing - 0.03]] : [], [[y0 + half, zBackL + 0.03]], M.paintGrey);
     P.bareBulb(k, (L.x0 + L.x1) / 2, L.zs + 0.5, y0 + L.fh - 0.2, 1.2);
     // the top floor has no landing slab above it (the next floor's provides it lower down): the bulb hung from nothing
-    if (f === L.floors - 1) k.box(L.x0, y0 + L.fh - 0.2, L.zs, L.x1, y0 + L.fh, L.zs + L.landing, tread, { collide: true, faces: 0b010100 });   // NY | NZ
+    if (f === L.floors - 1) k.box(L.x0, y0 + L.fh - 0.2, L.zs, L.x1, y0 + L.fh, L.zs + L.landing, tread, { collide: true, faces: 0b100100 });   // NY | PZ
     if (prev >= 0) k.portalFloor(prev, cell, L.x0, L.zs + L.landing, L.x1, L.ze, y0);
     if (f === L.floors - 1) roofTop(c, L, cell);
     prev = cell;

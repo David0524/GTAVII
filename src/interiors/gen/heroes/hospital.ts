@@ -167,7 +167,7 @@ export function genHospitalER(c: GenCtx) {
   S70.corkBoard(k, tx0 - 0.7, 1.55, zWait - 0.004, 1.06, 0.74, 0, -1);
   k.use(hall);
   k.wall(x0, zWait, x1, zWait, 0, H, PAINT, 1, hallOps, { collide: true });
-  k.portalRect(wait, hall, doorX - 0.75, zWait, doorX + 0.75, zWait, 0, 2.2);
+  k.portalRect(wait, hall, doorX - 0.75, zWait, doorX + 0.75, zWait, 0, 2.2); k.portalRect(wait, hall, tx0, zWait, tx1, zWait, 1.05, 2.1);   // the triage window: one sees the hall through it
   k.door(`${u.id}:swing_a`, doorX - 0.75, 0, zWait + 0.05, 0.75, 2.1, 0, 1, { cellA: wait, cellB: hall, mat: tint(M.steel, '#5e6a62') });
   k.door(`${u.id}:swing_b`, doorX + 0.75, 0, zWait + 0.05, 0.75, 2.1, Math.PI, -1, { cellA: wait, cellB: hall, mat: tint(M.steel, '#5e6a62') });   // v4: painted, scuffed green-grey, not a blank white pair
   if (amb) { ambulanceEntry(c, amb, sx0, sx1, zAmbIn, zWait, H, hall); k.use(hall); }
