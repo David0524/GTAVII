@@ -45,6 +45,8 @@ Share of the picture, eye 1.65 m, three views at each street, sky and street are
 - All houses from W 42nd to W 49th that these views show have a front of 1974; the great signs hang in their places; both booths and both bronzes stand. Closed-shell check: every house and sign closed (`tools/exteriors/timessq_gaps.ts`).
 - Film, record and stage boards are painted pictures (`timessq/art.ts`), each after narrative's line on its look; people turn their backs or hats to the street. Look at one alone: `tools/exteriors/timessq_boards.ts`.
 - A board's paint has a mark of its own in the shared 'globe' (9700, `../nodes.ts`): by day it is plain paint, after dusk it gives back the lamps' light. `lamp.gain` in signs.ts sets how much for the whole square (1.6; without lamps six tenths of that).
+- The paint shows brush strokes, faded sheets and rain streaks (nodes.ts), hands, limbs and heads are modeled light to dark (`form` and `tube` in art.ts), every picture has joints and rust. Real painted pictures are asked for in TIMESSQ_BOARD_ART.md.
+- The two pedestals on Duffy Square: courses of dressed granite, a panel and a plaque with neutral words (no real person's name), lit by the signs. The real inscriptions are not copied.
 - Neon in red, green, blue and pink; seven letter styles, thick letters, colors sprayed one into the other; running lamps on marquees and the clothier's belt; the whisky and clothing scripts write themselves.
 - The Strand building, the furniture house and 1600 Broadway follow research 2's comparison (BUILT_VS_EVIDENCE.md, part 7): `timessq/north.ts`.
 - The signs' light on street and sidewalk is worked out ahead (`tools/exteriors/timessq_street.ts`) until the light bake holds these signs; then set SIGNS_BAKED in nodes.ts.
