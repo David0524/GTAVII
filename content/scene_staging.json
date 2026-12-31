@@ -1023,7 +1023,12 @@
           "faces": "player"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "car": {
+        "vclass": "sedan",
+        "model": "bancroft",
+        "paint": "#b59a72"
+      }
     },
     {
       "mission": "mission.contact_prints",

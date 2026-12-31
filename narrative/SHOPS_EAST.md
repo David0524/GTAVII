@@ -158,11 +158,11 @@ No shop: 39-41 (3432) and 56-62 (3863, 3864): parking lots, by building research
 | free | 398 Fifth Avenue | ladies' shoes | **BREAK THEM IN** | LADIES' SHOES · BANDAGES | 09:30-18:00, mon-sat |
 | free | 420 Lexington Avenue, E 43rd to E 44th St | hats | **HAT IN HAND** | HATS | 09:30-18:00, mon-sat |
 | free | 254 Fifth Avenue, black front, white letters | sun hats | **ALL BRIM** | SUN HATS / ROOM FOR ONE UNDER | 09:30-18:00, mon-sat |
-| free | Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign | office stationery | **CC EVERYBODY** | CARBONS · ENVELOPES / ALIBIS | 08:30-17:30, mon-fri |
-| free | Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign | shoeshine and heels | **STAND STILL** | SHINES 50¢ / OTHER FOOT | 07:30-18:00, mon-fri |
-| free | Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign | coffee, takeout | **TO GO ALREADY** | COFFEE 20¢ / LID EXTRA | 06:30-17:00, mon-fri |
-| free | Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign | watches and repairs | **TEN TO FIVE** | WATCHES / STILL TEN TO FIVE | 09:00-17:30, mon-fri |
-| free | Madison or Fifth Avenue, E 40th to E 46th St, a front without a sign | optician | **LINE FOUR** | EYEGLASSES / TRY LINE THREE | 09:00-18:00, mon-sat |
+| free | 521 Fifth Avenue | office stationery | **CC EVERYBODY** | CARBONS · ENVELOPES / ALIBIS | 08:30-17:30, mon-fri |
+| free | 15 East 40th Street | shoeshine and heels | **STAND STILL** | SHINES 50¢ / OTHER FOOT | 07:30-18:00, mon-fri |
+| 2573 | 52 Vanderbilt Avenue, E 45th St, the corner | coffee, takeout | **TO GO ALREADY** | COFFEE 20¢ / LID EXTRA | 06:30-17:00, mon-fri |
+| free | 285 Madison Avenue | watches and repairs | **TEN TO FIVE** | WATCHES / STILL TEN TO FIVE | 09:00-17:30, mon-fri |
+| free | 531 Fifth Avenue | optician | **LINE FOUR** | EYEGLASSES / TRY LINE THREE | 09:00-18:00, mon-sat |
 | free | 122 East 42nd Street, Lexington side | shoes | **OTHER SHOE** | SHOES / SOLD IN PAIRS | 09:30-18:00, mon-sat |
 | free | 122 East 42nd Street, 42nd St side | pipes and tobacco | **ALMOST QUIT** | PIPES / TOBACCO | 09:30-18:00, mon-sat |
 | free | 60 East 42nd Street, 42nd St side | shirtmaker | **NEARLY YOURS** | SHIRTMAKER / TWO FITTINGS | 09:30-18:00, mon-sat |

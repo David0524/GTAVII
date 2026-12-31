@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""The next picture round, Images003: assets/prompts/IMAGES003.md (runbook and prompts) and images003.json. At most 45, what players see most comes first.
-Eight painted boards for Times Square (exteriors 8), then the open rows of Images002 (narrative/tools/images002_rows.py), word for word.   --check"""
+"""The next picture round, Images003: assets/prompts/IMAGES003.md (runbook and prompts) and images003.json. At most 45 on the page, what players see most comes first.
+Eight painted boards for Times Square (exteriors 8), then the open rows of Images002 (narrative/tools/images002_rows.py), word for word.
+The owner works from oversight's docs/IMAGES003_HANDOFF.md (claude/awesome-keller-i9tmmu, 31 Dec): these 45 and five more boards, numbers 9 to 13. The five are in
+images003.json under the handoff's numbers; the page of 45 stays as it was handed out. LETTERS is what the game writes on the 13 boards.   --check"""
 import json, re, sys
 from pathlib import Path
 import build_images002 as I2
@@ -19,6 +21,29 @@ tremont | "Mister Tremont", 1501 Broadway, 15 m wide | 1536x768 | A Black man of
 willa | "Willa Storm Collects", the board and the posters by the doors | 1254x1254 | A woman of about 40 in a white trouser suit holds a telephone receiver out toward us like a verdict. Behind her large plain shapes in orange and purple. The top fifth is plain orange.
 zephyrtone | the Zephyrtone color television board | 1365x1024 | A woman singer of about 40 in a sequined green dress stands at a microphone in a television studio, big studio lights behind her. The colors are a little too strong and lean toward orange, as on a badly tuned color set.
 """
+# five more, only on oversight's handoff; the last column is the file name it asks for
+B2 = """
+big_tipper | "The Big Tipper", tall board in Times Square | 1024x1536 | From the upper right comes a man's hand in a white cotton glove, folds and seams in the cloth, black sleeve and white cuff. It has just let go of a plain silver coin, which falls toward an upturned black silk top hat at the foot of the picture. Blank green bank notes with no markings drift down. Deep red background with soft gold rays rising out of the hat. A band across the middle, a quarter of the height, is only plain red background. | ts_01_big_tipper.png
+eleven_cousins | "Eleven Angry Cousins", wide board in Times Square | 1536x768 | After a wedding: a long table with a white cloth, a leaning cake, green bottles without labels, and in the middle a long blank strip of paper, the bill, that nobody looks at. Eleven grown cousins of 35 to 70 in party clothes, seen from behind or turned away, some with a hand raised in argument. Warm lamp from above. The top third is only plain dark red wallpaper. | ts_07_eleven_angry_cousins.png
+ferry | "Ferry to Nowhere", tall board in Times Square | 1024x1280 | A disaster picture: an orange harbor ferry with lit windows climbs a dark green wave as high as the board, foam breaking over its bow, a red and orange evening sky, one plain cork life ring in the foreground. The top fifth is only sky and the bottom fifth is only dark water. | ts_08_ferry_to_nowhere.png
+swell | "Swell", tall board in Times Square | 1024x1280 | A nostalgia musical set in 1934, silver and peach: a chorus line of adult male dancers from the knee down, black evening trousers with a satin stripe, spats and patent tap shoes on a polished stage. One shoe is missing and shows a red sock with a hole. Three soft spotlights. The upper half is only plain soft peach background. | ts_06_swell.png
+jeans_ice_cream | two tall boards beside the Palace, cut apart by the game | 1254x1254 | Two motifs side by side on two plain grounds, divided exactly in the middle. Left half on faded yellow: a pair of blue jeans on a clothesline beside the same pair after the wash, now a third as long. Right half on cream: a waffle cone with four scoops in four colors, melting a little. Nothing crosses the middle line. | ts_10_jeans_and_ice_cream.png
+"""
+# what the game letters on each board, line by line, and where the picture leaves room. Checked by name search 24 and 31 Dec (name_checks.json)
+LETTERS = {
+ "winceton": ("top fifth; bottom eighth", "WINCETON / SOMEBODY HAD TO"),
+ "bridge": ("left 45 percent", "THE BRIDGE / THAT LEFT TOWN / 5:15 P.M. EVERYONE WAS ON IT."),
+ "gin": ("beside the bottle, on the board behind it", "BEEFWAITER GIN / DRY. NO, DRIER"),
+ "badge": ("bottom sixth", "BADGE IN HIS BOOT / NOBODY AT THE STATION KNOWS HIM. GOOD."),
+ "elevators": ("top eighth; bottom eighth", "THE GLASS ELEVATORS / TWO FLOORS DOWN / THE NEW LONG PLAYER"),
+ "tremont": ("left 55 percent", "MISTER TREMONT / HE OWES NOBODY. HE'S COLLECTING."),
+ "willa": ("top fifth", "WILLA STORM COLLECTS / THE BLOCK CALLED. SHE PICKED UP."),
+ "zephyrtone": ("a plain band the game puts under the picture", "ZEPHYRTONE COLOR TV / MORE COLOR THAN THERE WAS"),
+ "big_tipper": ("band across the middle, a quarter of the height", "BIG TIPPER / SHE LEAVES THEM TWENTY PER CENT"),
+ "eleven_cousins": ("top third", "ELEVEN ANGRY COUSINS / THE WEDDING IS OVER. THE BILL IS NOT."),
+ "ferry": ("top fifth; bottom fifth", "FERRY TO NOWHERE / FIVE HUNDRED ABOARD. ONE LIFEJACKET."),
+ "swell": ("upper half", "SWELL, SWELL, SWELL / 1934. NOBODY EATS. EVERYBODY TAPS."),
+ "jeans_ice_cream": ("on plain board above each half, after the cut", "HEAVY'S / BOUGHT LONG. / WASHED ONCE. / WORN SHORT. // HOWARD YAWNSON'S / ONE FLAVOR, MANY COLORS")}  # never 'shrink to fit': that is Levi Strauss's own mark
 # the open rows of Images002: how often a player passes them, and who hangs them
 OPEN = {"every bus and subway car": "card.mercys card.cola_coma card.fleetshoe card.choose_manhattan card.corn_crunchies card.zephyrtone card.pep_up card.del_vista",
         "big walls with a street address": "wall.marlbrawl wall.kallis wall.kodger wall.panamity wall.rhinegilt wall.ghoul wall.confused_edison",
@@ -30,11 +55,11 @@ OPEN = {"every bus and subway car": "card.mercys card.cola_coma card.fleetshoe c
 
 def build():
     E = []
-    for r in B.strip().splitlines():
-        i, use, px, look = [x.strip() for x in r.split(" | ")]
+    for r in (B.strip() + "\n" + B2.strip()).splitlines():
+        i, use, px, look, *file = [x.strip() for x in r.split(" | ")]
         w, h = map(int, px.split("x"))
-        E.append({"id": f"board.{i}", "file": f"board_{i}.png", "kind": "board", "owner": "exteriors 8", "group": "Times Square's painted boards", "use": use, "ingest": f"art/boards/board_{i}", "size": px,
-                  "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet", "text": None,
+        E.append({"id": f"board.{i}", "file": file[0] if file else f"board_{i}.png", "kind": "board", "owner": "exteriors 8", "group": "Times Square's painted boards", "use": use, "ingest": f"art/boards/board_{i}", "size": px,
+                  "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet", "text": None, "letterZone": LETTERS[i][0], "lettering": [[l.strip() for l in b.split(" / ")] for b in LETTERS[i][1].split(" // ")], "extra": bool(file),
                   "prompt": " ".join((BOARD[0], look, *BOARD[1:], f"Image size {w} by {h} pixels ({'square' if w == h else 'wide' if w > h else 'upright'}).")), "accept": ACC})
     old = {e["id"]: e for e in I2.build()}
     for g, ids in OPEN.items():
@@ -46,6 +71,7 @@ def build():
 
 
 def page(E):
+    E = [{**e, "n": n} for n, e in enumerate((e for e in E if not e.get("extra")), 1)]
     run = I2.RUN.format(n=len(E)).replace("Images002", "Images003").replace("images002", "images003")
     extra = ("**Order.** The most visible pictures come first, so stopping early is fine. Entries 1 to 8 carry no lettering at all: the game writes on them. "
              "They should look painted with a brush, so don't reject visible strokes.\n\n")
@@ -59,7 +85,7 @@ def page(E):
 
 
 E = build(); bad = []
-if len(E) > MAX: bad.append(f"{len(E)} entries, at most {MAX}")
+if (n45 := sum(not e.get("extra") for e in E)) > MAX: bad.append(f"{n45} entries, at most {MAX}")
 if len({e["file"] for e in E}) != len(E): bad.append("a file name twice")
 for e in E:
     w, h = map(int, e["size"].split("x"))

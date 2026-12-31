@@ -390,6 +390,54 @@
    "replaces": "LUNCH",
    "sign": "LUNCH, PERIOD",
    "small": "NO SUBSTITUTIONS"
+  },
+  {
+   "id": "shopsign.42_rare_to_never",
+   "mapIds": [],
+   "address": "Sixth Avenue, W 42nd to W 43rd St",
+   "replaces": "STEAK AND BREW",
+   "sign": "RARE TO NEVER",
+   "small": "STEAK · BEER · MOSTLY BEER"
+  },
+  {
+   "id": "shopsign.42_ink_on_your_hands",
+   "mapIds": [],
+   "address": "Sixth Avenue, W 42nd to W 43rd St",
+   "replaces": "STATE OF MIND",
+   "sign": "INK ON YOUR HANDS",
+   "small": "NEWS · MAGAZINES"
+  },
+  {
+   "id": "shopsign.42_one_small_flaw",
+   "mapIds": [],
+   "address": "Sixth Avenue, W 42nd to W 43rd St",
+   "replaces": "BARGAIN SPOT",
+   "sign": "ONE SMALL FLAW",
+   "small": "EVERYTHING REDUCED"
+  },
+  {
+   "id": "shopsign.42_worth_a_look",
+   "mapIds": [],
+   "address": "Sixth Avenue, W 42nd to W 43rd St",
+   "replaces": "WORTH A LOOK",
+   "sign": "WORTH A LOOK",
+   "small": "NOT MUCH MORE"
+  },
+  {
+   "id": "shopsign.42_two_left_gloves",
+   "mapIds": [],
+   "address": "West 42nd Street, between 319 and 361",
+   "replaces": "EAGLE EYE SUPPLY CO",
+   "sign": "TWO LEFT GLOVES",
+   "small": "WORK CLOTHES · TOOLS"
+  },
+  {
+   "id": "shopsign.42_missed_my_bus",
+   "mapIds": [],
+   "address": "West 42nd Street, corner of Ninth Avenue",
+   "replaces": "THE LAST STOP",
+   "sign": "MISSED MY BUS",
+   "small": "BAR · NEXT ONE'S AT SIX"
   }
  ]
 }

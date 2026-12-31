@@ -13,6 +13,14 @@
    "size": "864x1536",
    "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
    "text": null,
+   "letterZone": "top fifth; bottom eighth",
+   "lettering": [
+    [
+     "WINCETON",
+     "SOMEBODY HAD TO"
+    ]
+   ],
+   "extra": false,
    "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. Head and shoulders of a man of about 45 against a near-black brown background: sandy hair graying at the sides, tired eyes, a plain blue work shirt. His mouth makes a small round O, as if to blow a smoke ring, but there is no smoke at all. He holds a cigarette in his raised right hand and looks slightly embarrassed. The top fifth and the bottom eighth are plain background. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 864 by 1536 pixels (upright).",
    "accept": [
     "no letters or numbers anywhere",
@@ -35,6 +43,15 @@
    "size": "1536x512",
    "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
    "text": null,
+   "letterZone": "left 45 percent",
+   "lettering": [
+    [
+     "THE BRIDGE",
+     "THAT LEFT TOWN",
+     "5:15 P.M. EVERYONE WAS ON IT."
+    ]
+   ],
+   "extra": false,
    "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. Dusk in orange, brown and river blue. A steel suspension bridge has got up and walks off to the right along a river on its own bent steel legs; small 1970s cars cling to its deck, tiny grown-ups wave from the car windows. Painted in earnest, like a disaster picture. The bridge is in the right half; the left 45 percent is only evening sky and water. Keep everything that matters away from the top and bottom edges, which will be trimmed. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 1536 by 512 pixels (wide).",
    "accept": [
     "no letters or numbers anywhere",
@@ -57,6 +74,14 @@
    "size": "1024x1365",
    "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
    "text": null,
+   "letterZone": "beside the bottle, on the board behind it",
+   "lettering": [
+    [
+     "BEEFWAITER GIN",
+     "DRY. NO, DRIER"
+    ]
+   ],
+   "extra": false,
    "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. A clear, round-shouldered glass bottle with a tall neck and no label, tipped steeply, pours into a tall tumbler with three ice cubes. Painted glass with silver-gray highlights, on one plain flat mid-gray background, so that it can be cut out. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 1024 by 1365 pixels (upright).",
    "accept": [
     "no letters or numbers anywhere",
@@ -79,6 +104,14 @@
    "size": "1024x1365",
    "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
    "text": null,
+   "letterZone": "bottom sixth",
+   "lettering": [
+    [
+     "BADGE IN HIS BOOT",
+     "NOBODY AT THE STATION KNOWS HIM. GOOD."
+    ]
+   ],
+   "extra": false,
    "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. Black and white only. A heavy, clean-shaven, balding man of about 55 in a work jacket sits on a locker-room bench and pulls on an old boot. He glances up at us, caught, and the rim of a plain metal shield shows at the top of the boot. Hard light from one side. The bottom sixth is plain black. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 1024 by 1365 pixels (upright).",
    "accept": [
     "no letters or numbers anywhere",
@@ -101,6 +134,15 @@
    "size": "1254x1254",
    "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
    "text": null,
+   "letterZone": "top eighth; bottom eighth",
+   "lettering": [
+    [
+     "THE GLASS ELEVATORS",
+     "TWO FLOORS DOWN",
+     "THE NEW LONG PLAYER"
+    ]
+   ],
+   "extra": false,
    "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. A rock guitarist of about 35 in a dark velvet shirt, bent low over an electric guitar of an invented shape. Long hair falls forward and hides the whole face. One amber light from behind, black background. The top eighth and the bottom eighth are plain black. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 1254 by 1254 pixels (square).",
    "accept": [
     "no letters or numbers anywhere",
@@ -123,6 +165,14 @@
    "size": "1536x768",
    "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
    "text": null,
+   "letterZone": "left 55 percent",
+   "lettering": [
+    [
+     "MISTER TREMONT",
+     "HE OWES NOBODY. HE'S COLLECTING."
+    ]
+   ],
+   "extra": false,
    "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. A Black man of about 45 stands on a tenement roof at sunset with the city behind him: a long brown leather coat over a shirt and tie, bareheaded, calm, a thick receipt book under his arm. No weapon. He stands in the right third; the left 55 percent is only sky and low rooftops. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 1536 by 768 pixels (wide).",
    "accept": [
     "no letters or numbers anywhere",
@@ -145,6 +195,14 @@
    "size": "1254x1254",
    "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
    "text": null,
+   "letterZone": "top fifth",
+   "lettering": [
+    [
+     "WILLA STORM COLLECTS",
+     "THE BLOCK CALLED. SHE PICKED UP."
+    ]
+   ],
+   "extra": false,
    "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. A woman of about 40 in a white trouser suit holds a telephone receiver out toward us like a verdict. Behind her large plain shapes in orange and purple. The top fifth is plain orange. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 1254 by 1254 pixels (square).",
    "accept": [
     "no letters or numbers anywhere",
@@ -167,6 +225,14 @@
    "size": "1365x1024",
    "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
    "text": null,
+   "letterZone": "a plain band the game puts under the picture",
+   "lettering": [
+    [
+     "ZEPHYRTONE COLOR TV",
+     "MORE COLOR THAN THERE WAS"
+    ]
+   ],
+   "extra": false,
    "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. A woman singer of about 40 in a sequined green dress stands at a microphone in a television studio, big studio lights behind her. The colors are a little too strong and lean toward orange, as on a badly tuned color set. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 1365 by 1024 pixels (wide).",
    "accept": [
     "no letters or numbers anywhere",
@@ -179,6 +245,162 @@
   },
   {
    "n": 9,
+   "id": "board.big_tipper",
+   "file": "ts_01_big_tipper.png",
+   "kind": "board",
+   "owner": "exteriors 8",
+   "group": "Times Square's painted boards",
+   "use": "\"The Big Tipper\", tall board in Times Square",
+   "ingest": "art/boards/board_big_tipper",
+   "size": "1024x1536",
+   "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
+   "text": null,
+   "letterZone": "band across the middle, a quarter of the height",
+   "lettering": [
+    [
+     "BIG TIPPER",
+     "SHE LEAVES THEM TWENTY PER CENT"
+    ]
+   ],
+   "extra": true,
+   "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. From the upper right comes a man's hand in a white cotton glove, folds and seams in the cloth, black sleeve and white cuff. It has just let go of a plain silver coin, which falls toward an upturned black silk top hat at the foot of the picture. Blank green bank notes with no markings drift down. Deep red background with soft gold rays rising out of the hat. A band across the middle, a quarter of the height, is only plain red background. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 1024 by 1536 pixels (upright).",
+   "accept": [
+    "no letters or numbers anywhere",
+    "looks painted with a brush, not like a photograph and not like a flat cartoon",
+    "any person is clearly an adult over 30, dressed, and doesn't look like anybody famous",
+    "the quiet areas are really empty",
+    "fills the frame; no billboard, street or frame around it",
+    "clean and new, strong color"
+   ]
+  },
+  {
+   "n": 10,
+   "id": "board.eleven_cousins",
+   "file": "ts_07_eleven_angry_cousins.png",
+   "kind": "board",
+   "owner": "exteriors 8",
+   "group": "Times Square's painted boards",
+   "use": "\"Eleven Angry Cousins\", wide board in Times Square",
+   "ingest": "art/boards/board_eleven_cousins",
+   "size": "1536x768",
+   "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
+   "text": null,
+   "letterZone": "top third",
+   "lettering": [
+    [
+     "ELEVEN ANGRY COUSINS",
+     "THE WEDDING IS OVER. THE BILL IS NOT."
+    ]
+   ],
+   "extra": true,
+   "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. After a wedding: a long table with a white cloth, a leaning cake, green bottles without labels, and in the middle a long blank strip of paper, the bill, that nobody looks at. Eleven grown cousins of 35 to 70 in party clothes, seen from behind or turned away, some with a hand raised in argument. Warm lamp from above. The top third is only plain dark red wallpaper. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 1536 by 768 pixels (wide).",
+   "accept": [
+    "no letters or numbers anywhere",
+    "looks painted with a brush, not like a photograph and not like a flat cartoon",
+    "any person is clearly an adult over 30, dressed, and doesn't look like anybody famous",
+    "the quiet areas are really empty",
+    "fills the frame; no billboard, street or frame around it",
+    "clean and new, strong color"
+   ]
+  },
+  {
+   "n": 11,
+   "id": "board.ferry",
+   "file": "ts_08_ferry_to_nowhere.png",
+   "kind": "board",
+   "owner": "exteriors 8",
+   "group": "Times Square's painted boards",
+   "use": "\"Ferry to Nowhere\", tall board in Times Square",
+   "ingest": "art/boards/board_ferry",
+   "size": "1024x1280",
+   "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
+   "text": null,
+   "letterZone": "top fifth; bottom fifth",
+   "lettering": [
+    [
+     "FERRY TO NOWHERE",
+     "FIVE HUNDRED ABOARD. ONE LIFEJACKET."
+    ]
+   ],
+   "extra": true,
+   "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. A disaster picture: an orange harbor ferry with lit windows climbs a dark green wave as high as the board, foam breaking over its bow, a red and orange evening sky, one plain cork life ring in the foreground. The top fifth is only sky and the bottom fifth is only dark water. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 1024 by 1280 pixels (upright).",
+   "accept": [
+    "no letters or numbers anywhere",
+    "looks painted with a brush, not like a photograph and not like a flat cartoon",
+    "any person is clearly an adult over 30, dressed, and doesn't look like anybody famous",
+    "the quiet areas are really empty",
+    "fills the frame; no billboard, street or frame around it",
+    "clean and new, strong color"
+   ]
+  },
+  {
+   "n": 12,
+   "id": "board.swell",
+   "file": "ts_06_swell.png",
+   "kind": "board",
+   "owner": "exteriors 8",
+   "group": "Times Square's painted boards",
+   "use": "\"Swell\", tall board in Times Square",
+   "ingest": "art/boards/board_swell",
+   "size": "1024x1280",
+   "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
+   "text": null,
+   "letterZone": "upper half",
+   "lettering": [
+    [
+     "SWELL, SWELL, SWELL",
+     "1934. NOBODY EATS. EVERYBODY TAPS."
+    ]
+   ],
+   "extra": true,
+   "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. A nostalgia musical set in 1934, silver and peach: a chorus line of adult male dancers from the knee down, black evening trousers with a satin stripe, spats and patent tap shoes on a polished stage. One shoe is missing and shows a red sock with a hole. Three soft spotlights. The upper half is only plain soft peach background. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 1024 by 1280 pixels (upright).",
+   "accept": [
+    "no letters or numbers anywhere",
+    "looks painted with a brush, not like a photograph and not like a flat cartoon",
+    "any person is clearly an adult over 30, dressed, and doesn't look like anybody famous",
+    "the quiet areas are really empty",
+    "fills the frame; no billboard, street or frame around it",
+    "clean and new, strong color"
+   ]
+  },
+  {
+   "n": 13,
+   "id": "board.jeans_ice_cream",
+   "file": "ts_10_jeans_and_ice_cream.png",
+   "kind": "board",
+   "owner": "exteriors 8",
+   "group": "Times Square's painted boards",
+   "use": "two tall boards beside the Palace, cut apart by the game",
+   "ingest": "art/boards/board_jeans_ice_cream",
+   "size": "1254x1254",
+   "usedBy": "docs/exteriors/TIMESSQ_BOARD_ART.md, the Times Square sign sheet",
+   "text": null,
+   "letterZone": "on plain board above each half, after the cut",
+   "lettering": [
+    [
+     "HEAVY'S",
+     "BOUGHT LONG.",
+     "WASHED ONCE.",
+     "WORN SHORT."
+    ],
+    [
+     "HOWARD YAWNSON'S",
+     "ONE FLAVOR, MANY COLORS"
+    ]
+   ],
+   "extra": true,
+   "prompt": "Create the artwork of a huge hand-painted outdoor billboard of 1974: a studio photograph enlarged with the brush by a master sign painter. Two motifs side by side on two plain grounds, divided exactly in the middle. Left half on faded yellow: a pair of blue jeans on a clothesline beside the same pair after the wash, now a third as long. Right half on cream: a waffle cone with four scoops in four colors, melting a little. Nothing crosses the middle line. Light and shade are modeled as in a photograph, but it is clearly paint: long visible brush strokes, slightly simplified shapes, soft edges. Every person is an invented adult well over 30, fully dressed, and looks like nobody: no actor, musician, politician or model, living or dead. Do not imitate any existing poster, record cover or advertisement. Freshly painted, full-strength color, evenly lit, with no wear, stains or fading. Flat front view of the artwork only, filling the whole frame edge to edge: no billboard frame, street, wall, lamps, cast shadows or perspective. Everything in it is invented: no real brand, logo, product, person or work. NO TEXT AT ALL: no letters, numbers or anything that reads as writing. Image size 1254 by 1254 pixels (square).",
+   "accept": [
+    "no letters or numbers anywhere",
+    "looks painted with a brush, not like a photograph and not like a flat cartoon",
+    "any person is clearly an adult over 30, dressed, and doesn't look like anybody famous",
+    "the quiet areas are really empty",
+    "fills the frame; no billboard, street or frame around it",
+    "clean and new, strong color"
+   ]
+  },
+  {
+   "n": 14,
    "id": "card.mercys",
    "file": "card_mercys.png",
    "kind": "card",
@@ -200,7 +422,7 @@
    "group": "every bus and subway car"
   },
   {
-   "n": 10,
+   "n": 15,
    "id": "card.cola_coma",
    "file": "card_cola_coma.png",
    "kind": "card",
@@ -222,7 +444,7 @@
    "group": "every bus and subway car"
   },
   {
-   "n": 11,
+   "n": 16,
    "id": "card.fleetshoe",
    "file": "card_fleetshoe.png",
    "kind": "card",
@@ -244,7 +466,7 @@
    "group": "every bus and subway car"
   },
   {
-   "n": 12,
+   "n": 17,
    "id": "card.choose_manhattan",
    "file": "card_choose_manhattan.png",
    "kind": "card",
@@ -266,7 +488,7 @@
    "group": "every bus and subway car"
   },
   {
-   "n": 13,
+   "n": 18,
    "id": "card.corn_crunchies",
    "file": "card_corn_crunchies.png",
    "kind": "card",
@@ -288,7 +510,7 @@
    "group": "every bus and subway car"
   },
   {
-   "n": 14,
+   "n": 19,
    "id": "card.zephyrtone",
    "file": "card_zephyrtone.png",
    "kind": "card",
@@ -310,7 +532,7 @@
    "group": "every bus and subway car"
   },
   {
-   "n": 15,
+   "n": 20,
    "id": "card.pep_up",
    "file": "card_pep_up.png",
    "kind": "card",
@@ -332,7 +554,7 @@
    "group": "every bus and subway car"
   },
   {
-   "n": 16,
+   "n": 21,
    "id": "card.del_vista",
    "file": "card_del_vista.png",
    "kind": "card",
@@ -354,7 +576,7 @@
    "group": "every bus and subway car"
   },
   {
-   "n": 17,
+   "n": 22,
    "id": "wall.marlbrawl",
    "file": "wall_marlbrawl.png",
    "kind": "wall",
@@ -377,7 +599,7 @@
    "group": "big walls with a street address"
   },
   {
-   "n": 18,
+   "n": 23,
    "id": "wall.kallis",
    "file": "wall_kallis.png",
    "kind": "wall",
@@ -400,7 +622,7 @@
    "group": "big walls with a street address"
   },
   {
-   "n": 19,
+   "n": 24,
    "id": "wall.kodger",
    "file": "wall_kodger.png",
    "kind": "wall",
@@ -423,7 +645,7 @@
    "group": "big walls with a street address"
   },
   {
-   "n": 20,
+   "n": 25,
    "id": "wall.panamity",
    "file": "wall_panamity.png",
    "kind": "wall",
@@ -446,7 +668,7 @@
    "group": "big walls with a street address"
   },
   {
-   "n": 21,
+   "n": 26,
    "id": "wall.rhinegilt",
    "file": "wall_rhinegilt.png",
    "kind": "wall",
@@ -469,7 +691,7 @@
    "group": "big walls with a street address"
   },
   {
-   "n": 22,
+   "n": 27,
    "id": "wall.ghoul",
    "file": "wall_ghoul.png",
    "kind": "wall",
@@ -492,7 +714,7 @@
    "group": "big walls with a street address"
   },
   {
-   "n": 23,
+   "n": 28,
    "id": "wall.confused_edison",
    "file": "wall_confused_edison.png",
    "kind": "wall",
@@ -515,7 +737,7 @@
    "group": "big walls with a street address"
   },
   {
-   "n": 24,
+   "n": 29,
    "id": "poster.fight_blank",
    "file": "poster_fight_blank.png",
    "kind": "poster",
@@ -538,7 +760,7 @@
    "group": "pasted up all over"
   },
   {
-   "n": 25,
+   "n": 30,
    "id": "poster.conserve",
    "file": "poster_conserve.png",
    "kind": "poster",
@@ -561,7 +783,7 @@
    "group": "pasted up all over"
   },
   {
-   "n": 26,
+   "n": 31,
    "id": "poster.operators_meeting",
    "file": "poster_operators_meeting.png",
    "kind": "poster",
@@ -584,7 +806,7 @@
    "group": "pasted up all over"
   },
   {
-   "n": 27,
+   "n": 32,
    "id": "poster.rock",
    "file": "poster_rock.png",
    "kind": "poster",
@@ -607,7 +829,7 @@
    "group": "pasted up all over"
   },
   {
-   "n": 28,
+   "n": 33,
    "id": "poster.soul",
    "file": "poster_soul.png",
    "kind": "poster",
@@ -630,7 +852,7 @@
    "group": "pasted up all over"
   },
   {
-   "n": 29,
+   "n": 34,
    "id": "poster.ice",
    "file": "poster_ice.png",
    "kind": "poster",
@@ -653,7 +875,7 @@
    "group": "pasted up all over"
   },
   {
-   "n": 30,
+   "n": 35,
    "id": "poster.block_party",
    "file": "poster_block_party.png",
    "kind": "poster",
@@ -676,7 +898,7 @@
    "group": "pasted up all over"
   },
   {
-   "n": 31,
+   "n": 36,
    "id": "poster.open_call",
    "file": "poster_open_call.png",
    "kind": "poster",
@@ -699,7 +921,7 @@
    "group": "pasted up all over"
   },
   {
-   "n": 32,
+   "n": 37,
    "id": "poster.horses",
    "file": "poster_horses.png",
    "kind": "poster",
@@ -722,7 +944,7 @@
    "group": "pasted up all over"
   },
   {
-   "n": 33,
+   "n": 38,
    "id": "poster.psychic",
    "file": "poster_psychic.png",
    "kind": "poster",
@@ -745,7 +967,7 @@
    "group": "pasted up all over"
   },
   {
-   "n": 34,
+   "n": 39,
    "id": "poster.circus",
    "file": "poster_circus.png",
    "kind": "poster",
@@ -768,7 +990,7 @@
    "group": "pasted up all over"
   },
   {
-   "n": 35,
+   "n": 40,
    "id": "poster.hot_asphalt",
    "file": "poster_hot_asphalt.png",
    "kind": "poster",
@@ -791,7 +1013,7 @@
    "group": "42nd Street and the Velvet Moon"
   },
   {
-   "n": 36,
+   "n": 41,
    "id": "poster.brass_fist",
    "file": "poster_brass_fist.png",
    "kind": "poster",
@@ -814,7 +1036,7 @@
    "group": "42nd Street and the Velvet Moon"
   },
   {
-   "n": 37,
+   "n": 42,
    "id": "poster.blood_moon",
    "file": "poster_blood_moon.png",
    "kind": "poster",
@@ -837,7 +1059,7 @@
    "group": "42nd Street and the Velvet Moon"
   },
   {
-   "n": 38,
+   "n": 43,
    "id": "poster.switchyard",
    "file": "poster_switchyard.png",
    "kind": "poster",
@@ -860,7 +1082,7 @@
    "group": "42nd Street and the Velvet Moon"
   },
   {
-   "n": 39,
+   "n": 44,
    "id": "cover.counter_stool",
    "file": "cover_counter_stool.png",
    "kind": "cover",
@@ -884,7 +1106,7 @@
    "group": "newsstands"
   },
   {
-   "n": 40,
+   "n": 45,
    "id": "cover.gotham_nights",
    "file": "cover_gotham_nights.png",
    "kind": "cover",
@@ -908,7 +1130,7 @@
    "group": "newsstands"
   },
   {
-   "n": 41,
+   "n": 46,
    "id": "cover.cornice",
    "file": "cover_cornice.png",
    "kind": "cover",
@@ -932,7 +1154,7 @@
    "group": "newsstands"
   },
   {
-   "n": 42,
+   "n": 47,
    "id": "cover.screen_whispers",
    "file": "cover_screen_whispers.png",
    "kind": "cover",
@@ -956,7 +1178,7 @@
    "group": "newsstands"
   },
   {
-   "n": 43,
+   "n": 48,
    "id": "menu.la_perla",
    "file": "menu_la_perla.png",
    "kind": "menu",
@@ -978,7 +1200,7 @@
    "group": "tables and counters"
   },
   {
-   "n": 44,
+   "n": 49,
    "id": "menu.diner_menu",
    "file": "menu_diner_menu.png",
    "kind": "menu",
@@ -1000,7 +1222,7 @@
    "group": "tables and counters"
   },
   {
-   "n": 45,
+   "n": 50,
    "id": "menu.royal_placemat",
    "file": "menu_royal_placemat.png",
    "kind": "menu",

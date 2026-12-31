@@ -295,6 +295,7 @@ export function createCastStage(d0: CastStageDeps) {
   const leave = (a: Actor) => { a.ac?.abort(); a.cast?.release(); if (a.ch) { a.ch.object.removeFromParent(); a.ch.dispose(); } actors.delete(a); };
   const look = new THREE.Vector3();
   let talk: { by: string; to: string | null; lead: string } | null = null;
+  /** who is with the player now and in no scene meanwhile */ const away = new Set<string>();
   return {
     /** Bring these people to a scene; the return lets them go (they stay until the player is away from them). */
     stage(people: StagePerson[], at: { x: number; z: number }, room: string | null, cell?: string): () => void {
@@ -312,7 +313,7 @@ export function createCastStage(d0: CastStageDeps) {
     update(dt: number) {
       if (!d.ready()) return;
       const pl = d.player(), scenes = new Set([...actors].map((a) => a.scene));
-      for (const s of scenes) if (s.actors.some((a) => !a.at) && place(s)) for (const a of s.actors) if (!a.ac) enter(a);
+      for (const s of scenes) if (s.actors.some((a) => !a.at || (!a.ch && !a.ac && !away.has(a.who))) && (s.actors.every((a) => a.at) || place(s))) for (const a of s.actors) if (!a.ac && !away.has(a.who)) enter(a);
       for (const a of [...actors]) {
         if (a.ch && d.fights?.(a.who)) { leave(a); continue; } // (two Lonnies in one fist fight, M8)
         if (a.until) { if (a.until.ch || !actors.has(a.until)) leave(a); else a.ch?.update(dt); continue; }
@@ -378,7 +379,15 @@ export function createCastStage(d0: CastStageDeps) {
     /** where one of them stands; null: not in the world (yet) */
     /** he walks at the player's side from now on: whatever stands of him in a scene goes, there is one of him (Mrs. Pruitt stayed in the lobby while she walked up Broadway, and her
      *  lines waited for the one in the lobby: M28) */
-    joins(who: string) { for (const a of [...actors]) if (a.who === who) leave(a); },
+    joins(who: string) {
+      away.add(who);
+      // a scene still to come keeps the place: Calloway, protected in the fight, was struck out of the talk after it and spoke from nowhere (M12)
+      for (const a of [...actors]) if (a.who === who) { const s = a.scene, again = !a.ending && !a.until; leave(a); if (again) { const b: Actor = { who, person: a.person, ch: null, cast: null, ac: null, at: null, ending: false, scene: s }; actors.add(b); s.actors[s.actors.indexOf(a)] = b; } }
+    },
+    /** the player has let him go: he may stand in a scene again */
+    parts(who: string) { away.delete(who); },
+    /** where somebody stands on foot nearest to a place of the map: off the crossing, on the sidewalk */
+    sidewalk(x: number, z: number, to?: { x: number; z: number }) { return sidewalkNear(d, x, z, d.crossing?.(x, z) ? OFF_CORNER : 0, to); },
     where(who: string) { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
     /** the body itself, for a gesture of the story */
     body(who: string): unknown { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) return a.ch; return null; },
