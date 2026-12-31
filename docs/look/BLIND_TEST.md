@@ -31,6 +31,13 @@
 | road, wet, in that picture | 31 Dec | 24 (22 to 25) | join11, weather still the old water; pair against join9: new better, 3 of 3 (clear) | streets, weather |
 | moving car at 8 m | 31 Dec | 2 (2 to 2) (simple form; no baseline) | join11; its SIMPLE form, my script took the picture too early | vehicles |
 | ANCHOR: wet road of join9 | 31 Dec | 30 (22 to 30) | the very same crop; before: 18, 14, 25 | |
+| whole picture: W 34th at sunset | 31 Dec | 12 (6 to 12) | join12; pair against join10: new better, 2 of 3 (tiny) | all |
+| whole picture: after rain | 31 Dec | 8 (7 to 10) | join12; pair against join11: OLD better, 3 of 3 (clear) | all |
+| road, wet, in that picture | 31 Dec | 22 (22 to 22) | join12, weather b45cb8fe3 (water in hollows); pair against join11: OLD better, 3 of 3 (clear) | weather, streets |
+| cars, parked, at 5 to 8 m | 31 Dec | 4 (4 to 5) | join12, vehicles c24e817eb, DETAILED form: the new baseline | vehicles |
+| people: two men in suits, 6 m, from behind | 31 Dec | 3 (2 to 3) | join12, crowd 6e7a600a0, after 80 still frames, by their look full bodies: the new baseline | crowd, characters |
+| food: cake; soup; plate | 31 Dec | 3 (2 to 3); 3 (2 to 3); 5 (4 to 6) | food 053723e3f, the rooms' test page, not the game | food |
+| ANCHOR: wet road of join9 | 31 Dec | 30 (30 to 42) | the very same crop; before: 18, 14, 25, 30 | |
 
 How to read it: the same old crop got 18 from one helper and 14 from the next, so numbers this low say only "seen through"; a few points up or down mean nothing. Whether a piece got
 better is told by the PAIR test since test 5: old and new crop side by side, order drawn by lot, a new helper who isn't told which is new.
@@ -202,3 +209,34 @@ The car's fault is partly mine: cars nearer than 15 m and people nearer than 13 
 the street still for 80 frames first. All numbers for MOVING cars up to here, and perhaps some for near people, were numbers for simple forms.
 
 Of the ten reasons, seen in this test: glass, even walls and grounds, cars, people, road marks (the crack a drawn line). Not named here: lights that light nothing, floating things, leaves, plain boxes, low sun (hardly anything of these in the picture).
+
+## Test 8: the twelfth copy, whole and in parts, and food (31 December, 09:31 UTC)
+
+Three new helpers. First pictures with the street held still, so cars and people near the lens are in their detailed form. Photographs 96 to 99: 2018701073, -100, 11b, 12a, 06a, and for food two of the USDA's gallery (k9315-1, k8234-2).
+Repeated from earlier rounds: 11b, 12a, 06a, 2018701073.
+
+| | helper 1, 2, 3 | first giveaway (how many of three) |
+| --- | --- | --- |
+| W 34th at sunset | 6, 12, 12 | the sun lays a neat gold strip on the road but barely touches cars and walls (named by 3, first by 1); cars as smooth simple shells (first by 2) |
+| after rain | 8, 7, 10 | the two men at left: smooth, stiff, molded (3) |
+| wet road | 22, 22, 22 | puddles with hard, stepped, layered edges like cut paper (3); pale blobs with white specks at lower right look pasted on (3) |
+| parked cars | 4, 5, 4 | the wagon's wood side: evenly repeated orange stripes (3); paint, glass, chrome mirror no street (3) |
+| two men | 2, 3, 3 | hair a solid cap (2), mitten hands (1); suits without folds (3) |
+| cake | 2, 3, 3 | the glass dome: milky film with one painted white streak, no refraction (3); flat cut faces |
+| soup | 2, 3, 3 | the crumbs in front are flat polygons (3); rice a smooth dome with a pattern, broth flat and opaque, noodles drawn loops (3) |
+| plate | 4, 6, 5 | rice a mound with grains painted on (2), meat as folded angular sheets (3 in all, first by 1) |
+| anchor | 30, 30, 42 | blotches without stones (3) |
+
+| pair | votes for the new | why |
+| --- | --- | --- |
+| sunset, join10 against join12 | 2 of 3, all tiny | more stony road, the far tower has its windows back; one preferred the old for its worn marks and the better near cab |
+| wet road, join11 against join12 | 0 of 3, all clear | the old sheen breaks into ragged flecks that follow the grain; the new has stepped, cut-out puddles and pasted blobs |
+| after rain, join11 against join12 | 0 of 3, all clear | the wet road; upper windows that differ and mirror sky (the old picture had exteriors 1's newer panes, this one the older dark ones); right-hand shops with rooms against blank glowing strips. Two near men in the new, a near green car in the old |
+
+What follows from it:
+- The detailed form of cars and people does not lift them: 4 and 3. My script was at fault for the faceless driver, not for the number.
+- Nothing whole can pass while a person or a car stands near the lens; both are named first every time.
+- Exteriors 1's newer panes were liked here from farther off and under evening light, though large ones look like gray gradients; the pair with ?panes=2 will tell.
+
+The ten reasons in this round: 1 glass yes; 2 even walls and grounds yes; 3 cars yes, first; 4 people yes, first; 5 lights that light nothing: not named; 6 floating things: weak contact at cars and shoes, yes; 7 road marks: puddle edges and blobs, yes; 8 leaves: none in the pictures;
+9 plain boxes: not named; 10 low sun: yes, by all three.
