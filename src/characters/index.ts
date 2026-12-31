@@ -39,7 +39,7 @@ import { loadFaceShapes, readyShapes } from './face/FaceRig';
 import { streetCut, type Appearance } from './body/appearance';
 import { lowCut, SMOOTH_HEADS, YOUNG_HEADS } from './body/adult';
 import { generateAppearance } from './body/appearance';
-import { headLive, setHeadColour, HeadLibrary, SHELL_STYLES, tintFor, type HeadAsset } from './heads/rocketbox';
+import { headLive, setHeadColour, HeadLibrary, SHELL_STYLES, fitTint, tintFor, type HeadAsset } from './heads/rocketbox';
 export type { CastEntry } from './cast';
 export { CAST_PROPS, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 export type { ArchetypeDef } from './archetypes';
@@ -320,9 +320,13 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     const app = generateAppearance(desc.archetype ? personSeed(desc.archetype, desc.seed) : desc.seed), cut = SHELL_STYLES.has(app.hair.style) ? null : cutFor('', app), not = new Set<string>([...YOUNG_HEADS, ...SMOOTH_HEADS]);
     try {
       if (cut) await Promise.all([loadGroom(base, cut.cut), loadFaceShapes(base + 'rb/')]);
-      const id = heads.pick(app, not) ?? heads.pick(app, not, true); if (!id) return desc;
-      const head = await heads.load(id); return { ...desc, overrides: { ...desc.overrides, rbHead: head, headTint: tintFor(head, app.skin.tone) } };
-    } catch (e) { console.warn('[characters] a stranger\'s head', e); return desc; }
+      for (const wait of [0, 300, 1000, 3000, 8000]) { // (the file may fail to come: asked for again)
+        if (wait) await new Promise((r) => setTimeout(r, wait));
+        const id = heads.always(app, not); if (!id) continue;
+        const head = await heads.load(id).catch(() => null); if (head) return { ...desc, overrides: { ...desc.overrides, rbHead: head, headTint: fitTint(head, app.skin.tone) } };
+      }
+    } catch (e) { console.warn('[characters] a stranger\'s head', e); }
+    console.warn(`characters: no head came for ${desc.archetype ?? desc.seed}`); return desc;
   };
   const ensureCastHeads = (ids: readonly string[]): Promise<void> => Promise.all(ids.map((id) => {
     // their garment kit (default outfit; spawnAsync adds an act's set), alongside the head; asked each time (the pool may
@@ -424,6 +428,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       // a synchronous build is one task: recorded with the staged ones for load probes (__charBuilds)
       const t0 = performance.now(), r = spawnImpl(scene, desc, false); r.finish();
       const g = globalThis as { __charBuilds?: unknown[] }; (g.__charBuilds ??= []).push({ name: r.ch.object.name + ' (sync)', at: Math.round(performance.now()), stages: 1, maxMs: Math.round(performance.now() - t0), maxTag: 'spawn', totalMs: Math.round(performance.now() - t0) });
+      // a stranger built at once (a film's bystander) stands unseen until the head from the street is on, some tenths of a second
+      if (!desc.hero && heads && desc.overrides?.rbHead === undefined) { const o = r.ch.object; o.visible = false; void strangerHead(desc).then((d) => { if (r.ch.isDisposed) return; const v = d.overrides as { rbHead?: HeadAsset; headTint?: [number, number, number] } | undefined; if (v?.rbHead) { r.ch.adoptHead({ rbHead: v.rbHead, headTint: v.headTint }); if (LIVE_STRANGERS) r.ch.setFace({}); } o.visible = true; }); }
       return r.ch;
     },
     async spawnAsync(scene, desc, o) {

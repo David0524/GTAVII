@@ -50,7 +50,7 @@ export function farCloth(c: RGB): [number, number] {
 }
 import { cutFor } from '../face/cuts';
 import { pedSheet } from '../hair';
-import { SHELL_STYLES, headLive, stitched, tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
+import { SHELL_STYLES, headLive, stitched, fitTint, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
 import { generateAppearance, type Appearance } from '../body/appearance';
 import type { HandPropKind } from '../weaponRig';
 import { Character, type GroundFn } from '../Character';
@@ -803,7 +803,7 @@ export class CrowdRenderer {
 
   /** a pool person on a common head wears a cut that is fetched apart (face/groom.ts): not built until it is here, or they would come near bald. After 6 s without it they come as they are */
   private cutHere(who: { seed: number; headId?: string | null } | null, st: AgentState): boolean {
-    if (!who?.headId?.startsWith('ict_') || !this.heads?.cutReady) return true; const app = generateAppearance(who.seed);
+    if (!who || (who.headId && !who.headId.startsWith('ict_')) || !this.heads?.cutReady) return true; const app = generateAppearance(who.seed);
     if (pedSheet(app.hair, app.sex < 0.5) || SHELL_STYLES.has(app.hair.style) || !cutFor('', app) || this.heads.cutReady(app)) return true; // (pedSheet: hair grown on the spot, nothing to fetch)
     const t = performance.now(); st.cutSince ??= t; return t - st.cutSince > 6000;
   }
@@ -849,15 +849,17 @@ export class CrowdRenderer {
     if (!this.heads) { post(null); return; }
     const used = new Set<string>(roomRole(a.archetype) || this.adultPlace(a) ? [...YOUNG_HEADS, ...SMOOTH_HEADS] : YOUNG_HEADS);
     for (const s of this.agents.values()) if (s.headId && (s.near || s.pending)) used.add(s.headId);
-    const id = who ? who.headId : this.heads.pick(generateAppearance(seed), used);
+    const id = who?.headId ?? this.heads.always(generateAppearance(seed), roomRole(a.archetype) || this.adultPlace(a) ? [...YOUNG_HEADS, ...SMOOTH_HEADS] : YOUNG_HEADS, used);
     st.headId = id;
-    if (!id) { post(null); return; }
-    this.heads.load(id).then(post, () => { st.headId = null; post(null); });
+    // no head yet (its hair is on the way, or the file did not come): their far body goes on being drawn, and they are asked for again
+    const wait = (ms: number) => { if (st.req !== req) return; st.headId = null; st.pending = false; st.retryAt = performance.now() + ms; };
+    if (!id) { wait(500); return; }
+    this.heads.load(id).then(post, () => wait(2000));
   }
 
   private reqNo = 0;
   private embody(m: any, head: HeadAsset | null, lod: number): Character {
-    return new Character(this.body, this.lib, { seed: m.appearance.seed, overrides: head ? { rbHead: head, headTint: tintFor(head, m.appearance.skin.tone) } : undefined }, { lod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
+    return new Character(this.body, this.lib, { seed: m.appearance.seed, overrides: head ? { rbHead: head, headTint: fitTint(head, m.appearance.skin.tone) } : undefined }, { lod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
   }
 
   private onWorker(m: any) {

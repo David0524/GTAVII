@@ -123,7 +123,14 @@ export class HeadLibrary {
    * being given a face that doesn't fit); tone close enough that a ≤ 25% tint matches it.
    */
   /** loose: wider gates (a cast member's fallback: a pool face a little off in age or tone beats our generated head) */
-  pick(app: Appearance, exclude: Set<string>, loose = false): string | null {
+  /** A head for anybody: a fair match, a loose one, else the nearest of the same sex and age group (its colour drawn further to the body's: fitTint). Null only while
+   *  the hair for it is on its way, or with no library: then wait, or draw the far body; the generated head is nobody's face any more (oversight, 31 Dec).
+   *  exclude: never these; others: rather not these (somebody near wears one) */
+  always(app: Appearance, exclude: Iterable<string>, others: Iterable<string> = []): string | null {
+    const no = new Set(exclude), all = new Set([...no, ...others]);
+    return this.pick(app, all) ?? this.pick(app, no) ?? this.pick(app, no, true) ?? this.pick(app, no, 'nearest');
+  }
+  pick(app: Appearance, exclude: Set<string>, loose: boolean | 'nearest' = false): string | null {
     const sex = app.sex >= 0.5 ? 1 : 0;
     const m = app.body.macro as unknown as { african: number; asian: number; caucasian: number };
     const s = m.african + m.asian + m.caucasian || 1;
@@ -145,17 +152,22 @@ export class HeadLibrary {
       const toneRatio = Math.max(...[0, 1, 2].map((i) => Math.abs(Math.log((tone[i] + 0.01) / (hl[i] + 0.01)))));
       // gate on what the player will see: the head's skin after the clamped tint vs the body's
       // tone, in CIELAB (an RGB ratio let hue/chroma breaks through on darker heads)
-      const tint = tintFor(h, app.skin.tone), tinted = hl.map((c, i) => c * tint[i]);
+      const tint = loose === 'nearest' ? fitTint(h, app.skin.tone) : tintFor(h, app.skin.tone), tinted = hl.map((c, i) => c * tint[i]);
       const dE = labDist(tinted, tone);
-      if (ancGap > (loose ? 0.8 : 0.6) || dE > (loose ? 12 : 7) || ageGap > (loose ? 25 : 15)) continue;
+      if (loose === 'nearest' ? ageGap > 25 : ancGap > (loose ? 0.8 : 0.6) || dE > (loose ? 12 : 7) || ageGap > (loose ? 25 : 15)) continue;
       const hairGap = cut || hairCat(app.hair.style) === t.hair ? 0 : 0.3;
-      const score = ancGap * 2 + toneRatio * 2 + ageGap / 10 + hairGap;
+      const score = ancGap * 2 + toneRatio * 2 + ageGap / 10 + hairGap + (loose === 'nearest' ? dE / 1.5 : 0);
       if (score < bestScore) { bestScore = score; best = h.id; }
     }
     return best;
   }
 }
 
+/** tintFor, and past its limits where a head was taken as the nearest one: the face must have the body's colour */
+export function fitTint(h: HeadAsset | HeadIndexEntry, targetHex: string): [number, number, number] {
+  const t = tintFor(h, targetHex), src = ('meta' in h ? h.meta.skinRGB : h.skinRGB).map(toLin), dst = hexRGB(targetHex).map(toLin);
+  return labDist(src.map((c, i) => c * t[i]), dst) > 7 ? tintFor(h, targetHex, 0.35, 2.6) : t;
+}
 /** hairstyles the scalp-shell hair (scalpHair.ts) can show */
 export const SHELL_STYLES = new Set(['afro', 'afroShort', 'buzz', 'bald']);
 const hexRGB = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
