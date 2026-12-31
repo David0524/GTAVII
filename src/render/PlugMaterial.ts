@@ -14,7 +14,7 @@
  * 3 transom, unit hash 0..1, width m, height m); plugHide = 1 while the real interior is live (discarded).
  */
 import * as THREE from 'three/webgpu';
-import { attribute, uv, vec3, float, fract, smoothstep, mix, select, abs, min, max, clamp, Fn, If, normalWorld, positionWorld, cameraPosition } from 'three/tsl';
+import { attribute, uv, vec3, float, fract, smoothstep, mix, select, abs, min, max, clamp, Fn, If, normalWorld, positionWorld, cameraPosition, varying } from 'three/tsl';
 import { shopRoomNode } from '../interiors/windowRooms';
 import { facadeUniforms } from './FacadeMaterial';
 import { powerAt } from '../world/PowerGrid';
@@ -57,7 +57,9 @@ export function createPlugMaterial(rooms = false): THREE.MeshStandardNodeMateria
     // mirrored in the pane, so the scene's own sky reflection is kept off the glass (aoNode): over a dark room it was the flat veil the panes had by day
     // (the quads' uv runs to the viewer's left; the room's x to the right, so its labels read)
     const n = normalWorld, t = vec3(n.z, 0, n.x.negate()), V = positionWorld.sub(cameraPosition).normalize(), day = float(1).sub(night);
-    const pane = kind.equal(float(2)).toVar(), seed = fract(h.mul(7.77).add(w.mul(3.13)));
+    const pane = kind.equal(float(2)).toVar();
+    // one number for the whole pane: interpolated, its last bits differ from pixel to pixel and the room's hashes turn that into dots over the goods (seen on WebGPU)
+    const seed = varying(fract(fac.y.mul(7.77).add(fac.z.mul(3.13)))).setInterpolation(THREE.InterpolationSamplingType.FLAT);
     const inside = Fn(() => {
       const c = vec3(0, 0, 0).toVar();
       If(pane, () => { c.assign(shopRoomNode({ px: w.mul(0.5).sub(p.x), py: p.y, view: vec3(V.dot(t), V.y, V.dot(n).negate()).normalize(), halfW: w.mul(0.5), seed, kind: fract(fac.x).mul(64), sill: float(0), top: hh, lit: lit.mul(powerAt()).mul(mix(float(0.15), float(1), night)), daylight: day })); });
